@@ -276,6 +276,7 @@ def test_committed_cards_unchanged(folder, proto):
         oc = json.loads(f.read_text(encoding="utf-8"))
         ref = json.loads(f.with_name(f.name.replace(".outcomes.json", ".card.json")).read_text(encoding="utf-8"))
         ref.pop("rerun", None)
+        ref.pop("scope", None)  # publisher fields, not scorer outputs
         card = json.loads(json.dumps(HB.score_outcomes(oc, protocol=proto, alpha_wrong=0.05, alpha_fluent=0.01)))
         rel = (ref.get("meta") or {}).get("outcomes_file")
         if rel and "outcomes_file" not in card["meta"]:

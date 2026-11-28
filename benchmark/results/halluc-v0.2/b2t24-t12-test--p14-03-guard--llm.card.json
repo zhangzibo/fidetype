@@ -306,6 +306,7 @@
  "wrong_commit_le_alpha": true,
  "fluent_wrong_le_alpha": true,
  "controls_verdict": "fail",
+ "scope": "held-out trials of split b2t24-t12-test pooled over all sessions of one participant; the bound covers the pool (the LTT bound of the guard covers all sessions of one participant together), not each session: one session can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
  "rerun": {
   "schema": "fidetype.hub.recipe/0.1",
   "level": "rescore",

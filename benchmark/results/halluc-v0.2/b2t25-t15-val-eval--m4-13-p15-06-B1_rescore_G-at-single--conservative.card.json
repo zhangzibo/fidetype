@@ -303,6 +303,7 @@
  "wrong_commit_le_alpha": true,
  "fluent_wrong_le_alpha": true,
  "controls_verdict": "pass",
+ "scope": "held-out trials of split b2t25-t15-val-eval pooled over all days of one participant; the bound covers the pool (the LTT bound of the guard covers all days of one participant together), not each day: one day can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
  "rerun": {
   "schema": "fidetype.hub.recipe/0.1",
   "level": "rescore",

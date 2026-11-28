@@ -150,6 +150,8 @@ python -m fidetype.benchmark.hallucination rescore outcomes.json --check card.js
 
 Each committed score card also holds a rerun recipe (key `rerun`, schema `fidetype.hub.recipe/0.1`): the exact `rescore` command with the committed outcomes file, the guard `config_id`, the decoder weights SHA-256 and the split file hash. `rescore --check` leaves out the `rerun` block. `python -m fidetype.benchmark.hub recipe <card>` prints it.
 
+Each committed score card also has a scope line (key `scope`). The held-out trials of a split come from many sessions or days of one participant. The guard's bound covers that pool, not each session or day ([trust guarantee, section 4](trust-guarantee.md#4-what-is-not-guaranteed)). The scorer does not write `scope`, and `rescore --check` leaves it out. [`tools/benchmark/add_halluc_scope.py`](../tools/benchmark/add_halluc_scope.py) adds it. No number changes.
+
 `controls.npz` holds `null/00000`, ..., `scrambled/00000`, ... in item order. It is derived from your data: keep it local.
 
 **Decisions file** (`fidetype.halluc.decisions/0.1`, JSON Lines). The first line is a header with `null_idx` and `swap_perm` copied from the split file. Then one line per decision:

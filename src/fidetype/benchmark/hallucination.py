@@ -1188,6 +1188,7 @@ def cmd_rescore(a) -> int:
     if a.check:
         ref = json.loads(Path(a.check).read_text(encoding="utf-8"))
         ref.pop("rerun", None)  # the rerun recipe (P13-11) is not a scorer output
+        ref.pop("scope", None)  # the pool scope line (P13-20) is a publisher field, not a scorer output
         rel = (ref.get("meta") or {}).get("outcomes_file")
         if rel and Path(rel).name == Path(a.outcomes).name and "outcomes_file" not in card["meta"]:
             card["meta"] = {**card["meta"], "outcomes_file": rel}  # a pointer the publisher adds to protocol 0.2 cards
