@@ -909,6 +909,24 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 1 and follow-up 2): `TemperatureScaler` searches T in [0.05, 20]. The fitted T is 0.0500 (at the bound) on both subjects. An unconstrained search on the val units gives T = 0.031 and 0.033, with a lower val NLL (3.56 vs 3.76; 3.69 vs 3.85). Post-hoc note 2: the bound did not cause outcome B. This is a library issue, not an A1 rule change.
 - **Done when:** `fidetype.trust.calibration` allows a lower bound (or fits a scale on the logits); a test covers a case with the optimum below 0.05; the docs state the change; no existing card number changes without a new card version.
 
+#### P5-47 Unintended-output rate on a non-target-behaviour track
+- **Gap:** 265 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-07, P15-15.
+- **Status:** `todo`.
+- **Priority:** high (user approved 2026-11-28).
+- **Serves:** research labs, BCI companies, users.
+- **Depends on:** CPU; a track or replay with labelled non-target segments (real or synthetic).
+- **Source:** Literature check 2026-11-28: Brosler et al. 2026 (Nat. Neurosci. 29(10):2445-2455, CC BY; ingest in progress). Before cross-modality training, the ECoG speech and gesture decoders fired on the other modality's attempts: false-positive rate 30.6 % (Bravo-6) and 76.0 % (Bravo-1r). Training with opposite-modality data labelled as rest gave 0.0 %, with no stated bound. User approved 2026-11-28 (priority high). Full text (ingest 85af4ee, [source](../sources/brosler-speech-gesture.md)): the "non-target false-activation rate" control is now defined in [error metrics](../concepts/error-metrics.md).
+- **Done when:** the hallucination benchmark has a non-target-behaviour track (segments of rest, other movements or the other modality, real or synthetic) with fixed seeds and docs; the shipped guards are scored on it with the unintended-output rate (commits per non-target segment, with a confidence interval); no existing card number changes.
+
+#### P5-48 Bounds under two label sources
+- **Gap:** 266 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-04, P15-49.
+- **Status:** `todo`.
+- **Priority:** high (user approved 2026-11-28).
+- **Serves:** research labs, BCI companies.
+- **Depends on:** CPU; a replay with two label sources (for example the E2 simulated user with noisy feedback, or prompted ground truth vs user feedback).
+- **Source:** Literature check 2026-11-28: Liu et al. 2026, "Certified Against Which Oracle?" (arXiv 2609.25938, text-to-SQL, not BCI). Changing the correctness oracle raised the held-out risk by 2.73-10.23 points over what the certificate's own labels reported; with blinded expert labels a certificate at nominal 0.10 carried 20.0 and 17.2 points of risk. Our bound is only as good as its accept / reject labels (same message as the silent-error gap and OCP with corrupted feedback). User approved 2026-11-28 (priority high).
+- **Done when:** the bound reports can compute the wrong-commit bound under two label sources (for example user feedback and prompted ground truth); at least one replay reports both and their difference; each card states its label source.
+
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
 
@@ -1019,6 +1037,24 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Source:** P13-14 results (`1b4307b`, [results](../../experiments/2026-11-24-p13-14-tracks01-v02/results.md)): in the P6-01 Toronto per-trial files the field `n_words` holds the correct flag (0 or 1), not the word count (a variable mix-up in the file writer). No stored number is affected: the v0.1 block was computed before the file was written, and the P13-14 tool takes the counts from the truth file.
 - **Done when:** the writer is fixed and the local files are rebuilt (or the field is renamed with a note), a test checks the field, and no card number changes.
 
+#### P6-15 Structure-preserving timing-only null in every event-locked baseline
+- **Gap:** 264 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-15, P6-02.
+- **Status:** `todo`.
+- **Priority:** high (user approved 2026-11-28).
+- **Serves:** research labs.
+- **Depends on:** CPU; the shipped non-invasive baselines (MEG, EEG, EMG tracks).
+- **Source:** Literature check 2026-11-28: Jayalath & Parker Jones 2026, "Removing Timing Shortcuts Improves Non-Invasive Brain-to-Text" (arXiv 2609.40359, CC BY 4.0; ingest in progress). The d'Ascoli et al. 2025 word-decoding setup reaches 22.0 % balanced accuracy on synthetic signals with no brain information, against 22.3 % on real recordings: overlapping word windows leak word durations. User approved 2026-11-28 (priority high). Full text (ingest 85af4ee, [source](../sources/jayalath-timing-shortcuts.md)): noise + LM 97.1 %, shuffled + LM 88.3 %; App. A.7: Brain2Qwerty passes the same control (6.8 % synthetic vs 34.9 % real, test).
+- **Done when:** every event-locked non-invasive baseline that Fidetype ships or scores on the leaderboard (synchronous MEG keystroke decoding, oracle-timed EMG) reports a structure-preserving timing-only null (synthetic input that keeps the event timing and window structure, with no neural content) on its card; a baseline whose real score is not clearly above that null is flagged; the docs ([error metrics](../concepts/error-metrics.md)) state the control.
+
+#### P6-16 Communicated-information metric next to WER on committed text
+- **Gap:** 268 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P6-02, P14-05.
+- **Status:** `todo`.
+- **Priority:** low (user approved 2026-11-28).
+- **Serves:** research labs.
+- **Depends on:** the benchmark scorer; CPU.
+- **Source:** Literature check 2026-11-28: Jayalath, Ballyk & Parker Jones 2026, "A Common Measure of Communication for Speech Brain-Computer Interfaces" (arXiv 2609.02887, CC BY 4.0). Open-vocabulary mutual information (OVMI) measures the information a decoder conveys relative to a reference distribution of words. Accuracy and WER over supported words only can overstate communication. The trust layer trades coverage for safety, so WER on committed text alone can mislead. User approved 2026-11-28 (priority low).
+- **Done when:** the benchmark scorer can report an OVMI-style information-committed value next to WER on committed text, the wrong-commit rate and the abstain rate, as a new optional field; the docs define it; no existing card number changes.
+
 ## P7. Conformance + certification
 **Goal:** anyone can prove that an implementation speaks NTS correctly.
 
@@ -1087,7 +1123,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-08 GPU queue runner
 - **Gap:** 250 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P8-07.
-- **Status:** `in_progress` (started 2026-11-28: an agent builds the queue runner; first code `308ac8c`: `tools/gpu_queue`, 19 CPU tests with fake jobs, empty queue file). Before: `todo`.
+- **Status:** `done` (2026-11-28). Gap 250 closed. Code `308ac8c` (`tools/gpu_queue`: queue file with approved jobs in order, one job at a time, `DONE` marker and committed gate files before the next start, never starts an unapproved job, action log; 19 CPU tests), hygiene fix `4a946e0`, guard on the running E2 `run.pid` in `queue.json` (`b051e6b`). The user approved a Windows scheduled task `fidetype-gpu-queue` (every 30 min, `pythonw tools/gpu_queue/gpu_queue.py tick`), set up locally. Known limit: gate stops (exit code 4) still need the orchestrator; the queue has no job after E2 now. Before: `in_progress` (started 2026-11-28: an agent builds the queue runner; first code `308ac8c`: `tools/gpu_queue`, 19 CPU tests with fake jobs, empty queue file). Before: `todo`.
 - **Serves:** the project (orchestration).
 - **Depends on:** the user decision of 2026-11-27 (recurring check); CPU.
 - **Source:** Orchestration: the GPU was idle for about 49 h (2026-11-25 16:00 to 2026-11-27 17:00), because no automatic next step existed. On 2026-11-27 the user approved a recurring check (about every 30 min) that handles gates and starts the next approved GPU job.
@@ -1095,11 +1131,19 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-09 No internal codes on the public leaderboard pages
 - **Gap:** 255 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P8-05, R-31.
-- **Status:** `in_progress`. Started 2026-11-28 (fix in progress).
+- **Status:** `done` (2026-11-28, `25a1bf7`; checked by the orchestrator). Gap 255 closed. About 100 internal ids per page removed from the leaderboard and track pages; the generator writes plain text; `tools/hygiene/wording.js` now checks the leaderboard pages (0 found); test `tests/test_leaderboard_public_wording.py`; no number changed. Follow-up: gap 258 = [P8-10](#p8-10-plain-names-for-the-cleaned-leaderboard-labels). Before: `in_progress`. Started 2026-11-28 (fix in progress).
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU, text only.
 - **Source:** Website redesign check (2026-11-28, after `7860216`): the public leaderboard page (`benchmark/site/`) still shows the internal code "P14-05". Rule: public surfaces (README, docs, site, leaderboard) carry no internal codes (roadmap ids, gap numbers, tcfg ids). Started 2026-11-28: another agent fixes the file (fix in progress).
 - **Done when:** the public leaderboard and track pages show no internal code; the generator writes none; a check of the built site finds none; the fix is committed.
+
+#### P8-10 Plain names for the cleaned leaderboard labels
+- **Gap:** 258 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P8-09.
+- **Status:** `todo`.
+- **Serves:** outside readers (public wording).
+- **Depends on:** P8-09 (done, `25a1bf7`); CPU, text only. Low priority.
+- **Source:** P8-09 fix (`25a1bf7`, 2026-11-28): about 100 internal ids per page were removed from the public leaderboard and track pages. Some cleaned labels now read generic (for example "(arm SL)"). Better names need wording at the score-card level, not in the generator only.
+- **Done when:** each leaderboard and track-page label names the system in plain words (for example the guard type and the decoder), from a display-name field on the score cards or in the generator; the wording check still finds 0 internal ids; no number changes.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -1355,6 +1399,15 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **Source:** P11-28 (2026-11-22, results `75ae30f`, [results](../../experiments/2026-11-22-p11-28-bx3-headroom/results.md)): 0 / 80 draws above 0.05, headroom 0.0107, but all draws share one test set of 8 users. With the users reweighted, the worst draw is above 0.05 in about 5 % of the weight vectors. 31 / 80 draws are above alpha'' 0.0314.
 - **Done when:** a pre-registered check on a new session or a new test set reports the BX3 exceedance count above 0.05, its CP95 bound and the headroom at the delta-quantile; or numbers say why not (for example, no usable new data).
 
+#### P11-30 Timing-leak check of the M1 async MEG decoder
+- **Gap:** 269 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of M1-09, P6-15.
+- **Status:** `todo`.
+- **Priority:** medium (user approved 2026-11-28).
+- **Serves:** research labs.
+- **Depends on:** the M1 async ConvCTC recipe and the local SpanishBCBL cache; P6-15 (the timing-only null); CPU or the local GPU.
+- **Source:** Ingest of Jayalath & Parker Jones 2026 (85af4ee, [source](../sources/jayalath-timing-shortcuts.md)): overlapping windows can leak word timing, so a decoder can score well with no brain information. M1-09 trains the async decoder with key times as auxiliary-loss labels; inference gets only the MEG segment. The training labels may still teach a timing shortcut. User approved 2026-11-28 (priority medium).
+- **Done when:** a timing-only null run on the M1 async decoder is reported.
+
 ## Publications (no deadline)
 Added 2026-11-13 (user decision). Review and publishing run on outside timelines. The user expects them to take 50 to 60 times longer than planned. So the papers are a separate track, **PUB**.
 - PUB has no due date. It never counts as late. It is not part of the M1–M7 target or of any phase window.
@@ -1529,7 +1582,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-19 E-SL R3 count in the pooled-guard check table
 - **Gap:** 243 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of R-38 (pooled-guard check).
-- **Status:** `in_progress` (2026-11-28: fix committed, `00237e4`; the next records pass closes it after the orchestrator check). Before: `todo`.
+- **Status:** `done` (2026-11-28, `00237e4`: the table says 2 of 8, with a dated correction note; checked by the orchestrator). Gap 243 closed. Before: `in_progress` (2026-11-28: fix committed, `00237e4`; the next records pass closes it after the orchestrator check). Before: `todo`.
 - **Serves:** research labs.
 - **Depends on:** CPU, text only.
 - **Source:** P5-42 results (`be13835`), E2: "The pooled-guard check's results table gives 1 of 8 for E-SL; its `summary.json` and this run give 2." The table is in the [pooled-guard check results](../../experiments/2026-11-25-pooled-guard-check/results.md) (`74a21f8`), outside the records files.
@@ -1537,7 +1590,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-20 Scope field on the hallucination-benchmark cards
 - **Gap:** 247 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P13-15.
-- **Status:** `in_progress` (2026-11-28: fix committed, `cb41cef`; the next records pass closes it after the orchestrator check). Before: `todo`.
+- **Status:** `done` (2026-11-28, `cb41cef`: scope key on all 32 `halluc-*` cards, tool `tools/benchmark/add_halluc_scope.py`, a test, no number changed; checked by the orchestrator). Gap 247 closed. Before: `in_progress` (2026-11-28: fix committed, `cb41cef`; the next records pass closes it after the orchestrator check). Before: `todo`.
 - **Serves:** research labs.
 - **Depends on:** P13-15 (done, `5c4c7f6`); CPU, text only.
 - **Source:** Card fixes (`5c4c7f6`): gap 222 added the pool scope line to the 28 CRC / LTT cards, but the `benchmark/results/halluc-*` cards have no scope field.
@@ -2481,7 +2534,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-33 E1 low-data recipe that reads the target signal before more source arms
 - **Gap:** 120 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P15-08 E1a). Follow-up of P15-08.
-- **Status:** `in_progress` (partial, 2026-11-20: val-C2 pass, test C2 and V1 fail; see Result).
+- **Status:** `in_progress` (partial, 2026-11-20: val-C2 pass, test C2 and V1 fail; see Result). **Update 2026-11-28 (R-45): needs an owner decision; P15-54 adds evidence.** P15-54 plan section 9 says that R reading the signal at 12 and 24 sentences per session meets this gap; both pass there (C2 for R on all seeds; `31b9911`). But this done-when is worded for the Willett E1a setup (30 min, rerun of E1a H1-H4). Not closed.
 - **Depends on:** P15-08 E1a (done part; local weights and cache in `C:/Users/zhang/bci-data/derived/p15-08/`); GPU.
 - **Source:** [E1a results](../../experiments/2026-11-19-p15-08-e1-cross-body/results.md): C2 fails (label-deranged E at 30 min 0.836 vs normal 0.810) and the time-shuffled CER equals the normal CER at 30 min for every arm, so with ≤ 100 labelled minutes no arm reads the implant signal with the E1a recipe. Random init is unstable (R-b10-s1 1.839, R-all-s1 0.920). A KT-sEMG arm run with the same recipe would hit the same floor.
 - **Done when:** a pre-registered pilot on the val block only (no test) picks a low-data recipe (for example frozen trunk + stem-only or low-LR fine-tuning, longer schedules, Willett-style synthetic sentences) under which at least one arm passes C2 at 30 min; then E1a's H1-H4 are rerun with that recipe (same splits, 2+ seeds) before the KT-sEMG arm.
@@ -2614,7 +2667,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-49 GPU part of E2 self-teaching on T15
 - **Gap:** 209 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-03.
-- **Status:** `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
+- **Status:** `in_progress`: **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; the run wrapper (gap 212 = P15-52); GPU (local or rented).
 - **Source:** frontier plan (user "go", 2026-11-23), direction 1. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)): T15, then T12 as stage 2; primary P1: FB-F WER change <= -0.02 on 2 / 2 seeds; the bound must hold through every accepted update. It is the open GPU part of P15-03.
@@ -2652,7 +2705,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-54 F3 at small data with per-session input layers
 - **Gap:** 219 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the F3 small-data pre-registration). Follow-up of P15-50, P15-08.
-- **Status:** `in_progress`: **runs** (2026-11-28). The val-only pilot (0.724 GPU h) wrote "go" (S1 blank-bias start: 0 / 10 runs untrained; without it 3 / 10). Main run launched 2026-11-27 22:47. Gate 1 `ea1c834` (`results/selection.json`, val only: R, E, I all LR 1e-3; all cells trained on attempt 0). Stage 2: 65 runs, all trained, no re-seeds. Gate 2 `64be04c` (`results/selection-ext.json`, val only: M LR 1e-3). Extended-arm runs follow (GPU clock 10.14 h at 2026-11-28 08:59). No result yet. The CPU smoke2 rerun is still owed ([P15-65](#p15-65-rerun-the-full-p15-54-cpu-smoke2-test)). Before: **ready, not run** (2026-11-27). Wrapper: amendment 1 `4d31f8e` (fallback budgets {3, 12, 24}, top budget 24; test sessions 2022-06-03 / 06 / 13 / 15 / 22, val 05-23 / 25 / 06-01; output `derived\p15-54`), code `1dac5fc`, session roles `83da5d1`. Data: about 2.2 GB, CC BY 4.0, in `raw\falcon-h2`, `falcon-m1`, `nlb-mc-maze`, `nlb-mc-rtt`. Amendment 2 `cfbd128` + code `0f1562c` (new-head stability, before any GPU run): S1 blank-bias start ln((V-1)(F-1)) on every new CTC head; S2 "trained" = mean train loss over the last 100 steps ≤ the run's own label-prior loss + 1 nat; S3 up to 2 re-seeds (primary), with `secondary_as_is`; S4 a win counts only if all paired runs trained. Opt-in val-only pilot (`launch.py pilot`, about 0.8 GPU h; stop if ≥ 3 of 10 S1 runs do not train). New total about 16 GPU h (caps 9 h core, 20 h total). The full CPU smoke2 run was stopped by low system memory; rerun it before the GPU launch. GPU queue after A1: pilot -> main run (if "go") -> E2.
+- **Status:** `done` (2026-11-28, results `31b9911`, [results](../../experiments/2026-11-25-f3-small-data-falcon/results.md)). Gap 219 closed. Pre-registered outcome **"none (C2 partly invalid)"** (fallback label of amendment 1, 3.18). 138 runs, all trained (S2), 0 re-seeds; 14.052 GPU h main run + 0.724 GPU h pilot; no cap reached. Mean test CER at 24 sentences per session: R 0.325, E 0.338, E0 0.250, I 0.432, M 0.572, P 0.188. E beats R at 3 (and 6), but C2(E, 3) fails on all seeds, so the win is not valid. neg(M) passes (R beats M at 12 and 24) and C2(M, 24) fails on seed 2, so D does not apply. P (same user) beats R at every core budget. reads(R, 12) and reads(R, 24) pass. The label was verified independently. North-star F3 row: the F3 small-data claim is not supported on this data. Follow-ups: gaps 259-263 = [P15-66](#p15-66-f3-outcome-table-coverage-for-every-tested-arm) to [P15-70](#p15-70-more-seeds-for-e-vs-r-at-12-sentences-per-session); gap 256 = P15-65 (smoke2 rerun) stays open. Before: `in_progress`: **runs** (2026-11-28). The val-only pilot (0.724 GPU h) wrote "go" (S1 blank-bias start: 0 / 10 runs untrained; without it 3 / 10). Main run launched 2026-11-27 22:47. Gate 1 `ea1c834` (`results/selection.json`, val only: R, E, I all LR 1e-3; all cells trained on attempt 0). Stage 2: 65 runs, all trained, no re-seeds. Gate 2 `64be04c` (`results/selection-ext.json`, val only: M LR 1e-3). Extended-arm runs follow (GPU clock 10.14 h at 2026-11-28 08:59). No result yet. The CPU smoke2 rerun is still owed ([P15-65](#p15-65-rerun-the-full-p15-54-cpu-smoke2-test)). Before: **ready, not run** (2026-11-27). Wrapper: amendment 1 `4d31f8e` (fallback budgets {3, 12, 24}, top budget 24; test sessions 2022-06-03 / 06 / 13 / 15 / 22, val 05-23 / 25 / 06-01; output `derived\p15-54`), code `1dac5fc`, session roles `83da5d1`. Data: about 2.2 GB, CC BY 4.0, in `raw\falcon-h2`, `falcon-m1`, `nlb-mc-maze`, `nlb-mc-rtt`. Amendment 2 `cfbd128` + code `0f1562c` (new-head stability, before any GPU run): S1 blank-bias start ln((V-1)(F-1)) on every new CTC head; S2 "trained" = mean train loss over the last 100 steps ≤ the run's own label-prior loss + 1 nat; S3 up to 2 re-seeds (primary), with `secondary_as_is`; S4 a win counts only if all paired runs trained. Opt-in val-only pilot (`launch.py pilot`, about 0.8 GPU h; stop if ≥ 3 of 10 S1 runs do not train). New total about 16 GPU h (caps 9 h core, 20 h total). The full CPU smoke2 run was stopped by low system memory; rerun it before the GPU launch. GPU queue after A1: pilot -> main run (if "go") -> E2.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `19ec6c5`; data DANDI 000950, 000941, 000128, 000129 (CC BY 4.0, about 2.2 GB, not downloaded yet); a run wrapper; the local GPU after A1 (P16-07) and E2 (P15-49): about 7 GPU h core, 16-17 GPU h total (caps 9 h core, 20 h total).
 - **Source:** F3 small-data pre-registration (2026-11-24, commit `19ec6c5`, [plan](../../experiments/2026-11-25-f3-small-data-falcon/plan.md)), after the 2026-11-24 literature check. Levin et al. 2026: cross-brain transfer helps below 200 target sentences, but only with trainable input layers. Our `XBody` model has one shared stem and no per-session layer; this is the most likely design flaw behind the minutes-scale failures (P15-36, P15-41, P15-43). Third in the GPU queue (accepted by the user 2026-11-24).
@@ -2676,7 +2729,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-57 Periodic literature check
 - **Gap:** 233 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the user request of 2026-11-24). Follow-up of P15-10.
-- **Status:** `in_progress` (2026-11-24; first cycle done, repeating item).
+- **Status:** `in_progress` (2026-11-24; first cycle done, repeating item). Cycle 2026-11-28: check done (12 items, window about 2026-09 to 2026-11; the north star holds); the user approved the ingest of 3 sources (Brosler et al. 2026, Jayalath & Parker Jones 2026, Wang et al. EMNLP 2026 + a Typing Matters summary; done, 85af4ee, tracker R-46) and seven new items (gaps 264-270).
 - **Serves:** research labs.
 - **Depends on:** one research agent per cycle; the user discusses each ingest list first.
 - **Source:** user request 2026-11-24: check recent papers regularly, verify the claims, and discuss before any ingest. First cycle done 2026-11-24: F1 / F2 and F3 checks, ingest of 18 sources (`7370a03`; the user said "ok" to the plan and the list). Rule: one cycle after every major result, or every 1-2 weeks.
@@ -2745,6 +2798,91 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P15-54 code (`0f1562c`); CPU, after the P15-54 GPU job ends (do not touch the experiment folder while the job runs).
 - **Source:** P15-54 amendment 2 (`cfbd128`, code `0f1562c`, 2026-11-27): the full CPU smoke2 run was stopped by low system memory, and the plan says to rerun it before the GPU launch. The pilot and the main run started on 2026-11-27 without this rerun. The rerun is still owed.
 - **Done when:** the full CPU smoke2 runs to the end on the run code of the main run (`0f1562c`) and its pass or its failing step is recorded in the P15-54 results; if it fails, the results say what this means for the main run.
+
+#### P15-66 F3 outcome-table coverage for every tested arm
+- **Gap:** 259 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
+- **Status:** `todo`. **Update 2026-11-28:** addressed for Plans A and B (`d7b699b`) by enumeration tests (every input maps to exactly one named label). It stays open until the check is the standard for future pre-registrations (done-when unchanged).
+- **Serves:** research labs.
+- **Depends on:** P15-54 (done, `31b9911`); CPU. Applies to the next F3 pre-registration.
+- **Source:** P15-54 results (`31b9911`, [results](../../experiments/2026-11-25-f3-small-data-falcon/results.md)): the label is the fallback "none (C2 partly invalid)". The pre-registered table has no label for neg(M) (label C covers only E and I) and none for "the core arms meet D, an extended arm blocks it". The fallback text names only one of the two causes. This is a coverage gap of the table, not a runner error.
+- **Done when:** every tested arm's negative transfer has a label; D is reported for the core arms and for all arms; a CPU test maps every H / neg / C2 combination to a named label.
+
+#### P15-67 EMG trunk with per-session input layers for the F3 small-data test
+- **Gap:** 260 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
+- **Status:** `todo`. **Update 2026-11-28:** stays open; kept out of Plan B (`d7b699b`).
+- **Serves:** research labs.
+- **Depends on:** P15-54 (done, `31b9911`); a new pre-registration; emg2qwerty data (CC BY-NC-SA 4.0: research track, local weights only); the local GPU.
+- **Source:** P15-54 results (`31b9911`), plan section 13 asymmetry: E and T come from checkpoints pretrained with one shared stem, while I, M and P use per-session input layers. In P15-54 the shared-stem arms (X-R, X-E) were worse than R on every seed. So the E arm may be handicapped by its pretraining design.
+- **Done when:** pre-registered E and E0 vs R at {3, 12, 24} sentences per session with C2 and 3+ seeds, with an EMG trunk pretrained with per-session input layers.
+
+#### P15-68 Same-user pretraining with controls
+- **Gap:** 261 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
+- **Status:** `in_progress`. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Serves:** research labs, BCI companies.
+- **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
+- **Source:** P15-54 results (`31b9911`): P (same user, permuted electrodes, earlier sessions) is the only large gain: mean test CER 0.295 vs 0.704 for R at 12 sentences per session, 0.188 vs 0.325 at 24. P had no C2 runs (not planned), so its gains are descriptive. Started 2026-11-28: another agent writes the plan.
+- **Done when:** pre-registered P runs with C2 at {3, 12, 24}, 3+ seeds, and a time-ordered source / target split.
+
+#### P15-69 S1 blank-bias ablation at full schedules
+- **Gap:** 262 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
+- **Status:** `todo`.
+- **Serves:** research labs.
+- **Depends on:** P15-54 code (`0f1562c`); val sessions only; the local GPU.
+- **Source:** P15-54 results (`31b9911`), pilot and limits: with S1 on, 0 of 10 runs did not train (off: 3 of 10), but S1 runs learned more slowly early (val CER at step 400: 0.906-1.000 vs 0.817-0.895 for the bias-off runs that trained). Whether S1 costs final accuracy on the short schedules is not tested.
+- **Done when:** S1 on / off at 3, 12 and 24 sentences per session with full schedules and 5 seeds, val only, reports the trained rate and the val CER.
+
+#### P15-70 More seeds for E vs R at 12 sentences per session
+- **Gap:** 263 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
+- **Status:** `in_progress`. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Serves:** research labs.
+- **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
+- **Source:** P15-54 results (`31b9911`): at 12 sentences per session E beats R on seeds 0 and 1 by +0.088 and loses on seed 2 (-0.027); C2(E, 12) fails on seed 2 only (2 of 3). With 3 seeds there is no verdict. Started 2026-11-28: another agent writes the plan.
+- **Done when:** a pre-registered rerun with 5+ seeds at 12 sentences per session, with C2, gives a win / no-win verdict.
+
+#### P15-71 Backspaces and corrections as free F1 feedback
+- **Gap:** 267 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-49, P11-13.
+- **Status:** `todo`.
+- **Priority:** medium (user approved 2026-11-28).
+- **Serves:** research labs.
+- **Depends on:** emg2qwerty keylogs (CC BY-NC-SA 4.0, research only); the P11 EMG decoder outputs; CPU.
+- **Source:** Literature check 2026-11-28: Durgam et al. 2026, "Typing Matters" (arXiv 2611.18464, CC BY-NC-ND 4.0: summary only, no code reuse). Typing behaviour (typos, backspaces, corrections) is a signal for the decoder. For F1, a backspace is an implicit reject. User approved 2026-11-28 (priority medium).
+- **Done when:** a CPU study extracts the backspace and correction events from the emg2qwerty keylogs, maps them to the decoded spans and reports how often they mark a real decoder error (precision and recall against the intended text); then a pre-registered E2-style replay uses them as feedback labels; or numbers say why not.
+
+#### P15-72 Corruption rate of LLM correctors on already-correct text
+- **Gap:** 270 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-05, P15-15.
+- **Status:** `todo`.
+- **Priority:** medium (user approved 2026-11-28).
+- **Serves:** research labs, BCI companies.
+- **Depends on:** the hallucination benchmark; CPU.
+- **Source:** Ingest of Wang, Shu & Koike, EMNLP 2026 (85af4ee, [source](../sources/wang-semg-beam-llm.md)): the LLM corrector over the top-10 beams lowers the generic CER 22.56 -> 19.65 %, but it worsened 24.2 % of the generic chunks and over-corrected real typos. A mean CER gain hides this harm. User approved 2026-11-28 (priority medium).
+- **Done when:** the corruption-rate metric is defined and reported for every LLM-corrected entry.
+
+#### P15-73 Text-only head prior on R if Plan B says E-head
+- **Gap:** 271 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-70.
+- **Status:** `todo` (candidate).
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** the Plan B result (P15-70); a new pre-registration; the local GPU. Candidate; priority low.
+- **Source:** Plan B ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), `d7b699b`): if E's gain comes from its copied character head (the "E-head" reading), a text-only head prior on R is the fair control. Candidate gap from the plan agent (orchestrator, 2026-11-28).
+- **Done when:** if Plan B gives the E-head reading, a pre-registered run gives R a text-only head prior and compares it with E at the same budget, with C2; or a note says why it is not needed (Plan B gives another reading).
+
+#### P15-74 Drift study of the same-user gain vs days since the source sessions
+- **Gap:** 272 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-68.
+- **Status:** `todo` (candidate).
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** the Plan A result (P15-68); a new pre-registration; the local GPU. Candidate; priority low.
+- **Source:** Plan A ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), `d7b699b`): if same-user pretraining gives no valid gain (the "P-neg" reading), drift between the source and target days is one possible cause. Candidate gap from the plan agent (orchestrator, 2026-11-28).
+- **Done when:** if Plan A gives the P-neg reading, a pre-registered study reports P's gain over R as a function of the days since the source sessions; or a note says why it is not needed.
+
+#### P15-75 Vary the pretraining seed in Plan A
+- **Gap:** 273 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-68.
+- **Status:** `todo` (candidate).
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** Plan A (P15-68); the local GPU. Candidate; priority low.
+- **Source:** Plan A ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), `d7b699b`): the seeds vary the fine-tuning only; the P pretraining runs once. So the spread of P over pretraining seeds is not measured. Candidate gap from the plan agent (orchestrator, 2026-11-28).
+- **Done when:** P is pretrained with 3+ pretraining seeds and the P vs R result is reported over them, with C2; or a note says why one pretraining seed is enough.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
