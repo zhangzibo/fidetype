@@ -1,5 +1,5 @@
 {
   "note": "Approved GPU jobs, in order. Only jobs with \"approved\": true run. See tools/gpu_queue/README.md.",
-  "guard_pid_files": [],
+  "guard_pid_files": ["C:/Users/zhang/bci-data/derived/p15-49/run.pid"],
   "jobs": []
 }
