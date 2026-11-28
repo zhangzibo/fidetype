@@ -1,0 +1,302 @@
+"""GPU queue runner (tools/gpu_queue, P8-08): fake jobs on CPU (tiny scripts that exit with a given code)."""
+
+from __future__ import annotations
+
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("gpu_queue", ROOT / "tools" / "gpu_queue" / "gpu_queue.py")
+gq = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gq)
+
+PY = sys.executable
+
+FAKE_JOB = r"""
+import sys, time, pathlib
+code, sleep = int(sys.argv[1]), float(sys.argv[2])
+marker = sys.argv[3] if len(sys.argv) > 3 else ""
+time.sleep(sleep)
+if marker:
+    pathlib.Path(marker).write_text("x", encoding="utf-8")
+print("fake job exit", code, flush=True)
+sys.exit(code)
+"""
+
+FAKE_LAUNCHER = r"""
+import subprocess, sys, os
+args = sys.argv[1:]
+flags = 0x08000000 | 0x00000200 if os.name == "nt" else 0
+p = subprocess.Popen([sys.executable, *args], creationflags=flags, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+print(f"2026-01-01T00:00:00 launched all pid {p.pid} breakaway=False", flush=True)
+"""
+
+
+@pytest.fixture
+def env(tmp_path):
+    (tmp_path / "fake_job.py").write_text(FAKE_JOB, encoding="utf-8")
+    (tmp_path / "fake_launcher.py").write_text(FAKE_LAUNCHER, encoding="utf-8")
+    return tmp_path
+
+
+def job(tmp, jid, code=0, sleep=0.0, approved=True, done=True, **kw):
+    marker = str(tmp / f"{jid}.DONE")
+    argv = [PY, str(tmp / "fake_job.py"), str(code), str(sleep)] + ([marker] if done else [])
+    j = {"id": jid, "approved": approved, "command": argv, "cwd": str(tmp), "log": str(tmp / f"{jid}.log")}
+    if done:
+        j["done_marker"] = marker
+    j.update(kw)
+    return j
+
+
+def make(tmp, jobs, repo=None, guard=()):
+    q = tmp / "queue.json"
+    q.write_text(json.dumps({"guard_pid_files": list(guard), "jobs": jobs}), encoding="utf-8")
+    return lambda: gq.Runner(q, tmp / "state", repo or tmp, PY, out=io.StringIO())
+
+
+def wait_end(r: "gq.Runner", timeout=20.0):
+    cur = r.state["current"]
+    assert cur, "no current job"
+    run = Path(cur["run_dir"])
+    t0 = time.time()
+    while not (run / "exit.json").exists():
+        assert time.time() - t0 < timeout, "the job did not end"
+        time.sleep(0.05)
+    while gq.is_alive(cur["supervisor_pid"], cur["supervisor_ident"]) and time.time() - t0 < timeout:
+        time.sleep(0.05)
+
+
+def status(r, jid):
+    return r.status_of(jid)
+
+
+def actions(tmp):
+    p = tmp / "state" / "actions.log"
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
+
+
+def test_exit0_done_then_next_starts(env):
+    new = make(env, [job(env, "a", 0), job(env, "b", 0)])
+    r = new()
+    assert r.tick() == 0 and status(r, "a") == "running"
+    wait_end(r)
+    r = new()
+    r.tick()  # records a as done and starts b
+    assert status(r, "a") == "done" and status(r, "b") == "running"
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "b") == "done" and r.state["current"] is None
+    assert (env / "a.log").read_text(encoding="utf-8").count("fake job exit 0") == 1
+    acts = [a["action"] for a in actions(env)]
+    assert acts == ["started", "ended", "started", "ended"]
+
+
+@pytest.mark.parametrize("code,expect", [(4, "waiting_at_gate"), (2, "refused"), (3, "paused"), (5, "data_stop"),
+                                         (7, "killed")])
+def test_stop_codes_halt_the_queue_and_never_retry(env, code, expect):
+    new = make(env, [job(env, "a", code, done=False), job(env, "b", 0)])
+    r = new()
+    r.tick()
+    wait_end(r)
+    for _ in range(3):  # later ticks never retry a and never start b
+        r = new()
+        r.tick()
+    assert status(r, "a") == expect and r.state["jobs"]["a"]["last_exit"] == code
+    assert r.state["jobs"]["a"]["attempts"] == 1
+    assert status(r, "b") == "pending" and r.state["current"] is None
+    halts = [a for a in actions(env) if a["action"] == "halt"]
+    assert len(halts) == 1  # logged once, not on every tick
+
+
+def test_unknown_code_with_fail_marker_is_failed(env):
+    fm = env / "FAILED"
+    fm.write_text("x", encoding="utf-8")
+    new = make(env, [job(env, "a", 1, done=False, fail_marker=str(fm))])
+    r = new()
+    r.tick()
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "a") == "failed"
+
+
+def test_exit0_without_done_marker_stops(env):
+    j = job(env, "a", 0, done=False)
+    j["done_marker"] = str(env / "never")
+    new = make(env, [j, job(env, "b", 0)])
+    r = new()
+    r.tick()
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "a") == "ended_without_done" and status(r, "b") == "pending"
+
+
+def test_killed_job_is_marked_killed_and_not_restarted(env):
+    new = make(env, [job(env, "a", 0, sleep=30, done=False), job(env, "b", 0)])
+    r = new()
+    r.tick()
+    run = Path(r.state["current"]["run_dir"])
+    t0 = time.time()
+    while "job_pid" not in (gq.read_json(run / "sup.json", {}) or {}):
+        assert time.time() - t0 < 10
+        time.sleep(0.05)
+    pid = gq.read_json(run / "sup.json")["job_pid"]
+    r = new()
+    r.tick()
+    assert status(r, "a") == "running"  # still runs: nothing done
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+    else:
+        os.kill(pid, 9)
+    wait_end(r)
+    for _ in range(2):
+        r = new()
+        r.tick()
+    assert status(r, "a") == "killed" and status(r, "b") == "pending" and r.state["current"] is None
+    assert r.state["jobs"]["a"]["attempts"] == 1
+
+
+def test_supervisor_gone_without_exit_code_is_killed(env):
+    new = make(env, [job(env, "a", 0), job(env, "b", 0)])
+    r = new()
+    run = env / "state" / "runs" / "a-x"
+    run.mkdir(parents=True)
+    r.state["current"] = {"id": "a", "run_dir": str(run), "supervisor_pid": 0, "supervisor_ident": None,
+                          "started": "t"}
+    r.state["jobs"]["a"] = {"status": "running", "attempts": 1}
+    r.save()
+    r = new()
+    r.tick()
+    assert status(r, "a") == "killed" and status(r, "b") == "pending"
+
+
+def test_not_approved_never_runs_and_blocks_later_jobs(env):
+    new = make(env, [job(env, "a", 0, approved=False), job(env, "b", 0)])
+    for _ in range(2):
+        r = new()
+        r.tick()
+    assert status(r, "a") == "pending" and status(r, "b") == "pending" and r.state["current"] is None
+    assert not (env / "a.log").exists() and not (env / "b.log").exists()
+
+
+def test_guard_pid_file_blocks_a_second_gpu_job(env):
+    g = env / "other.pid"
+    g.write_text(str(os.getpid()), encoding="utf-8")  # a live process stands for another GPU run
+    new = make(env, [job(env, "a", 0)], guard=[str(g)])
+    r = new()
+    r.tick()
+    assert status(r, "a") == "pending" and r.state["current"] is None
+    g.write_text("0", encoding="utf-8")
+    r = new()
+    r.tick()
+    assert status(r, "a") == "running"
+    wait_end(r)
+
+
+def test_detached_launcher_exit_code_is_kept(env):
+    j = job(env, "a", 4, sleep=0.5, done=False)
+    j["command"] = [PY, str(env / "fake_launcher.py")] + j["command"][1:]
+    j["mode"] = "detached"
+    new = make(env, [j, job(env, "b", 0)])
+    r = new()
+    r.tick()
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "a") == "waiting_at_gate" and r.state["jobs"]["a"]["last_exit"] == 4
+    assert status(r, "b") == "pending"
+
+
+def test_requeue_after_gate_relaunches_once(env):
+    new = make(env, [job(env, "a", 4, done=False)])
+    r = new()
+    r.tick()
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "a") == "waiting_at_gate"
+    assert r.requeue("a", "gate file committed") == 0
+    assert new().requeue("a", "again") == 2  # pending is not a stop state
+    r = new()
+    r.tick()
+    assert status(r, "a") == "running" and r.state["jobs"]["a"]["attempts"] == 2
+    wait_end(r)
+
+
+def git(repo, *a):
+    subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+
+
+def test_gate_files_must_be_committed_and_pushed(env):
+    repo = env / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    git(repo, "config", "user.email", "test@example.invalid")
+    git(repo, "config", "user.name", "test")
+    (repo / "README").write_text("x", encoding="utf-8")
+    git(repo, "add", "README")
+    git(repo, "commit", "-qm", "init")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    gate = "results/selection.json"
+    new = make(env, [job(env, "a", 0, gate_files=[gate]), job(env, "b", 0)], repo=repo)
+    r = new()
+    r.tick()
+    wait_end(r)
+    (repo / "results").mkdir()
+    (repo / gate).write_text("{}", encoding="utf-8")  # written, not committed
+    r = new()
+    r.tick()
+    assert status(r, "a") == "done" and status(r, "b") == "pending"
+    git(repo, "add", gate)
+    git(repo, "commit", "-qm", "gate")
+    r = new()
+    r.tick()
+    assert status(r, "b") == "pending"  # committed, not on origin/main
+    assert "origin/main" in [a for a in actions(env) if a["action"] == "wait"][-1]["why"]
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    r = new()
+    r.tick()
+    assert status(r, "b") == "running"
+    wait_end(r)
+
+
+def test_dry_run_and_status_change_nothing(env):
+    new = make(env, [job(env, "a", 0)])
+    r = new()
+    assert r.tick(dry_run=True) == 0
+    assert "would start a" in r.out.getvalue()
+    assert r.status(as_json=True) == 0
+    assert not (env / "state" / "state.json").exists() and not (env / "a.log").exists()
+
+
+def test_lock_blocks_a_second_tick(env):
+    new = make(env, [job(env, "a", 0)])
+    (env / "state").mkdir()
+    (env / "state" / "tick.lock").write_text("1", encoding="utf-8")
+    r = new()
+    assert r.tick() == 1 and r.state["current"] is None
+
+
+def test_validate_rejects_bad_queues():
+    assert gq.validate_queue({"jobs": []}) == []
+    errs = gq.validate_queue({"jobs": [{"id": "a", "approved": "yes", "command": "python x.py", "log": "l"},
+                                       {"id": "a", "approved": True, "command": ["x"], "log": "l", "bad": 1}]})
+    text = "\n".join(errs)
+    assert "approved" in text and "command" in text and "duplicate" in text and "unknown keys" in text
+
+
+def test_repo_queue_file_is_valid():
+    q = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encoding="utf-8"))
+    assert gq.validate_queue(q) == []
