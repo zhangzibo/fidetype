@@ -3758,7 +3758,7 @@
     "track": "b2t25-t15",
     "decoder": "M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
     "target": null,
-    "policy": "drop-in guard (P14-03 recipe)",
+    "policy": "drop-in guard (standard recipe)",
     "cer": 0.06704260651629072,
     "wer": 0.1126331811263318,
     "ewpm": 12.834725635147173,
@@ -3780,7 +3780,7 @@
     "n_trials": 103,
     "ci_unit": "group",
     "notes": [
-     "Drop-in guard (P14-03 recipe, as P14-05) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
+     "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "b2t25-t15__m4-13__guard.json",
@@ -4341,7 +4341,7 @@
     "track": "b2t25-t15",
     "decoder": "M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
     "target": null,
-    "policy": "drop-in guard (P14-03 recipe)",
+    "policy": "drop-in guard (standard recipe)",
     "cer": 0.20363408521303258,
     "wer": 0.2998477929984779,
     "ewpm": 7.329787309339323,
@@ -4363,7 +4363,7 @@
     "n_trials": 103,
     "ci_unit": "group",
     "notes": [
-     "Drop-in guard (P14-03 recipe, as P14-05) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
+     "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "b2t25-t15__m4-12__guard.json",
@@ -4464,7 +4464,7 @@
     "track": "b2t24-t12",
     "decoder": "t12-v2 GRU + word LM (ours) (cross-session (one participant; test sessions are also train sessions))",
     "target": null,
-    "policy": "drop-in guard (P14-03 recipe)",
+    "policy": "drop-in guard (standard recipe)",
     "cer": 0.3042671614100185,
     "wer": 0.42929843693202474,
     "ewpm": 6.361786588540457,
@@ -4486,7 +4486,7 @@
     "n_trials": 880,
     "ci_unit": "group",
     "notes": [
-     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same guard as P14-03 but calibrated on the track cal split, not on test-partition trials.",
+     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials.",
      "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "b2t24-t12__t12v2__guard.json",
@@ -4604,7 +4604,7 @@
     "n_trials": 880,
     "ci_unit": "group",
     "notes": [
-     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same guard as P14-03 but calibrated on the track cal split, not on test-partition trials."
+     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials."
     ],
     "file": "b2t24-t12__t12v2__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6833,9 +6833,9 @@
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate/intended-text guard, sentence commits, learned score (P11-12 arm SL)",
     "track": "emg2qwerty",
-    "decoder": "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
+    "decoder": "fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, learned score (P11-12 arm SL)",
+    "policy": "intended-text guard, sentence commits, learned score (arm SL)",
     "cer": 0.276954094292804,
     "wer": 0.42487462387161484,
     "ewpm": 5.280966041012486,
@@ -6857,7 +6857,7 @@
     "n_trials": 1221,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). P11-12 decisions, scored by P11-13.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). Decisions of the no-signal gate run, scored on the intended text.",
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
@@ -6997,9 +6997,9 @@
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate/intended-text guard, sentence commits, p_top1 (adopted sentence guard) (P11-12 arm S)",
     "track": "emg2qwerty",
-    "decoder": "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
+    "decoder": "fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, p_top1 (adopted sentence guard) (P11-12 arm S)",
+    "policy": "intended-text guard, sentence commits, p_top1 (adopted sentence guard) (arm S)",
     "cer": 0.276954094292804,
     "wer": 0.42487462387161484,
     "ewpm": 5.276566746978384,
@@ -7021,7 +7021,7 @@
     "n_trials": 1221,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). P11-12 decisions, scored by P11-13.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). Decisions of the no-signal gate run, scored on the intended text.",
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
@@ -7161,9 +7161,9 @@
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-07 in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + P11-11 OOV gate + P11-12 no-signal gate/intended-text guard, sentence commits, learned confidence L (P11-14 arm L-FL)",
     "track": "emg2qwerty",
-    "decoder": "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-07 in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + P11-11 OOV gate + P11-12 no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
+    "decoder": "fidetype causal ring-TCN CTC (personalised) + in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + OOV gate + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, learned confidence L (P11-14 arm L-FL)",
+    "policy": "intended-text guard, sentence commits, learned confidence L (arm L-FL)",
     "cer": 0.18343672456575683,
     "wer": 0.33099297893681046,
     "ewpm": 3.7783180797169216,
@@ -7185,7 +7185,7 @@
     "n_trials": 1221,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). P11-14 decisions (primary arm, selected on calibration tuning items only).",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Target intended_text (intended-text/1): the guard commits the intended text, so truth and outputs are compared after Backspace is applied. Offline decisions on full prompt windows (no latency claim). Decisions of the learned-confidence run (primary arm, selected on calibration tuning items only).",
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
@@ -7325,7 +7325,7 @@
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer/drop-in guard (built-in CTC beam, no LM, key-code space)",
     "track": "emg2qwerty",
-    "decoder": "fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY]",
+    "decoder": "fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY]",
     "target": "raw_keys",
     "policy": "drop-in guard (built-in CTC beam, no LM, key-code space)",
     "cer": 0.1794281220156171,
@@ -7349,7 +7349,7 @@
     "n_trials": 1221,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Track-conformant: the decoder sees only the EMG (no key times). Causal, no lookahead; the decision waits 0.20 s after the prompt end. P11-09.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Track-conformant: the decoder sees only the EMG (no key times). Causal, no lookahead; the decision waits 0.20 s after the prompt end.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
@@ -7473,7 +7473,7 @@
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer/always commit top-1",
     "track": "emg2qwerty",
-    "decoder": "fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY]",
+    "decoder": "fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY]",
     "target": "raw_keys",
     "policy": "always commit top-1",
     "cer": 0.1794281220156171,
@@ -7497,7 +7497,7 @@
     "n_trials": 1221,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Track-conformant: the decoder sees only the EMG (no key times). Causal, no lookahead; the decision waits 0.20 s after the prompt end. P11-09.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Track-conformant: the decoder sees only the EMG (no key times). Causal, no lookahead; the decision waits 0.20 s after the prompt end.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0)."
@@ -7644,7 +7644,7 @@
     "n_trials": 15867,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (P11-01 is). Reference only.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
@@ -7759,7 +7759,7 @@
     "n_trials": 15867,
     "ci_unit": "group",
     "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (P11-01 is). Reference only.",
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial."
     ],

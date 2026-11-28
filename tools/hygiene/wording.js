@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Public-wording check for the user-facing Markdown pages and tutorial scripts.
+// Public-wording check for the user-facing Markdown pages, tutorial scripts and generated leaderboard pages.
 //
 //   node tools/hygiene/wording.js            report every internal id found in the public pages
 //   node tools/hygiene/wording.js --ci       the same, but exit 1 if there is a finding (CI job "hygiene")
@@ -11,7 +11,8 @@
 // Forbidden: roadmap task codes (P5-37), gap numbers ("gap 98"), calibration-run ids (tcfg-...),
 // and "user decision" text. Not checked: design records, maintainer pages, docs/archive/ and
 // CHANGELOG.md (they are records by nature). Text inside links is checked; link targets are not
-// (a "Details:" link may point to a record whose file name has a code). No dependencies.
+// (a "Details:" link may point to a record whose file name has a code). The generated leaderboard
+// pages in benchmark/site are checked too (see boardPages). No dependencies.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -41,7 +42,20 @@ function defaultFiles() {
     .filter((f) => !EXEMPT.has(f));
   const tut = fs.readdirSync(path.join(ROOT, 'tutorials'))
     .filter((f) => /^\d\d_.*\.py$/.test(f)).map((f) => 'tutorials/' + f);
-  return [...EXTRA, ...docs, ...tut].filter((f) => fs.existsSync(path.join(ROOT, f)));
+  return [...EXTRA, ...docs, ...tut, ...boardPages()].filter((f) => fs.existsSync(path.join(ROOT, f)));
+}
+
+// The generated leaderboard pages. The site publishes them (benchmark/leaderboard.html, benchmark/tracks/,
+// benchmark/leaderboard.md), and their text comes from score cards and commit subjects, which may hold ids.
+// The generator removes the ids (src/fidetype/benchmark/leaderboard.py, public_text); this check keeps it so.
+// Title tooltips are checked too. The JSON files are data, not pages: they are not checked.
+function boardPages() {
+  const site = 'benchmark/site';
+  const dir = path.join(ROOT, site, 'tracks');
+  const tracks = fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort().map((f) => `${site}/tracks/${f}`)
+    : [];
+  return [`${site}/leaderboard.md`, `${site}/index.html`, ...tracks];
 }
 
 // Remove markdown link targets "](...)" so that file names of linked records do not count.
@@ -51,7 +65,7 @@ function stripTargets(line) {
 
 function check(rel) {
   const out = [];
-  const lines = fs.readFileSync(path.join(ROOT, rel), 'utf8').split(/\r?\n/);
+  const lines = fs.readFileSync(path.resolve(ROOT, rel), 'utf8').split(/\r?\n/);
   lines.forEach((raw, i) => {
     const line = stripTargets(raw);
     for (const [re, why] of RULES) {

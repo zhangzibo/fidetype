@@ -98,6 +98,56 @@ POOL_SCOPE_NOTE = ("Pool scope: the Guarantee column is a bound on the wrong-com
                    "points to a recorded safety finding; the track page gives the details and the numbers.")
 
 
+# ---------------------------------------------------------------------------------------------
+# Public wording: the pages are public, so they show no internal project ids (roadmap task codes such as
+# "P14-05", gap numbers, calibration-run ids "tcfg-..."; rules: tools/hygiene/wording.js). Score cards and
+# commit subjects may hold such ids; the pages show the text without them. The JSON outputs keep ids in the
+# fields that are identifiers (entry_id, file, rerun, history.json); the display fields are scrubbed.
+
+_REF = r"(?:\bP\d{1,2}-\d+[a-z]?\b|\bgaps? \d+(?:(?:, | and )\d+)*\b)"
+_REFS = rf"{_REF}(?:\s*(?:,|;|\+|/|and|=)\s*{_REF})*"
+#: Card phrases whose plain wording needs more than dropping the id (applied before the generic rules).
+_PHRASES = (
+    ("(P14-03 recipe, as P14-05)", "(standard recipe)"),
+    ("(P14-03 recipe)", "(standard recipe)"),
+    ("the same guard as P14-03", "the same drop-in guard recipe"),
+    ("(P11-01 is)", "(the causal ring-TCN entries are)"),
+    ("P11-12 decisions, scored by P11-13.", "Decisions of the no-signal gate run, scored on the intended text."),
+    ("P11-14 decisions (", "Decisions of the learned-confidence run ("),
+    ("pre-P5-23", "older"),
+)
+#: Clauses of commit subjects that are only project records ("P13-06 done", "gap 78 closed", "new gaps 82, 83").
+_RECORD_CLAUSE = re.compile(rf"(?:{_REFS})\s+(?:done|closed)\b|\bnew gaps?\b|\bgaps? \d+ closed\b")
+
+
+def public_text(s: Any) -> Any:
+    """``s`` without internal project ids (strings only; other values come back unchanged)."""
+    if not isinstance(s, str) or not s:
+        return s
+    for a, b in _PHRASES:
+        s = s.replace(a, b)
+    s = re.sub(rf"\s*\(\s*{_REFS}\s*\)", "", s)  # "(P13-11)", "(gap 79, P13-07)"
+    s = re.sub(rf"(?<=\.)\s+{_REFS}\.", "", s)  # a sentence that is only an id: "... end. P11-09."
+    s = re.sub(rf"{_REFS}\s+(?=[A-Za-z(])", "", s)  # an id before a word: "P11-01 causal" -> "causal"
+    s = re.sub(rf"\s*\b(?:as|by|see)?\s*{_REFS}", "", s)  # what is left: "scored by P11-13"
+    s = re.sub(r"\btcfg-[0-9a-f]{6,}", "(config id in the card)", s)
+    return s
+
+
+def public_subject(s: Any) -> str:
+    """A commit subject for the history tooltips: no ids, no record-keeping clauses ("" if nothing is left)."""
+    s = str(s or "")
+    s = re.sub(rf"\s*\(\s*{_REFS}\s*\)", "", s)
+    s = re.sub(rf"^(?:{_REFS})(?:\s+[a-z]+)?:\s*", "", s)  # "P14-05: ...", "P11-09 cards: ...", "P6-01 done: ..."
+    keep = [public_text(c).strip() for c in s.split("; ") if not _RECORD_CLAUSE.search(c)]
+    return "; ".join(c for c in keep if c and not re.fullmatch(r"[A-Za-z]+:", c))
+
+
+def public_page(text: str) -> str:
+    """A whole Markdown or HTML page without internal ids (the last step of every page)."""
+    return "\n".join(public_text(line) for line in text.split("\n"))
+
+
 def load_results(folder: str | PathLike[str] | list) -> list[dict[str, Any]]:
     if isinstance(folder, (list, tuple)):
         return [d for f in folder for d in load_results(f)]
@@ -342,17 +392,19 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         name += f" [target: {tgt}]"
     sw2, sw1 = safe_wpm_blocks(d)
     return {
-        "entry_id": d.get("entry_id"), "track": d.get("track"), "decoder": name, "target": tgt,
-        "policy": d.get("policy", {}).get("name", ""),
+        "entry_id": d.get("entry_id"), "track": d.get("track"), "decoder": public_text(name), "target": tgt,
+        "policy": public_text(d.get("policy", {}).get("name", "")),
         "cer": _v(m, "cer"), "wer": _v(m, "wer"), "ewpm": ew, "ewpm_ci": ci, "gaze_ewpm": _v(m, "gaze_ewpm"),
         "wrong_commit_rate": _v(m, "wrong_commit_rate"), "error_among_commits": _v(m, "error_among_commits"),
         "commit_rate": _v(m, "commit_rate"),
-        "controls_passed": (d.get("controls") or {}).get("passed"), "controls": controls_text(d.get("controls") or {}),
-        "guarantee": guarantee_text(d.get("guarantee") or {}) + "".join(f" [{m}]" for m in safety_marks(d)),
+        "controls_passed": (d.get("controls") or {}).get("passed"),
+        "controls": public_text(controls_text(d.get("controls") or {})),
+        "guarantee": public_text(guarantee_text(d.get("guarantee") or {}) + "".join(f" [{m}]" for m in safety_marks(d))),
         "safety_findings": list(d.get("safety_findings") or []),
         "conformance": (d.get("conformance") or {}).get("level", "unknown"),
         "weights_licence": dec.get("weights_licence", "?"), "scored_from": d.get("scored_from", "?"),
-        "n_trials": d.get("n_trials"), "ci_unit": (d.get("ci") or {}).get("unit"), "notes": d.get("notes", []),
+        "n_trials": d.get("n_trials"), "ci_unit": (d.get("ci") or {}).get("unit"),
+        "notes": [public_text(n) for n in d.get("notes", [])],
         "file": d.get("_file"), "ewpm_s": ew_s,
         # Headline: safe-wpm/0.2 (adopted 2026-11-22). Second column: safe-wpm/0.1 (values and labels kept).
         "safe_wpm_definition": (sw2 or {}).get("definition"),
@@ -425,23 +477,23 @@ def _track_title(slug: str) -> str:
 def markdown(by: dict[str, list[dict[str, Any]]]) -> str:
     L = [f"# Fidetype open benchmark v{BENCHMARK_VERSION}: leaderboard", "",
          "Generated by `python -m fidetype.benchmark leaderboard`. Do not edit by hand.", "",
-         "Tracks v0.1 (three tracks) and tracks v0.2 (seven tracks, P6-01). v0.2 entries are scored by "
-         "`python -m fidetype.benchmark score <track> <submission>` (P6-02, "
-         "[docs/benchmark-submission.md](../../docs/benchmark-submission.md)). `[RESEARCH ONLY]` marks entries on "
+         "Tracks v0.1 (three tracks) and tracks v0.2 (seven tracks). v0.2 entries are scored by "
+         "`python -m fidetype.benchmark score <track> <submission>` "
+         "([docs/benchmark-submission.md](../../docs/benchmark-submission.md)). `[RESEARCH ONLY]` marks entries on "
          "non-commercial data; `[partial]` marks entries that cover only part of the scored units. "
          "`[TRAIN/TEST OVERLAP]` marks entries whose declared training data hold scored units, and "
-         "`[overlap not checked]` marks entries without a `training_data` declaration (P6-10). Entries scored "
-         "before P6-10 have no overlap check and no mark.", "",
-         "Safe WPM @ alpha (P14-05): committed, exactly right words per minute, with a time penalty per wrong "
+         "`[overlap not checked]` marks entries without a `training_data` declaration. Entries scored "
+         "before the overlap check was added have no overlap check and no mark.", "",
+         "Safe WPM @ alpha: committed, exactly right words per minute, with a time penalty per wrong "
          "commit, only under a certified CRC / LTT bound. `! ABOVE alpha` marks a measured test wrong-commit rate "
          "above the stated alpha. Definition: [docs/safe-wpm.md](../../docs/safe-wpm.md).", "",
          SAFE_WPM_NOTE + " Definition and history: [docs/safe-wpm.md](../../docs/safe-wpm.md) section 6a, "
          "[docs/safe-wpm-v0.2-proposal.md](../../docs/safe-wpm-v0.2-proposal.md).", "",
-         "Rerun (P13-06): the rerun level of each entry (`rescore`, `replay`, `full` or `no`). Below each table, "
+         "Rerun: the rerun level of each entry (`rescore`, `replay`, `full` or `no`). Below each table, "
          "the exact rerun recipe of every entry: dataset version, split digest, adapter hash, scorer version and "
          "commands, with `<placeholders>` for local paths ([docs/hub-design.md](../../docs/hub-design.md) "
          "section 5).", "",
-         "Track pages (P13-09): each track has its own page, `tracks/<track>.html`, with a stable link per entry "
+         "Track pages: each track has its own page, `tracks/<track>.html`, with a stable link per entry "
          "and the entry history from git.", "",
          POOL_SCOPE_NOTE + " Details: [docs/trust-guarantee.md](../../docs/trust-guarantee.md#4-what-is-not-guaranteed) "
          "section 4.", ""]
@@ -497,7 +549,7 @@ def _recipe_facts(rc: dict[str, Any]) -> str:
     elif dec.get("weights_sha256_reason"):
         parts.append("weights: " + str(dec["weights_sha256_reason"]).split(":")[0].split(";")[0])
     if pol.get("config_id"):
-        parts.append(f"policy config {pol['config_id']}")
+        parts.append("policy config id: in the card (rerun.policy.config_id)")
     elif pol.get("config_id_reason"):
         parts.append("policy config: " + str(pol["config_id_reason"]).split(":")[0].split(";")[0])
     if rc.get("code_ref"):
@@ -558,7 +610,7 @@ def page(by: dict[str, list[dict[str, Any]]]) -> str:
              "reference (gaze typing). Wrong-commit is marginal (wrong commits / all trials); error among commits "
              "is wrong commits / commits. CIs are cluster bootstraps at the track unit. No data and no weights "
              "are shipped: every dataset is download-only.</p>",
-             "<p>Safe WPM @ alpha (P14-05): words per minute of committed text that is exactly right, with a time "
+             "<p>Safe WPM @ alpha: words per minute of committed text that is exactly right, with a time "
              "penalty for each wrong commit, shown only when the policy has a certified CRC / LTT bound on the "
              "wrong-commit rate. Offered or withheld text counts 0 words. <b>ABOVE alpha</b> marks an entry whose "
              "measured test rate is higher than its stated alpha. Definition: <code>docs/safe-wpm.md</code>.</p>",
@@ -569,13 +621,13 @@ def page(by: dict[str, list[dict[str, Any]]]) -> str:
              "(<code>docs/benchmark-submission.md</code>). <b>[RESEARCH ONLY]</b> marks entries on non-commercial "
              "data; <b>[partial]</b> marks entries that cover only part of the scored units. "
              "<b>[TRAIN/TEST OVERLAP]</b> marks entries whose declared training data hold scored units, and "
-             "<b>[overlap not checked]</b> marks entries without a <code>training_data</code> declaration (P6-10). "
-             "Entries scored before P6-10 have no overlap check and no mark.</p>",
-             "<p>Rerun (P13-06): the rerun level of each entry (<code>rescore</code>, <code>replay</code>, "
+             "<b>[overlap not checked]</b> marks entries without a <code>training_data</code> declaration. "
+             "Entries scored before the overlap check was added have no overlap check and no mark.</p>",
+             "<p>Rerun: the rerun level of each entry (<code>rescore</code>, <code>replay</code>, "
              "<code>full</code> or <code>no</code>). Each track lists the exact rerun recipe of every entry: "
              "dataset version, split digest, adapter hash, scorer version and commands. Local paths are "
              "<code>&lt;placeholders&gt;</code>. Design: <code>docs/hub-design.md</code> section 5.</p>",
-             "<p>Track pages (P13-09): each track heading links to its own page, <code>tracks/&lt;track&gt;.html</code>, "
+             "<p>Track pages: each track heading links to its own page, <code>tracks/&lt;track&gt;.html</code>, "
              "with a stable link per entry (<code>#e-&lt;card file name&gt;</code>) and the entry history from git: "
              "when each entry was added or changed, with its split, scorer and metric versions and rerun level.</p>",
              f"<p><b>{html.escape(POOL_SCOPE_NOTE)}</b> Details: <code>docs/trust-guarantee.md</code> section 4.</p>",
@@ -720,14 +772,15 @@ def _history_rows(events: list[dict[str, Any]], names: dict[str, str], show_entr
         if v.get("anchor"):
             entry = f'<a href="#{v["anchor"]}">{html.escape(names.get(v["file"], v["file"]))}</a>'
         else:
-            entry = f"{html.escape(str(v.get('entry_id') or v.get('file')))} <b class=\"bad\">(removed)</b>"
+            entry = f"{html.escape(public_text(str(v.get('entry_id') or v.get('file'))))} <b class=\"bad\">(removed)</b>"
         tds = [f'<td class="num">{html.escape(date)}</td>', f"<td>{commit}</td>"]
         if show_entry:
             tds.append(f"<td>{entry}</td>")
         tds += [_td(_change_text(v)), _td(f"{v['split_version']} {str(v.get('split_digest') or '')[:8]}".strip()),
                 _td(str(v["scorer_version"])), _td(_metric_versions(v)), _td(v["rerun_level"]),
                 _td(fmt(v.get("ewpm"), 2), "num"), _td(_sw_short(v), "num")]
-        title = f' title="{html.escape(v["subject"])}"' if v.get("subject") else ""
+        subj = public_subject(v.get("subject"))
+        title = f' title="{html.escape(subj)}"' if subj else ""
         out.append(f"<tr{title}>" + "".join(tds) + "</tr>")
     return "\n".join(out)
 
@@ -799,8 +852,11 @@ def track_page_html(slug: str, rows: list[dict[str, Any]], history: dict[str, An
         parts.append(f'<section class="entry" id="{r["anchor"]}"><h3>{html.escape(r["decoder"])} / '
                      f'{html.escape(r["policy"])} <a class="self" href="#{r["anchor"]}" aria-label="Link to this entry">#</a>'
                      "</h3>")
-        facts = [f"Card <code>{html.escape(str(r['file']))}</code>", f"entry id <code>{html.escape(str(r['entry_id']))}</code>",
-                 f"scored from {html.escape(str(r['scored_from']))}", f"rerun level <b>{html.escape(r['rerun_level'])}</b>"]
+        eid = str(r["entry_id"])
+        facts = [f"Card <code>{html.escape(str(r['file']))}</code>"]
+        if public_text(eid) == eid:  # an entry id that holds an internal id is not shown; the card file names it
+            facts.append(f"entry id <code>{html.escape(eid)}</code>")
+        facts += [f"scored from {html.escape(str(r['scored_from']))}", f"rerun level <b>{html.escape(r['rerun_level'])}</b>"]
         if added:
             facts.append(f"added {html.escape(added['date'] or 'with this page')}"
                          + (f" (<code>{added['commit']}</code>)" if added.get("commit") else ""))
@@ -844,10 +900,10 @@ def render(results_dir: str | PathLike[str] | list, history: dict[str, Any]) -> 
                                    "research_only": bool((track_info(k) or {}).get("research_only"))} for k in by},
                "tracks": {k: [{kk: vv for kk, vv in r.items() if kk != "ewpm_s"} for r in v] for k, v in by.items()}}
     files = {"leaderboard.json": json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
-             "leaderboard.md": markdown(by), "index.html": page(by),
+             "leaderboard.md": public_page(markdown(by)), "index.html": public_page(page(by)),
              "history.json": json.dumps(history, indent=1, ensure_ascii=False) + "\n"}
     for k, v in by.items():
-        files[track_page(k)] = track_page_html(k, v, history)
+        files[track_page(k)] = public_page(track_page_html(k, v, history))
     return files
 
 
