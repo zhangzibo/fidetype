@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidetype live training viewer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Live training viewer</h1>
+    <p class="sub">Fidetype. This page reads the training logs on this computer and updates every 10 seconds.</p>
+  </div>
+  <div class="controls">
+    <label for="job">Job</label>
+    <select id="job" aria-label="Choose a job"></select>
+    <button id="theme" type="button" aria-label="Change light or dark theme">Theme</button>
+  </div>
+</header>
+
+<div class="privacy" role="note">
+  <strong>Local only.</strong> Do not share screenshots of activations or sentences. They come from participant recordings.
+</div>
+
+<main>
+  <section class="card" id="now">
+    <div class="card-head">
+      <h2>Where the job is now</h2>
+      <span id="status" class="pill">loading</span>
+    </div>
+    <ol id="stages" class="stages"></ol>
+    <p id="stage-desc" class="muted"></p>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="prog-label">Progress</span><span id="prog-num"></span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><div id="bar-fill"></div></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <p id="notes" class="muted small"></p>
+  </section>
+
+  <section class="card" id="train-card">
+    <div class="card-head"><h2>Training loss</h2><span class="muted small" id="loss-note">Lower is better. Mean CTC loss of the last 100 steps.</span></div>
+    <div id="chart-loss" class="chart tall"></div>
+    <div class="grid2">
+      <div>
+        <h3>Validation error</h3>
+        <p class="muted small" id="val-note">Phoneme error rate (PER) on the held-out validation sentences. Lower is better.</p>
+        <div id="chart-val" class="chart"></div>
+      </div>
+      <div>
+        <h3>Seconds per training step</h3>
+        <p class="muted small">How fast the GPU trains. Higher means slower.</p>
+        <div id="chart-sps" class="chart"></div>
+      </div>
+    </div>
+    <div>
+      <h3>Learning rate</h3>
+      <p class="muted small">The size of each weight update. It follows a warm-up, then a cosine decay.</p>
+      <div id="chart-lr" class="chart short"></div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="runs-card">
+    <div class="card-head"><h2>Runs of this job</h2><span class="muted small" id="runs-note"></span></div>
+    <h3 id="cur-run-title">Current run</h3>
+    <div id="chart-run" class="chart"></div>
+    <h3>Finished runs</h3>
+    <p class="muted small">CER = character error rate (lower is better). "Trained" = the final loss is clearly below the loss of a model that only guesses label frequencies.</p>
+    <div class="table-wrap"><table id="runs"><thead><tr>
+      <th data-k="run">Run</th><th data-k="stage">Stage</th><th data-k="lr" class="num">LR</th><th data-k="steps_total" class="num">Steps</th>
+      <th data-k="final_loss" class="num">Final loss</th><th data-k="trained">Trained</th>
+      <th data-k="val_cer" class="num">Val CER</th><th data-k="test_cer" class="num">Test CER</th><th data-k="t_end">Finished</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card" id="model-card">
+    <div class="card-head"><h2>Model layers</h2><span class="muted small" id="model-note"></span></div>
+    <p class="muted small">Built from the newest checkpoint that is safe to read. The data flows from top to bottom. Select a layer to see its activations.</p>
+    <div id="layers" class="layers"></div>
+  </section>
+
+  <section class="card" id="act-card">
+    <div class="card-head"><h2>Activations</h2><span class="muted small" id="act-note"></span></div>
+    <p class="muted small">One validation sentence goes through a copy of the model on the CPU. Each heat map shows one layer: time from left to right, units from top to bottom. The worker takes a new snapshot when a new checkpoint exists (at most every 15 min).</p>
+    <div class="stepper">
+      <button id="snap-prev" type="button" aria-label="Previous snapshot">&larr;</button>
+      <input id="snap-range" type="range" min="0" max="0" value="0" aria-label="Snapshot">
+      <button id="snap-next" type="button" aria-label="Next snapshot">&rarr;</button>
+      <button id="snap-play" type="button">Play</button>
+      <span id="snap-label" class="muted small"></span>
+    </div>
+    <div id="decoded" class="decoded"></div>
+    <div id="heatmaps" class="heatmaps"></div>
+    <h3>How the layers change over training</h3>
+    <p class="muted small">Mean absolute activation of each layer, one point per snapshot. Saturation = share of values above 0.95 in size (the unit is at its limit).</p>
+    <div class="table-wrap"><table id="trend"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Recent log lines</h2></div>
+    <h3>Job log</h3>
+    <pre id="log" class="log"></pre>
+    <h3 id="tlog-title">Trainer log</h3>
+    <pre id="tlog" class="log"></pre>
+  </section>
+
+  <footer class="muted small" id="footer"></footer>
+</main>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
