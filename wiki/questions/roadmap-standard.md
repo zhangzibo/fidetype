@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -883,6 +883,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P5-41 (done, `5ed098e`); the user's choice (a new optional dependency); CPU.
 - **Source:** P5-41 results ([results](../../experiments/2026-11-24-p5-41-fast-builtin-direction-gate/results.md)): a further large speed-up needs a compiled loop.
 - **Done when:** the user decides. If yes: a numba loop (optional extra) gives bit-identical decisions on the P5-38 sets (332 / 332 and 746 / 746) with a measured speed-up. If no: the decision is recorded.
+- **Decision (user, 2026-11-27):** "no for now". This is not a final "no", so the item stays open (`todo`).
 
 #### P5-44 Split the user-check fail verdict and add a within-user association test
 - **Gap:** 241 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P5-42.
@@ -899,6 +900,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P5-42 (done, `be13835`); CPU.
 - **Source:** P5-42 results (`be13835`), E2: `user_bound="each"` removes the per-user exceedance, but leaves 2-8 commits instead of 167-285 (it costs about 97 % of the commits on emg2qwerty). About 57 LTT items per user (459 / 8); `"all"` needs 86 per user and is refused.
 - **Done when:** a method (for example per-user offsets on a pooled score, or shrinkage of per-user rates toward the pool) keeps each user at or below alpha in synthetic tests and keeps clearly more commits than `"each"` on emg2qwerty; or numbers say why not.
+
+#### P5-46 Lower temperature search bound for cosine-similarity logits
+- **Gap:** 252 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
+- **Status:** `todo`.
+- **Serves:** research labs, BCI companies.
+- **Depends on:** A1 (done, `d58ccb1`); CPU.
+- **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 1 and follow-up 2): `TemperatureScaler` searches T in [0.05, 20]. The fitted T is 0.0500 (at the bound) on both subjects. An unconstrained search on the val units gives T = 0.031 and 0.033, with a lower val NLL (3.56 vs 3.76; 3.69 vs 3.85). Post-hoc note 2: the bound did not cause outcome B. This is a library issue, not an A1 rule change.
+- **Done when:** `fidetype.trust.calibration` allows a lower bound (or fits a scale on the logits); a test covers a case with the optimum below 0.05; the docs state the change; no existing card number changes without a new card version.
 
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
@@ -1078,11 +1087,19 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-08 GPU queue runner
 - **Gap:** 250 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P8-07.
-- **Status:** `todo`.
+- **Status:** `in_progress` (started 2026-11-28: an agent builds the queue runner; first code `308ac8c`: `tools/gpu_queue`, 19 CPU tests with fake jobs, empty queue file). Before: `todo`.
 - **Serves:** the project (orchestration).
 - **Depends on:** the user decision of 2026-11-27 (recurring check); CPU.
 - **Source:** Orchestration: the GPU was idle for about 49 h (2026-11-25 16:00 to 2026-11-27 17:00), because no automatic next step existed. On 2026-11-27 the user approved a recurring check (about every 30 min) that handles gates and starts the next approved GPU job.
 - **Done when:** a queue file lists the approved GPU jobs in order; a runner (called by the recurring check or a scheduled task) starts the next job only after the one before it wrote `DONE` and its gate files are committed; it never starts a job that is not approved; it logs each action; a test covers it. Or a recorded decision keeps the manual recurring check.
+
+#### P8-09 No internal codes on the public leaderboard pages
+- **Gap:** 255 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P8-05, R-31.
+- **Status:** `in_progress`. Started 2026-11-28 (fix in progress).
+- **Serves:** outside readers (public wording).
+- **Depends on:** CPU, text only.
+- **Source:** Website redesign check (2026-11-28, after `7860216`): the public leaderboard page (`benchmark/site/`) still shows the internal code "P14-05". Rule: public surfaces (README, docs, site, leaderboard) carry no internal codes (roadmap ids, gap numbers, tcfg ids). Started 2026-11-28: another agent fixes the file (fix in progress).
+- **Done when:** the public leaderboard and track pages show no internal code; the generator writes none; a check of the built site finds none; the fix is committed.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -1512,7 +1529,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-19 E-SL R3 count in the pooled-guard check table
 - **Gap:** 243 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of R-38 (pooled-guard check).
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-11-28: fix committed, `00237e4`; the next records pass closes it after the orchestrator check). Before: `todo`.
 - **Serves:** research labs.
 - **Depends on:** CPU, text only.
 - **Source:** P5-42 results (`be13835`), E2: "The pooled-guard check's results table gives 1 of 8 for E-SL; its `summary.json` and this run give 2." The table is in the [pooled-guard check results](../../experiments/2026-11-25-pooled-guard-check/results.md) (`74a21f8`), outside the records files.
@@ -1520,7 +1537,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-20 Scope field on the hallucination-benchmark cards
 - **Gap:** 247 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P13-15.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-11-28: fix committed, `cb41cef`; the next records pass closes it after the orchestrator check). Before: `todo`.
 - **Serves:** research labs.
 - **Depends on:** P13-15 (done, `5c4c7f6`); CPU, text only.
 - **Source:** Card fixes (`5c4c7f6`): gap 222 added the pool scope line to the 28 CRC / LTT cards, but the `benchmark/results/halluc-*` cards have no scope field.
@@ -1624,6 +1641,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** clean weights download from the chosen host with matching SHA-256. **`externally_blocked`** (user decision and accounts).
 - **Decision (user, 2026-11-22, "all recommended"; [publishing checklist](../../docs/publishing-checklist.md) section J):** D10 host = GitHub release assets for the clean models; D11 licence = CC0-1.0 for `t15-m4-13`, `t12-v2`, `willett-hw` and CC-BY-4.0 for `kt-semg-lda`; D12 = the research-only `emg2qwerty-p11-01` weights are never hosted. DATA.md rule 1 and the manifest `weights_status` fields say so. Only the decision is recorded: no weights are uploaded and no release exists.
 - **Next step (needs a final user yes before the upload):** checklist steps J-2 to J-5: check the SHA-256 of each local file, create the release `weights-v1` with the clean files and `LICENSE-WEIGHTS.md`, fill the manifest `url` fields, test the download. Status stays `externally_blocked` until the user says yes to the upload.
+- **Decision (user, 2026-11-27):** the release comes later. Order: a licence audit ([P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release)), then a better `willett-hw` decoder ([P14-65](#p14-65-repackage-the-willett-hw-decoder-with-the-tuned-r-recipe)), then the user's explicit yes.
 
 #### P14-03 Trust layer as a drop-in wrapper
 - **Serves:** BCI companies, research labs, small teams ([who uses Fidetype](who-uses-fidetype.md)).
@@ -2128,6 +2146,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P15-50 (`5069baf`); the user's choice; GPU or the stored P15-50 checkpoints.
 - **Source:** P15-50 results (`5069baf`): R-ball-s0 (tuned R+ recipe: LR 5e-4, 6,000 steps) has test CER 0.180; the shipped `willett-hw` decoder (R seed 0) has 0.305.
 - **Done when:** the user decides. If yes: a new decoder version whose checkpoint is chosen by val CER only (no test number used for the choice); the manifest, card and docs give the new and the old test CER; the old version stays available. If no: the decision is recorded.
+- **User (2026-11-27):** a better `willett-hw` decoder (this item) is a step before the pretrained-weights release: licence audit first ([P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release)), then this item, then the user's yes ([P14-02](#p14-02-weight-release-decision-and-hosting)).
 
 #### P14-66 Show prefix commits as partial
 - **Gap:** 246 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
@@ -2136,6 +2155,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P15-56 (done, `ce15bfa`); CPU.
 - **Source:** P15-56 results (`ce15bfa`), post hoc: `A0_ngram` commits more on truncated inputs (152, 192) than on real inputs (104), mostly short proper prefixes. The rule allows prefixes, but a user who reads a prefix as a full sentence gets wrong text.
 - **Done when:** the SDK decision and the demo show when a commit can be a prefix (for example a "partial" flag, or "more may follow" until the end of the utterance); the docs say so; tests cover it.
+
+#### P14-67 Licence audit before the pretrained-weights release
+- **Gap:** 257 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P14-02.
+- **Status:** `todo`.
+- **Serves:** small teams, research labs, BCI companies.
+- **Depends on:** P14-02 (decisions D10-D12 recorded); CPU, text only.
+- **Source:** User decision (2026-11-27): the pretrained-weights release comes later. Order: a licence audit first, then a better `willett-hw` decoder (gap 240 = P14-65), then the user's explicit yes to the upload.
+- **Done when:** for each model planned for release (`t15-m4-13`, `t12-v2`, `willett-hw`, `kt-semg-lda`), a written audit lists the licences of the training data, code and language models and confirms the planned weight licence (D11) or names a block; the [publishing checklist](../../docs/publishing-checklist.md) section J links it.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
@@ -2587,7 +2614,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-49 GPU part of E2 self-teaching on T15
 - **Gap:** 209 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-03.
-- **Status:** `todo`. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
+- **Status:** `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; the run wrapper (gap 212 = P15-52); GPU (local or rented).
 - **Source:** frontier plan (user "go", 2026-11-23), direction 1. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)): T15, then T12 as stage 2; primary P1: FB-F WER change <= -0.02 on 2 / 2 seeds; the bound must hold through every accepted update. It is the open GPU part of P15-03.
@@ -2625,7 +2652,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-54 F3 at small data with per-session input layers
 - **Gap:** 219 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the F3 small-data pre-registration). Follow-up of P15-50, P15-08.
-- **Status:** `in_progress`: **ready, not run** (2026-11-27). Wrapper: amendment 1 `4d31f8e` (fallback budgets {3, 12, 24}, top budget 24; test sessions 2022-06-03 / 06 / 13 / 15 / 22, val 05-23 / 25 / 06-01; output `derived\p15-54`), code `1dac5fc`, session roles `83da5d1`. Data: about 2.2 GB, CC BY 4.0, in `raw\falcon-h2`, `falcon-m1`, `nlb-mc-maze`, `nlb-mc-rtt`. Amendment 2 `cfbd128` + code `0f1562c` (new-head stability, before any GPU run): S1 blank-bias start ln((V-1)(F-1)) on every new CTC head; S2 "trained" = mean train loss over the last 100 steps ≤ the run's own label-prior loss + 1 nat; S3 up to 2 re-seeds (primary), with `secondary_as_is`; S4 a win counts only if all paired runs trained. Opt-in val-only pilot (`launch.py pilot`, about 0.8 GPU h; stop if ≥ 3 of 10 S1 runs do not train). New total about 16 GPU h (caps 9 h core, 20 h total). The full CPU smoke2 run was stopped by low system memory; rerun it before the GPU launch. GPU queue after A1: pilot -> main run (if "go") -> E2.
+- **Status:** `in_progress`: **runs** (2026-11-28). The val-only pilot (0.724 GPU h) wrote "go" (S1 blank-bias start: 0 / 10 runs untrained; without it 3 / 10). Main run launched 2026-11-27 22:47. Gate 1 `ea1c834` (`results/selection.json`, val only: R, E, I all LR 1e-3; all cells trained on attempt 0). Stage 2: 65 runs, all trained, no re-seeds. Gate 2 `64be04c` (`results/selection-ext.json`, val only: M LR 1e-3). Extended-arm runs follow (GPU clock 10.14 h at 2026-11-28 08:59). No result yet. The CPU smoke2 rerun is still owed ([P15-65](#p15-65-rerun-the-full-p15-54-cpu-smoke2-test)). Before: **ready, not run** (2026-11-27). Wrapper: amendment 1 `4d31f8e` (fallback budgets {3, 12, 24}, top budget 24; test sessions 2022-06-03 / 06 / 13 / 15 / 22, val 05-23 / 25 / 06-01; output `derived\p15-54`), code `1dac5fc`, session roles `83da5d1`. Data: about 2.2 GB, CC BY 4.0, in `raw\falcon-h2`, `falcon-m1`, `nlb-mc-maze`, `nlb-mc-rtt`. Amendment 2 `cfbd128` + code `0f1562c` (new-head stability, before any GPU run): S1 blank-bias start ln((V-1)(F-1)) on every new CTC head; S2 "trained" = mean train loss over the last 100 steps ≤ the run's own label-prior loss + 1 nat; S3 up to 2 re-seeds (primary), with `secondary_as_is`; S4 a win counts only if all paired runs trained. Opt-in val-only pilot (`launch.py pilot`, about 0.8 GPU h; stop if ≥ 3 of 10 S1 runs do not train). New total about 16 GPU h (caps 9 h core, 20 h total). The full CPU smoke2 run was stopped by low system memory; rerun it before the GPU launch. GPU queue after A1: pilot -> main run (if "go") -> E2.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `19ec6c5`; data DANDI 000950, 000941, 000128, 000129 (CC BY 4.0, about 2.2 GB, not downloaded yet); a run wrapper; the local GPU after A1 (P16-07) and E2 (P15-49): about 7 GPU h core, 16-17 GPU h total (caps 9 h core, 20 h total).
 - **Source:** F3 small-data pre-registration (2026-11-24, commit `19ec6c5`, [plan](../../experiments/2026-11-25-f3-small-data-falcon/plan.md)), after the 2026-11-24 literature check. Levin et al. 2026: cross-brain transfer helps below 200 target sentences, but only with trainable input layers. Our `XBody` model has one shared stem and no per-session layer; this is the most likely design flaw behind the minutes-scale failures (P15-36, P15-41, P15-43). Third in the GPU queue (accepted by the user 2026-11-24).
@@ -2711,6 +2738,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** P15-56 results (`ce15bfa`), post hoc: T15 M4-12 `p14-03-guard` has 2 real commits, but 17 on `truncated_25` and 6 on `noise_mix_25` (3 wrong). The numbers are small (insufficient evidence), but the direction is wrong for a guard.
 - **Done when:** a diagnostic names the cause with counts (which gate lets degraded inputs pass), and either a fix keeps the degraded-input commit count at or below the real-track count in a re-score, or the card and the docs state the finding; or numbers say why not.
 
+#### P15-65 Rerun the full P15-54 CPU smoke2 test
+- **Gap:** 256 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P15-54.
+- **Status:** `todo`.
+- **Serves:** research labs.
+- **Depends on:** P15-54 code (`0f1562c`); CPU, after the P15-54 GPU job ends (do not touch the experiment folder while the job runs).
+- **Source:** P15-54 amendment 2 (`cfbd128`, code `0f1562c`, 2026-11-27): the full CPU smoke2 run was stopped by low system memory, and the plan says to rerun it before the GPU launch. The pilot and the main run started on 2026-11-27 without this rerun. The rerun is still owed.
+- **Done when:** the full CPU smoke2 runs to the end on the run code of the main run (`0f1562c`) and its pass or its failing step is recorded in the P15-54 results; if it fails, the results say what this means for the main run.
+
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
 
@@ -2794,7 +2829,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-07 Image reconstruction decoding with signal checks
 - **Gap:** 207 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the user request "beyond words"). Follow-up of P16-06.
-- **Status:** `in_progress`. **Update 2026-11-27: A1 runs on the GPU.** Fix `5f51e28` (the MIOpen BatchNorm kernel does not compile on gfx1101, so cuDNN / MIOpen is off; environment gap 249 = [P2-18](#p2-18-miopen-batchnorm-kernel-on-gfx1101)). Gate 1 `2a1823d` (`results/gate_sub-01.json`, fitted on cal only: T 0.05, conf_q 0.994, n_cal 3000, before any sub-01 test score). Sub-02 training since 2026-11-27 21:10. Before: `in_progress` (2026-11-25). The scope part of the done-when is met by the [beyond-words](beyond-words.md) page (`645f107`). **A1 is ready to run, first in the GPU queue after P15-50** (order accepted by the user 2026-11-24). A1 = trust-gated zero-shot image identification on THINGS-EEG2 (subjects 1 and 2). Commits: `1d8e9b9` ([pre-registration](../../experiments/2026-11-24-a1-things-eeg2-image-gate/plan.md)), `5e2279e` (amendment before any run: val 200 concepts; zero commits -> the error part of rule (ii) passes, outcome B), `031b053` (code: own ATM-S re-implementation with MIT notice, gate on our trust layer, 20 CPU tests, dry run; no result). Main design change from the draft: calibration on 300 held-out training concepts, test on the 200 new concepts. Licences: THINGS-EEG2 CC BY 4.0 (osf.io/3jk45); THINGS images research-only, not needed, never committed; ATM code MIT; NICE MIT; Hugging Face `LidongYang/EEG_Image_decode` 250 Hz re-preprocessing + CLIP ViT-H-14 features CC BY 4.0. Data local only: raw 23.6 GB, derived 9.7 GB. Estimate 1-3 GPU h local (not measured), cap 6 h. Follow-ups: gaps 215 = P16-08, 216 = P16-09, 217 = P16-10, 230 = P16-14 (A2).
+- **Status:** `done` (2026-11-27; results `d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md); gates `2a1823d`, `63b9c83`). Gap 207 closed. A1 gives pre-registered outcome B on both subjects: 80-trial top-1 17.0 % / 24.0 %; no COMMIT threshold certified on cal, so 0 commits and 0 offers on real EEG and on the 3 nulls; every test input abstains; V2 coverage 0.846 / 0.890; about 1.56 GPU h. The numbers say why a per-image commit is not reachable now (4-trial units, 200-way task, 90 % precision target). The safety result is vacuous. Image reconstruction (A2) stays open as [P16-14](#p16-14-a2-mindeye2-audit). Follow-ups: [P16-15](#p16-15-a1b-image-gate-on-an-easier-decision), [P5-46](#p5-46-lower-temperature-search-bound-for-cosine-similarity-logits), [P16-16](#p16-16-set-informativeness-rule-against-every-null-type), [P16-17](#p16-17-cal-to-test-shift-study-for-the-a1-gate). Before: `in_progress`. **Update 2026-11-27: A1 runs on the GPU.** Fix `5f51e28` (the MIOpen BatchNorm kernel does not compile on gfx1101, so cuDNN / MIOpen is off; environment gap 249 = [P2-18](#p2-18-miopen-batchnorm-kernel-on-gfx1101)). Gate 1 `2a1823d` (`results/gate_sub-01.json`, fitted on cal only: T 0.05, conf_q 0.994, n_cal 3000, before any sub-01 test score). Sub-02 training since 2026-11-27 21:10. Before: `in_progress` (2026-11-25). The scope part of the done-when is met by the [beyond-words](beyond-words.md) page (`645f107`). **A1 is ready to run, first in the GPU queue after P15-50** (order accepted by the user 2026-11-24). A1 = trust-gated zero-shot image identification on THINGS-EEG2 (subjects 1 and 2). Commits: `1d8e9b9` ([pre-registration](../../experiments/2026-11-24-a1-things-eeg2-image-gate/plan.md)), `5e2279e` (amendment before any run: val 200 concepts; zero commits -> the error part of rule (ii) passes, outcome B), `031b053` (code: own ATM-S re-implementation with MIT notice, gate on our trust layer, 20 CPU tests, dry run; no result). Main design change from the draft: calibration on 300 held-out training concepts, test on the 200 new concepts. Licences: THINGS-EEG2 CC BY 4.0 (osf.io/3jk45); THINGS images research-only, not needed, never committed; ATM code MIT; NICE MIT; Hugging Face `LidongYang/EEG_Image_decode` 250 Hz re-preprocessing + CLIP ViT-H-14 features CC BY 4.0. Data local only: raw 23.6 GB, derived 9.7 GB. Estimate 1-3 GPU h local (not measured), cap 6 h. Follow-ups: gaps 215 = P16-08, 216 = P16-09, 217 = P16-10, 230 = P16-14 (A2).
 - **Serves:** research labs.
 - **Depends on:** P16-06 (scope); public datasets (licence check first); GPU (cost in the plan).
 - **Source:** user request 2026-11-23 ("beyond words", images). No roadmap item covered image decoding before.
@@ -2855,6 +2890,30 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** the user accepts the NSD terms (click-through); GPU.
 - **Source:** [Beyond words](beyond-words.md) (`645f107`), idea A2: check whether MindEye2 outputs come from the brain signal or from the image prior, and gate per image. MindEye2 code is MIT; NSD needs its own terms.
 - **Done when:** the NSD terms are accepted, a pre-registration is committed, and the run reports the audit with null controls; or numbers say why not. `externally_blocked` (NSD terms).
+
+#### P16-15 A1b image gate on an easier decision
+- **Gap:** 251 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
+- **Status:** `todo`.
+- **Serves:** research labs.
+- **Depends on:** A1 (done, `d58ccb1`); a new pre-registration first; THINGS-EEG2 data (local, CC BY 4.0); GPU.
+- **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), follow-up 1): outcome B. At 4-trial units on a 200-way task, the gate makes 0 commits and 0 offers, so A1 cannot test whether the bound transfers to new concepts. Options to pre-register: more trials per unit (for example 20 or 80), a smaller gallery (for example 2-way or 10-way), or a coarser label (super-category).
+- **Done when:** a pre-registered A1b run on an easier decision gives a commit rate above 0 and reports the wrong-commit rate on new concepts, with the A1 nulls (N1 trial-shuffled, N2 time-reversed, N3 spectrum-matched noise); or numbers say why not.
+
+#### P16-16 Set-informativeness rule against every null type
+- **Gap:** 253 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
+- **Status:** `todo`.
+- **Serves:** research labs.
+- **Depends on:** A1 (done, `d58ccb1`); text only (plan rules); CPU.
+- **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 5 and follow-up 3): rule (iii) used N1 only. Against N2 and N3, subject 2 fails (one-sided Wilcoxon p = 1.0 and 1.0): the time-reversed and noise nulls give smaller mean sets (47.09, 47.88) than real EEG (48.64).
+- **Done when:** the pre-registration rules for image and beyond-words gates (A1b first) require real < null for every null type (N1, N2, N3) for the set-informativeness rule, and the [beyond-words](beyond-words.md) page says so; or a recorded reason says why a null type is exempt.
+
+#### P16-17 Cal-to-test shift study for the A1 gate
+- **Gap:** 254 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
+- **Status:** `todo`.
+- **Serves:** research labs.
+- **Depends on:** A1 (done, `d58ccb1`); a new pre-registration; the local A1 score files or a GPU run.
+- **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 4 and follow-up 4): test coverage is 0.846 (subject 1) and 0.890 (subject 2) at the nominal level 0.90. Subject 1 is 5 points below the nominal level. Cal concepts come from the training partition, test concepts from the test partition (the exchangeability caveat of the plan).
+- **Done when:** a pre-registered study measures coverage with calibration data that look like the test partition (for example some test images held out for calibration) and separates concept shift from repetition-count effects; or numbers say why not.
 
 **Note (2026-11-23):** the user wants to build the "beyond words" read side (P16-06, P16-07). The P16 window (2027-07) and the rule "starts after the P15 core work" were set on 2026-11-15; any change of the order is a separate decision. No existing item moved.
 

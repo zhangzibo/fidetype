@@ -15,7 +15,7 @@ updated: 2026-11-28
 ## Short answer
 | Area | What works today (published) | What does not work | Licence-clean public data | Our experiment |
 |---|---|---|---|---|
-| **Images** (seen, not imagined) | 7T fMRI: 300-way image / brain retrieval 98.3 % / 98.8 % with 40 h of one person's data; EEG: 200-way zero-shot top-1 about 14-29 % | Mental imagery is much worse; reconstructions that "look right" carry little brain information | THINGS-EEG2 (CC BY 4.0), THINGS-MEG / THINGS-fMRI (CC0) | **A1** (ready, queued on GPU) |
+| **Images** (seen, not imagined) | 7T fMRI: 300-way image / brain retrieval 98.3 % / 98.8 % with 40 h of one person's data; EEG: 200-way zero-shot top-1 about 14-29 % | Mental imagery is much worse; reconstructions that "look right" carry little brain information | THINGS-EEG2 (CC BY 4.0), THINGS-MEG / THINGS-fMRI (CC0) | **A1** (done 2026-11-27: outcome B; the gate abstains on every test input) |
 | **Memory state** ("this word will likely be recalled") | iEEG mean AUC 0.61; scalp EEG mean AUC 0.59-0.60 | Reading memory **content** | Penn RAM FR1 iEEG and PEERS scalp EEG (both CC0) | **B1** (pre-registered, CPU) |
 | **Affect** (emotion) | Cross-subject EEG binary valence about 69 % on seen film clips | Much of the cross-subject accuracy recognises the **video**, not the emotion | No EEG emotion set with a verified open licence; Emo-FilM fMRI (CC0) | candidate only (below) |
 
@@ -104,8 +104,25 @@ Pre-registered outcome **C (not safe)** ([B1 results](../../experiments/2026-11-
 
 > **Our take (the gap):** BrainBits, Shirakawa et al. and Kikuchi BC **measure** prior dominance on average. In what we read, no work gives a **per-image calibrated decision** ("this output is supported by the brain signal, with P(wrong claim) <= alpha") plus a test that shuffled, noise or time-reversed input gives at most alpha claims. That is the Fidetype COMMIT / OFFER / ABSTAIN pattern moved from text to images. The novelty wording must stay narrow: "the prior hallucinates" is prior art.
 
-### A1: pre-registered and ready
-[A1 plan](../../experiments/2026-11-24-a1-things-eeg2-image-gate/plan.md): trust-gated zero-shot image identification on THINGS-EEG2 (subjects 1 and 2), own ATM-S re-implementation, calibration on held-out training concepts, test on the 200 new concepts; nulls trial-shuffled, time-reversed, spectrum-matched noise. Data: [THINGS-EEG2](../entities/things-eeg2-dataset.md). Queued on the local GPU.
+### A1: result (outcome B, 2026-11-27)
+[A1 plan](../../experiments/2026-11-24-a1-things-eeg2-image-gate/plan.md): trust-gated zero-shot image identification on THINGS-EEG2 (subjects 1 and 2), own ATM-S re-implementation, calibration on held-out training concepts, test on the 200 new concepts; nulls trial-shuffled, time-reversed, spectrum-matched noise. Data: [THINGS-EEG2](../entities/things-eeg2-dataset.md).
+
+[A1 results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md) (commit `d58ccb1`; gates `2a1823d`, `63b9c83`): pre-registered **outcome B** ("safe but too conservative") on both subjects. About 1.56 GPU h.
+
+| A1 rule | subject 1 | subject 2 |
+|---|---|---|
+| V1: 80-trial 200-way top-1 (chance 0.5 %) | 17.0 % (top-5 50.0 %) | 24.0 % (top-5 52.5 %) |
+| test top-1, 4-trial units (4000) | 12.25 % | 14.00 % |
+| COMMIT threshold on cal (precision LTT, alpha 0.10) | none certified | none certified |
+| commits on real EEG and on N1-N3 | 0 / 4000 each | 0 / 4000 each |
+| OFFERs (set of 10 images or fewer) | 0 (smallest set 14) | 0 (smallest set 21) |
+| V2: conformal coverage (level 0.90) / mean set | 0.846 / 45.12 | 0.890 / 48.64 |
+| (iii): real sets smaller than N1 | pass (p = 9.7e-22) | pass (p = 1.2e-19) |
+| outcome | **B** | **B** |
+
+Every test input gets ABSTAIN. The safety result is **vacuous**: a gate that never commits cannot be wrong. Post hoc ([results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), notes 1-6): the temperature sits at the search bound `T_MIN = 0.05`, but the bound did not cause outcome B; against N2 and N3, subject 2 does not have smaller sets than the nulls.
+
+> **Our take:** at 4 trials per input, EEG image identity is too weak for a 90 % precision COMMIT over 200 images. The useful output at this signal level is a set (about 45-49 of 200 images, with the true image 85-89 % of the time). Next steps: A1b on an easier decision ([P16-15](roadmap-standard.md#p16-15-a1b-image-gate-on-an-easier-decision)), a lower temperature bound ([P5-46](roadmap-standard.md#p5-46-lower-temperature-search-bound-for-cosine-similarity-logits)), the set rule against every null ([P16-16](roadmap-standard.md#p16-16-set-informativeness-rule-against-every-null-type)) and a cal-to-test shift study ([P16-17](roadmap-standard.md#p16-17-cal-to-test-shift-study-for-the-a1-gate)).
 
 ### Image data and licences
 | Dataset | Licence / terms | Size | Note |
@@ -131,7 +148,7 @@ Pre-registered outcome **C (not safe)** ([B1 results](../../experiments/2026-11-
 ## Ranked experiments (2026-11-24)
 | Rank | ID | Area | Data (licence) | State |
 |---|---|---|---|---|
-| 1 | A1 | EEG image identity gate | THINGS-EEG2 (CC BY 4.0) | pre-registered, code done, queued on GPU |
+| 1 | A1 | EEG image identity gate | THINGS-EEG2 (CC BY 4.0) | done 2026-11-27: outcome B (safe but vacuous: 0 commits, 0 offers); next: A1b on an easier decision |
 | 2 | B1 | iEEG encoding-state gate | Penn RAM FR1 (CC0) | done 2026-11-25: outcome C (not safe); next: B1b with per-subject targets |
 | 3 | A2 | MindEye2 "brain or prior" audit + per-image gate | NSD (click-through terms) | idea; needs the user to accept the NSD terms |
 | 4 | C1-fMRI | affect gate with held-out films | Emo-FilM (CC0) | candidate; annotation format not read |
