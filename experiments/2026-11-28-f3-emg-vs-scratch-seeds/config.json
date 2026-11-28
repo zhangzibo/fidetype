@@ -1,0 +1,19 @@
+{
+  "_comment": "P15-70 (Plan B, plan.md d7b699b) run configuration. It is an OVERLAY on the P15-54 config (base_config, read only): model, recipe (budget 12 = 800 steps), stability rules S1-S4 (P15-54 amendment 2), C2 / C1 rule values and the bootstrap settings come from there without change (plan 5-6, 6.1, 8). This file sets only what Plan B changes: the output folder (plan 10), the arms, the LR (plan 6: the P15-54 val-only selection, checked at start), the GPU caps (plan 11) and the CPU smoke stand-in sessions (plan 12). caps.core_hours = the group-F cap, caps.total_hours = the total cap (names of the P15-54 cap helper that the runner reuses). See amendment-1.md.",
+  "base_config": "../2026-11-25-f3-small-data-falcon/config.json",
+  "out": "C:/Users/zhang/bci-data/derived/f3-emg-seeds",
+  "caps": {"core_hours": 6.0, "total_hours": 11.0},
+  "planb": {
+    "budget": 12,
+    "lr": 0.001,
+    "lr_selection": "../2026-11-25-f3-small-data-falcon/results/selection.json",
+    "lr_of": {"R": "R", "E": "E", "E0": "E"},
+    "slot_order": [["R", null], ["E", null], ["E0", null], ["E", 0], ["R", 0]],
+    "groups_in_order": ["F", "O"],
+    "smoke": {
+      "_comment": "CPU smoke only: stand-in target sessions that are a test session of neither Plan B (F, O) nor the sister plan (P15-54 val / source sessions with >= 22 trials). Smoke numbers are not results.",
+      "groups": {"F": {"test": ["20220518", "20220523", "20220525"], "seeds": [40, 41]},
+                 "O": {"test": ["20220601", "20220608"], "seeds": [40]}}
+    }
+  }
+}
