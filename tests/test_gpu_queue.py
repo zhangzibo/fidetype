@@ -243,7 +243,7 @@ def test_gate_files_must_be_committed_and_pushed(env):
     repo = env / "repo"
     repo.mkdir()
     git(repo, "init", "-q")
-    git(repo, "config", "user.email", "test@example.invalid")
+    git(repo, "config", "user.email", "you@example.com")
     git(repo, "config", "user.name", "test")
     (repo / "README").write_text("x", encoding="utf-8")
     git(repo, "add", "README")
