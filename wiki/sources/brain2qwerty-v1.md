@@ -2,8 +2,8 @@
 title: "Brain2Qwerty v1: Noninvasive decoding of typed sentences from human brain activity"
 type: source
 tags: [meg, eeg, typing, decoding, synchronous]
-sources: [brain2qwerty-v1]
-updated: 2026-11-07
+sources: [brain2qwerty-v1, jayalath-timing-shortcuts]
+updated: 2026-11-28
 ---
 
 # Brain2Qwerty v1 (Nature Neuroscience, 2026)
@@ -54,6 +54,11 @@ Healthy volunteers typed memorised Spanish sentences while recorded with [MEG](.
 - **[Data scaling](../concepts/data-scaling.md)**: CER falls with training hours (r = −0.93). There is no plateau.
 - **Motor origin**: confusions grow with keyboard distance (r = 0.73). k-means on the Conv embeddings separates left from right hand and recovers the keyboard layout.
 - **Typos**: mistyped characters are decoded worse (Conv+Trans CER 69% vs 36%). The language model sometimes *corrects* the user's typos ("EK BENEFUCUI…" is decoded as "EL BENEFICIO SUPERA LOS RIESGOS").
+
+## Outside check: timing shortcut (2026-11-28)
+The Conv+Trans model decodes all keystroke windows of a sentence jointly. Joint decoding of overlapping aligned windows can leak timing (word durations) without brain information ([Jayalath & Parker Jones 2026](jayalath-timing-shortcuts.md)). They repeated their no-brain control on Brain2Qwerty: synthetic inputs with the same aligned windows reach 6.5 % (validation) and 6.8 % (test) balanced character accuracy, against 37.0 % and 34.9 % on real MEG; chance is 3.45 % (App. A.7, Fig. 10). Their words: "timing explains little of its performance".
+
+> **Our take:** this is an outside check, by another lab, on their own re-run of the model; it is not in the Brain2Qwerty paper. It supports treating v1's MEG CER as neural. Inter-key intervals still carry a little information (6.8 % vs 3.45 % chance), so our synchronous keystroke baselines should report the same timing-only null.
 
 ## Limitations (authors)
 1. It is not real-time. It needs the keystroke onsets, and the transformer and LM wait for the end of the sentence.

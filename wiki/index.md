@@ -74,6 +74,9 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [NDT3](sources/ndt3.md) | Ye et al., NeurIPS 2025. 2,000 h pretraining; gains over from-scratch only below about 1.5 h of task data. Weights CC BY-NC | 2025-02 |
 | [Gaddy & Klein 2020 (digital voicing)](sources/gaddy-digital-voicing.md) | EMNLP 2020 (+ ACL 2021), CC BY 4.0. One speaker, 8-ch facial EMG at 1000 Hz, about 20 h, silent and vocalised speech; open-vocabulary WER 88 → 68 % (2021: 42.2 %) | 2020-10 |
 | [MONA LISA](sources/mona-lisa.md) | Benster et al., arXiv:2403.05583, CC BY 4.0. EMG-audio shared latent space + LLM rescoring: silent EMG WER 28.8 → 12.2 % (Gaddy data); B2T '24 9.8 → 8.9 % | 2024-03 |
+| [Brosler et al. 2026 (speech + gesture ECoG)](sources/brosler-speech-gesture.md) | Nat. Neurosci., CC BY 4.0. One 253-electrode ECoG array, parallel speech and gesture decoders. Rest class of true rest only: opposite-modality false activations 30.6 % / 76.0 %; cross-modality training: 0.0 %. Real-time simultaneous 66.0 % gestures, 70.0 % speech (1 participant) | 2026-09 |
+| [Jayalath & Parker Jones 2026 (timing shortcuts)](sources/jayalath-timing-shortcuts.md) | arXiv:2609.40359, CC BY 4.0. MEG joint word decoding: 22.0 % on no-brain synthetic signals vs 22.3 % real (window overlap leaks word duration). Brain2Qwerty passes the control (6.8 % vs 34.9 %). SimpleB2T: 36.6 % WER, 5 observations per word, 92-word set | 2026-09 |
+| [Wang et al. 2026 + Typing Matters (emg2qwerty)](sources/wang-semg-beam-llm.md) | EMNLP 2026, CC BY 4.0: CNN–Conformer generic 19.94 % / personalised 3.43 % CER; beam-aware LLM 22.56 → 19.65 %, corrupts some correct text. Summary of Durgam et al. (NC-ND): causal Mamba + typing prior, generic 25.13 %. Contradiction on "state of the art" | 2026-10 |
 
 ## Concepts
 | Page | Summary |

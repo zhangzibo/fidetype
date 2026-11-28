@@ -2,8 +2,8 @@
 title: North star — a BCI that teaches itself and never puts words in your mouth
 type: question
 tags: [planning, north-star, frontier, self-improving, online-learning, conformal, risk-control, hallucination, llm, cross-modality, emg, implant, roadmap]
-sources: [adaptive-conformal-inference, conformal-risk-control, brain-to-text-25-copytask, brain2qwerty-v2, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, levin-cross-brain-transfer, falcon-benchmark, chen-falcon-h2-fewshot, possm, ndt3, mona-lisa, gaddy-digital-voicing, probabilistic-co-control, ocp-corrupted-feedback]
-updated: 2026-11-27
+sources: [adaptive-conformal-inference, conformal-risk-control, brain-to-text-25-copytask, brain2qwerty-v2, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, levin-cross-brain-transfer, falcon-benchmark, chen-falcon-h2-fewshot, possm, ndt3, mona-lisa, gaddy-digital-voicing, probabilistic-co-control, ocp-corrupted-feedback, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
+updated: 2026-11-28
 ---
 
 # North star (2026-11-15)
@@ -82,6 +82,8 @@ A second literature check narrowed F1 again and changed the F3 mechanism ([novel
 | **F3** | Cross-person transfer exists ([Levin et al. 2026](../sources/levin-cross-brain-transfer.md)); gains appear only with little target data (Levin: < 200 sentences; [NDT3](../sources/ndt3.md): < 1.5 h); per-session input layers are needed; [FALCON H2](../sources/falcon-benchmark.md) is the community few-shot protocol ([Chen et al. 2026](../sources/chen-falcon-h2-fewshot.md): 7.41 % WER with LM from 3 sentences); the best cross-modal text result uses a shared output space ([MONA LISA](../sources/mona-lisa.md)) | Transfer is a **low-data effect**. Mechanism = **per-signal encoders + per-session input layers + a shared output space**. A full-data null in P15-50 is the expected result and does not falsify F3. Next F3 test: the [small-data FALCON pre-registration](../../experiments/2026-11-25-f3-small-data-falcon/plan.md) |
 
 > **Our take:** F1 is the strongest lead. It is new as a composition, it needs no new hardware, it fits our CC0 data, and it builds directly on code that we already have (online re-calibration in [M2-16](m2-16-online-recal-result.md), [per-session risk control](per-session-risk-control.md), the [provenance ledger](../concepts/provenance-ledger.md)). The claim must not be "a new conformal theorem", unless we prove one. (2026-11-24: it also must not be "first BCI application with a decoder-update gate", because [Card et al. 2026](../sources/card-2026-home-use.md) has one; the claim is a statistically tested update gate plus a stated long-run wrong-commit bound with null controls.) F2 extends the same guarantee engine to LLM output. F3 is the largest idea and the riskiest. We start it small, on one GPU, with strong controls.
+
+**2026-11-28 check ([novelty check update](novelty-check-2026-11.md#update-2026-11-28-literature-check-window-2026-09-to-2026-11)):** the verdicts do not change. The F2 problem now has two measured cases outside language models: a real implant decoder that outputs speech on non-speech attempts (up to 76.0 %, [Brosler et al.](../sources/brosler-speech-gesture.md)) and a non-invasive decoder that scores as well on no-brain signals as on MEG (22.0 % vs 22.3 %, [Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md)). An LLM corrector for EMG typing ([Wang et al.](../sources/wang-semg-beam-llm.md)) still corrupts correct text and has no bound.
 
 ## Frontier result write-ups (P15-12, 2026-11-18)
 One write-up per experiment line. Each page gives the question, the pre-registration and its commit, the design, every pre-registered verdict with numbers, the negative results, the library changes, the limits and the open gaps.

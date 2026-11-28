@@ -2,8 +2,8 @@
 title: Intent events (discrete intent and control)
 type: concept
 tags: [intent, control, standard, fep, risk-control, trust, safety, p12, neuraltextstream, emg]
-sources: [toronto-semg-typing, conformal-risk-control]
-updated: 2026-11-13
+sources: [toronto-semg-typing, conformal-risk-control, brosler-speech-gesture]
+updated: 2026-11-28
 ---
 
 # Intent events (discrete intent and control)
@@ -51,6 +51,8 @@ Public sEMG data (Toronto sEMG typing, CC BY 4.0) recast as a 27-way key choice,
 - Pair-shuffled outputs break exchangeability and exceed alpha, as the theory says.
 
 > **Our take:** risk control protects against wrong commits on data like the calibration data. It does not protect against an input type the calibration never saw. For actions, "no signal" must be a known input type: a `null` intent trained on rest data, a quality channel, or a no-signal reference. We made the controls a required report in FEP-0003 and the reference a SHOULD (open question 4: a MUST for irreversible intents?).
+
+> **Our take (2026-11-28):** a real implant shows the same failure for **other behaviour**, not only for no signal. Two parallel ECoG decoders (speech, gesture) each had a rest class trained on true rest. The speech decoder output a phrase on 76.0 % of gesture-only attempts in one participant (true-rest FPR 2.7 %); training the rest class on half true rest, half other-behaviour trials gave 0.0 % ([Brosler et al. 2026](../sources/brosler-speech-gesture.md), Fig. 4b). For FEP-0003 this suggests a third known input type next to rest and no signal: **non-target activity**. A `null` intent trained only on rest is not enough when the user does other things.
 
 > **Our take:** with about 260 calibration units, LTT cannot arm an irreversible intent at alpha 0.01. Irreversible actions will mostly go through OFFER + explicit selection until decoders get better or sessions give more calibration units. That is a safe default, not a failure.
 

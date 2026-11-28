@@ -2,8 +2,8 @@
 title: Magnetoencephalography (MEG)
 type: concept
 tags: [modality, hardware, meg]
-sources: [brain2qwerty-v1, brain2qwerty-v2]
-updated: 2026-11-07
+sources: [brain2qwerty-v1, brain2qwerty-v2, jayalath-timing-shortcuts]
+updated: 2026-11-28
 ---
 
 # Magnetoencephalography (MEG)
@@ -16,6 +16,9 @@ MEG measures the tiny magnetic fields produced by cortical neurons. It samples a
 - **Where the signal comes from**: source reconstruction at keystroke time shows bilateral **primary motor cortex (M1) and SMA**, stronger in the right hemisphere. There is weaker residual activity in left frontal and temporo-parietal language areas ([v2](../sources/brain2qwerty-v2.md), Fig. 1A, S1).
 - **Practical constraints**: everything near the scanner has to be non-magnetic. That is why both studies used a custom HybridMojo keyboard with silver springs. The scanner is large and costs millions, which the authors acknowledge makes it "inaccessible to most patients".
 - **Sensor count**: decoding degrades gracefully as sensors are removed. With 153 of 306 sensors, WER rises by only about 6 points ([v2](../sources/brain2qwerty-v2.md), Table 2). See [OPM-MEG](opm-meg.md).
+
+## Perceived speech (outside Brain2Qwerty)
+- On LibriBrain100 (about 80 h of one listener), a joint word decoder scores almost the same on no-brain synthetic signals as on MEG (22.0 % vs 22.3 %), because overlapping windows leak word timing. Decoding each window alone, averaging 5 recordings per word and an LLM prior gives 36.6 % WER on a 92-word clinical sentence set ([Jayalath & Parker Jones 2026](../sources/jayalath-timing-shortcuts.md), Fig. 1b, Table 1). This is perceived, not produced, speech.
 
 > **Our take:** The obstacle to taking MEG out of the lab is cost and form factor, not signal quality. So the hardware question reduces to whether [OPM-MEG](opm-meg.md) can match it. That makes "how few sensors do you really need?" a research question we can work on from software.
 

@@ -2,8 +2,8 @@
 title: Novelty check 2026-11 — the three north-star claims (P15-10)
 type: question
 tags: [planning, north-star, novelty, prior-art, literature-check, conformal, online-learning, hallucination, cross-modality, p15]
-sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa]
-updated: 2026-11-24
+sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
+updated: 2026-11-28
 ---
 
 # Novelty check 2026-11 (P15-10)
@@ -153,6 +153,15 @@ Never say, in public or in a paper:
 > **Contradiction:** the C2 section above (from the abstract) says that Co-Control's cross-entropy objective "gives better calibration (ECE, resolution)". The full text shows that CE alone has a **higher** ECE than CTC (0.051 vs 0.025, under-confident), better resolution and AUPR, and a small PER cost (0.232 vs 0.212). Only the CTC ⊗ CE fusion lowers ECE ([source page](../sources/probabilistic-co-control.md)). Both readings are kept; the full-text one is the one to use.
 
 > **Our take:** the F3 picture shifted. The sources agree that transfer is a **low-data effect** (Levin: < 200 sentences; NDT3: < 1.5 h) and that the working mechanism is **per-signal encoders + small per-session input layers + a shared output space** (Levin, Chen, Roy, MONA LISA). A shared input trunk across modalities has text evidence nowhere. F3 stays a product goal ("any body signal, one output format, one trust layer"); its modelling claim becomes this mechanism.
+
+## Update 2026-11-28 (literature check, window 2026-09 to 2026-11)
+Three papers were ingested in full; every number below is from the full text.
+
+| Claim | Verdict | New work | Effect |
+|---|---|---|---|
+| **C2** (F2) | Holds; the **need** is stronger | [Brosler et al. 2026](../sources/brosler-speech-gesture.md): an ECoG speech decoder output a phrase on up to 76.0 % of gesture-only attempts (fixed by training, no bound). [Jayalath & Parker Jones 2026](../sources/jayalath-timing-shortcuts.md): a MEG word decoder scored 22.0 % on no-brain signals vs 22.3 % on MEG. [Wang et al. 2026](../sources/wang-semg-beam-llm.md): LLM correction of EMG beams, no commit / abstain, no bound | None of them gives a commit-or-abstain rule with a stated bound. Two new controls for our benchmark: a timing-only null and a non-target behaviour track |
+| **C3** (F3) | Part 1 holds | [Durgam et al. 2026](../sources/wang-semg-beam-llm.md#key-facts-durgam-et-al-summary): causal EMG decoder; a session-carried state "does not adapt to its user" (priming on the same user's other session costs +0.82 CER points) | No cross-modality text result. Durgam's null result on user adaptation is EMG only |
+| **C1** (F1) | Unchanged | none of the three updates a decoder from use | — |
 
 ## Effect on the north star
 - The pillars and experiments do not change.

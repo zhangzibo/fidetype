@@ -33,3 +33,4 @@ It is the closest non-neural method to F2: LTT around an LLM that rewrites recog
 - [Learn then Test](learn-then-test.md)
 - [Reading list](../questions/reading-list.md)
 - [E3 hallucination write-up](../questions/frontier-e3-hallucination.md)
+- [Wang et al. 2026](wang-semg-beam-llm.md): the same "how many hypotheses does the LLM see" question on neuromotor (EMG) typing, with a fixed top-10 and no bound (CER gains saturate near top-10, Table 9)

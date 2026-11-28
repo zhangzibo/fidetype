@@ -2,8 +2,8 @@
 title: Open benchmark v0.1
 type: concept
 tags: [benchmark, leaderboard, evaluation, ewpm, conformal, neuraltextstream, licences]
-sources: [brain-to-text-25-copytask, toronto-semg-typing]
-updated: 2026-11-18
+sources: [brain-to-text-25-copytask, toronto-semg-typing, jayalath-timing-shortcuts, brosler-speech-gesture]
+updated: 2026-11-28
 ---
 
 # Open benchmark v0.1
@@ -76,6 +76,8 @@ The protocol `fidetype.halluc/0.1` adds four tracks for the question "does the s
 Baselines (3 systems x 2 sets): null and scrambled give 0 commits everywhere. On the swapped track, systems without grounding commit exactly as often as on real input (ratio 1.0): they ignore the signal. The P14-03 guard fails the swapped track on T12 (25/400). The P15-06 guard passes all tracks but never commits.
 
 > **Our take:** the swapped track is the informative one. A fixed 0.05 pass rule lets a rarely-committing system without a signal check pass; the swapped-to-real commit ratio shows the problem directly.
+
+> **Our take (2026-11-28):** two candidate tracks from the literature, not yet built. (1) **Timing-only null**: the event times and window layout of a real trial with synthetic content; a non-invasive word decoder scored 22.0 % on it against 22.3 % on real MEG ([Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md)). (2) **Non-target behaviour**: signal from attempts of another behaviour; an ECoG speech decoder committed on up to 76.0 % of them ([Brosler et al.](../sources/brosler-speech-gesture.md)). Track (2) needs data with labelled non-target periods.
 
 ## Tracks v0.2 (P6-01, 2026-11-16)
 Seven tracks with fixed, versioned, licence-clean splits: `b2t25-t15` (CC0), `b2t24-t12` (CC0), `willett-hw` (CC0), `toronto-semg` (CC BY 4.0), `kt-semg` (CC BY 4.0), `spanishbcbl-meg` (CC BY-NC 4.0, **research only**), `emg2qwerty` (CC BY-NC-SA 4.0, **research only**). Definition, rules and counts: [docs/benchmark-tracks.md](../../docs/benchmark-tracks.md). Code `fidetype.benchmark.tracks`; split files `src/fidetype/benchmark/splits/tracks-v0.2/`.

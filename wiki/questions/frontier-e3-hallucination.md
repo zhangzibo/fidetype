@@ -2,8 +2,8 @@
 title: "Frontier write-up E3 (F2): LLM decoding with a grounding check, a hallucination bound and a benchmark"
 type: question
 tags: [frontier, f2, e3, llm, hallucination, grounding, ltt, benchmark, write-up, negative-result, pre-registration]
-sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa]
-updated: 2026-11-24
+sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
+updated: 2026-11-28
 ---
 
 # E3 (F2): can an LLM improve decoded text without putting words in the user's mouth?
@@ -122,8 +122,11 @@ P15-22 entries ([results](../../experiments/2026-11-19-p15-22-llm-learned/result
 | [Conformal Alignment](../sources/conformal-alignment.md) | FDR control on selected LLM outputs; a baseline for our precision bound |
 | [Damri & Laufer-Goldshtein 2026](../sources/damri-risk-controlled-asr.md) | LTT around LLM correction of ASR n-best (not neural, no commit / abstain) |
 | [MONA LISA](../sources/mona-lisa.md) | LLM rewrite of EMG / implant decodes, WER only, no evidence check |
+| [Wang et al. 2026](../sources/wang-semg-beam-llm.md) (added 2026-11-28) | LoRA-tuned LLM corrects emg2qwerty top-10 CTC beams with a beam-support filter. CER 22.56 → 19.65 % (generic), but 24.2 % of chunks get worse and real typos are changed "toward more common spellings". No commit / abstain, no bound. A test system for our grounding check |
+| [Brosler et al. 2026](../sources/brosler-speech-gesture.md) (added 2026-11-28) | ECoG: a speech decoder output a phrase on up to 76.0 % of gesture-only attempts when its rest class saw only true rest; 0.0 % after training on the other behaviour as rest. Unintended output from a **non-target behaviour**, measured on a real implant |
+| [Jayalath & Parker Jones 2026](../sources/jayalath-timing-shortcuts.md) (added 2026-11-28) | MEG word decoding: 22.0 % on synthetic no-brain signals vs 22.3 % on real MEG, through window-overlap timing. Noise + LLM 97.1 % and shuffled + LLM 88.3 % WER vs 36.6 % real. A **structure-preserving null** that our null / scrambled tracks do not cover |
 
-Tracks still missing in the benchmark (our suggestion): truncated signal, time-reversed signal, graded noise mix, and near-miss swaps (1-2 word edits).
+Tracks still missing in the benchmark (our suggestion): truncated signal, time-reversed signal, graded noise mix, and near-miss swaps (1-2 word edits). Added 2026-11-28: a **timing-only / structure-preserving null** (keep event times and window layout, remove the neural content; [Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md)) and a **non-target behaviour** track (signal recorded while the user does something else; [Brosler et al.](../sources/brosler-speech-gesture.md)). We also suggest that LLM-corrector entries report the **corruption rate of already-correct text** ([Wang et al.](../sources/wang-semg-beam-llm.md), Table 12).
 
 ## Rerun
 Scripts: `experiments/2026-11-16-f2-e3-llm-grounding/run.py`, `experiments/2026-11-16-p15-06-halluc-bound/` (see its plan), `experiments/2026-11-17-f2-m4-13/run.py`, `experiments/2026-11-16-p15-07-halluc-bench/run.py`, `experiments/2026-11-17-p15-15-halluc-0.2/rescore.py` and `add_m4_13.py`. The benchmark re-score runs in CI: `python -m fidetype.benchmark.hallucination rescore`. The LLM runs need the Qwen2.5-1.5B GGUF file and about 3 GB RAM.

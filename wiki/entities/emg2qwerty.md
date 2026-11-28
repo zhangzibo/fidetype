@@ -2,8 +2,8 @@
 title: emg2qwerty (wrist-EMG typing dataset)
 type: entity
 tags: [dataset, emg, typing, public, nc-licence, downloaded, replay-adapter, p11-01-decoder]
-sources: [emg2qwerty, brain2qwerty-v1, brain2qwerty-v2, neural-input-landscape-2026, generic-neuromotor-interface]
-updated: 2026-11-22
+sources: [emg2qwerty, brain2qwerty-v1, brain2qwerty-v2, neural-input-landscape-2026, generic-neuromotor-interface, wang-semg-beam-llm]
+updated: 2026-11-28
 ---
 
 # emg2qwerty
@@ -20,6 +20,10 @@ updated: 2026-11-22
 - **Signal**: 2 kHz, 12 bits. Two wristbands with 16 differential channels each, 32 in total. Dry gold electrodes, analogue band-pass 20–850 Hz, then a 40 Hz high-pass in post-processing (paper, pp. 5–6).
 - **Labels**: keylogger key-down and key-up times only. No other labelling (paper, App. A p. 16).
 - **Benchmark**: 8 held-out test users (2 val + 2 test sessions each); the generic model trains on the other 100 users. Published test CER, fine-tuned personal model: **11.28 %** without LM, **6.95 %** with a character 6-gram LM. Generic model: 55.38 % / 51.78 % (paper, Table 3 p. 9). Usable at "approximately 10% or less" (p. 9).
+- **Newer published results (ingested 2026-11-28, [source page](../sources/wang-semg-beam-llm.md))**, official split, generic (cross-user) test CER:
+  - Wang et al. (EMNLP 2026), CNN–Conformer + beam + 6-gram char LM, full session, 100 ms future context in training: **19.94 %** generic, **3.43 %** personalised (Table 1). A beam-aware LLM corrector lowers CER 22.56 → 19.65 % (generic) in a separate windowed protocol (Table 2).
+  - Durgam et al. (arXiv 2611.18464, NC-ND, summary only), strictly causal Mamba + typing prior: **25.13 %** generic; greedy readout without a prior 36.69 % (Tables 1–2).
+  - The two papers disagree on which result is the state of the art; see the contradiction note on the [source page](../sources/wang-semg-beam-llm.md#key-facts-durgam-et-al-summary).
 - **Hardware caveat**: the recording device (sEMG-RD) is **proprietary and not widely available** (paper, Sec. 6 p. 9). No one outside Meta can record new data with the same device.
 - **What it measures**: surface EMG from the **wrist** while people type. This is muscle activity, not brain activity, so it is not a BCI in the strict sense.
 - **Relevance**:

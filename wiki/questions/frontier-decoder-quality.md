@@ -2,8 +2,8 @@
 title: "Frontier write-up: decoder quality, M4-12 to M4-13, and what it did to the guarantees"
 type: question
 tags: [frontier, decoder, t15, emg, p11-01, m4-12, m4-13, trust, usefulness, write-up, negative-result, pre-registration]
-sources: [brain-to-text-25-copytask, emg2qwerty]
-updated: 2026-11-21
+sources: [brain-to-text-25-copytask, emg2qwerty, wang-semg-beam-llm]
+updated: 2026-11-28
 ---
 
 # Decoder quality: did a stronger decoder turn safe-but-useless guarantees into useful ones?
@@ -124,6 +124,18 @@ Compare an EMG CER only with a published number from the same condition. Two con
 - Bar 1 and Bar 2 are separate. A decoder can meet one and fail the other.
 
 > **Our take:** the most useful next number is a matched one. The cheapest is a 100 ms lookahead run without an LM (P11-08), which is directly comparable with 11.28 %. A causal decoder will need its own published reference or a run of the paper's model without future context; none exists now.
+
+**Update 2026-11-28: published causal and stronger references now exist** ([source page](../sources/wang-semg-beam-llm.md)). All on the official split and the paper's 8 test users, so they are references for our numbers, not matched rows (our split differs).
+
+| Condition | Published number | Source | Our number (own split) |
+|---|---|---|---|
+| Generic, causal, no LM, whole session | **36.69 %** (greedy readout, pooled over keys) | Durgam et al., Table 2 | 53.52 % (P11-01 generic, greedy) |
+| Generic, causal, typing prior, whole session | **25.13 ± 0.51 %** (5 seeds) | Durgam et al., Table 1 | none |
+| Generic, 100 ms future context, beam + 6-gram LM, whole session | **19.94 ± 6.38 %** | Wang et al., Table 1 | none |
+| Personalised, 100 ms future context, no LM (greedy) | 6.45 ± 2.40 % | Wang et al., Table 1 | 15.09 % (causal; not matched) |
+| Personalised, 100 ms future context, beam + 6-gram LM | **3.43 ± 1.44 %** | Wang et al., Table 1 | 10.10 % (causal LM; not matched) |
+
+> **Our take:** the published bar moved a lot since the 2024 paper. Our causal generic decoder (53.52 %) is far behind the published causal greedy number (36.69 %), even allowing for the different split. Personalised numbers are now 3.43 % (Wang, with lookahead and LM). Our claims must never call our EMG decoder "near the state of the art". The trust-layer results on EMG stay valid as trust results on a weaker decoder.
 
 | gap | item | what |
 |---|---|---|
