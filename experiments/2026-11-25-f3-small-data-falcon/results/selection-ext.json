@@ -1,0 +1,32 @@
+{
+ "note": "P15-54 stage 1 (plan 7.2): per arm the LR with the lower final-step val CER (30 val sentences, 3 val sessions, 12 train sentences each, tuning seed 10); > 0.95 excluded; tie (< 0.005) -> smaller LR; both excluded -> 3e-4. Val only; no test session is read in stage 1. Amendment 2: each cell uses its accepted attempt (rule S3: first attempt whose last-100-step train loss <= its label-prior loss + 1; re-seed init seed 10 + 1000 a); blank bias S1 on every new head.",
+ "arms": {
+  "M": {
+   "val_cer": {
+    "0.0003": 0.8611111111111112,
+    "0.001": 0.8229166666666666
+   },
+   "accept": {
+    "0.0003": {
+     "attempt": 0,
+     "trained": true,
+     "n_untrained_before": 0,
+     "final_train_loss": 1.5217246997356415,
+     "prior_loss": 3.0801666577657065
+    },
+    "0.001": {
+     "attempt": 0,
+     "trained": true,
+     "n_untrained_before": 0,
+     "final_train_loss": 0.7296625320613385,
+     "prior_loss": 3.0801666577657065
+    }
+   },
+   "chosen": {
+    "lr": 0.001,
+    "why": "lowest val CER"
+   }
+  }
+ },
+ "time": "2026-11-28T06:41:32"
+}
