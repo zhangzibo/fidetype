@@ -3,7 +3,7 @@ title: Beyond words - affect, memory state and images from body signals
 type: question
 tags: [affect, emotion, memory, image-decoding, eeg, ieeg, fmri, meg, datasets, licence, null-controls, trust-layer, p16]
 sources: []
-updated: 2026-11-25
+updated: 2026-11-28
 ---
 
 # Beyond words: what can a body signal tell besides words?
@@ -77,7 +77,7 @@ All four are **CC0** in `dataset_description.json`; no signature. Details: [Penn
 ### B1: result (2026-11-25)
 Pre-registered outcome **C (not safe)** ([B1 results](../../experiments/2026-11-24-b1-memory-state-gate/results.md), commit `994212f`). The decoder works on new sessions (mean test AUC 0.574, p = 1.1e-5), and the gate kept its precision bound. But the permuted-label null certifies in 14 of 20 runs (limit 4), shuffled-signal precision is 0.344 (limit 0.285), and the gate flags only 2.9 % of words (rule 5 %). The cause is a design gap: subject recall rates differ (0.03-0.51), and the pooled target lets words of high-recall subjects pass with no word-level signal.
 
-**Pooled precision / risk gates over heterogeneous users.** A follow-up check asked whether our text guards have the same failure ([pooled-guard check](../../experiments/2026-11-25-pooled-guard-check/results.md)). Not in its pure form, but the emg2qwerty guards show a weak user-identity leak, and one user is above the pooled bound. See also [Learn then Test](../concepts/learn-then-test.md) (limits).
+**Pooled precision / risk gates over heterogeneous users.** A follow-up check asked whether our text guards have the same failure ([pooled-guard check](../../experiments/2026-11-25-pooled-guard-check/results.md)). Not in its pure form, but the emg2qwerty guards show a weak user-identity leak, and one user is above the pooled bound (two users in the P11-12 SL guard: 2 of 8, corrected 2026-11-28). See also [Learn then Test](../concepts/learn-then-test.md) (limits).
 
 ## Images
 

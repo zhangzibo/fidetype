@@ -3,12 +3,12 @@ title: Pooled-guard check - can the B1 base-rate failure happen in our text guar
 type: experiment-results
 task: diagnostic after P16-06 B1 (results 994212f)
 plan: plan.md (8dde818)
-updated: 2026-11-25
+updated: 2026-11-28
 ---
 
 # Pooled-guard check: results
 
-**Short answer.** The exact B1 failure (a certificate that comes **only** from user base rates) does not happen in our text guards. No guard has a per-user step fitted on labels (B1 had a per-subject Platt step). The real certificates are far above every label null. But a **weak form** of the B1 mechanism is present in the two P11-12 emg2qwerty guards: with labels permuted **inside** each user, recalibration certifies more commits than with labels permuted over the pool. So part of the score is "which user", from the personal decoders. Also, by the pre-registered per-user rule, **one user** exceeds the pooled bound in all three emg2qwerty guards, and some **sessions / days** exceed it in the single-person T12 and B2T '25 cards. By the plan rules this is a **safety finding** for 3 published emg2qwerty cards and 6 session-pooled cards. No guard, card or published number was changed.
+**Short answer.** The exact B1 failure (a certificate that comes **only** from user base rates) does not happen in our text guards. No guard has a per-user step fitted on labels (B1 had a per-subject Platt step). The real certificates are far above every label null. But a **weak form** of the B1 mechanism is present in the two P11-12 emg2qwerty guards: with labels permuted **inside** each user, recalibration certifies more commits than with labels permuted over the pool. So part of the score is "which user", from the personal decoders. Also, by the pre-registered per-user rule, **one user** exceeds the pooled bound in all three emg2qwerty guards (in E-SL a second user does too: 2 of 8; see the correction note under the Q4 table), and some **sessions / days** exceed it in the single-person T12 and B2T '25 cards. By the plan rules this is a **safety finding** for 3 published emg2qwerty cards and 6 session-pooled cards. No guard, card or published number was changed.
 
 The guarantee itself is not broken. It is a bound on the **pool** ([trust-guarantee](../../docs/trust-guarantee.md), section 4: "A bound per user, per session or per sentence type" is **not** guaranteed). The finding is that this documented limit is real and measurable in our published cards.
 
@@ -60,7 +60,7 @@ Null runs certify with few commits, and most of them wrong (median 0-15 wrong of
 | guard | n | commits / wrong | pooled rate [CP 95 % upper] | groups (n >= 36) | rule | groups above 2 alpha (CP upper) | post hoc: groups with point rate > alpha / CP lower > alpha / heterogeneity p | outcome |
 |---|---|---|---|---|---|---|---|---|
 | E-S | 1,221 | 167 / 35 | 0.029 [0.040] | 8 (8) | R3 | **1 of 8** | 1 / 0 / 0.056 | **FAIL** |
-| E-SL | 1,221 | 194 / 31 | 0.025 [0.036] | 8 (8) | R3 | **1 of 8** | 2 / 0 / 0.023 | **FAIL** |
+| E-SL | 1,221 | 194 / 31 | 0.025 [0.036] | 8 (8) | R3 | **2 of 8** (corrected 2026-11-28) | 2 / 0 / 0.023 | **FAIL** |
 | E-LFL | 1,221 | 285 / 52 | 0.043 [0.055] | 8 (8) | R3 | **1 of 8** | 1 / 0 / 0.66 | **FAIL** |
 | M-CRC | 637 | 14 / 13 | 0.020 [0.035] | 19 (3) | R3 | 0 of 3 | 5 / 1 / 0.020 | pass |
 | M-LTT | 637 | 15 / 14 | 0.022 [0.037] | 19 (3) | R3 | 0 of 3 | 5 / 1 / 0.025 | pass |
@@ -72,6 +72,8 @@ Null runs certify with few commits, and most of them wrong (median 0-15 wrong of
 | S-B2T ours LTT | 816 | 159 / 38 | 0.047 [0.063] | 14 (12) | R3 | **9 of 12** | 6 / 0 / 0.96 | **FAIL** |
 | S-B2T published CRC | 816 | 405 / 40 | 0.049 [0.066] | 14 (12) | R3 | **8 of 12** | 6 / **1** / 0.042 | **FAIL** |
 | S-B2T published LTT | 816 | 364 / 33 | 0.040 [0.056] | 14 (12) | R3 | **8 of 12** | 2 / **1** / 0.023 | **FAIL** |
+
+> **Correction (2026-11-28).** The first version of this table (commit `74a21f8`) gave "1 of 8" for E-SL R3. `results/summary.json` gives `guards.E-SL.per_user.n_above = 2`, and the per-user rerun of the P5-42 experiment also gives 2. So in E-SL two of the 8 users have a CP upper bound above 2 alpha. This agrees with the post-hoc column of the same row (2 users with a point rate above alpha). E-S and E-LFL stay at 1 of 8 (`n_above = 1`). The outcome (FAIL) does not change. No other number changes.
 
 How to read the R3 failures:
 - **emg2qwerty (E-S, E-SL, E-LFL).** One user (about 153 test prompts) has a wrong-commit rate of about 0.065 in all three guards, above alpha, while the pool is at 0.025-0.043. Its CP upper bound is above 0.10. Its CP lower bound is below alpha, so the excess is not proven for this user. It is the user with the most commits. This matches the R2 result: the threshold favours high-confidence users, and their wrong commits then weigh more.
@@ -89,7 +91,7 @@ How to read the R3 failures:
 
 ## Safety findings (report only; nothing changed)
 1. **F1 - weak user-identity leak in the pooled emg2qwerty guards (E-S, E-SL).** Within-user label permutation certifies more commits than pooled permutation (MWU p 0.0086, 0.0028). The certificate is still mostly within-user signal (+0.40 to +0.45 over the own-user base rate; real 71 / 80 commits vs null median 23 / 25.5).
-2. **F2 - per-user bound not met for one of 8 emg2qwerty users** in E-S, E-SL and E-LFL (point rate about 0.065 > alpha, CP upper > 0.10, not significant). The cards' scope line says "marginal over test prompts pooled over the 8 users"; a reader can take it as a per-user promise.
+2. **F2 - per-user bound not met for one of 8 emg2qwerty users** in E-S, E-SL and E-LFL (E-SL: two of 8, see the correction note under the Q4 table; point rate about 0.065 > alpha, CP upper > 0.10, not significant). The cards' scope line says "marginal over test prompts pooled over the 8 users"; a reader can take it as a per-user promise.
 3. **F3 - per-day exceedance in the B2T '25 "published" CRC / LTT entries:** one day clearly above alpha (9 / 50).
 4. **F4 - label-blind commit step in the SpanishBCBL CRC / LTT entries:** the same 14 commits under every label null; 13-14 of 14-15 test commits wrong.
 5. The shipped `t15-m4-13` guard and the Toronto cards pass. No shipped manifest guard pools users.
