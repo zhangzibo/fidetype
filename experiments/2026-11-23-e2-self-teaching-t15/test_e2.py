@@ -705,3 +705,17 @@ def test_gru_backend_context_restores_an_instance_forward():
         assert m.grus[0].forward.__func__ is e2.speed_bench().hybrid_gru_forward
     assert m.grus[0].__dict__["forward"] is marker and "forward" not in m.grus[1].__dict__
     del m.grus[0].forward
+
+
+def test_resume_in_a_new_process_loads_the_word_route_first(tmp_path, monkeypatch):
+    """A run resumed by a new launch must set the word route of the guards' decode_fn (c.tap) before loading them
+    (bug found at the replay relaunch of 2026-11-29: TypeError 'NoneType' object is not callable)."""
+    import types
+    monkeypatch.setattr(e2, "word_route", lambda: (lambda lp: "route"))
+    ctx = types.SimpleNamespace(tap=e2.NBestTap())
+    ctx.ensure_route = types.MethodType(e2.Ctx.ensure_route, ctx)
+    (tmp_path / "LATEST").write_text("ckpt-001", encoding="utf-8")  # the checkpoint folder is missing on purpose
+    fake = types.SimpleNamespace(out=tmp_path, ctx=ctx, ledger_path=tmp_path / "ledger.jsonl")
+    with pytest.raises(OSError):
+        e2.Run.resume(fake)
+    assert ctx.tap.inner is not None and ctx.tap(None) == "route"

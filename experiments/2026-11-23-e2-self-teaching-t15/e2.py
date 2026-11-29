@@ -915,6 +915,7 @@ class Run:
         if not p.exists():
             return False
         c = self.ctx
+        c.ensure_route()  # a resume in a new process: the guards' decode_fn (c.tap) needs the word route
         d = self.out / p.read_text(encoding="utf-8").strip()
         shutil.copyfile(d / "ledger.jsonl", self.ledger_path)  # drop entries of a session that did not finish
         st = torch.load(d / "state.pt", map_location="cpu", weights_only=False)
