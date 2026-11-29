@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -313,6 +313,105 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** CPU and a short GPU smoke.
 - **Source:** A1 fix (`5f51e28`): the MIOpen BatchNorm kernel does not compile on gfx1101; any BatchNorm model needs `torch.backends.cudnn.enabled = False`.
 - **Done when:** the [compute-setup](compute-setup.md) page and the GPU smoke test (`tools/env/gpu_smoke.py`) record the problem and check the workaround; every GPU wrapper with BatchNorm sets it; or a newer ROCm build fixes it and the smoke test shows that.
+
+#### P2-19 No-sync training feed: fix the pinned-buffer race
+- **Gap:** 274 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `in_progress`. Started 2026-11-29 (another agent works on it).
+- **Priority:** high (it blocks the no-sync speed-up).
+- **Serves:** contributors with AMD GPUs; every new GPU training run.
+- **Depends on:** the speed bench code (`52bbc58`, `1428701`); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).
+- **Source:** Speed bench run 1 (2026-11-28 about 22:20-22:40, 0.312 GPU h): every no-sync variant gave non-finite losses, also with the native GRU (`B_nosync` 199 / 200, `H_hybrid_nosync` 298 / 300). Likely cause: pinned host buffers made in the prefetch thread are freed after the step while their non-blocking copies can still be queued, so the next batch can overwrite them before the copy. The broken process state also spoiled later variants in the same process. The no-sync feed is not used in any run. Fix in progress by another agent (2026-11-29).
+- **Done when:** a fixed no-sync feed passes the GPU loss-curve check of the bench against `A_base` (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.
+
+#### P2-20 HIP graphs probe for the GRU step on Windows ROCm
+- **Gap:** 275 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** contributors with AMD GPUs.
+- **Depends on:** the speed bench (`52bbc58`); the local GPU (short probe).
+- **Source:** Speed audit `52bbc58`, item 8: HIP graphs for the GRU stack per padded shape may give 1.5-2.5x (estimate only), because the step is partly bound by kernel launches. Effort is high: about 20 padded lengths x batch sizes, the CTC host sync, and unknown HIP-graph support in ROCm on Windows. The audit says to try it only if the MIOpen GRU and the hybrid GRU fail; MIOpen fails (gap 276), the hybrid GRU works (1.23x with CPU interference, about 1.6-1.75x in clean windows).
+- **Done when:** a short probe reports whether HIP-graph capture and replay of the GRU stack works on this build (torch 2.9.1+rocm7.2.1, gfx1101), with the speed-up and the bench grad and loss-curve checks; or it records the error.
+
+#### P2-21 MIOpen GRU on Windows ROCm
+- **Gap:** 276 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P2-18, R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** contributors with AMD GPUs.
+- **Depends on:** a supported setup: WSL2 + Linux ROCm, or a later nightly build; the speed bench grad and loss-curve checks.
+- **Source:** Speed bench run 1 (2026-11-28): the MIOpen GRU grad check raised `miopenStatusUnknownError` (a HIPRTC JIT compile failure on Windows); variants `C_miopen` and `D_miopen_nosync` were skipped. A probe in a separate nightly venv `C:\venvs\fidetype-rocm-nightly` (torch 2.16.0a0+rocm10.3.0a20261128, which has the fix PR rocm-libraries#13437) still fails, with a new HIPRTC compile error in `gridwise_generic_reduction_first_call_multiblock_reduce_partial_dims.cpp`. The audit expects 2-4x from MIOpen if it works (estimate).
+- **Done when:** the MIOpen GRU passes the bench grad check and loss-curve check in some supported setup (for example WSL2 + Linux ROCm, or a later nightly), and the [compute-setup](compute-setup.md) page records the setup; or a recorded reason says why we stop trying.
+
+#### P2-22 bf16 out-of-memory error in the speed bench
+- **Gap:** 277 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** contributors with AMD GPUs; new GPU training runs.
+- **Depends on:** the speed bench; a fresh process with a sync feed; the local GPU (short run).
+- **Source:** Speed bench run 1 (2026-11-28): `F_best_bf16` failed with HIP out of memory (26.42 GiB reported allocated on a 16 GiB card). It ran after the broken no-sync variants in the same process, so the broken process state can be the cause. M4-12 measured bf16 as 7x slower with the native GRU. The reference nejm-brain-to-text trainer uses bf16 (about 0.1 s/step on an RTX 4090; GRU research 2026-11-29).
+- **Done when:** bf16 runs in a fresh process with a sync feed (hybrid or fused GRU), and the bench reports s/step, peak GPU memory and the loose loss-curve check; or the cause of the out-of-memory error is named.
+
+#### P2-23 Speed audit of the causal-conv trainer
+- **Gap:** 280 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `in_progress`. Started 2026-11-29 (another agent works on it).
+- **Priority:** medium.
+- **Serves:** research labs; the F3 runners (Plans A and B).
+- **Depends on:** the F3 runner code (`f3s.py`); CPU first, then a short GPU bench. Another agent works on it (2026-11-29, a new conv speed-bench folder).
+- **Source:** Speed audit `52bbc58`, scope: the F3 runners use a different causal-conv model (about 0.31-0.33 s/step); only the CPU rule and the no-sync feed apply to them, and they were not benchmarked. Plans A and B (about 7.6 + 14.4 GPU h expected) use this trainer. Started 2026-11-29 by another agent.
+- **Done when:** a written audit of the conv trainer (facts vs estimates) and a GPU bench with grad and loss-curve checks are committed; each finding becomes a roadmap item or a recorded no.
+
+#### P2-24 Trainers retry os.replace saves on Windows
+- **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
+- **Status:** `todo`.
+- **Priority:** high (a crash risk for long runs).
+- **Serves:** every long GPU job on Windows.
+- **Depends on:** CPU tests. New runs only: a running job is not changed.
+- **Source:** Live training viewer (`d6eec25`, `tools/live_view/README.md`): on Windows, `os.replace(tmp, target)` fails with "Access is denied" while any other process has `target` open, even with FILE_SHARE_DELETE (measured: 16,054 of 23,564 replaces failed under a read loop). `train.py` writes `latest.pt` this way, and the E2 runner writes all its JSON files this way. The viewer avoids such reads, but any other reader (an editor, an indexer, an antivirus scan) can crash a job.
+- **Done when:** the save helper of every trainer and runner for new runs retries `os.replace` with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.
+
+#### P2-25 GPU-job priority and CPU-isolation rule
+- **Gap:** 282 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** high (CPU load slowed GPU jobs 1.5-3.8x).
+- **Serves:** every GPU job on this machine.
+- **Depends on:** `fidetype.utils.isolation`; the GPU launchers. The E2 `launch.py` changes only between runs (no change to a running job's code).
+- **Source:** Speed audit `52bbc58`, item 1: CPU load from agent tests slowed the trainer by 1.5-3.8x (E2 fits 1.03-1.15 s/step, 1.8-4.35 s/step under load). The audit proposes a "gpu" isolation class (normal priority, own physical core) and agent CPU tests in "background" on the other cores. E2 relaunch 2026-11-29 00:32: `launch.py` set BelowNormal priority again; the orchestrator raised it to Normal by hand.
+- **Done when:** `fidetype.utils.isolation` has a "gpu" class (normal priority, a reserved core); GPU launchers for new runs use it and do not lower the priority on relaunch; the rule "no CPU-heavy agent work on the GPU trainer's cores" is in the working rules and the [compute-setup](compute-setup.md) page.
+
+#### P2-26 Docs: CPU-only runs need HIP_VISIBLE_DEVICES=-1
+- **Gap:** 283 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** contributors with AMD GPUs; every CPU-only agent run.
+- **Depends on:** CPU, text only (and a small check). Files of other agents' running work are changed only after that work ends.
+- **Source:** Speed audit `52bbc58`, section 1.1: `HIP_VISIBLE_DEVICES=""` does not hide the GPU on this build (`torch.cuda.is_available()` stays True); `-1` hides it. Some files still use empty values, for example the Plan A and Plan B READMEs (`experiments/2026-11-28-f3-same-user-pretraining/`, `experiments/2026-11-28-f3-emg-vs-scratch-seeds/`), B1 amendment 1 (F21) and `tools/live_view/snapshot.py`.
+- **Done when:** the [compute-setup](compute-setup.md) page states the rule; every README, plan and launcher that wants CPU only uses `-1` (or checks that `torch.cuda.is_available()` is False); a hygiene check or test finds no empty value in a CPU-only command.
+
+#### P2-27 Dry-run resume tests in a new process
+- **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every GPU runner with stop / resume.
+- **Depends on:** CPU tests.
+- **Source:** E2 fix `873aeb2`: the E2 replay relaunch of 2026-11-29 failed at once. `Run.resume` loaded the guards with the word route not yet set, because only the start path set it, so a run resumed by a new launch called None (TypeError). The dry-run resume test resumed in the same process, so it did not catch the bug. The fix is one line plus a test.
+- **Done when:** each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.
+
+#### P2-28 Checkpoint interval for new runs
+- **Gap:** 288 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every long GPU job.
+- **Depends on:** the trainer config; resume tests. New runs only.
+- **Source:** Speed audit `52bbc58`, item 10: `latest.pt` is 547 MB and is saved every 4 min, so the trainer writes about 8 GB/h to the SSD. Checkpoints cost about 0.12 % of the run time. A 10-min interval still loses at most minutes of work (the CLAUDE.md rule).
+- **Done when:** new trainers default to `checkpoint_minutes` 10 (or a recorded reason keeps 4), and the resume tests pass.
+
+#### P2-29 torch.compile once triton exists for Windows ROCm
+- **Gap:** 289 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `externally_blocked`. It waits for outside people; it never counts as late.
+- **Priority:** low.
+- **Serves:** contributors with AMD GPUs.
+- **Depends on:** AMD (or PyTorch) ships triton for ROCm on Windows (outside people).
+- **Source:** Speed audit `52bbc58`, item 9: triton is not installed in the venv, so the inductor back end cannot make GPU kernels; torch.compile is not feasible now. Check again when triton exists for this setup.
+- **Done when:** triton is available for this setup, and a bench reports the torch.compile speed-up with the grad and loss-curve checks; or a recorded reason says why not.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -1123,7 +1222,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-08 GPU queue runner
 - **Gap:** 250 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P8-07.
-- **Status:** `done` (2026-11-28). Gap 250 closed. Code `308ac8c` (`tools/gpu_queue`: queue file with approved jobs in order, one job at a time, `DONE` marker and committed gate files before the next start, never starts an unapproved job, action log; 19 CPU tests), hygiene fix `4a946e0`, guard on the running E2 `run.pid` in `queue.json` (`b051e6b`). The user approved a Windows scheduled task `fidetype-gpu-queue` (every 30 min, `pythonw tools/gpu_queue/gpu_queue.py tick`), set up locally. Known limit: gate stops (exit code 4) still need the orchestrator; the queue has no job after E2 now. Before: `in_progress` (started 2026-11-28: an agent builds the queue runner; first code `308ac8c`: `tools/gpu_queue`, 19 CPU tests with fake jobs, empty queue file). Before: `todo`.
+- **Status:** `done` (2026-11-28). **Update 2026-11-29 (R-49):** `queue.json` has the Plan B entry (`8d867eb`) and the Plan A entry (being added), both `approved` false until E2 ends; `gpu_queue.py` writes `viewer.json` for the live viewer at each start (`decb5c3`). Gap 250 closed. Code `308ac8c` (`tools/gpu_queue`: queue file with approved jobs in order, one job at a time, `DONE` marker and committed gate files before the next start, never starts an unapproved job, action log; 19 CPU tests), hygiene fix `4a946e0`, guard on the running E2 `run.pid` in `queue.json` (`b051e6b`). The user approved a Windows scheduled task `fidetype-gpu-queue` (every 30 min, `pythonw tools/gpu_queue/gpu_queue.py tick`), set up locally. Known limit: gate stops (exit code 4) still need the orchestrator; the queue has no job after E2 now. Before: `in_progress` (started 2026-11-28: an agent builds the queue runner; first code `308ac8c`: `tools/gpu_queue`, 19 CPU tests with fake jobs, empty queue file). Before: `todo`.
 - **Serves:** the project (orchestration).
 - **Depends on:** the user decision of 2026-11-27 (recurring check); CPU.
 - **Source:** Orchestration: the GPU was idle for about 49 h (2026-11-25 16:00 to 2026-11-27 17:00), because no automatic next step existed. On 2026-11-27 the user approved a recurring check (about every 30 min) that handles gates and starts the next approved GPU job.
@@ -2667,7 +2766,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-49 GPU part of E2 self-teaching on T15
 - **Gap:** 209 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-03.
-- **Status:** `in_progress`: **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
+- **Status:** `in_progress`: **Update 2026-11-29 (R-49):** runs. Grid gate passed (`27ee808`: `results/grid.json`, S8 only; chosen LR 3e-4, 150 nightly steps; WER 0.418). Amendment 3 (`1428701`): hybrid GRU + sync feed for the replay fits only (base, guard and grid stayed native; the first 4 replay sessions ran native before the switch). Resume fix `873aeb2` (a resume in a new process did not load the word route). Fused GRU (`e3bb660`) is available, not in use (1.09x vs hybrid, below the 1.15x rule). Relaunched 2026-11-29 00:32 (launcher pid 27984, inner pid 22196); about 40 h left (was about 70 h); priority raised to Normal by hand (gap 282 = [P2-25](#p2-25-gpu-job-priority-and-cpu-isolation-rule)). **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; the run wrapper (gap 212 = P15-52); GPU (local or rented).
 - **Source:** frontier plan (user "go", 2026-11-23), direction 1. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)): T15, then T12 as stage 2; primary P1: FB-F WER change <= -0.02 on 2 / 2 seeds; the bound must hold through every accepted update. It is the open GPU part of P15-03.
@@ -2817,7 +2916,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-68 Same-user pretraining with controls
 - **Gap:** 261 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `in_progress`. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `in_progress`. **Update 2026-11-29 (R-49):** the user approved the GPU run on 2026-11-28. Runner in progress by another agent (not committed yet). GPU queue entry `f3-same-user` being added, `approved` false; it runs after Plan B and only after E2 ends. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs, BCI companies.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): P (same user, permuted electrodes, earlier sessions) is the only large gain: mean test CER 0.295 vs 0.704 for R at 12 sentences per session, 0.188 vs 0.325 at 24. P had no C2 runs (not planned), so its gains are descriptive. Started 2026-11-28: another agent writes the plan.
@@ -2833,7 +2932,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-70 More seeds for E vs R at 12 sentences per session
 - **Gap:** 263 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `in_progress`. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `in_progress`. **Update 2026-11-29 (R-49):** runner `2e723bc` (12 CPU tests, incl. an end-to-end tiny run with pause / resume; no GPU run). GPU queue entry `p15-70-emg-seeds` (`8d867eb`), `approved` false. The user approved the GPU run on 2026-11-28; the orchestrator sets `approved` true only after E2 ends. About 7.6 GPU h expected. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): at 12 sentences per session E beats R on seeds 0 and 1 by +0.088 and loses on seed 2 (-0.027); C2(E, 12) fails on seed 2 only (2 of 3). With 3 seeds there is no verdict. Started 2026-11-28: another agent writes the plan.
@@ -2883,6 +2982,51 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** Plan A (P15-68); the local GPU. Candidate; priority low.
 - **Source:** Plan A ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), `d7b699b`): the seeds vary the fine-tuning only; the P pretraining runs once. So the spread of P over pretraining seeds is not measured. Candidate gap from the plan agent (orchestrator, 2026-11-28).
 - **Done when:** P is pretrained with 3+ pretraining seeds and the P vs R result is reported over them, with C2; or a note says why one pretraining seed is enough.
+
+#### P15-76 Step-budget study for long T15 trainings
+- **Gap:** 278 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of M4-13, R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs; every long T15 training.
+- **Depends on:** a new pre-registration; the local GPU. New runs only: no running job or pre-registered plan changes without an amendment before its start.
+- **Source:** Speed audit `52bbc58`, section 1.5 and item 5: in the M4-13 long run (115,000 steps), val_select PER was 0.1252 at 50 % and 0.1204 at 100 %. So the second half (57,500 steps, about 20 h) gained 0.0048 PER. A full cosine anneal in about 57,500 steps could give about 0.121-0.125 (estimate).
+- **Done when:** a pre-registered validation run with a shorter cosine budget (for example 57,500 steps with a full anneal) reports val PER and wall time against the 115,000-step M4-13 run, and a rule for the step budget of new runs is written.
+
+#### P15-77 Speed recipe for new GRU trainings
+- **Gap:** 279 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs; new GPU training runs.
+- **Depends on:** P2-22 (bf16), P15-76 (step budget), P2-19 (no-sync feed, optional); a new pre-registration; the local GPU. New runs only.
+- **Source:** Speed work 2026-11-28 / 29. Bench run 3 (0.256 GPU h): the fused GRU (custom backward with `_thnn_fused_gru_cell`) runs 0.674 s/step, 1.85x vs native and 1.09x vs hybrid, with about 30 % less GPU memory (`e3bb660`; available, not in use). Bench run 1: batch 96 gave about 1.29x throughput (orchestrator figure; that variant had non-finite losses from the no-sync race). GRU research (2026-11-29): the reference nejm-brain-to-text trainer uses bf16 at about 0.1 s/step on an RTX 4090; Brain-to-Text '24 entries mostly kept the GRU (Mamba was worse; layer norm, the LR schedule and ensembles helped). Each part changes the optimisation, so the combined recipe needs its own validation.
+- **Done when:** a pre-registered validation run of the combined recipe reports val PER and wall time against the M4-13 recipe, names the effect of each part (or of the parts that were tested), and the recipe is written down for new runs; or numbers say why not.
+
+#### P15-78 Optional grouped day layer
+- **Gap:** 285 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** new GPU training runs.
+- **Depends on:** the speed bench; CPU equivalence test; the local GPU (short run). New runs only.
+- **Source:** Speed work 2026-11-28 / 29 (orchestrator summary): a grouped day layer would save only 9-12 % of the day-layer cost, so the gain is small.
+- **Done when:** a bench reports the speed of a grouped day layer with a CPU equivalence test and the loss-curve check; or a note says it is not worth it.
+
+#### P15-79 Causal-conv model vs GRU for speech-implant decoding
+- **Gap:** 286 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48, P15-54.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** a new pre-registration; T15 data (local); the local GPU. New experiment only.
+- **Source:** Speed audit `52bbc58`: the F3 causal-conv model runs about 0.31-0.33 s/step; the M4-13 GRU trainer runs 1.27 s/step (native) and 0.67-0.73 s/step (fused / hybrid). GRU research (2026-11-29): Brain-to-Text '24 entries mostly kept the GRU; Mamba was worse. So a faster model may cost accuracy; only a test can say.
+- **Done when:** a pre-registered experiment compares a causal-conv decoder with the M4-13 GRU on T15 (val PER, test PER after the selection, wall time) and states whether the conv model can replace the GRU; or numbers say why not.
+
+#### P15-80 T15 calibration hold-out retrain: GRU backend amendment
+- **Gap:** 287 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-48, R-48.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs.
+- **Depends on:** P15-48 (pre-registration `29c1dc9`, not started); the bench results (`1428701`, `e3bb660`); text + CPU equivalence test.
+- **Source:** Speed audit `52bbc58`, "What applies to which job": a faster GRU backend plus the feed fix could cut the one 115,000-step retrain of P15-48 from about 40 h to about 15-20 h (estimate). This needs an amendment before the run starts (backend change, same recipe). Bench run 3: hybrid 1.70x and fused 1.85x vs native in a quiet run, grad and curve checks ok.
+- **Done when:** before the P15-48 run starts, an amendment sets the GRU backend (hybrid or fused) with the bench checks as evidence, or records why the run stays native.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
