@@ -11,6 +11,9 @@ Supported log formats:
 - F3-style runner ``run.log`` (experiments/2026-11-25-f3-small-data-falcon and later runners with the same
   format): ``[stage/run] step a/b loss x y s/step``, ``start, ...``, ``final train loss ... -> trained True``,
   ``DONE val CER x`` / ``DONE test CER x``.
+- Generic (any other job, see ``parse_generic_line``): JSON-lines records with ``step`` and a loss
+  (``train_loss`` / ``loss``), optionally after a time stamp or a ``[tag]``, and text lines like
+  ``step 120/800 loss 2.31``. Validation keys: ``val_per`` / ``val_cer`` / ``val_wer`` / ``val_loss``.
 """
 
 from __future__ import annotations
@@ -210,6 +213,82 @@ def parse_runlog_line(line: str) -> dict | None:
     return rec
 
 
+_GEN_TS = re.compile(r"^\[?(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2})(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?\]?[ ,|-]*")
+_GEN_STEP = re.compile(r"\bstep[ =:]*(\d+)(?:\s*/\s*(\d+))?", re.I)
+_NUMRE = r"([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?|nan|inf)"
+_GEN_LOSS = re.compile(r"\b(?:train[_ ])?loss[ =:]+" + _NUMRE, re.I)
+_GEN_LR = re.compile(r"\b(?:lr|learning[_ ]rate)[ =:]+" + _NUMRE, re.I)
+_GEN_SPS = re.compile(r"([0-9.]+) ?s/step")
+_VAL_KEYS = ("val_per", "val_cer", "val_wer", "val_loss", "valid_loss")
+
+
+def _first_num(d: dict, keys):
+    """(key, number) of the first key of d in keys (a dict value: its first item), or (None, None)."""
+    for k in keys:
+        if k in d:
+            v = d[k]
+            if isinstance(v, dict) and v:
+                v = next(iter(v.values()))
+            return k, (_num(str(v)) if isinstance(v, (int, float, str)) else None)
+    return None, None
+
+
+def parse_generic_line(line: str) -> dict | None:
+    """Any job log line -> a ``train`` / ``val`` / ``start`` record (the TrainLogState kinds), or None.
+
+    Tries, in order: the M4-13 format; a JSON object (after an optional time stamp and ``[tag]``) with ``step``;
+    a text line with ``step N[/T]`` and ``loss x``. ``val`` records carry the metric name in ``val_label``;
+    a record may carry ``total_steps``."""
+    r = parse_trainlog_line(line)
+    if r is not None and r["kind"] in ("train", "val", "start"):
+        return r
+    m = _GEN_TS.match(line)
+    t = to_epoch(m.group(1).replace("T", " ")) if m else None
+    rest = line[m.end():] if m else line
+    mt = _TAG.match(rest)
+    if mt:
+        rest = mt.group(2)
+    rest = rest.strip()
+    if rest.startswith("{"):
+        try:
+            d = json.JSONDecoder().raw_decode(rest)[0]
+        except ValueError:
+            return None
+        if not isinstance(d, dict) or "step" not in d:
+            return None
+        try:
+            step = int(float(d["step"]))
+        except (TypeError, ValueError):
+            return None
+        if isinstance(d.get("time"), (int, float)):
+            t = float(d["time"])
+        vk, vv = _first_num(d, _VAL_KEYS)
+        lk, lv = _first_num(d, ("train_loss", "loss", "train/loss"))
+        lr = _first_num(d, ("lr", "learning_rate"))[1]
+        sps = _first_num(d, ("s_per_step", "sec_per_step", "seconds_per_step"))[1]
+        if lk is not None:
+            rec = {"kind": "train", "t": t, "step": step, "train_loss": lv, "lr": lr, "s_per_step": sps}
+        elif vk is not None:
+            rec = {"kind": "val", "t": t, "step": step, "val_per": vv,
+                   "val_loss": _first_num(d, ("val_loss", "valid_loss"))[1], "lr": lr, "train_hours": None,
+                   "val_label": vk.replace("valid_", "val_").split("_", 1)[1].upper()}
+        else:
+            return None
+        total = d.get("total_steps") or d.get("steps_total")
+        if isinstance(total, (int, float)) and total > 0:
+            rec["total_steps"] = int(total)
+        return rec
+    ms, ml = _GEN_STEP.search(rest), _GEN_LOSS.search(rest)
+    if ms and ml:
+        lr, sp = _GEN_LR.search(rest), _GEN_SPS.search(rest)
+        rec = {"kind": "train", "t": t, "step": int(ms.group(1)), "train_loss": _num(ml.group(1)),
+               "lr": _num(lr.group(1)) if lr else None, "s_per_step": _num(sp.group(1)) if sp else None}
+        if ms.group(2):
+            rec["total_steps"] = int(ms.group(2))
+        return rec
+    return None
+
+
 # ---------------------------------------------------------------------------
 # stage plans
 # ---------------------------------------------------------------------------
@@ -255,6 +334,8 @@ def _median(xs):
 
 class TrainLogState:
     """Accumulated state of one M4-13 ``train.log``."""
+
+    val_label = "PER"
 
     def __init__(self, path: Path):
         self.tail = Tail(path)
@@ -305,6 +386,7 @@ class TrainLogState:
             "model_config": (self.start or {}).get("model"),
             "train_config": (self.start or {}).get("train"),
             "started": (self.start or {}).get("t"),
+            "val_label": self.val_label,
         }
 
 
@@ -403,6 +485,37 @@ class RunLogState:
 
     def finished_runs(self) -> list[dict]:
         return [{k: v for k, v in self.runs[n].items() if k != "curve"} for n in self.order if self.runs[n]["t_end"]]
+
+
+class GenericLogState(TrainLogState):
+    """Loss curve of any job log (``parse_generic_line``). A step that goes back starts the curve again from
+    that step (a resume, or the next run of a multi-run job)."""
+
+    val_label = "validation metric"
+    MAX_POINTS = 20000
+
+    def poll(self) -> None:
+        for ln in self.tail.poll():
+            r = parse_generic_line(ln)
+            if r is None:
+                continue
+            if r.get("total_steps"):
+                self.total_steps = int(r["total_steps"])
+            if r.get("val_label"):
+                self.val_label = r["val_label"]
+            if r["kind"] == "train":
+                if self.train and r["step"] <= self.train[-1]["step"]:
+                    self.train = [x for x in self.train if x["step"] < r["step"]]
+                    self.val = [x for x in self.val if x["step"] < r["step"]]
+                self.train.append(r)
+                self.train = self.train[-self.MAX_POINTS:]
+            elif r["kind"] == "val":
+                self.val = [x for x in self.val if x["step"] < r["step"]] + [r]
+            elif r["kind"] == "start":
+                self.start = r
+                ts = (r.get("train") or {}).get("total_steps")
+                if ts:
+                    self.total_steps = int(ts)
 
 
 # ---------------------------------------------------------------------------

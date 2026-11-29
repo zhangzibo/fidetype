@@ -8,10 +8,13 @@ CPU dry run (scratch folder, never the result folder): ... launch.py smoke --out
 Exit code 4 of emgseeds.py (see run.log) = waiting for a commit of results/session_roles.json: commit + push it, then
 run this again. Re-running resumes from the latest checkpoints (finished runs are skipped). Remove the pause / stop
 file first. A FAILED marker of an earlier launch is renamed to FAILED.prev. emgseeds.py keeps the machine awake.
+Before the start it writes viewer.json once in the output folder (tools/live_view/register.py), so the live
+training viewer shows the run with its stage plan; a failed write never stops the launch.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -25,6 +28,28 @@ GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+VIEWER_STAGES = [
+    ("prep", "Prepare the data", "Read the H2 trial tables and build the session groups."),
+    ("gate", "Check committed files", "The job goes on only if results/session_roles.json is committed."),
+    ("F", "Group F runs", "E vs R at 12 sentences per session, 12 seeds (cap 6 GPU h)."),
+    ("O", "Group O runs", "The same arms on the other group, 8 seeds."),
+    ("summary", "Summary", "Compute the outcome and write the results."),
+]
+VIEWER_RUNS = 100  # plan slots (C2 extras come on top)
+
+
+def register_viewer(out: Path, stage: str) -> None:
+    """Write viewer.json once in out for the live training viewer. Never stops the launch."""
+    try:
+        spec = importlib.util.spec_from_file_location("lv_register", ROOT / "tools" / "live_view" / "register.py")
+        reg = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reg)
+        reg.register(out, "Plan B: E vs R at 12 sentences per session (P15-70)" + (" - smoke" if stage != "all" else ""),
+                     kind="f3", run_log="run.log", extra_logs=["launcher.log", "run.out"], pid_file="run.pid",
+                     total_runs=VIEWER_RUNS if stage == "all" else None, stages=VIEWER_STAGES, task="P15-70",
+                     note="100 planned runs; the C2 rule can add 2 more deranged runs per slot.")
+    except Exception as ex:  # noqa: BLE001
+        print(f"live viewer registration skipped: {ex!r}", file=sys.stderr)
 
 
 def parse(args: list[str]) -> tuple[str, Path] | None:
@@ -60,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if (out / "FAILED").exists():
         os.replace(out / "FAILED", out / "FAILED.prev")
+    register_viewer(out, stage)
     cmd = [str(GPU_PY), "-I", "-u", str(HERE / "emgseeds.py"), stage] + ([] if stage == "all" else ["--out", str(out)])
     fh_out = open(out / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP

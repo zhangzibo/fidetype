@@ -3,7 +3,9 @@
 
 const POLL_MS = 10000;
 const $ = (id) => document.getElementById(id);
-const state = { job: null, data: null, snaps: [], snapIdx: -1, snapCache: new Map(), playing: null, focus: null,
+const STATE_WORD = { gpu: 'on the GPU now', running: 'running', done: 'done', failed: 'failed', stopped: 'stopped' };
+const SOURCE_WORD = { registered: 'viewer.json', queue: 'GPU queue', known: 'known job', found: 'pid file or log', runs: 'trainer run' };
+const state = { jobs: [], job: null, data: null, snaps: [], snapIdx: -1, snapCache: new Map(), playing: null, focus: null,
                 model: null, modelSig: null, userPicked: false, sort: { k: 't_end', dir: -1 } };
 
 // ---------------------------------------------------------------- helpers
@@ -168,22 +170,40 @@ async function loadJobs() {
   sel.innerHTML = '';
   for (const j of r.jobs) {
     const age = j.last_write ? ` - last log ${fmtTime(j.last_write)}` : '';
-    sel.append(el('option', { value: j.id, text: `${j.active ? 'RUNNING: ' : ''}${j.label}${age}` }));
+    const pre = j.state === 'gpu' ? 'ON THE GPU NOW: ' : (j.state === 'running' ? 'running: ' : '');
+    sel.append(el('option', { value: j.id, text: `${pre}${j.label}${age}` }));
   }
+  state.jobs = r.jobs;
   if (!state.userPicked || !cur) state.job = r.active || (r.jobs[0] && r.jobs[0].id) || null;
   if (state.job) sel.value = state.job;
+  renderJobs();
 }
-$('job').addEventListener('change', (e) => {
-  state.job = e.target.value; state.userPicked = true;
+function pickJob(id) {
+  state.job = id; state.userPicked = true; $('job').value = id;
   state.snaps = []; state.snapIdx = -1; state.snapCache.clear(); state.model = null; state.modelSig = null;
   refresh(true);
-});
+}
+function renderJobs() {
+  const tb = document.querySelector('#jobs tbody'); tb.innerHTML = '';
+  const n = { gpu: 0, running: 0 };
+  for (const j of state.jobs) {
+    if (n[j.state] != null) n[j.state]++;
+    const tr = el('tr', { class: j.id === state.job ? 'sel' : '', tabindex: '0' },
+      el('td', { text: j.label }), el('td', { class: `st-${j.state}`, text: STATE_WORD[j.state] || j.state }),
+      el('td', { text: SOURCE_WORD[j.source] || j.source }), el('td', { text: fmtTime(j.last_write) }));
+    tr.addEventListener('click', () => pickJob(j.id));
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pickJob(j.id); });
+    tb.append(tr);
+  }
+  $('jobs-note').textContent = `${state.jobs.length} jobs; ${n.gpu ? 'one on the GPU now' : 'none on the GPU now'}${n.running ? `, ${n.running} other running` : ''}`;
+}
+$('job').addEventListener('change', (e) => pickJob(e.target.value));
 
 // ---------------------------------------------------------------- render: status
 function renderStatus(d) {
   const st = $('status');
-  st.textContent = d.status === 'running' ? 'running' : d.status;
-  st.className = `pill ${d.status}`;
+  st.textContent = d.gpu_now ? 'on the GPU now' : d.status;
+  st.className = `pill ${d.gpu_now ? 'gpu' : d.status}`;
   const ol = $('stages'); ol.innerHTML = '';
   let curDesc = '';
   for (const x of d.stages || []) {
@@ -207,12 +227,14 @@ function renderStatus(d) {
     const last = tr.train[tr.train.length - 1];
     tiles.push(['Training loss', fmtNum(last[2], 4), `at step ${fmtInt(last[1])}`]);
   }
-  if (tr.best_val) tiles.push(['Best validation PER', fmtNum(tr.best_val.val_per, 4), `at step ${fmtInt(tr.best_val.step)}`]);
+  if (tr.best_val) tiles.push([`Best validation ${tr.val_label || 'PER'}`, fmtNum(tr.best_val.val_per, 4), `at step ${fmtInt(tr.best_val.step)}`]);
   tiles.push(['GPU clock', d.gpu_hours != null ? `${fmtNum(d.gpu_hours, 2)} h` : '-', 'wall time of the job (it holds the GPU)']);
   tiles.push(['Last log write', d.last_write ? fmtDur(d.now - d.last_write) + ' ago' : '-', d.last_write ? fmtTime(d.last_write) : '']);
   const box = $('tiles'); box.innerHTML = '';
   for (const [k, v, dd] of tiles) box.append(el('div', { class: 'tile' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), el('div', { class: 'd', text: dd })));
-  const notes = [d.status_note, d.plan_note, d.done_text ? `DONE marker: ${d.done_text}` : null].filter(Boolean);
+  const found = d.registered ? 'Registered by the job (viewer.json).' : (d.queue_job ? '' : 'Not registered: found by its pid file or log (generic log parser).');
+  const notes = [d.status_note, d.plan_note, d.done_text ? `DONE marker: ${d.done_text}` : null,
+    d.queue_job ? `Started by the GPU queue (job ${d.queue_job}).` : null, found || null].filter(Boolean);
   $('notes').textContent = notes.join(' ');
 }
 
@@ -222,15 +244,21 @@ function renderCharts(d) {
   const tc = $('train-card');
   tc.classList.toggle('hidden', !tr);
   if (tr) {
+    const m413 = d.kind === 'm413' || d.kind === 'e2';
+    $('loss-note').textContent = m413 ? 'Lower is better. Mean CTC loss of the last 100 steps.' : 'Lower is better. Loss values as the job log gives them.';
+    $('val-note').textContent = m413 ? 'Phoneme error rate (PER) on the held-out validation sentences. Lower is better.'
+      : `Validation ${tr.val_label || 'metric'} as the job log gives it. Lower is better.`;
     const total = tr.total_steps;
     const loss = tr.train.map((r) => [r[1], r[2], r[0]]);
     lineChart($('chart-loss'), [{ points: loss, label: 'train loss' }], {
       log: true, xMax: total, xMin: 0, aria: 'Training loss by step', yFmt: (v) => fmtNum(v, 2),
       tip: (q) => `Step ${fmtInt(q[0])}<br>Loss ${fmtNum(q[1], 4)}<br>${fmtTime(q[2])}`,
     });
+    const vl = tr.val_label || 'PER';
     lineChart($('chart-val'), [{ points: tr.val.map((r) => [r[1], r[2], r[0], r[3]]), dots: tr.val.length < 3 }], {
-      xMax: total, xMin: 0, zero: true, aria: 'Validation PER by step', yFmt: (v) => fmtNum(v, 2), empty: 'No validation result yet (every 5 % of the steps).',
-      tip: (q) => `Step ${fmtInt(q[0])}<br>PER ${fmtNum(q[1], 4)}<br>val loss ${fmtNum(q[3], 2)}<br>${fmtTime(q[2])}`,
+      xMax: total, xMin: 0, zero: true, aria: `Validation ${vl} by step`, yFmt: (v) => fmtNum(v, 2),
+      empty: m413 ? 'No validation result yet (every 5 % of the steps).' : 'No validation record in the job log.',
+      tip: (q) => `Step ${fmtInt(q[0])}<br>${esc(vl)} ${fmtNum(q[1], 4)}<br>val loss ${fmtNum(q[3], 2)}<br>${fmtTime(q[2])}`,
     });
     lineChart($('chart-sps'), [{ points: tr.train.map((r) => [r[1], r[4], r[0]]) }], {
       xMax: total, xMin: 0, zero: true, aria: 'Seconds per step', yFmt: (v) => fmtNum(v, 2),
@@ -449,7 +477,9 @@ $('snap-play').addEventListener('click', () => {
 
 // ---------------------------------------------------------------- logs + footer
 function renderLogs(d) {
-  $('log').textContent = (d.log_lines || []).join('\n') || '(no job log)';
+  const q = (d.queue_lines || []).length ? `\n\n--- GPU queue log ---\n${d.queue_lines.join('\n')}` : '';
+  $('log').textContent = ((d.log_lines || []).join('\n') || '(no job log)') + q;
+  $('tlog-title').textContent = d.trainer_lines_title || 'Trainer log';
   const has = (d.trainer_lines || []).length;
   $('tlog').classList.toggle('hidden', !has); $('tlog-title').classList.toggle('hidden', !has);
   $('tlog').textContent = (d.trainer_lines || []).map((l) => (l.length > 400 ? l.slice(0, 400) + ' ...' : l)).join('\n');

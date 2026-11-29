@@ -27,6 +27,10 @@ waits on it, so the real exit code of the detached run is kept.
 
 State (local, never committed): ``--state-dir`` or env ``FIDETYPE_GPU_QUEUE_STATE`` or
 ``~/bci-data/derived/gpu-queue``. Files: ``state.json``, ``actions.log`` (one JSON line per action), ``runs/``.
+
+Live training viewer (tools/live_view): at each start the runner writes ``runs/<run>/viewer.json`` ONCE (job id,
+job log, supervisor pid and process start time, job folder = the folder of ``pid_file`` or ``done_marker``). The
+viewer finds every queue job from these files and never reads ``state.json``. A failed write never stops a start.
 """
 
 from __future__ import annotations
@@ -180,6 +184,27 @@ def write_json(p: Path, obj) -> None:
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     os.replace(tmp, p)
+
+
+def write_once_json(p: Path, obj) -> bool:
+    """Write JSON only if p does not exist; the full file appears at once (temp file + a rename that never
+    replaces). For files that other processes read while a job runs (the live viewer's viewer.json)."""
+    p = Path(p)
+    if p.exists():
+        return False
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        if IS_WIN:
+            os.rename(tmp, p)  # fails if p exists
+        else:
+            os.link(tmp, p)  # fails if p exists
+        return True
+    except FileExistsError:
+        return False
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def resolve(path: str | None, base: Path) -> Path | None:
@@ -398,12 +423,30 @@ class Runner:
         finally:
             sup_out.close()
         ident = proc_identity(p.pid)
+        self.register_viewer(j, run, spec, p.pid, ident)
         self.state["current"] = {"id": j["id"], "run_dir": str(run), "supervisor_pid": p.pid,
                                  "supervisor_ident": ident, "started": now()}
         js.update(status=RUNNING, started=now())
         self.state["last_note"] = None
         self.log("started", job=j["id"], supervisor_pid=p.pid, run=run.name)
         self.save()
+
+    def register_viewer(self, j: dict, run: Path, spec: dict, sup_pid: int, sup_ident: int | None) -> None:
+        """runs/<run>/viewer.json for the live viewer (written once; a failure never stops the start)."""
+        folder = None
+        for key in ("pid_file", "done_marker", "fail_marker"):
+            f = self.path(j.get(key), j)
+            if f is not None:
+                folder = f.parent
+                break
+        try:
+            write_once_json(run / "viewer.json", {
+                "schema": 1, "source": "gpu-queue", "name": j["id"], "kind": "queue", "log": spec["log"],
+                "mode": spec["mode"], "supervisor_pid": sup_pid, "supervisor_ident": sup_ident,
+                "job_folder": str(folder) if folder is not None else None, "gpu": True,
+                "note": (j.get("note") or "")[:300] or None, "created": now()})
+        except OSError as ex:
+            self.say(f"live viewer: could not write {run / 'viewer.json'}: {ex!r} (the job starts anyway)")
 
     # -- commands --------------------------------------------------------------------------------------------------
     def tick(self, dry_run: bool = False) -> int:

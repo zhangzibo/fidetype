@@ -91,6 +91,8 @@ The runner logs a wait or a stop once. It does not log it again on each tick, un
 
 If the supervisor stops and the detached run continues, the runner waits for the run pid. Then there is no exit code: the status is `done` if the `done_marker` exists, else `killed`.
 
+At each start, `tick` also writes `runs/<run>/viewer.json` once (job id, `log`, supervisor pid and its process start time, job folder = the folder of `pid_file`, else of `done_marker`). The live training viewer (`tools/live_view`) finds every queue job from these files. It never reads `state.json`. A failed write never stops the start.
+
 ## Scheduled task (example)
 
 Use `pythonw.exe`, so that no window opens:

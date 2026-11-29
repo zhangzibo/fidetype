@@ -300,3 +300,24 @@ def test_validate_rejects_bad_queues():
 def test_repo_queue_file_is_valid():
     q = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encoding="utf-8"))
     assert gq.validate_queue(q) == []
+
+
+def test_start_writes_viewer_json_once_for_the_live_viewer(env):
+    jf = env / "derived" / "fakejob"
+    jf.mkdir(parents=True)
+    new = make(env, [job(env, "a", 0, sleep=0.3, pid_file=str(jf / "run.pid"), note="fake job")])
+    r = new()
+    r.tick()
+    cur = r.state["current"]
+    vj = Path(cur["run_dir"]) / "viewer.json"
+    d = json.loads(vj.read_text(encoding="utf-8"))
+    assert d["schema"] == 1 and d["source"] == "gpu-queue" and d["name"] == "a" and d["kind"] == "queue"
+    assert d["supervisor_pid"] == cur["supervisor_pid"] and d["supervisor_ident"] == cur["supervisor_ident"]
+    assert Path(d["job_folder"]) == jf and Path(d["log"]) == env / "a.log" and d["note"] == "fake job"
+    assert not list(vj.parent.glob("*.tmp"))
+    wait_end(r)
+    assert not gq.write_once_json(vj, {"x": 1})  # written once: never replaced
+    assert json.loads(vj.read_text(encoding="utf-8"))["name"] == "a"
+    r = new()
+    r.tick()
+    assert status(r, "a") == "done"

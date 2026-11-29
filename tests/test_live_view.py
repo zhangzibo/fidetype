@@ -184,3 +184,236 @@ def test_tail_lines(tmp_path):
     assert LP.tail_lines(p, 3) == ["x97", "x98", "x99"]
     assert LP.tail_lines(p, 3, max_bytes=12)[-1] == "x99"
     assert LP.tail_lines(tmp_path / "missing", 3) == []
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# registration (register.py), generic logs, discovery (jobs.py) and the safety rule. Synthetic folders only.
+# ---------------------------------------------------------------------------------------------------------------
+
+import builtins  # noqa: E402
+import io  # noqa: E402
+import os  # noqa: E402
+import time  # noqa: E402
+
+import pytest  # noqa: E402
+
+import jobs as J  # noqa: E402
+import register as REG  # noqa: E402
+import serve as S  # noqa: E402
+
+
+def test_register_writes_once_and_checks_fields(tmp_path):
+    f = tmp_path / "job"
+    p = REG.register(f, "My job", kind="f3", total_runs=4, stages=[("prep", "Prepare", "Read the data.")],
+                     extra_logs=["launcher.log"])
+    assert p == f / "viewer.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    assert d["schema"] == 1 and d["name"] == "My job" and d["kind"] == "f3" and d["total_runs"] == 4
+    assert d["logs"] == {"run": "run.log", "curve": None, "extra": ["launcher.log"]} and d["pid_file"] == "run.pid"
+    assert d["stages"] == [{"key": "prep", "label": "Prepare", "desc": "Read the data."}]
+    assert REG.register(f, "Other name") is None  # written once: a resume keeps the first file
+    assert json.loads(p.read_text(encoding="utf-8"))["name"] == "My job"
+    assert not list(f.glob("*.tmp"))
+    for bad in (dict(kind="x"), dict(run_log="../up.log"), dict(curve_log="C:/abs.log"), dict(curve_log="/abs.log"),
+                dict(extra_logs=["state.json"]), dict(pid_file="run.json")):
+        with pytest.raises(ValueError):
+            REG.build("n", **bad)
+    with pytest.raises(ValueError):
+        REG.build("")
+
+
+def test_generic_parser_formats():
+    g = LP.parse_generic_line
+    r = g('{"step": 10, "train_loss": 2.5, "lr": 0.001, "total_steps": 100}')
+    assert (r["kind"], r["step"], r["train_loss"], r["lr"], r["total_steps"]) == ("train", 10, 2.5, 0.001, 100)
+    r = g('2026-01-02T10:00:00 [train] {"step": 20, "loss": 1.5, "s_per_step": 0.2}')
+    assert r["kind"] == "train" and r["train_loss"] == 1.5 and r["s_per_step"] == 0.2 and r["t"] is not None
+    v = g('{"step": 20, "val_cer": 0.42}')
+    assert v["kind"] == "val" and v["val_per"] == 0.42 and v["val_label"] == "CER"
+    t = g("2026-01-02 10:00:00,123 INFO epoch 2 step 300/800 loss=0.81 lr 3e-4 0.5 s/step")
+    assert (t["step"], t["total_steps"], t["train_loss"], t["lr"], t["s_per_step"]) == (300, 800, 0.81, 3e-4, 0.5)
+    assert g('2026-01-02 10:01:00 {"step": 5, "train_loss": 0.4, "lr": 0.1, "s_per_step": 1}')["kind"] == "train"
+    assert g("hello world") is None and g('{"no_step": 1}') is None and g("step 3 done") is None
+
+
+def test_generic_state_restarts_curve_on_a_new_run(tmp_path):
+    p = tmp_path / "metrics.jsonl"
+    _write(p, [json.dumps({"step": s, "train_loss": 1.0 / s, "s_per_step": 2.0}) for s in (1, 2, 3)]
+           + [json.dumps({"step": 3, "val_wer": 0.5})])
+    st = LP.GenericLogState(p)
+    st.poll()
+    assert [x["step"] for x in st.train] == [1, 2, 3] and st.val[0]["val_per"] == 0.5 and st.val_label == "WER"
+    _write(p, [json.dumps({"step": 1, "train_loss": 9.0, "s_per_step": 2.0})])  # the next run starts at step 1
+    st.poll()
+    assert [x["step"] for x in st.train] == [1] and st.train[0]["train_loss"] == 9.0 and st.val == []
+    sm = st.summary({"total_steps": 11}, now=0.0)
+    assert sm["total_steps"] == 11 and sm["eta_s"] == 10 * 2.0 and sm["val_label"] == "WER"
+
+
+@pytest.fixture
+def lv(tmp_path, monkeypatch):
+    d = tmp_path / "derived"
+    d.mkdir()
+    monkeypatch.setattr(J, "DERIVED", d)
+    monkeypatch.setattr(J, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(J, "QUEUE", tmp_path / "queue.json")
+    monkeypatch.setattr(J, "QUEUE_STATE", d / "gpu-queue")
+    monkeypatch.setattr(J, "KNOWN", {})
+    return d
+
+
+def _pidfile(folder: Path, pid: int | None = None, old: bool = False) -> Path:
+    p = folder / "run.pid"
+    p.write_text(str(pid or os.getpid()), encoding="utf-8")
+    if old:  # written long before this process started: the pid was reused
+        os.utime(p, (946684800, 946684800))
+    return p
+
+
+F3_LINES = ["2026-01-02T10:00:00 start stage=all device=cuda pid=1",
+            "2026-01-02T10:00:01 [prep] H2: 30 trials",
+            "2026-01-02T10:00:02 [F/E-b12-s40] start, lr 0.001, steps 800, init seed 40",
+            "2026-01-02T10:00:10 [F/E-b12-s40] step 100/800 loss 2.0 0.3 s/step skipped 0"]
+
+
+def test_registered_job_is_found_live_and_on_the_gpu(lv):
+    f = lv / "planb"
+    f.mkdir()
+    REG.register(f, "Plan B (P15-70)", kind="f3", total_runs=100, extra_logs=["launcher.log"],
+                 stages=[("prep", "Prepare the data", ""), ("gate", "Check committed files", ""),
+                         ("F", "Group F runs", ""), ("O", "Group O runs", ""), ("summary", "Summary", "")])
+    _write(f / "run.log", F3_LINES)
+    _pidfile(f)
+    js = J.discover()
+    j = js["planb"]
+    assert j["label"] == "Plan B (P15-70)" and j["kind"] == "f3" and j["registered"] and j["total_runs"] == 100
+    assert J.job_alive(j)[0] and J.active_job(js) == "planb" and J.job_state(j, "planb") == "gpu"
+    assert J.safe_to_open(j, f / "launcher.log", live=True) and J.safe_to_open(j, f / "viewer.json", live=True)
+    assert not J.safe_to_open(j, f / "gpu_clock.json", live=True)
+    d = S.JobView(j).state("planb")
+    assert d["gpu_now"] and d["status"] == "running" and d["registered"]
+    assert [(s["key"], s["state"]) for s in d["stages"]] == [("prep", "done"), ("gate", "skipped"), ("F", "current"),
+                                                             ("O", "todo"), ("summary", "todo")]
+    assert d["progress"]["label"].startswith("Steps of run F/E-b12-s40") and d["progress"]["done"] == 100
+
+
+def test_unregistered_job_with_live_pid_shows_its_loss_curve(lv):
+    f = lv / "byhand"
+    f.mkdir()
+    _write(f / "metrics.jsonl", [json.dumps({"step": s, "train_loss": 3.0 - s / 10}) for s in range(1, 6)])
+    _pidfile(f)
+    os.utime(f / "metrics.jsonl", (946684800, 946684800))  # an old log: found by the live pid only
+    js = J.discover()
+    assert js["byhand"]["source"] == "found" and js["byhand"]["kind"] == "generic"
+    assert J.active_job(js) == "byhand"
+    d = S.JobView(js["byhand"]).state("byhand")
+    assert d["gpu_now"] and [r[1] for r in d["trainer"]["train"]] == [1, 2, 3, 4, 5]
+    assert d["progress"]["label"] == "Training steps" and d["progress"]["done"] == 5
+    assert d["trainer_lines_title"] == "Loss log (metrics.jsonl)"
+
+
+def test_pid_reuse_and_gpu_false_and_finished_jobs(lv):
+    old = lv / "old"
+    old.mkdir()
+    _write(old / "run.log", F3_LINES)
+    _pidfile(old, old=True)  # our pid, but the file is older than this process: pid reuse
+    assert J.pid_alive(old / "run.pid") == (False, os.getpid())
+    cpu = lv / "cpujob"
+    cpu.mkdir()
+    REG.register(cpu, "CPU analysis", gpu=False)
+    _write(cpu / "run.log", ["2026-01-02T10:00:00 start stage=all"])
+    _pidfile(cpu)
+    done = lv / "done"
+    done.mkdir()
+    _write(done / "run.log", F3_LINES)
+    (done / "DONE").write_text("x", encoding="utf-8")
+    _pidfile(done)
+    js = J.discover()
+    assert {"old", "cpujob", "done"} <= set(js)
+    assert J.active_job(js) is None  # a gpu=false job is never "on the GPU now"; DONE wins over a live pid
+    states = {k: J.job_state(v, None) for k, v in js.items()}
+    assert states == {"old": "stopped", "cpujob": "running", "done": "done"}
+    lst = None
+    app = S.App()
+    app.jobs, app.active, app.t_disc = js, None, time.time()
+    lst = app.job_list()["jobs"]
+    assert lst[0]["id"] == "cpujob" and lst[0]["state"] == "running"
+
+
+def _queue_reg(lv, run, name, job_folder=None, ident="real", log=None):
+    rd = lv / "gpu-queue" / "runs" / run
+    rd.mkdir(parents=True)
+    me = J.proc_info(os.getpid())
+    d = {"schema": 1, "source": "gpu-queue", "name": name, "kind": "queue", "supervisor_pid": os.getpid(),
+         "supervisor_ident": me["created"] if ident == "real" else 12345, "log": str(log) if log else None,
+         "job_folder": str(job_folder) if job_folder else None, "gpu": True}
+    (rd / "viewer.json").write_text(json.dumps(d), encoding="utf-8")
+    (rd / "sup.json").write_text("{}", encoding="utf-8")  # replaced by rename in the real queue: never opened
+    return rd
+
+
+def test_gpu_queue_jobs_are_found_from_their_viewer_json(lv):
+    qlog = lv / "gpu-queue" / "logs" / "q.log"
+    qlog.parent.mkdir(parents=True)
+    _write(qlog, ["[gpu-queue 2026-01-02T10:00:00] start q mode=foreground: ['x']",
+                  '{"step": 1, "loss": 2.0}', '{"step": 2, "loss": 1.0}'])
+    (lv / "gpu-queue" / "state.json").write_text("{}", encoding="utf-8")
+    jf = lv / "qjob"  # job folder of a queue job, no run.pid yet (the launcher has not written it)
+    jf.mkdir()
+    _write(jf / "run.log", F3_LINES[:2])
+    _queue_reg(lv, "qjob-1", "p15-70-x", job_folder=jf, log=qlog)
+    _queue_reg(lv, "solo-1", "solo", log=qlog)  # a foreground job with no job folder
+    _queue_reg(lv, "stale-1", "stale", ident="other")  # pid reused: its process start time differs
+    js = J.discover()
+    assert js["qjob"]["queue"]["id"] == "p15-70-x" and "GPU queue" in js["qjob"]["label"]
+    assert J.job_alive(js["qjob"])[0]  # alive by the supervisor (pid + process start time)
+    assert js["queue.solo"]["run_log"] == qlog and J.job_alive(js["queue.solo"])[0]
+    assert not J.job_alive(js["queue.stale"])[0]
+    d = S.JobView(js["queue.solo"]).state(J.active_job(js))
+    assert [r[1] for r in d["trainer"]["train"]] == [1, 2]
+
+
+def test_viewer_opens_only_safe_files_while_a_job_runs(lv, monkeypatch):
+    """The SAFETY RULE: discovery and the page state of a live job open no file that a job replaces by rename."""
+    f = lv / "live"
+    f.mkdir()
+    REG.register(f, "Live job", kind="generic", curve_log="metrics.jsonl", extra_logs=["launcher.log"])
+    _write(f / "run.log", F3_LINES)
+    _write(f / "metrics.jsonl", ['{"step": 1, "train_loss": 1.0}'])
+    _write(f / "launcher.log", ["launched"])
+    _pidfile(f)
+    for n in ("gpu_clock.json", "result.json", "latest.pt", "DONE.json.tmp"):
+        (f / n).write_text("{}", encoding="utf-8")
+    sub = f / "base" / "m4-13-x"
+    sub.mkdir(parents=True)
+    (sub / "latest.pt").write_text("x", encoding="utf-8")
+    qlog = lv / "gpu-queue" / "logs" / "live.log"
+    qlog.parent.mkdir(parents=True)
+    _write(qlog, ["[gpu-queue] start"])
+    (lv / "gpu-queue" / "state.json").write_text("{}", encoding="utf-8")
+    _queue_reg(lv, "live-1", "live-q", job_folder=f, log=qlog)
+    opened: list[Path] = []
+    real_open = io.open
+
+    def spy(file, *a, **k):
+        if isinstance(file, (str, os.PathLike)):
+            opened.append(Path(file))
+        return real_open(file, *a, **k)
+    monkeypatch.setattr(io, "open", spy)
+    monkeypatch.setattr(builtins, "open", spy)
+    js = J.discover()
+    act = J.active_job(js)
+    app = S.App()
+    app.jobs, app.active, app.t_disc = js, act, time.time()
+    app.job_list()
+    d = S.JobView(js["live"]).state(act)
+    J.checkpoints(js["live"])
+    monkeypatch.setattr(io, "open", real_open)
+    monkeypatch.setattr(builtins, "open", real_open)
+    assert act == "live" and d["gpu_now"] and d["trainer"]["train"]
+    names = {p.name for p in opened}
+    assert names, "the spy saw no open"
+    # queue.json = the repo queue file (edited by people only, never by a running job)
+    allowed = J.SAFE_WHILE_LIVE | {"metrics.jsonl", "launcher.log", "live.log", "queue.json"}
+    assert names <= allowed, names - allowed
+    assert not names & {"state.json", "sup.json", "gpu_clock.json", "result.json", "latest.pt"}

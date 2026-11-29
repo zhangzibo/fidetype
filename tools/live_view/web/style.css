@@ -104,6 +104,13 @@ main { max-width: 1200px; margin: 0 auto; padding: 12px 16px 40px; }
 .pill.running { color: var(--good); border-color: var(--good); }
 .pill.done { color: var(--s1); border-color: var(--s1); }
 .pill.failed, .pill.stopped, .pill.killed { color: var(--bad); border-color: var(--bad); }
+.pill.gpu { color: var(--surface); background: var(--good); border-color: var(--good); font-weight: 600; }
+#jobs tbody tr { cursor: pointer; }
+#jobs tbody tr:hover td { background: var(--bg); }
+#jobs tbody tr.sel td { font-weight: 600; }
+#jobs td.st-gpu { color: var(--good); font-weight: 600; }
+#jobs td.st-running { color: var(--good); }
+#jobs td.st-failed { color: var(--bad); }
 
 .stages { list-style: none; padding: 0; margin: 14px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
 .stages li {

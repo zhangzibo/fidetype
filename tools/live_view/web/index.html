@@ -98,6 +98,14 @@
     <div class="table-wrap"><table id="trend"><thead></thead><tbody></tbody></table></div>
   </section>
 
+  <section class="card" id="jobs-card">
+    <div class="card-head"><h2>All jobs</h2><span class="muted small" id="jobs-note"></span></div>
+    <p class="muted small">Every GPU job that writes <code>viewer.json</code> at start, every GPU queue job, and every job folder with a live pid file or a recent log. The job on the GPU now is first. Select a row to show that job.</p>
+    <div class="table-wrap"><table id="jobs"><thead><tr>
+      <th>Job</th><th>State</th><th>Found by</th><th>Last log write</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
   <section class="card">
     <div class="card-head"><h2>Recent log lines</h2></div>
     <h3>Job log</h3>

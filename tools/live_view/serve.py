@@ -1,6 +1,7 @@
 """Live training viewer: a local HTTP server (standard library only). Binds to 127.0.0.1 only.
 
-READ ONLY on every job folder: it tails the job logs (new bytes only on each poll) and reads small status files.
+READ ONLY on every job folder: it tails the job logs (new bytes only on each poll) and reads small status files
+and the write-once viewer.json files (jobs.py finds every job: registered, GPU queue, or a live pid / recent log).
 It never opens a checkpoint (the snapshot worker does that). It serves the page in ``web/`` and the snapshot
 files that the worker wrote to ``~/bci-data/derived/live-view`` (never committed: they come from participant
 recordings).
@@ -51,12 +52,28 @@ class JobView:
 
     def __init__(self, job: dict):
         self.job = job
-        f = job["folder"]
-        self.run = LP.RunLogState(f / "run.log") if job["kind"] != "m413" else None
+        self.run_log: Path = job.get("run_log") or job["folder"] / "run.log"
+        self.run = LP.RunLogState(self.run_log) if job["kind"] != "m413" else None
         self.trainer: LP.TrainLogState | None = None
         self.trainer_folder: Path | None = None
+        self.curve: LP.GenericLogState | None = None  # generic jobs: loss curve from any log format
+        self.curve_log: Path | None = None
         self.t_poll = 0.0
         self.lock = threading.Lock()
+
+    def _curve_path(self) -> Path | None:
+        """The log with step / loss records of a job that is not E2 / M4-13: the registered curve log, else
+        metrics.jsonl, train.log or the run log (generic jobs only)."""
+        j = self.job
+        if j.get("curve_log"):
+            return j["curve_log"]
+        if j["kind"] != "generic":
+            return None
+        f = j["folder"]
+        for p in (f / "metrics.jsonl", f / "train.log", self.run_log):
+            if p.exists():
+                return p
+        return None
 
     def refresh(self) -> None:
         if time.time() - self.t_poll < POLL_MIN_S:
@@ -69,21 +86,29 @@ class JobView:
             self.trainer_folder, self.trainer = tf, LP.TrainLogState(tf / "train.log")
         if self.trainer:
             self.trainer.poll()
+        if self.trainer is None:
+            cp = self._curve_path()
+            if cp is not None and cp != self.curve_log:
+                self.curve_log, self.curve = cp, LP.GenericLogState(cp)
+            if self.curve:
+                self.curve.poll()
 
     # -- output -----------------------------------------------------------------------------------------------
 
-    def state(self) -> dict:
+    def state(self, active: str | None = None) -> dict:
         with self.lock:
             self.refresh()
-            return self._state()
+            return self._state(active)
 
-    def _state(self) -> dict:
+    def _state(self, active: str | None = None) -> dict:
         now = time.time()
         j = self.job
         f = j["folder"]
         alive, pid = J.job_alive(j)
         out = {"id": j["id"], "kind": j["kind"], "label": j["label"], "alive": alive, "pid": pid, "now": now,
-               "folder": str(f)}
+               "folder": str(f), "gpu_now": alive and j["id"] == active, "source": j.get("source"),
+               "registered": bool(j.get("registered")), "task": j.get("task"),
+               "queue_job": (j.get("queue") or {}).get("id")}
         status = "running" if alive else "stopped"
         done_txt = None
         if (f / "DONE").exists():
@@ -105,22 +130,37 @@ class JobView:
         out["live"] = live
         out["gpu_hours"] = LP.gpu_hours(f, self.run, alive, now, read_file=not live) if self.run else (
             (trainer_status or {}).get("train_sec", 0) / 3600 if trainer_status else None)
-        out["trainer"] = self.trainer.summary(trainer_status, now) if self.trainer else None
+        if self.trainer:
+            out["trainer"] = self.trainer.summary(trainer_status, now)
+        elif self.curve and self.curve.train:
+            out["trainer"] = self.curve.summary({"total_steps": j.get("total_steps")} if j.get("total_steps")
+                                                else None, now)
+        else:
+            out["trainer"] = None
         out["trainer_status"] = trainer_status
-        lines = LP.tail_lines(f / "run.log", 40) if self.run else []
+        lines = LP.tail_lines(self.run_log, 40) if self.run else []
         out["log_lines"] = lines
-        out["trainer_lines"] = LP.tail_lines(self.trainer_folder / "train.log", 12) if self.trainer_folder else []
-        last_t = None
-        for p in ([f / "run.log"] if self.run else []) + ([self.trainer_folder / "train.log"] if self.trainer_folder else []):
-            try:
-                last_t = max(last_t or 0, p.stat().st_mtime)
-            except OSError:
-                pass
-        out["last_write"] = last_t
+        if self.trainer_folder:
+            out["trainer_lines"], out["trainer_lines_title"] = LP.tail_lines(self.trainer_folder / "train.log", 12), "Trainer log"
+        elif self.curve_log is not None and self.curve_log != self.run_log:
+            out["trainer_lines"], out["trainer_lines_title"] = LP.tail_lines(self.curve_log, 12), f"Loss log ({self.curve_log.name})"
+        else:
+            out["trainer_lines"], out["trainer_lines_title"] = [], None
+        ql = (j.get("queue") or {}).get("log")
+        out["queue_lines"] = LP.tail_lines(ql, 8) if (ql is not None and ql != self.run_log) else []
+        out["last_write"] = J.last_write(j)
         if j["kind"] == "e2":
             out.update(self._e2(status, done_txt, now))
         elif j["kind"] in ("f3", "generic"):
             out.update(self._f3(status, now))
+            if j["kind"] == "generic" and out["trainer"] and not out.get("current_run"):
+                tr = out["trainer"]
+                if not out["stages"]:
+                    out["stages"] = [{"key": "train", "label": "Training", "desc": "Training steps of the job.",
+                                      "state": "done" if status == "done" else "current"}]
+                out["progress"] = {"label": "Training steps", "done": tr.get("step"), "total": tr.get("total_steps"),
+                                   "eta_s": tr.get("eta_s") if alive else None,
+                                   "eta_at": tr.get("eta_at") if alive else None}
         else:
             tr = out["trainer"] or {}
             stage_state = "done" if status == "done" else "current"
@@ -175,13 +215,25 @@ class JobView:
     def _f3(self, status: str, now: float) -> dict:
         r = self.run
         seen = list(r.stages_seen)
+        decl = self.job.get("stages") or []  # registered stage plan (viewer.json): labels and the stages to come
+        dlab = {d["key"]: (d["label"], d["desc"]) for d in decl}
+        order = [d["key"] for d in decl] + [st for st in seen if st not in dlab]
         stages = []
         cur_stage = r.last.get("stage") if r.last else None
-        for st in seen:
-            lab, desc = F3_LABELS.get(st, (None, ""))
+        if cur_stage not in order:
+            cur_stage = next((st for st in reversed(seen) if st in order), None)
+        ci = order.index(cur_stage) if cur_stage in order else -1
+        for i, st in enumerate(order):
+            lab, desc = dlab.get(st) or F3_LABELS.get(st, (None, ""))
             if lab is None and st.startswith("pretrain-"):
                 lab, desc = f"Pretrain {st.split('-', 1)[1]}", "Pretrain a shared model for one arm."
-            stages.append({"key": st, "label": lab or st, "desc": desc, "state": "done"})
+            if st in seen:
+                state = "done"
+            elif status == "done" or i < ci:
+                state = "skipped"
+            else:
+                state = "todo"
+            stages.append({"key": st, "label": lab or st, "desc": desc, "state": state})
         if stages and status not in ("done",):
             for s in stages:
                 if s["key"] == cur_stage:
@@ -197,7 +249,9 @@ class JobView:
             prog = {"label": f"Steps of run {cur['run']}", "done": cur["step"], "total": cur["steps_total"],
                     "eta_s": rem, "eta_at": (now + rem) if rem else None}
         else:
-            prog = {"label": "Finished runs", "done": len(fin), "total": None, "eta_s": None, "eta_at": None}
+            tot = self.job.get("total_runs")
+            prog = {"label": "Finished runs" + (" (planned total)" if tot else ""), "done": len(fin), "total": tot,
+                    "eta_s": None, "eta_at": None}
         curve_run = cur or (r.runs[r.order[-1]] if r.order else None)
         return {"stages": stages, "progress": prog, "finished_runs": fin, "n_runs_seen": len(r.order),
                 "current_run": ({k: v for k, v in curve_run.items()} if curve_run else None),
@@ -226,28 +280,25 @@ class App:
             return None
         with self.lock:
             v = self.views.get(jid)
-            if v is None:
-                v = self.views[jid] = JobView(self.jobs[jid])
+            if v is None or v.job is not self.jobs[jid]:  # new discovery: keep the parsed state, take the new job
+                if v is not None and v.job.get("run_log") == self.jobs[jid].get("run_log") and \
+                        v.job["kind"] == self.jobs[jid]["kind"]:
+                    v.job = self.jobs[jid]
+                else:
+                    v = self.views[jid] = JobView(self.jobs[jid])
             return v
 
     def job_list(self) -> dict:
         self.discover()
         out = []
+        order = {"gpu": 0, "running": 1}
         for jid, j in self.jobs.items():
-            logs = [j["folder"] / "run.log", j["folder"] / "train.log"]
-            tf = J.trainer_folder(j) if j["kind"] == "e2" else None
-            if tf is not None:
-                logs.append(tf / "train.log")
-            mts = []
-            for p in logs:
-                try:
-                    mts.append(p.stat().st_mtime)
-                except OSError:
-                    pass
-            mt = max(mts) if mts else None
+            st = J.job_state(j, self.active)
             out.append({"id": jid, "label": j["label"], "kind": j["kind"], "active": jid == self.active,
-                        "last_write": mt, "source": j["source"]})
-        out.sort(key=lambda x: (not x["active"], -(x["last_write"] or 0)))
+                        "state": st, "last_write": J.last_write(j), "source": j["source"],
+                        "registered": bool(j.get("registered")), "task": j.get("task"),
+                        "queue_job": (j.get("queue") or {}).get("id")})
+        out.sort(key=lambda x: (order.get(x["state"], 2), -(x["last_write"] or 0)))
         return {"jobs": out, "active": self.active}
 
 
@@ -309,7 +360,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(APP.job_list())
             if len(parts) == 3 and parts[1] == "job":
                 v = APP.view(parts[2])
-                return self._json(v.state()) if v else self._json({"error": "unknown job"}, 404)
+                return self._json(v.state(APP.active)) if v else self._json({"error": "unknown job"}, 404)
             if len(parts) == 3 and parts[1] == "model" and LP.safe_id(parts[2]):
                 return self._json(LP.read_json(J.LIVE / parts[2] / "model.json"))
             if len(parts) == 3 and parts[1] == "snapshots" and LP.safe_id(parts[2]):
