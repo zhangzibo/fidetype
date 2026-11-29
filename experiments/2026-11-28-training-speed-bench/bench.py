@@ -7,6 +7,7 @@ layers) and the real T15 features, with numerics checks against the unchanged M4
   B_nosync            same maths, host collate in a prefetch thread, no per-chunk host syncs
   C_miopen / D_...    MIOpen GRU (cudnn flag on around the GRUs only); grad check against the native GRU first
   H_hybrid_nosync     one input GEMM per GRU layer for all steps + the fused GRU cell kernel per step
+  G_hybrid_sync       the hybrid GRU of H with the M4-13 feed of A (the GRU change alone)
   E_best_b96          batch 96 with the fastest passing variant (trials per second, peak memory)
   F_best_bf16         bf16 autocast with the fastest passing variant
   P_*                 a synthetic CPU load, trainer at below-normal vs normal priority
@@ -19,6 +20,10 @@ Exit codes: 0 done (DONE written; a capped or failed variant is a result, not an
 exists, pause/stop file at start, another GPU job alive), 3 paused (pause/stop file during the run; a launch again
 re-runs the unfinished variant), 4 no GPU visible (check the ROCm venv), 5 data stop (the baseline loss is not
 finite: the setup is broken; STOPPED written). Any other error: FAILED with the traceback, exit code 1.
+
+A named run (``--run NAME``) writes to ``<out>/runs/NAME`` instead (a new folder: earlier results stay as they
+are). ``--only A_base,A_repeat,G_hybrid_sync`` runs only these variants (in config order); ``--cap-min N`` sets a
+lower GPU cap for this run.
 
 Run (repo root): see README.md. CPU dry run (tiny model, few short trials, a scratch folder, no GPU):
   C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\bench.py --dry-run --out <scratch>
@@ -629,18 +634,39 @@ def summarise(res: dict, env: dict) -> dict:
             "grad_checks": env["grad"], "best": env.get("best"), "noise_floor": env.get("floor"), "variants": rows}
 
 
-def main(argv=None) -> int:
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="CPU, tiny model, short trials, few steps")
     ap.add_argument("--out", default=None, help="output folder (required with --dry-run)")
     ap.add_argument("--only", default=None, help="comma-separated variant names")
-    a = ap.parse_args(argv)
+    ap.add_argument("--run", default=None, help="run name: write to <out>/runs/<name> (keeps earlier results)")
+    ap.add_argument("--cap-min", type=float, default=None, help="GPU cap of this run in minutes (<= config cap)")
+    return ap.parse_args(argv)
+
+
+def out_dir_of(a) -> Path:
+    d = Path(a.out or CFG["out"])
+    if a.run:
+        assert a.run.replace("-", "").replace("_", "").isalnum(), a.run
+        d = d / "runs" / a.run
+    return d
+
+
+def main(argv=None) -> int:
+    a = parse_args(argv)
     if a.dry_run and not a.out:
         print("--dry-run needs --out <scratch folder>", file=sys.stderr)
         return 2
-    out_dir = Path(a.out or CFG["out"])
+    if a.only:
+        unknown = set(a.only.split(",")) - {v["name"] for v in CFG["variants"]}
+        if unknown:
+            print(f"--only: unknown variants {sorted(unknown)}", file=sys.stderr)
+            return 2
+    out_dir = out_dir_of(a)
     if not a.dry_run:
-        assert out_dir.name == "speed-bench", out_dir
+        base = Path(CFG["out"])
+        assert out_dir == base or (out_dir.parent.parent == base and out_dir.parent.name == "runs"), out_dir
+        assert base.name == "speed-bench", base
     if (out_dir / "DONE").exists():
         print(f"{out_dir / 'DONE'} exists: the bench is finished", file=sys.stderr)
         return 2
@@ -680,6 +706,8 @@ def _main(a, out: Out) -> int:
     clock["launches"] += 1
     t_launch = time.time()
     cap_s = 60.0 * float(dry.get("gpu_cap_min", CFG["gpu_cap_min"]))
+    if a.cap_min is not None:
+        cap_s = min(cap_s, 60.0 * float(a.cap_min))
 
     def clock_now() -> float:
         return clock["seconds"] + (time.time() - t_launch)
@@ -701,7 +729,7 @@ def _main(a, out: Out) -> int:
     out.log(f"start dev={dev} ({env['device_name']}) torch={torch.__version__} hip={getattr(torch.version, 'hip', None)} "
             f"dry_run={a.dry_run} items={len(tr)} load_s={time.time() - t0:.1f} model={json.dumps(cfg.to_dict())} "
             f"batch={env['batch']} window={env['window']} cap_min={cap_s / 60:.0f} clock_s={clock['seconds']:.0f} "
-            f"MIOPEN_FIND_MODE={os.environ.get('MIOPEN_FIND_MODE')}")
+            f"MIOPEN_FIND_MODE={os.environ.get('MIOPEN_FIND_MODE')} run={a.run} only={a.only}")
     # grad checks (C, D, H need them); stored, so a re-launch does not repeat them
     env["grad"] = out.load("grad_checks.json", {})
     gc_items = sorted(tr, key=lambda x: x[1].shape[0])[len(tr) // 2: len(tr) // 2 + int(CFG["grad_check"]["items"])]
@@ -792,17 +820,23 @@ def hard_exit(code: int) -> None:
     os._exit(code)
 
 
+def _status_dir() -> Path:
+    try:
+        return out_dir_of(parse_args())
+    except BaseException:  # noqa: BLE001
+        return Path(CFG["out"])
+
+
 if __name__ == "__main__":
-    out_dir = None
     try:
         rc = main()
     except DataStop as ex:
-        d = Path(CFG["out"]) if "--out" not in sys.argv else Path(sys.argv[sys.argv.index("--out") + 1])
+        d = _status_dir()
         (d / "STOPPED").write_text(f"{ex}\n", encoding="utf-8")
         print(f"data stop: {ex}", file=sys.stderr)
         rc = 5
     except Exception:  # noqa: BLE001
-        d = Path(CFG["out"]) if "--out" not in sys.argv else Path(sys.argv[sys.argv.index("--out") + 1])
+        d = _status_dir()
         try:
             d.mkdir(parents=True, exist_ok=True)
             (d / "FAILED").write_text(traceback.format_exc(), encoding="utf-8")

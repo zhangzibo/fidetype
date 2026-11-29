@@ -2,7 +2,7 @@
 
 A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It measures the top speed-up candidates on the real M4-13 trainer (look-ahead GRU, 5 x 768, 45 day layers, T15 features) for a few hundred steps each. It also checks the numerics of each candidate against the unchanged M4-13 step.
 
-**Status: not run on the GPU.** Only the CPU dry run ran. The user approves the GPU run. This job is not in `tools/gpu_queue/queue.json`.
+**Status: two GPU runs on 2026-11-28 (results below).** This job is not in `tools/gpu_queue/queue.json`.
 
 ## What it measures
 
@@ -14,6 +14,7 @@ A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It me
 | `C_miopen` | MIOpen | M4-13 | 200 | grads + loss curve | Does the MIOpen GRU work now, and how fast is it? |
 | `D_miopen_nosync` | MIOpen | prefetch | 300 | grads + loss curve | C and B together |
 | `H_hybrid_nosync` | one input GEMM per layer + fused GRU cell per step | prefetch | 300 | grads + loss curve | The fallback if MIOpen fails |
+| `G_hybrid_sync` | hybrid (as H) | M4-13 (as A) | 300 | grads + loss curve | The hybrid GRU alone, without the nosync feed |
 | `E_best_b96` | fastest passing of B / D / H | prefetch | 100 | none (a recipe change) | Trials per second and peak memory at batch 96 |
 | `F_best_bf16` | fastest passing | prefetch, bf16 autocast | 100 | loose loss curve | Does bf16 help now? |
 | `P_base_load_below` | native | M4-13, 8 busy CPU processes, trainer below-normal | 80 | none | How much does CPU load slow the trainer now? |
@@ -40,7 +41,15 @@ The time of a variant is the median s/step over 25-step windows (GPU synchronise
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py
 ```
 
-The launcher starts `bench.py` detached with no visible window (`CREATE_NO_WINDOW`, new process group, breakaway from the job when Windows allows it). `bench.py` refuses to start (exit code 2) if a pid in `tools/gpu_queue/queue.json` (guard files or job pid files) is alive, for example the E2 job.
+The launcher starts `bench.py` detached with no visible window (`CREATE_NO_WINDOW`, new process group, breakaway from the job when Windows allows it). `bench.py` refuses to start (exit code 2) if a pid in `tools/gpu_queue/queue.json` (guard files or job pid files) is alive, for example the E2 job. It checks only that the pid is alive (`tasklist`). It does not need a `DONE` marker of E2, so it starts when E2 waits at its grid gate (exit code 4, no live pid). The E2 replay uses the hybrid GRU with the sync feed through its speed switch (`../2026-11-23-e2-self-teaching-t15/amendment-3.md`).
+
+A named run keeps earlier results. It writes to `speed-bench\runs\<name>\` (pid file, markers and logs too):
+
+```
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py --run g-hybrid-sync --only A_base,A_repeat,G_hybrid_sync --cap-min 30
+```
+
+`--only` runs only the named variants (in config order). `--cap-min` sets a lower GPU cap for the run.
 
 Output folder: `C:\Users\zhang\bci-data\derived\speed-bench\`
 
@@ -84,7 +93,39 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-spe
 C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider experiments\2026-11-28-training-speed-bench\test_bench.py
 ```
 
-The dry run hides the GPU (`HIP_VISIBLE_DEVICES=-1`; an empty string does not hide it on this build). It uses a tiny model (hidden 32, 2 layers), 12 short real trials, batch 8, 6 steps per variant, 1 CPU thread and 1 load process. Result: all 11 variants ran, exit code 0. On the CPU, B, C and D gave the same step losses as A to the last bit, and H differed by at most 1e-7 (relative). The pause file gave exit code 3, and the next launch skipped the finished variants. The 5 unit tests pass. The dry-run speeds are CPU speeds and say nothing about the GPU.
+The dry run hides the GPU (`HIP_VISIBLE_DEVICES=-1`; an empty string does not hide it on this build). It uses a tiny model (hidden 32, 2 layers), 12 short real trials, batch 8, 6 steps per variant, 1 CPU thread and 1 load process. Result: all 11 variants ran, exit code 0. On the CPU, B, C and D gave the same step losses as A to the last bit, and H differed by at most 1e-7 (relative). The pause file gave exit code 3, and the next launch skipped the finished variants. The unit tests pass (8 since the `G_hybrid_sync` change). The dry-run speeds are CPU speeds and say nothing about the GPU.
+
+## Results (GPU, 2026-11-28, RX 7800 XT, torch 2.9.1+rocm7.2.1)
+
+s/step = median over 25-step windows, first window excluded. Batch 64, 2,034 trials.
+
+**Run 1** (22:20-22:40, all variants, `derived/speed-bench/`):
+
+| variant | s/step | speed-up | loss curve | non-finite | note |
+|---|---|---|---|---|---|
+| `A_base` | 1.287 | 1.00 | reference | 0 | |
+| `A_repeat` | 1.307 | 0.98 | ok (floor 9.4e-8) | 0 | |
+| `B_nosync` | 1.208 | 1.06 | fail | 199 / 200 | |
+| `C_miopen`, `D_miopen_nosync` | - | - | - | - | skipped: MIOpen grad check raised `miopenStatusUnknownError` |
+| `H_hybrid_nosync` | 0.704 | 1.83 | fail | 298 / 300 | |
+| `E_best_b96` | 1.311 | 0.98 | none | 98 / 100 | native + nosync (no variant passed) |
+| `F_best_bf16` | - | - | - | - | HIP out of memory (26.42 GiB reported allocated on a 16 GiB card) |
+| `P_base_load_*` | - | - | - | - | `target_lengths` value -3061038224957440 in `ctc_loss` |
+| `P_best_load_below` | 0.260 | - | none | 80 / 80 | non-finite: not a valid time |
+
+Hybrid grad check: output error 0.0, max gradient error 6.8e-7: ok.
+
+Every nosync variant gave non-finite losses, also with the native GRU. The likely cause is a race in the nosync feed: pinned host buffers made in the prefetch thread (`bench.py`, `host_collate`, `pin_memory()`) are freed after `step_nosync` while their non-blocking copies (`device_collate`) can still be queued, so the next batch can overwrite them before the copy. After the nosync variants, the process state was broken (the garbage `target_lengths` and the impossible memory figure come from variants that ran later in the same process). The nosync feed is not fixed yet; it is not used anywhere.
+
+**Run 2** (23:43-00:00, `derived/speed-bench/runs/g-hybrid-sync/`, `--only A_base,A_repeat,G_hybrid_sync --cap-min 30`, GPU clock 0.283 h):
+
+| variant | s/step | speed-up | first 10 steps (max rel. diff.) | 25-step windows (max rel. diff.) | non-finite |
+|---|---|---|---|---|---|
+| `A_base` | 1.244 | 1.00 | reference | reference | 0 |
+| `A_repeat` | 1.236 | 1.01 | 0.0 | 9.4e-9 | 0 |
+| `G_hybrid_sync` | 1.012 | **1.23** | 0.0 | 6.6e-7 (limit 0.03): ok | 0 |
+
+A CPU-heavy job of another task ran during steps 75-200 of `G_hybrid_sync` (1.5-5.3 s/step in those windows). The other windows took 0.71-0.80 s/step (about 1.6-1.75x). So 1.23x is a lower value. `G_hybrid_sync` passes; E2 uses it for its replay fits (amendment 3).
 
 ## Rules
 

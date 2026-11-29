@@ -7,10 +7,14 @@ Run (repo root, only after the user approves the GPU run and no other GPU job ru
   C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py
 Output folder: C:\Users\zhang\bci-data\derived\speed-bench (run.log, curve.jsonl, results.json, viewer.json, DONE).
 A re-launch skips the finished variants. Remove a pause / stop file first. A FAILED marker is renamed FAILED.prev.
+A named run keeps the earlier results:
+  launch.py --run NAME [--only A_base,A_repeat,G_hybrid_sync] [--cap-min 30]
+writes to speed-bench\runs\NAME (pid file, markers and logs too).
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import subprocess
 import sys
@@ -27,11 +31,30 @@ CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if args:
-        print("usage: launch.py   (no arguments)", file=sys.stderr)
+    ap = argparse.ArgumentParser(prog="launch.py")
+    ap.add_argument("--run", default=None)
+    ap.add_argument("--only", default=None)
+    ap.add_argument("--cap-min", default=None, type=float)
+    try:
+        a = ap.parse_args(sys.argv[1:] if argv is None else argv)
+    except SystemExit:
         return 2
     assert OUT.name == "speed-bench", OUT
+    out_dir, extra = OUT, []
+    if a.run:
+        if not a.run.replace("-", "").replace("_", "").isalnum():
+            print(f"bad run name {a.run!r}", file=sys.stderr)
+            return 2
+        out_dir = OUT / "runs" / a.run
+        extra += ["--run", a.run]
+    if a.only:
+        extra += ["--only", a.only]
+    if a.cap_min is not None:
+        extra += ["--cap-min", str(a.cap_min)]
+    return start(out_dir, extra)
+
+
+def start(OUT: Path, extra: list[str]) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for f in ("pause", "stop"):
         if (OUT / f).exists():
@@ -49,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if (OUT / "FAILED").exists():
         os.replace(OUT / "FAILED", OUT / "FAILED.prev")
-    cmd = [str(GPU_PY), "-I", "-u", str(HERE / "bench.py")]
+    cmd = [str(GPU_PY), "-I", "-u", str(HERE / "bench.py")] + extra
     out = open(OUT / "run.out", "ab")
     flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
@@ -60,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         p = subprocess.Popen(cmd, creationflags=flags, **kw)
         breakaway = False
     pid.write_text(str(p.pid), encoding="utf-8")
-    line = f"{time.strftime('%Y-%m-%dT%H:%M:%S')} launched bench pid {p.pid} breakaway={breakaway}\n"
+    line = f"{time.strftime('%Y-%m-%dT%H:%M:%S')} launched bench pid {p.pid} breakaway={breakaway} args={extra}\n"
     with open(OUT / "launcher.log", "a", encoding="utf-8") as fh:
         fh.write(line)
     print(line, end="")

@@ -103,6 +103,16 @@ The dry run proves that a run stopped after one session and resumed gives the sa
 | amendment 2: CR (2 runs) + FBX (2 runs) + the challenger check-block decodes | about 4.8 h + 4 h + 0.6 h |
 | **total wall time** | **about 54 h (range 54-70 h)**; the cap is 90 h |
 
+## Speed switch (amendment 3; on: hybrid GRU + sync feed)
+[amendment-3.md](amendment-3.md) is in force from the replay relaunch of 2026-11-29. `config.json` key `"speed"` is `{"gru_backend": "hybrid", "feed": "sync"}`. Choices: `gru_backend` `native` | `miopen` | `hybrid`; `feed` `sync` | `nosync`. `native` + `sync` runs the code path of before (the speed bench is not imported).
+- It applies only to the replay-stage fits (update 1, nightly fit). The base stage, the start guard, the grid and all forward passes stay native.
+- The hybrid GRU code is imported from `../2026-11-28-training-speed-bench/bench.py` (unchanged). With `feed` `sync`, the fits use the old M4-13 feed code.
+- At each replay launch, a pre-flight check (`backend_check`, 8 mid-length S8 items, bench limits: output 1e-4, gradients 1e-3, frozen and nightly weight sets) runs first. If it fails, or if the hybrid GRU raises later, the GRU falls back to native (the fit runs again from its start).
+- `<out>/speed.json` logs each launch (requested, in use, pre-flight, fallbacks). No record or result file changes.
+- Not in use: `miopen` (MIOpen fails on this GPU) and `nosync` (it gave non-finite losses on the GPU bench; amendment 3, section 3c).
+
+Dry run with another switch value: add `--dry-speed hybrid+nosync` (or `hybrid`) to the dry-run command. It also runs a stop-OFF / resume-ON test (run `FB-U1-s0-xresume`).
+
 ## Dry run (CPU only, scratch folder, no GPU)
 ```powershell
 $env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"

@@ -98,5 +98,10 @@
   "gpu_cap_hours": 90.0,
   "cap_check": "before each part (base, grid, every replay run); a started run finishes. Clock = wall time of the job (it blocks the GPU while it runs)",
   "checkpoint": {"base_minutes": 4, "replay": "after every session (one session is about 3-15 min)"},
+  "speed": {
+    "gru_backend": "hybrid",
+    "feed": "sync",
+    "_comment": "Speed switch (amendment-3.md, in force from the replay relaunch of 2026-11-29). hybrid + sync: hybrid GRU (one input GEMM per layer + fused GRU cell per step), M4-13 feed unchanged. OFF = native + sync = the code path of before. It applies to the replay-stage fits only; the base stage, the start guard, the grid and all forward passes stay native. gru_backend: native | miopen | hybrid; feed: sync | nosync (nosync is not in use: it gave non-finite losses on the GPU bench)."
+  },
   "stage2_t12": "not wired by this wrapper (plan.md: it starts only after the T15 U1 runs finish, if the cap leaves >= 8 h)"
 }

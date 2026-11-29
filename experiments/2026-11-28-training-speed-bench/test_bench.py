@@ -94,3 +94,33 @@ def test_out_refuses_the_e2_folders(tmp_path):
     o.log("hello")
     o.close()
     assert (tmp_path / "speed-bench" / "run.log").read_text(encoding="utf-8").strip().endswith("hello")
+
+
+def test_g_hybrid_sync_variant_is_a_with_the_hybrid_gru():
+    v = {x["name"]: x for x in Bn.CFG["variants"]}
+    a, g = v["A_base"], v["G_hybrid_sync"]
+    assert g["gru"] == "hybrid" and g["feed"] == a["feed"] == "base" and g["amp"] is None and "batch" not in g
+    assert g["check"] == "grad+curve" and g["steps"] == a["steps"]
+
+
+def test_named_run_folder_and_only_filter():
+    base = Path(Bn.CFG["out"])
+    assert Bn.out_dir_of(Bn.parse_args([])) == base
+    assert Bn.out_dir_of(Bn.parse_args(["--run", "g-hybrid-sync"])) == base / "runs" / "g-hybrid-sync"
+    with pytest.raises(AssertionError):
+        Bn.out_dir_of(Bn.parse_args(["--run", "../p15-49"]))
+    assert Bn.main(["--only", "A_base,NoSuch"]) == 2
+
+
+def test_launcher_passes_run_only_cap(monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bench_launch", HERE / "launch.py")
+    L = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(L)
+    got = {}
+    monkeypatch.setattr(L, "start", lambda out, extra: got.update(out=out, extra=extra) or 0)
+    assert L.main(["--run", "g1", "--only", "A_base,A_repeat,G_hybrid_sync", "--cap-min", "30"]) == 0
+    assert got["out"] == L.OUT / "runs" / "g1"
+    assert got["extra"] == ["--run", "g1", "--only", "A_base,A_repeat,G_hybrid_sync", "--cap-min", "30.0"]
+    assert L.main(["--run", "a/b"]) == 2
+    assert L.main(["--bogus"]) == 2

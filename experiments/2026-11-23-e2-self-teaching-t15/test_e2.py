@@ -597,3 +597,111 @@ def test_verdict_amendment2_reports_both_readings():
 def test_verdict_without_p2b_q_is_not_determined():
     v = e2.verdict(CFG, _all(), None)
     assert v["outcome"]["label"] == "A" and v["amendment_2"]["outcome_amendment_2"]["label"] == "not_determined"
+
+
+# --- speed switch (amendment 3; OFF unless config.json "speed" says so) --------------------------------------------------------------
+
+
+def _fdata(n=5):
+    rng = np.random.default_rng(1)
+    return [(1, rng.standard_normal((120 + 30 * i, 512)).astype(np.float16), np.array([3, 1, 5, 2], np.int64))
+            for i in range(n)]
+
+
+def _rel(a: dict, b: dict) -> float:
+    return max(float((a[k] - b[k]).norm() / a[k].norm().clamp_min(1e-12)) for k in a)
+
+
+def test_speed_config_is_valid_and_parses():
+    s = e2.Speed.from_config(CFG)
+    assert s.gru_backend in e2.SPEED_BACKENDS and s.feed in e2.SPEED_FEEDS
+    assert e2.Speed.from_config({}).off  # no "speed" key = OFF
+    o = e2.Speed.from_config(CFG, "hybrid+nosync")
+    assert (o.gru_backend, o.feed) == ("hybrid", "nosync") and not o.off
+    assert e2.Speed.from_config(CFG, "nosync").gru_backend == "native"
+    assert e2.Speed.from_config(CFG, "miopen").feed == "sync"
+    with pytest.raises(ValueError):
+        e2.Speed.from_config(CFG, "cudagraph")
+    with pytest.raises(ValueError):
+        e2.Speed("native", "async")
+
+
+def test_fit_default_path_never_loads_the_bench(monkeypatch):
+    def boom():
+        raise AssertionError("the default path must not load the speed bench")
+
+    monkeypatch.setattr(e2, "speed_bench", boom)
+    m, _, v = _tiny()
+    a = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"])
+    b = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"], speed=e2.Speed())
+    assert a[2] == b[2] and all(torch.equal(a[0][k], b[0][k]) for k in a[0])
+
+
+@pytest.mark.parametrize("mode", ["day", "nightly"])
+@pytest.mark.parametrize("micro_bins", [86400, 200])  # 200: one item per micro-chunk (several chunk losses per step)
+def test_fit_nosync_feed_is_bit_identical(mode, micro_bins, monkeypatch):
+    monkeypatch.setitem(e2.M.TC, "micro_bins", micro_bins)
+    m, _, v = _tiny()
+    v1 = e2.with_day(v, 0, 1)
+    a, ba, la = e2.fit(m, v1, _fdata(), 1, mode, 4, 1e-2, 3, (0, 1, 2), "cpu", MC["layers"])
+    s = e2.Speed("native", "nosync")
+    b, bb, lb = e2.fit(m, v1, _fdata(), 1, mode, 4, 1e-2, 3, (0, 1, 2), "cpu", MC["layers"], speed=s)
+    assert la == lb and ba == bb and all(torch.equal(a[k], b[k]) for k in a)
+    assert not s.events and all("forward" not in g.__dict__ for g in m.grus)
+
+
+@pytest.mark.parametrize("feed", ["sync", "nosync"])
+def test_fit_hybrid_matches_native_within_tolerance(feed):
+    m, sd, v = _tiny()
+    v1 = e2.with_day(v, 0, 1)
+    a, _, la = e2.fit(m, v1, _fdata(), 1, "nightly", 3, 1e-3, 3, (0, 1, 2), "cpu", MC["layers"])
+    s = e2.Speed("hybrid", feed)
+    b, _, lb = e2.fit(m, v1, _fdata(), 1, "nightly", 3, 1e-3, 3, (0, 1, 2), "cpu", MC["layers"], speed=s)
+    assert abs(la - lb) / abs(la) <= 1e-5 and _rel(a, b) <= 1e-4
+    assert not s.events and s.gru_backend == "hybrid"
+    assert all("forward" not in g.__dict__ for g in m.grus)  # the native forward is back after the fit
+    after = dict(m.named_parameters())
+    for k in sd:
+        if k not in v.delta and k in after:
+            assert torch.equal(after[k].detach(), sd[k]), k
+
+
+def test_backend_check_on_cpu_passes_and_leaves_the_model_unchanged():
+    m, sd, v = _tiny()
+    tol = e2.speed_bench().CFG["grad_check"]
+    assert (tol["out_rel_tol"], tol["grad_rel_tol"]) == (1e-4, 1e-3)
+    for backend in ("hybrid", "miopen"):  # on the CPU "miopen" is the native maths (the flag has no CPU kernel)
+        r = e2.backend_check(m, v, _fdata(4), "cpu", MC["layers"], backend, tol)
+        assert r["ok"], r
+        assert r["day"]["grad_rel_max"] <= 1e-5 and r["nightly"]["out_rel"] <= 1e-5
+    assert all(p.requires_grad and p.grad is None for p in m.parameters())
+    assert all(torch.equal(t, sd[k]) for k, t in m.state_dict().items())
+    assert all("forward" not in g.__dict__ for g in m.grus)
+
+
+def test_backend_error_falls_back_to_the_native_fit(monkeypatch):
+    sb = e2.speed_bench()
+
+    def broken_gru(self, x, h0=None):
+        raise RuntimeError("miopenStatusUnknownError (test)")
+
+    monkeypatch.setattr(sb, "hybrid_gru_forward", broken_gru)
+    m, _, v = _tiny()
+    a, _, la = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"])
+    s = e2.Speed("hybrid", "sync")
+    b, _, lb = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"], speed=s)
+    assert la == lb and all(torch.equal(a[k], b[k]) for k in a)  # the re-run is the native fit
+    assert s.gru_backend == "native" and s.events[-1]["kind"] == "fallback_to_native_gru"
+    r = e2.backend_check(m, v, _fdata(4), "cpu", MC["layers"], "hybrid", sb.CFG["grad_check"])
+    assert not r["ok"] and "miopenStatusUnknownError" in r["error"]
+    assert all(p.requires_grad for p in m.parameters()) and all("forward" not in g.__dict__ for g in m.grus)
+
+
+def test_gru_backend_context_restores_an_instance_forward():
+    m, _, _ = _tiny()
+    marker = m.grus[0].forward
+    m.grus[0].forward = marker  # an instance attribute, as train.patch_model would set with fast_gru true
+    with e2.gru_backend(m, "hybrid"):
+        assert m.grus[0].forward.__func__ is e2.speed_bench().hybrid_gru_forward
+    assert m.grus[0].__dict__["forward"] is marker and "forward" not in m.grus[1].__dict__
+    del m.grus[0].forward

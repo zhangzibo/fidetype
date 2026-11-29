@@ -323,12 +323,138 @@ def trainable(model, mode: str, layers: int) -> list:
     return ps
 
 
+# --- speed switch (amendment 3; OFF unless config.json "speed" says so) ----------------------------------------------------------------
+# An opt-in backend for the replay-stage fits only. It changes how the same maths runs, never what it computes:
+#   gru_backend  "native" (default: nn.GRU, MIOpen off, as M4-13) | "miopen" (cudnn / MIOpen flag on around the GRU
+#                calls only) | "hybrid" (one input GEMM per layer + the fused GRU cell kernel per step)
+#   feed         "sync" (default: M4-13 collate) | "nosync" (host collate in a prefetch thread, float16 pinned buffers,
+#                non-blocking copies, CTC lengths from the host; one host read of the loss per step stays, because the
+#                broken-fit rule needs it before the optimiser step)
+# The implementations are imported from the speed bench (experiments/2026-11-28-training-speed-bench/bench.py), only
+# when the switch is on. With the switch OFF, fit() runs the exact code path of before (the bench is not imported).
+# The base stage, the start guard and the grid never use it. Forward passes (log_probs) always stay native.
+
+SPEED_BACKENDS = ("native", "miopen", "hybrid")
+SPEED_FEEDS = ("sync", "nosync")
+BENCH_PY = ROOT / "experiments" / "2026-11-28-training-speed-bench" / "bench.py"
+_BENCH = None
+
+
+def speed_bench():
+    """The speed-bench module (loaded by path once; it imports the same M4-13 ``train`` module object)."""
+    global _BENCH
+    if _BENCH is None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("e2_speed_bench", BENCH_PY)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        if mod.M is not M:
+            raise RuntimeError("the speed bench imported another copy of train.py")
+        _BENCH = mod
+    return _BENCH
+
+
+class Speed:
+    """The speed switch of one job. ``fallback`` turns the GRU backend back to native for the rest of the launch."""
+
+    def __init__(self, gru_backend: str = "native", feed: str = "sync", log=None):
+        if gru_backend not in SPEED_BACKENDS:
+            raise ValueError(f"gru_backend {gru_backend!r} not in {SPEED_BACKENDS}")
+        if feed not in SPEED_FEEDS:
+            raise ValueError(f"feed {feed!r} not in {SPEED_FEEDS}")
+        self.gru_backend, self.feed, self.log = gru_backend, feed, log
+        self.requested = {"gru_backend": gru_backend, "feed": feed}
+        self.events: list[dict] = []
+
+    @classmethod
+    def from_config(cls, cfg: dict, override: str | None = None, log=None) -> "Speed":
+        """``cfg["speed"]`` (missing = OFF). ``override`` (dry run only): "backend[+feed]", e.g. "hybrid+nosync"."""
+        s = dict(cfg.get("speed") or {})
+        b, f = s.get("gru_backend", "native"), s.get("feed", "sync")
+        if override:
+            parts = override.split("+")
+            b = next((p for p in parts if p in SPEED_BACKENDS), "native")
+            f = next((p for p in parts if p in SPEED_FEEDS), "sync")
+            if any(p not in SPEED_BACKENDS + SPEED_FEEDS for p in parts):
+                raise ValueError(f"bad speed override {override!r}")
+        return cls(b, f, log)
+
+    @property
+    def off(self) -> bool:
+        return self.gru_backend == "native" and self.feed == "sync"
+
+    def event(self, kind: str, **kw) -> None:
+        e = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, **kw}
+        self.events.append(e)
+        if self.log is not None:
+            self.log(f"[speed] {kind}: {json.dumps(jsonable(kw))}")
+
+    def fallback(self, why: str) -> None:
+        self.event("fallback_to_native_gru", backend=self.gru_backend, why=why[:500])
+        self.gru_backend = "native"
+
+    def to_dict(self) -> dict:
+        return {"requested": self.requested, "gru_backend": self.gru_backend, "feed": self.feed, "events": self.events}
+
+
+SPEED_OFF = Speed()
+
+
+class gru_backend:
+    """Context: the GRU layers of ``model`` run with ``backend`` inside, and get their old ``forward`` back after.
+    "native" does nothing."""
+
+    def __init__(self, model, backend: str):
+        self.model, self.backend = model, backend
+
+    def __enter__(self):
+        if self.backend != "native":
+            self.saved = [g.__dict__.get("forward") for g in self.model.grus]
+            speed_bench().set_gru_mode(self.model, self.backend)
+        return self
+
+    def __exit__(self, *exc):
+        if self.backend != "native" and getattr(self, "saved", None) is not None:
+            for g, f in zip(self.model.grus, self.saved):
+                if "forward" in g.__dict__:
+                    del g.forward
+                if f is not None:
+                    g.forward = f
+        return False
+
+
+def _frames_cfg(model):
+    return model.cfg  # LookaheadGRUConfig: .patch, .stride (bench.n_frames_host)
+
+
 def fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr: float, batch: int,
-        seed: tuple, dev: str, layers: int, stop_fn=None) -> tuple[dict, bool, float]:
+        seed: tuple, dev: str, layers: int, stop_fn=None, speed: Speed | None = None) -> tuple[dict, bool, float]:
     """Fine-tune version ``v`` on ``data`` = [(session, X, phoneme ids)] with the M4-13 CTC step (collate with
     augmentation, micro_chunks, size-weighted chunk losses, clip 10) and AdamW. ``mode`` "day": only the day layer of
     session ``d``; "nightly": that day layer + the last GRU layer + the output layer. Other day layers stay exact.
-    Returns (new delta, broken = non-finite loss or weights, mean loss)."""
+    Returns (new delta, broken = non-finite loss or weights, mean loss).
+
+    ``speed`` (default OFF): the opt-in GRU backend / feed of the speed switch (same maths). If a non-native GRU
+    backend raises, the switch falls back to native and the fit runs again from its start (a fit is a pure function
+    of its inputs and seeds, so the result is then the native fit)."""
+    if speed is None or speed.off:
+        return _fit(model, v, data, d, mode, steps, lr, batch, seed, dev, layers, stop_fn, "native", "sync")
+    try:
+        return _fit(model, v, data, d, mode, steps, lr, batch, seed, dev, layers, stop_fn, speed.gru_backend,
+                    speed.feed)
+    except RuntimeError as ex:
+        if speed.gru_backend == "native":
+            raise
+        speed.fallback(f"{type(ex).__name__}: {ex}")
+        if dev != "cpu":
+            torch.cuda.empty_cache()
+        return _fit(model, v, data, d, mode, steps, lr, batch, seed, dev, layers, stop_fn, "native", speed.feed)
+
+
+def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr: float, batch: int,
+         seed: tuple, dev: str, layers: int, stop_fn, backend: str, feed: str) -> tuple[dict, bool, float]:
+    """The body of fit(). backend "native" + feed "sync" is the code path of before, line by line."""
     load_version(model, v)
     tp = trainable(model, mode, layers)
     ids = {id(p) for p in tp}
@@ -349,22 +475,51 @@ def fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr:
     mask[d] = True
     model.train()
     broken, losses = False, []
+    pre = None
+    gctx = gru_backend(model, backend)
     try:
+        gctx.__enter__()
+        if feed == "nosync":
+            sb = speed_bench()
+            if any(x[1].dtype != np.float16 for x in data):
+                raise ValueError("feed 'nosync' needs float16 features (the bench host buffers are float16)")
+
+            def batch_fn(step):  # the same draws as the sync loop below, in the same order (one thread)
+                bb = data if len(data) <= batch else [data[j] for j in rng.choice(len(data), batch, replace=False)]
+                return bb, np.random.default_rng(list(seed) + [step])
+
+            pre = sb.Prefetch(batch_fn, 0, int(steps), _frames_cfg(model), pin=dev != "cpu")
         for step in range(int(steps)):
             if stop_fn is not None and step % 25 == 0 and stop_fn():
                 raise Paused()
-            b = data if len(data) <= batch else [data[j] for j in rng.choice(len(data), batch, replace=False)]
-            b_rng = np.random.default_rng(list(seed) + [step])
-            opt.zero_grad(set_to_none=True)
-            lv = 0.0
-            for ch in M.micro_chunks(b):
-                X, sess, lens, tg, tl = M.collate(ch, dev, True, b_rng)
-                lp = model(X, sess, 0, lens).log_softmax(-1)
-                loss = F.ctc_loss(lp.transpose(0, 1), tg, model.n_frames(lens).cpu(), tl.cpu(), blank=0,
-                                  reduction="mean", zero_infinity=True)
-                w = len(ch) / len(b)
-                (loss * w).backward()
-                lv += float(loss.detach()) * w
+            if pre is None:
+                b = data if len(data) <= batch else [data[j] for j in rng.choice(len(data), batch, replace=False)]
+                b_rng = np.random.default_rng(list(seed) + [step])
+                opt.zero_grad(set_to_none=True)
+                lv = 0.0
+                for ch in M.micro_chunks(b):
+                    X, sess, lens, tg, tl = M.collate(ch, dev, True, b_rng)
+                    lp = model(X, sess, 0, lens).log_softmax(-1)
+                    loss = F.ctc_loss(lp.transpose(0, 1), tg, model.n_frames(lens).cpu(), tl.cpu(), blank=0,
+                                      reduction="mean", zero_infinity=True)
+                    w = len(ch) / len(b)
+                    (loss * w).backward()
+                    lv += float(loss.detach()) * w
+            else:  # feed "nosync": the same ops and random numbers; no host sync inside the chunk loop
+                nb, hosts = pre.get()
+                opt.zero_grad(set_to_none=True)
+                parts = []
+                for h in hosts:
+                    X, sess, lens, tg = sb.device_collate(h, dev)
+                    lp = model(X, sess, 0, lens).log_softmax(-1)
+                    loss = F.ctc_loss(lp.transpose(0, 1), tg, h["fl_host"], h["tl_host"], blank=0,
+                                      reduction="mean", zero_infinity=True)
+                    w = h["n"] / nb
+                    (loss * w).backward()
+                    parts.append((loss.detach(), w))
+                lv = 0.0
+                for l_, w in parts:  # one host read per step (the broken-fit rule needs lv before opt.step)
+                    lv += float(l_) * w
             if not math.isfinite(lv):
                 broken = True
                 break
@@ -380,10 +535,64 @@ def fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr:
         if not all(bool(torch.isfinite(t).all()) for t in new.values()):
             broken = True
     finally:
+        if pre is not None:
+            pre.close()
+        gctx.__exit__(None, None, None)
         for p in model.parameters():
             p.requires_grad_(True)
         model.eval()
     return new, broken, (float(np.mean(losses)) if losses else float("nan"))
+
+
+def backend_check(model, v: Version, data: list[tuple], dev: str, layers: int, backend: str, tol: dict) -> dict:
+    """Pre-flight of a non-native GRU backend on the job's own model and device (before the first replay fit): one
+    fixed batch, no augmentation, dropout off (the GRU modules stay in train mode, which the MIOpen backward needs),
+    with the fit's two sets of trainable parameters (mode "day": all GRU weights frozen; "nightly": the last GRU layer
+    trains). Output log-probs, loss and every trainable gradient vs the native GRU. Pass: output relative L2 error <=
+    tol["out_rel_tol"] and every gradient relative L2 error <= tol["grad_rel_tol"] (the bench grad-check limits).
+    The model weights do not change (no optimiser step)."""
+    rec = {"backend": backend, "ok": False, "n_items": len(data)}
+    load_version(model, v)
+    res = {}
+    try:
+        for name in ("native", backend):
+            for mode in ("day", "nightly"):
+                tp = trainable(model, mode, layers)
+                ids = {id(p) for p in tp}
+                for p in model.parameters():
+                    p.requires_grad_(id(p) in ids)
+                    p.grad = None
+                model.eval()
+                for g in model.grus:
+                    g.train()
+                with gru_backend(model, name):
+                    X, sess, lens, tg, tl = M.collate(data, dev, False)
+                    lp = model(X, sess, 0, lens).log_softmax(-1)
+                    loss = F.ctc_loss(lp.transpose(0, 1), tg, model.n_frames(lens).cpu(), tl.cpu(), blank=0,
+                                      reduction="sum", zero_infinity=True)
+                    loss.backward()
+                res[(name, mode)] = (lp.detach().float().cpu(), float(loss.detach()),
+                                     [p.grad.detach().float().cpu() for p in tp])
+        ok = True
+        for mode in ("day", "nightly"):
+            (a, la, ga), (b, lb, gb) = res[("native", mode)], res[(backend, mode)]
+            rel = [float((x - y).norm() / x.norm().clamp_min(1e-12)) for x, y in zip(ga, gb)]
+            r = {"out_rel": float((a - b).norm() / a.norm().clamp_min(1e-12)),
+                 "loss_rel": abs(la - lb) / max(1e-12, abs(la)), "grad_rel_max": max(rel), "n_grads": len(rel),
+                 "finite": bool(math.isfinite(lb) and torch.isfinite(b).all())}
+            r["ok"] = bool(r["finite"] and r["out_rel"] <= tol["out_rel_tol"]
+                           and r["grad_rel_max"] <= tol["grad_rel_tol"])
+            rec[mode] = r
+            ok = ok and r["ok"]
+        rec["ok"] = ok
+    except RuntimeError as ex:  # a MIOpen error is a result: the switch falls back to native
+        rec["error"] = f"{type(ex).__name__}: {str(ex)[:500]}"
+    finally:
+        for p in model.parameters():
+            p.requires_grad_(True)
+            p.grad = None
+        model.eval()
+    return rec
 
 
 # --- trust layer -----------------------------------------------------------------------------------------------------
@@ -837,7 +1046,7 @@ class Run:
             if data:
                 delta, broken, loss = fit(model, base_ch, data, d, "day", self.settings["update1_steps"],
                                           self.settings["lr"], c.batch, (self.seed, d, spec.lo, 1), dev, c.layers,
-                                          lambda: stop_requested(c.out))
+                                          lambda: stop_requested(c.out), speed=c.speed)
             else:
                 delta, broken, loss = {kk: t.clone() for kk, t in base_ch.delta.items()}, False, float("nan")
             fits["u1"].update(loss=loss, broken=broken)
@@ -987,7 +1196,7 @@ class Run:
             data = [(r["si"], c.store.X(r), r["ph"]) for r in train_set]
             delta, broken, loss = fit(model, live, data, d, "nightly", self.settings["nightly_steps"],
                                       self.settings["lr"], c.batch, (self.seed, d, spec.lo, 2), dev, c.layers,
-                                      lambda: stop_requested(c.out))
+                                      lambda: stop_requested(c.out), speed=c.speed)
             fits["nightly"] = {"n_labels": len(train_set), "n_correct": int(sum(r["correct"] for r in train_set)),
                                "loss": loss, "broken": broken}
             self.nightly = Version(f"{self.name}-{sess}-n", delta,
@@ -1140,6 +1349,7 @@ class Ctx:
         self.null_trials = int(self.dry.get("null_trials", cfg["loop"]["null_trials"]))
         self.batch = int(self.dry.get("batch", cfg["fit"]["batch_choice"]))
         self.model = None
+        self.speed = Speed()  # OFF; stage_replay sets the configured switch for the replay runs only
 
     def ensure_route(self) -> None:
         if self.tap.inner is None:
@@ -1350,21 +1560,71 @@ def exec_specs(cfg: dict) -> list[dict]:
     return _specs(names)
 
 
+def speed_preflight(ctx: Ctx, speed: Speed, n_items: int = 8) -> dict:
+    """Before the first replay fit of a launch with the speed switch on: check the feed dtype and run backend_check
+    on mid-length S8 items (the tuning session; no replay session is read). A failed check turns the GRU backend back
+    to native (same maths as the plan); the feed stays."""
+    s8 = int(ctx.cfg["sessions"]["tuning"])
+    its = sorted((it for it in ctx.store.items(s8) if ctc_ok(it["n_bins"], len(it["ph"]))), key=lambda it: it["n_bins"])
+    its = its[len(its) // 2: len(its) // 2 + n_items]
+    data = [(it["si"], ctx.store.X(it), it["ph"]) for it in its]
+    rec = {"requested": dict(speed.requested), "device": ctx.dev}
+    if speed.feed == "nosync" and any(x[1].dtype != np.float16 for x in data):
+        speed.event("feed_back_to_sync", why="features are not float16")
+        speed.feed = "sync"
+    if speed.gru_backend != "native":
+        tol = speed_bench().CFG["grad_check"]
+        v = with_day(ctx.base_version(), ctx.base_last, s8)
+        rec["check"] = backend_check(ctx.model, v, data, ctx.dev, ctx.layers, speed.gru_backend, tol)
+        rec["tol"] = {k: tol[k] for k in ("out_rel_tol", "grad_rel_tol")}
+        if not rec["check"]["ok"]:
+            speed.fallback(f"pre-flight check failed: {json.dumps(jsonable(rec['check']))}")
+    rec["in_use"] = {"gru_backend": speed.gru_backend, "feed": speed.feed}
+    speed.event("preflight", **rec)
+    return rec
+
+
+def save_speed(ctx: Ctx, speed: Speed) -> None:
+    """``<out>/speed.json``: one entry per launch with the switch on (requested, in use, pre-flight, fallbacks). Not
+    part of any record or result file."""
+    p = ctx.out / "speed.json"
+    old = read_json(p) if p.exists() else {"launches": []}
+    if not getattr(speed, "_saved_once", False):
+        old["launches"].append({})
+        speed._saved_once = True
+    old["launches"][-1] = speed.to_dict()
+    save_json(old, p)
+
+
 def stage_replay(ctx: Ctx, clock: Clock, grid: dict, sessions: list[SessionSpec] | None = None,
-                 specs: list[dict] | None = None, u1_steps=None, nightly_steps=None, stop_after=None) -> bool:
+                 specs: list[dict] | None = None, u1_steps=None, nightly_steps=None, stop_after=None,
+                 speed: Speed | None = None) -> bool:
     cfg = ctx.cfg
     sessions = sessions or [SessionSpec(si) for si in cfg["sessions"]["replay"]]
     st = {"lr": float(grid["chosen"]["lr"]), "update1_steps": int(u1_steps or cfg["fit"]["update1_steps"]),
           "nightly_steps": int(nightly_steps or grid["chosen"]["nightly_steps"])}
-    for sp in specs or exec_specs(cfg):
-        d = ctx.out / "runs" / sp["name"]
-        if (d / "result.json").exists():
-            continue
-        if clock.hours() >= float(cfg["gpu_cap_hours"]):
-            raise CapReached()
-        ctx.log(f"[{sp['name']}] start: settings {st}, GPU clock {clock.hours():.2f} h")
-        Run(ctx, sp["name"], sp["arm"], sp["user"], sp["seed"], st, sessions, d).run(stop_after=stop_after)
-        clock.save()
+    speed = speed if speed is not None else Speed.from_config(cfg, log=ctx.log)
+    todo = [sp for sp in specs or exec_specs(cfg) if not (ctx.out / "runs" / sp["name"] / "result.json").exists()]
+    if not speed.off and todo:
+        speed.log = ctx.log
+        ctx.log(f"[speed] switch on for the replay fits: {speed.requested} (amendment 3); forward passes stay native")
+        speed_preflight(ctx, speed)
+        save_speed(ctx, speed)
+    prev, ctx.speed = ctx.speed, speed
+    try:
+        for sp in specs or exec_specs(cfg):
+            d = ctx.out / "runs" / sp["name"]
+            if (d / "result.json").exists():
+                continue
+            if clock.hours() >= float(cfg["gpu_cap_hours"]):
+                raise CapReached()
+            ctx.log(f"[{sp['name']}] start: settings {st}, GPU clock {clock.hours():.2f} h")
+            Run(ctx, sp["name"], sp["arm"], sp["user"], sp["seed"], st, sessions, d).run(stop_after=stop_after)
+            clock.save()
+    finally:
+        ctx.speed = prev
+        if todo and (not speed.off or speed.events):
+            save_speed(ctx, speed)
     return True
 
 
@@ -1563,7 +1823,11 @@ def dry_run(ctx: Ctx, clock: Clock, a) -> int:
     sess = [SessionSpec(s8, 0, 100, "S08a"), SessionSpec(s8, 100, 200, "S08b")]
     arms = [x for x in ARM_LABELS if not a.dry_arms or x in a.dry_arms.split(",")]
     specs = [{"name": f"{arm}-U1-s0", "arm": arm, "user": "U1", "seed": 0} for arm in arms]
-    stage_replay(ctx, clock, grid, sess, specs, u1_steps=2, nightly_steps=2)
+    # the speed switch (config.json "speed", or --dry-speed): replay part only, as in the real job
+    speed = Speed.from_config(ctx.cfg, a.dry_speed, log=log)
+    if not speed.off:
+        log(f"[dry] speed switch {speed.requested} for the replay part")
+    stage_replay(ctx, clock, grid, sess, specs, u1_steps=2, nightly_steps=2, speed=speed)
     if "FB" not in arms:
         log(f"[dry] arms {arms}: no FB run, so no resume test")
         agg = stage_summary(ctx, "dry", clock.hours(), None)
@@ -1572,18 +1836,53 @@ def dry_run(ctx: Ctx, clock: Clock, a) -> int:
     # resume test: FB run again, stopped after one session, then resumed
     spec_r = [{"name": "FB-U1-s0-resume", "arm": "FB", "user": "U1", "seed": 0}]
     try:
-        stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2, stop_after=1)
+        stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2, stop_after=1, speed=speed)
     except Paused:
         log("[dry] FB-U1-s0-resume stopped after session 1 (test); resume")
-    stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2)
+    stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2, speed=speed)
     a1 = read_json(ctx.out / "runs" / "FB-U1-s0" / "result.json")
     a2 = read_json(ctx.out / "runs" / "FB-U1-s0-resume" / "result.json")
     same = a1["per_session"] == a2["per_session"] and a1["n_accepted"] == a2["n_accepted"]
     log(f"[dry] resume equals the uninterrupted run: {same}")
+    x_ok = True
+    if not speed.off:
+        # cross test: a run stopped by a launch with the switch OFF, resumed by a launch with the switch ON. The ON
+        # launch must read the OFF checkpoint and state, and write the same record format.
+        spec_x = [{"name": "FB-U1-s0-xresume", "arm": "FB", "user": "U1", "seed": 0}]
+        try:
+            stage_replay(ctx, clock, grid, sess, spec_x, u1_steps=2, nightly_steps=2, stop_after=1, speed=Speed())
+        except Paused:
+            log("[dry] FB-U1-s0-xresume stopped after session 1 with the switch OFF; resume with the switch ON")
+        stage_replay(ctx, clock, grid, sess, spec_x, u1_steps=2, nightly_steps=2, speed=speed)
+        rx = ctx.out / "runs" / "FB-U1-s0-xresume"
+        r1 = ctx.out / "runs" / "FB-U1-s0"
+        a3 = read_json(rx / "result.json")
+        fmt = _key_shape(a1) == _key_shape(a3)
+        items_fmt = all(_jsonl_keys(r1 / "items" / f.name) == _jsonl_keys(f)
+                        for f in sorted((rx / "items").glob("*.jsonl")))
+        exact = a1["per_session"] == a3["per_session"] and a1["n_accepted"] == a3["n_accepted"]
+        x_ok = fmt and items_fmt
+        log(f"[dry] OFF->ON resume: result format same {fmt}, item-record format same {items_fmt}, per-session values "
+            f"equal to the ON run {exact} (exact only for an exact backend; hybrid differs by float rounding)")
+        log(f"[dry] speed events: {json.dumps(jsonable(speed.events))}")
     agg = stage_summary(ctx, "dry", clock.hours(), None)
     log(f"[dry] summary rules {agg['rules']} outcome {agg['outcome']} (dry: S8 stand-in, not results)")
     log(f"[dry] cuda initialised: {torch.cuda.is_initialized()}")
-    return 0 if same else 1
+    return 0 if (same and x_ok) else 1
+
+
+def _key_shape(o):
+    """The key structure of a JSON value (dict keys, nested; the first element of a list)."""
+    if isinstance(o, dict):
+        return {k: _key_shape(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_key_shape(x) for x in o[:1] if isinstance(x, (dict, list))]
+    return None
+
+
+def _jsonl_keys(p: Path) -> list:
+    with open(p, encoding="utf-8") as fh:
+        return [sorted(json.loads(line)) for line in fh if line.strip()]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1595,7 +1894,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-ckpt", default=None, help="dry run only: a read-only checkpoint for the replay part")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--dry-arms", default=None, help="dry run only: comma list of arms (default: all arms)")
+    ap.add_argument("--dry-speed", default=None,
+                    help="dry run only: the speed switch for the replay part, e.g. 'hybrid+nosync' (default: config)")
     a = ap.parse_args(argv)
+    if a.dry_speed and a.stage != "dry":
+        print("--dry-speed is for the dry run only; the job reads config.json 'speed'", file=sys.stderr)
+        return 2
     out = Path(a.out).resolve()
     if not check_out(out):
         print(f"never write into {out}", file=sys.stderr)
@@ -1625,6 +1929,7 @@ def main(argv: list[str] | None = None) -> int:
         agg = stage_summary(ctx, "summary", c, HERE / "results" if out == OUT.resolve() else None)
         log(f"[summary] outcome {agg['outcome']}")
         return 0
+    Speed.from_config(CONFIG)  # a bad "speed" value fails here, before any work
     clock = Clock(out / "gpu_clock.json")
     try:
         from fidetype.utils.power import set_keep_awake
