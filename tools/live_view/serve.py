@@ -196,20 +196,17 @@ class JobView:
         prog = None
         tr = self.trainer.summary(None, now) if self.trainer else {}
         alive = status == "running"
-        if cur in ("base", "check") or not r.replay_sessions:
+        if cur in ("base", "check") or not r.replay_runs:
             prog = {"label": "Base training steps", "done": tr.get("step"), "total": tr.get("total_steps"),
                     "eta_s": tr.get("eta_s") if alive and cur == "base" else None,
                     "eta_at": tr.get("eta_at") if alive and cur == "base" else None}
-        else:
-            done_n = sum(r.replay_sessions.values())
-            total_n = LP.E2_REPLAY_RUNS * LP.E2_REPLAY_SESSIONS
-            ts = r.replay_session_t
-            per = LP._median([b - a for a, b in zip(ts[:-1], ts[1:]) if 0 < b - a < 3 * 3600]) if len(ts) > 2 else None
-            eta = (total_n - done_n) * per if per else None
-            prog = {"label": "Replay sessions (all runs)", "done": done_n, "total": total_n,
-                    "eta_s": eta if alive else None, "eta_at": (now + eta) if (eta and alive) else None,
-                    "runs_started": len(r.replay_sessions)}
-        return {"stages": stages, "progress": prog, "status_note": status_note,
+        replay = LP.e2_replay_summary(r, LP.e2_plan(self.job["folder"]), alive, now)
+        if replay is not None and cur not in ("base", "check"):
+            frac = replay["sessions_done"] / replay["sessions_total"] if replay["sessions_total"] else None
+            prog = {"label": "Replay runs done (bar: sessions of all planned runs)", "done": replay["n_done"],
+                    "total": replay["n_planned"], "frac": frac, "eta_s": replay["eta_s"], "eta_at": replay["eta_at"],
+                    "eta_estimate": True, "runs_started": replay["n_started"]}
+        return {"stages": stages, "progress": prog, "status_note": status_note, "replay": replay,
                 "plan_note": "Plan estimate for the whole job: about 54 h of GPU time (range 54-70 h, cap 90 h)."}
 
     def _f3(self, status: str, now: float) -> dict:

@@ -417,3 +417,118 @@ def test_viewer_opens_only_safe_files_while_a_job_runs(lv, monkeypatch):
     allowed = J.SAFE_WHILE_LIVE | {"metrics.jsonl", "launcher.log", "live.log", "queue.json"}
     assert names <= allowed, names - allowed
     assert not names & {"state.json", "sup.json", "gpu_clock.json", "result.json", "latest.pt"}
+
+
+# ---------------------------------------------------------------------------
+# E2 replay stage view (synthetic run.log lines only)
+# ---------------------------------------------------------------------------
+
+def _live(t, run, si, wer, commits=1, items=10, wrong=0, sec=100, kinds="['decoder']", live="v0"):
+    return (f"2026-01-02T{t} [{run} S{si:02d}] live {live} accepted {kinds} commits {commits}/{items} "
+            f"wrong {wrong} WER {wer} bound 0.0 <= 0.05 ({sec} s)")
+
+
+E2_REPLAY_LINES = [
+    "2026-01-02T09:00:00 start stage=all device=cuda pid=1",
+    "2026-01-02T09:00:01 [base] train.py --which x --steps 30",
+    "2026-01-02T09:30:00 [base] DONE: S0-S7 val PER 0.2 on 9 trials (stop if > 0.3): base_stop False",
+    "2026-01-02T09:40:00 [gate] grid.json committed in abc: the replay starts",
+    "2026-01-02T10:00:00 [F-U1-s0] start: settings {'lr': 0.0003}, GPU clock 1.00 h",
+    _live("10:01:00", "F-U1-s0", 9, 0.5, kinds="['recalibration']", live="base"),
+    _live("10:02:00", "F-U1-s0", 10, 0.7),
+    "2026-01-02T10:02:30 pause / stop: exit (resume with the same command)",
+    "2026-01-02T10:05:00 start stage=all device=cuda pid=2",
+    "2026-01-02T10:05:01 [speed] switch on for the replay fits: {} (amendment 3)",
+    "2026-01-02T10:05:02 [F-U1-s0] start: settings {'lr': 0.0003}, GPU clock 1.10 h",
+    "2026-01-02T10:05:03 [F-U1-s0] resume after 1 sessions",
+    _live("10:06:00", "F-U1-s0", 10, 0.6),  # S10 runs again after the resume: this result wins
+    _live("10:07:00", "F-U1-s0", 11, 0.8, commits=2, wrong=1),
+    "2026-01-02T10:08:00 [FB-U1-s0] start: settings {'lr': 0.0003}, GPU clock 1.20 h",
+    _live("10:09:00", "FB-U1-s0", 9, 0.4, sec=300),
+    "2026-01-02T10:10:00 [FB-U1-s0 S10] accepted decoder FB-U1-s0-S10-c: config gul-x, lambda 0.0, holds True",
+]
+
+
+def _e2_cfg(exp: Path, out_name: str, sessions=(9, 10, 11)) -> Path:
+    d = exp / "2026-01-01-e2"
+    d.mkdir(parents=True)
+    (d / "config.json").write_text(json.dumps({
+        "out": f"C:/x/derived/{out_name}", "sessions": {"replay": list(sessions)},
+        "run_order": ["F-U1-s0", "FB-U1-s0"], "secondary_runs": ["CR-U1-s0"],
+        "execution_order": ["F-U1-s0", "FB-U1-s0", "CR-U1-s0", "F-U2-s0"]}), encoding="utf-8")
+    (exp / "other").mkdir()
+    (exp / "other" / "config.json").write_text(json.dumps({"out": "C:/x/derived/zzz", "execution_order": ["F-U1-s9"]}),
+                                               encoding="utf-8")
+    return d / "config.json"
+
+
+def test_e2_plan_from_config(tmp_path):
+    exp = tmp_path / "experiments"
+    _e2_cfg(exp, "e2job")
+    pl = LP.e2_plan(tmp_path / "derived" / "e2job", experiments=exp)
+    assert pl["runs"] == ["F-U1-s0", "FB-U1-s0", "CR-U1-s0", "F-U2-s0"] and pl["sessions"] == [9, 10, 11]
+    assert pl["source"] == "experiments/2026-01-01-e2/config.json"
+    assert LP.e2_plan(tmp_path / "derived" / "nojob", experiments=exp) is None
+
+
+def test_e2_replay_parse_resume_and_summary(tmp_path):
+    p = tmp_path / "run.log"
+    _write(p, E2_REPLAY_LINES)
+    rs = LP.RunLogState(p)
+    rs.poll()
+    assert rs.e2_stage == "replay" and rs.replay_order == ["F-U1-s0", "FB-U1-s0"]
+    f = rs.replay_runs["F-U1-s0"]["sessions"]
+    assert sorted(f) == [9, 10, 11] and f[10]["wer"] == 0.6 and f[9]["kinds"] == ["recalibration"] and f[9]["live"] == "base"
+    assert rs.replay_sessions == {"F-U1-s0": 3, "FB-U1-s0": 1} and rs.base_done_t == LP.to_epoch("2026-01-02T09:30:00")
+    plan = {"runs": ["F-U1-s0", "FB-U1-s0", "CR-U1-s0", "F-U2-s0"], "sessions": [9, 10, 11], "source": "x"}
+    now = LP.to_epoch("2026-01-02T10:11:00")
+    sm = LP.e2_replay_summary(rs, plan, alive=True, now=now)
+    assert (sm["n_planned"], sm["n_done"], sm["n_started"], sm["sessions_done"], sm["sessions_total"]) == (4, 1, 2, 4, 12)
+    cur = sm["current"]
+    assert (cur["run"], cur["session"], cur["sessions_done"], cur["sessions_total"]) == ("FB-U1-s0", 10, 1, 3)
+    assert cur["session_started"] == LP.to_epoch("2026-01-02T10:09:00")
+    rows = {r["run"]: r for r in sm["runs"]}
+    assert [r["run"] for r in sm["runs"]] == plan["runs"]
+    fr = rows["F-U1-s0"]
+    assert fr["state"] == "done" and fr["arm"] == "F" and fr["user"] == "U1" and fr["seed"] == 0
+    assert abs(fr["mean_wer"] - (0.5 + 0.6 + 0.8) / 3) < 1e-9 and abs(fr["early_wer"] - fr["mean_wer"]) < 1e-9
+    assert fr["late_wer"] is None and (fr["commits"], fr["items"], fr["wrong"]) == (4, 30, 1)
+    assert [q[0] for q in fr["sessions"]] == [9, 10, 11] and fr["sessions"][1][1] == 0.6
+    assert rows["FB-U1-s0"]["state"] == "current" and rows["CR-U1-s0"]["state"] == "todo"
+    assert rows["CR-U1-s0"]["mean_wer"] is None and rows["F-U2-s0"]["user"] == "U2"
+    # ETA: FB has 2 left at the FB mean (300 s); CR and F-U2 have 3 each: CR at the all-arm mean, F at the F mean
+    mean_all = (100 * 3 + 300) / 4
+    assert sm["mean_session_s"] == mean_all
+    assert abs(sm["eta_s"] - (2 * 300 + 3 * mean_all + 3 * 100)) < 1e-6 and abs(sm["eta_at"] - now - sm["eta_s"]) < 1e-6
+    assert LP.e2_replay_summary(rs, plan, alive=False, now=now)["eta_s"] is None
+    # no plan: the runs seen, 24 planned runs assumed, 36 sessions per run
+    np_ = LP.e2_replay_summary(rs, None, alive=True, now=now)
+    assert np_["n_planned"] == LP.E2_REPLAY_RUNS and np_["sessions_per_run"] == 36 and np_["n_done"] == 0
+    # no replay line yet: no summary
+    q = tmp_path / "b.log"
+    _write(q, E2_REPLAY_LINES[:4])
+    rq = LP.RunLogState(q)
+    rq.poll()
+    assert LP.e2_replay_summary(rq, plan, alive=True) is None
+
+
+def test_e2_job_view_replay_api(lv, tmp_path, monkeypatch):
+    f = lv / "e2job"
+    (f / "base").mkdir(parents=True)
+    _write(f / "run.log", E2_REPLAY_LINES)
+    _pidfile(f)
+    repo = tmp_path / "repo"
+    _e2_cfg(repo / "experiments", "e2job")
+    monkeypatch.setattr(LP, "REPO", repo)
+    js = J.discover()
+    j = js["e2job"]
+    assert j["kind"] == "e2"
+    d = S.JobView(j).state("e2job")
+    assert [s["state"] for s in d["stages"] if s["key"] == "replay"] == ["current"]
+    rp = d["replay"]
+    assert rp["n_planned"] == 4 and rp["n_done"] == 1 and rp["current"]["run"] == "FB-U1-s0"
+    assert rp["plan_source"] == "experiments/2026-01-01-e2/config.json"
+    pr = d["progress"]
+    assert pr["done"] == 1 and pr["total"] == 4 and abs(pr["frac"] - 4 / 12) < 1e-9 and pr["eta_estimate"]
+    body = json.dumps(S._clean(rp))
+    assert '"early_wer"' in body and '"text"' not in body and "sentence" not in body  # numbers only, no decoded text

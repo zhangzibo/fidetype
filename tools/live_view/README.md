@@ -46,6 +46,8 @@ Then open http://127.0.0.1:8765. Options of `start.py`: `--port 8765`, `--every 
 |---|---|
 | `serve.py` | HTTP server (standard library). Tails the job logs (new bytes only) and serves the page and JSON. Never opens a checkpoint. |
 | `logparse.py` | Parsers for the M4-13 `train.log`, the E2 `run.log`, F3-style `run.log` files and generic step / loss logs; incremental readers. Tests: `tests/test_live_view.py`. |
+
+E2 replay stage: the job page shows the runs done / planned (the planned run list comes from the committed `experiments/*/config.json` whose `out` folder has the job folder name), the current run and session, an ETA estimate, the WER by session (one line per run: colour = arm, line style = seed) and a table per run. All numbers come from the `[RUN Snn] live ...` lines of `run.log` (API field `replay`). The base-stage loss chart stays below it.
 | `jobs.py` | Finds jobs (see "How the viewer finds jobs") and the one on the GPU now. Holds the safety rule (below). |
 | `register.py` | Writes `viewer.json` once for a job (Python helper and command line). |
 | `worker.py` | Loop: every 15 min it starts `snapshot.py` for the live job in a child process at IDLE priority and waits for it (no overlap). |

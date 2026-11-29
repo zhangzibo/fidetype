@@ -40,8 +40,24 @@
     <p id="notes" class="muted small"></p>
   </section>
 
+  <section class="card hidden" id="replay-card">
+    <div class="card-head"><h2>Replay: word error rate by session</h2><span class="muted small" id="replay-note"></span></div>
+    <p class="muted small">Each run replays sessions S9-S44 as simulated daily use. One line per run: colour = arm, line style = seed. WER = word error rate of the live decoder in phase C of the session. Lower is better. The shaded bands are the early (S9-S20) and late (S36-S44) windows of the table.</p>
+    <div class="tiles" id="replay-tiles"></div>
+    <div class="filters" id="replay-user" role="group" aria-label="Simulated user"></div>
+    <div class="legend" id="replay-legend"></div>
+    <div id="chart-replay" class="chart tall"></div>
+    <h3>Runs</h3>
+    <p class="muted small">Mean = mean of the session WERs. Early = S9-S20, late = S36-S44. Commits / items = phase-C items that the decoder committed (sent without a check) / all phase-C items. Wrong = committed items with a wrong output.</p>
+    <div class="table-wrap"><table id="replay-runs"><thead><tr>
+      <th>Run</th><th>Arm</th><th>User</th><th class="num">Seed</th><th>State</th><th class="num">Sessions</th>
+      <th class="num">Mean WER</th><th class="num">Early WER</th><th class="num">Late WER</th>
+      <th class="num">Commits / items</th><th class="num">Wrong commits</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
   <section class="card" id="train-card">
-    <div class="card-head"><h2>Training loss</h2><span class="muted small" id="loss-note">Lower is better. Mean CTC loss of the last 100 steps.</span></div>
+    <div class="card-head"><h2 id="train-title">Training loss</h2><span class="muted small" id="loss-note">Lower is better. Mean CTC loss of the last 100 steps.</span></div>
     <div id="chart-loss" class="chart tall"></div>
     <div class="grid2">
       <div>

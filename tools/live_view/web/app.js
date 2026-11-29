@@ -215,13 +215,14 @@ function renderStatus(d) {
   $('stage-desc').textContent = curDesc;
   const p = d.progress || {};
   $('prog-label').textContent = p.label || 'Progress';
-  const frac = p.total ? Math.min(1, (p.done || 0) / p.total) : null;
-  $('prog-num').textContent = p.total ? `${fmtInt(p.done)} / ${fmtInt(p.total)} (${(frac * 100).toFixed(1)} %)` : (p.done != null ? fmtInt(p.done) : '');
+  const frac = p.frac != null ? Math.min(1, p.frac) : (p.total ? Math.min(1, (p.done || 0) / p.total) : null);
+  $('prog-num').textContent = p.total ? `${fmtInt(p.done)} / ${fmtInt(p.total)} (${(frac * 100).toFixed(1)} %${p.frac != null ? ' of the sessions' : ''})` : (p.done != null ? fmtInt(p.done) : '');
   $('bar-fill').style.width = frac != null ? `${(frac * 100).toFixed(2)}%` : '0';
   $('bar').setAttribute('aria-valuenow', frac != null ? (frac * 100).toFixed(1) : '0');
-  const tr = d.trainer || {};
+  const replay = isReplay(d);
+  const tr = replay ? {} : (d.trainer || {});  // in the replay stage the trainer numbers are of the finished base stage
   const tiles = [];
-  tiles.push(['Time left in this stage', p.eta_s != null ? fmtDur(p.eta_s) : '-', p.eta_at ? `ends about ${fmtTime(p.eta_at)}` : (d.status === 'running' ? 'no estimate yet' : 'the job does not run')]);
+  tiles.push([p.eta_estimate ? 'Time left in this stage (estimate)' : 'Time left in this stage', p.eta_s != null ? fmtDur(p.eta_s) : '-', p.eta_at ? `ends about ${fmtTime(p.eta_at)}` : (d.status === 'running' ? 'no estimate yet' : 'the job does not run')]);
   if (tr.s_per_step != null) tiles.push(['Seconds per step', fmtNum(tr.s_per_step, 3), 'median of the last 5 log lines']);
   if (tr.train && tr.train.length) {
     const last = tr.train[tr.train.length - 1];
@@ -238,11 +239,150 @@ function renderStatus(d) {
   $('notes').textContent = notes.join(' ');
 }
 
+// ---------------------------------------------------------------- render: E2 replay
+// Arm colour = a fixed categorical slot per arm (never by rank); seed = line style.
+const ARM_SLOT = { F: 1, FB: 2, SH: 3, OR: 4, ST: 5, CR: 6, FBX: 7 };
+const SEED_DASH = ['', '7 4', '2 3', '10 3 2 3'];
+function armColor(arm) { return `var(--s${ARM_SLOT[arm] || 1})`; }
+function isReplay(d) {
+  return d.kind === 'e2' && !!d.replay && !(d.stages || []).some((x) => x.state === 'current' && (x.key === 'base' || x.key === 'check'));
+}
+function renderReplay(d) {
+  const card = $('replay-card');
+  const rp = isReplay(d) ? d.replay : null;
+  card.classList.toggle('hidden', !rp);
+  if (!rp) return;
+  const cur = rp.current;
+  const tiles = [
+    ['Runs done', `${fmtInt(rp.n_done)} / ${fmtInt(rp.n_planned)}`, `${fmtInt(rp.sessions_done)} of ${fmtInt(rp.sessions_total)} sessions`],
+    ['Current run', cur ? cur.run : '-', cur ? (rp.roles[cur.arm] || '') : 'no run in progress'],
+    ['Current session', cur && cur.session != null ? `S${cur.session}` : '-',
+      cur && cur.session_started && d.status === 'running' ? `started ${fmtDur(d.now - cur.session_started)} ago` : ''],
+    ['Sessions done in this run', cur ? `${cur.sessions_done} / ${cur.sessions_total}` : '-', cur ? `run started ${fmtTime(cur.t_start)}` : ''],
+    ['Mean time per session', rp.mean_session_s != null ? fmtDur(rp.mean_session_s) : '-', 'all finished sessions'],
+    ['Replay time left (estimate)', rp.eta_s != null ? fmtDur(rp.eta_s) : '-',
+      rp.eta_at ? `ends about ${fmtTime(rp.eta_at)}` : (d.status === 'running' ? 'no estimate yet' : 'the job does not run')],
+  ];
+  const box = $('replay-tiles'); box.innerHTML = '';
+  for (const [k, v, dd] of tiles) box.append(el('div', { class: 'tile' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), el('div', { class: 'd', text: dd })));
+  $('replay-note').textContent = `${rp.eta_note} Run plan: ${rp.plan_source || 'no config found (24 runs assumed)'}.`;
+  // user filter: one user at a time (U1 and U2 runs of the same arm and seed would look the same)
+  const users = [...new Set(rp.runs.map((r) => r.user).filter(Boolean))].sort();
+  if (!state.replayUser || !users.includes(state.replayUser)) state.replayUser = (cur && cur.run.split('-')[1]) || users[0];
+  const fb = $('replay-user'); fb.innerHTML = '';
+  fb.append(el('span', { class: 'muted', text: 'Simulated user:' }));
+  for (const u of users) {
+    const n = rp.runs.filter((r) => r.user === u && r.n_sessions).length;
+    const b = el('button', { type: 'button', 'aria-pressed': String(u === state.replayUser), text: `${u} (${n} runs with data)` });
+    b.addEventListener('click', () => { state.replayUser = u; renderReplay(state.data); });
+    fb.append(b);
+  }
+  const runs = rp.runs.filter((r) => r.user === state.replayUser);
+  // legend: every planned arm of this user (dimmed while it has no data) + the seed line styles
+  const lg = $('replay-legend'); lg.innerHTML = '';
+  const arms = [...new Set(runs.map((r) => r.arm))].sort((a, b) => (ARM_SLOT[a] || 99) - (ARM_SLOT[b] || 99));
+  const sw = (color, dash) => {
+    const v = s('svg', { viewBox: '0 0 26 10', 'aria-hidden': 'true' });
+    v.append(s('line', { x1: 1, x2: 25, y1: 5, y2: 5, stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': dash || '', 'stroke-linecap': 'round' }));
+    return v;
+  };
+  for (const a of arms) {
+    const has = runs.some((r) => r.arm === a && r.n_sessions);
+    lg.append(el('span', { class: `item${has ? '' : ' off'}` }, sw(armColor(a)), `${a} ${rp.roles[a] || ''}${has ? '' : ' (no data yet)'}`));
+  }
+  const seeds = [...new Set(runs.map((r) => r.seed))].sort();
+  lg.append(el('span', { class: 'sep', text: '|' }));
+  for (const sd of seeds) lg.append(el('span', { class: 'item' }, sw('var(--text-2)', SEED_DASH[sd % SEED_DASH.length]), `seed ${sd}`));
+  werChart($('chart-replay'), rp, runs.filter((r) => r.n_sessions), cur ? cur.run : null);
+  // table: all runs in plan order
+  const tb = document.querySelector('#replay-runs tbody'); tb.innerHTML = '';
+  const WORD = { done: 'done', current: d.status === 'running' ? 'running' : 'paused', started: 'started', todo: 'not started' };
+  for (const r of rp.runs) {
+    const swc = el('span', { class: 'sw' }); swc.style.background = armColor(r.arm);
+    tb.append(el('tr', { class: r.state },
+      el('td', {}, swc, r.run), el('td', { text: `${r.arm}: ${r.role}` }), el('td', { text: r.user || '-' }),
+      el('td', { class: 'num', text: r.seed != null ? String(r.seed) : '-' }), el('td', { text: WORD[r.state] || r.state }),
+      el('td', { class: 'num', text: `${r.n_sessions} / ${rp.sessions_per_run}` }),
+      el('td', { class: 'num', text: fmtNum(r.mean_wer, 3) }), el('td', { class: 'num', text: fmtNum(r.early_wer, 3) }),
+      el('td', { class: 'num', text: fmtNum(r.late_wer, 3) }),
+      el('td', { class: 'num', text: r.items != null ? `${fmtInt(r.commits)} / ${fmtInt(r.items)}` : '-' }),
+      el('td', { class: `num${r.wrong ? ' no' : ''}`, text: r.wrong != null ? fmtInt(r.wrong) : '-' })));
+  }
+}
+function werChart(host, rp, runs, curRun) {
+  host.innerHTML = '';
+  const pts = runs.flatMap((r) => r.sessions.filter((q) => q[1] != null));
+  if (!pts.length) { host.append(el('div', { class: 'empty', text: 'No finished session for this user yet.' })); return; }
+  const W = host.clientWidth || 600, H = host.clientHeight || 280;
+  const m = { l: 44, r: 14, t: 18, b: 26 };
+  const ss = rp.sessions; const x0 = Math.min(...ss), x1 = Math.max(...ss);
+  const top = Math.max(...pts.map((q) => q[1])) * 1.06 || 1;
+  const st0 = 10 ** Math.floor(Math.log10(top / 4));
+  const step = [1, 2, 5, 10].map((k) => k * st0).find((v) => top / v <= 5);
+  const b = Math.ceil(top / step) * step;
+  const X = (v) => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - v / b * (H - m.t - m.b);
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Word error rate by replay session, one line per run' });
+  for (const [k, [lo, hi]] of Object.entries(rp.windows || {})) {
+    const xa = X(Math.max(x0, lo - 0.5)), xb = X(Math.min(x1, hi + 0.5));
+    svg.append(s('rect', { x: xa, y: m.t, width: xb - xa, height: H - m.t - m.b, class: 'band' }));
+    const t = s('text', { x: (xa + xb) / 2, y: m.t - 5, 'text-anchor': 'middle' }); t.textContent = `${k} (S${lo}-S${hi})`; svg.append(t);
+  }
+  for (let i = 0; i * step <= b + 1e-9; i++) {
+    const v = +(i * step).toPrecision(12);
+    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'gridline' }));
+    const t = s('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }); t.textContent = fmtNum(v, 2); svg.append(t);
+  }
+  svg.append(s('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'axisline' }));
+  const every = W < 500 ? 7 : (W < 800 ? 5 : 3);
+  for (const si of ss) {
+    if ((si - x0) % every && si !== x1) continue;
+    if (si === x1 && (si - x0) % every && (si - x0) % every < every / 2) continue;  // avoid two labels side by side
+    const t = s('text', { x: X(si), y: H - 8, 'text-anchor': 'middle' }); t.textContent = `S${si}`; svg.append(t);
+  }
+  for (const r of runs) {
+    const p = r.sessions.filter((q) => q[1] != null);
+    const col = armColor(r.arm), dash = SEED_DASH[(r.seed || 0) % SEED_DASH.length];
+    if (p.length > 1) {
+      svg.append(s('path', { d: p.map((q, i) => `${i ? 'L' : 'M'}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(''),
+        class: `rline${r.run === curRun ? ' cur' : ''}`, stroke: col, 'stroke-dasharray': dash }));
+    }
+    if (p.length === 1 || r.run === curRun) {
+      const q = p[p.length - 1];
+      svg.append(s('circle', { cx: X(q[0]), cy: Y(q[1]), r: 4, class: 'rdot', fill: col }));
+    }
+  }
+  // hover: the nearest session; every run's value at that session
+  const cross = s('line', { y1: m.t, y2: H - m.b, class: 'cross', visibility: 'hidden' });
+  const rings = s('g', {});
+  svg.append(cross, rings);
+  const hit = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' });
+  svg.append(hit);
+  hit.addEventListener('mousemove', (ev) => {
+    const rc = svg.getBoundingClientRect();
+    const xv = x0 + ((ev.clientX - rc.left) * (W / rc.width) - m.l) / (W - m.l - m.r) * (x1 - x0);
+    const si = Math.max(x0, Math.min(x1, Math.round(xv)));
+    const at = runs.map((r) => [r, r.sessions.find((q) => q[0] === si)]).filter(([, q]) => q && q[1] != null)
+      .sort((a, c) => a[1][1] - c[1][1]);
+    cross.setAttribute('x1', X(si)); cross.setAttribute('x2', X(si)); cross.setAttribute('visibility', 'visible');
+    rings.innerHTML = '';
+    for (const [r, q] of at) rings.append(s('circle', { cx: X(si), cy: Y(q[1]), r: 4, class: 'rdot', fill: armColor(r.arm) }));
+    const rows = at.map(([r, q]) => `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${armColor(r.arm)}"></span> `
+      + `${esc(r.run)}: WER ${fmtNum(q[1], 4)}, commits ${q[2]}/${q[3]}, wrong ${q[4]}${q[7] && q[7].length ? `, accepted ${esc(q[7].join(', '))}` : ''}`);
+    showTip(`<strong>S${si}</strong><br>${rows.length ? rows.join('<br>') : 'no result yet'}`, ev.clientX, ev.clientY);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); rings.innerHTML = ''; hideTip(); });
+  host.append(svg);
+}
+
 // ---------------------------------------------------------------- render: charts
 function renderCharts(d) {
+  renderReplay(d);
   const tr = d.trainer;
   const tc = $('train-card');
   tc.classList.toggle('hidden', !tr);
+  $('train-title').textContent = isReplay(d)
+    ? `Base stage (finished ${d.replay.base_done_t ? fmtTime(d.replay.base_done_t) : '-'}): training loss` : 'Training loss';
   if (tr) {
     const m413 = d.kind === 'm413' || d.kind === 'e2';
     $('loss-note').textContent = m413 ? 'Lower is better. Mean CTC loss of the last 100 steps.' : 'Lower is better. Loss values as the job log gives them.';

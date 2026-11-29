@@ -102,6 +102,10 @@ _F3_FINAL = re.compile(r"^final train loss ([-+0-9.eE]+|nan|inf|None), label-pri
 _F3_DONE = re.compile(r"^DONE (val|test) CER ([0-9.]+|nan|None)(?: C1 ([0-9.]+|nan|None))?")
 _F3_START = re.compile(r"^start, lr ([0-9.eE-]+), steps (\d+)")
 _GPU_CLOCK = re.compile(r"GPU clock ([0-9.]+) h")
+# E2 replay: run tag ``ARM-USER-sSEED`` (+ `` Snn``) and the per-session result line of e2.py Run.run()
+_E2_TAG = re.compile(r"^((F|FB|OR|ST|SH|CR|FBX)-(U\d+)-s(\d+))(?: S(\d+))?$")
+_E2_LIVE = re.compile(r"^live (\S+) accepted (\[[^\]]*\]) commits (\d+)/(\d+) wrong (\d+) WER ([-+0-9.eE]+|nan)"
+                      r"(?: .*?\(([0-9.]+) s\))?")
 
 
 def to_epoch(ts: str) -> float | None:
@@ -302,8 +306,115 @@ E2_STAGES = [
     ("replay", "Replay sessions", "24 runs x 36 sessions of simulated daily use (about 40 h)."),
     ("summary", "Summary", "Compute the outcome and write the results."),
 ]
-E2_REPLAY_RUNS = 24
+E2_REPLAY_RUNS = 24  # fallback when no config.json names the job folder
 E2_REPLAY_SESSIONS = 36
+E2_ARM_ROLE = {"F": "baseline", "FB": "primary", "SH": "negative control", "OR": "upper bound",
+               "ST": "naive self-training", "CR": "Card-rule baseline (secondary)",
+               "FBX": "FB + randomised exposure (secondary)"}
+E2_WINDOWS = {"early": (9, 20), "late": (36, 44)}
+REPO = Path(__file__).resolve().parents[2]
+_E2_PLAN_CACHE: dict[str, dict | None] = {}
+
+
+def e2_plan(folder: Path, experiments: Path | None = None) -> dict | None:
+    """The replay plan of an E2 job from the committed experiment config (``experiments/*/config.json`` whose
+    ``out`` folder has the job folder's name and that has ``execution_order`` or ``run_order``): planned run
+    names in execution order and the replay session numbers. Repo files only (never the job folder)."""
+    exp = Path(experiments) if experiments else REPO / "experiments"
+    key = f"{Path(folder).name}|{exp}"
+    if key in _E2_PLAN_CACHE:
+        return _E2_PLAN_CACHE[key]
+    plan = None
+    for cfgp in sorted(exp.glob("*/config.json")):
+        cfg = read_json(cfgp)
+        if not isinstance(cfg, dict) or not cfg.get("out"):
+            continue
+        if Path(str(cfg["out"]).replace("\\", "/")).name != Path(folder).name:
+            continue
+        order = cfg.get("execution_order") or (list(cfg.get("run_order") or []) + list(cfg.get("secondary_runs") or []))
+        if not order:
+            continue
+        sess = (cfg.get("sessions") or {}).get("replay") or list(range(9, 9 + E2_REPLAY_SESSIONS))
+        plan = {"runs": [str(x) for x in order], "sessions": [int(x) for x in sess],
+                "source": f"{cfgp.parent.parent.name}/{cfgp.parent.name}/{cfgp.name}"}
+        break
+    _E2_PLAN_CACHE[key] = plan
+    return plan
+
+
+def _mean(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def e2_replay_summary(rs: "RunLogState", plan: dict | None, alive: bool, now: float | None = None) -> dict | None:
+    """Replay-stage view of an E2 run.log: planned / done runs, the current run and session, an ETA estimate
+    (mean seconds per finished session, per arm when the arm has finished sessions) and one row per run with
+    its WER by session. No decoded text: run.log has none."""
+    if not rs.replay_runs:
+        return None
+    now = now or time.time()
+    sessions = (plan or {}).get("sessions") or list(range(9, 9 + E2_REPLAY_SESSIONS))
+    n_sess = len(sessions)
+    planned = list((plan or {}).get("runs") or [])
+    names = planned + [n for n in rs.replay_order if n not in planned]
+    n_planned = len(planned) if planned else max(E2_REPLAY_RUNS, len(names))
+    last_run = rs.replay_order[-1]
+    all_secs = [x["seconds"] for e in rs.replay_runs.values() for x in e["sessions"].values() if x["seconds"]]
+    mean_all = _mean(all_secs)
+    arm_secs: dict[str, list] = {}
+    for e in rs.replay_runs.values():
+        arm_secs.setdefault(e["arm"], []).extend(x["seconds"] for x in e["sessions"].values() if x["seconds"])
+    rows, remaining_s, n_done, remaining_n = [], 0.0, 0, 0
+    lo_e, hi_e = E2_WINDOWS["early"]
+    lo_l, hi_l = E2_WINDOWS["late"]
+    for name in names:
+        e = rs.replay_runs.get(name)
+        m = _E2_TAG.match(name)
+        arm, user, seed = (m.group(2), m.group(3), int(m.group(4))) if m else (name.split("-")[0], None, None)
+        ss = sorted((e or {}).get("sessions", {}).values(), key=lambda x: x["si"])
+        done = len(ss) >= n_sess
+        n_done += done
+        state = "done" if done else ("current" if name == last_run else ("started" if e else "todo"))
+        left = max(0, n_sess - len(ss))
+        remaining_n += left
+        per = _mean(arm_secs.get(arm) or []) or mean_all
+        if per:
+            remaining_s += left * per
+        rows.append({
+            "run": name, "arm": arm, "user": user, "seed": seed, "role": E2_ARM_ROLE.get(arm, ""), "state": state,
+            "planned": name in planned, "n_sessions": len(ss),
+            "sessions": [[x["si"], x["wer"], x["commits"], x["items"], x["wrong"], x["seconds"], x["t"], x["kinds"]]
+                         for x in ss],
+            "mean_wer": _mean([x["wer"] for x in ss]),
+            "early_wer": _mean([x["wer"] for x in ss if lo_e <= x["si"] <= hi_e]),
+            "late_wer": _mean([x["wer"] for x in ss if lo_l <= x["si"] <= hi_l]),
+            "commits": sum(x["commits"] for x in ss) if ss else None,
+            "items": sum(x["items"] for x in ss) if ss else None,
+            "wrong": sum(x["wrong"] for x in ss) if ss else None,
+            "t_start": (e or {}).get("t_start"),
+            "t_end": ss[-1]["t"] if done else None,
+        })
+    cur = None
+    ce = rs.replay_runs[last_run]
+    if len(ce["sessions"]) < n_sess:
+        nxt = next((si for si in sessions if si not in ce["sessions"]), None)
+        cur = {"run": last_run, "arm": ce["arm"], "session": nxt, "sessions_done": len(ce["sessions"]),
+               "sessions_total": n_sess, "t_start": ce["t_start"], "session_started": ce.get("t_mark")}
+    have_eta = bool(all_secs) and remaining_n > 0
+    return {
+        "plan_source": (plan or {}).get("source"), "planned_runs": planned, "n_planned": n_planned,
+        "n_done": n_done, "n_started": len(rs.replay_order), "sessions": sessions, "sessions_per_run": n_sess,
+        "sessions_done": sum(len(e["sessions"]) for e in rs.replay_runs.values()),
+        "sessions_total": n_planned * n_sess,
+        "current": cur, "mean_session_s": mean_all,
+        "eta_s": remaining_s if (have_eta and alive) else None,
+        "eta_at": (now + remaining_s) if (have_eta and alive) else None,
+        "eta_note": "Estimate: the sessions still to run x the mean seconds per finished session (of the same arm "
+                    "when it has finished sessions, else of all arms).",
+        "windows": {k: list(v) for k, v in E2_WINDOWS.items()}, "roles": E2_ARM_ROLE, "runs": rows,
+        "base_done_t": rs.base_done_t,
+    }
 
 
 def e2_stage_of(rec: dict) -> str | None:
@@ -406,6 +517,9 @@ class RunLogState:
         self.gpu_clock_h: float | None = None
         self.gpu_clock_t: float | None = None
         self.replay_sessions: dict[str, int] = {}  # E2: sessions finished per replay run
+        self.replay_runs: dict[str, dict] = {}  # E2: per run, its finished sessions by number (last line wins)
+        self.replay_order: list[str] = []  # E2 replay runs in the order of their (last) start
+        self.base_done_t: float | None = None
         self.replay_session_t: list[float] = []
         self.e2_stage: str | None = None
         self.gate_waiting = False
@@ -446,11 +560,10 @@ class RunLogState:
         if e2:
             self.e2_stage = e2
             self.gate_waiting = e2 == "gate" and "waits" in r["text"]
-        if e2 == "replay" and " live " in f" {r['text']}" and r["tag"] and " " in r["tag"]:
-            run = r["tag"].split(" ")[0]
-            self.replay_sessions[run] = self.replay_sessions.get(run, 0) + 1
-            self.replay_session_t.append(r["t"])
-            self.replay_session_t = self.replay_session_t[-200:]
+        if e2 == "check" and r["text"].startswith("DONE"):
+            self.base_done_t = r["t"]
+        if e2 == "replay" and r["tag"]:
+            self._add_replay(r)
         run = r.get("run")
         if run is None:
             return
@@ -475,6 +588,38 @@ class RunLogState:
             e["val_cer" if r["split"] == "val" else "test_cer"] = r["cer"]
             if r.get("c1") is not None:
                 e["c1"] = r["c1"]
+
+    def _add_replay(self, r: dict) -> None:
+        """One E2 replay line: a run start (``[RUN] start: ...`` / ``resume after``) or a session result
+        (``[RUN Snn] live ...``). A session that runs again after a resume replaces the earlier result."""
+        m = _E2_TAG.match(r["tag"])
+        if not m:
+            return
+        name = m.group(1)
+        e = self.replay_runs.get(name)
+        if e is None:
+            e = self.replay_runs[name] = {"run": name, "arm": m.group(2), "user": m.group(3), "seed": int(m.group(4)),
+                                          "sessions": {}, "t_start": r["t"], "t_mark": r["t"]}
+            self.replay_order.append(name)
+        elif self.replay_order[-1] != name:
+            self.replay_order.remove(name)
+            self.replay_order.append(name)
+        if m.group(5) is None:
+            if r["text"].startswith("start:"):
+                e["t_mark"] = r["t"]  # the next session starts here
+            return
+        lv = _E2_LIVE.match(r["text"])
+        if lv is None:
+            return
+        si = int(m.group(5))
+        e["sessions"][si] = {"si": si, "t": r["t"], "live": lv.group(1),
+                             "kinds": re.findall(r"'([A-Za-z_]+)'", lv.group(2)),
+                             "commits": int(lv.group(3)), "items": int(lv.group(4)), "wrong": int(lv.group(5)),
+                             "wer": _num(lv.group(6)), "seconds": _num(lv.group(7)) if lv.group(7) else None}
+        e["t_mark"] = r["t"]
+        self.replay_sessions[name] = len(e["sessions"])
+        self.replay_session_t.append(r["t"])
+        self.replay_session_t = self.replay_session_t[-200:]
 
     def current_run(self) -> dict | None:
         for name in reversed(self.order):
