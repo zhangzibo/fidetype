@@ -232,7 +232,7 @@ function renderStatus(d) {
   tiles.push(['Last log write', d.last_write ? fmtDur(d.now - d.last_write) + ' ago' : '-', d.last_write ? fmtTime(d.last_write) : '']);
   const box = $('tiles'); box.innerHTML = '';
   for (const [k, v, dd] of tiles) box.append(el('div', { class: 'tile' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v }), el('div', { class: 'd', text: dd })));
-  const found = d.registered ? 'Registered by the job (viewer.json).' : (d.queue_job ? '' : 'Not registered: found by its pid file or log (generic log parser).');
+  const found = d.registered ? 'Registered by the job (viewer.json).' : (d.source === 'found' ? 'Not registered: found by its pid file or log (generic log parser).' : '');
   const notes = [d.status_note, d.plan_note, d.done_text ? `DONE marker: ${d.done_text}` : null,
     d.queue_job ? `Started by the GPU queue (job ${d.queue_job}).` : null, found || null].filter(Boolean);
   $('notes').textContent = notes.join(' ');
