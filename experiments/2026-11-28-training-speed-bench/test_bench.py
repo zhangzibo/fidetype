@@ -52,6 +52,10 @@ def test_set_gru_mode_switches_and_restores():
     assert all("forward" in g.__dict__ for g in model.grus)
     Bn.set_gru_mode(model, "native")
     assert all("forward" not in g.__dict__ for g in model.grus)
+    Bn.set_gru_mode(model, "fused")
+    assert all(g.__dict__["forward"].__func__ is Bn.FGU.fused_gru_forward for g in model.grus)
+    Bn.set_gru_mode(model, "native")
+    assert all("forward" not in g.__dict__ for g in model.grus)
 
 
 def _items(n=5, seed=0):
@@ -101,6 +105,31 @@ def test_g_hybrid_sync_variant_is_a_with_the_hybrid_gru():
     a, g = v["A_base"], v["G_hybrid_sync"]
     assert g["gru"] == "hybrid" and g["feed"] == a["feed"] == "base" and g["amp"] is None and "batch" not in g
     assert g["check"] == "grad+curve" and g["steps"] == a["steps"]
+
+
+def test_i_fused_sync_variant_is_g_with_the_fused_gru():
+    v = {x["name"]: x for x in Bn.CFG["variants"]}
+    g, i = v["G_hybrid_sync"], v["I_fused_sync"]
+    assert i["gru"] == "fused" and {k: i[k] for k in ("feed", "amp", "steps", "check")} == {
+        k: g[k] for k in ("feed", "amp", "steps", "check")} and "batch" not in i
+
+
+def test_fused_gru_equals_nn_gru_on_cpu():
+    torch.manual_seed(1)
+    g = nn.GRU(24, 10, 1, batch_first=True)
+    x = torch.randn(3, 17, 24, requires_grad=True)
+    a, ha = nn.GRU.forward(g, x)
+    (a.square().sum() + ha.sum()).backward()
+    ga = [p.grad.clone() for p in g.parameters()] + [x.grad.clone()]
+    for p in g.parameters():
+        p.grad = None
+    x.grad = None
+    b, hb = Bn.FGU.fused_gru_forward(g, x)
+    (b.square().sum() + hb.sum()).backward()
+    gb = [p.grad for p in g.parameters()] + [x.grad]
+    assert b.stride() == a.stride() and torch.allclose(a, b, atol=1e-6)
+    for u, w in zip(ga, gb):
+        assert torch.allclose(u, w, atol=1e-5)
 
 
 def test_named_run_folder_and_only_filter():

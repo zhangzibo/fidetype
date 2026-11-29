@@ -34,6 +34,8 @@
      "what": "input projection of each GRU layer as one GEMM for all steps, recurrence with the fused GRU cell kernel of the native path, + B"},
     {"name": "G_hybrid_sync", "gru": "hybrid", "feed": "base",   "amp": null,   "steps": 300, "check": "grad+curve",
      "what": "the hybrid GRU of H with the M4-13 feed (sync per chunk, as A): the hybrid GRU alone, without the nosync feed"},
+    {"name": "I_fused_sync",  "gru": "fused",  "feed": "base",   "amp": null,   "steps": 300, "check": "grad+curve",
+     "what": "G with a custom backward (fused_gru.py): per step the fused cell backward + one addmm; dW_hh and the bias gradients as one GEMM / reduction over all steps; M4-13 feed (the GRU change alone, vs G)"},
     {"name": "E_best_b96",   "gru": "best",   "feed": "nosync", "amp": null,   "steps": 100, "check": null, "batch": 96,
      "what": "fastest passing variant of B / D / H at batch 96 (cap 86,400 bins): trials per second and peak memory (a recipe change: no curve check)"},
     {"name": "F_best_bf16",  "gru": "best",   "feed": "nosync", "amp": "bf16", "steps": 100, "check": "curve_loose",

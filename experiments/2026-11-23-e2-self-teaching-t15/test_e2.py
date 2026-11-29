@@ -618,6 +618,10 @@ def test_speed_config_is_valid_and_parses():
     assert e2.Speed.from_config({}).off  # no "speed" key = OFF
     o = e2.Speed.from_config(CFG, "hybrid+nosync")
     assert (o.gru_backend, o.feed) == ("hybrid", "nosync") and not o.off
+    o = e2.Speed.from_config(CFG, "fused+sync")
+    assert (o.gru_backend, o.feed) == ("fused", "sync") and not o.off
+    with pytest.raises(ValueError):
+        e2.Speed.from_config(CFG, "fused2")
     assert e2.Speed.from_config(CFG, "nosync").gru_backend == "native"
     assert e2.Speed.from_config(CFG, "miopen").feed == "sync"
     with pytest.raises(ValueError):
@@ -650,15 +654,16 @@ def test_fit_nosync_feed_is_bit_identical(mode, micro_bins, monkeypatch):
     assert not s.events and all("forward" not in g.__dict__ for g in m.grus)
 
 
+@pytest.mark.parametrize("backend", ["hybrid", "fused"])
 @pytest.mark.parametrize("feed", ["sync", "nosync"])
-def test_fit_hybrid_matches_native_within_tolerance(feed):
+def test_fit_hybrid_matches_native_within_tolerance(feed, backend):
     m, sd, v = _tiny()
     v1 = e2.with_day(v, 0, 1)
     a, _, la = e2.fit(m, v1, _fdata(), 1, "nightly", 3, 1e-3, 3, (0, 1, 2), "cpu", MC["layers"])
-    s = e2.Speed("hybrid", feed)
+    s = e2.Speed(backend, feed)
     b, _, lb = e2.fit(m, v1, _fdata(), 1, "nightly", 3, 1e-3, 3, (0, 1, 2), "cpu", MC["layers"], speed=s)
     assert abs(la - lb) / abs(la) <= 1e-5 and _rel(a, b) <= 1e-4
-    assert not s.events and s.gru_backend == "hybrid"
+    assert not s.events and s.gru_backend == backend
     assert all("forward" not in g.__dict__ for g in m.grus)  # the native forward is back after the fit
     after = dict(m.named_parameters())
     for k in sd:
@@ -670,7 +675,7 @@ def test_backend_check_on_cpu_passes_and_leaves_the_model_unchanged():
     m, sd, v = _tiny()
     tol = e2.speed_bench().CFG["grad_check"]
     assert (tol["out_rel_tol"], tol["grad_rel_tol"]) == (1e-4, 1e-3)
-    for backend in ("hybrid", "miopen"):  # on the CPU "miopen" is the native maths (the flag has no CPU kernel)
+    for backend in ("hybrid", "fused", "miopen"):  # on the CPU "miopen" is the native maths (the flag has no CPU kernel)
         r = e2.backend_check(m, v, _fdata(4), "cpu", MC["layers"], backend, tol)
         assert r["ok"], r
         assert r["day"]["grad_rel_max"] <= 1e-5 and r["nightly"]["out_rel"] <= 1e-5
@@ -679,20 +684,24 @@ def test_backend_check_on_cpu_passes_and_leaves_the_model_unchanged():
     assert all("forward" not in g.__dict__ for g in m.grus)
 
 
-def test_backend_error_falls_back_to_the_native_fit(monkeypatch):
+@pytest.mark.parametrize("backend", ["hybrid", "fused"])
+def test_backend_error_falls_back_to_the_native_fit(monkeypatch, backend):
     sb = e2.speed_bench()
 
     def broken_gru(self, x, h0=None):
         raise RuntimeError("miopenStatusUnknownError (test)")
 
-    monkeypatch.setattr(sb, "hybrid_gru_forward", broken_gru)
+    if backend == "hybrid":
+        monkeypatch.setattr(sb, "hybrid_gru_forward", broken_gru)
+    else:
+        monkeypatch.setattr(sb.FGU, "fused_gru_forward", broken_gru)
     m, _, v = _tiny()
     a, _, la = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"])
-    s = e2.Speed("hybrid", "sync")
+    s = e2.Speed(backend, "sync")
     b, _, lb = e2.fit(m, v, _fdata(), 1, "nightly", 2, 1e-2, 2, (0, 1, 2), "cpu", MC["layers"], speed=s)
     assert la == lb and all(torch.equal(a[k], b[k]) for k in a)  # the re-run is the native fit
     assert s.gru_backend == "native" and s.events[-1]["kind"] == "fallback_to_native_gru"
-    r = e2.backend_check(m, v, _fdata(4), "cpu", MC["layers"], "hybrid", sb.CFG["grad_check"])
+    r = e2.backend_check(m, v, _fdata(4), "cpu", MC["layers"], backend, sb.CFG["grad_check"])
     assert not r["ok"] and "miopenStatusUnknownError" in r["error"]
     assert all(p.requires_grad for p in m.parameters()) and all("forward" not in g.__dict__ for g in m.grus)
 

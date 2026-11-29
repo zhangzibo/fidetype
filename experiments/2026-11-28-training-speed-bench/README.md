@@ -2,7 +2,7 @@
 
 A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It measures the top speed-up candidates on the real M4-13 trainer (look-ahead GRU, 5 x 768, 45 day layers, T15 features) for a few hundred steps each. It also checks the numerics of each candidate against the unchanged M4-13 step.
 
-**Status: two GPU runs on 2026-11-28 (results below).** This job is not in `tools/gpu_queue/queue.json`.
+**Status: three GPU runs on 2026-11-28/29 (results below).** This job is not in `tools/gpu_queue/queue.json`.
 
 ## What it measures
 
@@ -15,6 +15,7 @@ A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It me
 | `D_miopen_nosync` | MIOpen | prefetch | 300 | grads + loss curve | C and B together |
 | `H_hybrid_nosync` | one input GEMM per layer + fused GRU cell per step | prefetch | 300 | grads + loss curve | The fallback if MIOpen fails |
 | `G_hybrid_sync` | hybrid (as H) | M4-13 (as A) | 300 | grads + loss curve | The hybrid GRU alone, without the nosync feed |
+| `I_fused_sync` | fused: hybrid forward + custom backward ([fused_gru.py](fused_gru.py)) | M4-13 (as A) | 300 | grads + loss curve | Does a custom backward make G faster? |
 | `E_best_b96` | fastest passing of B / D / H | prefetch | 100 | none (a recipe change) | Trials per second and peak memory at batch 96 |
 | `F_best_bf16` | fastest passing | prefetch, bf16 autocast | 100 | loose loss curve | Does bf16 help now? |
 | `P_base_load_below` | native | M4-13, 8 busy CPU processes, trainer below-normal | 80 | none | How much does CPU load slow the trainer now? |
@@ -126,6 +127,23 @@ Every nosync variant gave non-finite losses, also with the native GRU. The likel
 | `G_hybrid_sync` | 1.012 | **1.23** | 0.0 | 6.6e-7 (limit 0.03): ok | 0 |
 
 A CPU-heavy job of another task ran during steps 75-200 of `G_hybrid_sync` (1.5-5.3 s/step in those windows). The other windows took 0.71-0.80 s/step (about 1.6-1.75x). So 1.23x is a lower value. `G_hybrid_sync` passes; E2 uses it for its replay fits (amendment 3).
+
+**Run 3** (2026-11-29 00:16-00:32, `derived/speed-bench/runs/i-fused-sync/`, `--only A_base,A_repeat,G_hybrid_sync,I_fused_sync --cap-min 30`, GPU clock 0.256 h; E2 was paused, no other job used the CPU):
+
+The GRU backend `fused` ([fused_gru.py](fused_gru.py), tests in [test_fused_gru.py](test_fused_gru.py)) has the hybrid forward. Its backward is a custom autograd function: per step the fused cell backward kernel (`_thnn_fused_gru_cell_backward`) and one `addmm`; the `W_hh` and bias gradients are one GEMM / reduction over all steps.
+
+| variant | s/step | speed-up vs A | speed-up vs G | loss curve (max window rel. diff.) | non-finite | peak GPU memory |
+|---|---|---|---|---|---|---|
+| `A_base` | 1.248 | 1.00 | - | reference | 0 | 7.34 GB |
+| `A_repeat` | 1.209 | 1.03 | - | ok (1.1e-7) | 0 | 7.63 GB |
+| `G_hybrid_sync` | 0.734 | 1.70 | 1.00 | ok (1.6e-6) | 0 | 7.86 GB |
+| `I_fused_sync` | 0.674 | 1.85 | **1.09** | ok (1.7e-6) | 0 | 5.55 GB |
+
+Grad checks (8 fixed trials, dropout off): `hybrid` max gradient error 6.8e-7, `fused` 6.9e-7, output error 0.0 for both: ok. A separate GPU probe (`FusedGRULayer` vs `nn.GRU` with cudnn off, fp32, 6 layer shapes up to B 32, K 150, I 7168, H 768, also with frozen weights) gave output error 0.0 and max gradient error 1.3e-6. The kernel workspace (B, 5H) matched the reference layout (r, z, n, hx, hn) to 1.7e-8.
+
+`G_hybrid_sync` had 4 slow windows (0.90-1.10 s/step) in this run; its fast windows took 0.69-0.74 s/step. `I_fused_sync` was steady (0.64-0.70 s/step). Window against window, the gain of `fused` over `hybrid` is about 1.05-1.09x.
+
+**Decision:** `fused` does not pass the E2 rule (speed-up vs `G_hybrid_sync` >= 1.15). The E2 replay fits stay on `hybrid`. The backend `fused` is available in `bench.py` and in the E2 speed switch, but it is not in use. It uses about 30 % less GPU memory; this can matter for a larger batch later.
 
 ## Rules
 

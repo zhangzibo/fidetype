@@ -326,7 +326,9 @@ def trainable(model, mode: str, layers: int) -> list:
 # --- speed switch (amendment 3; OFF unless config.json "speed" says so) ----------------------------------------------------------------
 # An opt-in backend for the replay-stage fits only. It changes how the same maths runs, never what it computes:
 #   gru_backend  "native" (default: nn.GRU, MIOpen off, as M4-13) | "miopen" (cudnn / MIOpen flag on around the GRU
-#                calls only) | "hybrid" (one input GEMM per layer + the fused GRU cell kernel per step)
+#                calls only) | "hybrid" (one input GEMM per layer + the fused GRU cell kernel per step) | "fused"
+#                (as hybrid, with a custom backward: the fused cell backward kernel per step, the dW_hh and bias
+#                gradients as one GEMM / reduction over all steps; amendment 4; bench fused_gru.py)
 #   feed         "sync" (default: M4-13 collate) | "nosync" (host collate in a prefetch thread, float16 pinned buffers,
 #                non-blocking copies, CTC lengths from the host; one host read of the loss per step stays, because the
 #                broken-fit rule needs it before the optimiser step)
@@ -334,7 +336,7 @@ def trainable(model, mode: str, layers: int) -> list:
 # when the switch is on. With the switch OFF, fit() runs the exact code path of before (the bench is not imported).
 # The base stage, the start guard and the grid never use it. Forward passes (log_probs) always stay native.
 
-SPEED_BACKENDS = ("native", "miopen", "hybrid")
+SPEED_BACKENDS = ("native", "miopen", "hybrid", "fused")
 SPEED_FEEDS = ("sync", "nosync")
 BENCH_PY = ROOT / "experiments" / "2026-11-28-training-speed-bench" / "bench.py"
 _BENCH = None
@@ -1864,7 +1866,7 @@ def dry_run(ctx: Ctx, clock: Clock, a) -> int:
         exact = a1["per_session"] == a3["per_session"] and a1["n_accepted"] == a3["n_accepted"]
         x_ok = fmt and items_fmt
         log(f"[dry] OFF->ON resume: result format same {fmt}, item-record format same {items_fmt}, per-session values "
-            f"equal to the ON run {exact} (exact only for an exact backend; hybrid differs by float rounding)")
+            f"equal to the ON run {exact} (exact only for an exact backend; hybrid / fused differ by float rounding)")
         log(f"[dry] speed events: {json.dumps(jsonable(speed.events))}")
     agg = stage_summary(ctx, "dry", clock.hours(), None)
     log(f"[dry] summary rules {agg['rules']} outcome {agg['outcome']} (dry: S8 stand-in, not results)")

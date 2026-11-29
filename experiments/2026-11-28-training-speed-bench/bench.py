@@ -8,6 +8,7 @@ layers) and the real T15 features, with numerics checks against the unchanged M4
   C_miopen / D_...    MIOpen GRU (cudnn flag on around the GRUs only); grad check against the native GRU first
   H_hybrid_nosync     one input GEMM per GRU layer for all steps + the fused GRU cell kernel per step
   G_hybrid_sync       the hybrid GRU of H with the M4-13 feed of A (the GRU change alone)
+  I_fused_sync        G with a custom backward (fused_gru.py: deferred dW_hh / bias gradients), M4-13 feed
   E_best_b96          batch 96 with the fastest passing variant (trials per second, peak memory)
   F_best_bf16         bf16 autocast with the fastest passing variant
   P_*                 a synthetic CPU load, trainer at below-normal vs normal priority
@@ -66,6 +67,9 @@ import torch.nn as nn  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
 import train as M  # noqa: E402  (M4-13 trainer, unchanged: sets 4 threads, below-normal priority, cudnn off)
+
+sys.path.insert(0, str(HERE))
+import fused_gru as FGU  # noqa: E402  (GRU backend "fused")
 
 T = M.T
 TC = M.TC
@@ -279,6 +283,8 @@ def set_gru_mode(model, mode: str) -> None:
             g.forward = types.MethodType(miopen_gru_forward, g)
         elif mode == "hybrid":
             g.forward = types.MethodType(hybrid_gru_forward, g)
+        elif mode == "fused":
+            g.forward = types.MethodType(FGU.fused_gru_forward, g)
         else:
             raise ValueError(mode)
 
@@ -531,8 +537,8 @@ def run_variant(v: dict, env: dict, out: Out) -> dict:
            "priority": v.get("priority", env["priority"]), "load": bool(v.get("load"))}
     if mode in ("miopen",) and not env["grad"].get("miopen", {}).get("ok"):
         return {**rec, "status": "skipped", "reason": "MIOpen grad check did not pass"}
-    if mode == "hybrid" and not env["grad"].get("hybrid", {}).get("ok"):
-        return {**rec, "status": "skipped", "reason": "hybrid grad check did not pass"}
+    if mode in ("hybrid", "fused") and not env["grad"].get(mode, {}).get("ok"):
+        return {**rec, "status": "skipped", "reason": f"{mode} grad check did not pass"}
     TC["batch"] = batch
     M._EPOCHS.clear()
     set_priority(rec["priority"])
@@ -733,7 +739,7 @@ def _main(a, out: Out) -> int:
     # grad checks (C, D, H need them); stored, so a re-launch does not repeat them
     env["grad"] = out.load("grad_checks.json", {})
     gc_items = sorted(tr, key=lambda x: x[1].shape[0])[len(tr) // 2: len(tr) // 2 + int(CFG["grad_check"]["items"])]
-    for mode in ("miopen", "hybrid"):
+    for mode in ("miopen", "hybrid", "fused"):
         if mode not in env["grad"] and any(v["gru"] in (mode, "best") for v in variants):
             t1 = time.time()
             env["grad"][mode] = {**grad_check(cfg, dev, env["seed"], gc_items, mode, env["la"], CFG["grad_check"]),
