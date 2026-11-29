@@ -1,0 +1,59 @@
+{
+ "note": "P15-49 fit-setting grid on S8 only (plan.md 29c1dc9): FB arm, U1, seed 0; lowest S8 phase-C WER of the live output; ties to the smaller LR, then fewer nightly steps. The nightly fit comes after phase C and cannot change the S8 phase-C WER, so each LR ran once and its result is the result of both step cells (exact tie). S8 only: no replay session is read.",
+ "cells": [
+  {
+   "lr": 0.0001,
+   "nightly_steps": 150,
+   "wer": 0.43367752184273234,
+   "w_ed": 546,
+   "w_n": 1259,
+   "accepted": [
+    "decoder"
+   ],
+   "commits": 0,
+   "wrong": 0
+  },
+  {
+   "lr": 0.0001,
+   "nightly_steps": 300,
+   "wer": 0.43367752184273234,
+   "w_ed": 546,
+   "w_n": 1259,
+   "accepted": [
+    "decoder"
+   ],
+   "commits": 0,
+   "wrong": 0
+  },
+  {
+   "lr": 0.0003,
+   "nightly_steps": 150,
+   "wer": 0.4177918983320095,
+   "w_ed": 526,
+   "w_n": 1259,
+   "accepted": [
+    "decoder"
+   ],
+   "commits": 0,
+   "wrong": 0
+  },
+  {
+   "lr": 0.0003,
+   "nightly_steps": 300,
+   "wer": 0.4177918983320095,
+   "w_ed": 526,
+   "w_n": 1259,
+   "accepted": [
+    "decoder"
+   ],
+   "commits": 0,
+   "wrong": 0
+  }
+ ],
+ "chosen": {
+  "lr": 0.0003,
+  "nightly_steps": 150,
+  "wer": 0.4177918983320095
+ },
+ "time": "2026-11-28T22:19:31"
+}
