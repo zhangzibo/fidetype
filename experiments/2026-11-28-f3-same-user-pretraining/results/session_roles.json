@@ -1,0 +1,133 @@
+{
+ "note": "Plan A stage 0 (plan 4, 12 step 2): session roles from the trial counts (same_user_rules.roles), time order checked (every source session strictly earlier than every test session of its track). 'source_removed' = source trials removed because their text equals a test sentence of the track. 'overlap' = test sentences whose text also occurs in the run's train pool (counts only, not removed). Frames per character: 10 ms frames, descriptive only (S1 keeps b = 9.6). No neural value, no text.",
+ "test_last": 10,
+ "counts": {
+  "20220518": 30,
+  "20220523": 48,
+  "20220525": 36,
+  "20220601": 48,
+  "20220603": 48,
+  "20220606": 47,
+  "20220608": 25,
+  "20220613": 48,
+  "20220615": 36,
+  "20220622": 48,
+  "20220901": 30,
+  "20220929": 24,
+  "20221006": 24,
+  "20221018": 24,
+  "20221025": 23,
+  "20221027": 24,
+  "20221101": 24,
+  "20221103": 24,
+  "20221208": 24,
+  "20221215": 12,
+  "20230228": 24
+ },
+ "tracks": {
+  "F": {
+   "test": [
+    "20221027",
+    "20221101",
+    "20221103",
+    "20221208",
+    "20230228"
+   ],
+   "source": [
+    "20220518",
+    "20220523",
+    "20220525",
+    "20220601",
+    "20220603",
+    "20220606",
+    "20220608",
+    "20220613",
+    "20220615",
+    "20220622",
+    "20220901",
+    "20220929",
+    "20221006",
+    "20221018",
+    "20221025"
+   ],
+   "budgets": [
+    3,
+    12
+   ],
+   "source_trials_all": 539,
+   "source_trials_kept": 539,
+   "source_removed": 0,
+   "overlap": {
+    "3": 0,
+    "12": 0
+   },
+   "frames_per_char_source": 111.5,
+   "frames_per_char_train_pool": {
+    "3": 81.87,
+    "12": 83.75
+   },
+   "last_source": "20221025",
+   "days_since_last_source": {
+    "20221027": 2,
+    "20221101": 7,
+    "20221103": 9,
+    "20221208": 44,
+    "20230228": 126
+   }
+  },
+  "O": {
+   "test": [
+    "20220603",
+    "20220606",
+    "20220613",
+    "20220615",
+    "20220622"
+   ],
+   "source": [
+    "20220518",
+    "20220523",
+    "20220525",
+    "20220601"
+   ],
+   "budgets": [
+    3,
+    12,
+    24
+   ],
+   "source_trials_all": 162,
+   "source_trials_kept": 162,
+   "source_removed": 0,
+   "overlap": {
+    "3": 0,
+    "12": 0,
+    "24": 1
+   },
+   "frames_per_char_source": 168.81,
+   "frames_per_char_train_pool": {
+    "3": 92.4,
+    "12": 93.32,
+    "24": 95.09
+   },
+   "last_source": "20220601",
+   "days_since_last_source": {
+    "20220603": 2,
+    "20220606": 5,
+    "20220613": 12,
+    "20220615": 14,
+    "20220622": 21
+   }
+  }
+ },
+ "unused": [
+  "20221215"
+ ],
+ "h2_clipped_values": 0,
+ "symbols_ok": true,
+ "data": {
+  "dandiset": "000950",
+  "version": "0.241029.1403",
+  "files": 21,
+  "bytes": 1135747851,
+  "sha256_ok": true
+ }
+}

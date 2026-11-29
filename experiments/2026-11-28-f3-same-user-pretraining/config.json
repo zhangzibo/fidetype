@@ -1,0 +1,46 @@
+{
+  "_comment": "Plan A (same-user pretraining, time-ordered) run configuration. It encodes plan.md (d7b699b) and amendment-1.md and changes no arm, budget, seed, rule or split. Values marked 'as P15-54' are copied from experiments/2026-11-25-f3-small-data-falcon/config.json (CPU test checks they are equal).",
+  "out": "C:/Users/zhang/bci-data/derived/f3-same-user",
+  "raw": {
+    "h2": "C:/Users/zhang/bci-data/raw/falcon-h2/sub-T5-held-in-calib",
+    "manifest": "C:/Users/zhang/bci-data/raw/p15-54.manifest.json",
+    "manifest_prefix": "sub-T5-held-in-calib/"
+  },
+  "licences": {"h2": "FALCON H2, DANDI 000950 v0.241029.1403 (CC-BY-4.0)"},
+  "roles": {"test_last": 10, "symbol_map": {">": " ", "~": "."}},
+  "trunk": {"d": 512, "kernel": 5, "dilations": [1, 2, 4, 8, 1, 2, 4, 8], "ff_mult": 2, "dropout": 0.1,
+            "vocab": 98, "conv_impl": "torch"},
+  "model": {"adapter_dropout": 0.1, "std_floor": 0.1, "hold": 2, "n_h2": 192},
+  "target": {
+    "lr": 0.001,
+    "lr_min": 1e-06, "warmup": 100, "weight_decay": 0.01, "clip": 1.0, "max_frames": 24000, "ckpt_minutes": 4.0,
+    "noise_sd": 0.3, "offset_sd": 0.2, "time_masks": 2, "time_mask_max": 20,
+    "steps": {"3": 500, "12": 800, "24": 1100}
+  },
+  "pretrain": {
+    "steps": 10000, "lr": 0.001, "lr_min": 1e-06, "warmup": 1000, "weight_decay": 0.01, "clip": 1.0,
+    "max_frames": 24000, "ckpt_minutes": 4.0, "seed": 0, "batch_rng_tag": 61,
+    "perm_seed": 12345, "derangement_rng": [12345, 77],
+    "order": [["P", "F"], ["PD", "F"], ["P", "O"], ["PD", "O"]]
+  },
+  "stage2": {
+    "seeds": [30, 31, 32, 33, 34],
+    "track_order": ["F", "O"],
+    "normal_arms": ["R", "P", "PD"],
+    "deranged_arms": ["R", "P", "PD"]
+  },
+  "rules": {
+    "bootstrap_n": 10000, "bootstrap_seed": 0,
+    "c2_min_cer": 0.75, "c2_min_gap": 0.10, "c2_rng": 77, "c2_band": 0.03, "c2_extra": 2, "c2_min_individual": 2,
+    "c1_min_cer": 0.85, "c1_applies_if_cer_below": 0.70, "c1_seed": 12345
+  },
+  "caps": {"track_F_hours": 8.0, "total_hours": 20.0},
+  "stability": {
+    "_comment": "Amendment 2 of P15-54 (S1-S4), applied without change (plan 7.1).",
+    "blank_bias": 9.6,
+    "trained_margin": 1.0,
+    "trained_window": 100,
+    "max_reseeds": 2,
+    "reseed_offset": 1000
+  }
+}
