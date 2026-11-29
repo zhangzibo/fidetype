@@ -21,6 +21,11 @@ A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It me
 | `P_base_load_below` | native | M4-13, 8 busy CPU processes, trainer below-normal | 80 | none | How much does CPU load slow the trainer now? |
 | `P_base_load_normal` | native | the same load, trainer normal priority | 80 | none | Does a higher priority remove the slow-down? |
 | `P_best_load_below` | fastest passing | the same load, below-normal | 80 | none | Is the fast variant less sensitive to CPU load? |
+| `B2_nosync_fixed` | native | fixed feed `nosync2` (see below) | 200 | loss curve | Does the fixed feed give finite losses equal to A? |
+| `H2_hybrid_nosync_fixed` | hybrid | `nosync2` | 300 | grads + loss curve | The feed change alone, vs `G_hybrid_sync` |
+| `I2_fused_nosync_fixed` | fused | `nosync2` | 300 | grads + loss curve | The feed change alone, vs `I_fused_sync` |
+
+The three `*_fixed` variants are at the end of the list, so a full run keeps the old order. Run them with `--run` and `--only`. `E_best_*` / `F_best_*` / `P_best_*` still pick from B / D / H only.
 
 Numerics checks:
 
@@ -116,7 +121,7 @@ s/step = median over 25-step windows, first window excluded. Batch 64, 2,034 tri
 
 Hybrid grad check: output error 0.0, max gradient error 6.8e-7: ok.
 
-Every nosync variant gave non-finite losses, also with the native GRU. The likely cause is a race in the nosync feed: pinned host buffers made in the prefetch thread (`bench.py`, `host_collate`, `pin_memory()`) are freed after `step_nosync` while their non-blocking copies (`device_collate`) can still be queued, so the next batch can overwrite them before the copy. After the nosync variants, the process state was broken (the garbage `target_lengths` and the impossible memory figure come from variants that ran later in the same process). The nosync feed is not fixed yet; it is not used anywhere.
+Every nosync variant gave non-finite losses, also with the native GRU. The likely cause is a race in the nosync feed: pinned host buffers made in the prefetch thread (`bench.py`, `host_collate`, `pin_memory()`) are freed after `step_nosync` while their non-blocking copies (`device_collate`) can still be queued, so the next batch can overwrite them before the copy. After the nosync variants, the process state was broken (the garbage `target_lengths` and the impossible memory figure come from variants that ran later in the same process). The old nosync feed stays as it was (history reproducible). The fix is the new feed `nosync2` (next section); it is not run on the GPU yet.
 
 **Run 2** (23:43-00:00, `derived/speed-bench/runs/g-hybrid-sync/`, `--only A_base,A_repeat,G_hybrid_sync --cap-min 30`, GPU clock 0.283 h):
 
@@ -144,6 +149,47 @@ Grad checks (8 fixed trials, dropout off): `hybrid` max gradient error 6.8e-7, `
 `G_hybrid_sync` had 4 slow windows (0.90-1.10 s/step) in this run; its fast windows took 0.69-0.74 s/step. `I_fused_sync` was steady (0.64-0.70 s/step). Window against window, the gain of `fused` over `hybrid` is about 1.05-1.09x.
 
 **Decision:** `fused` does not pass the E2 rule (speed-up vs `G_hybrid_sync` >= 1.15). The E2 replay fits stay on `hybrid`. The backend `fused` is available in `bench.py` and in the E2 speed switch, but it is not in use. It uses about 30 % less GPU memory; this can matter for a larger batch later.
+
+## Feed `nosync2`: the fix of the nosync race (2026-11-29; CPU-tested, not run on the GPU)
+
+Cause, from the code (`bench.py`):
+
+1. `host_collate` calls `pin_memory()` in the prefetch thread (`Prefetch.run` calls `host_collate(..., pin)`).
+2. `device_collate` queues non-blocking copies from these pinned tensors.
+3. `step_nosync` returns, and the loop in `run_variant` drops the batch (`hosts` is bound to the next batch). The GPU is synchronised only at the window end (25 steps). So copies can still wait in the GPU queue when their pinned host buffers are freed. The thread then pins the next batches.
+
+The old feed is safe only if this ROCm build's pinned allocator holds each freed block until an event after its copy, and if `pin_memory()` off the main thread is safe. The GPU results (non-finite losses with every GRU, then garbage `target_lengths` and a 26.42 GiB allocation in later variants) agree with a failure of one of the two. The CPU cannot show which one: the stress script below has a control for it.
+
+The fix (`PinnedRing`, `step_nosync2`):
+
+| | old `nosync` | `nosync2` |
+|---|---|---|
+| prefetch thread | pins each batch (`pin_memory()`) | pageable tensors only: no HIP call in the thread |
+| pinned memory | new per batch, freed when the step returns | a ring of 8 slots (`config.json` `nosync2_ring_slots`), made on the main thread |
+| reuse | the allocator decides | a slot is reused (or grown) only after `event.synchronize()` of the event recorded after its last copy |
+| loss read | once per 25-step window | once per step, before clip / `opt.step` (as the E2 speed switch) |
+| maths | - | the same bytes and the same ops as the sync feed |
+
+The main thread copies each chunk into its slot (one host `memcpy` of the float16 batch). CTC lengths stay on the host. A variant record has `ring_waits` (reuses that had to wait), `ring_allocs` and `ring_stages`. The E2 speed switch has `nosync2` as an extra feed name (not in use; E2 `config.json` is unchanged).
+
+CPU tests (`test_bench.py`): slot reuse order and that each reuse waits on the event of that slot (mock event), growth only after the wait, the staged batch equals the sync collate, `step_nosync2` equals `step_base` bit for bit, the feed part of the stress script. The CPU dry run gave the same step losses as `A_base` to the last bit for `B2` (and `H2` within 1e-7).
+
+GPU stress script (`stress_nosync2.py`; about 5-10 min; only when no other GPU job runs):
+
+```
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\stress_nosync2.py --with-old-feed
+```
+
+- Part 1: 300 steps of feed-only copies of synthetic float16 batches (real thread, `micro_chunks`, `host_collate`), with GPU busy work so the host runs ahead. Exact checksums (raw bits) on the host before the copy and on the GPU after it. Pass: 0 mismatches.
+- Part 2: 50 steps M4-13 step vs `nosync2`, native GRU, fp32, real data. Pass: no non-finite loss, every step loss within 1e-3 of the base, and the bench curve check.
+- `--with-old-feed` runs part 1 with the old feed last, as a control. Mismatches there confirm the race. No mismatches there point to another cause.
+- Output: `derived\speed-bench\runs\nosync2-stress\stress.json` and `run.log`. Exit code 0 = pass, 1 = fail, 2 = refused.
+
+After a pass, the bench run for the timings:
+
+```
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py --run nosync2 --only A_base,A_repeat,G_hybrid_sync,B2_nosync_fixed,H2_hybrid_nosync_fixed --cap-min 30
+```
 
 ## Rules
 

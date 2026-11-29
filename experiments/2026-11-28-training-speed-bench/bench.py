@@ -7,6 +7,8 @@ layers) and the real T15 features, with numerics checks against the unchanged M4
   B_nosync            same maths, host collate in a prefetch thread, no per-chunk host syncs
   C_miopen / D_...    MIOpen GRU (cudnn flag on around the GRUs only); grad check against the native GRU first
   H_hybrid_nosync     one input GEMM per GRU layer for all steps + the fused GRU cell kernel per step
+  B2 / H2 / I2_*_nosync_fixed   B / H / I with feed "nosync2" (the fix of the nosync race: PinnedRing; one loss
+                      read per step, as the E2 speed switch). B, D, H stay as they were (history reproducible).
   G_hybrid_sync       the hybrid GRU of H with the M4-13 feed of A (the GRU change alone)
   I_fused_sync        G with a custom backward (fused_gru.py: deferred dW_hh / bias gradients), M4-13 feed
   E_best_b96          batch 96 with the fastest passing variant (trials per second, peak memory)
@@ -422,6 +424,119 @@ class Prefetch:
         self.t.join(timeout=30)
 
 
+class _NoEvent:
+    """The CPU stand-in for torch.cuda.Event (a CPU copy is done when ``copy_`` returns)."""
+
+    def record(self, stream=None) -> None:
+        pass
+
+    def query(self) -> bool:
+        return True
+
+    def synchronize(self) -> None:
+        pass
+
+
+class PinnedRing:
+    """The host staging buffers of feed "nosync2" (the fix of the nosync race; README "nosync2").
+
+    The old feed pinned each batch in the prefetch thread and dropped the pinned tensors when the step returned, while
+    their non-blocking copies could still wait in the GPU queue (the loop syncs only at window ends). Its safety then
+    rests on the pinned allocator of this ROCm build (an event per freed block, and pin_memory() off the main thread).
+
+    Here the prefetch thread makes pageable tensors only (no HIP call in the thread). On the main thread, ``stage``
+    copies a batch into slot ``i % n`` of ``n`` preallocated pinned buffers; ``record`` records an event after the
+    non-blocking copies of that slot are queued. A slot is used again only after ``event.synchronize()``: its last copy
+    is complete. The pinned buffers are made on the main thread, and a slot keeps them (and the staged views) alive
+    until that point. A buffer grows (x1.25) only after the event wait, so the old buffer is free too.
+    The values are the same bytes as the host batch: the maths is the same as the sync feed."""
+
+    KEYS = ("X", "sess", "lens", "tg")
+
+    def __init__(self, n: int, dev: str, make_event=None, pin: bool | None = None):
+        assert n >= 1
+        self.n = int(n)
+        self.pin = (dev != "cpu") if pin is None else bool(pin)
+        self.make_event = make_event or ((lambda: torch.cuda.Event()) if dev != "cpu" else _NoEvent)
+        self.slots = [{"buf": {}, "event": None, "staged": None} for _ in range(self.n)]
+        self.i = 0
+        self.cur = None
+        self.waits = 0  # reuses that found the last copy of the slot not yet done (event.query() False)
+        self.allocs = 0  # pinned buffer allocations (grows included)
+
+    def stage(self, h: dict) -> dict:
+        assert self.cur is None, "stage() without record() of the previous slot"
+        k = self.i % self.n
+        slot = self.slots[k]
+        ev = slot["event"]
+        if ev is not None:
+            if not ev.query():
+                self.waits += 1
+            ev.synchronize()
+        slot["event"] = None
+        slot["staged"] = None
+        out = dict(h)
+        for key in self.KEYS:
+            src = h[key].contiguous()
+            buf = slot["buf"].get(key)
+            if buf is None or buf.dtype != src.dtype or buf.numel() < src.numel():
+                cap = max(1, int(math.ceil(src.numel() * 1.25)))
+                buf = torch.empty(cap, dtype=src.dtype, pin_memory=self.pin)
+                slot["buf"][key] = buf
+                self.allocs += 1
+            view = buf[:src.numel()].view(src.shape)
+            view.copy_(src)
+            out[key] = view
+        slot["staged"] = out
+        self.cur = k
+        self.i += 1
+        return out
+
+    def record(self) -> None:
+        """After the copies of the staged slot are queued (also on an error: then the slot waits for what was queued)."""
+        if self.cur is None:
+            return
+        ev = self.make_event()
+        ev.record()
+        self.slots[self.cur]["event"] = ev
+        self.cur = None
+
+    def drain(self) -> None:
+        for slot in self.slots:
+            if slot["event"] is not None:
+                slot["event"].synchronize()
+                slot["event"] = None
+            slot["staged"] = None
+
+
+def step_nosync2(model, opt, nb_items, hosts, dev, la, lr, amp, ring: PinnedRing) -> float:
+    """step_nosync with the fixed feed: each chunk goes through the pinned ring (copies event-guarded); one loss read
+    per step before clip / opt.step, as the E2 speed switch (its broken-fit rule needs the loss there)."""
+    for g in opt.param_groups:
+        g["lr"] = lr
+    opt.zero_grad()
+    parts = []
+    for h in hosts:
+        hs = ring.stage(h)
+        try:
+            X, sess, lens, tg = device_collate(hs, dev)
+        finally:
+            ring.record()
+        with amp():
+            lp = model(X, sess, la, lens).log_softmax(-1)
+        loss = F.ctc_loss(lp.float().transpose(0, 1), tg, h["fl_host"], h["tl_host"], blank=0, reduction="mean",
+                          zero_infinity=True)
+        w = h["n"] / nb_items
+        (loss * w).backward()
+        parts.append((loss.detach(), w))
+    lv = 0.0
+    for l_, w in parts:  # the one host read of the step
+        lv += float(l_) * w
+    nn.utils.clip_grad_norm_(model.parameters(), TC["grad_clip"])
+    opt.step()
+    return lv
+
+
 def step_nosync(model, opt, nb_items, hosts, dev, la, lr, amp):
     """Same maths as step_base; no host sync (lengths from the host, the loss stays on the GPU)."""
     for g in opt.param_groups:
@@ -556,6 +671,10 @@ def run_variant(v: dict, env: dict, out: Out) -> dict:
     model.train()
     load = Load(env["load_n"]) if v.get("load") else None
     pre = Prefetch(batch_fn, 0, steps, cfg, pin=dev != "cpu") if feed == "nosync" else None
+    ring = None
+    if feed == "nosync2":  # the fixed feed: pageable host batches from the thread, pinned ring on the main thread
+        pre = Prefetch(batch_fn, 0, steps, cfg, pin=False)
+        ring = PinnedRing(int(CFG.get("nosync2_ring_slots", 8)), dev)
     losses, sizes, wins, enqueue = [], [], [], []
     if dev != "cpu":
         torch.cuda.reset_peak_memory_stats()
@@ -575,6 +694,9 @@ def run_variant(v: dict, env: dict, out: Out) -> dict:
                 if feed == "nosync":
                     nb, hosts = pre.get()
                     pend.append(step_nosync(model, opt, nb, hosts, dev, la, lr, amp))
+                elif feed == "nosync2":
+                    nb, hosts = pre.get()
+                    pend.append(step_nosync2(model, opt, nb, hosts, dev, la, lr, amp, ring))
                 else:
                     b, b_rng = batch_fn(s)
                     nb = len(b)
@@ -598,6 +720,9 @@ def run_variant(v: dict, env: dict, out: Out) -> dict:
     finally:
         if pre:
             pre.close()
+        if ring is not None:
+            ring.drain()
+            rec.update(ring_slots=ring.n, ring_waits=ring.waits, ring_allocs=ring.allocs, ring_stages=ring.i)
         if load:
             load.close()
         set_priority(env["priority"])

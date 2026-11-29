@@ -618,6 +618,9 @@ def test_speed_config_is_valid_and_parses():
     assert e2.Speed.from_config({}).off  # no "speed" key = OFF
     o = e2.Speed.from_config(CFG, "hybrid+nosync")
     assert (o.gru_backend, o.feed) == ("hybrid", "nosync") and not o.off
+    o = e2.Speed.from_config(CFG, "hybrid+nosync2")
+    assert (o.gru_backend, o.feed) == ("hybrid", "nosync2") and not o.off
+    assert e2.Speed.from_config(CFG).feed == "sync"  # config.json unchanged: the fixed feed is not in use
     o = e2.Speed.from_config(CFG, "fused+sync")
     assert (o.gru_backend, o.feed) == ("fused", "sync") and not o.off
     with pytest.raises(ValueError):
@@ -643,19 +646,20 @@ def test_fit_default_path_never_loads_the_bench(monkeypatch):
 
 @pytest.mark.parametrize("mode", ["day", "nightly"])
 @pytest.mark.parametrize("micro_bins", [86400, 200])  # 200: one item per micro-chunk (several chunk losses per step)
-def test_fit_nosync_feed_is_bit_identical(mode, micro_bins, monkeypatch):
+@pytest.mark.parametrize("feed", ["nosync", "nosync2"])
+def test_fit_nosync_feed_is_bit_identical(mode, micro_bins, feed, monkeypatch):
     monkeypatch.setitem(e2.M.TC, "micro_bins", micro_bins)
     m, _, v = _tiny()
     v1 = e2.with_day(v, 0, 1)
     a, ba, la = e2.fit(m, v1, _fdata(), 1, mode, 4, 1e-2, 3, (0, 1, 2), "cpu", MC["layers"])
-    s = e2.Speed("native", "nosync")
+    s = e2.Speed("native", feed)
     b, bb, lb = e2.fit(m, v1, _fdata(), 1, mode, 4, 1e-2, 3, (0, 1, 2), "cpu", MC["layers"], speed=s)
     assert la == lb and ba == bb and all(torch.equal(a[k], b[k]) for k in a)
     assert not s.events and all("forward" not in g.__dict__ for g in m.grus)
 
 
 @pytest.mark.parametrize("backend", ["hybrid", "fused"])
-@pytest.mark.parametrize("feed", ["sync", "nosync"])
+@pytest.mark.parametrize("feed", ["sync", "nosync", "nosync2"])
 def test_fit_hybrid_matches_native_within_tolerance(feed, backend):
     m, sd, v = _tiny()
     v1 = e2.with_day(v, 0, 1)

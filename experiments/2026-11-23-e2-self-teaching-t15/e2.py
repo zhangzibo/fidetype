@@ -331,13 +331,15 @@ def trainable(model, mode: str, layers: int) -> list:
 #                gradients as one GEMM / reduction over all steps; amendment 4; bench fused_gru.py)
 #   feed         "sync" (default: M4-13 collate) | "nosync" (host collate in a prefetch thread, float16 pinned buffers,
 #                non-blocking copies, CTC lengths from the host; one host read of the loss per step stays, because the
-#                broken-fit rule needs it before the optimiser step)
+#                broken-fit rule needs it before the optimiser step) | "nosync2" (the fixed nosync feed, not in use: the
+#                thread makes pageable host batches only; the main thread stages each chunk in the bench PinnedRing
+#                and reuses a pinned slot only after the event of its last copy; same maths, same loss read)
 # The implementations are imported from the speed bench (experiments/2026-11-28-training-speed-bench/bench.py), only
 # when the switch is on. With the switch OFF, fit() runs the exact code path of before (the bench is not imported).
 # The base stage, the start guard and the grid never use it. Forward passes (log_probs) always stay native.
 
 SPEED_BACKENDS = ("native", "miopen", "hybrid", "fused")
-SPEED_FEEDS = ("sync", "nosync")
+SPEED_FEEDS = ("sync", "nosync", "nosync2")
 BENCH_PY = ROOT / "experiments" / "2026-11-28-training-speed-bench" / "bench.py"
 _BENCH = None
 
@@ -478,19 +480,24 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
     model.train()
     broken, losses = False, []
     pre = None
+    ring = None
     gctx = gru_backend(model, backend)
     try:
         gctx.__enter__()
-        if feed == "nosync":
+        if feed in ("nosync", "nosync2"):
             sb = speed_bench()
             if any(x[1].dtype != np.float16 for x in data):
-                raise ValueError("feed 'nosync' needs float16 features (the bench host buffers are float16)")
+                raise ValueError(f"feed {feed!r} needs float16 features (the bench host buffers are float16)")
 
             def batch_fn(step):  # the same draws as the sync loop below, in the same order (one thread)
                 bb = data if len(data) <= batch else [data[j] for j in rng.choice(len(data), batch, replace=False)]
                 return bb, np.random.default_rng(list(seed) + [step])
 
-            pre = sb.Prefetch(batch_fn, 0, int(steps), _frames_cfg(model), pin=dev != "cpu")
+            if feed == "nosync":
+                pre = sb.Prefetch(batch_fn, 0, int(steps), _frames_cfg(model), pin=dev != "cpu")
+            else:  # "nosync2": no pinning in the thread; the pinned ring lives on this (main) thread
+                pre = sb.Prefetch(batch_fn, 0, int(steps), _frames_cfg(model), pin=False)
+                ring = sb.PinnedRing(int(sb.CFG.get("nosync2_ring_slots", 8)), dev)
         for step in range(int(steps)):
             if stop_fn is not None and step % 25 == 0 and stop_fn():
                 raise Paused()
@@ -512,7 +519,14 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
                 opt.zero_grad(set_to_none=True)
                 parts = []
                 for h in hosts:
-                    X, sess, lens, tg = sb.device_collate(h, dev)
+                    if ring is None:
+                        X, sess, lens, tg = sb.device_collate(h, dev)
+                    else:
+                        hs = ring.stage(h)
+                        try:
+                            X, sess, lens, tg = sb.device_collate(hs, dev)
+                        finally:
+                            ring.record()
                     lp = model(X, sess, 0, lens).log_softmax(-1)
                     loss = F.ctc_loss(lp.transpose(0, 1), tg, h["fl_host"], h["tl_host"], blank=0,
                                       reduction="mean", zero_infinity=True)
@@ -539,6 +553,8 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
     finally:
         if pre is not None:
             pre.close()
+        if ring is not None:
+            ring.drain()
         gctx.__exit__(None, None, None)
         for p in model.parameters():
             p.requires_grad_(True)
@@ -1572,7 +1588,7 @@ def speed_preflight(ctx: Ctx, speed: Speed, n_items: int = 8) -> dict:
     its = its[len(its) // 2: len(its) // 2 + n_items]
     data = [(it["si"], ctx.store.X(it), it["ph"]) for it in its]
     rec = {"requested": dict(speed.requested), "device": ctx.dev}
-    if speed.feed == "nosync" and any(x[1].dtype != np.float16 for x in data):
+    if speed.feed in ("nosync", "nosync2") and any(x[1].dtype != np.float16 for x in data):
         speed.event("feed_back_to_sync", why="features are not float16")
         speed.feed = "sync"
     if speed.gru_backend != "native":

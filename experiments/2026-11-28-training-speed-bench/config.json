@@ -45,8 +45,16 @@
     {"name": "P_base_load_normal", "gru": "native", "feed": "base", "amp": null, "steps": 80, "check": null, "load": true, "priority": "normal",
      "what": "the same load, trainer at normal priority"},
     {"name": "P_best_load_below",  "gru": "best",   "feed": "nosync", "amp": null, "steps": 80, "check": null, "load": true, "priority": "below_normal",
-     "what": "the same load, fastest passing variant at below-normal priority"}
+     "what": "the same load, fastest passing variant at below-normal priority"},
+    {"name": "B2_nosync_fixed",       "gru": "native", "feed": "nosync2", "amp": null, "steps": 200, "check": "curve",
+     "what": "B with the fixed feed nosync2: pageable host batches from the prefetch thread, pinned ring (event-guarded slot reuse) on the main thread, one loss read per step"},
+    {"name": "H2_hybrid_nosync_fixed", "gru": "hybrid", "feed": "nosync2", "amp": null, "steps": 300, "check": "grad+curve",
+     "what": "H with the fixed feed nosync2 (vs G_hybrid_sync: the feed change alone)"},
+    {"name": "I2_fused_nosync_fixed",  "gru": "fused",  "feed": "nosync2", "amp": null, "steps": 300, "check": "grad+curve",
+     "what": "I with the fixed feed nosync2 (vs I_fused_sync: the feed change alone)"}
   ],
+  "nosync2_ring_slots": 8,
+  "nosync2_note": "pinned staging slots of feed nosync2 (bench.PinnedRing); a slot is reused only after the event of its last copy; at most 8 micro-chunks in flight",
   "load_processes": 8,
   "dry_run": {
     "model": {"hidden": 32, "layers": 2},
