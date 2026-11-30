@@ -64,6 +64,7 @@ from torch.utils.data import DataLoader  # noqa: E402
 from fidetype.decoders.conv_ctc import ConvCTC, ModelConfig, format_param_report, greedy_decode_batch
 from fidetype.decoders.dataset import BucketBatchSampler, MEGSegments, augment_from_dict, collate
 from fidetype.eval.metrics import cer, wer
+from fidetype.utils.atomic import replace_retry
 from fidetype.utils.power import ActiveTimer, keep_awake
 
 DEFAULT_RUNS_DIR = "C:/Users/zhang/bci-data/runs"
@@ -100,7 +101,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "seed": 0,
         "device": "cuda",
         "bf16": True,
-        "ckpt_every_min": 5.0,
+        "ckpt_every_min": 10.0,
         "eval_every_epochs": 1,
         "patience_evals": 15,
         "early_stop_metric": "val_cer_typed",
@@ -176,7 +177,7 @@ def trend_update(state: dict[str, Any], metric: float, alpha: float, min_delta: 
 def atomic_save(obj: Any, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     torch.save(obj, tmp)
-    os.replace(tmp, path)
+    replace_retry(tmp, path)  # Windows: retry while another process holds the target open
 
 
 class Logger:

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("HIP_VISIBLE_DEVICES", "-1")  # never touch a GPU in these tests
-os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import speed_test as S  # noqa: E402

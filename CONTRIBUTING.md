@@ -29,6 +29,15 @@ powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1
 
 The script creates a separate venv at a short path (default `C:\venvs\fidetype-rocm`). Read the comments at the top of the script before you run it. All code must also run on the CPU.
 
+To run tests or a dry run on the CPU in the GPU venv, hide the GPU with `-1`. An empty value does not hide the GPU on this ROCm build (`torch.cuda.is_available()` stays True):
+
+```powershell
+$env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"
+C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q
+```
+
+`tests/test_cpu_only_env.py` fails if a command in the code or docs uses an empty value.
+
 ## 2. Branches and pull requests
 1. Fork the repository, or create a branch if you have write access. Use a short branch name, for example `fix-npz-reader` or `adapter-openbci`.
 2. Make one change per pull request (PR). Keep PRs small.

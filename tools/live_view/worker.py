@@ -43,7 +43,7 @@ def save_status(d: dict) -> None:
 
 
 def child(py: str, args: list[str], timeout_s: float) -> dict:
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES="", HIP_VISIBLE_DEVICES="", OMP_NUM_THREADS="1",
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="-1", HIP_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1",
                MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     flags = (IDLE_PRIORITY_CLASS | CREATE_NO_WINDOW) if sys.platform == "win32" else 0
     t0 = time.time()

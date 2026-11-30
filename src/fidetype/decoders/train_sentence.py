@@ -101,7 +101,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "seed": 0,
         "device": "cuda",
         "bf16": True,
-        "ckpt_every_min": 5.0,
+        "ckpt_every_min": 10.0,
         "eval_every_epochs": 1,
         "patience_evals": 20,
         "early_stop_metric": "val_cer_typed",

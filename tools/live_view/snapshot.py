@@ -1,6 +1,6 @@
 """One model snapshot for the live viewer: layer diagram + activations of ONE validation sentence. CPU only.
 
-Light by design: no GPU (CUDA_VISIBLE_DEVICES / HIP_VISIBLE_DEVICES are emptied before torch loads), one CPU
+Light by design: no GPU (CUDA_VISIBLE_DEVICES / HIP_VISIBLE_DEVICES are set to -1 before torch loads), one CPU
 thread, IDLE process priority (below the trainer's own BELOW_NORMAL), so the training job always comes first.
 
 Checkpoint access never blocks the trainer. While a job is live, only checkpoints that the writer rewrites IN
@@ -22,7 +22,7 @@ from __future__ import annotations
 import os
 
 for _v in ("CUDA_VISIBLE_DEVICES", "HIP_VISIBLE_DEVICES"):
-    os.environ[_v] = ""
+    os.environ[_v] = "-1"  # an empty value does not hide the GPU on this ROCm build
 for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ[_v] = "1"
 

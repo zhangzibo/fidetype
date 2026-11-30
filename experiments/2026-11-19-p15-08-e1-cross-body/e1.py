@@ -401,4 +401,6 @@ def cfg_json(c) -> dict:
 def save_json(obj, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
-    tmp.replace(path)
+    from fidetype.utils.atomic import replace_retry  # Windows: retry while another process holds path open
+
+    replace_retry(tmp, path)

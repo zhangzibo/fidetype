@@ -103,6 +103,28 @@ schtasks /Create /TN fidetype-gpu-queue /SC MINUTE /MO 30 /TR "\"C:\path\to\pyth
 
 The orchestrator can also run `tick` in its recurring check.
 
+## Pause and resume a running job
+
+`pause.py` pauses and resumes one long GPU job safely. The known jobs are in `pause_jobs.json` (output folder, pid file, log, launcher, start-line pattern). To add a job, add one entry.
+
+```
+python tools/gpu_queue/pause.py status   [--job ID]               # running? pids, priority, pause / stop / DONE file, last log line
+python tools/gpu_queue/pause.py pause    [--job ID] [--timeout S] # write the pause file, wait for the exit, report the exit code
+python tools/gpu_queue/pause.py resume   [--job ID] [--remove-stop]
+                                                                   # remove the pause file, run the launcher, wait for the
+                                                                   # start line, set Normal priority on the job processes
+python tools/gpu_queue/pause.py priority [--job ID]               # set Normal priority on a running job (no restart)
+python tools/gpu_queue/pause.py list
+```
+
+With one job in the file, `--job` is optional. Exit codes: 0 ok, 1 timeout or error, 2 refused (nothing changed).
+
+- `pause` waits up to `pause_timeout_s` (E2: 900 s). On a timeout the pause file stays, so the job still stops at its next safe point. Exit code 3 of the job means "paused".
+- `resume` refuses while the job still runs with a pause or stop file, when a `DONE` file exists, or when a `stop` file exists (use `--remove-stop`).
+- Some trainers set BelowNormal priority on themselves at import. So `resume` sets Normal after the start line, not only at the launch.
+- The tool opens only the job log and the pid file. It writes or removes only the pause (and stop) file. It never kills or signals a process.
+- For a job that the queue runner started, a pause ends it with the status `paused`. Then use `requeue`, not `resume`.
+
 ## Tests
 
-`tests/test_gpu_queue.py` uses fake jobs (small scripts that exit with a given code). The tests use the CPU only and take a few seconds.
+`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). The tests use the CPU only and take a few seconds.

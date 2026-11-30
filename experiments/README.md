@@ -13,4 +13,11 @@ Each folder is one experiment run, named `YYYY-MM-DD-<task>-<short-name>`. A fol
 
 A runner that uses the GPU writes `viewer.json` once in its output folder before the training starts (`tools/live_view/register.py`). Then the local live training viewer shows the run. See [tools/live_view/README.md](../tools/live_view/README.md).
 
+Rules for runners of long jobs (new runs):
+
+- **Saves:** write to a temp file, then call `fidetype.utils.atomic.replace_retry(tmp, target)`. On Windows, a plain `os.replace` fails with "Access is denied" while any other process (an editor, an indexer, a virus scan) has the target open. The helper retries with a short back-off and logs each retry.
+- **Priority:** the launcher starts the GPU run with `NORMAL_PRIORITY_CLASS`. CPU smoke runs stay at BelowNormal.
+- **CPU only:** set `HIP_VISIBLE_DEVICES=-1` and `CUDA_VISIBLE_DEVICES=-1`. An empty value does not hide the GPU.
+- **Pause and resume:** a `pause` or `stop` file in the output folder stops the run at its next safe point (exit code 3). `tools/gpu_queue/pause.py` writes the file, waits and resumes (see [tools/gpu_queue/README.md](../tools/gpu_queue/README.md)).
+
 The folder names and the texts use internal task codes. The roadmap that defines them is in [wiki/questions/roadmap-standard.md](../wiki/questions/roadmap-standard.md).

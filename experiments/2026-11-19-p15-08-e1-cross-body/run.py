@@ -83,7 +83,9 @@ def log(ctx: Ctx, msg: str) -> None:
 def atomic_save(obj: dict, path: Path) -> None:
     tmp = path.with_suffix(".tmp")
     torch.save(obj, tmp)
-    os.replace(tmp, path)
+    from fidetype.utils.atomic import replace_retry  # Windows: retry while another process holds path open
+
+    replace_retry(tmp, path)
 
 
 def stop_requested(ctx: Ctx) -> bool:

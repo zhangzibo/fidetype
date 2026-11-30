@@ -3,7 +3,7 @@ title: Compute setup (GPU training on Windows with ROCm)
 type: question
 tags: [compute, rocm, gpu, latency, cpu-isolation, parallel]
 sources: []
-updated: 2026-11-14
+updated: 2026-11-29
 ---
 
 # Compute setup: GPU training on Windows with ROCm
@@ -98,6 +98,9 @@ An earlier run in the same venv gave 14.30 ms (9.6 TFLOPS) fp32, 2.66 ms (51.7 T
 - **Kernel loading costs a few seconds per process.** The first GEMM or training step in each new process is slow. Do not include it in timings.
 - **torch-directml is dead.** Its last release supports torch ≤ 2.3.1. Do not use it.
 - **WSL was not tested.**
+- **An empty `HIP_VISIBLE_DEVICES` does not hide the GPU.** On this ROCm build, `HIP_VISIBLE_DEVICES=""` leaves `torch.cuda.is_available()` True. For a CPU-only run, set `HIP_VISIBLE_DEVICES=-1` and `CUDA_VISIBLE_DEVICES=-1` before torch loads. `tests/test_cpu_only_env.py` finds empty values in the code and docs. Measured 2026-11-28 ([speed audit](../../experiments/2026-11-28-training-speed-bench/audit.md), section 1.1).
+- **GPU jobs run at Normal priority.** A launcher of a GPU run starts it with `NORMAL_PRIORITY_CLASS`, so it does not inherit a lower priority from the caller. The M4-13 trainer sets BelowNormal on itself at import; `tools/gpu_queue/pause.py resume` sets Normal again after the start line. CPU load from other work slowed the trainer by 1.5-3.8x in the speed audit (item 1). Do not run CPU-heavy work on the cores of a running GPU trainer; run agent CPU tests in the `background` isolation class.
+- **`os.replace` fails on Windows while another process holds the target open** ("Access is denied"). Savers for new runs use `fidetype.utils.atomic.replace_retry` (retry with back-off, one log line per retry). Never open the checkpoint or JSON files of a running job; read only its append-only log.
 - **uv hardlinks can fail.** On this machine, a hardlink from the uv cache failed with `os error 396`. The setup script sets `UV_LINK_MODE=copy` to avoid this.
 
 ## Training notes from the M1-B decoder (2026-11-08)

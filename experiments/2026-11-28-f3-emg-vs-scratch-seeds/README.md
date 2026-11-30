@@ -14,7 +14,7 @@
 
 CPU tests (no data, no GPU):
 ```powershell
-$env:CUDA_VISIBLE_DEVICES=""; $env:HIP_VISIBLE_DEVICES=""; C:\venvs\fidetype-rocm\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider experiments\2026-11-28-f3-emg-vs-scratch-seeds
+$env:CUDA_VISIBLE_DEVICES="-1"; $env:HIP_VISIBLE_DEVICES="-1"; C:\venvs\fidetype-rocm\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider experiments\2026-11-28-f3-emg-vs-scratch-seeds
 ```
 
 Arms E and E0 use a research-only checkpoint (emg2qwerty-derived, CC BY-NC-SA 4.0). Their weights stay on the local machine and cannot ship.
@@ -57,7 +57,7 @@ Every run writes `latest.pt` every 4 min and at a stop; a re-launch resumes at t
 
 ## CPU dry run (scratch folder, never the result folder)
 ```powershell
-$env:CUDA_VISIBLE_DEVICES=""; $env:HIP_VISIBLE_DEVICES=""
+$env:CUDA_VISIBLE_DEVICES="-1"; $env:HIP_VISIBLE_DEVICES="-1"
 C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-emg-vs-scratch-seeds\launch.py smoke --out <scratch folder>
 ```
 It builds a cache of the 5 stand-in sessions only (amendment 1, point 9: no test session of Plan B or of the sister plan), then runs every slot of 2 + 1 seeds with 3 steps on the CPU, no gate. It writes nothing into `results/`. Smoke numbers are not results.

@@ -61,6 +61,7 @@ IS_WIN = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+NORMAL_PRIORITY_CLASS = 0x00000020  # GPU jobs run at Normal priority, whatever the caller's priority is
 
 
 def now() -> str:
@@ -154,11 +155,12 @@ def wait_pid(pid: int) -> tuple[int | None, int | None]:
 
 
 def hidden_popen(cmd: list[str], cwd: str, out, detach: bool) -> subprocess.Popen:
-    """Start cmd with no visible window. detach: also a new process group and (if allowed) breakaway from job."""
+    """Start cmd with no visible window and Normal priority. detach: also a new process group and (if allowed)
+    breakaway from job."""
     kw = dict(cwd=cwd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True)
     if not IS_WIN:
         return subprocess.Popen(cmd, start_new_session=detach, **kw)
-    flags = CREATE_NO_WINDOW | (CREATE_NEW_PROCESS_GROUP if detach else 0)
+    flags = CREATE_NO_WINDOW | NORMAL_PRIORITY_CLASS | (CREATE_NEW_PROCESS_GROUP if detach else 0)
     if detach:
         try:
             return subprocess.Popen(cmd, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **kw)

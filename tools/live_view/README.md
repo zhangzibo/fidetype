@@ -51,7 +51,7 @@ E2 replay stage: the job page shows the runs done / planned (the planned run lis
 | `jobs.py` | Finds jobs (see "How the viewer finds jobs") and the one on the GPU now. Holds the safety rule (below). |
 | `register.py` | Writes `viewer.json` once for a job (Python helper and command line). |
 | `worker.py` | Loop: every 15 min it starts `snapshot.py` for the live job in a child process at IDLE priority and waits for it (no overlap). |
-| `snapshot.py` | CPU only, 1 thread, IDLE priority, no GPU (`CUDA_VISIBLE_DEVICES` and `HIP_VISIBLE_DEVICES` empty). Copies the checkpoint, builds the layer diagram, runs one validation sentence with forward hooks, saves heat maps and the decoded output. |
+| `snapshot.py` | CPU only, 1 thread, IDLE priority, no GPU (`CUDA_VISIBLE_DEVICES` and `HIP_VISIBLE_DEVICES` set to `-1`). Copies the checkpoint, builds the layer diagram, runs one validation sentence with forward hooks, saves heat maps and the decoded output. |
 | `start.py`, `stop.py` | Start hidden and detached with `pythonw.exe`; stop by pid after a check of the command line. |
 | `web/` | The page (no external loads). |
 

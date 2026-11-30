@@ -28,6 +28,8 @@ GPU_PY = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000
+NORMAL_PRIORITY_CLASS = 0x00000020  # the GPU run gets Normal priority, whatever the caller's priority is
+BELOW_NORMAL_PRIORITY_CLASS = 0x00004000  # CPU smoke runs stay below the GPU job
 VIEWER_STAGES = [
     ("prep", "Prepare the data", "Read the H2 trial tables and build the session groups."),
     ("gate", "Check committed files", "The job goes on only if results/session_roles.json is committed."),
@@ -88,8 +90,11 @@ def main(argv: list[str] | None = None) -> int:
     register_viewer(out, stage)
     cmd = [str(GPU_PY), "-I", "-u", str(HERE / "emgseeds.py"), stage] + ([] if stage == "all" else ["--out", str(out)])
     fh_out = open(out / "run.out", "ab")
-    flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+    flags = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | (
+        NORMAL_PRIORITY_CLASS if stage == "all" else BELOW_NORMAL_PRIORITY_CLASS)
     kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=fh_out, stderr=subprocess.STDOUT, close_fds=True)
+    if stage != "all":  # CPU smoke: hide the GPU (an empty value does not hide it on this ROCm build; -1 does)
+        kw["env"] = dict(os.environ, CUDA_VISIBLE_DEVICES="-1", HIP_VISIBLE_DEVICES="-1")
     try:
         proc = subprocess.Popen(cmd, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **kw)
         breakaway = True
