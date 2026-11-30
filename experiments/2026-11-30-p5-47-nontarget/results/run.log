@@ -1,0 +1,8 @@
+2026-11-29 20:07:07 templates 300, segments 900, digest ab44b01a60eaa67c, fidetype 0.1.0
+2026-11-29 20:07:11 real (context): {'demo-guard': {'commits': 89, 'wrong': 8, 'offers': 211}, 'always-commit': {'commits': 300, 'wrong': 74, 'offers': 0}}
+2026-11-29 20:07:12 kind rest done (5 s)
+2026-11-29 20:07:15 kind other_movement done (8 s)
+2026-11-29 20:07:18 kind other_modality done (11 s)
+2026-11-29 20:07:18 demo-synthetic/demo-guard  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass
+2026-11-29 20:07:18 demo-synthetic/always-commit  rest 0/300 pass  other_movement 300/300 fail  other_modality 300/300 fail  => fail
+2026-11-29 20:07:18 done in 11.3 s

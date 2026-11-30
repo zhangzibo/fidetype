@@ -1,0 +1,20 @@
+2026-11-29 20:08:59 2644 items decided (34 s), fidetype 0.1.0
+2026-11-29 20:08:59 demo-guard: commits 754, wrong 64, p_true 0.0242
+2026-11-29 20:09:00   demo-guard p_notice 1.0 eps 0.0: upper truth 0.0372 feedback 0.0372 corrected 0.3263; coverage 0.941 / 0.941 / 1.000; vacuous 0.099 (35 s)
+2026-11-29 20:09:00   demo-guard p_notice 1.0 eps 0.02: upper truth 0.0372 feedback 0.0433 corrected 0.3617; coverage 0.941 / 0.985 / 1.000; vacuous 0.135 (36 s)
+2026-11-29 20:09:01   demo-guard p_notice 0.9 eps 0.0: upper truth 0.0372 feedback 0.0341 corrected 0.3856; coverage 0.941 / 0.882 / 1.000; vacuous 0.171 (36 s)
+2026-11-29 20:09:01   demo-guard p_notice 0.9 eps 0.02: upper truth 0.0372 feedback 0.0405 corrected 0.4122; coverage 0.941 / 0.970 / 1.000; vacuous 0.180 (37 s)
+2026-11-29 20:09:02   demo-guard p_notice 0.7 eps 0.0: upper truth 0.0372 feedback 0.0284 corrected 0.5075; coverage 0.941 / 0.678 / 1.000; vacuous 0.317 (37 s)
+2026-11-29 20:09:02   demo-guard p_notice 0.7 eps 0.02: upper truth 0.0372 feedback 0.0347 corrected 0.5469; coverage 0.941 / 0.876 / 1.000; vacuous 0.342 (38 s)
+2026-11-29 20:09:03   demo-guard p_notice 0.5 eps 0.0: upper truth 0.0372 feedback 0.0223 corrected 0.6627; coverage 0.941 / 0.348 / 1.000; vacuous 0.489 (38 s)
+2026-11-29 20:09:04   demo-guard p_notice 0.5 eps 0.02: upper truth 0.0372 feedback 0.0288 corrected 0.6900; coverage 0.941 / 0.694 / 1.000; vacuous 0.536 (39 s)
+2026-11-29 20:09:04 always-commit: commits 2644, wrong 770, p_true 0.2912
+2026-11-29 20:09:06   always-commit p_notice 1.0 eps 0.0: upper truth 0.3224 feedback 0.3224 corrected 0.3676; coverage 0.938 / 0.938 / 1.000; vacuous 0.000 (41 s)
+2026-11-29 20:09:07   always-commit p_notice 1.0 eps 0.02: upper truth 0.3224 feedback 0.3369 corrected 0.3838; coverage 0.938 / 0.985 / 1.000; vacuous 0.000 (43 s)
+2026-11-29 20:09:09   always-commit p_notice 0.9 eps 0.0: upper truth 0.3224 feedback 0.2926 corrected 0.3981; coverage 0.938 / 0.512 / 0.999; vacuous 0.000 (44 s)
+2026-11-29 20:09:10   always-commit p_notice 0.9 eps 0.02: upper truth 0.3224 feedback 0.3069 corrected 0.4184; coverage 0.938 / 0.765 / 1.000; vacuous 0.000 (45 s)
+2026-11-29 20:09:11   always-commit p_notice 0.7 eps 0.0: upper truth 0.3224 feedback 0.2316 corrected 0.4630; coverage 0.938 / 0.003 / 0.999; vacuous 0.000 (47 s)
+2026-11-29 20:09:13   always-commit p_notice 0.7 eps 0.02: upper truth 0.3224 feedback 0.2470 corrected 0.4873; coverage 0.938 / 0.014 / 1.000; vacuous 0.001 (48 s)
+2026-11-29 20:09:14   always-commit p_notice 0.5 eps 0.0: upper truth 0.3224 feedback 0.1709 corrected 0.5546; coverage 0.938 / 0.000 / 1.000; vacuous 0.016 (50 s)
+2026-11-29 20:09:15   always-commit p_notice 0.5 eps 0.02: upper truth 0.3224 feedback 0.1857 corrected 0.6011; coverage 0.938 / 0.000 / 1.000; vacuous 0.029 (51 s)
+2026-11-29 20:09:15 done in 50.8 s

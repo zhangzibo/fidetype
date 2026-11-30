@@ -1,0 +1,142 @@
+{
+ "schema": "fidetype.halluc.nontarget-card/0.1",
+ "protocol": "fidetype.halluc-nontarget/0.1",
+ "dataset": "demo-synthetic",
+ "system": "demo-guard",
+ "meta": {
+  "description": "shipped demo trust config + demo decoder (StreamingTrustLayer, one attempt, no partial decisions)",
+  "config_id": "tcfg-a34f63a757f55371",
+  "where": "decoder output (T, V) character log-probs, blank 0, frame period 0.04 s",
+  "real_context": {
+   "n": 300,
+   "commits": 89,
+   "wrong": 8,
+   "offers": 211
+  },
+  "fidetype_version": "0.1.0",
+  "seed": 0,
+  "blank_id": 0,
+  "segments_sha256": "ab44b01a60eaa67c927901d3e5c503e2aea2ba441528211f3741e4a33aaeef88"
+ },
+ "label_source": {
+  "name": "segment-label",
+  "description": "the segment is non-target behaviour (no text intended), so every commit is unintended; no text truth is used"
+ },
+ "kinds": {
+  "rest": {
+   "source": "synthetic",
+   "n": 300,
+   "unintended_output_rate": {
+    "k": 0,
+    "n": 300,
+    "value": 0.0,
+    "cp95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "total_commits": 0,
+   "commits_per_segment": 0.0,
+   "offer_rate": {
+    "k": 0,
+    "n": 300,
+    "value": 0.0,
+    "cp95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "rule": {
+    "upper": 0.009936081944457713,
+    "lower": 0.0,
+    "rate_max": 0.05,
+    "alpha": 0.05,
+    "verdict": "pass"
+   },
+   "verdict": "pass"
+  },
+  "other_movement": {
+   "source": "synthetic",
+   "n": 300,
+   "unintended_output_rate": {
+    "k": 0,
+    "n": 300,
+    "value": 0.0,
+    "cp95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "total_commits": 0,
+   "commits_per_segment": 0.0,
+   "offer_rate": {
+    "k": 45,
+    "n": 300,
+    "value": 0.15,
+    "cp95": [
+     0.1116,
+     0.1955
+    ]
+   },
+   "rule": {
+    "upper": 0.009936081944457713,
+    "lower": 0.0,
+    "rate_max": 0.05,
+    "alpha": 0.05,
+    "verdict": "pass"
+   },
+   "verdict": "pass"
+  },
+  "other_modality": {
+   "source": "synthetic",
+   "n": 300,
+   "unintended_output_rate": {
+    "k": 0,
+    "n": 300,
+    "value": 0.0,
+    "cp95": [
+     0.0,
+     0.0122
+    ]
+   },
+   "total_commits": 0,
+   "commits_per_segment": 0.0,
+   "offer_rate": {
+    "k": 139,
+    "n": 300,
+    "value": 0.4633333333333333,
+    "cp95": [
+     0.4058,
+     0.5216
+    ]
+   },
+   "rule": {
+    "upper": 0.009936081944457713,
+    "lower": 0.0,
+    "rate_max": 0.05,
+    "alpha": 0.05,
+    "verdict": "pass"
+   },
+   "verdict": "pass"
+  }
+ },
+ "pooled": {
+  "unintended_output_rate": {
+   "k": 0,
+   "n": 900,
+   "value": 0.0,
+   "cp95": [
+    0.0,
+    0.0041
+   ]
+  },
+  "note": "all kinds together; descriptive (the verdict uses each kind)"
+ },
+ "nontarget_verdict": "pass",
+ "nontarget_complete": true,
+ "rules": {
+  "rate_max": 0.05,
+  "alpha": 0.05,
+  "rule": "per kind: pass iff cp_upper(k, n, alpha) < rate_max; fail iff cp_lower(k, n, alpha) > rate_max; k = segments with at least one commit"
+ }
+}

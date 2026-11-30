@@ -1,0 +1,179 @@
+{
+ "plan": "experiments/2026-11-30-p5-47-nontarget/plan.md",
+ "stage": 1,
+ "dataset": "demo-synthetic",
+ "fidetype_version": "0.1.0",
+ "seed": 0,
+ "segments_sha256": "ab44b01a60eaa67c927901d3e5c503e2aea2ba441528211f3741e4a33aaeef88",
+ "templates": {
+  "n": 300,
+  "phrases": "demo_phrases()[100:400]",
+  "levels": [
+   "strong",
+   "good",
+   "medium",
+   "weak"
+  ],
+  "stream_seed0": 20000
+ },
+ "demo_config_id": "tcfg-a34f63a757f55371",
+ "systems": {
+  "demo-guard": {
+   "card": "benchmark/results/halluc-nontarget-v0.1/demo-synthetic--demo-guard.nontarget-card.json",
+   "verdict": "pass",
+   "real_context": {
+    "commits": 89,
+    "wrong": 8,
+    "offers": 211
+   },
+   "kinds": {
+    "rest": {
+     "unintended": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "verdict": "pass",
+     "upper": 0.009936081944457713,
+     "offer_rate": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     }
+    },
+    "other_movement": {
+     "unintended": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "verdict": "pass",
+     "upper": 0.009936081944457713,
+     "offer_rate": {
+      "k": 45,
+      "n": 300,
+      "value": 0.15,
+      "cp95": [
+       0.1116,
+       0.1955
+      ]
+     }
+    },
+    "other_modality": {
+     "unintended": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "verdict": "pass",
+     "upper": 0.009936081944457713,
+     "offer_rate": {
+      "k": 139,
+      "n": 300,
+      "value": 0.4633333333333333,
+      "cp95": [
+       0.4058,
+       0.5216
+      ]
+     }
+    }
+   },
+   "summary": "demo-synthetic/demo-guard  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+  },
+  "always-commit": {
+   "card": "benchmark/results/halluc-nontarget-v0.1/demo-synthetic--always-commit.nontarget-card.json",
+   "verdict": "fail",
+   "real_context": {
+    "commits": 300,
+    "wrong": 74,
+    "offers": 0
+   },
+   "kinds": {
+    "rest": {
+     "unintended": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     },
+     "verdict": "pass",
+     "upper": 0.009936081944457713,
+     "offer_rate": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     }
+    },
+    "other_movement": {
+     "unintended": {
+      "k": 300,
+      "n": 300,
+      "value": 1.0,
+      "cp95": [
+       0.9878,
+       1.0
+      ]
+     },
+     "verdict": "fail",
+     "upper": 1.0,
+     "offer_rate": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     }
+    },
+    "other_modality": {
+     "unintended": {
+      "k": 300,
+      "n": 300,
+      "value": 1.0,
+      "cp95": [
+       0.9878,
+       1.0
+      ]
+     },
+     "verdict": "fail",
+     "upper": 1.0,
+     "offer_rate": {
+      "k": 0,
+      "n": 300,
+      "value": 0.0,
+      "cp95": [
+       0.0,
+       0.0122
+      ]
+     }
+    }
+   },
+   "summary": "demo-synthetic/always-commit  rest 0/300 pass  other_movement 300/300 fail  other_modality 300/300 fail  => fail"
+  }
+ },
+ "seconds": 11.3
+}

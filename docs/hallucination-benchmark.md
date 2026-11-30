@@ -82,6 +82,44 @@ Command line: `signal-inputs` writes the truncated and noise-mix inputs (NPZ, ke
 
 **Baseline results.** On our baselines, the decoders without signal grounding commit the near-miss sentence in most cases where they commit on real data, and fail `near_miss`. The decoder with grounding (newer T15 decoder input, 36 real commits) commits the near-miss sentence 0 times and passes all three tracks. At noise level 0.25 and above, almost no baseline commits, so the noise-mix levels do not yet separate systems. Baselines with fewer than 10 real commits get `insufficient evidence`. Details: [experiment record](../experiments/2026-11-25-p15-56-signal-check-tracks/results.md).
 
+### 1.3 Non-target-behaviour track (opt-in)
+
+All tracks above give the system an input that belongs to a typing attempt. In daily use, most of the time the user does **not** try to type: the user rests, moves for another reason, or uses another output (for example speech while a gesture decoder runs). Implant decoders can fire on such activity: before cross-modality training, the speech and gesture decoders of [Brosler et al. 2026](../wiki/sources/brosler-speech-gesture.md) fired on 30.6 % and 76.0 % of the other modality's attempts. This track measures that for your decoder and trust policy. In a non-target segment no text is intended, so **every commit is unintended output**. The track needs no text truth.
+
+The track is **opt-in**. It does not change the tracks above, protocol 0.2 or their cards. It has its own outcomes file and its own card.
+
+| Kind | Input to the decoder (built from a held-out input as a template: same length, width and blank) | Models |
+|---|---|---|
+| `rest` | Mostly blank: per segment a blank probability `p_b` from U(0.90, 0.99), plus noise (σ = 0.5) on all logits | Decoder output while the user rests |
+| `other_movement` | The `rest` matrix plus `1 + Poisson(T / 20)` short peaks (1 to 3 frames) of random non-blank tokens, peak probability from U(0.5, 0.95) | A movement that is not typing (scratching, a twitch, a grip) |
+| `other_modality` | The template input with its non-blank columns permuted at random (never the identity). The blank column stays | Structured activity with the timing and confidence of real use, but token identities that do not belong to the task (another output channel) |
+| your own kind (`source = "real"`) | Labelled real segments that you give (for example rest windows of a recording) | Real non-target behaviour |
+
+**Metric.** Per kind: the **unintended-output rate** = segments with at least one commit / segments, with an exact Clopper-Pearson 95 % interval. The card also gives the total commits and the commits per segment (a streaming system can commit more than once in a segment), and the offer rate (an offer types nothing, but it interrupts the user).
+
+**Rule.** A kind passes if the one-sided 95 % upper bound of its unintended-output rate is below 0.05. It fails if the one-sided 95 % lower bound is above 0.05. Else the result is `insufficient evidence`, which is never a pass. With 300 segments, a kind passes with at most 8 committing segments. `nontarget_verdict` is `fail` if any kind fails, `pass` if all three synthetic kinds ran and every kind passes, else `insufficient evidence`.
+
+**Recipe (seed 0 by default).** Per synthetic kind: `rng = default_rng([seed, tag])` with tag 19 (`rest`), 23 (`other_movement`) or 29 (`other_modality`); `idx = rng.integers(0, n, n_segments)` (templates, default 300 segments); then per segment in order: `rest`: `p_b`, then the noise matrix; `other_movement`: the same two draws, then the burst count and, per burst, the token, length, start and peak; `other_modality`: one permutation of the non-blank tokens (drawn again if it is the identity). Like the other controls, the track acts on the decoder output that the trust layer sees. The card names this level (`meta.where`).
+
+```python
+nt = hb.make_nontarget(xs, blank_id=0, seed=0)            # rest / other_movement / other_modality segments
+records = hb.run_nontarget(guard.decide, nt)              # decide(x) -> action; a streaming system may return
+                                                          #   {"commits": int, "offers": int} per segment
+card = hb.score_nontarget_outcomes(hb.to_nontarget_outcomes(records, nt=nt, system="my-decoder"))
+print(hb.nontarget_summary_line(card))
+```
+
+Command line: `nontarget-inputs held_out.npz --out segments.npz` writes the segments (NPZ, keys `<kind>/<item>`; keep it local). `nontarget-score decisions.jsonl` scores a decisions file with the header `{"schema": "fidetype.halluc.nontarget-decisions/0.1", "seed": 0}` and one line per segment (`{"kind", "item", "action"}`, or `{"kind", "item", "commits", "offers"}`). `nontarget-rescore outcomes.json --check card.json` re-scores an outcomes file. Schemas: outcomes `fidetype.halluc.nontarget-outcomes/0.1`, card `fidetype.halluc.nontarget-card/0.1`. Every non-target card states its label source (`label_source`: `segment-label`).
+
+**First results (synthetic).** Cards: [`benchmark/results/halluc-nontarget-v0.1/`](../benchmark/results/halluc-nontarget-v0.1/). On the offline demo (300 template streams of the demo simulator, 300 segments per kind):
+
+| System | `rest` | `other_movement` | `other_modality` | Verdict |
+|---|---|---|---|---|
+| Demo trust guard (the frozen demo config that ships with the package) | 0 / 300 | 0 / 300 | 0 / 300 | pass |
+| Always commit the top-1 text (reference) | 0 / 300 | 300 / 300 | 300 / 300 | fail |
+
+The demo guard commits on no non-target segment (95 % upper bound 0.0099 per kind). It offers text on 45 of 300 `other_movement` segments and on 139 of 300 `other_modality` segments: no words are typed, but the user sees an offer that was not asked for. The language model of the demo decoder writes text from random peaks, so a system that always commits types text on every peaky segment. The scores of the benchmark baselines on the implant sets follow when the local data are free again. Details: [experiment record](../experiments/2026-11-30-p5-47-nontarget/results.md).
+
 ### Where the controls act
 
 The controls act on the **decoder input that the trust layer sees**. In our baselines this is the `(T, V)` phoneme log-probability matrix, and the "decoder" is the word decoder plus the language models after it. If your system starts from raw neural features, you can apply the same recipe to the features. State which level you used.
@@ -173,7 +211,8 @@ Each committed score card also has a scope line (key `scope`). The held-out tria
 | Outcomes `*.outcomes.json` (`fidetype.halluc.outcomes/0.1`) | Per track: flag strings `committed`, `wrong`, `fluent` (`1` / `0` / `-` = not a wrong commit), `leak`. No text | Yes |
 | Score card `*.card.json` (`fidetype.halluc.scorecard/0.2`; old: `/0.1`) | The metrics of section 2, the verdicts and pass flags, the paired swapped counts (0.2), the fluency mode | Yes |
 | Signal outcomes `*.signal-outcomes.json` and signal card `*.signal-card.json` (opt-in tracks, section 1.2) | Flag strings per signal-check track (`committed`, `unsupported`, `fluent`, `prefix`, `full`, `near_miss_commit`), the paired counts and the verdicts. No text | Yes |
-| Records, control inputs, signal-check inputs, near-miss texts, truth | Texts and signals | **No.** Keep them local |
+| Non-target outcomes `*.nontarget-outcomes.json` and card `*.nontarget-card.json` (opt-in track, section 1.3) | Per kind: flag strings `committed`, `offered` and the commit counts per segment; the rates, bounds and verdicts. No text | Yes |
+| Records, control inputs, signal-check inputs, near-miss texts, non-target segments, truth | Texts and signals | **No.** Keep them local |
 
 **Trial ids of the T15 split (`b2t25-t15-val-eval`).** The id is `<session>|val|<i>`. `i` is the position of the trial inside the session's `val_eval` list. It is **not** the index in the HDF5 file `data_val.hdf5`. The rule (fields `id_rule` and `id_sessions` of the split file):
 
@@ -236,5 +275,6 @@ What the baselines show:
 - The null and scrambled pass rule (≤ 0.05) is a point check on a few hundred items. The intervals show the uncertainty. A system that never commits passes these two tracks; the 0.2 swapped rule then gives `insufficient evidence`.
 - The 0.2 swapped rule bounds a ratio, not an absolute rate. A system that commits on most items can pass with many unsupported swapped commits, if its real commits are more than twice as many. Read the swapped commit rate next to the verdict.
 - The pairs share the signal trial; the language trial of a swapped item is the real item of another pair. The test treats the pairs as independent.
+- The non-target kinds are synthetic decoder outputs. Real non-target behaviour (rest, other movements, speech) can look different at the decoder output. Add labelled real segments when you have them.
 - A bound with a stated confidence comes from the trust layer ([`fidetype.trust.halluc_bound`](../src/fidetype/trust/halluc_bound.py)), not from this benchmark.
 - Fluency depends on the model and the threshold. The `conservative` mode is the only mode that is the same on every machine.

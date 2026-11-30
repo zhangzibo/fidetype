@@ -373,6 +373,43 @@ Validated (pre-registered, [results](../experiments/2026-11-25-p5-42-per-user-nu
 
 Code: [`src/fidetype/trust/user_check.py`](../src/fidetype/trust/user_check.py).
 
+## 10e. Optional: the bound under two label sources
+
+The bound of section 1 counts a commit as wrong when its label says so. It is only as good as these labels (assumption A3). In daily use the labels often come from the user: the user corrects, undoes or rejects a wrong commit. Users miss some errors (a **silent error**), and sometimes reject a right commit by mistake. Then a bound from user feedback is not a bound on the true wrong-commit rate. In a text-to-SQL study, a change of the label source raised the held-out risk by 2.73 to 10.23 points over what the certificate's own labels said ([Liu et al. 2026](https://arxiv.org/abs/2609.25938), "Certified Against Which Oracle?").
+
+[`fidetype.trust.label_sources`](../src/fidetype/trust/label_sources.py) computes the bound under two label sources on the same items and their difference. It is a separate module: `import fidetype.trust.label_sources`. It changes no guard and no decision.
+
+| Label source | Name | A commit is wrong when |
+|---|---|---|
+| Prompted ground truth | `prompted-truth` | its text is not the prompt text (copy task, benchmark, calibration session) |
+| User feedback | `user-feedback` | the user corrects, undoes or rejects it. A missed error counts as right |
+| Audit-corrected user feedback | `user-feedback+audit` | as user feedback, with a correction for the missed errors (below) |
+
+```python
+from fidetype.trust import label_sources as ls
+
+truth = ls.labels_from_truth(committed, texts, prompts)          # 1 = wrong commit, 0 = no commit or right
+feedback = ls.labels_from_feedback(committed, answers)           # "accept" / "correction" / "undo" / None ...
+report = ls.compare_label_sources(truth, feedback, committed=committed, delta=0.1)
+print(report["a"]["upper"], report["b"]["upper"], report["difference"]["upper"])
+fixed = ls.audit_corrected_bound(feedback, audit_truth, audit_feedback, delta=0.1)
+```
+
+| Item | Meaning |
+|---|---|
+| Bound | One-sided Clopper-Pearson upper bound at 1 − δ of wrong commits / **all** items, as section 1. A commit without a label counts as wrong |
+| Difference | Bound (user feedback) − bound (prompted truth), and the same for the point rates. The report also gives the 2 × 2 table of the commits (wrong under both, under one, under neither) and an exact test on the disagreements |
+| Miss rate `m` | P(the feedback says right \| the commit is wrong). Measured on an **audit**: a random part of the items that also has the prompted truth |
+| Audit-corrected bound | `cp_upper(k_feedback, n, δ/2) / (1 − m̄)`, with `m̄` the upper bound of `m` at δ/2 from the audit. It holds with probability at least 1 − δ if the audit is a random part of the items. False rejections only make it larger. With no wrong commit in the audit, it is 1 (no information) |
+| Card field | A score card can state its label source: `label_source` (`name`, `description`). `python -m fidetype.trust.label_sources stamp card.json` adds it and changes nothing else. The re-scoring checks of the benchmark ignore the field. A card without the field uses prompted truth |
+
+Validated (pre-registered, synthetic, [results](../experiments/2026-11-30-p5-48-label-sources/results.md)). The demo guard and an always-commit system on 2 644 synthetic utterances; 2 000 calibration draws of 400 items, δ = 0.1, the simulated user of the self-teaching experiment. With prompted truth the bound covers the true rate in 94 % of the draws. With user feedback and half of the errors missed, it covers it in 35 % (demo guard) and 0 % (always commit) of the draws. The audit-corrected bound (audit of 100 items) covers it in at least 99.9 % of the draws, but it is wide: for the demo guard it is no information in 10 % to 54 % of the draws, because the audit holds only 2 or 3 wrong commits.
+
+Limits:
+- The correction needs an audit with prompted truth that is a random part of the use. A hand-picked audit voids it.
+- The correction bounds the miss rate over all wrong commits. If users miss some kinds of errors more (for example near-miss words), the audit must sample those kinds as they occur.
+- Prompted truth has its own errors (typos, a different normalisation; assumption A3). This module compares two sources. It does not say which one is right.
+
 ## 11. Online use: adaptive risk control for drift
 
 The guard above is calibrated once. Its bound needs exchangeable data (section 3). Live data drift: within a session, between days, after a decoder update. Adaptive conformal methods move the COMMIT threshold from the user's feedback. Their bound holds for **any** sequence of utterances. But it is a **long-run average**, not a 1 − δ statement.

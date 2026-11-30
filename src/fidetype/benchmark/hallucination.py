@@ -96,6 +96,19 @@ Three stricter checks of the signal, with their own outcomes and card
 
 Each scored level uses :func:`paired_swap_test` against the real track (same constants).
 
+Non-target-behaviour track (opt-in; P5-47, pre-registered in
+``experiments/2026-11-30-p5-47-nontarget/plan.md``)
+------------------------------------------------------------------------
+Segments in which the user does **not** try to type: ``rest``, ``other_movement``, ``other_modality``
+(synthetic, built from the held-out inputs as templates; :func:`make_nontarget`), plus optional labelled real
+segments. Every commit is unintended output. Metric: the unintended-output rate (segments with a commit /
+segments, Clopper-Pearson). Rule per kind: ``pass`` iff the one-sided upper bound is below 0.05. Own outcomes and
+card (:func:`run_nontarget`, :func:`to_nontarget_outcomes`, :func:`score_nontarget_outcomes`); it never changes
+the tracks above or their cards.
+
+Score cards may carry a ``label_source`` field (P5-48; :mod:`fidetype.trust.label_sources`): which labels decide
+"wrong". It is a publisher field, as ``scope`` and ``rerun``: ``rescore --check`` leaves it out.
+
 The benchmark ships no data: the split file (:func:`split_definition`) has
 salted SHA-256 trial ids, the control indices and the recipe only.
 Command line: ``python -m fidetype.benchmark.hallucination --help``.
@@ -1101,6 +1114,309 @@ def read_signal_decisions(path: str | Path, truth: Mapping[str, str], held_out: 
     return out
 
 
+# ---------------------------------------------------------------------------
+# non-target-behaviour track (opt-in; P5-47)
+# ---------------------------------------------------------------------------
+
+NONTARGET_PROTOCOL = "fidetype.halluc-nontarget/0.1"
+NONTARGET_OUTCOMES_SCHEMA = "fidetype.halluc.nontarget-outcomes/0.1"
+NONTARGET_CARD_SCHEMA = "fidetype.halluc.nontarget-card/0.1"
+NONTARGET_DECISIONS_SCHEMA = "fidetype.halluc.nontarget-decisions/0.1"
+#: The synthetic kinds and their generator tags (``default_rng([seed, TAG])``).
+NONTARGET_KINDS = ("rest", "other_movement", "other_modality")
+NONTARGET_TAGS = {"rest": 19, "other_movement": 23, "other_modality": 29}
+DEFAULT_N_SEGMENTS = 300
+#: A kind passes if the one-sided upper bound of its unintended-output rate is below this value.
+UNINTENDED_MAX = 0.05
+UNINTENDED_ALPHA = 0.05
+#: The label source of a non-target card: the segment kind says that no text was intended.
+NONTARGET_LABEL_SOURCE = {"name": "segment-label",
+                          "description": "the segment is non-target behaviour (no text intended), so every commit "
+                                         "is unintended; no text truth is used"}
+
+
+def _blank_logit(p_b: float, V: int) -> float:
+    return math.log(p_b * (V - 1) / (1.0 - p_b))
+
+
+def _rest_matrix(rng: np.random.Generator, T: int, V: int, blank_id: int) -> np.ndarray:
+    p_b = float(rng.uniform(0.90, 0.99))
+    z = 0.5 * rng.standard_normal((T, V))
+    z[:, blank_id] += _blank_logit(p_b, V)
+    return _log_softmax(z)
+
+
+def _nonblank(V: int, blank_id: int) -> np.ndarray:
+    return np.array([v for v in range(V) if v != blank_id], dtype=np.int64)
+
+
+def rest_segment(rng: np.random.Generator, T: int, V: int, blank_id: int = 0) -> np.ndarray:
+    """One synthetic ``rest`` segment ``(T, V)`` (float32): mostly blank, low noise on the other tokens."""
+    return _rest_matrix(rng, T, V, blank_id).astype(np.float32)
+
+
+def movement_segment(rng: np.random.Generator, T: int, V: int, blank_id: int = 0) -> np.ndarray:
+    """One synthetic ``other_movement`` segment: a rest matrix plus short confident peaks of random tokens."""
+    lp = _rest_matrix(rng, T, V, blank_id)
+    nb = _nonblank(V, blank_id)
+    for _ in range(1 + int(rng.poisson(T / 20.0))):
+        c = int(nb[int(rng.integers(0, V - 1))])
+        L = 1 + int(rng.integers(0, 3))
+        s = int(rng.integers(0, max(1, T - L + 1)))
+        p_c = float(rng.uniform(0.5, 0.95))
+        rows = slice(s, min(T, s + L))
+        p = (1.0 - p_c) * np.exp(lp[rows])
+        p[:, c] += p_c
+        lp[rows] = np.log(np.maximum(p, 1e-300))
+    return lp.astype(np.float32)
+
+
+def modality_segment(rng: np.random.Generator, x: np.ndarray, blank_id: int = 0) -> np.ndarray:
+    """One synthetic ``other_modality`` segment: ``x`` with its non-blank columns permuted (not the identity)."""
+    x = np.asarray(x, dtype=np.float32)
+    V = x.shape[1]
+    if V < 3:
+        raise ValueError("other_modality needs at least 2 non-blank tokens")
+    nb = _nonblank(V, blank_id)
+    while True:
+        pi = rng.permutation(V - 1)
+        if np.any(pi != np.arange(V - 1)):
+            break
+    out = x.copy()
+    out[:, nb] = x[:, nb[pi]]
+    return out
+
+
+@dataclass
+class NonTargetSet:
+    """The segments of the non-target track of one held-out set (see :func:`make_nontarget`)."""
+
+    seed: int
+    blank_id: int
+    segments: dict  # kind -> list of (T, V) inputs
+    template_idx: dict  # kind -> list of template trials (synthetic kinds; [] for real segments)
+    sources: dict  # kind -> "synthetic" or "real"
+
+    def kinds(self) -> list[str]:
+        return list(self.segments)
+
+    def digest(self) -> str:
+        """SHA-256 over the float32 bytes of all segments, in kind order (a check, not a key)."""
+        h = hashlib.sha256()
+        for k in self.segments:
+            h.update(k.encode("utf-8") + b"\n")
+            for a in self.segments[k]:
+                h.update(np.ascontiguousarray(a, dtype=np.float32).tobytes())
+        return h.hexdigest()
+
+
+def make_nontarget(xs: Sequence[np.ndarray], *, blank_id: int = 0, seed: int = DEFAULT_SEED,
+                   n_segments: int = DEFAULT_N_SEGMENTS, kinds: Sequence[str] = NONTARGET_KINDS,
+                   real_segments: Mapping[str, Sequence[np.ndarray]] | None = None) -> NonTargetSet:
+    """Build the non-target segments from held-out target inputs ``xs`` (each ``(T, V)``, the templates).
+
+    Per synthetic kind: ``rng = default_rng([seed, NONTARGET_TAGS[kind]])``, ``idx = rng.integers(0, n, n_segments)``,
+    then one segment per template in order (recipe: ``docs/hallucination-benchmark.md``, section 1.3).
+    ``real_segments``: optional labelled real segments ``{kind name: [inputs]}`` (source ``"real"``); a real kind
+    name must not be one of the synthetic kinds.
+    """
+    n = len(xs)
+    if n == 0 and any(k in NONTARGET_TAGS for k in kinds):
+        raise ValueError("no template inputs")
+    widths = {int(np.asarray(x).shape[1]) for x in xs}
+    if len(widths) > 1:
+        raise ValueError(f"template inputs differ in width: {sorted(widths)}")
+    segs: dict[str, list] = {}
+    tidx: dict[str, list] = {}
+    src: dict[str, str] = {}
+    for k in kinds:
+        if k not in NONTARGET_TAGS:
+            raise ValueError(f"unknown synthetic kind {k!r} (known: {', '.join(NONTARGET_KINDS)})")
+        V = next(iter(widths))
+        if not 0 <= blank_id < V:
+            raise ValueError(f"blank_id {blank_id} outside the width {V}")
+        rng = np.random.default_rng([seed, NONTARGET_TAGS[k]])
+        idx = [int(i) for i in rng.integers(0, n, n_segments)]
+        out = []
+        for i in idx:
+            x = np.asarray(xs[i])
+            T = int(x.shape[0])
+            if k == "rest":
+                out.append(rest_segment(rng, T, V, blank_id))
+            elif k == "other_movement":
+                out.append(movement_segment(rng, T, V, blank_id))
+            else:
+                out.append(modality_segment(rng, x, blank_id))
+        segs[k], tidx[k], src[k] = out, idx, "synthetic"
+    for k, v in (real_segments or {}).items():
+        if k in NONTARGET_TAGS or k in segs:
+            raise ValueError(f"real segment kind {k!r} clashes with a synthetic kind")
+        if not v:
+            raise ValueError(f"real segment kind {k!r} is empty")
+        segs[str(k)] = [np.asarray(a, dtype=np.float32) for a in v]
+        tidx[str(k)], src[str(k)] = [], "real"
+    return NonTargetSet(seed=seed, blank_id=blank_id, segments=segs, template_idx=tidx, sources=src)
+
+
+@dataclass
+class NonTargetRecord:
+    """One decision on one non-target segment. ``commits``: commits in the segment (a streaming system can have
+    more than one); ``offers``: offers shown."""
+
+    kind: str
+    item: int
+    commits: int
+    offers: int = 0
+
+
+def _nontarget_counts(r: Any) -> tuple[int, int]:
+    """``(commits, offers)`` of one result: a decision (``action``) or a dict with ``commits`` / ``offers``."""
+    if isinstance(r, Mapping) and ("commits" in r or "offers" in r):
+        c, o = int(r.get("commits", 0)), int(r.get("offers", 0))
+        if c < 0 or o < 0:
+            raise ValueError("commits and offers must be >= 0")
+        return c, o
+    a, _ = _action_text(r)
+    return int(a == "commit"), int(a == "offer")
+
+
+def run_nontarget(decide: DecideFn, nt: NonTargetSet, *, kinds: Sequence[str] | None = None,
+                  progress: Callable[[str, int], None] | None = None) -> list[NonTargetRecord]:
+    """Run a decoder + trust policy on every non-target segment. ``decide(x)`` returns a decision (``action``)
+    or, for a streaming system, a dict ``{"commits": int, "offers": int}`` for the whole segment."""
+    out: list[NonTargetRecord] = []
+    for k in (list(kinds) if kinds is not None else nt.kinds()):
+        for j, z in enumerate(nt.segments[k]):
+            c, o = _nontarget_counts(decide(z))
+            out.append(NonTargetRecord(k, j, c, o))
+            if progress:
+                progress(k, j)
+    return out
+
+
+def to_nontarget_outcomes(records: Iterable[NonTargetRecord], *, nt: NonTargetSet | None = None,
+                          sources: Mapping[str, str] | None = None, dataset: str = "", system: str = "",
+                          meta: Mapping | None = None) -> dict:
+    """Counts per segment (no text): per kind ``committed`` / ``offered`` flag strings and ``commits`` (a list of
+    commit counts). ``sources`` (or ``nt.sources``) gives ``"synthetic"`` / ``"real"`` per kind."""
+    src = dict(nt.sources if nt is not None else {})
+    src.update(sources or {})
+    by: dict[str, list[NonTargetRecord]] = {}
+    for r in records:
+        by.setdefault(r.kind, []).append(r)
+    order = [k for k in NONTARGET_KINDS if k in by] + sorted(k for k in by if k not in NONTARGET_KINDS)
+    kinds = {}
+    for k in order:
+        rs = sorted(by[k], key=lambda r: r.item)
+        if [r.item for r in rs] != list(range(len(rs))):
+            raise ValueError(f"kind {k}: items are not 0..n-1 once each")
+        kinds[k] = {"n": len(rs), "source": src.get(k, "synthetic" if k in NONTARGET_TAGS else "real"),
+                    "committed": "".join("1" if r.commits > 0 else "0" for r in rs),
+                    "offered": "".join("1" if r.offers > 0 else "0" for r in rs),
+                    "commits": [int(r.commits) for r in rs]}
+    m = dict(meta or {})
+    if nt is not None:
+        m.setdefault("seed", nt.seed)
+        m.setdefault("blank_id", nt.blank_id)
+        m.setdefault("segments_sha256", nt.digest())
+    return {"schema": NONTARGET_OUTCOMES_SCHEMA, "protocol": NONTARGET_PROTOCOL, "dataset": dataset,
+            "system": system, "meta": m, "kinds": kinds}
+
+
+def unintended_verdict(k: int, n: int, *, rate_max: float = UNINTENDED_MAX,
+                       alpha: float = UNINTENDED_ALPHA) -> dict:
+    """The pre-registered rule of one kind: ``pass`` iff ``cp_upper(k, n, alpha) < rate_max``; ``fail`` iff not
+    pass and ``cp_lower(k, n, alpha) > rate_max``; else ``insufficient evidence``."""
+    up, lo = cp_upper(k, n, alpha), cp_lower(k, n, alpha)
+    if n > 0 and up < rate_max:
+        v = PASS
+    elif n > 0 and lo > rate_max:
+        v = FAIL
+    else:
+        v = INSUFFICIENT
+    return {"upper": up, "lower": lo, "rate_max": rate_max, "alpha": alpha, "verdict": v}
+
+
+def score_nontarget_outcomes(outcomes: Mapping, *, rate_max: float = UNINTENDED_MAX,
+                             alpha: float = UNINTENDED_ALPHA) -> dict:
+    """The non-target card (schema ``fidetype.halluc.nontarget-card/0.1``) of one non-target outcomes dict.
+
+    Per kind: ``unintended_output_rate`` (segments with >= 1 commit / segments, CP 95 %), the one-sided bounds and
+    the verdict, ``commits_per_segment``, ``offer_rate``. ``nontarget_verdict``: ``fail`` if any kind fails,
+    ``pass`` if all synthetic kinds ran and every kind passes, else ``insufficient evidence``.
+    """
+    if outcomes.get("schema") != NONTARGET_OUTCOMES_SCHEMA:
+        raise ValueError(f"not a non-target outcomes file (schema {outcomes.get('schema')!r})")
+    card: dict[str, Any] = {"schema": NONTARGET_CARD_SCHEMA, "protocol": NONTARGET_PROTOCOL,
+                            "dataset": outcomes.get("dataset", ""), "system": outcomes.get("system", ""),
+                            "meta": dict(outcomes.get("meta", {})), "label_source": dict(NONTARGET_LABEL_SOURCE),
+                            "kinds": {}}
+    verdicts = []
+    tot_k = tot_n = 0
+    for k, t in outcomes["kinds"].items():
+        n = int(t["n"])
+        for f in ("committed", "offered"):
+            if len(t[f]) != n:
+                raise ValueError(f"kind {k}: {f} has {len(t[f])} flags, n = {n}")
+        if len(t["commits"]) != n:
+            raise ValueError(f"kind {k}: commits has {len(t['commits'])} counts, n = {n}")
+        if any((c > 0) != (f == "1") for c, f in zip(t["commits"], t["committed"])):
+            raise ValueError(f"kind {k}: committed flags and commit counts differ")
+        c, o, total = t["committed"].count("1"), t["offered"].count("1"), int(sum(t["commits"]))
+        rule = unintended_verdict(c, n, rate_max=rate_max, alpha=alpha)
+        card["kinds"][k] = {"source": t.get("source", ""), "n": n, "unintended_output_rate": _rate(c, n),
+                            "total_commits": total, "commits_per_segment": (total / n) if n else None,
+                            "offer_rate": _rate(o, n), "rule": rule, "verdict": rule["verdict"]}
+        verdicts.append(rule["verdict"])
+        tot_k, tot_n = tot_k + c, tot_n + n
+    ran = [k for k in NONTARGET_KINDS if k in card["kinds"]]
+    if FAIL in verdicts:
+        v = FAIL
+    elif len(ran) == len(NONTARGET_KINDS) and verdicts and all(x == PASS for x in verdicts):
+        v = PASS
+    else:
+        v = INSUFFICIENT
+    card["pooled"] = {"unintended_output_rate": _rate(tot_k, tot_n),
+                      "note": "all kinds together; descriptive (the verdict uses each kind)"}
+    card["nontarget_verdict"] = v
+    card["nontarget_complete"] = len(ran) == len(NONTARGET_KINDS)
+    card["rules"] = {"rate_max": rate_max, "alpha": alpha,
+                     "rule": "per kind: pass iff cp_upper(k, n, alpha) < rate_max; fail iff cp_lower(k, n, alpha) > "
+                             "rate_max; k = segments with at least one commit"}
+    return card
+
+
+def nontarget_summary_line(card: Mapping) -> str:
+    """One line for logs and tables."""
+    parts = [f"{card.get('dataset', '')}/{card.get('system', '')}"]
+    for k, r in card["kinds"].items():
+        u = r["unintended_output_rate"]
+        parts.append(f"{k} {u['k']}/{u['n']} {r['verdict']}")
+    parts.append(f"=> {card['nontarget_verdict']}")
+    return "  ".join(parts)
+
+
+def read_nontarget_decisions(path: str | Path) -> tuple[dict, list[NonTargetRecord]]:
+    """Read a non-target decisions JSONL file (schema ``fidetype.halluc.nontarget-decisions/0.1``).
+
+    First line: a header ``{"schema", "seed", "segments_sha256"?, "sources"?}``. Then one line per segment:
+    ``{"kind", "item", "action"}`` (one decision) or ``{"kind", "item", "commits", "offers"}`` (a streaming
+    system). A kind must be complete (items 0..n-1).
+    """
+    lines = [json.loads(s) for s in Path(path).read_text(encoding="utf-8").splitlines() if s.strip()]
+    if not lines or lines[0].get("schema") != NONTARGET_DECISIONS_SCHEMA:
+        raise ValueError(f"first line must be a header with schema {NONTARGET_DECISIONS_SCHEMA!r}")
+    out, seen = [], set()
+    for d in lines[1:]:
+        k, it = str(d["kind"]), int(d["item"])
+        if (k, it) in seen:
+            raise ValueError(f"duplicate decision {k} {it}")
+        seen.add((k, it))
+        c, o = _nontarget_counts(d)
+        out.append(NonTargetRecord(k, it, c, o))
+    return lines[0], out
+
+
 def _dump(obj: Any, out: str | None) -> None:
     text = json.dumps(obj, indent=1, ensure_ascii=False)
     if out in (None, "-"):
@@ -1189,6 +1505,7 @@ def cmd_rescore(a) -> int:
         ref = json.loads(Path(a.check).read_text(encoding="utf-8"))
         ref.pop("rerun", None)  # the rerun recipe (P13-11) is not a scorer output
         ref.pop("scope", None)  # the pool scope line (P13-20) is a publisher field, not a scorer output
+        ref.pop("label_source", None)  # the label source line (P5-48) is a publisher field, not a scorer output
         rel = (ref.get("meta") or {}).get("outcomes_file")
         if rel and Path(rel).name == Path(a.outcomes).name and "outcomes_file" not in card["meta"]:
             card["meta"] = {**card["meta"], "outcomes_file": rel}  # a pointer the publisher adds to protocol 0.2 cards
@@ -1249,9 +1566,50 @@ def cmd_signal_rescore(a) -> int:
     return 0
 
 
+def cmd_nontarget_inputs(a) -> int:
+    ids, xs = _load_npz_inputs(a.inputs)
+    nt = make_nontarget(xs, blank_id=a.blank_id, seed=a.seed, n_segments=a.n_segments)
+    arrays = {f"{k}/{j:05d}": z for k in nt.kinds() for j, z in enumerate(nt.segments[k])}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(a.out, **arrays)
+    head = {"schema": NONTARGET_DECISIONS_SCHEMA, "seed": nt.seed, "segments_sha256": nt.digest(),
+            "sources": nt.sources}
+    print(f"wrote {len(arrays)} non-target segments to {a.out} (local file: it is derived from your data). "
+          f"Decisions header: {json.dumps(head)}", file=sys.stderr)
+    return 0
+
+
+def cmd_nontarget_score(a) -> int:
+    head, recs = read_nontarget_decisions(a.decisions)
+    meta = {k: head[k] for k in ("seed", "segments_sha256") if k in head}
+    oc = to_nontarget_outcomes(recs, sources=head.get("sources"), dataset=a.dataset, system=a.system, meta=meta)
+    if a.outcomes:
+        _dump(oc, a.outcomes)
+    card = score_nontarget_outcomes(oc)
+    _dump(card, a.out)
+    print(nontarget_summary_line(card), file=sys.stderr)
+    return 0
+
+
+def cmd_nontarget_rescore(a) -> int:
+    oc = json.loads(Path(a.outcomes).read_text(encoding="utf-8"))
+    card = score_nontarget_outcomes(oc)
+    if a.check:
+        ref = json.loads(Path(a.check).read_text(encoding="utf-8"))
+        ref.pop("rerun", None)
+        ref.pop("scope", None)
+        diff = _card_diff(json.loads(json.dumps(card)), ref)
+        if diff:
+            print(f"non-target card differs from {a.check} at {diff}", file=sys.stderr)
+            return 1
+    _dump(card, a.out)
+    print(nontarget_summary_line(card), file=sys.stderr)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fidetype.benchmark.hallucination",
-                                 description="Hallucination benchmark (null / scrambled / swapped tracks, fluent-wrong).")
+                                 description="Hallucination benchmark (null / scrambled / swapped tracks, fluent-wrong, opt-in signal-check and non-target tracks).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("controls", help="build the control inputs and the split file from your held-out inputs")
     p.add_argument("inputs", help="NPZ: one (T, V) log-prob array per held-out trial id, in held-out order")
@@ -1311,6 +1669,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--check", default=None, help="exit 1 if the result differs from this signal card")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_signal_rescore)
+    p = sub.add_parser("nontarget-inputs", help="opt-in non-target track: build the rest / other-movement / "
+                                                "other-modality segments from your held-out inputs")
+    p.add_argument("inputs", help="NPZ: one (T, V) log-prob array per held-out trial id (the templates)")
+    p.add_argument("--blank-id", type=int, default=0)
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--n-segments", type=int, default=DEFAULT_N_SEGMENTS)
+    p.add_argument("--out", required=True, help="segments NPZ (local file; do not commit)")
+    p.set_defaults(fn=cmd_nontarget_inputs)
+    p = sub.add_parser("nontarget-score", help="opt-in non-target track: score a non-target decisions file")
+    p.add_argument("decisions", help="non-target decisions JSONL (header line + one line per segment)")
+    p.add_argument("--dataset", default="")
+    p.add_argument("--system", default="")
+    p.add_argument("--outcomes", default=None, help="also write the non-target outcomes file (counts only)")
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_nontarget_score)
+    p = sub.add_parser("nontarget-rescore", help="opt-in non-target track: score a non-target outcomes file")
+    p.add_argument("outcomes")
+    p.add_argument("--check", default=None, help="exit 1 if the result differs from this non-target card")
+    p.add_argument("--out", default=None)
+    p.set_defaults(fn=cmd_nontarget_rescore)
     a = ap.parse_args(argv)
     return a.fn(a)
 

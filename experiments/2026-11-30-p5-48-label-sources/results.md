@@ -1,0 +1,52 @@
+---
+title: P5-48 the bound under two label sources - stage 1 results (synthetic replay)
+type: experiment
+task: P5-48
+gap: 266
+updated: 2026-11-29
+---
+
+# P5-48 stage 1: synthetic replay with noisy feedback
+
+Plan: [plan.md](plan.md) (committed in f6ed8c0 before the code and before this run). Run: `run.py` (CPU, one core, 51 s). Outputs: [results/results.json](results/results.json), [results/run.log](results/run.log), per-item flags `results/items-*.json` (synthetic, no text).
+
+Items: 2 644 (661 demo phrases x 4 signal levels). δ = 0.1, n = 400 per replicate, audit 100, 2 000 replicates. Bound = one-sided Clopper-Pearson upper bound of wrong commits / items. Coverage = share of replicates with bound ≥ the true rate of the 2 644 items (target ≥ 0.9).
+
+| System | Commits | Wrong commits | True rate |
+|---|---|---|---|
+| `demo-guard` | 754 | 64 | 0.0242 |
+| `always-commit` | 2 644 | 770 | 0.2912 |
+
+## Mean bound and coverage per feedback model
+
+`p_notice` = probability that the user notices and corrects a wrong commit (else a silent error). `ε` = probability that the user rejects a right commit by mistake.
+
+| System | `p_notice` | `ε` | Truth bound (cov.) | Feedback bound (cov.) | Feedback − truth | Audit-corrected (cov.) | Corrected vacuous |
+|---|---|---|---|---|---|---|---|
+| demo-guard | 1.0 | 0 | 0.0372 (0.941) | 0.0372 (0.941) | +0.0000 | 0.326 (1.000) | 9.9 % |
+| demo-guard | 1.0 | 0.02 | 0.0372 (0.941) | 0.0433 (0.985) | +0.0061 | 0.362 (1.000) | 13.5 % |
+| demo-guard | 0.9 | 0 | 0.0372 (0.941) | 0.0341 (0.882) | −0.0031 | 0.386 (1.000) | 17.1 % |
+| demo-guard | 0.9 | 0.02 | 0.0372 (0.941) | 0.0405 (0.970) | +0.0033 | 0.412 (1.000) | 18.0 % |
+| demo-guard | 0.7 | 0 | 0.0372 (0.941) | 0.0284 (0.678) | −0.0088 | 0.508 (1.000) | 31.7 % |
+| demo-guard | 0.7 | 0.02 | 0.0372 (0.941) | 0.0347 (0.876) | −0.0025 | 0.547 (1.000) | 34.2 % |
+| demo-guard | 0.5 | 0 | 0.0372 (0.941) | 0.0223 (0.348) | −0.0149 | 0.663 (1.000) | 48.9 % |
+| demo-guard | 0.5 | 0.02 | 0.0372 (0.941) | 0.0288 (0.694) | −0.0084 | 0.690 (1.000) | 53.6 % |
+| always-commit | 1.0 | 0 | 0.3224 (0.938) | 0.3224 (0.938) | +0.0000 | 0.368 (1.000) | 0.0 % |
+| always-commit | 1.0 | 0.02 | 0.3224 (0.938) | 0.3369 (0.985) | +0.0145 | 0.384 (1.000) | 0.0 % |
+| always-commit | 0.9 | 0 | 0.3224 (0.938) | 0.2926 (0.512) | −0.0298 | 0.398 (0.999) | 0.0 % |
+| always-commit | 0.9 | 0.02 | 0.3224 (0.938) | 0.3069 (0.765) | −0.0155 | 0.418 (1.000) | 0.0 % |
+| always-commit | 0.7 | 0 | 0.3224 (0.938) | 0.2316 (0.003) | −0.0908 | 0.463 (0.999) | 0.0 % |
+| always-commit | 0.7 | 0.02 | 0.3224 (0.938) | 0.2470 (0.014) | −0.0754 | 0.487 (1.000) | 0.1 % |
+| always-commit | 0.5 | 0 | 0.3224 (0.938) | 0.1709 (0.000) | −0.1515 | 0.555 (1.000) | 1.6 % |
+| always-commit | 0.5 | 0.02 | 0.3224 (0.938) | 0.1857 (0.000) | −0.1367 | 0.601 (1.000) | 2.9 % |
+
+## Against the expectations of the plan
+- Truth bound: coverage ≥ 0.9 in every cell (0.938 to 0.941): as expected.
+- Feedback bound with `ε` = 0: lower than the truth bound whenever `p_notice` < 1, and coverage below 0.9 for `always-commit` at `p_notice` ≤ 0.9 (0.512, 0.003, 0.000): as expected. For `demo-guard` the gap is small at `p_notice` = 0.9 (coverage 0.882), but at 0.5 the coverage is 0.348: more than expected.
+- Audit-corrected bound: coverage ≥ 0.999 in every cell: as expected. It is wide: for `demo-guard` it is often vacuous (10 % to 54 % of replicates) and its mean is 0.33 to 0.69, because an audit of 100 items holds only about 2 to 3 wrong commits.
+
+> **Our take:** a bound computed from user feedback alone is not a bound on the true wrong-commit rate when users miss errors: with half of the errors missed, it covered the true rate in 35 % (guard) and 0 % (always commit) of the replicates instead of 90 %. False rejections push the feedback bound up and partly hide the effect. The audit correction is valid but needs many wrong commits in the audit to be useful; a larger audit or a prior bound on the miss rate would make it tighter. A card should therefore state its label source, and a bound from feedback should state the assumed or audited miss rate.
+
+## What is left
+- Stage 2 (plan): the E2 replay with `replay_e2.py` (prepared, not run; tested only on a fake folder in the scratchpad). It reads the E2 per-item records, so it waits until the E2 job is DONE.
+- Existing committed cards do not state a label source yet. `python -m fidetype.trust.label_sources stamp` adds the field without changing a number; a publisher step must run it (the re-scoring checks ignore the field).
