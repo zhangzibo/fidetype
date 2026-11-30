@@ -13,6 +13,19 @@
       "paused_pattern": "pause / stop: exit",
       "pause_timeout_s": 900,
       "start_timeout_s": 300
+    },
+    {
+      "id": "cg",
+      "name": "Commit-guard follow-up of E2 (prefix commits)",
+      "dir": "C:/Users/zhang/bci-data/derived/p15-cg",
+      "pid_file": "run.pid",
+      "log": "run.log",
+      "launcher": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-11-29-commit-guard-safety/launch.py"],
+      "cwd": ".",
+      "start_pattern": " start stage=",
+      "paused_pattern": "pause / stop: exit",
+      "pause_timeout_s": 900,
+      "start_timeout_s": 300
     }
   ]
 }

@@ -28,6 +28,22 @@
       "gate_files": ["experiments/2026-11-28-f3-same-user-pretraining/results/session_roles.json",
                      "experiments/2026-11-28-f3-same-user-pretraining/results/pretrain.json"],
       "note": "Plan A (same-user pretraining with controls, plan d7b699b + amendment-1). User approved the GPU run on 2026-11-28; set approved true only after the E2 job (p15-49) ends. Runs after Plan B (p15-70-emg-seeds). About 14.4 GPU h expected, 17.0 h with allowances (caps: track F 8 h, total 20 h). Exit 4 after pretraining = commit + push results/pretrain.json, then requeue."
+    },
+    {
+      "id": "p15-cg-commit-guard",
+      "approved": false,
+      "mode": "detached",
+      "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-11-29-commit-guard-safety/launch.py"],
+      "cwd": ".",
+      "log": "~/bci-data/derived/gpu-queue/logs/p15-cg-commit-guard.log",
+      "pid_file": "C:/Users/zhang/bci-data/derived/p15-cg/run.pid",
+      "done_marker": "C:/Users/zhang/bci-data/derived/p15-cg/DONE",
+      "fail_marker": "C:/Users/zhang/bci-data/derived/p15-cg/FAILED",
+      "gate_files": ["experiments/2026-11-29-commit-guard-safety/plan.md",
+                     "experiments/2026-11-29-commit-guard-safety/config.json",
+                     "experiments/2026-11-29-commit-guard-safety/cg.py",
+                     "experiments/2026-11-29-commit-guard-safety/launch.py"],
+      "note": "Commit-guard follow-up of E2 (prefix commits; plan 304debf, user-approved 2026-11-29; runner 524244b). User approved the GPU run on 2026-11-29; set approved true only when its turn comes (after the E2 job p15-49 ends, as for Plans A / B). It reuses the E2 base decoder read only, so it needs E2 DONE (launch.py exit 4 until then). 10 runs, about 23 GPU h expected (range 17-25 h), cap 30 h; about 4.3 h if the futility stop triggers. Exit 5 = data stop (futility: DONE written; or the E2 replica fault: FAULT file, no DONE). Exit 3 = pause / stop file; remove it, then requeue."
     }
   ]
 }
