@@ -121,6 +121,21 @@ def proc_identity(pid: int) -> int | None:
     return None if st is None else st[0]
 
 
+def _read_proc(path: str) -> str:
+    """Read a small /proc file with os.open / os.read (not open(): no job file is involved)."""
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        chunks = []
+        while True:
+            b = os.read(fd, 65536)
+            if not b:
+                break
+            chunks.append(b)
+        return b"".join(chunks).decode("ascii", "replace")
+    finally:
+        os.close(fd)
+
+
 def posix_start(pid: int) -> tuple[int, float] | None:
     """(identity, start time as epoch seconds) of a running, non-zombie process on Linux / macOS, else None.
 
@@ -135,16 +150,14 @@ def posix_start(pid: int) -> tuple[int, float] | None:
     except (OSError, ValueError, OverflowError):
         return None
     try:
-        with open(f"/proc/{int(pid)}/stat", encoding="ascii", errors="replace") as f:
-            rest = f.read().rsplit(")", 1)[1].split()
+        rest = _read_proc(f"/proc/{int(pid)}/stat").rsplit(")", 1)[1].split()
         if rest[0] in ("Z", "X"):
             return None  # zombie: ended, not yet reaped
         ticks = int(rest[19])
         btime = 0.0
-        with open("/proc/stat", encoding="ascii", errors="replace") as f:
-            for line in f:
-                if line.startswith("btime "):
-                    btime = float(line.split()[1])
+        for line in _read_proc("/proc/stat").splitlines():
+            if line.startswith("btime "):
+                btime = float(line.split()[1])
         return ticks, btime + ticks / float(os.sysconf("SC_CLK_TCK"))
     except (OSError, IndexError, ValueError):
         pass
