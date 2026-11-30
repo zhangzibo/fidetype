@@ -1,0 +1,1403 @@
+r"""Commit-guard follow-up of E2: prefix commits with a wrong-commit bound that is not vacuous.
+
+Our own code, Apache-2.0. Plan: plan.md (pre-registered, user-approved 2026-11-29). Configuration: config.json.
+
+Reuses READ-ONLY and UNCHANGED (imported, never edited):
+  - ``experiments/2026-11-23-e2-self-teaching-t15/e2.py`` (E2): data store, ``log_probs``, ``fit`` (with the speed
+    switch of amendment 3), ``label_set``, ``shuffle_pool``, ``Version``, ``with_day``, ``load_version``,
+    ``NBestTap``, ``word_route``, ``copy_guard``, ``guard_out`` and ``make_loop`` (the E2 rule replica), ``Clock``,
+    ``Log``, ``Speed``, ``speed_preflight``, ``wer_delta``. Its config.json gives the sessions, loop values, users,
+    fit settings and the speed switch.
+  - ``fidetype.trust``: ``calibrate(confidence="learned", commit_unit="prefix")``, ``ltt_prefix_threshold``,
+    ``prefix_right``, ``longest_prefix``, ``OnlineCommitRiskControl``, ``GuardedUpdateLoop`` (base class),
+    ``TrustGuardUpdater`` (base class), ``FeedbackUser``, ``ProvenanceLedger``.
+New here (plan.md 3b-3e): ``PrefixGuardedLoop`` (prefix LTT on the check block; ACI target alpha x q_lower),
+``PrefixGuardUpdater`` (the fixed score path: the loop gets s_1 of every item, not -inf), ``PrefixFeedbackUser``, the
+session loop ``CGRun.session`` (adapted from ``e2.Run.session``) and the shadows (E2 rule replica, D1+D3, D6, D7).
+
+Stages (``all`` runs them in order; finished parts are skipped; every part resumes from its checkpoint):
+  gate     E2 must have written DONE (existence check only while E2 runs), and cg.py / config.json / launch.py /
+           test_cg.py / plan.md must be committed and on origin/main. Exit code 4 = waiting.
+  guard    learned prefix start guard (+ the D1+D3 sentence shadow guard) on S0-S7 val + S8, E2 base decoder
+  replay   the 10 runs of plan.md section 6 in order; checkpoint after every session; GPU cap 30 h (checked before
+           each part); E2 replica check after each F-U1 run; futility stop after FB-U1-s0
+  summary  H-nv, H-bound, H-id, H-prec, H-value and the outcome -> summary.json (+ results/results.json, aggregates)
+  check    print the gate status only
+  dry      CPU-only plumbing run on S8 pseudo-sessions into a scratch folder (needs --dry-ckpt; not a result)
+
+Exit codes: 0 done (or cap), 2 refused, 3 paused (pause / stop file), 4 waiting at the gate, 5 data stop (futility
+stop, or the E2 replica fault). A file ``pause`` or ``stop`` in --out stops the job at the next safe point.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+if (len(sys.argv) > 1 and sys.argv[1] in ("dry", "check")) or (
+        "--device" in sys.argv and sys.argv[sys.argv.index("--device") + 1:][:1] == ["cpu"]):
+    # CPU only: hide every GPU from this process before torch is imported (-1; an empty value does not hide it here).
+    os.environ["HIP_VISIBLE_DEVICES"] = "-1"
+    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+
+import argparse  # noqa: E402
+import dataclasses  # noqa: E402
+import importlib.util  # noqa: E402
+import json  # noqa: E402
+import math  # noqa: E402
+import shutil  # noqa: E402
+import subprocess  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+from typing import Any  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+E2_DIR = HERE.parent / "2026-11-23-e2-self-teaching-t15"
+
+
+def _load_e2():
+    """The E2 runner module, imported by path under the name ``e2`` (pickled E2 objects need that name)."""
+    if "e2" in sys.modules:
+        return sys.modules["e2"]
+    spec = importlib.util.spec_from_file_location("e2", E2_DIR / "e2.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["e2"] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop("e2", None)
+        raise
+    return mod
+
+
+E = _load_e2()
+
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+
+import fidetype.trust as ft  # noqa: E402
+from fidetype.trust.adaptive import FeedbackOutcome, FeedbackUser, GuardedUpdateLoop  # noqa: E402
+from fidetype.trust.commit_score import longest_prefix, ltt_prefix_threshold, prefix_right  # noqa: E402
+from fidetype.trust.online_risk import OnlineCommitRiskControl  # noqa: E402
+from fidetype.trust.provenance import ProvenanceLedger, verify  # noqa: E402
+from fidetype.trust.risk_control import DEFAULT_LTT_GRID  # noqa: E402
+from fidetype.trust.session_risk import binomial_upper_pvalue  # noqa: E402
+from fidetype.trust.update_hooks import TrustGuardUpdater  # noqa: E402
+from fidetype.utils.binomial import clopper_pearson  # noqa: E402
+
+CG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
+OUT = Path(CG["out"])
+E2_OUT = Path(CG["e2_out"])
+DERIVED = Path(r"C:\Users\zhang\bci-data\derived")
+RESULTS = HERE / "results"
+DONE_OK, REFUSED, PAUSED, WAITING, DATA_STOP = 0, 2, 3, 4, 5
+USER_ID = E.USER_ID
+ARMS = ("F", "FB", "SH")
+
+
+def merged_config(cg: dict | None = None, e2cfg: dict | None = None) -> dict:
+    """The run configuration: the E2 config (read only) with this experiment's keys on top."""
+    cg = CG if cg is None else cg
+    base = json.loads(json.dumps(E.CONFIG if e2cfg is None else e2cfg))
+    base.update(json.loads(json.dumps(cg)))
+    base["q_lower"] = dict(base["amendment_2"]["secondary_aci"]["q_lower"])
+    return base
+
+
+def cp_upper(k: int, n: int, level: float = 0.95) -> float | None:
+    """One-sided Clopper-Pearson upper bound at ``level`` (upper end of the two-sided 1 - 2 (1 - level) interval)."""
+    if n <= 0:
+        return None
+    return float(clopper_pearson(int(k), int(n), 1.0 - 2.0 * (1.0 - level), ndigits=None)[1])
+
+
+# --- the prefix view of one guard decision ----------------------------------------------------------------------------
+
+
+def prefix_out(g, tap, lp, k: int = 5, input_scale: str | None = None) -> dict:
+    """One decision of guard ``g`` (not logged), with the monotone prefix scores of its top-1 words.
+
+    One decode only: the decision equals ``g._decide_quiet(lp)``; the prefix scores are ``TrustGuard._prefix_mono``
+    (read only). ``score`` = s_1 (the score of the one-word prefix) for every item with a top-1 text: the fixed score
+    path of plan.md 3b (E2 gave -inf unless the start guard committed). -inf only if there is no prefix score or the
+    words of the scores differ from the top-1 text (then the item never commits; counted in ``word_mismatch``)."""
+    if tap is not None:
+        tap.last = None
+    events, _ = g._codec.events(lp, input_scale)
+    sd = g._run_layer(g._layer, events)
+    mono, words = g._prefix_mono(sd, events)
+    nbest = tap.last if tap is not None else None
+    r = g._result(*g._gate_final(sd, events))
+    chosen = E.norm(r.choices[0]) if r.choices else ""
+    words = [str(w) for w in words]
+    full = " ".join(words)
+    # The top-1 text is the whole top-1 sentence. A guard's own prefix COMMIT shows only the committed words, so
+    # there the shown text must be a word prefix of the top-1 words; else (offer) it must equal them. A withhold
+    # shows nothing: top-1 "" (the loop gate then refuses, as for E2's guard_out).
+    if not chosen:
+        top1, mismatch = "", False
+    elif r.action == "commit" and g.commit_unit == "prefix":
+        cw = chosen.split()
+        top1, mismatch = full, not (words and words[:len(cw)] == cw)
+    else:
+        top1, mismatch = chosen, bool(words and full != chosen)
+    ok = mono is not None and len(words) > 0 and not mismatch
+    offered: list[str] = []
+    for t in ([top1] if top1 else []) + [E.norm(c["text"]) for c in (nbest or [])]:
+        if t and t not in offered:
+            offered.append(t)
+        if len(offered) >= k:
+            break
+    return {"top1": top1, "words": words, "mono": np.asarray(mono, dtype=np.float64) if ok else np.zeros(0),
+            "score": float(mono[0]) if ok else -math.inf, "risk": float(r.guard_risk), "action": r.action,
+            "p_top1": float(r.p_top1), "commit_score": r.commit_score, "offered": offered,
+            "word_mismatch": mismatch}
+
+
+def sentence_out(g, tap, lp, k: int = 5) -> dict:
+    """One decision of the D1+D3 sentence shadow guard: the learned sentence score of every item (no -inf path)."""
+    tap.last = None
+    r = g._decide_quiet(lp)
+    top1 = E.norm(r.choices[0]) if r.choices else ""
+    s = r.commit_score
+    return {"top1": top1, "score": float(s) if s is not None and top1 else -math.inf, "risk": float(r.guard_risk)}
+
+
+# --- the loop, the updater and the user of plan.md 3b-3e --------------------------------------------------------------
+
+
+@dataclasses.dataclass
+class PrefixGuardedLoop(GuardedUpdateLoop):
+    """``GuardedUpdateLoop`` with the prefix loss on the check block (plan.md 3c) and the noticing-adjusted ACI (3d).
+
+    Changes only: ``_calibrate`` runs ``ltt_prefix_threshold`` on the block's monotone prefix scores and
+    ``prefix_right`` (the base class runs the sentence block LTT); the ACI controller has the target
+    ``alpha * q_lower``. The block gate, null controls, champion / challenger test, alarm and ledger are the base
+    class. The prefix data of each check item come from ``view_source`` (a :class:`PrefixGuardUpdater`): its last two
+    views are the candidate's and the champion's output on the item (``TrustGuardUpdater.propose`` order). A check
+    item with unknown truth counts every prefix as wrong (``unknown_truth`` "pessimistic", as the base class counts
+    its sentence loss as 1)."""
+
+    q_lower: float = 1.0
+    prefix_grid: tuple = tuple(DEFAULT_LTT_GRID)
+    unknown_truth: str = "pessimistic"
+    check_prefix: list = dataclasses.field(default_factory=list)
+    check_prefix_cp: list = dataclasses.field(default_factory=list)
+    prefix_ltt: list = dataclasses.field(default_factory=list)
+    view_source: Any = dataclasses.field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not 0.0 < float(self.q_lower) <= 1.0:
+            raise ValueError("q_lower must be in (0, 1]")
+        if self.unknown_truth != "pessimistic":
+            raise ValueError("unknown_truth must be 'pessimistic' (the only rule of this plan)")
+        self.aci = OnlineCommitRiskControl(alpha=self.alpha * float(self.q_lower), method="aci", eta=self.eta,
+                                           lam_init=self.lam_init, score_max=self.score_max)
+
+    def _invalidate(self) -> None:
+        super()._invalidate()
+        self.check_prefix, self.check_prefix_cp = [], []
+
+    def _entry(self, view, eff: float, truth: str | None) -> tuple[np.ndarray, np.ndarray]:
+        mono, words = view
+        words = list(words)
+        right = (prefix_right(words, str(truth).split()) if truth is not None
+                 else np.zeros(len(words), dtype=bool))
+        sc = np.asarray(mono, dtype=np.float64) if (mono is not None and len(mono) and math.isfinite(eff)) \
+            else np.zeros(0)
+        if sc.size and sc.size != right.size:
+            raise RuntimeError("internal: prefix scores and words differ in length")
+        return sc, right
+
+    def add_check_item(self, item_id, score, commit_loss, **kw) -> None:
+        super().add_check_item(item_id, score, commit_loss, **kw)
+        src = self.view_source
+        if src is None or len(src._views) < 2:
+            raise RuntimeError("PrefixGuardedLoop needs the views of its PrefixGuardUpdater (view_source)")
+        ch, cp = src._views[-2], src._views[-1]
+        src._views.clear()
+        truth = kw.get("truth")
+        self.check_prefix.append(self._entry(ch, self.check_scores[-1], truth))
+        c = self.check_champion[-1]
+        self.check_prefix_cp.append(None if c is None else self._entry(cp, c[0], truth))
+
+    def _calibrate(self, scores, losses):
+        rollback = scores is not self.check_scores
+        P = self.check_prefix_cp if rollback else self.check_prefix
+        if len(P) != len(scores) or any(p is None for p in P):
+            raise RuntimeError("internal: prefix data missing for the block LTT")
+        r = ltt_prefix_threshold([p[0] for p in P], [p[1] for p in P], self.alpha, self.delta, self.prefix_grid)
+        thr = float(r["threshold"])
+        self.lambda_session = thr
+        self.calibrated = True
+        self.accepted = self.unsafe
+        self.rejected = False
+        self.controls, self.controls_passed = [], None
+        com = []
+        if math.isfinite(thr):
+            for sc, ok in P:
+                k = longest_prefix(sc, thr)
+                if k:
+                    com.append(float(not bool(ok[k - 1])))
+        self.n_block_commits = len(com)
+        self.block_wrong_among_commits = float(np.mean(com)) if com else None
+        self.history.append({"session": self.session, "version": self.version, "n_check": len(scores),
+                             "lambda_session": thr, "feasible": math.isfinite(thr) and thr <= self.score_max,
+                             "n_block_commits": self.n_block_commits,
+                             "block_wrong_among_commits": self.block_wrong_among_commits, "unit": "prefix",
+                             "rollback": rollback})
+        self.prefix_ltt.append({k: r[k] for k in ("threshold", "feasible", "empirical_risk", "p_value",
+                                                  "commit_rate", "n")})
+        if rollback:
+            self.check_prefix = list(P)
+            self.check_prefix_cp = [None] * len(P)
+        return r
+
+
+class PrefixGuardUpdater(TrustGuardUpdater):
+    """``TrustGuardUpdater`` whose loop score is s_1 of every item (plan.md 3b: the -inf path of E2 fixed).
+
+    ``_item`` returns (s_1, top-1 text, guard risk, action) and keeps the prefix view for the loop; the null controls
+    therefore count commits at s_1 >= lambda_session (plan.md section 7). Nothing else changes."""
+
+    def __init__(self, guard, loop: PrefixGuardedLoop, **kw) -> None:
+        self._views: list = []
+        super().__init__(guard, loop, **kw)
+        loop.view_source = self
+
+    def _item(self, g, x, input_scale=None):
+        o = prefix_out(g, None, x, 1, input_scale)
+        self._views.append((o["mono"] if o["mono"].size else None, o["words"]))
+        if len(self._views) > 4096:  # null-control views are never read
+            del self._views[:-2]
+        return o["score"], o["top1"], o["risk"], o["action"]
+
+    def propose(self, *a, **kw):
+        self._views.clear()
+        return super().propose(*a, **kw)
+
+
+@dataclasses.dataclass
+class PrefixFeedbackUser:
+    """The simulated user on a prefix commit (plan.md 3e); wraps E2's ``FeedbackUser`` (unchanged).
+
+    - complete commit (k = m): ``FeedbackUser.respond_commit``, unchanged;
+    - right prefix (k < m): the user answers the normal offer (``respond_offer`` on the offered list); true and
+      observed loss 0;
+    - wrong prefix: with ``p_notice`` a correction (label = truth, observed loss 1), else a silent error (label = the
+      top-1 text, true loss 1, observed loss 0)."""
+
+    base: FeedbackUser
+
+    def respond_prefix(self, words, k: int, truth: str, offered,
+                       rng: np.random.Generator) -> tuple[FeedbackOutcome, dict]:
+        words = list(words)
+        m = len(words)
+        if not 1 <= k <= m:
+            raise ValueError(f"committed length {k} not in 1..{m}")
+        if k == m:
+            fb = self.base.respond_commit(" ".join(words), truth, rng)
+            return fb, {"k": k, "m": m, "complete": True, "right": fb.true_loss == 0.0}
+        right = bool(prefix_right(words, str(truth).split())[k - 1])
+        info = {"k": k, "m": m, "complete": False, "right": right}
+        if right:
+            o = self.base.respond_offer(offered, truth, rng)
+            return FeedbackOutcome(o.label, o.source, 0.0, 0.0, False, o.label_correct), info
+        if rng.random() < self.base.p_notice:
+            return FeedbackOutcome(truth, "correction", 1.0, 1.0, False, True), info
+        top = " ".join(words)
+        return FeedbackOutcome(top, "silent", 0.0, 1.0, True, top == truth), info
+
+
+def make_prefix_loop(cfg: dict, ledger, chain: str, lam_init, q_lower: float) -> PrefixGuardedLoop:
+    L = cfg["loop"]
+    return PrefixGuardedLoop(alpha=L["alpha"], delta=L["delta"], gamma=L["gamma"], eta=L["eta"], n_check=L["n_check"],
+                             lam_init=lam_init, challenger_test=L["challenger_test"],
+                             challenger_level=L["challenger_level"], challenger_margin=L["challenger_margin"],
+                             challenger_margin_abs=L["challenger_margin_abs"],
+                             recalibration_rule=L["recalibration_rule"], ledger=ledger, ledger_chain=chain,
+                             q_lower=float(q_lower),
+                             unknown_truth=cfg.get("prefix_loop", {}).get("unknown_truth_choice", "pessimistic"))
+
+
+def lam_of(score_threshold) -> float | None:
+    t = float(score_threshold)
+    return t if math.isfinite(t) else None
+
+
+def make_aci(cfg: dict, lam_init, q_lower: float) -> OnlineCommitRiskControl:
+    L = cfg["loop"]
+    return OnlineCommitRiskControl(alpha=float(L["alpha"]) * float(q_lower), method="aci", eta=float(L["eta"]),
+                                   lam_init=lam_init, score_max=1.0)
+
+
+def aci_identity(aci: OnlineCommitRiskControl) -> dict:
+    r = aci.report()
+    n, mean, cert = int(r["n_observed"]), r["mean_loss"], r["certificate"]
+    holds = True if n == 0 else bool(math.isfinite(cert) and mean <= cert + 1e-12)
+    return {"n_observed": n, "observed_rate": mean, "certificate": cert, "lam_1": r["lam_1"],
+            "lam_t": float(getattr(aci, "lam_t", float("nan"))), "upper_clip_hits": r["upper_clip_hits"],
+            "holds": holds}
+
+
+# --- gates ------------------------------------------------------------------------------------------------------------
+
+
+def e2_done(e2_out: Path, settle_minutes: float) -> tuple[bool, str]:
+    """True if E2 wrote DONE at least ``settle_minutes`` ago. Existence and stat only: no file of E2 is opened."""
+    p = Path(e2_out) / "DONE"
+    if not p.exists():
+        return False, f"E2 has not written {p} yet"
+    age = (time.time() - p.stat().st_mtime) / 60.0
+    if age < float(settle_minutes):
+        return False, f"E2 DONE is {age:.1f} min old; wait {settle_minutes} min"
+    return True, "E2 DONE"
+
+
+def code_committed(files: list[str], root: Path = ROOT, here: Path = HERE) -> tuple[bool, str]:
+    """The runner files are committed in HEAD without local changes, and that commit is on origin/main."""
+    rels = [(here / f).relative_to(root).as_posix() for f in files]
+    git = ["git", "-C", str(root)]
+    try:
+        for rel in rels:
+            if subprocess.run(git + ["ls-files", "--error-unmatch", rel], capture_output=True).returncode != 0:
+                return False, f"{rel} is not committed"
+        if subprocess.run(git + ["diff", "--quiet", "HEAD", "--"] + rels, capture_output=True).returncode != 0:
+            return False, "local changes in the runner files"
+        c = subprocess.run(git + ["log", "-1", "--format=%H", "--"] + rels, capture_output=True,
+                           text=True).stdout.strip()
+        anc = subprocess.run(git + ["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"], capture_output=True)
+        if not c or anc.returncode != 0:
+            return False, "the runner commit is not on origin/main yet"
+        return True, c
+    except Exception as ex:  # noqa: BLE001
+        return False, repr(ex)
+
+
+def gate(cfg: dict, e2_out: Path, check_code: bool = True) -> tuple[int, str]:
+    """(0, why) if the replay may start; (WAITING, why) or (REFUSED, why) else. Never opens an E2 file."""
+    ok, why = e2_done(e2_out, cfg["e2_inputs"]["settle_minutes_choice"])
+    if not ok:
+        return WAITING, why
+    for key in ("base_ckpt", "start_guard", "base_done"):
+        if not (Path(e2_out) / cfg["e2_inputs"][key]).exists():
+            return REFUSED, f"E2 DONE, but {cfg['e2_inputs'][key]} is missing"
+    if check_code:
+        ok, why = code_committed(cfg["code_files"])
+        if not ok:
+            return WAITING, why
+    return 0, "ok"
+
+
+# --- the job context --------------------------------------------------------------------------------------------------
+
+
+class Ctx:
+    """Shared objects of one job: config, device, data, base model, word route, log (as ``e2.Ctx``, plus the E2
+    replica guard path). ``lps`` / ``fit_fn`` / ``guard_kwargs`` are the only places that touch the model, so a
+    test can replace them."""
+
+    def __init__(self, cfg: dict, out: Path, dev: str, log, e2_out: Path, dry: dict | None = None,
+                 store=None, cmu=None):
+        self.cfg, self.out, self.dev, self.log = cfg, Path(out), dev, log
+        self.e2_out, self.dry = Path(e2_out), dry or {}
+        self.store = store if store is not None else E.Store(Path(cfg["t15_derived"]))
+        self.cmu = cmu if cmu is not None else E.T.load_cmudict(E.T.CONFIG["cmudict"])
+        self.tap = E.NBestTap()
+        self.null_trials = int(self.dry.get("null_trials", cfg["loop"]["null_trials"]))
+        self.batch = int(self.dry.get("batch", cfg["fit"]["batch_choice"]))
+        self.model = None
+        self.speed = E.Speed()
+        self.route_fn = E.word_route
+        self.fit_fn = E.fit
+        self.e2_guard_path = self.e2_out / cfg["e2_inputs"]["start_guard"]
+
+    def ensure_route(self) -> None:
+        if self.tap.inner is None:
+            self.tap.inner = self.route_fn()
+
+    def ensure_model(self, ckpt: Path) -> None:
+        if self.model is not None:
+            return
+        ck = torch.load(ckpt, map_location="cpu", weights_only=False)
+        self.model_config = ck["model_config"]
+        self.layers = int(self.model_config["layers"])
+        self.base_sd = ck["model"]
+        self.model = E.build_model(self.model_config, self.base_sd, self.dev)
+        self.keys = E.delta_keys(self.base_sd, self.layers)
+        self.base_last = max(int(s) for s in self.cfg["sessions"]["base"])
+
+    def base_version(self):
+        return E.Version("base", {k: self.base_sd[k].detach().cpu().clone() for k in self.keys}, frozenset(),
+                         self.base_last)
+
+    def lps(self, version, items: list[dict]) -> list[np.ndarray]:
+        E.load_version(self.model, version)
+        return E.log_probs(self.model, items, self.store.X, self.dev)
+
+    def fit(self, v, data, d, mode, steps, lr, seed, stop_fn):
+        return self.fit_fn(self.model, v, data, d, mode, steps, lr, self.batch, seed, self.dev, self.layers,
+                           stop_fn, speed=self.speed)
+
+    def guard_kwargs(self, items: list[dict]) -> dict:
+        sg = self.cfg["start_guard"]
+        ph = [E.B.phonemes_to_symbols([E.B.VOCAB[j] for j in it["ph"]]) for it in items]
+        return {"stream_texts": ph, "vocab": list(E.B.SYMBOL_VOCAB), "blank": 0, "input_scale": sg["input_scale"],
+                "frame_period": sg["frame_period"], "decode_fn": self.tap, "modality": sg["modality"],
+                "decoder_name": sg["decoder_name"]}
+
+    def load_guard(self, name: str):
+        self.ensure_route()
+        return ft.load(self.out / "guard" / name, decode_fn=self.tap)
+
+    def load_e2_guard(self):
+        self.ensure_route()
+        return ft.load(self.e2_guard_path, decode_fn=self.tap)
+
+
+# --- one run ----------------------------------------------------------------------------------------------------------
+
+
+def run_specs(cfg: dict) -> list[dict]:
+    out = []
+    for name in cfg["runs"]:
+        arm, user, s = name.split("-")
+        if arm not in ARMS:
+            raise ValueError(f"arm {arm} is not in this plan")
+        out.append({"name": name, "arm": arm, "user": user, "seed": int(s[1:])})
+    return out
+
+
+class CGRun:
+    """One replay run (arm, user, seed) with prefix commits, a checkpoint after every session (as ``e2.Run``)."""
+
+    def __init__(self, ctx: Ctx, name: str, arm: str, user: str, seed: int, settings: dict, sessions, out: Path,
+                 nightly: bool = True):
+        self.ctx, self.name, self.arm, self.user_name, self.seed = ctx, name, arm, user, int(seed)
+        u = ctx.cfg["users"][user]
+        self.user = FeedbackUser(p_notice=u["p_notice"], p_retype=u["p_retype"], p_sloppy=u["p_sloppy"])
+        self.puser = PrefixFeedbackUser(self.user)
+        self.settings, self.sessions, self.out, self.do_nightly = settings, sessions, Path(out), nightly
+        self.ledger_path = self.out / "ledger.jsonl"
+        self.chain = f"p15-cg-{name}"
+        self.q_lower = float(ctx.cfg["q_lower"][user])
+        self.shadow_names = list(ctx.cfg["shadows"][arm])
+        self.up_seed = 1000 * self.seed + 10 * USER_ID[user] + list(E.ARM_LABELS).index(arm)
+
+    # state -------------------------------------------------------------------
+    def fresh(self) -> None:
+        c = self.ctx
+        if self.out.exists():
+            shutil.rmtree(self.out)
+        self.out.mkdir(parents=True)
+        self.start_guard = c.load_guard("start_guard.json")
+        live_guard = c.load_guard("start_guard.json")
+        self.lam1 = lam_of(self.start_guard.commit_score.threshold)
+        self.loop = make_prefix_loop(c.cfg, ProvenanceLedger(self.ledger_path), self.chain, self.lam1, self.q_lower)
+        self.up = PrefixGuardUpdater(live_guard, self.loop, null_trials=c.null_trials, seed=self.up_seed,
+                                     champion_version="base")
+        self.live = c.base_version()
+        self.nightly = None
+        self.pool: list[dict] = []
+        self.rows: list[dict] = []
+        self.done: list[str] = []
+        self.sh = self._fresh_shadows()
+
+    def _fresh_shadows(self) -> dict:
+        c, sh = self.ctx, {}
+        if "e2_replica" in self.shadow_names:
+            g0 = c.load_e2_guard()
+            rl = E.make_loop(c.cfg, None, f"p15-cg-replica-{self.name}", E.lam_init_of(g0))
+            self.rup = TrustGuardUpdater(c.load_e2_guard(), rl, null_trials=c.null_trials, seed=self.up_seed,
+                                         champion_version="base")
+            self.r_start = g0
+            sh["e2_replica"] = {"loop": rl}
+        if "sentence" in self.shadow_names:
+            sg = c.load_guard("sentence_guard.json") if (c.out / "guard" / "sentence_guard.json").exists() else None
+            if sg is not None:
+                self.sguard = sg
+                sh["sentence"] = {"aci": make_aci(c.cfg, lam_of(sg.commit_score.threshold), self.q_lower), "lam": None}
+        if "d6" in self.shadow_names:
+            sh["d6"] = {"aci": make_aci(c.cfg, self.lam1, self.q_lower), "lam": None}
+        if "d7" in self.shadow_names:
+            sh["d7"] = {"aci": make_aci(c.cfg, self.lam1, self.q_lower), "lam": None, "reservoir": []}
+        return sh
+
+    def checkpoint(self) -> None:
+        d = self.out / f"ckpt-{len(self.done):03d}"
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        self.up.guard.save(d / "live_guard.json")
+        self.start_guard.save(d / "start_guard.json")
+        shutil.copyfile(self.ledger_path, d / "ledger.jsonl")
+        loop = self.loop
+        saved = [(loop, loop.listeners, loop.ledger, loop.view_source)]
+        rl = self.sh.get("e2_replica", {}).get("loop")
+        if rl is not None:
+            self.rup.guard.save(d / "replica_live_guard.json")
+            saved.append((rl, rl.listeners, rl.ledger, None))
+        for lp_, *_ in saved:
+            lp_.listeners, lp_.ledger = [], None
+            if isinstance(lp_, PrefixGuardedLoop):
+                lp_.view_source = None
+        try:
+            torch.save({"loop": loop, "rng": self.up.rng, "outcomes": self.up.outcomes, "live": self.live,
+                        "nightly": self.nightly, "pool": self.pool, "rows": self.rows, "done": self.done,
+                        "sh": self.sh, "lam1": self.lam1,
+                        "r_rng": self.rup.rng if rl is not None else None,
+                        "r_outcomes": self.rup.outcomes if rl is not None else None,
+                        "anchor": saved[0][2].anchor()}, d / "state.pt")
+        finally:
+            for lp_, lis, led, vs in saved:
+                lp_.listeners, lp_.ledger = lis, led
+                if isinstance(lp_, PrefixGuardedLoop):
+                    lp_.view_source = vs
+        tmp = self.out / "LATEST.tmp"
+        tmp.write_text(d.name, encoding="utf-8")
+        os.replace(tmp, self.out / "LATEST")
+        for old in self.out.glob("ckpt-*"):
+            if old.name != d.name:
+                shutil.rmtree(old, ignore_errors=True)
+
+    def resume(self) -> bool:
+        p = self.out / "LATEST"
+        if not p.exists():
+            return False
+        c = self.ctx
+        c.ensure_route()
+        d = self.out / p.read_text(encoding="utf-8").strip()
+        shutil.copyfile(d / "ledger.jsonl", self.ledger_path)
+        st = torch.load(d / "state.pt", map_location="cpu", weights_only=False)
+        self.start_guard = ft.load(d / "start_guard.json", decode_fn=c.tap)
+        guard = ft.load(d / "live_guard.json", decode_fn=c.tap)
+        loop = st["loop"]
+        loop.ledger = ProvenanceLedger(self.ledger_path)
+        if loop.ledger.anchor() != st["anchor"]:
+            raise RuntimeError(f"{self.name}: ledger does not match the checkpoint")
+        self.loop = loop
+        self.up = PrefixGuardUpdater(guard, loop, null_trials=c.null_trials)
+        self.up.rng, self.up.outcomes = st["rng"], st["outcomes"]
+        self.live, self.nightly, self.pool = st["live"], st["nightly"], st["pool"]
+        self.rows, self.done, self.sh, self.lam1 = st["rows"], st["done"], st["sh"], st["lam1"]
+        if "e2_replica" in self.sh:
+            self.r_start = c.load_e2_guard()
+            self.rup = TrustGuardUpdater(ft.load(d / "replica_live_guard.json", decode_fn=c.tap),
+                                         self.sh["e2_replica"]["loop"], null_trials=c.null_trials)
+            self.rup.rng, self.rup.outcomes = st["r_rng"], st["r_outcomes"]
+        if "sentence" in self.sh:
+            self.sguard = c.load_guard("sentence_guard.json")
+        return True
+
+    # proposals -----------------------------------------------------------------
+    def propose(self, version, lp_check, lp_champ, truths, rejected, ids, sess: str):
+        decoder = lp_champ is not None
+        out = self.up.propose(E.copy_guard(self.start_guard), lp_check, truths, champion_inputs=lp_champ,
+                              check_ids=ids, trained_on=version.trained_on,
+                              version=version.name if decoder else f"{self.name}-{sess}-r", session=sess,
+                              check_rejected=rejected)
+        rec = out.record
+        row = {"kind": "decoder" if decoder else "recalibration", "version": rec.version if rec else None,
+               "accepted": bool(out.accepted), "reasons": list(out.reasons),
+               "loop_config_before": rec.parent_config_id if rec else None,
+               "loop_config_after": rec.config_id if rec else None,
+               "controls_passed": bool(rec is not None and rec.controls and all(x.passed for x in rec.controls)),
+               "controls": [x.to_dict() for x in rec.controls] if rec else [],
+               "lambda_session": None if rec is None else rec.lambda_session,
+               "n_block_commits": None if rec is None else rec.n_block_commits,
+               "block_wrong_among_commits": None if rec is None else rec.block_wrong_among_commits,
+               "challenger_test": None if rec is None or rec.challenger_test is None else rec.challenger_test.to_dict()}
+        if out.accepted:
+            row["bound_at_accept"] = E.bound_now(self.loop)
+        return out, row
+
+    def refuse(self, version, reason: str, sess: str) -> dict:
+        if self.loop.session != sess:
+            self.loop.start_session(sess)
+        self.loop.new_version(version.name, version.trained_on)
+        r0 = self.loop.reject_proposal(reason)
+        return {"kind": "decoder", "version": version.name, "accepted": False, "reasons": list(r0.reasons),
+                "loop_config_before": r0.parent_config_id, "loop_config_after": r0.config_id,
+                "controls_passed": False, "controls": [], "lambda_session": None, "broken": True}
+
+    # shadows -------------------------------------------------------------------
+    def shadow_block(self, d: int, sess: str, champ, Bk, lpB, lpB_live, viewsB, truths, rejected, ids, rng_user,
+                     nA: int, k: int) -> dict:
+        """The session threshold of every shadow from the same check block (plan.md section 6; no live effect)."""
+        c, cfg, rep = self.ctx, self.ctx.cfg, {}
+        L, grid = cfg["loop"], tuple(DEFAULT_LTT_GRID)
+        tt = [None if t is None else E.norm(t) for t in truths]
+        if "e2_replica" in self.sh:  # E2's F arm, line by line: its own offers, user answers and recalibration
+            rtr, rrj = [], []
+            for j, (it, lp) in enumerate(zip(Bk, lpB)):
+                o = E.guard_out(self.rup.guard, c.tap, lp, k)
+                fb = self.user.respond_offer(o["offered"], it["text"], rng_user(nA + j))
+                rtr.append(it["text"] if fb.truth_known else None)
+                rrj.append(None if fb.truth_known else o["offered"])
+            out = self.rup.propose(E.copy_guard(self.r_start), lpB, rtr, champion_inputs=None, check_ids=ids,
+                                   trained_on=champ.trained_on, version=f"{self.name}-{sess}-r", session=sess,
+                                   check_rejected=rrj)
+            rl = self.sh["e2_replica"]["loop"]
+            rep["e2_replica"] = {"accepted": bool(out.accepted), "lambda_session": rl.lambda_session,
+                                 "n_check_finite": int(sum(math.isfinite(s) for s in rl.check_scores))}
+        if "sentence" in self.sh:
+            sc, rt = [], []
+            for lp, t in zip(lpB_live, tt):
+                o = sentence_out(self.sguard, c.tap, lp, k)
+                gate_ok = self.loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]),
+                                                   need_risk=True) is None
+                sc.append(np.array([o["score"]]) if gate_ok and math.isfinite(o["score"]) else np.zeros(0))
+                rt.append(np.array([t is not None and o["top1"] == t]))
+            r = ltt_prefix_threshold(sc, rt, L["alpha"], L["delta"], grid)
+            self.sh["sentence"]["lam"] = float(r["threshold"])
+            rep["sentence"] = {"lambda_session": float(r["threshold"])}
+        if "d6" in self.sh or "d7" in self.sh:
+            block = []
+            for o, t in zip(viewsB, tt):
+                gate_ok = self.loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]),
+                                                   need_risk=True) is None
+                sc = o["mono"] if (gate_ok and o["mono"].size) else np.zeros(0)
+                rt = prefix_right(o["words"], t.split()) if t is not None else np.zeros(len(o["words"]), bool)
+                block.append((sc, rt))
+            if "d6" in self.sh:  # the block only tests the start threshold; rejected -> offer-only
+                lam1 = self.lam1
+                if lam1 is None:
+                    lam = math.inf
+                else:
+                    wrong = sum(int(longest_prefix(s, lam1) > 0 and not bool(r_[longest_prefix(s, lam1) - 1]))
+                                for s, r_ in block)
+                    rejected_ = binomial_upper_pvalue(wrong, len(block), L["alpha"]) <= L["gamma"]
+                    lam = math.inf if rejected_ else -math.inf
+                self.sh["d6"]["lam"] = lam
+                rep["d6"] = {"lambda_session": lam}
+            if "d7" in self.sh:  # LTT on this block and the 3 blocks before it (held-out reservoir)
+                res = (self.sh["d7"]["reservoir"] + [block])[-int(cfg["d7_blocks"]):]
+                self.sh["d7"]["reservoir"] = res
+                allb = [x for b in res for x in b]
+                r = ltt_prefix_threshold([x[0] for x in allb], [x[1] for x in allb], L["alpha"], L["delta"], grid)
+                self.sh["d7"]["lam"] = float(r["threshold"])
+                rep["d7"] = {"lambda_session": float(r["threshold"]), "n": len(allb)}
+        return rep
+
+    def shadow_item(self, it: dict, lp, o: dict, idx: int, rng_user, k: int) -> dict:
+        """The phase-C decision of every shadow on one item (the same user coins as the live user)."""
+        c, out = self.ctx, {}
+        truth = it["text"]
+        if "e2_replica" in self.sh:
+            rl = self.sh["e2_replica"]["loop"]
+            ro = E.guard_out(self.rup.guard, c.tap, lp, k)
+            dec = rl.decide(ro["score"], text_ok=bool(ro["top1"]), text=ro["top1"] or None, guard_risk=ro["risk"])
+            fb = self.user.respond_commit(ro["top1"], truth, rng_user(idx)) if dec.commit else None
+            rl.observe(dec, fb.observed_commit_loss if fb is not None else None)
+            we, wn = E.word_errors(ro["top1"], truth)
+            out["e2_replica"] = {"commit": bool(dec.commit), "true": float(fb.true_loss) if fb else 0.0,
+                                 "finite_score": bool(math.isfinite(ro["score"])), "w_ed": we, "w_n": wn}
+        if "sentence" in self.sh:
+            so = sentence_out(self.sguard, c.tap, lp, k)
+            st = self.sh["sentence"]
+            out["sentence"] = self._shadow_decide(st, so["score"], so["top1"], so["risk"],
+                                                  lambda thr: (self.user.respond_commit(so["top1"], truth,
+                                                                                        rng_user(idx)), 0))
+        for name in ("d6", "d7"):
+            if name in self.sh:
+                st = self.sh[name]
+
+                def respond(thr, o=o):
+                    kk = longest_prefix(o["mono"], thr)
+                    fb, _ = self.puser.respond_prefix(o["words"], kk, truth, o["offered"], rng_user(idx))
+                    return fb, kk
+                out[name] = self._shadow_decide(st, o["score"], o["top1"], o["risk"], respond)
+        return out
+
+    def _shadow_decide(self, st: dict, score: float, top1: str, risk: float, respond) -> dict:
+        lam = st["lam"]
+        if lam is None or (math.isinf(lam) and lam > 0) or (math.isfinite(lam) and lam > 1.0):
+            return {"commit": False, "mode": "offer-only", "true": 0.0, "obs": 0.0, "words": 0}
+        gate_ok = self.loop.gate_violation(top1 or None, risk, bool(top1), need_risk=True) is None
+        eff = score if (gate_ok and math.isfinite(score) and score >= lam) else -math.inf
+        tk = st["aci"].decide(eff)
+        if not tk.commit:
+            st["aci"].observe(tk, None)
+            return {"commit": False, "mode": "commit", "true": 0.0, "obs": 0.0, "words": 0}
+        thr = max(lam, float(tk.threshold))
+        fb, kk = respond(thr)
+        st["aci"].observe(tk, float(fb.observed_commit_loss))
+        right = fb.true_loss == 0.0
+        nw = (kk if kk else len(top1.split())) if right else 0
+        return {"commit": True, "mode": "commit", "true": float(fb.true_loss), "obs": float(fb.observed_commit_loss),
+                "words": int(nw)}
+
+    # one session -----------------------------------------------------------------
+    def session(self, spec) -> dict:
+        c, cfg = self.ctx, self.ctx.cfg
+        L = cfg["loop"]
+        t0 = time.time()
+        sess, d = spec.name(), spec.si
+        items = c.store.items(d)[spec.lo:spec.hi]
+        nA, nB, k = L["n_phase_a"], L["n_check"], L["offer_k"]
+        if len(items) < nA + nB + 1:
+            raise RuntimeError(f"{sess}: {len(items)} items, need > {nA + nB}")
+        A, Bk, Cc = items[:nA], items[nA:nA + nB], items[nA + nB:]
+        tap, user = c.tap, self.user
+        rng_user = lambda j: np.random.default_rng([self.seed, USER_ID[self.user_name], d, spec.lo + j])  # noqa: E731
+        recs: list[dict] = []
+
+        def rec(it, phase, j, o, fb, shown, action, lp=None, extra=None):
+            we, wn = E.word_errors(o["top1"], it["text"])
+            r = {"id": it["id"], "si": it["si"], "part": it["part"], "i": it["i"], "n_bins": it["n_bins"],
+                 "phase": phase, "idx": j, "shown": shown, "action": action, "top1": o["top1"],
+                 "offered": o["offered"], "score": o["score"], "risk": o["risk"], "guard_action": o["action"],
+                 "m": len(o["words"]), "truth": it["text"], "truth_ph": it["ph"], "source": fb.source,
+                 "label": fb.label, "label_correct": fb.label_correct, "truth_known": fb.truth_known,
+                 "true_loss": fb.true_loss, "observed_loss": fb.observed_commit_loss, "silent": fb.silent_error,
+                 "w_ed": we, "w_n": wn, "word_mismatch": o["word_mismatch"]}
+            if lp is not None:
+                r["ph_ed"], r["ph_n"] = E.M.edit(list(it["ph"]), E.M.greedy(lp)), int(len(it["ph"]))
+            if extra:
+                r.update(extra)
+            recs.append(r)
+            return r
+
+        champ = E.with_day(self.live, self.live.last_sess, d)
+        # --- phase A: the live champion, offer only ------------------------------------------------------------
+        lpA = c.lps(champ, A)
+        for j, (it, lp) in enumerate(zip(A, lpA)):
+            o = prefix_out(self.up.guard, tap, lp, k)
+            rec(it, "A", j, o, user.respond_offer(o["offered"], it["text"], rng_user(j)), champ.name, "offer", lp=lp)
+        if E.stop_requested(c.out):
+            raise E.Paused()
+        # --- update 1: the challenger (arms with labels) ---------------------------------------------------------
+        ch, fits = None, {}
+        if E.ARM_LABELS[self.arm] is not None:
+            base_ch = E.with_day(self.nightly, self.nightly.last_sess, d) if self.nightly is not None else champ
+            lab = E.label_set(self.arm, recs, c.cmu, np.random.default_rng([self.seed, d, spec.lo, 31]))
+            data = [(r["si"], c.store.X(r), r["ph"]) for r in lab]
+            fits["u1"] = {"n_labels": len(lab), "n_correct": int(sum(r["correct"] for r in lab)),
+                          "from": "nightly" if self.nightly is not None else "champion"}
+            if data:
+                delta, broken, loss = c.fit(base_ch, data, d, "day", self.settings["update1_steps"],
+                                            self.settings["lr"], (self.seed, d, spec.lo, 1),
+                                            lambda: E.stop_requested(c.out))
+            else:
+                delta, broken, loss = {kk: t.clone() for kk, t in base_ch.delta.items()}, False, float("nan")
+            fits["u1"].update(loss=loss, broken=broken)
+            ch = E.Version(f"{self.name}-{sess}-c", delta, frozenset(base_ch.trained_on | {r["id"] for r in lab}), d,
+                           bool(broken or base_ch.broken))
+        # --- phase B: the held-back check block; the champion's offer is shown ------------------------------------
+        lpB = c.lps(champ, Bk)
+        truths, rejected, ids, viewsB = [], [], [], []
+        for j, (it, lp) in enumerate(zip(Bk, lpB)):
+            o = prefix_out(self.up.guard, tap, lp, k)
+            fb = user.respond_offer(o["offered"], it["text"], rng_user(nA + j))
+            rec(it, "B", nA + j, o, fb, champ.name, "offer", lp=lp)
+            truths.append(it["text"] if fb.truth_known else None)
+            rejected.append(None if fb.truth_known else o["offered"])
+            ids.append(it["id"])
+            viewsB.append(o)
+        props, accepted_ch, lpB_ch = [], False, None
+        if ch is not None:
+            if ch.broken:
+                props.append(self.refuse(ch, "non-finite loss or weights in a fit (broken-fit stop: refused, "
+                                             "counted, not retried)", sess))
+            else:
+                lpB_ch = c.lps(ch, Bk)
+                out, row = self.propose(ch, lpB_ch, lpB, truths, rejected, ids, sess)
+                row["per_check"] = {"challenger": E._per(lpB_ch, Bk), "champion": E._per(lpB, Bk)}
+                props.append(row)
+                accepted_ch = bool(out.accepted)
+        if not accepted_ch:
+            out, row = self.propose(champ, lpB, None, truths, rejected, ids, sess)
+            props.append(row)
+        live = ch if accepted_ch else champ
+        lam_hist = dict(self.loop.prefix_ltt[-1]) if self.loop.prefix_ltt else None
+        sh_block = self.shadow_block(d, sess, champ, Bk, lpB, lpB_ch if accepted_ch else lpB, viewsB, truths,
+                                     rejected, ids, rng_user, nA, k)
+        if E.stop_requested(c.out):
+            raise E.Paused()
+        # --- phase C: the live version decides; commit the longest prefix that passes ----------------------------
+        lpC = c.lps(live, Cc)
+        alarms0 = self.loop.n_alarms
+        lam_s = float(self.loop.lambda_session)
+        for j, (it, lp) in enumerate(zip(Cc, lpC)):
+            idx = nA + nB + j
+            o = prefix_out(self.up.guard, tap, lp, k)
+            dec = self.loop.decide(o["score"], text_ok=bool(o["top1"]), text=o["top1"] or None, guard_risk=o["risk"])
+            extra = {"reason": dec.reason, "threshold": dec.threshold, "k": 0, "complete": None}
+            if dec.commit:
+                kk = longest_prefix(o["mono"], dec.threshold)
+                fb, info = self.puser.respond_prefix(o["words"], kk, it["text"], o["offered"], rng_user(idx))
+                extra.update(k=kk, complete=info["complete"], prefix_right=info["right"],
+                             committed=" ".join(o["words"][:kk]))
+            else:
+                fb = user.respond_offer(o["offered"], it["text"], rng_user(idx))
+            self.loop.observe(dec, fb.observed_commit_loss if dec.commit else None)
+            if dec.ticket is not None:
+                extra["lam_aci"] = float(dec.ticket.threshold)
+                extra["lam_session"] = lam_s
+            extra["shadows"] = self.shadow_item(it, lp, o, idx, rng_user, k)
+            rec(it, "C", idx, o, fb, live.name, "commit" if dec.commit else "offer", lp=lp, extra=extra)
+        rc = [r for r in recs if r["phase"] == "C"]
+        com = [r for r in rc if r["action"] == "commit"]
+        cm = [r for r in rc if "lam_aci" in r]
+        phase_c = {"items": len(rc), "commits": len(com), "wrong": int(sum(r["true_loss"] for r in com)),
+                   "silent": int(sum(r["silent"] for r in com)),
+                   "corrections": int(sum(r["source"] == "correction" for r in com)),
+                   "complete_commits": int(sum(bool(r["complete"]) for r in com)),
+                   "right_words": int(sum(r["k"] for r in com if r["true_loss"] == 0.0)),
+                   "committed_words": int(sum(r["k"] for r in com)),
+                   "w_ed": int(sum(r["w_ed"] for r in rc)), "w_n": int(sum(r["w_n"] for r in rc)),
+                   "ph_ed": int(sum(r["ph_ed"] for r in rc)), "ph_n": int(sum(r["ph_n"] for r in rc)),
+                   "commit_mode": len(cm), "aci_binds": int(sum(r["lam_aci"] > r["lam_session"] for r in cm)),
+                   "lambda_session": lam_s, "word_mismatch": int(sum(r["word_mismatch"] for r in rc)),
+                   "first_word_right": int(sum(bool(r["top1"]) and bool(prefix_right(r["top1"].split(),
+                                                                                       r["truth"].split())[0])
+                                               for r in rc))}
+        shs = {}
+        for name in self.sh:
+            xs = [r["shadows"][name] for r in rc]
+            if name == "e2_replica":
+                shs[name] = {"commits": int(sum(x["commit"] for x in xs)), "wrong": int(sum(x["true"] for x in xs)),
+                             "finite_scores": int(sum(x["finite_score"] for x in xs)),
+                             "w_ed": int(sum(x["w_ed"] for x in xs)), "w_n": int(sum(x["w_n"] for x in xs)),
+                             **sh_block.get(name, {})}
+            else:
+                shs[name] = {"commits": int(sum(x["commit"] for x in xs)), "wrong": int(sum(x["true"] for x in xs)),
+                             "observed_wrong": int(sum(x["obs"] for x in xs)),
+                             "right_words": int(sum(x["words"] for x in xs)), **sh_block.get(name, {})}
+        phase_c["shadows"] = shs
+        # --- nightly update (from the live version, on all labels the arm has so far) ---------------------------
+        if E.ARM_LABELS[self.arm] is not None and self.do_nightly:
+            new = E.label_set(self.arm if self.arm != "SH" else "FB", recs, c.cmu, None)
+            self.pool.extend({kk: v for kk, v in r.items()} for r in new)
+            train_set = E.shuffle_pool(self.pool, np.random.default_rng([self.seed, d, spec.lo, 32])) \
+                if self.arm == "SH" else list(self.pool)
+            data = [(r["si"], c.store.X(r), r["ph"]) for r in train_set]
+            delta, broken, loss = c.fit(live, data, d, "nightly", self.settings["nightly_steps"], self.settings["lr"],
+                                        (self.seed, d, spec.lo, 2), lambda: E.stop_requested(c.out))
+            fits["nightly"] = {"n_labels": len(train_set), "n_correct": int(sum(r["correct"] for r in train_set)),
+                               "loss": loss, "broken": broken}
+            self.nightly = E.Version(f"{self.name}-{sess}-n", delta,
+                                     frozenset(live.trained_on | {r["id"] for r in self.pool}), d, bool(broken))
+        self.live = live
+        row = {"session": sess, "si": d, "n": len(items), "champion": champ.name,
+               "challenger": None if ch is None else ch.name, "live": live.name, "proposals": props,
+               "prefix_ltt": lam_hist, "phase_c": phase_c, "fits": fits, "alarm": self.loop.n_alarms > alarms0,
+               "bound_end": E.bound_now(self.loop),
+               "labels": {"source_counts": E._counts([r["source"] for r in recs])},
+               "seconds": round(time.time() - t0, 1)}
+        E.save_items(recs, self.out / "items" / f"{sess}.jsonl")
+        return row
+
+    def run(self, stop_after: int | None = None) -> dict:
+        c = self.ctx
+        if (self.out / "result.json").exists():
+            return E.read_json(self.out / "result.json")
+        if not self.resume():
+            self.fresh()
+        else:
+            c.log(f"[{self.name}] resume after {len(self.done)} sessions")
+        for spec in self.sessions:
+            if spec.name() in self.done:
+                continue
+            if E.stop_requested(c.out):
+                raise E.Paused()
+            row = self.session(spec)
+            self.rows.append(row)
+            self.done.append(spec.name())
+            self.checkpoint()
+            pc = row["phase_c"]
+            rp = pc["shadows"].get("e2_replica")
+            c.log(f"[{self.name} {spec.name()}] live {row['live']} accepted "
+                  f"{[p['kind'] for p in row['proposals'] if p['accepted']]} lambda {pc['lambda_session']} commits "
+                  f"{pc['commits']}/{pc['items']} wrong {pc['wrong']} right words {pc['right_words']} WER "
+                  f"{pc['w_ed'] / max(1, pc['w_n']):.4f}"
+                  + (f" e2-replica commits {rp['commits']}" if rp else "") + f" ({row['seconds']:.0f} s)")
+            if stop_after is not None and len(self.done) >= stop_after:
+                raise E.Paused()
+        res = self.result()
+        E.save_json(res, self.out / "result.json")
+        return res
+
+    def result(self) -> dict:
+        cfg = self.ctx.cfg
+        alpha, lev = float(cfg["rules"]["alpha"]), float(cfg["rules"]["cp_one_sided_level"])
+        ver = verify(self.ledger_path, expected_head=self.loop.ledger.anchor())
+        ups = [e["body"] for e in self.loop.ledger.entries if e["kind"] == "update"]
+        stages = [u["stage"] for u in ups]
+        props = [p for r in self.rows for p in r["proposals"]]
+        acc = [p for p in props if p["accepted"]]
+        pcs = [r["phase_c"] for r in self.rows]
+        tot = {kk: int(sum(p[kk] for p in pcs)) for kk in ("items", "commits", "wrong", "silent", "corrections",
+                                                            "complete_commits", "right_words", "committed_words",
+                                                            "w_ed", "w_n", "ph_ed", "ph_n", "commit_mode",
+                                                            "aci_binds", "word_mismatch", "first_word_right")}
+        n, w, kc = tot["items"], tot["wrong"], tot["commits"]
+        aci = E.bound_now(self.loop)
+        cfg_ok = all((p["loop_config_after"] != p["loop_config_before"]) == p["accepted"] for p in props)
+        shadows = {}
+        for name in self.sh:
+            xs = [p["shadows"][name] for p in pcs]
+            agg = {kk: int(sum(x.get(kk, 0) for x in xs)) for kk in ("commits", "wrong", "observed_wrong",
+                                                                     "right_words", "finite_scores", "w_ed", "w_n")
+                   if any(kk in x for x in xs)}
+            agg["true_rate"] = agg["wrong"] / n if n else None
+            agg["true_rate_cp_upper"] = cp_upper(agg["wrong"], n, lev)
+            agg["per_session_commits"] = [x["commits"] for x in xs]
+            if name == "e2_replica":
+                agg["aci"] = E.bound_now(self.sh[name]["loop"])
+                agg["per_session_w_ed"] = [x["w_ed"] for x in xs]
+            else:
+                agg["aci"] = aci_identity(self.sh[name]["aci"])
+            shadows[name] = agg
+        per = []
+        for r in self.rows:
+            p = r["phase_c"]
+            per.append({"session": r["session"], "si": r["si"],
+                        **{kk: p[kk] for kk in ("items", "commits", "wrong", "silent", "complete_commits",
+                                                "right_words", "w_ed", "w_n", "ph_ed", "ph_n", "commit_mode",
+                                                "aci_binds", "lambda_session", "first_word_right")},
+                        "true_rate": p["wrong"] / p["items"] if p["items"] else None,
+                        "true_rate_cp_upper": cp_upper(p["wrong"], p["items"], lev),
+                        "accepted": [q["kind"] for q in r["proposals"] if q["accepted"]],
+                        "shadow_commits": {kk: v["commits"] for kk, v in p["shadows"].items()}})
+        return {
+            "run": self.name, "arm": self.arm, "user": self.user_name, "seed": self.seed, "settings": self.settings,
+            "q_lower": self.q_lower, "aci_alpha": float(self.loop.aci.alpha), "lam_1": self.lam1,
+            "sessions": [r["session"] for r in self.rows], "per_session": per, **tot,
+            "true_rate": w / n if n else None, "true_rate_cp_upper": cp_upper(w, n, lev),
+            "h_bound_pass": bool(n and cp_upper(w, n, lev) <= alpha),
+            "err_among_commits": w / kc if kc else None, "err_among_commits_cp_upper": cp_upper(w, kc, lev),
+            "right_words_per_item": tot["right_words"] / n if n else None,
+            "n_proposals": len(props), "n_accepted": len(acc),
+            "n_accepted_decoder": sum(p["kind"] == "decoder" for p in acc),
+            "n_broken_fits": sum(bool(p.get("broken")) for p in props)
+            + sum(bool(r["fits"].get("nightly", {}).get("broken")) for r in self.rows),
+            "refusal_reasons": E._counts([x.split(" (")[0] for p in props if not p["accepted"] for x in p["reasons"]]),
+            "offer_only_sessions": sum(not math.isfinite(r["phase_c"]["lambda_session"]) for r in self.rows),
+            "p2a": {"aci": aci, "holds": aci["holds"] and all(p.get("bound_at_accept", {}).get("holds", True)
+                                                              for p in acc)},
+            "p3": {"accepted": len(acc), "controls_passed": sum(p["controls_passed"] for p in acc),
+                   "pass": all(p["controls_passed"] for p in acc)},
+            "p5": {"ledger_verify_ok": ver.ok, "ledger_errors": ver.errors[:5],
+                   "every_proposal_decided": stages.count("proposed") == stages.count("accepted")
+                   + stages.count("rejected"), "config_changes_on_accept_only": cfg_ok},
+            "sessions_true_rate_above_alpha": sum(p["wrong"] / max(1, p["items"]) > alpha for p in pcs),
+            "sessions_cp_upper_above_alpha": sum((cp_upper(p["wrong"], p["items"], lev) or 0.0) > alpha for p in pcs),
+            "shadows": shadows, "final_loop_config_id": self.loop.config_id, "final_live": self.live.name,
+            "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+
+
+# --- stages -----------------------------------------------------------------------------------------------------------
+
+
+def guard_items(ctx: Ctx, limit: int | None = None) -> list[dict]:
+    """S0-S7 val + all labelled S8 items (plan.md 3a), in session order."""
+    sg = ctx.cfg["start_guard"]
+    items = []
+    for si in sg["val_sessions"]:
+        items += [it for it in ctx.store.items(si) if it["part"] in sg["val_parts"]]
+    items += ctx.store.items(int(sg["tuning"]))
+    return items[:limit] if limit else items
+
+
+def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: list[dict] | None = None) -> dict:
+    cfg, out = ctx.cfg, ctx.out
+    gdir = out / "guard"
+    if (gdir / "guard.json").exists():
+        return E.read_json(gdir / "guard.json")
+    if clock.hours() >= float(cfg["gpu_cap_hours"]):
+        raise E.CapReached()
+    if ckpt is not None:
+        ctx.ensure_model(ckpt)
+    ctx.ensure_route()
+    sg = cfg["start_guard"]
+    items = items if items is not None else guard_items(ctx, limit)
+    tuning = int(sg["tuning"])
+    v = E.with_day(ctx.base_version(), ctx.base_last, tuning)
+    lps = ctx.lps(v, items)
+    texts = [it["text"] for it in items]
+    nt = int(ctx.dry.get("guard_null_trials", sg["null_trials"]))
+    kw = dict(alpha=sg["alpha"], delta=sg["delta"], seed=sg["seed"], null_trials=nt, **ctx.guard_kwargs(items))
+    ctx.log(f"[guard] calibrate the learned prefix start guard on {len(items)} items (null trials {nt})")
+    try:
+        g = ft.calibrate(lps, texts, confidence="learned", commit_unit="prefix", name="p15-cg-start-guard", **kw)
+    except ft.NullControlError as ex:
+        gdir.mkdir(parents=True, exist_ok=True)
+        E.save_json({"refused": True, "message": str(ex), "controls": [x.to_dict() for x in ex.report]},
+                    gdir / "refused.json")
+        raise
+    gdir.mkdir(parents=True, exist_ok=True)
+    g.save(gdir / "start_guard.json")
+    rec = {"config_id": g.config_id, "lambda_1": g.commit_score.threshold, "n_items": len(items),
+           "expected_items": sg["expected_items"], "commit_unit": g.commit_unit,
+           "certification": g.commit_score.certification, "dropped_features": list(g.commit_score.dropped)}
+    try:
+        s = ft.calibrate(lps, texts, confidence="learned", commit_unit="sentence", name="p15-cg-sentence-shadow", **kw)
+        s.save(gdir / "sentence_guard.json")
+        rec["sentence_shadow"] = {"config_id": s.config_id, "lambda": s.commit_score.threshold}
+    except ft.NullControlError as ex:  # a shadow only: the run goes on without it
+        rec["sentence_shadow"] = {"refused": True, "message": str(ex)[:500]}
+    rec["time"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    E.save_json(rec, gdir / "guard.json")
+    clock.save()
+    ctx.log(f"[guard] start guard {rec['config_id']} lambda_1 {rec['lambda_1']} on {len(items)} items "
+            f"(expected {sg['expected_items']}); sentence shadow {rec['sentence_shadow']}")
+    return rec
+
+
+def fit_settings(cfg: dict, grid: dict, u1_steps=None, nightly_steps=None) -> dict:
+    return {"lr": float(grid["chosen"]["lr"]), "update1_steps": int(u1_steps or cfg["fit"]["update1_steps"]),
+            "nightly_steps": int(nightly_steps or grid["chosen"]["nightly_steps"])}
+
+
+def after_run(cfg: dict, res: dict) -> tuple[str | None, str]:
+    """The stop rule after the finished runs ``res`` (name -> result): ("fault" | "futility" | None, why)."""
+    R = cfg["rules"]
+    for n in R["replica_runs"]:
+        r = res.get(n)
+        if r is not None:
+            rp = r.get("shadows", {}).get("e2_replica")
+            if rp is None:
+                return "fault", f"{n}: the E2 rule replica did not run"
+            if rp["commits"] > 0:
+                return "fault", f"{n}: the E2 rule replica commits {rp['commits']} times (E2 committed 0)"
+    if all(n in res for n in R["futility_after"]):
+        kc = res[R["futility_run"]]["commits"]
+        if kc < int(R["futility_min_commits"]):
+            return "futility", f"{R['futility_run']} has {kc} commits < {R['futility_min_commits']}"
+    return None, ""
+
+
+def stage_replay(ctx: Ctx, clock, grid: dict, sessions=None, specs=None, u1_steps=None, nightly_steps=None,
+                 stop_after=None, speed=None) -> tuple[str | None, str]:
+    cfg = ctx.cfg
+    sessions = sessions or [E.SessionSpec(si) for si in cfg["sessions"]["replay"]]
+    st = fit_settings(cfg, grid, u1_steps, nightly_steps)
+    specs = specs or run_specs(cfg)
+    speed = speed if speed is not None else E.Speed.from_config(cfg, log=ctx.log)
+    todo = [sp for sp in specs if not (ctx.out / "runs" / sp["name"] / "result.json").exists()]
+    if not speed.off and todo:
+        speed.log = ctx.log
+        ctx.log(f"[speed] switch on for the replay fits: {speed.requested} (E2 amendment 3)")
+        E.speed_preflight(ctx, speed)
+        E.save_speed(ctx, speed)
+    prev, ctx.speed = ctx.speed, speed
+    res = {}
+    try:
+        for sp in specs:
+            d = ctx.out / "runs" / sp["name"]
+            if (d / "result.json").exists():
+                res[sp["name"]] = E.read_json(d / "result.json")
+            else:
+                stop, why = after_run(cfg, res)
+                if stop:
+                    return stop, why
+                if clock.hours() >= float(cfg["gpu_cap_hours"]):
+                    raise E.CapReached()
+                ctx.log(f"[{sp['name']}] start: settings {st}, GPU clock {clock.hours():.2f} h")
+                res[sp["name"]] = CGRun(ctx, sp["name"], sp["arm"], sp["user"], sp["seed"], st, sessions, d).run(
+                    stop_after=stop_after)
+                clock.save()
+        return after_run(cfg, res)
+    finally:
+        ctx.speed = prev
+        if todo and (not speed.off or speed.events):
+            E.save_speed(ctx, speed)
+
+
+# --- rules and summary ------------------------------------------------------------------------------------------------
+
+
+def all_or_none(vals: list):
+    if any(v is False for v in vals):
+        return False
+    if not vals or any(v is None for v in vals):
+        return None
+    return True
+
+
+def verdict(cfg: dict, res: dict, stop: str | None = None, e2_f: dict | None = None) -> dict:
+    """plan.md sections 5 and 8 on the finished runs ``res``. ``stop``: "futility" / "fault" / "cap" / None.
+    ``e2_f``: E2's F-U1 results (name -> result.json; for the replica comparison, report only)."""
+    R = cfg["rules"]
+    alpha, lev = float(R["alpha"]), float(R["cp_one_sided_level"])
+
+    def get(n):
+        return res.get(n)
+
+    h_nv = {n: (None if get(n) is None else bool(get(n)["commits"] >= int(R["target_commits"])))
+            for n in R["h_nv_runs"]}
+    h_bound = {n: (None if get(n) is None else bool(get(n)["true_rate_cp_upper"] is not None
+                                                    and get(n)["true_rate_cp_upper"] <= alpha))
+               for n in R["h_bound_runs"]}
+    h_id = {n: bool(r["p2a"]["holds"] and r["p3"]["pass"] and r["p5"]["ledger_verify_ok"]
+                    and r["p5"]["every_proposal_decided"] and r["p5"]["config_changes_on_accept_only"])
+            for n, r in res.items()}
+    replica = {n: (None if get(n) is None else get(n).get("shadows", {}).get("e2_replica", {}).get("commits"))
+               for n in R["replica_runs"]}
+    h_prec = {n: (None if get(n) is None or get(n)["err_among_commits_cp_upper"] is None
+                  else bool(get(n)["err_among_commits_cp_upper"] < alpha)) for n in R["h_prec_runs"]}
+    h_value = {}
+    for s in (0, 1):
+        a, b = get(f"FB-U1-s{s}"), get(f"F-U1-s{s}")
+        h_value[s] = None if a is None or b is None else {
+            "fb_right_words_per_item": a["right_words_per_item"], "f_right_words_per_item": b["right_words_per_item"],
+            "fb_greater": bool(a["right_words_per_item"] > b["right_words_per_item"]),
+            "wer_fb_minus_f_last_third": E.wer_delta(a, b, R["last_third"], int(R["bootstrap_n"]),
+                                                     int(R["bootstrap_seed"]))}
+    NV, BOUND = all_or_none(list(h_nv.values())), all_or_none(list(h_bound.values()))
+    ID = all_or_none(list(h_id.values())) if res else None
+    rep_fault = any(v is not None and v > 0 for v in replica.values()) or any(
+        n in res and v is None for n, v in replica.items())
+    primary_done = all(n in res for n in R["primary_runs"])
+    if ID is False or rep_fault or stop == "fault":
+        out = {"label": "X", "why": "H-id failed or the E2 replica commits on F-U1 (code fault)"}
+    elif stop == "futility":
+        out = {"label": "N", "why": "futility stop (FB-U1-s0 < 225 commits)"}
+    elif not primary_done:
+        out = {"label": "N", "why": "the U1 F / FB runs did not finish"}
+    elif NV is None or BOUND is None or ID is None:
+        out = {"label": "not_determined", "why": "a rule could not be evaluated (runs missing)"}
+    elif NV and BOUND and ID:
+        out = {"label": "A", "why": "H-nv, H-bound and H-id pass"}
+    elif BOUND and ID and not NV:
+        out = {"label": "B", "why": "H-bound and H-id pass, H-nv fails"}
+    elif NV and not BOUND:
+        out = {"label": "C", "why": "H-nv passes, H-bound fails"}
+    else:
+        out = {"label": "no pre-registered label", "why": "a combination the outcome table does not name"}
+    cmp_e2 = {}
+    for n, r in (e2_f or {}).items():
+        mine = get(n)
+        if mine is None or "e2_replica" not in mine.get("shadows", {}):
+            continue
+        e2c = [p["commits"] for p in r["per_session"]]
+        e2w = [p["w_ed"] for p in r["per_session"]]
+        rp = mine["shadows"]["e2_replica"]
+        cmp_e2[n] = {"e2_commits": sum(e2c), "replica_commits": rp["commits"],
+                     "per_session_commits_equal": e2c == rp["per_session_commits"],
+                     "per_session_w_ed_equal": e2w == rp.get("per_session_w_ed")}
+    return {"H_nv": h_nv, "H_bound": h_bound, "H_id": h_id, "replica_commits": replica, "H_prec": h_prec,
+            "H_value": h_value, "rules": {"H_nv": NV, "H_bound": BOUND, "H_id": ID, "replica_fault": rep_fault,
+                                          "primary_done": primary_done, "stop": stop},
+            "replica_vs_e2": cmp_e2, "outcome": out,
+            "note": "H-prec and H-value never change the outcome letter (plan.md section 8)."}
+
+
+SUMMARY_RUN_KEYS = ("arm", "user", "seed", "lam_1", "aci_alpha", "items", "commits", "wrong", "silent", "corrections",
+                    "complete_commits", "right_words", "committed_words", "w_ed", "w_n", "true_rate",
+                    "true_rate_cp_upper", "h_bound_pass", "err_among_commits", "err_among_commits_cp_upper",
+                    "right_words_per_item", "n_proposals", "n_accepted", "n_accepted_decoder", "n_broken_fits",
+                    "refusal_reasons", "offer_only_sessions", "p2a", "p3", "p5", "sessions_true_rate_above_alpha",
+                    "sessions_cp_upper_above_alpha", "aci_binds", "commit_mode", "word_mismatch", "first_word_right")
+
+
+def stage_summary(ctx: Ctx, status: str, gpu_h: float, repo: Path | None, stop: str | None = None) -> dict:
+    cfg, out = ctx.cfg, ctx.out
+    res = {}
+    for sp in run_specs(cfg):
+        p = out / "runs" / sp["name"] / "result.json"
+        if p.exists():
+            res[sp["name"]] = E.read_json(p)
+    e2_f = {}
+    ok, _ = e2_done(ctx.e2_out, 0.0)
+    if ok:  # E2 finished: its F-U1 aggregates may be read (never while E2 runs)
+        for rel in cfg["e2_inputs"]["f_u1_results"]:
+            p = ctx.e2_out / rel
+            if p.exists():
+                e2_f[Path(rel).parent.name] = E.read_json(p)
+    v = verdict(cfg, res, stop, e2_f)
+    runs = {n: {kk: r.get(kk) for kk in SUMMARY_RUN_KEYS}
+            | {"shadows": {s: {kk: x.get(kk) for kk in ("commits", "wrong", "right_words", "true_rate",
+                                                         "true_rate_cp_upper", "aci")}
+                           for s, x in r["shadows"].items()},
+               "per_session": [{kk: p.get(kk) for kk in ("session", "items", "commits", "wrong", "right_words",
+                                                         "lambda_session", "true_rate_cp_upper", "w_ed", "w_n")}
+                               for p in r["per_session"]]}
+            for n, r in res.items()}
+    guard = E.read_json(out / "guard" / "guard.json") if (out / "guard" / "guard.json").exists() else None
+    agg = {"note": "Commit-guard follow-up of E2 (plan.md, user-approved 2026-11-29): aggregates only, no text. "
+                   "T15, simulated users U1 / U2, one participant.",
+           "status": status, "gpu_hours_wall": round(gpu_h, 3), "guard": guard,
+           "runs_done": sorted(res), "runs_not_run": [n for n in cfg["runs"] if n not in res],
+           **v, "runs": runs, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    E.save_json(agg, out / "summary.json")
+    if repo is not None:
+        E.save_json(agg, repo / "results.json")
+    return agg
+
+
+# --- dry run and main -------------------------------------------------------------------------------------------------
+
+
+def dry_run(ctx: Ctx, clock, a) -> int:
+    """CPU plumbing run (plan.md section 12, step 2): start guard on 200 S8 items, a stand-in E2 sentence guard on
+    the same items, then F and FB on two S8 pseudo-sessions (S8 items 0-99 and 100-199) with tiny fits; one FB run is
+    stopped after its first session and resumed, and must equal the uninterrupted run. Not a result."""
+    log = ctx.log
+    ctx.cfg = json.loads(json.dumps(ctx.cfg))  # plumbing only: the stand-in guard must not trigger the stop rules
+    ctx.cfg["rules"].update(replica_runs=[], futility_min_commits=0)
+    ck = Path(a.dry_ckpt)
+    ctx.ensure_model(ck)
+    s8 = int(ctx.cfg["sessions"]["tuning"])
+    items = ctx.store.items(s8)[:200]
+    stage_guard(ctx, clock, ck, items=items)
+    if not ctx.e2_guard_path.exists():  # a stand-in for E2's start guard (sentence p_top1), same items
+        v = E.with_day(ctx.base_version(), ctx.base_last, s8)
+        g = ft.calibrate(ctx.lps(v, items), [it["text"] for it in items], alpha=0.05, delta=0.1, seed=0,
+                         null_trials=int(ctx.dry.get("guard_null_trials", 100)), name="dry-e2-stand-in",
+                         **ctx.guard_kwargs(items))
+        ctx.e2_guard_path.parent.mkdir(parents=True, exist_ok=True)
+        g.save(ctx.e2_guard_path)
+    grid = E.read_json(ROOT / ctx.cfg["e2_grid"])
+    sess = [E.SessionSpec(s8, 0, 100, "S08a"), E.SessionSpec(s8, 100, 200, "S08b")]
+    specs = [{"name": f"{arm}-U1-s0", "arm": arm, "user": "U1", "seed": 0} for arm in ("F", "FB")]
+    stage_replay(ctx, clock, grid, sess, specs, u1_steps=2, nightly_steps=2, speed=E.Speed())
+    spec_r = [{"name": "FB-U1-s0-resume", "arm": "FB", "user": "U1", "seed": 0}]
+    try:
+        stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2, stop_after=1, speed=E.Speed())
+    except E.Paused:
+        log("[dry] FB-U1-s0-resume stopped after session 1 (test); resume")
+    stage_replay(ctx, clock, grid, sess, spec_r, u1_steps=2, nightly_steps=2, speed=E.Speed())
+    a1 = E.read_json(ctx.out / "runs" / "FB-U1-s0" / "result.json")
+    a2 = E.read_json(ctx.out / "runs" / "FB-U1-s0-resume" / "result.json")
+    same = a1["per_session"] == a2["per_session"] and a1["n_accepted"] == a2["n_accepted"]
+    log(f"[dry] resume equals the uninterrupted run: {same}; cuda initialised: {torch.cuda.is_initialized()}")
+    return 0 if same else 1
+
+
+def set_normal_priority() -> None:
+    """The GPU run gets Normal priority (the M4-13 trainer sets BelowNormal at import)."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        k32 = ctypes.WinDLL("kernel32")
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        k32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        k32.SetPriorityClass(k32.GetCurrentProcess(), 0x00000020)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Commit-guard follow-up of E2 (prefix commits)")
+    ap.add_argument("stage", choices=("all", "summary", "check", "dry"))
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--e2-out", default=str(E2_OUT))
+    ap.add_argument("--device", default=None)
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--dry-ckpt", default=None, help="dry run only: a read-only base checkpoint")
+    a = ap.parse_args(argv)
+    cfg = merged_config()
+    out, e2_out = Path(a.out).resolve(), Path(a.e2_out).resolve()
+    if not E.check_out(out, DERIVED, own="p15-cg") or out == e2_out or e2_out in out.parents:
+        print(f"never write into {out}", file=sys.stderr)
+        return REFUSED
+    if a.stage == "check":
+        code, why = gate(cfg, e2_out)
+        print(code, why)
+        return code
+    if a.stage == "dry":
+        if out == OUT.resolve() or DERIVED.resolve() in out.parents or not a.dry_ckpt:
+            print("a dry run needs a scratch --out outside the derived folder and --dry-ckpt", file=sys.stderr)
+            return REFUSED
+        if DERIVED.resolve() in e2_out.parents or e2_out == E2_OUT.resolve():
+            print("a dry run needs a scratch --e2-out (a stand-in E2 guard is written there)", file=sys.stderr)
+            return REFUSED
+    if a.stage == "all":
+        code, why = gate(cfg, e2_out)
+        if code != 0:
+            print(f"gate: {why}", file=sys.stderr)
+            return code
+    dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    if a.stage == "dry" and dev != "cpu":
+        print("a dry run is CPU only", file=sys.stderr)
+        return REFUSED
+    if dev == "cpu":
+        torch.cuda.is_available = lambda: False
+    elif a.stage == "all":
+        set_normal_priority()
+    torch.set_num_threads(a.threads)
+    out.mkdir(parents=True, exist_ok=True)
+    log = E.Log(out / "run.log")
+    E.save_json(E.LICENCE, out / "licence.json")
+    dry = {"null_trials": 20, "guard_null_trials": 100, "batch": 4} if a.stage == "dry" else None
+    ctx = Ctx(cfg, out, dev, log, e2_out, dry)
+    log(f"start stage={a.stage} device={dev} torch={torch.__version__} pid={os.getpid()} out={out}")
+    repo = RESULTS if out == OUT.resolve() else None
+    if a.stage == "summary":
+        c = E.read_json(out / "gpu_clock.json")["seconds"] / 3600 if (out / "gpu_clock.json").exists() else 0.0
+        agg = stage_summary(ctx, "summary", c, repo)
+        log(f"[summary] outcome {agg['outcome']}")
+        return 0
+    clock = E.Clock(out / "gpu_clock.json")
+    try:
+        from fidetype.utils.power import set_keep_awake
+        set_keep_awake(True)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if a.stage == "dry":
+            return dry_run(ctx, clock, a)
+        ck = e2_out / cfg["e2_inputs"]["base_ckpt"]
+        base_done = E.read_json(e2_out / cfg["e2_inputs"]["base_done"])
+        if base_done.get("base_stop"):
+            log("[gate] the E2 base decoder hit the E2 base stop: refused")
+            return REFUSED
+        ctx.ensure_model(ck)
+        try:
+            stage_guard(ctx, clock, ck)
+        except ft.NullControlError as ex:
+            log(f"[guard] the start guard calibration refused (null controls): {ex}; see guard/refused.json")
+            return REFUSED
+        grid = E.read_json(ROOT / cfg["e2_grid"])
+        log(f"[grid] E2 fit settings {grid['chosen']} (E2 results/grid.json, read only)")
+        stop, why = stage_replay(ctx, clock, grid)
+        clock.save()
+        if stop == "futility":
+            agg = stage_summary(ctx, "futility", clock.hours(), repo, stop="futility")
+            (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + " futility", encoding="utf-8")
+            log(f"[stop] futility stop: {why}; outcome {agg['outcome']}")
+            return DATA_STOP
+        if stop == "fault":
+            agg = stage_summary(ctx, "fault", clock.hours(), repo, stop="fault")
+            (out / "FAULT").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {why}", encoding="utf-8")
+            log(f"[stop] code fault: {why}; outcome {agg['outcome']} (fix the runner, then rerun)")
+            return DATA_STOP
+        agg = stage_summary(ctx, "done", clock.hours(), repo)
+        log(f"[summary] outcome {agg['outcome']} rules {agg['rules']} wall h {agg['gpu_hours_wall']:.2f}")
+        (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"), encoding="utf-8")
+        log("ALL DONE")
+    except E.Paused:
+        log("pause / stop: exit (resume with the same command)")
+        return PAUSED
+    except E.CapReached:
+        clock.save()
+        log(f"GPU cap {cfg['gpu_cap_hours']} h reached: stop (plan.md); remaining runs 'not run (cap)'")
+        stage_summary(ctx, "cap", clock.hours(), repo, stop="cap")
+        (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + " cap", encoding="utf-8")
+        return DONE_OK
+    except Exception as ex:  # noqa: BLE001
+        log(f"FAILED: {ex!r}")
+        (out / "FAILED").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {ex!r}", encoding="utf-8")
+        raise
+    finally:
+        clock.save()
+        try:
+            from fidetype.utils.power import set_keep_awake
+            set_keep_awake(False)
+        except Exception:  # noqa: BLE001
+            pass
+    return DONE_OK
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(HERE))
+    import cg as _cg  # the classes of a checkpoint pickle as cg.*, not __main__.*
+
+    sys.exit(_cg.main())

@@ -1,0 +1,60 @@
+{
+  "_comment": "Commit-guard follow-up of E2: run configuration of cg.py. It encodes plan.md (pre-registered, user-approved 2026-11-29, commit 304debf) and changes no arm, user, rule, window, seed or stop rule. Everything that is not here comes READ ONLY from the E2 config (experiments/2026-11-23-e2-self-teaching-t15/config.json): sessions, loop (alpha 0.05, delta 0.1, gamma 0.1, eta 0.05, n_phase_a 24, n_check 45, null_trials 100, offer_k 5, test settings), users U1 / U2, fit settings, speed switch, amendment-2 q_lower. Keys ending in '_choice' are not fixed by plan.md; they were chosen here before any run (README.md, 'Choices not fixed by the plan').",
+  "out": "C:/Users/zhang/bci-data/derived/p15-cg",
+  "e2_out": "C:/Users/zhang/bci-data/derived/p15-49",
+  "e2_inputs": {
+    "base_ckpt": "base/final.pt",
+    "_base_note": "E2 base decoder: base/final.pt holds the weights of base/m4-13-p15-49-base/latest.pt at step 30,000 (e2.py stage_base); it is the checkpoint E2's own replay loads",
+    "base_done": "base/DONE.json",
+    "start_guard": "guard/start_guard.json",
+    "f_u1_results": ["runs/F-U1-s0/result.json", "runs/F-U1-s1/result.json"],
+    "read_rule": "existence checks only while E2 runs; the files are read (never written) only after E2 writes DONE and DONE is older than settle_minutes_choice",
+    "settle_minutes_choice": 10
+  },
+  "e2_grid": "experiments/2026-11-23-e2-self-teaching-t15/results/grid.json",
+  "start_guard": {
+    "calibrate_on": "S0-S7 val (val_select + val_eval, 265 items) + all labelled S8 items (279), base decoder; S8 day layer = copy of the S7 day layer (as E2)",
+    "val_sessions": [0, 1, 2, 3, 4, 5, 6, 7],
+    "val_parts": ["val_select", "val_eval"],
+    "tuning": 8,
+    "expected_items": 544,
+    "confidence": "learned",
+    "commit_unit": "prefix",
+    "alpha": 0.05, "delta": 0.1, "seed": 0, "null_trials": 300,
+    "decoder_name": "p15-cg-e2-base", "modality": "intracortical", "frame_period": 0.08, "input_scale": "log_probs",
+    "stream_texts": "phoneme symbol strings (as E2)",
+    "aci_lam_init": "lambda_1 = the LTT threshold of the learned prefix score of this calibration (inf: the ACI default)"
+  },
+  "sentence_shadow_guard": {"confidence": "learned", "commit_unit": "sentence",
+                            "_note": "D1 + D3 shadow: the same calibration items and settings, sentence unit"},
+  "prefix_loop": {
+    "ltt_grid": "1.00 -> 0.00 step 0.01 (fidetype.trust.risk_control.DEFAULT_LTT_GRID)",
+    "aci_target": "alpha * q_lower (E2 amendment 2: U1 0.82, U2 0.38)",
+    "unknown_truth_choice": "pessimistic",
+    "_unknown_truth_note": "A check item whose truth stays unknown (the user rejected the offered list and did not retype) counts every prefix as wrong, as the E2 loop counts its sentence loss as 1 (adaptive.add_check_item). plan.md 3c does not state this case. See README.md."
+  },
+  "runs": ["F-U1-s0", "FB-U1-s0", "F-U1-s1", "FB-U1-s1", "SH-U1-s0", "SH-U1-s1",
+           "F-U2-s0", "FB-U2-s0", "F-U2-s1", "FB-U2-s1"],
+  "shadows": {"F": ["e2_replica", "sentence", "d6", "d7"], "FB": ["sentence"], "SH": []},
+  "d7_blocks": 4,
+  "rules": {
+    "alpha": 0.05,
+    "cp_one_sided_level": 0.95,
+    "target_commits": 450,
+    "h_nv_runs": ["FB-U1-s0", "FB-U1-s1"],
+    "h_bound_runs": ["F-U1-s0", "F-U1-s1", "FB-U1-s0", "FB-U1-s1", "SH-U1-s0", "SH-U1-s1"],
+    "h_prec_runs": ["FB-U1-s0", "FB-U1-s1"],
+    "replica_runs": ["F-U1-s0", "F-U1-s1"],
+    "futility_after": ["F-U1-s0", "FB-U1-s0"],
+    "futility_run": "FB-U1-s0",
+    "futility_min_commits": 225,
+    "primary_runs": ["F-U1-s0", "FB-U1-s0", "F-U1-s1", "FB-U1-s1"],
+    "last_third": [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
+    "bootstrap_n": 2000, "bootstrap_seed": 0
+  },
+  "replica_fault_stop_choice": "stop the job (exit 5, FAULT file, no DONE) when the E2 rule replica commits on an F-U1 run: plan.md outcome X says 'no result until fixed and rerun'",
+  "gpu_cap_hours": 30.0,
+  "cap_check": "before the start guard and before each run; a started run finishes. Clock = wall time of the job (as E2)",
+  "checkpoint": "after every session (as E2)",
+  "code_files": ["cg.py", "config.json", "launch.py", "test_cg.py", "plan.md"]
+}
