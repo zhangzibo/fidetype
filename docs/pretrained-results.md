@@ -1,0 +1,137 @@
+# Pretrained decoder results
+
+One result section for each pretrained decoder, and one for the safe-WPM numbers. Each section gives the metric per dataset, the controls, the limits, the exact configuration and the command that reruns it.
+
+**Status:** Development: results of offline replays on public recordings ([status levels](glossary.md#status-levels)). These are write-ups, not papers. They have no peer review.
+
+The model cards (`fidetype decoders info <name>`) link to these sections. How to load the models: [Pretrained decoders](pretrained-decoders.md). The licence check of each model: [Licence audit of the pretrained weights](weights-licence-audit.md).
+
+## Read this first
+
+- Every number is an **offline replay** of a public dataset. None is a user study or a clinical result.
+- Each model is trained on one dataset. Most are for **one participant**. They do not transfer to a new person or a new device without new calibration.
+- The weights are **not hosted yet**. Today the reruns work on a machine with the weights and the public dataset. Each rerun script names its local paths at the top. When the weights are hosted, `ftp.load(name, download=True)` gets them.
+- "Rerun" means: the packaged NumPy runtime (`fidetype.pretrained`) reads the public data files and recomputes the number of the model card. It does not use the training code.
+
+| Model | Signal | Main metric (set) | Value | Rerun with the package | Trust guard |
+|---|---|---|---|---|---|
+| [`t15-m4-13`](#t15-m4-13) | implant, attempted speech | greedy phoneme error rate (701 validation trials) | 0.1210 | 0.1210 | packaged: 104 commits, 17 wrong |
+| [`t12-v2`](#t12-v2) | implant, attempted speech | greedy phoneme error rate (400 test trials) | 0.269 | 0.2695 | packaged file; its word LM is not exported yet |
+| [`willett-hw`](#willett-hw) | implant, handwriting | greedy character error rate (80 test sentences) | 0.3051 | 0.3051 | offer only (never commits) |
+| [`kt-semg-lda`](#kt-semg-lda) | forearm EMG, typing | key accuracy (run 28) | 0.248 | 0.242 | offer only on this data |
+| [`emg2qwerty-p11-01`](#emg2qwerty-p11-01) | wrist EMG, typing (research only) | prompt character error rate (2,445 prompts) | 0.5832 | 0.5831 | none |
+| [`toronto-semg-cnn`](#toronto-semg-cnn) | forearm EMG, key presses | key accuracy, new day (14,929 presses) | 0.168 | not yet (weights not exported) | none |
+
+Safe WPM of the guards: [Safe WPM results](#safe-wpm-results).
+
+## `t15-m4-13`
+
+Causal GRU-CTC phoneme decoder for participant T15 of Brain-to-Text '25 (Card et al. 2024, CC0 1.0).
+
+| Item | Value |
+|---|---|
+| Training | dataset "train" trials of all 45 sessions; checkpoint chosen on the even validation trials |
+| Test set | the odd validation trials (701), never used for a choice |
+| Greedy phoneme error rate | **0.1210** (2,392 / 19,765); rerun 0.1210, log-probabilities within 6.9e-5 of the training run |
+| Guard (alpha 0.05, delta 0.1, LTT) | 104 commits of 701, 17 wrong: wrong-commit rate 0.0243 (95 % upper bound 0.0385 < alpha). The rerun gives the same action and text on 701 / 701 trials |
+| Commit controls | frame-shuffled 0 / 300 and uniform 0 / 300 commits (pass) |
+| Offer control | with the packaged offer gate: uniform 0 / 300 and frame-shuffled 0 / 300 offers, real 212 / 271 (pass). Without the gate: fail (300 / 300 each) |
+| Configuration | manifest `src/fidetype/pretrained/manifests/t15-m4-13.json`; guard `src/fidetype/pretrained/guards/t15-m4-13.guard.json`; text decoder "phoneme-words-v1" (CMU dictionary + Tatoeba character 6-gram) |
+| Limits | one participant; only the 45 sessions of the dataset; phoneme output (words need the packaged text decoder); 15 % of trials commit and 1 commit in 6 is wrong |
+
+Rerun (CPU, about 7 minutes): `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-01-pretrained/run.py t15`. Details: [rerun record](../experiments/2026-11-19-p14-01-pretrained/results.md), [training record](../experiments/2026-11-15-m4-13-long-train/results.md), [guard record](../experiments/2026-11-16-p14-05-safe-wpm/results.md).
+
+## `t12-v2`
+
+Causal GRU-CTC phoneme decoder for participant T12 of Brain-to-Text '24 (Willett et al. 2023, CC0 1.0).
+
+| Item | Value |
+|---|---|
+| Training | the train blocks of all 24 sessions (the last train block of each session for validation) |
+| Test set | the test blocks of the 10 test sessions (400 trials), never used in training |
+| Greedy phoneme error rate | **0.269**; rerun 0.2695 (2,641 / 9,800), log-probabilities within 1.3e-3 of the training run |
+| Guard (alpha 0.05, delta 0.1, LTT) | calibrated on 480 trials of 14 earlier sessions, tested on the 400 trials of 10 later sessions: 25 commits, 15 wrong. Wrong-commit rate 0.0375 (95 % interval [0.0211, 0.0611]). The upper bound is **above** alpha: the data drift between days, so the guarantee does not fully hold on new days |
+| Commit controls | uniform 0 / 300 and frame-shuffled 0 / 300 commits (pass) |
+| Configuration | manifest `src/fidetype/pretrained/manifests/t12-v2.json`; guard file `src/fidetype/pretrained/guards/t12-v2.guard.json` (the committed guard, unchanged); text decoder "phoneme-words-v1+word3" (the T15 text decoder plus a Tatoeba word trigram LM, weight 2.0) |
+| Status of the guard | the guard file and its text decoder are in the package. The word trigram LM must still be exported to a pickle-free file and checked. Until then `load("t12-v2").guard()` raises `NoTrustConfig` |
+| Limits | one participant; only the 24 sessions of the dataset; the rolling normalisation needs the earlier trials of the same session; weaker than `t15-m4-13` |
+
+Rerun of the error rate: `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-01-pretrained/run.py t12`. Guard check (export the LM, then compare the decisions on the 400 test trials): `.venv\Scripts\python.exe -I experiments/2026-11-29-p14-31-t12-guard/run.py export patch decide-a decide-b`. Details: [training record](../experiments/2026-11-13-confirmatory-t12-v2/results.md), [guard record](../experiments/2026-11-16-p14-03-replay-validation/results.md).
+
+## `willett-hw`
+
+Causal handwriting decoder for participant T5 of the Willett handwriting dataset (Willett et al. 2021, CC0 1.0). Our own model, random initialisation, these data only.
+
+| Item | Value |
+|---|---|
+| Test set | the last block of each of the 10 sessions (80 sentences, 3,448 characters) |
+| Greedy character error rate (no LM) | **0.3051** (1,052 / 3,448); rerun 0.3051 (0 edits different from PyTorch on 80 / 80 sentences) |
+| Opt-in LM readout | character error rate 0.177 with its no-signal gate (3 of 80 real inputs stopped) |
+| Weak and unstable | the same recipe on a second seed gives 0.920 (training failed) |
+| Guard | offer only: 40 calibration items are fewer than the 45 that alpha 0.05 needs, so no commit threshold is certified. Test: 0 commits, 77 offers, 3 withholds; safe WPM 0 (vacuous) |
+| Controls | commits 0 on every null input (uniform, frame-shuffled, time-shuffled). Offers with the packaged offer gates (guard without LM): frame-shuffled 0 / 80, time-shuffled 1 / 80, real 77 / 80 (76 with the direction gate) |
+| Configuration | manifest `src/fidetype/pretrained/manifests/willett-hw.json`; guards `willett-hw.guard.json` and `willett-hw.lm3.guard.json` (release files) |
+| Limits | one participant, 10 sessions; a different split from the benchmark track `willett-hw` (score it only on its own test blocks); the guards need the local LM file (see the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold)) |
+
+Rerun (CPU): `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-33-willett-hw/run.py numpy`. Details: [record](../experiments/2026-11-19-p14-33-willett-hw/results.md), [guard record](../experiments/2026-11-20-p14-41-willett-guard/results.md), [LM readout record](../experiments/2026-11-22-p14-59-ship-lo/results.md).
+
+## `kt-semg-lda`
+
+The `fidetype live` key-window model (LDA) for the KT-sEMG dataset (Nokia, one typist, CC BY 4.0).
+
+| Item | Value |
+|---|---|
+| Training | runs 1-11 and 13 (model); runs 14, 15, 16, 19, 22, 23 (guard). The test runs are not used |
+| Key accuracy, run 28 | **0.248** (799 keys, live loop); rerun 0.242 (786 keys, key-log path; majority class 0.137) |
+| Guard | 22 offers, 0 commits on run 28 (correct for a decoder this weak) |
+| Offer control | **fail** (warn mode): uniform n-best lists 300 / 300 and random key windows 173 / 173 offers. The offer list is not evidence that the signal was read |
+| Configuration | manifest `src/fidetype/pretrained/manifests/kt-semg-lda.json`; release files `kt-semg-lda.model.json`, `.weights.json`, `.guard.json` |
+| Limits | one typist; needs key onset times (from the key log or a live onset detector); about one key in four is right |
+
+Rerun: `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-01-pretrained/run.py kt`. Details: [rerun record](../experiments/2026-11-19-p14-01-pretrained/results.md), [training record](../experiments/2026-11-16-p14-04-live/results.md).
+
+## `emg2qwerty-p11-01`
+
+Generic causal wristband decoder for emg2qwerty (Meta, CC BY-NC-SA 4.0). **Research only**: it loads only with `accept_research_only=True`, and its weights are never hosted.
+
+| Item | Value |
+|---|---|
+| Test set | the test sessions of 8 users who are not in training |
+| Session character error rate (no LM) | 0.5375 (pooled over 71,476 keys) |
+| Prompt character error rate | **0.5832**; rerun 0.5831 (41,598 / 71,342, 2,445 prompts, 16 sessions) |
+| Guard | none |
+| Limits | non-commercial, share-alike; a new user gets about 0.54 error without personal calibration |
+
+Rerun: `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-01-pretrained/run.py e2q`. Details: [rerun record](../experiments/2026-11-19-p14-01-pretrained/results.md), [training record](../experiments/2026-11-16-p11-01-emg-decoder/results.md).
+
+## `toronto-semg-cnn`
+
+Our small key-press CNN for the Toronto sEMG typing dataset (Achituve et al. 2025, CC BY 4.0), the cross-session model: trained on day 1 of all 19 participants, tested on day 2.
+
+| Item | Value |
+|---|---|
+| Key accuracy, day 2 (14,929 presses, 27 classes) | **0.168** (letters 0.249, space 0.010; chance: majority class 0.338, uniform 0.037) |
+| Control | the same training with permuted labels: 0.022 (chance) |
+| Rerun with the package | **not yet**: the NumPy runtime and the reader are in the package, but the weights are not exported from the training run |
+| Guard | none in the package (the experiment calibrated its guards on composed sentences) |
+| Limits | oracle key timing (keylogger), not causal (zero-phase filters, window to +0.25 s), isolated metronome-paced presses, not free typing |
+
+Rerun (export, compare with PyTorch, then the full day-2 accuracy from the raw files): `C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments/2026-11-29-p14-32-toronto-cnn/run.py export`, then `.venv\Scripts\python.exe -I experiments/2026-11-29-p14-32-toronto-cnn/run.py patch torch rerun`. Details: [training record](../experiments/2026-11-11-emg-toronto/results.md).
+
+## Safe WPM results
+
+[Safe WPM](safe-wpm.md) counts only the words that the system types right by itself, at a certified wrong-commit rate. Values at alpha 0.05 (delta 0.1), version `safe-wpm/0.1`:
+
+| Set | Decoder + guard | Safe WPM | Wrong-commit rate [95 % interval] | Commits (wrong) | No-BCI reference |
+|---|---|---|---|---|---|
+| T15 validation (701) | `t15-m4-13` + packaged guard (LTT) | 2.23 | 0.0243 [0.0142, 0.0385] | 104 (17) | 4.02 |
+| T12 test sessions (400) | `t12-v2` + its guard (LTT) | 1.27 | 0.0375 [0.0211, 0.0611] | 25 (15) | 4.11 |
+| Brain-to-Text '25 copy track | published sentences + CRC | 13.42 [11.72, 15.08] | 0.049 [0.035, 0.066] | 405 (40) | 4.08 |
+| Brain-to-Text '25 copy track | our decoder + LTT | 4.05 [3.22, 4.77] | 0.047 [0.033, 0.063] | 159 (38) | 4.08 |
+| Toronto sEMG, composed sentences | CNN, new day + CRC | 0.27 | 0.004 [0.000, 0.013] | 10 (2) | 4.27 |
+| Willett test blocks (80) | `willett-hw` + its guard | 0.00 (vacuous: no commits) | 0 | 0 | none |
+
+- Every guard commits rarely. The value comes from the few right commits; a wrong commit costs correction time.
+- No guarded decoder of ours beats typing without a BCI yet on these sets. The published Brain-to-Text '25 sentences do.
+
+Rerun: `.venv\Scripts\python.exe -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks t15-m4-12 t12`, and for the `t15-m4-13` row `... run.py t15-m4-13`. Details: [record](../experiments/2026-11-16-p14-05-safe-wpm/results.md), the [leaderboard](../benchmark/site/leaderboard.md).

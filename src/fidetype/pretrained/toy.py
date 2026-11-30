@@ -22,6 +22,7 @@ runtime         real model(s)               toy input of ``decode``
 ``xbody-ctc``   ``willett-hw``              (T, ``n_in``) threshold crossings + ``session=``
 ``crt-ctc``     ``emg2qwerty-p11-01``       (n >= 84, 32) raw EMG at 2 kHz
 ``key-lda``     ``kt-semg-lda``             (n, ``n_in``) raw EMG at 2 kHz + ``times=``
+``key-cnn``     ``toronto-semg-cnn``        (K, 16, >= 500) key-press windows at 1 kHz
 ==============  ==========================  =============================================
 
 Our own code (Apache-2.0).
@@ -41,13 +42,14 @@ import numpy as np
 __all__ = ["TOY_RUNTIMES", "TOY_SESSIONS", "TOY_NAMES", "make_toy_manifest", "toy_model"]
 
 #: The runtimes that have a toy model.
-TOY_RUNTIMES = ("gru-ctc", "xbody-ctc", "crt-ctc", "key-lda")
+TOY_RUNTIMES = ("gru-ctc", "xbody-ctc", "crt-ctc", "key-lda", "key-cnn")
 #: The default model name of each toy runtime.
-TOY_NAMES = {"gru-ctc": "toy-gru", "xbody-ctc": "toy-xbody", "crt-ctc": "toy-crt", "key-lda": "toy-lda"}
+TOY_NAMES = {"gru-ctc": "toy-gru", "xbody-ctc": "toy-xbody", "crt-ctc": "toy-crt", "key-lda": "toy-lda",
+             "key-cnn": "toy-cnn"}
 #: The default session names of a toy model with a per-session layer (``gru-ctc``, ``xbody-ctc``).
 TOY_SESSIONS = ("toy.2026.01.01", "toy.2026.01.02")
 
-_DEFAULT_N_IN = {"gru-ctc": 16, "xbody-ctc": 192, "crt-ctc": 32, "key-lda": 32}
+_DEFAULT_N_IN = {"gru-ctc": 16, "xbody-ctc": 192, "crt-ctc": 32, "key-lda": 32, "key-cnn": 16}
 _LICENCE = {"data.licence": "CC0-1.0", "data.research_only": False, "weights": "CC0-1.0",
             "weights_status": "toy model, random numbers"}
 _LIMITS = ["Random weights: the output is noise. Use it to learn the API only."]
@@ -183,7 +185,36 @@ def _key_lda(d: Path, name: str, n_in: int, hidden: int, layers: int, sessions: 
         [_file("card", js), _file("weights", weights)])
 
 
-_BUILDERS = {"gru-ctc": _gru, "xbody-ctc": _xbody, "crt-ctc": _crt, "key-lda": _key_lda}
+def _key_cnn(d: Path, name: str, n_in: int, hidden: int, layers: int, sessions: list[str],
+             seed: int) -> dict[str, Any]:
+    from fidetype.pretrained import _cnn as K
+
+    if n_in != K.N_CH:
+        raise ValueError(f"the key-cnn runtime has a fixed input of {K.N_CH} EMG channels; got n_in={n_in}")
+    rng = np.random.default_rng(seed)
+    kernels = [5] * layers
+    chans = [n_in] + [hidden] * layers
+    p: dict[str, np.ndarray] = {}
+    for i, k in enumerate(kernels):
+        p[f"body.{3 * i}.weight"] = (rng.standard_normal((chans[i + 1], chans[i], k)) / np.sqrt(chans[i] * k)
+                                     ).astype(np.float32)
+        p[f"body.{3 * i + 1}.weight"] = np.ones(chans[i + 1], np.float32)
+        p[f"body.{3 * i + 1}.bias"] = np.zeros(chans[i + 1], np.float32)
+        p[f"body.{3 * i + 1}.running_mean"] = np.zeros(chans[i + 1], np.float32)
+        p[f"body.{3 * i + 1}.running_var"] = np.ones(chans[i + 1], np.float32)
+    p["head.weight"] = (rng.standard_normal((K.N_CLASSES, 2 * hidden)) * 0.1).astype(np.float32)
+    p["head.bias"] = np.zeros(K.N_CLASSES, np.float32)
+    weights = d / f"{name}.weights.npz"
+    np.savez(weights, **p)
+    return _manifest(
+        name, "key-cnn", "Toy model: random key-press CNN (learned nothing)", "emg",
+        {"channels": n_in, "sample_rate_hz": 1000.0, "file_format": "toronto-semg-rhd"},
+        {"vocab_type": "key", "vocab_id": "key.w3c-code.az-space", "frame_period_s": None, "latency_s": None},
+        {"channels": chans, "kernels": kernels, "stride": K.STRIDE, "crop_s": 0.5, "classes": K.N_CLASSES},
+        [_file("weights", weights)])
+
+
+_BUILDERS = {"gru-ctc": _gru, "xbody-ctc": _xbody, "crt-ctc": _crt, "key-lda": _key_lda, "key-cnn": _key_cnn}
 
 
 def make_toy_manifest(folder: str | PathLike[str], *, runtime: str = "gru-ctc", name: str | None = None,
@@ -195,8 +226,8 @@ def make_toy_manifest(folder: str | PathLike[str], *, runtime: str = "gru-ctc", 
     ``fidetype.pretrained.load(str(path), weights=folder)``.
 
     - ``runtime``: one of :data:`TOY_RUNTIMES`. ``name``: default ``TOY_NAMES[runtime]``.
-    - ``n_in``: input channels (default 16 for ``gru-ctc``, 192 for ``xbody-ctc``, 32 for ``crt-ctc``
-      and ``key-lda``; ``crt-ctc`` accepts only 32).
+    - ``n_in``: input channels (default 16 for ``gru-ctc`` and ``key-cnn``, 192 for ``xbody-ctc``, 32
+      for ``crt-ctc`` and ``key-lda``; ``crt-ctc`` accepts only 32, ``key-cnn`` only 16).
     - ``hidden``, ``layers``: model width and depth (``key-lda`` does not use them).
     - ``sessions``: the session names of the per-session layer (``gru-ctc`` and ``xbody-ctc`` only).
     """
@@ -209,7 +240,7 @@ def make_toy_manifest(folder: str | PathLike[str], *, runtime: str = "gru-ctc", 
     sessions = [str(s) for s in sessions]
     if runtime in ("gru-ctc", "xbody-ctc") and not sessions:
         raise ValueError("a toy model needs at least one session name")
-    if runtime in ("crt-ctc", "key-lda"):
+    if runtime in ("crt-ctc", "key-lda", "key-cnn"):
         sessions = []
     d = Path(folder)
     d.mkdir(parents=True, exist_ok=True)

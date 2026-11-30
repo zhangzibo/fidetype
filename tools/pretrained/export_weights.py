@@ -9,14 +9,15 @@ Nothing here uploads or publishes a file. Hosting is a user step (docs/publishin
 The weights never go into the git repository.
 
 Formats (no pickle in any release file):
-- ``*.weights.npz``: plain float32 arrays (``np.load(..., allow_pickle=False)`` reads them).
+- ``*.weights.npz``: plain float32 arrays (``np.load(..., allow_pickle=False)`` reads them). The batch-norm
+  step counters (``num_batches_tracked``) of a bare state_dict are left out: evaluation does not use them.
 - ``kt-semg-lda``: the ``fidetype live`` model card + JSON weights + guard (P14-04 format).
 
 Usage (repo root)::
 
     .venv\Scripts\python.exe -I tools/pretrained/export_weights.py t15-m4-13 kt-semg-lda
     # .pt checkpoints need torch (CPU is enough; never the GPU here):
-    C:\venvs\fidetype-rocm\Scripts\python.exe -I tools/pretrained/export_weights.py t12-v2 emg2qwerty-p11-01 willett-hw
+    C:\venvs\fidetype-rocm\Scripts\python.exe -I tools/pretrained/export_weights.py t12-v2 emg2qwerty-p11-01 willett-hw toronto-semg-cnn
     .venv\Scripts\python.exe -I tools/pretrained/export_weights.py --list   # SHA-256 + size of what exists
 """
 
@@ -48,6 +49,10 @@ SOURCES: dict[str, dict] = {
     "willett-hw": {"kind": "pt-to-npz", "src": DATA / "derived/p15-08/runs/R-ball-s0/final.pt",
                    "licence_json": DATA / "derived/p15-08/runs/R-ball-s0/licence.json",
                    "files": {"weights": "willett-hw.weights.npz"}},
+    # Toronto sEMG key-press CNN, cross-session run (experiments/2026-11-11-emg-toronto, run xsession: train on
+    # day 1 of all 19 participants; best.pt = the plain state_dict of the best validation epoch). CC BY 4.0 data.
+    "toronto-semg-cnn": {"kind": "pt-to-npz", "src": DATA / "runs/emg-toronto/xsession/best.pt",
+                         "files": {"weights": "toronto-semg-cnn.weights.npz"}},
     "kt-semg-lda": {"kind": "copy", "src_dir": DATA / "derived/p14-04-live/kt",
                     "files": {"card": "kt-semg-lda.model.json", "weights": "kt-semg-lda.weights.json",
                               "guard": "kt-semg-lda.guard.json"}},
@@ -75,8 +80,12 @@ def _pt_to_npz(src: Path, dst: Path) -> dict:
     import torch
 
     ck = torch.load(src, map_location="cpu", weights_only=False)
-    sd = ck["model"]
-    arrays = {k: v.detach().cpu().float().numpy() for k, v in sd.items()}
+    plain = not (isinstance(ck, dict) and "model" in ck)  # a bare state_dict (torch.save(model.state_dict()))
+    sd = ck if plain else ck["model"]
+    if plain:
+        ck = {}
+    arrays = {k: v.detach().cpu().float().numpy() for k, v in sd.items()
+              if not (plain and k.endswith("num_batches_tracked"))}
     tmp = dst.with_suffix(".tmp.npz")
     np.savez(tmp, **arrays)
     os.replace(tmp, dst)

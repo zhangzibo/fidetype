@@ -61,6 +61,7 @@
   "Weaker than t15-m4-13 (PER 0.27 against 0.12). Offline replay only."
  ],
  "trust": null,
- "trust_note": "The committed T12 guards (P6-02, P14-03) were calibrated with a word decoder that also uses a Tatoeba word trigram LM (experiments/2026-11-13-confirmatory-t12-v2/wordlm.py). That LM is not packaged yet (open gap). Pass your own decode_fn to fidetype.trust.calibrate instead.",
+ "trust_note": "The committed T12 guards (P6-02, P14-03) were calibrated with a word decoder that also uses a Tatoeba word trigram LM (experiments/2026-11-13-confirmatory-t12-v2/wordlm.py). The guard file (guards/t12-v2.guard.json) and the text decoder variant phoneme-words-v1+word3 are packaged (P14-31); the pickle-free LM file is not exported and checked yet (experiments/2026-11-29-p14-31-t12-guard). Until then, pass your own decode_fn to fidetype.trust.calibrate.",
+ "results": "docs/pretrained-results.md#t12-v2",
  "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
 }

@@ -32,6 +32,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 |---|---|
 | Add the trust layer to your own decoder | [Trust quickstart](trust-quickstart.md) |
 | Load a pretrained decoder for a public dataset | [Pretrained decoders](pretrained-decoders.md) |
+| See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |
 | Decode a live signal (LSL, BrainFlow / OpenBCI, a file or a synthetic source) | [Live decode](live-decode.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
@@ -60,6 +61,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | [Conformance](conformance.md) | The conformance kit, `nts-conform`, implementation levels, the self-certification list |
 | [SDKs](sdks.md) | The Python, TypeScript and Rust SDKs side by side, and the Python API guide |
 | [Command line](getting-started.md#command-line-summary) | The `fidetype` commands |
+| [Licence audit of the pretrained weights](weights-licence-audit.md) | The data, code and language-model licences behind each pretrained decoder |
 | [Changelog](../CHANGELOG.md) | What changed in each release |
 
 ## Status of the parts

@@ -4,10 +4,10 @@
  "version": "0",
  "title": "Forearm sEMG typing (Toronto sEMG): key-press CNN (planned)",
  "status": "planned",
- "status_note": "the CNN exists locally (experiments/2026-11-11-emg-toronto, cross-session key accuracy 0.168) but has no packaged runtime and no data reader yet (open gap)",
+ "status_note": "the runtime (key-cnn, NumPy) and the reader of the Toronto session folders are packaged (P14-32); the weights file is not exported from the local training run yet. Export and metric rerun: experiments/2026-11-29-p14-32-toronto-cnn (cross-session key accuracy 0.168)",
  "task": "key-press classification (27 classes: a-z, space), one window per key press",
  "modality": "emg",
- "runtime": "planned",
+ "runtime": "key-cnn",
  "files": [],
  "licence": {
   "data.licence": "CC-BY-4.0",
@@ -17,5 +17,6 @@
   "attribution": "Toronto sEMG: Achituve, Beutel, Eby, Fetaya, Koivisto, Zariffa, Sci Data 12:440 (2025), doi:10.5683/SP3/KV65VI, CC BY 4.0"
  },
  "trust": null,
- "hosting": {"host": null, "release": null, "notes": "no runtime yet"}
+ "results": "docs/pretrained-results.md#toronto-semg-cnn",
+ "hosting": {"host": null, "release": null, "notes": "no weights file yet"}
 }

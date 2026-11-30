@@ -19,6 +19,10 @@ only; it never goes into a stream.
 - KT-sEMG (CC BY 4.0, Nokia): ``runN.csv`` + ``runN_keys.txt`` + ``runN_ts.txt``; one item per
   typing burst (key times from the key log, as the ``kt-semg`` benchmark track). The item count
   needs only the key log and the start-time file (:func:`count_kt_run`).
+- Toronto sEMG typing (CC BY 4.0): one session folder ``CleanData/P<n>/T<m>`` (``Data/*.rhd``,
+  ``Keylogs.txt``, ``LAG_TIMINGS.csv``) or one ``.rhd`` file in it; one item per recording, with one
+  EMG window per key press (key times from the keylogger, the recipe of the Toronto experiment).
+  Needs ``scipy`` (``pip install fidetype[data]``).
 
 These readers treat every file as untrusted data: no pickle, read-only access.
 
@@ -36,7 +40,8 @@ from typing import Any
 import numpy as np
 
 __all__ = ["Item", "count_items", "count_kt_run", "count_b2t25_hdf5", "check_indices", "read_b2t25_hdf5", "read_b2t24_session", "b2t24_normalise", "read_emg2qwerty_session",
-           "read_kt_run", "read_willett_session", "willett_test_block", "T15_SESSION", "T12_SESSION",
+           "read_kt_run", "read_willett_session", "willett_test_block", "read_toronto_session", "toronto_clean",
+           "TORONTO_WINDOW_S", "TORONTO_FS", "T15_SESSION", "T12_SESSION",
            "T5_SESSION"]
 
 T15_SESSION = re.compile(r"^t15\.\d{4}\.\d{2}\.\d{2}$")
@@ -329,4 +334,112 @@ def count_items(file_format: str, path: str | PathLike[str], **kw: Any) -> int:
         return len(items)
     if file_format == "kt-semg-run":
         return count_kt_run(path)
+    if file_format == "toronto-semg-rhd":
+        return len(read_toronto_session(path))
     raise ValueError(f"unknown input file format {file_format!r}")
+
+
+#: The Toronto window recipe (experiments/2026-11-11-emg-toronto/prep.py): -0.35 .. +0.35 s around
+#: the aligned key time, at 1 kHz after the filters.
+TORONTO_WINDOW_S = (-0.35, 0.35)
+TORONTO_FS = 1000.0
+_TORONTO_FILTERS: dict[str, Any] = {}
+
+
+def toronto_clean(x: np.ndarray, fs_in: float = 2000.0) -> np.ndarray:
+    """The Toronto filter chain: high-pass 20 Hz (Butterworth 4), notch 60 Hz (Q 30), low-pass 450 Hz
+    (Butterworth 8), all zero phase, then decimation 2 kHz -> 1 kHz. ``x`` (C, N) -> (C, N // 2) float32.
+
+    Zero phase means the filters use the whole recording, also the samples after a key press: the
+    decoder is not causal (``decoder.causal = false``).
+    """
+    from scipy import signal  # optional dependency
+
+    key = str(float(fs_in))
+    if key not in _TORONTO_FILTERS:
+        _TORONTO_FILTERS[key] = (signal.butter(4, 20.0, "highpass", fs=fs_in, output="sos"),
+                                 signal.butter(8, 450.0, "lowpass", fs=fs_in, output="sos"),
+                                 signal.iirnotch(60.0, 30.0, fs=fs_in))
+    hp, lp, (bn, an) = _TORONTO_FILTERS[key]
+    y = signal.sosfiltfilt(hp, np.asarray(x, dtype=np.float64), axis=1)
+    y = signal.filtfilt(bn, an, y, axis=1)
+    y = signal.sosfiltfilt(lp, y, axis=1)
+    return y[:, ::2].astype(np.float32)
+
+
+def read_toronto_session(path: str | PathLike[str], *, limit: int | None = None,
+                         window_s: tuple[float, float] = TORONTO_WINDOW_S, round_float16: bool = True) -> list[Item]:
+    """Key-press windows of one Toronto sEMG session (``CleanData/P<n>/T<m>``) or of one ``.rhd`` file in it.
+
+    Recipe of ``experiments/2026-11-11-emg-toronto/prep.py``: each recording is filtered
+    (:func:`toronto_clean`); each channel is divided by its median standard deviation over **all**
+    recordings of the session (label-free, so also allowed on a test session; a single ``.rhd``
+    file therefore still reads its whole session folder); one window per key press (the space bar
+    and the letter of the recording) from the keylogger times plus the ``LAG_TIMINGS.csv`` lag.
+
+    One item per recording that has a lag entry and at least one full window, in recording order.
+    ``item.x``: float32 (K, 16, 700) windows (rounded to float16 first when ``round_float16``,
+    as the training cache stored them). ``item.extra["times"]``: the K key times (s from the
+    first sample). ``item.truth``: the K pressed characters (evaluation only).
+    """
+    from fidetype.adapters import toronto_semg as T
+
+    p = Path(path)
+    only: str | None = None
+    if p.is_file():
+        if p.suffix.lower() != ".rhd" or p.parent.name != "Data":
+            raise ValueError(f"{p}: expected a session folder P<n>/T<m> or a Data/<L>_<yymmdd>_<hhmmss>.rhd file")
+        only, p = p.stem, p.parent.parent
+    if not ((p / "Data").is_dir() and re.fullmatch(r"T\d+", p.name) and re.fullmatch(r"P\d+", p.parent.name)):
+        raise ValueError(f"{p}: expected a Toronto session folder CleanData/P<n>/T<m> with a Data folder")
+    part, sess = p.parent.name, p.name
+    recs = []
+    for f in sorted((p / "Data").glob("*.rhd")):
+        try:
+            letter, start = T.parse_recording_name(f.stem)
+        except ValueError:
+            continue
+        recs.append(T.RecordingInfo(part, sess, f.stem, letter, start, f))
+    recs.sort(key=lambda r: (r.start, r.stem))
+    keylog = T.parse_keylog(p / "Keylogs.txt")
+    lags = T.load_lag_timings(p / "LAG_TIMINGS.csv")
+    data = []
+    for r in recs:
+        if r.stem not in lags:
+            continue
+        try:
+            rec = T.read_rhd(r.path)
+        except T.RhdFormatError:
+            continue
+        if rec.amplifier_uv.shape[0] != T.N_CHANNELS or rec.sample_rate != T.SAMPLE_RATE_HZ:
+            continue
+        data.append((r, rec, toronto_clean(rec.amplifier_uv, rec.sample_rate)))
+    if not data:
+        return []
+    scale = np.median(np.stack([d[2].std(axis=1) for d in data]), axis=0) + 1e-6
+    w0, w1 = window_s
+    nw = int(round((w1 - w0) * TORONTO_FS))
+    out: list[Item] = []
+    for r, rec, y in data:
+        if only is not None and r.stem != only:
+            continue
+        lag, lag_err = lags[r.stem]
+        ev = T.key_events(r, keylog, lag, rec.duration_s - rec.t0_s, margin_s=max(-w0, w1) + 0.01)
+        y = y / scale[:, None]
+        wins, times, chars = [], [], []
+        for e in ev:
+            i0 = int(round((e.t + w0) * TORONTO_FS))
+            w = y[:, i0:i0 + nw]
+            if i0 < 0 or w.shape[1] != nw:
+                continue
+            wins.append(w.astype(np.float16) if round_float16 else w)
+            times.append(float(e.t))
+            chars.append(e.char)
+        if not wins:
+            continue
+        out.append(Item(key=f"{part}/{sess}/{r.stem}", x=np.stack(wins).astype(np.float32), session=f"{part}/{sess}",
+                        truth="".join(chars), extra={"times": times, "letter": r.letter, "lag_s": lag,
+                                                     "lag_error": lag_err}))
+        if limit is not None and len(out) >= limit:
+            break
+    return out

@@ -28,15 +28,15 @@ Code: [`src/fidetype/pretrained/`](../src/fidetype/pretrained/__init__.py). The 
 | Name | Task | Input file | Training data (licence) | `data.research_only` | Status |
 |---|---|---|---|---|---|
 | [`t15-m4-13`](glossary.md#model-names) | Implant attempted speech, phonemes (CTC), causal GRU | Brain-to-Text '25 `data_*.hdf5` (one session folder) | T15, Card et al. 2024 (CC0 1.0) | false | available; trust config packaged |
-| `t12-v2` | Implant attempted speech, phonemes (CTC), causal GRU | Brain-to-Text '24 `competitionData/test/t12.*.mat` | T12, Willett et al. 2023 (CC0 1.0) | false | available; no packaged trust config yet |
+| `t12-v2` | Implant attempted speech, phonemes (CTC), causal GRU | Brain-to-Text '24 `competitionData/test/t12.*.mat` | T12, Willett et al. 2023 (CC0 1.0) | false | available; guard file packaged, but its word LM file is not exported yet, so `guard()` is not ready |
 | `kt-semg-lda` | Forearm sEMG typing, one key per press (LDA) | KT-sEMG `runN.csv` + key log | KT-sEMG, Nokia (CC BY 4.0, attribution) | false | available; guard is a release file |
 | `emg2qwerty-p11-01` | Wrist sEMG typing, characters (CTC), causal ring-TCN, generic model | emg2qwerty session `*.hdf5` | emg2qwerty, Meta (CC BY-NC-SA 4.0) | **true** | available, **research only** |
 | `willett-hw` | Implant handwriting, characters (CTC), causal TCN, our own. **Weak**: greedy test CER 0.305, no LM | Willett handwriting 2021, one session folder `Datasets/t5.*` (`sentences.mat`) | T5, Willett et al. 2021 (CC0 1.0) | false | available; weights licence CC0 1.0 (not hosted yet); guard is a release file, **offer only** (never commits) |
-| `toronto-semg-cnn` | Forearm sEMG typing, key-press CNN | Toronto sEMG | CC BY 4.0 | false | planned (no runtime yet) |
+| `toronto-semg-cnn` | Forearm sEMG typing, one key per press (CNN, oracle key timing) | Toronto sEMG session folder `CleanData/P<n>/T<m>` (`Data/*.rhd` + key log) | Toronto sEMG, Achituve et al. 2025 (CC BY 4.0, attribution) | false | planned: runtime `key-cnn` and reader packaged; weights not exported yet |
 
-Each model card (`fidetype decoders info <name>`) gives the input spec, the architecture, the release files with SHA-256 and size, the licence of the data and the proposed licence of the weights, the training run, the metrics and the limits.
+Each model card (`fidetype decoders info <name>`) gives the input spec, the architecture, the release files with SHA-256 and size, the licence of the data and the proposed licence of the weights, the training run, the metrics, the limits and a link to its result section. The result sections ([Pretrained decoder results](pretrained-results.md)) give the metrics, the controls, the limits and the rerun command of each model. The licences behind each model are checked in the [licence audit](weights-licence-audit.md).
 
-All runtimes are NumPy only. They need no PyTorch and no GPU. The readers need `h5py` (`pip install fidetype[hdf5]`; the old extra name `emg2qwerty` also works) for HDF5 files and `scipy` (`pip install fidetype[data]`) for the T12 and Willett `.mat` files.
+All runtimes are NumPy only. They need no PyTorch and no GPU. The readers need `h5py` (`pip install fidetype[hdf5]`; the old extra name `emg2qwerty` also works) for HDF5 files and `scipy` (`pip install fidetype[data]`) for the T12 and Willett `.mat` files and the Toronto filters.
 
 ## Where the weights come from
 
@@ -91,7 +91,8 @@ Each stream reaches the conformance level `provenance`. Its `meta` has `decoder.
 | `kt-semg-lda` | A release file next to the weights | The key n-best list in screen text, `m.nbest(stream)` (this is `m.guard_input(stream)`) | The decoder is weak. The guard offers and never commits (correct behaviour) |
 | `willett-hw` | A release file next to the weights (alpha 0.05, delta 0.1, built-in CTC beam, no LM) | `stream.log_probs` | **Never commits.** It offers or withholds. Two [offer gates](glossary.md#offer-gate) are on by default: frame order (`coherence`) and time direction (`lm_beam_direction`, needs the local LM file; tested on training data only) |
 | `willett-hw`, LM readout | `m.guard(readout="lm")`: a second release file, `willett-hw.lm3.guard.json` (alpha 0.05, delta 0.1; the no-signal gate plus the LM readout with the Willett-blocked LM) | `stream.log_probs` | **Never commits.** The same two offer gates are on by default. `m.decide(stream)` keeps the first `willett-hw` guard |
-| `t12-v2`, `emg2qwerty-p11-01` | None yet (`NoTrustConfig`) | - | Calibrate your own with [`fidetype.trust.calibrate`](trust-quickstart.md) |
+| `t12-v2` | The guard file is in the package (alpha 0.05, delta 0.1). Its text decoder is the `t15-m4-13` one plus a Tatoeba word trigram LM (`phoneme-words-v1+word3`). The pickle-free LM file is not exported yet, so `m.guard()` raises `NoTrustConfig` today | `stream.log_probs` | When ready: commits, offers and withholds. Tested on 10 later sessions: wrong-commit rate 0.0375, upper bound above alpha (day-to-day drift; [results](pretrained-results.md#t12-v2)) |
+| `emg2qwerty-p11-01`, `toronto-semg-cnn` | None (`NoTrustConfig`) | - | Calibrate your own with [`fidetype.trust.calibrate`](trust-quickstart.md) |
 
 For the `kt-semg` benchmark track, use `m.track_nbest(stream)`: the same n-best idea, but in the track text space (one W3C `KeyboardEvent.code` per key press, `Backspace` included). `fidetype.adapters.kt_semg.codes_from_text(text)` converts screen text to codes; it is lossy (screen text has no `Backspace`).
 
@@ -200,6 +201,7 @@ m = ftp.load(str(path), weights="my-folder")                   # ... and load th
 | `xbody-ctc` | `willett-hw` | `toy-xbody` | (T, `n_in`) threshold crossings in 10 ms bins, `session=` | 192 |
 | `crt-ctc` | `emg2qwerty-p11-01` | `toy-crt` | (n, 32) raw EMG at 2 kHz, n >= 84 | 32 (fixed) |
 | `key-lda` | `kt-semg-lda` | `toy-lda` | (n, `n_in`) raw EMG at 2 kHz, `times=` (key onsets, s) | 32 |
+| `key-cnn` | `toronto-semg-cnn` | `toy-cnn` | (K, 16, T >= 500) key-press windows at 1 kHz, `times=` optional | 16 (fixed) |
 
 | Fact | Value |
 |---|---|
@@ -214,7 +216,7 @@ m = ftp.load(str(path), weights="my-folder")                   # ... and load th
 
 1. Train the model. Export its weights as plain arrays (`.npz`, no pickle) or JSON.
 2. Write `src/fidetype/pretrained/manifests/<name>.json` (schema `fidetype.pretrained-manifest/0.1`; see [`manifest.py`](../src/fidetype/pretrained/manifest.py)). Give each file its SHA-256 and size, and leave `url` null until the file is hosted.
-3. Use an existing runtime (`gru-ctc`, `crt-ctc`, `key-lda`, `xbody-ctc`) or add one to `RUNTIMES` in [`__init__.py`](../src/fidetype/pretrained/__init__.py).
+3. Use an existing runtime (`gru-ctc`, `crt-ctc`, `key-lda`, `xbody-ctc`, `key-cnn`) or add one to `RUNTIMES` in [`__init__.py`](../src/fidetype/pretrained/__init__.py).
 4. If the model has a trust guard, run `fidetype.trust.recheck_offer_control` on it and copy the counts into `trust.offer_control` (see above).
 5. Add a test with tiny fake weights ([`tests/test_pretrained.py`](../tests/test_pretrained.py)), and rerun the metric of the model card with the real weights.
 

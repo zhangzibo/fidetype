@@ -62,5 +62,6 @@
   "input": "the key n-best list of a stream: guard.decide(model.nbest(stream))",
   "decode": "nbest-keys"
  },
+ "results": "docs/pretrained-results.md#kt-semg-lda",
  "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
 }

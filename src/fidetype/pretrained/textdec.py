@@ -14,6 +14,12 @@ this one from the settings in the manifest:
 Text resources (not weights; each has its own licence, listed in the manifest): the CMU Pronouncing
 Dictionary (BSD-2-Clause style), a 6-gram character LM and word counts built from Tatoeba English
 sentences (CC BY 2.0 FR). They load from the model folder or ``<cache>/text/``.
+
+Variant ``phoneme-words-v1+word3`` (the T12 guard, ``guards/t12-v2.guard.json``): the same decoder,
+but the sentence LM of step 2 is ``char6(text) + beta * word3(text)``, with a word trigram
+Kneser-Ney LM of the same Tatoeba sentences (text file role ``word_lm``, pickle-free format of
+:mod:`fidetype.pretrained._word3`) and ``beta`` from the setting ``word_lm.beta``. This is the
+word route of the T12 experiments (``experiments/2026-11-16-p14-03-replay-validation/run.py``).
 """
 
 from __future__ import annotations
@@ -29,18 +35,22 @@ from typing import Any, Callable, Mapping
 
 import numpy as np
 
-__all__ = ["DECODER_ID", "make_phoneme_words_decode_fn"]
+__all__ = ["DECODER_ID", "DECODER_ID_WORD3", "DECODER_IDS", "make_phoneme_words_decode_fn"]
 
 DECODER_ID = "phoneme-words-v1"
+DECODER_ID_WORD3 = "phoneme-words-v1+word3"
+DECODER_IDS = (DECODER_ID, DECODER_ID_WORD3)
 
 
 def make_phoneme_words_decode_fn(files: Mapping[str, str | PathLike[str]], settings: Mapping[str, Any]
                                  ) -> Callable[[np.ndarray], list[dict[str, Any]]]:
     """The decode function: (T, 41) phoneme log-probs -> word n-best (dicts).
 
-    ``files``: paths of ``lexicon``, ``char_lm`` and ``word_counts``. ``settings``: ``phoneme_beam``
-    (keyword arguments of the CTC beam), ``word_decoder`` (keyword arguments of
-    :class:`PhonemeWordDecoder`), ``fallback_min_count``.
+    ``files``: paths of ``lexicon``, ``char_lm`` and ``word_counts`` (and ``word_lm`` for the
+    ``+word3`` variant). ``settings``: ``phoneme_beam`` (keyword arguments of the CTC beam),
+    ``word_decoder`` (keyword arguments of :class:`PhonemeWordDecoder`), ``fallback_min_count``,
+    and ``word_lm`` (``{"beta": float}``) for the ``+word3`` variant. The variant is on when
+    ``settings`` has ``word_lm``; then ``files`` must have ``word_lm`` too.
     """
     from fidetype.adapters import b2t25 as B
     from fidetype.lm import CharNgramLM, ctc_prefix_beam_search
@@ -55,7 +65,19 @@ def make_phoneme_words_decode_fn(files: Mapping[str, str | PathLike[str]], setti
     lex.set_fallback_words(w for w in lex.words if wc.get(w, 0) >= int(settings.get("fallback_min_count", 5)))
     lm = CharNgramLM.load(str(files["char_lm"]))
     beam_kw = dict(settings["phoneme_beam"])
-    wdec = PhonemeWordDecoder(lex, uni, sentence_lm=lm.score_sentence, **dict(settings["word_decoder"]))
+    sentence_lm: Callable[[str], float] = lm.score_sentence
+    if settings.get("word_lm") is not None:
+        from fidetype.pretrained._word3 import WordTrigramLM
+
+        if "word_lm" not in files:
+            raise ValueError("the settings have word_lm, but no word_lm file is given")
+        beta = float(settings["word_lm"]["beta"])
+        w3 = WordTrigramLM.load(files["word_lm"])
+        char_score = lm.score_sentence
+
+        def sentence_lm(text: str) -> float:  # the T12 word route: char6 + beta * word3
+            return char_score(text) + beta * w3.score_sentence(text)
+    wdec = PhonemeWordDecoder(lex, uni, sentence_lm=sentence_lm, **dict(settings["word_decoder"]))
     cache: dict[str, list[dict[str, Any]]] = {}
 
     def phoneme_words_decoder(log_probs: np.ndarray) -> list[dict[str, Any]]:

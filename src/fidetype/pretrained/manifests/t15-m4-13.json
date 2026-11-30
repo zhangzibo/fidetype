@@ -84,5 +84,6 @@
    "fallback_min_count": 5
   }
  },
+ "results": "docs/pretrained-results.md#t15-m4-13",
  "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
 }

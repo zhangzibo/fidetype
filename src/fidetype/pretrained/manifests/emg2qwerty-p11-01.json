@@ -60,5 +60,6 @@
  ],
  "trust": null,
  "trust_note": "No committed EMG trust config yet (P11-09 builds it).",
+ "results": "docs/pretrained-results.md#emg2qwerty-p11-01",
  "hosting": {"host": null, "release": null, "notes": "no download URL yet; research-only weights need a separate opt-in host and a licence acceptance step (P14-02)"}
 }

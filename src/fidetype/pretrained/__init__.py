@@ -526,15 +526,19 @@ class GruCtcDecoder(PretrainedDecoder):
 
     def text_decoder(self) -> Callable[[np.ndarray], list[dict[str, Any]]]:
         """The phoneme -> word n-best decoder that the committed guard was calibrated with."""
-        from fidetype.pretrained.textdec import DECODER_ID, make_phoneme_words_decode_fn
+        from fidetype.pretrained.textdec import DECODER_ID_WORD3, DECODER_IDS, make_phoneme_words_decode_fn
 
         t = self.manifest.trust
         if not t:
             raise NoTrustConfig(f"{self.name}: no committed trust config. "
                                 f"{(self.manifest.raw.get('trust_note') or '')}".strip())
-        if t.get("decode") != DECODER_ID:
+        if t.get("decode") not in DECODER_IDS:
             raise NoTrustConfig(f"{self.name}: the text decoder {t.get('decode')!r} is not packaged. "
                                 f"{(self.manifest.raw.get('trust_note') or '')}".strip())
+        word3 = t.get("decode") == DECODER_ID_WORD3
+        if word3 != ("word_lm" in (t.get("decoder_settings") or {})) or word3 != ("word_lm" in t["text_files"]):
+            raise ManifestError(f"{self.name}: trust.decode {t.get('decode')!r} needs decoder_settings.word_lm and "
+                                "text_files.word_lm together (and only then)")
         files = resolve_files(self.manifest, weights=self._weights_arg, cache_dir=self._cache_dir, roles=("text",),
                               accept_research_only=True)
         by_name = {p.name: p for p in files.values()}
@@ -798,11 +802,92 @@ class KeyLdaDecoder(PretrainedDecoder):
         return super().guard(decode_fn=decode_fn, **kwargs)
 
 
+class KeyCnnDecoder(PretrainedDecoder):
+    """Runtime ``key-cnn``: the Toronto sEMG key-press CNN (one frame per key press, oracle key timing).
+
+    Input: the key-press windows of :func:`fidetype.pretrained.readers.read_toronto_session`
+    (filtered, scaled per session). Output: key streams (``vocab_type="key"``, ``KeyA`` ..
+    ``KeyZ``, ``Space``). The filters are zero phase over the whole recording, so the streams say
+    ``decoder.causal = false``.
+    """
+
+    def __init__(self, *a: Any, **k: Any) -> None:
+        super().__init__(*a, **k)
+        from fidetype.pretrained import _cnn
+
+        arch = self.manifest.architecture
+        self._kernels = tuple(int(x) for x in arch.get("kernels", _cnn.KERNELS))
+        self._p = _npz(self._path("weights"), _cnn.required_keys(len(self._kernels)))
+        if self._p["head.weight"].shape[0] != _cnn.N_CLASSES:
+            raise WeightsMismatch(f"{self.name}: the head has {self._p['head.weight'].shape[0]} classes, "
+                                  f"expected {_cnn.N_CLASSES}")
+        fs = float(self.manifest.input.get("sample_rate_hz", 1000.0))
+        self._crop = int(round(float(arch.get("crop_s", 0.5)) * fs))
+
+    def crop(self, windows: Any) -> np.ndarray:
+        """The model input: the centre ``crop_s`` of each window, (K, 16, T) -> (K, 16, crop)."""
+        w = np.asarray(windows, dtype=np.float32)
+        if w.ndim == 2:
+            w = w[None]
+        if w.ndim != 3 or w.shape[1] != 16:
+            raise ValueError(f"{self.name}: windows must be (K, 16, T), got {w.shape}")
+        if w.shape[2] < self._crop:
+            raise ValueError(f"{self.name}: windows have {w.shape[2]} samples, the model needs {self._crop}")
+        c0 = (w.shape[2] - self._crop) // 2
+        return w[:, :, c0:c0 + self._crop]
+
+    def logits(self, windows: Any, batch: int = 256) -> np.ndarray:
+        """(K, 16, T) key-press windows -> (K, 27) logits (``a`` .. ``z``, space)."""
+        from fidetype.pretrained import _cnn
+
+        x = self.crop(windows)
+        out = [_cnn.cnn_logits(self._p, x[i:i + batch], kernels=self._kernels) for i in range(0, len(x), batch)]
+        return np.concatenate(out) if out else np.zeros((0, _cnn.N_CLASSES), np.float32)
+
+    def _stream(self, logits: np.ndarray, times: Sequence[float], key: str) -> Any:
+        from fidetype.adapters import toronto_semg as T
+        from fidetype.adapters.kt_semg import opaque_stream_id
+
+        sid = opaque_stream_id(ADAPTER_NAME, self.name, self.weights_sha256, key)
+        meta = T.stream_meta(decoder_name=f"fidetype-{self.name}", decoder_version=self.manifest.version,
+                             weights_sha256=self.weights_sha256, stream_id=sid,
+                             extra={**self._decoder_extra(), "adapter.name": ADAPTER_NAME,
+                                    "adapter.version": _FIDETYPE_VERSION})
+        return T.keypress_stream(logits, list(times), meta=meta, latency=None, source=f"fidetype-{self.name}")
+
+    def decode_array(self, x: Any, times: Sequence[float] | None = None, **_: Any) -> Any:
+        """``x`` (K, 16, T) key-press windows (as ``read_toronto_session`` gives them) -> one key stream.
+
+        ``times``: the K key times in seconds (strictly increasing); default ``0, 1, 2, ...``.
+        """
+        lg = self.logits(x)
+        t = list(times) if times is not None else [float(i) for i in range(len(lg))]
+        if len(t) != len(lg):
+            raise ValueError(f"{self.name}: {len(lg)} windows but {len(t)} times")
+        return self._stream(lg, t, "array")
+
+    def decode_file(self, path: str | PathLike[str], *, limit: int | None = None, with_items: bool = False,
+                    **_: Any) -> Any:
+        """A Toronto session folder (``CleanData/P<n>/T<m>``) or one ``.rhd`` file -> one stream per recording."""
+        from fidetype.pretrained import readers as R
+
+        items = R.read_toronto_session(path, limit=limit)
+        out = [(it, self._stream(self.logits(it.x), it.extra["times"], it.key)) for it in items]
+        return out if with_items else [s for _, s in out]
+
+    def text(self, stream: Any) -> str:
+        """Greedy key readout: the argmax character of each frame (space bar as a space)."""
+        from fidetype.adapters.toronto_semg import greedy_keys
+
+        return greedy_keys(stream)
+
+
 RUNTIMES: dict[str, type[PretrainedDecoder]] = {
     "gru-ctc": GruCtcDecoder,
     "crt-ctc": CrtCtcDecoder,
     "key-lda": KeyLdaDecoder,
     "xbody-ctc": XBodyCtcDecoder,
+    "key-cnn": KeyCnnDecoder,
 }
 
 

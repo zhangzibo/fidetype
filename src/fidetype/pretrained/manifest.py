@@ -29,6 +29,7 @@ Manifest keys (schema ``fidetype.pretrained-manifest/0.1``)::
                  offer_gate: one gate {schema, feature, threshold, lm_name?, note?, card?} or a list of
                  them (all must pass, in order; P14-60). ``card``: an optional plain-words line for the
                  model card (rule, cost, what it was tested on)
+    results      the public result page of the model (a repository path with an anchor, P14-08)
     hosting      {host, release, notes}   (the download URL slot; null until P14-02)
 
 ``licence["data.licence"]`` and ``licence["data.research_only"]`` use the stream keys of FEP-0010
@@ -200,6 +201,8 @@ class Manifest:
             lines.append(f"  metric:   {m.get('name')} = {m.get('value')} ({m.get('split')})")
         for lim in self.limits:
             lines.append(f"  limit:    {lim}")
+        if r.get("results"):
+            lines.append(f"  results:  {r['results']} (metrics, controls, limits and the rerun command)")
         if self.trust:
             lines.append(f"  trust:    {self.trust.get('config')} (decode: {self.trust.get('decode')})")
         else:
@@ -330,6 +333,8 @@ def parse_manifest(doc: Mapping[str, Any], where: str = "<manifest>") -> Manifes
         files.append(FileEntry(role, fname, sha, int(size), url))
     if status == "available" and not any(f.role == "weights" for f in files):
         raise ManifestError(f"{where}: an available model needs a weights file")
+    if "results" in doc and not isinstance(doc["results"], str):
+        raise ManifestError(f"{where}: 'results' must be a string (a result page path)")
     if "language" in doc:
         from fidetype.lang import check_tag
 

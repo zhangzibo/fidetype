@@ -172,16 +172,16 @@ The package has a registry of pretrained decoders (`fidetype decoders list`, [pr
 | D11 | Licence of our clean weights | CC0-1.0 (like the T15 / T12 data); Apache-2.0 (like the code); CC-BY-4.0 where the data needs attribution | CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda` (keeps the Nokia attribution). Then change rule 1 of [`LICENSES/DATA.md`](../LICENSES/DATA.md) ("no trained weights") to "weights only as separate release assets, never in the repository or the wheel". |
 | D12 | Research-only weights (`emg2qwerty-p11-01`, CC BY-NC-SA 4.0) | do not host; host separately behind a licence page | Do not host this weekend. Later, if at all: a separate release (never with the clean weights), the licence text next to the file, and the package keeps the `accept_research_only=True` gate. The weights keep the share-alike terms. |
 
-Licence check per model (do this before any upload):
+Licence check per model (do this before any upload). The full audit (training data, code and language-model licences per model, with the blocks it found): [weights-licence-audit.md](weights-licence-audit.md) (2026-11-29, roadmap P14-67). Its findings: the planned weights licences are confirmed for `t15-m4-13`, `t12-v2`, `willett-hw` and `kt-semg-lda`; the `willett-hw` LM file is on hold (owner decision, options A-C in the audit); `toronto-semg-cnn` needs a release and licence decision; `LICENSE-WEIGHTS.md` must carry the Tatoeba, CMUdict and Nokia lines.
 
 | Model | Files (local folder `C:\Users\zhang\bci-data\pretrained\<model>\`) | Training data licence | Weights licence (proposal) | Host now? | Check |
 |---|---|---|---|---|---|
 | `t15-m4-13` | `t15-m4-13.weights.npz` (182 MB) + 3 text files of the guard (8 MB, in `pretrained\text\`) | CC0 1.0 (Card et al. 2024) | CC0-1.0 | yes (clean) | The text files are not weights: `cmudict.dict` (BSD-2-Clause style: put its licence file next to it), `eng_tatoeba_6gram_mkn.npz` and `eng_tatoeba_word_counts.json` (CC BY 2.0 FR: keep the Tatoeba attribution). |
-| `t12-v2` | `t12-v2.weights.npz` (340 MB) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | none |
+| `t12-v2` | `t12-v2.weights.npz` (340 MB) + the 3 text files of `t15-m4-13` + `eng_tatoeba_word3_kn.npz` (word trigram LM of the guard; made by `tools/pretrained/export_word3.py`, not exported yet) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | The word trigram file is CC BY 2.0 FR (Tatoeba attribution). |
 | `kt-semg-lda` | `kt-semg-lda.model.json`, `.weights.json`, `.guard.json` (0.1 MB) | CC BY 4.0 (Nokia) | CC-BY-4.0 | yes (attribution in the release notes and the card) | The card already holds the attribution line. |
 | `emg2qwerty-p11-01` | `emg2qwerty-p11-01.weights.npz` (35 MB) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 (required) | **no** (D12) | Never in the same release as the clean weights. |
 | `willett-hw` | `willett-hw.weights.npz` (34 MB) | CC0 1.0 (Willett et al. 2021) | CC0-1.0 (provisional until D11) | yes (clean), if D11 = CC0 | Trained on Willett CC0 data only (P15-08 run R-all-s0, random init). A weak decoder (greedy CER 0.305): the card says so. |
-| `toronto-semg-cnn` | none (planned) | CC BY 4.0 | n/a | no | No weights yet. |
+| `toronto-semg-cnn` | `toronto-semg-cnn.weights.npz` (not exported yet; `export_weights.py toronto-semg-cnn`) | CC BY 4.0 (Achituve et al. 2025) | CC-BY-4.0 (proposal, not in D11) | not decided | Needs a release and licence decision. Keep the dataset citation. |
 
 | Step | Do this | Check |
 |---|---|---|
