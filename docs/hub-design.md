@@ -214,6 +214,8 @@ A dataset is not a spec change, so it needs no FEP. A new **metric** or a new **
 
 ## 8. Submission by pull request (outline for P13-03)
 
+Status: **built** 2026-11-29 (P13-03). The truth store is a private GitHub repository; the scoring workflow (`workflow_run`, default-branch code only, maintainer label) reads one truth file with a read-only token secret. Guides: [benchmark-pull-requests.md](benchmark-pull-requests.md) (submitters), [benchmark-truth-store.md](benchmark-truth-store.md) (maintainer setup). Code: `src/fidetype/benchmark/pr.py`. Until the maintainer stores the secret, CI checks submissions and skips the scoring with a notice.
+
 ```
 fork -> add benchmark/submissions/<track>/<entry>/submission.json (+ outputs pointer) -> open PR
   -> CI: check (no data) -> score (needs truth) -> card JSON -> leaderboard rebuild -> review -> merge

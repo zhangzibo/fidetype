@@ -40,7 +40,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
 | Use another language than English | [Language support](language-support.md) |
-| Score a decoder and submit a result | [Benchmark](../benchmark/README.md), [tracks](benchmark-tracks.md), [submission](benchmark-submission.md) |
+| Score a decoder and submit a result | [Benchmark](../benchmark/README.md), [tracks](benchmark-tracks.md), [submission](benchmark-submission.md), [submit by pull request](benchmark-pull-requests.md) |
 | Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md) |
 | Use TypeScript or Rust | [SDKs](sdks.md), [TypeScript](../sdk/typescript/README.md), [Rust](../sdk/rust/README.md) |
 
@@ -100,6 +100,7 @@ These pages record designs and the decisions behind them. They are not user guid
 |---|---|
 | [Releasing](RELEASING.md) | Versioning policy and the release checklist of each SDK |
 | [Publishing checklist](publishing-checklist.md) | The first public release, step by step |
+| [Benchmark truth store](benchmark-truth-store.md) | Setup of the private truth store, so that CI scores benchmark pull requests |
 | [Governance](../GOVERNANCE.md), [Contributing](../CONTRIBUTING.md), [Security](../SECURITY.md) | Decision process, how to contribute, how to report a vulnerability |
 
 ## Writing rules for these pages

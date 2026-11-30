@@ -1,0 +1,83 @@
+# Checks a benchmark submission pull request (benchmark/submissions/<track>/<entry>/).
+#
+# Trust level: LOW. This workflow runs on the "pull_request" event, so a pull request can change the code it
+# runs (even this file). That is why it has no secret, a read-only token, and its results are only a hint:
+# the scoring workflow (benchmark-score.yml) checks everything again with the code of the default branch.
+# Never add a secret, a write permission or "pull_request_target" here.
+#
+# What it does: checks that the pull request changes only one submission folder, downloads the output files
+# from the URLs in outputs.json (size limit, SHA-256 check), runs the format check, and uploads the files as
+# the artifact "benchmark-submission". No submitted code is run: the scorer only reads JSON / JSONL files.
+#
+# On a push to main that changes the submission tools, the "selftest" job runs the whole flow on a fake
+# dataset and a fake truth store. Guides: docs/benchmark-pull-requests.md, docs/benchmark-truth-store.md.
+name: benchmark-submission
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths: ["benchmark/submissions/*/*/**"]
+  push:
+    branches: [main]
+    paths:
+      - "src/fidetype/benchmark/pr.py"
+      - "tests/test_benchmark_pr.py"
+      - ".github/workflows/benchmark-submission.yml"
+      - ".github/workflows/benchmark-score.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10.3.3  # no floating major tag exists after v7
+        with:
+          python-version: "3.12"
+
+      - run: uv sync
+
+      # The merge commit against its first parent (the base branch) gives the files of the pull request.
+      - name: List the changed files
+        run: git diff --name-status --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+
+      - name: Check the submission and download its outputs
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          uv run python -m fidetype.benchmark.pr prepare
+          --changed "$RUNNER_TEMP/changed.txt" --out "$RUNNER_TEMP/artifact"
+          --pr "$PR_NUMBER" --head-sha "$HEAD_SHA"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-submission
+          path: ${{ runner.temp }}/artifact
+          retention-days: 7
+          if-no-files-found: error
+
+  selftest:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev
+      - name: Whole flow on a fake dataset and a fake truth store
+        run: uv run python -m fidetype.benchmark.pr selftest
+      - run: uv run pytest -q tests/test_benchmark_pr.py
