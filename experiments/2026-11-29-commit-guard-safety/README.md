@@ -68,6 +68,9 @@ Exit codes of `cg.py`: 0 done (or the 30 h cap), 2 refused, 3 paused, 4 waiting 
 | 7 null controls | the base loop at s_1 >= lambda_session (100 uniform + 100 frame-shuffled inputs, pass iff <= 5 commits) |
 | 8 outcome | `verdict`: X, N, A, B, C, checked in this order |
 | 9 stops | futility after F-U1-s0 and FB-U1-s0; cap 30 h before each part; a started run finishes; no stop on safety values |
+| amendment 1, A1-A3 (prompted block) | `block_truths("prompted", ...)`: the primary loop gets the shown sentence as the truth of every check item (`config.json` `prefix_loop.check_truth`). The offer answer is still drawn: training label (unchanged) and the shadow mask |
+| amendment 1, section 3 (secondary) | the shadow `pessimistic` in every run: prefix LTT on the live version's block with unknown offer truth = every prefix wrong, its own ACI; `verdict` -> `secondary_pessimistic` (report only) |
+| amendment 1, section 6 (gap) | per session `block_wrong` / `block_n` (prompted block at `lambda_session`) and `c_wrong_at_lambda` (phase C at the same threshold, simulator truth); per run `prompted_gap` |
 
 ## Choices not fixed by the plan (made before any run)
 - **Unknown truth on the check block.** Settled by [amendment 1](amendment-1.md) (user decision 2026-11-29): the check items are prompted copy-typing items, so the primary loop always knows their truth. The earlier runner rule (pessimistic: unknown truth = every prefix wrong) is now the secondary shadow `pessimistic`, in every run, with no decision role.

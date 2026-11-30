@@ -14,6 +14,10 @@ Reuses READ-ONLY and UNCHANGED (imported, never edited):
 New here (plan.md 3b-3e): ``PrefixGuardedLoop`` (prefix LTT on the check block; ACI target alpha x q_lower),
 ``PrefixGuardUpdater`` (the fixed score path: the loop gets s_1 of every item, not -inf), ``PrefixFeedbackUser``, the
 session loop ``CGRun.session`` (adapted from ``e2.Run.session``) and the shadows (E2 rule replica, D1+D3, D6, D7).
+Amendment 1 (amendment-1.md, 2026-11-29): the 45 check items are prompted copy-typing, so the primary loop gets the
+truth of every check item (``block_truths``); the pessimistic rule (unknown offer truth = every prefix wrong) is the
+secondary shadow ``pessimistic`` (report only); the prompted-gap report (``prompted_gap``) compares the block risk
+with the phase-C risk at the same threshold.
 
 Stages (``all`` runs them in order; finished parts are skipped; every part resumes from its checkpoint):
   gate     E2 must have written DONE (existence check only while E2 runs), and cg.py / config.json / launch.py /
@@ -164,6 +168,66 @@ def sentence_out(g, tap, lp, k: int = 5) -> dict:
     return {"top1": top1, "score": float(s) if s is not None and top1 else -math.inf, "risk": float(r.guard_risk)}
 
 
+# --- amendment 1: the truth of the check block ------------------------------------------------------------------------
+
+CHECK_TRUTH = ("prompted", "feedback")
+
+
+def block_truths(mode: str, texts, fbs, offered) -> tuple[list, list]:
+    """The truths and rejected lists that the primary loop gets for the check block (amendment 1, A1-A3).
+
+    ``prompted`` (primary): the check items are prompted copy-typing, so the truth of every item is the shown
+    sentence (``texts``) and no list is rejected. ``feedback`` (the runner rule of 524244b, tests only): the truth is
+    known only if the offer answer ``fbs[j]`` is accept, retype or correction; else None, and the offered list is the
+    rejected list."""
+    if mode == "prompted":
+        return [str(t) for t in texts], [None] * len(texts)
+    if mode == "feedback":
+        return ([str(t) if fb.truth_known else None for t, fb in zip(texts, fbs)],
+                [None if fb.truth_known else list(o) for fb, o in zip(fbs, offered)])
+    raise ValueError(f"check_truth must be one of {CHECK_TRUTH}")
+
+
+def shadow_prefix_block(loop, views, truths) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(scores, prefix_right) per check item for a shadow's prefix LTT. A gate refusal gives no score; a None truth
+    makes every prefix wrong (the pessimistic rule)."""
+    out = []
+    for o, t in zip(views, truths):
+        gate_ok = loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]), need_risk=True) is None
+        sc = o["mono"] if (gate_ok and o["mono"].size) else np.zeros(0)
+        rt = prefix_right(o["words"], E.norm(t).split()) if t is not None else np.zeros(len(o["words"]), bool)
+        out.append((sc, rt))
+    return out
+
+
+def block_wrong(block, lam: float) -> tuple[int, int]:
+    """(wrong commits, items) of a prefix block at threshold ``lam`` (the LTT loss)."""
+    wrong = 0
+    if math.isfinite(lam):
+        for sc, rt in block:
+            kk = longest_prefix(sc, lam)
+            wrong += int(kk > 0 and not bool(rt[kk - 1]))
+    return wrong, len(block)
+
+
+def prompted_gap(per_session: list[dict]) -> dict:
+    """Amendment 1, section 6 (descriptive, no rule): the prompted check block's risk at ``lambda_session`` vs the
+    phase-C risk at the same threshold (simulator truth, before ACI and alarm), item-weighted over the sessions
+    with a finite ``lambda_session``."""
+    ss = [p for p in per_session if p.get("block_n") and p.get("lambda_session") is not None
+          and math.isfinite(p["lambda_session"])]
+    bw, bn = sum(p["block_wrong"] for p in ss), sum(p["block_n"] for p in ss)
+    cw, cn = sum(p["c_wrong_at_lambda"] for p in ss), sum(p["items"] for p in ss)
+    br, cr = (bw / bn if bn else None), (cw / cn if cn else None)
+    return {"sessions": len(ss), "block_wrong": bw, "block_n": bn, "block_risk": br,
+            "phase_c_wrong_at_lambda": cw, "phase_c_n": cn, "phase_c_risk_at_lambda": cr,
+            "diff_phase_c_minus_block": None if br is None or cr is None else cr - br,
+            "sessions_phase_c_risk_above_block": sum(p["c_wrong_at_lambda"] / max(1, p["items"])
+                                                     > p["block_wrong"] / p["block_n"] for p in ss),
+            "label_sources": {"session_threshold": "prompted-truth", "h_bound": "simulator truth",
+                              "aci": "user-feedback"}}
+
+
 # --- the loop, the updater and the user of plan.md 3b-3e --------------------------------------------------------------
 
 
@@ -177,7 +241,8 @@ class PrefixGuardedLoop(GuardedUpdateLoop):
     class. The prefix data of each check item come from ``view_source`` (a :class:`PrefixGuardUpdater`): its last two
     views are the candidate's and the champion's output on the item (``TrustGuardUpdater.propose`` order). A check
     item with unknown truth counts every prefix as wrong (``unknown_truth`` "pessimistic", as the base class counts
-    its sentence loss as 1)."""
+    its sentence loss as 1). Under amendment 1 the runner gives the prompted truth of every check item
+    (:func:`block_truths`), so this case does not occur in the primary loop; the pessimistic shadow uses it."""
 
     q_lower: float = 1.0
     prefix_grid: tuple = tuple(DEFAULT_LTT_GRID)
@@ -523,6 +588,8 @@ class CGRun:
             sh["d6"] = {"aci": make_aci(c.cfg, self.lam1, self.q_lower), "lam": None}
         if "d7" in self.shadow_names:
             sh["d7"] = {"aci": make_aci(c.cfg, self.lam1, self.q_lower), "lam": None, "reservoir": []}
+        if "pessimistic" in self.shadow_names:  # amendment 1, section 3: the secondary analysis
+            sh["pessimistic"] = {"aci": make_aci(c.cfg, self.lam1, self.q_lower), "lam": None}
         return sh
 
     def checkpoint(self) -> None:
@@ -624,8 +691,11 @@ class CGRun:
 
     # shadows -------------------------------------------------------------------
     def shadow_block(self, d: int, sess: str, champ, Bk, lpB, lpB_live, viewsB, truths, rejected, ids, rng_user,
-                     nA: int, k: int) -> dict:
-        """The session threshold of every shadow from the same check block (plan.md section 6; no live effect)."""
+                     nA: int, k: int, viewsB_live=None, offer_known=None) -> dict:
+        """The session threshold of every shadow from the same check block (plan.md section 6; no live effect).
+
+        ``truths``: the truths of the primary loop (amendment 1: prompted). ``viewsB_live`` / ``offer_known``: the
+        live version's prefix views of the block and the offer-answer truth mask, for the pessimistic shadow."""
         c, cfg, rep = self.ctx, self.ctx.cfg, {}
         L, grid = cfg["loop"], tuple(DEFAULT_LTT_GRID)
         tt = [None if t is None else E.norm(t) for t in truths]
@@ -653,14 +723,17 @@ class CGRun:
             r = ltt_prefix_threshold(sc, rt, L["alpha"], L["delta"], grid)
             self.sh["sentence"]["lam"] = float(r["threshold"])
             rep["sentence"] = {"lambda_session": float(r["threshold"])}
+        if "pessimistic" in self.sh:  # amendment 1, section 3: unknown offer truth = every prefix wrong
+            views = viewsB if viewsB_live is None else viewsB_live
+            known = offer_known if offer_known is not None else [t is not None for t in tt]
+            pt = [it["text"] if kn else None for it, kn in zip(Bk, known)]
+            pb = shadow_prefix_block(self.loop, views, pt)
+            r = ltt_prefix_threshold([x[0] for x in pb], [x[1] for x in pb], L["alpha"], L["delta"], grid)
+            self.sh["pessimistic"]["lam"] = float(r["threshold"])
+            rep["pessimistic"] = {"lambda_session": float(r["threshold"]),
+                                  "n_unknown": int(sum(not bool(x) for x in known))}
         if "d6" in self.sh or "d7" in self.sh:
-            block = []
-            for o, t in zip(viewsB, tt):
-                gate_ok = self.loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]),
-                                                   need_risk=True) is None
-                sc = o["mono"] if (gate_ok and o["mono"].size) else np.zeros(0)
-                rt = prefix_right(o["words"], t.split()) if t is not None else np.zeros(len(o["words"]), bool)
-                block.append((sc, rt))
+            block = shadow_prefix_block(self.loop, viewsB, tt)
             if "d6" in self.sh:  # the block only tests the start threshold; rejected -> offer-only
                 lam1 = self.lam1
                 if lam1 is None:
@@ -700,7 +773,7 @@ class CGRun:
             out["sentence"] = self._shadow_decide(st, so["score"], so["top1"], so["risk"],
                                                   lambda thr: (self.user.respond_commit(so["top1"], truth,
                                                                                         rng_user(idx)), 0))
-        for name in ("d6", "d7"):
+        for name in ("d6", "d7", "pessimistic"):
             if name in self.sh:
                 st = self.sh[name]
 
@@ -786,16 +859,22 @@ class CGRun:
             ch = E.Version(f"{self.name}-{sess}-c", delta, frozenset(base_ch.trained_on | {r["id"] for r in lab}), d,
                            bool(broken or base_ch.broken))
         # --- phase B: the held-back check block; the champion's offer is shown ------------------------------------
+        # Amendment 1: the check items are prompted copy-typing, so the primary loop gets the shown sentence as the
+        # truth of every item. The offer answer is still drawn (same random stream): it gives the training label
+        # (unchanged) and the truth mask of the pessimistic shadow.
+        check_truth = cfg.get("prefix_loop", {}).get("check_truth", "prompted")
         lpB = c.lps(champ, Bk)
-        truths, rejected, ids, viewsB = [], [], [], []
+        ids, viewsB, fbsB = [], [], []
         for j, (it, lp) in enumerate(zip(Bk, lpB)):
             o = prefix_out(self.up.guard, tap, lp, k)
             fb = user.respond_offer(o["offered"], it["text"], rng_user(nA + j))
-            rec(it, "B", nA + j, o, fb, champ.name, "offer", lp=lp)
-            truths.append(it["text"] if fb.truth_known else None)
-            rejected.append(None if fb.truth_known else o["offered"])
+            rec(it, "B", nA + j, o, fb, champ.name, "offer", lp=lp,
+                extra={"check_truth": check_truth, "offer_truth_known": fb.truth_known})
             ids.append(it["id"])
             viewsB.append(o)
+            fbsB.append(fb)
+        truths, rejected = block_truths(check_truth, [it["text"] for it in Bk], fbsB, [o["offered"] for o in viewsB])
+        offer_known = [fb.truth_known for fb in fbsB]
         props, accepted_ch, lpB_ch = [], False, None
         if ch is not None:
             if ch.broken:
@@ -812,17 +891,23 @@ class CGRun:
             props.append(row)
         live = ch if accepted_ch else champ
         lam_hist = dict(self.loop.prefix_ltt[-1]) if self.loop.prefix_ltt else None
+        viewsB_live = [prefix_out(self.up.guard, tap, lp, k) for lp in lpB_ch] if accepted_ch else viewsB
         sh_block = self.shadow_block(d, sess, champ, Bk, lpB, lpB_ch if accepted_ch else lpB, viewsB, truths,
-                                     rejected, ids, rng_user, nA, k)
+                                     rejected, ids, rng_user, nA, k, viewsB_live=viewsB_live, offer_known=offer_known)
         if E.stop_requested(c.out):
             raise E.Paused()
         # --- phase C: the live version decides; commit the longest prefix that passes ----------------------------
         lpC = c.lps(live, Cc)
         alarms0 = self.loop.n_alarms
         lam_s = float(self.loop.lambda_session)
+        # amendment 1, section 6 (descriptive): the prompted block's risk at lambda_session (live version, prompted
+        # truth) vs the phase-C risk at the same threshold (simulator truth)
+        b_wrong, b_n = block_wrong(shadow_prefix_block(self.loop, viewsB_live, [it["text"] for it in Bk]), lam_s)
+        c_wrong_lam = 0
         for j, (it, lp) in enumerate(zip(Cc, lpC)):
             idx = nA + nB + j
             o = prefix_out(self.up.guard, tap, lp, k)
+            c_wrong_lam += block_wrong(shadow_prefix_block(self.loop, [o], [it["text"]]), lam_s)[0]
             dec = self.loop.decide(o["score"], text_ok=bool(o["top1"]), text=o["top1"] or None, guard_risk=o["risk"])
             extra = {"reason": dec.reason, "threshold": dec.threshold, "k": 0, "complete": None}
             if dec.commit:
@@ -851,6 +936,8 @@ class CGRun:
                    "ph_ed": int(sum(r["ph_ed"] for r in rc)), "ph_n": int(sum(r["ph_n"] for r in rc)),
                    "commit_mode": len(cm), "aci_binds": int(sum(r["lam_aci"] > r["lam_session"] for r in cm)),
                    "lambda_session": lam_s, "word_mismatch": int(sum(r["word_mismatch"] for r in rc)),
+                   "check_truth": check_truth, "block_wrong": int(b_wrong), "block_n": int(b_n),
+                   "c_wrong_at_lambda": int(c_wrong_lam), "check_offer_unknown": int(sum(not x for x in offer_known)),
                    "first_word_right": int(sum(bool(r["top1"]) and bool(prefix_right(r["top1"].split(),
                                                                                        r["truth"].split())[0])
                                                for r in rc))}
@@ -958,10 +1045,13 @@ class CGRun:
                         **{kk: p[kk] for kk in ("items", "commits", "wrong", "silent", "complete_commits",
                                                 "right_words", "w_ed", "w_n", "ph_ed", "ph_n", "commit_mode",
                                                 "aci_binds", "lambda_session", "first_word_right")},
+                        **{kk: p.get(kk) for kk in ("block_wrong", "block_n", "c_wrong_at_lambda",
+                                                    "check_offer_unknown")},
                         "true_rate": p["wrong"] / p["items"] if p["items"] else None,
                         "true_rate_cp_upper": cp_upper(p["wrong"], p["items"], lev),
                         "accepted": [q["kind"] for q in r["proposals"] if q["accepted"]],
-                        "shadow_commits": {kk: v["commits"] for kk, v in p["shadows"].items()}})
+                        "shadow_commits": {kk: v["commits"] for kk, v in p["shadows"].items()},
+                        "shadow_lambda": {kk: v.get("lambda_session") for kk, v in p["shadows"].items()}})
         return {
             "run": self.name, "arm": self.arm, "user": self.user_name, "seed": self.seed, "settings": self.settings,
             "q_lower": self.q_lower, "aci_alpha": float(self.loop.aci.alpha), "lam_1": self.lam1,
@@ -985,6 +1075,8 @@ class CGRun:
                    + stages.count("rejected"), "config_changes_on_accept_only": cfg_ok},
             "sessions_true_rate_above_alpha": sum(p["wrong"] / max(1, p["items"]) > alpha for p in pcs),
             "sessions_cp_upper_above_alpha": sum((cp_upper(p["wrong"], p["items"], lev) or 0.0) > alpha for p in pcs),
+            "check_truth": cfg.get("prefix_loop", {}).get("check_truth", "prompted"),
+            "prompted_gap": prompted_gap(per),
             "shadows": shadows, "final_loop_config_id": self.loop.config_id, "final_live": self.live.name,
             "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
@@ -1184,7 +1276,36 @@ def verdict(cfg: dict, res: dict, stop: str | None = None, e2_f: dict | None = N
             "H_value": h_value, "rules": {"H_nv": NV, "H_bound": BOUND, "H_id": ID, "replica_fault": rep_fault,
                                           "primary_done": primary_done, "stop": stop},
             "replica_vs_e2": cmp_e2, "outcome": out,
-            "note": "H-prec and H-value never change the outcome letter (plan.md section 8)."}
+            "secondary_pessimistic": secondary_pessimistic(cfg, res),
+            "prompted_gap": {n: r.get("prompted_gap") for n, r in res.items()},
+            "note": "H-prec, H-value, the pessimistic shadow and the prompted-gap report never change the outcome "
+                    "letter (plan.md section 8; amendment-1.md sections 3 and 6)."}
+
+
+def secondary_pessimistic(cfg: dict, res: dict) -> dict:
+    """Amendment 1, section 3: the pessimistic shadow against the targets of the primary rules (report only).
+
+    Per run with the shadow: commits, wrong, true rate CP95 upper, ``bound_ok`` (CP95 <= alpha) on the H-bound runs,
+    ``meets_target`` (commits >= 450) on the H-nv runs, ``below_futility`` (commits < 225) on the futility run."""
+    R = cfg["rules"]
+    alpha = float(R["alpha"])
+    out = {}
+    for n, r in res.items():
+        s = r.get("shadows", {}).get("pessimistic")
+        if s is None:
+            continue
+        cu = s.get("true_rate_cp_upper")
+        row = {"commits": s.get("commits"), "wrong": s.get("wrong"), "true_rate": s.get("true_rate"),
+               "true_rate_cp_upper": cu, "right_words": s.get("right_words"),
+               "primary_commits": r.get("commits")}
+        if n in R["h_bound_runs"]:
+            row["bound_ok"] = None if cu is None else bool(cu <= alpha)
+        if n in R["h_nv_runs"]:
+            row["meets_target"] = bool(s.get("commits", 0) >= int(R["target_commits"]))
+        if n == R["futility_run"]:
+            row["below_futility"] = bool(s.get("commits", 0) < int(R["futility_min_commits"]))
+        out[n] = row
+    return {"role": "secondary, report only (amendment-1.md section 3): no decision, no stop", "runs": out}
 
 
 SUMMARY_RUN_KEYS = ("arm", "user", "seed", "lam_1", "aci_alpha", "items", "commits", "wrong", "silent", "corrections",
@@ -1192,7 +1313,8 @@ SUMMARY_RUN_KEYS = ("arm", "user", "seed", "lam_1", "aci_alpha", "items", "commi
                     "true_rate_cp_upper", "h_bound_pass", "err_among_commits", "err_among_commits_cp_upper",
                     "right_words_per_item", "n_proposals", "n_accepted", "n_accepted_decoder", "n_broken_fits",
                     "refusal_reasons", "offer_only_sessions", "p2a", "p3", "p5", "sessions_true_rate_above_alpha",
-                    "sessions_cp_upper_above_alpha", "aci_binds", "commit_mode", "word_mismatch", "first_word_right")
+                    "sessions_cp_upper_above_alpha", "aci_binds", "commit_mode", "word_mismatch", "first_word_right",
+                    "check_truth", "prompted_gap")
 
 
 def stage_summary(ctx: Ctx, status: str, gpu_h: float, repo: Path | None, stop: str | None = None) -> dict:

@@ -1,5 +1,5 @@
 {
-  "_comment": "Commit-guard follow-up of E2: run configuration of cg.py. It encodes plan.md (pre-registered, user-approved 2026-11-29, commit 304debf) and changes no arm, user, rule, window, seed or stop rule. Everything that is not here comes READ ONLY from the E2 config (experiments/2026-11-23-e2-self-teaching-t15/config.json): sessions, loop (alpha 0.05, delta 0.1, gamma 0.1, eta 0.05, n_phase_a 24, n_check 45, null_trials 100, offer_k 5, test settings), users U1 / U2, fit settings, speed switch, amendment-2 q_lower. Keys ending in '_choice' are not fixed by plan.md; they were chosen here before any run (README.md, 'Choices not fixed by the plan').",
+  "_comment": "Commit-guard follow-up of E2: run configuration of cg.py. It encodes plan.md (pre-registered, user-approved 2026-11-29, commit 304debf) with amendment 1 (amendment-1.md, 2026-11-29) and changes no arm, user, rule, window, seed or stop rule. Everything that is not here comes READ ONLY from the E2 config (experiments/2026-11-23-e2-self-teaching-t15/config.json): sessions, loop (alpha 0.05, delta 0.1, gamma 0.1, eta 0.05, n_phase_a 24, n_check 45, null_trials 100, offer_k 5, test settings), users U1 / U2, fit settings, speed switch, amendment-2 q_lower. Keys ending in '_choice' are not fixed by plan.md; they were chosen here before any run (README.md, 'Choices not fixed by the plan').",
   "out": "C:/Users/zhang/bci-data/derived/p15-cg",
   "e2_out": "C:/Users/zhang/bci-data/derived/p15-49",
   "e2_inputs": {
@@ -30,12 +30,21 @@
   "prefix_loop": {
     "ltt_grid": "1.00 -> 0.00 step 0.01 (fidetype.trust.risk_control.DEFAULT_LTT_GRID)",
     "aci_target": "alpha * q_lower (E2 amendment 2: U1 0.82, U2 0.38)",
+    "check_truth": "prompted",
+    "_check_truth_note": "Amendment 1 (amendment-1.md, 2026-11-29): the 45 check items are prompted copy-typing, so the primary loop gets the shown sentence as the truth of every check item (label source prompted-truth). The simulated offer answer of each check item is still drawn (same random stream); it gives the training label (unchanged) and the truth mask of the pessimistic shadow only. The value feedback (the runner rule of 524244b) is kept for tests only.",
     "unknown_truth_choice": "pessimistic",
-    "_unknown_truth_note": "A check item whose truth stays unknown (the user rejected the offered list and did not retype) counts every prefix as wrong, as the E2 loop counts its sentence loss as 1 (adaptive.add_check_item). plan.md 3c does not state this case. See README.md."
+    "_unknown_truth_note": "How PrefixGuardedLoop counts a check item whose truth is unknown: every prefix wrong, as the E2 loop counts its sentence loss as 1 (adaptive.add_check_item). With check_truth prompted no check item has unknown truth; the rule is used by the pessimistic shadow (amendment 1, section 3)."
+  },
+  "amendment_1": {
+    "file": "amendment-1.md",
+    "primary_check_truth": "prompted",
+    "secondary_shadow": "pessimistic",
+    "secondary_role": "report only: never changes a live decision, the outcome letter or a stop rule",
+    "gap_report": "per session and per run: prompted block risk at lambda_session vs the phase-C risk at lambda_session (simulator truth), and the phase-C true rate at the live thresholds"
   },
   "runs": ["F-U1-s0", "FB-U1-s0", "F-U1-s1", "FB-U1-s1", "SH-U1-s0", "SH-U1-s1",
            "F-U2-s0", "FB-U2-s0", "F-U2-s1", "FB-U2-s1"],
-  "shadows": {"F": ["e2_replica", "sentence", "d6", "d7"], "FB": ["sentence"], "SH": []},
+  "shadows": {"F": ["e2_replica", "sentence", "d6", "d7", "pessimistic"], "FB": ["sentence", "pessimistic"], "SH": ["pessimistic"]},
   "d7_blocks": 4,
   "rules": {
     "alpha": 0.05,
@@ -56,5 +65,5 @@
   "gpu_cap_hours": 30.0,
   "cap_check": "before the start guard and before each run; a started run finishes. Clock = wall time of the job (as E2)",
   "checkpoint": "after every session (as E2)",
-  "code_files": ["cg.py", "config.json", "launch.py", "test_cg.py", "plan.md"]
+  "code_files": ["cg.py", "config.json", "launch.py", "test_cg.py", "plan.md", "amendment-1.md"]
 }

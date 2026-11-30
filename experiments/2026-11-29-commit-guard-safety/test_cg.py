@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import shutil
 import string
 import sys
 import time
@@ -52,7 +53,12 @@ def test_config_matches_plan():
     assert sg["val_sessions"] == list(range(8)) and sg["tuning"] == 8 and sg["expected_items"] == 265 + 279
     assert (sg["confidence"], sg["commit_unit"], sg["alpha"], sg["delta"], sg["seed"], sg["null_trials"]) == (
         "learned", "prefix", 0.05, 0.1, 0, 300)
-    assert cg.CG["shadows"] == {"F": ["e2_replica", "sentence", "d6", "d7"], "FB": ["sentence"], "SH": []}
+    assert cg.CG["shadows"] == {"F": ["e2_replica", "sentence", "d6", "d7", "pessimistic"],
+                                "FB": ["sentence", "pessimistic"], "SH": ["pessimistic"]}  # amendment 1, section 3
+    pl = cg.CG["prefix_loop"]  # amendment 1: prompted check block; the pessimistic rule is a secondary shadow
+    assert pl["check_truth"] == "prompted" and pl["unknown_truth_choice"] == "pessimistic"
+    assert cg.CG["amendment_1"]["secondary_shadow"] == "pessimistic" and "amendment-1.md" in cg.CG["code_files"]
+    assert (HERE / "amendment-1.md").exists()
     assert cg.CG["d7_blocks"] == 4
     L = CFG["loop"]  # the E2 values, unchanged
     assert (L["alpha"], L["delta"], L["gamma"], L["eta"], L["n_phase_a"], L["n_check"], L["null_trials"]) == (
@@ -249,6 +255,83 @@ def test_e2_rule_replica_gives_no_commit_on_all_minus_inf_scores():
         loop.observe(dec, None)
         n += dec.commit
     assert n == 0 and loop.aci.threshold <= 0.0 + 1e-9  # ACI fell to its floor (C4), still no commit
+
+
+# --- amendment 1: prompted check block, pessimistic shadow, gap report ----------------------------------------------
+
+
+def test_block_truths_prompted_and_feedback():
+    texts = ["i need help", "thank you", "call the nurse"]
+    fbs = [cg.FeedbackOutcome("i need help", "accept", None, 0.0, False, True),
+           cg.FeedbackOutcome(None, "reject", None, 0.0, False, None),
+           cg.FeedbackOutcome("call the nurse", "retype", None, 0.0, False, True)]
+    offered = [["i need help"], ["thank you very much", "yes please"], ["call my wife"]]
+    t, rj = cg.block_truths("prompted", texts, fbs, offered)  # primary: always the shown sentence
+    assert t == texts and rj == [None, None, None]
+    t, rj = cg.block_truths("feedback", texts, fbs, offered)  # the old runner rule: unknown after a plain reject
+    assert t == ["i need help", None, "call the nurse"] and rj == [None, offered[1], None]
+    with pytest.raises(ValueError):
+        cg.block_truths("other", texts, fbs, offered)
+
+
+def _views(block):
+    return [{"top1": " ".join(b["words"]), "risk": 0.1, "mono": b["mono"], "words": b["words"]} for b in block]
+
+
+def test_pessimistic_shadow_block_and_threshold():
+    rng = np.random.default_rng(11)
+    block = _block(rng)
+    loop, _ = _loop()
+    known = [i % 3 != 0 for i in range(len(block))]
+    prompted = cg.shadow_prefix_block(loop, _views(block), [b["true"] for b in block])
+    pess = cg.shadow_prefix_block(loop, _views(block), [b["true"] if k else None for b, k in zip(block, known)])
+    for (s0, r0), (s1, r1), k in zip(prompted, pess, known):
+        assert np.array_equal(s0, s1)  # the same scores; only the truth differs
+        assert (r1 == r0).all() if k else not r1.any()
+    lam = [cg.ltt_prefix_threshold([x[0] for x in b], [x[1] for x in b], 0.05, 0.1, cg.DEFAULT_LTT_GRID)["threshold"]
+           for b in (prompted, pess)]
+    assert lam[1] >= lam[0]
+    # the prompted block equals the primary loop's own block data (the loop with all truths known)
+    loop2, src2 = _loop()
+    _add(loop2, src2, [dict(b, truth=b["true"]) for b in block])
+    loop2.recalibrate()
+    assert loop2.lambda_session == lam[0]
+    # a gate refusal gives no score
+    v = _views(block[:1])
+    v[0]["risk"] = 1.0
+    assert cg.shadow_prefix_block(loop, v, [block[0]["true"]])[0][0].size == 0
+
+
+def test_block_wrong_and_prompted_gap():
+    blk = [(np.array([0.9, 0.5]), np.array([True, False])), (np.array([0.8]), np.array([False])),
+           (np.zeros(0), np.array([False]))]
+    assert cg.block_wrong(blk, 0.85) == (0, 3)  # item 1 commits 1 right word
+    assert cg.block_wrong(blk, 0.5) == (2, 3)  # item 1 commits 2 words (wrong), item 2 wrong
+    assert cg.block_wrong(blk, math.inf) == (0, 3)
+    per = [{"lambda_session": 0.5, "block_wrong": 1, "block_n": 45, "c_wrong_at_lambda": 6, "items": 100},
+           {"lambda_session": math.inf, "block_wrong": 0, "block_n": 45, "c_wrong_at_lambda": 0, "items": 80},
+           {"lambda_session": 0.6, "block_wrong": 2, "block_n": 45, "c_wrong_at_lambda": 1, "items": 100}]
+    g = cg.prompted_gap(per)
+    assert g["sessions"] == 2 and g["block_risk"] == pytest.approx(3 / 90)
+    assert g["phase_c_risk_at_lambda"] == pytest.approx(7 / 200)
+    assert g["diff_phase_c_minus_block"] == pytest.approx(7 / 200 - 3 / 90)
+    assert g["sessions_phase_c_risk_above_block"] == 1
+    assert cg.prompted_gap([])["block_risk"] is None
+
+
+def test_pessimistic_shadow_never_changes_the_outcome():
+    res = _all(FB_U1_s0=dict(commits=500, wrong=60), FB_U1_s1=dict(commits=480, wrong=60))
+    for n, r in res.items():
+        r["shadows"]["pessimistic"] = {"commits": 120, "wrong": 400, "true_rate": 400 / 4495,
+                                       "true_rate_cp_upper": cg.cp_upper(400, 4495), "right_words": 100}
+    v = cg.verdict(CFG, res)
+    assert v["outcome"]["label"] == "A"  # the same letter as without the shadow
+    sp = v["secondary_pessimistic"]["runs"]
+    assert set(sp) == set(cg.CG["runs"])
+    assert sp["FB-U1-s0"]["meets_target"] is False and sp["FB-U1-s0"]["below_futility"] is True
+    assert sp["SH-U1-s1"]["bound_ok"] is False and "meets_target" not in sp["SH-U1-s1"]
+    assert "bound_ok" not in sp["F-U2-s0"]
+    assert cg.after_run(CFG, {"F-U1-s0": res["F-U1-s0"], "FB-U1-s0": res["FB-U1-s0"]}) == (None, "")  # no stop
 
 
 # --- the guard parts (synthetic character logits, a phrase decoder) ---------------------------------------------------
@@ -535,7 +618,16 @@ def test_end_to_end_synthetic_replay_with_resume(tmp_path):
     assert f["items"] == 2 * 31 and fb["items"] == 2 * 31
     assert f["shadows"]["e2_replica"]["commits"] == 0  # else the replay would have stopped with "fault"
     assert f["commits"] > 0 and f["complete_commits"] < f["commits"]  # prefix commits (k < m) happen
-    assert set(f["shadows"]) == {"e2_replica", "sentence", "d6", "d7"} and set(fb["shadows"]) == {"sentence"}
+    assert set(f["shadows"]) == {"e2_replica", "sentence", "d6", "d7", "pessimistic"}
+    assert set(fb["shadows"]) == {"sentence", "pessimistic"}
+    for r in (f, fb):  # amendment 1: the prompted block and the gap report
+        assert r["check_truth"] == "prompted" and r["prompted_gap"]["label_sources"]["session_threshold"] == \
+            "prompted-truth"
+        for p in r["per_session"]:
+            assert p["block_n"] == 45 and 0 <= p["block_wrong"] <= 45 and 0 <= p["c_wrong_at_lambda"] <= p["items"]
+            lp_, ls_ = p["shadow_lambda"]["pessimistic"], p["lambda_session"]
+            assert lp_ >= ls_  # the pessimistic mask can only raise the block threshold
+
     for r in (f, fb):
         assert r["p2a"]["holds"] and r["p5"]["ledger_verify_ok"] and r["p5"]["every_proposal_decided"]
         assert r["p5"]["config_changes_on_accept_only"] and r["p3"]["pass"]
@@ -562,8 +654,31 @@ def test_end_to_end_synthetic_replay_with_resume(tmp_path):
     assert fr["shadows"]["sentence"]["per_session_commits"] == fb["shadows"]["sentence"]["per_session_commits"]
     # the summary holds aggregates only
     agg = cg.stage_summary(ctx, "test", 0.0, None)
-    assert agg["runs_done"] == ["F-U1-s0", "FB-U1-s0"] and "truth" not in json.dumps(agg["runs"])
+    assert agg["runs_done"] == ["F-U1-s0", "FB-U1-s0"]
+    s = json.dumps(agg["runs"])  # no item text: no "truth" field (the amendment-1 label names are allowed)
+    for ok_name in ('"check_truth"', "prompted-truth", "simulator truth"):
+        s = s.replace(ok_name, "")
+    assert "truth" not in s and not any(p in s for p in PHRASES)
     assert agg["outcome"]["label"] in ("N", "X")
+    assert set(agg["secondary_pessimistic"]["runs"]) == {"F-U1-s0", "FB-U1-s0"}
+    assert agg["runs"]["FB-U1-s0"]["shadows"]["pessimistic"]["commits"] == fb["shadows"]["pessimistic"]["commits"]
+    # the phase-B records: prompted truth for the loop; the offer answer is kept (training label, shadow mask)
+    recB = [r for r in recs if r["phase"] == "B"]
+    assert len(recB) == 45 and all(r["check_truth"] == "prompted" for r in recB)
+    assert sum(not r["offer_truth_known"] for r in recB) == f["per_session"][0]["check_offer_unknown"]
+    # wiring: on F (no fits, the live version is the champion), the pessimistic shadow sees exactly the block of a
+    # run whose primary loop uses the old feedback rule (runner 524244b): the same lambda in every session
+    ctx2 = _ctx(tmp_path / "fbrule", e2_dir)
+    ctx2.cfg["prefix_loop"] = dict(ctx2.cfg["prefix_loop"], check_truth="feedback")
+    ctx2.cfg["shadows"] = dict(ctx2.cfg["shadows"], F=[])
+    ctx2.cfg["rules"] = dict(ctx2.cfg["rules"], replica_runs=[])
+    shutil.copytree(ctx.out / "guard", ctx2.out / "guard")
+    cg.stage_replay(ctx2, E.Clock(ctx2.out / "gpu_clock.json"), grid, sess, specs[:1], speed=E.Speed())
+    f2 = E.read_json(ctx2.out / "runs" / "F-U1-s0" / "result.json")
+    assert f2["check_truth"] == "feedback"
+    for a, b in zip(f["per_session"], f2["per_session"]):
+        assert a["shadow_lambda"]["pessimistic"] == b["lambda_session"]
+        assert a["lambda_session"] <= b["lambda_session"]
 
 
 def test_no_gpu_used():
