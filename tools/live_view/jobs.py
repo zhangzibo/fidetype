@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -80,14 +81,54 @@ if sys.platform == "win32":
     _STILL_ACTIVE = 259
 
 
+def posix_start(pid: int) -> tuple[int, float] | None:
+    """(identity, start time as epoch seconds) of a running, non-zombie process on Linux / macOS, else None.
+
+    Linux: the start time in clock ticks after boot (/proc/<pid>/stat field 22). Other systems: ``ps -o lstart``
+    (whole seconds). The identity is 0 when the start time cannot be read (no pid-reuse check then). The same
+    function is in tools/gpu_queue/gpu_queue.py (its supervisor_ident on POSIX): keep the two the same.
+    """
+    try:
+        os.kill(int(pid), 0)  # signal 0: an existence check only, no signal is sent
+    except PermissionError:
+        pass  # the process exists, it belongs to another user
+    except (OSError, ValueError, OverflowError):
+        return None
+    try:
+        with open(f"/proc/{int(pid)}/stat", encoding="ascii", errors="replace") as f:
+            rest = f.read().rsplit(")", 1)[1].split()
+        if rest[0] in ("Z", "X"):
+            return None  # zombie: ended, not yet reaped
+        ticks = int(rest[19])
+        btime = 0.0
+        with open("/proc/stat", encoding="ascii", errors="replace") as f:
+            for line in f:
+                if line.startswith("btime "):
+                    btime = float(line.split()[1])
+        return ticks, btime + ticks / float(os.sysconf("SC_CLK_TCK"))
+    except (OSError, IndexError, ValueError):
+        pass
+    try:
+        r = subprocess.run(["ps", "-o", "stat=", "-o", "lstart=", "-p", str(int(pid))], capture_output=True,
+                           text=True, timeout=10, env={**os.environ, "LC_ALL": "C"})
+        if r.returncode != 0 and not r.stdout.strip():
+            return None  # ps found no such process (it ended after the kill check)
+        stat, lstart = r.stdout.strip().split(None, 1)
+        if stat.startswith("Z"):
+            return None
+        t = time.mktime(time.strptime(" ".join(lstart.split()), "%a %b %d %H:%M:%S %Y"))
+        return int(t), float(t)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0, 0.0
+
+
 def proc_info(pid: int) -> dict | None:
     """{'alive', 'image', 'created'} of a pid, or None if no such process. Opens the process for query only."""
     if sys.platform != "win32":
-        try:
-            os.kill(pid, 0)
-        except OSError:
+        st = posix_start(pid)
+        if st is None:
             return None
-        return {"alive": True, "image": "", "created": 0, "created_epoch": 0.0}
+        return {"alive": True, "image": "", "created": st[0], "created_epoch": st[1]}
     h = _k32.OpenProcess(_QUERY_LIMITED, False, int(pid))
     if not h:
         return None

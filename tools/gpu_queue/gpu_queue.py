@@ -117,11 +117,49 @@ def proc_identity(pid: int) -> int | None:
             return _ctime(h)
         finally:
             _k32.CloseHandle(h)
+    st = posix_start(pid)
+    return None if st is None else st[0]
+
+
+def posix_start(pid: int) -> tuple[int, float] | None:
+    """(identity, start time as epoch seconds) of a running, non-zombie process on Linux / macOS, else None.
+
+    Linux: the start time in clock ticks after boot (/proc/<pid>/stat field 22). Other systems: ``ps -o lstart``
+    (whole seconds). The identity is 0 when the start time cannot be read (no pid-reuse check then).
+    tools/live_view/jobs.py has the same function: keep the two the same.
+    """
     try:
-        os.kill(pid, 0)
-    except OSError:
+        os.kill(int(pid), 0)
+    except PermissionError:
+        pass  # the process exists, it belongs to another user
+    except (OSError, ValueError, OverflowError):
         return None
-    return 0
+    try:
+        with open(f"/proc/{int(pid)}/stat", encoding="ascii", errors="replace") as f:
+            rest = f.read().rsplit(")", 1)[1].split()
+        if rest[0] in ("Z", "X"):
+            return None  # zombie: ended, not yet reaped
+        ticks = int(rest[19])
+        btime = 0.0
+        with open("/proc/stat", encoding="ascii", errors="replace") as f:
+            for line in f:
+                if line.startswith("btime "):
+                    btime = float(line.split()[1])
+        return ticks, btime + ticks / float(os.sysconf("SC_CLK_TCK"))
+    except (OSError, IndexError, ValueError):
+        pass
+    try:
+        r = subprocess.run(["ps", "-o", "stat=", "-o", "lstart=", "-p", str(int(pid))], capture_output=True,
+                           text=True, timeout=10, env={**os.environ, "LC_ALL": "C"})
+        if r.returncode != 0 and not r.stdout.strip():
+            return None  # ps found no such process (it ended after the kill check)
+        stat, lstart = r.stdout.strip().split(None, 1)
+        if stat.startswith("Z"):
+            return None
+        t = time.mktime(time.strptime(" ".join(lstart.split()), "%a %b %d %H:%M:%S %Y"))
+        return int(t), float(t)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0, 0.0
 
 
 def is_alive(pid: int | None, ident: int | None = None) -> bool:
