@@ -49,6 +49,12 @@ SOURCES: dict[str, dict] = {
     "willett-hw": {"kind": "pt-to-npz", "src": DATA / "derived/p15-08/runs/R-ball-s0/final.pt",
                    "licence_json": DATA / "derived/p15-08/runs/R-ball-s0/licence.json",
                    "files": {"weights": "willett-hw.weights.npz"}},
+    # willett-hw v2 (P14-65): P15-50 stage-2 run R-ball-s0 (tuned R+ recipe: random init, LR 5e-4, 6,000 steps,
+    # all 506 min of Willett CC0 data), final.pt (step 6000), chosen by val CER only among the 10 stored R+
+    # checkpoints (experiments/2026-11-29-p14-65-willett-hw-v2/results/select.json). willett-hw v1 stays as it is.
+    "willett-hw-v2": {"kind": "pt-to-npz", "src": DATA / "derived/p15-50/s2/R/runs/R-ball-s0/final.pt",
+                      "licence_json": DATA / "derived/p15-50/s2/R/runs/R-ball-s0/licence.json",
+                      "files": {"weights": "willett-hw-v2.weights.npz"}},
     # Toronto sEMG key-press CNN, cross-session run (experiments/2026-11-11-emg-toronto, run xsession: train on
     # day 1 of all 19 participants; best.pt = the plain state_dict of the best validation epoch). CC BY 4.0 data.
     "toronto-semg-cnn": {"kind": "pt-to-npz", "src": DATA / "runs/emg-toronto/xsession/best.pt",

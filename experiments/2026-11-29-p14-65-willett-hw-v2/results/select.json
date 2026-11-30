@@ -1,0 +1,139 @@
+{
+ "rule": "lowest stored val CER at the checkpoint step (metrics.jsonl); ties: final.pt, then lower seed; clean track only (licence.json research_only false, arm R, no label shuffle)",
+ "candidates": [
+  {
+   "run": "R-ball-s0",
+   "seed": 0,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.13634479900538748,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca"
+  },
+  {
+   "run": "R-ball-s0",
+   "seed": 0,
+   "checkpoint": "best.pt",
+   "step": 6000,
+   "val_cer_curve": 0.13634479900538748,
+   "val_cer_in_checkpoint": 0.13634479900538748,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "29ade95111764f002b32298ef49e145da156df2de5344f2d54dcb744a70abc19"
+  },
+  {
+   "run": "R-ball-s1",
+   "seed": 1,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.9138002486531289,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "0786322d1c71bb051a0f54ae5bf273a49677b180ca7a7d6d4180beab24ca94f2"
+  },
+  {
+   "run": "R-ball-s1",
+   "seed": 1,
+   "checkpoint": "best.pt",
+   "step": 1100,
+   "val_cer_curve": 0.8675922088686283,
+   "val_cer_in_checkpoint": 0.8675922088686283,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "ce4c520d8e5abaab3e4e177c7f7b9804b669fa86cc8404d9ddb6ad83229b134f"
+  },
+  {
+   "run": "R-ball-s2",
+   "seed": 2,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.9442602569415666,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "0660358d0fb1d444311066629892cf3f25d83f31d916658a388295595e5ab5d4"
+  },
+  {
+   "run": "R-ball-s2",
+   "seed": 2,
+   "checkpoint": "best.pt",
+   "step": 200,
+   "val_cer_curve": 0.8205553253211769,
+   "val_cer_in_checkpoint": 0.8205553253211769,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "2d97142638c18b416b7a0a93df7749aede9111cf7541843083901c919b2aa352"
+  },
+  {
+   "run": "R-ball-s3",
+   "seed": 3,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.17882304185661002,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "04f1d1497b294912391d91446e4f3d79d39eb250d5773b510cb1076f33d4d392"
+  },
+  {
+   "run": "R-ball-s3",
+   "seed": 3,
+   "checkpoint": "best.pt",
+   "step": 5700,
+   "val_cer_curve": 0.17737256527144632,
+   "val_cer_in_checkpoint": 0.17737256527144632,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "68ac9f2096f606c823f84cb11192cab43857074162e50ee0eabbb44dba8d14d0"
+  },
+  {
+   "run": "R-ball-s4",
+   "seed": 4,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.8968089515126398,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "3d9d85b320ec39813e58561638f95f090fe624b980e447bd470d5152d45aa045"
+  },
+  {
+   "run": "R-ball-s4",
+   "seed": 4,
+   "checkpoint": "best.pt",
+   "step": 3500,
+   "val_cer_curve": 0.8711147948611687,
+   "val_cer_in_checkpoint": 0.8711147948611687,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "fc7ee87c17695045b706ccb25210f58dc58db0d37e11915508150d1fe82010c3"
+  }
+ ],
+ "chosen": {
+  "run": "R-ball-s0",
+  "seed": 0,
+  "checkpoint": "final.pt",
+  "step": 6000,
+  "val_cer_curve": 0.13634479900538748,
+  "val_cer_in_checkpoint": null,
+  "research_only": false,
+  "arm": "R",
+  "label_shuffle": false,
+  "sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca"
+ },
+ "chosen_best_equals_final_weights": true,
+ "test_numbers_read": false
+}

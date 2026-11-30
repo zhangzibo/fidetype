@@ -1,0 +1,16 @@
+{
+ "checkpoint": "final.pt",
+ "run": "R-ball-s0",
+ "checkpoint_sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca",
+ "step": 6000,
+ "weights_sha256": "600e9fe1744b58e0e17dfdc7b3189a0177d911165443c825bcaa9f9848f43a0a",
+ "weights_size": 34369716,
+ "D1": {
+  "n": 10,
+  "max_abs_logprob_diff": 3.814697265625e-05,
+  "argmax_frames_differ": 0,
+  "frames": 48305,
+  "pass": true,
+  "torch": "2.9.1+rocm7.2.1"
+ }
+}
