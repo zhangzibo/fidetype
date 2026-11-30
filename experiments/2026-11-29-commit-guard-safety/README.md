@@ -1,6 +1,6 @@
 # Commit-guard follow-up of E2
 
-**Status: pre-registered (user-approved 2026-11-29), not run.** The runner is built and CPU-tested. Nothing here has run on the GPU. Nothing here changes the running E2 (P15-49).
+**Status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 ([amendment-1.md](amendment-1.md)), not run.** The runner is built and CPU-tested. Nothing here has run on the GPU. Nothing here changes the running E2 (P15-49).
 
 E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit bound holds without content. [plan.md](plan.md) designs a follow-up whose guard commits often enough that the bound can fail, and pre-registers how we test it.
 
@@ -8,7 +8,7 @@ E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit b
 - **Commit unit:** the longest confident word prefix of the top-1 text (P5-24), not the whole sentence. This lowers the base error mu and moves the feasibility frontier ([Kotte 2026](https://arxiv.org/abs/2606.29054)) away.
 - **Score:** the P5-24 learned monotone prefix score, fitted once on S0-S7 val + S8, frozen.
 - **Fix of the E2 score path:** the loop gets the real score of every item (E2 gives -inf unless the start guard already commits).
-- **Session threshold:** prefix LTT on the session's own 45-item check block (the per-session statement of E2 unchanged). ACI on the observed prefix loss with the noticing-adjusted target alpha x q_lower.
+- **Session threshold:** prefix LTT on the session's own 45-item check block (the per-session statement of E2 unchanged). Amendment 1: the check items are prompted copy-typing items, so their truth is always known; the guarantee is then calibrated on prompted sentences, and the gap to free use is measured on phase C. ACI on the observed prefix loss with the noticing-adjusted target alpha x q_lower.
 - **Target:** >= 450 commits per FB-U1 run (10 % of phase C), so a guard twice as bad as allowed would fail. Safety rule: the true wrong-commit rate, CP95 upper <= 0.05, in every U1 run of F, FB and SH.
 - **Runs:** 10 (F, FB, SH with U1; F, FB with U2; seeds 0, 1). About 21-23 h GPU, cap 30 h, futility stop after the first two runs.
 
@@ -16,6 +16,7 @@ E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit b
 | file | what it is |
 |---|---|
 | `plan.md` | the pre-registration (user-approved 2026-11-29, commit 304debf) |
+| `amendment-1.md` | amendment 1 (2026-11-29, before any GPU run): prompted check block; the pessimistic rule as a secondary shadow |
 | `config.json` | the run configuration of `cg.py`; all other values come read only from the E2 `config.json` |
 | `cg.py` | the runner: `PrefixGuardedLoop`, `PrefixGuardUpdater` (the fixed score path), `PrefixFeedbackUser`, the session loop, the shadows, the gates and stop rules, the outcome |
 | `launch.py` | starts `cg.py all` detached (no window, Normal priority), as the E2 launcher does |
@@ -69,7 +70,7 @@ Exit codes of `cg.py`: 0 done (or the 30 h cap), 2 refused, 3 paused, 4 waiting 
 | 9 stops | futility after F-U1-s0 and FB-U1-s0; cap 30 h before each part; a started run finishes; no stop on safety values |
 
 ## Choices not fixed by the plan (made before any run)
-- **Unknown truth on the check block: pessimistic.** If the user rejects the offered list and does not retype, the truth stays unknown. Then every prefix of that item counts as wrong in the block LTT. The E2 loop treats its sentence loss in the same way (a missing loss counts as 1). plan.md 3c does not state this case. **See the open decision below.**
+- **Unknown truth on the check block.** Settled by [amendment 1](amendment-1.md) (user decision 2026-11-29): the check items are prompted copy-typing items, so the primary loop always knows their truth. The earlier runner rule (pessimistic: unknown truth = every prefix wrong) is now the secondary shadow `pessimistic`, in every run, with no decision role.
 - The E2 base decoder file is `base/final.pt`. It holds the weights of `latest.pt` at step 30,000, and the E2 replay loads it.
 - The gate waits until E2 `DONE` is at least 10 min old. Until E2 writes `DONE`, no file of E2 is opened (existence and age checks only).
 - The E2 replica fault (the replica commits on an F-U1 run) stops the job at once (exit 5, file `FAULT`, no `DONE`). Outcome X says "no result until fixed and rerun".
@@ -77,7 +78,9 @@ Exit codes of `cg.py`: 0 done (or the 30 h cap), 2 refused, 3 paused, 4 waiting 
 - No "learning view" decode of a refused challenger (E2 had it; this plan does not use it).
 - A top-1 text whose words differ from the words of the prefix scores never commits (counted as `word_mismatch`).
 
-## Open decision for the user (before the first GPU run)
+## The check-block truth (decided: amendment 1)
+**Decided 2026-11-29 by the user: [amendment-1.md](amendment-1.md).** The check block is prompted copy-typing (truth always known); the pessimistic rule is a secondary shadow. With the prompted block the synthetic counts are the plan.md section 4 counts again (396 / 570 at word accuracy 0.45 / 0.60); 450 and 225 are kept (amendment 1, section 5). The text below is the finding that led to the amendment.
+
 The synthetic simulation of plan.md section 4 knew the truth of every check item. The runner does not: it knows the truth only from the user's answer (accept, retype or correction). We ran a synthetic check with the pessimistic rule (the same model as `sim_commit_rate.py`, U1, retype 0.3, truth in the offered list 0.15, 2 seeds). It is a design aid, not evidence:
 
 | word accuracy | commits, full truth (plan.md table) | commits, pessimistic unknown truth | true rate, pessimistic |
@@ -85,7 +88,7 @@ The synthetic simulation of plan.md section 4 knew the truth of every check item
 | 0.45 | 396 | 166 | 0.007 |
 | 0.60 | 570 | 237 | 0.006 |
 
-So H-nv (450) is less likely, and the futility stop (< 225) can trigger. The options: (a) keep the pessimistic rule (valid for a real system; the runner does this now); (b) a dated amendment before the first GPU run (for example, another block rule). We did not change the plan.
+So with the pessimistic rule H-nv (450) is less likely, and the futility stop (< 225) can trigger. The options were: (a) keep the pessimistic rule; (b) a dated amendment before the first GPU run. The user chose (b).
 
 ## GPU-hour estimate
 | part | estimate |
@@ -106,6 +109,7 @@ The six open questions of the draft are answered. All answers are the recommende
 4. Rule: alpha 0.05 on the per-item true wrong-commit rate is the primary rule. The error among commits is secondary, not a decision rule.
 5. The runner reuses the E2 base checkpoint (read only) after E2 writes `DONE`.
 6. Futility stop if FB-U1-s0 has < 225 commits. No early stop on safety values.
+7. Amendment 1 (2026-11-29): the 45 check items are prompted copy-typing (truth always known); the pessimistic rule is a secondary shadow ([amendment-1.md](amendment-1.md)).
 
 ## References
 - Kotte 2026, "When Can Conformal Risk Control Certify LLM Outputs? Bounds, Impossibility, and Adaptation for Structured Generation", arXiv 2606.29054, https://arxiv.org/abs/2606.29054 (CC BY 4.0). Wiki: [source page](../../wiki/sources/kotte-crc-feasibility.md).

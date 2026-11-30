@@ -84,3 +84,25 @@ def test_prefix_rule_commits_more_than_the_e2_rule_on_the_same_stream():
 def test_cp_upper_matches_known_values():
     assert math.isclose(S.cp_upper(0, 45), 1 - 0.05 ** (1 / 45), rel_tol=1e-6)
     assert S.cp_upper(10, 400) < 0.05 < S.cp_upper(14, 400)
+
+
+def test_check_truth_known_is_the_default_and_pessimistic_masks_only():
+    """Amendment 1: "known" (prompted block) is the default and gives the plan.md section 4 path; "pessimistic"
+    only turns right prefixes into wrong ones, so the block LTT threshold can only rise."""
+    stream = S.make_stream(0, 0.6, sizes=SMALL)
+    tun = _tuning()
+    assert S.run_rule("prefix45", stream, tun, 0.9, 0.82, 0) == S.run_rule("prefix45", stream, tun, 0.9, 0.82, 0,
+                                                                            "known")
+    import pytest
+
+    with pytest.raises(ValueError):
+        S.run_rule("prefix45", stream, tun, 0.9, 0.82, 0, "other")
+    block = stream[0][S.N_A:S.N_A + S.N_B]
+    masked = S.mask_block(block, np.random.default_rng(0))
+    for a, b in zip(block, masked):
+        assert not (b["right"] & ~a["right"]).any()  # never a wrong prefix made right
+        if a["right"][-1]:
+            assert (b["right"] == a["right"]).all()  # a right top-1 is accepted: truth known
+    assert sum(not b["right"].any() for b in masked) > sum(not a["right"].any() for a in block)
+    lam_k, lam_p = S.ltt(block, "prefix", False), S.ltt(masked, "prefix", False)
+    assert lam_p >= lam_k

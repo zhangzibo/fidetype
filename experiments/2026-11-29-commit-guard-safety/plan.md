@@ -2,13 +2,15 @@
 title: Commit-guard follow-up of E2 - a wrong-commit bound that is not vacuous (pre-registration)
 type: experiment-plan
 task: follow-up of P15-49 (E2); roadmap id to be given by the orchestrator
-status: pre-registered (user-approved 2026-11-29), not run. Nothing is launched by this file.
+status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 (amendment-1.md), not run. Nothing is launched by this file.
 updated: 2026-11-29
 ---
 
 # Commit-guard follow-up of E2: make the wrong-commit bound non-vacuous (pre-registration)
 
 **Status: pre-registered (user-approved 2026-11-29), not run.** This plan is written while E2 (P15-49) runs. It changes nothing in E2. No GPU run of this plan may start before (1) the user approves this plan (done 2026-11-29, section 0), (2) E2 writes `DONE`, and (3) the plan, the runner and its CPU tests are committed and pushed. The only numbers in this file are E2 aggregates from `run.log` (commit counts, phase-C WER, session sizes and seconds per session), a power calculation and a synthetic CPU simulation. No E2 per-item file was opened.
+
+> **Amendment 1 (2026-11-29, before any GPU run): [amendment-1.md](amendment-1.md).** The 45 check-block items of section 3c are prompted copy-typing items, so their truth is always known. The pessimistic rule (unknown truth = every prefix wrong) becomes a pre-registered secondary shadow with no decision role. Targets, hypotheses, outcome letters and stop rules are unchanged. The text below is the pre-registered text; read it together with the amendment.
 
 ## 0. User decisions (2026-11-29)
 The user answered the six open questions of the draft on 2026-11-29. All answers are the recommended ones. This plan is now fixed. A change needs a dated amendment before the first GPU run (section 9).

@@ -139,10 +139,30 @@ def block_rejects(items: list[dict], unit: str, thr: float) -> bool:
     return binomial_upper_pvalue(wrong, len(items), ALPHA) <= GAMMA
 
 
+CHECK_TRUTH = ("known", "pessimistic")
+
+
+def mask_block(block: list[dict], rng: np.random.Generator, p_in_list: float = 0.15,
+               p_retype: float = 0.3) -> list[dict]:
+    """Amendment 1, secondary rule: the check block as an offer-feedback user labels it. The truth is known if the
+    top-1 text is right (the user accepts it), or if the truth is elsewhere in the offered list (``p_in_list``), or
+    if the user retypes it (``p_retype``, U1 0.3). Else the truth stays unknown and every prefix counts as wrong."""
+    out = []
+    for it in block:
+        known = bool(it["right"][-1]) or rng.random() < p_in_list or rng.random() < p_retype
+        out.append(it if known else dict(it, right=np.zeros_like(it["right"])))
+    return out
+
+
 def run_rule(rule: str, stream: list[list[dict]], tuning: list[dict], p_notice: float, q_lower: float,
-             seed: int) -> dict:
+             seed: int, check_truth: str = "known") -> dict:
+    """``check_truth``: "known" = the check block has full truth (prompted copy-typing, amendment 1 primary; the
+    plan.md section 4 table); "pessimistic" = :func:`mask_block` (amendment 1 secondary)."""
+    if check_truth not in CHECK_TRUTH:
+        raise ValueError(f"check_truth must be one of {CHECK_TRUTH}")
     unit = "sentence" if rule in ("e2", "sent") else "prefix"
     e2 = rule == "e2"
+    rng_m = np.random.default_rng([seed, 77, RULES.index(rule)])
     lam_start = 0.3 if e2 else ltt(tuning, unit, False)
     aci = OnlineCommitRiskControl(alpha=ALPHA if e2 else ALPHA * q_lower, method="aci", eta=ETA,
                                   lam_init=lam_start if math.isfinite(lam_start) else None)
@@ -155,6 +175,8 @@ def run_rule(rule: str, stream: list[list[dict]], tuning: list[dict], p_notice: 
         if n < N_A + nb + 1:
             nb = N_B
         block, phase_c = sess[N_A:N_A + nb], sess[N_A + nb:]
+        if check_truth == "pessimistic":
+            block = mask_block(block, rng_m)
         if rule == "prefix_res":
             reservoir = (reservoir + [block])[-4:]
             lam_s = ltt([x for b in reservoir for x in b], unit, False)
@@ -194,7 +216,8 @@ def run_rule(rule: str, stream: list[list[dict]], tuning: list[dict], p_notice: 
             "aci_identity_holds": bool(rep["n_observed"] == 0 or rep["mean_loss"] <= rep["certificate"] + 1e-12)}
 
 
-def simulate(seeds: int = 2, accs=(0.45, 0.60, 0.75), p_notice: float = 0.9, q_lower: float = 0.82) -> list[dict]:
+def simulate(seeds: int = 2, accs=(0.45, 0.60, 0.75), p_notice: float = 0.9, q_lower: float = 0.82,
+             rules=RULES, check_truths=("known",)) -> list[dict]:
     rows = []
     for acc in accs:
         for seed in range(seeds):
@@ -202,24 +225,30 @@ def simulate(seeds: int = 2, accs=(0.45, 0.60, 0.75), p_notice: float = 0.9, q_l
             rng_t = np.random.default_rng([seed, 8])
             mu_t = mu_for_accuracy(acc) + 0.3  # the tuning day S8 is before the drift
             tuning = [make_item(rng_t, mu_t) for _ in range(279)]
-            for rule in RULES:
-                r = run_rule(rule, stream, tuning, p_notice, q_lower, seed)
-                rows.append({"word_accuracy": acc, "seed": seed, **r})
+            for ct in check_truths:
+                for rule in rules:
+                    r = run_rule(rule, stream, tuning, p_notice, q_lower, seed, ct)
+                    rows.append({"word_accuracy": acc, "seed": seed, "check_truth": ct, **r})
     return rows
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seeds", type=int, default=2)
+    ap.add_argument("--accs", type=float, nargs="+", default=[0.45, 0.60, 0.75])
+    ap.add_argument("--rules", nargs="+", default=list(RULES), choices=RULES)
+    ap.add_argument("--check-truth", nargs="+", default=["known"], choices=CHECK_TRUTH,
+                    help="known = prompted check block (amendment 1 primary); pessimistic = amendment 1 secondary")
     ap.add_argument("--out", type=str, default=None)
     a = ap.parse_args(argv)
-    rows = simulate(a.seeds)
-    print(f"{'acc':>5} {'seed':>4} {'rule':<12} {'phC':>5} {'commits':>7} {'rate':>6} {'wrong':>5} {'trueR':>6} "
-          f"{'cp95':>6} {'errC':>6} {'errCcp95':>8} {'words':>6} {'offerOnly':>9}")
+    rows = simulate(a.seeds, tuple(a.accs), rules=tuple(a.rules), check_truths=tuple(a.check_truth))
+    print(f"{'acc':>5} {'seed':>4} {'truth':<11} {'rule':<12} {'phC':>5} {'commits':>7} {'rate':>6} {'wrong':>5} "
+          f"{'trueR':>6} {'cp95':>6} {'errC':>6} {'errCcp95':>8} {'words':>6} {'offerOnly':>9}")
     for r in rows:
         ec = "-" if r["err_among_commits"] is None else f"{r['err_among_commits']:.3f}"
         ecu = "-" if r["err_among_commits_cp95"] is None else f"{r['err_among_commits_cp95']:.3f}"
-        print(f"{r['word_accuracy']:>5.2f} {r['seed']:>4} {r['rule']:<12} {r['phase_c_items']:>5} {r['commits']:>7} "
+        print(f"{r['word_accuracy']:>5.2f} {r['seed']:>4} {r['check_truth']:<11} {r['rule']:<12} "
+              f"{r['phase_c_items']:>5} {r['commits']:>7} "
               f"{r['commit_rate']:>6.3f} {r['wrong']:>5} {r['true_rate']:>6.4f} {r['true_rate_cp95']:>6.4f} "
               f"{ec:>6} {ecu:>8} {r['right_words_committed']:>6} {r['offer_only_sessions']:>9}")
     if a.out:
