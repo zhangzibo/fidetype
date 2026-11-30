@@ -1,6 +1,6 @@
-# Commit-guard follow-up of E2 (draft)
+# Commit-guard follow-up of E2
 
-**Status: DRAFT pre-registration. It needs user approval before any GPU run.** Nothing here runs on the GPU. Nothing here changes the running E2 (P15-49).
+**Status: pre-registered (user-approved 2026-11-29), not run.** Nothing here runs on the GPU yet. Nothing here changes the running E2 (P15-49).
 
 E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit bound holds without content. [plan.md](plan.md) designs a follow-up whose guard commits often enough that the bound can fail, and pre-registers how we test it.
 
@@ -15,11 +15,11 @@ E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit b
 ## Files
 | file | what it is |
 |---|---|
-| `plan.md` | the draft pre-registration |
+| `plan.md` | the pre-registration (user-approved 2026-11-29) |
 | `sim_commit_rate.py` | CPU-only **synthetic** simulation of the candidate rules (design aid, not evidence; reads no recording and no E2 output) |
 | `test_sim_commit_rate.py` | CPU tests of the simulation |
 
-The runner (`cg.py`) and its tests come in a later commit, after approval.
+The runner (`cg.py`) and its tests come in a later commit, after this pre-registration commit.
 
 ## Commands (PowerShell, repo root, CPU only)
 ```powershell
@@ -29,13 +29,14 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider exper
 ```
 The simulation takes about 1-2 min on one core; the tests take a few seconds.
 
-## Open questions for the user
-1. Approve the primary design (prefix commits + learned prefix score + fixed score path), or prefer a stronger decoder first (D5)?
-2. Is 450 commits per FB-U1 run (10 % of phase C) the right non-vacuity target, or is 300 (6.7 %) enough?
-3. Keep alpha 0.05 (comparable to E2), or also report a stricter selective-risk reading (error among commits) as a rule, not only a secondary?
-4. May the runner read the E2 base checkpoint after E2 writes `DONE`?
-5. Is the futility stop (FB-U1-s0 < 225 commits -> stop) acceptable?
-6. Drop U2 (4 runs, about 7 h) to save GPU time?
+## Decisions of the user (2026-11-29)
+The six open questions of the draft are answered. All answers are the recommended ones (plan.md section 0):
+1. Design: prefix commits with the learned prefix score and the fixed score path. Not a stronger decoder first.
+2. Target: 450 commits per FB-U1 run.
+3. U2: keep the 4 U2 runs (10 runs, about 21 GPU h, cap 30 h).
+4. Rule: alpha 0.05 on the per-item true wrong-commit rate is the primary rule. The error among commits is secondary, not a decision rule.
+5. The runner reuses the E2 base checkpoint (read only) after E2 writes `DONE`.
+6. Futility stop if FB-U1-s0 has < 225 commits. No early stop on safety values.
 
 ## References
 - Kotte 2026, "When Can Conformal Risk Control Certify LLM Outputs? Bounds, Impossibility, and Adaptation for Structured Generation", arXiv 2606.29054, https://arxiv.org/abs/2606.29054 (CC BY 4.0). Wiki: [source page](../../wiki/sources/kotte-crc-feasibility.md).

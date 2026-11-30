@@ -1,14 +1,26 @@
 ---
-title: Commit-guard follow-up of E2 - a wrong-commit bound that is not vacuous (draft pre-registration)
+title: Commit-guard follow-up of E2 - a wrong-commit bound that is not vacuous (pre-registration)
 type: experiment-plan
 task: follow-up of P15-49 (E2); roadmap id to be given by the orchestrator
-status: DRAFT pre-registration. It needs user approval before any GPU run. Nothing is launched by this file.
+status: pre-registered (user-approved 2026-11-29), not run. Nothing is launched by this file.
 updated: 2026-11-29
 ---
 
-# Commit-guard follow-up of E2: make the wrong-commit bound non-vacuous (draft pre-registration)
+# Commit-guard follow-up of E2: make the wrong-commit bound non-vacuous (pre-registration)
 
-**Status: draft.** This plan is written while E2 (P15-49) runs. It changes nothing in E2. No GPU run of this plan may start before (1) the user approves this plan, (2) E2 writes `DONE`, and (3) the plan, the runner and its CPU tests are committed and pushed. The only numbers in this file are E2 aggregates from `run.log` (commit counts, phase-C WER, session sizes and seconds per session), a power calculation and a synthetic CPU simulation. No E2 per-item file was opened.
+**Status: pre-registered (user-approved 2026-11-29), not run.** This plan is written while E2 (P15-49) runs. It changes nothing in E2. No GPU run of this plan may start before (1) the user approves this plan (done 2026-11-29, section 0), (2) E2 writes `DONE`, and (3) the plan, the runner and its CPU tests are committed and pushed. The only numbers in this file are E2 aggregates from `run.log` (commit counts, phase-C WER, session sizes and seconds per session), a power calculation and a synthetic CPU simulation. No E2 per-item file was opened.
+
+## 0. User decisions (2026-11-29)
+The user answered the six open questions of the draft on 2026-11-29. All answers are the recommended ones. This plan is now fixed. A change needs a dated amendment before the first GPU run (section 9).
+
+| # | question | decision |
+|---|---|---|
+| 1 | design | **Prefix commits** (longest confident word prefix of the top-1 text, learned monotone prefix score, `calibrate(confidence="learned", commit_unit="prefix")`) and the fixed score path. Not a stronger decoder (D5) first |
+| 2 | commit target | **450 commits per FB-U1 run** (H-nv, section 5a) |
+| 3 | U2 runs | **Keep** the 4 U2 runs: 10 runs in total, about 21 GPU h, cap 30 h |
+| 4 | alpha and rule | **Alpha 0.05** on the per-item true wrong-commit rate is the primary rule (H-bound). The error among commits (H-prec) is secondary and is not a decision rule |
+| 5 | base checkpoint | The runner **reuses E2's base checkpoint**, read only, and only after E2 writes `DONE` |
+| 6 | stop rules | **Futility stop** if FB-U1-s0 has < 225 commits. **No early stop** on safety values |
 
 ## 1. Why: E2 commits nothing, so its safety rules pass without content
 E2 replays T15 sessions S9-S44 for arms F, FB, SH, ST, OR (and CR, FBX) with the simulated users U1 and U2. In `run.log` up to 2026-11-29 18:08, **every finished run has 0 commits in 4,495 phase-C items** (F-U1 s0/s1, FB-U1 s0/s1, SH-U1 s0/s1, ST-U1 s0; ST-U1-s1 at S21). A wrong-commit bound with 0 commits holds for every decoder. So H-bound, P2a, P2b, P2b_q and P3 of E2 pass, but they test nothing. E2 plan.md (line 135) foresaw this risk.
@@ -198,7 +210,7 @@ Seconds per session from E2 `run.log` (the task brief says about 3.3 min; the lo
 **E2 is not changed.** No file in `experiments/2026-11-23-e2-self-teaching-t15/` and no file that E2 imports (`src/fidetype/...`, the M4-13 trainer, the P14-03 route, the speed bench) is edited. A new process that imports them does not change the running job.
 
 ## 12. Order
-1. User approval of this draft (open questions in README). 2. Commit `cg.py`, `test_cg.py` and a CPU dry run on S8 pseudo-sessions (as the E2 dry run). 3. Wait for E2 `DONE`. 4. Start guard, then the runs in section 6 order with the futility stop. 5. `results/results.json` + `results.md` (aggregates, no text).
+1. User approval of this plan (done 2026-11-29, section 0). 2. Commit `cg.py`, `test_cg.py` and a CPU dry run on S8 pseudo-sessions (as the E2 dry run). 3. Wait for E2 `DONE`. 4. Start guard, then the runs in section 6 order with the futility stop. 5. `results/results.json` + `results.md` (aggregates, no text).
 
 ## 13. Near neighbours (cited, not reproduced)
 - Kotte 2026, "When Can Conformal Risk Control Certify LLM Outputs?", arXiv 2606.29054 v2, https://arxiv.org/abs/2606.29054 , CC BY 4.0 ([wiki source page](../../wiki/sources/kotte-crc-feasibility.md)): the feasibility frontier (section 1b) and the failure of static CRC / ACI under cross-dataset shift (section 3f). Numbers taken from the literature check of 2026-11-29; we did not re-run them.
