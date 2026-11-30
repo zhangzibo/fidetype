@@ -66,6 +66,7 @@ fidetype live --source brainflow --board ganglion --serial-port COM4            
 - `--kind eeg|emg|exg` selects the board channels. The model must have the same channel count and sample rate as the board; else the command stops with a clear message.
 - The BrainFlow Synthetic board makes sine waves and noise. They carry no text. The correct output is **no commit**. The command prints a note about this.
 - Real OpenBCI boards are **not tested** (no hardware; externally blocked). The support level of each source and reader is in the [device support matrix](device-support.md).
+- Device profiles for consumer boards (Muse, OpenBCI, Neurosity, Unicorn, gForce and others) give the board id, channels and defaults: [consumer devices](consumer-devices.md) (`python -m fidetype.devices live <profile>`).
 
 The NTS header carries the board as vendor keys `brainflow.board_id` and `brainflow.board_name` (NTS rule MET-3).
 
@@ -93,6 +94,7 @@ fidetype live --source lsl --stream-name MyEMG --model my.model.json --guard my.
 ```
 
 - Find the signal stream with `--stream-name`, `--stream-type` or `--source-id`.
+- Bridge apps such as muse-lsl, BlueMuse and the OpenBCI GUI have device profiles that find their stream: [consumer devices](consumer-devices.md).
 - Markers: `--markers auto` (default) reads the stream named by `desc/fidetype/events_source_id` of the signal stream (the BrainFlow bridge and the replay commands set it). `--markers <name>` reads that marker stream; `--markers none` reads none.
 - Marker strings: `keypress` (a key onset; never the key itself) and `segment_end`. A plain-string marker stream from your stimulus program works.
 - Times are corrected to the receiver clock with LSL `time_correction()`.

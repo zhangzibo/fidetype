@@ -35,6 +35,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |
 | Decode a live signal (LSL, BrainFlow / OpenBCI, a file or a synthetic source) | [Live decode](live-decode.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
+| Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
