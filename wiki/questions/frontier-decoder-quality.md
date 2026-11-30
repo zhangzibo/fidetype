@@ -2,8 +2,8 @@
 title: "Frontier write-up: decoder quality, M4-12 to M4-13, and what it did to the guarantees"
 type: question
 tags: [frontier, decoder, t15, emg, p11-01, m4-12, m4-13, trust, usefulness, write-up, negative-result, pre-registration]
-sources: [brain-to-text-25-copytask, emg2qwerty, wang-semg-beam-llm]
-updated: 2026-11-28
+sources: [brain-to-text-25-copytask, emg2qwerty, wang-semg-beam-llm, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy]
+updated: 2026-11-29
 ---
 
 # Decoder quality: did a stronger decoder turn safe-but-useless guarantees into useful ones?
@@ -143,6 +143,10 @@ Compare an EMG CER only with a published number from the same condition. Two con
 | 87 | [P11-07](roadmap-standard.md#p11-07-ctc-beam-search-with-a-character-lm-for-the-emg-decoder) | LM + beam search for EMG |
 | 88 | [P11-08](roadmap-standard.md#p11-08-emg-decoder-accuracy-to-the-published-fine-tuned-no-lm-cer) | accuracy against the matched target ([rule](#matched-emg-decoder-target-p11-25-2026-11-21); 11.28 % only for no LM + 100 ms lookahead) |
 | 102 | [P11-11](roadmap-standard.md#p11-11-non-vacuous-emg-safe-wpm-commit-unit-or-lm) | non-vacuous EMG safe WPM (P11-09 was vacuous) |
+
+## Published decoders, literature check 2026-11-29
+- **T15:** end-to-end and hybrid decoders lead: [FETTUCCINE](../sources/fettuccine.md) 4.39 % (public, no LM), [BEST](../sources/best-speech-bci.md) 1.62 % (+ 5-gram, split not stated). Our M4-13 is a CTC decoder for comparability with E2 ([end-to-end decoding](../concepts/end-to-end-decoding.md)).
+- **EMG:** small causal conv models are strong: [NHN](../sources/nhn-neuromotor-hierarchy.md), 0.88 M parameters, fine-tuned 9.41 % greedy / 3.83 % beam, generic 38.62 % / 28.75 %. Causal, so a fair reference for our P11-01 decoder (15.09 % personalised greedy, 8.75 M).
 
 ## Related pages
 [Lookahead vs accuracy and latency](lookahead-latency-accuracy.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [Brain-to-Text '25 copy task](../sources/brain-to-text-25-copytask.md), [north star](north-star.md), [emg2qwerty](../entities/emg2qwerty.md).

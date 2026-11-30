@@ -3,7 +3,7 @@ title: "Long-term independent home use of an intracortical speech and cursor BCI
 type: source
 tags: [implant, intracortical, speech, t15, home-use, continuous-fine-tuning, update-gate, user-ratings, language-model, cursor, f1, novelty-check]
 sources: [card-2026-home-use]
-updated: 2026-11-24
+updated: 2026-11-29
 ---
 
 # Card et al. 2026: independent home use by T15
@@ -49,3 +49,4 @@ T15 (a man with ALS, BrainGate2) used a speech BCI at home, without researchers,
 - [Novelty check, C1](../questions/novelty-check-2026-11.md#c1-f1-safe-self-improving-bci)
 - [E2 self-teaching write-up](../questions/frontier-e2-self-teaching.md)
 - [CORP](corp.md), [Hou et al. 2025 (error signals)](hou-error-encoding.md), [Roy et al. 2026](roy-input-affine-recalibration.md)
+- [FETTUCCINE](fettuccine.md): same T15 data; zero-shot fails on later sessions, ~50 sentences recover usable WER

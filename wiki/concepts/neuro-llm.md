@@ -2,8 +2,8 @@
 title: NeuroLLM (LLM conditioned on brain tokens)
 type: concept
 tags: [llm, architecture, alignment, contrastive]
-sources: [brain2qwerty-v2, brain2qwerty-code, wang-semg-beam-llm]
-updated: 2026-11-28
+sources: [brain2qwerty-v2, brain2qwerty-code, wang-semg-beam-llm, fettuccine, best-speech-bci, gorenshtein-agents-bci]
+updated: 2026-11-29
 ---
 
 # NeuroLLM
@@ -35,4 +35,4 @@ The NeuroLLM has the best WER and SemER but a *worse CER* (0.31) than CTC + n-gr
 ## A related design: LLM correction over the CTC beam (2026-11-28)
 For wrist-EMG typing, [Wang et al. 2026](../sources/wang-semg-beam-llm.md) give a LoRA-tuned LLM the top-10 CTC hypotheses per window (text only, no signal embeddings) and filter outputs that the beam does not support. This is the "stay close to the lattice" idea above. It lowers CER (22.56 → 19.65 % generic, Table 2), but the LLM still makes 24.2 % of generic chunks worse (Table 11) and changes real typos toward common spellings (§4.4). An evidence filter alone does not remove fluent-wrong edits.
 
-Related: [Model soup](model-soup.md) · [CTC](ctc.md) · [Auto Research](auto-research.md)
+Related: [Model soup](model-soup.md) · [CTC](ctc.md) · [Auto Research](auto-research.md) · [End-to-end decoding](end-to-end-decoding.md) (ASR-backed decoders with an internal text prior: [FETTUCCINE](../sources/fettuccine.md), [BEST](../sources/best-speech-bci.md)) · [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md) (LLM agents vs a gate)

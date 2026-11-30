@@ -77,6 +77,11 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Brosler et al. 2026 (speech + gesture ECoG)](sources/brosler-speech-gesture.md) | Nat. Neurosci., CC BY 4.0. One 253-electrode ECoG array, parallel speech and gesture decoders. Rest class of true rest only: opposite-modality false activations 30.6 % / 76.0 %; cross-modality training: 0.0 %. Real-time simultaneous 66.0 % gestures, 70.0 % speech (1 participant) | 2026-09 |
 | [Jayalath & Parker Jones 2026 (timing shortcuts)](sources/jayalath-timing-shortcuts.md) | arXiv:2609.40359, CC BY 4.0. MEG joint word decoding: 22.0 % on no-brain synthetic signals vs 22.3 % real (window overlap leaks word duration). Brain2Qwerty passes the control (6.8 % vs 34.9 %). SimpleB2T: 36.6 % WER, 5 observations per word, 92-word set | 2026-09 |
 | [Wang et al. 2026 + Typing Matters (emg2qwerty)](sources/wang-semg-beam-llm.md) | EMNLP 2026, CC BY 4.0: CNN–Conformer generic 19.94 % / personalised 3.43 % CER; beam-aware LLM 22.56 → 19.65 %, corrupts some correct text. Summary of Durgam et al. (NC-ND): causal Mamba + typing prior, generic 25.13 %. Contradiction on "state of the art" | 2026-10 |
+| [Kotte 2026 (CRC feasibility)](sources/kotte-crc-feasibility.md) | arXiv:2606.29054, CC BY 4.0. Abstain ≥ (µ − α) / (M − α) when µ > α; 716 configs; static CRC and every ACI step miss the target on 14 / 16 shifted transfers; emit-only feedback obstruction | 2026-09 |
+| [Gorenshtein et al. 2026 (agents at the BCI)](sources/gorenshtein-agents-bci.md) | medRxiv, CC BY-NC 4.0 (code MIT). bigP3BCI, 47 people with ALS, 1,065 episodes: no LLM agent beat a deterministic gate at matched coverage; hybrid "model proposes, gate admits" | 2026-09 |
+| [FETTUCCINE](sources/fettuccine.md) | NeurIPS 2026, CC BY-NC-ND (summary only). ASR-backed end-to-end T15 decoder: 4.39 % WER no LM; iPhone 372.7× real time; zero-shot fails on later sessions, ~50 sentences recover | 2026-11 |
+| [NHN (sEMG)](sources/nhn-neuromotor-hierarchy.md) | arXiv:2610.07713. 0.88 M-param causal conv decoder; emg2qwerty cross-user 38.62 / 28.75 % CER, fine-tuned 9.41 / 3.83 %. Third cross-user protocol | 2026-10 |
+| [BEST](sources/best-speech-bci.md) | NeurIPS 2026, CC BY 4.0. Transformer encoder + Whisper-small + n-gram: T15 1.62 %, T12 6.19 % WER; < 2 h per stage on one RTX 4090; internal mismatches noted | 2026-10 |
 
 ## Concepts
 | Page | Summary |
@@ -114,6 +119,8 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Learn then Test (LTT)](concepts/learn-then-test.md) | Risk control as multiple testing: fixed λ grid, H0: R(λ) > α, binomial / Hoeffding–Bentkus p-values, fixed-sequence FWER at δ; P(risk ≤ α) ≥ 1 − δ. Fidetype `ltt_threshold`, "LTT max"; B2T '25 mean 0.035, p95 0.056–0.061; per-session n ≥ 45 |
 | [Adaptive conformal inference (ACI)](concepts/adaptive-conformal-inference.md) | Gibbs & Candès: α_{t+1} = α_t + γ (α − err_t); long-run coverage for any sequence. Fidetype `aci` / `aci_window` online re-calibration (M2-16): B2T '25 drift 0.0625 → 0.0502 / 0.0478; limits: short windows, silent errors |
 | [Trust personalisation](concepts/trust-personalisation.md) | P5-01: `UserProfile` (hashed id, guard, stats, `config_id` history, no text) + `PersonalTrust` (drift alarm -> tighten or gated re-calibration) + anytime-valid drift tests (conformal Simple Jumper martingale, betting e-process) |
+| [Abstention floor](concepts/abstention-floor.md) | Feasibility limit of risk control: abstain ≥ (µ − α) / (M − α) when µ > α (Kotte 2026); pre-run vacuity check; selective risk vs wrong commits / all items |
+| [End-to-end decoding](concepts/end-to-end-decoding.md) | Cascaded (CTC + n-gram + LLM) vs end-to-end (ASR-backed) brain-to-text; T15 numbers; internal text prior matters for F2 |
 
 ## Entities
 | Page | Summary |
@@ -139,6 +146,7 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Penn RAM and PEERS memory datasets](entities/penn-ram-memory-datasets.md) | Kahana lab on OpenNeuro, all CC0: RAM FR1 iEEG ds004789 (280 subjects, 618.8 GB), catFR1 ds004809, closed-loop FR3 ds005557 (37.2 GB), PEERS scalp EEG ds004395 (9.6 TB). File layout, label rule. Used by B1 |
 | [Gaddy silent-speech EMG dataset](entities/gaddy-silent-speech-dataset.md) | Zenodo 4064409, CC BY 4.0, one speaker, 8-ch facial EMG, 3.92 GB, open-vocabulary silent and vocalised speech. Licence-clean non-invasive speech set. Not downloaded |
 | [THINGS-EEG2](entities/things-eeg2-dataset.md) | Gifford et al. 2022, OSF CC BY 4.0, 10 subjects, 1,654 training + 200 test concepts; images research-only. Used by A1 |
+| [bigP3BCI](entities/bigp3bci-dataset.md) | PhysioNet, CC BY 4.0, 44.6 GB. P300 speller; four ALS studies, 47 participants. Used by Gorenshtein et al. Not downloaded |
 
 ## Questions
 | Page | Summary |

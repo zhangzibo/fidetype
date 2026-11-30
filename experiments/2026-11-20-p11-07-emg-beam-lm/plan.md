@@ -12,7 +12,7 @@ Written and committed **before** any track-test decision with the new decoder wa
 **RESEARCH ONLY.** emg2qwerty data is CC BY-NC-SA 4.0. The repo gets pooled and over-user aggregates only: no per-user value, no user pseudonym, no text, no prompt id, no signal, no weights. Every output carries `data.licence = "CC-BY-NC-SA-4.0"` and `data.research_only = true` (FEP-0010). Per-prompt and per-session files stay in `C:\Users\zhang\bci-data\derived\p11-07\`. The P11-01, P11-09, P11-11 and P11-12 files are read only.
 
 ## Problem
-- P11-01 decodes greedily with no LM: personalised test CER **15.09 %** (mean over 8 users; pooled 15.15 %). Published (Sivakumar et al. 2024, Table 3, fine-tuned): no LM 11.28 %, 6-gram character LM with beam **6.95 %**.
+- P11-01 decodes greedily with no LM: personalised test CER **15.09 %** (mean over 8 users; pooled 15.15 %). Published ([Sivakumar et al. 2024](https://arxiv.org/abs/2410.20081), Table 3, fine-tuned): no LM 11.28 %, 6-gram character LM with beam **6.95 %**.
 - P11-11 / P11-12 used the LM only **after** the beam: a no-LM key beam (64, 64-best), then n-best rescoring with the Tatoeba 6-gram and a lexicon. That gave no CER, and the offline decision time grew to p95 402 ms (P11-11; budget 50 ms, gap 37).
 
 ## Question

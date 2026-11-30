@@ -3,7 +3,7 @@ title: Public datasets for Fidetype (survey 2026-11-10)
 type: question
 tags: [dataset, licence, emg, eeg, meg, implant, ecog, survey]
 sources: [neural-input-landscape-2026, brain2qwerty-v1, brain2qwerty-code, emg2qwerty, generic-neuromotor-interface]
-updated: 2026-11-24
+updated: 2026-11-29
 ---
 
 # Public datasets for Fidetype
@@ -60,7 +60,7 @@ Added 2026-11-24: [Gaddy silent-speech facial EMG](../entities/gaddy-silent-spee
 | Dataset | Task | Participants | Licence (Comm.) | Fit |
 |---|---|---|---|---|
 | BNCI 2014-008 (ALS), 2014-009, 2015-003, 2015-012 | P300 spellers | 8–10 each | CC BY-NC-ND 4.0 (no; no derivatives) | (c) only, and only by reference |
-| BigP3BCI (studies A–F, via MOABB/NEMAR) | P300 speller | 8–10 per study | CC BY 4.0 (from NEMAR page) | (a), (b) for letter selection, (c) |
+| [BigP3BCI](../entities/bigp3bci-dataset.md) (studies A–F, via MOABB/NEMAR) | P300 speller | 8–10 per study | CC BY 4.0 (from NEMAR page) | (a), (b) for letter selection, (c) |
 | Tsinghua SSVEP benchmark (Wang 2016), BETA (Liu 2020) | 40-target SSVEP speller | 35 / 70 | terms not stated ("freely available") | (a), (c) — licence unclear |
 
 ### Pretraining corpora

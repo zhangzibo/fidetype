@@ -284,3 +284,4 @@ Measured speed-ups (2026-11-14, while 3-5 other jobs used the background class a
 - [Project plan](project-plan.md)
 - CPU isolation code: `src/fidetype/utils/isolation.py`. Check: `experiments/2026-11-13-cpu-isolation/results.md`.
 - [Decoder M1 results](decoder-m1-results.md)
+- Published training cost of recent T15 decoders: [BEST](../sources/best-speech-bci.md) (under 2 h per stage on one RTX 4090), [FETTUCCINE](../sources/fettuccine.md) (about 670 GPU h to reproduce all results).

@@ -3,14 +3,16 @@ title: "Brain2Qwerty v2: Accurate Decoding of Natural Sentences from Non-Invasiv
 type: source
 tags: [meg, typing, decoding, asynchronous, ctc, llm, scaling]
 sources: [brain2qwerty-v2, emg2qwerty, generic-neuromotor-interface]
-updated: 2026-11-22
+updated: 2026-11-29
 ---
 
 # Brain2Qwerty v2 (Meta preprint, June 2026)
 
 - **Citation**: Zhang M.\*, Lévy J.\*, Rommel C., Rapin J., Bel C., Bonnaire J., Nieto D., Bourdillon P.†, Pinet S.†, d'Ascoli S.†, Moreau T.†, King J.-R.† *Accurate Decoding of Natural Sentences from Non-Invasive Brain Recordings.* Meta preprint, 29 Jun 2026. (\* equal contribution; † joint supervision)
 - **Link**: https://facebookresearch.github.io/brain2qwerty/assets/brain2qwerty_v2.pdf (project page: https://facebookresearch.github.io/brain2qwerty/)
-- **Raw**: `references/papers/brain2qwerty_v2_meta_preprint.pdf` (+ `.txt`)
+- **arXiv version**: arXiv:2608.18114 v1, https://arxiv.org/abs/2608.18114 (abstract page: "Submitted on 29 Jun 2026"; the arXiv PDF header gives "Date: August 20, 2026"). A word-level diff of the numbers against the Meta preprint found no changed result (checked 2026-11-29).
+- **Licence**: **CC BY-NC-SA 4.0** (arXiv abstract page, checked 2026-11-29). Non-commercial, share-alike. The Meta preprint PDF states no licence. The code is a separate item: CC BY-NC 4.0 ([code](brain2qwerty-code.md)).
+- **Raw**: `references/papers/brain2qwerty_v2_meta_preprint.pdf` (+ `.txt`); arXiv copy `references/papers/brain2qwerty_v2_arxiv_2608.18114.pdf` (+ `.txt`), downloaded 2026-11-29
 
 ## TL;DR
 The model decodes full sentences from the **continuous** MEG recording, with no keystroke timings, so the approach is [asynchronous](../concepts/synchronous-vs-asynchronous-decoding.md). The pipeline has three stages:

@@ -2,8 +2,8 @@
 title: "F1 guarantee scope: what the online wrong-commit bound covers with shown-only feedback, and what it does not"
 type: question
 tags: [trust, risk-control, online, bandit-feedback, aci, guarantee, silent-errors, f1, p15]
-sources: [adaptive-conformal-inference, rolling-risk-control, conformal-risk-control, conformal-beyond-exchangeability, ocp-corrupted-feedback, decaying-step-ocp, card-2026-home-use, hou-error-encoding]
-updated: 2026-11-24
+sources: [adaptive-conformal-inference, rolling-risk-control, conformal-risk-control, conformal-beyond-exchangeability, ocp-corrupted-feedback, decaying-step-ocp, card-2026-home-use, hou-error-encoding, kotte-crc-feasibility]
+updated: 2026-11-29
 ---
 
 # F1 guarantee scope (P15-04)
@@ -83,3 +83,4 @@ An independent review checked the G3 proof, code, tests and wording: [G3 audit r
 - [North star](north-star.md) · [roadmap P15-04](roadmap-standard.md#p15-04-bandit-feedback-online-risk-control-and-guarantee-statement)
 - [M2-16 online re-calibration](m2-16-online-recal-result.md) · [per-session risk control](per-session-risk-control.md)
 - [ACI](../concepts/adaptive-conformal-inference.md) · [conformal risk control](../concepts/conformal-risk-control.md)
+- [Kotte 2026](../sources/kotte-crc-feasibility.md): emit-only feedback obstruction (Prop. 8) and the [abstention floor](../concepts/abstention-floor.md)

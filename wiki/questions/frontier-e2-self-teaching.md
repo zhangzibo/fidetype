@@ -2,8 +2,8 @@
 title: "Frontier write-up E2 (F1): a decoder that learns from feedback behind an update gate"
 type: question
 tags: [frontier, f1, e2, self-improving, update-gate, champion-challenger, online-risk, write-up, negative-result, pre-registration]
-sources: [card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, ocp-corrupted-feedback, hou-error-encoding]
-updated: 2026-11-24
+sources: [card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, ocp-corrupted-feedback, hou-error-encoding, fettuccine, kotte-crc-feasibility]
+updated: 2026-11-29
 ---
 
 # E2 (F1): can a decoder learn from user feedback while the commit bound stays valid?
@@ -143,6 +143,10 @@ With partial feedback the user now gets 28-29 phase-C commits per run (P15-03a: 
 | [Hou et al. 2025](../sources/hou-error-encoding.md) | neural error signals detect BCI errors (up to 86 %) | a later, implicit feedback source |
 
 Novelty wording: never "first gated decoder update" or "first BCI that learns from use". Use "a statistically tested update gate plus a stated long-run wrong-commit bound with null controls" ([novelty check](novelty-check-2026-11.md#update-2026-11-24-literature-check)). The T15 run records its pre-run response to this check in [amendment 2](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-2.md).
+
+### Added 2026-11-29
+- [FETTUCCINE](../sources/fettuccine.md) (T15, causal session split): an end-to-end decoder "does not generalize zero-shot to held-out sessions"; about 15 min (~50 labelled sentences) of the new session recover usable WER; a decoder fine-tuned on the previous session starts better. Labelled per-session calibration is still the standard, which is the cost E2 tries to remove.
+- [Kotte 2026](../sources/kotte-crc-feasibility.md): when the candidate error rate µ is above α, a valid guard must abstain on most items ([abstention floor](../concepts/abstention-floor.md)). This explains E2's 0 commits in part; the follow-up is the [commit-guard plan](../../experiments/2026-11-29-commit-guard-safety/plan.md).
 
 ## Rerun
 Each experiment folder has its script (`replay.py`, `replay_gated.py`, `run.py`) and its plan lists the inputs. Run them through the isolation wrapper, for example `.venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-18-p15-13-gate-fix/run.py`. They need the T12 / T15 data (CC0) and the decoder outputs on the local disk. Per-trial outputs stay outside the repo.

@@ -45,7 +45,7 @@ The format file shows that `sample` and `onset * fs` differ by a near-constant o
 - **A0 check, per session:** mean over channels of the absolute event-related potential (0 - 500 ms after the index, baseline -200 - 0 ms) for `WORD` events, against the same statistic at 300 random times inside the session (seeded `[rank, session, 0]`). A0 passes if, across all sessions, the `WORD` statistic is larger in a one-sided Wilcoxon signed-rank test, p < 0.01.
 - If A0 fails with `sample`, we repeat A0 once with `round(onset * fs)` and use it if it passes. If neither passes, B1 stops with outcome **N** ("event timing not usable").
 
-## Features (Ezzyat et al. 2018, Methods; our own code)
+## Features ([Ezzyat et al. 2018](https://doi.org/10.1038/s41467-017-02753-0), Methods; our own code)
 Per bipolar channel and word:
 1. Line-noise filter: 4th-order Butterworth band-stop 58 - 62 Hz, zero phase (`scipy.signal`, BSD).
 2. Morlet wavelet power at **8 frequencies, log-spaced 3 - 180 Hz**, wave number 5, on the window **0 - 1366 ms** after word onset, with a 1000 ms buffer of real signal on both sides (the buffer is cut after convolution). Each session's own sampling rate is used (500, 1000 or 1600 Hz).

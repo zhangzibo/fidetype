@@ -2,8 +2,8 @@
 title: Novelty check 2026-11 — the three north-star claims (P15-10)
 type: question
 tags: [planning, north-star, novelty, prior-art, literature-check, conformal, online-learning, hallucination, cross-modality, p15]
-sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
-updated: 2026-11-28
+sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, nhn-neuromotor-hierarchy, best-speech-bci]
+updated: 2026-11-29
 ---
 
 # Novelty check 2026-11 (P15-10)
@@ -162,6 +162,15 @@ Three papers were ingested in full; every number below is from the full text.
 | **C2** (F2) | Holds; the **need** is stronger | [Brosler et al. 2026](../sources/brosler-speech-gesture.md): an ECoG speech decoder output a phrase on up to 76.0 % of gesture-only attempts (fixed by training, no bound). [Jayalath & Parker Jones 2026](../sources/jayalath-timing-shortcuts.md): a MEG word decoder scored 22.0 % on no-brain signals vs 22.3 % on MEG. [Wang et al. 2026](../sources/wang-semg-beam-llm.md): LLM correction of EMG beams, no commit / abstain, no bound | None of them gives a commit-or-abstain rule with a stated bound. Two new controls for our benchmark: a timing-only null and a non-target behaviour track |
 | **C3** (F3) | Part 1 holds | [Durgam et al. 2026](../sources/wang-semg-beam-llm.md#key-facts-durgam-et-al-summary): causal EMG decoder; a session-carried state "does not adapt to its user" (priming on the same user's other session costs +0.82 CER points) | No cross-modality text result. Durgam's null result on user adaptation is EMG only |
 | **C1** (F1) | Unchanged | none of the three updates a decoder from use | — |
+
+## Update 2026-11-29 (literature check)
+Five papers were ingested in full; every number below is from the full text.
+
+| Claim | Verdict | New work | Effect |
+|---|---|---|---|
+| **C1** (F1) | Holds; the feasibility limit is now explicit | [Kotte 2026](../sources/kotte-crc-feasibility.md): abstain ≥ (µ − α) / (M − α) when µ > α; static CRC and ACI miss the target on 14 / 16 shifted transfers; emit-only feedback cannot give anytime control under arbitrary shift. [FETTUCCINE](../sources/fettuccine.md): zero-shot fails on later T15 sessions; ~50 labelled sentences recover it | No one updates a decoder from use behind a tested gate. Our bound must state its exchangeability window and its feedback model; measure µ before a run ([abstention floor](../concepts/abstention-floor.md)) |
+| **C2** (F2) | Holds; a **near neighbour** must be cited | [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md): on real P300 data (47 people with ALS) no LLM agent beat a deterministic confidence gate at matched coverage; "model proposes, gate admits" extended coverage with no observed unfaithful execution. End-to-end decoders ([FETTUCCINE](../sources/fettuccine.md), [BEST](../sources/best-speech-bci.md)) carry an internal text prior | Their gate is a fixed threshold with no finite-sample bound and no update. Our F2 / trust wording must cite them; our edge stays the tested update gate plus a stated long-run wrong-commit bound. F2 tests must also cover end-to-end decoders |
+| **C3** (F3) | Unchanged | [NHN](../sources/nhn-neuromotor-hierarchy.md): 0.88 M-param causal conv EMG decoder, cross-user 28.75 % CER | Same-modality cross-user only |
 
 ## Effect on the north star
 - The pillars and experiments do not change.

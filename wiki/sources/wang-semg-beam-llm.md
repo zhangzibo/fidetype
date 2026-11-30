@@ -3,7 +3,7 @@ title: "sEMG typing with a Conformer and a beam-aware LLM corrector (Wang, Shu &
 type: source
 tags: [emg, semg, typing, emg2qwerty, ctc, conformer, llm, n-best, error-correction, causal, state-space, f2, f3]
 sources: [wang-semg-beam-llm, emg2qwerty]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # sEMG typing: beam-aware LLM correction (Wang et al. 2026) and Typing Matters (Durgam et al. 2026)
@@ -64,6 +64,8 @@ This page covers two emg2qwerty papers. The main source is Wang et al. (CC BY). 
 
 > **Contradiction:** Durgam et al. call 25.13 % the state of the art on the emg2qwerty cross-user benchmark. Wang et al. report 19.94 % generic CER on the same official split and the same 8 test users, published about three weeks earlier. Durgam's Table 1 does not list Wang et al. The protocols differ in ways that matter: Wang's front end trains on windows with 100 ms of future context and the paper makes no causality claim; Durgam's decoder is strictly causal with zero lookahead. Wang's ± is over users (mean of per-user CER); Durgam's ± is over seeds and the CER is pooled over keys. So 19.94 % is the best **non-causal** full-session number and 25.13 % is the best **causal** number that we know of. We keep both and do not rank them.
 
+> **Contradiction (added 2026-11-29):** a third cross-user number, **28.75 %** (causal, beam + WikiText 6-gram, SplashNet splits), comes from [NHN](nhn-neuromotor-hierarchy.md) (arXiv 2610.07713, posted 2026-10-06). NHN does not list Wang or Durgam; neither lists NHN. NHN's greedy causal 38.62 % is close to Durgam's greedy 36.69 %. Protocols differ; we keep all three.
+
 > **Contradiction:** the 2026-11-28 literature-check notes (abstract level) gave Wang's LLM gain as 22.53 → 19.65 % and 3.41 → 2.01 %, and Typing Matters as "5.4 % relative better". The full texts say 22.56 → 19.65 %, 3.42 → 2.01 %, and 5.37 CER points absolute. This page uses the full-text values.
 
 ## Limitations
@@ -82,4 +84,5 @@ This page covers two emg2qwerty papers. The main source is Wang et al. (CC BY). 
 - [Frontier write-up: decoder quality](../questions/frontier-decoder-quality.md)
 - [Frontier write-up E3 (hallucination)](../questions/frontier-e3-hallucination.md)
 - [Damri & Laufer-Goldshtein 2026](damri-risk-controlled-asr.md), [MONA LISA](mona-lisa.md)
+- [NHN (He Wang et al. 2026)](nhn-neuromotor-hierarchy.md): a third cross-user number (causal conv, 0.88 M)
 - [NeuroLLM](../concepts/neuro-llm.md), [CTC](../concepts/ctc.md)

@@ -2,8 +2,8 @@
 title: emg2qwerty (wrist-EMG typing dataset)
 type: entity
 tags: [dataset, emg, typing, public, nc-licence, downloaded, replay-adapter, p11-01-decoder]
-sources: [emg2qwerty, brain2qwerty-v1, brain2qwerty-v2, neural-input-landscape-2026, generic-neuromotor-interface, wang-semg-beam-llm]
-updated: 2026-11-28
+sources: [emg2qwerty, brain2qwerty-v1, brain2qwerty-v2, neural-input-landscape-2026, generic-neuromotor-interface, wang-semg-beam-llm, nhn-neuromotor-hierarchy]
+updated: 2026-11-29
 ---
 
 # emg2qwerty
@@ -24,6 +24,10 @@ updated: 2026-11-28
   - Wang et al. (EMNLP 2026), CNN–Conformer + beam + 6-gram char LM, full session, 100 ms future context in training: **19.94 %** generic, **3.43 %** personalised (Table 1). A beam-aware LLM corrector lowers CER 22.56 → 19.65 % (generic) in a separate windowed protocol (Table 2).
   - Durgam et al. (arXiv 2611.18464, NC-ND, summary only), strictly causal Mamba + typing prior: **25.13 %** generic; greedy readout without a prior 36.69 % (Tables 1–2).
   - The two papers disagree on which result is the state of the art; see the contradiction note on the [source page](../sources/wang-semg-beam-llm.md#key-facts-durgam-et-al-summary).
+  - NHN, He Wang et al. (arXiv 2610.07713, ingested 2026-11-29, [source page](../sources/nhn-neuromotor-hierarchy.md)), causal conv encoder, **0.88 M** parameters, SplashNet splits: generic (zero-shot) **38.62 %** greedy / **28.75 %** beam + 6-gram; fine-tuned **9.41 %** greedy / **3.83 %** beam (Table 2).
+
+> **Contradiction:** cross-user (generic) emg2qwerty CER: 28.75 % (NHN, causal, beam + WikiText 6-gram), 25.13 % (Durgam et al., strictly causal + typing prior), 19.94 % (Wang, Shu & Koike, 100 ms future context, beam + 6-gram). The protocols differ (causality, LM, averaging over users vs seeds vs keys). Each paper calls its number the best of the systems it compares. Do not rank them without the protocol ([NHN page](../sources/nhn-neuromotor-hierarchy.md), [Wang + Typing Matters page](../sources/wang-semg-beam-llm.md)).
+
 - **Hardware caveat**: the recording device (sEMG-RD) is **proprietary and not widely available** (paper, Sec. 6 p. 9). No one outside Meta can record new data with the same device.
 - **What it measures**: surface EMG from the **wrist** while people type. This is muscle activity, not brain activity, so it is not a BCI in the strict sense.
 - **Relevance**:

@@ -2,8 +2,8 @@
 title: Conformal risk control (CRC) and Learn then Test (LTT)
 type: concept
 tags: [conformal, risk-control, trust, calibration, wrong-commit, guarantee]
-sources: [conformal-risk-control, learn-then-test, brain-to-text-25-copytask, adaptive-conformal-inference, conformal-pid-control, rolling-risk-control, conformal-beyond-exchangeability, non-exchangeable-crc]
-updated: 2026-11-15
+sources: [conformal-risk-control, learn-then-test, brain-to-text-25-copytask, adaptive-conformal-inference, conformal-pid-control, rolling-risk-control, conformal-beyond-exchangeability, non-exchangeable-crc, kotte-crc-feasibility]
+updated: 2026-11-29
 ---
 
 # Conformal risk control and Learn then Test
@@ -58,6 +58,7 @@ Offline CRC fails when the session drifts. `fidetype.trust.online_risk` (M2-16) 
 - An offer-only warm-up of 45 sentences, then max(global, LTT on the warm-up), cut day 34 to 0.034 (0 of 14 days above α, eWPM −2.2 %). An anytime-valid e-process monitor adds a drift alarm with false alarms ≤ γ. Details: [per-session risk control](../questions/per-session-risk-control.md).
 
 ## Related
+- [Abstention floor](abstention-floor.md): if the base risk µ > α, any distribution-free method must abstain on ≥ (µ − α) / (M − α) of items; under cross-dataset shift static CRC and ACI missed the target on 14 / 16 transfers ([Kotte 2026](../sources/kotte-crc-feasibility.md)).
 - [Learn then Test](learn-then-test.md): the LTT method on its own page.
 - [Adaptive conformal inference](adaptive-conformal-inference.md): the ACI update behind `aci_window`.
 - [Provenance ledger](provenance-ledger.md): each decision records the CRC / LTT method, α, δ, threshold and n of its calibration.

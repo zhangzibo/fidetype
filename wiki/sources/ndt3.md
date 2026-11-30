@@ -3,13 +3,13 @@ title: "NDT3: a generalist intracortical motor decoder (Ye et al. 2025)"
 type: source
 tags: [implant, intracortical, foundation-model, pretraining, scaling, transformer, motor, f3]
 sources: [ndt3]
-updated: 2026-11-24
+updated: 2026-11-29
 ---
 
 # NDT3 (Ye et al. 2025)
 
 ## Citation and links
-- J. Ye, F. Rizzoglio, X. Ma, A. Smoulder, H. Mao, G. Blumenthal, ..., L. Wehbe, R. A. Gaunt (23 authors). "A Generalist Intracortical Motor Decoder." NeurIPS 2025 Main Conference Track (doi 10.52202/085713-3692). Preprint bioRxiv 10.1101/2025.02.02.634313.
+- J. Ye, F. Rizzoglio, X. Ma, A. Smoulder, H. Mao, G. Blumenthal, ..., L. Wehbe, R. A. Gaunt (23 authors). "A Generalist Intracortical Motor Decoder." NeurIPS 2025 Main Conference Track, https://doi.org/10.52202/085713-3692 . Preprint bioRxiv https://doi.org/10.1101/2025.02.02.634313 . Code https://github.com/joel99/ndt3 .
 - **Licence:** preprint CC BY-NC (bioRxiv API `cc_by_nc`); we store no PDF. Code `joel99/ndt3`: MIT. Weights (Hugging Face `joel99/ndt3`): CC BY-NC 4.0 (non-commercial).
 - **Local raw path:** none. NeurIPS 2025 proceedings abstract and PDF read on 2026-11-24 (not stored).
 

@@ -3,7 +3,7 @@ title: Learn then Test (LTT)
 type: concept
 tags: [conformal, risk-control, multiple-testing, calibration, trust, guarantee]
 sources: [learn-then-test, conformal-risk-control]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # Learn then Test (LTT)
@@ -51,3 +51,4 @@ It works for any model, without refitting. Unlike CRC, it does not need a monoto
 - [Conformal risk control](conformal-risk-control.md)
 - [Adaptive conformal inference](adaptive-conformal-inference.md)
 - [`trust_decision` event](trust-decision.md)
+- [Abstention floor](abstention-floor.md): the limit on commits that no threshold method can pass

@@ -2,8 +2,8 @@
 title: Overview — non-invasive brain-to-text, where things stand
 type: overview
 tags: [synthesis, north-star, frontier]
-sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
-updated: 2026-11-28
+sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy]
+updated: 2026-11-29
 ---
 
 # Overview
@@ -28,6 +28,12 @@ The first experiments (E2 for F1, E3 for F2, E1 for F3) are in roadmap phase [P1
 **Literature update (2026-11-28, [details](questions/novelty-check-2026-11.md#update-2026-11-28-literature-check-window-2026-09-to-2026-11)):**
 - **F2:** the claims do not change, but the need is now measured outside LLMs. A real ECoG speech decoder output phrases on up to 76.0 % of gesture-only attempts until it was trained on them ([Brosler et al. 2026](sources/brosler-speech-gesture.md)). A non-invasive MEG word decoder scored 22.0 % on no-brain synthetic signals vs 22.3 % on MEG, through a timing shortcut ([Jayalath & Parker Jones 2026](sources/jayalath-timing-shortcuts.md)). So our controls must include a **structure-preserving null** and a **non-target behaviour** test, not only shuffled and zero inputs ([control conditions](concepts/error-metrics.md#control-conditions)).
 - **EMG decoders:** the published emg2qwerty bar moved: generic 19.94 % (non-causal) and 25.13 % (causal), personalised 3.43 % ([Wang et al. 2026 + Typing Matters](sources/wang-semg-beam-llm.md)).
+
+**Literature update (2026-11-29, [details](questions/novelty-check-2026-11.md#update-2026-11-29-literature-check)):**
+- **Guard feasibility limit:** if the base error µ of the items we try to commit is above α, any valid guard must abstain on at least (µ − α) / (M − α) of them ([Kotte 2026](sources/kotte-crc-feasibility.md), [abstention floor](concepts/abstention-floor.md)). This is the simple reason for our "certified but vacuous" runs (E2: 0 commits). Static CRC and ACI also failed under cross-dataset shift (14 / 16).
+- **Near neighbour on gate vs agents:** on real P300 data from 47 people with ALS, no LLM agent beat a deterministic confidence gate at matched coverage ([Gorenshtein et al. 2026](sources/gorenshtein-agents-bci.md)). This backs our design (the guard decides, not the LLM) and must be cited in our F2 / trust wording.
+- **End-to-end decoders lead on T15:** [FETTUCCINE](sources/fettuccine.md) 4.39 % WER (no LM, runs on a phone; zero-shot fails on later sessions) and [BEST](sources/best-speech-bci.md) 1.62 % (+ 5-gram; internal mismatches). Their text prior sits inside the model, so F2 tests must cover them ([end-to-end decoding](concepts/end-to-end-decoding.md)).
+- **Small conv models are strong on EMG:** [NHN](sources/nhn-neuromotor-hierarchy.md), 0.88 M parameters, causal: 9.41 % / 3.83 % CER fine-tuned, 28.75 % cross-user (a third protocol next to 25.13 % and 19.94 %).
 
 **Frontier results so far (2026-11-18, write-ups of [P15-12](questions/north-star.md#frontier-result-write-ups-p15-12-2026-11-18)):**
 - [E2 self-teaching (F1)](questions/frontier-e2-self-teaching.md): feedback lowers PER in a T12 replay, and the wrong-commit bound holds through every update. The update gate first failed with partial feedback (P15-03a H2, H3); the default-deny gate fixed it (P15-13, G1-G6 pass). The GPU runs have not run.

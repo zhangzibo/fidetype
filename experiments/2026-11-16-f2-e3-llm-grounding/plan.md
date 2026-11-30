@@ -78,7 +78,7 @@ The T15 results are in [results.md](results.md). This addendum fixes the second 
 
 | item | value |
 |---|---|
-| data | T12 (Brain-to-Text '24 `competitionData`, Willett et al. 2023, CC0). M3-28 v2 GRU-CTC recorded phoneme log-probs (checkpoint SHA-256 `5317b060...`, checked at load), `derived/2026-11-13-confirmatory-t12-v2/logprobs.npz`, read only |
+| data | T12 (Brain-to-Text '24 `competitionData`, Willett et al. 2023, [Dryad](https://doi.org/10.5061/dryad.x69p8czpq), CC0). M3-28 v2 GRU-CTC recorded phoneme log-probs (checkpoint SHA-256 `5317b060...`, checked at load), `derived/2026-11-13-confirmatory-t12-v2/logprobs.npz`, read only |
 | fitting split | trust pool of the 14 `fit_a` + `calibration` sessions (480 trials). Same set as the P14-03 T12 calibration set |
 | held-out split | trust pool of the 10 `test` sessions (400 trials). Same set as the P14-03 T12 held-out set. Split by session, in time order (the M3-28 pre-registration rule) |
 | base decoder | the P14-03 / M3-28 v2 T12 word route: B2T '25 word route (`lm_weight` 1.0, `edit_penalty` 12, `word_bonus` 3) + Tatoeba word trigram, beta 2.0 |

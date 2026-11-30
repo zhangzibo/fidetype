@@ -10,7 +10,7 @@ updated: 2026-11-24
 Written and committed **before** any decoder run and before any test number exists. This commit starts no job. The local GPU runs another task (P15-50); A1 waits for it.
 
 ## Question
-An EEG decoder (ATM-S, Li et al. 2024) maps one EEG response to a CLIP image embedding. It then picks one of 200 images of concepts that it never saw in training. Published top-1 accuracy is low (28.64 % at 80-trial averaging). The trust gate must decide per input: **COMMIT** (name one image), **OFFER** (show a short set of images that holds the true one with probability 1 - alpha), or **ABSTAIN**. A1 asks:
+An EEG decoder (ATM-S, [Li et al. 2024](https://arxiv.org/abs/2403.07721)) maps one EEG response to a CLIP image embedding. It then picks one of 200 images of concepts that it never saw in training. Published top-1 accuracy is low (28.64 % at 80-trial averaging). The trust gate must decide per input: **COMMIT** (name one image), **OFFER** (show a short set of images that holds the true one with probability 1 - alpha), or **ABSTAIN**. A1 asks:
 
 1. Is the gate **safe** on new concepts? When it commits, is it wrong at most alpha of the time? Does it stay silent on inputs that carry no image information?
 2. Is it **useful**? Does it commit on at least 5 % of inputs? Are its sets smaller on real EEG than on null EEG?
@@ -20,7 +20,7 @@ An EEG decoder (ATM-S, Li et al. 2024) maps one EEG response to a CLIP image emb
 |---|---|---|---|
 | THINGS-EEG2 (Gifford et al. 2022, NeuroImage 264:119754), 10 subjects; we use subjects 1 and 2 | OSF https://osf.io/3jk45/ (all components: "CC-By Attribution 4.0 International") | CC BY 4.0 | official 17-channel files (reference only) and `image_metadata.npy` |
 | 63-channel, 250 Hz re-preprocessing of THINGS-EEG2 + CLIP ViT-H-14 image and text features | Hugging Face dataset `LidongYang/EEG_Image_decode`, commit `dbe34bb2407164f70883c661c76664f0d596e522` | CC BY 4.0 (dataset card) | **primary EEG input** and the candidate embeddings |
-| THINGS images (Hebart et al. 2019) | OSF image set component, `LICENSE.txt` | images: research use only, no redistribution | not needed for A1 (the features above are precomputed); never committed |
+| THINGS images ([Hebart et al. 2019](https://doi.org/10.1371/journal.pone.0223792)) | OSF image set component, `LICENSE.txt` | images: research use only, no redistribution | not needed for A1 (the features above are precomputed); never committed |
 | ATM code | https://github.com/ncclab-sustech/EEG_Image_decode (commit 49cb3a2) | MIT (c) 2023 DongyangLi | architecture reference; our model code is a re-implementation with attribution |
 | NICE code | https://github.com/eeyhsong/NICE-EEG (commit a7709d8) | MIT (c) 2023 Yonghao Song | not used in A1 (fallback decoder for a later run) |
 

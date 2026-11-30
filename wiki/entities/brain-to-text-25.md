@@ -2,8 +2,8 @@
 title: Brain-to-Text '25 dataset (Card et al., T15)
 type: entity
 tags: [dataset, implant, intracortical, speech, cc0, licence-clean, trust-eval]
-sources: [neural-input-landscape-2026, brain-to-text-25-copytask]
-updated: 2026-11-10
+sources: [neural-input-landscape-2026, brain-to-text-25-copytask, fettuccine, best-speech-bci]
+updated: 2026-11-29
 ---
 
 # Brain-to-Text '25 (Card et al.)
@@ -41,3 +41,13 @@ updated: 2026-11-10
 > **Our take (2026-11-10, before the download):** This is the **first dataset to download**. Start with `t15_copyTask.pkl` (58 MB): it already holds real logits, so the trust harness can run on licence-clean decoder output without a GPU. The conversation-mode correctness ratings are a rare real-world ground truth for "did the user accept this sentence". See the [survey](../questions/public-datasets.md#recommended-next-actions).
 
 Related: [Conformance suite](../concepts/conformance-suite.md) (adapter level: trust-ready) · [Source page (copy-task file)](../sources/brain-to-text-25-copytask.md) · [B2T '25 trust result](../questions/b2t25-trust-result.md) · [Dryad intracortical datasets](dryad-intracortical-datasets.md) · [Willett 2021 handwriting](willett-handwriting-2021.md) · [Public datasets survey](../questions/public-datasets.md) · [Trust core v0 results](../questions/trust-core-v0-results.md)
+
+## Newer published decoders on this data (ingested 2026-11-29)
+| System | T15 test WER | Condition | Source |
+|---|---|---|---|
+| GRU + 5-gram + OPT-6.7B (challenge baseline) | 6.67 % public / 7.00 % private | cascaded, 320 GB RAM | [FETTUCCINE](../sources/fettuccine.md), Table 1 |
+| FETTUCCINE (Whisper Small + adapter + LoRA) | 4.39 % public / 5.05 % private | end-to-end, greedy, no LM; runs on an iPhone | [FETTUCCINE](../sources/fettuccine.md), Table 1 |
+| BEST (Transformer encoder + Whisper-small) | 5.17 % no LM; 1.62 % + 5-gram | split not stated; internal mismatches | [BEST](../sources/best-speech-bci.md), Table 1 |
+
+- FETTUCCINE on a causal session split (34 train sessions, 5 later test sessions): zero-shot fails; about 15 min (~50 sentences) of new-session data recover usable WER ([FETTUCCINE](../sources/fettuccine.md), §4.3).
+- See [end-to-end decoding](../concepts/end-to-end-decoding.md).

@@ -2,8 +2,8 @@
 title: The trust_decision event
 type: concept
 tags: [spec, nts, trust-layer, event, decision, safety, td-9]
-sources: []
-updated: 2026-11-14
+sources: [gorenshtein-agents-bci]
+updated: 2026-11-29
 ---
 
 # The `trust_decision` event
@@ -61,3 +61,5 @@ Intent and control profiles reuse the event with their own fields ([intent event
 ## Related
 - [NTS specification](nts-spec.md)
 - [FEP process](fep-process.md)
+- [Abstention floor](abstention-floor.md): how many items any valid guard can commit.
+- [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md): on real P300 data from people with ALS, no LLM agent beat a deterministic confidence gate at matched coverage. Evidence for keeping the COMMIT decision in the guard, not in an LLM.

@@ -14,7 +14,7 @@ updated: 2026-11-15
 
 ## Licence and rules
 - Data: CC BY-NC-SA 4.0 (the stricter of README / LICENSE). **Research use only.** The weights and per-user results are derived data: they stay local in `C:\Users\zhang\bci-data\derived\p11-01-emg-decoder\` and are never committed. Only code, this plan and aggregate numbers go into the repo.
-- Code: our own (Apache-2.0). We did **not** read or copy the emg2qwerty code. We read the paper (arXiv 2410.20081) for the published numbers and the split scheme only.
+- Code: our own (Apache-2.0). We did **not** read or copy the emg2qwerty code. We read the paper ([arXiv 2410.20081](https://arxiv.org/abs/2410.20081)) for the published numbers and the split scheme only.
 - The HDF5 files are untrusted. `prep.py` opens them only through `fidetype.adapters.emg2qwerty.Session` (h5py read-only, JSON checked, no pickles), with `python -I`, from the repo root.
 - The trained weights cannot ship in a product (NC data). Licence-clean EMG decoders (KT-sEMG, Toronto) stay a separate part of P11-01.
 

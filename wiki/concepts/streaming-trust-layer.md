@@ -2,8 +2,8 @@
 title: Streaming trust layer
 type: concept
 tags: [trust, streaming, real-time, provenance, risk-control, neuraltextstream, m4, commit-gate, v5]
-sources: [brain-to-text-25-copytask]
-updated: 2026-11-15
+sources: [brain-to-text-25-copytask, gorenshtein-agents-bci]
+updated: 2026-11-29
 ---
 
 # Streaming trust layer
@@ -324,3 +324,5 @@ layer = StreamingTrustLayer(cfg, streaming=V5Options().streaming_config(route="h
 [Provenance ledger](provenance-ledger.md) · [Conformal risk control](conformal-risk-control.md) · [Learn then Test](learn-then-test.md) · [Adaptive conformal inference](adaptive-conformal-inference.md) · [`trust_decision` event](trust-decision.md) · [Conformance suite](conformance-suite.md) · [Synchronous vs asynchronous decoding](synchronous-vs-asynchronous-decoding.md) · [Architecture](../questions/architecture.md) · [Standard roadmap](../questions/roadmap-standard.md) · [Lab Streaming Layer](../entities/lab-streaming-layer.md) · [LSL input](lsl-input.md) · [Per-session risk control](../questions/per-session-risk-control.md)
 
 SDK and demo: the [Python SDK and offline demo](python-sdk.md) page shows the public API (`fidetype.TrustLayer`) and `fidetype demo`.
+
+Near neighbour (2026-11-29): [Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md) separate inference (decoder, LLM agent) from control (a deterministic gate) at the BCI-to-agent boundary; same split as here, without a finite-sample bound.

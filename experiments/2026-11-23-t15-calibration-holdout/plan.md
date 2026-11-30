@@ -19,7 +19,7 @@ Why it may be true: on T15 the between-draw SD of the safe WPM is 2-3 times the 
 ## Data and licence
 | item | value |
 |---|---|
-| Dataset | Brain-to-Text '25, participant T15, `t15_copyTask_neuralData.zip` (Card et al. 2024, Dryad doi:10.5061/dryad.dncjsxm85) |
+| Dataset | Brain-to-Text '25, participant T15, `t15_copyTask_neuralData.zip` (Card et al. 2024, Dryad [doi:10.5061/dryad.dncjsxm85](https://doi.org/10.5061/dryad.dncjsxm85)) |
 | Licence | **CC0 1.0** (Dryad). No conditions |
 | Local inputs (read only) | `C:/Users/zhang/bci-data/derived/m4-01-02-lookahead/` (45 session NPZ files, `sessions.json`, `texts.json`; 9.9 GB; the M4-01/02 features and phonemes that M4-13 used) |
 | Other inputs (read only) | CMUdict (BSD-2-Clause style licence), Tatoeba English corpus and our char / word LMs built from it (Tatoeba: CC BY 2.0 FR), Qwen2.5-1.5B-Instruct GGUF Q4_K_M (Apache-2.0) for the P15-22 LLM rescoring |

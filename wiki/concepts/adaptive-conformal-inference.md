@@ -2,8 +2,8 @@
 title: Adaptive conformal inference (ACI)
 type: concept
 tags: [conformal, online, distribution-shift, drift, guarantee, trust]
-sources: [adaptive-conformal-inference, rolling-risk-control, conformal-pid-control, ocp-corrupted-feedback, decaying-step-ocp]
-updated: 2026-11-24
+sources: [adaptive-conformal-inference, rolling-risk-control, conformal-pid-control, ocp-corrupted-feedback, decaying-step-ocp, kotte-crc-feasibility]
+updated: 2026-11-29
 ---
 
 # Adaptive conformal inference (ACI)
@@ -47,6 +47,7 @@ The eWPM cost is −0.3 % to −0.6 % ([CRC concept](conformal-risk-control.md#o
 - The slack is small only for long streams ([ACI](../sources/adaptive-conformal-inference.md)).
 - Silent errors (wrong commits that the user does not notice) are invisible to the update. With noticed-only feedback the true rate can exceed α (EMG 0.058–0.064) ([CRC concept](conformal-risk-control.md#online-re-calibration-under-drift)). Theory: flipped feedback adds a miscoverage term linear in the flip rate that does not shrink with T ([OCP with corrupted feedback](../sources/ocp-corrupted-feedback.md)).
 - A fixed step gives only a long-run average. A decaying step η_t ∝ t^(−1/2−ε) keeps the any-sequence guarantee and gives near-target coverage at each time on stable data ([decaying step sizes](../sources/decaying-step-ocp.md)).
+- Under cross-dataset shift with µ > α, static CRC and every tested ACI step size (γ in [0.001, 0.1], 7 values) missed the emitted-risk target on 14 of 16 transfers. With emit-only feedback (loss seen only on emitted items), no procedure can guarantee anytime emitted-risk control under arbitrary shift; ACI uses emit-only feedback ([Kotte 2026](../sources/kotte-crc-feasibility.md), Prop. 8). ACI still helped under gradual shift (60 % → 4 %). See [abstention floor](abstention-floor.md).
 
 > **Our take:** ACI is the complement of [LTT](learn-then-test.md) and CRC. LTT and CRC give a guarantee at the start of a session from a calibration block. ACI keeps the error rate near α when the session drifts. A live trust layer needs both: an offline start, then an online update. Always report ACI results as "long-run average over T items of this session", with the silent-error rate next to them.
 

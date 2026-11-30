@@ -3,7 +3,7 @@ title: Text n-best adapter
 type: concept
 tags: [adapter, hypothesis, nbest, neuraltextstream, p4]
 sources: [brain-to-text-25-copytask]
-updated: 2026-11-14
+updated: 2026-11-29
 ---
 
 # Text n-best adapter
@@ -58,3 +58,4 @@ python -m fidetype.adapters.text_nbest submission.csv --modality intracortical \
 
 ## Related
 - [CTC-logits adapter](ctc-logits-adapter.md), [roadmap P4](../questions/roadmap-standard.md#p4-device-and-toolkit-adapters), [NTS specification](nts-spec.md), [conformance suite](conformance-suite.md).
+- [End-to-end decoding](end-to-end-decoding.md): ASR-backed brain-to-text decoders give text n-best lists, so they enter through this adapter.
