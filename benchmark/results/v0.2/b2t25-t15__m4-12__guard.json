@@ -373,6 +373,6 @@
   },
   "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
   "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
  }
 }

@@ -30,7 +30,34 @@ def amend_line() -> str:
     return f"{DATE}: dataset block from the hub registry {load_registry()['registry_version']}"
 
 
+#: Notes for metadata revisions that change no byte of the dataset (added to ``rerun.amended``; 2026-12-01).
+REVISION_NOTES = {
+    ("brain-to-text-25", 2): (
+        "2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of "
+        "t15_copyTask_neuralData.zip. The dataset bytes are unchanged"),
+    ("spanishbcbl", 2): (
+        "2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same "
+        "pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF "
+        "recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count "
+        "of 316 also held the dataset README)"),
+}
+
+
+def revision_note(card: dict) -> dict:
+    """Add the note of a bytes-unchanged registry revision to ``rerun.amended`` (idempotent)."""
+    r = card.get("rerun")
+    ds = r.get("dataset") if isinstance(r, dict) else None
+    if not isinstance(ds, dict):
+        return card
+    note = REVISION_NOTES.get((ds.get("id"), ds.get("revision")))
+    if not note or note in str(r.get("amended") or ""):
+        return card
+    amended = f"{r['amended']}; {note}" if r.get("amended") else note
+    return {**card, "rerun": {**r, "amended": amended}}
+
+
 def refresh(card: dict) -> dict:
+    card = revision_note(card)
     r = card.get("rerun")
     if not isinstance(r, dict) or "dataset" not in r:
         return card
@@ -40,7 +67,7 @@ def refresh(card: dict) -> dict:
         return card
     block = {"id": d["id"], "version": d["version"], "revision": d["revision"]}
     if r.get("dataset") == block and "dataset_note" not in r:
-        return card
+        return card  # (may already carry a new revision note)
     new_r = {}
     for k, v in r.items():
         if k == "dataset_note":

@@ -58,6 +58,13 @@ const SECRETS = [
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // Allowed addresses: documentation placeholders and no-reply addresses.
 const EMAIL_OK = /@(example\.(com|org|net)|users\.noreply\.github\.com|anthropic\.com)$|^noreply@|^no-reply@/i;
+// File names that look like addresses, allowed only in one file and only in one exact form: [path, name].
+// emg2qwerty session files are named <date>-<unix time>-keystrokes-dca-study@1-<user UUID>.hdf5. The UUID is the
+// upstream pseudonymous user id, not a mailbox. A real address in the same file is still an error.
+const EMAIL_FILE_OK = [
+  [/^src\/fidetype\/benchmark\/hub\/manifests\/emg2qwerty-[0-9a-z.-]+\.json$/,
+   /^\d{4}-\d{2}-\d{2}-\d{10}-keystrokes-dca-study@1-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.hdf$/],
+];
 // Vendored third-party files: skip the text scans (licence headers name their authors).
 const SCAN_SKIP = new Set(['tools/drawio/viewer-static.min.js']);
 const TEXT_EXT = /\.(md|txt|py|js|mjs|ts|rs|json|jsonl|toml|yml|yaml|cff|tex|bib|sh|ps1|html|proto|cfg|ini|log|drawio|svg)$/i;
@@ -110,6 +117,7 @@ function main() {
       const a = m[0];
       if (EMAIL_OK.test(a)) continue;
       if (/\.(png|jpg|svg|js|ts|py|md|json)$/i.test(a)) continue;   // file names like icon@2x.png
+      if (EMAIL_FILE_OK.some(([pf, pa]) => pf.test(f) && pa.test(a))) continue;   // see EMAIL_FILE_OK
       bad.add(a);
     }
     for (const a of bad) errors.push(`${f}: e-mail address "${a}" (use you@example.com or a noreply address)`);

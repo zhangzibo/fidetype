@@ -173,7 +173,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__trust",
@@ -318,7 +318,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__ltt",
@@ -463,7 +463,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__crc",
@@ -587,7 +587,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__always-commit",
@@ -708,7 +708,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__always-commit",
@@ -970,7 +970,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__crc",
@@ -1088,7 +1088,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__trust",
@@ -1350,7 +1350,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__ltt",
@@ -1384,7 +1384,7 @@
      "interval": "Clopper-Pearson 95 % (two-sided)",
      "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
      "groups_above_rule": [],
-     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.034). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 12 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
      "rows": [
       {
        "group": "day027",
@@ -1513,7 +1513,27 @@
        "cp_upper": 0.13439383435475946
       }
      ],
-     "numbers_changed": false
+     "numbers_changed": false,
+     "preregistered_day_rule": {
+      "rule": "pre-registered day rule of the pooled-guard check: on each day with at least 36 test trials, the Clopper-Pearson 95 % (two-sided) upper end of the wrong-commit rate must be at most 2 alpha (0.1)",
+      "source": "https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md",
+      "days_checked": 12,
+      "days_failing": [
+       "day034",
+       "day046",
+       "day048",
+       "day069",
+       "day074",
+       "day076",
+       "day081",
+       "day083",
+       "day088",
+       "day090",
+       "day223",
+       "day244"
+      ],
+      "outcome": "FAIL"
+     }
     },
     "conformance": "trust-ready",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
@@ -1523,7 +1543,8 @@
     "notes": [
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1608,7 +1629,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__crc",
@@ -1726,7 +1747,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__trust",
@@ -1760,7 +1781,7 @@
      "interval": "Clopper-Pearson 95 % (two-sided)",
      "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
      "groups_above_rule": [],
-     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.027). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 9 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
      "rows": [
       {
        "group": "day027",
@@ -1889,7 +1910,24 @@
        "cp_upper": 0.09548916383778924
       }
      ],
-     "numbers_changed": false
+     "numbers_changed": false,
+     "preregistered_day_rule": {
+      "rule": "pre-registered day rule of the pooled-guard check: on each day with at least 36 test trials, the Clopper-Pearson 95 % (two-sided) upper end of the wrong-commit rate must be at most 2 alpha (0.1)",
+      "source": "https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md",
+      "days_checked": 12,
+      "days_failing": [
+       "day034",
+       "day046",
+       "day048",
+       "day074",
+       "day076",
+       "day081",
+       "day083",
+       "day088",
+       "day223"
+      ],
+      "outcome": "FAIL"
+     }
     },
     "conformance": "trust-ready",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
@@ -1899,7 +1937,8 @@
     "notes": [
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1984,7 +2023,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__ltt",
@@ -2100,7 +2139,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__always-commit",
@@ -3392,7 +3431,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__always-commit",
@@ -3651,7 +3690,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__crc",
@@ -3766,7 +3805,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__trust",
@@ -4025,7 +4064,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__ltt",
@@ -4146,7 +4185,7 @@
      },
      "code_ref": "git da2981a (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__m4-13__guard",
@@ -4261,7 +4300,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__always-commit",
@@ -4295,7 +4334,7 @@
      "interval": "Clopper-Pearson 95 % (two-sided)",
      "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
      "groups_above_rule": [],
-     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.034). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 12 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
      "rows": [
       {
        "group": "day027",
@@ -4424,7 +4463,27 @@
        "cp_upper": 0.13439383435475946
       }
      ],
-     "numbers_changed": false
+     "numbers_changed": false,
+     "preregistered_day_rule": {
+      "rule": "pre-registered day rule of the pooled-guard check: on each day with at least 36 test trials, the Clopper-Pearson 95 % (two-sided) upper end of the wrong-commit rate must be at most 2 alpha (0.1)",
+      "source": "https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md",
+      "days_checked": 12,
+      "days_failing": [
+       "day034",
+       "day046",
+       "day048",
+       "day069",
+       "day074",
+       "day076",
+       "day081",
+       "day083",
+       "day088",
+       "day090",
+       "day223",
+       "day244"
+      ],
+      "outcome": "FAIL"
+     }
     },
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
@@ -4434,7 +4493,8 @@
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15__ours__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4516,7 +4576,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__crc",
@@ -4631,7 +4691,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__trust",
@@ -4665,7 +4725,7 @@
      "interval": "Clopper-Pearson 95 % (two-sided)",
      "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
      "groups_above_rule": [],
-     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.027). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 9 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
      "rows": [
       {
        "group": "day027",
@@ -4794,7 +4854,24 @@
        "cp_upper": 0.09548916383778924
       }
      ],
-     "numbers_changed": false
+     "numbers_changed": false,
+     "preregistered_day_rule": {
+      "rule": "pre-registered day rule of the pooled-guard check: on each day with at least 36 test trials, the Clopper-Pearson 95 % (two-sided) upper end of the wrong-commit rate must be at most 2 alpha (0.1)",
+      "source": "https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md",
+      "days_checked": 12,
+      "days_failing": [
+       "day034",
+       "day046",
+       "day048",
+       "day074",
+       "day076",
+       "day081",
+       "day083",
+       "day088",
+       "day223"
+      ],
+      "outcome": "FAIL"
+     }
     },
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
@@ -4804,7 +4881,8 @@
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15__ours__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4886,7 +4964,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__ltt",
@@ -5007,7 +5085,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__m4-12__guard",
@@ -5043,7 +5121,8 @@
     "ci_unit": "group",
     "notes": [
      "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-01: caveat on the certificate (wording only). Of the 330 Learn then Test items of the guard, the guard can commit 310, and 26 of these have a right top-1 text. On 330 items, Learn then Test with exact binomial p-values (alpha 0.05, delta 0.1) accepts a threshold with up to 11 losses, whatever the labels are. So this certificate comes mostly from committing rarely: with the labels permuted over all items, the same step also certifies a threshold (0.45 in each of 20 runs). The test numbers of this card show the same thing: 9 of 17 commits are wrong (error among commits 0.53), while the wrong-commit rate per trial is 0.010. The bound is on wrong commits per trial, not on the error rate among commits. Source: https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-30-cal-scores-label-nulls/results.md. No number changed."
     ],
     "file": "b2t24-t12__t12v2__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6990,7 +7069,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__trust",
@@ -7132,7 +7211,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__ltt",
@@ -7274,7 +7353,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__crc",
@@ -7396,7 +7475,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__always-commit",

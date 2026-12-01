@@ -106,7 +106,7 @@ Per-group tables:
   | day223 | 73 | 21 | 4 | 0.055 | [0.015, 0.134] |
   | day244 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
 
-  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+  Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.034). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 12 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
 - **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + LTT** (`b2t25-t15__ours__ltt.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
 
@@ -127,7 +127,7 @@ Per-group tables:
   | day223 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
   | day244 | 73 | 14 | 2 | 0.027 | [0.003, 0.095] |
 
-  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+  Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.027). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 9 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
@@ -707,7 +707,7 @@ Per-group tables:
   | day223 | 73 | 21 | 4 | 0.055 | [0.015, 0.134] |
   | day244 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
 
-  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+  Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.034). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 12 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
 - **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + LTT** (`b2t25-t15-copytask__ours__ltt.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
 
@@ -728,7 +728,7 @@ Per-group tables:
   | day223 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
   | day244 | 73 | 14 | 2 | 0.027 | [0.003, 0.095] |
 
-  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+  Each day is named by its post-implant day, as in the split file of the track. No day is proven above alpha: no interval has its lower end above alpha (largest lower end: day076, 0.027). By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day with at least 36 test trials), 9 of 12 days fail. With 37 to 104 trials per day the intervals are wide, so this is mostly a small-sample effect, not proof of a rate above alpha on any day. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 

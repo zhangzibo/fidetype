@@ -1,10 +1,13 @@
 {
  "task": "stored calibration-item scores + label nulls of the pooled cards (CPU)",
  "plan": "experiments/2026-11-25-pooled-guard-check/plan.md (rules R1, R1-ref, R2; nulls NX, NW, NP)",
- "date": "2026-11-30 20:15",
+ "preregistered": false,
+ "preregistration_note": "post-hoc extension: the plan (section Recalibration) gives T-CAL, T-XS, S-T15, S-T12 and S-B2T no null. These nulls apply the plan rules at the score level only: no recipe refit, no policy-grid refit, and the B2T '25 fallback loss stays as stored",
+ "date": "2026-12-01 04:23",
  "alpha": 0.05,
  "delta": 0.1,
  "seeds": 20,
+ "step_note": "nulls = the shipped step: max(grid commit_p, lambda) for crc-max and ltt-guard when the grid value binds on the real labels; nulls_lambda_only = lambda without that floor (only where the floor binds; the first version of this run used it for the ltt-guard cards)",
  "note": "aggregates only: no per-item value, no text, no id",
  "guards": {
   "S-B2T-ours-crc": {
@@ -15,6 +18,10 @@
    "n_cal_items": 812,
    "n_committable": 510,
    "n_groups": 14,
+   "n_groups_committable": 14,
+   "n_right_committable": 238,
+   "grid_floor": "-inf",
+   "lambda_real": 0.48927426845213917,
    "real": {
     "threshold": 0.48927426845213917,
     "commits": 175,
@@ -54,12 +61,99 @@
       90.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.5970292613896998,
+      0.6158553272705362,
+      0.6299401720977732,
+      0.6303080754609844,
+      0.6373604878311705,
+      0.6405690257216244,
+      0.6414154016974762,
+      0.6430253266840507,
+      0.6504494374330505,
+      0.6514525336055312,
+      0.6526507777175438,
+      0.6567403315463447,
+      0.6578525864588202,
+      0.6682948212560477,
+      0.683116278189423
+     ],
+     "NW": [
+      0.6158553272705362,
+      0.6297452739695764,
+      0.6299401720977732,
+      0.6303080754609844,
+      0.6373604878311705,
+      0.6414154016974762,
+      0.6484826996528446,
+      0.6504494374330505,
+      0.6514525336055312,
+      0.6567403315463447,
+      0.6588217849000436,
+      0.6682948212560477,
+      0.6703879913662876,
+      0.6821342774944403,
+      0.6846056343409148
+     ],
+     "NP": [
+      0.6035544948307955,
+      0.6040043648122267,
+      0.6223521424469416,
+      0.6274880118485028,
+      0.6297452739695764,
+      0.6303080754609844,
+      0.6405690257216244,
+      0.6414154016974762,
+      0.6430253266840507,
+      0.6445001991740082,
+      0.646405505610949,
+      0.6484826996528446,
+      0.6504494374330505,
+      0.6514525336055312,
+      0.6525625295444486,
+      0.6567403315463447,
+      0.6588217849000436
+     ]
+    },
     "mwu_p_NW_gt_NP": 0.7635922839024879,
     "mwu_p_NX_gt_NP": 0.8695053464023238,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 1,
+      "median": 34.0,
+      "max": 69,
+      "groups_of_1": 1,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.027450980392156862,
+     "nw_real_mean": 72.5,
+     "nw_random_groups_mean": 75.273,
+     "nw_random_groups_mean_p5_p95": [
+      71.9,
+      78.5075
+     ],
+     "np_mean": 73.344,
+     "mean_difference": -2.772999999999996,
+     "p_identity": 0.9201596806387226,
+     "group_identity_effect": false,
+     "p_size": 4.55355108129075e-05,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.0,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "S-B2T-ours-ltt": {
@@ -70,6 +164,10 @@
    "n_cal_items": 812,
    "n_committable": 510,
    "n_groups": 14,
+   "n_groups_committable": 14,
+   "n_right_committable": 238,
+   "grid_floor": "-inf",
+   "lambda_real": 0.54,
    "real": {
     "threshold": 0.54,
     "commits": 137,
@@ -109,12 +207,68 @@
       71.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7,
+      0.71
+     ],
+     "NW": [
+      0.66,
+      0.67,
+      0.69,
+      0.7
+     ],
+     "NP": [
+      0.65,
+      0.66,
+      0.67,
+      0.68,
+      0.69,
+      0.7
+     ]
+    },
     "mwu_p_NW_gt_NP": 0.2083492117644657,
     "mwu_p_NX_gt_NP": 0.5818315446995337,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 1,
+      "median": 34.0,
+      "max": 69,
+      "groups_of_1": 1,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.027450980392156862,
+     "nw_real_mean": 57.75,
+     "nw_random_groups_mean": 59.68209999999999,
+     "nw_random_groups_mean_p5_p95": [
+      56.697500000000005,
+      62.8525
+     ],
+     "np_mean": 58.218,
+     "mean_difference": -1.9320999999999913,
+     "p_identity": 0.8562874251497006,
+     "group_identity_effect": false,
+     "p_size": 5.938220550392299e-06,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.152,
+     "r2_informative": false
+    },
+    "outcome": "no group-identity finding; R2 not informative here (15% of random groupings of the same sizes fail R2)",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "S-B2T-pub-crc": {
@@ -125,6 +279,10 @@
    "n_cal_items": 812,
    "n_committable": 465,
    "n_groups": 14,
+   "n_groups_committable": 14,
+   "n_right_committable": 392,
+   "grid_floor": "-inf",
+   "lambda_real": 0.6717050752793481,
    "real": {
     "threshold": 0.6717050752793481,
     "commits": 368,
@@ -164,12 +322,107 @@
       316.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.6717050752793481,
+      0.7079003488774476,
+      0.738893303413993,
+      0.7425934578055232,
+      0.7450050872066554,
+      0.7459675283934997,
+      0.7487585609165799,
+      0.7538418912431154,
+      0.7541405983762408,
+      0.7545933304771367,
+      0.7554143588200268,
+      0.755710695678858,
+      0.7559951450414426,
+      0.7570471775203114,
+      0.7581897214648384,
+      0.7593790390865565,
+      0.7600360137458817,
+      0.7609279734156419,
+      0.9073306082291317
+     ],
+     "NW": [
+      0.7380908894724617,
+      0.7457765972495973,
+      0.753818378098607,
+      0.7538418912431154,
+      0.7541405983762408,
+      0.7541866270635554,
+      0.755047775393209,
+      0.7568884843449512,
+      0.7585420906381926,
+      0.7597837361768773,
+      0.7600360137458817,
+      0.7609428563213749,
+      0.7615073007227225,
+      0.7615720929533258,
+      0.8134747486890309,
+      0.8148124311401967,
+      0.8436475277593612,
+      0.8910251617472819
+     ],
+     "NP": [
+      0.7273207113782525,
+      0.7487585609165799,
+      0.750349160772956,
+      0.7506713762437613,
+      0.7538418912431154,
+      0.7574337718298605,
+      0.7579858269877738,
+      0.7593790390865565,
+      0.7594177701907868,
+      0.7595629981932729,
+      0.7597182559596664,
+      0.7597837361768773,
+      0.7612697611296818,
+      0.7615426590199866,
+      0.8204574323266084,
+      0.8288721893018817,
+      0.8627915773711642,
+      0.882449164999384
+     ]
+    },
     "mwu_p_NW_gt_NP": 0.737584333328577,
     "mwu_p_NX_gt_NP": 0.018574260440302134,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 1,
+      "median": 30.5,
+      "max": 63,
+      "groups_of_1": 1,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.030107526881720432,
+     "nw_real_mean": 248.7,
+     "nw_random_groups_mean": 254.8654,
+     "nw_random_groups_mean_p5_p95": [
+      244.5475,
+      265.7
+     ],
+     "np_mean": 251.534,
+     "mean_difference": -6.165400000000005,
+     "p_identity": 0.8383233532934131,
+     "group_identity_effect": false,
+     "p_size": 0.03717766566853431,
+     "group_size_effect": false,
+     "r2_false_alarm_rate": 0.01,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "S-B2T-pub-ltt": {
@@ -180,6 +433,10 @@
    "n_cal_items": 812,
    "n_committable": 465,
    "n_groups": 14,
+   "n_groups_committable": 14,
+   "n_right_committable": 392,
+   "grid_floor": "-inf",
+   "lambda_real": 0.72,
    "real": {
     "threshold": 0.72,
     "commits": 329,
@@ -219,12 +476,87 @@
       241.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.74,
+      0.75,
+      0.76,
+      0.77,
+      0.82,
+      0.84,
+      0.85,
+      0.87,
+      0.9,
+      0.92,
+      0.96,
+      0.97
+     ],
+     "NW": [
+      0.76,
+      0.77,
+      0.8,
+      0.82,
+      0.83,
+      0.84,
+      0.85,
+      0.88,
+      0.89,
+      0.9,
+      0.91,
+      0.93
+     ],
+     "NP": [
+      0.76,
+      0.77,
+      0.82,
+      0.84,
+      0.85,
+      0.87,
+      0.88,
+      0.89,
+      0.9,
+      0.92,
+      0.94
+     ]
+    },
     "mwu_p_NW_gt_NP": 0.2614270225757098,
     "mwu_p_NX_gt_NP": 0.08084727486605564,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 1,
+      "median": 30.5,
+      "max": 63,
+      "groups_of_1": 1,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.030107526881720432,
+     "nw_real_mean": 213.05,
+     "nw_random_groups_mean": 207.3423,
+     "nw_random_groups_mean_p5_p95": [
+      197.48,
+      217.5525
+     ],
+     "np_mean": 203.82,
+     "mean_difference": 5.707700000000017,
+     "p_identity": 0.17365269461077845,
+     "group_identity_effect": false,
+     "p_size": 0.006189671121299251,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.002,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "T-CAL": {
@@ -235,6 +567,10 @@
    "n_cal_items": 142,
    "n_committable": 142,
    "n_groups": 19,
+   "n_groups_committable": 19,
+   "n_right_committable": 36,
+   "grid_floor": 0.7,
+   "lambda_real": 0.4480289413056333,
    "real": {
     "threshold": 0.7,
     "commits": 3,
@@ -276,12 +612,145 @@
       3.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.7
+     ],
+     "NW": [
+      0.7
+     ],
+     "NP": [
+      0.7
+     ]
+    },
     "mwu_p_NW_gt_NP": 1.0,
     "mwu_p_NX_gt_NP": 1.0,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "real_lambda_only": {
+    "threshold": 0.4480289413056333,
+    "commits": 19,
+    "wrong": 6
+   },
+   "nulls_lambda_only": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 8.5,
+     "NW": 9.5,
+     "NP": 8.0
+    },
+    "commits_range": {
+     "NX": [
+      6.0,
+      13.0
+     ],
+     "NW": [
+      7.0,
+      12.0
+     ],
+     "NP": [
+      7.0,
+      11.0
+     ]
+    },
+    "thresholds_seen": {
+     "NX": [
+      0.48938496363264433,
+      0.5094154844390737,
+      0.5338467070630931,
+      0.5648284552006984,
+      0.5861658178353897,
+      0.6018553410607647,
+      0.6246607598820643
+     ],
+     "NW": [
+      0.5023692440487648,
+      0.5094154844390737,
+      0.5338467070630931,
+      0.5648284552006984,
+      0.5861658178353897,
+      0.6018553410607647
+     ],
+     "NP": [
+      0.5094154844390737,
+      0.5338467070630931,
+      0.5648284552006984,
+      0.5861658178353897,
+      0.6018553410607647
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.037774469150441574,
+    "mwu_p_NX_gt_NP": 0.5439164469402765,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 7.0,
+      "max": 11,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.13380281690140844,
+     "nw_real_mean": 9.55,
+     "nw_random_groups_mean": 9.101700000000001,
+     "nw_random_groups_mean_p5_p95": [
+      7.95,
+      10.4
+     ],
+     "np_mean": 8.292,
+     "mean_difference": 0.4482999999999997,
+     "p_identity": 0.25349301397205587,
+     "group_identity_effect": false,
+     "p_size": 4.214737999039096e-09,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.124,
+     "r2_informative": false
+    },
+    "shipped": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 7.0,
+      "max": 11,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.13380281690140844,
+     "nw_real_mean": 3.0,
+     "nw_random_groups_mean": 3.0,
+     "nw_random_groups_mean_p5_p95": [
+      3.0,
+      3.0
+     ],
+     "np_mean": 3.0,
+     "mean_difference": 0.0,
+     "p_identity": 1.0,
+     "group_identity_effect": false,
+     "p_size": 1.0,
+     "group_size_effect": false,
+     "r2_false_alarm_rate": 0.0,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding; R2 not informative here (12% of random groupings of the same sizes fail R2)",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "T-XS": {
@@ -292,6 +761,10 @@
    "n_cal_items": 142,
    "n_committable": 142,
    "n_groups": 19,
+   "n_groups_committable": 19,
+   "n_right_committable": 11,
+   "grid_floor": 0.3,
+   "lambda_real": 0.20359210958258184,
    "real": {
     "threshold": 0.3,
     "commits": 2,
@@ -333,12 +806,135 @@
       2.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.3
+     ],
+     "NW": [
+      0.3
+     ],
+     "NP": [
+      0.3
+     ]
+    },
     "mwu_p_NW_gt_NP": 1.0,
     "mwu_p_NX_gt_NP": 1.0,
     "R1": false,
     "R1_ref_applies": true,
     "R2": true,
     "null_pass": true
+   },
+   "real_lambda_only": {
+    "threshold": 0.20359210958258184,
+    "commits": 8,
+    "wrong": 6
+   },
+   "nulls_lambda_only": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 6.0,
+     "NW": 7.0,
+     "NP": 6.0
+    },
+    "commits_range": {
+     "NX": [
+      6.0,
+      8.0
+     ],
+     "NW": [
+      6.0,
+      8.0
+     ],
+     "NP": [
+      6.0,
+      7.0
+     ]
+    },
+    "thresholds_seen": {
+     "NX": [
+      0.20359210958258184,
+      0.20638718027421107,
+      0.2237856213264336
+     ],
+     "NW": [
+      0.20359210958258184,
+      0.20638718027421107,
+      0.2237856213264336
+     ],
+     "NP": [
+      0.20638718027421107,
+      0.2237856213264336
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.059479654553720895,
+    "mwu_p_NX_gt_NP": 0.8920429156845557,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 7.0,
+      "max": 11,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.13380281690140844,
+     "nw_real_mean": 6.75,
+     "nw_random_groups_mean": 6.690200000000001,
+     "nw_random_groups_mean_p5_p95": [
+      6.25,
+      7.2
+     ],
+     "np_mean": 6.622,
+     "mean_difference": 0.05979999999999919,
+     "p_identity": 0.4530938123752495,
+     "group_identity_effect": false,
+     "p_size": 0.20670745906388022,
+     "group_size_effect": false,
+     "r2_false_alarm_rate": 0.124,
+     "r2_informative": false
+    },
+    "shipped": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 7.0,
+      "max": 11,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.13380281690140844,
+     "nw_real_mean": 2.0,
+     "nw_random_groups_mean": 2.0,
+     "nw_random_groups_mean_p5_p95": [
+      2.0,
+      2.0
+     ],
+     "np_mean": 2.0,
+     "mean_difference": 0.0,
+     "p_identity": 1.0,
+     "group_identity_effect": false,
+     "p_size": 1.0,
+     "group_size_effect": false,
+     "r2_false_alarm_rate": 0.0,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding; R2 not informative here (12% of random groupings of the same sizes fail R2)",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
    }
   },
   "S-T15": {
@@ -349,6 +945,10 @@
    "n_cal_items": 231,
    "n_committable": 56,
    "n_groups": 40,
+   "n_groups_committable": 29,
+   "n_right_committable": 32,
+   "grid_floor": "-inf",
+   "lambda_real": 0.51,
    "real": {
     "threshold": 0.51,
     "commits": 28,
@@ -390,12 +990,96 @@
       23.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.58,
+      0.6,
+      0.61,
+      0.62,
+      0.64,
+      0.65,
+      0.7,
+      0.74,
+      0.77
+     ],
+     "NW": [
+      0.51,
+      0.52,
+      0.53,
+      0.54,
+      0.55,
+      0.58,
+      0.6,
+      0.61
+     ],
+     "NP": [
+      0.55,
+      0.56,
+      0.58,
+      0.6,
+      0.61,
+      0.62,
+      0.64,
+      0.65,
+      0.7,
+      0.74
+     ]
+    },
     "mwu_p_NW_gt_NP": 3.209550471291141e-05,
     "mwu_p_NX_gt_NP": 0.974487645311384,
     "R1": false,
     "R1_ref_applies": true,
     "R2": false,
     "null_pass": false
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 1,
+      "median": 2.0,
+      "max": 5,
+      "groups_of_1": 12,
+      "groups_of_2": 11
+     },
+     "nw_fixed_share": 0.5178571428571429,
+     "nw_real_mean": 21.6,
+     "nw_random_groups_mean": 21.666199999999996,
+     "nw_random_groups_mean_p5_p95": [
+      17.65,
+      25.557499999999994
+     ],
+     "np_mean": 14.986,
+     "mean_difference": -0.06619999999999493,
+     "p_identity": 0.5169660678642715,
+     "group_identity_effect": false,
+     "p_size": 1.307550532198674e-92,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.91,
+     "r2_informative": false
+    },
+    "outcome": "no group-identity finding: random groups of the same sizes give the same NW, so the R2 failure is not group identity; R2 not informative here (91% of random groupings of the same sizes fail R2)",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
+   },
+   "label_blind": {
+    "n_ltt": 231,
+    "max_losses_accepted": 6,
+    "np_thresholds_seen": [
+     0.55,
+     0.56,
+     0.58,
+     0.6,
+     0.61,
+     0.62,
+     0.64,
+     0.65,
+     0.7,
+     0.74
+    ],
+    "note": "LTT accepts a threshold whose losses (wrong commits + fallback losses) on the n LTT items stay at or below max_losses_accepted, whatever the labels are"
    }
   },
   "S-T12": {
@@ -406,10 +1090,14 @@
    "n_cal_items": 330,
    "n_committable": 310,
    "n_groups": 24,
+   "n_groups_committable": 24,
+   "n_right_committable": 26,
+   "grid_floor": 0.5,
+   "lambda_real": 0.43,
    "real": {
-    "threshold": 0.43,
-    "commits": 17,
-    "wrong": 10
+    "threshold": 0.5,
+    "commits": 8,
+    "wrong": 3
    },
    "reproduction": {
     "ltt_lambda": 0.43,
@@ -423,6 +1111,54 @@
     "reproduces_sheet": true
    },
    "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 8.0,
+     "NW": 8.0,
+     "NP": 8.0
+    },
+    "commits_range": {
+     "NX": [
+      8.0,
+      8.0
+     ],
+     "NW": [
+      8.0,
+      8.0
+     ],
+     "NP": [
+      8.0,
+      8.0
+     ]
+    },
+    "thresholds_seen": {
+     "NX": [
+      0.5
+     ],
+     "NW": [
+      0.5
+     ],
+     "NP": [
+      0.5
+     ]
+    },
+    "mwu_p_NW_gt_NP": 1.0,
+    "mwu_p_NX_gt_NP": 1.0,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   },
+   "real_lambda_only": {
+    "threshold": 0.43,
+    "commits": 17,
+    "wrong": 10
+   },
+   "nulls_lambda_only": {
     "certified_of_20": {
      "NX": 20,
      "NW": 20,
@@ -447,13 +1183,133 @@
       11.0
      ]
     },
+    "thresholds_seen": {
+     "NX": [
+      0.44,
+      0.45
+     ],
+     "NW": [
+      0.44,
+      0.45
+     ],
+     "NP": [
+      0.45
+     ]
+    },
     "mwu_p_NW_gt_NP": 0.000409621118209747,
     "mwu_p_NX_gt_NP": 0.0812243368284184,
     "R1": false,
     "R1_ref_applies": true,
     "R2": false,
     "null_pass": false
+   },
+   "group_control": {
+    "lambda_only": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 13.5,
+      "max": 18,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.07741935483870968,
+     "nw_real_mean": 12.35,
+     "nw_random_groups_mean": 11.644099999999998,
+     "nw_random_groups_mean_p5_p95": [
+      11.15,
+      12.35
+     ],
+     "np_mean": 11.366,
+     "mean_difference": 0.7059000000000015,
+     "p_identity": 0.06786427145708583,
+     "group_identity_effect": false,
+     "p_size": 0.00013881886454593457,
+     "group_size_effect": true,
+     "r2_false_alarm_rate": 0.374,
+     "r2_informative": false
+    },
+    "shipped": {
+     "groupings": 500,
+     "runs_per_grouping": 20,
+     "np_runs_size_test": 500,
+     "committable_per_group": {
+      "min": 5,
+      "median": 13.5,
+      "max": 18,
+      "groups_of_1": 0,
+      "groups_of_2": 0
+     },
+     "nw_fixed_share": 0.07741935483870968,
+     "nw_real_mean": 8.0,
+     "nw_random_groups_mean": 8.0,
+     "nw_random_groups_mean_p5_p95": [
+      8.0,
+      8.0
+     ],
+     "np_mean": 8.0,
+     "mean_difference": 0.0,
+     "p_identity": 1.0,
+     "group_identity_effect": false,
+     "p_size": 1.0,
+     "group_size_effect": false,
+     "r2_false_alarm_rate": 0.0,
+     "r2_informative": true
+    },
+    "outcome": "no group-identity finding: random groups of the same sizes give the same NW, so the R2 failure is not group identity; R2 not informative here (37% of random groupings of the same sizes fail R2)",
+    "preregistered": false,
+    "rule": "group-identity effect if the mean NW commits on the real groups (20 runs) is above the same mean on random groups of the same sizes (500 groupings x 20 runs; rank p-value < 0.01); group-size effect if one NW run per random grouping certifies more than NP (one-sided Mann-Whitney U, 500 vs 500 runs, p < 0.01); R2 is informative if at most 5% of the random groupings fail R2"
+   },
+   "label_blind": {
+    "n_ltt": 330,
+    "max_losses_accepted": 11,
+    "np_thresholds_seen": [
+     0.45
+    ],
+    "note": "LTT accepts a threshold whose losses (wrong commits + fallback losses) on the n LTT items stay at or below max_losses_accepted, whatever the labels are"
    }
   }
+ },
+ "group_control_date": "2026-12-01 04:24",
+ "e2q_group_control": {
+  "preregistered": false,
+  "groupings_per_arm": 20,
+  "arms": {
+   "E-S": {
+    "source": "pooled-guard check runs (NW, NP: 20 each, full recipe) + this stage (NW on random groups)",
+    "n_nw": 20,
+    "n_np": 20,
+    "n_nw_random_groups": 20,
+    "cal_committable": 976,
+    "nw_mean": 22.4,
+    "np_mean": 16.65,
+    "nw_random_groups_mean": 14.9,
+    "nw_fixed_share": 0.00819672131147541,
+    "p_nw_gt_np": 0.008563063086472223,
+    "p_size": 0.7015773442821671,
+    "p_nw_gt_random_groups_descriptive": 0.0008748604837964506,
+    "note": "p_size: one NW run per random grouping vs the NP runs (independent runs; a valid test of a group-size effect). p_nw_gt_random_groups_descriptive: the 20 real-group NW runs share one grouping, so this Mann-Whitney p is descriptive only (a full rank test needs 20 runs per random grouping, about 20 h of CPU per arm)",
+    "group_size_effect": false
+   },
+   "E-SL": {
+    "source": "pooled-guard check runs (NW, NP: 20 each, full recipe) + this stage (NW on random groups)",
+    "n_nw": 20,
+    "n_np": 20,
+    "n_nw_random_groups": 20,
+    "cal_committable": 976,
+    "nw_mean": 25.15,
+    "np_mean": 19.9,
+    "nw_random_groups_mean": 16.6,
+    "nw_fixed_share": 0.00819672131147541,
+    "p_nw_gt_np": 0.00283521293287675,
+    "p_size": 0.9713261666790279,
+    "p_nw_gt_random_groups_descriptive": 2.6339866249119448e-06,
+    "note": "p_size: one NW run per random grouping vs the NP runs (independent runs; a valid test of a group-size effect). p_nw_gt_random_groups_descriptive: the 20 real-group NW runs share one grouping, so this Mann-Whitney p is descriptive only (a full rank test needs 20 runs per random grouping, about 20 h of CPU per arm)",
+    "group_size_effect": false
+   }
+  },
+  "rule": "group-size effect if NW on random groups of the same sizes (one full recalibration per grouping) certifies more than NP (p_size < 0.01); if not, R2 (NW vs NP) is not confounded by group size for this arm"
  }
 }

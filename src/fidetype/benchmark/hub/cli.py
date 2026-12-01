@@ -9,10 +9,14 @@ Sub-commands:
 ``instructions DATASET [--version V]``
     How to download and verify the dataset. It prints the **official source only**. The hub never downloads,
     mirrors or re-hosts data (design rule 1).
-``verify DATASET --data PATH [--version V] [--form F] [--sizes-only] [--json]``
+``verify DATASET --data PATH [--version V] [--form F] [--sizes-only] [--complete | --partial] [--json]``
     Size and SHA-256 of your local files against the registry. PATH is one file or the folder that holds
-    them (a form with a per-file manifest: the dataset root). ``--sizes-only`` skips the hashes. Exit code
-    0 = every found file matches; 1 = a mismatch; 2 = no registered file found.
+    them (a form with a per-file manifest: the dataset root). ``--sizes-only`` skips the hashes.
+    ``--complete`` also fails when a registered file is missing. It is the default when PATH is a folder and a
+    checked form has a per-file manifest; ``--partial`` turns it off (for example for a copy of some sessions).
+    Files in the folders of a manifest that the manifest does not list are reported as ``extra`` (not a
+    failure). Exit code 0 = every found file matches (and, if complete, none is missing); 1 = a mismatch, or a
+    missing file in complete mode; 2 = no registered file found.
 ``check [--registry FILE | --entry FILE]``
     Check the committed registry (default), another registry file, or one dataset entry (a JSON object, for
     example from a pull request). Exit code 1 on a problem.
@@ -170,6 +174,30 @@ def _check_one(row: dict[str, Any], p: Path, fl: Mapping[str, Any], sizes_only: 
     return row | {"status": "ok" if got == fl["sha256"] else "sha256-mismatch", "sha256": got}
 
 
+def extra_files(d: Mapping[str, Any], data: str | Path, form: str | None = None) -> list[dict[str, Any]]:
+    """Local files that a per-file manifest does not list, in the folders where the manifest has files (not
+    recursive, so other forms and other folders of the dataset root are not reported). ``data`` must be the
+    dataset root folder; one row per extra file, status ``extra``."""
+    data = Path(data)
+    if not data.is_dir():
+        return []
+    rows = []
+    for f in d["forms"]:
+        if (form and f["form"] != form) or not f.get("manifest"):
+            continue
+        names = {fl["name"] for fl in hub.load_manifest(f["manifest"])["files"]}
+        dirs = sorted({n.rsplit("/", 1)[0] if "/" in n else "" for n in names})
+        for sub in dirs:
+            folder = data / sub if sub else data
+            if not folder.is_dir():
+                continue
+            for p in sorted(folder.iterdir()):
+                rel = f"{sub}/{p.name}" if sub else p.name
+                if p.is_file() and rel not in names:
+                    rows.append({"form": f["form"], "name": rel, "status": "extra"})
+    return rows
+
+
 def verify_files(d: Mapping[str, Any], data: str | Path, form: str | None = None,
                  sizes_only: bool = False) -> list[dict[str, Any]]:
     """Check local files against the registry entry ``d``. One row per registered file.
@@ -219,12 +247,19 @@ def cmd_verify(a: argparse.Namespace) -> int:
     if not Path(a.data).exists():
         raise SystemExit(f"{a.data}: no such file or folder")
     rows = verify_files(d, a.data, a.form, sizes_only=a.sizes_only)
+    manifest_forms = [f for f in d["forms"] if f.get("manifest") and (not a.form or f["form"] == a.form)]
+    folder = Path(a.data).is_dir()
+    complete = a.complete if a.complete is not None else bool(folder and manifest_forms)
+    extra = extra_files(d, a.data, a.form) if folder else []
     found = [r for r in rows if r["status"] not in ("missing", "not-checkable")]
     bad = [r for r in rows if r["status"].endswith("mismatch")]
-    code = 1 if bad else (0 if found else 2)
+    missing = [r for r in rows if r["status"] == "missing"]
+    code = 1 if bad or (complete and missing and found) else (0 if found else 2)
     if a.json:
-        print(json.dumps({"dataset": d["id"], "version": d["version"], "files": rows, "exit": code}, indent=1))
+        print(json.dumps({"dataset": d["id"], "version": d["version"], "complete_mode": complete, "files": rows,
+                          "extra": extra, "exit": code}, indent=1))
         return code
+    rows = rows + extra
     show = rows if len(rows) <= _MAX_LINES else [r for r in rows if r["status"] not in ("ok", "size-ok")]
     for r in show:
         extra = r.get("note") or r.get("path") or ""
@@ -238,8 +273,17 @@ def cmd_verify(a: argparse.Namespace) -> int:
         print("no registered file matches this path")
     if d["verify"].get("units"):
         print(f"next: check the split units with\n  {d['verify']['units']}")
-    print({0: "OK: every found file matches the registry", 1: "FAIL: a file does not match the registry",
-           2: "no registered file found at this path"}[code], file=sys.stderr)
+    if extra:
+        print(f"{len(extra)} local files are not in the manifest (status extra; not a failure)")
+    if code == 1 and not bad:
+        msg = (f"FAIL: {len(missing)} of {len(rows) - len(extra)} registered files are missing (complete mode; "
+               "use --partial to check a partial copy)")
+    elif code == 0 and missing:
+        msg = f"OK: every found file matches the registry ({len(missing)} registered files not checked: missing)"
+    else:
+        msg = {0: "OK: every found file matches the registry", 1: "FAIL: a file does not match the registry",
+               2: "no registered file found at this path"}[code]
+    print(msg, file=sys.stderr)
     return code
 
 
@@ -316,6 +360,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--form", default=None, help="check one form only (for example pkl)")
     p.add_argument("--sizes-only", action="store_true",
                    help="compare file sizes only (fast; no SHA-256), for example for a first check of a large copy")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--complete", dest="complete", action="store_true", default=None,
+                   help="fail when a registered file is missing (default for a folder and a per-file manifest)")
+    g.add_argument("--partial", dest="complete", action="store_false",
+                   help="do not fail on missing files (check a partial copy)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("check", help="check the registry or one dataset entry")

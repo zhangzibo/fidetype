@@ -14,6 +14,12 @@ are never committed). It checks the table three ways: the sums equal the card to
 commits), and every day equals the per-day table of the pooled-guard check (local ``groups.json``) when that
 file is there. The cards get aggregates only (counts per day). The data licence (CC0 1.0) allows this.
 
+2026-12-01 wording fix: the first notes said "no safety finding". The pre-registered day rule of the pooled-guard
+check (R3: the Clopper-Pearson 95 % upper end of each day with at least 36 test trials must be at most 2 alpha)
+recorded these days as FAIL (CRC 12 of 12, LTT 9 of 12). The tool now writes both results on the card: no day is
+proven above alpha (post-hoc rule), and by the pre-registered day rule the days fail, mostly a small-sample effect.
+Cards that already have the table get the new wording (``reconcile``).
+
 The tool changes no number on any card and is idempotent: a second run changes nothing.
 
     python -I tools/benchmark/add_per_day_table.py            # dry run: print what would change
@@ -42,6 +48,11 @@ GROUPS = DER / "pooled-guard-check" / "groups.json"
 CARDS = {("v0.1", "b2t25-t15-copytask"), ("v0.2", "b2t25-t15")}
 RULE = ("a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the "
         "wrong-commit rate is above alpha (the rule of the \"published\" cards)")
+FIX_DATE = "2026-12-01"
+R3_MIN_N = 36  # pre-registered day rule R3 of the pooled-guard check (experiments/2026-11-25-pooled-guard-check)
+R3_MAX = 2 * ALPHA
+POOLED_CHECK = "https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md"
+OLD_RESULT = "no day is above the rule, so there is no safety finding"
 
 
 def same(a: str | None, b: str) -> bool:
@@ -105,14 +116,70 @@ def finding(card: dict, pg: dict) -> dict:
 
 def table_note(pg: dict) -> str:
     res = (f"days above the rule: {', '.join(pg['groups_above_rule'])} (see safety_findings)"
-           if pg["groups_above_rule"] else "no day is above the rule, so there is no safety finding")
+           if pg["groups_above_rule"] else "no day is above this rule (no day is proven above alpha; see the "
+                                           f"{FIX_DATE} note for the pre-registered day rule)")
     return (f"{DATE}: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: "
             f"{RULE}. Result: {res}. No number changed.")
 
 
+def r3_block(rows: list[dict]) -> dict:
+    """The pre-registered day rule R3 of the pooled-guard check on the per-day rows of the card."""
+    big = [r for r in rows if r["n"] >= R3_MIN_N]
+    fail = [r["group"] for r in big if r["cp_upper"] > R3_MAX]
+    return {"rule": (f"pre-registered day rule of the pooled-guard check: on each day with at least {R3_MIN_N} "
+                     f"test trials, the Clopper-Pearson 95 % (two-sided) upper end of the wrong-commit rate must be "
+                     f"at most 2 alpha ({R3_MAX:g})"),
+            "source": POOLED_CHECK, "days_checked": len(big), "days_failing": fail,
+            "outcome": "FAIL" if fail else "pass"}
+
+
+def day_wording(pg: dict) -> str:
+    rows = pg["rows"]
+    r3 = r3_block(rows)
+    worst = max(rows, key=lambda r: r["cp_lower"])
+    big = [r["n"] for r in rows if r["n"] >= R3_MIN_N]
+    post = (f"Days above the post-hoc rule (CP lower end above alpha): {', '.join(pg['groups_above_rule'])}. "
+            if pg["groups_above_rule"] else
+            f"No day is proven above alpha: no interval has its lower end above alpha (largest lower end: "
+            f"{worst['group']}, {worst['cp_lower']:.3f}). ")
+    pre = (f"By the pre-registered day rule (the pooled-guard check: CP upper end at most 2 alpha on each day "
+           f"with at least {R3_MIN_N} test trials), {len(r3['days_failing'])} of {r3['days_checked']} days fail. "
+           + (f"With {min(big)} to {max(big)} trials per day the intervals are wide, so this is mostly a "
+              "small-sample effect, not proof of a rate above alpha on any day. " if r3["days_failing"] and big else ""))
+    return ("Each day is named by its post-implant day, as in the split file of the track. " + post + pre
+            + "Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate "
+              "above alpha.")
+
+
+def reconcile_note(pg: dict) -> str:
+    r3 = r3_block(pg["rows"])
+    return (f"{FIX_DATE}: wording of the per-day table corrected. The note of {DATE} said \"no safety finding\". "
+            f"Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the "
+            f"pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with "
+            f"at least {R3_MIN_N} test trials) {len(r3['days_failing'])} of {r3['days_checked']} days fail, as "
+            f"recorded there ({POOLED_CHECK}); mostly a small-sample effect. No number changed.")
+
+
+def reconcile(card: dict) -> dict:
+    """Bring the wording of an existing per-day table in line with the pre-registered day rule (idempotent)."""
+    pg = card.get("per_group")
+    if not pg or pg.get("unit") != "day":
+        return card
+    new_pg = {**pg, "note": day_wording(pg), "preregistered_day_rule": r3_block(pg["rows"])}
+    notes = []
+    for n in card.get("notes") or []:
+        if n.startswith(f"{DATE}: per-day table added") and OLD_RESULT in n:
+            n = n.replace(OLD_RESULT, "no day is above this rule (no day is proven above alpha; see the "
+                                      f"{FIX_DATE} note for the pre-registered day rule)")
+        notes.append(n)
+    out = {k: (new_pg if k == "per_group" else v) for k, v in card.items()}
+    out["notes"] = notes
+    return with_note(out, reconcile_note(new_pg))
+
+
 def update(card: dict, table: list[dict]) -> dict:
     if card.get("per_group"):
-        return card
+        return reconcile(card)
     pg = table_block(card, table)
     out: dict = {}
     for k, v in card.items():
@@ -120,6 +187,7 @@ def update(card: dict, table: list[dict]) -> dict:
         if k == "guarantee":
             out["per_group"] = pg
     out = with_note(out, table_note(pg))
+    out = reconcile(out)
     if pg["groups_above_rule"]:
         f = finding(card, pg)
         out = with_note(with_finding(out, f), finding_note(f, card))
@@ -131,7 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--subs", default=str(SUBS), help="the local build-step folder (submissions/ and truth/)")
     ap.add_argument("--groups", default=str(GROUPS), help="the local pooled-guard groups.json (cross-check)")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--reconcile-only", action="store_true",
+                    help="only update the wording of cards that already have the table (no local data needed)")
     a = ap.parse_args(argv)
+    if a.reconcile_only:
+        return reconcile_cards(a.write)
     gp = Path(a.groups)
     groups = json.loads(gp.read_text(encoding="utf-8")) if gp.is_file() else None
     n_changed = 0
@@ -162,6 +234,31 @@ def main(argv: list[str] | None = None) -> int:
             if a.write:
                 f.write_text(new, encoding="utf-8", newline="\n")
     print(f"{n_changed} cards {'changed' if a.write else 'would change'}")
+    return 0
+
+
+def reconcile_cards(write: bool) -> int:
+    n = 0
+    for method in ("crc", "ltt"):
+        for v, stem in sorted(CARDS):
+            f = REPO / "benchmark" / "results" / v / f"{stem}__ours__{method}.json"
+            text = f.read_text(encoding="utf-8")
+            new = card_json(reconcile(json.loads(text)))
+            if new == text:
+                continue
+            before, after = json.loads(text), json.loads(new)
+            for k in ("metrics", "safe_wpm", "safe_wpm_v02", "controls", "n_trials", "guarantee"):
+                if before.get(k) != after.get(k):
+                    raise SystemExit(f"{f.name}: {k} would change (this tool must not change a number)")
+            if before["per_group"]["rows"] != after["per_group"]["rows"]:
+                raise SystemExit(f"{f.name}: the per-day rows would change")
+            n += 1
+            r3 = after["per_group"]["preregistered_day_rule"]
+            print(f"{'WRITE' if write else 'would'} {v}/{f.name}: R3 {len(r3['days_failing'])} of "
+                  f"{r3['days_checked']} days fail")
+            if write:
+                f.write_text(new, encoding="utf-8", newline="\n")
+    print(f"{n} cards {'changed' if write else 'would change'}")
     return 0
 
 

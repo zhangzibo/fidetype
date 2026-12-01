@@ -91,3 +91,56 @@ def test_show_lists_the_manifest(capsys):
     assert "per-file manifest manifests/spanishbcbl-hf-snapshot-2026-11-08.json: 315 files" in out
     assert H.main(["show", "emg2qwerty", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["licence"]["share_alike"] is True
+
+
+def _fake_root(monkeypatch, tmp_path):
+    data = tmp_path / "root"
+    (data / "sub").mkdir(parents=True)
+    (data / "sub" / "a.bin").write_bytes(b"abc")
+    (data / "sub" / "stray.bin").write_bytes(b"?")
+    man = {"schema": hub.MANIFEST_SCHEMA, "dataset": "kt-semg", "version": "dataverse-v1.1", "form": "files",
+           "files": [{"name": "sub/a.bin", "bytes": 3, "sha256": hashlib.sha256(b"abc").hexdigest()},
+                     {"name": "sub/b.bin", "bytes": 1, "sha256": hashlib.sha256(b"b").hexdigest()},
+                     {"name": "c.bin", "bytes": 1, "sha256": hashlib.sha256(b"c").hexdigest()}]}
+    monkeypatch.setattr(hub, "load_manifest", lambda name: man)
+    return data
+
+
+def test_verify_fails_on_missing_manifest_files_by_default(monkeypatch, tmp_path, capsys):
+    data = _fake_root(monkeypatch, tmp_path)
+    assert H.main(["verify", "kt-semg", "--data", str(data)]) == 1  # 2 of 3 files missing: complete mode
+    assert "missing (complete mode" in capsys.readouterr().err
+    assert H.main(["verify", "kt-semg", "--data", str(data), "--partial"]) == 0
+    assert H.main(["verify", "kt-semg", "--data", str(data), "--complete"]) == 1
+    (data / "sub" / "b.bin").write_bytes(b"b")
+    (data / "c.bin").write_bytes(b"c")
+    assert H.main(["verify", "kt-semg", "--data", str(data)]) == 0
+    # one file given: not a folder, so not complete mode
+    assert H.main(["verify", "kt-semg", "--data", str(data / "sub" / "a.bin")]) == 0
+
+
+def test_verify_reports_extra_local_files(monkeypatch, tmp_path, capsys):
+    data = _fake_root(monkeypatch, tmp_path)
+    (tmp_path / "root" / "other").mkdir()
+    (tmp_path / "root" / "other" / "x.bin").write_bytes(b"x")  # not a manifest folder: not reported
+    extra = H.extra_files(hub.get_dataset("kt-semg"), data)
+    assert [r["name"] for r in extra] == ["sub/stray.bin"] and extra[0]["status"] == "extra"
+    capsys.readouterr()
+    H.main(["verify", "kt-semg", "--data", str(data), "--partial", "--json"])
+    out = json.loads(capsys.readouterr().out)
+    assert [r["name"] for r in out["extra"]] == ["sub/stray.bin"] and out["complete_mode"] is False
+
+
+def test_manifest_must_match_the_entry_that_references_it():
+    assert hub.check_registry(hub.load_registry()) == []
+    for dataset, form in (("spanishbcbl", "fif"), ("kt-semg", "files"), ("emg2qwerty", "extracted")):
+        e = hub.get_dataset(dataset)
+        f = next(x for x in e["forms"] if x["form"] == form)
+        m = hub.load_manifest(f["manifest"])
+        assert hub.check_manifest(m, entry=e, form=form) == []
+        for k, v in (("dataset", "other"), ("version", "v0"), ("form", "zip")):
+            bad = {**m, k: v}
+            assert any(f".{k}:" in x and "does not match" in x for x in hub.check_manifest(bad, entry=e, form=form))
+    e = copy.deepcopy(hub.get_dataset("kt-semg"))
+    e["version"] = "dataverse-v9"  # the entry now disagrees with its manifest
+    assert any("version" in x and "does not match" in x for x in hub.check_dataset(e))

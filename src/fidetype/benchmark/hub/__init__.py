@@ -83,13 +83,25 @@ def load_manifest(name: str) -> dict[str, Any]:
     return json.loads(text)
 
 
-def check_manifest(m: Any, where: str = "manifest") -> list[str]:
-    """Return the problems of one per-file manifest (an empty list = valid)."""
+def check_manifest(m: Any, where: str = "manifest", entry: Mapping[str, Any] | None = None,
+                   form: str | None = None) -> list[str]:
+    """Return the problems of one per-file manifest (an empty list = valid).
+
+    With ``entry`` (the registry entry that names the manifest) and ``form`` (the name of that form), the
+    manifest's ``dataset``, ``version`` and ``form`` must equal the entry's ``id``, ``version`` and the form."""
     if not isinstance(m, Mapping):
         return [f"{where}: must be an object"]
     errs = []
     if m.get("schema") != MANIFEST_SCHEMA:
         errs.append(f"{where}.schema: must be {MANIFEST_SCHEMA!r}")
+    want = {}
+    if entry is not None:
+        want = {"dataset": entry.get("id"), "version": entry.get("version")}
+    if form is not None:
+        want["form"] = form
+    for k, v in want.items():
+        if m.get(k) != v:
+            errs.append(f"{where}.{k}: {m.get(k)!r} does not match the entry that references it ({v!r})")
     files = m.get("files")
     if not isinstance(files, list) or not files:
         return errs + [f"{where}.files: at least one file"]
@@ -120,15 +132,16 @@ def check_manifest(m: Any, where: str = "manifest") -> list[str]:
     return errs
 
 
-def _check_manifest_ref(q: str, name: Any) -> list[str]:
+def _check_manifest_ref(q: str, name: Any, entry: Mapping[str, Any] | None = None,
+                        form: str | None = None) -> list[str]:
     try:
         m = load_manifest(name)
     except (ValueError, OSError) as e:
         return [f"{q}.manifest: {e}"]
-    return check_manifest(m, f"{q}.manifest ({name})")
+    return check_manifest(m, f"{q}.manifest ({name})", entry, form)
 
 
-def _check_forms(p: str, forms: Any) -> tuple[list[str], set[str]]:
+def _check_forms(p: str, forms: Any, entry: Mapping[str, Any] | None = None) -> tuple[list[str], set[str]]:
     errs: list[str] = []
     names: set[str] = set()
     if not isinstance(forms, list) or not forms:
@@ -143,7 +156,7 @@ def _check_forms(p: str, forms: Any) -> tuple[list[str], set[str]]:
             errs.append(f"{q}.form: duplicate {name!r}")
         names.add(name)
         if f.get("manifest") is not None:
-            errs += _check_manifest_ref(q, f["manifest"])
+            errs += _check_manifest_ref(q, f["manifest"], entry, name)
         for j, fl in enumerate(f.get("files", [])):
             r = f"{q}.files[{j}]"
             if not isinstance(fl, Mapping) or not fl.get("name"):
@@ -183,7 +196,7 @@ def check_dataset(d: Mapping[str, Any], index: int = 0) -> list[str]:
     # The hub never re-hosts participant data (P13-01 design rule 1).
     if not (isinstance(pd, Mapping) and pd.get("rehost") is False):
         errs.append(f"{p}.personal_data.rehost: must be false (the hub never re-hosts data)")
-    ferrs, forms = _check_forms(p, d.get("forms"))
+    ferrs, forms = _check_forms(p, d.get("forms"), d)
     errs += ferrs
     dl = d.get("download")
     if not (isinstance(dl, Mapping) and dl.get("instructions")):

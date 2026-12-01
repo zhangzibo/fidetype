@@ -400,6 +400,6 @@
   },
   "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
   "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
+  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds a per-file manifest of the same pinned snapshot. The dataset bytes are unchanged. The file set is now described as 315 files (231 FIF recordings + 84 .mat behavioural logs); earlier registry text said \"316 MEG files\" (the download count of 316 also held the dataset README)"
  }
 }

@@ -92,7 +92,7 @@ One entry per **dataset version**. Key = `id` + `version`.
 | Level | Command | When it is enough |
 |---|---|---|
 | File checksum | `verify.files` (SHA-256 of the archive) | The source ships one archive or file (B2T '25 pkl, Toronto zip) |
-| Unit fingerprints | `verify.units` = `python -m fidetype.benchmark.tracks verify <track> --data <path>` | Always. It is the only check for SpanishBCBL (316 files, no archive) |
+| Unit fingerprints | `verify.units` = `python -m fidetype.benchmark.tracks verify <track> --data <path>` | Always. It is the main check for SpanishBCBL (315 files, no archive; the per-file manifest also gives each SHA-256) |
 
 A file without a SHA-256 must carry a `note` that says how to check it.
 
@@ -316,7 +316,7 @@ Run them as `python -m fidetype.benchmark.hub <command>` or `fidetype hub <comma
 
 With no command, `python -m fidetype.benchmark.hub` checks the committed registry (the P13-01 behaviour). The benchmark CLI (`python -m fidetype.benchmark`) has no `hub` subcommand. The hub is a separate module entry point, and `fidetype hub` calls it.
 
-`verify` reads files in 1 MiB chunks, so a 2.8 GB archive needs little memory. A form with a per-file manifest gives one row per file; `--data` is then the dataset root. With more than 20 rows, `verify` prints only the rows that are not `ok`, and a count per status. `--sizes-only` compares the sizes and skips the hashes (status `size-ok`): a fast first check of a large copy, such as the 268 GB of SpanishBCBL. A file pattern without a manifest shows `not-checkable`. A form without a SHA-256 shows `no-checksum`.
+`verify` reads files in 1 MiB chunks, so a 2.8 GB archive needs little memory. A form with a per-file manifest gives one row per file; `--data` is then the dataset root. With more than 20 rows, `verify` prints only the rows that are not `ok`, and a count per status. `--sizes-only` compares the sizes and skips the hashes (status `size-ok`): a fast first check of a large copy, such as the 268 GB of SpanishBCBL. A file pattern without a manifest shows `not-checkable`. A form without a SHA-256 shows `no-checksum`. When `--data` is a folder and a checked form has a per-file manifest, a missing file is a failure (exit code 1). Use `--partial` to check a partial copy, for example some sessions only. `--complete` asks for the same check in other cases. Files in the folders of a manifest that the manifest does not list are reported as `extra`. They are not a failure. The registry check also makes sure that each manifest names the same dataset, version and form as the entry that uses it.
 
 ### 12.2 Recipe in every card
 
