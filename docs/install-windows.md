@@ -13,7 +13,7 @@ Install Fidetype on Windows with one installer. You do not need Python, admin ri
 | `fidetype` on your PATH | After the install, the `fidetype` command works in every new terminal (Command Prompt or PowerShell). You can turn this off in the installer |
 | Start menu: **Uninstall Fidetype** | Removes everything that the installer added |
 
-The installer contains its own Python (the embeddable package from python.org), the Fidetype package and numpy. It does not change any other Python on your computer, and other Pythons do not change it.
+The installer contains its own Python (the embeddable package from python.org), the Fidetype package and numpy. It does not change any other Python on your computer, and other Pythons do not change it: the bundled Python ignores `PYTHONPATH`, `PYTHONHOME` and the user site folder (`%APPDATA%\Python`).
 
 **Not included:**
 
@@ -32,16 +32,16 @@ The installer contains its own Python (the embeddable package from python.org), 
 
 ## 1. Download
 
-There is no release page for the installer yet. Each build of the main branch makes the installer as a download of the GitHub Actions workflow **installer**:
+There is no release page for the installer yet. The GitHub Actions workflow **installer** makes the installer as a workflow download. It runs when a push to the main branch changes the package or the installer files (not on every push), and when a maintainer starts it by hand. Pull request runs build and test the installer, but they do not upload it.
 
-1. Open the [installer workflow runs](https://github.com/zhangzibo/fidetype/actions/workflows/installer.yml). You must be signed in to GitHub to download a workflow file.
-2. Open the newest run with a green check.
+1. Open the [installer runs for pushes to main](https://github.com/zhangzibo/fidetype/actions/workflows/installer.yml?query=branch%3Amain+event%3Apush). This link shows only runs of the event **push** on the branch **main**. Do not use a run of a pull request. You must be signed in to GitHub to download a workflow file.
+2. Open the newest run with a green check. Make sure that the run page shows the branch `main` and the event `push`.
 3. Under **Artifacts**, download `fidetype-windows-installer-unsigned`. It is a ZIP file.
 4. Extract the ZIP file. It contains two files:
    - `fidetype-<version>-windows-x64-setup.exe`: the installer (about 22 MB)
    - `fidetype-<version>-windows-x64-setup.exe.sha256`: its SHA-256 checksum
 
-A workflow download stays available for 14 days.
+A workflow download stays available for 14 days. After that, it is deleted. If no run of the last 14 days has a download, there is no installer to download until the next run.
 
 ## 2. Check the SHA-256
 
@@ -54,7 +54,15 @@ Get-Content .\fidetype-0.1.0-windows-x64-setup.exe.sha256
 
 The two hash values must be the same (upper or lower case does not matter). Without PowerShell, use `certutil -hashfile fidetype-0.1.0-windows-x64-setup.exe SHA256` in Command Prompt.
 
-The `.sha256` file comes from the same download. It finds a broken download, but not a changed workflow file. For a second check, open the workflow run, then the step **Build the installer**: its log prints the same `sha256` line.
+The `.sha256` file comes from the same ZIP file as the installer. It finds a broken or incomplete file. It does not show that the file comes from the Fidetype project: a person who changes the installer can also change the `.sha256` file.
+
+For a better check, compare the hash with the log of the run:
+
+1. Open the same run (event **push**, branch **main**).
+2. Open the job, then the step **Build the installer**. Its log prints the line `sha256    : <hash>`. The run summary shows the same hash.
+3. The hash in the log must be the same as your `Get-FileHash` result.
+
+GitHub also shows a **digest** (SHA-256) for each artifact on the run page, next to the artifact name. The step **Artifact digest** prints it in the log. This digest is the hash of the ZIP file that you downloaded, not of the `.exe` file. To check it, run `Get-FileHash .\fidetype-windows-installer-unsigned.zip -Algorithm SHA256` on the ZIP file before you extract it.
 
 If the values are different, do not run the installer. Download it again.
 
@@ -63,9 +71,9 @@ If the values are different, do not run the installer. Download it again.
 1. Double-click the `-setup.exe` file.
 2. Your browser or Windows can warn you first:
    - **Browser:** "This file is not commonly downloaded". Select **Keep** (or **Keep anyway**).
-   - **Windows SmartScreen:** "Windows protected your PC". Select **More info**, check that the app name is `fidetype-<version>-windows-x64-setup.exe`, then select **Run anyway**.
+   - **Windows SmartScreen:** "Windows protected your PC". Select **More info**. Check that the app name is `fidetype-<version>-windows-x64-setup.exe`. The publisher is **Unknown publisher**, because the installer is not signed. Then select **Run anyway**.
 3. Read and accept the licence (Apache-2.0).
-4. Keep the default folder (`%LOCALAPPDATA%\Programs\Fidetype`) or select another one.
+4. Keep the default folder (`%LOCALAPPDATA%\Programs\Fidetype`) or select another one. The folder must be new or empty (or an earlier Fidetype install). The installer refuses a folder that contains other files, so that it never replaces or deletes files that are not its own.
 5. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
 6. Select **Install**, then **Finish**.
 
@@ -75,13 +83,17 @@ If the values are different, do not run the installer. Download it again.
 
 ```powershell
 .\fidetype-0.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-# other folder:      /DIR="D:\Apps\Fidetype"
+# other folder:      /DIR="D:\Apps\Fidetype"   (a new or empty folder)
 # no PATH change:    /MERGETASKS="!addtopath"
 ```
 
+A silent install that cannot continue (for example, the folder is not empty) exits with code 7 and changes nothing.
+
+**Install over an earlier version.** Run the new installer. It uses the folder of the earlier install and does not ask for a folder. It replaces the `runtime\` folder and the launchers in `bin\`. It keeps other files in the install folder. If you give a different folder (`/DIR`) while Fidetype is installed, the installer stops with a message: uninstall Fidetype first, or use the same folder. If you deleted the earlier install folder by hand, the installer removes its old PATH entry and installs into the new folder.
+
 ## 4. Start
 
-- Open the Start menu and select **Fidetype typing page (demo)**. The page opens in your browser at `http://127.0.0.1:8780/`. Only your computer can open it.
+- Open the Start menu and select **Fidetype typing page (demo)**. The page opens in your browser at `http://127.0.0.1:8780/`. If port 8780 is in use, Fidetype uses a free port and opens the page there. The window shows the address. Only your computer can open the page.
 - Or open a **new** terminal (the PATH change applies to new windows only) and run:
 
 ```powershell
@@ -103,7 +115,7 @@ Use one of these:
 - Start menu: **Uninstall Fidetype**.
 - Silent: `"%LOCALAPPDATA%\Programs\Fidetype\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
 
-The uninstaller removes the install folder, the Start menu entries, the uninstall entry and the PATH entry. It keeps all other PATH entries. It does not remove files that you saved in other folders (for example decision logs in your Documents folder).
+The uninstaller removes the files that the installer added, the `runtime\` folder, the Start menu entries, the uninstall entry and the PATH entry. It removes the install folder if it is then empty. It keeps all other PATH entries, their order and the type of the PATH value. If your user PATH was empty before the install, it stays as an empty value. It does not remove files that you saved in other folders (for example decision logs in your Documents folder).
 
 ## Files and folders
 
@@ -113,11 +125,13 @@ The uninstaller removes the install folder, the Start menu entries, the uninstal
 | `runtime\` | the bundled Python and its packages (`Lib\site-packages`) |
 | `LICENSE.txt` | the Fidetype licence (Apache-2.0) |
 | `THIRD-PARTY-NOTICES.txt` | the bundled parts and where their licences are |
+| `fidetype-install.marker` | shows that the folder is a Fidetype install. The installer replaces `runtime\` and `bin\` only in a folder with this file. Do not delete it |
+| `fidetype-path-state.txt` | the state of your user PATH before the install (for the uninstaller) |
 | `unins000.exe` | the uninstaller |
 
 ## Build the installer yourself
 
-The build is one script. It needs Windows, PowerShell and a Python 3.12 or later with pip (only to build the wheel). It needs no admin rights and no paid tool.
+The build is one script. It needs Windows, PowerShell, git and a throwaway venv with Python 3.12 or later (only to build the wheel). The script installs the pinned build tools into that venv. It builds the wheel from the last commit (`git archive HEAD`), so uncommitted changes are not in the installer. It needs no admin rights and no paid tool.
 
 ```powershell
 python -m venv C:\temp\hostvenv
@@ -130,10 +144,13 @@ powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps
 | [`tools/installer/build_windows.ps1`](../tools/installer/build_windows.ps1) | Downloads the pinned embeddable Python and Inno Setup (SHA-256 checked), builds the payload and the installer, writes the `.sha256` file |
 | [`tools/installer/fidetype.iss`](../tools/installer/fidetype.iss) | The Inno Setup script: per-user install, Start menu entries, PATH entry, uninstaller |
 | [`tools/installer/requirements-windows.txt`](../tools/installer/requirements-windows.txt) | The bundled third-party packages, pinned with hashes |
-| [`tools/installer/test_windows_install.ps1`](../tools/installer/test_windows_install.ps1) | Silent install, smoke test (`fidetype --version`, `fidetype ui --help`, the typing page with the demo source, `fidetype demo`), silent uninstall, PATH check |
-| [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) | The same build and test on a clean Windows runner for each change, and the workflow download |
+| [`tools/installer/build-requirements.txt`](../tools/installer/build-requirements.txt) | The build tools for the wheel (hatchling and its dependencies, pip), pinned with hashes |
+| [`tools/installer/test_windows_install.ps1`](../tools/installer/test_windows_install.ps1) | Refused install into a foreign folder, silent install, isolation check, smoke test (all launchers, `fidetype` through PATH, the typing page with the demo source, `fidetype demo`), install over the same folder, silent uninstall, exact PATH check (value and type). With `-PathEdgeCases` (CI runners only): PATH edge cases |
+| [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) | The same build and test on a clean Windows runner. Only pushes to main and manual runs on main upload the workflow download |
 
-**Why this approach.** The python.org embeddable package is the normal CPython, so Fidetype runs exactly as from `pip install`, with its package files (web page, conformance vectors) in place. A freezer (PyInstaller, Nuitka) changes how Python finds modules and files and needs extra rules for each of them. Inno Setup is free, maintained and makes per-user installers with an uninstaller. Both tools are pinned and checked by hash.
+**Why this approach.** The python.org embeddable package is the normal CPython, so Fidetype runs exactly as from `pip install`, with its package files (web page, conformance vectors) in place. A freezer (PyInstaller, Nuitka) changes how Python finds modules and files and needs extra rules for each of them. Inno Setup is free, maintained and makes per-user installers with an uninstaller. Both tools are pinned and checked by hash on every build.
+
+The test script changes your user PATH during the test and restores it at the end. The `-PathEdgeCases` mode runs only on a CI runner.
 
 **Licences of the bundled parts:** Python (PSF License), numpy (BSD-3-Clause, with the licences of its bundled libraries), Fidetype (Apache-2.0). Inno Setup (Inno Setup License) only makes the installer; it is not part of Fidetype.
 

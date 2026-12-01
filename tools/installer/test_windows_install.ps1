@@ -3,17 +3,30 @@
   Installs the Fidetype Windows installer silently, checks it, and uninstalls it again.
 
 .DESCRIPTION
-  Checks, in order:
-    1. the silent install (per user) succeeds and writes the launchers, the Start-menu entries,
-       the uninstaller entry and the user PATH entry;
-    2. `fidetype --version` prints the expected version;
-    3. `fidetype ui --help` works;
-    4. headless: `fidetype ui --no-browser` with the demo source serves the page and at least one
+  Default mode. Checks, in order:
+    1. an install into a foreign folder that is not empty is refused (exit code not 0), and the folder,
+       the uninstaller entry and the user PATH do not change;
+    2. the silent install (per user) succeeds and writes the launchers, the marker file, the Start-menu entries,
+       the uninstaller entry and the user PATH entry (the PATH value type does not change);
+    3. isolation: with a fake APPDATA and PYTHONUSERBASE that hold a planted user-site .pth file, a hostile
+       PYTHONPATH and PYTHONHOME, and a hostile current folder, the launchers and the bundled Python use none of them;
+    4. `fidetype --version`, `fidetype ui --help`, `fidetype-collector --help`, `nts-conform --help`,
+       `fidetype-prompt.cmd`, and `fidetype --version` found through the user PATH;
+    5. headless: `fidetype ui --no-browser` with the demo source serves the page and at least one
        final trust decision (GET / and GET /api/state);
-    5. `fidetype demo --fast` runs;
-    6. the silent uninstall removes the folder, the Start-menu entries, the uninstaller entry and the
-       PATH entry, and the user PATH is exactly as before.
-  If the user PATH differs after the uninstall, the script restores the old value and fails.
+    6. `fidetype demo --fast` runs;
+    7. an install into a different folder while Fidetype is installed is refused;
+    8. an install over the same folder removes stale runtime files, keeps foreign files in bin\ and in the
+       install folder, and keeps the user PATH as it was after the first install;
+    9. the silent uninstall exits with code 0 and removes the folder, the Start-menu entries, the uninstaller
+       entry and the PATH entry, and the user PATH is exactly as before (value, value type, and missing or not).
+  If the user PATH differs after the uninstall, the script restores the old value and type, and fails.
+
+  -PathEdgeCases mode (CI runners only; it refuses to run elsewhere): sets the user PATH to edge cases
+  (REG_SZ, REG_EXPAND_SZ, trailing ';', empty value, no value, %VAR% entries, a value that is not a string),
+  installs and uninstalls for each, and checks the value and its type after each step. It also checks that an
+  install into a new folder removes the stale PATH entry of an earlier install whose folder was deleted by hand.
+  At the end it restores the PATH value of the runner.
 
 .PARAMETER Installer
   The setup .exe from build_windows.ps1.
@@ -23,64 +36,277 @@
 
 .PARAMETER Version
   Expected version. Default: from the installer file name.
+
+.PARAMETER PathEdgeCases
+  Run the PATH edge cases instead of the default checks. Only on a CI runner (GITHUB_ACTIONS=true).
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$Installer,
     [string]$InstallDir = (Join-Path $env:TEMP ("fidetype-install-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))),
-    [string]$Version = ''
+    [string]$Version = '',
+    [switch]$PathEdgeCases
 )
 
 $ErrorActionPreference = 'Stop'
 $AppId = '{7C87686E-2A8A-42BE-B564-D77AAAC8B825}_is1'
 $UninstKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
 $StartMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fidetype'
+$MarkerName = 'fidetype-install.marker'
+$Launchers = @('fidetype.cmd', 'fidetype-collector.cmd', 'nts-conform.cmd', 'fidetype-prompt.cmd')
 $Installer = (Resolve-Path $Installer).Path
 if (-not $Version) {
     if ((Split-Path $Installer -Leaf) -notmatch '^fidetype-(.+)-windows-x64-setup\.exe$') { throw 'pass -Version' }
     $Version = $Matches[1]
 }
 
-function Get-UserPath { (Get-Item 'HKCU:\Environment').GetValue('Path', $null, 'DoNotExpandEnvironmentNames') }
 function Assert-True { param([bool]$Cond, [string]$What) if (-not $Cond) { throw "FAIL: $What" } ; Write-Host "ok: $What" }
 
-$PathBefore = Get-UserPath
+# ---- User PATH: value, value type, and missing or not ----
+function Get-UserPathState {
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
+    try {
+        if ($null -eq $k -or -not ($k.GetValueNames() -contains 'Path')) { return [pscustomobject]@{ Exists = $false; Kind = ''; Value = '' } }
+        $kind = $k.GetValueKind('Path')
+        $v = $k.GetValue('Path', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        if ($v -is [array]) { $v = ($v -join "`0") }
+        return [pscustomobject]@{ Exists = $true; Kind = "$kind"; Value = "$v" }
+    } finally { if ($k) { $k.Close() } }
+}
+function Format-PathState { param($S) if (-not $S.Exists) { 'missing' } else { "$($S.Kind):'$($S.Value)'" } }
+function Test-SamePathState { param($A, $B) ($A.Exists -eq $B.Exists) -and ($A.Kind -ceq $B.Kind) -and ($A.Value -ceq $B.Value) }
+function Set-UserPathState {
+    param($S)
+    $k = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+    try {
+        if (-not $S.Exists) { if ($k.GetValueNames() -contains 'Path') { $k.DeleteValue('Path') } ; return }
+        $kind = [Microsoft.Win32.RegistryValueKind]$S.Kind
+        $data = if ($kind -eq [Microsoft.Win32.RegistryValueKind]::MultiString) { [string[]]($S.Value -split "`0") } else { $S.Value }
+        $k.SetValue('Path', $data, $kind)
+    } finally { $k.Close() }
+}
+function Get-UserPathEntries { $s = Get-UserPathState ; if ($s.Exists) { @($s.Value -split ';') } else { @() } }
+
+# ---- Install and uninstall ----
+function Invoke-Setup {
+    param([string]$Dir, [string]$LogName)
+    $p = Start-Process -FilePath $Installer -Wait -PassThru -ArgumentList @(
+        '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$Dir`"", "/LOG=`"$Dir.$LogName.log`"")
+    return $p.ExitCode
+}
+function Invoke-Uninstall {
+    param([string]$Dir)
+    $unins = Join-Path $Dir 'unins000.exe'
+    if (-not (Test-Path $unins)) { return $null }
+    $p = Start-Process -FilePath $unins -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$Dir.uninstall.log`"")
+    # The uninstaller runs a copy of itself from %TEMP%. The exit code comes back before the copy has finished
+    # all its work, so wait for the folder and the uninstaller entry to go.
+    $deadline = (Get-Date).AddSeconds(120)
+    while ((Get-Date) -lt $deadline -and ((Test-Path $Dir) -or (Test-Path $UninstKey))) { Start-Sleep -Milliseconds 500 }
+    return $p.ExitCode
+}
+function Get-TreeHash {
+    param([string]$Dir)
+    (Get-ChildItem $Dir -Recurse -File | Sort-Object FullName | ForEach-Object {
+        $_.FullName.Substring($Dir.Length) + '=' + (Get-FileHash $_.FullName -Algorithm SHA256).Hash }) -join "`n"
+}
+
+$PathBefore = Get-UserPathState
 if (Test-Path $UninstKey) { throw 'Fidetype is already installed for this user; uninstall it first' }
-$Bin = Join-Path $InstallDir 'bin'
-$Fidetype = Join-Path $Bin 'fidetype.cmd'
-$Log = "$InstallDir.install.log"
 New-Item -ItemType Directory -Force (Split-Path $InstallDir -Parent) | Out-Null
 
+# =====================================================================================================
+# -PathEdgeCases: CI runner only
+# =====================================================================================================
+if ($PathEdgeCases) {
+    if ($env:GITHUB_ACTIONS -ne 'true') { throw '-PathEdgeCases changes the user PATH many times. It runs only on a CI runner (GITHUB_ACTIONS=true).' }
+    $Dir = $InstallDir
+    $Bin = Join-Path $Dir 'bin'
+    $cases = @(
+        @{ Name = 'REG_EXPAND_SZ, trailing ;';  S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = 'C:\ft-a;%USERPROFILE%\ft-b;' } },
+        @{ Name = 'REG_SZ';                     S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = 'C:\ft-a;C:\ft-b' } },
+        @{ Name = 'REG_SZ, trailing ;;';        S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = 'C:\ft-a;;' } },
+        @{ Name = 'REG_EXPAND_SZ, empty';       S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = '' } },
+        @{ Name = 'REG_SZ, empty';              S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = '' } },
+        @{ Name = 'no value';                   S = [pscustomobject]@{ Exists = $false; Kind = '';             Value = '' } },
+        @{ Name = 'only a %VAR% entry';         S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = '%SystemRoot%\ft-x' } },
+        @{ Name = 'REG_MULTI_SZ (not changed)'; S = [pscustomobject]@{ Exists = $true;  Kind = 'MultiString';  Value = "C:\ft-a`0C:\ft-b" } }
+    )
+    try {
+        foreach ($c in $cases) {
+            $s = $c.S
+            Write-Host "--- PATH case: $($c.Name) [$(Format-PathState $s)]"
+            Set-UserPathState $s
+            Assert-True (Test-SamePathState (Get-UserPathState) $s) "case set up: $(Format-PathState (Get-UserPathState))"
+            Assert-True ((Invoke-Setup $Dir 'install') -eq 0) 'install exit code 0'
+            $after = Get-UserPathState
+            if ($s.Kind -eq 'MultiString') {
+                Assert-True (Test-SamePathState $after $s) "a PATH that is not a string is not changed: $(Format-PathState $after)"
+            } else {
+                $expKind = if ($s.Exists) { $s.Kind } else { 'ExpandString' }
+                $expValue = if ($s.Value -eq '') { $Bin } elseif ($s.Value.EndsWith(';')) { $s.Value + $Bin + ';' } else { $s.Value + ';' + $Bin }
+                $exp = [pscustomobject]@{ Exists = $true; Kind = $expKind; Value = $expValue }
+                Assert-True (Test-SamePathState $after $exp) "after install: $(Format-PathState $after) (expected $(Format-PathState $exp))"
+            }
+            $code = Invoke-Uninstall $Dir
+            Assert-True ($code -eq 0) "uninstall exit code 0 (got $code)"
+            Assert-True (-not (Test-Path $Dir)) 'uninstall removed the install folder'
+            $final = Get-UserPathState
+            Assert-True (Test-SamePathState $final $s) "after uninstall: $(Format-PathState $final) (expected $(Format-PathState $s))"
+        }
+
+        # Stale entry: an earlier install folder deleted by hand, then an install into a new folder.
+        Write-Host '--- PATH case: earlier install folder deleted by hand, new install into another folder'
+        $s = [pscustomobject]@{ Exists = $true; Kind = 'ExpandString'; Value = 'C:\ft-a' }
+        Set-UserPathState $s
+        $DirA = "$Dir-a"; $DirB = "$Dir-b"
+        Assert-True ((Invoke-Setup $DirA 'install') -eq 0) 'install A exit code 0'
+        Remove-Item $DirA -Recurse -Force
+        Assert-True ((Invoke-Setup $DirB 'install') -eq 0) 'install B exit code 0'
+        $exp = [pscustomobject]@{ Exists = $true; Kind = 'ExpandString'; Value = "C:\ft-a;$DirB\bin" }
+        $after = Get-UserPathState
+        Assert-True (Test-SamePathState $after $exp) "the stale entry of A is gone, B is added: $(Format-PathState $after)"
+        $code = Invoke-Uninstall $DirB
+        Assert-True ($code -eq 0) "uninstall B exit code 0 (got $code)"
+        $final = Get-UserPathState
+        Assert-True (Test-SamePathState $final $s) "after uninstall: $(Format-PathState $final)"
+        Assert-True (-not (Test-Path $UninstKey)) 'uninstaller entry removed'
+    } finally {
+        foreach ($d in @($Dir, "$Dir-a", "$Dir-b")) { if (Test-Path (Join-Path $d 'unins000.exe')) { Invoke-Uninstall $d | Out-Null } }
+        Set-UserPathState $PathBefore
+    }
+    Assert-True (Test-SamePathState (Get-UserPathState) $PathBefore) 'runner user PATH restored'
+    Write-Host 'PASS: PATH edge cases'
+    exit 0
+}
+
+# =====================================================================================================
+# Default mode
+# =====================================================================================================
+$Bin = Join-Path $InstallDir 'bin'
+$Fidetype = Join-Path $Bin 'fidetype.cmd'
+$Py = Join-Path $InstallDir 'runtime\python.exe'
+$Work = "$InstallDir.work"
+if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }
+New-Item -ItemType Directory -Force $Work | Out-Null
+# Run with a clean environment for Python: no PYTHONPATH or PYTHONHOME from the runner.
+Remove-Item Env:PYTHONPATH, Env:PYTHONHOME -ErrorAction SilentlyContinue
+
 try {
-    # ---- 1. Silent install ----
-    $p = Start-Process -FilePath $Installer -Wait -PassThru -ArgumentList @(
-        '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$InstallDir`"", "/LOG=`"$Log`"")
-    Assert-True ($p.ExitCode -eq 0) "silent install exit code 0 (got $($p.ExitCode))"
-    Assert-True (Test-Path $Fidetype) 'bin\fidetype.cmd exists'
-    Assert-True (Test-Path (Join-Path $InstallDir 'runtime\python.exe')) 'runtime\python.exe exists'
+    # ---- 1. A foreign folder that is not empty is refused ----
+    $Foreign = Join-Path $Work 'foreign'
+    New-Item -ItemType Directory -Force (Join-Path $Foreign 'bin'), (Join-Path $Foreign 'runtime') | Out-Null
+    Set-Content (Join-Path $Foreign 'bin\my-tool.cmd') '@echo my tool'
+    Set-Content (Join-Path $Foreign 'runtime\keep.txt') 'mine'
+    Set-Content (Join-Path $Foreign 'LICENSE.txt') 'my own licence'
+    $treeBefore = Get-TreeHash $Foreign
+    $code = Invoke-Setup $Foreign 'install'
+    Assert-True ($code -ne 0) "install into a foreign folder that is not empty is refused (exit $code)"
+    Assert-True ((Get-TreeHash $Foreign) -ceq $treeBefore) 'the foreign folder did not change'
+    Assert-True (-not (Test-Path $UninstKey)) 'no uninstaller entry after the refused install'
+    Assert-True (Test-SamePathState (Get-UserPathState) $PathBefore) 'user PATH did not change after the refused install'
+
+    # ---- 2. Silent install ----
+    $code = Invoke-Setup $InstallDir 'install'
+    Assert-True ($code -eq 0) "silent install exit code 0 (got $code)"
+    foreach ($l in $Launchers) { Assert-True (Test-Path (Join-Path $Bin $l)) "bin\$l exists" }
+    Assert-True (Test-Path $Py) 'runtime\python.exe exists'
+    Assert-True (Test-Path (Join-Path $InstallDir $MarkerName)) "$MarkerName exists"
     Assert-True (Test-Path $UninstKey) 'uninstaller entry in HKCU'
     Assert-True (Test-Path (Join-Path $StartMenu 'Fidetype typing page (demo).lnk')) 'Start-menu entry: typing page (demo)'
     Assert-True (Test-Path (Join-Path $StartMenu 'Fidetype command prompt.lnk')) 'Start-menu entry: command prompt'
-    $entries = (Get-UserPath) -split ';'
-    Assert-True ($entries -contains $Bin) 'bin folder is on the user PATH'
+    $PathInstalled = Get-UserPathState
+    Assert-True (@(Get-UserPathEntries | Where-Object { $_ -eq $Bin }).Count -eq 1) 'bin folder is on the user PATH once'
+    if ($PathBefore.Exists) { Assert-True ($PathInstalled.Kind -ceq $PathBefore.Kind) "user PATH value type kept ($($PathInstalled.Kind))" }
 
-    # Run with a clean environment for Python: no PYTHONPATH or PYTHONHOME from the runner.
-    Remove-Item Env:PYTHONPATH, Env:PYTHONHOME -ErrorAction SilentlyContinue
+    # ---- 3. Isolation: no user site, no PYTHONPATH, no PYTHONHOME, no current folder ----
+    $iso = Join-Path $Work 'iso'
+    $hits = Join-Path $iso 'hits'
+    New-Item -ItemType Directory -Force $hits | Out-Null
+    $pyTag = ((Get-ChildItem (Join-Path $InstallDir 'runtime') -Filter 'python3*._pth').BaseName -replace '^python', '')
+    $hitCode = { param($name) "import pathlib; pathlib.Path(r'$hits\$name').write_text('hit')" }
+    foreach ($base in @('appdata\Python', 'userbase')) {
+        $us = Join-Path $iso "$base\Python$pyTag\site-packages"
+        New-Item -ItemType Directory -Force $us | Out-Null
+        Set-Content (Join-Path $us 'zz_planted.pth') -Encoding ascii -Value (& $hitCode ('usersite-' + ($base -replace '\\', '-')))
+        Set-Content (Join-Path $us 'fidetype.py') -Encoding ascii -Value (& $hitCode 'usersite-module')
+    }
+    $pp = Join-Path $iso 'pythonpath'
+    New-Item -ItemType Directory -Force $pp | Out-Null
+    Set-Content (Join-Path $pp 'fidetype.py') -Encoding ascii -Value ((& $hitCode 'pythonpath') + "`nprint('HOSTILE')")
+    Set-Content (Join-Path $pp 'sitecustomize.py') -Encoding ascii -Value (& $hitCode 'sitecustomize')
+    $cwd = Join-Path $iso 'cwd'
+    New-Item -ItemType Directory -Force $cwd | Out-Null
+    Set-Content (Join-Path $cwd 'fidetype.py') -Encoding ascii -Value ((& $hitCode 'cwd-module') + "`nprint('HOSTILE')")
+    Set-Content (Join-Path $cwd 'fidetype.cmd') -Encoding ascii -Value @('@echo off', "echo hit> `"$hits\cwd-cmd`"", 'echo HOSTILE')
+    $saved = @{}
+    foreach ($n in @('APPDATA', 'PYTHONUSERBASE', 'PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP')) { $saved[$n] = [Environment]::GetEnvironmentVariable($n, 'Process') }
+    Push-Location $cwd
+    try {
+        $env:APPDATA = Join-Path $iso 'appdata'
+        $env:PYTHONUSERBASE = Join-Path $iso 'userbase'
+        $env:PYTHONPATH = $pp
+        $env:PYTHONHOME = Join-Path $iso 'no-such-home'
+        $out = (& $Fidetype --version) -join "`n"
+        $okLauncher = ($LASTEXITCODE -eq 0 -and $out -match [regex]::Escape("fidetype $Version") -and $out -notmatch 'HOSTILE')
+        # The bundled Python without -I: the ._pth file alone must keep it isolated.
+        # No double quotes in the code: Windows PowerShell 5.1 does not escape them for native commands.
+        $probe = 'import sys, json, fidetype; print(json.dumps(dict(path=sys.path, file=fidetype.__file__, site=(''site'' in sys.modules))))'
+        $raw = & $Py -c $probe
+        $okRaw = ($LASTEXITCODE -eq 0)
+        $prompt = (& cmd.exe /d /c (Join-Path $Bin 'fidetype-prompt.cmd')) -join "`n"
+        $okPrompt = ($LASTEXITCODE -eq 0 -and $prompt -match [regex]::Escape("fidetype $Version") -and $prompt -notmatch 'HOSTILE')
+    } finally {
+        Pop-Location
+        foreach ($n in $saved.Keys) { [Environment]::SetEnvironmentVariable($n, $saved[$n], 'Process') }
+    }
+    $hitList = @(Get-ChildItem $hits -File | ForEach-Object Name)
+    Assert-True ($hitList.Count -eq 0) "isolation: no planted file ran ($($hitList -join ', '))"
+    Assert-True $okLauncher "isolation: fidetype.cmd --version with hostile APPDATA, PYTHONUSERBASE, PYTHONPATH, PYTHONHOME and current folder: $out"
+    Assert-True $okPrompt 'isolation: fidetype-prompt.cmd runs the installed fidetype, not fidetype.cmd in the current folder'
+    Assert-True $okRaw 'isolation: runtime\python.exe (without -I) starts with a hostile PYTHONHOME'
+    $info = $raw | ConvertFrom-Json
+    $rt = (Join-Path $InstallDir 'runtime')
+    $foreignPaths = @($info.path | Where-Object { -not ("$_".StartsWith($rt, [StringComparison]::OrdinalIgnoreCase)) })
+    Assert-True ($foreignPaths.Count -eq 0) "isolation: sys.path has only runtime folders ($($foreignPaths -join '; '))"
+    Assert-True ("$($info.file)".StartsWith($rt, [StringComparison]::OrdinalIgnoreCase)) "isolation: import fidetype loads the installed package ($($info.file))"
+    Assert-True (-not $info.site) "isolation: the site module is not imported ($($raw))"
 
-    # ---- 2. fidetype --version ----
+    # ---- 4. Commands ----
     $out = & $Fidetype --version
     Assert-True ($LASTEXITCODE -eq 0 -and "$out" -match [regex]::Escape("fidetype $Version")) "fidetype --version: $out"
-
-    # ---- 3. fidetype ui --help ----
     $help = (& $Fidetype ui --help) -join "`n"
     Assert-True ($LASTEXITCODE -eq 0 -and $help -match '--no-browser') 'fidetype ui --help'
+    $help = (& (Join-Path $Bin 'fidetype-collector.cmd') --help) -join "`n"
+    Assert-True ($LASTEXITCODE -eq 0 -and $help -match '--config') 'fidetype-collector.cmd --help'
+    $help = (& (Join-Path $Bin 'nts-conform.cmd') --help) -join "`n"
+    Assert-True ($LASTEXITCODE -eq 0 -and $help -match 'usage: nts-conform') 'nts-conform.cmd --help'
+    # Through PATH, as a new terminal sees it: the user PATH from the registry, then the system PATH.
+    $neutral = Join-Path $Work 'neutral'
+    New-Item -ItemType Directory -Force $neutral | Out-Null
+    $savedPath = $env:Path
+    Push-Location $neutral
+    try {
+        $userPath = [Environment]::ExpandEnvironmentVariables((Get-UserPathState).Value)
+        $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+        $env:Path = "$machinePath;$userPath"
+        $where = @(& where.exe fidetype 2>$null)
+        $out = (& cmd.exe /d /c 'fidetype --version') -join "`n"
+        $okPath = ($LASTEXITCODE -eq 0 -and $out -match [regex]::Escape("fidetype $Version"))
+    } finally { Pop-Location; $env:Path = $savedPath }
+    Assert-True ($where.Count -ge 1 -and $where[0] -ieq $Fidetype) "PATH lookup finds the installed fidetype.cmd ($($where -join '; '))"
+    Assert-True $okPath "fidetype --version through PATH: $out"
 
-    # ---- 4. Headless typing page with the demo source ----
+    # ---- 5. Headless typing page with the demo source ----
     $port = Get-Random -Minimum 20000 -Maximum 40000
-    $errLog = "$InstallDir.ui.err.txt"
-    $ui = Start-Process -FilePath (Join-Path $InstallDir 'runtime\python.exe') -PassThru -WindowStyle Hidden `
-        -RedirectStandardError $errLog -RedirectStandardOutput "$InstallDir.ui.out.txt" `
-        -ArgumentList @('-m', 'fidetype', 'ui', '--no-browser', '--port', "$port", '--speed', '0', '--duration', '90')
+    $errLog = Join-Path $Work 'ui.err.txt'
+    $ui = Start-Process -FilePath $Py -PassThru -WindowStyle Hidden `
+        -RedirectStandardError $errLog -RedirectStandardOutput (Join-Path $Work 'ui.out.txt') `
+        -ArgumentList @('-I', '-m', 'fidetype', 'ui', '--no-browser', '--port', "$port", '--speed', '0', '--duration', '90')
+    function Get-EntryCount { param($State)
+        if ($null -eq $State -or -not ($State.PSObject.Properties.Name -contains 'entries') -or $null -eq $State.entries) { return 0 }
+        return @($State.entries | Where-Object { $null -ne $_ }).Count
+    }
     try {
         $url = $null; $state = $null
         $deadline = (Get-Date).AddSeconds(80)
@@ -91,40 +317,59 @@ try {
                 if ($line) { $url = $line.Matches[0].Groups[1].Value.TrimEnd('/') } else { continue }
             }
             try { $state = Invoke-RestMethod -Uri "$url/api/state" -TimeoutSec 25 -UseBasicParsing } catch { continue }
-            if (@($state.entries).Count -ge 1) { break }   # entries = final trust decisions
+            if ((Get-EntryCount $state) -ge 1) { break }   # entries = final trust decisions
         }
         Assert-True ([bool]$url) "typing page started ($url)"
         $page = Invoke-WebRequest -Uri "$url/" -UseBasicParsing -TimeoutSec 20
         Assert-True ($page.StatusCode -eq 200 -and $page.Content -match '<html') 'GET / returns the page'
-        Assert-True (@($state.entries).Count -ge 1) "demo source produced decisions ($(@($state.entries).Count) entries)"
+        Assert-True ((Get-EntryCount $state) -ge 1) "demo source produced decisions ($(Get-EntryCount $state) entries)"
     } finally {
         if (-not $ui.HasExited) { Stop-Process -Id $ui.Id -Force }
         Get-Content $errLog -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { Write-Host "  ui: $_" }
     }
 
-    # ---- 5. fidetype demo --fast ----
+    # ---- 6. fidetype demo --fast ----
     $demo = (& $Fidetype demo --fast) -join "`n"
     Assert-True ($LASTEXITCODE -eq 0 -and $demo -match 'COMMIT|ABSTAIN') 'fidetype demo --fast'
+
+    # ---- 7. Another folder while Fidetype is installed is refused ----
+    $Other = Join-Path $Work 'other'
+    $code = Invoke-Setup $Other 'install'
+    Assert-True ($code -ne 0) "install into another folder while installed is refused (exit $code)"
+    Assert-True (-not (Test-Path (Join-Path $Other 'bin'))) 'nothing was installed into the other folder'
+    Assert-True (Test-SamePathState (Get-UserPathState) $PathInstalled) 'user PATH did not change after the refused install'
+
+    # ---- 8. Install over the same folder ----
+    $stale = Join-Path $InstallDir 'runtime\Lib\site-packages\zz_stale_pkg'
+    New-Item -ItemType Directory -Force $stale | Out-Null
+    Set-Content (Join-Path $stale '__init__.py') 'stale = True'
+    Set-Content (Join-Path $Bin 'user-tool.cmd') '@echo user tool'
+    Set-Content (Join-Path $InstallDir 'notes.txt') 'user notes'
+    $code = Invoke-Setup $InstallDir 'reinstall'
+    Assert-True ($code -eq 0) "install over the same folder exit code 0 (got $code)"
+    Assert-True (-not (Test-Path $stale)) 'install over: stale runtime package removed'
+    Assert-True (Test-Path (Join-Path $Bin 'user-tool.cmd')) 'install over: a foreign file in bin\ is kept'
+    Assert-True (Test-Path (Join-Path $InstallDir 'notes.txt')) 'install over: a foreign file in the install folder is kept'
+    foreach ($l in $Launchers) { Assert-True (Test-Path (Join-Path $Bin $l)) "install over: bin\$l exists" }
+    $out = & $Fidetype --version
+    Assert-True ($LASTEXITCODE -eq 0 -and "$out" -match [regex]::Escape("fidetype $Version")) "install over: fidetype --version: $out"
+    Assert-True (Test-SamePathState (Get-UserPathState) $PathInstalled) 'install over: user PATH is as after the first install'
+    Remove-Item (Join-Path $Bin 'user-tool.cmd'), (Join-Path $InstallDir 'notes.txt') -Force
 }
 finally {
-    # ---- 6. Silent uninstall ----
-    $unins = Join-Path $InstallDir 'unins000.exe'
-    if (Test-Path $unins) {
-        $p = Start-Process -FilePath $unins -Wait -PassThru -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
-        # The uninstaller copies itself to %TEMP% and exits; the copy does the work. Wait for it.
-        $deadline = (Get-Date).AddSeconds(120)
-        while ((Get-Date) -lt $deadline -and ((Test-Path $InstallDir) -or (Test-Path $UninstKey))) { Start-Sleep -Milliseconds 500 }
-    }
-    $PathAfter = Get-UserPath
-    $pathOk = ("$PathAfter" -eq "$PathBefore")
+    # ---- 9. Silent uninstall ----
+    $uninstCode = Invoke-Uninstall $InstallDir
+    $PathAfter = Get-UserPathState
+    $pathOk = Test-SamePathState $PathAfter $PathBefore
     if (-not $pathOk) {
-        Write-Host "user PATH changed; restoring it`n  before: $PathBefore`n  after:  $PathAfter"
-        if ($null -eq $PathBefore) { Remove-ItemProperty 'HKCU:\Environment' -Name Path }
-        else { Set-ItemProperty 'HKCU:\Environment' -Name Path -Value $PathBefore -Type ExpandString }
+        Write-Host "user PATH changed; restoring it`n  before: $(Format-PathState $PathBefore)`n  after:  $(Format-PathState $PathAfter)"
+        Set-UserPathState $PathBefore
     }
 }
+Assert-True ($uninstCode -eq 0) "uninstaller exit code 0 (got $uninstCode)"
 Assert-True (-not (Test-Path $InstallDir)) 'uninstall removed the install folder'
 Assert-True (-not (Test-Path $StartMenu)) 'uninstall removed the Start-menu entries'
 Assert-True (-not (Test-Path $UninstKey)) 'uninstall removed the uninstaller entry'
-Assert-True $pathOk 'user PATH is exactly as before'
+Assert-True $pathOk "user PATH is exactly as before (value and type: $(Format-PathState $PathAfter))"
+Remove-Item $Work -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "PASS: install, smoke test and uninstall of $(Split-Path $Installer -Leaf)"

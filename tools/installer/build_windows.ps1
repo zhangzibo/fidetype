@@ -4,12 +4,15 @@
 
 .DESCRIPTION
   1. Downloads the python.org embeddable Python (pinned version, SHA-256 checked) into the cache folder.
-  2. Builds the Fidetype wheel from this checkout with the host Python (pip wheel --no-deps).
+  2. Builds the Fidetype wheel from a clean export of the current commit (git archive HEAD, so uncommitted
+     changes never go into the installer). The host venv gets the hash-pinned build tools
+     (build-requirements.txt) and pip builds with --no-build-isolation, so that no unpinned tool is fetched.
   3. Installs the wheel and the pinned third-party packages (requirements-windows.txt, hashes required)
      into the embeddable Python, removes test folders, and precompiles the .py files.
-  4. Writes the launchers (bin\fidetype.cmd and others), LICENSE.txt and THIRD-PARTY-NOTICES.txt.
-  5. Downloads Inno Setup (pinned version, SHA-256 checked) into the cache folder, unless -Iscc is given,
-     and compiles tools\installer\fidetype.iss.
+  4. Writes the launchers (bin\fidetype.cmd and others), LICENSE.txt, THIRD-PARTY-NOTICES.txt and the
+     install marker file.
+  5. Checks the SHA-256 of the cached Inno Setup installer (downloads it first if needed) and extracts a fresh
+     copy on every build, unless -Iscc is given. Then compiles tools\installer\fidetype.iss.
   6. Writes <installer>.sha256 next to the installer and prints the sizes.
 
   The installer contains code and the synthetic demo only. It contains no model weights and no data.
@@ -19,7 +22,8 @@
   Build folder. Default: %TEMP%\fidetype-installer. The installer goes to <OutDir>\dist.
 
 .PARAMETER HostPython
-  A Python 3.12 or later with pip, used only to build and download wheels. Default: python.
+  The python.exe of a throwaway venv (Python 3.12 or later, with pip). The script installs the pinned build tools
+  into this venv. It refuses a Python that is not in a venv. Default: python.
 
 .PARAMETER Iscc
   Path to an existing ISCC.exe (Inno Setup 6). Default: the pinned Inno Setup in <OutDir>\cache.
@@ -47,6 +51,8 @@ $IsVersion  = '6.7.4'
 $IsExe      = "innosetup-$IsVersion.exe"
 $IsUrl      = "https://github.com/jrsoftware/issrc/releases/download/is-$($IsVersion -replace '\.', '_')/$IsExe"
 $IsSha256   = 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c'   # GitHub release asset digest
+# The marker file proves that a folder is a Fidetype install. fidetype.iss gets the same name (/DMarkerName).
+$MarkerName = 'fidetype-install.marker'
 
 function Invoke-Checked {
     param([string]$Exe, [string[]]$Arguments)
@@ -75,19 +81,35 @@ function Get-FolderMB {
 }
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$Init = Get-Content (Join-Path $Repo 'src\fidetype\__init__.py') -Raw
-if ($Init -notmatch '(?m)^__version__\s*=\s*"([^"]+)"') { throw 'no __version__ in src\fidetype\__init__.py' }
-$Version = $Matches[1]
-Write-Host "Fidetype $Version, embeddable Python $PyVersion, Inno Setup $IsVersion"
+$inVenv = & $HostPython -c 'import sys; print(int(sys.prefix != sys.base_prefix))'
+if ($LASTEXITCODE -ne 0 -or "$inVenv" -ne '1') { throw "-HostPython must be the python.exe of a throwaway venv (got: $HostPython)" }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir   = (Resolve-Path $OutDir).Path
 $Cache    = Join-Path $OutDir 'cache'
 $Payload  = Join-Path $OutDir 'payload'
 $WheelDir = Join-Path $OutDir 'wheel'
+$Src      = Join-Path $OutDir 'src-export'
 $Dist     = Join-Path $OutDir 'dist'
-foreach ($d in @($Payload, $WheelDir, $Dist)) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
-foreach ($d in @($Cache, $Payload, $WheelDir, $Dist)) { New-Item -ItemType Directory -Force $d | Out-Null }
+foreach ($d in @($Payload, $WheelDir, $Src, $Dist)) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+foreach ($d in @($Cache, $Payload, $WheelDir, $Src, $Dist)) { New-Item -ItemType Directory -Force $d | Out-Null }
+
+# ---- 0. Clean export of the current commit (the wheel never sees uncommitted files) ----
+$Commit = (& git -C $Repo rev-parse HEAD)
+if ($LASTEXITCODE -ne 0) { throw 'git rev-parse HEAD failed (the build needs a git checkout)' }
+$ExportPaths = @('pyproject.toml', 'README.md', 'LICENSE', 'src/fidetype', 'spec/conformance',
+                 'benchmark/results/v0.1', 'benchmark/results/v0.2')
+$ExportZip = Join-Path $OutDir 'src-export.zip'
+Invoke-Checked git (@('-C', $Repo, 'archive', '--format=zip', '-o', $ExportZip, 'HEAD', '--') + $ExportPaths)
+Expand-Archive -Path $ExportZip -DestinationPath $Src
+Remove-Item $ExportZip -Force
+$dirty = & git -C $Repo status --porcelain -- @ExportPaths
+if ($dirty) { Write-Warning "uncommitted changes are NOT in this build (it uses commit $Commit):`n$($dirty -join "`n")" }
+
+$Init = Get-Content (Join-Path $Src 'src\fidetype\__init__.py') -Raw
+if ($Init -notmatch '(?m)^__version__\s*=\s*"([^"]+)"') { throw 'no __version__ in src\fidetype\__init__.py' }
+$Version = $Matches[1]
+Write-Host "Fidetype $Version (commit $Commit), embeddable Python $PyVersion, Inno Setup $IsVersion"
 
 # ---- 1. Embeddable Python ----
 $ZipPath = Join-Path $Cache $PyZip
@@ -96,14 +118,19 @@ $Runtime = Join-Path $Payload 'runtime'
 Expand-Archive -Path $ZipPath -DestinationPath $Runtime
 $Site = Join-Path $Runtime 'Lib\site-packages'
 New-Item -ItemType Directory -Force $Site | Out-Null
-# The ._pth file fixes sys.path. It also makes Python ignore PYTHONPATH, PYTHONHOME and the user site folder,
-# so the installed Fidetype never mixes with another Python on the computer.
+# The ._pth file fixes sys.path and makes Python ignore PYTHONPATH and PYTHONHOME. It has no 'import site' line:
+# with 'import site', Python still adds the user site folder (%APPDATA%\Python\Python3xx\site-packages) and runs
+# its .pth files. Lib\site-packages is on sys.path directly; the bundled packages need no .pth files (checked
+# below). The launchers also pass -I (isolated mode), so the user site folder stays off even without the ._pth.
 $Pth = Join-Path $Runtime "python$PyTag._pth"
 if (-not (Test-Path $Pth)) { throw "missing $Pth (embeddable layout changed?)" }
-Set-Content -Path $Pth -Encoding ascii -Value @("python$PyTag.zip", '.', 'Lib\site-packages', 'import site')
+Set-Content -Path $Pth -Encoding ascii -Value @("python$PyTag.zip", '.', 'Lib\site-packages')
 
-# ---- 2. Fidetype wheel from this checkout ----
-Invoke-Checked $HostPython @('-m', 'pip', 'wheel', '--no-deps', '--disable-pip-version-check', '--wheel-dir', $WheelDir, $Repo)
+# ---- 2. Fidetype wheel from the clean export, with the hash-pinned build tools ----
+Invoke-Checked $HostPython @('-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location',
+    '--only-binary=:all:', '--require-hashes', '-r', (Join-Path $PSScriptRoot 'build-requirements.txt'))
+Invoke-Checked $HostPython @('-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation', '--disable-pip-version-check',
+    '--wheel-dir', $WheelDir, $Src)
 $Wheel = Get-ChildItem $WheelDir -Filter 'fidetype-*.whl' | Select-Object -First 1
 if (-not $Wheel) { throw 'pip wheel made no fidetype wheel' }
 
@@ -121,11 +148,14 @@ if (Test-Path $StrayBin) { Remove-Item $StrayBin -Recurse -Force }
 # Test folders of third-party packages are not needed at run time.
 Get-ChildItem $Site -Recurse -Directory -Filter 'tests' | Where-Object { $_.FullName -notlike '*\fidetype\*' } |
     Remove-Item -Recurse -Force
+# The ._pth file has no 'import site', so .pth files in site-packages would not run. Fail if a package has one.
+$PthFiles = @(Get-ChildItem $Site -Filter '*.pth' -File)
+if ($PthFiles.Count -gt 0) { throw "site-packages has .pth files ($($PthFiles.Name -join ', ')); the ._pth layout does not run them" }
 # Precompile with the bundled Python itself. unchecked-hash: the .pyc files do not depend on file times.
 $Py = Join-Path $Runtime 'python.exe'
 Invoke-Checked $Py @('-m', 'compileall', '-q', '-j', '2', '--invalidation-mode', 'unchecked-hash', $Site)
 # A first check of the payload: the bundled Python imports Fidetype and prints the version.
-$got = & $Py -c 'import fidetype, numpy; print(fidetype.__version__)'
+$got = & $Py -I -c 'import fidetype, numpy; print(fidetype.__version__)'
 if ($LASTEXITCODE -ne 0 -or $got -ne $Version) { throw "payload check failed: got '$got', expected '$Version'" }
 
 # ---- 4. Launchers, licences ----
@@ -136,7 +166,7 @@ function Write-Launcher {
     Set-Content -Path (Join-Path $Bin "$Name.cmd") -Encoding ascii -Value @(
         '@echo off',
         "rem $Name launcher, installed by the Fidetype installer. It uses the Python in ..\runtime only.",
-        "`"%~dp0..\runtime\python.exe`" -m $Module %*",
+        "`"%~dp0..\runtime\python.exe`" -I -m $Module %*",
         'exit /b %ERRORLEVEL%')
 }
 Write-Launcher -Name 'fidetype' -Module 'fidetype'
@@ -152,9 +182,14 @@ Set-Content -Path (Join-Path $Bin 'fidetype-prompt.cmd') -Encoding ascii -Value 
     'echo   fidetype demo --fast the trust layer demo in this window',
     'echo   fidetype --help      all commands',
     'echo.',
-    'call fidetype version')
+    'call "%~dp0fidetype.cmd" version')
 
-Copy-Item (Join-Path $Repo 'LICENSE') (Join-Path $Payload 'LICENSE.txt')
+Copy-Item (Join-Path $Src 'LICENSE') (Join-Path $Payload 'LICENSE.txt')
+Set-Content -Path (Join-Path $Payload $MarkerName) -Encoding ascii -Value @(
+    'This folder is a Fidetype install. The Fidetype installer and uninstaller look for this file:',
+    'they replace or delete the runtime and bin folders only in a folder that has it. Do not delete it.',
+    "version=$Version",
+    "commit=$Commit")
 $NumpyLic = Get-ChildItem $Site -Directory -Filter 'numpy-*.dist-info' | Select-Object -First 1
 Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 -Value @(
     "Fidetype $Version for Windows (x64): bundled components",
@@ -168,20 +203,27 @@ Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 
 
 # ---- 5. Inno Setup ----
 if (-not $Iscc) {
-    $IsHome = Join-Path $Cache "innosetup-$IsVersion"
+    # The SHA-256 of the cached setup .exe is checked on every build, and the extracted tree is made new on
+    # every build, so a changed file in the cache folder never gets into the installer.
+    $IsPath = Join-Path $Cache $IsExe
+    Get-Pinned -Url $IsUrl -Path $IsPath -Sha256 $IsSha256
+    $IsHome = Join-Path $OutDir 'innosetup'
     $Iscc = Join-Path $IsHome 'ISCC.exe'
-    if (-not (Test-Path $Iscc)) {
-        $IsPath = Join-Path $Cache $IsExe
-        Get-Pinned -Url $IsUrl -Path $IsPath -Sha256 $IsSha256
-        # Per user, portable (no uninstaller entry, no Start-menu entries), into the cache folder.
+    $IsLog = Join-Path $OutDir 'innosetup-install.log'
+    # Per user, portable (no uninstaller entry, no Start-menu entries), into the build folder.
+    # One retry: the Inno Setup installer sometimes ends with an access violation (seen once in a local build).
+    foreach ($attempt in 1..2) {
+        if (Test-Path $IsHome) { Remove-Item $IsHome -Recurse -Force }
         $p = Start-Process -FilePath $IsPath -Wait -PassThru -ArgumentList @(
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/PORTABLE=1', '/NOICONS',
-            "/DIR=`"$IsHome`"")
-        if ($p.ExitCode -ne 0 -or -not (Test-Path $Iscc)) { throw "Inno Setup install failed (exit $($p.ExitCode))" }
+            "/DIR=`"$IsHome`"", "/LOG=`"$IsLog`"")
+        if ($p.ExitCode -eq 0 -and (Test-Path $Iscc)) { break }
+        Write-Warning "Inno Setup install attempt $attempt failed (exit $($p.ExitCode)); log: $IsLog"
+        if ($attempt -eq 2) { throw "Inno Setup install failed (exit $($p.ExitCode))" }
     }
 }
-Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Repo",
-                       (Join-Path $PSScriptRoot 'fidetype.iss'))
+Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
+                       "/DMarkerName=$MarkerName", (Join-Path $PSScriptRoot 'fidetype.iss'))
 
 # ---- 6. Checksum and sizes ----
 $Setup = Get-ChildItem $Dist -Filter '*-setup.exe' | Select-Object -First 1

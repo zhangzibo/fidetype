@@ -1,0 +1,13 @@
+# Build tools for the Fidetype wheel in the Windows installer (host Python 3.12 or later). Pinned with hashes.
+# build_windows.ps1 installs them with pip --require-hashes --only-binary=:all: into the host venv, then builds the
+# wheel with pip wheel --no-build-isolation, so that pip does not fetch unpinned build tools.
+# Update: change a version and its hash together (pip download --only-binary=:all: <name>==<version>, then
+# Get-FileHash). The list must cover all dependencies of hatchling and hatch-fancy-pypi-readme.
+pip==26.3 --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
+hatchling==1.33.0 --hash=sha256:415290b84f464d2884303fca8974d38e7b85579069fab02a15db0828fbb1446d
+hatch-fancy-pypi-readme==25.1.0 --hash=sha256:ce0134c40d63d874ac48f48ccc678b8f3b62b8e50e9318520d2bffc752eedaf3
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
+pathspec==1.1.1 --hash=sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189
+pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+tomlkit==0.15.3 --hash=sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1
+trove-classifiers==2026.9.21.13 --hash=sha256:8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17

@@ -6,13 +6,19 @@
 ;   /DAppVersion=0.1.0          package version (from src\fidetype\__init__.py)
 ;   /DPayloadDir=<folder>       the payload: bin\, runtime\, LICENSE.txt, THIRD-PARTY-NOTICES.txt
 ;   /DOutputDir=<folder>        where the setup .exe goes
-;   /DRepoDir=<folder>          the repository root (for LICENSE)
+;   /DRepoDir=<folder>          the clean source export (for LICENSE)
+;   /DMarkerName=<name>         the install marker file in the payload root (default fidetype-install.marker)
 ;
 ; Inno Setup is free software (Inno Setup License, https://jrsoftware.org/files/is/license.txt).
 
 #ifndef AppVersion
   #error AppVersion is not defined. Run tools\installer\build_windows.ps1.
 #endif
+#ifndef MarkerName
+  #define MarkerName "fidetype-install.marker"
+#endif
+; The installer records the state of the user PATH before it adds bin\ in this file (see [Code]).
+#define PathStateFile "fidetype-path-state.txt"
 
 [Setup]
 ; The AppId identifies the installation for upgrades and the uninstaller. Never change it.
@@ -27,6 +33,9 @@ AppUpdatesURL=https://github.com/zhangzibo/fidetype/blob/main/docs/install-windo
 ; Per user: {autopf} is %LOCALAPPDATA%\Programs when the installer runs without admin rights.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\Fidetype
+; An install over an earlier install uses the same folder and does not show the folder page.
+UsePreviousAppDir=yes
+DisableDirPage=auto
 DefaultGroupName=Fidetype
 DisableProgramGroupPage=yes
 LicenseFile={#RepoDir}\LICENSE
@@ -50,15 +59,21 @@ TouchTime=00:00:00
 Name: "addtopath"; Description: "Add the fidetype command to PATH (for your user account only)"
 
 [InstallDelete]
-; An install over an older version: remove the old runtime and launchers first, so that no stale package files stay.
-Type: filesandordirs; Name: "{app}\runtime"
-Type: filesandordirs; Name: "{app}\bin"
+; An install over an earlier Fidetype install: remove the old runtime and launchers first, so that no stale package
+; files stay. IsEarlierFidetypeInstall is True only if the folder has the marker file (or is the folder of the
+; registered earlier install). PrepareToInstall refuses any other folder that is not empty.
+Type: filesandordirs; Name: "{app}\runtime"; Check: IsEarlierFidetypeInstall
+Type: files; Name: "{app}\bin\fidetype.cmd"; Check: IsEarlierFidetypeInstall
+Type: files; Name: "{app}\bin\fidetype-collector.cmd"; Check: IsEarlierFidetypeInstall
+Type: files; Name: "{app}\bin\nts-conform.cmd"; Check: IsEarlierFidetypeInstall
+Type: files; Name: "{app}\bin\fidetype-prompt.cmd"; Check: IsEarlierFidetypeInstall
 
 [Files]
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion touch
 
 [Icons]
-Name: "{group}\Fidetype typing page (demo)"; Filename: "{app}\runtime\python.exe"; Parameters: "-m fidetype ui"; \
+; -I (isolated mode): Python ignores PYTHONPATH, PYTHONHOME and the user site folder.
+Name: "{group}\Fidetype typing page (demo)"; Filename: "{app}\runtime\python.exe"; Parameters: "-I -m fidetype ui"; \
   WorkingDir: "{userdocs}"; Comment: "Opens the Fidetype typing page in your browser with made-up decoder output. Close this window to stop it."
 Name: "{group}\Fidetype command prompt"; Filename: "{cmd}"; Parameters: "/k ""{app}\bin\fidetype-prompt.cmd"""; \
   WorkingDir: "{userdocs}"; Comment: "A command prompt where the fidetype command works."
@@ -66,18 +81,96 @@ Name: "{group}\Fidetype on Windows (help)"; Filename: "https://github.com/zhangz
 Name: "{group}\Uninstall Fidetype"; Filename: "{uninstallexe}"
 
 [UninstallDelete]
-; Files that Python writes at run time (for example __pycache__) in the folders that the installer owns.
+; Files that Python writes at run time (for example __pycache__) in runtime\. The installer installs only into a
+; new or empty folder or into an earlier Fidetype install (see PrepareToInstall), so runtime\ belongs to Fidetype.
+; The launchers in bin\ are [Files] entries: the uninstaller removes exactly these files, and bin\ only if it is empty.
 Type: filesandordirs; Name: "{app}\runtime"
-Type: filesandordirs; Name: "{app}\bin"
+Type: files; Name: "{app}\{#PathStateFile}"
+Type: dirifempty; Name: "{app}\bin"
 Type: dirifempty; Name: "{app}"
 
 [Code]
 const
   EnvKey = 'Environment';
+  UninstKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C87686E-2A8A-42BE-B564-D77AAAC8B825}_is1';
+
+var
+  EarlierInstall: Boolean;
 
 function BinDir(): String;
 begin
   Result := ExpandConstant('{app}\bin');
+end;
+
+function PathStateFile(): String;
+begin
+  Result := ExpandConstant('{app}\{#PathStateFile}');
+end;
+
+{ The install folder of the registered earlier install of Fidetype for this user, or '' if there is none. }
+function EarlierAppDir(): String;
+begin
+  if not RegQueryStringValue(HKEY_CURRENT_USER, UninstKey, 'Inno Setup: App Path', Result) then
+    Result := '';
+end;
+
+function SameDir(A, B: String): Boolean;
+begin
+  Result := CompareText(RemoveBackslashUnlessRoot(ExpandFileName(A)), RemoveBackslashUnlessRoot(ExpandFileName(B))) = 0;
+end;
+
+{ True if Dir is a Fidetype install: it has the marker file, or it is the folder of the registered earlier
+  install and has bin\fidetype.cmd (the first beta had no marker file). }
+function IsFidetypeFolder(Dir: String): Boolean;
+var
+  Earlier: String;
+begin
+  Result := FileExists(AddBackslash(Dir) + '{#MarkerName}');
+  if not Result then
+  begin
+    Earlier := EarlierAppDir();
+    Result := (Earlier <> '') and SameDir(Earlier, Dir) and FileExists(AddBackslash(Dir) + 'bin\fidetype.cmd');
+  end;
+end;
+
+function DirIsEmpty(Dir: String): Boolean;
+var
+  FindRec: TFindRec;
+begin
+  Result := True;
+  if FindFirst(AddBackslash(Dir) + '*', FindRec) then
+  try
+    repeat
+      if (FindRec.Name <> '.') and (FindRec.Name <> '..') then
+      begin
+        Result := False;
+        break;
+      end;
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
+{ '' if Setup can install into Dir, else the reason why not. }
+function FolderProblem(Dir: String): String;
+var
+  Earlier: String;
+begin
+  Result := '';
+  Earlier := EarlierAppDir();
+  if (Earlier <> '') and (not SameDir(Earlier, Dir)) and DirExists(Earlier) then
+  begin
+    Result := 'Fidetype is already installed in ' + Earlier + '. Install it into the same folder, or uninstall Fidetype first.';
+    exit;
+  end;
+  if DirExists(Dir) and (not IsFidetypeFolder(Dir)) and (not DirIsEmpty(Dir)) then
+    Result := 'The folder ' + Dir + ' is not empty and is not a Fidetype install. Select a new or empty folder, for example ' + AddBackslash(Dir) + 'Fidetype.';
+end;
+
+function IsEarlierFidetypeInstall(): Boolean;
+begin
+  Result := EarlierInstall;
 end;
 
 { True if Dir is one entry of the ';'-separated list Path (not case-sensitive). }
@@ -86,34 +179,71 @@ begin
   Result := Pos(';' + Uppercase(Dir) + ';', ';' + Uppercase(Path) + ';') > 0;
 end;
 
+{ Reads the user PATH. Exists is False if there is no value. Returns False if the value exists but is not a string
+  (REG_SZ or REG_EXPAND_SZ): then Setup does not change it. }
+function ReadUserPath(var Path: String; var Exists: Boolean): Boolean;
+begin
+  Path := '';
+  Exists := RegValueExists(HKEY_CURRENT_USER, EnvKey, 'Path');
+  Result := (not Exists) or RegQueryStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', Path);
+  if not Result then
+    Log('The user PATH is not of type REG_SZ or REG_EXPAND_SZ. Setup does not change it.');
+end;
+
+{ Writes an existing user PATH. RegWriteStringValue keeps the type of an existing value (REG_SZ stays REG_SZ,
+  REG_EXPAND_SZ stays REG_EXPAND_SZ). }
+procedure WriteExistingUserPath(Path: String);
+begin
+  RegWriteStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', Path);
+end;
+
 procedure AddBinToUserPath();
 var
-  Path: String;
+  Path, State: String;
+  Exists: Boolean;
 begin
-  if not RegQueryStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', Path) then
-    Path := '';
+  if not ReadUserPath(Path, Exists) then
+    exit;
   if PathHasEntry(Path, BinDir()) then
     exit;
+  { Record the state before the first change, for the uninstaller. An install over an earlier install keeps it. }
+  if not FileExists(PathStateFile()) then
+  begin
+    if not Exists then
+      State := 'missing'
+    else if Path = '' then
+      State := 'empty'
+    else
+      State := 'set';
+    SaveStringToFile(PathStateFile(), State, False);
+  end;
+  if not Exists then
+  begin
+    { No user PATH yet: create it with the type that Windows uses for it. }
+    RegWriteExpandStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', BinDir());
+    exit;
+  end;
   if Path = '' then
     Path := BinDir()
   else if Copy(Path, Length(Path), 1) = ';' then
     Path := Path + BinDir() + ';'
   else
     Path := Path + ';' + BinDir();
-  RegWriteExpandStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', Path);
+  WriteExistingUserPath(Path);
 end;
 
-{ Removes every entry that is exactly BinDir (not case-sensitive). Keeps all other entries (also empty ones)
-  and their order, so the rest of the user PATH does not change. }
-procedure RemoveBinFromUserPath();
+{ Removes every entry that is exactly Dir (not case-sensitive). Keeps all other entries (also empty ones), their
+  order and the value type, so the rest of the user PATH does not change. If no entry stays: deletes the value if
+  DeleteIfEmpty is True, else writes an empty value. }
+procedure RemoveDirFromUserPath(Dir: String; DeleteIfEmpty: Boolean);
 var
   Path, Rest, Entry, NewPath: String;
   P: Integer;
-  First: Boolean;
+  First, Exists: Boolean;
 begin
-  if not RegQueryStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', Path) then
+  if not ReadUserPath(Path, Exists) then
     exit;
-  if not PathHasEntry(Path, BinDir()) then
+  if (not Exists) or (not PathHasEntry(Path, Dir)) then
     exit;
   NewPath := '';
   First := True;
@@ -123,7 +253,7 @@ begin
     P := Pos(';', Rest);
     Entry := Copy(Rest, 1, P - 1);
     Rest := Copy(Rest, P + 1, Length(Rest));
-    if CompareText(Entry, BinDir()) <> 0 then
+    if CompareText(Entry, Dir) <> 0 then
     begin
       if First then
         NewPath := Entry
@@ -132,10 +262,42 @@ begin
       First := False;
     end;
   end;
-  if NewPath = '' then
+  if (NewPath = '') and DeleteIfEmpty then
     RegDeleteValue(HKEY_CURRENT_USER, EnvKey, 'Path')
   else
-    RegWriteExpandStringValue(HKEY_CURRENT_USER, EnvKey, 'Path', NewPath);
+    WriteExistingUserPath(NewPath);
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Problem: String;
+begin
+  Result := True;
+  { A silent install gets the same check in PrepareToInstall (exit code 7). }
+  if (CurPageID = wpSelectDir) and (not WizardSilent()) then
+  begin
+    Problem := FolderProblem(WizardDirValue());
+    if Problem <> '' then
+    begin
+      MsgBox(Problem, mbError, MB_OK);
+      Result := False;
+    end;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  App, Earlier: String;
+begin
+  App := ExpandConstant('{app}');
+  Result := FolderProblem(App);
+  if Result <> '' then
+    exit;
+  EarlierInstall := DirExists(App) and IsFidetypeFolder(App);
+  { The registered earlier install folder no longer exists (deleted by hand): remove its stale PATH entry. }
+  Earlier := EarlierAppDir();
+  if (Earlier <> '') and (not SameDir(Earlier, App)) then
+    RemoveDirFromUserPath(AddBackslash(Earlier) + 'bin', False);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -145,7 +307,14 @@ begin
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  State: AnsiString;
 begin
   if CurUninstallStep = usUninstall then
-    RemoveBinFromUserPath();
+  begin
+    { Delete the value only if the installer created it. A value that was empty before the install stays, empty. }
+    if not LoadStringFromFile(PathStateFile(), State) then
+      State := '';
+    RemoveDirFromUserPath(BinDir(), Trim(String(State)) = 'missing');
+  end;
 end;
