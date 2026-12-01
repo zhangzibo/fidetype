@@ -26,7 +26,7 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
 | Step | What the orchestrator does | Inputs and outputs |
 |---|---|---|
 | 1. Sense | Read the state. | `wiki/progress/tracker.json`, [open gaps](open-gaps.md), the GPU queue (`tools/gpu_queue/queue.json`), CI (`gh run list`), job logs (for example `run.log`), free disk on C: and D:, free RAM. |
-| 2. Pick | Rank the unblocked items by north-star value. Then fit them to the free slots and the freeze constraints. | Limits: at most 4 subagents at the same time; 1 GPU job; no change to a module that a running GPU job imports (now: E2, gap 209 = P15-49). |
+| 2. Pick | Rank the unblocked items by north-star value. Then fit them to the free slots and the freeze constraints. | Limits: at most 2 subagents at the same time ([lean cycle](#lean-cycle-since-2026-12-01); was 4); 1 GPU job; no change to a module that a running GPU job imports (now: E2, gap 209 = P15-49). |
 | 3. Do | Brief the subagents fully. Start the approved GPU queue job when its turn comes. | Code, results, docs. Each agent commits only its own files ([rules for parallel agents](#rules-for-parallel-agents)). |
 | 4. Critique | An independent reviewer agent checks each result. | See [critique step](#critique-step). A failed critique sends the work back, or logs a new gap. |
 | 5. Learn | Run a records pass. Compare the estimated time with the actual time. Tune the ranking. | HANDOFF, tracker, log, roadmap, open gaps. Literature check every week (P15-57). |
@@ -87,6 +87,19 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 - **Shared files** (docs index, glossary, README tables): stage only your own lines. Commit `c2750e0` carried another agent's docs-index line (gap 336 = P2-50).
 - Only the records agent edits HANDOFF, the tracker, the log, the roadmap and the open-gap list.
 - CPU-only agents set `HIP_VISIBLE_DEVICES=-1` and `CUDA_VISIBLE_DEVICES=-1`.
+
+## Lean cycle (since 2026-12-01)
+**Decision (user, 2026-12-01):** the cycle uses fewer tokens, because of the usage limit.
+
+| Rule | What it means |
+|---|---|
+| At most 2 parallel agents | Never more than 2 subagents at the same time (was 4). The 1-GPU-job limit stays. |
+| Short briefs | A brief names the goal, the files, the constraints and the report format. No copied background that the agent can read itself. |
+| CI runs the full suites | Agents run only the tests near their change. CI runs the full suites after the push. |
+| No reviewer for docs-only work | The [critique step](#critique-step) is skipped for a change that touches only docs or wiki text. Code, data and safety work keep the reviewer. |
+| Batched records | One records pass covers several finished tasks. It does not run after each task. |
+| Long heartbeats | The orchestrator checks running jobs and agents at long intervals, not in short polling loops. |
+| Roadmap artifact refresh | After each records pass, the orchestrator refreshes the roadmap status artifact from the tracker. |
 
 ## Limits
 - The cycle runs only while a Claude Code session is open on this PC. Cloud agents cannot reach the GPU or the local data.

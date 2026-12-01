@@ -1929,3 +1929,13 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Cycle page: final guard values; P2-38 needed before the first automatic GPU run; fresh private index right before each commit plus a deletion check; random-grouping rule for group tests; usage-limit stops (2026-11-30 22:50, 2026-12-01 03:50).
 - E2: run 14 of 24 (FB-U2-s0), day S35 at 08:53; 0 commits; ETA about 2026-12-02 15:00.
 - Dashboard 409 / 662. No published number changed; no roadmap item moved; no gap dropped.
+
+## [2026-12-01] setup | Records: 0.x deprecation rule and known limits, GPU queue job guards, installer review fixes, AAC bridge; lean cycle; new gaps 366-396 (R-61)
+- Commits recorded (`9a6b660..04f3a0f`): `0294071`, `fc011d3`, `c9656e8`, `c4d42f1`, `239ca8f`, `04f3a0f`; report for `3569228` received.
+- Done: P14-78 (`docs/versioning.md`, rule D1, helper `fidetype.utils.deprecation`), P14-79 (known-limits sections for the Python SDK, the collector and the benchmark). Maturity: `beta.deprecation` met for all components, `beta.limits` for the three; no level changed.
+- In progress: P2-38 (`0294071`: queue job guards; refusal / warning and README list open), P14-37 (11 review findings fixed, CI green in run 46703538720; unsigned, no weights), P14-09 (AAC bridge to Asterics Grid; needs a real-app screenshot).
+- New gaps 366-396 (31 items): P14-85 ... P14-108, P2-51 ... P2-56, P15-82. Gap 396 (P14-108, upstream Asterics contribution) is externally blocked. Each has an open-gap row, a roadmap item and a tracker item.
+- Decision queue: D-13 (remove `decode(path)` in 0.2.0; yes), D-14 (public installer download; user), D-15 (SignPath Foundation signing; user); D-11 extended (fork-PR approval for all outside collaborators).
+- Cycle page: lean-cycle rules (at most 2 parallel agents, short briefs, CI runs full suites, no reviewer for docs-only work, batched records, long heartbeats) and the roadmap-artifact refresh rule.
+- E2: run 17 of 24 (SH-U2-s0), day S21 at 14:16; 0 commits; ETA about 2026-12-02 16:00.
+- Dashboard 412 / 693. No published number changed; no gap dropped.

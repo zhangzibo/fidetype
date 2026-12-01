@@ -532,7 +532,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-38 Each GPU queue job declares output_dir, pause_file and its prune settings
 - **Gap:** 324 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-61):** `0294071` sets `output_dir`, `pause_file` (`<out>/pause`) and a dry-run `prune` block on all 3 queue jobs (Plan B `p15-70-emg-seeds`, Plan A `f3-same-user`, commit guard `p15-cg-commit-guard`); test `tests/test_gpu_queue_job_guards.py`. Not done: the queue does not yet refuse or warn about a job without these fields; the README has no per-job list. All jobs stay `approved: false`. The scheduled task `fidetype-gpu-queue` runs a tick every 30 min.
 - **Priority:** high (the watchdog pause and the pruning act on no job until this is done; first automatic GPU run).
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); CPU; queue.json edits must respect the E2 freeze.
@@ -646,6 +646,60 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P2-49; CPU.
 - **Source:** `c2750e0` (signal processing) carried a docs-index line of another agent, because both agents edited the same shared file (the docs index) and the whole file was staged.
 - **Done when:** shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.
+
+#### P2-51 Type checker in CI
+- **Gap:** 370 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the project (code quality).
+- **Depends on:** CPU; CI.
+- **Source:** `fc011d3`: no type checker (for example mypy or pyright for Python, `tsc --noEmit` for the TS SDK) runs in CI.
+- **Done when:** a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.
+
+#### P2-52 Devices live-patch APPLY file names the current path
+- **Gap:** 372 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the post-E2 RUNBOOK.
+- **Depends on:** CPU.
+- **Source:** `0294071` report: the 5 live patches apply together and the devices patch was rebased, but its APPLY file still names an old path.
+- **Done when:** the devices APPLY file names the current path; a dry apply of all 5 patches follows the RUNBOOK text exactly.
+
+#### P2-53 Full test suite on the combined live patches
+- **Gap:** 373 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the post-E2 RUNBOOK.
+- **Depends on:** after E2 ends (frozen modules); CPU.
+- **Source:** `0294071` report: the 5 live patches apply together, but the full suite has not run on the combined result.
+- **Done when:** the full suite passes on a branch with all 5 patches applied (CI run id recorded) before the RUNBOOK applies them to main.
+
+#### P2-54 nosync2 stress test and conv bench run under the queue guards
+- **Gap:** 374 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); CPU.
+- **Source:** `0294071` report: the nosync2 stress test and the conv bench (next in the GPU order after E2) run outside `tools/gpu_queue`, so the disk / RAM guards and the watchdog do not apply to them.
+- **Done when:** both jobs are queue jobs with `output_dir`, `pause_file` and `prune`, or the RUNBOOK names a manual guard for each.
+
+#### P2-55 Leftover .git/worktrees admin folders removed
+- **Gap:** 375 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-36.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (clean repo).
+- **Depends on:** CPU; may need a restart or a closed OneDrive lock.
+- **Source:** `0294071` report: some `.git/worktrees/*` admin folders cannot be deleted (file locks).
+- **Done when:** `git worktree prune` leaves no stale entry and `git worktree list` shows only live worktrees.
+
+#### P2-56 Other workflows pin GitHub Actions by commit SHA
+- **Gap:** 378 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the project (supply chain).
+- **Depends on:** CPU; CI.
+- **Source:** `c9656e8`: `installer.yml` pins actions by commit SHA; the other workflows still use action tags (for example `@v4`).
+- **Done when:** every workflow under `.github/workflows/` pins third-party actions by full commit SHA with the tag as a comment; CI green.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -2367,6 +2421,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Update 2026-11-30 (R-52):** in progress. `19ed2b6` adds [docs/pretrained-results.md](../../docs/pretrained-results.md) (one section per model and safe WPM); every model card links it. Left: the overview does not cite it yet.
 
 #### P14-09 Example AAC integration
+- **Status:** `in_progress` (2026-12-01, `04f3a0f`; recorded R-61). `python -m fidetype.aac_bridge` reads trust decisions (decision log with follow, or the `/decisions` WebSocket channel with resume) and serves only final text COMMITs read-only on 127.0.0.1:8790 (`/text`, `/segments`, `/healthz`); Asterics Grid (AGPL, process-separated) reads `/text` with a polling live element. Non-loopback refused without `--allow-remote`; Host and Origin checked. One-command demo with a fake AAC app self-check (`examples/aac-bridge/demo.py`); 37 safety tests in `tests/test_aac_bridge.py` (run in the CI suite); guide `docs/aac-bridge.md` with the licence survey (Cboard, OptiKey, Dasher, CoughDrop not usable). Done-when not met: no screenshot of a real AAC app (gap 389 = P14-101). Other follow-ups: gaps 390-396 (P14-102 ... P14-108).
 - **Serves:** AAC app makers ([who uses Fidetype](who-uses-fidetype.md)).
 - **Goal:** show that one standard input (NTS) lets any BCI drive an AAC app, as USB HID lets any keyboard drive any computer.
 - **Deliverable:** an example integration of NTS into one open-source AAC or text-entry app. The app receives only COMMIT decisions (and, as an option, OFFER choices as a word list) from the collector WebSocket exporter. Candidates to check: Cboard (web AAC), Optikey (Windows eye-gaze keyboard), Dasher (text entry). This wiki has **not verified** their licences. Copyleft apps get a process-separated bridge only (WebSocket), as the P4 licence rule says. We copy no third-party code. The licence check comes first, before any code.
@@ -2588,7 +2643,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-37 Packaged installer for end users
 - **Gap:** 115 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-08, P14-35.
-- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** code landed, report pending. `3569228` (09:03): tools/installer/build_windows.ps1 (python.org embeddable Python 3.14.10 + the Fidetype wheel + pinned numpy with hashes; Inno Setup 6.7.4 pinned and SHA-256 checked; writes the setup .exe and its .sha256; no admin rights, no paid tools, no model weights), fidetype.iss (per-user install, Start-menu entries for the typing page demo and a command prompt, optional user PATH entry, clean uninstall), test_windows_install.ps1 (silent install, --version, ui --help, headless typing page, demo, silent uninstall), .github/workflows/installer.yml (build + install test on windows-latest; artifact only, no release), docs/install-windows.md. No CI run for 3569228 was listed at the records pass. Done-when not met: no pretrained model in the installer; the collector is not named; the clean-VM install test result is not recorded yet. Earlier: User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** code landed; report received (R-61). `3569228` (09:03): tools/installer/build_windows.ps1 (python.org embeddable Python 3.14.10 + the Fidetype wheel + pinned numpy with hashes; Inno Setup 6.7.4 pinned and SHA-256 checked; writes the setup .exe and its .sha256; no admin rights, no paid tools, no model weights), fidetype.iss (per-user install, Start-menu entries for the typing page demo and a command prompt, optional user PATH entry, clean uninstall), test_windows_install.ps1 (silent install, --version, ui --help, headless typing page, demo, silent uninstall), .github/workflows/installer.yml (build + install test on windows-latest; artifact only, no release), docs/install-windows.md. No CI run for 3569228 was listed at the records pass. Done-when not met: no pretrained model in the installer; the collector is not named; the clean-VM install test result is not recorded yet. Earlier: User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now. **Update 2026-12-01 (R-61):** report received for `3569228`. All 11 review findings fixed (`c9656e8`: isolated Python, safe folder rules, PATH type kept, PR builds not uploaded; `c4d42f1`: REG_MULTI_SZ PATH test case; `239ca8f`: uv cache off); CI green in run 46703538720. Still `in_progress`: unsigned, no model weights, no collector entry. Follow-ups: gaps 376-388 (P14-89 ... P14-100, P2-56). Decisions D-14 (public installer download) and D-15 (free code signing, SignPath Foundation).
 - **Depends on:** P14-35; code-signing certificates may be needed (user-owned, as P2-07).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" Today a user installs Fidetype with `pip` or `uv`. No one-click installer exists for a person who is not a developer (an AAC user or a carer).
 - **Done when:** A Windows installer (first; macOS and Linux later) installs the collector, the typing UI and a pretrained model with no Python setup and adds a start-menu entry. An install test on a clean virtual machine passes. If code signing needs certificates, the page names that user step.
@@ -2933,7 +2988,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-78 Written 0.x deprecation rule
 - **Gap:** 359 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, `fc011d3`; recorded R-61). `docs/versioning.md` (rule D1: one minor release with a warning before a removal; marks per language; changelog entries), linked from RELEASING.md, CONTRIBUTING.md, the docs index and the three changelogs; helper `src/fidetype/utils/deprecation.py` + tests; maturity check `beta.deprecation` met for every component. Follow-ups: gaps 366-370 (P14-85 ... P14-88, P2-51); decision D-13 (remove `decode(path)` in 0.2.0).
 - **Priority:** high (blocks Beta for every component).
 - **Serves:** every user.
 - **Depends on:** CPU (writing); P9-04.
@@ -2942,7 +2997,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-79 Known-limits sections for the Python SDK, the collector and the benchmark
 - **Gap:** 360 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, `fc011d3`; recorded R-61). Known-limits sections in `docs/sdks.md`, `docs/collector.md`, `benchmark/README.md`; `beta.limits` met for the three components. Collector `beta.docs` stays unknown: gap 366 = P14-85.
 - **Priority:** medium.
 - **Serves:** every user.
 - **Depends on:** CPU (writing).
@@ -2993,6 +3048,222 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-68; CPU.
 - **Source:** `65fb6ab` (maturity levels): the states in `docs/maturity-levels.json` are kept by hand; the test checks agreement between the files, not the evidence.
 - **Done when:** a script derives each state from evidence (test files, CI jobs, docs sections) where possible and the test fails when a stated state disagrees; hand-kept states are marked.
+
+#### P14-85 Collector beta.docs state confirmed from the example-config test
+- **Gap:** 366 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-79.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** collector users.
+- **Depends on:** P14-68; CPU.
+- **Source:** `fc011d3` (known limits): the collector check `beta.docs` stays `unknown` in `docs/maturity-levels.json`, although `test_example_config_runs` exists.
+- **Done when:** the collector `beta.docs` state is `met` or `not met` with evidence that names the test, or the page says why it stays unknown.
+
+#### P14-86 Maturity test checks the evidence text
+- **Gap:** 367 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-79.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-68; P14-84; CPU.
+- **Source:** `fc011d3`: the maturity test checks only that the states agree between the files; it does not check that the evidence text (file, section) exists.
+- **Done when:** the test fails when an evidence string names a file or section heading that does not exist.
+
+#### P14-87 TypeScript and Rust SDK READMEs link the versioning rule
+- **Gap:** 368 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** TypeScript and Rust SDK users.
+- **Depends on:** CPU (writing).
+- **Source:** `fc011d3`: `docs/versioning.md` is linked from the three changelogs, RELEASING.md and CONTRIBUTING.md, but not from `sdk/typescript/README.md` or `sdk/rust/README.md`.
+- **Done when:** both SDK READMEs link `docs/versioning.md` in a short "Versions and deprecation" line.
+
+#### P14-88 Public API snapshot test
+- **Gap:** 369 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every user.
+- **Depends on:** P14-78 (done); CPU.
+- **Source:** `fc011d3`: rule D1 protects public names, but no test detects a public name that is removed or renamed without a deprecation.
+- **Done when:** a CI test compares the public API (Python `__all__` plus signatures; TS and Rust exports) with a committed snapshot; a change needs a snapshot update plus a changelog entry.
+
+#### P14-89 Installer PR-build upload skip seen in a real pull request
+- **Gap:** 376 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (CI).
+- **Depends on:** a pull request that touches the installer; CI.
+- **Source:** `c9656e8` (installer review fixes): PR builds no longer upload the installer artifact, but no real pull request has run the workflow yet.
+- **Done when:** one pull request run of `installer.yml` shows the build and test steps passing and the upload step skipped.
+
+#### P14-90 Installer: pin the uv-seeded pip
+- **Gap:** 377 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** CPU; CI.
+- **Source:** `c9656e8`: the build seeds pip through uv without a pinned pip version.
+- **Done when:** the pip version is pinned (with hash where possible) in `tools/installer/build_windows.ps1`, and the install test checks it.
+
+#### P14-91 Installer build checks the Inno Setup .issig signature
+- **Gap:** 379 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** CPU; CI.
+- **Source:** `c9656e8`: the build checks the SHA-256 of Inno Setup 6.7.4 but not its `.issig` signature.
+- **Done when:** the build verifies the Inno Setup download with its `.issig` signature (or the page says why the hash is enough).
+
+#### P14-92 Installer removes its PATH entry when the PATH task is unticked on reinstall
+- **Gap:** 380 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** CPU; Windows test.
+- **Source:** `c9656e8`: if a user reinstalls and unticks the PATH task, the old user PATH entry stays.
+- **Done when:** a reinstall without the PATH task removes the Fidetype entry; the install test covers this case.
+
+#### P14-93 Installer leaves no empty PATH value in the rare uninstall case
+- **Gap:** 381 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** CPU; Windows test.
+- **Source:** `c9656e8`: in one rare case (the Fidetype entry was the only user PATH entry) the uninstall leaves an empty PATH value.
+- **Done when:** the uninstall deletes the user PATH value when it becomes empty; test.
+
+#### P14-94 macOS and Linux installers
+- **Gap:** 382 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users on macOS and Linux.
+- **Depends on:** P14-37; CI runners for macOS and Linux.
+- **Source:** `3569228` (installer): only a Windows installer exists.
+- **Done when:** a macOS package and a Linux package (for example AppImage or .deb) install the typing page and demo with no Python setup; install tests in CI.
+
+#### P14-95 Installer includes the collector with a start entry
+- **Gap:** 383 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** installer users.
+- **Depends on:** P14-37; CPU.
+- **Source:** `3569228`: the installer has Start-menu entries for the typing page demo and a command prompt, but no collector entry or collector UI (the P14-37 done-when names the collector).
+- **Done when:** the installer adds a collector entry (start with an example config) and the install test starts and stops it.
+
+#### P14-96 Installer launchers without the .cmd Ctrl+C prompt
+- **Gap:** 384 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** CPU; Windows test.
+- **Source:** `3569228`: the Start-menu entries are `.cmd` launchers; Ctrl+C shows "Terminate batch job (Y/N)?".
+- **Done when:** the launchers start the program without a batch prompt (for example a small .exe shim or `pythonw`), and close cleanly.
+
+#### P14-97 Installer optional extras
+- **Gap:** 385 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** P14-37; licence check per extra.
+- **Source:** `3569228`: the installer ships the base wheel plus numpy only; no optional extras (for example LSL / BrainFlow devices, signal processing).
+- **Done when:** the installer offers the extras that a non-developer needs as ticked components, with pinned hashes, and the install test covers one.
+
+#### P14-98 Installer auto-update or update check
+- **Gap:** 386 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** installer users.
+- **Depends on:** P14-37; a public download (decision D-14).
+- **Source:** `3569228`: there is no update path except a manual reinstall.
+- **Done when:** the installed app tells the user when a newer signed release exists, or the docs name the manual update step; no silent download.
+
+#### P14-99 Installer for Windows on arm64
+- **Gap:** 387 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users on arm64 PCs.
+- **Depends on:** P14-37; arm64 runner.
+- **Source:** `3569228`: the installer is x64 only.
+- **Done when:** an arm64 build installs and passes the install test on an arm64 runner, or the docs state that x64 emulation is the supported path.
+
+#### P14-100 Byte-reproducible installer build
+- **Gap:** 388 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (supply chain).
+- **Depends on:** P14-37; CPU.
+- **Source:** `3569228`: two builds of the same commit give different setup .exe files.
+- **Done when:** two builds of one commit give the same SHA-256, or the remaining differences are listed and explained.
+
+#### P14-101 AAC bridge tested by hand in a real Asterics Grid browser, with a screenshot
+- **Gap:** 389 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** high (P14-09 done-when).
+- **Serves:** AAC users and app makers.
+- **Depends on:** P14-09; a person at the PC (user or agent with a browser).
+- **Source:** `04f3a0f` (AAC bridge): the demo checks the bridge with a fake AAC app; nobody has opened a real Asterics Grid with the live element yet.
+- **Done when:** a real Asterics Grid page shows committed text from the one-command replay demo; a screenshot is in `docs/aac-bridge.md`.
+
+#### P14-102 AAC bridge: Asterics live element shows more than the newest text
+- **Gap:** 390 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** AAC users.
+- **Depends on:** P14-09; CPU.
+- **Source:** `04f3a0f`: the polling live element reads `/text` and shows only the newest committed text, not the history.
+- **Done when:** the user can see recent committed segments (for example a joined history in `/text` with a length limit, or a second element); test.
+
+#### P14-103 AAC bridge: OS keyboard backend for Cboard, OptiKey and Dasher
+- **Gap:** 391 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** AAC users of other apps.
+- **Depends on:** P14-09; a safe OS input method; CPU.
+- **Source:** `04f3a0f`: the survey found Cboard, OptiKey, Dasher and CoughDrop not usable with an HTTP bridge; an OS keyboard backend (typed keys) would reach them.
+- **Done when:** an opt-in backend types committed text into the focused window, with the same final-COMMIT-only rule and safety tests; it is off by default.
+
+#### P14-104 AAC bridge: correction feedback from the AAC app
+- **Gap:** 392 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** AAC users (self-teaching).
+- **Depends on:** P14-09; P5 trust feedback path.
+- **Source:** `04f3a0f`: the bridge is read-only; a correction or deletion in the AAC app never reaches the trust layer.
+- **Done when:** a documented feedback path sends edits from the AAC app back as labels (or the page says why it stays read-only); tests.
+
+#### P14-105 AAC bridge: authentication and TLS with --allow-remote
+- **Gap:** 393 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** AAC users with a second device.
+- **Depends on:** P14-09; CPU.
+- **Source:** `04f3a0f`: with `--allow-remote` the server has no authentication and no TLS (Host and Origin checks only).
+- **Done when:** remote mode needs a token (and TLS or a documented TLS proxy); tests for refusal without the token.
+
+#### P14-106 AAC bridge in the maturity levels
+- **Gap:** 394 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-68; CPU.
+- **Source:** `04f3a0f`: the AAC bridge is not a component in `docs/maturity-levels.json`.
+- **Done when:** the bridge has a component entry with its states and evidence; the maturity test passes.
+
+#### P14-107 AAC bridge as a fidetype subcommand
+- **Gap:** 395 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** AAC app makers.
+- **Depends on:** P14-09; CPU.
+- **Source:** `04f3a0f`: the bridge starts with `python -m fidetype.aac_bridge`; there is no `fidetype aac-bridge` subcommand.
+- **Done when:** `fidetype aac-bridge --help` works and the docs use it.
+
+#### P14-108 Upstream contribution of the bridge to Asterics Grid
+- **Gap:** 396 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
+- **Status:** `externally_blocked`.
+- **Priority:** low.
+- **Serves:** AAC app makers.
+- **Depends on:** P14-101; the Asterics Grid maintainers (external).
+- **Source:** `04f3a0f`: an upstream example or docs entry in Asterics Grid (AGPL) needs its maintainers.
+- **Done when:** the Asterics Grid maintainers accept an example or docs link, or decline it (recorded).
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
@@ -3715,6 +3986,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** E2 `run.log` (2026-11-29) and a diagnosis agent. In every E2 replay run so far, 0 of all items were committed (all items were offered), so 0 wrong commits. Causes: (1) the start guard `TrustGuard` (`commit_p` 0.3; `policy.py` about line 210) almost never commits; (2) `e2.py` about line 654 sets score = -inf unless the action is commit; (3) `lambda_session` = 0.0 is degenerate (0.95^45 = 0.099 <= 0.1); (4) `lambda_aci` decays to 0 after about 120 items. So the H-bound and the outcomes P2a, P2b, P2b_q and P3 are vacuous, and the shadow controller cannot commit either. Still valid: the learning outcomes P1 / P4, the gate, P5 and OR minus F. The E2 plan foresaw this risk ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md), "Where it may honestly fail": few commits, so the bound is close to vacuous). Earlier, P14-03 got 2 / 701 commits.
 - **Decision (user did not object, 2026-11-29):** E2 runs unchanged. A separate follow-up experiment uses a guard that does commit. Options: prefix commits, a learned commit score, a stronger decoder.
 - **Done when:** a pre-registered follow-up run has at least 300 commits per arm (so the safety bound is non-vacuous), and its result is recorded.
+
+#### P15-82 E2 analysis command verified before E2 ends
+- **Gap:** 371 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** high (first step after E2).
+- **Serves:** the E2 result.
+- **Depends on:** P15-49 (runs); CPU, read-only on the E2 output.
+- **Source:** `0294071` report: the post-E2 RUNBOOK (`C:\Users\zhang\fidetype-post-e2\RUNBOOK.md`, 18 steps) names an E2 analysis command that nobody has run yet.
+- **Done when:** the analysis command runs on a copy of the partial E2 output (or a fixture) without error, and the RUNBOOK names the verified command.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
