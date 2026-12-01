@@ -3,7 +3,7 @@ title: North star — a BCI that teaches itself and never puts words in your mou
 type: question
 tags: [planning, north-star, frontier, self-improving, online-learning, conformal, risk-control, hallucination, llm, cross-modality, emg, implant, roadmap]
 sources: [adaptive-conformal-inference, conformal-risk-control, brain-to-text-25-copytask, brain2qwerty-v2, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, levin-cross-brain-transfer, falcon-benchmark, chen-falcon-h2-fewshot, possm, ndt3, mona-lisa, gaddy-digital-voicing, probabilistic-co-control, ocp-corrupted-feedback, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # North star (2026-11-15)
@@ -223,6 +223,7 @@ The success criteria below are **proposed**. Each experiment freezes them in its
 | Benchmark (P6, P13) | Gets the F2 hallucination tracks and the F3 "new modality, minutes of data" track |
 
 ## Related pages
+- [Autonomous work cycle](autonomous-cycle.md) (how the work toward this north star runs, 2026-11-30) and its [decision queue](decision-queue.md)
 - [Roadmap: P15 Frontier](roadmap-standard.md#p15-frontier-added-2026-11-15-leads)
 - [Direction decision](direction-decision.md#north-star-decision-2026-11-15-frontier-route)
 - [Overview](../overview.md)

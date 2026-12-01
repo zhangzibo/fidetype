@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -111,7 +111,7 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 | P1-03 versioning, SDK matrix, FEP lifecycle and index | done (RC1 section 11, spec/README) | Outside review |
 | P1-04 semconv YAML | done (registry v0 2026-11-15; modality keys 2026-11-16) | [`spec/semconv/`](../../spec/semconv/registry.md): 32 `meta` keys (24 of RC4 3.4 + 8 modality keys of [FEP-0009](../../spec/feps/0009-modality-semantic-conventions.md): `emg.*`, `meg.*`, `implant.*`, rule MET-11) + 19 recommended `trust_decision` keys, generated page, CI check `semconv` (spec tables, proto, schema, 3 SDK validators, vectors). Open: `eeg.*` and `fnirs.*` keys wait for a real producer (SC-9) |
 | P1-05 bindings | in progress | Files, LSL, WebSocket in RC1; in-process API and gRPC not written |
-| P1-06 generated docs + CI agreement check + tag RC | in progress (started 2026-11-30) | RC1 is not tagged (draft) |
+| P1-06 generated docs + CI agreement check + tag RC | done for code (2026-11-30, inside `a375ed0`): `tools/spec/specdocs.py`, `spec/reference/` (25 messages, 19 enums, 54 semconv keys), CI step, 28 tests, [RC tag checklist](../../spec/release-1.0-rc-checklist.md) | The RC tag waits for the user's yes ([decision queue](decision-queue.md)); follow-ups P1-18 … P1-21 (gaps 318-321) |
 | P1-07 1.0 Stable | externally blocked | Two outside decoder groups |
 
 ### Deliverables
@@ -199,6 +199,51 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P1-04 (FEP-0009, RC4 amendment 1), P7-01 (`rule-map.json`, test `test_every_defined_rule_has_a_traceability_row`).
 - **Source:** P7-01 (2026-11-17): `nts-conform` maps checks to rule ids from RC4 Appendix C.1. Of the 267 rule ids that the RC4 text defines, only MET-11 (amendment 1) has no C.1 row. The spec text says that the validators check the types of the modality keys but not the modality match ("a producer SHOULD NOT write the keys of another modality").
 - **Done when:** The next spec draft (or an editorial amendment of RC4) adds a C.1 row for MET-11 (checks, vectors, status). The Python, TypeScript and Rust validators have an advisory check (a warning, never a level block) for a modality key that does not match `device.modality`, with accept-with-warning vectors in all three SDKs (parity passes). `KNOWN_UNTRACED` in `tests/test_nts_conform.py` is empty and `spec/conformance/kit/rule-map.json` is rebuilt (`nts-conform rules --write`).
+
+#### P1-17 Register the trust decision keys complete, n_words_committed and n_words_top1
+- **Gap:** 308 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66, P1-04.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** SDK and app builders.
+- **Depends on:** A FEP or a spec amendment; CPU.
+- **Source:** `4e38df7`: `complete`, `n_words_committed` and `n_words_top1` appear in live, Collector and JSON outputs, but they are not registered `trust_decision` keys.
+- **Done when:** a FEP or amendment registers the keys; the semconv registry, proto / schema and generated reference pages list them; the spec-docs `--check` passes.
+
+#### P1-18 Define the meaning of Control.id
+- **Gap:** 318 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** SDK and device builders.
+- **Depends on:** CPU; a spec amendment.
+- **Source:** P1-06 spec docs (in `a375ed0`): `Control.id` has no defined meaning.
+- **Done when:** the spec defines `Control.id` (scope, uniqueness, who sets it); the proto comment and the generated page agree; a conformance case covers it.
+
+#### P1-19 Spec docs check: field tables per message
+- **Gap:** 319 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** spec maintainers.
+- **Depends on:** CPU.
+- **Source:** P1-06 (in `a375ed0`): the field-name presence check in `tools/spec/specdocs.py --check` is weak.
+- **Done when:** the check compares a field table per message (name, type, required) between prose and proto; a test with a planted mismatch fails as expected.
+
+#### P1-20 Typed field tables for the prose-only RC4 sections
+- **Gap:** 320 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** spec maintainers, implementers.
+- **Depends on:** P1-19; CPU; editorial change or RC5 (see the RC checklist).
+- **Source:** P1-06 (in `a375ed0`): some RC4 sections define fields in prose only, so their types are not checked.
+- **Done when:** each such section has a field table (name, type, required) and the check covers it; the list of changed sections is recorded.
+
+#### P1-21 Decide whether the proto files become normative before 1.0 Stable
+- **Gap:** 321 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06, P1-02.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** implementers.
+- **Depends on:** A decision before P1-07 (1.0 Stable); not needed for an RC tag ([RC checklist](../../spec/release-1.0-rc-checklist.md)).
+- **Source:** P1-06 (in `a375ed0`): the proto files are still "informative draft / RC3".
+- **Done when:** the decision is recorded (FEP or spec note); `spec/proto/README.md` shows the new status; conformance agrees.
 
 ## P2. Reference SDKs
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
@@ -439,6 +484,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** the user (system settings, BIOS, installed software); no change while E2 runs.
 - **Source:** PC crash 2026-11-29 21:46: bugcheck 0x139 (KERNEL_SECURITY_CHECK_FAILURE, P1=2); the dump creation failed; no WHEA errors. Earlier crash 2026-11-08 (0x1000007E). Suspects: the AMD driver under 24/7 load, ASUS Armoury Crate, Riot Vanguard, RAM EXPO. The cause cannot be proved without a dump. E2 lost about 20 h of idle time (it resumed from its checkpoint).
 - **Done when:** crash dumps are known to work (page file and dump settings checked) and the next crash, if any, gives a dump that names the driver; or the suspects are tested one by one with the user and the result is recorded.
+
+#### P2-33 Trust-core parity vectors confirmed on Linux CI
+- **Gap:** 300 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every SDK user.
+- **Depends on:** CI (the `rust-parity` job runs on `ubuntu-latest`); CPU.
+- **Source:** `a375ed0`: the 368 golden vectors were generated on Windows only. The new CI step (Python `--check` + `cargo test --test trust_core`) runs on Linux; its first run (tests run 46593754405) was still in progress when this gap was registered.
+- **Done when:** the `rust-parity` job passes on main with the trust-core step (run id recorded), so the vectors regenerate identically on Linux and the Rust parity holds there; any platform difference is fixed or documented.
+
+#### P2-34 Resource guards in the GPU queue for automatic GPU runs
+- **Gap:** 306 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P8-08, R-59.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** another agent started the guard code (uncommitted; draft values: output disk 150 / 75 GB, system disk 100 / 50 GB, RAM max(8 GB, 25 %) / max(4 GB, 12.5 %), keep last 3 + best / selected).
+- **Priority:** high.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** CPU; check the E2 freeze list before any edit of `tools/gpu_queue/` while E2 runs. Blocks the first automatic GPU run (user condition 2026-11-30).
+- **Source:** User decision 2026-11-30: non-safety, pre-registered GPU runs that pass the critique may start without asking, "without taking up too much space where it causes my pc to die". The guards are not written yet ([cycle rules](autonomous-cycle.md#resource-guards-for-automatic-gpu-runs)).
+- **Done when:** `tools/gpu_queue` refuses to start below 150 GB free on C: or the target disk, or below 8 GB available RAM, or while another GPU job runs; at each checkpoint it stops cleanly below 75 GB free or 4 GB available RAM; it keeps only the last 3 checkpoints plus the selected one; it rotates logs (100 MB, 5 files); one GPU job at Normal priority; after a crash or a lost run it restarts at most once, then stops and writes a report; CPU tests with fakes cover each guard; the README documents the values.
+
+#### P2-35 Full or prefix field in HandledDecision of the TypeScript and Rust SDKs
+- **Gap:** 309 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app builders.
+- **Depends on:** P1-17 (key names); CPU.
+- **Source:** `4e38df7`: Python marks each commit as full or prefix; `HandledDecision` in the TypeScript and Rust SDKs has no such field.
+- **Done when:** TypeScript and Rust `HandledDecision` expose the full / prefix mark from the decision event; tests and docs; the same result as Python on shared vectors.
+
+#### P2-36 Process: each parallel agent commits through a private git index
+- **Gap:** 322 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of R-59.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** the project (clean history).
+- **Depends on:** CPU.
+- **Source:** Commit `a375ed0` (trust core) also contains the P1-06 spec work, because two agents staged files in the shared git index. The rule is now in the [cycle rules](autonomous-cycle.md#rules-for-parallel-agents).
+- **Done when:** a helper (or documented commands) commits with a private `GIT_INDEX_FILE`; every agent brief uses it; one run with two parallel committing agents shows clean, separate commits.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -711,6 +792,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** `ad84603` (P4-05 and M6-02 done for code; user decision 2026-11-29: devices through LSL / BrainFlow, no vendor SDKs): `fidetype.devices` has 37 device profiles and its own CLI (`python -m fidetype.devices`), but the adapter registry and the main CLI do not list it yet. The patch waits until E2 ends.
 - **Done when:** `fidetype.adapters.registry` lists the device profiles with their support level; the main `fidetype` CLI reaches the devices commands; the adapters and device-support pages show them; the tests pass.
 
+#### P4-28 Built-in signal processing per sensor type
+- **Gap:** 303 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P4-05, M6-02, P14-01.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** small teams, research labs, device makers.
+- **Depends on:** P4-05 (done for code); P4-27 (registry); CPU; public data per sensor type.
+- **Source:** Gap review 2026-11-30 ("Fidetype today vs the north star"): users still need their own pipeline. Processing exists only per dataset (`src/fidetype/data/preprocess.py`, the pretrained readers); there is no general step per sensor type.
+- **Done when:** a documented processing step per sensor type (at least EEG and sEMG first, then MEG and implant features): filtering (band-pass, notch), normalisation and artifact handling, with defaults; reachable from the device adapters and the live path; the step is recorded in the stream metadata; tests on public data; each pretrained decoder states the step it expects.
+
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
 
@@ -737,12 +827,12 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
    Full table with dates, scopes, duties and confidence marks: [neural-data law table](neural-data-law.md) (**not legal advice**). The legal review stays P5-06 (externally blocked).
 
-6. **On-device operation:** a quantised trust core in the C/Rust SDK; runs on a phone or a Raspberry-Pi-class board; no network needed.
+6. **On-device operation:** a quantised trust core in the C/Rust SDK; runs on a phone or a Raspberry-Pi-class board; no network needed. **Done for code 2026-11-30 (P5-05, `a375ed0`):** Rust `no_std` core `sdk/rust/src/trust_core.rs`, bundle format `fidetype.trust-core/0.1`, exporter `fidetype.trust.core_export`; 368 golden vectors, decisions 368 / 368 equal, numbers within 1e-12; quantised agreement 99.73 % (8 fraction bits); p50 4.2 µs, p99 25 µs per decision on a desktop CPU ([docs](../../docs/on-device-trust.md)). Embedded hardware untested. Follow-ups: P5-49 … P5-54, P2-33 (gaps 296-302).
 
 ### Exit criteria
 - On B2T '25 and two other replay sets, the wrong-commit rate stays below the set limit at the stated confidence level.
 - The ledger reproduces the full lineage of one committed word. **Met 2026-11-17 (P5-03)** on a B2T '25 subset replay ([report](../../experiments/2026-11-17-p5-03-lineage/results/lineage-report.md)).
-- The trust core runs on-device with less than 20 ms per decision (our target).
+- The trust core runs on-device with less than 20 ms per decision (our target). **Met on a desktop CPU 2026-11-30** (P5-05: p50 4.2 µs, p99 25 µs); not yet measured on an embedded target (P5-49).
 - A legal review of the law table: **externally blocked** (needs a lawyer; user-owned).
 
 **Effort:** 30–50 agent-days. **Depends on:** v0.1 trust core, P3 processors, P11 (better decoders make usefulness testable).
@@ -1062,6 +1152,60 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** Literature check 2026-11-28: Liu et al. 2026, "Certified Against Which Oracle?" (arXiv 2609.25938, text-to-SQL, not BCI). Changing the correctness oracle raised the held-out risk by 2.73-10.23 points over what the certificate's own labels reported; with blinded expert labels a certificate at nominal 0.10 carried 20.0 and 17.2 points of risk. Our bound is only as good as its accept / reject labels (same message as the silent-error gap and OCP with corrupted feedback). User approved 2026-11-28 (priority high).
 - **Done when:** the bound reports can compute the wrong-commit bound under two label sources (for example user feedback and prompted ground truth); at least one replay reports both and their difference; each card states its label source.
 
+#### P5-49 On-device trust core: f32 or fixed-point compute path and a speed test on an embedded target
+- **Gap:** 296 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** BCI companies, device makers.
+- **Depends on:** P5-05 (done for code, `a375ed0`); CPU; an embedded board (Cortex-M4F / M7 class) or a Raspberry-Pi-class board for the timing. Buying a board is a spending decision for the user.
+- **Source:** `a375ed0`, [docs/on-device-trust.md](../../docs/on-device-trust.md) "Limits": speed on a real embedded target is not measured. CI only builds the core for `thumbv7em-none-eabihf`. The core computes in `f64`, but a Cortex-M4F has an FPU for `f32` only, so `f64` runs in software there.
+- **Done when:** the core has an `f32` or fixed-point compute path; parity vectors give equal decisions and numbers within a stated tolerance; the p50 / p99 decision time is measured on at least one embedded target (Cortex-M4F class or a Raspberry-Pi-class board) and stays below 20 ms; the docs give the numbers.
+
+#### P5-50 On-device trust core: integer arithmetic in the quantised path
+- **Gap:** 297 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** device makers.
+- **Depends on:** P5-05 (done for code); P5-49 (shares the compute-path work); CPU.
+- **Source:** `a375ed0`: the quantised path quantises only the input (`i32` scores with 8 fraction bits, `u8` confidences). The arithmetic is still `f64`. Agreement 99.73 % on the 368 vectors, 99.86 % on 16,000 random lists.
+- **Done when:** the quantised path computes in fixed point (no `f64` in the decision path); its agreement with the float path is measured on the golden vectors and random lists and stated in the docs.
+
+#### P5-51 On-device CTC decoding and parity vectors for logits guards
+- **Gap:** 298 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** BCI companies, device makers.
+- **Depends on:** P5-05 (done for code); CPU.
+- **Source:** `a375ed0`, docs "Limits": the core takes n-best lists only and does not decode frames. A guard calibrated on logits can be exported, but the device decoder must give the same n-best list as the guard's decoder (frame temperature applied first, bundle key `decoder`). No parity vectors cover logits guards.
+- **Done when:** an on-device decoder (in the core or a companion module) reproduces the guard's decoder from frames; parity vectors for logits guards give equal decisions; the docs say which decoders are supported.
+
+#### P5-52 Trust core: guard features the core does not support yet
+- **Gap:** 299 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** device makers.
+- **Depends on:** P5-05 (done for code); P5-51 for the features that read frames; CPU.
+- **Source:** `a375ed0`: the exporter refuses guards with the commit grounding gate, an external (frozen) prefix score, `offer_words`, or LM / frame offer gates. The core also has no streaming prefix score and no multi-attempt "ask again" (one attempt per utterance).
+- **Done when:** each feature is either in the core with parity vectors, or documented as out of scope with a reason; the exporter's refuse list matches the docs.
+
+#### P5-53 Trust-core parity vectors from calibrated guards of real decoders
+- **Gap:** 301 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** BCI companies, research labs.
+- **Depends on:** P5-05 (done for code); a shipped guard (for example the T15 or `willett-hw` guards); CPU.
+- **Source:** `a375ed0`: the vectors use toy guards over synthetic inputs. The learned-score guards were built by hand, because `calibrate()` with a learned score fails the null control on toy data.
+- **Done when:** the vectors include at least one guard that `calibrate()` fitted on a real decoder's held-out data, including one with a learned commit score; Rust parity holds on them.
+
+#### P5-54 Unicode length parity between Python and Rust in the trust core
+- **Gap:** 302 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** non-English users.
+- **Depends on:** P5-05 (done for code); CPU.
+- **Source:** `a375ed0`: Python `len()` and Rust code-point counting agree on the test texts only.
+- **Done when:** a test covers combining marks, emoji and ZWJ sequences, characters outside the BMP and CJK text; Python and Rust give the same lengths (or a documented rule); the vectors include such texts.
+
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
 
@@ -1279,6 +1423,15 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Depends on:** P8-09 (done, `25a1bf7`); CPU, text only. Low priority.
 - **Source:** P8-09 fix (`25a1bf7`, 2026-11-28): about 100 internal ids per page were removed from the public leaderboard and track pages. Some cleaned labels now read generic (for example "(arm SL)"). Better names need wording at the score-card level, not in the generator only.
 - **Done when:** each leaderboard and track-page label names the system in plain words (for example the guard type and the decoder), from a display-name field on the score cards or in the generator; the wording check still finds 0 internal ids; no number changes.
+
+#### P8-11 docs/sdks.md lists fidetype.commits and fidetype.typing_ui
+- **Gap:** 316 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P14-66.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** SDK users.
+- **Depends on:** CPU.
+- **Source:** `4e38df7`: `docs/sdks.md` does not list the new modules.
+- **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -2095,7 +2248,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-35 End-user typing UI
 - **Gap:** 111 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P14-06, P14-09, P8-05.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** another agent started the UI (with P14-66); no commit yet.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** code v1 committed (`4e38df7`): `fidetype ui`, a local stdlib-only typing page on loopback ([docs/typing-ui.md](../../docs/typing-ui.md)); 16 tests. The done criterion is not met yet: user actions are not fed back (P14-71), no automated WCAG check result. Follow-ups: P14-70 … P14-77, P8-11, P2-35, P1-17 (gaps 307-317). **Update 2026-11-30 (R-52):** another agent started the UI (with P14-66); no commit yet.
 - **Depends on:** P14-06 (done: demo page); P3 WebSocket exporter; P14-03 (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" `demo/index.html` and `fidetype demo` show a recorded stream to a viewer. No app lets a user type with Fidetype. P14-09 connects an existing AAC app and P8-05 is the project site. Neither is our own typing UI.
 - **Done when:** A local app (browser or desktop) receives decisions from the collector WebSocket exporter. It shows committed text, OFFER choices and confidence. The user accepts or rejects an offer and corrects committed text; each action goes back as feedback (for the P15 update loops). Accessibility: switch input, eye-gaze dwell selection, large targets, keyboard-only use, screen-reader labels (WCAG 2.2 AA, checked with an automated tool). A replay test runs in CI; a headless Edge screenshot shows the UI.
@@ -2348,7 +2501,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-66 Show prefix commits as partial
 - **Gap:** 246 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** another agent started it with the typing UI (P14-35); no commit yet.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** code committed (`4e38df7`): module `fidetype.commits` and the key `complete` on every COMMIT in live, Collector and JSON outputs. Not met yet: the drop-in `TrustResult` change is a post-E2 patch (P14-70); the TypeScript / Rust SDKs have no field (P2-35); the keys are not registered in NTS (P1-17). **Update 2026-11-30 (R-52):** another agent started it with the typing UI (P14-35); no commit yet.
 - **Serves:** app builders, end users.
 - **Depends on:** P15-56 (done, `ce15bfa`); CPU.
 - **Source:** P15-56 results (`ce15bfa`), post hoc: `A0_ngram` commits more on truncated inputs (152, 192) than on real inputs (104), mostly short proper prefixes. The rule allows prefixes, but a user who reads a prefix as a full sentence gets wrong text.
@@ -2361,6 +2514,96 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-02 (decisions D10-D12 recorded); CPU, text only.
 - **Source:** User decision (2026-11-27): the pretrained-weights release comes later. Order: a licence audit first, then a better `willett-hw` decoder (gap 240 = P14-65), then the user's explicit yes to the upload.
 - **Done when:** for each model planned for release (`t15-m4-13`, `t12-v2`, `willett-hw`, `kt-semg-lda`), a written audit lists the licences of the training data, code and language models and confirms the planned weight licence (D11) or names a block; the [publishing checklist](../../docs/publishing-checklist.md) section J links it.
+
+#### P14-68 Written Beta and production-ready levels for the toolkit
+- **Gap:** 304 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-01, P10.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** every user, BCI companies.
+- **Depends on:** CPU (writing); the current tracker state.
+- **Source:** Gap review 2026-11-30: there is no measurable definition of "Beta" and "production-ready" for the toolkit.
+- **Done when:** one page defines the levels (for example Alpha, Beta, production-ready) as a checklist of measurable checks (for example CI green on three OSs, clean-VM install test, API stability rule, docs coverage, security review, hosted weights, a typing UI usable with a screen reader, on-device time, a known-issues list); each check maps to tracker items; the page states the current level. A plain public version carries no internal codes.
+
+#### P14-69 First real user path
+- **Gap:** 305 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of M6-04, P14-36, P17-02.
+- **Status:** `externally_blocked`. Tracked, never late.
+- **Priority:** high.
+- **Serves:** end users, AAC users.
+- **Depends on:** Ethics approval (P17-04), volunteers (P17-05), a device (P4-06), P14-35, P14-37. `externally_blocked`; never late.
+- **Source:** Gap review 2026-11-30: no person outside the project has used Fidetype. Existing items cover parts (M6-04 real-user eWPM, P14-36 usability study, P17-02 home use), but no item names the path to the first user.
+- **Done when:** one consenting person outside the project types with Fidetype in a pre-registered session (device, decoder, guard, typing page), and the outcome (eWPM, wrong commits, feedback) is recorded.
+
+#### P14-70 Apply the post-E2 patch for prefix commits in the drop-in guard
+- **Gap:** 307 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app builders.
+- **Depends on:** E2 (P15-49) ends (the patch changes frozen trust modules); CPU.
+- **Source:** `4e38df7`: the in-module change (drop-in `TrustResult.is_prefix` / `extent`, top-level exports) is a patch file in the session scratchpad (`typing-ui/post-e2.patch`, with `APPLY-AFTER-E2.txt`). A scratchpad can be cleared by a reboot, so the patch should move to a durable place first.
+- **Done when:** the patch is applied after E2 ends; `TrustResult` has `is_prefix` and `extent`; the top-level package exports them; the tests pass.
+
+#### P14-71 Typing page: send accepts and corrections back to the guard as feedback
+- **Gap:** 310 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P15-02.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** end users; the F1 self-learning loop.
+- **Depends on:** P14-35; the feedback API (`PersonalTrust.feedback`, the guarded update loop); P5-25; E2 ends if trust modules change.
+- **Source:** `4e38df7`: the user can accept, correct, delete or undo, but these actions are not fed back to the guard. This is the input of F1 (safe self-improving BCI, [north star](north-star.md#f1-safe-self-improving-bci-e2)).
+- **Done when:** each accept, reject and correction is written as a feedback record linked to its decision; a replay test shows that the personal trust / update loop uses it; the docs say so.
+
+#### P14-72 Typing page live mode: preview of guesses while a segment is open
+- **Gap:** 311 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users.
+- **Depends on:** P14-35; CPU.
+- **Source:** `4e38df7`: `--live` shows guesses only after a segment ends.
+- **Done when:** `--live` shows the running best guess (marked as not typed) while a segment is open; no commit is implied; screen-reader announcements are rate-limited; a test covers it.
+
+#### P14-73 Typing page: tests with users, AAC users and a real screen reader
+- **Gap:** 312 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P14-36.
+- **Status:** `externally_blocked`. Tracked, never late.
+- **Priority:** high.
+- **Serves:** end users, AAC users.
+- **Depends on:** Volunteers and consent (P14-36, P17-04). `externally_blocked`; never late. A self-check with a free screen reader can come earlier.
+- **Source:** `4e38df7`: keyboard and screen-reader support is built (live regions, labels) but not tested with users, AAC users or a real screen reader.
+- **Done when:** sessions with at least one AAC user and checks with a real screen reader (for example NVDA) are run with consent; the findings are fixed or logged as gaps.
+
+#### P14-74 Typing page: more than one user and a login
+- **Gap:** 313 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users, carers.
+- **Depends on:** P14-35; P5-01 user profiles; CPU.
+- **Source:** `4e38df7`: single user, no login.
+- **Done when:** the page selects a user profile at start, binds it to a local login or the OS user, and a test shows that no data mixes between users.
+
+#### P14-75 Typing page: text-to-speech output and an on-screen keyboard
+- **Gap:** 314 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** AAC users.
+- **Depends on:** P14-35; CPU.
+- **Source:** `4e38df7`: no TTS and no on-screen keyboard.
+- **Done when:** committed text can be spoken offline; an on-screen keyboard for corrections works with switch and dwell input; tests and docs.
+
+#### P14-76 Typing page: bundled real-data demo source
+- **Gap:** 315 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** new users, reviewers.
+- **Depends on:** P14-35; a licence check of the data (CC0 or CC BY sets only); CPU.
+- **Source:** `4e38df7`: the demo source uses made-up decoder output (with a real prefix guard). No bundled source replays real data.
+- **Done when:** a small bundled decision log from a public CC0 / CC BY set replays in the page with its licence notice; a test covers it.
+
+#### P14-77 Product decision: labelled endings for the prefix remainder
+- **Gap:** 317 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users.
+- **Depends on:** A user decision (decision queue); user tests (P14-73) would inform it.
+- **Source:** `4e38df7`: a prefix commit types only the sure words; the rest is not offered as labelled choices. Whether to offer labelled endings is a product decision for later.
+- **Done when:** the user decides; if yes, a design and a test exist; if no, the reason is recorded.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.

@@ -1,0 +1,40 @@
+---
+title: Decision queue (key decisions for the user)
+type: question
+tags: [planning, process, decisions, internal]
+sources: []
+updated: 2026-11-30
+---
+
+> **Internal working notes for the AI-assisted workflow. Not user documentation.**
+
+# Decision queue
+
+The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. The work that does not depend on a decision continues. When the user answers, the records pass sets the status to `decided` (with the answer and date) and moves the row to [Decided](#decided).
+
+Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
+
+## Open
+| # | Date | Item | What is asked | Recommendation | Status |
+|---|---|---|---|---|---|
+| D-01 | 2026-11-30 | Release 0.2.0 (R-57) | Yes to publish 0.2.0 to PyPI, npm and crates.io. | Yes, after (1) the release notes are written and (2) CI is green on the release commit. CI was green at `e2dd193`; the runs for `a375ed0` and `4e38df7` were still in progress on 2026-11-30 23:00. | `waiting` (release notes) |
+| D-02 | 2026-11-30 | Weights release ([P14-02](roadmap-standard.md#p14-02-weight-release-decision-and-hosting)) | Final yes to upload the clean model weights (GitHub release assets). | Yes for the clean models, after P14-65 is finished and the `willett-hw` LM is rebuilt (licence option C). Research-only weights are never hosted. | `waiting` (P14-65) |
+| D-03 | 2026-11-30 | Private truth repo for benchmark scoring (P13-03; then [P13-22](roadmap-standard.md#p13-22-benchmark-score-path-with-real-secrets)) | May the cycle create a private repo and the secrets `FIDETYPE_TRUTH_TOKEN` / `FIDETYPE_TRUTH_REPO` on the user's account? | Yes, with a fine-grained token that can only read the truth repo, with a short expiry. Then run the scoring path once (P13-22). | `open` |
+| D-04 | 2026-11-30 | Commit-guard safety run `p15-cg` ([P15-81](roadmap-standard.md#p15-81-e2-safety-bound-vacuous-follow-up-with-a-guard-that-commits)) | Set `approved` to true in the GPU queue (now false). Safety-related, so the user decides. | Yes, after E2 ends and after D-07 is decided. | `waiting` (E2, D-07) |
+| D-05 | 2026-11-30 | Spec 1.0 RC tag (P1-06) | Yes to create the annotated tag `spec-v1.0-rc4` (or `rc5`). | Use the [RC tag checklist](../../spec/release-1.0-rc-checklist.md). Decide first if gap 318 (`Control.id` meaning) changes rule text; if yes, publish RC5 and tag that. | `open` |
+| D-06 | 2026-11-30 | Crash diagnostics (gap 295 = [P2-32](roadmap-standard.md#p2-32-pc-stability-crash-dumps-and-suspects)) | Optional: uninstall ASUS Armoury Crate; run a RAM test; set the crash-dump settings. | Set the dump settings now (they apply at the next restart). Do the RAM test and the Armoury Crate removal after E2 ends, because both need a restart. | `open` |
+| D-07 | 2026-11-30 | Training labels of the prompted check block (P15-81 amendment 1) | Which labels train the decoder on the prompted block: the drawn offer answer (as now) or the known prompted truth? | Proposed: keep the drawn offer answer for training (same as the E2 base) and use the prompted truth only for the safety check, so the check stays apart from training. Needs the critique step before the run. | `open` |
+| D-08 | 2026-11-30 | Labelled endings for prefix commits (gap 317 = [P14-77](roadmap-standard.md#p14-77-product-decision-labelled-endings-for-the-prefix-remainder)) | Should the typing page offer labelled endings for the part of a sentence that a prefix commit did not type? | Later. Decide after user tests of the typing page (P14-73). Low priority. | `open` (low, later) |
+| D-09 | 2026-11-28 | B1 raw data (56.8 GB on D:) | Keep or delete. | Keep for now: D: has 961 GB free. | `open` |
+| D-10 | 2026-11-28 | Gap 120 ([P15-33](roadmap-standard.md#p15-33-e1-low-data-recipe-that-reads-the-target-signal-before-more-source-arms)) | Close gap 120 on the P15-54 evidence (arm R reads the signal at 12 and 24, both pass), although its done-when is worded for the Willett E1a setup? | No new recommendation in this pass. | `open` |
+
+## Decided
+| # | Date asked | Item | Answer | Date decided |
+|---|---|---|---|---|
+| — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
+| — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
+
+## Related pages
+- [Autonomous work cycle](autonomous-cycle.md)
+- [Roadmap](roadmap-standard.md)
+- [Open gaps](open-gaps.md)
