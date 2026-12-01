@@ -1,6 +1,6 @@
 # GPU queue runner
 
-The runner starts the next approved GPU job when the job before it ends. It runs one job at a time. It never retries a job, never restarts a job and never commits a file. It uses the Python standard library only.
+The runner starts the next approved GPU job when the job before it ends. It runs one job at a time. It never commits a file. It restarts a job automatically only once, after a crash (see [Crash and restart policy](#crash-and-restart-policy)). Resource guards stop it from filling a disk or using up the RAM (see [Resource guards](#resource-guards)). It uses the Python standard library only.
 
 Why: on 2026-11-25 the GPU was idle for about 49 h, because no process started the next job.
 
@@ -11,6 +11,7 @@ Why: on 2026-11-25 the GPU was idle for about 49 h, because no process started t
 | Queue: the approved jobs, in order | `tools/gpu_queue/queue.json` (or `--queue`) | yes |
 | State: the status of each job | `~/bci-data/derived/gpu-queue/state.json` | no |
 | Action log: one JSON line per action | `~/bci-data/derived/gpu-queue/actions.log` | no |
+| Status file: one text line per guard event, for the orchestrator | `~/bci-data/derived/gpu-queue/status.log` | no |
 | Run folders: `job.json`, `sup.json`, `exit.json` | `~/bci-data/derived/gpu-queue/runs/` | no |
 
 Use `--state-dir` or the environment variable `FIDETYPE_GPU_QUEUE_STATE` to use a different state folder.
@@ -22,6 +23,7 @@ python tools/gpu_queue/gpu_queue.py validate             # check the queue file;
 python tools/gpu_queue/gpu_queue.py status [--json]      # show the state and the next action; change nothing
 python tools/gpu_queue/gpu_queue.py tick [--dry-run]     # act (run this about every 30 min)
 python tools/gpu_queue/gpu_queue.py requeue ID --note "why"   # a human clears a stop state
+python tools/gpu_queue/gpu_queue.py prune ID              # checkpoint pruning of job ID (dry run unless its config says no)
 ```
 
 `tick` does these steps:
@@ -43,7 +45,7 @@ python tools/gpu_queue/gpu_queue.py requeue ID --note "why"   # a human clears a
 | 3 | `paused` | Stop. |
 | 5 | `data_stop` | Stop. |
 | Another code, and the `fail_marker` file exists | `failed` | Stop. |
-| Another code, or no exit code (the process was killed) | `killed` | Stop. The runner never restarts it. |
+| Another code, or no exit code (the process was killed, or the PC restarted) | `killed` | One automatic restart, then stop (see below). |
 
 A stop state stops the full queue. Only `requeue` clears it. The next tick then starts the same job again (the job resumes from its checkpoint).
 
@@ -51,16 +53,116 @@ A stop state stops the full queue. Only `requeue` clears it. The next tick then 
 
 - The job has `"approved": true`. A job that is not approved never runs. It also blocks the jobs after it, because the order is important.
 - No other GPU job runs. The runner reads each `guard_pid_files` entry and each job `pid_file`. A live pid blocks the start.
+- The resource start checks pass (see [Resource guards](#resource-guards)).
 - The `gate_files` of each job before it are committed, have no local change, and are the same on `origin/main` (the local ref; the runner does not fetch).
 - The gate files of the job itself that exist on disk are committed too.
 
-The runner logs a wait or a stop once. It does not log it again on each tick, until the reason changes.
+The runner logs a wait or a stop once. It does not log it again on each tick, until the reason changes. A resource block counts as the same reason while the same checks fail, also when the numbers change.
+
+## Resource guards
+
+The guards stop an automatic job from filling a disk or using up the RAM. They are strict on purpose. Set them in the `"resources"` object of the queue file. A key that is not in the file takes its default. "GB" means 2^30 bytes, as Windows Explorer shows it.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `start_out_disk_floor_gb` | 150 | Start check: free space on the job's output disk. |
+| `start_system_disk_floor_gb` | 100 | Start check: free space on the system disk (pagefile, crash dumps). |
+| `start_ram_floor_gb`, `start_ram_floor_frac` | 8, 0.25 | Start check: available RAM >= the larger of 8 GB and 25 % of the total RAM. |
+| `watch_out_disk_floor_gb` | 75 | Watchdog: below this, request a pause. |
+| `watch_system_disk_floor_gb` | 50 | Watchdog: below this, request a pause. |
+| `watch_ram_floor_gb`, `watch_ram_floor_frac` | 4, 0.125 | Watchdog: available RAM below the larger of 4 GB and 12.5 % of the total. |
+| `watch_ram_consecutive` | 3 | Watchdog: RAM must be low on this many checks in a row. Short peaks are normal. |
+| `watch_interval_s` | 60 | Watchdog: seconds between checks. |
+| `system_drive` | `null` | The system disk. `null` = `%SystemDrive%\` on Windows, `/` elsewhere. |
+| `log_max_mb`, `log_backups` | 100, 5 | Log rotation at 100 MB, 5 old files kept (see below). |
+| `max_auto_restarts` | 1 | Automatic restarts of a `killed` job. |
+
+**Output disk.** The disk of the job's `output_dir`. If the job has no `output_dir`, the runner uses the folder of `pid_file`, then of `done_marker`, then of `fail_marker`, then of `log`. The runner follows junctions and links: if `~/bci-data` is a junction to another disk, the guards check that disk. A folder that does not exist yet is on the disk of its nearest existing parent.
+
+### Start checks
+
+Before a start, all of these must pass:
+
+1. No other GPU job runs (guard pid files and job pid files).
+2. Free space on the output disk >= `start_out_disk_floor_gb`.
+3. Free space on the system disk >= `start_system_disk_floor_gb`.
+4. Available RAM >= max(`start_ram_floor_gb`, `start_ram_floor_frac` x total RAM).
+
+The job then starts at Normal priority, whatever the priority of the `tick` process is.
+
+A reading that the runner cannot get counts as a failure. If a check fails, the job does not start. The runner writes a `wait` line to `actions.log` and a `BLOCKED` line to `status.log`. The next tick checks again.
+
+### Watchdog
+
+While a job runs, a thread in its supervisor process checks the disks and the RAM every `watch_interval_s` seconds. Each `tick` also does one check, in case the supervisor is gone. The latest reading is in `runs/<run>/watchdog.json`.
+
+Below a watch floor, the watchdog writes the job's pause file once. The job stops at its next checkpoint and exits with code 3 (`paused`). The watchdog records a `watchdog_pause` action and a `PAUSE_REQUEST` line. It never kills, signals or reprioritises a process.
+
+- The pause file is `pause_file` of the job. The default is `<output dir>/pause`, the file that the E2-pattern runners and `pause.py` use.
+- After the pause, make free space, remove the pause file, then run `requeue`. The launchers refuse to start while a pause file exists.
+
+### Status file
+
+`status.log` has one line per event: `<time> <LEVEL> <job>: <message>`. The orchestrator reads it.
+
+| Level | Event |
+|---|---|
+| `STARTED` | The runner started a job. |
+| `ENDED` | The job is done. |
+| `BLOCKED` | A start check failed (resources or another GPU job). |
+| `WAIT` | Another wait (not approved, gate file). |
+| `HALT` | A job is in a stop state. |
+| `PAUSE_REQUEST` | The watchdog wrote the pause file. |
+| `LOW` | A watch floor is reached, but the job has no pause file. A human must act. |
+| `RESTART` | Automatic restart of a killed job. |
+| `STOPPED` | The job ended in a stop state, or failed again after its restart. |
+| `PRUNE` | A prune pass deleted files, or a dry run lists files, or pruning is refused. |
+| `ERROR` | A guard could not do its work. |
+
+### Checkpoint pruning
+
+Pruning is off for every job. A job turns it on with a `"prune"` object:
+
+```json
+"prune": {
+  "enabled": true,
+  "dir": "checkpoints",
+  "pattern": "ckpt_*.pt",
+  "keep_last": 3,
+  "keep_patterns": ["*best*", "*selected*"],
+  "keep_list": "keep.json",
+  "dry_run": true,
+  "min_age_s": 600,
+  "interval_s": 900
+}
+```
+
+Rules:
+
+- The runner deletes only regular files directly in `dir` whose names match `pattern` (case matters). It never deletes folders or links. A pattern with no literal part (`*`, `*.*`) is refused.
+- `dir` is relative to the output folder. It must be the output folder or a folder in it.
+- It keeps the newest `keep_last` matching files (by modification time), files younger than `min_age_s`, files that match `keep_patterns` (case does not matter), and the files that the job names in `keep_list`. The keep list is a JSON list, a JSON object with a `"keep"` list, or one name per line. If the keep list exists and cannot be read, nothing is deleted.
+- `dry_run` is `true` by default: the runner only lists what it would delete. Set `"dry_run": false` only after a dry run shows the right files.
+- While the job runs, the watchdog runs a prune pass every `interval_s` seconds. `gpu_queue.py prune ID` runs one pass by hand.
+
+### Log rotation
+
+`actions.log` and `status.log` rotate when they reach `log_max_mb`: `x.log` becomes `x.log.1`, and so on, up to `log_backups` old files. The job log in `gpu-queue/logs/` rotates the same way, before each start (the supervisor holds it open while the job runs). If a rotation fails (for example another process holds the file open), the file stays as it is.
+
+## Crash and restart policy
+
+A job is `killed` when it ends without a clean exit code: no exit code (the PC restarted, or the supervisor and the job are gone), or a code that is not in the table and no `fail_marker` file.
+
+- The first time, the runner sets the job back to `pending` (`RESTART` line). The next tick starts it again after the start checks pass. The job resumes from its checkpoint.
+- If it is `killed` again, the queue stops (`STOPPED` line). A human must act, then run `requeue`. `requeue` and a clean end reset the count.
+- A job turns this off with `"auto_restart": false`. Exit codes 2 to 5, `failed`, `ended_without_done` and `launch_error` never restart.
 
 ## Queue entry
 
 ```json
 {
   "guard_pid_files": ["~/bci-data/derived/p15-54/run.pid"],
+  "resources": {"start_out_disk_floor_gb": 150, "start_system_disk_floor_gb": 100},
   "jobs": [
     {
       "id": "example-run",
@@ -73,6 +175,9 @@ The runner logs a wait or a stop once. It does not log it again on each tick, un
       "done_marker": "~/bci-data/derived/EXAMPLE/DONE",
       "fail_marker": "~/bci-data/derived/EXAMPLE/FAILED",
       "gate_files": ["experiments/EXAMPLE/results/selection.json"],
+      "output_dir": "~/bci-data/derived/EXAMPLE",
+      "pause_file": "~/bci-data/derived/EXAMPLE/pause",
+      "auto_restart": true,
       "note": "free text"
     }
   ]
@@ -84,6 +189,7 @@ The runner logs a wait or a stop once. It does not log it again on each tick, un
   - `foreground`: the command is the job. The supervisor waits for it.
   - `detached`: the command is a launcher that starts a detached run and prints `... pid N` (for example `launch.py` of P15-54). The supervisor opens a handle to pid N and waits on it. Thus it gets the real exit code of the run.
 - A relative `cwd` or `gate_files` path starts at the repo root. A relative marker path starts at `cwd`.
+- `output_dir`, `pause_file`, `auto_restart` and `prune` are optional (see [Resource guards](#resource-guards)).
 
 ## How a job starts
 
@@ -127,4 +233,4 @@ With one job in the file, `--job` is optional. Exit codes: 0 ok, 1 timeout or er
 
 ## Tests
 
-`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). The tests use the CPU only and take a few seconds.
+`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). `tests/test_gpu_guards.py` tests the resource guards, pruning, log rotation and the restart cap with fake disk and RAM readings. The tests use the CPU only and take a few seconds.

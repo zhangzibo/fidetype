@@ -1,6 +1,22 @@
 {
   "note": "Approved GPU jobs, in order. Only jobs with \"approved\": true run. See tools/gpu_queue/README.md.",
   "guard_pid_files": ["C:/Users/zhang/bci-data/derived/p15-49/run.pid"],
+  "resources": {
+    "start_out_disk_floor_gb": 150,
+    "start_system_disk_floor_gb": 100,
+    "start_ram_floor_gb": 8,
+    "start_ram_floor_frac": 0.25,
+    "watch_out_disk_floor_gb": 75,
+    "watch_system_disk_floor_gb": 50,
+    "watch_ram_floor_gb": 4,
+    "watch_ram_floor_frac": 0.125,
+    "watch_ram_consecutive": 3,
+    "watch_interval_s": 60,
+    "system_drive": null,
+    "log_max_mb": 100,
+    "log_backups": 5,
+    "max_auto_restarts": 1
+  },
   "jobs": [
     {
       "id": "p15-70-emg-seeds",

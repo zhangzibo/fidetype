@@ -58,10 +58,23 @@ def job(tmp, jid, code=0, sleep=0.0, approved=True, done=True, **kw):
     return j
 
 
-def make(tmp, jobs, repo=None, guard=()):
+class PlentyProbe:
+    """Fake disk / RAM readings with plenty of room, so that the resource guards never block these tests."""
+
+    def disk_free_gb(self, path):
+        return 1000.0
+
+    def ram_gb(self):
+        return 30.0, 32.0
+
+
+def make(tmp, jobs, repo=None, guard=(), resources=None):
     q = tmp / "queue.json"
-    q.write_text(json.dumps({"guard_pid_files": list(guard), "jobs": jobs}), encoding="utf-8")
-    return lambda: gq.Runner(q, tmp / "state", repo or tmp, PY, out=io.StringIO())
+    body = {"guard_pid_files": list(guard), "jobs": jobs}
+    if resources is not None:
+        body["resources"] = resources
+    q.write_text(json.dumps(body), encoding="utf-8")
+    return lambda: gq.Runner(q, tmp / "state", repo or tmp, PY, out=io.StringIO(), probe=PlentyProbe())
 
 
 def wait_end(r: "gq.Runner", timeout=20.0):
@@ -105,7 +118,8 @@ def test_exit0_done_then_next_starts(env):
 @pytest.mark.parametrize("code,expect", [(4, "waiting_at_gate"), (2, "refused"), (3, "paused"), (5, "data_stop"),
                                          (7, "killed")])
 def test_stop_codes_halt_the_queue_and_never_retry(env, code, expect):
-    new = make(env, [job(env, "a", code, done=False), job(env, "b", 0)])
+    # automatic restart of 'killed' off here (tests/test_gpu_guards.py covers the restart cap)
+    new = make(env, [job(env, "a", code, done=False), job(env, "b", 0)], resources={"max_auto_restarts": 0})
     r = new()
     r.tick()
     wait_end(r)
@@ -144,7 +158,9 @@ def test_exit0_without_done_marker_stops(env):
 
 
 def test_killed_job_is_marked_killed_and_not_restarted(env):
-    new = make(env, [job(env, "a", 0, sleep=30, done=False), job(env, "b", 0)])
+    # automatic restart off here (tests/test_gpu_guards.py covers the restart cap)
+    new = make(env, [job(env, "a", 0, sleep=30, done=False), job(env, "b", 0)],
+               resources={"max_auto_restarts": 0})
     r = new()
     r.tick()
     run = Path(r.state["current"]["run_dir"])
@@ -169,7 +185,7 @@ def test_killed_job_is_marked_killed_and_not_restarted(env):
 
 
 def test_supervisor_gone_without_exit_code_is_killed(env):
-    new = make(env, [job(env, "a", 0), job(env, "b", 0)])
+    new = make(env, [job(env, "a", 0), job(env, "b", 0)], resources={"max_auto_restarts": 0})
     r = new()
     run = env / "state" / "runs" / "a-x"
     run.mkdir(parents=True)

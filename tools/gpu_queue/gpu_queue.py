@@ -9,14 +9,22 @@ One-shot commands (a scheduler or the orchestrator runs ``tick`` about every 30 
   python tools/gpu_queue/gpu_queue.py requeue ID --note TEXT
                                                         a human clears a stop state of job ID (for example after
                                                         the gate file is committed); the next tick may start it
+  python tools/gpu_queue/gpu_queue.py prune ID          checkpoint pruning of job ID as its "prune" config says
+                                                        (dry run unless the config has "dry_run": false)
 
 Rules (see README.md):
   * Only jobs with ``"approved": true`` run, in queue order. A job that is not approved blocks the jobs after it.
   * Never more than one job at a time. Guard pid files (other GPU runs) must not point at a live process.
+  * Resource guards (``"resources"`` in the queue file): a job starts only with enough free space on its output
+    disk and on the system disk and enough available RAM. While it runs, a watchdog in the supervisor checks the
+    same values about every 60 s; below a second floor it writes the job's pause file (the job stops at its next
+    checkpoint). The watchdog never kills a process. Blocks and pause requests go to ``status.log``.
   * Exit code 0 (and the ``done_marker`` file, if the job names one) -> done; the next job may start.
   * Exit code 4 -> ``waiting_at_gate``; 2 -> ``refused``; 3 -> ``paused``; 5 -> ``data_stop``; another code ->
     ``failed`` (the ``fail_marker`` file exists) or ``killed``; the job ended with no exit code -> ``killed``.
-    All of these stop the queue. The runner never retries, never restarts and never commits anything.
+    All of these stop the queue, with one exception: a ``killed`` job (also after a machine restart) goes back to
+    ``pending`` at most ``max_auto_restarts`` times (default 1); the job resumes from its checkpoint. A second
+    failure stops the queue. The runner never commits anything.
   * A job starts only when the ``gate_files`` of every job before it are committed and on origin/main, and its own
     gate files that exist on disk are committed too.
 
@@ -26,7 +34,8 @@ detached launcher (``"mode": "detached"``, which prints ``... pid N``) the super
 waits on it, so the real exit code of the detached run is kept.
 
 State (local, never committed): ``--state-dir`` or env ``FIDETYPE_GPU_QUEUE_STATE`` or
-``~/bci-data/derived/gpu-queue``. Files: ``state.json``, ``actions.log`` (one JSON line per action), ``runs/``.
+``~/bci-data/derived/gpu-queue``. Files: ``state.json``, ``actions.log`` (one JSON line per action), ``status.log``
+(one text line per guard event, for the orchestrator), ``runs/``. Logs rotate by size.
 
 Live training viewer (tools/live_view): at each start the runner writes ``runs/<run>/viewer.json`` ONCE (job id,
 job log, supervisor pid and process start time, job folder = the folder of ``pid_file`` or ``done_marker``). The
@@ -36,11 +45,14 @@ viewer finds every queue job from these files and never reads ``state.json``. A 
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -54,7 +66,29 @@ EXIT_STATUS = {2: "refused", 3: "paused", 4: "waiting_at_gate", 5: "data_stop"}
 STOP_STATES = {"waiting_at_gate", "refused", "paused", "data_stop", "failed", "killed", "ended_without_done",
                "launch_error"}
 JOB_KEYS = {"id", "approved", "command", "cwd", "log", "mode", "done_marker", "fail_marker", "pid_file",
-            "gate_files", "note"}
+            "gate_files", "note", "output_dir", "pause_file", "prune", "auto_restart"}
+
+GIB = 1 << 30  # "GB" in this file = 2^30 bytes, as Windows Explorer shows it
+#: Resource guard defaults. The queue file can override each key in its "resources" object.
+DEFAULT_RESOURCES = {
+    "start_out_disk_floor_gb": 150,     # free space on the job's output disk before a start
+    "start_system_disk_floor_gb": 100,  # free space on the system disk (pagefile, crash dumps) before a start
+    "start_ram_floor_gb": 8,            # available RAM before a start: the larger of this ...
+    "start_ram_floor_frac": 0.25,       # ... and this fraction of the total RAM
+    "watch_out_disk_floor_gb": 75,      # while a job runs: below this, request a pause
+    "watch_system_disk_floor_gb": 50,
+    "watch_ram_floor_gb": 4,            # while a job runs: the larger of this ...
+    "watch_ram_floor_frac": 0.125,      # ... and this fraction of the total RAM
+    "watch_ram_consecutive": 3,         # RAM must be low on this many checks in a row (short peaks are normal)
+    "watch_interval_s": 60,
+    "system_drive": None,               # None: %SystemDrive%\ on Windows, / elsewhere
+    "log_max_mb": 100,                  # size-based rotation of actions.log, status.log and the job logs
+    "log_backups": 5,
+    "max_auto_restarts": 1,             # automatic restarts of a killed job (no clean exit code)
+}
+DEFAULT_PRUNE = {"enabled": False, "dir": None, "pattern": None, "keep_last": 3,
+                 "keep_patterns": ["*best*", "*selected*"], "keep_list": None, "dry_run": True,
+                 "min_age_s": 600, "interval_s": 900}
 PID_RE = re.compile(r"\bpid\s+(\d+)\b")
 
 IS_WIN = os.name == "nt"
@@ -268,6 +302,394 @@ def resolve(path: str | None, base: Path) -> Path | None:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Resource guards: disk and RAM readings, log rotation, status file, start checks, watchdog, checkpoint pruning
+# ---------------------------------------------------------------------------------------------------------------
+
+def resources_cfg(q: dict | None) -> dict:
+    cfg = dict(DEFAULT_RESOURCES)
+    cfg.update((q or {}).get("resources") or {})
+    return cfg
+
+
+def system_drive(cfg: dict) -> Path:
+    if cfg.get("system_drive"):
+        return Path(cfg["system_drive"])
+    if IS_WIN:
+        return Path(os.environ.get("SystemDrive", "C:") + "\\")
+    return Path("/")
+
+
+def existing_anchor(path: Path) -> Path | None:
+    """The path itself or its nearest existing parent, after junctions and links are resolved (a folder that a job
+    creates later is on the disk of its parent)."""
+    p = Path(os.path.realpath(str(path)))
+    for q in (p, *p.parents):
+        if q.exists():
+            return q
+    return None
+
+
+class Probe:
+    """Real disk and RAM readings. Tests replace it with a fake that returns fixed values."""
+
+    def disk_free_gb(self, path: Path) -> float | None:
+        a = existing_anchor(Path(path))
+        if a is None:
+            return None
+        try:
+            return shutil.disk_usage(str(a if a.is_dir() else a.parent)).free / GIB
+        except OSError:
+            return None
+
+    def ram_gb(self) -> tuple[float, float] | None:
+        """(available, total) RAM in GB, or None if it cannot be read."""
+        if IS_WIN:
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            m = MEMORYSTATUSEX()
+            m.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if not _k32.GlobalMemoryStatusEx(ctypes.byref(m)):
+                return None
+            return m.ullAvailPhys / GIB, m.ullTotalPhys / GIB
+        try:
+            info = {}
+            for line in _read_proc("/proc/meminfo").splitlines():
+                k, _, v = line.partition(":")
+                info[k.strip()] = float(v.split()[0]) * 1024
+            return info["MemAvailable"] / GIB, info["MemTotal"] / GIB
+        except (OSError, KeyError, ValueError, IndexError):
+            return None  # macOS and others: unknown (a start is then blocked)
+
+
+PROBE = Probe()
+
+
+def drive_name(path: Path) -> str:
+    a = existing_anchor(Path(path))
+    if a is None:
+        return str(path)
+    return (a.drive + "\\") if a.drive else str(a)
+
+
+def rotate(p: Path, max_bytes: int, backups: int) -> bool:
+    """Size-based rotation: p -> p.1 -> p.2 ... (at most ``backups`` old files). Never fails: on an error (for
+    example another process holds the file open on Windows) the file stays as it is."""
+    p = Path(p)
+    try:
+        if p.stat().st_size < max_bytes:
+            return False
+    except OSError:
+        return False
+    try:
+        if backups <= 0:
+            p.unlink()
+            return True
+        p.with_name(f"{p.name}.{backups}").unlink(missing_ok=True)
+        for i in range(backups - 1, 0, -1):
+            src = p.with_name(f"{p.name}.{i}")
+            if src.exists():
+                os.replace(src, p.with_name(f"{p.name}.{i + 1}"))
+        os.replace(p, p.with_name(f"{p.name}.1"))
+        return True
+    except OSError:
+        return False
+
+
+def _append(p: Path, text: str, cfg: dict) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    rotate(p, int(float(cfg["log_max_mb"]) * 1024 * 1024), int(cfg["log_backups"]))
+    with open(p, "a", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def append_action(state_dir: Path, cfg: dict, action: str, **kw) -> dict:
+    rec = {"time": now(), "action": action, **kw}
+    _append(Path(state_dir) / "actions.log", json.dumps(rec, sort_keys=True) + "\n", cfg)
+    return rec
+
+
+def status_line(state_dir: Path, cfg: dict, level: str, job: str | None, msg: str) -> None:
+    """One text line in ``status.log`` for the orchestrator: '<time> <LEVEL> <job>: <message>'."""
+    _append(Path(state_dir) / "status.log", f"{now()} {level} {job or '-'}: {msg}\n", cfg)
+
+
+def ram_floor(cfg: dict, total: float, prefix: str) -> float:
+    return max(float(cfg[f"{prefix}_ram_floor_gb"]), float(cfg[f"{prefix}_ram_floor_frac"]) * total)
+
+
+def check_disks(cfg: dict, out_dir: Path, probe, prefix: str) -> list[tuple[str, str]]:
+    """[(code, message)] of each disk below its floor (prefix 'start' or 'watch'). An unreadable disk counts as
+    below the floor."""
+    bad = []
+    for code, path, key in (("out_disk", out_dir, f"{prefix}_out_disk_floor_gb"),
+                            ("system_disk", system_drive(cfg), f"{prefix}_system_disk_floor_gb")):
+        floor = float(cfg[key])
+        free = probe.disk_free_gb(path)
+        if free is None:
+            bad.append((code, f"cannot read the free space of {path}"))
+        elif free < floor:
+            what = "output disk" if code == "out_disk" else "system disk"
+            bad.append((code, f"free space on the {what} {drive_name(path)} is {free:.1f} GB < {floor:g} GB"))
+    return bad
+
+
+def check_start_resources(cfg: dict, out_dir: Path, probe) -> list[tuple[str, str]]:
+    """[(code, message)] of each failed pre-start check (disks and RAM); [] if a start may go ahead."""
+    bad = check_disks(cfg, out_dir, probe, "start")
+    r = probe.ram_gb()
+    if r is None:
+        bad.append(("ram", "cannot read the available RAM"))
+    else:
+        avail, total = r
+        floor = ram_floor(cfg, total, "start")
+        if avail < floor:
+            bad.append(("ram", f"available RAM is {avail:.1f} GB < {floor:.1f} GB "
+                               f"(max of {float(cfg['start_ram_floor_gb']):g} GB and "
+                               f"{float(cfg['start_ram_floor_frac']):.0%} of {total:.1f} GB)"))
+    return bad
+
+
+def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None = None) -> list[tuple[str, str]]:
+    """One watchdog check of a running job. Below a watch floor it writes the job's pause file (once) and records
+    the event; it never kills or signals a process. ``wst`` keeps the count of low RAM readings between calls.
+    Returns the low readings [(code, message)]."""
+    cfg = dict(DEFAULT_RESOURCES)
+    cfg.update(spec.get("resources") or {})
+    state_dir = Path(state_dir or spec.get("state_dir") or Path(run).parent.parent)
+    out_dir = Path(spec.get("output_dir") or state_dir)
+    low = [(c, m) for c, m in check_disks(cfg, out_dir, probe, "watch") if not m.startswith("cannot read")]
+    r = probe.ram_gb()
+    reading = {"time": now()}
+    if r is not None:
+        avail, total = r
+        floor = ram_floor(cfg, total, "watch")
+        reading.update(ram_avail_gb=round(avail, 2), ram_total_gb=round(total, 2))
+        wst["ram_low"] = int(wst.get("ram_low", 0)) + 1 if avail < floor else 0
+        if wst["ram_low"] >= int(cfg["watch_ram_consecutive"]):
+            low.append(("ram", f"available RAM is {avail:.1f} GB < {floor:.1f} GB on {wst['ram_low']} checks"))
+    for code, path in (("out_disk_free_gb", out_dir), ("system_disk_free_gb", system_drive(cfg))):
+        v = probe.disk_free_gb(path)
+        reading[code] = None if v is None else round(v, 2)
+    try:
+        write_json(Path(run) / "watchdog.json", {**reading, "low": [m for _, m in low]})
+    except OSError:
+        pass
+    if not low:
+        return low
+    jid = spec.get("id")
+    why = "; ".join(m for _, m in low)
+    pf = Path(spec["pause_file"]) if spec.get("pause_file") else None
+    if pf is None:
+        if not wst.get("low_noted"):
+            wst["low_noted"] = True
+            append_action(state_dir, cfg, "watchdog_low", job=jid, why=why, pause_file=None)
+            status_line(state_dir, cfg, "LOW", jid, f"{why}; the job has no pause file: a human must act")
+        return low
+    if not pf.exists():
+        try:
+            pf.write_text(f"{now()} gpu-queue watchdog: {why}\n", encoding="utf-8")
+        except OSError as ex:
+            append_action(state_dir, cfg, "watchdog_error", job=jid, why=f"cannot write {pf}: {ex!r}")
+            status_line(state_dir, cfg, "ERROR", jid, f"{why}; cannot write the pause file {pf}: {ex!r}")
+            return low
+        wst["pause_requested"] = now()
+        append_action(state_dir, cfg, "watchdog_pause", job=jid, why=why, pause_file=str(pf))
+        status_line(state_dir, cfg, "PAUSE_REQUEST", jid, f"{why}; wrote {pf} (the job stops at its next "
+                                                          f"checkpoint, exit 3 = paused)")
+    return low
+
+
+# -- checkpoint pruning (only for jobs whose config opts in) -------------------------------------------------------
+
+def _broad(pattern: str) -> bool:
+    """True for a pattern with no literal part besides dots ('*', '*.*', '?*'): too broad to prune."""
+    return not re.sub(r"[*?.\[\]!]", "", pattern)
+
+
+def prune_errors(pc: dict | None) -> list[str]:
+    if pc is None:
+        return []
+    if not isinstance(pc, dict):
+        return ["'prune' must be an object"]
+    errs = []
+    extra = set(pc) - set(DEFAULT_PRUNE)
+    if extra:
+        errs.append(f"'prune': unknown keys {sorted(extra)}")
+    if not isinstance(pc.get("enabled", False), bool):
+        errs.append("'prune.enabled' must be true or false")
+    if not isinstance(pc.get("dry_run", True), bool):
+        errs.append("'prune.dry_run' must be true or false")
+    if pc.get("enabled"):
+        pat = pc.get("pattern")
+        if not isinstance(pat, str) or not pat or "/" in pat or "\\" in pat or _broad(pat):
+            errs.append("'prune.pattern' must be a file-name pattern with a literal part, for example 'ckpt_*.pt'")
+        if not isinstance(pc.get("dir"), str) or not pc.get("dir"):
+            errs.append("'prune.dir' (the checkpoint folder) is required")
+    kl = pc.get("keep_last", 3)
+    if not isinstance(kl, int) or isinstance(kl, bool) or kl < 1:
+        errs.append("'prune.keep_last' must be an integer >= 1")
+    kp = pc.get("keep_patterns", [])
+    if not isinstance(kp, list) or not all(isinstance(x, str) for x in kp):
+        errs.append("'prune.keep_patterns' must be a list of patterns")
+    return errs
+
+
+def _keep_list(path: Path) -> set[str]:
+    """File names that the job marks as selected / best: a JSON list, an object with a 'keep' list, or one name
+    per line. Raises ValueError if the file exists and cannot be read (then nothing is pruned)."""
+    if not path.exists():
+        return set()
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as ex:
+        raise ValueError(f"cannot read the keep list {path}: {ex!r}")
+    s = text.strip()
+    if s.startswith("[") or s.startswith("{"):
+        try:
+            d = json.loads(s)
+        except ValueError as ex:
+            raise ValueError(f"the keep list {path} is not valid JSON: {ex}")
+        names = d.get("keep") if isinstance(d, dict) else d
+        if not isinstance(names, list):
+            raise ValueError(f"the keep list {path} has no list of names")
+        return {Path(str(n)).name for n in names}
+    return {Path(ln.strip()).name for ln in s.splitlines() if ln.strip()}
+
+
+def prune_plan(pc: dict | None, out_dir: Path | None, now_t: float | None = None) -> dict:
+    """What a prune pass would delete. Rules: the job opts in; only regular files (no folders, no links) directly
+    in the checkpoint folder whose names match the job's pattern; the folder is the job output folder or under it;
+    keep the newest ``keep_last`` files, files younger than ``min_age_s``, files that match ``keep_patterns``
+    (case does not matter) and the files named in the job's keep list."""
+    cfg = dict(DEFAULT_PRUNE)
+    cfg.update(pc or {})
+    plan = {"enabled": bool(cfg["enabled"]), "dry_run": bool(cfg["dry_run"]), "delete": [], "keep": [],
+            "error": None}
+    errs = prune_errors(pc)
+    if not cfg["enabled"]:
+        plan["error"] = "pruning is off for this job (no opt-in)"
+        return plan
+    if errs:
+        plan["error"] = "; ".join(errs)
+        return plan
+    if out_dir is None:
+        plan["error"] = "the job has no output folder"
+        return plan
+    base = Path(os.path.realpath(str(out_dir)))
+    d = Path(os.path.realpath(str(resolve(cfg["dir"], base))))
+    if d != base and base not in d.parents:
+        plan["error"] = f"the checkpoint folder {d} is not in the job output folder {base}"
+        return plan
+    plan["dir"] = str(d)
+    if not d.is_dir():
+        plan["error"] = f"no checkpoint folder {d}"
+        return plan
+    try:
+        keep_names = _keep_list(resolve(cfg["keep_list"], d)) if cfg.get("keep_list") else set()
+    except ValueError as ex:
+        plan["error"] = str(ex)
+        return plan
+    now_t = time.time() if now_t is None else now_t
+    files = []
+    for e in os.scandir(d):
+        if not fnmatch.fnmatchcase(e.name, cfg["pattern"]):
+            continue
+        if e.is_symlink() or not e.is_file(follow_symlinks=False):
+            continue
+        files.append((e.stat(follow_symlinks=False).st_mtime, e.name))
+    files.sort(reverse=True)  # newest first
+    kp = [p.lower() for p in cfg["keep_patterns"]]
+    for i, (mt, name) in enumerate(files):
+        why = ("newest" if i < int(cfg["keep_last"]) else
+               "selected" if name in keep_names else
+               "marked" if any(fnmatch.fnmatchcase(name.lower(), p) for p in kp) else
+               "young" if now_t - mt < float(cfg["min_age_s"]) else None)
+        (plan["keep"] if why else plan["delete"]).append({"name": name, "why": why} if why else name)
+    return plan
+
+
+def prune_apply(pc: dict | None, out_dir: Path | None, now_t: float | None = None) -> dict:
+    """Make the plan; delete its files only if the config has ``"dry_run": false``. Each file is checked again
+    right before it is deleted (the pattern, a regular file, not on the keep list)."""
+    plan = prune_plan(pc, out_dir, now_t)
+    plan["deleted"] = []
+    if plan["error"] or plan["dry_run"] or not plan["delete"]:
+        return plan
+    cfg = dict(DEFAULT_PRUNE)
+    cfg.update(pc or {})
+    d = Path(plan["dir"])
+    keep = {k["name"] for k in plan["keep"]}
+    for name in plan["delete"]:
+        f = d / name
+        if (name in keep or not fnmatch.fnmatchcase(name, cfg["pattern"]) or f.is_symlink() or not f.is_file()):
+            continue
+        try:
+            f.unlink()
+            plan["deleted"].append(name)
+        except OSError:
+            pass
+    return plan
+
+
+def prune_and_record(spec: dict, state_dir: Path, cfg: dict, last: dict) -> dict | None:
+    """One prune pass for a running job (from the watchdog). Records a pass only when it deletes files or when the
+    dry-run list changes."""
+    pc = spec.get("prune")
+    if not (isinstance(pc, dict) and pc.get("enabled")):
+        return None
+    out = Path(spec["output_dir"]) if spec.get("output_dir") else None
+    plan = prune_apply(pc, out)
+    jid = spec.get("id")
+    key = json.dumps([plan["error"], plan["delete"], plan["deleted"]])
+    if key == last.get("key"):
+        return plan
+    last["key"] = key
+    if plan["error"]:
+        append_action(state_dir, cfg, "prune_error", job=jid, why=plan["error"])
+        status_line(state_dir, cfg, "PRUNE", jid, f"no pruning: {plan['error']}")
+    elif plan["deleted"]:
+        append_action(state_dir, cfg, "prune", job=jid, deleted=plan["deleted"], dir=plan["dir"])
+        status_line(state_dir, cfg, "PRUNE", jid, f"deleted {len(plan['deleted'])} old checkpoints in {plan['dir']}")
+    elif plan["delete"]:
+        append_action(state_dir, cfg, "prune_dry_run", job=jid, would_delete=plan["delete"], dir=plan["dir"])
+        status_line(state_dir, cfg, "PRUNE", jid, f"dry run: would delete {len(plan['delete'])} files in "
+                                                  f"{plan['dir']}")
+    return plan
+
+
+def watchdog_loop(run: Path, spec: dict, stop: threading.Event, probe=None) -> None:
+    cfg = dict(DEFAULT_RESOURCES)
+    cfg.update(spec.get("resources") or {})
+    state_dir = Path(spec.get("state_dir") or Path(run).parent.parent)
+    probe = probe or PROBE
+    wst, last_prune = {}, {}
+    pc = spec.get("prune") or {}
+    prune_every = float(pc.get("interval_s", DEFAULT_PRUNE["interval_s"]))
+    t_prune = time.monotonic()
+    while not stop.wait(float(cfg["watch_interval_s"])):
+        try:
+            watch_once(run, spec, probe, wst, state_dir)
+            if time.monotonic() - t_prune >= prune_every:
+                t_prune = time.monotonic()
+                prune_and_record(spec, state_dir, cfg, last_prune)
+        except Exception as ex:  # the watchdog must never end the supervisor
+            try:
+                append_action(state_dir, cfg, "watchdog_error", job=spec.get("id"), why=repr(ex))
+            except OSError:
+                pass
+
+
+def start_watchdog(run: Path, spec: dict) -> threading.Event:
+    stop = threading.Event()
+    threading.Thread(target=watchdog_loop, args=(run, spec, stop), daemon=True, name="gpu-queue-watchdog").start()
+    return stop
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Queue
 # ---------------------------------------------------------------------------------------------------------------
 
@@ -301,9 +723,27 @@ def validate_queue(q: dict) -> list[str]:
         extra = set(j) - JOB_KEYS
         if extra:
             errs.append(f"{where}: unknown keys {sorted(extra)}")
+        if not isinstance(j.get("auto_restart", True), bool):
+            errs.append(f"{where}: 'auto_restart' must be true or false")
+        for k in ("output_dir", "pause_file"):
+            if k in j and not (isinstance(j[k], str) and j[k]):
+                errs.append(f"{where}: '{k}' must be a path")
+        errs += [f"{where}: {e}" for e in prune_errors(j.get("prune"))]
     g = q.get("guard_pid_files", [])
     if not isinstance(g, list) or not all(isinstance(x, str) for x in g):
         errs.append("'guard_pid_files' must be a list of paths")
+    res = q.get("resources", {})
+    if not isinstance(res, dict):
+        errs.append("'resources' must be an object")
+    else:
+        for k, v in res.items():
+            if k not in DEFAULT_RESOURCES:
+                errs.append(f"'resources': unknown key {k!r}")
+            elif k == "system_drive":
+                if v is not None and not isinstance(v, str):
+                    errs.append("'resources.system_drive' must be a path or null")
+            elif isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+                errs.append(f"'resources.{k}' must be a number >= 0")
     return errs
 
 
@@ -336,12 +776,14 @@ def git_committed(repo: Path, rel: str) -> tuple[bool, str]:
 
 class Runner:
     def __init__(self, queue_path: Path, state_dir: Path, repo: Path = ROOT, python: str = sys.executable,
-                 out=None):
+                 out=None, probe=None):
         self.queue_path = Path(queue_path)
         self.state_dir = Path(state_dir)
         self.repo = Path(repo)
         self.python = python
         self.out = out or sys.stdout
+        self.probe = probe or PROBE
+        self._wait_key: str | None = None
         self.queue = read_json(self.queue_path)
         if self.queue is None:
             raise SystemExit(f"queue file not found: {self.queue_path}")
@@ -349,17 +791,32 @@ class Runner:
         if errs:
             raise SystemExit("queue file errors:\n  " + "\n  ".join(errs))
         self.state = read_json(self.state_dir / "state.json", None) or {"version": 1, "jobs": {}, "current": None}
+        self.res = resources_cfg(self.queue)
 
     # -- helpers -------------------------------------------------------------------------------------------------
     def say(self, msg: str) -> None:
         print(msg, file=self.out)
 
     def log(self, action: str, **kw) -> None:
-        self.state_dir.mkdir(parents=True, exist_ok=True)
-        rec = {"time": now(), "action": action, **kw}
-        with open(self.state_dir / "actions.log", "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(rec, sort_keys=True) + "\n")
+        rec = append_action(self.state_dir, self.res, action, **kw)
         self.say(f"{rec['time']} {action} " + " ".join(f"{k}={v}" for k, v in kw.items()))
+
+    def status_line(self, level: str, job: str | None, msg: str) -> None:
+        status_line(self.state_dir, self.res, level, job, msg)
+
+    def output_dir(self, j: dict) -> Path:
+        """The folder where the job writes its outputs: 'output_dir', else the folder of pid_file / done_marker /
+        fail_marker, else the folder of the job log. Its disk is the 'output disk' of the guards."""
+        if j.get("output_dir"):
+            return self.path(j["output_dir"], j)
+        for key in ("pid_file", "done_marker", "fail_marker"):
+            f = self.path(j.get(key), j)
+            if f is not None:
+                return f.parent
+        return self.path(j["log"], j).parent
+
+    def pause_file(self, j: dict) -> Path:
+        return self.path(j["pause_file"], j) if j.get("pause_file") else self.output_dir(j) / "pause"
 
     def save(self) -> None:
         write_json(self.state_dir / "state.json", self.state)
@@ -412,12 +869,36 @@ class Runner:
             js.update(status=new, last_exit=code, ended=ex.get("ended", now()))
             self.state["current"] = None
             self.log("ended", job=cur["id"], status=new, exit=code, source=ex.get("source"))
+            if new == DONE:
+                js["auto_restarts"] = 0
+                self.status_line("ENDED", cur["id"], "done")
+            elif new == "killed":
+                self.restart_policy(cur["id"], j, js, code)
+            else:
+                self.status_line("STOPPED", cur["id"], f"ended as '{new}' (exit {code}): a human must act, "
+                                                       f"then run 'requeue {cur['id']}'")
             self.save()
         return new
+
+    def restart_policy(self, jid: str, j: dict, js: dict, code) -> None:
+        """A killed job (no clean exit code; also after a machine restart) goes back to pending at most
+        max_auto_restarts times. The job resumes from its checkpoint. The next failure stops the queue."""
+        cap = int(self.res["max_auto_restarts"]) if j.get("auto_restart", True) else 0
+        n = int(js.get("auto_restarts", 0))
+        if n < cap:
+            js.update(status=PENDING, auto_restarts=n + 1)
+            self.log("auto_restart", job=jid, exit=code, restart=n + 1, cap=cap)
+            self.status_line("RESTART", jid, f"killed (exit {code}): automatic restart {n + 1} of {cap} from its "
+                                             f"checkpoint at the next tick (after the start checks pass)")
+        else:
+            why = (f"killed again (exit {code}) after {n} automatic restart(s)" if n else
+                   f"killed (exit {code}); automatic restart is off")
+            self.status_line("STOPPED", jid, f"{why}: a human must act, then run 'requeue {jid}'")
 
     # -- choice of the next job ----------------------------------------------------------------------------------
     def next_action(self) -> tuple[str, dict | None, str]:
         """('start', job, why) | ('wait', job or None, why) | ('halt', job, why) | ('idle', None, why)."""
+        self._wait_key = None
         if self.state.get("current"):
             return "wait", self.job(self.state["current"]["id"]), "a job runs"
         before: list[dict] = []
@@ -442,7 +923,12 @@ class Runner:
                         return "wait", j, f"own gate file {g}: {why}"
             busy = self.busy()
             if busy:
+                self._wait_key = "blocked|gpu_busy"
                 return "wait", j, busy
+            bad = check_start_resources(self.res, self.output_dir(j), self.probe)
+            if bad:
+                self._wait_key = "blocked|" + ",".join(c for c, _ in bad)  # the reason, not the changing numbers
+                return "wait", j, "start checks failed: " + "; ".join(m for _, m in bad)
             return "start", j, "approved, rules pass"
         return "idle", None, "no job left in the queue"
 
@@ -467,8 +953,11 @@ class Runner:
         run.mkdir(parents=True, exist_ok=True)
         cwd = self.path(j.get("cwd") or ".")
         spec = {"id": j["id"], "command": j["command"], "cwd": str(cwd), "log": str(self.path(j["log"], j)),
-                "mode": j.get("mode", "foreground")}
+                "mode": j.get("mode", "foreground"), "state_dir": str(self.state_dir),
+                "output_dir": str(self.output_dir(j)), "pause_file": str(self.pause_file(j)),
+                "resources": self.res, "prune": j.get("prune")}
         write_json(run / "job.json", spec)
+        rotate(Path(spec["log"]), int(float(self.res["log_max_mb"]) * 1024 * 1024), int(self.res["log_backups"]))
         sup_out = open(run / "supervisor.out", "ab")
         try:
             p = hidden_popen([self.python, "-I", str(Path(__file__).resolve()), "_supervise", str(run)],
@@ -482,6 +971,19 @@ class Runner:
         js.update(status=RUNNING, started=now())
         self.state["last_note"] = None
         self.log("started", job=j["id"], supervisor_pid=p.pid, run=run.name)
+        self.status_line("STARTED", j["id"], f"attempt {js['attempts']}, run {run.name}")
+        self.save()
+
+    def watch_current(self) -> None:
+        """Backup watchdog check at each tick (the supervisor checks about every 60 s). Same floors, same pause
+        file; it never kills a process."""
+        cur = self.state["current"]
+        run = Path(cur["run_dir"])
+        spec = read_json(run / "job.json", {}) or {}
+        if not spec.get("pause_file"):
+            return  # a run started by an older runner: no guard data
+        wst = cur.setdefault("watch", {})
+        watch_once(run, spec, self.probe, wst, self.state_dir)
         self.save()
 
     def register_viewer(self, j: dict, run: Path, spec: dict, sup_pid: int, sup_ident: int | None) -> None:
@@ -513,6 +1015,11 @@ class Runner:
             ended = self.check_current(act=not dry_run)
             if ended == RUNNING:
                 self.say(f"running: {self.state['current']['id']}")
+                if not dry_run:
+                    try:
+                        self.watch_current()
+                    except Exception as ex:  # a guard error never breaks the tick
+                        self.log("watchdog_error", job=self.state["current"]["id"], why=repr(ex))
                 return 0
             if dry_run and ended:
                 self.say(f"would mark {self.state['current']['id']} as '{ended}'")
@@ -527,9 +1034,11 @@ class Runner:
                 else:
                     self.start(j)
             else:
-                key = f"{act}|{j['id'] if j else ''}|{why}"
+                key = f"{act}|{j['id'] if j else ''}|{self._wait_key or why}"
                 if not dry_run and act in ("halt", "wait") and self.state.get("last_note") != key:
                     self.log(act, job=j["id"] if j else None, why=why)  # log a wait / halt once, not every tick
+                    level = "HALT" if act == "halt" else ("BLOCKED" if self._wait_key else "WAIT")
+                    self.status_line(level, j["id"] if j else None, why)
                     self.state["last_note"] = key
                     self.save()
                 else:
@@ -548,8 +1057,13 @@ class Runner:
                  **{k: v for k, v in self.state["jobs"].get(x["id"], {}).items() if k != "status"}}
                 for x in self.jobs()]
         cur = self.state.get("current")
+        ram = self.probe.ram_gb()
+        sysd = system_drive(self.res)
+        res = {"system_disk": str(sysd), "system_disk_free_gb": self.probe.disk_free_gb(sysd),
+               "ram_avail_gb": ram[0] if ram else None, "ram_total_gb": ram[1] if ram else None,
+               "floors": {k: v for k, v in self.res.items() if "floor" in k}}
         if as_json:
-            self.say(json.dumps({"jobs": rows, "current": cur, "current_end": ended,
+            self.say(json.dumps({"jobs": rows, "current": cur, "current_end": ended, "resources": res,
                                  "next": {"action": act, "job": j["id"] if j else None, "why": why}}, indent=2))
             return 0
         for r in rows:
@@ -559,6 +1073,30 @@ class Runner:
             self.say(f"current: {cur['id']} since {cur['started']} (supervisor pid {cur['supervisor_pid']})"
                      + (f", ended -> {ended}" if ended and ended != RUNNING else ""))
         self.say(f"next: {act}" + (f" {j['id']}" if j else "") + f" ({why})")
+        fmt = (lambda v: "?" if v is None else f"{v:.1f} GB")
+        self.say(f"resources: system disk {sysd} free {fmt(res['system_disk_free_gb'])}, RAM available "
+                 f"{fmt(res['ram_avail_gb'])} of {fmt(res['ram_total_gb'])}")
+        return 0
+
+    def prune(self, jid: str) -> int:
+        """Checkpoint pruning of one job as its config says (dry run unless "dry_run": false)."""
+        j = self.job(jid)
+        if j is None:
+            self.say(f"no job {jid!r} in the queue")
+            return 2
+        plan = prune_apply(j.get("prune"), self.output_dir(j))
+        if plan["error"]:
+            self.say(f"no pruning: {plan['error']}")
+            return 2
+        mode = "dry run" if plan["dry_run"] else "applied"
+        self.say(f"prune {jid} ({mode}) in {plan['dir']}")
+        for k in plan["keep"]:
+            self.say(f"  keep    {k['name']} ({k['why']})")
+        for n in plan["delete"]:
+            self.say(f"  {'deleted' if n in plan['deleted'] else 'delete?'} {n}")
+        if plan["deleted"] or plan["delete"]:
+            self.log("prune" if plan["deleted"] else "prune_dry_run", job=jid, dir=plan["dir"],
+                     deleted=plan["deleted"], would_delete=plan["delete"] if plan["dry_run"] else [])
         return 0
 
     def requeue(self, jid: str, note: str) -> int:
@@ -569,7 +1107,7 @@ class Runner:
         if st not in STOP_STATES:
             self.say(f"job {jid} is '{st}': only a stop state can be requeued")
             return 2
-        self.jstate(jid)["status"] = PENDING
+        self.jstate(jid).update(status=PENDING, auto_restarts=0)
         self.log("requeued", job=jid, previous=st, note=note)
         self.save()
         return 0
@@ -612,7 +1150,9 @@ def supervise(run: Path) -> int:
             return 0
         if spec["mode"] == "foreground":
             write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": p.pid, "job_ident": proc_identity(p.pid)})
+            stop = start_watchdog(run, spec) if spec.get("pause_file") else threading.Event()
             code, src = p.wait(), "process"
+            stop.set()
         else:
             out.flush()
             lcode = p.wait()
@@ -626,7 +1166,9 @@ def supervise(run: Path) -> int:
                 return 0
             pid = int(m[-1].group(1))
             write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": pid, "job_ident": proc_identity(pid)})
+            stop = start_watchdog(run, spec) if spec.get("pause_file") else threading.Event()
             code, _ = wait_pid(pid)
+            stop.set()
             src = "process" if code is not None else "none"
         out.write(f"[gpu-queue {now()}] end {spec['id']} exit={code}\n".encode())
     write_json(run / "exit.json", {"code": code, "source": src, "ended": now()})
@@ -647,6 +1189,8 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("requeue")
     r.add_argument("id")
     r.add_argument("--note", required=True)
+    pr = sub.add_parser("prune")
+    pr.add_argument("id")
     sv = sub.add_parser("_supervise")
     sv.add_argument("run_dir")
     a = ap.parse_args(argv)
@@ -662,6 +1206,8 @@ def main(argv: list[str] | None = None) -> int:
         return rn.status(a.json)
     if a.cmd == "tick":
         return rn.tick(a.dry_run)
+    if a.cmd == "prune":
+        return rn.prune(a.id)
     return rn.requeue(a.id, a.note)
 
 
