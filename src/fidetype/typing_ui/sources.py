@@ -313,9 +313,12 @@ class _StoppableSource:
 class LiveSource:
     """The ``fidetype live`` decoder: ``argv`` are ``fidetype live`` options (``--source``, ``--model``, ...).
 
-    Output options of ``fidetype live`` (``--out``, ``--publish``, ...)
-    are not used here. A live signal cannot wait, so this source cannot
-    be paused.
+    ``--out FILE`` writes the NTS input stream (with the decoder's scored
+    n-best lists) and ``--decisions-out FILE`` the decision log, as with
+    ``fidetype live``. Keep the stream if you save feedback: the feedback
+    join (:mod:`fidetype.typing_ui.feedback_join`) finds each decision's
+    scores in it. Other output options (``--publish``, ...) are not used
+    here. A live signal cannot wait, so this source cannot be paused.
     """
 
     name = "live"
@@ -332,7 +335,7 @@ class LiveSource:
         import fidetype.trust as ft
         from fidetype.live.__main__ import _open_source, _run_parser
         from fidetype.live.model import load_model, resolve_asset
-        from fidetype.live.runner import LiveDecoder
+        from fidetype.live.runner import LiveDecoder, make_writer
         from fidetype.live.synthetic import KEYPRESS
 
         a = _run_parser().parse_args(self.argv)
@@ -355,12 +358,18 @@ class LiveSource:
 
             detector = load_onset(a.onset or model.card.get("onset") or "envelope", model.sample_rate,
                                   model.channels)
-        dec = LiveDecoder(model, guard, _StoppableSource(src, stop), timing=timing, hop_s=a.hop,
-                          segment_s=a.segment_s, detector=detector,
-                          on_decision=lambda d: session.add_decision(d.event, reason=d.reason))
         info = src.info
-        session.set_source(self.name, "running",
-                           f"{self.describe()} (source {info['name']}, model {model.name}, guard {guard.config_id})")
-        st = dec.run(duration_s=a.duration, max_decisions=a.max_decisions)
+        dec_out = None if (a.decisions_out or "").lower() == "none" else a.decisions_out
+        writer = make_writer(a.out, model, info, guard, a.source, timing, dec_out) if a.out else None
+        try:
+            dec = LiveDecoder(model, guard, _StoppableSource(src, stop), timing=timing, hop_s=a.hop,
+                              segment_s=a.segment_s, detector=detector, writer=writer,
+                              on_decision=lambda d: session.add_decision(d.event, reason=d.reason))
+            session.set_source(self.name, "running", f"{self.describe()} (source {info['name']}, model "
+                                                     f"{model.name}, guard {guard.config_id})")
+            st = dec.run(duration_s=a.duration, max_decisions=a.max_decisions)
+        finally:
+            if writer is not None:
+                writer.close()
         session.set_source(self.name, "finished",
                            f"{self.describe()}: stopped ({st.stop_reason}), {st.decisions} decisions.")

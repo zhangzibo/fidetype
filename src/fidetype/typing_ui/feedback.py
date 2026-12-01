@@ -72,7 +72,9 @@ Export
 calibration set (schema :data:`CALIBRATION_SCHEMA`). Each row has the
 decoder output that the page saw (an n-best list of texts), the true text
 or None, and the label source. :func:`calibrate_args` gives the
-``inputs`` and ``texts`` of :func:`fidetype.trust.calibrate`;
+``inputs`` and ``texts`` of :func:`fidetype.trust.calibrate`. The page sees no decoder scores, so for a
+real recalibration give it a ``lookup`` of :mod:`fidetype.typing_ui.feedback_join`: it joins each row to
+the decoder's scored output (an NTS stream, a decision log or a stored n-best file) and refuses unsure rows;
 :func:`feedback_labels` gives the ``committed`` and ``wrong`` lists of
 :mod:`fidetype.trust.label_sources` (from the feedback file itself, so that
 no decision is left out). Rows also carry the keys
@@ -413,7 +415,9 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
         rows.append({
             "schema": CALIBRATION_SCHEMA, "id": f"{r.get('page_session')}#{r.get('entry')}",
             "decoder_output": _nbest(shown), "p_top1": dec.get("p_top1"), "text": lab.get("truth"),
-            "committed": committed, "committed_text": shown.get("committed"), "kind": kind,
+            "committed": committed, "committed_text": shown.get("committed"),
+            "choices": [c for c in (shown.get("choices") or []) if isinstance(c, str)], "kind": kind,
+            "text_hidden": bool(dec.get("text_hidden")),
             "truth_wrong": None, "feedback_wrong": lab.get("wrong"),
             "label_source": lab.get("source"), "answer": lab.get("answer"), "channel": lab.get("channel"),
             "reliability": lab.get("reliability"), "action": r.get("action"),
@@ -428,8 +432,9 @@ def calibrate_args(rows: Iterable[Mapping[str, Any]],
     """``(inputs, texts)`` for :func:`fidetype.trust.calibrate` from export rows with a true text.
 
     ``lookup(row)`` returns the decoder's own output for a row (a ``(T, V)`` matrix or a scored n-best list),
-    found by ``row["ref"]`` (session, utterance, seq, input). Without it, the input is the n-best list that the
-    page saw (texts only, no scores): enough to run the code, not enough for a useful guard (docs/typing-ui.md).
+    found by ``row["ref"]`` (session, utterance, seq, input); :func:`fidetype.typing_ui.feedback_join.make_lookup`
+    builds a strict one. Without it, the input is the n-best list that the page saw (texts only, no scores):
+    enough to run the code, not enough for a useful guard (docs/typing-ui.md).
     Rows whose ``lookup`` returns None, or without decoder output, are skipped.
     """
     inputs: list[Any] = []

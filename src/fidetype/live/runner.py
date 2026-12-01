@@ -66,7 +66,7 @@ from fidetype.demo.live.keys import key_nbest
 from fidetype.live.model import KeyWindowModel
 from fidetype.live.synthetic import KEYPRESS, SEGMENT_END
 
-__all__ = ["LiveDecision", "LiveStats", "LiveDecoder", "nbest_of_frames"]
+__all__ = ["LiveDecision", "LiveStats", "LiveDecoder", "nbest_of_frames", "hypothesis_record", "record_sha256"]
 
 ADAPTER_NAME = "fidetype.live"
 
@@ -82,6 +82,41 @@ def nbest_of_frames(log_probs: np.ndarray, times: np.ndarray) -> list[dict[str, 
             d["char_confidences"] = [min(1.0, max(0.0, float(v))) for v in c.char_confidences]
         out.append(d)
     return out or [{"text": "", "score": 0.0}]
+
+
+def hypothesis_record(nb: list[dict[str, Any]], hid: str, t_start: float, t_end: float) -> dict[str, Any]:
+    """The final ``hypothesis`` record that :meth:`fidetype.writer.StreamWriter.hypothesis` writes for ``nb``."""
+    items = []
+    for it in nb:
+        d = dict(it)
+        d["score"] = float(d.get("score", 0.0))
+        if d.get("char_confidences") is not None:
+            d["char_confidences"] = [float(c) for c in d["char_confidences"]]
+        items.append(d)
+    return {"type": "hypothesis", "id": hid, "is_final": True, "score_semantics": "none", "nbest": items,
+            "t_start": float(t_start), "t_end": float(t_end)}
+
+
+def record_sha256(rec: dict[str, Any]) -> str:
+    """SHA-256 of an event as canonical JSON (sorted keys, no spaces; the trust layer's ``hypothesis_sha256``)."""
+    import hashlib
+
+    return hashlib.sha256(json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                          .encode("utf-8")).hexdigest()
+
+
+def _stream_input_ref(event: dict[str, Any], nb: list[dict[str, Any]], hid: str, t_start: float, t_end: float,
+                      stream_id: str | None) -> dict[str, Any]:
+    """``event`` with ``input`` pointing at the stream's hypothesis record (id, sha256, times, stream id)."""
+    ev = dict(event)
+    inp = dict(ev.get("input") or {})
+    inp.update(kind="hypothesis", hypothesis_id=hid, is_final=True,
+               hypothesis_sha256=record_sha256(hypothesis_record(nb, hid, t_start, t_end)),
+               t_start=float(t_start), t_end=float(t_end))
+    if stream_id:
+        inp["stream_id"] = str(stream_id)
+    ev["input"] = inp
+    return ev
 
 
 @dataclass
@@ -358,12 +393,14 @@ class LiveDecoder:
         event = mark_complete(r.event)  # every commit says if it is full or a prefix (fidetype.commits)
         complete = commit_extent(r)
         complete = None if complete is None else complete == FULL
+        # The decision's input reference names the hypothesis record of the NTS stream (6.1.1): its id, the
+        # SHA-256 of the record as written, its times and the stream id. The guard alone sees an internal copy
+        # with another id, so its own reference cannot be joined to the stream (P14-109).
+        event = _stream_input_ref(event, nb, hid, float(times[0]), float(times[-1]),
+                                  getattr(self.writer, "stream_id", None))
         if self.writer is not None:
             self.writer.hypothesis(nb, is_final=True, id=hid, t_start=float(times[0]), t_end=float(times[-1]))
-            ev = dict(event)
-            if "hypothesis_id" in ev:
-                ev["hypothesis_id"] = hid
-            self.writer.event(ev)
+            self.writer.event(dict(event))
             self.writer.segment_end(max(t_end, float(times[-1]), self._last_frame_t))  # SEG rule 5 after rounding
         d = LiveDecision(k, float(times[0]), float(t_end), len(times), r.action, r.text, tuple(r.choices),
                          float(r.p_top1), r.reason, dms, (self.clock() - self._poll_end) * 1e3, nb, event,
@@ -490,7 +527,9 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
     kw = dict(vocab=list(KEY_VOCAB), source=f"fidetype.live/{source_kind}", vocab_type="key", blank_id=None,
               latency=model.post_s, meta=meta)
     if hasattr(target, "write"):
-        return StreamWriter(target, **kw)
+        w = StreamWriter(target, **kw)
+        w.stream_id = meta.get("stream.id")  # the decisions name the stream (input.stream_id; P14-109)
+        return w
     tee = EventTee([], open(target, "w", encoding="utf-8", newline="\n"),
                    decisions_file=open(decisions, "w", encoding="utf-8", newline="\n") if decisions else None)
 
@@ -503,7 +542,9 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
             finally:
                 tee.finish()
 
-    return _SplitWriter(tee, **kw)
+    sw = _SplitWriter(tee, **kw)
+    sw.stream_id = meta.get("stream.id")
+    return sw
 
 
 def print_decision(d: LiveDecision, fh: IO[str] | None = None, as_json: bool = False,

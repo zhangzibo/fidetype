@@ -71,10 +71,13 @@ Your corrections are labels: they tell which text the guard got wrong, and what 
 
 ```sh
 fidetype ui --save-feedback my.feedback.jsonl                            # demo, with a feedback file
-fidetype ui --save-feedback my.feedback.jsonl --live --source synthetic
+fidetype ui --save-feedback my.feedback.jsonl --live --source synthetic --out my.nts.jsonl
 python -m fidetype.typing_ui.feedback export my.feedback.jsonl --out my.calibration.jsonl
 python -m fidetype.typing_ui.feedback summary my.feedback.jsonl
+python -m fidetype.typing_ui.feedback_join my.calibration.jsonl --stream my.nts.jsonl --out my.joined.jsonl
 ```
+
+With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input stream with the decoder's scored n-best lists, and `--decisions-out FILE` keeps the decision log. Keep the stream if you want to recalibrate: the [join](#join-the-rows-to-the-decoder-output) needs it.
 
 (Put `--save-feedback` before `--live`: every option after `--live` goes to `fidetype live`.)
 
@@ -131,7 +134,8 @@ Each decision gets one line when it arrives, and one more line for each of your 
 | `text` | The true text, or `null` (only with `--include-unknown`) |
 | `label_source`, `answer`, `channel`, `reliability` | From the label |
 | `committed`, `feedback_wrong`, `truth_wrong` | 0/1/`null` labels in the input form of `python -m fidetype.trust.label_sources compare` (`truth_wrong` is `null`: no prompted truth) |
-| `ref` | `session`, `seq`, `utterance`, `t`, `config_id`, `input` of the decision |
+| `committed_text`, `choices`, `kind`, `text_hidden` | What the page showed for the decision (the join checks these texts) |
+| `ref` | `session`, `seq`, `utterance`, `t`, `config_id`, `input` of the decision (the join keys) |
 | `export` | The export options that made the row |
 
 Options:
@@ -150,17 +154,58 @@ from fidetype.trust import calibrate
 from fidetype.trust.label_sources import wrong_commit_bound
 from fidetype.typing_ui.feedback import export_calibration, calibrate_args, feedback_labels
 
+from fidetype.typing_ui.feedback_join import make_lookup, stream_source
+
 rows = export_calibration("my.feedback.jsonl")                  # medium and high labels (the default)
-inputs, texts = calibrate_args(rows, lookup=my_decoder_output)   # see the note below
+lookup = make_lookup(stream_source("my.nts.jsonl"))             # the join: see below
+inputs, texts = calibrate_args(rows, lookup=lookup)             # scored n-best lists and true texts
+print(lookup.report()["join_rate"], lookup.report()["refused_by_reason"])
 # null_inputs: your decoder's n-best output on null input (time-shuffled or no-signal recordings, about 100)
 guard = calibrate(inputs, texts, input_kind="nbest", null_inputs=my_null_outputs)
 committed, wrong = feedback_labels("my.feedback.jsonl")         # every decision, from the file itself
 print(wrong_commit_bound(wrong, source="user-feedback"))
 ```
 
-You supply `my_decoder_output` (see the note below) and `my_null_outputs`. `calibrate()` needs at least 20 labelled utterances. Give `feedback_labels` the file, not default export rows. A default export leaves out deletes and commits without a label, so its bound is too optimistic. `feedback_labels` refuses such rows.
+You supply the stream file and `my_null_outputs` (for example `stream_nbests("null.nts.jsonl")` of `fidetype.typing_ui.feedback_join`, from a `fidetype live --null` run or a no-signal recording). `calibrate()` needs at least 20 labelled utterances. Give `feedback_labels` the file, not default export rows. A default export leaves out deletes and commits without a label, so its bound is too optimistic. `feedback_labels` refuses such rows.
 
-**Note: the decoder output.** A decision event does not carry the decoder's scores. So `decoder_output` is a list of texts without scores. `calibrate()` can read it, but a guard calibrated on it is not useful: every text gets the same score. For a real recalibration, give `lookup`: a function that takes a row and returns the decoder's own output (a score matrix or a scored n-best list) for that decision. Find it with `row["ref"]`: `session` and `utterance` (or `seq`) name the utterance, and `input` gives its frames (`frame_range`) or its input event hash (`sha256`). With `--stream`, the output is in the NTS input stream; with `--live`, keep the decoder output with `fidetype live`. The page does not save the decoder output itself.
+### Join the rows to the decoder output
+
+A decision event does not carry the decoder's scores. So `decoder_output` in a row is a list of texts without scores. `calibrate()` can read it, but a guard calibrated on it is not useful: every text gets the same score. For a real recalibration, join each row to the decoder output that the decision came from. `fidetype.typing_ui.feedback_join` does this through the row's `ref` (`session`, `seq`, `utterance`, `input`).
+
+Sources:
+
+| Source | Builder | Gives |
+|---|---|---|
+| NTS input stream (`fidetype live --out`, the collector, `fidetype ui --live ... --out`) | `stream_source(path, ...)` | a scored n-best list (hypothesis records), or a `(T, V)` matrix (the frames of a segment) |
+| Decision log (`--decisions-out`) | `decision_log_source(path, ...)` | a scored n-best list, only if each decision carries one under the key `nbest` |
+| Stored n-best file (`fidetype.nbest-store/0.1`, one line per utterance, written with `store_record()`) | `nbest_store_source(path, ...)` | a scored n-best list |
+
+Join keys, strongest first:
+
+1. **Hash.** `input.hypothesis_sha256` (or `input.sha256`) equals the SHA-256 of the hypothesis record (canonical JSON). `hypothesis_id` and `stream_id`, if present, must agree too.
+2. **Frames.** `input.frame_range` and `input.t_range`: the segment with the same number of frames and the same first and last frame times. Strong only with `input.stream_id`.
+3. **Ids.** `stream_id` with `hypothesis_id`; or, in a stored n-best file without a record, `session`, `seq` and `utterance`. Weak: a session name such as `default` repeats over runs.
+
+The join is strict. A row is left out, and counted in the report by reason, if:
+
+- it has no true text (`no_label`), or its `ref` gives no usable key (`no_ref`, `weak_key`, `unsupported_input`);
+- it matches no decoder output (`no_match`), or more than one over all sources (`ambiguous`). The join never guesses. Give each output once: a stream and a stored n-best file with the same hypotheses make every row ambiguous;
+- the texts that the page showed are not in the joined n-best list (`text_mismatch`): the committed text of a full sentence, the words of a partial sentence as the first words of an n-best text, and each choice of an offer;
+- the page showed no text (an abstention, or a log without text) and the key is not strong (`no_text_check`). A `(T, V)` matrix also needs your `decode_fn` for the text check;
+- the decoder output has no scores (`no_nbest`), or is of the other input kind (`kind_mismatch`; all inputs of one call have one kind, default `nbest`).
+
+The report gives the join rate (joined rows / rows with a true text), the counts by reason and by key, and the refused row ids. It holds no text. The command line writes the joined rows (the row, `decoder_input`, `input_kind` and `join`) and prints the report:
+
+```sh
+python -m fidetype.typing_ui.feedback_join my.calibration.jsonl --stream my.nts.jsonl --out my.joined.jsonl
+```
+
+Limits:
+
+- The decision logs of `fidetype live` carry the texts (`shown`), not the scores. Use the stream file. Run `fidetype live` with `--out`: without it the decisions have no `stream_id`, and two runs with the same hypotheses (for example the same synthetic seed) make every row ambiguous.
+- Decision logs and feedback files written before this join existed name an internal hypothesis copy (`hypothesis_id` `u1`) that no file holds. Their rows get `no_match`.
+- A collector file must hold one stream (one header). Use `{session}` in the collector's file path for one file per session.
+- The join proves that the scores belong to the decision. It does not make the labels right, and it does not remove the selection bias above.
 
 ### NTS
 

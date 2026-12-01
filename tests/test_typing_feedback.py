@@ -444,12 +444,21 @@ def test_docs_example_runs_and_calibrate_accepts_the_rows(tmp_path, monkeypatch)
     w = F.FeedbackWriter(tmp_path / "my.feedback.jsonl", fsync=False)
     s = TypingSession(feedback=w)
     pairs = [("i need water", "i need waiter"), ("yes thanks", "yes please"), ("call mum", "call tom")] * 8
+    from fidetype.typing_ui.feedback_join import hypothesis_sha256
+
+    stream = [{"type": "header", "spec_version": "0.1", "vocab": [], "source": "test", "meta": {}}]
     for i, (right, guess) in enumerate(pairs):
         s.set_candidates([right, guess])
-        e = s.add_decision(_commit(guess, i))
+        hyp = {"type": "hypothesis", "id": f"h{i}", "is_final": True, "score_semantics": "none",
+               "nbest": [{"text": guess, "score": -0.1 * (i % 5)}, {"text": right, "score": -1.0 - 0.2 * (i % 3)}]}
+        stream.append(hyp)
+        ev = _commit(guess, i)
+        ev["input"] = {"kind": "hypothesis", "hypothesis_id": f"h{i}", "hypothesis_sha256": hypothesis_sha256(hyp)}
+        e = s.add_decision(ev)
         s.act("correct", e.id, text=right)
     s.add_decision(_commit("hello", 99))
     w.close()
+    (tmp_path / "my.nts.jsonl").write_text("".join(json.dumps(x) + "\n" for x in stream), encoding="utf-8")
     rows = F.export_calibration("my.feedback.jsonl")
     inputs, texts = F.calibrate_args(rows)
     assert len(inputs) == 24 and texts[0] == "i need water"
@@ -457,8 +466,8 @@ def test_docs_example_runs_and_calibrate_accepts_the_rows(tmp_path, monkeypatch)
 
     guard = calibrate(inputs, texts, input_kind="nbest", null_inputs=[["the cat"], ["a dog"]] * 5, null_trials=20)
     assert guard.config_id.startswith("tcfg-")
-    # the docs example, with the two functions that the user supplies
-    ns = {"my_decoder_output": lambda row: row["decoder_output"],
-          "my_null_outputs": [["the cat"], ["a dog"]] * 5}
+    # the docs example, with the stream file and the null outputs that the user supplies
+    ns = {"my_null_outputs": [[("the cat", 0.0), ("a dog", -0.1)]] * 10}
     exec(compile(_docs_python_example(), "docs/typing-ui.md", "exec"), ns)
     assert ns["guard"].config_id.startswith("tcfg-")
+    assert ns["lookup"].report()["join_rate"] == 1.0 and len(ns["inputs"]) == 24
