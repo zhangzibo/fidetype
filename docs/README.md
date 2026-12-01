@@ -37,6 +37,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
+| Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
 | Make the trust decision on a device without Python (firmware, native app) | [On-device trust decisions](on-device-trust.md) |

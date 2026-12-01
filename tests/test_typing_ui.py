@@ -1,0 +1,362 @@
+"""Tests of the typing page (fidetype.typing_ui) and of the full / prefix commit mark (fidetype.commits)."""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from fidetype import commits as C
+from fidetype.typing_ui import sources as S
+from fidetype.typing_ui.server import TypingServer, page_html
+from fidetype.typing_ui.session import ActionError, TypingSession
+
+
+@pytest.fixture(scope="module")
+def guard():
+    """The demo prefix guard (calibrated on made-up n-best lists, about 4 s)."""
+    return S.demo_guard()
+
+
+@pytest.fixture(scope="module")
+def decided(guard):
+    """Decisions of the demo guard: (input, result) pairs that cover full, prefix and offer."""
+    rng = np.random.default_rng(11)
+    out = []
+    for _ in range(80):
+        x = S.demo_nbest(str(rng.choice(S.DEMO_PHRASES)), rng)
+        out.append((x, guard.decide(x)))
+    out.append(([("", 0.0)], guard.decide([("", 0.0)])))
+    return out
+
+
+def _first(decided, pred):
+    for x, r in decided:
+        if pred(r):
+            return x, r
+    raise AssertionError("no such decision in the sample")
+
+
+def _ev(**kw):
+    base = {"type": "trust_decision", "is_final": True, "action": "COMMIT", "p_top1": 0.9,
+            "score_semantics": "calibrated_prob", "shown": ["i need help"]}
+    base.update(kw)
+    return base
+
+
+# --- fidetype.commits ---------------------------------------------------------------------------
+
+
+def test_commit_extent_of_events():
+    assert C.commit_extent(_ev()) == C.FULL  # no key: a full commit (the meaning before prefix commits)
+    assert C.commit_extent(_ev(complete=True)) == C.FULL
+    assert C.commit_extent(_ev(complete=False, shown=["i need"])) == C.PREFIX
+    assert C.commit_extent(_ev(n_words_committed=2, n_words_top1=3)) == C.PREFIX
+    assert C.commit_extent(_ev(n_words_committed=3, n_words_top1=3)) == C.FULL
+    assert C.commit_extent(_ev(is_final=False)) is None  # a preview is never a commit (TD-1)
+    assert C.commit_extent(_ev(action="OFFER")) is None
+    assert C.commit_extent(_ev(profile="intent")) is None
+    assert C.commit_extent({"type": "hypothesis", "nbest": []}) is None
+    assert C.is_prefix_commit(_ev(complete=False)) and not C.is_full_commit(_ev(complete=False))
+    assert C.describe_commit(_ev(complete=False, n_words_committed=2, n_words_top1=3)) == \
+        "prefix commit (2 of 3 words)"
+    assert C.describe_commit(_ev()) == "full commit" and C.describe_commit(_ev(action="ABSTAIN")) == "no commit"
+
+
+def test_mark_complete_adds_the_key_only_to_commits():
+    m = C.mark_complete(_ev())
+    assert m["complete"] is True and m["n_words_committed"] == 3
+    p = C.mark_complete(_ev(complete=False, shown=["i need"], n_words_committed=2, n_words_top1=3))
+    assert p["complete"] is False and p["n_words_committed"] == 2
+    o = _ev(action="OFFER", shown=["a", "b"])
+    assert C.mark_complete(o) == o and "complete" not in C.mark_complete(o)
+    src = _ev()
+    C.mark_complete(src)
+    assert "complete" not in src  # a copy; the input does not change
+
+
+def test_commit_extent_of_trust_results(decided):
+    _, full = _first(decided, lambda r: r.action == "commit" and r.complete)
+    _, pre = _first(decided, lambda r: r.action == "commit" and r.complete is False)
+    _, off = _first(decided, lambda r: r.action != "commit")
+    assert C.commit_extent(full) == C.FULL and C.commit_extent(pre) == C.PREFIX and C.commit_extent(off) is None
+    # the event of the result carries the same mark after mark_complete
+    assert C.mark_complete(pre.event)["complete"] is False
+    assert C.mark_complete(full.event)["complete"] is True
+    assert C.describe_commit(pre).startswith("prefix commit (")
+    # streaming prefix results (text + complete) and live decisions
+    assert C.commit_extent(SimpleNamespace(text="i need", complete=False)) == C.PREFIX
+    assert C.commit_extent(SimpleNamespace(text=None, complete=None)) is None
+
+
+def test_live_decision_reports_prefix_commits(guard):
+    from fidetype.live.runner import LiveDecision, print_decision
+
+    ev = C.mark_complete(_ev(complete=False, shown=["turn on the"], n_words_committed=3, n_words_top1=4))
+    d = LiveDecision(0, 0.0, 1.0, 5, "commit", "turn on the", ("turn on the",), 0.6, "r", 1.0, 1.0, [], ev, 1.0,
+                     False)
+    assert d.as_dict()["complete"] is False and C.is_prefix_commit(d)
+    import io
+
+    buf = io.StringIO()
+    print_decision(d, buf)
+    assert "partial: prefix commit (3 of 4 words)" in buf.getvalue()
+    off = LiveDecision(1, 0.0, 1.0, 5, "offer", None, ("a", "b"), 0.3, "r", 1.0, 1.0)
+    assert "complete" not in off.as_dict() and C.commit_extent(off) is None
+
+
+def test_collector_guard_processor_marks_every_commit(guard, decided):
+    from fidetype.collector.processors import GuardProcessor
+
+    proc = GuardProcessor("g", lambda m: None, guard=guard)
+    header = {"type": "header", "spec_version": "1.0", "vocab": ["_", "a"], "vocab_type": "char", "blank_id": 0,
+              "source": "test", "meta": {}}
+    items = [("s", header)]
+    for i, (x, _) in enumerate(decided[:40]):
+        items.append(("s", {"type": "hypothesis", "id": f"h{i}", "is_final": True, "score_semantics": "none",
+                            "nbest": [{"text": t, "score": s} for t, s in x]}))
+        items.append(("s", {"type": "segment_end"}))
+    out = [ev for _, ev in proc.process(items) if ev.get("type") == "trust_decision"]
+    commits = [ev for ev in out if ev["action"] == "COMMIT"]
+    assert commits and all(isinstance(ev.get("complete"), bool) for ev in commits)
+    assert all("complete" not in ev for ev in out if ev["action"] != "COMMIT")
+    n_prefix = sum(ev["complete"] is False for ev in commits)
+    assert proc.counts["prefix_commits"] == n_prefix > 0
+    for ev in commits:
+        if ev["complete"] is False:
+            assert ev["n_words_committed"] < ev["n_words_top1"]
+
+
+# --- the session --------------------------------------------------------------------------------
+
+
+def test_session_kinds_and_text():
+    s = TypingSession()
+    s.add_decision(_ev(is_final=False, action="OFFER", shown=["i need", "i am"]))
+    assert s.candidates == ["i need", "i am"] and not s.entries  # previews are never entries (TD-1)
+    full = s.add_decision(_ev(shown=["yes please"]))
+    pre = s.add_decision(_ev(shown=["turn on the"], complete=False, n_words_committed=3, n_words_top1=4))
+    off = s.add_decision(_ev(action="OFFER", shown=["call my wife", " ", "call my son"]))
+    ab = s.add_decision(_ev(action="ABSTAIN", shown=[]))
+    s.add_decision(_ev(profile="intent", action="COMMIT"))
+    assert s.candidates == []  # a final decision clears the guesses
+    assert [e.kind for e in s.entries] == ["full", "prefix", "offer", "abstain"]
+    assert off.choices == ["call my wife", "call my son"]  # the blank choice is dropped (TD-12)
+    assert pre.partial and pre.needs_user and off.needs_user and not full.needs_user and not ab.needs_user
+    assert "first 3 of 4 words" in pre.label()
+    assert s.text() == "yes please turn on the"  # offers and abstentions type nothing
+    c = s.counts()
+    assert c == {"full": 1, "prefix": 1, "offer": 1, "abstain": 1, "waiting": 2, "skipped": 1}
+
+
+def test_session_actions():
+    s = TypingSession()
+    full = s.add_decision(_ev(shown=["yes please"]))
+    pre = s.add_decision(_ev(shown=["turn on the"], complete=False, n_words_committed=3, n_words_top1=4))
+    off = s.add_decision(_ev(action="OFFER", shown=["call my wife", "call my son"]))
+    ab = s.add_decision(_ev(action="ABSTAIN"))
+    s.act("accept", pre.id)
+    assert not pre.partial and pre.state == "accepted"
+    s.act("restore", pre.id)
+    assert pre.partial
+    s.act("correct", pre.id, text="turn on the  light ")
+    assert pre.text == "turn on the light" and pre.state == "corrected" and pre.committed == "turn on the"
+    s.act("accept", off.id, choice=1)
+    assert off.text == "call my son"
+    s.act("delete", full.id)
+    s.act("correct", ab.id, text="hello")
+    assert s.text() == "turn on the light call my son hello"
+    s.act("restore", full.id)
+    assert s.text().startswith("yes please ")
+    for bad in (dict(op="accept", entry_id=off.id, choice=5), dict(op="accept", entry_id=ab.id),
+                dict(op="correct", entry_id=full.id, text="  "), dict(op="jump", entry_id=full.id),
+                dict(op="delete", entry_id=99), dict(op="delete", entry_id="0")):
+        with pytest.raises(ActionError):
+            s.act(**bad)
+    assert [a["op"] for a in s.actions] == ["accept", "restore", "correct", "accept", "delete", "correct", "restore"]
+    assert all("text" not in a for a in s.actions)  # the action log holds no text
+
+
+def test_session_privacy_log_and_wait():
+    s = TypingSession()
+    e = s.add_decision({k: v for k, v in _ev().items() if k != "shown"})
+    assert e.kind == "full" and e.text_hidden and s.text() == ""
+    v = s.version
+    t0 = time.monotonic()
+    assert s.wait_state(v, 0.05)["version"] == v and time.monotonic() - t0 >= 0.04
+    threading.Timer(0.05, lambda: s.add_decision(_ev())).start()
+    assert s.wait_state(v, 5.0)["version"] > v
+
+
+# --- sources ------------------------------------------------------------------------------------
+
+
+def test_demo_source_shows_every_kind(guard):
+    s = TypingSession()
+    src = S.DemoSource(utterances=12, speed=0)
+    src.guard = guard
+    src.run(s, threading.Event())
+    kinds = {e.kind for e in s.entries}
+    assert len(s.entries) == 12 and {"full", "prefix", "offer", "abstain"} <= kinds
+    assert s.source["status"] == "finished"
+    for e in s.entries:
+        if e.kind == "prefix":
+            assert e.n_words_committed < e.n_words_top1
+        if e.kind == "full":
+            assert e.reason.startswith("commit")
+
+
+def test_decision_log_source(tmp_path):
+    p = tmp_path / "d.jsonl"
+    lines = [_ev(is_final=False, action="OFFER", shown=["x"]), _ev(), "not json",
+             _ev(complete=False, shown=["i need"], n_words_committed=2, n_words_top1=3), {"type": "header"}]
+    p.write_text("\n".join(x if isinstance(x, str) else json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    s = TypingSession()
+    src = S.DecisionLogSource(p, speed=0)
+    src.run(s, threading.Event())
+    assert [e.kind for e in s.entries] == ["full", "prefix"] and src.bad_lines == 1
+
+
+def test_decision_log_source_follows_new_lines(tmp_path):
+    p = tmp_path / "d.jsonl"
+    p.write_text(json.dumps(_ev()) + "\n", encoding="utf-8")
+    s, stop = TypingSession(), threading.Event()
+    t = threading.Thread(target=S.DecisionLogSource(p, speed=0, follow=True, poll_s=0.02).run, args=(s, stop))
+    t.start()
+    try:
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(_ev(action="ABSTAIN"))[:20])
+            f.flush()
+            time.sleep(0.15)
+            assert len(s.entries) == 1  # half a line is not read
+            f.write(json.dumps(_ev(action="ABSTAIN"))[20:] + "\n")
+        deadline = time.monotonic() + 5
+        while len(s.entries) < 2 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert [e.kind for e in s.entries] == ["full", "abstain"]
+    finally:
+        stop.set()
+        t.join(5)
+
+
+def test_stream_source_through_a_guard(tmp_path, guard, decided):
+    from fidetype.writer import StreamWriter
+
+    p = tmp_path / "s.nts.jsonl"
+    with StreamWriter(p, source="test", vocab=["_", "a"]) as w:
+        for i, (x, _) in enumerate(decided[:10]):
+            w.hypothesis(list(x), is_final=False, t_start=float(i), t_end=float(i) + 0.5)
+            w.hypothesis(list(x), is_final=True, t_start=float(i), t_end=float(i) + 0.9)
+            w.segment_end(float(i) + 1.0)
+    s = TypingSession()
+    S.StreamSource(p, guard, speed=0).run(s, threading.Event())
+    assert len(s.entries) == 10 and s.source["status"] == "finished"
+    want = [r for _, r in decided[:10]]
+    assert [e.kind for e in s.entries] == [
+        ("full" if r.complete else "prefix") if r.action == "commit" else ("offer" if r.choices else "abstain")
+        for r in want]
+    assert all(e.reason for e in s.entries)  # the plain-words reason of the guard
+
+
+def test_live_source_synthetic():
+    s = TypingSession()
+    S.LiveSource(["--source", "synthetic", "--utterances", "2", "--speed", "0"]).run(s, threading.Event())
+    assert s.source["status"] == "finished" and len(s.entries) == 2
+
+
+# --- the server ---------------------------------------------------------------------------------
+
+
+def _req(url, body=None, headers=None):
+    data = None if body is None else json.dumps(body).encode()
+    h = {"Content-Type": "application/json"} if body is not None else {}
+    h.update(headers or {})
+    r = urllib.request.Request(url, data=data, headers=h, method="POST" if body is not None else "GET")
+    try:
+        with urllib.request.urlopen(r, timeout=10) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def test_server_routes(tmp_path):
+    p = tmp_path / "d.jsonl"
+    p.write_text("\n".join(json.dumps(x) for x in (
+        _ev(shown=["yes please"]), _ev(complete=False, shown=["turn on the"], n_words_committed=3, n_words_top1=4),
+        _ev(action="OFFER", shown=["call my wife", "call my son"]))) + "\n", encoding="utf-8")
+    sess = TypingSession()
+    srv = TypingServer(sess, S.DecisionLogSource(p, speed=0), port=0, long_poll_s=0.2).start()
+    try:
+        deadline = time.monotonic() + 5
+        while sess.source["status"] != "finished" and time.monotonic() < deadline:
+            time.sleep(0.02)
+        code, body = _req(srv.url)
+        assert code == 200 and b"<title>Fidetype typing page</title>" in body
+        code, body = _req(srv.url + "api/state")
+        st = json.loads(body)
+        assert code == 200 and [e["kind"] for e in st["entries"]] == ["full", "prefix", "offer"]
+        assert st["entries"][1]["partial"] is True and st["source"]["pausable"] is True
+        code, body = _req(srv.url + "api/action", {"op": "accept", "id": 2, "choice": 0})
+        assert code == 200 and json.loads(body)["entry"]["text"] == "call my wife"
+        code, body = _req(srv.url + "api/action", {"op": "accept", "id": 2, "choice": 7})
+        assert code == 400 and "choice" in json.loads(body)["error"]
+        code, _ = _req(srv.url + "api/action", {"op": "delete", "id": 0}, {"Origin": "http://evil.example"})
+        assert code == 403
+        code, _ = _req(srv.url + "api/state", headers={"Host": "evil.example"})
+        assert code == 403  # DNS rebinding
+        code, body = _req(srv.url + "api/text")
+        assert body.decode() == "yes please turn on the call my wife\n"
+        code, _ = _req(srv.url + "api/control", {"op": "pause"})
+        assert code == 200 and sess.paused
+        code, _ = _req(srv.url + "api/control", {"op": "resume"})
+        assert not sess.paused
+        code, body = _req(srv.url + "api/log")
+        assert [a["op"] for a in json.loads(body)["actions"]] == ["accept"]
+        code, _ = _req(srv.url + "api/control", {"op": "clear"})
+        assert sess.entries == []
+        assert _req(srv.url + "nope")[0] == 404
+    finally:
+        srv.stop()
+
+
+def test_page_is_offline_and_accessible():
+    html = page_html().decode("utf-8")
+    # no external files: every src/href is local or a fragment
+    for url in re.findall(r'(?:src|href)="([^"]*)"', html):
+        assert url.startswith("#"), url
+    assert "https://" not in html and "http://" not in html
+    assert 'name="viewport"' in html and 'lang="en"' in html
+    assert 'aria-live="polite"' in html and 'role="alert"' in html and 'role="status"' in html
+    assert "prefers-color-scheme: dark" in html and "max-width: 30rem" in html
+
+
+def test_cli(tmp_path, capsys):
+    from fidetype.cli import COMMANDS
+    from fidetype.typing_ui.__main__ import main
+
+    assert "ui" in COMMANDS
+    assert main(["--decisions", str(tmp_path / "missing.jsonl"), "--no-browser"]) == 2
+    assert main(["--stream", str(tmp_path / "s.jsonl"), "--no-browser"]) == 2  # needs --guard
+    p = tmp_path / "d.jsonl"
+    p.write_text(json.dumps(_ev()) + "\n", encoding="utf-8")
+    assert main(["--decisions", str(p), "--no-browser", "--port", "0", "--duration", "0.3", "--speed", "0"]) == 0
+    assert "typing page: http://127.0.0.1:" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as e:
+        main(["--help"])
+    assert e.value.code == 0
+
+
+def test_docs_page_is_linked():
+    root = Path(__file__).resolve().parents[1]
+    page = root / "docs" / "typing-ui.md"
+    if not page.exists():
+        pytest.skip("docs not in this checkout")
+    assert "typing-ui.md" in (root / "docs" / "README.md").read_text(encoding="utf-8")

@@ -61,6 +61,7 @@ from typing import IO, Any, Callable
 import numpy as np
 
 from fidetype.adapters.kt_semg import KEY_VOCAB, keypress_stream
+from fidetype.commits import FULL, commit_extent, describe_commit, mark_complete
 from fidetype.demo.live.keys import key_nbest
 from fidetype.live.model import KeyWindowModel
 from fidetype.live.synthetic import KEYPRESS, SEGMENT_END
@@ -100,12 +101,17 @@ class LiveDecision:
     event: dict[str, Any] = field(repr=False, default_factory=dict)
     #: ``t_end`` in seconds from the first sample of the run (the source clock can be large, for example LSL).
     t_rel: float = 0.0
+    #: For a commit: True for a full commit, False for a prefix commit (only the first words of the
+    #: sentence; :mod:`fidetype.commits`); None if nothing is committed.
+    complete: bool | None = None
 
     def as_dict(self, include_text: bool = True) -> dict[str, Any]:
         d = {"seq": self.seq, "t_start": round(self.t_start, 4), "t_end": round(self.t_end, 4),
              "t_rel": round(self.t_rel, 4),
              "n_frames": self.n_frames, "action": self.action, "p_top1": round(self.p_top1, 4),
              "reason": self.reason, "decision_ms": round(self.decision_ms, 3), "added_ms": round(self.added_ms, 3)}
+        if self.action == "commit":
+            d["complete"] = self.complete
         if include_text:
             d["text"] = self.text
             d["choices"] = list(self.choices)
@@ -126,6 +132,8 @@ class LiveStats:
     frames: int = 0
     decisions: int = 0
     commits: int = 0
+    #: Commits of only the first words of a sentence (prefix commits; counted in ``commits`` too).
+    prefix_commits: int = 0
     offers: int = 0
     withholds: int = 0
     empty_segments: int = 0
@@ -347,21 +355,25 @@ class LiveDecoder:
         r = self.guard.decide(nb, utterance_id=f"live-{k}")
         dms = (time.perf_counter() - c0) * 1e3
         hid = f"u{k}"
+        event = mark_complete(r.event)  # every commit says if it is full or a prefix (fidetype.commits)
+        complete = commit_extent(r)
+        complete = None if complete is None else complete == FULL
         if self.writer is not None:
             self.writer.hypothesis(nb, is_final=True, id=hid, t_start=float(times[0]), t_end=float(times[-1]))
-            ev = dict(r.event)
+            ev = dict(event)
             if "hypothesis_id" in ev:
                 ev["hypothesis_id"] = hid
             self.writer.event(ev)
             self.writer.segment_end(max(t_end, float(times[-1]), self._last_frame_t))  # SEG rule 5 after rounding
         d = LiveDecision(k, float(times[0]), float(t_end), len(times), r.action, r.text, tuple(r.choices),
-                         float(r.p_top1), r.reason, dms, (self.clock() - self._poll_end) * 1e3, nb, dict(r.event),
-                         float(t_end) - (self.t_first if self.t_first is not None else float(t_end)))
+                         float(r.p_top1), r.reason, dms, (self.clock() - self._poll_end) * 1e3, nb, event,
+                         float(t_end) - (self.t_first if self.t_first is not None else float(t_end)), complete)
         self.stats.decisions += 1
         self.stats.decision_ms.append(dms)
         self.stats.decision_added_ms.append(d.added_ms)
         if r.action == "commit":
             self.stats.commits += 1
+            self.stats.prefix_commits += complete is False
         elif r.action == "offer":
             self.stats.offers += 1
         else:
@@ -505,6 +517,8 @@ def print_decision(d: LiveDecision, fh: IO[str] | None = None, as_json: bool = F
         if include_text:
             if d.action == "commit":
                 what = f' "{d.text}"'
+                if d.complete is False:
+                    what += " (partial: " + describe_commit(d) + ")"
             elif d.action == "offer":
                 what = " [" + " | ".join(d.choices[:3]) + "]"
         fh.write(f"[{d.t_rel:8.2f}s] {d.action.upper():8s}{what}  p={d.p_top1:.2f} keys={d.n_frames} "

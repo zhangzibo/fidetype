@@ -9,6 +9,7 @@
     fidetype demo                                        # offline demo (synthetic streams)
     fidetype demo live                                   # browser replay demo (recorded data, P14-06)
     fidetype live --source synthetic|brainflow|lsl|file  # live decode + trust guard -> decisions, NTS (P14-04)
+    fidetype ui                                          # typing page in the browser (demo, decision log, stream, live)
     fidetype decoders list|info|path|verify|decode       # pretrained decoders: load, decode -> NTS (P14-01)
     fidetype conformance ...                             # full conformance suite (check, consumer, vectors, ...)
     fidetype lsl run|replay-to-lsl|list ...              # Lab Streaming Layer input (needs the [lsl] extra)
@@ -25,8 +26,8 @@ still works: ``python -m fidetype.conformance``,
 ``python -m fidetype.trust.streaming``, ``python -m fidetype.trust.intent``,
 ``python -m fidetype.adapters.lsl``, ``python -m fidetype.adapters.ws``,
 ``python -m fidetype.benchmark``, ``python -m fidetype.benchmark.hub``, ``python -m fidetype.trust.provenance``,
-``python -m fidetype.collector``, ``python -m fidetype.demo``, ``python -m fidetype.live`` and
-``python -m fidetype.pretrained``.
+``python -m fidetype.collector``, ``python -m fidetype.demo``, ``python -m fidetype.live``,
+``python -m fidetype.typing_ui`` and ``python -m fidetype.pretrained``.
 """
 
 from __future__ import annotations
@@ -113,6 +114,12 @@ def _live(argv: list[str]) -> int:
     return main(argv)
 
 
+def _ui(argv: list[str]) -> int:
+    from fidetype.typing_ui.__main__ import main
+
+    return main(argv)
+
+
 def _decoders(argv: list[str]) -> int:
     from fidetype.pretrained.__main__ import main
 
@@ -137,6 +144,8 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], str, str]] = {
     "demo": (_demo, "offline demo (synthetic streams); `demo live`: browser replay demo", "python -m fidetype.demo"),
     "live": (_live, "live decode from LSL, BrainFlow / OpenBCI or synthetic input, with the trust guard",
              "python -m fidetype.live"),
+    "ui": (_ui, "the typing page in your browser: committed and partial text, guesses, abstentions; accept, "
+                "correct, delete", "python -m fidetype.typing_ui"),
     "decoders": (_decoders, "pretrained decoders: list, verify, decode a data file into NTS",
                  "python -m fidetype.pretrained"),
     "conformance": (_conformance, "the full conformance suite (check, consumer, vectors)", "python -m fidetype.conformance"),

@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidetype typing page</title>
+<style>
+:root {
+  --bg: #fbfaf7; --surface: #ffffff; --text: #1d1d1b; --muted: #5c5a55; --line: #d6d3cc;
+  --focus: #1a5fd0; --accent: #1a5fd0; --accent-text: #ffffff;
+  --full: #1e6b3a; --full-bg: #e7f4ec;
+  --partial: #8a4b00; --partial-bg: #fff3df;
+  --offer: #3d4fa8; --offer-bg: #ebeefb;
+  --abstain: #6b6760; --abstain-bg: #efeee9;
+  --error: #a3221b; --error-bg: #fdecea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161614; --surface: #201f1c; --text: #f0eee8; --muted: #b3afa6; --line: #3c3a35;
+    --focus: #8db4ff; --accent: #8db4ff; --accent-text: #10131a;
+    --full: #7fd39b; --full-bg: #18301f;
+    --partial: #ffc46b; --partial-bg: #3a2a10;
+    --offer: #aab6ff; --offer-bg: #23284a;
+    --abstain: #c2bdb3; --abstain-bg: #2b2a26;
+    --error: #ff9a91; --error-bg: #3d1a17;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161614; --surface: #201f1c; --text: #f0eee8; --muted: #b3afa6; --line: #3c3a35;
+  --focus: #8db4ff; --accent: #8db4ff; --accent-text: #10131a;
+  --full: #7fd39b; --full-bg: #18301f;
+  --partial: #ffc46b; --partial-bg: #3a2a10;
+  --offer: #aab6ff; --offer-bg: #23284a;
+  --abstain: #c2bdb3; --abstain-bg: #2b2a26;
+  --error: #ff9a91; --error-bg: #3d1a17;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 1.125rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.wrap { max-width: 56rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+p { margin: .25rem 0; }
+.muted { color: var(--muted); }
+.skip { position: absolute; left: -999px; top: 0; background: var(--surface); padding: .5rem; z-index: 9; }
+.skip:focus { left: .5rem; top: .5rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section, header.top { background: var(--surface); border: 1px solid var(--line); border-radius: .75rem;
+  padding: 1rem; margin: 0 0 1rem; }
+.status-line { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .5rem; }
+.pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: .1rem .6rem;
+  font-size: .95rem; }
+.pill.bad { color: var(--error); border-color: var(--error); background: var(--error-bg); }
+.toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+button { font: inherit; min-height: 44px; min-width: 44px; padding: .4rem .9rem; border-radius: .5rem;
+  border: 2px solid var(--accent); background: var(--surface); color: var(--text); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-text); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+#text { font-size: 1.4rem; line-height: 1.8; min-height: 3.6rem; padding: .5rem .75rem; border: 2px solid var(--line);
+  border-radius: .5rem; background: var(--bg); overflow-wrap: anywhere; }
+#text .empty { color: var(--muted); font-size: 1.1rem; }
+.seg-partial { background: var(--partial-bg); color: var(--text); border-bottom: 3px dashed var(--partial);
+  padding: 0 .15rem; }
+.seg-partial::after { content: " \2026"; color: var(--partial); font-weight: 700; }
+.seg-corrected { border-bottom: 2px solid var(--muted); }
+.tag { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--partial); border: 1px solid var(--partial);
+  border-radius: .3rem; padding: 0 .3rem; margin-left: .25rem; vertical-align: middle; line-height: 1.4; }
+#candidates ul { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+#candidates li { font-style: italic; color: var(--muted); border: 2px dotted var(--line); border-radius: .5rem;
+  padding: .2rem .6rem; }
+#entries { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.card { border: 2px solid var(--line); border-left-width: .5rem; border-radius: .6rem; padding: .75rem; }
+.card:focus-within, .card:focus { border-color: var(--focus); }
+.card.full { border-left-color: var(--full); }
+.card.prefix { border-left-color: var(--partial); border-style: dashed; border-left-style: solid; }
+.card.offer { border-left-color: var(--offer); }
+.card.abstain { border-left-color: var(--abstain); }
+.card.deleted { opacity: .75; }
+.card.deleted .ctext { text-decoration: line-through; }
+.badge { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-size: .95rem;
+  border-radius: .35rem; padding: .1rem .5rem; }
+.full .badge { color: var(--full); background: var(--full-bg); }
+.prefix .badge { color: var(--partial); background: var(--partial-bg); }
+.offer .badge { color: var(--offer); background: var(--offer-bg); }
+.abstain .badge, .deleted .badge { color: var(--abstain); background: var(--abstain-bg); }
+.ctext { font-size: 1.25rem; margin: .4rem 0; overflow-wrap: anywhere; }
+.ctext .rest { color: var(--partial); font-weight: 700; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; padding: 0; list-style: none; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+details { margin-top: .4rem; }
+details summary { cursor: pointer; padding: .6rem 0; width: fit-content; }
+.reason { font-size: .95rem; color: var(--muted); overflow-wrap: anywhere; }
+form.fix { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; margin-top: .5rem; }
+form.fix label { flex: 1 1 100%; font-weight: 600; }
+form.fix input { flex: 1 1 14rem; font: inherit; font-size: 1.2rem; min-height: 44px; padding: .3rem .6rem;
+  border: 2px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--text); }
+#error { display: none; color: var(--error); background: var(--error-bg); border: 1px solid var(--error);
+  border-radius: .5rem; padding: .5rem .75rem; margin: 0 0 1rem; }
+#error.show { display: block; }
+.legend { display: grid; gap: .25rem; padding-left: 0; list-style: none; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .25rem; padding: 0 .3rem; font-size: .9rem; }
+@media (max-width: 30rem) {
+  body { font-size: 1.0625rem; }
+  .wrap { padding: .75rem .75rem 3rem; }
+  section, header.top { padding: .75rem; }
+  #text { font-size: 1.25rem; }
+  .actions button, .choices button { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#entries-section">Skip to the decisions</a>
+<div class="wrap">
+  <header class="top">
+    <h1>Typing page</h1>
+    <p class="muted">The trust guard types a word only when it is sure. You check and fix the result.</p>
+    <div class="status-line" role="status" aria-live="polite" aria-atomic="true">
+      <span class="pill" id="conn">Connecting ...</span>
+      <span id="source"></span>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="pause" hidden aria-pressed="false">Pause</button>
+      <button type="button" id="next" aria-keyshortcuts="n">Go to the next decision that waits for you</button>
+    </div>
+  </header>
+
+  <div id="error" role="alert"></div>
+  <div id="announce" class="sr-only" aria-live="polite" aria-atomic="false"></div>
+
+  <section aria-labelledby="text-h">
+    <h2 id="text-h">Your text</h2>
+    <div id="text" aria-describedby="text-help"></div>
+    <p id="text-help" class="muted">Parts with a dashed line and "&hellip;" are partial: the guard typed only the
+      first words of a sentence. Accept them, or correct them to finish the sentence.</p>
+    <div class="toolbar">
+      <button type="button" id="copy">Copy the text</button>
+      <button type="button" id="clear">Clear the page</button>
+    </div>
+  </section>
+
+  <section id="candidates" aria-labelledby="cand-h">
+    <h2 id="cand-h">Decoder guesses (not typed)</h2>
+    <p class="muted" id="cand-help">The decoder is still working. These guesses are not checked and not typed.</p>
+    <ul id="cand-list" aria-describedby="cand-help"></ul>
+  </section>
+
+  <section id="entries-section" aria-labelledby="entries-h">
+    <h2 id="entries-h">Decisions <span class="muted" id="counts"></span></h2>
+    <p class="muted">Newest first. Each decision is one sentence or phrase.</p>
+    <ol id="entries" reversed></ol>
+  </section>
+
+  <section aria-labelledby="help-h">
+    <h2 id="help-h">Help</h2>
+    <ul class="legend">
+      <li><strong>Typed</strong>: the guard was sure of the whole sentence.</li>
+      <li><strong>Partial</strong>: the guard was sure of the first words only. It did not type the rest.</li>
+      <li><strong>Not sure: choose one</strong>: the guard offers choices. Nothing is typed until you choose.</li>
+      <li><strong>Not sure: nothing typed</strong>: the guard refused to type. Type the text yourself if you want.</li>
+    </ul>
+    <details>
+      <summary>Keyboard keys</summary>
+      <p>Move with <kbd>Tab</kbd>. On a decision: <kbd>A</kbd> accept, <kbd>C</kbd> correct, <kbd>D</kbd> delete,
+        <kbd>U</kbd> undo, <kbd>1</kbd> to <kbd>9</kbd> choose. Anywhere: <kbd>N</kbd> next decision that waits,
+        <kbd>P</kbd> pause or resume. In a text box: <kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels.</p>
+    </details>
+  </section>
+</div>
+<script>
+"use strict";
+(function () {
+  var state = null, version = -1, editing = {}, seen = {}, firstLoad = true;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.className = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+
+  function showError(msg) {
+    var b = $("error");
+    b.textContent = msg || "";
+    b.className = msg ? "show" : "";
+  }
+
+  function announce(msg) {
+    var a = $("announce");
+    var p = el("p", { text: msg });
+    a.appendChild(p);
+    while (a.childNodes.length > 5) a.removeChild(a.firstChild);
+  }
+
+  function post(url, body) {
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.statusText); return j; }); })
+      .then(function (j) { showError(""); return j; })
+      .catch(function (e) { showError("That did not work: " + e.message); throw e; });
+  }
+
+  function act(op, entry, extra) {
+    var body = { op: op, id: entry.id };
+    for (var k in (extra || {})) body[k] = extra[k];
+    return post("/api/action", body).then(function () {
+      var what = { accept: "Accepted", correct: "Corrected", "delete": "Deleted", restore: "Restored" }[op];
+      announce(what + ".");
+    }, function () {});
+  }
+
+  function entrySpeech(e) {
+    if (e.kind === "full") return "Typed: " + (e.committed || "text not logged");
+    if (e.kind === "prefix") return e.label + ". Typed: " + (e.committed || "text not logged");
+    if (e.kind === "offer") return "Not sure. Choose one of " + e.choices.length + ": " + e.choices.join(", ");
+    return "Not sure. Nothing typed.";
+  }
+
+  // --- rendering ---------------------------------------------------------------------------------
+
+  function renderText(s) {
+    var box = $("text");
+    box.textContent = "";
+    var parts = s.entries.filter(function (e) { return e.text; });
+    if (!parts.length) {
+      box.appendChild(el("span", { class: "empty", text: "Nothing typed yet." }));
+      return;
+    }
+    parts.forEach(function (e, i) {
+      if (i) box.appendChild(document.createTextNode(" "));
+      if (e.partial) {
+        box.appendChild(el("span", { class: "seg-partial", title: e.label }, [e.text]));
+        box.appendChild(el("span", { class: "sr-only", text: " (partial: the rest of this sentence is not typed) " }));
+      } else if (e.state === "corrected") {
+        box.appendChild(el("span", { class: "seg-corrected", title: "Corrected by you" }, [e.text]));
+      } else {
+        box.appendChild(document.createTextNode(e.text));
+      }
+    });
+  }
+
+  function renderCandidates(s) {
+    var ul = $("cand-list");
+    ul.textContent = "";
+    if (!s.candidates.length) {
+      ul.appendChild(el("li", { text: "No guesses now." }));
+      return;
+    }
+    s.candidates.forEach(function (c, i) {
+      ul.appendChild(el("li", { "aria-label": "Guess " + (i + 1) + ", not typed: " + c }, [c]));
+    });
+  }
+
+  var ICON = { full: "✓", prefix: "◐", offer: "?", abstain: "∅" };
+
+  function fixForm(e) {
+    var id = "fix-" + e.id;
+    var input = el("input", { id: id, type: "text", value: editing[e.id], autocomplete: "off", autocapitalize: "off",
+      spellcheck: "true", "data-focus": "fix-" + e.id });
+    input.addEventListener("input", function () { editing[e.id] = input.value; });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); cancel(); }
+    });
+    function cancel() { delete editing[e.id]; render(state); focusKey("correct-" + e.id); }
+    var form = el("form", { class: "fix", onsubmit: function (ev) {
+      ev.preventDefault();
+      var v = input.value.trim();
+      if (!v) { showError("The text is empty. Use Delete to remove this part."); input.focus(); return; }
+      act("correct", e, { text: v }).then(function () { delete editing[e.id]; focusKey("card-" + e.id); });
+    } }, [
+      el("label", { "for": id, text: e.kind === "prefix" ? "Finish or change this sentence" : "Your text for this part" }),
+      input,
+      el("button", { type: "submit", class: "primary", text: "Save" }),
+      el("button", { type: "button", text: "Cancel", onclick: cancel })
+    ]);
+    return form;
+  }
+
+  function startFix(e) {
+    var base = e.text || e.committed || (e.choices && e.choices[0]) || "";
+    editing[e.id] = e.kind === "prefix" && e.partial && base ? base + " " : (e.kind === "offer" || e.kind === "abstain") && e.state === "new" ? "" : base;
+    render(state);
+    focusKey("fix-" + e.id);
+  }
+
+  function btn(label, key, onclick, extra) {
+    var a = { type: "button", text: label, "data-focus": key, onclick: onclick };
+    for (var k in (extra || {})) a[k] = extra[k];
+    return el("button", a);
+  }
+
+  function renderCard(e) {
+    var head = el("div", {}, [
+      el("span", { class: "badge", id: "lab-" + e.id }, [el("span", { "aria-hidden": "true", text: ICON[e.kind] }), e.label])
+    ]);
+    var body = [];
+    if (e.text_hidden) {
+      body.push(el("p", { class: "ctext muted", text: "(The log does not hold the text.)" }));
+    } else if (e.kind === "full" || e.kind === "prefix") {
+      var shown = e.state === "corrected" ? e.text : (e.committed || "");
+      var p = el("p", { class: "ctext" }, [shown]);
+      if (e.partial) {
+        var k = e.n_words_committed, m = e.n_words_top1, missing = (k != null && m != null) ? (m - k) : null;
+        p.appendChild(el("span", { class: "rest", "aria-hidden": "true", text: " …" }));
+        p.appendChild(el("span", { class: "tag", text: missing ? missing + (missing === 1 ? " word" : " words") + " not typed" : "partial" }));
+      }
+      if (e.state === "corrected" && e.committed) {
+        body.push(p, el("p", { class: "reason", text: "The guard typed: " + e.committed }));
+      } else body.push(p);
+    } else if (e.kind === "offer") {
+      if (e.state === "new") {
+        var ul = el("ul", { class: "choices", "aria-label": "Choices" });
+        e.choices.forEach(function (c, i) {
+          ul.appendChild(el("li", {}, [btn((i + 1) + ". " + c, "choice-" + e.id + "-" + i, function () {
+            act("accept", e, { choice: i }).then(function () { focusKey("card-" + e.id); });
+          }, { "aria-keyshortcuts": i < 9 ? String(i + 1) : null })]));
+        });
+        body.push(ul);
+      } else {
+        body.push(el("p", { class: "ctext", text: e.text || "" }));
+      }
+    } else if (e.state === "corrected") {
+      body.push(el("p", { class: "ctext", text: e.text }));
+    }
+    if (e.reason) {
+      body.push(el("details", {}, [el("summary", { text: "Why?" }), el("p", { class: "reason", text: e.reason })]));
+    }
+    var actions = el("div", { class: "actions" });
+    if (editing.hasOwnProperty(e.id)) {
+      body.push(fixForm(e));
+    } else if (e.state === "deleted" || e.state === "corrected" || (e.state === "accepted" && e.kind !== "full")) {
+      actions.appendChild(btn("Undo", "undo-" + e.id, function () { act("restore", e).then(function () { focusKey("card-" + e.id); }); },
+        { "aria-keyshortcuts": "u" }));
+      if (e.state !== "deleted") actions.appendChild(btn("Correct", "correct-" + e.id, function () { startFix(e); }, { "aria-keyshortcuts": "c" }));
+    } else {
+      if (e.partial) actions.appendChild(btn("Accept as it is", "accept-" + e.id, function () { act("accept", e).then(function () { focusKey("card-" + e.id); }); },
+        { class: "primary", "aria-keyshortcuts": "a" }));
+      var fixLabel = e.partial ? "Finish the sentence" : (e.kind === "offer" || e.kind === "abstain") ? "Type it myself" : "Correct";
+      actions.appendChild(btn(fixLabel, "correct-" + e.id, function () { startFix(e); }, { "aria-keyshortcuts": "c" }));
+      actions.appendChild(btn(e.kind === "abstain" || e.kind === "offer" ? "Dismiss" : "Delete", "delete-" + e.id,
+        function () { act("delete", e).then(function () { focusKey("card-" + e.id); }); }, { "aria-keyshortcuts": "d" }));
+    }
+    body.push(actions);
+    var cls = "card " + e.kind + (e.state === "deleted" ? " deleted" : "");
+    var li = el("li", { class: cls, tabindex: "-1", id: "card-" + e.id, "data-focus": "card-" + e.id,
+      "data-entry": String(e.id), "aria-labelledby": "lab-" + e.id }, [head].concat(body));
+    return li;
+  }
+
+  function focusKey(key) {
+    setTimeout(function () {
+      var t = document.querySelector('[data-focus="' + key + '"]');
+      if (t) t.focus();
+    }, 0);
+  }
+
+  function render(s) {
+    if (!s) return;
+    var active = document.activeElement, key = active && active.getAttribute ? active.getAttribute("data-focus") : null;
+    var sel = active && active.tagName === "INPUT" ? [active.selectionStart, active.selectionEnd] : null;
+    var src = s.source || {};
+    $("source").textContent = (src.status ? "Source " + src.status + ". " : "") + (src.detail || "");
+    var pb = $("pause");
+    pb.hidden = !src.pausable || src.status === "finished" || src.status === "error";
+    pb.textContent = s.paused ? "Resume" : "Pause";
+    pb.setAttribute("aria-pressed", s.paused ? "true" : "false");
+    renderText(s);
+    renderCandidates(s);
+    var c = s.counts || {};
+    $("counts").textContent = "(" + (c.full || 0) + " typed, " + (c.prefix || 0) + " partial, " + (c.offer || 0) +
+      " choices, " + (c.abstain || 0) + " not sure; " + (c.waiting || 0) + " wait for you)";
+    var ol = $("entries");
+    ol.textContent = "";
+    var list = s.entries.slice().reverse();
+    if (!list.length) ol.appendChild(el("li", { class: "muted", text: "No decisions yet." }));
+    list.forEach(function (e) { ol.appendChild(renderCard(e)); });
+    if (key) {
+      var t = document.querySelector('[data-focus="' + key + '"]');
+      if (t) {
+        t.focus({ preventScroll: true });
+        if (sel && t.setSelectionRange) t.setSelectionRange(sel[0], sel[1]);
+      }
+    }
+  }
+
+  function update(s) {
+    var news = [];
+    s.entries.forEach(function (e) { if (!seen[e.id]) { seen[e.id] = true; if (!firstLoad) news.push(e); } });
+    state = s;
+    version = s.version;
+    render(s);
+    news.forEach(function (e) { announce(entrySpeech(e)); });
+    firstLoad = false;
+  }
+
+  function poll() {
+    fetch("/api/state?since=" + version, { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.statusText); return r.json(); })
+      .then(function (s) {
+        $("conn").textContent = "Connected";
+        $("conn").className = "pill";
+        if (s.version !== version) update(s);
+        setTimeout(poll, 0);
+      })
+      .catch(function () {
+        $("conn").textContent = "Not connected. Trying again ...";
+        $("conn").className = "pill bad";
+        setTimeout(poll, 2000);
+      });
+  }
+
+  // --- controls and keys ---------------------------------------------------------------------------
+
+  $("pause").addEventListener("click", function () {
+    post("/api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
+  });
+  $("clear").addEventListener("click", function () {
+    if (window.confirm("Remove all decisions and text from the page?")) post("/api/control", { op: "clear" }).catch(function () {});
+  });
+  $("copy").addEventListener("click", function () {
+    var t = state ? state.text : "";
+    var done = function () { announce("Text copied."); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); });
+    else { fallbackCopy(t); done(); }
+  });
+  function fallbackCopy(t) {
+    var ta = el("textarea", { "aria-hidden": "true" }); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* the text stays visible on the page */ }
+    document.body.removeChild(ta);
+  }
+  function nextWaiting() {
+    if (!state) return;
+    var w = state.entries.slice().reverse().filter(function (e) { return e.needs_user; });
+    if (!w.length) { announce("No decision waits for you."); return; }
+    var cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".card") : null;
+    var curId = cur ? Number(cur.getAttribute("data-entry")) : null, pick = w[0];
+    for (var i = 0; i < w.length; i++) if (w[i].id === curId) { pick = w[(i + 1) % w.length]; break; }
+    focusKey("card-" + pick.id);
+  }
+  $("next").addEventListener("click", nextWaiting);
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    var k = ev.key.toLowerCase();
+    if (k === "n") { ev.preventDefault(); nextWaiting(); return; }
+    if (k === "p" && state && state.source && state.source.pausable) { ev.preventDefault(); $("pause").click(); return; }
+    var card = t && t.closest ? t.closest(".card") : null;
+    if (!card || !state) return;
+    var id = Number(card.getAttribute("data-entry"));
+    var e = state.entries.filter(function (x) { return x.id === id; })[0];
+    if (!e) return;
+    var target = null;
+    if (k === "a") target = "accept-" + id;
+    else if (k === "c") target = "correct-" + id;
+    else if (k === "d") target = "delete-" + id;
+    else if (k === "u") target = "undo-" + id;
+    else if (/^[1-9]$/.test(k)) target = "choice-" + id + "-" + (Number(k) - 1);
+    if (!target) return;
+    var b = card.querySelector('[data-focus="' + target + '"]');
+    if (b) { ev.preventDefault(); b.click(); }
+  });
+
+  poll();
+})();
+</script>
+</body>
+</html>

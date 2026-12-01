@@ -25,6 +25,7 @@ import numpy as np
 
 from fidetype.adapters import ws as W
 from fidetype.collector.receivers import STATUS, Item, status
+from fidetype.commits import mark_complete
 from fidetype.trust.content import REASON_PREFIX as GATE_REASON
 
 SEGMENT_UNITS = ("utterance", "word", "trial")
@@ -916,7 +917,8 @@ class GuardProcessor(Processor):
         self.seq: dict[str, int] = {}
         self.tickets: dict[tuple[str, int], Any] = {}
         self.results: dict[tuple[str, int], Any] = {}
-        self.counts.update(decisions=0, commits=0, offers=0, withholds=0, aborted_segments=0, skipped_after_gap=0,
+        self.counts.update(decisions=0, commits=0, prefix_commits=0, offers=0, withholds=0, aborted_segments=0,
+                           skipped_after_gap=0,
                            empty_segments=0, unusable_segments=0, blank_candidates_dropped=0)
         self._logged: set[str] = set()
 
@@ -983,6 +985,7 @@ class GuardProcessor(Processor):
         self.seq[sid] = seq + 1
         ev = {"type": "trust_decision", "spec_version": DECISION_SPEC_VERSION, **dict(r.event)}
         ev.update(session=sid, seq=seq, utterance=utt, is_final=True, final_attempt=True, config_id=r.config_id)
+        ev = mark_complete(ev)  # a COMMIT says if it is full (complete = true) or a prefix (fidetype.commits)
         ev.setdefault("attempt", 1)
         if st.research_only is not None:  # FEP-0010 (TD-15): the audit key input.research_only
             inp = ev.get("input") if isinstance(ev.get("input"), dict) else {}
@@ -991,6 +994,7 @@ class GuardProcessor(Processor):
         self.counts["blank_candidates_dropped"] += dropped
         self.counts["decisions"] += 1
         self.counts[{"commit": "commits", "offer": "offers"}.get(r.action, "withholds")] += 1
+        self.counts["prefix_commits"] += ev.get("action") == "COMMIT" and ev.get("complete") is False
         out.append((sid, ev))
 
     def feedback(self, session: str, utterance: int, truth: str | None) -> None:

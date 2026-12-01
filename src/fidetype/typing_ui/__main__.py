@@ -1,0 +1,121 @@
+"""``fidetype ui``: the typing page in your browser (local, offline).
+
+::
+
+    fidetype ui                                         # demo: made-up decoder output + a real prefix guard
+    fidetype ui --decisions run.decisions.jsonl         # replay a decision log
+    fidetype ui --decisions run.decisions.jsonl --follow  # ... and wait for new lines
+    fidetype ui --stream s.nts.jsonl --guard g.guard.json # an NTS input stream through a saved guard
+    fidetype ui --live --source synthetic               # the fidetype live decoder (every live option after --live)
+
+Read docs/typing-ui.md first.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+import webbrowser
+from pathlib import Path
+from typing import Sequence
+
+
+def _err(msg: str) -> None:
+    sys.stderr.write(f"[fidetype.ui] {msg}\n")
+    sys.stderr.flush()
+
+
+def _parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="fidetype ui",
+        description="The typing page: a local web page that shows committed text, partial (prefix) commits, "
+                    "the decoder's uncommitted guesses and abstentions, and lets you accept, correct or delete. "
+                    "Without a source option it runs a demo with made-up decoder output. Put 'fidetype live' "
+                    "options after --live.")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--decisions", metavar="FILE", help="replay a decision log (JSON Lines of trust_decision)")
+    src.add_argument("--stream", metavar="FILE", help="an NTS input stream (.jsonl or .npz); needs --guard")
+    ap.add_argument("--guard", metavar="FILE", help="--stream: the saved trust guard (JSON)")
+    ap.add_argument("--follow", action="store_true", help="--decisions: wait for new lines (like tail -f)")
+    ap.add_argument("--speed", type=float, default=1.0, help="replay speed: 1 = normal, 2 = twice as fast, "
+                    "0 = as fast as possible (default 1)")
+    ap.add_argument("--interval", type=float, default=1.5,
+                    help="--decisions: seconds between two final decisions at speed 1 (default 1.5)")
+    ap.add_argument("--utterances", type=int, default=12, help="demo: number of utterances (default 12)")
+    ap.add_argument("--loop", action="store_true", help="demo: run until stopped")
+    ap.add_argument("--seed", type=int, default=7, help="demo: random seed (default 7)")
+    ap.add_argument("--host", default="127.0.0.1", help="address to bind (default 127.0.0.1, this computer only)")
+    ap.add_argument("--port", type=int, default=8780, help="port (default 8780; a free port if it is taken)")
+    ap.add_argument("--no-browser", action="store_true", help="do not open the page in the browser")
+    ap.add_argument("--duration", type=float, help="stop the server after this many seconds (default: Ctrl+C)")
+    ap.add_argument("--verbose", action="store_true", help="log each HTTP request")
+    return ap
+
+
+def make_source(a: argparse.Namespace, live_argv: Sequence[str] | None) -> object:
+    from fidetype.typing_ui import sources as S
+
+    if live_argv is not None:
+        return S.LiveSource(live_argv, log=_err)
+    if a.decisions:
+        return S.DecisionLogSource(a.decisions, interval_s=a.interval, speed=a.speed, follow=a.follow)
+    if a.stream:
+        return S.StreamSource(a.stream, a.guard, speed=a.speed)
+    return S.DemoSource(utterances=a.utterances, seed=a.seed, speed=a.speed, loop=a.loop)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    live_argv = None
+    if "--live" in args:
+        i = args.index("--live")
+        args, live_argv = args[:i], args[i + 1:]
+    a = _parser().parse_args(args)
+    if live_argv is not None and (a.decisions or a.stream):
+        _err("--live cannot be combined with --decisions or --stream")
+        return 2
+    if a.stream and not a.guard:
+        _err("--stream needs --guard (a saved trust guard JSON)")
+        return 2
+    for p in (a.decisions, a.stream, a.guard):
+        if p and not Path(p).is_file():
+            _err(f"no such file: {p}")
+            return 2
+    if live_argv is not None:
+        from fidetype.live.__main__ import _run_parser
+
+        try:
+            _run_parser().parse_args(live_argv)
+        except SystemExit as e:
+            return int(e.code or 0)
+    from fidetype.typing_ui.server import TypingServer
+    from fidetype.typing_ui.session import TypingSession
+
+    srv = TypingServer(TypingSession(), make_source(a, live_argv), host=a.host, port=a.port,
+                       log=_err if a.verbose else None)
+    srv.start()
+    _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
+    if a.host not in ("127.0.0.1", "localhost", "::1"):
+        _err("warning: the page is open to other computers on your network; it has no login")
+    if not a.no_browser:
+        try:
+            webbrowser.open(srv.url)
+        except Exception:  # noqa: BLE001 - no browser: the URL is printed above
+            pass
+    try:
+        t0 = time.monotonic()
+        while a.duration is None or time.monotonic() - t0 < a.duration:
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.stop()
+    if srv.source_error:
+        _err(f"the source stopped with an error: {srv.source_error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

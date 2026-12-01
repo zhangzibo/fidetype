@@ -118,6 +118,7 @@ Pick the row that fits your role.
 | `fidetype trust --config F FILE` | Streaming trust layer; prints `trust_decision` JSON Lines |
 | `fidetype intent`, `fidetype control` | Trust layers of the intent and control [profiles](glossary.md#profile) |
 | `fidetype demo` | Offline demo |
+| `fidetype ui` | The [typing page](typing-ui.md) in your browser: typed text, partial sentences, guesses; accept, correct, delete |
 | `fidetype conformance` | The full conformance suite (`check`, `consumer`, `vectors`, `list`) |
 | `fidetype collector --config F` | The [Collector](collector.md) |
 | `fidetype lsl ...`, `fidetype ws ...` | LSL and WebSocket input and output (extras `lsl`, `ws`) |

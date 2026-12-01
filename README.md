@@ -99,6 +99,7 @@ print(r.action, r.text)                                 # commit i need help
 | SDKs | Write, read and check NTS streams; track trust decisions | [Python](src/fidetype/), [TypeScript](sdk/typescript/README.md), [Rust](sdk/rust/README.md) |
 | Collector | One service that wires inputs, processing and outputs from one TOML or JSON file | `fidetype collector` ([guide](docs/collector.md)) |
 | Trust layer | Calibration, conformal sets, a hallucination guard and a decision policy | `fidetype.trust` ([concept](docs/concepts.md#trust-layer)) |
+| Typing page | A local web page where the user sees what the guard typed (partial sentences marked) and accepts, corrects or deletes it | `fidetype ui` ([guide](docs/typing-ui.md)) |
 | Conformance | Golden vectors and checks for producers and consumers, per profile | [`spec/conformance/`](spec/conformance/) ([guide](docs/conformance.md)) |
 | Benchmark | Scores neural text entry from NTS files on public datasets | [`benchmark/`](benchmark/README.md) |
 | Devices | Which devices, files and public datasets work, and their known limits | [Device support matrix](docs/device-support.md) |
