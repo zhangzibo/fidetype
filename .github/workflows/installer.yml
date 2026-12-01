@@ -42,11 +42,13 @@ jobs:
 
       # The host Python only builds the Fidetype wheel and downloads the pinned numpy wheel. The installer
       # bundles its own Python (the python.org embeddable package, pinned in build_windows.ps1).
-      # No uv cache: the job uses uv only to make one venv.
+      # No uv cache: the job uses uv only to make one venv. setup-uv turns the cache on by default on
+      # GitHub-hosted runners, so turn it off here.
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
         with:
           version: "0.13.10"
           python-version: "3.12"
+          enable-cache: false
 
       - name: Host venv with pip
         shell: pwsh
