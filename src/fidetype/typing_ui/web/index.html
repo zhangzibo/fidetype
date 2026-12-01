@@ -123,6 +123,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       <span class="pill" id="conn">Connecting ...</span>
       <span id="source"></span>
     </div>
+    <p id="feedback-note" class="muted"></p>
     <div class="toolbar">
       <button type="button" id="pause" hidden aria-pressed="false">Pause</button>
       <button type="button" id="next" aria-keyshortcuts="n">Go to the next decision that waits for you</button>
@@ -369,6 +370,11 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     var sel = active && active.tagName === "INPUT" ? [active.selectionStart, active.selectionEnd] : null;
     var src = s.source || {};
     $("source").textContent = (src.status ? "Source " + src.status + ". " : "") + (src.detail || "");
+    var fb = s.feedback || {};
+    $("feedback-note").textContent = fb.saving
+      ? "Saving: your text and your actions go to the file " + fb.file + " on this computer (" + (fb.written || 0) +
+        " records). Nothing is sent over the network." + (fb.error ? " Error: the last record was not saved (" + fb.error + ")." : "")
+      : "Not saving: your text and your actions are not kept in a file.";
     var pb = $("pause");
     pb.hidden = !src.pausable || src.status === "finished" || src.status === "error";
     pb.textContent = s.paused ? "Resume" : "Pause";

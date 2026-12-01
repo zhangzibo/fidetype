@@ -7,6 +7,7 @@
     fidetype ui --decisions run.decisions.jsonl --follow  # ... and wait for new lines
     fidetype ui --stream s.nts.jsonl --guard g.guard.json # an NTS input stream through a saved guard
     fidetype ui --live --source synthetic               # the fidetype live decoder (every live option after --live)
+    fidetype ui --save-feedback my.feedback.jsonl       # also save decisions + your actions (with text) to a local file
 
 Read docs/typing-ui.md first.
 """
@@ -53,6 +54,10 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-browser", action="store_true", help="do not open the page in the browser")
     ap.add_argument("--duration", type=float, help="stop the server after this many seconds (default: Ctrl+C)")
     ap.add_argument("--verbose", action="store_true", help="log each HTTP request")
+    ap.add_argument("--save-feedback", metavar="FILE",
+                    help="save each decision and your action on it (accept, correct, delete, undo) to FILE, with "
+                         "the text, as labelled data for a later recalibration. Off by default. The file stays on "
+                         "this computer; nothing is sent over the network. New records are added at the end")
     return ap
 
 
@@ -95,10 +100,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     from fidetype.typing_ui.server import TypingServer
     from fidetype.typing_ui.session import TypingSession
 
-    srv = TypingServer(TypingSession(), make_source(a, live_argv), host=a.host, port=a.port,
+    writer = None
+    if a.save_feedback:
+        from fidetype.typing_ui.feedback import FeedbackWriter
+
+        try:
+            writer = FeedbackWriter(a.save_feedback)
+        except OSError as e:
+            _err(f"cannot open the feedback file: {e}")
+            return 2
+    srv = TypingServer(TypingSession(feedback=writer), make_source(a, live_argv), host=a.host, port=a.port,
                        log=_err if a.verbose else None, allowed_hosts=a.allow_host)
     srv.start()
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
+    if writer is not None:
+        _err(f"saving your text and actions to {writer.path} (this computer only; nothing is sent)")
     if a.host not in ("127.0.0.1", "localhost", "::1"):
         _err("warning: the page is open to other computers on your network; it has no login")
     if not a.no_browser:
@@ -114,6 +130,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         pass
     finally:
         srv.stop()
+        if writer is not None:
+            writer.close()
     if srv.source_error:
         _err(f"the source stopped with an error: {srv.source_error}")
         return 1

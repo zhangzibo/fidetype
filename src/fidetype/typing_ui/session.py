@@ -25,6 +25,11 @@ User actions: ``accept`` (a prefix: the sentence ends here; an offer: pick
 choice ``choice``), ``correct`` (replace the entry text with the user's
 text), ``delete`` (remove the entry's text) and ``restore`` (undo a
 delete or a correction).
+
+Feedback capture is opt-in: give a :class:`~fidetype.typing_ui.feedback.FeedbackWriter`
+as ``feedback`` and each decision and user action is also written to a
+local file, with the user's text (docs/typing-ui.md, "Feedback file").
+Without it, the session writes nothing.
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ from __future__ import annotations
 import threading
 import time
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from fidetype.commits import PREFIX, commit_extent
@@ -135,7 +141,7 @@ def _texts(shown: Any) -> list[str]:
 class TypingSession:
     """The decisions of one session and the user's edits (module docstring)."""
 
-    def __init__(self, max_entries: int = 2000) -> None:
+    def __init__(self, max_entries: int = 2000, feedback: Any = None) -> None:
         self._lock = threading.Condition()
         self.entries: list[Entry] = []
         self.max_entries = int(max_entries)
@@ -148,6 +154,9 @@ class TypingSession:
         self.actions: list[dict[str, Any]] = []
         self.skipped = 0
         self._next_id = 0
+        #: The opt-in feedback writer (None: nothing is written) and its last write error.
+        self.feedback = feedback
+        self.feedback_error: str | None = None
 
     # --- source side ------------------------------------------------------------------------
 
@@ -232,7 +241,9 @@ class TypingSession:
             self.entries.append(e)
             if len(self.entries) > self.max_entries:
                 del self.entries[: len(self.entries) - self.max_entries]
-            self.candidates = []
+            guesses, self.candidates = self.candidates, []
+            if self.feedback is not None:
+                self._write_feedback(self.feedback.on_decision, e, event, guesses)
             self._bump()
         return e
 
@@ -281,8 +292,26 @@ class TypingSession:
                 raise ActionError(f"unknown action {op!r} (accept, correct, delete, restore)")
             self.actions.append({"entry": e.id, "op": op, "kind": e.kind, "t": round(time.time(), 3),
                                  **({"choice": choice} if op == "accept" and e.kind == "offer" else {})})
+            if self.feedback is not None:
+                self._write_feedback(self.feedback.on_action, e, op, text, choice)
             self._bump()
             return e
+
+    def _write_feedback(self, fn: Any, *args: Any) -> None:
+        """Call the feedback writer; a write error is shown on the page and does not stop the session."""
+        try:
+            fn(*args)
+            self.feedback_error = None
+        except (OSError, ValueError) as err:
+            self.feedback_error = f"{type(err).__name__}: {err}"
+
+    def feedback_status(self) -> dict[str, Any]:
+        """For the page: is the feedback file on, its file name (no folder), records written, last error."""
+        fb = self.feedback
+        if fb is None:
+            return {"saving": False}
+        return {"saving": True, "file": Path(str(fb.path)).name, "written": int(getattr(fb, "written", 0)),
+                "error": self.feedback_error}
 
     def set_paused(self, paused: bool) -> None:
         with self._lock:
@@ -318,7 +347,8 @@ class TypingSession:
         with self._lock:
             return {"schema": STATE_SCHEMA, "version": self.version, "source": dict(self.source),
                     "paused": self.paused, "candidates": list(self.candidates),
-                    "entries": [e.to_dict() for e in self.entries], "text": self.text(), "counts": self.counts()}
+                    "entries": [e.to_dict() for e in self.entries], "text": self.text(), "counts": self.counts(),
+                    "feedback": self.feedback_status()}
 
     def wait_state(self, since: int, timeout: float) -> dict[str, Any]:
         """Wait up to ``timeout`` seconds for a version newer than ``since``, then return :meth:`state`."""

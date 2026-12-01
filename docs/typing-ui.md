@@ -32,6 +32,7 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | `--host`, `--port` | Address and port. The default address `127.0.0.1` lets only this computer open the page |
 | `--allow-host NAME` | One more host name that a browser may use to open the page (repeat for more). See [limits](#limits) |
 | `--no-browser` | Do not open the browser; open the printed address yourself |
+| `--save-feedback FILE` | Save each decision and your action on it to a file on this computer, **with the text**. Off by default. See [Feedback file](#feedback-file) |
 
 ## What the page shows
 
@@ -61,7 +62,95 @@ The page never uses colour alone: each kind also has a word, a symbol and a bord
 | **Pause** | replays and the demo | the replay waits (a live signal cannot wait, so live mode has no pause) |
 | **Copy the text**, **Clear the page** | the whole text | copy to the clipboard; remove all parts |
 
-The page keeps a log of the actions (part, action, time; no text) at `/api/log`. The text itself is at `/api/text`.
+The page keeps a log of the actions (part, action, time; no text) at `/api/log`. The text itself is at `/api/text`. To keep your actions as labelled data, use a [feedback file](#feedback-file).
+
+## Feedback file
+
+Your corrections are labels: they tell which text the guard got wrong, and what you meant. A later recalibration step can use them. With `--save-feedback FILE`, the page writes each decision and each of your actions to `FILE`.
+
+```sh
+fidetype ui --save-feedback my.feedback.jsonl                            # demo, with a feedback file
+fidetype ui --save-feedback my.feedback.jsonl --live --source synthetic
+python -m fidetype.typing_ui.feedback export my.feedback.jsonl --out my.calibration.jsonl
+python -m fidetype.typing_ui.feedback summary my.feedback.jsonl
+```
+
+(Put `--save-feedback` before `--live`: every option after `--live` goes to `fidetype live`.)
+
+### Privacy
+
+- **The file holds your text**: the text that the guard showed and the text that you typed.
+- **Off by default.** Without `--save-feedback`, the page writes no file.
+- **Local only.** The file is on your computer. The page has no code that sends it, and the server has no address that reads it. There is no telemetry.
+- The page says at the top if it saves: "Saving: your text and your actions go to the file ... on this computer" or "Not saving".
+- A new file gets read and write access for your user only, where the system supports it. Delete the file when you do not need it.
+- Each record is one line, added at the end of the file in one write. If the program stops during a write, the reader skips the incomplete last line.
+
+### What a record holds
+
+Each decision gets one line when it arrives, and one more line for each of your actions. The newest line of a decision is its label. The old lines stay, so the file is append only.
+
+| Key | Meaning |
+|---|---|
+| `schema` | `fidetype.typing-feedback/0.1` |
+| `page_session`, `entry`, `rev` | One random id per page run, the part number on the page, and the line number of this part (0 = as the guard decided) |
+| `t` | Time of this line (Unix seconds) |
+| `decision` | `kind` (`full`, `prefix`, `offer`, `abstain`), `action` (`COMMIT`, `OFFER`, ...), `session`, `seq`, `utterance`, `t`, `config_id`, `p_top1`, word counts of a prefix commit, `input` (the decision's input reference), `text_hidden` |
+| `shown` | `committed` (the committed text), `choices` (offer choices), `guesses` (the decoder's guesses just before the decision) |
+| `action` | `none`, `accepted`, `corrected`, `deleted`, `undone`, `chose_offer` (with `choice`), `typed_myself` |
+| `final_text` | The text that this part adds to your text now |
+| `label` | `truth`, `wrong`, `answer`, `source`, `channel`, `reliability` (next table) |
+
+### How an action becomes a label
+
+| Your action | On | True text | Wrong commit? | Reliability |
+|---|---|---|---|---|
+| Accept | a full or prefix commit | the committed text | no | low: you can miss an error |
+| Choose 1, 2, 3 … | choices | the chosen text | (no commit) | medium: the true text can be a near choice |
+| Correct / Finish the sentence | a full or prefix commit | your text | yes if the commit differs from your text | high |
+| Type it myself | choices, or nothing typed | your text | (no commit) | high |
+| Delete | a full or prefix commit | unknown | yes | high (for "wrong" only) |
+| Dismiss | choices, or nothing typed | unknown | (no commit) | none |
+| Undo | anything | the label is removed | unknown | none |
+| No action | a commit | unknown | unknown | none |
+
+- A **prefix commit** is wrong if its words are not the first words of the true text. "Finish the sentence" with the same first words is a right prefix commit.
+- A **full commit** is wrong if its text differs from the true text. The comparison joins runs of spaces and strips the ends; nothing else.
+- `source` is `user-feedback`, and `answer` is `accept`, `correction` or `delete`. These are the names of the [label sources](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources) tools (`fidetype.trust.label_sources`). A correction is near prompted truth: you typed the true text. An accept is weaker, because users miss errors. To bound how many errors users miss, check a part of the data against prompted truth (the audit-corrected bound of `label_sources`).
+
+### Export to a calibration set
+
+`python -m fidetype.typing_ui.feedback export` writes one JSON line per decision with a true text:
+
+| Key | Meaning |
+|---|---|
+| `decoder_output` | The n-best list that the page saw: the committed text, the choices and the guesses (texts only) |
+| `text` | The true text, or `null` (only with `--include-unknown`) |
+| `label_source`, `answer`, `channel`, `reliability` | From the label |
+| `committed`, `feedback_wrong`, `truth_wrong` | 0/1/`null` labels in the input form of `python -m fidetype.trust.label_sources compare` (`truth_wrong` is `null`: no prompted truth) |
+| `ref` | `session`, `seq`, `utterance`, `t`, `config_id`, `input` of the decision |
+
+Options: `--min-reliability high|medium|low` drops weaker labels. `--include-unknown` keeps decisions without a true text. `--silent-as-accept` reads a commit that you left alone as accepted (low reliability).
+
+From Python:
+
+```python
+from fidetype.trust import calibrate
+from fidetype.trust.label_sources import wrong_commit_bound
+from fidetype.typing_ui.feedback import export_calibration, calibrate_args, feedback_labels
+
+rows = export_calibration("my.feedback.jsonl", min_reliability="medium")
+inputs, texts = calibrate_args(rows, lookup=my_decoder_output)   # see the note below
+guard = calibrate(inputs, texts, input_kind="nbest")
+committed, wrong = feedback_labels(export_calibration("my.feedback.jsonl", include_unknown=True))
+print(wrong_commit_bound(wrong, source="user-feedback"))
+```
+
+**Note: the decoder output.** A decision event does not carry the decoder's scores. So `decoder_output` is a list of texts without scores. `calibrate()` can read it, but a guard calibrated on it is not useful: every text gets the same score. For a real recalibration, give `lookup`: a function that takes a row and returns the decoder's own output (a score matrix or a scored n-best list) for that decision. Find it with `row["ref"]`: `session` and `utterance` (or `seq`) name the utterance, and `input` gives its frames (`frame_range`) or its input event hash (`sha256`). With `--stream`, the output is in the NTS input stream; with `--live`, keep the decoder output with `fidetype live`. The page does not save the decoder output itself.
+
+### NTS
+
+NTS has no feedback event for the text profile. Its `intent_feedback` event is for the intent profile, and it must not carry free text. So the page writes its own record format, and it sends no NTS event. The nearest `intent_feedback` outcome of each action is in `fidetype.typing_ui.feedback.NTS_OUTCOME` (accept: `correct`, correct and delete: `wrong`, choose: `selected`, undo: `undone`). A text feedback event is a proposal for a later NTS version.
 
 ## Keyboard and screen readers
 
@@ -131,7 +220,7 @@ server.stop()
 - With `--host 0.0.0.0` or a network address, **anyone on your network can open the page, read the text and change it**. The server does not stop them. Use it only on a network that you trust.
 - Protection against other web sites: the server refuses a request from a page on another site (the `Origin` header), and a request whose `Host` header is not a name of this server (DNS rebinding). The allowed names are the loopback names (`127.0.0.1`, `localhost`, `::1`), the bound address, the names that you give with `--allow-host`, and, with `--host 0.0.0.0`, the host name and addresses of this computer. If you open the page by another name (for example a name in your router or a reverse proxy), add it with `--allow-host`, or the server answers 403.
 - These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.
-- The page does not send your corrections back to the trust guard yet. The action log is there for that later step.
+- The page does not send your corrections back to the trust guard. A [feedback file](#feedback-file) keeps them as labelled data for a later recalibration; the page does not recalibrate.
 - In `--live` mode the page shows no decoder guesses while a segment is still open. It shows each decision when the segment ends.
 - The page does not speak the text and has no on-screen keyboard. Use it next to your own AAC software.
 - The demo uses made-up data. Its guard shows how the page looks; its numbers say nothing about a real decoder.
