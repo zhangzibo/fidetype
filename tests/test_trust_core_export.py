@@ -80,3 +80,107 @@ def test_logits_guard_exports_its_decoder(tmp_path):
     assert b["decoder"]["name"].endswith("my_decoder")
     saved = json.loads(export_core(g.save(tmp_path / "g.json"), tmp_path / "g.core.json").read_text(encoding="utf-8"))
     assert saved["decoder"]["name"] == b["decoder"]["name"]  # the label in the guard file, not a placeholder
+
+
+# --- what the trust core cannot apply: the export refuses it -------------------------------------
+
+_CODEC = {"name": "x", "version": "0", "modality": "other"}
+
+
+def test_commit_grounding_gate_is_refused():
+    g = _guard()
+    g.halluc_gate = object()  # a grounding gate needs logits and frames; the exporter checks the attribute
+    with pytest.raises(ValueError, match="grounding gate"):
+        core_bundle(g)
+
+
+def test_external_prefix_score_is_refused():
+    from types import SimpleNamespace
+
+    g = _guard()
+    g.commit_score = SimpleNamespace(unit="prefix", threshold=0.5)  # not a LearnedCommitScore (a frozen function)
+    with pytest.raises(ValueError, match="learned sentence or prefix score only"):
+        core_bundle(g)
+
+
+def test_stream_prefix_score_is_refused():
+    import dataclasses
+
+    import numpy as np
+
+    g = _guard()
+    g.commit_score = dataclasses.replace(mv._score("prefix", np.random.default_rng(0), 0.5), unit="stream-prefix")
+    with pytest.raises(ValueError, match="stream-prefix"):
+        core_bundle(g)
+
+
+@pytest.mark.parametrize("feature", ["coherence", "char_lm", "nb_share"])
+def test_unsupported_offer_gate_features_are_refused(feature):
+    from types import SimpleNamespace
+
+    g = _guard()
+    g.offer_gates = (SimpleNamespace(base=feature, feature=feature, threshold=0.1),)
+    with pytest.raises(ValueError, match="offer-gate feature"):
+        core_bundle(g)
+
+
+def test_supported_offer_gates_are_exported():
+    from fidetype.trust.offer_gate import OfferGate
+
+    g = TrustGuard(FrozenTrustConfig(commit_gate=dict(COMMIT_GATE)), _Codec("nbest", dict(_CODEC)),
+                   offer_gate=[OfferGate("margin", 0.05), OfferGate("-safety", -0.9)])
+    assert core_bundle(g)["offer_gates"] == [{"feature": "margin", "threshold": 0.05},
+                                             {"feature": "-safety", "threshold": -0.9}]
+
+
+def test_other_policy_class_is_refused():
+    g = TrustGuard(FrozenTrustConfig(commit_gate=dict(COMMIT_GATE), policy_class="always_commit"),
+                   _Codec("nbest", dict(_CODEC)))
+    with pytest.raises(ValueError, match="policy_class"):
+        core_bundle(g)
+
+
+@pytest.mark.parametrize("gate,match", [({"min_chars": 0, "min_words": 0, "max_guard_risk": 1.0}, "min_chars"),
+                                        ({"min_chars": 1, "min_words": 0, "max_guard_risk": None}, "max_guard_risk"),
+                                        ({"min_chars": 1, "min_words": 0}, "max_guard_risk")])
+def test_unsafe_commit_gate_is_refused(gate, match):
+    g = TrustGuard(FrozenTrustConfig(commit_gate=gate), _Codec("nbest", dict(_CODEC)))
+    with pytest.raises(ValueError, match=match):
+        core_bundle(g)
+
+
+def test_vectors_list_inputs_that_python_refuses():
+    """Each vector file lists refused n-best inputs; the Rust test checks that the core refuses them too."""
+    for p in sorted(mv.OUT.glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        assert len(d["refused"]) == len(mv.refused_inputs()) and all(r["python_error"] for r in d["refused"])
+
+
+def _vector_file():
+    return json.loads(sorted(mv.OUT.glob("calibrated-offer-gates.json"))[0].read_text(encoding="utf-8"))
+
+
+def test_check_tolerates_platform_last_bits_and_names_the_case():
+    """macOS NumPy gives other last bits: the content id changes, the decisions do not (CI failure on macOS)."""
+    import copy
+
+    old = _vector_file()
+    new = copy.deepcopy(old)
+    new["core"]["sentence_temperature"] = old["core"]["sentence_temperature"] * (1 + 1e-15)
+    suffix = old["core"]["guard_id"].partition("+")[2]
+    new["core"]["config_id"] = "tcfg-0123456789abcdef"
+    new["core"]["guard_id"] = "tcfg-0123456789abcdef+" + suffix
+    new["cases"][3]["expect"]["p_top1"] += 5e-13
+    errs, notes = [], []
+    mv.compare_file("x", old, new, errs, notes)
+    assert errs == [] and len(notes) == 2 and "last bits" in notes[0]
+    # a different offer-gate part, a number beyond 1e-12 and a different action are errors that name the case
+    bad = copy.deepcopy(new)
+    bad["core"]["guard_id"] = "tcfg-0123456789abcdef+ogate-ffffffffffffffff"
+    bad["cases"][5]["expect"]["guard_risk"] += 1e-9
+    bad["cases"][7]["expect"]["action"] = "commit" if old["cases"][7]["expect"]["action"] != "commit" else "offer"
+    errs, notes = [], []
+    mv.compare_file("x", old, bad, errs, notes)
+    assert any("guard_id" in e for e in errs)
+    assert any(e.startswith(f"case {old['cases'][5]['id']} ") and "guard_risk" in e for e in errs)
+    assert any(e.startswith(f"case {old['cases'][7]['id']} ") and "action" in e for e in errs)

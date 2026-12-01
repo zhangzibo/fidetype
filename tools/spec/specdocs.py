@@ -129,10 +129,10 @@ ENUMS: dict[str, tuple[str, str, int]] = {
 
 #: Internal project codes that a public reference page must not show (same rules as tools/hygiene/wording.js).
 INTERNAL = [
-    (re.compile(r"\bP\d{1,2}-\d+[a-z]?\b"), "roadmap task code"),
+    (re.compile(r"\bP\d{1,2}-\d+[a-z]?\b", re.I), "roadmap task code"),
     (re.compile(r"\bgaps? (?:\d+|G-\d+)", re.I), "gap number"),
-    (re.compile(r"\bG-\d+\b"), "gap id"),
-    (re.compile(r"\btcfg-[0-9a-f]{6,}"), "calibration-run id"),
+    (re.compile(r"\bG-\d+\b", re.I), "gap id"),
+    (re.compile(r"\btcfg-[0-9a-f]{6,}", re.I), "calibration-run id"),
     (re.compile(r"\buser decisions?\b", re.I), '"user decision" text'),
 ]
 PLACEHOLDER = "Describe this item in one or two sentences."
@@ -905,9 +905,10 @@ def check_regions(ps: ProtoSet, spec: Spec, sc=None, reg=None, pages: dict[str, 
                 errs.append(f"regions: {rel}: region {r.rid} is stale (run python {TOOL})")
             if r.rid.startswith("summary:"):
                 continue
-            # prose: a non-empty, non-placeholder text line between the section heading and the region
+            # prose: a non-empty, non-placeholder text line between the region and the nearer of the section
+            # heading and the END marker of an earlier region (the body of an earlier region is not prose)
             j, prose = r.start - 1, False
-            while j >= 0 and not re.match(r"^#{1,6}\s", lines[j]):
+            while j >= 0 and not re.match(r"^#{1,6}\s", lines[j]) and not _END.match(lines[j].strip()):
                 t = lines[j].strip()
                 if t and not _END.match(t) and not _BEGIN.match(t) and t != PLACEHOLDER:
                     prose = True

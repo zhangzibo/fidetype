@@ -1,8 +1,10 @@
 """Golden vectors for the Rust trust core (sdk/rust/src/trust_core.rs).
 
 Each vector file holds one trust-core bundle (exported from a Python
-``TrustGuard`` by :mod:`fidetype.trust.core_export`) and synthetic n-best
-lists with the decision of the Python reference (``TrustGuard.decide``).
+``TrustGuard`` by :mod:`fidetype.trust.core_export`), synthetic n-best
+lists with the decision of the Python reference (``TrustGuard.decide``),
+and n-best lists that the Python reference refuses (key ``refused``; the
+Rust core must refuse them too).
 The Rust test ``sdk/rust/tests/trust_core.rs`` must give the same
 decisions. All data is synthetic: random word lists, no recordings, no
 participant data.
@@ -232,6 +234,52 @@ def guards() -> list[tuple[str, Any]]:
 
 
 # --------------------------------------------------------------------------------------------------
+# refused inputs
+# --------------------------------------------------------------------------------------------------
+
+
+def refused_inputs() -> list[list[dict[str, Any]]]:
+    """N-best lists that the Python guard refuses (``ValueError``). Non-finite numbers as ``"nan"``, ``"inf"``."""
+    return [
+        [],
+        [{"text": "a", "score": "nan"}],
+        [{"text": "a", "score": "inf"}],
+        [{"text": "a", "score": 0.0, "logp_acoustic": 0.5}],
+        [{"text": "a", "score": 0.0, "logp_acoustic": "-inf"}],
+        [{"text": "a", "score": 0.0, "logp_lm": "inf"}],
+        [{"text": "abc", "score": 0.0, "char_confidences": [0.5, 0.5]}],
+        [{"text": "a", "score": 0.0, "char_confidences": [1.5]}],
+        [{"text": "a", "score": 0.0, "char_confidences": [-0.1]}],
+        [{"text": "a", "score": 0.0, "char_confidences": ["nan"]}],
+        [{"text": "ok", "score": 0.0}, {"text": "b", "score": "-inf"}],
+    ]
+
+
+def _floats(x: Any) -> Any:
+    """``"nan"``, ``"inf"``, ``"-inf"`` strings as floats (the JSON form of the refused inputs)."""
+    if isinstance(x, dict):
+        return {k: (v if k == "text" else _floats(v)) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_floats(v) for v in x]
+    if x in ("nan", "inf", "-inf"):
+        return float(x)
+    return x
+
+
+def _refused(g: Any, name: str) -> list[dict[str, Any]]:
+    out = []
+    for i, x in enumerate(refused_inputs()):
+        try:
+            g.decide(_floats(x))
+        except ValueError as e:
+            out.append({"id": f"{name}-refused-{i:02d}", "nbest": x, "python_error": str(e)})
+        else:
+            raise AssertionError(f"the Python guard accepted the refused input {x!r}")
+    g.audit_log.clear()
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
 # vectors
 # --------------------------------------------------------------------------------------------------
 
@@ -257,7 +305,7 @@ def build(n_random: int = 36) -> dict[str, dict[str, Any]]:
         g.audit_log.clear()
         files[name] = {"schema": "fidetype.trust-core-vectors/0.1", "name": name,
                        "note": "synthetic data; expected values from fidetype.trust.TrustGuard.decide",
-                       "core": core_bundle(g), "cases": cases}
+                       "core": core_bundle(g), "cases": cases, "refused": _refused(g, name)}
     return files
 
 
@@ -266,23 +314,67 @@ def _dump(obj: Any) -> str:
                       separators=(",", ":")) + "\n"
 
 
-def _close(a: Any, b: Any, path: str, rtol: float, errs: list[str]) -> None:
+def _close(a: Any, b: Any, path: str, rtol: float, errs: list[str], atol: float = FLOAT_TOL) -> None:
     if isinstance(a, dict) and isinstance(b, dict):
         if set(a) != set(b):
             errs.append(f"{path}: keys {sorted(set(a) ^ set(b))}")
         for k in a:
             if k in b:
-                _close(a[k], b[k], f"{path}.{k}", rtol, errs)
+                _close(a[k], b[k], f"{path}.{k}", rtol, errs, atol)
     elif isinstance(a, list) and isinstance(b, list):
         if len(a) != len(b):
             errs.append(f"{path}: length {len(a)} != {len(b)}")
         for i, (x, y) in enumerate(zip(a, b)):
-            _close(x, y, f"{path}[{i}]", rtol, errs)
+            _close(x, y, f"{path}[{i}]", rtol, errs, atol)
     elif isinstance(a, float) and isinstance(b, float) and not isinstance(a, bool):
-        if not abs(a - b) <= max(FLOAT_TOL, rtol * max(abs(a), abs(b))):
+        if not abs(a - b) <= max(atol, rtol * max(abs(a), abs(b))):
             errs.append(f"{path}: {a!r} != {b!r}")
     elif a != b:
         errs.append(f"{path}: {a!r} != {b!r}")
+
+
+#: Bundle keys that are content ids of the calibration (``tcfg-...``): a last-bit difference in a calibrated
+#: number changes them, so they are not compared exactly (only their form and their offer-gate part).
+_ID_KEYS = ("config_id", "guard_id")
+
+
+def compare_file(name: str, old: dict[str, Any], new: dict[str, Any], errs: list[str], notes: list[str]) -> None:
+    """Compare one committed vector file with a regenerated one (the documented tolerance).
+
+    Decisions (actions, texts, choices, word counts, ``complete``) must be equal; numbers within 1e-12
+    absolute (bundle numbers within a relative 1e-9). NumPy and the C library give other last bits on other
+    platforms (seen on macOS): then the calibration and its content ids (``config_id``, ``guard_id``) can
+    differ although every decision is equal. A different ``tcfg-`` id is a note, not an error; a different
+    offer-gate part (``+ogate-...``) or a different id form is an error. Each error names the case id.
+    """
+    oc = {k: v for k, v in old["core"].items() if k not in _ID_KEYS}
+    nc = {k: v for k, v in new["core"].items() if k not in _ID_KEYS}
+    _close(oc, nc, f"{name}.core", BUNDLE_RTOL, errs)
+    for k in _ID_KEYS:
+        a, b = old["core"].get(k), new["core"].get(k)
+        if a == b:
+            continue
+        if (isinstance(a, str) and isinstance(b, str) and a.startswith("tcfg-") and b.startswith("tcfg-")
+                and a.partition("+")[2] == b.partition("+")[2]):
+            exact: list[str] = []
+            _close(oc, nc, "", 0.0, exact, atol=0.0)
+            why = "the calibrated numbers differ in the last bits" if exact else "the calibration differs outside the bundle"
+            notes.append(f"{name}.core.{k}: {a!r} != {b!r} ({why}; decisions and numbers are within the tolerance)")
+            continue
+        errs.append(f"{name}.core.{k}: {a!r} != {b!r}")
+    old_cases = {c["id"]: c for c in old["cases"]}
+    if [c["id"] for c in old["cases"]] != [c["id"] for c in new["cases"]]:
+        errs.append(f"{name}.cases: the case ids differ")
+    for c in new["cases"]:
+        o = old_cases.get(c["id"])
+        if o is None:
+            continue
+        case_errs: list[str] = []
+        _close(o, c, c["id"], 0.0, case_errs)
+        if case_errs:
+            errs.append(f"case {c['id']} (input {json.dumps(c['nbest'], ensure_ascii=False)[:300]}): "
+                        + "; ".join(case_errs))
+    _close(old.get("refused"), new["refused"], f"{name}.refused", 0.0, errs)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -292,6 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     files = build()
     if a.check:
         errs: list[str] = []
+        notes: list[str] = []
         names = sorted(p.stem for p in OUT.glob("*.json"))
         if names != sorted(files):
             errs.append(f"vector files {names} != {sorted(files)}")
@@ -300,8 +393,9 @@ def main(argv: list[str] | None = None) -> int:
             if not p.exists():
                 continue
             old = json.loads(p.read_text(encoding="utf-8"))
-            _close(old["core"], new["core"], f"{name}.core", BUNDLE_RTOL, errs)
-            _close(old["cases"], new["cases"], f"{name}.cases", 0.0, errs)
+            compare_file(name, old, new, errs, notes)
+        for n in notes:
+            print(f"note: {n}")
         if errs:
             print(f"{len(errs)} differences:\n" + "\n".join(errs[:40]), file=sys.stderr)
             return 1

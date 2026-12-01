@@ -10,20 +10,28 @@ Routes (bound to 127.0.0.1 by default):
 - ``GET /api/log``             the user's actions (entry id, action, time; no text) as JSON
 
 A request with an ``Origin`` header from another site gets 403, so a web
-page on the internet cannot send actions to this server. A server on a
-loopback address also refuses a ``Host`` header that is not a loopback
-name (DNS rebinding).
+page on the internet cannot send actions to this server. Every request
+must also have a ``Host`` header with an allowed name (against DNS
+rebinding, on every bind address): the loopback names, the bound address,
+the names in ``allowed_hosts``, and, for a server bound to all interfaces
+(``0.0.0.0`` or ``::``), the computer's own host name and addresses.
+
+A request that the server refuses before it reads the body (a bad
+``Content-Length``, a wrong ``Content-Type``, a refused origin) gets its
+error response with ``Connection: close``, so the unread body bytes are
+never read as a next request.
 """
 
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import traceback
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from fidetype.typing_ui.session import ActionError, TypingSession
@@ -33,6 +41,26 @@ __all__ = ["TypingServer", "page_html"]
 MAX_BODY = 64 * 1024
 LONG_POLL_S = 20.0
 _LOOPBACK_NAMES = ("127.0.0.1", "localhost", "::1")
+_ALL_INTERFACES = ("0.0.0.0", "::", "")
+
+
+def _host_name(name: str) -> str:
+    """A host name or address in the form that ``urlsplit(...).hostname`` gives (lower case, no brackets)."""
+    return name.strip().strip("[]").lower().rstrip(".")
+
+
+def _own_names() -> set[str]:
+    """This computer's host names and addresses (for a server bound to all interfaces)."""
+    names: set[str] = set()
+    for n in (socket.gethostname(), socket.getfqdn()):
+        if n:
+            names.add(_host_name(n))
+            try:
+                for info in socket.getaddrinfo(n, None):
+                    names.add(_host_name(str(info[4][0]).split("%")[0]))
+            except OSError:
+                pass
+    return names
 
 
 def page_html() -> bytes:
@@ -49,8 +77,10 @@ class _Handler(BaseHTTPRequestHandler):
 
     # --- helpers --------------------------------------------------------------------------
 
-    def _send(self, code: int, body: bytes, ctype: str) -> None:
+    def _send(self, code: int, body: bytes, ctype: str, close: bool = False) -> None:
         self.send_response(code)
+        if close:
+            self.send_header("Connection", "close")  # also sets close_connection: unread body bytes are dropped
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -64,13 +94,18 @@ class _Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
-    def _json(self, code: int, obj: Any) -> None:
-        self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+    def _json(self, code: int, obj: Any, close: bool = False) -> None:
+        self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8",
+                   close)
 
     def _origin_ok(self) -> bool:
         host = self.headers.get("Host", "")
-        if self.server.app.loopback and urlsplit(f"//{host}").hostname not in _LOOPBACK_NAMES:
-            return False  # DNS rebinding: a loopback server answers only to loopback host names
+        try:
+            name = urlsplit(f"//{host}").hostname
+        except ValueError:
+            return False
+        if not name or _host_name(name) not in self.server.app.allowed_hosts:
+            return False  # DNS rebinding: answer only to the names of this server
         origin = self.headers.get("Origin")
         if not origin:
             return True
@@ -107,12 +142,19 @@ class _Handler(BaseHTTPRequestHandler):
         return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def _body(self) -> dict[str, Any] | None:
-        n = int(self.headers.get("Content-Length") or 0)
-        if n <= 0 or n > MAX_BODY:
-            self._json(HTTPStatus.BAD_REQUEST, {"error": "a JSON body is needed (at most 64 KiB)"})
+        # Any refusal before the body is read closes the connection (Connection: close): with HTTP/1.1
+        # keep-alive, unread body bytes would otherwise be parsed as the next request.
+        try:
+            n = int((self.headers.get("Content-Length") or "0").strip())
+        except ValueError:
+            n = -1
+        if n <= 0 or n > MAX_BODY or self.headers.get("Transfer-Encoding"):
+            self._json(HTTPStatus.BAD_REQUEST, {"error": "a JSON body with a Content-Length is needed (at most 64 KiB)"},
+                       close=True)
             return None
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
-            self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Content-Type must be application/json"})
+            self._json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Content-Type must be application/json"},
+                       close=True)
             return None
         try:
             body = json.loads(self.rfile.read(n).decode("utf-8"))
@@ -128,9 +170,9 @@ class _Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         app = self.server.app
         if not self._origin_ok():
-            return self._json(HTTPStatus.FORBIDDEN, {"error": "cross-site request refused"})
+            return self._json(HTTPStatus.FORBIDDEN, {"error": "cross-site request refused"}, close=True)
         if url.path not in ("/api/action", "/api/control"):
-            return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+            return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"}, close=True)
         body = self._body()
         if body is None:
             return None
@@ -156,12 +198,27 @@ class _HTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     app: "TypingServer"
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        """A browser that closes the page during a long poll is normal: log it, print no traceback."""
+        import sys
+
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            self.app.log(f"{client_address[0]} closed the connection")
+            return
+        super().handle_error(request, client_address)
+
 
 class TypingServer:
-    """Serve the page for ``session`` and run ``source`` (if given) in a thread."""
+    """Serve the page for ``session`` and run ``source`` (if given) in a thread.
+
+    ``allowed_hosts``: more host names that a request may give in its ``Host`` header (for example the
+    name of this computer on your network). The loopback names and the bound address are always
+    allowed; a server bound to all interfaces also allows this computer's own names and addresses.
+    """
 
     def __init__(self, session: TypingSession, source: Any = None, host: str = "127.0.0.1", port: int = 8780,
-                 log: Callable[[str], None] | None = None, long_poll_s: float = LONG_POLL_S) -> None:
+                 log: Callable[[str], None] | None = None, long_poll_s: float = LONG_POLL_S,
+                 allowed_hosts: Iterable[str] = ()) -> None:
         self.session = session
         self.source = source
         self.pausable = bool(getattr(source, "pausable", False))
@@ -176,6 +233,13 @@ class TypingServer:
                 raise
             self.httpd = _HTTPServer((host, 0), _Handler)  # the port is taken: let the OS pick one
         self.httpd.app = self
+        #: The names that the ``Host`` header of a request may give (DNS rebinding protection).
+        names = {_host_name(n) for n in (*_LOOPBACK_NAMES, host, str(self.httpd.server_address[0]), *allowed_hosts)}
+        if _host_name(host) in _ALL_INTERFACES:
+            names |= _own_names()
+        names.discard("")
+        names -= {_host_name(n) for n in _ALL_INTERFACES if n}  # "0.0.0.0" is never a valid Host name
+        self.allowed_hosts = frozenset(names)
         self._threads: list[threading.Thread] = []
         self.source_error: str | None = None
 

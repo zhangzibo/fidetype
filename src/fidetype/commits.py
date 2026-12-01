@@ -26,10 +26,25 @@ NTS ``trust_decision`` event (COMMIT)  key ``complete`` (with ``n_words_committe
 streaming prefix result / events       ``complete`` (``fidetype.trust.stream_commit``)
 =====================================  ==================================================
 
+A streaming commit event (schema ``fidetype.stream-commit-event/0.1``) has
+no ``action`` key: each event is one append-only commit.
+
 Older decision logs and other producers can omit the key. Then
-:func:`commit_extent` uses ``n_words_committed`` and ``n_words_top1`` if
-both are there, and else reads the commit as full (the meaning of a
-``trust_decision`` COMMIT before prefix commits existed).
+:func:`commit_extent` reads the other fields, in this order:
+
+1. ``n_words_committed`` and ``n_words_top1``, if both are there: a prefix
+   commit if fewer words were committed than the top candidate has.
+2. ``commit_unit``: ``"prefix"`` (or any value other than ``"sentence"``)
+   gives a prefix commit. The guard committed word prefixes, so the
+   sentence may be partial.
+3. Else a full commit: the meaning of a ``trust_decision`` COMMIT before
+   prefix commits existed.
+
+Fail-safe rule: when the mark is there but is not a boolean, or a
+streaming commit or a streaming result does not say that it is complete,
+the commit is read as a **prefix** commit. An app then shows the sentence
+as possibly not finished; it never claims a whole sentence that the guard
+did not certify.
 
 Use :func:`commit_extent` or :func:`is_prefix_commit` instead of reading
 the fields by hand: they accept all the objects above. Use
@@ -49,6 +64,10 @@ FULL = "full"
 #: :func:`commit_extent` of a commit of only the first words of the sentence.
 PREFIX = "prefix"
 
+#: Schema of a streaming commit event (``fidetype.trust.stream_commit.STREAM_EVENT_SCHEMA``; copied here so
+#: that this module does not import the streaming code).
+STREAM_EVENT_SCHEMA = "fidetype.stream-commit-event/0.1"
+
 
 def _as_int(x: Any) -> int | None:
     if isinstance(x, bool) or not isinstance(x, (int, float)):
@@ -59,7 +78,10 @@ def _as_int(x: Any) -> int | None:
 
 
 def _event_extent(ev: Mapping[str, Any]) -> str | None:
-    """The extent of a ``trust_decision`` dict (None if it is not a final text COMMIT)."""
+    """The extent of a ``trust_decision`` or streaming commit dict (None if it is not a final text COMMIT)."""
+    if ev.get("schema") == STREAM_EVENT_SCHEMA:
+        # one append-only streaming commit: complete only if it says so (fail-safe)
+        return FULL if ev.get("complete") is True else PREFIX
     if ev.get("type", "trust_decision") != "trust_decision":
         return None
     if ev.get("profile", "text") != "text" or ev.get("action") != "COMMIT" or ev.get("is_final") is False:
@@ -67,9 +89,14 @@ def _event_extent(ev: Mapping[str, Any]) -> str | None:
     c = ev.get("complete")
     if isinstance(c, bool):
         return FULL if c else PREFIX
+    if c is not None:
+        return PREFIX  # a mark that is not a boolean: do not claim the whole sentence
     k, m = _as_int(ev.get("n_words_committed")), _as_int(ev.get("n_words_top1"))
     if k is not None and m is not None:
         return PREFIX if k < m else FULL
+    unit = ev.get("commit_unit")
+    if unit is not None and unit != "sentence":
+        return PREFIX  # a prefix guard (or an unknown unit) without counts: the sentence may be partial
     return FULL
 
 
@@ -77,11 +104,11 @@ def commit_extent(obj: Any) -> str | None:
     """``"full"``, ``"prefix"``, or None if ``obj`` is not a commit.
 
     ``obj`` is a :class:`~fidetype.trust.TrustResult`, a streaming prefix
-    result (``fidetype.trust.stream_commit``), a
-    :class:`~fidetype.live.runner.LiveDecision`, or an NTS
+    result or a streaming commit event (``fidetype.trust.stream_commit``),
+    a :class:`~fidetype.live.runner.LiveDecision`, or an NTS
     ``trust_decision`` event (a dict). A dict that is not a final text
     ``COMMIT`` (a preview, an offer, an intent or control decision) gives
-    None.
+    None. See the module docstring for the rules when the mark is missing.
     """
     if isinstance(obj, Mapping):
         return _event_extent(obj)
@@ -89,8 +116,7 @@ def commit_extent(obj: Any) -> str | None:
     if action is None:  # a streaming prefix result: text + complete
         if getattr(obj, "text", None) is None:
             return None
-        c = getattr(obj, "complete", None)
-        return PREFIX if c is False else FULL
+        return FULL if getattr(obj, "complete", None) is True else PREFIX  # fail-safe: unknown is not full
     if str(getattr(action, "value", action)).lower() != "commit":
         return None
     c = getattr(obj, "complete", None)
@@ -113,12 +139,13 @@ def is_full_commit(obj: Any) -> bool:
 
 
 def mark_complete(event: Mapping[str, Any]) -> dict[str, Any]:
-    """A copy of ``event`` with the key ``complete`` on a final text COMMIT.
+    """A copy of ``event`` with the key ``complete`` on a final text COMMIT or a streaming commit event.
 
     The value comes from :func:`commit_extent`. A full commit also gets
     ``n_words_committed`` when it has a committed text (``shown[0]``) and
     no count yet. Other events are copied unchanged. An existing boolean
-    ``complete`` is kept.
+    ``complete`` is kept; a ``complete`` that is not a boolean becomes
+    ``false`` (fail-safe rule, module docstring).
     """
     out = dict(event)
     ext = _event_extent(out)

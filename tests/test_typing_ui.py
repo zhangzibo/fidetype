@@ -71,6 +71,32 @@ def test_commit_extent_of_events():
     assert C.describe_commit(_ev()) == "full commit" and C.describe_commit(_ev(action="ABSTAIN")) == "no commit"
 
 
+def test_stream_commit_events_are_commits():
+    from fidetype.trust.stream_commit import STREAM_EVENT_SCHEMA
+
+    assert C.STREAM_EVENT_SCHEMA == STREAM_EVENT_SCHEMA
+    ev = {"schema": STREAM_EVENT_SCHEMA, "config_id": "c", "utterance_id": "u", "seq": 0, "words_added": 2,
+          "n_words_committed": 2, "complete": False}
+    assert C.commit_extent(ev) == C.PREFIX and C.describe_commit(ev) == "prefix commit (2 words)"
+    assert C.commit_extent({**ev, "complete": True}) == C.FULL
+    assert C.commit_extent({k: v for k, v in ev.items() if k != "complete"}) == C.PREFIX  # unknown: not full
+    m = C.mark_complete({k: v for k, v in ev.items() if k != "complete"})
+    assert m["complete"] is False
+    assert C.mark_complete({**ev, "complete": True})["complete"] is True
+
+
+def test_commit_unit_and_bad_marks_fail_safe():
+    assert C.commit_extent(_ev(commit_unit="prefix")) == C.PREFIX  # a prefix guard without counts
+    assert C.mark_complete(_ev(commit_unit="prefix"))["complete"] is False
+    assert C.commit_extent(_ev(commit_unit="word")) == C.PREFIX  # an unknown unit
+    assert C.commit_extent(_ev(commit_unit="sentence")) == C.FULL
+    assert C.commit_extent(_ev(commit_unit="prefix", n_words_committed=4, n_words_top1=4)) == C.FULL
+    assert C.commit_extent(_ev(complete="true")) == C.PREFIX  # not a boolean: do not claim the sentence
+    assert C.commit_extent(SimpleNamespace(text="i need", complete=None)) == C.PREFIX
+    s = TypingSession()
+    assert s.add_decision(_ev(commit_unit="prefix", shown=["turn on"])).kind == "prefix"
+
+
 def test_mark_complete_adds_the_key_only_to_commits():
     m = C.mark_complete(_ev())
     assert m["complete"] is True and m["n_words_committed"] == 3
@@ -325,6 +351,162 @@ def test_server_routes(tmp_path):
         assert _req(srv.url + "nope")[0] == 404
     finally:
         srv.stop()
+
+
+def _raw(srv, data: bytes, timeout: float = 5.0) -> bytes:
+    """Send raw bytes to the server and read until it closes the connection (or the timeout)."""
+    import socket
+
+    host, port = srv.httpd.server_address[:2]
+    if host in ("0.0.0.0", "::"):
+        host = "127.0.0.1"
+    with socket.create_connection((host, port), timeout=timeout) as c:
+        c.sendall(data)
+        out = b""
+        try:
+            while True:
+                chunk = c.recv(65536)
+                if not chunk:
+                    break
+                out += chunk
+        except TimeoutError:
+            pass
+    return out
+
+
+def _get(srv, host_header):
+    port = srv.httpd.server_address[1]
+    raw = _raw(srv, f"GET /api/text HTTP/1.1\r\nHost: {host_header}\r\nConnection: close\r\n\r\n".encode())
+    return int(raw.split(b" ", 2)[1]) if raw else None, port
+
+
+@pytest.mark.parametrize("bind", ["127.0.0.2", "0.0.0.0"])
+def test_host_header_is_checked_on_every_bind_address(bind):
+    """DNS rebinding: before the fix, a server not bound to 127.0.0.1 / localhost / ::1 accepted any Host."""
+    import socket
+
+    sess = TypingSession()
+    sess.add_decision(_ev(shown=["secret words"]))
+    srv = TypingServer(sess, port=0, host=bind, allowed_hosts=["my-box.lan"]).start()
+    try:
+        port = srv.httpd.server_address[1]
+        assert _get(srv, f"evil.example:{port}")[0] == 403
+        assert _get(srv, "evil.example")[0] == 403
+        assert _get(srv, f"127.0.0.1:{port}")[0] == 200
+        assert _get(srv, f"localhost:{port}")[0] == 200
+        assert _get(srv, f"My-Box.lan:{port}")[0] == 200  # allowed_hosts (case does not matter)
+        if bind == "127.0.0.2":
+            assert _get(srv, f"127.0.0.2:{port}")[0] == 200  # the bound address
+        else:
+            assert _get(srv, f"{socket.gethostname()}:{port}")[0] == 200  # this computer's own name
+            assert _get(srv, f"0.0.0.0:{port}")[0] == 403
+        raw = _raw(srv, b"GET /api/text HTTP/1.1\r\nConnection: close\r\n\r\n")  # no Host header
+        assert raw.startswith(b"HTTP/1.1 403")
+    finally:
+        srv.stop()
+
+
+def test_bad_post_bodies_get_400_and_close_the_connection():
+    sess = TypingSession()
+    sess.add_decision(_ev(shown=["yes please"]))
+    srv = TypingServer(sess, port=0).start()
+    try:
+        port = srv.httpd.server_address[1]
+        h = f"Host: 127.0.0.1:{port}\r\n"
+        # a Content-Length that is not a number: before the fix, ValueError and a dropped connection
+        raw = _raw(srv, f"POST /api/action HTTP/1.1\r\n{h}Content-Type: application/json\r\n"
+                        f"Content-Length: abc\r\n\r\n{{}}".encode())
+        assert raw.startswith(b"HTTP/1.1 400") and b"Connection: close" in raw
+        # a refused body (415) must not be parsed as the next request (request smuggling over keep-alive)
+        inner = f"POST /api/control HTTP/1.1\r\n{h}Content-Type: application/json\r\nContent-Length: 15\r\n\r\n" \
+                '{"op":"clear"}\n'
+        raw = _raw(srv, f"POST /api/action HTTP/1.1\r\n{h}Content-Type: text/plain\r\n"
+                        f"Content-Length: {len(inner)}\r\n\r\n{inner}".encode())
+        assert raw.startswith(b"HTTP/1.1 415") and raw.count(b"HTTP/1.1 ") == 1
+        assert sess.text() == "yes please"  # the hidden "clear" was not run
+        for cl in ("-5", "0", str(10 ** 9)):
+            raw = _raw(srv, f"POST /api/action HTTP/1.1\r\n{h}Content-Type: application/json\r\n"
+                            f"Content-Length: {cl}\r\n\r\n".encode(), timeout=3)
+            assert raw.startswith(b"HTTP/1.1 400"), cl
+        # a refused origin and an unknown path also close the connection (their bodies are not read)
+        body = '{"op":"clear"}'
+        raw = _raw(srv, f"POST /nope HTTP/1.1\r\n{h}Content-Type: application/json\r\n"
+                        f"Content-Length: {len(body)}\r\n\r\n{body}".encode())
+        assert raw.startswith(b"HTTP/1.1 404") and raw.count(b"HTTP/1.1 ") == 1
+        # a good request still works
+        assert _req(srv.url + "api/control", {"op": "clear"})[0] == 200 and sess.text() == ""
+    finally:
+        srv.stop()
+
+
+def test_blank_committed_text_types_nothing():
+    """TD-9: a COMMIT whose shown[0] is blank types nothing (before the fix the next string was typed)."""
+    s = TypingSession()
+    e = s.add_decision(_ev(shown=["  ", "turn off the alarm"]))
+    assert e.kind == "abstain" and e.committed is None and s.text() == ""
+    for shown in ([""], [], [None, "x"], "turn off", [3]):
+        e = s.add_decision(_ev(shown=shown))
+        assert e.kind == "abstain" and s.text() == "", shown
+    e = s.add_decision(_ev(shown=["  call   home ", "x"]))
+    assert e.kind == "full" and e.committed == "call home" and s.text() == "call home"
+
+
+def _browser():
+    import os
+    import shutil
+
+    for name in ("msedge", "chrome", "chromium", "google-chrome"):
+        b = shutil.which(name)
+        if b:
+            return b
+    for b in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+              r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+              r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
+        if os.path.exists(b):
+            return b
+    return None
+
+
+def test_page_javascript_in_a_headless_browser():
+    """The page script in a real browser (headless Edge or Chrome over the DevTools protocol, driven by Node).
+
+    It renders the four kinds, types nothing for a blank COMMIT, and sends the user's choice, delete,
+    correction and the keyboard undo to the server. Skipped without Node 22+ or a Chromium browser.
+    """
+    import shutil
+    import subprocess
+
+    node, browser = shutil.which("node"), _browser()
+    if not node or not browser:
+        pytest.skip("needs node and a Chromium browser (Edge or Chrome)")
+    ver = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v")
+    if int(ver.split(".")[0] or 0) < 22:
+        pytest.skip(f"needs Node 22 or later (built-in WebSocket), found {ver}")
+    s = TypingSession()
+    s.add_decision(_ev(shown=["yes please"]))
+    s.add_decision(_ev(shown=["turn on the"], complete=False, n_words_committed=3, n_words_top1=4))
+    s.add_decision(_ev(action="OFFER", shown=["call my wife", "call my son"]))
+    s.add_decision(_ev(shown=["  ", "turn off the alarm"]))  # a blank commit: types nothing
+    srv = TypingServer(s, port=0, long_poll_s=0.5).start()
+    try:
+        script = Path(__file__).resolve().parent / "js" / "typing_page_cdp.mjs"
+        r = subprocess.run([node, str(script), browser, srv.url], capture_output=True, text=True, timeout=120)
+    finally:
+        srv.stop()
+    out = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {"ok": False, "error": r.stderr}
+    assert out["ok"], out.get("error")
+    st = out["steps"]
+    loaded = st["loaded"]
+    assert [c["cls"] for c in loaded["cards"]] == ["card abstain", "card offer", "card prefix", "card full"]
+    assert loaded["text"].startswith("yes please turn on the") and "alarm" not in loaded["text"]
+    assert "partial" in loaded["text"] and loaded["conn"] == "Connected" and loaded["error"] == ""
+    assert "Accept as it is" in loaded["cards"][2]["buttons"] and "1. call my wife" in loaded["cards"][1]["buttons"]
+    assert st["chosen"]["text"].endswith("call my wife")
+    assert not st["deleted"]["text"].startswith("yes please") and "deleted" in st["deleted"]["cards"][3]["cls"]
+    assert st["corrected"]["text"] == "turn on the light call my wife"
+    assert st["undone"]["text"] == "yes please turn on the light call my wife"
+    assert s.text() == "yes please turn on the light call my wife"
+    assert [a["op"] for a in s.actions] == ["accept", "delete", "correct", "restore"]
 
 
 def test_page_is_offline_and_accessible():

@@ -205,10 +205,16 @@ class TypingSession:
             if "shown" not in event:
                 e.text_hidden = True
                 e.committed = None
-            elif shown:
-                e.committed = shown[0]
-            else:  # a blank COMMIT (TD-9 forbids it in 1.x): nothing to type
-                e.kind = "abstain"
+            else:
+                # The committed text is shown[0] itself. Do not take it from the filtered list: a blank
+                # shown[0] would let the next string be typed. A blank COMMIT (TD-9 forbids it in 1.x)
+                # types nothing.
+                raw = event.get("shown")
+                first = raw[0] if isinstance(raw, list) and raw else None
+                if isinstance(first, str) and first.strip():
+                    e.committed = " ".join(first.split())
+                else:
+                    e.kind = "abstain"
             e.text = e.committed or ""
             e.n_words_committed = _int_or_none(event.get("n_words_committed"))
             if e.n_words_committed is None and e.committed:

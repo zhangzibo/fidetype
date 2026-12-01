@@ -7,6 +7,11 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 ### Added
 - `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
 - Example `trust_core_bench` (latency per decision).
+- `TrustCore::needs_n_frames`.
+
+### Changed
+- `trust_core` loader is strict: it refuses an unknown key at any level (also inside nested objects), a value of the wrong type (for example `"use_guard": "false"`), and a bundle without a commit gate, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Before, such a bundle loaded and could commit a blank text at guard risk 1.
+- `TrustCore::decide` returns an error when a logits bundle with a learned commit score gets no `n_frames` (or an n-best bundle with a learned score gets one). Before, the score silently changed.
 
 ## [0.1.0] - 2026-11-21
 

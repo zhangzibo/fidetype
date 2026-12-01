@@ -24,11 +24,17 @@ What the trust core does not apply (the export raises ``ValueError``):
 - word-level offers (``offer_words``);
 - offer gates on frame or language-model features (only ``p_top1``,
   ``safety``, ``margin`` and ``conf_mean``);
-- a policy other than the threshold policy.
+- a policy other than the threshold policy;
+- a commit gate that allows a blank commit (``min_chars < 1``) or has no
+  ``max_guard_risk`` (the Rust loader refuses such a bundle: no blank
+  commit, no commit at guard risk 1).
 
 A guard calibrated on logits can be exported: then the device's own
 decoder must give the n-best list, with the frame temperature applied
-before decoding, as the guard's decoder did (bundle key ``decoder``).
+before decoding, as the guard's decoder did (bundle key ``decoder``). If
+such a guard has a learned commit score, the device must also give the
+number of input frames (``n_frames``): the score reads frames per
+character, and the Rust core returns an error without the count.
 
 Licence: our own code, Apache-2.0.
 """
@@ -103,6 +109,12 @@ def core_bundle(guard: Any) -> dict[str, Any]:
                              f"(supported: {', '.join(OFFER_FEATURES)})")
         gates.append({"feature": g.feature, "threshold": float(g.threshold)})
     gate = cfg.gate
+    if gate is None:
+        raise ValueError("the trust core needs a commit gate (no blank commit, no commit at guard risk 1)")
+    if int(gate.min_chars) < 1:
+        raise ValueError(f"the trust core needs a commit gate with min_chars >= 1 (got {gate.min_chars})")
+    if gate.max_guard_risk is None:
+        raise ValueError("the trust core needs a commit gate with max_guard_risk (no commit at guard risk 1)")
     out: dict[str, Any] = {
         "schema": CORE_SCHEMA,
         "config_id": guard.config_id,
@@ -114,8 +126,8 @@ def core_bundle(guard: Any) -> dict[str, Any]:
         "guard": {k: _num(getattr(gcfg, k)) if k != "combine" else gcfg.combine for k in _GUARD_KEYS},
         "use_guard": bool(cfg.use_guard),
         "policy": {k: (_num(getattr(pol, k)) if k != "final_fallback" else pol.final_fallback) for k in _POLICY_KEYS},
-        "commit_gate": None if gate is None else {"min_chars": int(gate.min_chars), "min_words": int(gate.min_words),
-                                                  "max_guard_risk": _num(gate.max_guard_risk)},
+        "commit_gate": {"min_chars": int(gate.min_chars), "min_words": int(gate.min_words),
+                        "max_guard_risk": _num(gate.max_guard_risk)},
         "commit_score": score,
         "offer_gates": gates,
         "final_attempt": True,

@@ -22,12 +22,12 @@ The NTS documents follow three models. The C standard gives the normative struct
 |---|---|---|---|---|
 | Specification | Rules with rule ids, in numbered sections and appendices | Yes | C standard (clauses and annexes) | [nts-1.0-rc4.md](../nts-1.0-rc4.md) |
 | Reference | One table per message, enumeration and key group (this folder) | No | Python library reference; OpenTelemetry semantic-convention pages | [reference/](README.md) |
-| Machine-readable sources | Protobuf schema, generated JSON Schema, semantic-convention registry (YAML) | Proto and registry: yes, for names, types and values | `opentelemetry-proto`; OpenTelemetry semantic-convention YAML | [proto/](../proto/), [schemas/](../schemas/), [semconv/](../semconv/) |
+| Machine-readable sources | Protobuf schema, generated JSON Schema, semantic-convention registry (YAML) | Registry: yes, for key names, types and values. Proto files and JSON Schema: no (informative draft; a decision before 1.0 Stable) | `opentelemetry-proto`; OpenTelemetry semantic-convention YAML | [proto/](../proto/), [schemas/](../schemas/), [semconv/](../semconv/) |
 | Proposals | Enhancement proposals (FEPs) | No (until accepted) | Python PEPs; OpenTelemetry OTEPs | [feps/](../feps/) |
 | Conformance | Test vectors, the conformance kit, levels | Yes, through the rules that they test | OpenTelemetry compliance matrix | [conformance/](../conformance/) |
 | Guides | How to use NTS as a producer or a consumer | No | Python tutorials and how-to guides | [docs/](../../docs/README.md) |
 
-**If two parts disagree:** the specification text wins for rules. The registry wins for key names, types, value lists and validators (rule MET-10). The proto files are the source of the field names, field numbers and enumeration values. The check below makes these parts agree, so a difference is a bug. Report it with an issue.
+**If two parts disagree:** the specification text wins for rules, field names, types and enumeration values. The registry wins for key names, types, value lists and validators (rule MET-10). The proto files and the JSON Schema are an informative draft (see [proto/README.md](../proto/README.md)): if they differ from the specification text, the specification text wins. If the proto files become normative is not decided yet; the decision comes before NTS 1.0 Stable ([release checklist](../release-1.0-rc-checklist.md)). The tables on these pages are generated from the proto files, and the check below makes the proto files, the registry and the specification text agree, so a difference is a bug. Report it with an issue.
 
 ## Contents
 

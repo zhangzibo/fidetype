@@ -59,11 +59,18 @@ The bundle is a JSON object with the schema `fidetype.trust-core/0.1`. It holds 
 | `conformal` | `q` (threshold), `score` (`lac` or `aps`), `mode` (`conditional` or `marginal`) |
 | `guard` | Guard settings: `low_conf_threshold`, `consistency_k`, `w_evidence`, `w_consistency`, `combine` |
 | `use_guard`, `policy` | Policy thresholds: `commit_p`, `commit_max_risk`, `commit_max_set`, `offer_max_k`, `abstain_risk`, `final_fallback` |
-| `commit_gate` | `min_chars`, `min_words`, `max_guard_risk` |
+| `commit_gate` | `min_chars`, `min_words`, `max_guard_risk`. Required: `min_chars` at least 1 and `max_guard_risk` in (0, 1] |
 | `commit_score` | The learned commit score (or `null`): `unit` (`sentence` or `prefix`), feature names, weights, clip range, certified `threshold` |
 | `offer_gates` | A list of `{feature, threshold}` |
 
-Numbers that are not finite are strings: `"inf"`, `"-inf"`, `"nan"`. The Rust loader refuses an unknown key or schema, so a device never applies a newer bundle in a different way.
+Numbers that are not finite are strings: `"inf"`, `"-inf"`, `"nan"`.
+
+The Rust loader is strict, so a device never applies a newer or damaged bundle in a different way. It refuses:
+
+- an unknown schema;
+- an unknown key at any level (also inside `conformal`, `guard`, `policy`, `commit_gate`, `commit_score`, `decoder` and each offer gate);
+- a value of the wrong type (for example `"use_guard": "false"`, a string, where `true` or `false` is necessary);
+- a bundle without a `commit_gate`, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Every Python guard has this gate, so the core never commits a blank text and never commits at guard risk 1 while the guard is on (`use_guard`). The export refuses these guards too.
 
 ## Step 2: decide on the device
 
@@ -86,6 +93,8 @@ match d.action {
 }
 log(&core.guard_id, d.raw_action.name(), d.p_top1, d.guard_risk);
 ```
+
+`n_frames` is the number of input frames of the utterance. Give `None` for an n-best guard. A **logits guard with a learned commit score** needs it: the score uses frames per character. Without it the score would differ from the Python guard, so `decide` returns an error (`core.needs_n_frames()` tells you if the bundle needs it). An n-best guard with a learned score refuses a frame count for the same reason.
 
 Each `Hypothesis` has the text, the decoder score (log domain, higher is better) and, if your decoder gives them, `logp_acoustic`, `logp_lm` (both `<= 0`) and one acoustic confidence per character. The core refuses the inputs that the Python guard refuses: an empty list, a score that is not finite, a confidence outside [0, 1], or a confidence list with the wrong length.
 
@@ -139,7 +148,8 @@ Run it on your machine: `cd sdk/rust && cargo run --release --example trust_core
 ## Limits
 
 - **Embedded speed is not measured.** CI builds the core for a Cortex-M4F/M7 target (`thumbv7em-none-eabihf`), but no test runs it on a microcontroller. The core computes in `f64`. A Cortex-M4F has a single-precision FPU only, so `f64` runs in software there and is much slower than on a desktop. Measure on your target before you rely on the time limit.
-- **N-best input only.** The core does not decode frames. A guard calibrated on logits can be exported, but your decoder on the device must give the same n-best list as the guard's decoder, with the frame temperature applied before decoding (bundle key `decoder`). The test vectors cover n-best guards only.
+- **N-best input only.** The core does not decode frames. A guard calibrated on logits can be exported, but your decoder on the device must give the same n-best list as the guard's decoder, with the frame temperature applied before decoding (bundle key `decoder`). If the guard has a learned commit score, also give `n_frames`. The test vectors cover n-best guards only.
+- **Guard off.** A bundle with `use_guard: false` does not use the guard risk in the policy or in the commit gate, as in the Python guard. Then the gate still stops a blank commit, but not a commit at guard risk 1.
 - **Not in the core** (the export refuses these guards): the commit grounding gate (it reads the frames), a frozen external prefix score, word-level offers, and offer gates on frame or language-model features.
 - **One attempt per utterance.** The core decides as the Python guard does (the last attempt: no "ask again").
 - The core needs `alloc` (a heap) for the texts and lists.

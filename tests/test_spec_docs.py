@@ -197,6 +197,27 @@ def test_region_without_prose_fails(base_ps, spec_text, pages):
     assert has(_check(base_ps, spec_text, pages), "message:Control", "no prose")
 
 
+def test_region_right_after_another_region_has_no_prose(base_ps, spec_text, pages):
+    """The body of an earlier region is not prose (before the fix the check walked back over it and passed)."""
+    p = pages["data-model"]
+    t = p.read_text(encoding="utf-8")
+    cut = ("\n### UnknownEvent\n\nAn event whose type this version does not define: a namespaced custom type, or a type "
+           "of a later minor version. It exists only in the binary form. In JSON it is the object itself.\n")
+    assert cut in t
+    p.write_text(t.replace(cut, ""), encoding="utf-8")
+    errs = _check(base_ps, spec_text, pages)
+    assert has(errs, "message:UnknownEvent", "no prose")
+    assert not has(errs, "message:Event", "no prose")
+
+
+def test_internal_code_in_lower_case_fails(base_ps, spec_text, pages):
+    p = pages["enumerations"]
+    p.write_text(p.read_text(encoding="utf-8") + "\nSee p5-35, g-12 and TCFG-ABCDEF12.\n", encoding="utf-8")
+    errs = _check(base_ps, spec_text, pages)
+    assert has(errs, "roadmap task code", "p5-35") and has(errs, "gap id", "g-12")
+    assert has(errs, "calibration-run id", "TCFG-ABCDEF12")
+
+
 def test_duplicate_and_unknown_regions_fail(base_ps, spec_text, pages):
     p = pages["index"]
     extra = ["", sd.begin_marker("message:Frame"), sd.end_marker("message:Frame"),
@@ -259,3 +280,13 @@ def test_registry_key_missing_from_spec_fails(semconv, spec_text):
     reg = copy.deepcopy(reg)
     reg.attributes.append({**reg.attributes[0], "key": "device.colour"})
     assert has(sd.check_semconv(sc, reg, make_spec(spec_text), extra_docs=[]), "device.colour")
+
+
+def test_reference_readme_agrees_with_the_proto_status():
+    """The proto files are an informative draft (spec/proto/README.md); the reference index must not call them normative."""
+    ref = (ROOT / "spec" / "reference" / "README.md").read_text(encoding="utf-8")
+    proto = (ROOT / "spec" / "proto" / "README.md").read_text(encoding="utf-8")
+    assert "Informative" in proto and "RC4 text wins" in proto
+    row = next(line for line in ref.splitlines() if line.startswith("| Machine-readable sources"))
+    assert "Proto and registry: yes" not in row and "informative draft" in row
+    assert "1.0 Stable" in ref and "The proto files are the source of the field names" not in ref

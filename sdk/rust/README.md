@@ -121,6 +121,8 @@ let d = core.decide(&[Hypothesis::new("hello world", -1.2), Hypothesis::new("hel
 if d.action == Action::Commit { output.type_text(d.text.as_deref().unwrap()); }
 ```
 
+The loader is strict: it refuses an unknown key at any level, a value of the wrong type, and a bundle without a commit gate (`min_chars >= 1`, `max_guard_risk` in (0, 1]). For a logits guard with a learned commit score, give the number of input frames: `core.decide(&nbest, Some(n_frames))`. Without it `decide` returns an error (`core.needs_n_frames()`), because the score uses frames per character.
+
 The parity test (`tests/trust_core.rs`) checks 368 synthetic golden vectors from the Python guard (`tools/trust_core/make_vectors.py`). Speed: `cargo run --release --example trust_core_bench`.
 
 ### Example program: validate a replay file

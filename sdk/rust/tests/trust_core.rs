@@ -1,6 +1,7 @@
 //! Parity of the on-device trust core with the Python reference (`TrustGuard.decide`).
 //!
 //! The vectors in tests/trust_core/ come from tools/trust_core/make_vectors.py (synthetic data).
+//! Each file also lists n-best inputs that the Python reference refuses (key `refused`).
 //! Run with `cargo test --test trust_core -- --nocapture` to see the agreement summary.
 // `!(a <= b)` is deliberate: NaN must fail a check.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -133,19 +134,21 @@ fn check(id: &str, d: &Decision, e: &Map, errs: &mut Vec<String>) -> f64 {
 #[test]
 fn golden_vectors_match_python() {
     let mut errs = Vec::new();
-    let (mut n, mut exact, mut worst) = (0usize, 0usize, 0f64);
+    let (mut n, mut equal, mut exact, mut worst) = (0usize, 0usize, 0usize, 0f64);
     for (name, core, cases) in load() {
         assert!(!core.config_id.is_empty(), "{}: config_id", name);
         for c in &cases {
             let d = core.decide(&hyps(&c.items), None).unwrap_or_else(|e| panic!("{}: {}", c.id, e));
+            let before = errs.len();
             let w = check(&c.id, &d, &c.expect, &mut errs);
             worst = worst.max(w);
             exact += usize::from(w == 0.0);
+            equal += usize::from(errs.len() == before); // cases with no difference (one case can give several lines)
             n += 1;
         }
     }
     eprintln!("trust core parity: {} cases, decisions equal: {}, numbers bit-identical in {} cases, largest difference {:e}",
-              n, n - errs.len().min(n), exact, worst);
+              n, equal, exact, worst);
     assert!(errs.is_empty(), "{} differences:\n{}", errs.len(), errs.join("\n"));
     assert!(n >= 300, "vector count dropped to {}", n);
 }
@@ -257,6 +260,53 @@ fn quantised_agreement() {
         }
     }
     eprintln!("quantised agreement (same action, text and choices as the float path):\n  {}", lines.join("\n  "));
+}
+
+/// A JSON number, or the strings "nan", "inf", "-inf" (the form of the refused inputs).
+fn num_or_str(v: &Value) -> Option<f64> {
+    match v.as_str() {
+        Some("nan") => Some(f64::NAN),
+        Some("inf") => Some(f64::INFINITY),
+        Some("-inf") => Some(f64::NEG_INFINITY),
+        _ => v.as_f64(),
+    }
+}
+
+#[test]
+fn inputs_that_python_refuses_are_refused() {
+    let mut n = 0usize;
+    for p in std::fs::read_dir(dir()).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "json")) {
+        let v = parse_json(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        let m = v.as_obj().unwrap();
+        let core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap();
+        let refused = m.get("refused").as_arr().unwrap_or_else(|| panic!("{:?}: no refused inputs", p));
+        assert!(refused.len() >= 10, "{:?}: {} refused inputs", p, refused.len());
+        for r in refused {
+            let r = r.as_obj().unwrap();
+            assert!(r.get("python_error").as_str().is_some_and(|s| !s.is_empty()));
+            let items: Vec<Item> = r
+                .get("nbest")
+                .as_arr()
+                .unwrap()
+                .iter()
+                .map(|it| {
+                    let it = it.as_obj().unwrap();
+                    Item {
+                        text: it.get("text").as_str().unwrap().to_string(),
+                        score: num_or_str(it.get("score")).unwrap(),
+                        la: num_or_str(it.get("logp_acoustic")),
+                        ll: num_or_str(it.get("logp_lm")),
+                        cc: it.get("char_confidences").as_arr().map(|a| a.iter().map(|x| num_or_str(x).unwrap()).collect()),
+                    }
+                })
+                .collect();
+            let id = r.get("id").as_str().unwrap();
+            assert!(core.decide(&hyps(&items), None).is_err(), "{}: Python refuses it ({}), Rust accepted it", id,
+                    r.get("python_error").as_str().unwrap());
+            n += 1;
+        }
+    }
+    assert!(n >= 80, "refused inputs: {}", n);
 }
 
 #[test]

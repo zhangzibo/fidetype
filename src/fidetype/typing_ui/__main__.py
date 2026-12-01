@@ -46,6 +46,9 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--loop", action="store_true", help="demo: run until stopped")
     ap.add_argument("--seed", type=int, default=7, help="demo: random seed (default 7)")
     ap.add_argument("--host", default="127.0.0.1", help="address to bind (default 127.0.0.1, this computer only)")
+    ap.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                    help="one more host name that the browser may use for the page (for example this computer's "
+                         "name on your network); repeat for more names")
     ap.add_argument("--port", type=int, default=8780, help="port (default 8780; a free port if it is taken)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the page in the browser")
     ap.add_argument("--duration", type=float, help="stop the server after this many seconds (default: Ctrl+C)")
@@ -93,7 +96,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     from fidetype.typing_ui.session import TypingSession
 
     srv = TypingServer(TypingSession(), make_source(a, live_argv), host=a.host, port=a.port,
-                       log=_err if a.verbose else None)
+                       log=_err if a.verbose else None, allowed_hosts=a.allow_host)
     srv.start()
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
     if a.host not in ("127.0.0.1", "localhost", "::1"):

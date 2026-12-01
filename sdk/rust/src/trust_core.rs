@@ -28,7 +28,8 @@
 //! ```
 //! use fidetype::trust_core::{Action, Hypothesis, TrustCore};
 //! let core = TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","config_id":"tcfg-demo",
-//!   "policy":{"commit_p":0.8}}"#).unwrap();
+//!   "policy":{"commit_p":0.8},
+//!   "commit_gate":{"min_chars":1,"min_words":0,"max_guard_risk":1.0}}"#).unwrap();
 //! let d = core.decide(&[Hypothesis::new("hello world", -1.0), Hypothesis::new("hello word", -4.0)], None).unwrap();
 //! assert_eq!(d.action, Action::Commit);
 //! assert_eq!(d.text.as_deref(), Some("hello world"));
@@ -352,16 +353,51 @@ fn obj<'a>(m: &'a Map, k: &str) -> Result<Option<&'a Map>, CoreError> {
     match m.get_opt(k) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Obj(o)) => Ok(Some(o)),
-        Some(_) => err(format!("{}: expected an object", k)),
+        Some(v) => err(format!("{}: expected an object, got {}", k, v.type_name())),
+    }
+}
+
+/// Refuse a key that this version does not know (`what`: the object, for the message).
+fn known_keys(m: &Map, known: &[&str], what: &str) -> Result<(), CoreError> {
+    for k in m.keys() {
+        if !known.contains(&k) {
+            return err(format!("unknown key {:?} in {} (a newer bundle version?)", k, what));
+        }
+    }
+    Ok(())
+}
+
+/// A boolean field: absent gives `d`; any value that is not `true` or `false` is an error.
+fn bool_or(m: &Map, k: &str, d: bool) -> Result<bool, CoreError> {
+    match m.get_opt(k) {
+        None => Ok(d),
+        Some(Value::Bool(b)) => Ok(*b),
+        Some(v) => err(format!("{}: expected true or false, got {}", k, v.type_name())),
+    }
+}
+
+/// A string field: absent gives `d`; any value that is not a string is an error.
+fn str_or<'a>(m: &'a Map, k: &str, d: &'a str) -> Result<&'a str, CoreError> {
+    match m.get_opt(k) {
+        None => Ok(d),
+        Some(Value::Str(s)) => Ok(s.as_str()),
+        Some(v) => err(format!("{}: expected a string, got {}", k, v.type_name())),
     }
 }
 
 impl TrustCore {
     /// Load a `fidetype.trust-core/0.1` bundle (JSON text).
     ///
-    /// Missing fields take the defaults of the Python classes. Fields that this
-    /// version cannot apply (for example word-level offers) give an error, so a
-    /// device never applies a guard in a different way than it was calibrated.
+    /// Missing optional fields take the defaults of the Python classes. The
+    /// loader is strict: an unknown key at any level, a value of the wrong type,
+    /// or a field that this version cannot apply (for example word-level
+    /// offers) gives an error, so a device never applies a guard in a different
+    /// way than it was calibrated.
+    ///
+    /// The bundle must have a `commit_gate` with `min_chars >= 1` and a
+    /// `max_guard_risk` in (0, 1], as every Python `TrustGuard` has: then the
+    /// core never commits a blank text, and never commits at guard risk 1 while
+    /// the guard is on (`use_guard`).
     pub fn from_json(text: &str) -> Result<Self, CoreError> {
         let v = parse_json(text).map_err(|e| CoreError(e.message))?;
         match v {
@@ -370,7 +406,7 @@ impl TrustCore {
         }
     }
 
-    /// Load a parsed bundle.
+    /// Load a parsed bundle (the same rules as [`TrustCore::from_json`]).
     pub fn from_map(m: &Map) -> Result<Self, CoreError> {
         const KNOWN: [&str; 16] = [
             "schema", "config_id", "guard_id", "input_kind", "decoder", "sentence_temperature",
@@ -380,16 +416,21 @@ impl TrustCore {
         if m.get("schema").as_str() != Some(CORE_SCHEMA) {
             return err(format!("not a trust-core bundle (schema {:?}, expected {:?})", m.get("schema").as_str(), CORE_SCHEMA));
         }
-        for k in m.keys() {
-            if !KNOWN.contains(&k) {
-                return err(format!("unknown trust-core key {:?} (a newer bundle version?)", k));
-            }
-        }
-        let config_id = m.get("config_id").as_str().unwrap_or("").to_string();
-        let guard_id = m.get("guard_id").as_str().map(|s| s.to_string()).unwrap_or_else(|| config_id.clone());
-        let input_kind = m.get("input_kind").as_str().unwrap_or("nbest").to_string();
+        known_keys(m, &KNOWN, "the bundle")?;
+        let config_id = str_or(m, "config_id", "")?.to_string();
+        let guard_id = match m.get_opt("guard_id") {
+            None => config_id.clone(),
+            Some(_) => str_or(m, "guard_id", "")?.to_string(),
+        };
+        let input_kind = str_or(m, "input_kind", "nbest")?.to_string();
         if input_kind != "nbest" && input_kind != "logits" {
             return err(format!("unknown input_kind {:?}", input_kind));
+        }
+        str_or(m, "note", "")?;
+        if let Some(d) = obj(m, "decoder")? {
+            known_keys(d, &["name", "frame_temperature"], "decoder")?;
+            str_or(d, "name", "")?;
+            num_or(d, "frame_temperature", 1.0)?;
         }
         let sentence_t = num_or(m, "sentence_temperature", 1.0)?;
         let char_t = num_or(m, "char_temperature", 1.0)?;
@@ -399,12 +440,13 @@ impl TrustCore {
         let (conf_q, conf_score, conf_marginal) = match obj(m, "conformal")? {
             None => (f64::NAN, ConfScore::Lac, false),
             Some(c) => {
-                let score = match c.get("score").as_str().unwrap_or("lac") {
+                known_keys(c, &["q", "score", "mode"], "conformal")?;
+                let score = match str_or(c, "score", "lac")? {
                     "lac" => ConfScore::Lac,
                     "aps" => ConfScore::Aps,
                     s => return err(format!("unknown conformal score {:?}", s)),
                 };
-                let marginal = match c.get("mode").as_str().unwrap_or("conditional") {
+                let marginal = match str_or(c, "mode", "conditional")? {
                     "conditional" => false,
                     "marginal" => true,
                     s => return err(format!("unknown conformal mode {:?}", s)),
@@ -414,20 +456,26 @@ impl TrustCore {
         };
         let empty = Map::new();
         let g = obj(m, "guard")?.unwrap_or(&empty);
+        known_keys(g, &["low_conf_threshold", "consistency_k", "w_evidence", "w_consistency", "combine"], "guard")?;
         let guard = GuardCfg {
             low_conf_threshold: num_or(g, "low_conf_threshold", 0.5)?,
             consistency_k: uint_or(g, "consistency_k", 5)?,
             w_evidence: num_or(g, "w_evidence", 1.0)?,
             w_consistency: num_or(g, "w_consistency", 1.0)?,
-            combine: match g.get("combine").as_str().unwrap_or("max") {
+            combine: match str_or(g, "combine", "max")? {
                 "max" => Combine::Max,
                 "mean" => Combine::Mean,
                 s => return err(format!("unknown guard combine {:?}", s)),
             },
         };
-        let use_guard = m.get("use_guard").as_bool().unwrap_or(true);
+        let use_guard = bool_or(m, "use_guard", true)?;
         let p = obj(m, "policy")?.unwrap_or(&empty);
-        if p.get("offer_words").as_bool() == Some(true) {
+        known_keys(
+            p,
+            &["commit_p", "commit_max_risk", "commit_max_set", "offer_max_k", "abstain_risk", "final_fallback", "offer_words"],
+            "policy",
+        )?;
+        if bool_or(p, "offer_words", false)? {
             return err("word-level offers (offer_words) are not supported by the trust core");
         }
         let policy = PolicyCfg {
@@ -439,37 +487,55 @@ impl TrustCore {
             },
             offer_max_k: uint_or(p, "offer_max_k", 5)?,
             abstain_risk: num_or(p, "abstain_risk", 1.01)?,
-            fallback_offer: match p.get("final_fallback").as_str().unwrap_or("offer") {
+            fallback_offer: match str_or(p, "final_fallback", "offer")? {
                 "offer" => true,
                 "abstain" => false,
                 s => return err(format!("unknown final_fallback {:?}", s)),
             },
         };
         let gate = match obj(m, "commit_gate")? {
-            None => None,
-            Some(c) => Some(Gate {
-                min_chars: uint_or(c, "min_chars", 1)?,
-                min_words: uint_or(c, "min_words", 0)?,
-                max_guard_risk: match c.get_opt("max_guard_risk") {
-                    None | Some(Value::Null) => None,
-                    Some(v) => Some(num(v, "max_guard_risk")?),
-                },
-            }),
+            None => return err("the bundle has no commit_gate (every trust guard needs one: no blank commit, \
+                                no commit at guard risk 1)"),
+            Some(c) => {
+                known_keys(c, &["min_chars", "min_words", "max_guard_risk"], "commit_gate")?;
+                let g = Gate {
+                    min_chars: uint_or(c, "min_chars", 1)?,
+                    min_words: uint_or(c, "min_words", 0)?,
+                    max_guard_risk: match c.get_opt("max_guard_risk") {
+                        None | Some(Value::Null) => None,
+                        Some(v) => Some(num(v, "max_guard_risk")?),
+                    },
+                };
+                if g.min_chars < 1 {
+                    return err("commit_gate: min_chars must be >= 1 (a blank text is never committed)");
+                }
+                match g.max_guard_risk {
+                    Some(r) if r > 0.0 && r <= 1.0 => {}
+                    _ => return err("commit_gate: max_guard_risk must be a number in (0, 1] (no commit at guard risk 1)"),
+                }
+                g
+            }
         };
         let score = match obj(m, "commit_score")? {
             None => None,
             Some(s) => {
-                let unit = match s.get("unit").as_str().unwrap_or("sentence") {
+                known_keys(s, &["unit", "features", "mean", "scale", "coef", "intercept", "lo", "hi", "threshold"],
+                           "commit_score")?;
+                let unit = match str_or(s, "unit", "sentence")? {
                     "sentence" => Unit::Sentence,
                     "prefix" => Unit::Prefix,
                     u => return err(format!("unknown commit-score unit {:?}", u)),
                 };
                 let n = if unit == Unit::Sentence { N_SENT } else { N_PREFIX };
-                if let Some(fs) = s.get("features").as_arr() {
-                    let names: &[&str] = if unit == Unit::Sentence { &SENT_NAMES } else { &PREFIX_NAMES };
-                    if fs.len() != names.len() || fs.iter().zip(names).any(|(f, n)| f.as_str() != Some(*n)) {
-                        return err("commit_score: this version knows other features (a newer bundle?)");
+                match s.get_opt("features") {
+                    None => {}
+                    Some(Value::Arr(fs)) => {
+                        let names: &[&str] = if unit == Unit::Sentence { &SENT_NAMES } else { &PREFIX_NAMES };
+                        if fs.len() != names.len() || fs.iter().zip(names).any(|(f, n)| f.as_str() != Some(*n)) {
+                            return err("commit_score: this version knows other features (a newer bundle?)");
+                        }
                     }
+                    Some(v) => return err(format!("commit_score features: expected a list, got {}", v.type_name())),
                 }
                 let lo = match s.get_opt("lo") {
                     None | Some(Value::Null) => Vec::new(),
@@ -497,31 +563,39 @@ impl TrustCore {
             }
         };
         let mut offer_gates = Vec::new();
-        if let Some(a) = m.get("offer_gates").as_arr() {
-            for gv in a {
-                let go = gv.as_obj().ok_or_else(|| CoreError("offer_gates: expected objects".to_string()))?;
-                let name = go.get("feature").as_str().unwrap_or("");
-                let (base, sign) = match name.strip_prefix('-') {
-                    Some(b) => (b, -1.0),
-                    None => (name, 1.0),
-                };
-                let feature = match base {
-                    "p_top1" => OfferFeature::PTop1,
-                    "safety" => OfferFeature::Safety,
-                    "margin" => OfferFeature::Margin,
-                    "conf_mean" => OfferFeature::ConfMean,
-                    _ => return err(format!("offer-gate feature {:?} is not supported by the trust core", name)),
-                };
-                let threshold = num(go.get("threshold"), "offer gate threshold")?;
-                if !threshold.is_finite() {
-                    return err("the offer-gate threshold must be finite");
-                }
-                offer_gates.push(OfferGate { feature, sign, threshold });
+        let gates: &[Value] = match m.get_opt("offer_gates") {
+            None | Some(Value::Null) => &[],
+            Some(Value::Arr(a)) => a,
+            Some(v) => return err(format!("offer_gates: expected a list, got {}", v.type_name())),
+        };
+        for gv in gates {
+            let go = gv.as_obj().ok_or_else(|| CoreError("offer_gates: expected objects".to_string()))?;
+            known_keys(go, &["feature", "threshold"], "an offer gate")?;
+            let name = match go.get_opt("feature") {
+                Some(Value::Str(s)) => s.as_str(),
+                _ => return err("offer gate feature: expected a string"),
+            };
+            let (base, sign) = match name.strip_prefix('-') {
+                Some(b) => (b, -1.0),
+                None => (name, 1.0),
+            };
+            let feature = match base {
+                "p_top1" => OfferFeature::PTop1,
+                "safety" => OfferFeature::Safety,
+                "margin" => OfferFeature::Margin,
+                "conf_mean" => OfferFeature::ConfMean,
+                _ => return err(format!("offer-gate feature {:?} is not supported by the trust core", name)),
+            };
+            let threshold = num(go.get("threshold"), "offer gate threshold")?;
+            if !threshold.is_finite() {
+                return err("the offer-gate threshold must be finite");
             }
+            offer_gates.push(OfferGate { feature, sign, threshold });
         }
         if score.is_some() && policy.commit_p.is_finite() {
             return err("a bundle with a learned commit score must have commit_p = inf");
         }
+        let final_attempt = bool_or(m, "final_attempt", true)?;
         Ok(TrustCore {
             config_id,
             guard_id,
@@ -534,10 +608,10 @@ impl TrustCore {
             guard,
             use_guard,
             policy,
-            gate,
+            gate: Some(gate),
             score,
             offer_gates,
-            final_attempt: m.get("final_attempt").as_bool().unwrap_or(true),
+            final_attempt,
         })
     }
 
@@ -546,11 +620,31 @@ impl TrustCore {
         self.score.as_ref().is_some_and(|s| s.unit == Unit::Prefix)
     }
 
-    /// Decide on one n-best list. `n_frames`: the number of input frames (logits guards only; `None` for n-best input).
+    /// True if [`TrustCore::decide`] needs `n_frames`: a logits bundle with a learned commit score
+    /// (the score has the feature `frames_per_char`).
+    pub fn needs_n_frames(&self) -> bool {
+        self.input_kind == "logits" && self.score.is_some()
+    }
+
+    /// Decide on one n-best list.
+    ///
+    /// `n_frames` is the number of input frames of the utterance. Give it for a bundle with
+    /// [`TrustCore::needs_n_frames`] (a logits guard with a learned commit score): without it the
+    /// score would differ from the Python guard, so `decide` returns an error. Give `None` for an
+    /// n-best bundle with a learned score (the Python guard has no frame count there either); a
+    /// count there is an error too. Other bundles do not read `n_frames`.
     ///
     /// The list must not be empty. Scores must be finite; `logp_*` finite and <= 0;
     /// character confidences in [0, 1], one per character. These are the checks of the Python reference.
     pub fn decide(&self, hyps: &[Hypothesis<'_>], n_frames: Option<usize>) -> Result<Decision, CoreError> {
+        if self.score.is_some() {
+            if self.input_kind == "logits" && n_frames.is_none() {
+                return err("this bundle (a logits guard with a learned commit score) needs n_frames");
+            }
+            if self.input_kind == "nbest" && n_frames.is_some() {
+                return err("an n-best bundle with a learned commit score takes no n_frames (give None)");
+            }
+        }
         let nb = nbest(hyps)?;
         Ok(self.decide_nbest(&nb, n_frames))
     }
@@ -1242,18 +1336,114 @@ mod tests {
         assert_eq!(edit_distance(&[], &["x"]), 1);
     }
 
+    const GATE: &str = r#""commit_gate":{"min_chars":1,"min_words":0,"max_guard_risk":1.0}"#;
+
+    /// A bundle with the standard commit gate and the extra top-level fields `extra` (JSON, with a leading comma).
+    fn bundle(extra: &str) -> String {
+        format!(r#"{{"schema":"fidetype.trust-core/0.1",{}{}}}"#, GATE, extra)
+    }
+
     #[test]
     fn empty_list_is_an_error() {
-        let core = TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1"}"#).unwrap();
+        let core = TrustCore::from_json(&bundle("")).unwrap();
         assert!(core.decide(&[], None).is_err());
     }
 
     #[test]
+    fn a_bundle_without_a_safe_commit_gate_is_refused() {
+        // no gate: before the fix this loaded, and a blank text was committed at guard risk 1
+        let e = TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","policy":{"commit_p":0.0}}"#).unwrap_err();
+        assert!(e.0.contains("commit_gate"), "{}", e);
+        assert!(TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","commit_gate":null}"#).is_err());
+        for g in [
+            r#"{"min_chars":0,"min_words":0,"max_guard_risk":1.0}"#,
+            r#"{"min_chars":1,"min_words":0,"max_guard_risk":null}"#,
+            r#"{"min_chars":1,"min_words":0}"#,
+            r#"{"min_chars":1,"min_words":0,"max_guard_risk":1.5}"#,
+            r#"{"min_chars":1,"min_words":0,"max_guard_risk":0}"#,
+        ] {
+            let b = format!(r#"{{"schema":"fidetype.trust-core/0.1","commit_gate":{}}}"#, g);
+            assert!(TrustCore::from_json(&b).is_err(), "{}", g);
+        }
+        // with the gate: a blank or empty text is never committed, even at commit_p 0
+        let core = TrustCore::from_json(&bundle(r#","policy":{"commit_p":0.0}"#)).unwrap();
+        for t in ["", "   "] {
+            let d = core.decide(&[Hypothesis::new(t, 0.0)], None).unwrap();
+            assert_ne!(d.action, Action::Commit, "{:?}", t);
+            assert!(d.text.is_none());
+        }
+    }
+
+    #[test]
+    fn unknown_nested_keys_and_wrong_types_are_refused() {
+        for extra in [
+            r#","policy":{"commit_p":0.8,"comit_max_risk":0.5}"#,
+            r#","conformal":{"q":0.5,"scor":"aps"}"#,
+            r#","guard":{"low_conf_threshold":0.5,"combin":"mean"}"#,
+            r#","offer_gates":[{"feature":"p_top1","threshold":0.1,"lm":"x"}]"#,
+            r#","decoder":{"name":"x","frame_temperature":1.0,"beam":4}"#,
+            r#","use_guard":"false""#,
+            r#","use_guard":0"#,
+            r#","final_attempt":"yes""#,
+            r#","policy":{"offer_words":"true"}"#,
+            r#","policy":{"final_fallback":1}"#,
+            r#","conformal":{"score":true}"#,
+            r#","guard":{"combine":null}"#,
+            r#","input_kind":1"#,
+            r#","config_id":7"#,
+            r#","guard_id":null"#,
+            r#","offer_gates":{"feature":"p_top1"}"#,
+            r#","offer_gates":[{"feature":1,"threshold":0}]"#,
+            r#","conformal":[0.5]"#,
+            r#","policy":{"commit_p":"0.8"}"#,
+            r#","note":3"#,
+        ] {
+            assert!(TrustCore::from_json(&bundle(extra)).is_err(), "accepted {}", extra);
+        }
+        // a nested unknown key in the gate and in the learned score
+        let b = r#"{"schema":"fidetype.trust-core/0.1","commit_gate":{"min_chars":1,"min_words":0,"max_guard_risk":1.0,"x":1}}"#;
+        assert!(TrustCore::from_json(b).is_err());
+        let n = N_SENT;
+        let v = format!("[{}]", vec!["0.5"; n].join(","));
+        let score = |extra: &str| {
+            bundle(&format!(r#","policy":{{"commit_p":"inf"}},"commit_score":{{"unit":"sentence","mean":{v},"scale":{v},"coef":{v},"intercept":0.0,"threshold":0.5{extra}}}"#))
+        };
+        assert!(TrustCore::from_json(&score("")).is_ok());
+        assert!(TrustCore::from_json(&score(r#","l2":1.0"#)).is_err());
+        assert!(TrustCore::from_json(&score(r#","features":"p_top1""#)).is_err());
+        // the right types still load
+        assert!(TrustCore::from_json(&bundle(r#","use_guard":false,"final_attempt":true,"note":"x""#)).is_ok());
+    }
+
+    #[test]
+    fn n_frames_is_required_where_the_score_reads_it() {
+        let v = format!("[{}]", vec!["0.5"; N_SENT].join(","));
+        let make = |kind: &str| {
+            TrustCore::from_json(&bundle(&format!(
+                r#","input_kind":"{kind}","policy":{{"commit_p":"inf"}},"commit_score":{{"unit":"sentence","mean":{v},"scale":{v},"coef":{v},"intercept":0.0,"threshold":0.5}}"#
+            )))
+            .unwrap()
+        };
+        let h = [Hypothesis::new("hello world", -1.0)];
+        let logits = make("logits");
+        assert!(logits.needs_n_frames());
+        assert!(logits.decide(&h, None).is_err());
+        assert!(logits.decide(&h, Some(40)).is_ok());
+        let nb = make("nbest");
+        assert!(!nb.needs_n_frames());
+        assert!(nb.decide(&h, Some(40)).is_err());
+        assert!(nb.decide(&h, None).is_ok());
+        // without a learned score n_frames is not read
+        let plain = TrustCore::from_json(&bundle(r#","input_kind":"logits""#)).unwrap();
+        assert!(!plain.needs_n_frames() && plain.decide(&h, None).is_ok() && plain.decide(&h, Some(3)).is_ok());
+    }
+
+    #[test]
     fn unsupported_bundles_are_refused() {
-        assert!(TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","policy":{"offer_words":true}}"#).is_err());
-        assert!(TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","offer_gates":[{"feature":"char_lm","threshold":0}]}"#).is_err());
-        assert!(TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.2"}"#).is_err());
-        assert!(TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","extra":1}"#).is_err());
+        assert!(TrustCore::from_json(&bundle(r#","policy":{"offer_words":true}"#)).is_err());
+        assert!(TrustCore::from_json(&bundle(r#","offer_gates":[{"feature":"char_lm","threshold":0}]"#)).is_err());
+        assert!(TrustCore::from_json(&bundle("").replace("0.1", "0.2")).is_err());
+        assert!(TrustCore::from_json(&bundle(r#","extra":1"#)).is_err());
     }
 
     #[test]

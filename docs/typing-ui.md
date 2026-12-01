@@ -30,6 +30,7 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | `--live ...` | Run [`fidetype live`](live-decode.md) inside the page: synthetic signal, LSL, BrainFlow / OpenBCI or a recording file, with its model and guard |
 | `--speed S` | Replay speed: 1 = normal, 2 = twice as fast, 0 = as fast as possible |
 | `--host`, `--port` | Address and port. The default address `127.0.0.1` lets only this computer open the page |
+| `--allow-host NAME` | One more host name that a browser may use to open the page (repeat for more). See [limits](#limits) |
 | `--no-browser` | Do not open the browser; open the printed address yourself |
 
 ## What the page shows
@@ -99,7 +100,10 @@ event = mark_complete(r.event)              # the decision event with "complete"
 Rules for a decision that does not have the key (older decision logs, other producers):
 
 1. With `n_words_committed` and `n_words_top1`: a prefix commit if `n_words_committed < n_words_top1`, else full.
-2. Without them: a full commit. This was the meaning of every `COMMIT` before prefix commits existed.
+2. Else, with `commit_unit` `"prefix"` (or any value other than `"sentence"`): a prefix commit. The guard commits word prefixes, so the sentence can be partial.
+3. Else: a full commit. This was the meaning of every `COMMIT` before prefix commits existed.
+
+Fail-safe rule: if the key `complete` is there but is not `true` or `false`, the helpers read a prefix commit. A streaming commit event (schema `fidetype.stream-commit-event/0.1`, no `action` key) or a streaming result is full only if it has `complete: true`. So an app never shows a sentence as finished when the guard did not certify the whole sentence.
 
 A preview (`is_final = false`), an offer and an abstention have no extent (`None`). The NTS rule stays: a consumer acts only on final decisions.
 
@@ -123,7 +127,10 @@ server.stop()
 
 ## Limits
 
-- One user, one page. The page has no login. Keep the default address `127.0.0.1`. With `--host 0.0.0.0` anyone on your network can open the page and change the text.
+- One user, one page. The page has no login and no encryption (plain HTTP). Keep the default address `127.0.0.1`.
+- With `--host 0.0.0.0` or a network address, **anyone on your network can open the page, read the text and change it**. The server does not stop them. Use it only on a network that you trust.
+- Protection against other web sites: the server refuses a request from a page on another site (the `Origin` header), and a request whose `Host` header is not a name of this server (DNS rebinding). The allowed names are the loopback names (`127.0.0.1`, `localhost`, `::1`), the bound address, the names that you give with `--allow-host`, and, with `--host 0.0.0.0`, the host name and addresses of this computer. If you open the page by another name (for example a name in your router or a reverse proxy), add it with `--allow-host`, or the server answers 403.
+- These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.
 - The page does not send your corrections back to the trust guard yet. The action log is there for that later step.
 - In `--live` mode the page shows no decoder guesses while a segment is still open. It shows each decision when the segment ends.
 - The page does not speak the text and has no on-screen keyboard. Use it next to your own AAC software.
