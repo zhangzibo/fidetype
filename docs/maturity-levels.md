@@ -21,15 +21,15 @@ We did not invent the levels. Each check copies a rule from an established proje
 
 | Source | What we take from it |
 |---|---|
-| [OpenTelemetry maturity levels](https://opentelemetry.io/docs/specs/otel/maturity-levels/) | The ladder Alpha, Beta, Release Candidate, Stable, Deprecated. Beta: interfaces "as Stable where possible", and some non-critical production use first. Release Candidate: "feature-complete", only special-case breaking changes. Deprecated: stays for at least two minor releases or six months |
+| [OpenTelemetry maturity levels](https://opentelemetry.io/docs/specs/otel/maturity-levels/) | The ladder Alpha, Beta, Release Candidate, Stable, Deprecated. Beta: interfaces "as Stable where possible", and some non-critical production use first. Release Candidate: "feature-complete", only special-case breaking changes. Deprecated: stays for at least two minor releases or six months, "whichever happens later" |
 | [OpenTelemetry versioning and stability](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/) | A stable API keeps working in every later minor version of the same major version. An SDK major version stays supported for at least one year after the next major version |
 | [Kubernetes feature stages](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) | Beta is "well tested", is not dropped, and a breaking change comes with migration instructions. Stable stays in many later releases |
 | [Kubernetes deprecation policy](https://kubernetes.io/docs/reference/using-api/deprecation-policy/) | A stable API is not removed within a major version. A beta API gets a fixed window between deprecation and removal |
 | [Semantic Versioning 2.0.0](https://semver.org/) | 0.y.z is initial development. 1.0.0 defines the public API. A breaking change needs a new major version |
-| [Python deprecation policy (PEP 387)](https://peps.python.org/pep-0387/) | A deprecation warning stays for at least two minor releases before the removal |
+| [Python deprecation policy (PEP 387)](https://peps.python.org/pep-0387/) | A deprecation warning stays for at least two minor releases before the removal, and the deprecation period lasts at least two years (five years preferred). We take the two-release rule. Our time window is shorter (see `stable.deprecation-window`) |
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Level AA for user-facing pages, for example 2.4.11 Focus Not Obscured and 2.5.8 Target Size (Minimum) |
 | [OpenSSF Scorecard](https://scorecard.dev/) | Automated security checks: branch protection, token permissions, dependency updates, fuzzing, static analysis, signed releases |
-| [OSPS Baseline](https://baseline.openssf.org/) | Security controls per maturity level: protect the primary branch, publish a disclosure policy, publish a changelog, sign releases, list dependencies |
+| [OSPS Baseline](https://baseline.openssf.org/) | Security controls per maturity level: block direct commits to the primary branch, ask for explicit confirmation before the primary branch is deleted, publish a disclosure policy, publish a changelog, sign releases, list dependencies |
 
 ## 3. Beta: complete for its scope, try it in pilots
 
@@ -47,7 +47,7 @@ A Beta component is complete for the scope that its page states. Its public API 
 | `beta.docs` | A user guide with a status line and a quick-start example. CI runs the example | The guide, and the test or CI step that runs the example | |
 | `beta.limits` | The main page of the component has a known-limits or open-items section | A section with this name in the guide | |
 | `beta.changelog` | Each release has a changelog entry ([OSPS-BR-04.01](https://baseline.openssf.org/)) | The changelog file of the package | |
-| `beta.security` | All four basics: a private way to report a vulnerability ([OSPS-VM-01.01, OSPS-VM-02.01](https://baseline.openssf.org/)); read-only CI tokens by default ([Scorecard](https://scorecard.dev/) Token-Permissions); a CI scan for secrets and data files; a primary branch that nobody can change without the required checks, and that nobody can force-push or delete ([OSPS-AC-03.01](https://baseline.openssf.org/)) | SECURITY.md, the workflow permissions, the hygiene job, the branch rules | |
+| `beta.security` | All four basics: a private way to report a vulnerability ([OSPS-VM-01.01, OSPS-VM-02.01](https://baseline.openssf.org/)); read-only CI tokens by default ([Scorecard](https://scorecard.dev/) Token-Permissions); a CI scan for secrets and data files; a primary branch that nobody can change without the required checks ([OSPS-AC-03.01](https://baseline.openssf.org/): an enforcement mechanism prevents direct commits), and that nobody can force-push or delete. [OSPS-AC-03.02](https://baseline.openssf.org/) asks only that a deletion of the primary branch needs explicit confirmation; to block force-push and deletion is our own, stricter rule | SECURITY.md, the workflow permissions, the hygiene job, the branch rules | |
 | `beta.perf` | If timing matters, a time budget is written down and CI measures it | A budget in the guide, and a CI test or bench step | |
 | `beta.outside-use` | At least one person or group outside the maintainers used the component for a non-critical task, and there is a public record (an issue, a discussion, a benchmark entry or a note in the docs) | A link to the record | Outside |
 
@@ -101,7 +101,7 @@ A Stable component passes all Release Candidate checks. It keeps its promises fo
 | Id | Check | Applies to | Outside |
 |---|---|---|---|
 | `stable.semver` | The package version is 1.0.0 or later. No breaking change happens within a major version ([SemVer](https://semver.org/) rules 5 and 8) | all | |
-| `stable.deprecation-window` | A deprecated name keeps working for at least 12 months and at least two minor releases, whichever is later ([PEP 387](https://peps.python.org/pep-0387/), [OpenTelemetry](https://opentelemetry.io/docs/specs/otel/maturity-levels/)) | all | |
+| `stable.deprecation-window` | A deprecated name keeps working for at least 12 months and at least two minor releases, whichever is later. The two minor releases follow [PEP 387](https://peps.python.org/pep-0387/) and [OpenTelemetry](https://opentelemetry.io/docs/specs/otel/maturity-levels/). The 12 months are our own rule: longer than the six months of OpenTelemetry, shorter than the two years of PEP 387 | all | |
 | `stable.support-window` | After a new major version, the previous major version gets security fixes for at least 12 months ([OpenTelemetry](https://opentelemetry.io/docs/specs/otel/versioning-and-stability/)) | all | |
 | `stable.osps` | The project meets every [OSPS Baseline](https://baseline.openssf.org/) level 2 control | all | |
 | `stable.maintainers` | At least two active maintainers can review and release the component | all | Outside |
@@ -142,7 +142,15 @@ What this shows:
 1. Update the states and the evidence in [maturity-levels.json](maturity-levels.json).
 2. Update the table in section 6.
 3. Change the level in the [README status table](../README.md#status) or on the component's page, in the same pull request.
-4. Run `pytest tests/test_maturity_levels.py`. It fails when the README, the component pages, the JSON file and this page disagree, or when the JSON file declares a level whose checks are not all met.
+4. Run `pytest tests/test_maturity_levels.py`. It fails when one of these is false:
+   - Every criterion id, level and state in the JSON file is valid, and each component has exactly the Beta checks that apply to it.
+   - Every criterion id is in sections 3 to 5 of this page, the page has no other ids, and the **Outside** marks on this page agree with the JSON file.
+   - The README status table gives the same level as the JSON file for every component that has a README row, and each assessed README row has a component.
+   - The status line (`**Status:** <level>`) of the page of **every** component gives the level of the JSON file.
+   - A component at Beta or higher has every Beta check met or n/a, and a component at Release Candidate or Stable has an assessment for that level.
+   - The table in section 6 gives, for each component, the level, the four counts and the "Main blockers" text of the JSON file (`blockers`). A component with an unmet or unknown Beta check has a non-empty blockers text.
+
+   The test does not check that the evidence text is true. A person must check the evidence.
 
 ## See also
 

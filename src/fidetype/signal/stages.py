@@ -7,17 +7,26 @@ Data layout: ``(n, C)`` float arrays, time on axis 0 (the layout of
 - keeps its own state, so ``process(chunk)`` can be called chunk by chunk;
 - gives the same output for one call on the whole array as for any split
   into chunks (to float rounding). ``run(x)`` is the offline form: reset,
-  then one ``process`` call.
+  then one ``process`` call. This also holds for input with NaN or inf
+  samples, but such a sample makes the state of an IIR filter or of the
+  z-score non-finite for the rest of the stream. Put :class:`FiniteGuard`
+  in front (every preset does).
 
 A stage is set up once for a sample rate and a channel count (:meth:`Stage.setup`).
 :class:`Pipeline` chains stages and does the set-up for you.
 
-Stages: :class:`BandPass`, :class:`HighPass`, :class:`LowPass`,
+After a gap in the stream, :meth:`Stage.restart` resets only the stages
+that must not join two signals across the hole (the filters, the envelope
+and the resampler). The z-score keeps its statistics, and the artifact
+flags report the partial block.
+
+Stages: :class:`Scale` (unit conversion), :class:`FiniteGuard` (NaN / inf
+policy), :class:`BandPass`, :class:`HighPass`, :class:`LowPass`,
 :class:`Notch` (line frequency plus harmonics), :class:`CommonAverage`,
 :class:`Bipolar`, :class:`Rectify`, :class:`Envelope` (moving RMS),
 :class:`RunningZScore` (online z-score with a warm-up), :class:`ArtifactFlags`
-(clipping, flat channel, line-noise ratio; data pass through unchanged) and
-:class:`Resample` (rational polyphase FIR).
+(clipping, flat channel, line-noise ratio, non-finite count; data pass
+through unchanged) and :class:`Resample` (rational polyphase FIR).
 
 numpy only (scipy is used for speed when it is installed). Our own code (Apache-2.0).
 """
@@ -33,8 +42,8 @@ import numpy as np
 
 from fidetype.signal.filters import butter_sos, notch_sos, sos_steady_state, sosfilt
 
-__all__ = ["Stage", "SosFilter", "BandPass", "HighPass", "LowPass", "Notch", "CommonAverage", "Bipolar", "Rectify",
-           "Envelope", "RunningZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
+__all__ = ["Stage", "Scale", "FiniteGuard", "SosFilter", "BandPass", "HighPass", "LowPass", "Notch", "CommonAverage",
+           "Bipolar", "Rectify", "Envelope", "RunningZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
 
 
 def _as2d(x: Any) -> np.ndarray:
@@ -50,6 +59,8 @@ class Stage:
     """Base class. Subclasses set :attr:`fs_out` / :attr:`channels_out` in :meth:`_setup` when they change them."""
 
     name = "stage"
+    #: True when the stage must forget its state after a gap (a filter must not join two signals across a hole).
+    restart_on_gap = True
 
     def __init__(self) -> None:
         self.fs: float = 0.0
@@ -73,6 +84,11 @@ class Stage:
 
     def reset(self) -> None:
         """Forget the stream state (keep the design)."""
+
+    def restart(self) -> None:
+        """Continue after a gap: :meth:`reset` when :attr:`restart_on_gap` is True, else keep the state."""
+        if self.restart_on_gap:
+            self.reset()
 
     def process(self, x: Any) -> np.ndarray:
         if not self._ready:
@@ -100,6 +116,81 @@ class Stage:
     def describe(self) -> dict[str, Any]:
         """Parameters of the stage, for provenance records."""
         return {"stage": self.name}
+
+
+# --- input: unit and non-finite samples -----------------------------------------------------------------
+
+
+class Scale(Stage):
+    """Multiply each channel by a factor (unit conversion, for example tesla to femtotesla). Memoryless.
+
+    ``factor``: one number, or one number per channel.
+    """
+
+    name = "scale"
+
+    def __init__(self, factor: float | Sequence[float], unit_in: str | None = None, unit_out: str | None = None) -> None:
+        super().__init__()
+        self.factor = np.atleast_1d(np.asarray(factor, dtype=np.float64))
+        if not np.isfinite(self.factor).all() or (self.factor == 0).any():
+            raise ValueError("scale: factors must be finite and non-zero")
+        self.unit_in, self.unit_out = unit_in, unit_out
+
+    def _setup(self) -> None:
+        if self.factor.size not in (1, self.channels):
+            raise ValueError(f"scale: give 1 or {self.channels} factors, not {self.factor.size}")
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        return x * self.factor
+
+    def describe(self) -> dict[str, Any]:
+        f = self.factor.tolist()
+        return {"stage": self.name, "factor": f[0] if len(set(f)) == 1 else f, "unit_in": self.unit_in,
+                "unit_out": self.unit_out}
+
+
+class FiniteGuard(Stage):
+    """Replace NaN and inf samples, so that the stages after it keep a finite state.
+
+    ``mode="hold"``: a non-finite sample takes the last finite value of its
+    channel (0 before the first finite value). ``mode="zero"``: it becomes 0.
+    :attr:`replaced` counts the replaced samples per channel since the
+    stream start. The state (the last finite value) is kept across a gap.
+    :class:`ArtifactFlags` placed before the guard reports the count per block.
+    """
+
+    name = "finite"
+    restart_on_gap = False
+
+    def __init__(self, mode: str = "hold") -> None:
+        super().__init__()
+        if mode not in ("hold", "zero"):
+            raise ValueError("mode must be 'hold' or 'zero'")
+        self.mode = mode
+
+    def reset(self) -> None:
+        self._last = np.zeros(self.channels)
+        self.replaced = np.zeros(self.channels, dtype=np.int64)
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        fin = np.isfinite(x)
+        if fin.all():
+            if x.shape[0]:
+                self._last = x[-1].copy()
+            return x.copy()
+        self.replaced += (~fin).sum(axis=0)
+        if self.mode == "zero":
+            return np.where(fin, x, 0.0)
+        n = x.shape[0]
+        idx = np.where(fin, np.arange(n)[:, None], -1)
+        np.maximum.accumulate(idx, axis=0, out=idx)
+        cols = np.broadcast_to(np.arange(x.shape[1]), x.shape)
+        y = np.where(idx >= 0, x[np.maximum(idx, 0), cols], self._last)
+        self._last = y[-1].copy()
+        return y
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "mode": self.mode}
 
 
 # --- filters ------------------------------------------------------------------------------------------
@@ -262,6 +353,8 @@ class CommonAverage(Stage):
     def _setup(self) -> None:
         if self.ref is not None and (not self.ref or min(self.ref) < 0 or max(self.ref) >= self.channels):
             raise ValueError("car: reference indices out of range")
+        if self.ref is None and self.channels < 2:
+            raise ValueError("car: a common average of 1 channel makes every output 0; use no reference")
 
     def _process(self, x: np.ndarray) -> np.ndarray:
         r = x if self.ref is None else x[:, self.ref]
@@ -312,7 +405,9 @@ class Envelope(Stage):
     """Causal moving RMS over the last ``window_s`` seconds (rectify + smooth in one step).
 
     The first samples average over the samples seen so far. For a smoother
-    envelope, chain :class:`Rectify` and :class:`LowPass` instead.
+    envelope, chain :class:`Rectify` and :class:`LowPass` instead. Each
+    output is the sum over its own window (no running sum), so a NaN or inf
+    input affects only the ``window_s`` seconds after it, offline and live.
     """
 
     name = "envelope"
@@ -328,20 +423,19 @@ class Envelope(Stage):
         self.w = max(1, int(round(self.window_s * self.fs)))
 
     def reset(self) -> None:
-        self._tail = np.zeros((0, self.channels))  # the last w - 1 squared samples
+        self._tail = np.zeros((self.w - 1, self.channels))  # the last w - 1 squared samples (zeros before the start)
         self._seen = 0
 
     def _process(self, x: np.ndarray) -> np.ndarray:
-        k, n = self._tail.shape[0], x.shape[0]
-        buf = np.concatenate([self._tail, x * x])
-        cs = np.concatenate([np.zeros((1, self.channels)), np.cumsum(buf, axis=0)])
-        j = k + np.arange(n)  # index in buf of each new sample
-        lo = np.maximum(0, j - self.w + 1)
-        # A window that starts before buf[0] reaches back before the stream start (the tail is full otherwise).
+        n = x.shape[0]
+        if n == 0:
+            return np.zeros((0, self.channels))
+        buf = np.concatenate([self._tail, x * x])  # w - 1 + n rows
+        win = np.lib.stride_tricks.sliding_window_view(buf, self.w, axis=0)  # (n, C, w)
         cnt = np.minimum(self._seen + np.arange(1, n + 1), self.w)[:, None]
-        out = (cs[j + 1] - cs[lo]) / cnt
+        out = win.sum(axis=-1) / cnt
         self._seen += n
-        self._tail = buf[max(0, buf.shape[0] - (self.w - 1)):] if self.w > 1 else buf[:0]
+        self._tail = buf[buf.shape[0] - (self.w - 1):]
         return np.sqrt(np.maximum(out, 0.0))
 
     def describe(self) -> dict[str, Any]:
@@ -363,9 +457,15 @@ class RunningZScore(Stage):
       (fixed per-session statistics).
     - ``clip``: clamp the output to ``[-clip, clip]`` (``None``: no clamp).
     - A channel with standard deviation below ``min_std`` gets ``std = 1``.
+      ``min_std`` is in the unit of the input, so the input must be in a
+      unit where real signals are far above it (the presets convert to
+      microvolts or femtotesla first; see :class:`Scale`).
+    - After a gap (:meth:`restart`) the statistics are kept: the warm-up
+      does not start again.
     """
 
     name = "zscore"
+    restart_on_gap = False
 
     def __init__(self, warmup_s: float = 60.0, forget_s: float | None = 60.0, step_s: float = 0.01,
                  clip: float | None = None, min_std: float = 1e-6) -> None:
@@ -438,7 +538,7 @@ class RunningZScore(Stage):
 
     def describe(self) -> dict[str, Any]:
         return {"stage": self.name, "warmup_s": self.warmup_s, "forget_s": self.forget_s, "step_s": self.step_s,
-                "clip": self.clip}
+                "clip": self.clip, "min_std": self.min_std}
 
 
 # --- artifact flags -------------------------------------------------------------------------------------
@@ -448,13 +548,21 @@ class RunningZScore(Stage):
 class FlagReport:
     """Flags of one block of ``block_s`` seconds, per channel.
 
-    ``start``: index of the first sample of the block (input sample count).
-    ``clipped``: the fraction of samples at the rail (``|x| >= clip_level``)
-    or, with no ``clip_level``, stuck at the block maximum or minimum, is at
-    least ``clip_fraction``. ``flat``: the standard deviation is below
+    ``start``: index of the first sample of the block (input samples since
+    the stream start; a gap does not reset it). ``n``: samples in the block.
+    ``partial``: the block was cut short by a gap or a lost stream (``n`` is
+    below the block size). ``t_start``: the source time of the first sample
+    of the block (set by :class:`~fidetype.signal.stream.ProcessedSource`;
+    ``None`` offline). ``nonfinite``: the number of NaN or inf samples.
+    The other flags use only the finite samples. ``clipped``: the fraction
+    of samples at the rail (``|x| >= clip_level``) or, with no
+    ``clip_level``, stuck at the block maximum or minimum, is at least
+    ``clip_fraction``. ``flat``: the standard deviation is below
     ``flat_std``. ``line_ratio``: the power within ``+-1 Hz`` of the line
     frequency and its harmonics, divided by the power of the block (DC
-    removed). ``line_noisy``: ``line_ratio >= line_ratio_max``.
+    removed). ``line_noisy``: ``line_ratio >= line_ratio_max``. A block with
+    fewer than 2 finite samples in a channel is not flat, clipped or noisy
+    in that channel.
     """
 
     start: int
@@ -463,25 +571,35 @@ class FlagReport:
     flat: np.ndarray
     line_ratio: np.ndarray
     line_noisy: np.ndarray
+    nonfinite: np.ndarray | None = None
+    partial: bool = False
+    t_start: float | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
     def any(self) -> bool:
-        return bool(self.clipped.any() or self.flat.any() or self.line_noisy.any())
+        bad = self.nonfinite is not None and bool(np.asarray(self.nonfinite).any())
+        return bool(self.clipped.any() or self.flat.any() or self.line_noisy.any() or bad)
 
     def as_dict(self) -> dict[str, Any]:
-        return {"start": self.start, "n": self.n, "clipped": self.clipped.tolist(), "flat": self.flat.tolist(),
-                "line_ratio": [round(float(v), 6) for v in self.line_ratio], "line_noisy": self.line_noisy.tolist()}
+        nf = [0] * len(self.flat) if self.nonfinite is None else [int(v) for v in self.nonfinite]
+        return {"start": self.start, "n": self.n, "t_start": self.t_start, "partial": self.partial,
+                "clipped": self.clipped.tolist(), "flat": self.flat.tolist(),
+                "line_ratio": [round(float(v), 6) for v in self.line_ratio], "line_noisy": self.line_noisy.tolist(),
+                "nonfinite": nf}
 
 
 class ArtifactFlags(Stage):
     """Simple artifact flags on blocks of ``block_s`` seconds. The data pass through unchanged.
 
-    Put it first in a pipeline, so it sees the raw signal (the rail and the
-    line noise). Each finished block adds a :class:`FlagReport` to
-    :attr:`reports`; :meth:`drain` returns and clears them. The blocks are
-    counted from the first sample, so the reports do not depend on the chunk
-    size.
+    Put it first in a pipeline, so it sees the raw signal (the rail, the
+    line noise and the NaN / inf samples). Each finished block adds a
+    :class:`FlagReport` to :attr:`reports`; :meth:`drain` returns and clears
+    them. The blocks are counted from the first sample, so the reports do
+    not depend on the chunk size. After a gap (:meth:`restart`) the samples
+    of the unfinished block go into a partial report, and a new block starts.
+
+    ``flat_std`` and ``clip_level`` are in the unit of the input.
     """
 
     name = "flags"
@@ -505,21 +623,40 @@ class ArtifactFlags(Stage):
         self._start = 0
         self.reports = []
 
+    def restart(self) -> None:
+        if self._buf.shape[0]:
+            self.reports.append(self._block(self._buf, self._start, partial=True))
+            self._start += self._buf.shape[0]
+            self._buf = np.zeros((0, self.channels))
+
+    @property
+    def pending_start(self) -> int:
+        """Input index of the first sample of the unfinished block."""
+        return self._start
+
     def drain(self) -> list[FlagReport]:
         r, self.reports = self.reports, []
         return r
 
-    def _block(self, b: np.ndarray, start: int) -> FlagReport:
+    def _block(self, b: np.ndarray, start: int, partial: bool = False) -> FlagReport:
         n = b.shape[0]
-        sd = b.std(axis=0)
-        flat = sd < self.flat_std
+        fin = np.isfinite(b)
+        nfin = fin.sum(axis=0)
+        ok = nfin >= 2
+        if not fin.all():  # the statistics use the finite samples: fill the others with the channel mean
+            mean = np.where(fin, b, 0.0).sum(axis=0) / np.maximum(nfin, 1)
+            b = np.where(fin, b, mean)
+        sd = b.std(axis=0) * np.sqrt(n / np.maximum(nfin, 1))  # the std of the finite samples
+        flat = (sd < self.flat_std) & ok
         if self.clip_level is not None:
-            frac = (np.abs(b) >= self.clip_level).mean(axis=0)
+            frac = ((np.abs(b) >= self.clip_level) & fin).sum(axis=0) / np.maximum(nfin, 1)
         else:
             mx, mn = b.max(axis=0), b.min(axis=0)
-            frac = np.maximum((b == mx).mean(axis=0), (b == mn).mean(axis=0))
+            frac = np.maximum(((b == mx) & fin).sum(axis=0), ((b == mn) & fin).sum(axis=0)) / np.maximum(nfin, 1)
             frac = np.where(flat, 0.0, frac)
-        clipped = (frac >= self.clip_fraction) & ~flat if self.clip_level is None else frac >= self.clip_fraction
+        clipped = (frac >= self.clip_fraction) & ok
+        if self.clip_level is None:
+            clipped &= ~flat
         ratio = np.zeros(self.channels)
         if self.line_hz:
             spec = np.abs(np.fft.rfft(b - b.mean(axis=0), axis=0)) ** 2
@@ -528,8 +665,9 @@ class ArtifactFlags(Stage):
             for k in range(1, self.harmonics + 1):
                 sel |= np.abs(f - k * self.line_hz) <= 1.0
             tot = spec[1:].sum(axis=0)
-            ratio = np.where(tot > 0, spec[sel].sum(axis=0) / np.where(tot > 0, tot, 1.0), 0.0)
-        return FlagReport(start, n, clipped, flat, ratio, ratio >= self.line_ratio_max)
+            ratio = np.where((tot > 0) & ok, spec[sel].sum(axis=0) / np.where(tot > 0, tot, 1.0), 0.0)
+        return FlagReport(start, n, clipped, flat, ratio, ratio >= self.line_ratio_max,
+                          nonfinite=(n - nfin).astype(np.int64), partial=partial)
 
     def _process(self, x: np.ndarray) -> np.ndarray:
         buf = np.concatenate([self._buf, x])
@@ -544,7 +682,7 @@ class ArtifactFlags(Stage):
     def describe(self) -> dict[str, Any]:
         return {"stage": self.name, "block_s": self.block_s, "clip_level": self.clip_level,
                 "clip_fraction": self.clip_fraction, "flat_std": self.flat_std, "line_hz": self.line_hz,
-                "line_ratio_max": self.line_ratio_max}
+                "line_ratio_max": self.line_ratio_max, "harmonics": self.harmonics}
 
 
 # --- resampling -----------------------------------------------------------------------------------------
@@ -559,14 +697,23 @@ class Resample(Stage):
     up-sampled periods (:attr:`delay_s`). Output sample ``n`` uses the input up
     to sample ``floor(n * M / L)``. A rate that is not a ratio of small
     integers is rounded to ``max_denominator``.
+
+    ``init``: ``"first"`` (default, as the IIR filters) takes the input
+    before the stream start equal to the first sample, so a DC offset gives
+    no start transient. ``"zero"`` takes it as zero (the filter then rings
+    for about :attr:`delay_s` after the start).
     """
 
     name = "resample"
 
-    def __init__(self, fs_out: float, taps_per_phase: int = 10, max_denominator: int = 1000) -> None:
+    def __init__(self, fs_out: float, taps_per_phase: int = 10, max_denominator: int = 1000,
+                 init: str = "first") -> None:
         super().__init__()
         if fs_out <= 0:
             raise ValueError("fs_out must be > 0")
+        if init not in ("first", "zero"):
+            raise ValueError("init must be 'first' or 'zero'")
+        self.init = init
         self.target = float(fs_out)
         self.taps_per_phase, self.max_denominator = int(taps_per_phase), int(max_denominator)
 
@@ -597,16 +744,20 @@ class Resample(Stage):
         if self.L == 1 and self.M == 1:
             self._nin += x.shape[0]
             return x.copy()
+        K = len(self.h)
+        if self._nin == 0 and x.shape[0]:  # the input before the start: the first sample ("first") or zero
+            pad = -(-K // self.L)
+            self._hist = np.repeat(x[:1] if self.init == "first" else np.zeros((1, self.channels)), pad, axis=0)
+            self._hist0 = -pad
         hist = np.concatenate([self._hist, x])
         self._nin += x.shape[0]
-        K = len(self.h)
         outs = []
         while True:
             j = self._nout * self.M  # up-sampled index of the output sample
             i_hi = j // self.L  # last input it uses
             if i_hi >= self._nin:
                 break
-            i_lo = max(0, -(-(j - K + 1) // self.L))  # first input with j - i L < K
+            i_lo = -(-(j - K + 1) // self.L)  # first input with j - i L < K (negative: before the start)
             idx = np.arange(i_lo, i_hi + 1)
             taps = self.h[j - idx * self.L]
             outs.append(taps @ hist[idx - self._hist0])
@@ -619,7 +770,7 @@ class Resample(Stage):
 
     def describe(self) -> dict[str, Any]:
         return {"stage": self.name, "fs_out": self.fs_out, "up": self.L, "down": self.M, "taps": int(len(self.h)),
-                "delay_s": self.delay_s}
+                "delay_s": self.delay_s, "init": self.init}
 
 
 # --- pipeline -------------------------------------------------------------------------------------------
@@ -632,14 +783,21 @@ class Pipeline:
     offline form (reset first). ``fs_out`` / ``channels_out`` give the output
     rate and channel count. ``flags()`` drains the artifact reports of every
     :class:`ArtifactFlags` stage. ``describe()`` lists the stages and their
-    parameters (put it in a provenance record).
+    parameters (put it in a provenance record). ``restart()`` continues
+    after a gap (see :meth:`Stage.restart`).
+
+    ``unit_in``: the unit that the pipeline expects at its input (``None``:
+    not declared). ``unit``: the unit inside the pipeline, the unit of the
+    thresholds. :class:`~fidetype.signal.stream.ProcessedSource` refuses a
+    source that declares a different input unit.
     """
 
     def __init__(self, stages: Sequence[Stage], fs: float, channels: int, name: str = "custom",
-                 notes: Sequence[str] = ()) -> None:
+                 notes: Sequence[str] = (), unit_in: str | None = None, unit: str | None = None) -> None:
         self.stages = list(stages)
         self.fs, self.channels, self.name = float(fs), int(channels), name
         self.notes = list(notes)
+        self.unit_in, self.unit = unit_in, unit
         f, c = self.fs, self.channels
         for s in self.stages:
             s.setup(f, c)
@@ -649,6 +807,11 @@ class Pipeline:
     def reset(self) -> None:
         for s in self.stages:
             s.reset()
+
+    def restart(self) -> None:
+        """After a gap: reset the filters, the envelope and the resampler; keep the z-score statistics."""
+        for s in self.stages:
+            s.restart()
 
     def process(self, x: Any) -> np.ndarray:
         y = _as2d(x)
@@ -681,5 +844,6 @@ class Pipeline:
 
     def describe(self) -> dict[str, Any]:
         return {"pipeline": self.name, "fs_in": self.fs, "channels_in": self.channels, "fs_out": self.fs_out,
-                "channels_out": self.channels_out, "causal": True, "stages": [s.describe() for s in self.stages],
+                "channels_out": self.channels_out, "unit_in": self.unit_in, "unit": self.unit, "causal": True,
+                "stages": [s.describe() for s in self.stages],
                 "notes": list(self.notes)}

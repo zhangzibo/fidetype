@@ -67,17 +67,18 @@
   ],
   "project_wide": {
     "beta.deprecation": "No written rule. docs/RELEASING.md section 1.1 allows a breaking change in any 0.x minor release, with no deprecation warning first. GOVERNANCE.md section 5 gives a 12-month window for Stable parts only.",
-    "beta.security": "Met: SECURITY.md (private vulnerability reporting); tests.yml has permissions contents: read; the hygiene job scans for secrets and data files. Unmet: the branch rule for main requires the CI checks, but the repository admin role can always bypass it, and no rule blocks a force-push or a deletion (GitHub API, 2026-12-01). Also, SECURITY.md lists 0.0.x as the latest release, but the latest release is 0.1.0.",
+    "beta.security": "Met: SECURITY.md (private vulnerability reporting); tests.yml has permissions contents: read; the hygiene job scans for secrets and data files. Unmet: the branch rule for main requires the CI checks, but the repository admin role can always bypass it, and no rule blocks a force-push or a deletion (GitHub API, 2026-12-01).",
     "beta.outside-use": "No public record of use by a person or group outside the maintainers. All benchmark score cards name the maintainers as submitter. docs/typing-ui.md says the page is not tested with users yet.",
     "ci_note": "The tests workflow runs on every push and pull request; the branch rule requires the combined job all-green and the two tutorials jobs. On 2026-12-01 the last four runs on main failed in the job conformance (macos-latest): tests/test_collector.py::test_websocket_gap_gives_no_final_on_cut_utterance and tests/test_trust_core_export.py::test_committed_vectors_match_the_python_reference."
   },
   "components": [
     {
       "id": "trust-layer", "name": "Trust layer", "level": "Alpha", "readme_row": "Trust layer", "doc": "docs/trust-guarantee.md",
+      "blockers": "no written deprecation rule; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "tests/test_trust_*.py run in the pytest job of .github/workflows/tests.yml"],
         "beta.platforms": ["met", "pytest on Linux (Python 3.12, 3.13, 3.14), Windows (3.12, 3.13) and macOS (3.13)"],
-        "beta.install": ["met", "the tutorials job installs the package in a clean venv and runs the trust tutorial"],
+        "beta.install": ["met", "packaging job, step Python wheel in a clean venv (outside the checkout): fidetype demo --write-streams, then fidetype trust runs the trust layer on a demo stream from the installed wheel. (The tutorials job installs from inside the checkout, so it is not the evidence.)"],
         "beta.api": ["met", "fidetype.trust exports; CHANGELOG.md marks 'Breaking (0.x)' entries with the migration"],
         "beta.deprecation": ["unmet", "see project_wide"],
         "beta.docs": ["met", "docs/trust-quickstart.md; tests/test_trust_dropin.py::test_quickstart_example_runs"],
@@ -92,13 +93,14 @@
     },
     {
       "id": "python-sdk", "name": "Python SDK", "level": "Alpha", "readme_row": "Python SDK", "doc": "docs/sdks.md",
+      "blockers": "no known-limits section; no deprecation rule; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "pytest job; conformance in the packaging job"],
         "beta.platforms": ["met", "Linux 3.12 to 3.14, Windows 3.12 and 3.13, macOS 3.13"],
         "beta.install": ["met", "packaging job: wheel in a clean venv, fidetype conformance, nts-conform kit"],
         "beta.api": ["met", "fidetype.__all__; py.typed; CHANGELOG.md breaking entries"],
         "beta.deprecation": ["unmet", "see project_wide"],
-        "beta.docs": ["met", "docs/getting-started.md; the tutorials job runs the three tutorials in a clean venv"],
+        "beta.docs": ["met", "docs/getting-started.md; tests/test_getting_started.py runs its quick start as written (fidetype demo --write-streams, the validate and trust commands, the Python snippets) in the pytest job"],
         "beta.limits": ["unmet", "no known-limits section in docs/getting-started.md or docs/sdks.md"],
         "beta.changelog": ["met", "CHANGELOG.md"],
         "beta.security": ["unmet", "see project_wide"],
@@ -110,6 +112,7 @@
     },
     {
       "id": "typescript-sdk", "name": "TypeScript SDK", "level": "Alpha", "readme_row": "TypeScript SDK", "doc": "sdk/typescript/README.md",
+      "blockers": "no test in a real browser; no deprecation rule; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "typescript job (npm run ci: build, tests, conformance, kit)"],
         "beta.platforms": ["met", "Node 18 and 24 on Linux; Node 24 on Windows and macOS (conformance-os job). Browsers: see beta.ts.browser"],
@@ -129,6 +132,7 @@
     },
     {
       "id": "rust-sdk", "name": "Rust SDK", "level": "Alpha", "readme_row": "Rust SDK", "doc": "sdk/rust/README.md",
+      "blockers": "no deprecation rule; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "rust job: cargo test, conformance, kit"],
         "beta.platforms": ["met", "stable on Linux, Windows and macOS; MSRV 1.81 (rust-msrv job); thumbv7em build"],
@@ -148,6 +152,7 @@
     },
     {
       "id": "collector", "name": "Collector", "level": "Alpha", "readme_row": "Collector", "doc": "docs/collector.md",
+      "blockers": "no known-limits section; no deprecation rule; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "collector job and the pytest job"],
         "beta.platforms": ["met", "collector tests run in the pytest matrix on Linux, Windows and macOS; LSL tests on Linux"],
@@ -165,6 +170,7 @@
     },
     {
       "id": "benchmark", "name": "Benchmark", "level": "Alpha", "readme_row": "Benchmark", "doc": "benchmark/README.md",
+      "blockers": "private truth store not working yet; no known-limits section; no outside entry",
       "beta": {
         "beta.ci": ["met", "pytest job; leaderboard job; benchmark-submission selftest"],
         "beta.platforms": ["met", "benchmark tests in the pytest matrix on Linux, Windows and macOS"],
@@ -183,6 +189,7 @@
     },
     {
       "id": "pretrained-decoders", "name": "Pretrained decoders", "level": "Development", "readme_row": "Pretrained decoders", "doc": "docs/pretrained-decoders.md",
+      "blockers": "weights not downloadable; quick start runs in synthetic mode only",
       "beta": {
         "beta.ci": ["met", "tests/test_pretrained*.py in the pytest job"],
         "beta.platforms": ["met", "pytest matrix on Linux, Windows and macOS"],
@@ -202,6 +209,7 @@
     },
     {
       "id": "typing-page", "name": "Typing page", "level": "Alpha", "readme_row": null, "doc": "docs/typing-ui.md",
+      "blockers": "no automated accessibility scan; no clean-install test; not tested with users",
       "beta": {
         "beta.ci": ["met", "tests/test_typing_ui.py in the pytest job"],
         "beta.platforms": ["unknown", "the headless-browser test skips without Node 22+ and a Chromium browser; the CI logs were not checked for skips"],
@@ -221,6 +229,7 @@
     },
     {
       "id": "devices", "name": "Devices", "level": "Alpha", "readme_row": null, "doc": "docs/device-support.md",
+      "blockers": "no real device tested (Outside); extras not tested from the built package",
       "beta": {
         "beta.ci": ["met", "adapter tests; the live job (BrainFlow Synthetic board, pylsl loopback); the live-kt replay job"],
         "beta.platforms": ["unknown", "the support matrix claims no platforms; the LSL and BrainFlow jobs run on Linux only"],
@@ -239,6 +248,7 @@
     },
     {
       "id": "on-device-trust-core", "name": "On-device trust core", "level": "Development", "readme_row": null, "doc": "docs/on-device-trust.md",
+      "blockers": "no measurement on a real embedded target; time budget not measured in CI",
       "beta": {
         "beta.ci": ["met", "rust-parity job: make_vectors.py --check and cargo test --test trust_core"],
         "beta.platforms": ["met", "cargo test on Linux, Windows and macOS (conformance-os runs the Rust SDK tests)"],

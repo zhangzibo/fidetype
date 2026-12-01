@@ -8,14 +8,14 @@ The package is `fidetype.signal`. It is opt-in. The pretrained decoders keep the
 
 ## What it gives you
 
-- **Stages.** Small building blocks that you can chain: band-pass, notch, re-reference, envelope, normalisation, artifact flags and resampling.
-- **Presets.** One ready chain per sensor type. Each value comes from a decoder or a page in this repository. The table in [Presets](#presets) gives the source of each value.
+- **Stages.** Small building blocks that you can chain: unit conversion, a NaN / inf guard, band-pass, notch, re-reference, envelope, normalisation, artifact flags and resampling.
+- **Presets.** One ready chain per sensor type. Some values come from a decoder or a page in this repository. The others are our choice. The table in [Presets](#presets) tells which is which.
 - **Live use.** A wrapper that puts a chain in front of any live source: a [consumer device](consumer-devices.md) through BrainFlow or LSL, a file replay, or the synthetic source.
 
-Every stage is **causal**: an output sample uses only the input samples up to that time. So the same code runs on a recorded array (offline) and on a live stream, one chunk at a time. **The chunked output is equal to the offline output** (to float rounding). The tests check this for every stage and every preset, with chunks of 0, 1, 3, 7, 13, 64, 250 and 999 samples.
+Every stage is **causal**: an output sample uses only the input samples up to that time. So the same code runs on a recorded array (offline) and on a live stream, one chunk at a time. **The chunked output is equal to the offline output** (to float rounding), when both get the same samples and no gap occurs. This is also true for NaN and inf samples. The tests check this for every stage and every preset, with chunks of 0, 1, 3, 7, 13, 64, 250 and 999 samples, and for input with NaN and inf. After a gap, the live wrapper restarts some stages (see [With a device](#with-a-device)). An offline run that does not restart at the same point gives a different result.
 
 ```
-raw samples -> flags -> notch -> band-pass -> re-reference -> envelope -> resample -> z-score -> decoder
+raw samples -> scale -> flags -> guard -> notch -> band-pass -> re-reference -> envelope -> resample -> z-score -> decoder
                (each stage keeps its own state between chunks)
 ```
 
@@ -70,10 +70,14 @@ src = ProcessedSource(raw, preset("wrist-semg", raw.info["sample_rate"], raw.inf
 
 How the wrapper behaves:
 
-- Markers, `lost` and `gap` pass through unchanged.
-- After a gap or a lost stream, the chain starts again from a clean state. A filter must not join two signals across a hole.
+- Markers and `lost` pass through unchanged.
+- After a gap or a lost stream, the filters, the envelope and the resampler start again from a clean state. A filter must not join two signals across a hole. The z-score keeps its statistics, so the warm-up does not start again. A board with frequent packet drops thus still leaves the warm-up.
+- After a gap, the artifact flags report the samples of the unfinished block as a partial block (`partial` is true, `n` is smaller than the block).
+- Each flag report has `t_start`: the source time of its first sample. `start` counts the input samples since the stream start; a gap does not reset it.
+- The `gap` field passes through, but `missing_frames` is counted at the output rate (`info["sample_rate"]`). `source_missing_frames` and `source_sample_rate` keep the values of the source. `info["source_sample_rate"]` gives the input rate.
 - Each output sample gets the time of the last input sample that it uses. A resampled stream keeps the clock of the source.
 - The wrapper refuses a chain that was made for a different channel count or sample rate.
+- The wrapper refuses a chain that expects another input unit than the unit that the source declares (see [Units](#units)).
 
 The chain runs before the decoder. The [Collector](collector.md) works on decoded events (text and scores), not on raw samples, so the chain does not go into the Collector.
 
@@ -85,6 +89,8 @@ All stages take `(samples, channels)` arrays. Each stage has `process(chunk)` (l
 
 | Stage | What it does | Main options |
 |---|---|---|
+| `Scale` | Multiplies each channel by a factor (unit conversion). | `factor` (one number or one per channel) |
+| `FiniteGuard` | Replaces NaN and inf samples (see [NaN and inf samples](#nan-and-inf-samples)). | `mode` (`"hold"` or `"zero"`) |
 | `BandPass` | Butterworth high-pass, then low-pass. A low-pass edge above 0.45 x the sample rate is lowered to that value (the chain notes it). | `low_hz`, `high_hz`, `order_low`, `order_high` |
 | `HighPass`, `LowPass` | One Butterworth filter. | `cut_hz`, `order` |
 | `Notch` | Notch filters at the mains frequency and its harmonics. | `line_hz`, `q` (30), `harmonics`, `max_hz` |
@@ -92,12 +98,22 @@ All stages take `(samples, channels)` arrays. Each stage has `process(chunk)` (l
 | `Bipolar` | One output channel `x[a] - x[b]` per pair. | `pairs` |
 | `Rectify` | Absolute value. | none |
 | `Envelope` | Moving RMS over the last `window_s` seconds (rectify and smooth in one step). | `window_s` (0.02) |
-| `RunningZScore` | Per-channel online z-score from past samples only. During the warm-up it uses all samples so far. After the warm-up the statistics update every `step_s` and forget with time constant `forget_s` (`None`: they stay fixed). | `warmup_s`, `forget_s`, `step_s`, `clip` |
-| `ArtifactFlags` | Reports on blocks of `block_s` seconds: clipped channels, flat channels and the line-noise ratio. The data pass through unchanged. Put it first. | `block_s`, `clip_level`, `flat_std`, `line_hz`, `line_ratio_max` |
-| `Resample` | Rational resampling (polyphase FIR with an anti-alias filter). | `fs_out` |
+| `RunningZScore` | Per-channel online z-score from past samples only. During the warm-up it uses all samples so far. After the warm-up the statistics update every `step_s` and forget with time constant `forget_s` (`None`: they stay fixed). A channel with a standard deviation below `min_std` (in the input unit) is divided by 1. | `warmup_s`, `forget_s`, `step_s`, `clip`, `min_std` |
+| `ArtifactFlags` | Reports on blocks of `block_s` seconds: clipped channels, flat channels, the line-noise ratio and the number of NaN / inf samples. The data pass through unchanged. Put it before the guard. | `block_s`, `clip_level`, `clip_fraction`, `flat_std`, `line_hz`, `line_ratio_max`, `harmonics` |
+| `Resample` | Rational resampling (polyphase FIR with an anti-alias filter). | `fs_out`, `init` |
 | `Pipeline` | A chain of stages for one stream. | `stages`, `fs`, `channels` |
 
-The filters start in the steady state of the first sample. Thus a large DC offset (common on EEG boards) does not cause a long start transient. Use `init="zero"` to start from zero.
+The filters and the resampler start in the steady state of the first sample. Thus a large DC offset (common on EEG boards) does not cause a long start transient. Use `init="zero"` to start from zero. Then the IIR filters show a start transient, and the resampler rings for about `delay_s` seconds.
+
+### NaN and inf samples
+
+One NaN or inf sample makes the state of an IIR filter or of the z-score non-finite until the stage resets. So every preset uses this policy:
+
+1. The artifact flags see the raw samples. Each report counts the NaN and inf samples per channel (`nonfinite`), and the report then counts as flagged (`any`). The other flags use only the finite samples.
+2. The guard (`FiniteGuard`) then replaces each NaN or inf sample. With `nonfinite="hold"` (default) it takes the last finite value of the channel, or 0 before the first finite value. With `nonfinite="zero"` it takes 0. `FiniteGuard.replaced` counts the replaced samples per channel.
+3. The filters and the z-score after the guard get only finite samples, so their state stays finite.
+
+A chain that you build yourself has no guard unless you add one.
 
 The filters need only numpy. If scipy is installed, they use it for speed. The results are the same.
 
@@ -109,22 +125,60 @@ The filters need only numpy. If scipy is installed, they use it for speed. The r
 | `hd-emg` | High-density EMG grids (monopolar) | `wrist-semg` plus a common average reference | The `wrist-semg` values. The common average reference is our choice: the repository has no high-density decoder yet. |
 | `eeg-consumer` | Headbands and small boards (1-16 channels) | flags, notch (mains and 2nd harmonic, Q 30), band-pass 0.5-45 Hz (order 4), z-score clamped at 5. No re-reference. | Band, notches and clamp: the SpanishBCBL MEG pipeline (no EEG decoder in the repository has its own filters yet). No re-reference: these devices have few channels. |
 | `eeg-research` | Lab caps (32 or more channels) | `eeg-consumer` plus a common average reference | The `eeg-consumer` values. The common average reference is our choice for many channels. |
-| `meg` | MEG systems | flags, notch at mains and 2nd harmonic, band-pass 0.5-45 Hz, resample to 100 Hz, z-score clamped at 5 | The SpanishBCBL MEG pipeline. That pipeline also uses tSSS and per-block robust scaling. The preset cannot do these causally, so it is an approximation. |
+| `meg` | MEG systems (input in tesla by default) | scale to femtotesla, flags, notch at mains and 2nd harmonic, band-pass 0.5-45 Hz, resample to 100 Hz, z-score clamped at 5 | The SpanishBCBL MEG pipeline. That pipeline also uses tSSS and per-block robust scaling. The preset cannot do these causally, so it is an approximation. The femtotesla working unit is our choice. |
 | `intracortical` | Binned features from implants (threshold crossings, spike-band power) | z-score clamped at 10, no filters | Clamp 10: the T12 decoder recipe. The bins are already features (10 ms or 20 ms bins). |
+
+Every preset except `intracortical` starts with a unit conversion (when the input is not in the working unit), the artifact flags and the NaN / inf guard. `intracortical` starts with the guard.
 
 Shared values in every preset:
 
-- **Z-score.** Steps of 10 ms and a forgetting time of 60 s: the causal z-score of the onset detector. A warm-up of 60 s: the KT-sEMG reference decoder, which standardises with the first minutes of a session.
-- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6. It is clipped when 1 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when half or more of the block power is within 1 Hz of the mains frequency or its harmonics. These thresholds are our choice. Set them for your device.
+- **Z-score.** A forgetting time of 60 s, the same as the causal z-score of the onset detector (`BlockScaler`). The update step of 10 ms is our choice. `BlockScaler` updates only once per second and mixes each block into the old statistics with count weights and a prior. So only the forgetting time is taken from it. A warm-up of 60 s: the KT-sEMG reference decoder, which standardises with the first minutes of a session.
+- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6 of the working unit (see [Units](#units)). It is clipped when 1 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when half or more of the block power is within 1 Hz of the mains frequency or its first 3 harmonics. These thresholds are our choice. Set them for your device.
 
-`preset_for_profile(profile)` picks a preset for a device profile. EMG profiles get `wrist-semg`. EEG profiles get `eeg-consumer`, or `eeg-research` for lab amplifiers and devices with 32 or more channels. For an LSL bridge with no fixed rate, give `fs` and `channels`.
+`preset_for_profile(profile)` picks a preset for a device profile. EMG profiles get `wrist-semg`. EEG profiles get `eeg-consumer`, or `eeg-research` for lab amplifiers and devices with 32 or more channels. For an LSL bridge with no fixed rate, give `fs` and `channels`. The input unit is the unit of the profile.
 
-Every option of a preset can be changed, for example `preset("meg", 1000.0, 306, fs_out=50.0, line_hz=60.0)`.
+A common average reference needs 3 or more channels. With 1 channel it makes every output 0. With 2 channels it gives the same signal twice, with opposite signs. So `preset_for_profile` never picks `eeg-research` for fewer than 3 channels, and the `hd-emg` and `eeg-research` presets leave the reference out (and add a note) when there are fewer than 3 channels. `CommonAverage` refuses a 1-channel stream.
+
+### Options
+
+Every value of a preset is an option of `preset(name, fs, channels, **options)`. An unknown option raises `TypeError`. `PRESET_OPTIONS[name]` lists the options of each preset with their defaults.
+
+| Option | What it sets | Presets |
+|---|---|---|
+| `unit` | Input unit, one for all channels or one per channel (see [Units](#units)) | all but `intracortical` |
+| `nonfinite` | NaN / inf policy: `"hold"` or `"zero"` | all |
+| `line_hz`, `notch_q`, `harmonics` | Mains frequency, notch Q, number of notched multiples (EMG default: every multiple below the band edge) | all but `intracortical` |
+| `low_hz`, `high_hz`, `order_low`, `order_high` | Band edges and Butterworth orders (`None` drops a side) | all but `intracortical` |
+| `car` | Common average reference on or off | all but `intracortical` |
+| `envelope`, `envelope_s` | Moving RMS on or off, and its window | `wrist-semg`, `hd-emg` |
+| `fs_out` | Output rate (resampling) | `eeg-consumer`, `eeg-research`, `meg` |
+| `flags`, `flag_block_s`, `flat_std`, `clip_level`, `clip_fraction`, `line_ratio_max`, `flag_harmonics` | Artifact flags on or off, and their thresholds | all but `intracortical` |
+| `warmup_s`, `forget_s`, `z_step_s`, `z_clip`, `min_std` | Z-score warm-up, forgetting time, update step, clamp and smallest standard deviation | all (`intracortical` also accepts `clip` for `z_clip`) |
+
+Example: `preset("meg", 1000.0, 306, fs_out=50.0, line_hz=60.0, low_hz=1.0, flat_std=1e-3)`.
+
+### Units
+
+The thresholds `flat_std` and `min_std` are absolute numbers, so they need a known unit. Each preset works in one unit and converts the input to it with a `Scale` stage.
+
+| Preset | Working unit | Default input unit |
+|---|---|---|
+| `wrist-semg`, `hd-emg`, `eeg-consumer`, `eeg-research` | microvolts (uV) | uV (BrainFlow and most LSL bridges send microvolts) |
+| `meg` | femtotesla (fT); fT/m for gradiometers | T (MNE loads MEG files in tesla and tesla per metre) |
+| `intracortical` | none (binned features) | none |
+
+- Give the unit of your data with `unit`, for example `preset("eeg-consumer", 250.0, 8, unit="V")` or, for a MEG system, one unit per channel: `unit=["T", "T/m", "T/m", ...]`.
+- Known units: V, mV, uV (also µV, microvolts), nV; T, pT, fT (also tesla, femtotesla); T/m, fT/cm.
+- A unit of the wrong kind (tesla for an EEG preset) raises `ValueError`.
+- An unknown unit (for example `"ADC counts"`) gives no conversion. The chain notes it. Then `flat_std` and `min_std` are in that unit; set them yourself.
+- `unit=None` means "not declared": no conversion and no check.
+- `open_processed` takes the unit that the stream declares (EDF and OpenBCI GUI files, the `<unit>` of each channel in an LSL stream description), else the unit of the device profile. `ProcessedSource` refuses a chain whose input unit is different from the unit that the source declares.
 
 ## Limits
 
 - **Causal filters are not zero-phase filters.** A causal filter delays the signal, and the delay changes with frequency. Decoders trained on zero-phase (offline) features see different numbers. Train a new decoder on the preset output, and use the same preset live.
 - `Pipeline.delay_s` gives only the delay of the resampling filter. The IIR filters add their own delay on top.
+- A gap resets the filters. After the gap, the filters show a short start transient again.
 - The presets have not run on real devices. The project has no EEG or EMG hardware. The tests use synthetic signals, the BrainFlow fake board and scripted LSL streams.
 - The thresholds of the artifact flags are not tuned on real recordings.
 - The `meg` preset has no tSSS (it needs the whole recording and MNE).

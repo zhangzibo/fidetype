@@ -105,13 +105,29 @@ def test_readme_status_table_agrees():
         assert row in readme, f"{row!r} is not in the README status table"
 
 
+STATUS_RE = re.compile(r"^\*\*Status:\*\*\s*(Development|Alpha|Beta|Release Candidate|Stable|Deprecated)\b", re.M)
+
+
+def page_level(text: str) -> str | None:
+    """The level named first on the ``**Status:**`` line of a page, or None."""
+    m = STATUS_RE.search(text)
+    return m.group(1) if m else None
+
+
 def test_component_pages_state_the_same_level():
+    """Every component page (with or without a README row) states the level of the JSON file."""
     for comp in COMPONENTS:
         text = (ROOT / comp["doc"]).read_text(encoding="utf-8")
-        if comp["readme_row"] is None:
-            m = re.search(r"^\*\*Status:\*\*\s*([A-Za-z ]+?)[\s(.,:]", text, re.M)
-            assert m, f"{comp['doc']} has no status line"
-            assert m.group(1).strip() == comp["level"], comp["id"]
+        got = page_level(text)
+        assert got is not None, f"{comp['doc']} has no status line"
+        assert got == comp["level"], f"{comp['id']}: {comp['doc']} says {got}, JSON says {comp['level']}"
+
+
+def test_page_level_reads_every_level_name():
+    assert page_level("**Status:** Beta ([status levels](glossary.md))") == "Beta"
+    assert page_level("x\n**Status:** Release Candidate, except section 9") == "Release Candidate"
+    assert page_level("**Status:** Alpha, except the bounds (Development)") == "Alpha"
+    assert page_level("no status here") is None
 
 
 def test_declared_level_is_backed_by_the_checks():
@@ -139,3 +155,6 @@ def test_assessment_table_on_the_page_matches_the_json():
         got = tuple(int(x) for x in r[2:6])
         want = (counts["met"], counts["unmet"], counts["unknown"], counts["n/a"])
         assert got == want, f"{comp['name']}: page {got}, JSON {want}"
+        assert r[6] == comp["blockers"], f"{comp['name']}: page blockers {r[6]!r}, JSON {comp['blockers']!r}"
+        if counts["unmet"] or counts["unknown"]:
+            assert comp["blockers"].strip(), f"{comp['name']} has open Beta checks but no blockers text"

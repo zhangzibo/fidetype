@@ -9,7 +9,7 @@ Fidetype is pre-release. Only the latest code gets security fixes.
 | Version | Supported |
 |---|---|
 | `main` branch | Yes |
-| 0.0.x (latest release) | Yes |
+| 0.1.x (latest release: 0.1.0) | Yes |
 | Older versions | No |
 
 ## Report a vulnerability

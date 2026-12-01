@@ -255,7 +255,8 @@ def test_pipeline_describe_and_src_index():
     pipe = S.preset("meg", 1000.0, 4)
     d = pipe.describe()
     assert d["causal"] and d["fs_out"] == 100.0 and d["channels_out"] == 4
-    assert [s["stage"] for s in d["stages"]] == ["flags", "notch", "bandpass", "resample", "zscore"]
+    assert [s["stage"] for s in d["stages"]] == ["scale", "flags", "finite", "notch", "bandpass", "resample", "zscore"]
+    assert d["unit_in"] == "T" and d["stages"][0]["factor"] == 1e15
     assert any("preprocess.py" in n for n in d["notes"])
     assert pipe.src_index(3) == 30
     assert pipe.delay_s > 0
@@ -267,7 +268,7 @@ def test_preset_registry_and_sources():
     with pytest.raises(KeyError, match="unknown preset"):
         S.preset("ecog", 1000.0, 4)
     ic = S.preset("intracortical", 50.0, 512)
-    assert [s.name for s in ic.stages] == ["zscore"] and ic.stages[0].clip == 10.0
+    assert [s.name for s in ic.stages] == ["finite", "zscore"] and ic.stages[-1].clip == 10.0
     hd = S.preset("hd-emg", 2000.0, 64)
     assert "car" in [s.name for s in hd.stages]
     ws = S.preset("wrist-semg", 2000.0, 16)
@@ -324,7 +325,7 @@ def test_processed_array_source_equals_offline():
     assert len(src.flag_reports) == 2
 
 
-def test_processed_source_resets_after_a_gap():
+def test_processed_source_restarts_filters_after_a_gap():
     from fidetype.live.sources import ArraySource
 
     fs = 250.0
@@ -332,7 +333,9 @@ def test_processed_source_resets_after_a_gap():
     pipe = S.preset("eeg-consumer", fs, 2, warmup_s=0.5, flags=False)
     src = S.ProcessedSource(ArraySource(x, fs, speed=0, chunk_s=0.1, gaps=[(500, 10)]), pipe)
     y, _, _ = _drain(src)
-    expect = np.concatenate([pipe.run(x[:500].astype(np.float64)), pipe.run(x[500:].astype(np.float64))])
+    first = pipe.run(x[:500].astype(np.float64))
+    pipe.restart()  # the filters start again; the z-score keeps its statistics
+    expect = np.concatenate([first, pipe.process(x[500:].astype(np.float64))])
     np.testing.assert_allclose(y, expect.astype(np.float32), rtol=1e-6, atol=1e-6)
 
 
@@ -380,3 +383,194 @@ def test_open_processed_lsl_scripted_inlet():
     src.close()
     y = np.concatenate([c.samples for c in out])
     np.testing.assert_allclose(y, src.pipeline.run(x).astype(np.float32), rtol=1e-5, atol=1e-5)
+
+
+# --- review fixes: units, NaN / inf, gaps, options ---------------------------------------------------------
+
+
+def test_parse_unit_spellings():
+    from fidetype.signal.units import parse_unit
+
+    assert parse_unit("uV") == ("V", 1e-6) and parse_unit("µV") == ("V", 1e-6)
+    assert parse_unit("microvolts") == ("V", 1e-6) and parse_unit("V") == ("V", 1.0)
+    assert parse_unit("fT") == ("T", 1e-15) and parse_unit("T") == ("T", 1.0)
+    assert parse_unit("T/m") == ("T/m", 1.0) and parse_unit("fT/cm")[1] == pytest.approx(1e-13)
+    assert parse_unit("ADC counts (not microvolts)") is None and parse_unit(None) is None
+
+
+def test_meg_preset_works_on_data_in_tesla():
+    fs = 1000.0
+    r = np.random.default_rng(3)
+    x = r.standard_normal((6000, 3)) * 1e-12 + 1e-10  # MEG in tesla: std about 1 pT
+    pipe = S.preset("meg", fs, 3, warmup_s=1.0)
+    z = pipe.run(x)
+    reps = pipe.flags()
+    assert reps and not any(rep.flat.any() for rep in reps)
+    assert (z[200:].std(axis=0) > 0.2).all()  # really scaled (without the conversion the output was about 1e-12)
+    zf = S.preset("meg", fs, 3, warmup_s=1.0, unit="fT").run(x * 1e15)  # the same signal sent in femtotesla
+    np.testing.assert_allclose(z, zf, rtol=1e-6, atol=1e-6)
+    # Gradiometers in T/m and magnetometers in T, per channel.
+    pm = S.preset("meg", fs, 3, unit=["T", "T/m", "fT"])
+    sc = pm.stages[0]
+    assert sc.name == "scale" and sc.factor.tolist() == [1e15, 1e15, 1.0]
+
+
+def test_eeg_preset_in_volts_and_unit_errors():
+    fs = 250.0
+    r = np.random.default_rng(4)
+    x = r.standard_normal((2500, 2)) * 10e-6  # EEG in volts: std 10 uV
+    pipe = S.preset("eeg-consumer", fs, 2, unit="V", warmup_s=1.0)
+    z = pipe.run(x)
+    assert not any(rep.flat.any() for rep in pipe.flags())
+    np.testing.assert_allclose(z[500:].std(axis=0), 1.0, atol=0.25)
+    with pytest.raises(ValueError, match="does not fit"):
+        S.preset("eeg-consumer", fs, 2, unit="T")
+    counts = S.preset("wrist-semg", 2000.0, 2, unit="ADC counts")
+    assert counts.stages[0].name == "flags" and any("not a known physical unit" in n for n in counts.notes)
+
+
+def test_processed_source_checks_the_declared_unit():
+    from fidetype.live.sources import ArraySource
+
+    raw = ArraySource(np.zeros((100, 2), np.float32), 250.0, speed=0)
+    raw.info["channel_units"] = ["V", "V"]
+    with pytest.raises(ValueError, match="declares"):
+        S.ProcessedSource(raw, S.preset("eeg-consumer", 250.0, 2))
+    src = S.ProcessedSource(raw, S.preset("eeg-consumer", 250.0, 2, unit="V"))
+    assert src.info["channel_units"] == ["z-score", "z-score"]
+
+
+def test_open_processed_uses_the_stream_unit():
+    import uuid
+
+    from fidetype.adapters.lsl import LSLStreamInfo, ScriptedInlet
+
+    si = LSLStreamInfo(name="Muse", type="EEG", channel_count=5, nominal_srate=256.0, channel_format="float32",
+                       source_id="Muse", uid=uuid.uuid4().hex,
+                       channel_labels=["TP9", "AF7", "AF8", "TP10", "Right AUX"], channel_units=["V"] * 5)
+    inlet = ScriptedInlet(si, [])
+    src = S.open_processed("muse-lsl", inlet=inlet, clock=lambda: 0.0)
+    assert src.pipeline.unit_in == "V"
+    sc = src.pipeline.stages[0]
+    assert sc.name == "scale" and sc.factor.tolist() == [1e6]
+    src.close()
+
+
+def test_nonfinite_samples_are_flagged_and_do_not_poison_the_state():
+    fs = 1000.0
+    x = _sig(3000, 3, fs)
+    x[100, 0] = np.nan
+    x[1500:1503, 1] = np.inf
+    x[2500, 2] = -np.inf
+    pipe = S.preset("eeg-research", fs, 3, warmup_s=0.5)
+    y = pipe.run(x)
+    assert np.isfinite(y).all()
+    reps = pipe.flags()
+    assert [r.nonfinite.tolist() for r in reps] == [[1, 0, 0], [0, 3, 0], [0, 0, 1]]
+    assert all(r.any for r in reps)
+    assert not any(r.flat.any() or r.clipped.any() for r in reps)  # the stats use the finite samples only
+    for sizes in SPLITS:
+        np.testing.assert_allclose(_chunked(pipe, x, sizes), y, rtol=1e-9, atol=1e-9)
+    g = S.FiniteGuard().setup(fs, 2)
+    out = g.process(np.array([[np.nan, 1.0], [2.0, np.inf], [np.nan, np.nan]]))
+    np.testing.assert_array_equal(out, [[0.0, 1.0], [2.0, 1.0], [2.0, 1.0]])
+    assert g.replaced.tolist() == [2, 2]
+    assert S.FiniteGuard("zero").run(np.array([[np.nan, 1.0]]), fs).tolist() == [[0.0, 1.0]]
+
+
+def test_envelope_with_inf_chunked_equals_offline():
+    fs = 1000.0
+    x = _sig(1200, 2, fs)
+    x[300, 0] = np.inf
+    st = S.Envelope(0.02).setup(fs, 2)
+    ref = st.run(x)
+    assert np.isinf(ref[300:320, 0]).all() and np.isfinite(ref[320:, 0]).all()  # only one window is affected
+    for sizes in SPLITS:
+        np.testing.assert_allclose(_chunked(st, x, sizes), ref, rtol=1e-9, atol=1e-9)
+
+
+def test_gap_keeps_zscore_statistics_and_reports_partial_blocks():
+    from fidetype.live.sources import ArraySource
+
+    fs = 250.0
+    x = _sig(1000, 2, fs).astype(np.float32)
+    pipe = S.preset("eeg-consumer", fs, 2, warmup_s=3.0)  # warm-up 750 samples: past the gaps
+    src = S.ProcessedSource(ArraySource(x, fs, speed=0, chunk_s=0.1, t0=5.0, gaps=[(300, 4), (600, 4)]), pipe)
+    _drain(src)
+    z = next(s for s in pipe.stages if isinstance(s, S.RunningZScore))
+    assert z.n == 1000 and z.warm  # the warm-up did not start again at each gap
+    reps = src.flag_reports
+    assert [(r.start, r.n, r.partial) for r in reps] == [(0, 250, False), (250, 50, True), (300, 250, False),
+                                                         (550, 50, True), (600, 250, False), (850, 150, True)][:len(reps)]
+    assert len(reps) == 5  # the last 150 samples stay in the unfinished block (no gap after them)
+    assert reps[0].t_start == pytest.approx(5.0)
+    assert reps[2].t_start == pytest.approx(5.0 + (300 + 4) / fs)  # the source clock, after the 4 missing frames
+
+
+def test_zscore_citation_says_what_is_traced():
+    from pathlib import Path
+
+    from fidetype.signal import presets as P
+
+    joined = " ".join(n for v in P.PRESET_SOURCES.values() for n in v)
+    assert "10 ms steps" not in joined and "10 ms step: our choice" in joined
+    assert P.Z_STEP_S == 0.01 and P.Z_FORGET_S == 60.0
+    doc = (Path(__file__).resolve().parents[1] / "docs" / "signal-processing.md").read_text(encoding="utf-8")
+    assert "BlockScaler" in doc and "our choice" in doc.split("**Z-score.**")[1].split("\n")[0]
+
+
+def test_common_average_needs_three_channels():
+    with pytest.raises(ValueError, match="1 channel"):
+        S.CommonAverage().setup(100.0, 1)
+    p1 = S.preset_for_profile("freeeeg32", channels=1)
+    assert p1.name == "eeg-consumer" and "car" not in [s.name for s in p1.stages]
+    p2 = S.preset("eeg-research", 250.0, 2)
+    assert "car" not in [s.name for s in p2.stages] and any("no common average" in n for n in p2.notes)
+    y = S.preset("hd-emg", 2000.0, 1, warmup_s=0.1).run(_sig(2000, 1, 2000.0))
+    assert np.abs(y[500:]).max() > 0.1  # not all zeros
+
+
+def test_every_preset_option_can_be_changed():
+    p = S.preset("wrist-semg", 2000.0, 4, low_hz=10.0, high_hz=300.0, order_low=2, order_high=4, notch_q=20.0,
+                 harmonics=2, flag_block_s=0.5, flat_std=1e-3, line_ratio_max=0.3, clip_fraction=0.05,
+                 flag_harmonics=2, z_step_s=0.05, z_clip=3.0, min_std=1e-4, nonfinite="zero", envelope=True,
+                 envelope_s=0.05)
+    d = {s["stage"]: s for s in p.describe()["stages"]}
+    assert (d["bandpass"]["low_hz"], d["bandpass"]["high_hz"], d["bandpass"]["order_low"],
+            d["bandpass"]["order_high"]) == (10.0, 300.0, 2, 4)
+    assert d["notch"]["q"] == 20.0 and d["notch"]["freqs_hz"] == [50.0, 100.0]
+    assert (d["flags"]["block_s"], d["flags"]["flat_std"], d["flags"]["line_ratio_max"], d["flags"]["clip_fraction"],
+            d["flags"]["harmonics"]) == (0.5, 1e-3, 0.3, 0.05, 2)
+    assert (d["zscore"]["step_s"], d["zscore"]["clip"], d["zscore"]["min_std"]) == (0.05, 3.0, 1e-4)
+    assert d["finite"]["mode"] == "zero" and d["envelope"]["window_s"] == 0.05
+    for name, opts in S.PRESET_OPTIONS.items():  # every listed option is accepted with its default
+        S.preset(name, 1000.0 if name != "intracortical" else 50.0, 4, **opts)
+    with pytest.raises(TypeError, match="unknown option"):
+        S.preset("meg", 1000.0, 4, bandwidth=3)
+    assert S.preset("intracortical", 50.0, 4, clip=7.0).stages[-1].clip == 7.0  # the older name still works
+
+
+def test_resample_dc_start_has_no_transient():
+    x = np.full((2000, 2), 100.0)
+    y = S.Resample(100.0).run(x, 1000.0)
+    np.testing.assert_allclose(y, 100.0, rtol=1e-3)
+    y0 = S.Resample(100.0, init="zero").run(x, 1000.0)
+    assert abs(y0[0, 0]) < 50.0  # the documented transient of init="zero"
+
+
+def test_gap_missing_frames_are_in_output_frames():
+    from fidetype.live.sources import ArraySource
+
+    fs = 1000.0
+    x = _sig(2000, 2, fs).astype(np.float32)
+    pipe = S.preset("eeg-consumer", fs, 2, fs_out=100.0, warmup_s=0.5)
+    src = S.ProcessedSource(ArraySource(x, fs, speed=0, chunk_s=0.05, gaps=[(1000, 50)]), pipe)
+    src.start()
+    gaps = []
+    while (ch := src.poll(0.0)) is not None:
+        if ch.gap is not None:
+            gaps.append(ch.gap)
+    assert len(gaps) == 1
+    g = gaps[0]
+    assert g["missing_frames"] == 5 and g["source_missing_frames"] == 50
+    assert g["sample_rate"] == src.info["sample_rate"] == 100.0 and g["source_sample_rate"] == 1000.0

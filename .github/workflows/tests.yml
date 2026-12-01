@@ -383,6 +383,10 @@ jobs:
           v/bin/nts-conform certified --check
           v/bin/fidetype-collector --help
           v/bin/fidetype decoders list
+          # The trust layer from the installed wheel (maturity check beta.install of the trust layer).
+          v/bin/fidetype demo --fast --write-streams ds
+          v/bin/fidetype trust --config ds/trust-config-demo.json --decoder demo ds/demo-00-strong.jsonl | tee trust-out.jsonl
+          grep -q '"trust_decision"' trust-out.jsonl
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
