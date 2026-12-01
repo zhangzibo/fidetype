@@ -42,6 +42,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
+| Send committed text to an AAC app (Asterics Grid) in a separate process | [AAC bridge](aac-bridge.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
 | Make the trust decision on a device without Python (firmware, native app) | [On-device trust decisions](on-device-trust.md) |

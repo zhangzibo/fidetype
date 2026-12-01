@@ -141,4 +141,5 @@ server.stop()
 - [Trust guarantee](trust-guarantee.md): what a commit and a prefix commit promise.
 - [Live decode](live-decode.md): `fidetype live` and its decision log.
 - [Live demo](demo.md): watch the trust layer on recorded data (no editing).
+- [AAC bridge](aac-bridge.md): send committed text to an AAC app (Asterics Grid).
 - [Safe WPM](safe-wpm.md): how prefix commits count in the headline metric.
