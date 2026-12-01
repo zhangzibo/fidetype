@@ -1,0 +1,685 @@
+"""Causal, streaming signal-processing stages.
+
+Data layout: ``(n, C)`` float arrays, time on axis 0 (the layout of
+:class:`fidetype.live.sources.Chunk`). Every stage:
+
+- is **causal**: output sample ``t`` uses input samples ``<= t`` only;
+- keeps its own state, so ``process(chunk)`` can be called chunk by chunk;
+- gives the same output for one call on the whole array as for any split
+  into chunks (to float rounding). ``run(x)`` is the offline form: reset,
+  then one ``process`` call.
+
+A stage is set up once for a sample rate and a channel count (:meth:`Stage.setup`).
+:class:`Pipeline` chains stages and does the set-up for you.
+
+Stages: :class:`BandPass`, :class:`HighPass`, :class:`LowPass`,
+:class:`Notch` (line frequency plus harmonics), :class:`CommonAverage`,
+:class:`Bipolar`, :class:`Rectify`, :class:`Envelope` (moving RMS),
+:class:`RunningZScore` (online z-score with a warm-up), :class:`ArtifactFlags`
+(clipping, flat channel, line-noise ratio; data pass through unchanged) and
+:class:`Resample` (rational polyphase FIR).
+
+numpy only (scipy is used for speed when it is installed). Our own code (Apache-2.0).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from fractions import Fraction
+from typing import Any, Sequence
+
+import numpy as np
+
+from fidetype.signal.filters import butter_sos, notch_sos, sos_steady_state, sosfilt
+
+__all__ = ["Stage", "SosFilter", "BandPass", "HighPass", "LowPass", "Notch", "CommonAverage", "Bipolar", "Rectify",
+           "Envelope", "RunningZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
+
+
+def _as2d(x: Any) -> np.ndarray:
+    a = np.asarray(x, dtype=np.float64)
+    if a.ndim == 1:
+        a = a[:, None]
+    if a.ndim != 2:
+        raise ValueError("data must be (n, C)")
+    return a
+
+
+class Stage:
+    """Base class. Subclasses set :attr:`fs_out` / :attr:`channels_out` in :meth:`_setup` when they change them."""
+
+    name = "stage"
+
+    def __init__(self) -> None:
+        self.fs: float = 0.0
+        self.channels: int = 0
+        self.fs_out: float = 0.0
+        self.channels_out: int = 0
+        self._ready = False
+
+    def setup(self, fs: float, channels: int) -> "Stage":
+        if fs <= 0 or channels < 1:
+            raise ValueError("sample rate must be > 0 and channels >= 1")
+        self.fs, self.channels = float(fs), int(channels)
+        self.fs_out, self.channels_out = self.fs, self.channels
+        self._setup()
+        self._ready = True
+        self.reset()
+        return self
+
+    def _setup(self) -> None:
+        pass
+
+    def reset(self) -> None:
+        """Forget the stream state (keep the design)."""
+
+    def process(self, x: Any) -> np.ndarray:
+        if not self._ready:
+            raise RuntimeError(f"{self.name}: call setup(fs, channels) first (or use a Pipeline)")
+        a = _as2d(x)
+        if a.shape[1] != self.channels:
+            raise ValueError(f"{self.name}: expected {self.channels} channels, got {a.shape[1]}")
+        return self._process(a)
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def run(self, x: Any, fs: float | None = None) -> np.ndarray:
+        """Offline: reset and process the whole array. ``fs`` sets the stage up first."""
+        a = _as2d(x)
+        if fs is not None:
+            self.setup(fs, a.shape[1])
+        self.reset()
+        return self.process(a)
+
+    def src_index(self, out_index: int) -> int:
+        """Index of the last input sample that output sample ``out_index`` uses (for time stamps)."""
+        return out_index
+
+    def describe(self) -> dict[str, Any]:
+        """Parameters of the stage, for provenance records."""
+        return {"stage": self.name}
+
+
+# --- filters ------------------------------------------------------------------------------------------
+
+
+class SosFilter(Stage):
+    """Generic IIR filter from second-order sections built at set-up.
+
+    ``init``: ``"first"`` starts each channel in the steady state of its first
+    sample (no start transient from a DC offset), ``"zero"`` starts from zero.
+    """
+
+    name = "sos"
+
+    def __init__(self, init: str = "first", use_scipy: bool | None = None) -> None:
+        super().__init__()
+        if init not in ("first", "zero"):
+            raise ValueError("init must be 'first' or 'zero'")
+        self.init = init
+        self.use_scipy = use_scipy
+        self.sos = np.zeros((0, 6))
+        self._z: np.ndarray | None = None
+
+    def design(self) -> np.ndarray:
+        raise NotImplementedError
+
+    def _setup(self) -> None:
+        self.sos = self.design()
+
+    def reset(self) -> None:
+        self._z = None
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        if len(self.sos) == 0 or x.shape[0] == 0:
+            return x.copy()
+        if self._z is None:
+            self._z = (sos_steady_state(self.sos, x[0]) if self.init == "first"
+                       else np.zeros((len(self.sos), 2, x.shape[1])))
+        y, self._z = sosfilt(self.sos, x, self._z, use_scipy=self.use_scipy)
+        return y
+
+
+class HighPass(SosFilter):
+    """Butterworth high-pass (causal)."""
+
+    name = "highpass"
+
+    def __init__(self, cut_hz: float, order: int = 4, **kw: Any) -> None:
+        super().__init__(**kw)
+        self.cut_hz, self.order = float(cut_hz), int(order)
+
+    def design(self) -> np.ndarray:
+        return butter_sos(self.order, self.cut_hz, self.fs, "highpass")
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "cut_hz": self.cut_hz, "order": self.order, "init": self.init}
+
+
+class LowPass(SosFilter):
+    """Butterworth low-pass (causal)."""
+
+    name = "lowpass"
+
+    def __init__(self, cut_hz: float, order: int = 4, **kw: Any) -> None:
+        super().__init__(**kw)
+        self.cut_hz, self.order = float(cut_hz), int(order)
+
+    def design(self) -> np.ndarray:
+        return butter_sos(self.order, self.cut_hz, self.fs, "lowpass")
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "cut_hz": self.cut_hz, "order": self.order, "init": self.init}
+
+
+class BandPass(SosFilter):
+    """Butterworth band-pass: a high-pass at ``low_hz`` then a low-pass at ``high_hz`` (causal).
+
+    ``high_hz`` above ``max_fraction * fs`` is lowered to that value, so one
+    preset works for a 2 kHz and a 500 Hz device (see :meth:`describe`).
+    ``None`` drops that side.
+    """
+
+    name = "bandpass"
+
+    def __init__(self, low_hz: float | None, high_hz: float | None, order_low: int = 4, order_high: int = 4,
+                 max_fraction: float = 0.45, **kw: Any) -> None:
+        super().__init__(**kw)
+        self.low_hz = None if low_hz is None else float(low_hz)
+        self.high_hz = None if high_hz is None else float(high_hz)
+        self.order_low, self.order_high = int(order_low), int(order_high)
+        self.max_fraction = float(max_fraction)
+        self.high_used: float | None = None
+
+    def design(self) -> np.ndarray:
+        parts = []
+        if self.low_hz is not None:
+            parts.append(butter_sos(self.order_low, self.low_hz, self.fs, "highpass"))
+        self.high_used = None
+        if self.high_hz is not None:
+            self.high_used = min(self.high_hz, self.max_fraction * self.fs)
+            if self.low_hz is not None and self.high_used <= self.low_hz:
+                raise ValueError(f"band {self.low_hz}-{self.high_hz} Hz does not fit a sample rate of {self.fs} Hz")
+            parts.append(butter_sos(self.order_high, self.high_used, self.fs, "lowpass"))
+        return np.concatenate(parts) if parts else np.zeros((0, 6))
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "low_hz": self.low_hz, "high_hz": self.high_hz, "high_hz_used": self.high_used,
+                "order_low": self.order_low, "order_high": self.order_high, "init": self.init}
+
+
+class Notch(SosFilter):
+    """Notch filters at the line frequency and its harmonics (causal).
+
+    ``harmonics``: how many multiples of ``line_hz`` (1: only ``line_hz``).
+    ``max_hz``: skip multiples above it (for example the top of the pass
+    band). Multiples at or above ``0.95 * fs / 2`` are always skipped.
+    """
+
+    name = "notch"
+
+    def __init__(self, line_hz: float = 50.0, q: float = 30.0, harmonics: int = 1, max_hz: float | None = None,
+                 **kw: Any) -> None:
+        super().__init__(**kw)
+        if line_hz <= 0 or harmonics < 1:
+            raise ValueError("line_hz must be > 0 and harmonics >= 1")
+        self.line_hz, self.q, self.harmonics = float(line_hz), float(q), int(harmonics)
+        self.max_hz = None if max_hz is None else float(max_hz)
+        self.freqs: list[float] = []
+
+    def design(self) -> np.ndarray:
+        top = 0.95 * self.fs / 2.0
+        if self.max_hz is not None:
+            top = min(top, self.max_hz)
+        self.freqs = [k * self.line_hz for k in range(1, self.harmonics + 1) if k * self.line_hz < top]
+        if not self.freqs:
+            return np.zeros((0, 6))
+        return np.concatenate([notch_sos(f, self.q, self.fs) for f in self.freqs])
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "line_hz": self.line_hz, "q": self.q, "freqs_hz": list(self.freqs),
+                "init": self.init}
+
+
+# --- re-reference -------------------------------------------------------------------------------------
+
+
+class CommonAverage(Stage):
+    """Common-average reference: subtract the mean of the reference channels from every channel.
+
+    ``ref``: indices of the channels in the average (default: all). Use it to
+    leave out bad or auxiliary channels. Memoryless, so it is causal.
+    """
+
+    name = "car"
+
+    def __init__(self, ref: Sequence[int] | None = None) -> None:
+        super().__init__()
+        self.ref = None if ref is None else [int(i) for i in ref]
+
+    def _setup(self) -> None:
+        if self.ref is not None and (not self.ref or min(self.ref) < 0 or max(self.ref) >= self.channels):
+            raise ValueError("car: reference indices out of range")
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        r = x if self.ref is None else x[:, self.ref]
+        return x - r.mean(axis=1, keepdims=True)
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "ref": self.ref}
+
+
+class Bipolar(Stage):
+    """Bipolar re-reference: one output channel ``x[a] - x[b]`` per pair ``(a, b)``. Memoryless."""
+
+    name = "bipolar"
+
+    def __init__(self, pairs: Sequence[tuple[int, int]]) -> None:
+        super().__init__()
+        self.pairs = [(int(a), int(b)) for a, b in pairs]
+        if not self.pairs:
+            raise ValueError("bipolar: give at least one pair")
+
+    def _setup(self) -> None:
+        if any(not (0 <= i < self.channels) for p in self.pairs for i in p):
+            raise ValueError("bipolar: channel index out of range")
+        self.channels_out = len(self.pairs)
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        a = [p[0] for p in self.pairs]
+        b = [p[1] for p in self.pairs]
+        return x[:, a] - x[:, b]
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "pairs": [list(p) for p in self.pairs]}
+
+
+# --- EMG envelope ---------------------------------------------------------------------------------------
+
+
+class Rectify(Stage):
+    """Full-wave rectification ``|x|``. Memoryless."""
+
+    name = "rectify"
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        return np.abs(x)
+
+
+class Envelope(Stage):
+    """Causal moving RMS over the last ``window_s`` seconds (rectify + smooth in one step).
+
+    The first samples average over the samples seen so far. For a smoother
+    envelope, chain :class:`Rectify` and :class:`LowPass` instead.
+    """
+
+    name = "envelope"
+
+    def __init__(self, window_s: float = 0.02) -> None:
+        super().__init__()
+        if window_s <= 0:
+            raise ValueError("window_s must be > 0")
+        self.window_s = float(window_s)
+        self.w = 1
+
+    def _setup(self) -> None:
+        self.w = max(1, int(round(self.window_s * self.fs)))
+
+    def reset(self) -> None:
+        self._tail = np.zeros((0, self.channels))  # the last w - 1 squared samples
+        self._seen = 0
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        k, n = self._tail.shape[0], x.shape[0]
+        buf = np.concatenate([self._tail, x * x])
+        cs = np.concatenate([np.zeros((1, self.channels)), np.cumsum(buf, axis=0)])
+        j = k + np.arange(n)  # index in buf of each new sample
+        lo = np.maximum(0, j - self.w + 1)
+        # A window that starts before buf[0] reaches back before the stream start (the tail is full otherwise).
+        cnt = np.minimum(self._seen + np.arange(1, n + 1), self.w)[:, None]
+        out = (cs[j + 1] - cs[lo]) / cnt
+        self._seen += n
+        self._tail = buf[max(0, buf.shape[0] - (self.w - 1)):] if self.w > 1 else buf[:0]
+        return np.sqrt(np.maximum(out, 0.0))
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "window_s": self.window_s, "window_samples": self.w}
+
+
+# --- normalisation --------------------------------------------------------------------------------------
+
+
+class RunningZScore(Stage):
+    """Per-channel online z-score: ``(x - mean) / std``, with statistics from the past only.
+
+    - **Warm-up** (the first ``warmup_s`` seconds): the mean and variance of
+      all samples so far, the current one included.
+    - **After the warm-up**: the statistics are fixed during each step of
+      ``step_s`` seconds and update at the end of the step. With
+      ``forget_s`` they are exponential means with time constant
+      ``forget_s``; with ``forget_s=None`` they stay at the warm-up values
+      (fixed per-session statistics).
+    - ``clip``: clamp the output to ``[-clip, clip]`` (``None``: no clamp).
+    - A channel with standard deviation below ``min_std`` gets ``std = 1``.
+    """
+
+    name = "zscore"
+
+    def __init__(self, warmup_s: float = 60.0, forget_s: float | None = 60.0, step_s: float = 0.01,
+                 clip: float | None = None, min_std: float = 1e-6) -> None:
+        super().__init__()
+        if warmup_s < 0 or step_s <= 0 or (forget_s is not None and forget_s <= 0):
+            raise ValueError("warmup_s >= 0, step_s > 0 and forget_s > 0 (or None)")
+        self.warmup_s, self.forget_s, self.step_s = float(warmup_s), forget_s, float(step_s)
+        self.clip, self.min_std = clip, float(min_std)
+
+    def _setup(self) -> None:
+        self.warm_n = int(round(self.warmup_s * self.fs))
+        self.step_n = max(1, int(round(self.step_s * self.fs)))
+        self.alpha = (0.0 if self.forget_s is None
+                      else 1.0 - math.exp(-self.step_n / (float(self.forget_s) * self.fs)))
+
+    def reset(self) -> None:
+        c = self.channels
+        self.n = 0
+        self.s1, self.s2 = np.zeros(c), np.zeros(c)
+        self.mu, self.var = np.zeros(c), np.ones(c)
+        self.bn, self.b1, self.b2 = 0, np.zeros(c), np.zeros(c)
+
+    @property
+    def warm(self) -> bool:
+        """True when the warm-up is over."""
+        return self.n >= self.warm_n
+
+    def _sd(self, var: np.ndarray) -> np.ndarray:
+        sd = np.sqrt(np.maximum(var, 0.0))
+        return np.where(sd < self.min_std, 1.0, sd)
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        out = np.empty_like(x)
+        i, n = 0, x.shape[0]
+        while i < n:
+            if self.n < self.warm_n:  # warm-up: cumulative statistics, current sample included
+                m = min(n - i, self.warm_n - self.n)
+                seg = x[i:i + m]
+                c1 = self.s1 + np.cumsum(seg, axis=0)
+                c2 = self.s2 + np.cumsum(seg * seg, axis=0)
+                cnt = (self.n + np.arange(1, m + 1))[:, None]
+                mu = c1 / cnt
+                out[i:i + m] = (seg - mu) / self._sd(c2 / cnt - mu * mu)
+                self.s1, self.s2 = c1[-1], c2[-1]
+                self.n += m
+                i += m
+                if self.n == self.warm_n:
+                    self.mu = self.s1 / self.n
+                    self.var = self.s2 / self.n - self.mu * self.mu
+                continue
+            m = min(n - i, self.step_n - self.bn)  # after the warm-up: fixed within a step
+            seg = x[i:i + m]
+            out[i:i + m] = (seg - self.mu) / self._sd(self.var)
+            self.b1 = self.b1 + seg.sum(axis=0)
+            self.b2 = self.b2 + (seg * seg).sum(axis=0)
+            self.bn += m
+            self.n += m
+            i += m
+            if self.bn == self.step_n:
+                if self.alpha > 0:
+                    mb = self.b1 / self.bn
+                    vb = self.b2 / self.bn - mb * mb
+                    d = mb - self.mu
+                    self.mu = self.mu + self.alpha * d
+                    self.var = (1 - self.alpha) * (self.var + self.alpha * d * d) + self.alpha * vb
+                self.bn, self.b1, self.b2 = 0, np.zeros(self.channels), np.zeros(self.channels)
+        if self.clip is not None:
+            np.clip(out, -self.clip, self.clip, out=out)
+        return out
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "warmup_s": self.warmup_s, "forget_s": self.forget_s, "step_s": self.step_s,
+                "clip": self.clip}
+
+
+# --- artifact flags -------------------------------------------------------------------------------------
+
+
+@dataclass
+class FlagReport:
+    """Flags of one block of ``block_s`` seconds, per channel.
+
+    ``start``: index of the first sample of the block (input sample count).
+    ``clipped``: the fraction of samples at the rail (``|x| >= clip_level``)
+    or, with no ``clip_level``, stuck at the block maximum or minimum, is at
+    least ``clip_fraction``. ``flat``: the standard deviation is below
+    ``flat_std``. ``line_ratio``: the power within ``+-1 Hz`` of the line
+    frequency and its harmonics, divided by the power of the block (DC
+    removed). ``line_noisy``: ``line_ratio >= line_ratio_max``.
+    """
+
+    start: int
+    n: int
+    clipped: np.ndarray
+    flat: np.ndarray
+    line_ratio: np.ndarray
+    line_noisy: np.ndarray
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def any(self) -> bool:
+        return bool(self.clipped.any() or self.flat.any() or self.line_noisy.any())
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"start": self.start, "n": self.n, "clipped": self.clipped.tolist(), "flat": self.flat.tolist(),
+                "line_ratio": [round(float(v), 6) for v in self.line_ratio], "line_noisy": self.line_noisy.tolist()}
+
+
+class ArtifactFlags(Stage):
+    """Simple artifact flags on blocks of ``block_s`` seconds. The data pass through unchanged.
+
+    Put it first in a pipeline, so it sees the raw signal (the rail and the
+    line noise). Each finished block adds a :class:`FlagReport` to
+    :attr:`reports`; :meth:`drain` returns and clears them. The blocks are
+    counted from the first sample, so the reports do not depend on the chunk
+    size.
+    """
+
+    name = "flags"
+
+    def __init__(self, block_s: float = 1.0, clip_level: float | None = None, clip_fraction: float = 0.01,
+                 flat_std: float = 1e-6, line_hz: float | None = 50.0, line_ratio_max: float = 0.5,
+                 harmonics: int = 3) -> None:
+        super().__init__()
+        if block_s <= 0 or not 0 < clip_fraction <= 1 or flat_std < 0:
+            raise ValueError("block_s > 0, 0 < clip_fraction <= 1, flat_std >= 0")
+        self.block_s, self.clip_level, self.clip_fraction = float(block_s), clip_level, float(clip_fraction)
+        self.flat_std, self.line_hz, self.line_ratio_max = float(flat_std), line_hz, float(line_ratio_max)
+        self.harmonics = int(harmonics)
+        self.reports: list[FlagReport] = []
+
+    def _setup(self) -> None:
+        self.block_n = max(2, int(round(self.block_s * self.fs)))
+
+    def reset(self) -> None:
+        self._buf = np.zeros((0, self.channels))
+        self._start = 0
+        self.reports = []
+
+    def drain(self) -> list[FlagReport]:
+        r, self.reports = self.reports, []
+        return r
+
+    def _block(self, b: np.ndarray, start: int) -> FlagReport:
+        n = b.shape[0]
+        sd = b.std(axis=0)
+        flat = sd < self.flat_std
+        if self.clip_level is not None:
+            frac = (np.abs(b) >= self.clip_level).mean(axis=0)
+        else:
+            mx, mn = b.max(axis=0), b.min(axis=0)
+            frac = np.maximum((b == mx).mean(axis=0), (b == mn).mean(axis=0))
+            frac = np.where(flat, 0.0, frac)
+        clipped = (frac >= self.clip_fraction) & ~flat if self.clip_level is None else frac >= self.clip_fraction
+        ratio = np.zeros(self.channels)
+        if self.line_hz:
+            spec = np.abs(np.fft.rfft(b - b.mean(axis=0), axis=0)) ** 2
+            f = np.fft.rfftfreq(n, 1.0 / self.fs)
+            sel = np.zeros(len(f), bool)
+            for k in range(1, self.harmonics + 1):
+                sel |= np.abs(f - k * self.line_hz) <= 1.0
+            tot = spec[1:].sum(axis=0)
+            ratio = np.where(tot > 0, spec[sel].sum(axis=0) / np.where(tot > 0, tot, 1.0), 0.0)
+        return FlagReport(start, n, clipped, flat, ratio, ratio >= self.line_ratio_max)
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        buf = np.concatenate([self._buf, x])
+        k = 0
+        while buf.shape[0] - k >= self.block_n:
+            self.reports.append(self._block(buf[k:k + self.block_n], self._start))
+            self._start += self.block_n
+            k += self.block_n
+        self._buf = buf[k:]
+        return x.copy()
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "block_s": self.block_s, "clip_level": self.clip_level,
+                "clip_fraction": self.clip_fraction, "flat_std": self.flat_std, "line_hz": self.line_hz,
+                "line_ratio_max": self.line_ratio_max}
+
+
+# --- resampling -----------------------------------------------------------------------------------------
+
+
+class Resample(Stage):
+    """Causal rational resampling to ``fs_out`` (polyphase FIR, up by ``L``, down by ``M``).
+
+    The anti-alias filter is a Hamming-windowed sinc with cut-off at the lower
+    Nyquist frequency and ``taps_per_phase * 2 * max(L, M) + 1`` taps (gain
+    ``L``). Being causal, it delays the signal by ``(taps - 1) / 2``
+    up-sampled periods (:attr:`delay_s`). Output sample ``n`` uses the input up
+    to sample ``floor(n * M / L)``. A rate that is not a ratio of small
+    integers is rounded to ``max_denominator``.
+    """
+
+    name = "resample"
+
+    def __init__(self, fs_out: float, taps_per_phase: int = 10, max_denominator: int = 1000) -> None:
+        super().__init__()
+        if fs_out <= 0:
+            raise ValueError("fs_out must be > 0")
+        self.target = float(fs_out)
+        self.taps_per_phase, self.max_denominator = int(taps_per_phase), int(max_denominator)
+
+    def _setup(self) -> None:
+        r = Fraction(self.target / self.fs).limit_denominator(self.max_denominator)
+        self.L, self.M = r.numerator, r.denominator
+        self.fs_out = self.fs * self.L / self.M
+        if self.L == 1 and self.M == 1:
+            self.h = np.ones(1)
+        else:
+            q = max(self.L, self.M)
+            ntap = 2 * self.taps_per_phase * q + 1
+            t = np.arange(ntap) - (ntap - 1) / 2.0
+            self.h = np.sinc(t / q) * np.hamming(ntap) * (self.L / q)
+            self.h *= self.L / self.h.sum()
+        self.delay_s = (len(self.h) - 1) / 2.0 / (self.fs * self.L)
+
+    def reset(self) -> None:
+        self._hist = np.zeros((0, self.channels))  # recent inputs
+        self._hist0 = 0  # absolute index of _hist[0]
+        self._nin = 0  # inputs seen
+        self._nout = 0  # outputs made
+
+    def src_index(self, out_index: int) -> int:
+        return (out_index * self.M) // self.L
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        if self.L == 1 and self.M == 1:
+            self._nin += x.shape[0]
+            return x.copy()
+        hist = np.concatenate([self._hist, x])
+        self._nin += x.shape[0]
+        K = len(self.h)
+        outs = []
+        while True:
+            j = self._nout * self.M  # up-sampled index of the output sample
+            i_hi = j // self.L  # last input it uses
+            if i_hi >= self._nin:
+                break
+            i_lo = max(0, -(-(j - K + 1) // self.L))  # first input with j - i L < K
+            idx = np.arange(i_lo, i_hi + 1)
+            taps = self.h[j - idx * self.L]
+            outs.append(taps @ hist[idx - self._hist0])
+            self._nout += 1
+        keep = -(-K // self.L) + 1
+        cut = max(0, hist.shape[0] - keep)
+        self._hist = hist[cut:]
+        self._hist0 += cut
+        return np.asarray(outs).reshape(-1, self.channels)
+
+    def describe(self) -> dict[str, Any]:
+        return {"stage": self.name, "fs_out": self.fs_out, "up": self.L, "down": self.M, "taps": int(len(self.h)),
+                "delay_s": self.delay_s}
+
+
+# --- pipeline -------------------------------------------------------------------------------------------
+
+
+class Pipeline:
+    """A chain of stages for one stream, set up for ``fs`` and ``channels``.
+
+    ``process(chunk)`` runs one chunk through every stage. ``run(x)`` is the
+    offline form (reset first). ``fs_out`` / ``channels_out`` give the output
+    rate and channel count. ``flags()`` drains the artifact reports of every
+    :class:`ArtifactFlags` stage. ``describe()`` lists the stages and their
+    parameters (put it in a provenance record).
+    """
+
+    def __init__(self, stages: Sequence[Stage], fs: float, channels: int, name: str = "custom",
+                 notes: Sequence[str] = ()) -> None:
+        self.stages = list(stages)
+        self.fs, self.channels, self.name = float(fs), int(channels), name
+        self.notes = list(notes)
+        f, c = self.fs, self.channels
+        for s in self.stages:
+            s.setup(f, c)
+            f, c = s.fs_out, s.channels_out
+        self.fs_out, self.channels_out = f, c
+
+    def reset(self) -> None:
+        for s in self.stages:
+            s.reset()
+
+    def process(self, x: Any) -> np.ndarray:
+        y = _as2d(x)
+        for s in self.stages:
+            y = s.process(y)
+        return y
+
+    def run(self, x: Any) -> np.ndarray:
+        self.reset()
+        return self.process(x)
+
+    def src_index(self, out_index: int) -> int:
+        """Index of the last input sample (pipeline input) that output sample ``out_index`` uses."""
+        i = out_index
+        for s in reversed(self.stages):
+            i = s.src_index(i)
+        return i
+
+    def flags(self) -> list[FlagReport]:
+        out: list[FlagReport] = []
+        for s in self.stages:
+            if isinstance(s, ArtifactFlags):
+                out += s.drain()
+        return out
+
+    @property
+    def delay_s(self) -> float:
+        """Delay of the resampling filters (the IIR filters add a frequency-dependent group delay on top)."""
+        return float(sum(getattr(s, "delay_s", 0.0) for s in self.stages))
+
+    def describe(self) -> dict[str, Any]:
+        return {"pipeline": self.name, "fs_in": self.fs, "channels_in": self.channels, "fs_out": self.fs_out,
+                "channels_out": self.channels_out, "causal": True, "stages": [s.describe() for s in self.stages],
+                "notes": list(self.notes)}

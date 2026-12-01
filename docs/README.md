@@ -22,6 +22,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 |---|---|
 | [Concepts](concepts.md) | The NTS data model, profiles, bindings, the trust layer, conformance, the Collector |
 | [Glossary](glossary.md) | Every term in plain words, and the status levels |
+| [Maturity levels](maturity-levels.md) | The measurable checks for Beta, Release Candidate and Stable, and which checks each component meets today |
 | [Safe WPM](safe-wpm.md) | The headline metric: words per minute that the system types right by itself, at a certified wrong-commit rate |
 | [Trust guarantee](trust-guarantee.md) | What the trust guard promises, under which assumptions, and how to read the audit log |
 | [Provenance and privacy](provenance-and-privacy.md) | The lineage of each output, licence flags, consent references, deletion on request |
@@ -36,6 +37,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Decode a live signal (LSL, BrainFlow / OpenBCI, a file or a synthetic source) | [Live decode](live-decode.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
+| Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
