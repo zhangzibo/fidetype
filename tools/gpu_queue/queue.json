@@ -29,7 +29,11 @@
       "done_marker": "C:/Users/zhang/bci-data/derived/f3-emg-seeds/DONE",
       "fail_marker": "C:/Users/zhang/bci-data/derived/f3-emg-seeds/FAILED",
       "gate_files": ["experiments/2026-11-28-f3-emg-vs-scratch-seeds/results/session_roles.json"],
-      "note": "Plan B (P15-70: E vs R at 12 sentences per session, 12 + 8 seeds, with C2; plan d7b699b + amendment-1). User approved the GPU run on 2026-11-28; set approved true only after the E2 job (p15-49) ends. Runs before Plan A. About 7.6 GPU h expected, 9.1 h with allowances (caps: group F 6 h, total 11 h). No stage-1 or pretraining gate: the only gate is results/session_roles.json (committed with the runner). Exit 3 = stop file; remove it, then requeue."
+      "output_dir": "C:/Users/zhang/bci-data/derived/f3-emg-seeds",
+      "pause_file": "C:/Users/zhang/bci-data/derived/f3-emg-seeds/pause",
+      "prune": {"enabled": true, "dir": ".", "pattern": "*.pt", "keep_last": 3, "keep_patterns": ["*best*", "*selected*", "final*"],
+                "dry_run": true, "min_age_s": 600, "interval_s": 900},
+      "note": "Plan B (P15-70: E vs R at 12 sentences per session, 12 + 8 seeds, with C2; plan d7b699b + amendment-1). User approved the GPU run on 2026-11-28; set approved true only after the E2 job (p15-49) ends. Runs before Plan A. About 7.6 GPU h expected, 9.1 h with allowances (caps: group F 6 h, total 11 h). No stage-1 or pretraining gate: the only gate is results/session_roles.json (committed with the runner). Exit 3 = stop file; remove it, then requeue. Guards (P2-38): output_dir and pause_file = the --out folder and its 'pause' file (f3s.Env.stop_requested). Prune: dry run only, by design. The runner (f3s.train_loop via emgseeds.py) keeps ONE latest.pt per run folder (s1/<run>/, s2/<run>/; overwritten every ckpt_minutes, deleted at the run end) plus final.pt, a result. No checkpoint series exists in one folder and the queue pruner scans one folder only, so the dry run lists nothing. Never set dry_run false."
     },
     {
       "id": "f3-same-user",
@@ -43,7 +47,11 @@
       "fail_marker": "C:/Users/zhang/bci-data/derived/f3-same-user/FAILED",
       "gate_files": ["experiments/2026-11-28-f3-same-user-pretraining/results/session_roles.json",
                      "experiments/2026-11-28-f3-same-user-pretraining/results/pretrain.json"],
-      "note": "Plan A (same-user pretraining with controls, plan d7b699b + amendment-1). User approved the GPU run on 2026-11-28; set approved true only after the E2 job (p15-49) ends. Runs after Plan B (p15-70-emg-seeds). About 14.4 GPU h expected, 17.0 h with allowances (caps: track F 8 h, total 20 h). Exit 4 after pretraining = commit + push results/pretrain.json, then requeue."
+      "output_dir": "C:/Users/zhang/bci-data/derived/f3-same-user",
+      "pause_file": "C:/Users/zhang/bci-data/derived/f3-same-user/pause",
+      "prune": {"enabled": true, "dir": ".", "pattern": "*.pt", "keep_last": 3, "keep_patterns": ["*best*", "*selected*", "final*"],
+                "dry_run": true, "min_age_s": 600, "interval_s": 900},
+      "note": "Plan A (same-user pretraining with controls, plan d7b699b + amendment-1). User approved the GPU run on 2026-11-28; set approved true only after the E2 job (p15-49) ends. Runs after Plan B (p15-70-emg-seeds). About 14.4 GPU h expected, 17.0 h with allowances (caps: track F 8 h, total 20 h). Exit 4 after pretraining = commit + push results/pretrain.json, then requeue. Guards (P2-38): output_dir and pause_file = the --out folder and its 'pause' file (f3s.Env.stop_requested). Prune: dry run only, by design. f3su.py (on f3s.train_loop) keeps ONE latest.pt per run / pretrain folder (deleted at its end) plus final.pt; the pretrain final.pt files are inputs of later runs (sha256 in results/pretrain.json) and must never be pruned. The dry run lists nothing. Never set dry_run false."
     },
     {
       "id": "p15-cg-commit-guard",
@@ -59,7 +67,11 @@
                      "experiments/2026-11-29-commit-guard-safety/config.json",
                      "experiments/2026-11-29-commit-guard-safety/cg.py",
                      "experiments/2026-11-29-commit-guard-safety/launch.py"],
-      "note": "Commit-guard follow-up of E2 (prefix commits; plan 304debf, user-approved 2026-11-29; runner 524244b). User approved the GPU run on 2026-11-29; set approved true only when its turn comes (after the E2 job p15-49 ends, as for Plans A / B). It reuses the E2 base decoder read only, so it needs E2 DONE (launch.py exit 4 until then). 10 runs, about 23 GPU h expected (range 17-25 h), cap 30 h; about 4.3 h if the futility stop triggers. Exit 5 = data stop (futility: DONE written; or the E2 replica fault: FAULT file, no DONE). Exit 3 = pause / stop file; remove it, then requeue."
+      "output_dir": "C:/Users/zhang/bci-data/derived/p15-cg",
+      "pause_file": "C:/Users/zhang/bci-data/derived/p15-cg/pause",
+      "prune": {"enabled": true, "dir": ".", "pattern": "ckpt-*", "keep_last": 3, "keep_patterns": ["*best*", "*selected*"],
+                "dry_run": true, "min_age_s": 600, "interval_s": 900},
+      "note": "Commit-guard follow-up of E2 (prefix commits; plan 304debf, user-approved 2026-11-29; runner 524244b). User approved the GPU run on 2026-11-29; set approved true only when its turn comes (after the E2 job p15-49 ends, as for Plans A / B). It reuses the E2 base decoder read only, so it needs E2 DONE (launch.py exit 4 until then). 10 runs, about 23 GPU h expected (range 17-25 h), cap 30 h; about 4.3 h if the futility stop triggers. Exit 5 = data stop (futility: DONE written; or the E2 replica fault: FAULT file, no DONE). Exit 3 = pause / stop file; remove it, then requeue. Guards (P2-38): output_dir and pause_file = config.json 'out' and its 'pause' file (cg.py stops on a pause / stop file in --out). Prune: dry run only, by design. cg.py CGRun.checkpoint writes ckpt-NNN FOLDERS in each run folder and deletes the older ones itself (keeps the newest + LATEST); the queue pruner never deletes folders, so the dry run lists nothing. Never set dry_run false."
     }
   ]
 }
