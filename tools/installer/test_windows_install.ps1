@@ -81,8 +81,13 @@ function Set-UserPathState {
     try {
         if (-not $S.Exists) { if ($k.GetValueNames() -contains 'Path') { $k.DeleteValue('Path') } ; return }
         $kind = [Microsoft.Win32.RegistryValueKind]$S.Kind
-        $data = if ($kind -eq [Microsoft.Win32.RegistryValueKind]::MultiString) { [string[]]($S.Value -split "`0") } else { $S.Value }
-        $k.SetValue('Path', $data, $kind)
+        if ($kind -eq [Microsoft.Win32.RegistryValueKind]::MultiString) {
+            # A typed variable: an if-expression would unroll the array into object[], which SetValue refuses.
+            [string[]]$multi = $S.Value -split "`0"
+            $k.SetValue('Path', $multi, $kind)
+        } else {
+            $k.SetValue('Path', [string]$S.Value, $kind)
+        }
     } finally { $k.Close() }
 }
 function Get-UserPathEntries { $s = Get-UserPathState ; if ($s.Exists) { @($s.Value -split ';') } else { @() } }
