@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+# P2-31: a new push to a pull request cancels the older run of that pull request. Pushes to main never share a group
+# (the group holds the run id), so every commit on main keeps its own full run.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('tests-pr-{0}', github.ref) || format('tests-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # P2-09: the full Python suite on every supported Python (Linux) and on Windows and macOS.
   # 3.15 is not in the matrix: h5py (dev extra) has no cp315 wheel yet (gap 64). macOS runs the suite (3.13) inside
@@ -23,6 +29,8 @@ jobs:
   # exactly one shard, so the coverage is the same as one full run. The timeout stays at 30 min. `--file-durations`
   # prints the time of each file; copy its "json:" line into tests/shard_weights.json when the shards get
   # unbalanced. `--durations=30` lists the slowest tests.
+  # P2-31 (gap 293): 4 shards on Windows (the full suite takes about 29 min there; 3 shards gave 10-12 min jobs),
+  # weights refreshed from the slowest cell (windows py3.13).
   pytest:
     name: pytest (${{ matrix.os }}, py${{ matrix.python }}, shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
@@ -37,12 +45,14 @@ jobs:
           - { os: ubuntu-latest, python: "3.13", shard: "2/2" }
           - { os: ubuntu-latest, python: "3.14", shard: "1/2" }
           - { os: ubuntu-latest, python: "3.14", shard: "2/2" }
-          - { os: windows-latest, python: "3.12", shard: "1/3" }
-          - { os: windows-latest, python: "3.12", shard: "2/3" }
-          - { os: windows-latest, python: "3.12", shard: "3/3" }
-          - { os: windows-latest, python: "3.13", shard: "1/3" }
-          - { os: windows-latest, python: "3.13", shard: "2/3" }
-          - { os: windows-latest, python: "3.13", shard: "3/3" }
+          - { os: windows-latest, python: "3.12", shard: "1/4" }
+          - { os: windows-latest, python: "3.12", shard: "2/4" }
+          - { os: windows-latest, python: "3.12", shard: "3/4" }
+          - { os: windows-latest, python: "3.12", shard: "4/4" }
+          - { os: windows-latest, python: "3.13", shard: "1/4" }
+          - { os: windows-latest, python: "3.13", shard: "2/4" }
+          - { os: windows-latest, python: "3.13", shard: "3/4" }
+          - { os: windows-latest, python: "3.13", shard: "4/4" }
     steps:
       - uses: actions/checkout@v7
 
@@ -60,6 +70,8 @@ jobs:
   # P2-09: the conformance suites of the three SDKs (Python, TypeScript, Rust) and the Python wheel smoke test
   # on Windows and macOS. Linux runs the same steps in the packaging, typescript and rust jobs.
   # On macOS this job also runs the full pytest suite (Python 3.13; see the pytest job comment).
+  # P2-31 (gap 293): that suite was the critical path of the whole workflow (18-21 min in one process). It now runs as
+  # the 3 shards of `--shard K/3` in 3 parallel processes on the 3-core runner: the same files, the same job.
   conformance-os:
     name: conformance (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -108,6 +120,14 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run ci
+      - uses: actions/cache@v6  # P2-31: the Rust SDK build was not cached in this job
+        if: ${{ !cancelled() }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdk/rust/target
+          key: rust-conformance-${{ runner.os }}-${{ hashFiles('sdk/rust/Cargo.lock') }}
       - name: Rust SDK (tests, golden vectors, conformance kit)
         if: ${{ !cancelled() }}  # run each SDK even when an earlier SDK step failed
         working-directory: sdk/rust
@@ -121,7 +141,19 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'macOS' }}
         run: |
           uv sync --extra dev
-          uv run pytest -q
+          # Each process has its own basetemp and cache dir. Every file runs in exactly one shard (tests/conftest.py).
+          pids=()
+          for k in 1 2 3; do
+            .venv/bin/python -m pytest -q --shard "$k/3" --basetemp "$RUNNER_TEMP/pt$k" -o cache_dir="$RUNNER_TEMP/pc$k"               --durations=15 --file-durations > "$RUNNER_TEMP/pytest-$k.log" 2>&1 &
+            pids+=($!)
+          done
+          rc=0
+          for k in 1 2 3; do
+            if wait "${pids[$((k-1))]}"; then r=ok; else r=FAILED; rc=1; fi
+            echo "::group::pytest shard $k/3: $r"; cat "$RUNNER_TEMP/pytest-$k.log"; echo "::endgroup::"
+            if [ "$r" = FAILED ]; then tail -n 60 "$RUNNER_TEMP/pytest-$k.log"; fi
+          done
+          exit $rc
 
   # P14-04 / P4-02: `fidetype live` end to end on the real BrainFlow Synthetic board and a real pylsl loopback
   # (synthetic recording). Only tests/test_live.py runs here, so other LSL tests stay out of this job.
