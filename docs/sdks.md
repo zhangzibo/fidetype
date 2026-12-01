@@ -24,7 +24,7 @@ Which one to use:
 
 - You write a decoder in Python, or you need the trust layer or the Collector: **Python**.
 - You build a web app or a Node service that shows or checks decisions: **TypeScript**.
-- You write device firmware or a native service: **Rust**.
+- You write device firmware or a native service: **Rust**. To make the trust decision on the device too, see [on-device trust decisions](on-device-trust.md).
 
 Versions and releases: [RELEASING.md](RELEASING.md). Parity tests (Python = TypeScript = Rust on the golden vectors and on fuzzed variants) run in CI.
 

@@ -109,6 +109,20 @@ Rules that the tracker applies (FEP-0001 section 3):
 | 8. A COMMIT with `shown` has at least one text | an entry in `errors` |
 | 9 (SHOULD). No final COMMIT with an empty or white-space text | an entry in `warnings`, `forward = false` |
 
+### Make trust decisions on the device
+
+`trust_core::TrustCore` applies a trust guard that was calibrated in Python to one n-best list and returns commit, offer or withhold, with the same result as the Python guard (`no_std` + `alloc`). Export the guard with `python -m fidetype.trust.core_export guard.json -o guard.core.json`. Guide, parity and speed: [on-device trust decisions](https://github.com/zhangzibo/fidetype/blob/main/docs/on-device-trust.md).
+
+```rust
+use fidetype::trust_core::{Action, Hypothesis, TrustCore};
+
+let core = TrustCore::from_json(bundle_text)?;
+let d = core.decide(&[Hypothesis::new("hello world", -1.2), Hypothesis::new("hello word", -3.4)], None)?;
+if d.action == Action::Commit { output.type_text(d.text.as_deref().unwrap()); }
+```
+
+The parity test (`tests/trust_core.rs`) checks 368 synthetic golden vectors from the Python guard (`tools/trust_core/make_vectors.py`). Speed: `cargo run --release --example trust_core_bench`.
+
 ### Example program: validate a replay file
 
 ```bash

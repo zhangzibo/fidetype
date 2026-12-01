@@ -83,6 +83,7 @@ message Header {
   optional ClockDomain clock_domain = 9;
   // Registered vocabulary (3.3, 12.4). HDR-15.
   optional string vocab_id = 10 [(json_nullable) = true];
+  // Version of the registered vocabulary vocab_id (3.3).
   optional string vocab_version = 11 [(json_nullable) = true];
   // Text profile declaration (4.7.3).
   DecodeDeclaration decode_declaration = 12;
@@ -203,6 +204,7 @@ message Decision {
 
   // The selected token. SHOULD be in vocab (advisory NTS-EVT-LABEL).
   string label = 1 [(json_required) = true];
+  // Time of the decision, seconds.
   double t = 2 [(json_required) = true];
   // The vendor's score. DEC-2, DEC-4.
   optional double score = 3 [(json_nullable) = true];

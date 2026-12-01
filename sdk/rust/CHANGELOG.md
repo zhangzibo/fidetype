@@ -4,6 +4,10 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 
 ## [Unreleased]
 
+### Added
+- `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
+- Example `trust_core_bench` (latency per decision).
+
 ## [0.1.0] - 2026-11-21
 
 First public release (crates.io). The 0.1.0 development version (M7-07) was never published; this entry includes it.

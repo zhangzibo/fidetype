@@ -307,6 +307,7 @@
      "x-nts-enum": "#/$defs/ControlSource"
     },
     "id": {
+     "description": "Event id. The spec gives it no other rule.",
      "type": "string"
     },
     "t_signal_start": {
@@ -510,10 +511,12 @@
      "exclusiveMinimum": 0
     },
     "latency_s": {
+     "description": "Nominal decoder latency (end of the signal window to output), seconds; >= 0.",
      "type": "number",
      "minimum": 0
     },
     "window_s": {
+     "description": "Length of the signal history that the decoder uses, seconds; >= 0.",
      "type": "number",
      "minimum": 0
     },
@@ -715,6 +718,7 @@
      ]
     },
     "t": {
+     "description": "Time of the event, seconds.",
      "type": "number"
     },
     "source": {
@@ -870,6 +874,7 @@
      "type": "string"
     },
     "t": {
+     "description": "Time of the decision, seconds.",
      "type": "number"
     },
     "score": {
@@ -1688,6 +1693,7 @@
      ]
     },
     "vocab_version": {
+     "description": "Version of the registered vocabulary vocab_id (3.3).",
      "type": [
       "string",
       "null"
@@ -1914,6 +1920,7 @@
      "type": "number"
     },
     "t_end": {
+     "description": "End of the signal time covered, seconds.",
      "type": "number"
     },
     "decode_declaration": {
@@ -2073,9 +2080,11 @@
      ]
     },
     "t_start": {
+     "description": "Start of the signal time covered, seconds.",
      "type": "number"
     },
     "t_end": {
+     "description": "End of the signal time covered, seconds.",
      "type": "number"
     },
     "is_final": {
@@ -2086,6 +2095,7 @@
      ]
     },
     "revision_of": {
+     "description": "Id of the intent event that this one replaces.",
      "type": [
       "string",
       "null"
@@ -2369,6 +2379,7 @@
      "minLength": 1
     },
     "vocab_version": {
+     "description": "Version of the intent vocabulary vocab_id.",
      "type": "string",
      "minLength": 1
     },
@@ -2569,6 +2580,7 @@
      ]
     },
     "t": {
+     "description": "Time of the feedback, seconds.",
      "type": "number"
     },
     "source": {
@@ -2755,6 +2767,7 @@
      ]
     },
     "label": {
+     "description": "Human-readable label of the intent.",
      "type": "string"
     }
    },
@@ -2797,6 +2810,7 @@
      ]
     },
     "spans": {
+     "description": "Optional alignment of parts of text to signal time (4.7).",
      "type": "array",
      "items": {
       "$ref": "#/$defs/Span"
@@ -2903,8 +2917,12 @@
      ]
     },
     "score_semantics": {
+     "description": "As in 4.6. DEC-1.",
      "type": "string",
-     "x-nts-enum": "#/$defs/ScoreSemantics"
+     "x-nts-enum": "#/$defs/ScoreSemantics",
+     "x-nts-rules": [
+      "DEC-1"
+     ]
     },
     "t_signal_start": {
      "description": "Start of the signal window that the decoder used, seconds. TIM-1, TIM-4.",
@@ -3445,12 +3463,15 @@
      "maximum": 9007199254740991
     },
     "t_start": {
+     "description": "Start of the signal time of the span, seconds.",
      "type": "number"
     },
     "t_end": {
+     "description": "End of the signal time of the span, seconds.",
      "type": "number"
     },
     "score": {
+     "description": "Score of the span.",
      "type": "number"
     }
    },

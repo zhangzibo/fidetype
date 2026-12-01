@@ -43,6 +43,10 @@ required-features = ["std"]
 name = "validate_replay"
 required-features = ["std"]
 
+[[example]]
+name = "trust_core_bench"
+required-features = ["std"]
+
 [profile.release]
 lto = true
 codegen-units = 1

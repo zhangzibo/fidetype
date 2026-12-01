@@ -4,7 +4,8 @@
 // links like docs/hub-design.md#42-rules work on the site), paragraphs, fenced code, tables
 // (GitHub pipe tables, `\|` escapes), block quotes, nested ordered and unordered lists, rules,
 // inline code, links, images, autolinks, bold, italic and strike-through.
-// All raw HTML in the source is escaped: the site never passes HTML from a page through.
+// All raw HTML in the source is escaped: the site never passes HTML from a page through. A line that is
+// only an HTML comment is dropped.
 //
 //   const { render } = require('./md');
 //   const { html, headings, title } = render(markdownText, { link: (href) => newHref });
@@ -98,10 +99,13 @@ const isHeading = l => /^\s{0,3}(#{1,6})(?:\s+(.*?))?\s*#*\s*$/.exec(l);
 function renderBlocks(lines, ctx) {
   const out = [];
   let i = 0;
-  const startsBlock = l => isFence(l) || isHeading(l) || /^\s{0,3}>/.test(l) || listMarker(l) || isHr(l);
+  const isComment = l => /^\s{0,3}<!--.*-->\s*$/.test(l);
+  const startsBlock = l => isFence(l) || isHeading(l) || /^\s{0,3}>/.test(l) || listMarker(l) || isHr(l) || isComment(l);
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
+    // a whole-line HTML comment (generated-region markers): not shown, as on GitHub
+    if (isComment(line)) { i++; continue; }
     // fenced code
     const f = isFence(line);
     if (f) {

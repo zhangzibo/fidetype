@@ -83,7 +83,9 @@ message ControlDeclaration {
   optional Uncertainty uncertainty = 7;
   // Producer hint; > 0.
   optional double max_speed = 8 [(exclusive_minimum) = 0];
+  // Nominal decoder latency (end of the signal window to output), seconds; >= 0.
   optional double latency_s = 9 [(minimum) = 0];
+  // Length of the signal history that the decoder uses, seconds; >= 0.
   optional double window_s = 10 [(minimum) = 0];
   // The intent id that means "click". CTL-D3.
   optional string click_intent = 11;
@@ -118,6 +120,7 @@ message Control {
   repeated double std = 5 [(exclusive_minimum) = 0, (min_items) = 1, (max_items) = 3];
   // Default "decoder".
   optional ControlSource source = 6;
+  // Event id. The spec gives it no other rule.
   optional string id = 7;
 
   Timing timing = 900 [(json_inline) = true];
@@ -146,6 +149,7 @@ message ControlEnable {
 
   // CTL-E1.
   bool enabled = 1 [(json_required) = true];
+  // Time of the event, seconds.
   optional double t = 2;
   // A channel, never a person. CTL-E3.
   optional EnableSource source = 3;
@@ -187,6 +191,7 @@ message Pointer {
   repeated bool absent = 5;
   // As in 4.6.
   optional double score = 6 [(json_nullable) = true];
+  // As in 4.6. DEC-1.
   optional ScoreSemantics score_semantics = 7;
 
   Timing timing = 900 [(json_inline) = true];

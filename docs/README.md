@@ -39,6 +39,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
+| Make the trust decision on a device without Python (firmware, native app) | [On-device trust decisions](on-device-trust.md) |
 | Use another language than English | [Language support](language-support.md) |
 | Score a decoder and submit a result | [Benchmark](../benchmark/README.md), [tracks](benchmark-tracks.md), [submission](benchmark-submission.md), [submit by pull request](benchmark-pull-requests.md) |
 | Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md) |

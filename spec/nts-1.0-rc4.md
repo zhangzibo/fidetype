@@ -177,6 +177,9 @@ Also in RC4:
 - A stream that breaks MET-12 this way still passes every level (an advisory check never blocks a level, 9.2). `nts-conform check` and the v0.1 consumers report the warning (`warnings`).
 - Vector counts: 355 (v0.1 104). Python = TypeScript = Rust on all 355 (`expected.warnings` pins the warning), on the 36 kit entries and on 28,487 fuzz mutants (seeds 1–3, `--n 30`, 0 differences). Informative parts updated: 9.2, 9.3, 9.5, C.1 (MET-12).
 
+**Editorial correction of 2026-11-30 (still RC4 DRAFT).** No rule changes. No vector changed its verdict.
+- Table 4.2: the type of `top_log_probs` is "list of k numbers or null", as for `log_probs`. GEN-3 already allows `null` (= `-inf`) in every log-probability field, and the proto file, the generated JSON Schema and the three SDKs already accept it. The generated reference ([reference/](reference/README.md)) found the difference.
+
 ---
 
 ## 2. Scope and core data model
@@ -363,7 +366,7 @@ Rules:
 | `type` | `"frame"` | Yes | |
 | `t` | number | Yes | Frame time, seconds (5.1) |
 | `log_probs` | list of V numbers or null | Dense form | Natural-log probabilities; `null` = `-inf` |
-| `top_ids`, `top_log_probs`, `rest_log_prob` | list of k integers, list of k numbers, number or null | Sparse form | k token indices, their log-probabilities, log of the rest mass (`null` = `-inf`) |
+| `top_ids`, `top_log_probs`, `rest_log_prob` | list of k integers, list of k numbers or null, number or null | Sparse form | k token indices, their log-probabilities, log of the rest mass (`null` = `-inf`) |
 
 Rules:
 - **[FRM-1]** A dense frame MUST have exactly V values. **[FRM-2]** A sparse frame uses the sparse keys instead of `log_probs`. **(Amended in RC4, gap G-13 a.)** A dense frame (with `log_probs`) MAY also carry sparse keys. Then the dense form wins: a consumer MUST use `log_probs` and MUST NOT use the sparse keys, and FRM-3, FRM-5 and the rule `top_ids` < V do not apply to them. Each sparse key that is present MUST still have the type of the table above (GEN-11): `top_ids` a list of unique integers ≥ 0, `top_log_probs` a list of numbers or null, `rest_log_prob` a number or null. A consumer MUST refuse a wrong type.

@@ -36,8 +36,11 @@ message Span {
   optional uint32 char_start = 1;
   // End of the span (exclusive), in code points.
   optional uint32 char_end = 2;
+  // Start of the signal time of the span, seconds.
   optional double t_start = 3;
+  // End of the signal time of the span, seconds.
   optional double t_end = 4;
+  // Score of the span.
   optional double score = 5;
 
   google.protobuf.Struct ext = 2047 [(json_inline) = true];
@@ -51,6 +54,7 @@ message NBestItem {
   string text = 1 [(json_required) = true];
   // A finite number. HYP-1, EVD-3.
   double score = 2 [(json_required) = true];
+  // Optional alignment of parts of text to signal time (4.7).
   repeated Span spans = 3;
   // Per code point of text: the posterior under the neural evidence only;
   // each in [0, 1]. EVD-1, EVD-2.
@@ -80,6 +84,7 @@ message Hypothesis {
   optional string revision_of = 5 [(json_nullable) = true];
   // Signal time covered, seconds.
   optional double t_start = 6;
+  // End of the signal time covered, seconds.
   optional double t_end = 7;
   // Replaces the header declaration for this event (no merge). DCL-3.
   DecodeDeclaration decode_declaration = 8;

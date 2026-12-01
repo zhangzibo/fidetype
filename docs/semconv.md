@@ -89,3 +89,5 @@ The CI job `semconv` runs the check and the tests.
 ## Open questions
 
 The registry found gaps that needed a spec change. NTS 1.0 RC4 answered SC-2 … SC-8 (for example: the registry is normative, MET-10; string keys are non-empty, MET-7; open and closed value lists, MET-8). FEP-0009 (RC4 amendment) added modality keys for `emg`, `meg` and `implant` (SC-1). One question stays open: keys for `eeg` and `fnirs` (SC-9), which need a real producer. The list is at the end of [registry.md](../spec/semconv/registry.md#open-questions).
+
+<!-- specdocs: not a registry key: device.board_id -->

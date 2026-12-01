@@ -199,6 +199,8 @@ jobs:
   # P1-04: the semantic-convention registry (spec/semconv/*.yaml) must agree with the spec tables,
   # the proto files, the generated JSON Schema, the three SDK validators and the conformance vectors,
   # and the generated page spec/semconv/registry.md must be up to date.
+  # The spec reference pages (spec/reference/, tools/spec/specdocs.py) must be up to date, and the spec
+  # text, the proto files and the registry must agree.
   semconv:
     runs-on: ubuntu-latest
     steps:
@@ -209,8 +211,10 @@ jobs:
           enable-cache: true
       - name: Registry agrees with spec, proto, schema, SDKs, vectors; registry.md up to date
         run: uv run --no-project --with pyyaml==6.0.3 python tools/semconv/semconv.py --check
-      - name: Tests of the generator and the check
-        run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py
+      - name: Spec reference pages up to date; prose, proto and registry agree
+        run: uv run --no-project --with pyyaml==6.0.3 python tools/spec/specdocs.py --check --require-semconv
+      - name: Tests of the generators and the checks
+        run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py tests/test_spec_docs.py
 
   # TypeScript SDK (sdk/typescript, M7-06): build, schema drift check, browser-safety check,
   # unit tests and the golden vectors, on the oldest and the newest supported Node.
@@ -305,6 +309,11 @@ jobs:
           key: rust-parity-${{ runner.os }}-${{ hashFiles('sdk/rust/Cargo.lock') }}
       - working-directory: sdk/rust
         run: cargo build --locked --release --bin fidetype-rs
+      # On-device trust core: the golden vectors still equal the Python guard, and the Rust core equals the vectors.
+      - name: Trust core parity (Python guard, golden vectors, Rust core)
+        run: |
+          .venv/bin/python tools/trust_core/make_vectors.py --check
+          cd sdk/rust && cargo test --locked --release --test trust_core -- --nocapture
       - working-directory: sdk/typescript
         run: |
           npm ci --no-audit --no-fund

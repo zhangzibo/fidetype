@@ -2,6 +2,18 @@
 
 All notable changes to the specifications in `spec/`. Newest first. Earlier v0.1 entries are also in [section 11 of the v0.1 spec](neuraltextstream-v0.1.md#11-changelog).
 
+## [1.0 RC4, DRAFT] editorial correction of 2026-11-30 (generated reference)
+**Still RC4 DRAFT.** No rule changes. No vector changed its verdict.
+
+### Added
+- **Reference pages** [reference/](reference/README.md): one table per message, field, enumeration and semantic-convention key, generated from the proto files and the registry by `tools/spec/specdocs.py`, with prose by hand around the generated regions. The structure follows the C standard (normative clauses), the Python documentation (reference apart from guides) and the OpenTelemetry specification (data model, semantic conventions, machine-readable sources).
+- **Agreement check** `python tools/spec/specdocs.py --check` (CI job `semconv`): every proto field and enumeration has a doc comment and is named in its spec section; the field tables of the spec give the same type, "required" and "null" as the proto files; the registries 12.1–12.3 list the proto values; every key of a reserved namespace in the prose is in the registry; the reference pages are up to date.
+- [release-1.0-rc-checklist.md](release-1.0-rc-checklist.md): what a release-candidate tag needs, and what is open.
+
+### Fixed
+- Table 4.2: the type of `top_log_probs` is "list of k numbers or null" (GEN-3 already allowed `null`; the proto file, the JSON Schema and the three SDKs already accepted it). Section 1.6 records it.
+- Proto files: doc comments for 18 fields and for the `Event` envelope that had none. The generated JSON Schema has the new descriptions; no schema rule changed.
+
 ## [1.0 RC4, DRAFT] amendment 7 of 2026-11-18 (advisory licence check)
 **Still RC4 DRAFT.** Changes in [nts-1.0-rc4.md](nts-1.0-rc4.md) (section 1.6, "Amendment 7 of 2026-11-18"; 3.4 MET-12 note; 9.2; 9.3; 9.5; Appendix C.1). [FEP-0010](feps/0010-data-licence-keys.md) open questions LIC-2 and LIC-3 answered; [FEP-0006](feps/0006-collector.md) section 4 rule 6.
 

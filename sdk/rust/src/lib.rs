@@ -11,6 +11,7 @@
 //! | Read a stream | [`reader::parse_nts_text`], [`reader::LineSplitter`], [`checks::load_stream`] |
 //! | Check a stream | [`check_stream`], [`validate::StreamValidator`] |
 //! | Act on decisions | [`trust::DecisionTracker`], [`trust::is_final_commit`], [`trust::empty_commit_warning`] |
+//! | Make decisions on a device | [`trust_core::TrustCore`] (apply a calibrated trust guard to an n-best list) |
 //! | Conformance | [`conformance::run_vectors`], [`conformance::consumer_for`] |
 //!
 //! The verdicts equal the Python reference (`fidetype.conformance`) on every
@@ -49,6 +50,7 @@ pub mod raw;
 pub mod reader;
 pub mod sha256;
 pub mod trust;
+pub mod trust_core;
 pub mod validate;
 pub mod writer;
 pub mod ws;

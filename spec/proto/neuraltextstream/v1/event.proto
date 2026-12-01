@@ -24,6 +24,8 @@ import "neuraltextstream/v1/intent.proto";
 import "neuraltextstream/v1/control.proto";
 import "neuraltextstream/v1/trust.proto";
 
+// The envelope: one JSON Lines line, one LSL marker sample or one WebSocket
+// message (GEN-2). The oneof case selects the JSON "type" (registry 12.1).
 message Event {
   oneof body {
     Header header = 1;

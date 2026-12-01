@@ -1,0 +1,58 @@
+# NTS 1.0 release-candidate tag: checklist
+
+What a git tag for an NTS 1.0 release candidate needs, and what is still open.
+
+**Status:** Preparation only. No tag exists yet. A maintainer creates the tag after the project lead says yes. This page does not publish anything.
+
+## 1. What the tag is
+
+- A git tag marks one commit as "the NTS 1.0 release candidate N". The tag freezes the spec text, the proto files, the generated JSON Schema, the semantic-convention registry, the reference pages and the conformance vectors of that commit.
+- It is not a package release. No workflow runs on a tag push: the package release workflow starts only by hand (see [docs/RELEASING.md](../docs/RELEASING.md)). The tag publishes nothing to PyPI, npm or crates.io.
+- Proposed name: `spec-v1.0-rcN`, with N the number of the current release candidate (now `spec-v1.0-rc4`). The prefix `spec-` keeps the spec tags apart from the SDK tags (`py-v…`, `ts-v…`, `rs-v…`).
+- Proposed message: `NTS 1.0 RC<N> (draft for public comment)`. Use an annotated tag (`git tag -a`).
+
+## 2. Which release candidate
+
+| Case | Action |
+|---|---|
+| The open work of section 4 changes no rule text before the tag | Tag the current document [nts-1.0-rc4.md](nts-1.0-rc4.md) (RC4 with amendments 1–7 and the editorial correction of 2026-11-30). |
+| The open work changes rule text first | Publish it as a new document `nts-1.0-rc5.md` (RC4 stays unchanged as the record), then tag `spec-v1.0-rc5`. |
+
+A rule change after the tag needs a new release candidate and a new tag. A tag is never moved.
+
+## 3. Checks before the tag
+
+Run each check on the commit that gets the tag. All must pass.
+
+- [ ] The CI workflow `tests` is green on that commit (job `all-green`).
+- [ ] `python tools/spec/specdocs.py --check --require-semconv`: the reference pages are up to date, and the spec text, the proto files and the registry agree.
+- [ ] `python tools/semconv/semconv.py --check`: the registry agrees with the spec tables, the proto files, the JSON Schema, the three SDK validators and the vectors.
+- [ ] `python tools/proto/gen_jsonschema.py --check`, and the protoc and parity steps of the CI job `proto`.
+- [ ] The three SDKs give the same verdict on every golden vector and on the conformance kit (CI jobs `typescript-parity`, `rust-parity`).
+- [ ] `nts-conform kit --require-level trust-ready` and `nts-conform certified --check` pass.
+- [ ] The status lines agree: the header table of the spec document, [README.md](README.md) of this folder, [CHANGELOG.md](CHANGELOG.md) and the site say the same version and "draft for public comment".
+- [ ] The spec changelog has an entry for the tag, with the counts (vectors, kit entries, fuzz mutants) of that commit.
+- [ ] The public pages contain no internal project codes (`node tools/hygiene/wording.js --ci`) and no broken links (`node tools/hygiene/links.js --ci`).
+- [ ] The project lead said yes to the tag.
+
+## 4. Open before the tag
+
+| Item | State | Effect on the tag |
+|---|---|---|
+| Data model work (the core messages and fields of section 2–4 of the spec, and their proto form) | In progress | If it changes rule text or proto fields, tag a new RC (section 2). |
+| Transport bindings work (LSL, WebSocket and file bindings, section 8) | In progress | Same as above. |
+| Outside review by at least two decoder groups | Waiting for outside people (blocked externally) | Needed for 1.0 Stable, not for an RC tag. Until then the claim stays "conformant to NTS 1.0 RC<N> (draft)". |
+| Behaviour rules that a stream validator cannot check (Appendix C.2 of the spec: no-signal gates, consumer and network behaviour, SHOULD rules without a check, trust-layer scenarios, audit rules, evaluation reporting) | Open, listed in the spec | Known limits of the conformance suite. They do not block an RC tag. |
+| Keys for the planned namespaces `eeg` and `fnirs` | Open (needs a real producer and a proposal) | Does not block an RC tag. The namespaces stay reserved. |
+| Proto files and JSON Schema | Status "informative draft" in [proto/README.md](proto/README.md) | Decide before 1.0 Stable if the proto files become normative. Not needed for an RC tag. |
+
+## 5. Commands (after the yes)
+
+```bash
+git checkout main && git pull --ff-only
+python tools/spec/specdocs.py --check --require-semconv
+git tag -a spec-v1.0-rc4 -m "NTS 1.0 RC4 (draft for public comment)"
+git push origin spec-v1.0-rc4
+```
+
+After the push, add the tag name to the spec changelog entry, and link the tag from the status line of [README.md](README.md).

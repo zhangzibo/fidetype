@@ -1,0 +1,274 @@
+//! Parity of the on-device trust core with the Python reference (`TrustGuard.decide`).
+//!
+//! The vectors in tests/trust_core/ come from tools/trust_core/make_vectors.py (synthetic data).
+//! Run with `cargo test --test trust_core -- --nocapture` to see the agreement summary.
+// `!(a <= b)` is deliberate: NaN must fail a check.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+
+use std::path::PathBuf;
+
+use fidetype::json::{parse_json, Map, Value};
+use fidetype::trust_core::{quantize_conf, quantize_score, Decision, Hypothesis, QuantHypothesis, TrustCore};
+
+const TOL: f64 = 1e-12;
+
+fn dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("trust_core")
+}
+
+struct Item {
+    text: String,
+    score: f64,
+    la: Option<f64>,
+    ll: Option<f64>,
+    cc: Option<Vec<f64>>,
+}
+
+struct Case {
+    id: String,
+    items: Vec<Item>,
+    expect: Map,
+}
+
+fn load() -> Vec<(String, TrustCore, Vec<Case>)> {
+    let mut paths: Vec<_> = std::fs::read_dir(dir()).unwrap().map(|e| e.unwrap().path()).collect();
+    paths.retain(|p| p.extension().is_some_and(|x| x == "json"));
+    paths.sort();
+    assert!(paths.len() >= 8, "expected the golden vector files in {:?}", dir());
+    paths
+        .iter()
+        .map(|p| {
+            let v = parse_json(&std::fs::read_to_string(p).unwrap()).unwrap();
+            let m = v.as_obj().unwrap();
+            assert_eq!(m.get("schema").as_str(), Some("fidetype.trust-core-vectors/0.1"));
+            let core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap_or_else(|e| panic!("{:?}: {}", p, e));
+            let cases = m
+                .get("cases")
+                .as_arr()
+                .unwrap()
+                .iter()
+                .map(|c| {
+                    let c = c.as_obj().unwrap();
+                    let items = c
+                        .get("nbest")
+                        .as_arr()
+                        .unwrap()
+                        .iter()
+                        .map(|it| {
+                            let it = it.as_obj().unwrap();
+                            Item {
+                                text: it.get("text").as_str().unwrap().to_string(),
+                                score: it.get("score").as_f64().unwrap(),
+                                la: it.get("logp_acoustic").as_f64(),
+                                ll: it.get("logp_lm").as_f64(),
+                                cc: it.get("char_confidences").as_arr().map(|a| a.iter().map(|x| x.as_f64().unwrap()).collect()),
+                            }
+                        })
+                        .collect();
+                    Case { id: c.get("id").as_str().unwrap().to_string(), items, expect: c.get("expect").as_obj().unwrap().clone() }
+                })
+                .collect();
+            (m.get("name").as_str().unwrap().to_string(), core, cases)
+        })
+        .collect()
+}
+
+fn hyps(items: &[Item]) -> Vec<Hypothesis<'_>> {
+    items
+        .iter()
+        .map(|i| Hypothesis { text: &i.text, score: i.score, logp_acoustic: i.la, logp_lm: i.ll, char_confidences: i.cc.as_deref() })
+        .collect()
+}
+
+fn opt_f(v: &Value) -> Option<f64> {
+    v.as_f64()
+}
+
+/// Compare one decision with the expected values. Returns the largest absolute float difference.
+fn check(id: &str, d: &Decision, e: &Map, errs: &mut Vec<String>) -> f64 {
+    let mut fail = |what: &str, got: String, want: String| errs.push(format!("{}: {} = {} (Python {})", id, what, got, want));
+    if d.action.name() != e.get("action").as_str().unwrap() {
+        fail("action", d.action.name().into(), e.get("action").as_str().unwrap().into());
+    }
+    if d.raw_action.name() != e.get("raw_action").as_str().unwrap() {
+        fail("raw_action", d.raw_action.name().into(), e.get("raw_action").as_str().unwrap().into());
+    }
+    let want_text = e.get("text").as_str().map(|s| s.to_string());
+    if d.text != want_text {
+        fail("text", format!("{:?}", d.text), format!("{:?}", want_text));
+    }
+    let want_choices: Vec<String> = e.get("choices").as_arr().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+    if d.choices != want_choices {
+        fail("choices", format!("{:?}", d.choices), format!("{:?}", want_choices));
+    }
+    let want_nw = e.get("n_words_committed").as_f64().map(|x| x as usize);
+    if d.n_words_committed != want_nw {
+        fail("n_words_committed", format!("{:?}", d.n_words_committed), format!("{:?}", want_nw));
+    }
+    let want_complete = e.get("complete").as_bool();
+    if d.complete != want_complete {
+        fail("complete", format!("{:?}", d.complete), format!("{:?}", want_complete));
+    }
+    let mut worst: f64 = 0.0;
+    for (name, got, want) in [
+        ("p_top1", Some(d.p_top1), opt_f(e.get("p_top1"))),
+        ("guard_risk", Some(d.guard_risk), opt_f(e.get("guard_risk"))),
+        ("commit_score", d.commit_score, opt_f(e.get("commit_score"))),
+    ] {
+        match (got, want) {
+            (None, None) => {}
+            (Some(g), Some(w)) => {
+                let diff = (g - w).abs();
+                worst = worst.max(diff);
+                if !(diff <= TOL) {
+                    fail(name, format!("{:e}", g), format!("{:e}", w));
+                }
+            }
+            _ => fail(name, format!("{:?}", got), format!("{:?}", want)),
+        }
+    }
+    worst
+}
+
+#[test]
+fn golden_vectors_match_python() {
+    let mut errs = Vec::new();
+    let (mut n, mut exact, mut worst) = (0usize, 0usize, 0f64);
+    for (name, core, cases) in load() {
+        assert!(!core.config_id.is_empty(), "{}: config_id", name);
+        for c in &cases {
+            let d = core.decide(&hyps(&c.items), None).unwrap_or_else(|e| panic!("{}: {}", c.id, e));
+            let w = check(&c.id, &d, &c.expect, &mut errs);
+            worst = worst.max(w);
+            exact += usize::from(w == 0.0);
+            n += 1;
+        }
+    }
+    eprintln!("trust core parity: {} cases, decisions equal: {}, numbers bit-identical in {} cases, largest difference {:e}",
+              n, n - errs.len().min(n), exact, worst);
+    assert!(errs.is_empty(), "{} differences:\n{}", errs.len(), errs.join("\n"));
+    assert!(n >= 300, "vector count dropped to {}", n);
+}
+
+fn same(a: &Decision, b: &Decision) -> bool {
+    a.action == b.action && a.text == b.text && a.choices == b.choices
+}
+
+type QuantColumns = (Vec<String>, Vec<i32>, Vec<Option<i32>>, Vec<Option<i32>>, Vec<Option<Vec<u8>>>);
+
+fn quant_items(items: &[Item], frac_bits: u32) -> QuantColumns {
+    (
+        items.iter().map(|i| i.text.clone()).collect(),
+        items.iter().map(|i| quantize_score(i.score, frac_bits)).collect(),
+        items.iter().map(|i| i.la.map(|x| quantize_score(x, frac_bits))).collect(),
+        items.iter().map(|i| i.ll.map(|x| quantize_score(x, frac_bits))).collect(),
+        items.iter().map(|i| i.cc.as_ref().map(|c| c.iter().map(|&x| quantize_conf(x)).collect())).collect(),
+    )
+}
+
+fn decide_q(core: &TrustCore, items: &[Item], frac_bits: u32) -> Decision {
+    let (t, s, la, ll, cc) = quant_items(items, frac_bits);
+    let q: Vec<QuantHypothesis<'_>> = (0..items.len())
+        .map(|i| QuantHypothesis { text: &t[i], score: s[i], logp_acoustic: la[i], logp_lm: ll[i], char_confidences: cc[i].as_deref() })
+        .collect();
+    core.decide_quantized(&q, frac_bits, None).unwrap()
+}
+
+/// A small deterministic generator (SplitMix64) for the random sweep.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    }
+    fn unif(&mut self) -> f64 {
+        (self.next() >> 11) as f64 / (1u64 << 53) as f64
+    }
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n as u64) as usize
+    }
+}
+
+const WORDS: [&str; 24] = ["the", "a", "cat", "dog", "sat", "on", "mat", "ran", "fast", "red", "blue", "big", "small", "house",
+                           "tree", "car", "went", "home", "call", "me", "now", "please", "yes", "help"];
+
+/// Random n-best lists in the style of the Python generator (not checked against Python; used for agreement rates).
+fn random_items(r: &mut Rng) -> Vec<Item> {
+    let truth: Vec<&str> = (0..1 + r.below(8)).map(|_| WORDS[r.below(WORDS.len())]).collect();
+    let k = 1 + r.below(10);
+    let scale = [0.2, 1.0, 3.0, 8.0][r.below(4)];
+    let with_cc = r.unif() < 0.75;
+    let with_lp = r.unif() < 0.5;
+    let good = r.unif() < 0.6;
+    let mut out: Vec<Item> = Vec::new();
+    for j in 0..k {
+        let mut w = truth.clone();
+        if !(j == 0 && good) {
+            for _ in 0..1 + r.below(2) {
+                let p = r.below(w.len());
+                w[p] = WORDS[r.below(WORDS.len())];
+            }
+        }
+        let text = w.join(" ");
+        let mu = if j == 0 && good { 0.85 } else { 0.55 };
+        let cc = with_cc.then(|| (0..text.chars().count()).map(|_| (mu + 0.4 * (r.unif() - 0.5)).clamp(0.0, 1.0)).collect());
+        out.push(Item {
+            score: -(j as f64) * scale * (0.1 + 1.4 * r.unif()) - 2.0 * r.unif(),
+            la: with_lp.then(|| -0.5 - 39.5 * r.unif()),
+            ll: with_lp.then(|| -0.5 - 24.5 * r.unif()),
+            text,
+            cc,
+        });
+    }
+    out
+}
+
+#[test]
+fn quantised_agreement() {
+    let sets = load();
+    let mut lines = Vec::new();
+    for frac_bits in [8u32, 4] {
+        let (mut n, mut agree) = (0usize, 0usize);
+        let (mut rn, mut ragree) = (0usize, 0usize);
+        let mut r = Rng(20261130);
+        for (_, core, cases) in &sets {
+            for c in cases {
+                let f = core.decide(&hyps(&c.items), None).unwrap();
+                agree += usize::from(same(&f, &decide_q(core, &c.items, frac_bits)));
+                n += 1;
+            }
+            for _ in 0..2000 {
+                let items = random_items(&mut r);
+                let f = core.decide(&hyps(&items), None).unwrap();
+                ragree += usize::from(same(&f, &decide_q(core, &items, frac_bits)));
+                rn += 1;
+            }
+        }
+        let (a, ra) = (agree as f64 / n as f64, ragree as f64 / rn as f64);
+        lines.push(format!(
+            "scores i32 with {} fraction bits (step {}), confidences u8: golden {}/{} = {:.4}, random {}/{} = {:.4}",
+            frac_bits, 1.0 / (1u32 << frac_bits) as f64, agree, n, a, ragree, rn, ra
+        ));
+        if frac_bits == 8 {
+            assert!(a >= 0.97 && ra >= 0.97, "8-bit agreement dropped: {:.4} / {:.4}", a, ra);
+        }
+    }
+    eprintln!("quantised agreement (same action, text and choices as the float path):\n  {}", lines.join("\n  "));
+}
+
+#[test]
+fn bad_inputs_are_refused_like_python() {
+    let (_, core, _) = load().into_iter().next().unwrap();
+    let cc = [0.5, 0.5];
+    for h in [
+        Hypothesis { score: f64::NAN, ..Hypothesis::new("a", 0.0) },
+        Hypothesis { logp_acoustic: Some(0.5), ..Hypothesis::new("a", 0.0) },
+        Hypothesis { char_confidences: Some(&cc), ..Hypothesis::new("abc", 0.0) },
+        Hypothesis { char_confidences: Some(&[1.5]), ..Hypothesis::new("a", 0.0) },
+    ] {
+        assert!(core.decide(&[h], None).is_err());
+    }
+}

@@ -1,0 +1,261 @@
+"""Tests of the spec reference generator and agreement check (tools/spec/specdocs.py).
+
+Each check must pass on the real repository and must fail on a seeded fault. The semantic-convention
+part needs PyYAML (those tests skip without it); the CI job "semconv" runs them with PyYAML.
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("specdocs_tool", ROOT / "tools" / "spec" / "specdocs.py")
+sd = importlib.util.module_from_spec(_spec)
+sys.modules["specdocs_tool"] = sd
+_spec.loader.exec_module(sd)
+
+
+@pytest.fixture(scope="module")
+def base_ps():
+    return sd.load_proto()
+
+
+@pytest.fixture
+def ps(base_ps):
+    return copy.deepcopy(base_ps)
+
+
+@pytest.fixture(scope="module")
+def spec_text():
+    return sd.current_spec().read_text(encoding="utf-8")
+
+
+def make_spec(text: str) -> "sd.Spec":
+    return sd.Spec(text, sd.current_spec())
+
+
+@pytest.fixture
+def pages(tmp_path):
+    out = {}
+    for key, path in sd.PAGES.items():
+        dst = tmp_path / path.name
+        shutil.copy(path, dst)
+        out[key] = dst
+    return out
+
+
+@pytest.fixture(scope="module")
+def semconv():
+    pytest.importorskip("yaml")
+    sc = sd.load_semconv_module()
+    return sc, sc.load()
+
+
+def has(errs, *needles):
+    return any(all(n in e for n in needles) for e in errs)
+
+
+# --- the real repository ---------------------------------------------------------------------
+
+
+def test_real_repository_passes():
+    errs, _ = sd.run_checks()
+    assert errs == []
+
+
+def test_regions_up_to_date_and_idempotent(base_ps, spec_text):
+    sc = sd.load_semconv_module()
+    reg = sc.load() if sc else None
+    assert sd.generate(False, ps=base_ps, spec=make_spec(spec_text), sc=sc, reg=reg) == []
+
+
+def test_every_message_and_enum_is_mapped(base_ps):
+    assert set(base_ps.messages) == set(sd.MESSAGES)
+    assert set(base_ps.enums) == set(sd.ENUMS)
+
+
+# --- 1. docs ----------------------------------------------------------------------------------
+
+
+def test_field_without_comment_fails(ps):
+    next(f for f in ps.messages["Header"].fields if f.name == "source").comment = ""
+    assert has(sd.check_docs(ps), "Header.source", "no doc comment")
+
+
+def test_message_and_enum_without_comment_fail(ps):
+    ps.messages["Frame"].comment = ""
+    ps.enums["VocabType"].comment = ""
+    errs = sd.check_docs(ps)
+    assert has(errs, "message Frame") and has(errs, "enumeration VocabType")
+
+
+def test_inline_fields_need_no_comment(base_ps):
+    assert not has(sd.check_docs(base_ps), ".ext ") and not has(sd.check_docs(base_ps), ".timing ")
+
+
+# --- 2. prose ---------------------------------------------------------------------------------
+
+
+def test_field_missing_from_spec_fails(ps, spec_text):
+    ps.messages["Header"].fields.append(sd.Field("new_key", 15, "string", "optional", {}, "A new key."))
+    assert has(sd.check_prose(ps, make_spec(spec_text)), "Header.new_key", "not named")
+
+
+def test_type_disagreement_fails(base_ps, spec_text):
+    bad = spec_text.replace("| `source` | non-empty string | No |", "| `source` | integer | No |", 1)
+    assert bad != spec_text
+    assert has(sd.check_prose(base_ps, make_spec(bad)), "Header.source", "spec type")
+
+
+def test_required_disagreement_fails(base_ps, spec_text):
+    bad = spec_text.replace("| `is_final` | boolean | Yes | `false`: a provisional preview |",
+                            "| `is_final` | boolean | No | `false`: a provisional preview |", 1)
+    assert bad != spec_text
+    assert has(sd.check_prose(base_ps, make_spec(bad)), "TrustDecision.is_final", "required")
+
+
+def test_null_disagreement_fails(base_ps, spec_text):
+    bad = spec_text.replace("| `config_id` | string or null | No |", "| `config_id` | string | No |", 1)
+    assert bad != spec_text
+    assert has(sd.check_prose(base_ps, make_spec(bad)), "TrustDecision.config_id", "null")
+
+
+def test_inline_enum_values_disagreement_fails(base_ps, spec_text):
+    bad = spec_text.replace("| `profile` | `text` (default), `intent`, `control` |", "| `profile` | `text` (default), `intent` |", 1)
+    assert bad != spec_text
+    assert has(sd.check_prose(base_ps, make_spec(bad)), "TrustDecision.profile", "values")
+
+
+def test_registry_row_disagreement_fails(base_ps, spec_text):
+    bad = spec_text.replace("| `pointer.mode` | `relative`, `absolute` |", "| `pointer.mode` | `relative`, `absolute`, `polar` |", 1)
+    assert bad != spec_text
+    assert has(sd.check_prose(base_ps, make_spec(bad)), "PointerMode", "registry values")
+
+
+def test_proto_enum_value_missing_from_spec_fails(ps, spec_text):
+    ps.enums["PointerMode"].values.append(sd.EnumValue("POINTER_MODE_POLAR", 3, {"json_value": "polar"}, ""))
+    errs = sd.check_prose(ps, make_spec(spec_text))
+    assert has(errs, "'polar'", "PointerMode")
+
+
+def test_unmapped_message_fails(ps, spec_text):
+    ps.messages["Extra"] = sd.Message("Extra", "core.proto", "An extra message.")
+    assert has(sd.check_prose(ps, make_spec(spec_text)), "Extra", "MESSAGES")
+
+
+def test_backticked_null_value_is_not_a_null_type(base_ps, spec_text):
+    # `null` is an intent role value in table 7.3.2, not "or null"
+    assert not has(sd.check_prose(base_ps, make_spec(spec_text)), "IntentSpec.role")
+
+
+# --- 4. regions -------------------------------------------------------------------------------
+
+
+def _check(ps, spec_text, pages):
+    sc = sd.load_semconv_module()
+    return sd.check_regions(ps, make_spec(spec_text), sc, sc.load() if sc else None, pages)
+
+
+def test_regions_pass_on_copies(base_ps, spec_text, pages):
+    assert _check(base_ps, spec_text, pages) == []
+
+
+def test_stale_region_fails(base_ps, spec_text, pages):
+    p = pages["data-model"]
+    t = p.read_text(encoding="utf-8")
+    p.write_text(t.replace("| `t` | number | Yes | `1` `double` | Frame time", "| `t` | string | Yes | `1` `double` | Frame time", 1),
+                 encoding="utf-8")
+    assert has(_check(base_ps, spec_text, pages), "message:Frame", "stale")
+
+
+def test_missing_region_fails_and_generator_adds_stub(base_ps, spec_text, pages):
+    p = pages["enumerations"]
+    t = p.read_text(encoding="utf-8")
+    start = t.index(sd.begin_marker("enum:PointerMode"))
+    end = t.index(sd.end_marker("enum:PointerMode")) + len(sd.end_marker("enum:PointerMode"))
+    p.write_text(t[:start] + t[end:], encoding="utf-8")
+    assert has(_check(base_ps, spec_text, pages), "no region enum:PointerMode")
+    sc = sd.load_semconv_module()
+    sd.generate(True, ps=base_ps, spec=make_spec(spec_text), sc=sc, reg=sc.load() if sc else None, pages=pages)
+    errs = _check(base_ps, spec_text, pages)
+    assert not has(errs, "no region enum:PointerMode")
+    assert has(errs, "placeholder", "enum:PointerMode")
+
+
+def test_region_without_prose_fails(base_ps, spec_text, pages):
+    p = pages["data-model"]
+    t = p.read_text(encoding="utf-8")
+    prose = "One control update (a tick): one value per axis, with optional uncertainty.\n"
+    assert prose in t
+    p.write_text(t.replace(prose, ""), encoding="utf-8")
+    assert has(_check(base_ps, spec_text, pages), "message:Control", "no prose")
+
+
+def test_duplicate_and_unknown_regions_fail(base_ps, spec_text, pages):
+    p = pages["index"]
+    extra = ["", sd.begin_marker("message:Frame"), sd.end_marker("message:Frame"),
+             sd.begin_marker("message:Nope"), sd.end_marker("message:Nope"), ""]
+    p.write_text(p.read_text(encoding="utf-8") + "\n".join(extra), encoding="utf-8")
+    errs = _check(base_ps, spec_text, pages)
+    assert has(errs, "message:Frame", "again") and has(errs, "unknown region message:Nope")
+
+
+def test_internal_code_on_page_fails(base_ps, spec_text, pages):
+    p = pages["enumerations"]
+    p.write_text(p.read_text(encoding="utf-8") + "\nSee roadmap P1-06 and gap 12.\n", encoding="utf-8")
+    errs = _check(base_ps, spec_text, pages)
+    assert has(errs, "roadmap task code") and has(errs, "gap number")
+
+
+def test_markers_in_code_blocks_are_examples():
+    text = "```markdown\n" + sd.begin_marker("message:Header") + "\nx\n" + sd.end_marker("message:Header") + "\n```\n"
+    regions, errs = sd.parse_regions(text)
+    assert regions == [] and errs == []
+
+
+def test_unbalanced_markers_fail():
+    _, errs = sd.parse_regions(sd.begin_marker("message:Header") + "\n")
+    assert has(errs, "no END marker")
+
+
+def test_fill_keeps_prose():
+    text = "# T\n\nProse.\n\n" + sd.begin_marker("enum:X") + "\nold\n" + sd.end_marker("enum:X") + "\n\nMore prose.\n"
+    out = sd.fill(text, {"enum:X": "new"})
+    assert "Prose." in out and "More prose." in out and "\nnew\n" in out and "old" not in out
+
+
+# --- 3. semconv (PyYAML) ----------------------------------------------------------------------
+
+
+def test_semconv_real_repository(semconv, spec_text):
+    sc, reg = semconv
+    assert sd.check_semconv(sc, reg, make_spec(spec_text)) == []
+
+
+def test_prose_key_not_in_registry_fails(semconv, spec_text, tmp_path):
+    sc, reg = semconv
+    doc = tmp_path / "page.md"
+    doc.write_text("Set `decoder.colour` and `input.not_a_key`.\n", encoding="utf-8")
+    errs = sd.check_semconv(sc, reg, make_spec(spec_text), extra_docs=[doc])
+    assert has(errs, "decoder.colour", "not in the registry")
+    assert has(errs, "not_a_key", "trust_decision.input")
+
+
+def test_ignore_marker_allows_counter_example(semconv, spec_text, tmp_path):
+    sc, reg = semconv
+    doc = tmp_path / "page.md"
+    doc.write_text("Not `device.board_id`.\n<!-- specdocs: not a registry key: device.board_id -->\n", encoding="utf-8")
+    assert sd.check_semconv(sc, reg, make_spec(spec_text), extra_docs=[doc]) == []
+
+
+def test_registry_key_missing_from_spec_fails(semconv, spec_text):
+    sc, reg = semconv
+    reg = copy.deepcopy(reg)
+    reg.attributes.append({**reg.attributes[0], "key": "device.colour"})
+    assert has(sd.check_semconv(sc, reg, make_spec(spec_text), extra_docs=[]), "device.colour")

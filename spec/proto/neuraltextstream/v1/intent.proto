@@ -44,6 +44,7 @@ message IntentSpec {
   RiskClass risk = 2 [(json_required) = true];
   // Default "action". INT-D1, INT-D3.
   optional IntentRole role = 3;
+  // Human-readable label of the intent.
   optional string label = 4;
 
   google.protobuf.Struct ext = 2047 [(json_inline) = true];
@@ -62,6 +63,7 @@ message IntentDeclaration {
 
   // intent.* namespace (12.4).
   optional string vocab_id = 1 [(min_length) = 1];
+  // Version of the intent vocabulary vocab_id.
   optional string vocab_version = 2 [(min_length) = 1];
   // At least one intent.
   repeated IntentSpec intents = 3 [(json_required) = true, (min_items) = 1];
@@ -93,10 +95,13 @@ message Intent {
   string id = 1 [(json_required) = true, (min_length) = 1];
   // INT-E7.
   double t = 2 [(json_required) = true];
+  // Start of the signal time covered, seconds.
   optional double t_start = 3;
+  // End of the signal time covered, seconds.
   optional double t_end = 4;
   // INT-E7.
   bool is_final = 5 [(json_required) = true];
+  // Id of the intent event that this one replaces.
   optional string revision_of = 6 [(json_nullable) = true];
   // INT-E3, INT-E7.
   ScoreSemantics score_semantics = 7 [(json_required) = true];
@@ -131,6 +136,7 @@ message IntentFeedback {
   FeedbackOutcome outcome = 2 [(json_required) = true];
   // Required for outcome "selected". A declared id.
   optional string intent = 3 [(json_nullable) = true];
+  // Time of the feedback, seconds.
   optional double t = 4;
   // A channel (switch, touch, caregiver, eye-tracker), never a person. INT-F2.
   optional string source = 5;
