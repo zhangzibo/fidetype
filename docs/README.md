@@ -23,6 +23,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | [Concepts](concepts.md) | The NTS data model, profiles, bindings, the trust layer, conformance, the Collector |
 | [Glossary](glossary.md) | Every term in plain words, and the status levels |
 | [Maturity levels](maturity-levels.md) | The measurable checks for Beta, Release Candidate and Stable, and which checks each component meets today |
+| [Versioning and deprecation](versioning.md) | What a version number promises, and how a public name is deprecated and removed |
 | [Safe WPM](safe-wpm.md) | The headline metric: words per minute that the system types right by itself, at a certified wrong-commit rate |
 | [Trust guarantee](trust-guarantee.md) | What the trust guard promises, under which assumptions, and how to read the audit log |
 | [Provenance and privacy](provenance-and-privacy.md) | The lineage of each output, licence flags, consent references, deletion on request |

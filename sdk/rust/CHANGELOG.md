@@ -1,6 +1,6 @@
 # Changelog: `fidetype` (Rust crate)
 
-This file lists the changes of the Rust SDK (crate `fidetype`). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/) with the 0.x rules in [docs/RELEASING.md](../../docs/RELEASING.md). Spec changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md).
+This file lists the changes of the Rust SDK (crate `fidetype`). The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/) with the 0.x rules in [docs/RELEASING.md](../../docs/RELEASING.md) and the deprecation rule in [docs/versioning.md](../../docs/versioning.md). Spec changes are in [spec/CHANGELOG.md](../../spec/CHANGELOG.md).
 
 ## [Unreleased]
 

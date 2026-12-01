@@ -45,7 +45,6 @@ import os
 import shutil
 import tempfile
 import urllib.request
-import warnings
 from os import PathLike
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -328,8 +327,10 @@ class PretrainedDecoder:
         ``DeprecationWarning``. Use :meth:`decode_file` for files: it always returns a list.
         """
         if isinstance(x, (str, PathLike)):
-            warnings.warn("decode(path) is deprecated: use decode_file(path) for a data file (it returns a list); "
-                          "decode(array) returns one stream", DeprecationWarning, stacklevel=2)
+            from fidetype.utils.deprecation import warn_deprecated
+            warn_deprecated("decode(path)", since="0.1.0",
+                            replacement="decode_file(path) for a data file (it returns a list); "
+                                        "decode(array) returns one stream")
             return self.decode_file(x, **kwargs)
         return self.decode_array(x, **kwargs)
 

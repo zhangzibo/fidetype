@@ -193,6 +193,26 @@ Result (2026-11-17): **36 / 36** kit entries give the expected verdict. Consumer
 
 Full rule list and design notes: [wiki/concepts/collector.md](../wiki/concepts/collector.md).
 
+## Known limits
+
+These limits are true today. Each item says where the evidence is.
+
+| Area | Limit |
+|---|---|
+| Design status | The design ([FEP-0006](../spec/feps/0006-collector.md)) is a draft. Configuration keys can still change in a 0.x minor release, with the [deprecation rule](versioning.md). There is one implementation, in Python. |
+| Process model | One process. One thread runs all pipelines; the WebSocket server and the health endpoint have their own threads (`fidetype/collector/service.py`). There is no hot reload: to change the configuration, restart the collector. |
+| No fan-out | A receiver, processor or exporter belongs to one pipeline only. `--check` refuses a second use ("is already used by pipeline ..."), because each component keeps state. To send one source to two pipelines, define two receivers. |
+| Configuration format | TOML or JSON only. A YAML file is refused, because YAML needs a new dependency. |
+| Components | No language-model rescoring processor and no rate limiter. The `trust` and `guard` processors make text decisions only. The `validate` processor checks intent and control events and decisions, but no processor makes them. |
+| OS text input | The `os_text` exporter has only the `stub` backend. It types into memory and a log file. No backend types into a real operating system (Windows, Android, macOS, IBus). |
+| Time budget | The `implant-logits` profile misses the 50 ms p95 budget (about 100 to 125 ms): the guard's built-in CTC beam search runs at the segment end ([Results](#results)). Only `implant-speech` and `emg-key` are gated in CI. |
+| CI time gate | In CI, the tail rule passes when 1 of 3 runs passes, and macOS uses a tolerance of 4 (200 ms). A rare slow path that hits fewer than about 1 in 12 steps can pass CI ([Gate modes](#gate-modes)). |
+| LSL without heartbeats | A producer that sends no LSL-C7 heartbeat adds up to `merge_window_s` (default 0.05 s) to each frame. A window shorter than the clock skew between the two LSL streams can release events out of order (counted as `late_releases`). |
+| Bounded rule window | For the intent and control rules, `validate` keeps the newest 512 profile events of a stream and the newest 512 decisions of a session. It cannot check a rule against an older event. |
+| Network exposure | The `websocket` receiver and the standalone `/decisions` server only log a warning when they listen beyond localhost without TLS (the standalone server also without a token). They do not refuse to start. `/healthz` is always open (it shows only the status). |
+| Evidence | The integration tests and the bench use synthetic input. One replay of real data is on record: 120 trials of B2T '25 at real time over WebSocket ([replay record](../experiments/2026-11-17-p3-08-b2t25-collector-replay/results.md)). No run of 24 hours or longer is on record. No real device fed the collector ([device support](device-support.md)). |
+| Example configuration | The trust configuration of `examples/collector/collector.toml` is a toy. It shows the wiring only. Fit your own with `fidetype.calibrate(...)`. |
+
 ## Evidence and history
 
 <details>

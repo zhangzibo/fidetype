@@ -125,6 +125,23 @@ Reference submission: `tools/benchmark/make_b2t25_published.py` builds a full st
 | Conformance | The weakest NTS conformance level over the stream files |
 | Scored from | `stream-submission` (scored end to end), `committed-per-trial` or `committed-aggregate` (our baselines, scored from committed experiment results) |
 
+## Known limits
+
+These limits are true today. Read the leaderboard with them in mind.
+
+| Area | Limit |
+|---|---|
+| Scoring of pull requests | CI checks a submitted pull request, but it does not score it yet: the private truth store is not set up ([truth store](../docs/benchmark-truth-store.md)). A maintainer reruns the score by hand. CI never scores the research-only tracks (`spanishbcbl-meg`, `emg2qwerty`). |
+| Test truth is public | Every dataset is public, and `prepare` / `truth` rebuild the test truth from a download. The benchmark cannot stop a submitter from tuning on the test split. The overlap check compares only the training data that a submission declares. |
+| Overlap check on old cards | No committed score card has an overlap check. They were scored before the check existed, so the board shows no overlap mark for them. |
+| Who submitted | Every committed entry comes from the maintainers. No outside group has submitted an entry yet. |
+| How the entries were scored | Of the 57 cards of tracks v0.1 and v0.2, 1 is scored end to end from NTS streams, 36 from v0.2 unit rows, and 20 from committed experiment results (9 per trial, 11 as aggregates) (column "Scored from"). |
+| Participants | `b2t25-t15`, `b2t24-t12` and `willett-hw` each come from one participant. A result on these tracks does not show how a decoder works for other people. |
+| Simulated user | eWPM and safe WPM use a documented simulated user (`aac-gaze-v1`) and a modelled reading cost. No study with users measured them. The MEG and Toronto tracks use a rate model for the neural time, because their data hold no times ([safe WPM, section 6](../docs/safe-wpm.md#6-assumptions-and-limits)). |
+| One action per unit | A submission gives one action per unit. A streaming guard that commits word by word cannot be scored on the leaderboard yet ([safe WPM](../docs/safe-wpm.md)). |
+| Bound and drift | The certified bound is marginal (wrong commits / all trials), not a bound on precision. On `b2t25-t15`, `cal` is the first half of each day and `test` the second half, so drift within a day can break the bound. |
+| Controls | 23 of the 57 entries show "no" in the column Controls: a control failed or did not run. 16 of them fail the null-commit check, and 4 have no shuffled and no zeros run. The hallucination tracks have their own limits ([hallucination benchmark, section 6](../docs/hallucination-benchmark.md#6-limits)). |
+
 ## Rebuild the board
 
 ```bash

@@ -43,7 +43,7 @@ A Beta component is complete for the scope that its page states. Its public API 
 | `beta.platforms` | CI runs the tests on every platform that the component claims (operating systems, language versions, runtimes) | The CI matrix against the claims in the component's page | |
 | `beta.install` | CI installs the built package in a clean environment and runs the component from it | A CI step that installs the wheel, the npm tarball or the packaged crate outside the checkout | |
 | `beta.api` | The public API is declared in one place (module exports, type declarations, a schema). The changelog marks each breaking change and says how to migrate | The exports list, and "Breaking" entries with a migration note in the changelog | |
-| `beta.deprecation` | A written rule: before a public name is removed or changed, a deprecation warning stays for at least one minor release | The rule in the release policy, and warnings in the code | |
+| `beta.deprecation` | A written rule: before a public name is removed or changed, a deprecation warning stays for at least one minor release | The rule in the release policy ([versioning.md](versioning.md#3-the-deprecation-rule-for-0x)), and warnings in the code | |
 | `beta.docs` | A user guide with a status line and a quick-start example. CI runs the example | The guide, and the test or CI step that runs the example | |
 | `beta.limits` | The main page of the component has a known-limits or open-items section | A section with this name in the guide | |
 | `beta.changelog` | Each release has a changelog entry ([OSPS-BR-04.01](https://baseline.openssf.org/)) | The changelog file of the package | |
@@ -119,21 +119,22 @@ State on 2026-12-01. Only evidence in the repository and its CI configuration co
 
 | Component | Declared level | Met | Unmet | Unknown | n/a | Main blockers for Beta |
 |---|---|---|---|---|---|---|
-| Trust layer | Alpha | 10 | 3 | 0 | 0 | no written deprecation rule; security basics; no outside use |
-| Python SDK | Alpha | 8 | 4 | 0 | 1 | no known-limits section; no deprecation rule; security basics; no outside use |
-| TypeScript SDK | Alpha | 8 | 4 | 1 | 1 | no test in a real browser; no deprecation rule; security basics; no outside use |
-| Rust SDK | Alpha | 9 | 3 | 1 | 1 | no deprecation rule; security basics; no outside use |
-| Collector | Alpha | 7 | 4 | 1 | 0 | no known-limits section; no deprecation rule; security basics; no outside use |
-| Benchmark | Alpha | 7 | 5 | 0 | 1 | private truth store not working yet; no known-limits section; no outside entry |
-| Pretrained decoders | Development | 8 | 5 | 0 | 1 | weights not downloadable; quick start runs in synthetic mode only |
-| Typing page | Alpha | 6 | 5 | 2 | 1 | no automated accessibility scan; no clean-install test; not tested with users |
-| Devices | Alpha | 6 | 5 | 1 | 1 | no real device tested (Outside); extras not tested from the built package |
-| On-device trust core | Development | 7 | 5 | 1 | 0 | no measurement on a real embedded target; time budget not measured in CI |
+| Trust layer | Alpha | 11 | 2 | 0 | 0 | security basics; no outside use |
+| Python SDK | Alpha | 10 | 2 | 0 | 1 | security basics; no outside use |
+| TypeScript SDK | Alpha | 9 | 3 | 1 | 1 | no test in a real browser; security basics; no outside use |
+| Rust SDK | Alpha | 10 | 2 | 1 | 1 | security basics; no outside use |
+| Collector | Alpha | 9 | 2 | 1 | 0 | security basics; no outside use |
+| Benchmark | Alpha | 9 | 3 | 0 | 1 | private truth store not working yet; security basics; no outside entry |
+| Pretrained decoders | Development | 9 | 4 | 0 | 1 | weights not downloadable; quick start runs in synthetic mode only |
+| Typing page | Alpha | 7 | 4 | 2 | 1 | no automated accessibility scan; no clean-install test; not tested with users |
+| Devices | Alpha | 7 | 4 | 1 | 1 | no real device tested (Outside); extras not tested from the built package |
+| On-device trust core | Development | 8 | 4 | 1 | 0 | no measurement on a real embedded target; time budget not measured in CI |
 
 What this shows:
 
 - **No component meets Beta today.** The declared levels (Alpha, and Development for the pretrained decoders and the on-device trust core) agree with the checks.
-- Three blockers are common to all components. There is no written deprecation rule. The branch rule lets administrators bypass the required checks, and it does not block a force-push or a deletion. No person outside the project has a public record of use.
+- Two blockers are common to all components. The branch rule lets administrators bypass the required checks, and it does not block a force-push or a deletion. No person outside the project has a public record of use.
+- The written deprecation rule for 0.x releases is in [versioning.md](versioning.md). It meets `beta.deprecation` for every component.
 - `beta.ci` asks that CI runs the tests and that the combined job is required. It does not ask that the last run is green. On 2026-12-01 the last four CI runs on `main` failed on one job (the macOS conformance job). Fix such a failure before a level changes.
 - The NTS format and conformance suite are not in this table. The spec has its own [release-candidate checklist](../spec/release-1.0-rc-checklist.md).
 
@@ -155,6 +156,7 @@ What this shows:
 ## See also
 
 - [Glossary: status levels](glossary.md#status-levels): the six levels in short.
+- [Versioning and deprecation](versioning.md): the deprecation rule for 0.x releases (`beta.deprecation`) and the later Stable window.
 - [Releasing the SDKs](RELEASING.md): the version rules for each SDK.
 - [Governance](../GOVERNANCE.md#5-stability-levels): stability levels of the spec and the public API.
 - [SECURITY.md](../SECURITY.md): how to report a vulnerability.

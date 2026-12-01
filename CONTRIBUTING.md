@@ -41,7 +41,7 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q
 ## 2. Branches and pull requests
 1. Fork the repository, or create a branch if you have write access. Use a short branch name, for example `fix-npz-reader` or `adapter-openbci`.
 2. Make one change per pull request (PR). Keep PRs small.
-3. Add or update tests for each code change.
+3. Add or update tests for each code change. To rename, remove or change a public name, follow the [deprecation rule](docs/versioning.md#3-the-deprecation-rule-for-0x): keep the old name with a warning for at least one minor release, and add a `Deprecated` changelog entry with a migration note.
 4. Run `uv run pytest -q` locally.
 5. Sign off each commit (see section 9).
 6. Open a PR against `main`. Fill in the PR checklist.
