@@ -115,6 +115,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
     if writer is not None:
         _err(f"saving your text and actions to {writer.path} (this computer only; nothing is sent)")
+        for w in writer.warnings:
+            _err(f"warning: {w}")
     if a.host not in ("127.0.0.1", "localhost", "::1"):
         _err("warning: the page is open to other computers on your network; it has no login")
     if not a.no_browser:

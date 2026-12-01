@@ -55,10 +55,11 @@ The page never uses colour alone: each kind also has a word, a symbol and a bord
 | Action | Applies to | Result |
 |---|---|---|
 | **Accept as it is** | a partial sentence | the sentence ends after the typed words; the part is no longer partial |
+| **Mark as right** | a typed sentence | the text does not change; with a [feedback file](#feedback-file), the sentence gets a "right" label |
 | **1, 2, 3 …** (a choice) | choices | the chosen text is typed |
 | **Correct** / **Finish the sentence** / **Type it myself** | every decision | your text replaces the part |
 | **Delete** / **Dismiss** | every decision | the part types nothing |
-| **Undo** | an accepted, corrected or deleted part | back to the guard's decision |
+| **Undo** | an accepted, marked, corrected or deleted part | back to the guard's decision |
 | **Pause** | replays and the demo | the replay waits (a live signal cannot wait, so live mode has no pause) |
 | **Copy the text**, **Clear the page** | the whole text | copy to the clipboard; remove all parts |
 
@@ -83,8 +84,10 @@ python -m fidetype.typing_ui.feedback summary my.feedback.jsonl
 - **Off by default.** Without `--save-feedback`, the page writes no file.
 - **Local only.** The file is on your computer. The page has no code that sends it, and the server has no address that reads it. There is no telemetry.
 - The page says at the top if it saves: "Saving: your text and your actions go to the file ... on this computer" or "Not saving".
-- A new file gets read and write access for your user only, where the system supports it. Delete the file when you do not need it.
-- Each record is one line, added at the end of the file in one write. If the program stops during a write, the reader skips the incomplete last line.
+- **File access.** On Linux and macOS, a new file gets read and write access for your user only (mode 0600). If you append to an old file that other users can read, the program shows a warning. On Windows, the mode has no effect: the file gets the access rights of its folder. Put the file in a folder that only you can read. The program does not follow a symbolic link at the file path, where the system allows it.
+- **Cloud folders.** If the file is in a folder that a sync tool uploads (OneDrive, Dropbox, iCloud, ...), that tool uploads the file and your text.
+- Delete the file when you do not need it.
+- Each record is one line, added at the end of the file. If the program stops during a write, the reader skips the incomplete last line, and the next run starts a new line. If a record is not saved (for example, the disk is full), the page shows how many records were lost and the last error, until the page stops.
 
 ### What a record holds
 
@@ -105,7 +108,7 @@ Each decision gets one line when it arrives, and one more line for each of your 
 
 | Your action | On | True text | Wrong commit? | Reliability |
 |---|---|---|---|---|
-| Accept | a full or prefix commit | the committed text | no | low: you can miss an error |
+| Mark as right / Accept as it is | a full or prefix commit | the committed text | no | low: you can miss an error |
 | Choose 1, 2, 3 … | choices | the chosen text | (no commit) | medium: the true text can be a near choice |
 | Correct / Finish the sentence | a full or prefix commit | your text | yes if the commit differs from your text | high |
 | Type it myself | choices, or nothing typed | your text | (no commit) | high |
@@ -115,12 +118,12 @@ Each decision gets one line when it arrives, and one more line for each of your 
 | No action | a commit | unknown | unknown | none |
 
 - A **prefix commit** is wrong if its words are not the first words of the true text. "Finish the sentence" with the same first words is a right prefix commit.
-- A **full commit** is wrong if its text differs from the true text. The comparison joins runs of spaces and strips the ends; nothing else.
+- A **full commit** is wrong if its text differs from the true text. The comparison joins runs of spaces and strips the ends; nothing else. So a change of capital letters or punctuation ("i need water" to "I need water.") makes the commit wrong. This is the same comparison as the trust guard's own labels.
 - `source` is `user-feedback`, and `answer` is `accept`, `correction` or `delete`. These are the names of the [label sources](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources) tools (`fidetype.trust.label_sources`). A correction is near prompted truth: you typed the true text. An accept is weaker, because users miss errors. To bound how many errors users miss, check a part of the data against prompted truth (the audit-corrected bound of `label_sources`).
 
 ### Export to a calibration set
 
-`python -m fidetype.typing_ui.feedback export` writes one JSON line per decision with a true text:
+`python -m fidetype.typing_ui.feedback export` writes one JSON line per decision with a true text. By default it uses labels of `medium` or `high` reliability only:
 
 | Key | Meaning |
 |---|---|
@@ -129,8 +132,16 @@ Each decision gets one line when it arrives, and one more line for each of your 
 | `label_source`, `answer`, `channel`, `reliability` | From the label |
 | `committed`, `feedback_wrong`, `truth_wrong` | 0/1/`null` labels in the input form of `python -m fidetype.trust.label_sources compare` (`truth_wrong` is `null`: no prompted truth) |
 | `ref` | `session`, `seq`, `utterance`, `t`, `config_id`, `input` of the decision |
+| `export` | The export options that made the row |
 
-Options: `--min-reliability high|medium|low` drops weaker labels. `--include-unknown` keeps decisions without a true text. `--silent-as-accept` reads a commit that you left alone as accepted (low reliability).
+Options:
+
+- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. Use `low` only if you know this.
+- `--include-unknown` keeps decisions without a true text.
+- `--audit` keeps every decision with every label. A commit that got no action stays in, with an unknown label. Use it to audit the data, and for the wrong-commit bound.
+- `--silent-as-accept` reads a full sentence that you left alone as accepted (low reliability, so it needs `--min-reliability low`). A partial sentence that you left alone stays unknown: you did not say that the sentence ends there.
+
+**Warning: selection bias.** You act mostly on wrong decisions. A right sentence often gets no action, unless you use **Mark as right**. The default export drops decisions without a label. So the exported rows are not a random sample of the decisions, and their error rate is not the guard's error rate. The export and the summary print this warning. For a fair sample, mark right sentences as right, or check a random part of the data against prompted truth.
 
 From Python:
 
@@ -139,12 +150,15 @@ from fidetype.trust import calibrate
 from fidetype.trust.label_sources import wrong_commit_bound
 from fidetype.typing_ui.feedback import export_calibration, calibrate_args, feedback_labels
 
-rows = export_calibration("my.feedback.jsonl", min_reliability="medium")
+rows = export_calibration("my.feedback.jsonl")                  # medium and high labels (the default)
 inputs, texts = calibrate_args(rows, lookup=my_decoder_output)   # see the note below
-guard = calibrate(inputs, texts, input_kind="nbest")
-committed, wrong = feedback_labels(export_calibration("my.feedback.jsonl", include_unknown=True))
+# null_inputs: your decoder's n-best output on null input (time-shuffled or no-signal recordings, about 100)
+guard = calibrate(inputs, texts, input_kind="nbest", null_inputs=my_null_outputs)
+committed, wrong = feedback_labels("my.feedback.jsonl")         # every decision, from the file itself
 print(wrong_commit_bound(wrong, source="user-feedback"))
 ```
+
+You supply `my_decoder_output` (see the note below) and `my_null_outputs`. `calibrate()` needs at least 20 labelled utterances. Give `feedback_labels` the file, not default export rows. A default export leaves out deletes and commits without a label, so its bound is too optimistic. `feedback_labels` refuses such rows.
 
 **Note: the decoder output.** A decision event does not carry the decoder's scores. So `decoder_output` is a list of texts without scores. `calibrate()` can read it, but a guard calibrated on it is not useful: every text gets the same score. For a real recalibration, give `lookup`: a function that takes a row and returns the decoder's own output (a score matrix or a scored n-best list) for that decision. Find it with `row["ref"]`: `session` and `utterance` (or `seq`) name the utterance, and `input` gives its frames (`frame_range`) or its input event hash (`sha256`). With `--stream`, the output is in the NTS input stream; with `--live`, keep the decoder output with `fidetype live`. The page does not save the decoder output itself.
 

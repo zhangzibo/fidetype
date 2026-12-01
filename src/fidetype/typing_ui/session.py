@@ -21,8 +21,8 @@ Decisions with ``is_final = false`` never make an entry (NTS TD-1). Their
 texts go to :attr:`TypingSession.candidates`: the decoder's uncommitted
 guesses, shown apart from the text and never typed.
 
-User actions: ``accept`` (a prefix: the sentence ends here; an offer: pick
-choice ``choice``), ``correct`` (replace the entry text with the user's
+User actions: ``accept`` (a full commit: the user marks it right; a prefix:
+the sentence ends here; an offer: pick choice ``choice``), ``correct`` (replace the entry text with the user's
 text), ``delete`` (remove the entry's text) and ``restore`` (undo a
 delete or a correction).
 
@@ -105,7 +105,7 @@ class Entry:
         if self.state == "corrected":
             return "Corrected by you"
         if self.kind == "full":
-            return "Typed"
+            return "Typed (you marked it right)" if self.state == "accepted" else "Typed"
         if self.kind == "prefix":
             if self.state == "accepted":
                 return "Typed (first words only, accepted by you)"
@@ -154,9 +154,11 @@ class TypingSession:
         self.actions: list[dict[str, Any]] = []
         self.skipped = 0
         self._next_id = 0
-        #: The opt-in feedback writer (None: nothing is written) and its last write error.
+        #: The opt-in feedback writer (None: nothing is written), its last write error, and the number of
+        #: records that were not saved. Both stay after a later successful write, so the page keeps showing them.
         self.feedback = feedback
         self.feedback_error: str | None = None
+        self.feedback_lost = 0
 
     # --- source side ------------------------------------------------------------------------
 
@@ -298,20 +300,23 @@ class TypingSession:
             return e
 
     def _write_feedback(self, fn: Any, *args: Any) -> None:
-        """Call the feedback writer; a write error is shown on the page and does not stop the session."""
+        """Call the feedback writer. An error never stops the session (or the source thread): it is counted and shown
+        on the page, and a later successful write does not clear it."""
         try:
             fn(*args)
-            self.feedback_error = None
-        except (OSError, ValueError) as err:
+        except Exception as err:  # noqa: BLE001 - a feedback bug must not stop typing
+            self.feedback_lost += 1
             self.feedback_error = f"{type(err).__name__}: {err}"
 
     def feedback_status(self) -> dict[str, Any]:
-        """For the page: is the feedback file on, its file name (no folder), records written, last error."""
+        """For the page: is the feedback file on, its file name (no folder), records written, records lost, last
+        error, and warnings about the file (for example: other users can read it)."""
         fb = self.feedback
         if fb is None:
             return {"saving": False}
         return {"saving": True, "file": Path(str(fb.path)).name, "written": int(getattr(fb, "written", 0)),
-                "error": self.feedback_error}
+                "lost": self.feedback_lost, "error": self.feedback_error,
+                "warnings": [str(w) for w in (getattr(fb, "warnings", None) or [])]}
 
     def set_paused(self, paused: bool) -> None:
         with self._lock:

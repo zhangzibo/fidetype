@@ -9,7 +9,10 @@ file as labelled data. Without the option, nothing is written.
 **Privacy.** A feedback file holds the user's text (what the guard showed and
 what the user typed). Capture is off by default. The file is written only on
 this computer, with one append per record. This module has no network code,
-and the page server has no route that reads the file. Nothing is sent.
+and the page server has no route that reads the file. Nothing is sent by
+Fidetype; a file in a cloud-synced folder (OneDrive, Dropbox, ...) is uploaded
+by that sync tool. Mode 0600 applies only on POSIX systems; on Windows the
+file gets the access rights of its folder.
 
 Records (schema :data:`RECORD_SCHEMA`)
 --------------------------------------
@@ -47,6 +50,17 @@ offer is the true text among the choices that the guard picked (``medium``).
 An accept says only that the user did not see an error (``low``: users miss
 errors). A delete marks a commit as wrong but gives no true text.
 
+For an accepted commit, the true text equals the guard's own committed text
+by construction. A recalibration on accepted commits therefore makes the
+guard more permissive. So :func:`export_calibration` drops ``low`` labels by
+default (``min_reliability="medium"``).
+
+**Selection bias.** The user acts mostly on wrong decisions. Right full
+commits often get no action, and an export without ``include_unknown`` drops
+them. So the exported rows are not a random sample of the decisions
+(:data:`SELECTION_WARNING`). For an audit, export every decision
+(``audit=True``): commits without a label stay in, with ``wrong`` None.
+
 A prefix commit is wrong if its words are not the first words of the true
 text. A full commit is wrong if its text differs from the true text (runs of
 spaces joined, ends stripped; as :func:`fidetype.trust.label_sources.labels_from_truth`).
@@ -60,7 +74,8 @@ decoder output that the page saw (an n-best list of texts), the true text
 or None, and the label source. :func:`calibrate_args` gives the
 ``inputs`` and ``texts`` of :func:`fidetype.trust.calibrate`;
 :func:`feedback_labels` gives the ``committed`` and ``wrong`` lists of
-:mod:`fidetype.trust.label_sources`. Rows also carry the keys
+:mod:`fidetype.trust.label_sources` (from the feedback file itself, so that
+no decision is left out). Rows also carry the keys
 ``committed``, ``truth_wrong`` and ``feedback_wrong``, so the JSON Lines
 output is a valid input of ``python -m fidetype.trust.label_sources compare``.
 
@@ -82,7 +97,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 __all__ = [
     "RECORD_SCHEMA", "CALIBRATION_SCHEMA", "ACTIONS", "LABEL_MAP", "RELIABILITY", "NTS_OUTCOME",
     "FeedbackWriter", "label_for", "read_records", "current_records", "export_calibration",
-    "calibrate_args", "feedback_labels", "main",
+    "calibrate_args", "feedback_labels", "summary", "SELECTION_WARNING", "main",
 ]
 
 RECORD_SCHEMA = "fidetype.typing-feedback/0.1"
@@ -90,6 +105,12 @@ CALIBRATION_SCHEMA = "fidetype.typing-calibration/0.1"
 
 #: User actions in a record.
 ACTIONS = ("none", "accepted", "corrected", "deleted", "undone", "chose_offer", "typed_myself")
+#: The warning of every export: the rows are not a random sample of the decisions.
+SELECTION_WARNING = (
+    "selection bias: users act mostly on wrong decisions, and a right full commit often gets no action. "
+    "Rows without a label are dropped unless you keep them (include_unknown / --audit), so the exported rows "
+    "are not a random sample of the decisions. Do not read their error rate as the guard's error rate.")
+
 #: Reliability levels, most reliable first.
 RELIABILITY = ("high", "medium", "low", "none")
 
@@ -178,9 +199,13 @@ def label_for(kind: str, action: str, *, committed: str | None = None, choices: 
 class FeedbackWriter:
     """Append feedback records to a local JSON Lines file (opt-in; module docstring).
 
-    Each record is one ``os.write`` of one full line to a file opened with ``O_APPEND``, then ``fsync``: a crash
-    leaves at most one incomplete last line, which :func:`read_records` skips. A new file gets mode 0600 where
-    the system supports it. The writer is thread safe.
+    Each record is one full line, appended to a file opened with ``O_APPEND`` (short writes are continued), then
+    ``fsync``: a crash leaves at most one incomplete last line, which :func:`read_records` skips. If the file
+    does not end in a newline (an earlier crash, or an earlier failed write), the next record starts with one, so
+    an incomplete line never joins a new record. A new file gets mode 0600 on POSIX systems; on Windows the mode
+    has no effect and the file gets the access rights of its folder. A symbolic link at ``path`` is refused where
+    the system supports ``O_NOFOLLOW``. On POSIX, appending to a file that others can read adds a message to
+    :attr:`warnings`. Values that JSON cannot hold are written as text. The writer is thread safe.
     """
 
     def __init__(self, path: str | os.PathLike[str], *, fsync: bool = True) -> None:
@@ -191,8 +216,16 @@ class FeedbackWriter:
         self._lock = threading.Lock()
         self._rev: dict[int, int] = {}
         self._dec: dict[int, dict[str, Any]] = {}
-        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+        #: Messages for the user about the file (for example: others can read it).
+        self.warnings: list[str] = []
+        flags = (os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+                 | getattr(os, "O_NOFOLLOW", 0))
         self._fd = os.open(self.path, flags, 0o600)
+        st = os.fstat(self._fd)
+        self._ends_nl = st.st_size == 0 or _last_byte_is_newline(self.path)
+        w = _readable_by_others_warning(self.path, st.st_mode, st.st_size, posix=os.name == "posix")
+        if w:
+            self.warnings.append(w)
 
     def close(self) -> None:
         with self._lock:
@@ -201,11 +234,20 @@ class FeedbackWriter:
                 self._fd = None
 
     def _append(self, rec: Mapping[str, Any]) -> None:
-        line = (json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        line = (json.dumps(rec, ensure_ascii=False, separators=(",", ":"), default=_json_default)
+                + "\n").encode("utf-8")
         with self._lock:
             if self._fd is None:
                 raise ValueError("the feedback file is closed")
-            os.write(self._fd, line)
+            data = line if self._ends_nl else b"\n" + line
+            self._ends_nl = False  # until the full line is written
+            view = memoryview(data)
+            while view:
+                n = os.write(self._fd, view)
+                if n <= 0:
+                    raise OSError("the feedback file took no bytes")
+                view = view[n:]
+            self._ends_nl = True
             if self.fsync:
                 os.fsync(self._fd)
             self.written += 1
@@ -246,35 +288,76 @@ class FeedbackWriter:
                                   final_text=entry.text))
 
 
+def _json_default(x: Any) -> Any:
+    """Values that JSON cannot hold: sets and tuples as lists, everything else as text."""
+    if isinstance(x, (set, frozenset, tuple)):
+        return list(x)
+    return str(x)
+
+
+def _last_byte_is_newline(path: Path) -> bool:
+    try:
+        with open(path, "rb") as f:
+            f.seek(-1, os.SEEK_END)
+            return f.read(1) == b"\n"
+    except OSError:
+        return False  # unknown: start the next record with a newline (a blank line is skipped by the reader)
+
+
+def _readable_by_others_warning(path: Path, mode: int, size: int, *, posix: bool) -> str | None:
+    """A warning if an existing POSIX file can be read by other users (group or world). None on Windows."""
+    if not posix or size == 0 or not mode & 0o044:
+        return None
+    return (f"the feedback file {path.name} can be read by other users (mode {mode & 0o777:o}); "
+            f"it holds your text. To fix: chmod 600 {path.name}")
+
+
 # ---------------------------------------------------------------------------
 # reading and export
 # ---------------------------------------------------------------------------
 
 
 def read_records(path: str | os.PathLike[str]) -> Iterator[dict[str, Any]]:
-    """The records of a feedback file, in file order. Skips blank lines, a broken line and other schemas."""
-    with open(path, encoding="utf-8") as f:
+    """The records of a feedback file, in file order.
+
+    Skips blank lines, a broken line (an incomplete line after a crash), other schemas, and records whose
+    ``entry`` or ``rev`` is not a whole number (``rev`` >= 0).
+    """
+    with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             if not line.strip():
                 continue
             try:
                 d = json.loads(line)
             except ValueError:
-                continue  # an incomplete last line after a crash
-            if isinstance(d, dict) and d.get("schema") == RECORD_SCHEMA:
+                continue
+            if isinstance(d, dict) and d.get("schema") == RECORD_SCHEMA and _valid_ids(d):
                 yield d
 
 
+def _is_int(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _valid_ids(r: Mapping[str, Any]) -> bool:
+    return _is_int(r.get("entry")) and _is_int(r.get("rev")) and r["rev"] >= 0
+
+
 def current_records(records: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The current record of each decision (highest ``rev``), in the order the decisions arrived."""
+    """The current record of each decision (highest ``rev``), in the order the decisions arrived.
+
+    On a tie of ``rev``, the later record wins. Records with a bad ``entry`` or ``rev`` are skipped.
+    """
     best: dict[tuple[str, int], dict[str, Any]] = {}
     order: list[tuple[str, int]] = []
     for r in records:
-        k = (str(r.get("page_session")), int(r.get("entry", -1)))
+        if not isinstance(r, Mapping) or not _valid_ids(r):
+            continue
+        k = (str(r.get("page_session")), r["entry"])
         if k not in best:
             order.append(k)
             best[k] = dict(r)
-        elif int(r.get("rev", 0)) >= int(best[k].get("rev", 0)):
+        elif r["rev"] >= best[k]["rev"]:
             best[k] = dict(r)
     return [best[k] for k in order]
 
@@ -288,24 +371,36 @@ def _nbest(shown: Mapping[str, Any]) -> list[str]:
 
 
 def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *,
-                       min_reliability: str = "low", include_unknown: bool = False,
-                       silent_as_accept: bool = False) -> list[dict[str, Any]]:
+                       min_reliability: str = "medium", include_unknown: bool = False,
+                       silent_as_accept: bool = False, audit: bool = False) -> list[dict[str, Any]]:
     """Rows of a labelled calibration set from a feedback file or its records (module docstring).
 
-    ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). ``include_unknown``: keep
-    decisions without a true text (``text`` None). ``silent_as_accept``: read a commit that the user left alone as
-    accepted (``channel`` ``silent``, reliability ``low``); label_sources calls this a silent label.
+    ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). The default ``medium``
+    drops accepts: their true text is the guard's own text, so a recalibration on them makes the guard more
+    permissive. Give ``"low"`` to keep them. ``include_unknown``: keep decisions without a true text (``text``
+    None). ``silent_as_accept``: read a full commit that the user left alone as accepted (``channel``
+    ``silent``, reliability ``low``, so it needs ``min_reliability="low"``); label_sources calls this a silent
+    label. A prefix commit without an action is not a sentence that the user accepted, so it stays unknown.
+    ``audit``: every decision, with every label (``include_unknown`` and ``min_reliability="low"``); a commit
+    without an action stays in with ``wrong`` None. The rows are not a random sample (:data:`SELECTION_WARNING`).
+    Each row records these options in ``export``.
     """
+    if audit:
+        min_reliability, include_unknown = "low", True
     if min_reliability not in RELIABILITY[:3]:
         raise ValueError("min_reliability must be high, medium or low")
+    if silent_as_accept and min_reliability != "low":
+        raise ValueError("silent_as_accept gives low labels: use it with min_reliability='low'")
     cut = RELIABILITY.index(min_reliability)
+    opts = {"min_reliability": min_reliability, "include_unknown": bool(include_unknown),
+            "silent_as_accept": bool(silent_as_accept), "audit": bool(audit)}
     recs = read_records(source) if isinstance(source, (str, os.PathLike)) else source
     rows: list[dict[str, Any]] = []
     for r in current_records(recs):
         dec, shown, lab = r.get("decision") or {}, r.get("shown") or {}, dict(r.get("label") or {})
         kind = dec.get("kind")
         committed = kind in ("full", "prefix")
-        if silent_as_accept and r.get("action") == "none" and committed and shown.get("committed") is not None:
+        if silent_as_accept and r.get("action") == "none" and kind == "full" and shown.get("committed") is not None:
             lab = label_for(kind, "accepted", committed=shown.get("committed"))
             lab.update(channel="silent", answer="silent")
         rel = lab.get("reliability", "none")
@@ -323,6 +418,7 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
             "label_source": lab.get("source"), "answer": lab.get("answer"), "channel": lab.get("channel"),
             "reliability": lab.get("reliability"), "action": r.get("action"),
             "ref": {k: dec.get(k) for k in ("session", "seq", "utterance", "t", "config_id", "input")},
+            "export": dict(opts),
         })
     return rows
 
@@ -349,8 +445,32 @@ def calibrate_args(rows: Iterable[Mapping[str, Any]],
     return inputs, texts
 
 
-def feedback_labels(rows: Iterable[Mapping[str, Any]]) -> tuple[list[bool], list[int | None]]:
-    """``(committed, wrong)`` for :func:`fidetype.trust.label_sources.wrong_commit_bound` and its friends."""
+def feedback_labels(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]]
+                    ) -> tuple[list[bool], list[int | None]]:
+    """``(committed, wrong)`` for :func:`fidetype.trust.label_sources.wrong_commit_bound` and its friends.
+
+    ``source`` is a feedback file, its records, or export rows. From a file or records, every decision is used
+    (``export_calibration(..., audit=True)``): deletes give ``wrong`` 1, accepts 0, and commits without a label
+    None (``wrong_commit_bound`` counts None as wrong). Export rows are accepted only if they were made with
+    ``include_unknown`` (or ``audit``): a default export drops deletes and commits without a label, and its bound
+    is too optimistic. Such rows raise :class:`ValueError`. Rows made with ``min_reliability`` above ``low``
+    give accepts ``wrong`` None, which makes the bound more conservative, not less.
+    """
+    if isinstance(source, (str, os.PathLike)):
+        rows: list[Mapping[str, Any]] = export_calibration(source, audit=True)
+    else:
+        items = list(source)
+        if items and all(isinstance(r, Mapping) and r.get("schema") == RECORD_SCHEMA for r in items):
+            rows = export_calibration(items, audit=True)
+        else:
+            for r in items:
+                ex = r.get("export") if isinstance(r, Mapping) else None
+                if not (isinstance(r, Mapping) and r.get("schema") == CALIBRATION_SCHEMA and isinstance(ex, Mapping)
+                        and ex.get("include_unknown") is True):
+                    raise ValueError("feedback_labels needs the feedback file, its records, or export rows made with "
+                                     "include_unknown=True (or audit=True); other rows leave out deletes and "
+                                     "commits without a label, so the bound would be too optimistic")
+            rows = items
     c: list[bool] = []
     w: list[int | None] = []
     for r in rows:
@@ -359,8 +479,13 @@ def feedback_labels(rows: Iterable[Mapping[str, Any]]) -> tuple[list[bool], list
     return c, w
 
 
-def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Counts of an export: rows, true texts, wrong commits, by channel and reliability."""
+def summary(rows: Sequence[Mapping[str, Any]], all_rows: Sequence[Mapping[str, Any]] | None = None
+            ) -> dict[str, Any]:
+    """Counts of an export: rows, true texts, wrong commits, by channel and reliability, and the selection warning.
+
+    ``all_rows`` (an ``audit=True`` export of the same file) adds the number of decisions and of commits that got no
+    action (they are not in ``rows`` unless kept).
+    """
     by_ch: dict[str, int] = {}
     by_rel: dict[str, int] = {}
     for r in rows:
@@ -369,7 +494,11 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return {"rows": len(rows), "with_text": sum(r.get("text") is not None for r in rows),
             "commits": sum(bool(r.get("committed")) for r in rows),
             "wrong_commits": sum(r.get("feedback_wrong") == 1 for r in rows),
-            "by_channel": by_ch, "by_reliability": by_rel}
+            "by_channel": by_ch, "by_reliability": by_rel,
+            **({"decisions": len(all_rows),
+                "commits_without_action": sum(bool(r.get("committed")) and r.get("action") == "none"
+                                              for r in all_rows)} if all_rows is not None else {}),
+            "warning": SELECTION_WARNING}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -380,26 +509,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = sub.add_parser("export", help="write the calibration rows as JSON Lines")
     p.add_argument("feedback", help="the feedback file")
     p.add_argument("--out", help="output JSON Lines file (default: print)")
-    p.add_argument("--min-reliability", default="low", choices=RELIABILITY[:3])
+    p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3],
+                   help="drop weaker labels (default medium: accepts are dropped; low keeps them)")
     p.add_argument("--include-unknown", action="store_true", help="keep decisions without a true text")
     p.add_argument("--silent-as-accept", action="store_true",
-                   help="read a commit that the user left alone as accepted (low reliability)")
+                   help="read a full commit that the user left alone as accepted (low reliability: needs "
+                        "--min-reliability low)")
+    p.add_argument("--audit", action="store_true",
+                   help="every decision with every label; commits without an action stay in as unknown")
     p = sub.add_parser("summary", help="print counts of the export")
     p.add_argument("feedback")
+    p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3])
     p.add_argument("--include-unknown", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "export":
-        rows = export_calibration(a.feedback, min_reliability=a.min_reliability,
-                                  include_unknown=a.include_unknown, silent_as_accept=a.silent_as_accept)
+        rows = export_calibration(a.feedback, min_reliability=a.min_reliability, include_unknown=a.include_unknown,
+                                  silent_as_accept=a.silent_as_accept, audit=a.audit)
         text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
         if a.out:
             Path(a.out).write_text(text, encoding="utf-8")
             sys.stderr.write(f"{len(rows)} rows -> {a.out}\n")
         else:
             sys.stdout.write(text)
+        sys.stderr.write(f"warning: {SELECTION_WARNING}\n")
     else:
-        rows = export_calibration(a.feedback, include_unknown=a.include_unknown)
-        sys.stdout.write(json.dumps(summary(rows), indent=1) + "\n")
+        rows = export_calibration(a.feedback, min_reliability=a.min_reliability, include_unknown=a.include_unknown)
+        sys.stdout.write(json.dumps(summary(rows, export_calibration(a.feedback, audit=True)), indent=1) + "\n")
     return 0
 
 
