@@ -418,9 +418,17 @@ def test_websocket_gap_gives_no_final_on_cut_utterance(tmp_path):
     lost = seg_idx[0] + 3
     col = Collector(parse(_ws_config(tmp_path), base_dir=tmp_path)).start()
     port = col.receiver("in").port
-    th = threading.Thread(target=col.run, kwargs={"max_streams": 1, "duration_s": 30}, daemon=True)
+    # Keep the collector up until the producer has closed. With max_streams=1 the collector stopped as soon as
+    # the stream ended, while the producer still waited for the ack of the lost frame; the producer then
+    # tried to resume against a stopped server and raised WSRefused (a timing race, seen on macOS CI).
+    th = threading.Thread(target=col.run, kwargs={"duration_s": 60}, daemon=True)
     th.start()
     W.replay_to_ws(evs, f"ws://127.0.0.1:{port}/nts", stream_id="dev-2", speed=0, lose=[lost])
+    deadline = time.monotonic() + 30
+    while col.ended_streams() < 1 and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert col.ended_streams() == 1
+    col.request_stop()
     th.join(30)
     finals = [g for g in _decisions(tmp_path) if g["is_final"]]
     ref = [d.to_event() for d in _reference(evs) if d.final]

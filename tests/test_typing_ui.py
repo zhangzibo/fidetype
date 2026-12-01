@@ -385,6 +385,12 @@ def test_host_header_is_checked_on_every_bind_address(bind):
     """DNS rebinding: before the fix, a server not bound to 127.0.0.1 / localhost / ::1 accepted any Host."""
     import socket
 
+    if bind == "127.0.0.2":
+        try:
+            with socket.socket() as t:
+                t.bind((bind, 0))
+        except OSError:
+            pytest.skip("this system has no 127.0.0.2 (macOS has only 127.0.0.1 on lo0 by default)")
     sess = TypingSession()
     sess.add_decision(_ev(shown=["secret words"]))
     srv = TypingServer(sess, port=0, host=bind, allowed_hosts=["my-box.lan"]).start()
@@ -494,6 +500,8 @@ def test_page_javascript_in_a_headless_browser():
     finally:
         srv.stop()
     out = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {"ok": False, "error": r.stderr}
+    if out.get("startup"):
+        pytest.skip(f"the browser did not start here: {out.get('error')}")  # an environment limit, not the page
     assert out["ok"], out.get("error")
     st = out["steps"]
     loaded = st["loaded"]

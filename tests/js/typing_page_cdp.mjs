@@ -18,8 +18,16 @@ if (!browser || !url) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dir = mkdtempSync(join(tmpdir(), "fidetype-page-"));
-const proc = spawn(browser, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run",
-  "--no-default-browser-check", "--disable-extensions", "--disable-sync", "about:blank"], { stdio: "ignore" });
+const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run",
+  "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-dev-shm-usage"];
+// Linux CI runners (Ubuntu 24.04) block the unprivileged user namespaces of the Chromium sandbox.
+if (process.platform === "linux") args.push("--no-sandbox");
+args.push("about:blank");
+const proc = spawn(browser, args, { stdio: ["ignore", "ignore", "pipe"] });
+let browserLog = "";
+proc.stderr.on("data", (d) => { browserLog = (browserLog + d.toString()).slice(-2000); });
+let exited = null;
+proc.on("exit", (code) => { exited = code; });
 
 async function devtoolsPort() {
   const f = join(dir, "DevToolsActivePort");
@@ -28,9 +36,12 @@ async function devtoolsPort() {
       const port = readFileSync(f, "utf8").split("\n")[0].trim();
       if (port) return port;
     }
+    if (exited !== null) break;
     await sleep(100);
   }
-  throw new Error("the browser did not open a DevTools port");
+  const e = new Error("the browser did not open a DevTools port (exit " + exited + "): " + browserLog.slice(-600));
+  e.startup = true;
+  throw e;
 }
 
 function connect(wsUrl) {
@@ -140,6 +151,7 @@ try {
 } catch (e) {
   out.ok = false;
   out.error = String(e && e.message ? e.message : e);
+  out.startup = !!(e && e.startup);
 } finally {
   try { if (page) page.close(); } catch (e) { /* closing anyway */ }
   try { if (browserWs) await Promise.race([browserWs.send("Browser.close"), sleep(2000)]); } catch (e) { /* closed */ }
