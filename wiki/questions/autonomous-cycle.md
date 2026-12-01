@@ -87,6 +87,7 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 - **Shared files** (docs index, glossary, README tables): stage only your own lines. Commit `c2750e0` carried another agent's docs-index line (gap 336 = P2-50).
 - Only the records agent edits HANDOFF, the tracker, the log, the roadmap and the open-gap list.
 - CPU-only agents set `HIP_VISIBLE_DEVICES=-1` and `CUDA_VISIBLE_DEVICES=-1`.
+- Agents never run `uv run` or `uv sync`. Both can rewrite the shared `.venv` (on 2026-12-01 an agent ran `uv run` and broke the editable install for a short time; it restored it). Run Python with `.venv\Scripts\python.exe -I`.
 
 ## Lean cycle (since 2026-12-01)
 **Decision (user, 2026-12-01):** the cycle uses fewer tokens, because of the usage limit.

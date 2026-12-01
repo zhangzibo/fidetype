@@ -1939,3 +1939,13 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Cycle page: lean-cycle rules (at most 2 parallel agents, short briefs, CI runs full suites, no reviewer for docs-only work, batched records, long heartbeats) and the roadmap-artifact refresh rule.
 - E2: run 17 of 24 (SH-U2-s0), day S21 at 14:16; 0 commits; ETA about 2026-12-02 16:00.
 - Dashboard 412 / 693. No published number changed; no gap dropped.
+
+## [2026-12-01] setup | Records: typing-page feedback, live presets and aac-bridge, Control.id, WCAG scan in CI, faster CI; new gaps 397-416 (R-62)
+- Commits recorded (`f939e8b..efed129` plus `970c34d`, which landed just before R-61): `970c34d`, `72a462d`, `fd43ab8`, `26cc184`, `275a619`, `efed129`.
+- Done: P4-29 (`fidetype live --preset`), P14-106 (AAC bridge in the maturity levels, Development), P14-107 (`fidetype aac-bridge`), P1-18 (`Control.id` defined in RC4 7.4.3, editorial; no RC5), P14-80 (axe-core 4.14.1 WCAG 2.2 AA scan, CI job `typing-wcag` success in tests run 46762623960), P2-31 (CI critical path about 22 -> 12.6 min).
+- In progress: P14-71 (opt-in local feedback file with labels; no learner uses it yet). P14-73 scope now includes manual switch tests.
+- New gaps 397-416 (20 items): P14-109 ... P14-117, P1-22 ... P1-24, P4-38, P4-39, P15-83, P2-57 ... P2-61. Each has an open-gap row, a roadmap item and a tracker item.
+- Decision queue: D-05 updated (no open blocker; ready for the yes); new D-16 (cancel superseded runs on main; no), D-17 (docs-only path filter; yes, low).
+- Cycle page: agents never run `uv run` / `uv sync`; use `.venv\Scripts\python.exe -I`.
+- E2: run 17 of 24 (SH-U2-s0), day S31 at 15:10; 0 commits; ETA about 2026-12-02 15:00.
+- Dashboard: see HANDOFF. No published number changed; no gap dropped.

@@ -211,7 +211,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-18 Define the meaning of Control.id
 - **Gap:** 318 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`275a619`; recorded R-62):** editorial clarification in RC4 7.4.3 (section 1.6 entry): `id` is an optional string label that the producer sets; not unique; not a revision handle; no relation to `control_enable`; a control decision names its input by `tick` and SHA-256. Proto comment, generated JSON Schema description and reference page agree; new test in `tests/test_control_trust.py`. No rule or vector change, so no RC5. CI tests run 46761562029 green. The conformance case is a Python test only; golden vector = gap 408 (P1-23). Follow-ups: gaps 408, 409; PyYAML stays gap 330.
 - **Priority:** medium.
 - **Serves:** SDK and device builders.
 - **Depends on:** CPU; a spec amendment.
@@ -244,6 +244,33 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** A decision before P1-07 (1.0 Stable); not needed for an RC tag ([RC checklist](../../spec/release-1.0-rc-checklist.md)).
 - **Source:** P1-06 (in `a375ed0`): the proto files are still "informative draft / RC3".
 - **Done when:** the decision is recorded (FEP or spec note); `spec/proto/README.md` shows the new status; conformance agrees.
+
+#### P1-22 NTS proposal for a text-feedback event
+- **Gap:** 398 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** SDK and app builders; the F1 loop.
+- **Depends on:** CPU; a FEP.
+- **Source:** `fd43ab8` (P14-71): NTS has no event for text feedback (a user correction with its text). INT-F2 forbids free text in `intent_feedback`, so the typing-page labels cannot travel in an NTS stream.
+- **Done when:** a FEP proposes a text-feedback event (or records why the labels stay outside NTS), with the privacy rules for free text; it is accepted or rejected.
+
+#### P1-23 Golden conformance vector for Control.id
+- **Gap:** 408 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P1-18.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** SDK builders.
+- **Depends on:** P1-18 (done); CPU; the three SDKs.
+- **Source:** `275a619` (P1-18): the definition of `Control.id` is covered by a Python test only. No golden conformance vector exists, so Python, TypeScript and Rust parity on it is not shown.
+- **Done when:** accept vectors (a repeated `id`, an absent `id`) and a reject vector (a non-string `id`) are in the vector set; the three-SDK parity run passes.
+
+#### P1-24 FEP-0005 field table: description of id
+- **Gap:** 409 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P1-18.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** implementers.
+- **Depends on:** P1-18 (done); CPU.
+- **Source:** `275a619` (P1-18): the `id` row of the field table in `spec/feps/0005-control-events.md` (line 82) still has an empty description.
+- **Done when:** the row points to RC4 7.4.3, or a note says that accepted FEPs stay unchanged as the record.
 
 ## P2. Reference SDKs
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
@@ -469,7 +496,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-31 Speed up the tests workflow
 - **Gap:** 293 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-57.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`26cc184`; recorded R-62):** critical path about 22 min -> about 12.6 min (agent report): the macOS full suite runs as 3 parallel shards in one job; Windows has 4 shards per Python; shard weights refreshed from run 46753710495 (150 files); cargo cache; a concurrency group cancels superseded pull-request runs (each main commit keeps its run). Coverage unchanged. Follow-ups: gaps 412-416; decisions D-16, D-17.
 - **Priority:** low.
 - **Serves:** contributors.
 - **Depends on:** the CI config; CPU.
@@ -700,6 +727,51 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** CPU; CI.
 - **Source:** `c9656e8`: `installer.yml` pins actions by commit SHA; the other workflows still use action tags (for example `@v4`).
 - **Done when:** every workflow under `.github/workflows/` pins third-party actions by full commit SHA with the tag as a comment; CI green.
+
+#### P2-57 CI: shorten the Ubuntu jobs, the next critical path
+- **Gap:** 412 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (CI speed).
+- **Depends on:** P2-31 (done); CI.
+- **Source:** `26cc184` (P2-31): after the macOS split, the Ubuntu jobs (about 11 min) are the next critical path. Two processes per job is an option.
+- **Done when:** a measured change cuts the Ubuntu job time with no test lost, or a recorded reason keeps it.
+
+#### P2-58 CI: macOS shard weights from a macOS run
+- **Gap:** 413 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (CI speed).
+- **Depends on:** P2-31 (done); CI.
+- **Source:** `26cc184` (P2-31): the macOS 3-shard split uses the Windows test weights.
+- **Done when:** `tests/shard_weights.json` has macOS weights (or a per-OS key) from a macOS run, and the shards are within a stated balance.
+
+#### P2-59 CI: weights for the 6 test files without them
+- **Gap:** 414 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (CI speed).
+- **Depends on:** P2-31 (done); CI.
+- **Source:** `26cc184` (P2-31): 6 test files have no weight in `tests/shard_weights.json`, so the split guesses their time.
+- **Done when:** every test file has a weight, and a check warns in CI when a file has none.
+
+#### P2-60 CI: macOS runner shortage cancels jobs at random
+- **Gap:** 415 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the project (green main).
+- **Depends on:** CI; GitHub runner supply (outside our control).
+- **Source:** `26cc184` (P2-31): tests run 46761104331 failed only because `conformance (macos-latest)` was cancelled (runner shortage). The next run (46761562029) was green.
+- **Done when:** a recorded policy: an automatic re-run of a cancelled macOS job (or a fallback), and the records rule says how such a red run counts.
+
+#### P2-61 CI: split test_trust_user_check.py
+- **Gap:** 416 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (CI speed).
+- **Depends on:** P2-31 (done); CPU.
+- **Source:** `26cc184` (P2-31): `tests/test_trust_user_check.py` takes about 290 s and sets the lower limit of a shard.
+- **Done when:** the file is split (or its slow cases are marked and moved) so no single file takes more than a stated share of a shard; no test lost.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -983,7 +1055,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-29 fidetype live: preset flag for built-in signal processing
 - **Gap:** 337 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`72a462d`; recorded R-62):** `fidetype live --preset NAME|auto`, `--preset-opt KEY=VALUE`, `--unit`, `--device-profile` wrap the source in `fidetype.signal.ProcessedSource` (off by default); the chain is printed, written to `--summary` and named in the NTS header meta; `tests/test_live_preset.py`; docs `signal-processing.md`, `live-decode.md`. CI tests run 46760248510 green. Follow-ups: gaps 404, 407.
 - **Priority:** medium.
 - **Serves:** small teams, device makers.
 - **Depends on:** P4-28; check the E2 freeze list (live path) first.
@@ -1061,6 +1133,24 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P4-28; P4-36; CPU.
 - **Source:** `d105312` fix report: MEG recordings mix magnetometers (T) and gradiometers (T/m); today the user must give the unit per channel.
 - **Done when:** per-channel units are read from the stream or file metadata and converted per channel; test on public MEG data.
+
+#### P4-38 Signal presets: models trained without a preset decode worse with one
+- **Gap:** 404 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P4-29.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, device makers.
+- **Depends on:** P4-29 (done); CPU.
+- **Source:** `72a462d` (P4-29): a model trained without a preset decodes worse when `fidetype live --preset` adds the step. The docs say "train on the same preset", but nothing checks it.
+- **Done when:** the model card or the pretrained metadata names its preset, and `fidetype live` warns (or refuses) when the preset differs; test.
+
+#### P4-39 Check the band-edge lowering to 0.45 fs from the live CLI
+- **Gap:** 407 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P4-29.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** device makers.
+- **Depends on:** P4-29 (done); CPU.
+- **Source:** `72a462d` (P4-29): a preset band edge above the Nyquist limit is lowered to 0.45 x fs. Nobody checked this path from `fidetype live --preset`.
+- **Done when:** a test runs `fidetype live --preset` on a low-rate source and shows the lowered edge in the printed chain and the NTS header meta.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -2925,7 +3015,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-71 Typing page: send accepts and corrections back to the guard as feedback
 - **Gap:** 310 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P15-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-62):** `970c34d` + `fd43ab8`: opt-in local feedback file (`fidetype ui --save-feedback FILE`, JSON Lines, no network code). Labels: correction = high, choose offer = medium, accept = low (left out of the export by default), delete = wrong. Silent-as-accept for full commits only; `feedback_labels` reads all decisions; "Mark as right" button; audit mode; selection-bias warning; `O_NOFOLLOW`; torn-line safety; lost-record counter; docs example tested. Not done: no replay test shows the update loop using the labels (gap 399 = P15-83). Follow-ups: gaps 397-403.
 - **Priority:** high.
 - **Serves:** end users; the F1 self-learning loop.
 - **Depends on:** P14-35; the feedback API (`PersonalTrust.feedback`, the guarded update loop); P5-25; E2 ends if trust modules change.
@@ -2943,7 +3033,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-73 Typing page: tests with users, AAC users and a real screen reader
 - **Gap:** 312 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P14-36.
-- **Status:** `externally_blocked`. Tracked, never late.
+- **Status:** `externally_blocked`. Tracked, never late. **Update 2026-12-01 (R-62):** scope includes the manual switch-access tests (`efed129` docs: the axe scan does not replace manual screen-reader and switch tests).
 - **Priority:** high.
 - **Serves:** end users, AAC users.
 - **Depends on:** Volunteers and consent (P14-36, P17-04). `externally_blocked`; never late. A self-check with a free screen reader can come earlier.
@@ -3006,7 +3096,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-80 Automated WCAG 2.2 AA scan of the typing page in CI
 - **Gap:** 361 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68, P14-35.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`efed129`; recorded R-62):** `tests/js/typing_page_axe.mjs` runs axe-core 4.14.1 (MPL-2.0, pinned, SHA-256 checked) in headless Chromium with tags wcag2a, wcag2aa, wcag21aa, wcag22aa on 11 page states; no rule is off; any violation fails. CI job `typing-wcag` is in all-green; tests run 46762623960, job `typing-wcag` success (22:58:20-22:58:51 UTC). One real violation fixed (deleted card opacity .75 gave contrast 2.95:1). Maturity `beta.ui.wcag-auto` met. Follow-ups: gaps 410, 411; manual screen-reader and switch tests stay in P14-73.
 - **Priority:** medium.
 - **Serves:** end users, AAC users.
 - **Depends on:** P14-35; P2-43 (browser in CI); CPU.
@@ -3240,7 +3330,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-106 AAC bridge in the maturity levels
 - **Gap:** 394 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`72a462d`; recorded R-62):** the AAC bridge is a component in `docs/maturity-levels.json` at Development (7 Beta checks met, 3 unmet, 1 n/a); the maturity test passes (CI tests run 46760248510 green). Follow-ups: gaps 405, 406.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-68; CPU.
@@ -3249,7 +3339,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-107 AAC bridge as a fidetype subcommand
 - **Gap:** 395 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`72a462d`; recorded R-62):** `fidetype aac-bridge` is a thin wrapper around `python -m fidetype.aac_bridge`; `fidetype aac-bridge --help` works (checked locally in R-62); `docs/aac-bridge.md` uses it.
 - **Priority:** low.
 - **Serves:** AAC app makers.
 - **Depends on:** P14-09; CPU.
@@ -3264,6 +3354,87 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-101; the Asterics Grid maintainers (external).
 - **Source:** `04f3a0f`: an upstream example or docs entry in Asterics Grid (AGPL) needs its maintainers.
 - **Done when:** the Asterics Grid maintainers accept an example or docs link, or decline it (recorded).
+
+#### P14-109 Typing-page feedback records carry the decoder scores, or a join on ref is built
+- **Gap:** 397 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** the F1 self-learning loop; recalibration.
+- **Depends on:** P14-71; CPU.
+- **Source:** `970c34d` / `fd43ab8` (P14-71): the decision events in the feedback file carry no decoder scores, so a recalibration needs a join with the decision stream on `ref`. This join is not built.
+- **Done when:** the exporter gives each labelled row the decoder scores (written in the record, or joined on `ref` from the decision stream); a test covers a missing or duplicate `ref`.
+
+#### P14-110 Audit workflow that bounds missed errors on accepted commits
+- **Gap:** 400 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users; the F1 loop.
+- **Depends on:** P14-71; CPU.
+- **Source:** `fd43ab8` (P14-71): accepts are low reliability and excluded from export by default, because an accepted commit's truth is the guard's own text. There is no audit workflow (a sample of accepts checked by the user) to bound the errors that accepts miss.
+- **Done when:** a documented audit workflow samples accepted commits for a check, and the exporter reports a bound on missed errors from the audit; test.
+
+#### P14-111 Typing-page feedback file: encryption and a retention setting
+- **Gap:** 401 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users (privacy).
+- **Depends on:** P14-71; CPU.
+- **Source:** `fd43ab8` (P14-71): the feedback file holds the user's text in clear and has no retention setting.
+- **Done when:** the file can be encrypted at rest (or the docs give a tested OS-level method), and a retention setting deletes old records; tests.
+
+#### P14-112 Typing-page labels: case and punctuation changes count as wrong
+- **Gap:** 402 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users; the F1 loop.
+- **Depends on:** P14-71; CPU.
+- **Source:** `fd43ab8` (P14-71): a correction that changes only case or punctuation gives the label `wrong` (documented, tested).
+- **Done when:** a recorded decision: keep it, or add a separate label (for example `minor`) with an option in the exporter; tests and docs agree.
+
+#### P14-113 Typing-page feedback writer: symlink and file-mode checks on Windows
+- **Gap:** 403 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users on Windows (privacy).
+- **Depends on:** P14-71; CPU; a Windows runner.
+- **Source:** `fd43ab8` (P14-71): `O_NOFOLLOW` and the readable-by-others warning work on POSIX only. On Windows the writer does not check for a link or for file access by other users.
+- **Done when:** the writer refuses a link (or reparse point) on Windows and warns about wide file access, or the docs state the limit; a Windows CI test.
+
+#### P14-114 AAC bridge: the packaging job starts it from the built package
+- **Gap:** 405 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** AAC app makers.
+- **Depends on:** P14-09; CI; CPU.
+- **Source:** `72a462d` (P14-106): maturity check `beta.install` is unmet for the AAC bridge, because the packaging job does not start it from the built package.
+- **Done when:** the packaging job starts `fidetype aac-bridge` from the installed wheel and checks one COMMIT against the fake AAC app; `beta.install` is met.
+
+#### P14-115 AAC bridge: status row in the README
+- **Gap:** 406 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-09.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-106 (done); CPU.
+- **Source:** `72a462d` (P14-106): the AAC bridge is in the maturity levels (Development), but the README status table has no row for it.
+- **Done when:** the README status table has an AAC bridge row that agrees with `docs/maturity-levels.json`; the maturity test checks it.
+
+#### P14-116 Typing page: the keyboard test must not skip in CI
+- **Gap:** 410 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-80.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users, AAC users.
+- **Depends on:** P14-80 (done); CI; CPU.
+- **Source:** `efed129` (P14-80): maturity check `beta.ui.keyboard` is still unknown, because the keyboard test can skip when no browser is found.
+- **Done when:** CI sets the require flag for the keyboard test (as `FIDETYPE_REQUIRE_WCAG_SCAN=1` does for the scan), the test runs in a named job, and the maturity JSON cites it.
+
+#### P14-117 Typing-page WCAG checks beyond the axe scan
+- **Gap:** 411 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-80.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users, AAC users.
+- **Depends on:** P14-80 (done); CPU.
+- **Source:** `efed129` (P14-80): the axe-core scan does not cover focus-visible styles, the browser `confirm()` dialog, or long sessions (many cards).
+- **Done when:** tests (or documented manual checks) cover focus-visible styles, a replacement or a check of the `confirm()` dialog, and a long session; findings fixed or logged.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
@@ -3995,6 +4166,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P15-49 (runs); CPU, read-only on the E2 output.
 - **Source:** `0294071` report: the post-E2 RUNBOOK (`C:\Users\zhang\fidetype-post-e2\RUNBOOK.md`, 18 steps) names an E2 analysis command that nobody has run yet.
 - **Done when:** the analysis command runs on a copy of the partial E2 output (or a fixture) without error, and the RUNBOOK names the verified command.
+
+#### P15-83 Feed the typing-page labels into a learner (F1)
+- **Gap:** 399 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71, P15-02.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** the F1 self-learning loop (north star).
+- **Depends on:** P14-71 (in progress); P14-109; the F1 update loop (P15-02); E2 ends if trust modules change.
+- **Source:** `fd43ab8` (P14-71): the feedback file and the exporter exist, but nothing feeds the labels into a learner or the guarded update loop.
+- **Done when:** a replay test shows that the personal trust / update loop takes the exported labels and that the update gate decides on them; the docs say so.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
