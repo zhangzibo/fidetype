@@ -1,0 +1,65 @@
+# The Windows installer (beta, unsigned): build it, install it silently on the runner, run a smoke test,
+# uninstall it, and upload the installer as a workflow artifact. This job never makes a GitHub release or a tag:
+# publishing an installer needs the maintainer's approval (docs/install-windows.md, docs/RELEASING.md).
+name: installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "spec/conformance/**"
+      - "benchmark/results/**"
+      - "pyproject.toml"
+      - "LICENSE"
+      - "tools/installer/**"
+      - ".github/workflows/installer.yml"
+  pull_request:
+    paths:
+      - "tools/installer/**"
+      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: installer (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The host Python only builds the Fidetype wheel and downloads the pinned numpy wheel. The installer
+      # bundles its own Python (the python.org embeddable package, pinned in build_windows.ps1).
+      - uses: astral-sh/setup-uv@v10.3.3  # no floating major tag exists after v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Host venv with pip
+        shell: pwsh
+        run: uv venv --seed "$env:RUNNER_TEMP\hostvenv"
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          ./tools/installer/build_windows.ps1 -OutDir "$env:RUNNER_TEMP\installer" -HostPython "$env:RUNNER_TEMP\hostvenv\Scripts\python.exe"
+          Get-ChildItem "$env:RUNNER_TEMP\installer\dist" | Format-Table Name, Length
+
+      - name: Install silently, smoke test, uninstall
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\dist" -Filter '*-setup.exe' | Select-Object -First 1
+          ./tools/installer/test_windows_install.ps1 -Installer $setup.FullName -InstallDir "$env:RUNNER_TEMP\inst\Fidetype"
+
+      - name: Upload the installer (workflow artifact, not a release)
+        uses: actions/upload-artifact@v7
+        with:
+          name: fidetype-windows-installer-unsigned
+          path: |
+            ${{ runner.temp }}/installer/dist/*-setup.exe
+            ${{ runner.temp }}/installer/dist/*-setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,5 @@
+# Third-party packages in the Windows installer (Python 3.14, win_amd64). Pinned with hashes, so that every
+# build bundles the same files. build_windows.ps1 installs them with pip --require-hashes --only-binary.
+# Keep this list short: only what `fidetype ui` (demo), `fidetype live --source synthetic` and `fidetype demo` need.
+# numpy is BSD-3-Clause (its wheel also carries the licences of the libraries it bundles).
+numpy==2.5.5 --hash=sha256:20145b11776d2f7570cd61351b156a51d3a341822282095baa819d87272bc710

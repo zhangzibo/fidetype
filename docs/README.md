@@ -31,6 +31,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 
 | Task | Page |
 |---|---|
+| Install on Windows without Python (beta installer, not signed yet) | [Install on Windows](install-windows.md) |
 | Add the trust layer to your own decoder | [Trust quickstart](trust-quickstart.md) |
 | Load a pretrained decoder for a public dataset | [Pretrained decoders](pretrained-decoders.md) |
 | See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |

@@ -15,6 +15,8 @@ This page uses the Python SDK, because the trust layer and the [Collector](gloss
 
 ## 1. Install
 
+**Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. The steps on this page that use a clone of the repository need the Python install below.
+
 You need Python 3.12 or later. From 0.1.0: `pip install fidetype`. This page uses the example files of the repository, so install it from a clone:
 
 ```sh
