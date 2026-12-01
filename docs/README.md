@@ -37,7 +37,6 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Decode a live signal (LSL, BrainFlow / OpenBCI, a file or a synthetic source) | [Live decode](live-decode.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
-| Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |

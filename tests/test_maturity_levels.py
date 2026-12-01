@@ -1,0 +1,141 @@
+"""The maturity checklist (docs/maturity-levels.json), its page and the README status table agree.
+
+Standard library only. No data, no network.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+JSON_PATH = ROOT / "docs" / "maturity-levels.json"
+PAGE_PATH = ROOT / "docs" / "maturity-levels.md"
+README_PATH = ROOT / "README.md"
+
+if not JSON_PATH.exists():  # pragma: no cover - only in a stripped sdist
+    pytest.skip("docs not in this checkout", allow_module_level=True)
+
+DATA = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+PAGE = PAGE_PATH.read_text(encoding="utf-8")
+LEVELS = DATA["levels"]
+COMPONENTS = DATA["components"]
+CRITERIA = {c["id"]: c for c in DATA["criteria"]}
+
+
+def _applies(crit: dict, comp_id: str) -> bool:
+    return crit["applies_to"] == "all" or comp_id in crit["applies_to"]
+
+
+def _table_rows(text: str, heading: str) -> list[list[str]]:
+    """Body rows of the first Markdown table after `heading`."""
+    start = text.index(heading)
+    rows, seen = [], False
+    for line in text[start:].splitlines()[1:]:
+        if line.startswith("|"):
+            seen = True
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not set("".join(cells)) <= set("-: "):
+                rows.append(cells)
+        elif seen:
+            break
+    return rows[1:]  # drop the header row
+
+
+def _readme_levels() -> dict[str, str]:
+    rows = _table_rows(README_PATH.read_text(encoding="utf-8"), "## Status")
+    return {r[0].strip("*").strip(): r[1] for r in rows}
+
+
+def test_ids_levels_and_states_are_valid():
+    ids = [c["id"] for c in DATA["criteria"]]
+    assert len(ids) == len(set(ids)), "duplicate criterion id"
+    comp_ids = {c["id"] for c in COMPONENTS}
+    for c in DATA["criteria"]:
+        assert c["level"] in ("Beta", "Release Candidate", "Stable")
+        assert c["id"].startswith({"Beta": "beta.", "Release Candidate": "rc.", "Stable": "stable."}[c["level"]])
+        assert isinstance(c["outside"], bool)
+        if c["applies_to"] != "all":
+            assert set(c["applies_to"]) <= comp_ids, c["id"]
+    for comp in COMPONENTS:
+        assert comp["level"] in LEVELS, comp["id"]
+        for cid, (state, evidence) in comp["beta"].items():
+            assert state in DATA["states"], (comp["id"], cid)
+            assert evidence.strip(), (comp["id"], cid)
+
+
+def test_each_component_has_exactly_its_beta_checks():
+    for comp in COMPONENTS:
+        want = {cid for cid, c in CRITERIA.items() if c["level"] == "Beta" and _applies(c, comp["id"])}
+        assert set(comp["beta"]) == want, comp["id"]
+
+
+def test_every_criterion_id_is_on_the_page_and_the_page_has_no_extra_ids():
+    for cid in CRITERIA:
+        assert f"`{cid}`" in PAGE, f"{cid} is missing in {PAGE_PATH.name}"
+    on_page = set(re.findall(r"`((?:beta|rc|stable)\.[a-z0-9.-]+)`", PAGE))
+    assert on_page <= set(CRITERIA), f"ids on the page but not in the JSON: {sorted(on_page - set(CRITERIA))}"
+
+
+def test_outside_marks_agree_with_the_page():
+    checked = set()
+    for line in PAGE.splitlines():
+        m = re.match(r"\|\s*(?:[^|]*\|\s*)?`((?:beta|rc|stable)\.[a-z0-9.-]+)`", line)
+        if m and line.count("|") >= 4:
+            cid = m.group(1)
+            last = line.rstrip().rstrip("|").rsplit("|", 1)[1].strip()
+            assert (last == "Outside") == CRITERIA[cid]["outside"], cid
+            checked.add(cid)
+    assert checked == set(CRITERIA), f"no definition row for {sorted(set(CRITERIA) - checked)}"
+
+
+def test_readme_status_table_agrees():
+    readme = _readme_levels()
+    assessed = {c["readme_row"]: c for c in COMPONENTS if c["readme_row"]}
+    for row, level in readme.items():
+        if row in DATA["not_assessed"]:
+            continue
+        assert row in assessed, f"README row {row!r} has no component in {JSON_PATH.name}"
+        assert assessed[row]["level"] == level, f"{row}: README says {level}, JSON says {assessed[row]['level']}"
+    for row in assessed:
+        assert row in readme, f"{row!r} is not in the README status table"
+
+
+def test_component_pages_state_the_same_level():
+    for comp in COMPONENTS:
+        text = (ROOT / comp["doc"]).read_text(encoding="utf-8")
+        if comp["readme_row"] is None:
+            m = re.search(r"^\*\*Status:\*\*\s*([A-Za-z ]+?)[\s(.,:]", text, re.M)
+            assert m, f"{comp['doc']} has no status line"
+            assert m.group(1).strip() == comp["level"], comp["id"]
+
+
+def test_declared_level_is_backed_by_the_checks():
+    """Beta or higher needs every applicable Beta check met (or n/a); higher levels need their own assessment."""
+    for comp in COMPONENTS:
+        rank = LEVELS.index(comp["level"])
+        if comp["level"] == "Deprecated" or rank < LEVELS.index("Beta"):
+            continue
+        open_checks = [cid for cid, (state, _) in comp["beta"].items() if state not in ("met", "n/a")]
+        assert not open_checks, f"{comp['id']} is {comp['level']} but has open Beta checks {open_checks}"
+        if rank >= LEVELS.index("Release Candidate"):
+            assert "rc" in comp, f"{comp['id']} is {comp['level']} but has no Release Candidate assessment"
+        if rank >= LEVELS.index("Stable"):
+            assert "stable" in comp, f"{comp['id']} is {comp['level']} but has no Stable assessment"
+
+
+def test_assessment_table_on_the_page_matches_the_json():
+    rows = _table_rows(PAGE, "## 6. Assessment")
+    by_name = {r[0]: r for r in rows}
+    assert set(by_name) == {c["name"] for c in COMPONENTS}
+    for comp in COMPONENTS:
+        r = by_name[comp["name"]]
+        counts = Counter(state for state, _ in comp["beta"].values())
+        assert r[1] == comp["level"], comp["id"]
+        got = tuple(int(x) for x in r[2:6])
+        want = (counts["met"], counts["unmet"], counts["unknown"], counts["n/a"])
+        assert got == want, f"{comp['name']}: page {got}, JSON {want}"

@@ -1,0 +1,259 @@
+{
+  "schema": "fidetype.maturity/1",
+  "page": "docs/maturity-levels.md",
+  "assessed_on": "2026-12-01",
+  "levels": ["Development", "Alpha", "Beta", "Release Candidate", "Stable", "Deprecated"],
+  "states": ["met", "unmet", "unknown", "n/a"],
+  "not_assessed": {
+    "NTS format and conformance suite": "spec/release-1.0-rc-checklist.md"
+  },
+  "criteria": [
+    {"id": "beta.ci", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.platforms", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.install", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.api", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.deprecation", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.docs", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.limits", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.changelog", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.security", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.perf", "level": "Beta", "applies_to": "all", "outside": false},
+    {"id": "beta.outside-use", "level": "Beta", "applies_to": "all", "outside": true},
+    {"id": "beta.trust.bound-tests", "level": "Beta", "applies_to": ["trust-layer"], "outside": false},
+    {"id": "beta.trust.datasets", "level": "Beta", "applies_to": ["trust-layer"], "outside": false},
+    {"id": "beta.sdk.conformance", "level": "Beta", "applies_to": ["python-sdk", "typescript-sdk", "rust-sdk"], "outside": false},
+    {"id": "beta.sdk.registry", "level": "Beta", "applies_to": ["python-sdk", "typescript-sdk", "rust-sdk"], "outside": false},
+    {"id": "beta.ts.browser", "level": "Beta", "applies_to": ["typescript-sdk"], "outside": false},
+    {"id": "beta.rust.no-std", "level": "Beta", "applies_to": ["rust-sdk"], "outside": false},
+    {"id": "beta.collector.ops", "level": "Beta", "applies_to": ["collector"], "outside": false},
+    {"id": "beta.bench.frozen", "level": "Beta", "applies_to": ["benchmark"], "outside": false},
+    {"id": "beta.bench.truth-store", "level": "Beta", "applies_to": ["benchmark"], "outside": false},
+    {"id": "beta.pretrained.weights", "level": "Beta", "applies_to": ["pretrained-decoders"], "outside": false},
+    {"id": "beta.pretrained.cards", "level": "Beta", "applies_to": ["pretrained-decoders"], "outside": false},
+    {"id": "beta.pretrained.licence", "level": "Beta", "applies_to": ["pretrained-decoders"], "outside": false},
+    {"id": "beta.ui.keyboard", "level": "Beta", "applies_to": ["typing-page"], "outside": false},
+    {"id": "beta.ui.wcag-auto", "level": "Beta", "applies_to": ["typing-page"], "outside": false},
+    {"id": "beta.ui.local-security", "level": "Beta", "applies_to": ["typing-page"], "outside": false},
+    {"id": "beta.devices.real-device", "level": "Beta", "applies_to": ["devices"], "outside": true},
+    {"id": "beta.devices.matrix", "level": "Beta", "applies_to": ["devices"], "outside": false},
+    {"id": "beta.core.parity", "level": "Beta", "applies_to": ["on-device-trust-core"], "outside": false},
+    {"id": "beta.core.embedded-time", "level": "Beta", "applies_to": ["on-device-trust-core"], "outside": false},
+
+    {"id": "rc.scope", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.freeze", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.reference-docs", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.migration", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.security-review", "level": "Release Candidate", "applies_to": "all", "outside": true},
+    {"id": "rc.scorecard", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.signed", "level": "Release Candidate", "applies_to": "all", "outside": false},
+    {"id": "rc.perf-gate", "level": "Release Candidate", "applies_to": ["trust-layer", "collector", "on-device-trust-core"], "outside": false},
+    {"id": "rc.soak", "level": "Release Candidate", "applies_to": ["collector", "typing-page", "devices"], "outside": false},
+    {"id": "rc.wider-use", "level": "Release Candidate", "applies_to": "all", "outside": true},
+    {"id": "rc.ui.wcag-manual", "level": "Release Candidate", "applies_to": ["typing-page"], "outside": true},
+    {"id": "rc.sdk.spec", "level": "Release Candidate", "applies_to": ["python-sdk", "typescript-sdk", "rust-sdk"], "outside": false},
+
+    {"id": "stable.semver", "level": "Stable", "applies_to": "all", "outside": false},
+    {"id": "stable.deprecation-window", "level": "Stable", "applies_to": "all", "outside": false},
+    {"id": "stable.support-window", "level": "Stable", "applies_to": "all", "outside": false},
+    {"id": "stable.osps", "level": "Stable", "applies_to": "all", "outside": false},
+    {"id": "stable.maintainers", "level": "Stable", "applies_to": "all", "outside": true},
+    {"id": "stable.response", "level": "Stable", "applies_to": "all", "outside": false},
+    {"id": "stable.independent-review", "level": "Stable", "applies_to": "all", "outside": true},
+    {"id": "stable.real-users", "level": "Stable", "applies_to": "all", "outside": true},
+    {"id": "stable.sdk.spec-final", "level": "Stable", "applies_to": ["python-sdk", "typescript-sdk", "rust-sdk"], "outside": false},
+    {"id": "stable.trust.online", "level": "Stable", "applies_to": ["trust-layer"], "outside": true},
+    {"id": "stable.ui.usability", "level": "Stable", "applies_to": ["typing-page"], "outside": true},
+    {"id": "stable.pretrained.reproduce", "level": "Stable", "applies_to": ["pretrained-decoders"], "outside": true}
+  ],
+  "project_wide": {
+    "beta.deprecation": "No written rule. docs/RELEASING.md section 1.1 allows a breaking change in any 0.x minor release, with no deprecation warning first. GOVERNANCE.md section 5 gives a 12-month window for Stable parts only.",
+    "beta.security": "Met: SECURITY.md (private vulnerability reporting); tests.yml has permissions contents: read; the hygiene job scans for secrets and data files. Unmet: the branch rule for main requires the CI checks, but the repository admin role can always bypass it, and no rule blocks a force-push or a deletion (GitHub API, 2026-12-01). Also, SECURITY.md lists 0.0.x as the latest release, but the latest release is 0.1.0.",
+    "beta.outside-use": "No public record of use by a person or group outside the maintainers. All benchmark score cards name the maintainers as submitter. docs/typing-ui.md says the page is not tested with users yet.",
+    "ci_note": "The tests workflow runs on every push and pull request; the branch rule requires the combined job all-green and the two tutorials jobs. On 2026-12-01 the last four runs on main failed in the job conformance (macos-latest): tests/test_collector.py::test_websocket_gap_gives_no_final_on_cut_utterance and tests/test_trust_core_export.py::test_committed_vectors_match_the_python_reference."
+  },
+  "components": [
+    {
+      "id": "trust-layer", "name": "Trust layer", "level": "Alpha", "readme_row": "Trust layer", "doc": "docs/trust-guarantee.md",
+      "beta": {
+        "beta.ci": ["met", "tests/test_trust_*.py run in the pytest job of .github/workflows/tests.yml"],
+        "beta.platforms": ["met", "pytest on Linux (Python 3.12, 3.13, 3.14), Windows (3.12, 3.13) and macOS (3.13)"],
+        "beta.install": ["met", "the tutorials job installs the package in a clean venv and runs the trust tutorial"],
+        "beta.api": ["met", "fidetype.trust exports; CHANGELOG.md marks 'Breaking (0.x)' entries with the migration"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["met", "docs/trust-quickstart.md; tests/test_trust_dropin.py::test_quickstart_example_runs"],
+        "beta.limits": ["met", "docs/trust-guarantee.md section 4 'What is NOT guaranteed'"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["met", "the 50 ms p95 budget in docs/collector.md covers the guard stage; CI gates two profiles. The implant-logits profile misses it (stated)"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.trust.bound-tests": ["met", "tests/test_trust_conformal.py, tests/test_trust_halluc_bound.py and others test the bounds on simulated data"],
+        "beta.trust.datasets": ["met", "docs/trust-guarantee.md section 8 'Validated on'"]
+      }
+    },
+    {
+      "id": "python-sdk", "name": "Python SDK", "level": "Alpha", "readme_row": "Python SDK", "doc": "docs/sdks.md",
+      "beta": {
+        "beta.ci": ["met", "pytest job; conformance in the packaging job"],
+        "beta.platforms": ["met", "Linux 3.12 to 3.14, Windows 3.12 and 3.13, macOS 3.13"],
+        "beta.install": ["met", "packaging job: wheel in a clean venv, fidetype conformance, nts-conform kit"],
+        "beta.api": ["met", "fidetype.__all__; py.typed; CHANGELOG.md breaking entries"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["met", "docs/getting-started.md; the tutorials job runs the three tutorials in a clean venv"],
+        "beta.limits": ["unmet", "no known-limits section in docs/getting-started.md or docs/sdks.md"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no real-time part of its own"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.sdk.conformance": ["met", "nts-conform kit --require-level trust-ready; typescript-parity and rust-parity jobs"],
+        "beta.sdk.registry": ["met", "0.1.0 on PyPI (docs/RELEASING.md section 3.1)"]
+      }
+    },
+    {
+      "id": "typescript-sdk", "name": "TypeScript SDK", "level": "Alpha", "readme_row": "TypeScript SDK", "doc": "sdk/typescript/README.md",
+      "beta": {
+        "beta.ci": ["met", "typescript job (npm run ci: build, tests, conformance, kit)"],
+        "beta.platforms": ["met", "Node 18 and 24 on Linux; Node 24 on Windows and macOS (conformance-os job). Browsers: see beta.ts.browser"],
+        "beta.install": ["met", "packaging job: npm pack, install in a clean project"],
+        "beta.api": ["met", "typed exports in dist/*.d.ts; sdk/typescript/CHANGELOG.md"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["unknown", "README quick start exists; no CI step found that runs it"],
+        "beta.limits": ["met", "README section 'Open items'"],
+        "beta.changelog": ["met", "sdk/typescript/CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no real-time part of its own"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.sdk.conformance": ["met", "conformance and kit in npm run ci; parity and fuzz-parity jobs"],
+        "beta.sdk.registry": ["met", "@fidetype/sdk 0.1.0 on npm"],
+        "beta.ts.browser": ["unmet", "only a static check (scripts/check-browser-safe.mjs); no test runs in a browser engine"]
+      }
+    },
+    {
+      "id": "rust-sdk", "name": "Rust SDK", "level": "Alpha", "readme_row": "Rust SDK", "doc": "sdk/rust/README.md",
+      "beta": {
+        "beta.ci": ["met", "rust job: cargo test, conformance, kit"],
+        "beta.platforms": ["met", "stable on Linux, Windows and macOS; MSRV 1.81 (rust-msrv job); thumbv7em build"],
+        "beta.install": ["met", "packaging job: cargo package --list and cargo publish --dry-run build the packaged crate"],
+        "beta.api": ["met", "public items; sdk/rust/CHANGELOG.md marks breaking changes"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["unknown", "README quick start exists; no CI step found that compiles it"],
+        "beta.limits": ["met", "README section 'Open items'"],
+        "beta.changelog": ["met", "sdk/rust/CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no real-time part of its own (the trust core is a separate component)"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.sdk.conformance": ["met", "rust job conformance and kit; rust-parity job"],
+        "beta.sdk.registry": ["met", "fidetype 0.1.0 on crates.io"],
+        "beta.rust.no-std": ["met", "cargo build --no-default-features --lib --target thumbv7em-none-eabihf"]
+      }
+    },
+    {
+      "id": "collector", "name": "Collector", "level": "Alpha", "readme_row": "Collector", "doc": "docs/collector.md",
+      "beta": {
+        "beta.ci": ["met", "collector job and the pytest job"],
+        "beta.platforms": ["met", "collector tests run in the pytest matrix on Linux, Windows and macOS; LSL tests on Linux"],
+        "beta.install": ["met", "packaging job: fidetype-collector --help from the clean-venv wheel"],
+        "beta.api": ["met", "fidetype.collector.__all__; the config keys are documented in docs/collector.md"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["unknown", "docs/collector.md has examples; no test found that runs the page's example config"],
+        "beta.limits": ["unmet", "no known-limits section; open items are spread over the page"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["met", "p95 budget 50 ms; test_pipeline_websocket_at_50_hz_within_budget and the bench step"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.collector.ops": ["met", "tests/test_collector.py tests /healthz and the localhost default"]
+      }
+    },
+    {
+      "id": "benchmark", "name": "Benchmark", "level": "Alpha", "readme_row": "Benchmark", "doc": "benchmark/README.md",
+      "beta": {
+        "beta.ci": ["met", "pytest job; leaderboard job; benchmark-submission selftest"],
+        "beta.platforms": ["met", "benchmark tests in the pytest matrix on Linux, Windows and macOS"],
+        "beta.install": ["met", "packaging job checks the committed score cards in the wheel; the tutorials job runs the benchmark tutorial in a clean venv"],
+        "beta.api": ["met", "versioned submission schema; fidetype.benchmark.__all__"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["met", "docs/tutorials-03-benchmark.md runs in the tutorials job"],
+        "beta.limits": ["unmet", "no known-limits section in benchmark/README.md"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "offline scoring"],
+        "beta.outside-use": ["unmet", "see project_wide (no outside score card)"],
+        "beta.bench.frozen": ["met", "hash-only splits per track version; scorer and metric versions; rerun recipe; leaderboard --check in CI"],
+        "beta.bench.truth-store": ["unmet", "docs/benchmark-truth-store.md describes the setup; the private store does not work yet, so pull requests are not scored"]
+      }
+    },
+    {
+      "id": "pretrained-decoders", "name": "Pretrained decoders", "level": "Development", "readme_row": "Pretrained decoders", "doc": "docs/pretrained-decoders.md",
+      "beta": {
+        "beta.ci": ["met", "tests/test_pretrained*.py in the pytest job"],
+        "beta.platforms": ["met", "pytest matrix on Linux, Windows and macOS"],
+        "beta.install": ["met", "packaging job: fidetype decoders list from the clean-venv wheel"],
+        "beta.api": ["met", "decoder names are part of the API (glossary); decode(path) gives a DeprecationWarning"],
+        "beta.deprecation": ["unmet", "see project_wide (a warning is used in practice, but there is no written rule)"],
+        "beta.docs": ["unmet", "the decode tutorial runs in synthetic mode only; the real mode needs weights that are not hosted"],
+        "beta.limits": ["met", "docs/pretrained-decoders.md section 'Limits'"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "offline decoding; no budget is claimed"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.pretrained.weights": ["unmet", "weights are not hosted (docs/pretrained-decoders.md status line)"],
+        "beta.pretrained.cards": ["met", "manifests and guards in the package; the packaging job checks one manifest"],
+        "beta.pretrained.licence": ["met", "docs/weights-licence-audit.md"]
+      }
+    },
+    {
+      "id": "typing-page", "name": "Typing page", "level": "Alpha", "readme_row": null, "doc": "docs/typing-ui.md",
+      "beta": {
+        "beta.ci": ["met", "tests/test_typing_ui.py in the pytest job"],
+        "beta.platforms": ["unknown", "the headless-browser test skips without Node 22+ and a Chromium browser; the CI logs were not checked for skips"],
+        "beta.install": ["unmet", "the packaging job does not start fidetype ui from the clean-venv wheel"],
+        "beta.api": ["met", "fidetype.typing_ui.__all__; HTTP endpoints documented in docs/typing-ui.md"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["met", "docs/typing-ui.md; the demo guard is tested in tests/test_typing_ui.py"],
+        "beta.limits": ["met", "docs/typing-ui.md section 'Limits'"],
+        "beta.changelog": ["met", "CHANGELOG.md, section Unreleased"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no budget is claimed"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.ui.keyboard": ["unknown", "tests/js/typing_page_cdp.mjs drives keyboard steps, but the test can skip in CI"],
+        "beta.ui.wcag-auto": ["unmet", "no automated accessibility scan"],
+        "beta.ui.local-security": ["met", "tests/test_typing_ui.py::test_host_header_is_checked_on_every_bind_address and Origin tests"]
+      }
+    },
+    {
+      "id": "devices", "name": "Devices", "level": "Alpha", "readme_row": null, "doc": "docs/device-support.md",
+      "beta": {
+        "beta.ci": ["met", "adapter tests; the live job (BrainFlow Synthetic board, pylsl loopback); the live-kt replay job"],
+        "beta.platforms": ["unknown", "the support matrix claims no platforms; the LSL and BrainFlow jobs run on Linux only"],
+        "beta.install": ["unmet", "the lsl and brainflow extras are tested from the checkout (uv sync), not from the built package"],
+        "beta.api": ["met", "reader ids in the adapter registry; CHANGELOG.md"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["met", "docs/live-decode.md; the live job runs fidetype live on synthetic and replayed input"],
+        "beta.limits": ["met", "'Known limits' column of docs/device-support.md"],
+        "beta.changelog": ["met", "CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no budget is claimed for device input"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.devices.real-device": ["unmet", "0 real devices (docs/device-support.md); needs hardware and volunteers"],
+        "beta.devices.matrix": ["met", "generated page; tests/test_adapter_registry.py"]
+      }
+    },
+    {
+      "id": "on-device-trust-core", "name": "On-device trust core", "level": "Development", "readme_row": null, "doc": "docs/on-device-trust.md",
+      "beta": {
+        "beta.ci": ["met", "rust-parity job: make_vectors.py --check and cargo test --test trust_core"],
+        "beta.platforms": ["met", "cargo test on Linux, Windows and macOS (conformance-os runs the Rust SDK tests)"],
+        "beta.install": ["met", "part of the packaged crate (packaging job)"],
+        "beta.api": ["met", "TrustCore in the Rust crate; sdk/rust/CHANGELOG.md"],
+        "beta.deprecation": ["unmet", "see project_wide"],
+        "beta.docs": ["unknown", "docs/on-device-trust.md has examples; no CI step found that compiles them"],
+        "beta.limits": ["met", "docs/on-device-trust.md section 'Limits'"],
+        "beta.changelog": ["met", "sdk/rust/CHANGELOG.md"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["unmet", "budget < 20 ms is written; the time was measured by hand on one desktop CPU, not in CI"],
+        "beta.outside-use": ["unmet", "see project_wide"],
+        "beta.core.parity": ["met", "rust-parity job (the vector check failed in the last macOS runs; see ci_note)"],
+        "beta.core.embedded-time": ["unmet", "built for thumbv7em but never run on a microcontroller; needs hardware"]
+      }
+    }
+  ]
+}

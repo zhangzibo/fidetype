@@ -162,6 +162,5 @@ print(live_args("muse-lsl"))                   # the fidetype live options for t
 ## See also
 
 - [Live decode](live-decode.md): `fidetype live` with BrainFlow, LSL, files and the synthetic source.
-- [Signal processing](signal-processing.md): built-in filters and normalisation for each sensor type, with `open_processed` for these profiles.
 - [Device support matrix](device-support.md): every adapter, file reader and dataset, with its test evidence.
 - [Adapters](adapters.md): the full catalogue.

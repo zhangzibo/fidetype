@@ -19,6 +19,8 @@ Each documentation page has a status line under its title. It tells you how stab
 | Stable | Yes, for research and products (not as a medical device) | No breaking change within a major version; a deprecation period comes first |
 | Deprecated | Move away from it | It still works, but a later release removes it. The page names the replacement |
 
+The checks that a component must pass for Beta, Release Candidate and Stable are in [maturity levels](maturity-levels.md). That page also shows which checks each component meets today.
+
 A page about a sub-feature can have a lower level than its component, never a higher one. "Alpha, except ..." means that the named parts have a lower level. Fidetype is research software. **It is not a medical device**, at every level.
 
 ## Terms

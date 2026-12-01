@@ -60,7 +60,7 @@ print(r.action, r.text)                                 # commit i need help
 | **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC4 draft, open for comment, with test vectors |
 | **Pretrained decoders** | Development | The loader and model cards work; the weights are not downloadable yet |
 
-**NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The six levels (Development, Alpha, Beta, Release Candidate, Stable, Deprecated) are defined in the [glossary](docs/glossary.md#status-levels).
+**NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The six levels (Development, Alpha, Beta, Release Candidate, Stable, Deprecated) are defined in the [glossary](docs/glossary.md#status-levels). The measurable checks for Beta, Release Candidate and Stable, and the checks that each component meets today, are in [maturity levels](docs/maturity-levels.md).
 
 ## Who it is for
 
