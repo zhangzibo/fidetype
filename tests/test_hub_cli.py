@@ -41,7 +41,7 @@ def test_list_and_show(capsys):
     assert code == 0 and "73c4f925b81c" in out and "fidetype.adapters.toronto_semg" in out
     code, out, _ = run(capsys, "show", "toronto-semg", "--json")
     assert json.loads(out)["id"] == "toronto-semg"
-    with pytest.raises(SystemExit, match="known: brain-to-text-25"):
+    with pytest.raises(SystemExit, match="known: brain-to-text-24, brain-to-text-25"):
         H.main(["show", "no-such-dataset"])
 
 
@@ -320,7 +320,7 @@ def test_recipe_checker_and_adapter_hash(tmp_path):
 def test_recipe_command_prints(capsys):
     p = ROOT / "benchmark/results/v0.2/b2t25-t15__published__ltt.json"
     code, out, _ = run(capsys, "recipe", str(p))
-    assert code == 0 and "rerun level: rescore" in out and "brain-to-text-25 dryad-2025-07-03 r1" in out
+    assert code == 0 and "rerun level: rescore" in out and "brain-to-text-25 dryad-2025-07-03 r2" in out
     code, out, _ = run(capsys, "recipe", str(p), "--json")
     assert json.loads(out)["schema"] == R.RECIPE_SCHEMA
 
@@ -376,7 +376,8 @@ def test_scorer_writes_the_recipe_and_rerun_reproduces_the_card(scored, capsys, 
     assert r["level"] == "rescore" and r["scorer"]["B"] == 50 and r["scorer"]["seed"] == 3
     assert r["command"] == "python -m fidetype.benchmark score kt-semg <submission> --truth <truth.jsonl> --B 50 --seed 3"
     assert r["adapter"]["module"] == "fidetype.adapters.kt_semg"
-    assert r["dataset"] is None and "P13-07" in r["dataset_note"]  # kt-semg is not yet in the hub registry
+    kt = hub.get_dataset("kt-semg")  # kt-semg is in the hub registry since 2026-11-30
+    assert r["dataset"] == {"id": "kt-semg", "version": kt["version"], "revision": kt["revision"]}
     assert R.rescore(card, sub, truth)["same"]
     code, out, _ = run(capsys, "rerun", str(card_path), "--submission", str(sub), "--truth", str(truth),
                        "--out", str(tmp_path / "new.json"))

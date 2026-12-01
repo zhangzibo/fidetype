@@ -250,44 +250,73 @@ def _group_cells(g: dict[str, Any]) -> list[str]:
     return [str(g.get("group")), str(g.get("n")), str(g.get("commits")), str(g.get("wrong")), fmt(g.get("rate")), iv]
 
 
-def findings_markdown(rows: list[dict[str, Any]]) -> list[str]:
-    """The safety findings of the entries of one track, with their per-group tables."""
-    have = [r for r in rows if r.get("safety_findings")]
-    if not have:
+def _group_table_markdown(pg: dict[str, Any]) -> list[str]:
+    if not pg.get("rows"):
         return []
-    L = ["Safety findings:", ""]
-    for r in have:
-        for f in r["safety_findings"]:
-            L += [f"- **{r['decoder']} / {r['policy']}** (`{r['file']}`), {f.get('date', '')}: "
-                  f"**{f.get('mark', '')}.** {f.get('summary', '')}", ""]
-            pg = f.get("per_group") or {}
-            if pg.get("rows"):
-                cols = [c.format(unit=str(pg.get("unit", "group")).capitalize()) for c in GROUP_COLUMNS]
-                L += ["  | " + " | ".join(cols) + " |", "  |" + "---|" * len(cols)]
-                L += ["  | " + " | ".join(_group_cells(g)) + " |" for g in pg["rows"]]
-                L += ["", f"  {pg.get('note', '')}".rstrip(), ""]
+    cols = [c.format(unit=str(pg.get("unit", "group")).capitalize()) for c in GROUP_COLUMNS]
+    L = ["  | " + " | ".join(cols) + " |", "  |" + "---|" * len(cols)]
+    L += ["  | " + " | ".join(_group_cells(g)) + " |" for g in pg["rows"]]
+    return L + ["", f"  {pg.get('note', '')}".rstrip(), ""]
+
+
+def _group_table_html(pg: dict[str, Any]) -> list[str]:
+    if not pg.get("rows"):
+        return []
+    alpha = pg.get("alpha")
+    cols = [c.format(unit=str(pg.get("unit", "group")).capitalize()) for c in GROUP_COLUMNS]
+    t = ['<div class="wrap"><table><thead><tr>' + "".join(f"<th>{html.escape(c)}</th>" for c in cols)
+         + "</tr></thead><tbody>"]
+    for g in pg["rows"]:
+        above = alpha is not None and g.get("cp_lower") is not None and g["cp_lower"] > alpha
+        t.append("<tr>" + "".join(_td(x, "bad" if above else "num") for x in _group_cells(g)) + "</tr>")
+    t.append("</tbody></table></div>")
+    out = ["".join(t)]
+    if pg.get("note"):
+        out.append(f'<p class="note">{html.escape(str(pg["note"]))}</p>')
+    return out
+
+
+def _per_group_lead(pg: dict[str, Any]) -> str:
+    """One sentence before a card-level per-group table (card key ``per_group``)."""
+    unit = str(pg.get("unit", "group"))
+    above = pg.get("groups_above_rule") or []
+    res = (f"{len(above)} {unit}{'s' if len(above) != 1 else ''} above the rule (see the safety findings)" if above
+           else f"no {unit} is above the rule")
+    return f"Per-{unit} table ({pg.get('date', '')}). Rule: {pg.get('rule', '')}. Result: {res}."
+
+
+def findings_markdown(rows: list[dict[str, Any]]) -> list[str]:
+    """The safety findings of the entries of one track, with their per-group tables, then the per-group tables
+    of entries that carry one without a finding (card key ``per_group``)."""
+    have = [r for r in rows if r.get("safety_findings")]
+    L: list[str] = []
+    if have:
+        L += ["Safety findings:", ""]
+        for r in have:
+            for f in r["safety_findings"]:
+                L += [f"- **{r['decoder']} / {r['policy']}** (`{r['file']}`), {f.get('date', '')}: "
+                      f"**{f.get('mark', '')}.** {f.get('summary', '')}", ""]
+                L += _group_table_markdown(f.get("per_group") or {})
+    tabled = [r for r in rows if (r.get("per_group") or {}).get("rows")]
+    if tabled:
+        L += ["Per-group tables:", ""]
+        for r in tabled:
+            L += [f"- **{r['decoder']} / {r['policy']}** (`{r['file']}`): {_per_group_lead(r['per_group'])}", ""]
+            L += _group_table_markdown(r["per_group"])
     return L
 
 
 def findings_html(r: dict[str, Any]) -> str:
-    """The safety findings of one entry on its track page (empty if it has none)."""
+    """The safety findings and the per-group table of one entry on its track page (empty if it has none)."""
     out = []
     for f in r.get("safety_findings") or []:
         out.append(f'<p class="finding"><b>{html.escape(str(f.get("date", "")))}: '
                    f'{html.escape(str(f.get("mark", "")))}.</b> {html.escape(str(f.get("summary", "")))}</p>')
-        pg = f.get("per_group") or {}
-        if pg.get("rows"):
-            alpha = pg.get("alpha")
-            cols = [c.format(unit=str(pg.get("unit", "group")).capitalize()) for c in GROUP_COLUMNS]
-            t = ['<div class="wrap"><table><thead><tr>' + "".join(f"<th>{html.escape(c)}</th>" for c in cols)
-                 + "</tr></thead><tbody>"]
-            for g in pg["rows"]:
-                above = alpha is not None and g.get("cp_lower") is not None and g["cp_lower"] > alpha
-                t.append("<tr>" + "".join(_td(x, "bad" if above else "num") for x in _group_cells(g)) + "</tr>")
-            t.append("</tbody></table></div>")
-            out.append("".join(t))
-            if pg.get("note"):
-                out.append(f'<p class="note">{html.escape(str(pg["note"]))}</p>')
+        out += _group_table_html(f.get("per_group") or {})
+    pg = r.get("per_group") or {}
+    if pg.get("rows"):
+        out.append(f'<p class="note">{html.escape(_per_group_lead(pg))}</p>')
+        out += _group_table_html(pg)
     return chr(10).join(out)
 
 
@@ -401,6 +430,7 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         "controls": public_text(controls_text(d.get("controls") or {})),
         "guarantee": public_text(guarantee_text(d.get("guarantee") or {}) + "".join(f" [{m}]" for m in safety_marks(d))),
         "safety_findings": list(d.get("safety_findings") or []),
+        **({"per_group": d["per_group"]} if d.get("per_group") else {}),
         "conformance": (d.get("conformance") or {}).get("level", "unknown"),
         "weights_licence": dec.get("weights_licence", "?"), "scored_from": d.get("scored_from", "?"),
         "n_trials": d.get("n_trials"), "ci_unit": (d.get("ci") or {}).get("unit"),

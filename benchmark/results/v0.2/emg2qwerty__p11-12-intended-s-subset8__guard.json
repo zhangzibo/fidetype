@@ -315,8 +315,11 @@
  "rerun": {
   "schema": "fidetype.hub.recipe/0.1",
   "level": "rescore",
-  "dataset": null,
-  "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+  "dataset": {
+   "id": "emg2qwerty",
+   "version": "2021-08",
+   "revision": 1
+  },
   "track": {
    "track": "emg2qwerty",
    "split_version": "tracks-v0.2",
@@ -428,6 +431,7 @@
     "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-13/submissions/emg2qwerty__p11-12-intended-s-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-12-intended-s-subset8__guard.json"
    }
   ],
-  "recorded": "2026-11-19, P11-13 (cards.py cards)"
+  "recorded": "2026-11-19, P11-13 (cards.py cards)",
+  "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
  }
 }

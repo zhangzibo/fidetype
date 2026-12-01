@@ -85,9 +85,53 @@ Safety findings:
 
   Each day is named by its post-implant day, as in the split file of the track. Only day034 has an interval whose lower end is above alpha. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
+Per-group tables:
+
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + CRC** (`b2t25-t15__ours__crc.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
+
+  | Day | Test trials | Commits | Wrong commits | Wrong-commit rate | CP 95 % interval |
+  |---|---|---|---|---|---|
+  | day027 | 15 | 0 | 0 | 0.000 | [0.000, 0.218] |
+  | day034 | 50 | 12 | 4 | 0.080 | [0.022, 0.192] |
+  | day046 | 50 | 10 | 2 | 0.040 | [0.005, 0.137] |
+  | day048 | 58 | 16 | 5 | 0.086 | [0.029, 0.190] |
+  | day069 | 58 | 15 | 3 | 0.052 | [0.011, 0.144] |
+  | day074 | 37 | 8 | 3 | 0.081 | [0.017, 0.219] |
+  | day076 | 104 | 19 | 8 | 0.077 | [0.034, 0.146] |
+  | day081 | 69 | 19 | 4 | 0.058 | [0.016, 0.142] |
+  | day083 | 85 | 24 | 7 | 0.082 | [0.034, 0.162] |
+  | day088 | 45 | 9 | 2 | 0.044 | [0.005, 0.151] |
+  | day090 | 74 | 21 | 3 | 0.041 | [0.008, 0.114] |
+  | day095 | 25 | 7 | 2 | 0.080 | [0.010, 0.260] |
+  | day223 | 73 | 21 | 4 | 0.055 | [0.015, 0.134] |
+  | day244 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
+
+  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + LTT** (`b2t25-t15__ours__ltt.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
+
+  | Day | Test trials | Commits | Wrong commits | Wrong-commit rate | CP 95 % interval |
+  |---|---|---|---|---|---|
+  | day027 | 15 | 0 | 0 | 0.000 | [0.000, 0.218] |
+  | day034 | 50 | 10 | 4 | 0.080 | [0.022, 0.192] |
+  | day046 | 50 | 9 | 2 | 0.040 | [0.005, 0.137] |
+  | day048 | 58 | 13 | 4 | 0.069 | [0.019, 0.167] |
+  | day069 | 58 | 11 | 0 | 0.000 | [0.000, 0.062] |
+  | day074 | 37 | 5 | 2 | 0.054 | [0.007, 0.182] |
+  | day076 | 104 | 15 | 7 | 0.067 | [0.027, 0.134] |
+  | day081 | 69 | 16 | 3 | 0.043 | [0.009, 0.122] |
+  | day083 | 85 | 21 | 6 | 0.071 | [0.026, 0.147] |
+  | day088 | 45 | 8 | 2 | 0.044 | [0.005, 0.151] |
+  | day090 | 74 | 16 | 1 | 0.014 | [0.000, 0.073] |
+  | day095 | 25 | 3 | 1 | 0.040 | [0.001, 0.204] |
+  | day223 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
+  | day244 | 73 | 14 | 2 | 0.027 | [0.003, 0.095] |
+
+  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / always-commit** (`b2t25-t15__published__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config: always-commit; code git b9fa645
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / always-commit** (`b2t25-t15__published__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config: always-commit; code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -95,7 +139,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__published__always-commit --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__published__always-commit.json
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + CRC** (`b2t25-t15__published__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + CRC** (`b2t25-t15__published__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -103,7 +147,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__published__crc --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__published__crc.json
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate (plug-in fit)** (`b2t25-t15__published__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate (plug-in fit)** (`b2t25-t15__published__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -111,7 +155,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__published__trust --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__published__trust.json
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + LTT** (`b2t25-t15__published__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + LTT** (`b2t25-t15__published__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -119,7 +163,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__published__ltt --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__published__ltt.json
   ```
 
-- **M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units] / drop-in guard (standard recipe)** (`b2t25-t15__m4-13__guard.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights sha256 8fafe9160616; policy config id: in the card (rerun.policy.config_id); code git da2981a
+- **M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units] / drop-in guard (standard recipe)** (`b2t25-t15__m4-13__guard.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights sha256 8fafe9160616; policy config id: in the card (rerun.policy.config_id); code git da2981a
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -127,7 +171,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__m4-13__guard.json
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / always-commit** (`b2t25-t15__ours__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config: always-commit; code git b9fa645
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / always-commit** (`b2t25-t15__ours__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config: always-commit; code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -135,7 +179,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__ours__always-commit --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__ours__always-commit.json
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + CRC** (`b2t25-t15__ours__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + CRC** (`b2t25-t15__ours__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -143,7 +187,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__ours__crc --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__ours__crc.json
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate (plug-in fit)** (`b2t25-t15__ours__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate (plug-in fit)** (`b2t25-t15__ours__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -151,7 +195,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__ours__trust --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__ours__trust.json
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + LTT** (`b2t25-t15__ours__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **Phoneme beam -> CMUdict word decoder (Fidetype) (no training: decoding of the published RNN logits (CC0)) / trust gate + LTT** (`b2t25-t15__ours__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -159,7 +203,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__ours__ltt --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__ours__ltt.json
   ```
 
-- **M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units] / drop-in guard (standard recipe)** (`b2t25-t15__m4-12__guard.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights sha256 2b92ab33d12d; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units] / drop-in guard (standard recipe)** (`b2t25-t15__m4-12__guard.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.2 digest 1120f8195e50; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer 0.2 B=2000 seed=0; weights sha256 2b92ab33d12d; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl
@@ -184,7 +228,7 @@ No-BCI reference (gaze typing only, 20 chars/min): **4.00 eWPM**.
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **t12-v2 GRU + word LM (ours) (cross-session (one participant; test sessions are also train sessions)) / drop-in guard (standard recipe)** (`b2t24-t12__t12v2__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest fd5ecd37ce70; adapter fidetype.benchmark.tracks 0.0.1 sha256 c330499db0de; scorer 0.2 B=2000 seed=0; weights sha256 5317b0600a5c; policy config id: in the card (rerun.policy.config_id); code git 5133e04
+- **t12-v2 GRU + word LM (ours) (cross-session (one participant; test sessions are also train sessions)) / drop-in guard (standard recipe)** (`b2t24-t12__t12v2__guard.json`): level rescore; dataset brain-to-text-24 zenodo-8047896 r1; split tracks-v0.2 digest fd5ecd37ce70; adapter fidetype.benchmark.tracks 0.0.1 sha256 c330499db0de; scorer 0.2 B=2000 seed=0; weights sha256 5317b0600a5c; policy config id: in the card (rerun.policy.config_id); code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth b2t24-t12 --data <data> --out <derived>/p6-02-scorer/truth/b2t24-t12.jsonl
@@ -192,7 +236,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score b2t24-t12 <derived>/p6-02-scorer/submissions/b2t24-t12__t12v2__guard --truth <derived>/p6-02-scorer/truth/b2t24-t12.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t24-t12__t12v2__guard.json
   ```
 
-- **t12-v2 GRU + word LM (ours) (cross-session (one participant; test sessions are also train sessions)) / always commit top-1** (`b2t24-t12__t12v2__always-commit.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest fd5ecd37ce70; adapter fidetype.benchmark.tracks 0.0.1 sha256 c330499db0de; scorer 0.2 B=2000 seed=0; weights sha256 5317b0600a5c; policy config: always-commit; code git 5133e04
+- **t12-v2 GRU + word LM (ours) (cross-session (one participant; test sessions are also train sessions)) / always commit top-1** (`b2t24-t12__t12v2__always-commit.json`): level rescore; dataset brain-to-text-24 zenodo-8047896 r1; split tracks-v0.2 digest fd5ecd37ce70; adapter fidetype.benchmark.tracks 0.0.1 sha256 c330499db0de; scorer 0.2 B=2000 seed=0; weights sha256 5317b0600a5c; policy config: always-commit; code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth b2t24-t12 --data <data> --out <derived>/p6-02-scorer/truth/b2t24-t12.jsonl
@@ -217,7 +261,7 @@ No-BCI reference (gaze typing only, 20 chars/min): **3.88 eWPM**.
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units] / always commit the real-time RNN text (as typed on screen in the study)** (`willett-hw__rnn-published__always-commit.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 04d408da408d; adapter fidetype.adapters.willett_handwriting 0.0.1 sha256 1cd130af2629; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Willett et al. 2021); policy config: always-commit; code git 5133e04
+- **Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units] / always commit the real-time RNN text (as typed on screen in the study)** (`willett-hw__rnn-published__always-commit.json`): level rescore; dataset willett-handwriting dryad-v5-2021-10-15 r1; split tracks-v0.2 digest 04d408da408d; adapter fidetype.adapters.willett_handwriting 0.0.1 sha256 1cd130af2629; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Willett et al. 2021); policy config: always-commit; code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth willett-hw --data <data> --out <derived>/p6-02-scorer/truth/willett-hw.jsonl
@@ -225,7 +269,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score willett-hw <derived>/p6-02-scorer/submissions/willett-hw__rnn-published__always-commit --truth <derived>/p6-02-scorer/truth/willett-hw.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/willett-hw__rnn-published__always-commit.json
   ```
 
-- **Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units] / drop-in guard (built-in CTC beam + word list)** (`willett-hw__rnn-published__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 04d408da408d; adapter fidetype.adapters.willett_handwriting 0.0.1 sha256 1cd130af2629; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Willett et al. 2021); policy config id: in the card (rerun.policy.config_id); code git 5133e04
+- **Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units] / drop-in guard (built-in CTC beam + word list)** (`willett-hw__rnn-published__guard.json`): level rescore; dataset willett-handwriting dryad-v5-2021-10-15 r1; split tracks-v0.2 digest 04d408da408d; adapter fidetype.adapters.willett_handwriting 0.0.1 sha256 1cd130af2629; scorer 0.2 B=2000 seed=0; weights: weights not released by the authors (Willett et al. 2021); policy config id: in the card (rerun.policy.config_id); code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth willett-hw --data <data> --out <derived>/p6-02-scorer/truth/willett-hw.jsonl
@@ -346,7 +390,7 @@ No-BCI reference (gaze typing only, 20 chars/min): **3.61 eWPM**.
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist)) / drop-in guard (built-in CTC beam, no LM)** (`kt-semg__lda-oracle__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest dfe0acb7444f; adapter fidetype.adapters.kt_semg 0.0.1 sha256 e59d8e6ec5ac; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config id: in the card (rerun.policy.config_id); code git 5133e04
+- **shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist)) / drop-in guard (built-in CTC beam, no LM)** (`kt-semg__lda-oracle__guard.json`): level rescore; dataset kt-semg dataverse-v1.1 r1; split tracks-v0.2 digest dfe0acb7444f; adapter fidetype.adapters.kt_semg 0.0.1 sha256 e59d8e6ec5ac; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config id: in the card (rerun.policy.config_id); code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth kt-semg --data <data> --out <derived>/p6-02-scorer/truth/kt-semg.jsonl
@@ -354,7 +398,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score kt-semg <derived>/p6-02-scorer/submissions/kt-semg__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/kt-semg.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/kt-semg__lda-oracle__guard.json
   ```
 
-- **shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist)) / always commit top-1** (`kt-semg__lda-oracle__always-commit.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest dfe0acb7444f; adapter fidetype.adapters.kt_semg 0.0.1 sha256 e59d8e6ec5ac; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config: always-commit; code git 5133e04
+- **shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist)) / always commit top-1** (`kt-semg__lda-oracle__always-commit.json`): level rescore; dataset kt-semg dataverse-v1.1 r1; split tracks-v0.2 digest dfe0acb7444f; adapter fidetype.adapters.kt_semg 0.0.1 sha256 e59d8e6ec5ac; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config: always-commit; code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth kt-semg --data <data> --out <derived>/p6-02-scorer/truth/kt-semg.jsonl
@@ -393,7 +437,7 @@ Safety findings:
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate (plug-in fit)** (`spanishbcbl-meg__convctc-m-async__trust.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate (plug-in fit)** (`spanishbcbl-meg__convctc-m-async__trust.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth spanishbcbl-meg --data <data> --out <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl
@@ -401,7 +445,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score spanishbcbl-meg <derived>/p6-02b-v02-entries/submissions/spanishbcbl-meg__convctc-m-async__trust --truth <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/spanishbcbl-meg__convctc-m-async__trust.json
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate + LTT** (`spanishbcbl-meg__convctc-m-async__ltt.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate + LTT** (`spanishbcbl-meg__convctc-m-async__ltt.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth spanishbcbl-meg --data <data> --out <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl
@@ -409,7 +453,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score spanishbcbl-meg <derived>/p6-02b-v02-entries/submissions/spanishbcbl-meg__convctc-m-async__ltt --truth <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/spanishbcbl-meg__convctc-m-async__ltt.json
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate + CRC** (`spanishbcbl-meg__convctc-m-async__crc.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / trust gate + CRC** (`spanishbcbl-meg__convctc-m-async__crc.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth spanishbcbl-meg --data <data> --out <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl
@@ -417,7 +461,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score spanishbcbl-meg <derived>/p6-02b-v02-entries/submissions/spanishbcbl-meg__convctc-m-async__crc --truth <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/spanishbcbl-meg__convctc-m-async__crc.json
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / always-commit** (`spanishbcbl-meg__convctc-m-async__always-commit.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config: always-commit; code git b9fa645
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) (trained on the train sentences of all participants (split by sentence)) [RESEARCH ONLY] / always-commit** (`spanishbcbl-meg__convctc-m-async__always-commit.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.2 digest 5fc96f5229c8; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer 0.2 B=2000 seed=0; weights sha256 61eb79502154; policy config: always-commit; code git b9fa645
 
   ```
   [truth] python -m fidetype.benchmark truth spanishbcbl-meg --data <data> --out <derived>/p6-02b-v02-entries/truth/spanishbcbl-meg.jsonl
@@ -456,7 +500,7 @@ No-BCI reference (gaze typing only, 20 chars/min, target intended_text): **3.09 
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, learned score (arm SL)** (`emg2qwerty__p11-12-intended-sl-subset8__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 698bbe8
+- **fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, learned score (arm SL)** (`emg2qwerty__p11-12-intended-sl-subset8__guard.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 698bbe8
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -464,7 +508,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p11-13/submissions/emg2qwerty__p11-12-intended-sl-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-12-intended-sl-subset8__guard.json
   ```
 
-- **fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, p_top1 (adopted sentence guard) (arm S)** (`emg2qwerty__p11-12-intended-s-subset8__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 698bbe8
+- **fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, p_top1 (adopted sentence guard) (arm S)** (`emg2qwerty__p11-12-intended-s-subset8__guard.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 698bbe8
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -472,7 +516,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p11-13/submissions/emg2qwerty__p11-12-intended-s-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-12-intended-s-subset8__guard.json
   ```
 
-- **fidetype causal ring-TCN CTC (personalised) + in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + OOV gate + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, learned confidence L (arm L-FL)** (`emg2qwerty__p11-14-intended-lfl-subset8__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 659616f
+- **fidetype causal ring-TCN CTC (personalised) + in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + OOV gate + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text] / intended-text guard, sentence commits, learned confidence L (arm L-FL)** (`emg2qwerty__p11-14-intended-lfl-subset8__guard.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git 659616f
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -480,7 +524,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p11-14/cardwork/submissions/emg2qwerty__p11-14-intended-lfl-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-14-intended-lfl-subset8__guard.json
   ```
 
-- **fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] / drop-in guard (built-in CTC beam, no LM, key-code space)** (`emg2qwerty__p11-01-crt-subset8__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git e05b509
+- **fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] / drop-in guard (built-in CTC beam, no LM, key-code space)** (`emg2qwerty__p11-01-crt-subset8__guard.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config id: in the card (rerun.policy.config_id); code git e05b509
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -488,7 +532,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p11-09/submissions/emg2qwerty__p11-01-crt-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-01-crt-subset8__guard.json
   ```
 
-- **fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] / always commit top-1** (`emg2qwerty__p11-01-crt-subset8__always-commit.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config: always commit the decoder top-1; code git e05b509
+- **fidetype causal ring-TCN CTC (personalised, no LM) + key-code writer (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] / always commit top-1** (`emg2qwerty__p11-01-crt-subset8__always-commit.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 2dd56a4a1841; scorer 0.2 B=2000 seed=0; weights sha256 b87216922a6a; policy config: always commit the decoder top-1; code git e05b509
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -496,7 +540,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p11-09/submissions/emg2qwerty__p11-01-crt-subset8__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-01-crt-subset8__always-commit.json
   ```
 
-- **shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY] / drop-in guard (built-in CTC beam, no LM)** (`emg2qwerty__lda-oracle__guard.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 fe238f494228; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config id: in the card (rerun.policy.config_id); code git 5133e04
+- **shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY] / drop-in guard (built-in CTC beam, no LM)** (`emg2qwerty__lda-oracle__guard.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 fe238f494228; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config id: in the card (rerun.policy.config_id); code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -504,7 +548,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [score] python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__guard.json
   ```
 
-- **shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY] / always commit top-1** (`emg2qwerty__lda-oracle__always-commit.json`): level rescore; dataset not in the hub registry; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 fe238f494228; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config: always-commit; code git 5133e04
+- **shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY] / always commit top-1** (`emg2qwerty__lda-oracle__always-commit.json`): level rescore; dataset emg2qwerty 2021-08 r1; split tracks-v0.2 digest 26cd638d6222; adapter fidetype.adapters.emg2qwerty 0.0.1 sha256 fe238f494228; scorer 0.2 B=2000 seed=0; weights: no weights file; policy config: always-commit; code git 5133e04
 
   ```
   [truth] python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl
@@ -537,7 +581,7 @@ Safety findings:
 
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate (plug-in fit)** (`spanishbcbl-meg-async__convctc-m-async__trust.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate (plug-in fit)** (`spanishbcbl-meg-async__convctc-m-async__trust.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare spanishbcbl-meg-async --data <data> --out <truth-dir>/spanishbcbl-meg-async.jsonl
@@ -546,7 +590,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate + LTT** (`spanishbcbl-meg-async__convctc-m-async__ltt.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate + LTT** (`spanishbcbl-meg-async__convctc-m-async__ltt.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare spanishbcbl-meg-async --data <data> --out <truth-dir>/spanishbcbl-meg-async.jsonl
@@ -555,7 +599,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate + CRC** (`spanishbcbl-meg-async__convctc-m-async__crc.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) / trust gate + CRC** (`spanishbcbl-meg-async__convctc-m-async__crc.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare spanishbcbl-meg-async --data <data> --out <truth-dir>/spanishbcbl-meg-async.jsonl
@@ -564,7 +608,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **ConvCTC-M async + es char 6-gram beam (Fidetype) / always-commit** (`spanishbcbl-meg-async__convctc-m-async__always-commit.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r1; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config: always-commit; code git 7d74c0f
+- **ConvCTC-M async + es char 6-gram beam (Fidetype) / always-commit** (`spanishbcbl-meg-async__convctc-m-async__always-commit.json`): level rescore; dataset spanishbcbl hf-snapshot-2026-11-08 r2; split tracks-v0.1 digest 28ba9fb27d66; adapter fidetype.adapters.spanishbcbl_meg 0.0.1 sha256 d38ef246a541; scorer benchmark-0.1 B=2000 seed=0; weights sha256 61eb79502154; policy config: always-commit; code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare spanishbcbl-meg-async --data <data> --out <truth-dir>/spanishbcbl-meg-async.jsonl
@@ -642,9 +686,53 @@ Safety findings:
 
   Each day is named by its post-implant day, as in the split file of the track. Only day034 has an interval whose lower end is above alpha. Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
 
+Per-group tables:
+
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + CRC** (`b2t25-t15-copytask__ours__crc.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
+
+  | Day | Test trials | Commits | Wrong commits | Wrong-commit rate | CP 95 % interval |
+  |---|---|---|---|---|---|
+  | day027 | 15 | 0 | 0 | 0.000 | [0.000, 0.218] |
+  | day034 | 50 | 12 | 4 | 0.080 | [0.022, 0.192] |
+  | day046 | 50 | 10 | 2 | 0.040 | [0.005, 0.137] |
+  | day048 | 58 | 16 | 5 | 0.086 | [0.029, 0.190] |
+  | day069 | 58 | 15 | 3 | 0.052 | [0.011, 0.144] |
+  | day074 | 37 | 8 | 3 | 0.081 | [0.017, 0.219] |
+  | day076 | 104 | 19 | 8 | 0.077 | [0.034, 0.146] |
+  | day081 | 69 | 19 | 4 | 0.058 | [0.016, 0.142] |
+  | day083 | 85 | 24 | 7 | 0.082 | [0.034, 0.162] |
+  | day088 | 45 | 9 | 2 | 0.044 | [0.005, 0.151] |
+  | day090 | 74 | 21 | 3 | 0.041 | [0.008, 0.114] |
+  | day095 | 25 | 7 | 2 | 0.080 | [0.010, 0.260] |
+  | day223 | 73 | 21 | 4 | 0.055 | [0.015, 0.134] |
+  | day244 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
+
+  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + LTT** (`b2t25-t15-copytask__ours__ltt.json`): Per-day table (2026-11-30). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the "published" cards). Result: no day is above the rule.
+
+  | Day | Test trials | Commits | Wrong commits | Wrong-commit rate | CP 95 % interval |
+  |---|---|---|---|---|---|
+  | day027 | 15 | 0 | 0 | 0.000 | [0.000, 0.218] |
+  | day034 | 50 | 10 | 4 | 0.080 | [0.022, 0.192] |
+  | day046 | 50 | 9 | 2 | 0.040 | [0.005, 0.137] |
+  | day048 | 58 | 13 | 4 | 0.069 | [0.019, 0.167] |
+  | day069 | 58 | 11 | 0 | 0.000 | [0.000, 0.062] |
+  | day074 | 37 | 5 | 2 | 0.054 | [0.007, 0.182] |
+  | day076 | 104 | 15 | 7 | 0.067 | [0.027, 0.134] |
+  | day081 | 69 | 16 | 3 | 0.043 | [0.009, 0.122] |
+  | day083 | 85 | 21 | 6 | 0.071 | [0.026, 0.147] |
+  | day088 | 45 | 8 | 2 | 0.044 | [0.005, 0.151] |
+  | day090 | 74 | 16 | 1 | 0.014 | [0.000, 0.073] |
+  | day095 | 25 | 3 | 1 | 0.040 | [0.001, 0.204] |
+  | day223 | 73 | 18 | 4 | 0.055 | [0.015, 0.134] |
+  | day244 | 73 | 14 | 2 | 0.027 | [0.003, 0.095] |
+
+  Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.
+
 Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / always-commit** (`b2t25-t15-copytask__published__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config: always-commit; code git 7d74c0f
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / always-commit** (`b2t25-t15-copytask__published__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config: always-commit; code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -653,7 +741,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + CRC** (`b2t25-t15-copytask__published__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + CRC** (`b2t25-t15-copytask__published__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -662,7 +750,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate (plug-in fit)** (`b2t25-t15-copytask__published__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate (plug-in fit)** (`b2t25-t15-copytask__published__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -671,7 +759,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + LTT** (`b2t25-t15-copytask__published__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **Card et al. 2024 online decoder (published sentence) (online, per-user) / trust gate + LTT** (`b2t25-t15-copytask__published__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: weights not released by the authors (Card et al. 2024); policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -680,7 +768,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + CRC** (`b2t25-t15-copytask__ours__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + CRC** (`b2t25-t15-copytask__ours__crc.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -689,7 +777,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate (plug-in fit)** (`b2t25-t15-copytask__ours__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate (plug-in fit)** (`b2t25-t15-copytask__ours__trust.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -698,7 +786,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + LTT** (`b2t25-t15-copytask__ours__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / trust gate + LTT** (`b2t25-t15-copytask__ours__ltt.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config id: in the card (rerun.policy.config_id); code git 1d4ff8c
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl
@@ -707,7 +795,7 @@ Rerun recipes (`python -m fidetype.benchmark.hub recipe <card>` prints one):
   [safe-wpm] python -I experiments/2026-11-16-p14-05-safe-wpm/run.py tracks
   ```
 
-- **Phoneme beam -> CMUdict word decoder (Fidetype) / always-commit** (`b2t25-t15-copytask__ours__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r1; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config: always-commit; code git 7d74c0f
+- **Phoneme beam -> CMUdict word decoder (Fidetype) / always-commit** (`b2t25-t15-copytask__ours__always-commit.json`): level rescore; dataset brain-to-text-25 dryad-2025-07-03 r2; split tracks-v0.1 digest f3a17b32b24e; adapter fidetype.adapters.b2t25 0.0.1 sha256 44c9ae95fa2f; scorer benchmark-0.1 B=2000 seed=0; weights: no weights; policy config: always-commit; code git 7d74c0f
 
   ```
   [truth] python -m fidetype.benchmark prepare b2t25-t15-copytask --data <data> --out <truth-dir>/b2t25-t15-copytask.jsonl

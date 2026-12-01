@@ -37,6 +37,8 @@ TRANSPORTS = ("file", "lsl", "ws")
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SPLIT_VERSION = re.compile(r"^tracks-v\d+\.\d+$")
+_MANIFEST = re.compile(r"^manifests/[a-z0-9][a-z0-9.-]*\.json$")
+MANIFEST_SCHEMA = "fidetype.hub.manifest/0.1"
 
 _REQUIRED = ("schema", "id", "version", "revision", "status", "title", "modality", "language", "citation", "url",
              "licence", "personal_data", "forms", "download", "verify", "adapters", "tracks", "steward")
@@ -69,6 +71,63 @@ def _check_licence(p: str, lic: Any) -> list[str]:
     return errs
 
 
+def load_manifest(name: str) -> dict[str, Any]:
+    """Return a committed per-file manifest (``manifests/<name>`` next to this module).
+
+    A form with many files (no single archive) names its manifest in the key ``manifest``. The manifest lists
+    every file of the form: path relative to the dataset root, size in bytes and SHA-256 (or null, with a
+    manifest-level ``note`` that says how to check the copy). Metadata only: no data."""
+    if not isinstance(name, str) or not _MANIFEST.match(name):
+        raise ValueError(f"manifest name {name!r}: must be manifests/<kebab-case>.json")
+    text = resources.files(__package__).joinpath(*name.split("/")).read_text(encoding="utf-8")
+    return json.loads(text)
+
+
+def check_manifest(m: Any, where: str = "manifest") -> list[str]:
+    """Return the problems of one per-file manifest (an empty list = valid)."""
+    if not isinstance(m, Mapping):
+        return [f"{where}: must be an object"]
+    errs = []
+    if m.get("schema") != MANIFEST_SCHEMA:
+        errs.append(f"{where}.schema: must be {MANIFEST_SCHEMA!r}")
+    files = m.get("files")
+    if not isinstance(files, list) or not files:
+        return errs + [f"{where}.files: at least one file"]
+    seen: set[str] = set()
+    no_sha = 0
+    for i, fl in enumerate(files):
+        r = f"{where}.files[{i}]"
+        name = fl.get("name") if isinstance(fl, Mapping) else None
+        if not isinstance(name, str) or not name or name.startswith("/") or "\\" in name or ".." in name.split("/"):
+            errs.append(f"{r}.name: a relative path with / separators is required")
+            continue
+        if name in seen:
+            errs.append(f"{r}.name: duplicate {name!r}")
+        seen.add(name)
+        if not (isinstance(fl.get("bytes"), int) and fl["bytes"] >= 0):
+            errs.append(f"{r}.bytes: integer >= 0 required")
+        sha = fl.get("sha256")
+        if sha is None:
+            no_sha += 1
+        elif not (isinstance(sha, str) and _SHA256.match(sha)):
+            errs.append(f"{r}.sha256: must be 64 lower-case hex digits or null")
+    if no_sha and not m.get("note"):
+        errs.append(f"{where}: {no_sha} files have no sha256, so a note must say how to verify the copy")
+    if m.get("n_files") is not None and m["n_files"] != len(files):
+        errs.append(f"{where}.n_files: {m['n_files']} != {len(files)} listed files")
+    if m.get("total_bytes") is not None and m["total_bytes"] != sum(int(f.get("bytes") or 0) for f in files):
+        errs.append(f"{where}.total_bytes: does not equal the sum of the file sizes")
+    return errs
+
+
+def _check_manifest_ref(q: str, name: Any) -> list[str]:
+    try:
+        m = load_manifest(name)
+    except (ValueError, OSError) as e:
+        return [f"{q}.manifest: {e}"]
+    return check_manifest(m, f"{q}.manifest ({name})")
+
+
 def _check_forms(p: str, forms: Any) -> tuple[list[str], set[str]]:
     errs: list[str] = []
     names: set[str] = set()
@@ -83,6 +142,8 @@ def _check_forms(p: str, forms: Any) -> tuple[list[str], set[str]]:
         if name in names:
             errs.append(f"{q}.form: duplicate {name!r}")
         names.add(name)
+        if f.get("manifest") is not None:
+            errs += _check_manifest_ref(q, f["manifest"])
         for j, fl in enumerate(f.get("files", [])):
             r = f"{q}.files[{j}]"
             if not isinstance(fl, Mapping) or not fl.get("name"):

@@ -9,9 +9,10 @@ Sub-commands:
 ``instructions DATASET [--version V]``
     How to download and verify the dataset. It prints the **official source only**. The hub never downloads,
     mirrors or re-hosts data (design rule 1).
-``verify DATASET --data PATH [--version V] [--form F] [--json]``
+``verify DATASET --data PATH [--version V] [--form F] [--sizes-only] [--json]``
     Size and SHA-256 of your local files against the registry. PATH is one file or the folder that holds
-    them. Exit code 0 = every found file matches; 1 = a mismatch; 2 = no registered file found.
+    them (a form with a per-file manifest: the dataset root). ``--sizes-only`` skips the hashes. Exit code
+    0 = every found file matches; 1 = a mismatch; 2 = no registered file found.
 ``check [--registry FILE | --entry FILE]``
     Check the committed registry (default), another registry file, or one dataset entry (a JSON object, for
     example from a pull request). Exit code 1 on a problem.
@@ -75,7 +76,12 @@ def _files(d: Mapping[str, Any]) -> list[str]:
             size = f"{fl['bytes']:,} bytes" if fl.get("bytes") else "size not recorded"
             sha = f"sha256 {fl['sha256']}" if fl.get("sha256") else f"no sha256: {fl.get('note')}"
             out.append(f"  [{f['form']}] {fl['name']}  ({size}; {sha})")
-        if not f.get("files"):
+        if f.get("manifest"):
+            m = hub.load_manifest(f["manifest"])
+            n_sha = sum(1 for x in m["files"] if x.get("sha256"))
+            out.append(f"  [{f['form']}] per-file manifest {f['manifest']}: {len(m['files'])} files, "
+                       f"{m.get('total_bytes', 0):,} bytes; sha256 for {n_sha} of {len(m['files'])}")
+        elif not f.get("files"):
             out.append(f"  [{f['form']}] {f['description']} (no files to check)")
     return out
 
@@ -149,15 +155,47 @@ def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
-def verify_files(d: Mapping[str, Any], data: str | Path, form: str | None = None) -> list[dict[str, Any]]:
+def _check_one(row: dict[str, Any], p: Path, fl: Mapping[str, Any], sizes_only: bool) -> dict[str, Any]:
+    if not p.is_file():
+        return row | {"status": "missing", "path": str(p)}
+    size = p.stat().st_size
+    row["bytes"] = size
+    if fl.get("bytes") is not None and size != fl["bytes"]:
+        return row | {"status": "size-mismatch", "expected_bytes": fl["bytes"]}
+    if sizes_only:
+        return row | {"status": "size-ok"}
+    if not fl.get("sha256"):
+        return row | {"status": "no-checksum", "note": fl.get("note")}
+    got = sha256_file(p)
+    return row | {"status": "ok" if got == fl["sha256"] else "sha256-mismatch", "sha256": got}
+
+
+def verify_files(d: Mapping[str, Any], data: str | Path, form: str | None = None,
+                 sizes_only: bool = False) -> list[dict[str, Any]]:
     """Check local files against the registry entry ``d``. One row per registered file.
 
+    A form with a per-file manifest (key ``manifest``) gives one row per manifest file; ``data`` is then the
+    dataset root (the names are relative to it), or one file of the form.
+
     Status: ``ok``, ``size-mismatch``, ``sha256-mismatch``, ``missing``, ``no-checksum`` (found, but the registry
-    has no SHA-256), ``not-checkable`` (a pattern of many files, no per-file manifest yet: gap 79)."""
+    has no SHA-256), ``size-ok`` (``sizes_only``: the size matches, no hash computed), ``not-checkable`` (a
+    pattern of many files and no per-file manifest)."""
     data = Path(data)
     rows = []
     for f in d["forms"]:
         if form and f["form"] != form:
+            continue
+        if f.get("manifest"):
+            m = hub.load_manifest(f["manifest"])
+            for fl in m["files"]:
+                row = {"form": f["form"], "name": fl["name"]}
+                if data.is_file():
+                    if data.as_posix() != fl["name"] and not data.as_posix().endswith("/" + fl["name"]):
+                        continue
+                    p = data
+                else:
+                    p = data / fl["name"]
+                rows.append(_check_one(row, p, {**fl, "note": fl.get("note") or m.get("note")}, sizes_only))
             continue
         for fl in f.get("files", []):
             name = fl["name"]
@@ -168,36 +206,34 @@ def verify_files(d: Mapping[str, Any], data: str | Path, form: str | None = None
             p = data if data.is_file() else data / name
             if data.is_file() and data.name != Path(name).name:
                 continue  # one file given: check only its own registry row
-            if not p.is_file():
-                rows.append(row | {"status": "missing", "path": str(p)})
-                continue
-            size = p.stat().st_size
-            row["bytes"] = size
-            if fl.get("bytes") is not None and size != fl["bytes"]:
-                rows.append(row | {"status": "size-mismatch", "expected_bytes": fl["bytes"]})
-                continue
-            if not fl.get("sha256"):
-                rows.append(row | {"status": "no-checksum", "note": fl.get("note")})
-                continue
-            got = sha256_file(p)
-            rows.append(row | {"status": "ok" if got == fl["sha256"] else "sha256-mismatch", "sha256": got})
+            rows.append(_check_one(row, p, fl, sizes_only))
     return rows
+
+
+#: With more rows than this, ``verify`` prints only the rows that are not ``ok`` / ``size-ok`` plus a count.
+_MAX_LINES = 20
 
 
 def cmd_verify(a: argparse.Namespace) -> int:
     d = _entry(a)
     if not Path(a.data).exists():
         raise SystemExit(f"{a.data}: no such file or folder")
-    rows = verify_files(d, a.data, a.form)
+    rows = verify_files(d, a.data, a.form, sizes_only=a.sizes_only)
     found = [r for r in rows if r["status"] not in ("missing", "not-checkable")]
     bad = [r for r in rows if r["status"].endswith("mismatch")]
     code = 1 if bad else (0 if found else 2)
     if a.json:
         print(json.dumps({"dataset": d["id"], "version": d["version"], "files": rows, "exit": code}, indent=1))
         return code
-    for r in rows:
+    show = rows if len(rows) <= _MAX_LINES else [r for r in rows if r["status"] not in ("ok", "size-ok")]
+    for r in show:
         extra = r.get("note") or r.get("path") or ""
         print(f"{r['status']:16s} [{r['form']}] {r['name']}" + (f"  ({extra})" if extra else ""))
+    if len(rows) > _MAX_LINES:
+        counts: dict[str, int] = {}
+        for r in rows:
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+        print(f"{len(rows)} registered files: " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
     if not rows:
         print("no registered file matches this path")
     if d["verify"].get("units"):
@@ -278,6 +314,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--data", required=True, help="one downloaded file, or the folder that holds the files")
     p.add_argument("--version", default=None)
     p.add_argument("--form", default=None, help="check one form only (for example pkl)")
+    p.add_argument("--sizes-only", action="store_true",
+                   help="compare file sizes only (fast; no SHA-256), for example for a first check of a large copy")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("check", help="check the registry or one dataset entry")

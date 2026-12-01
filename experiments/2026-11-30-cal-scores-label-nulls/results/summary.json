@@ -1,0 +1,459 @@
+{
+ "task": "stored calibration-item scores + label nulls of the pooled cards (CPU)",
+ "plan": "experiments/2026-11-25-pooled-guard-check/plan.md (rules R1, R1-ref, R2; nulls NX, NW, NP)",
+ "date": "2026-11-30 20:15",
+ "alpha": 0.05,
+ "delta": 0.1,
+ "seeds": 20,
+ "note": "aggregates only: no per-item value, no text, no id",
+ "guards": {
+  "S-B2T-ours-crc": {
+   "card": "b2t25-t15__ours__crc",
+   "track": "b2t25-t15",
+   "null_step": "crc",
+   "group_unit": "day",
+   "n_cal_items": 812,
+   "n_committable": 510,
+   "n_groups": 14,
+   "real": {
+    "threshold": 0.48927426845213917,
+    "commits": 175,
+    "wrong": 39
+   },
+   "reproduction": {
+    "threshold": 0.48927426845213917,
+    "cal_commits": 175,
+    "test_commits": 199,
+    "test_wrong": 51,
+    "card_commits": 199,
+    "card_wrong": 51,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 73.0,
+     "NW": 76.0,
+     "NP": 75.5
+    },
+    "commits_range": {
+     "NX": [
+      57.0,
+      95.0
+     ],
+     "NW": [
+      55.0,
+      87.0
+     ],
+     "NP": [
+      64.0,
+      90.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.7635922839024879,
+    "mwu_p_NX_gt_NP": 0.8695053464023238,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "S-B2T-ours-ltt": {
+   "card": "b2t25-t15__ours__ltt",
+   "track": "b2t25-t15",
+   "null_step": "ltt",
+   "group_unit": "day",
+   "n_cal_items": 812,
+   "n_committable": 510,
+   "n_groups": 14,
+   "real": {
+    "threshold": 0.54,
+    "commits": 137,
+    "wrong": 29
+   },
+   "reproduction": {
+    "threshold": 0.54,
+    "cal_commits": 137,
+    "test_commits": 159,
+    "test_wrong": 38,
+    "card_commits": 159,
+    "card_wrong": 38,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 58.0,
+     "NW": 60.0,
+     "NP": 58.0
+    },
+    "commits_range": {
+     "NX": [
+      38.0,
+      63.0
+     ],
+     "NW": [
+      46.0,
+      63.0
+     ],
+     "NP": [
+      46.0,
+      71.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.2083492117644657,
+    "mwu_p_NX_gt_NP": 0.5818315446995337,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "S-B2T-pub-crc": {
+   "card": "b2t25-t15__published__crc",
+   "track": "b2t25-t15",
+   "null_step": "crc",
+   "group_unit": "day",
+   "n_cal_items": 812,
+   "n_committable": 465,
+   "n_groups": 14,
+   "real": {
+    "threshold": 0.6717050752793481,
+    "commits": 368,
+    "wrong": 39
+   },
+   "reproduction": {
+    "threshold": 0.6717050752793481,
+    "cal_commits": 368,
+    "test_commits": 405,
+    "test_wrong": 40,
+    "card_commits": 405,
+    "card_wrong": 40,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 269.5,
+     "NW": 242.0,
+     "NP": 248.0
+    },
+    "commits_range": {
+     "NX": [
+      187.0,
+      368.0
+     ],
+     "NW": [
+      196.0,
+      298.0
+     ],
+     "NP": [
+      198.0,
+      316.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.737584333328577,
+    "mwu_p_NX_gt_NP": 0.018574260440302134,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "S-B2T-pub-ltt": {
+   "card": "b2t25-t15__published__ltt",
+   "track": "b2t25-t15",
+   "null_step": "ltt",
+   "group_unit": "day",
+   "n_cal_items": 812,
+   "n_committable": 465,
+   "n_groups": 14,
+   "real": {
+    "threshold": 0.72,
+    "commits": 329,
+    "wrong": 32
+   },
+   "reproduction": {
+    "threshold": 0.72,
+    "cal_commits": 329,
+    "test_commits": 364,
+    "test_wrong": 33,
+    "card_commits": 364,
+    "card_wrong": 33,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 221.0,
+     "NW": 219.5,
+     "NP": 207.5
+    },
+    "commits_range": {
+     "NX": [
+      133.0,
+      292.0
+     ],
+     "NW": [
+      171.0,
+      241.0
+     ],
+     "NP": [
+      163.0,
+      241.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.2614270225757098,
+    "mwu_p_NX_gt_NP": 0.08084727486605564,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "T-CAL": {
+   "card": "toronto-semg__cnn-calib__crc",
+   "track": "toronto-semg",
+   "null_step": "crc-max",
+   "group_unit": "participant",
+   "n_cal_items": 142,
+   "n_committable": 142,
+   "n_groups": 19,
+   "real": {
+    "threshold": 0.7,
+    "commits": 3,
+    "wrong": 0
+   },
+   "reproduction": {
+    "crc_threshold": 0.4480289413056333,
+    "crc_threshold_fit_report": 0.4480289413056333,
+    "shipped_commit_p": 0.7,
+    "cal_commits": 3,
+    "test_commits": 21,
+    "test_wrong": 2,
+    "card_commits": 21,
+    "card_wrong": 2,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 3.0,
+     "NW": 3.0,
+     "NP": 3.0
+    },
+    "commits_range": {
+     "NX": [
+      3.0,
+      3.0
+     ],
+     "NW": [
+      3.0,
+      3.0
+     ],
+     "NP": [
+      3.0,
+      3.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 1.0,
+    "mwu_p_NX_gt_NP": 1.0,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "T-XS": {
+   "card": "toronto-semg__cnn-xsession__crc",
+   "track": "toronto-semg",
+   "null_step": "crc-max",
+   "group_unit": "participant",
+   "n_cal_items": 142,
+   "n_committable": 142,
+   "n_groups": 19,
+   "real": {
+    "threshold": 0.3,
+    "commits": 2,
+    "wrong": 1
+   },
+   "reproduction": {
+    "crc_threshold": 0.20359210958258184,
+    "crc_threshold_fit_report": 0.20359210958258184,
+    "shipped_commit_p": 0.3,
+    "cal_commits": 2,
+    "test_commits": 10,
+    "test_wrong": 2,
+    "card_commits": 10,
+    "card_wrong": 2,
+    "reproduces_card": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 2.0,
+     "NW": 2.0,
+     "NP": 2.0
+    },
+    "commits_range": {
+     "NX": [
+      2.0,
+      2.0
+     ],
+     "NW": [
+      2.0,
+      2.0
+     ],
+     "NP": [
+      2.0,
+      2.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 1.0,
+    "mwu_p_NX_gt_NP": 1.0,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": true,
+    "null_pass": true
+   }
+  },
+  "S-T15": {
+   "card": "b2t25-t15__m4-13__guard",
+   "track": "b2t25-t15",
+   "null_step": "ltt-guard",
+   "group_unit": "day",
+   "n_cal_items": 231,
+   "n_committable": 56,
+   "n_groups": 40,
+   "real": {
+    "threshold": 0.51,
+    "commits": 28,
+    "wrong": 6
+   },
+   "reproduction": {
+    "ltt_lambda": 0.51,
+    "sheet_lambda_hat": 0.51,
+    "commit_threshold": 0.51,
+    "ltt_commits_at_threshold": 28,
+    "ltt_wrong_at_threshold": 6,
+    "sheet_ltt_commits": 28,
+    "sheet_ltt_wrong": 6,
+    "config_id": "tcfg-995e4aad89eb96aa",
+    "reproduces_sheet": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 12.5,
+     "NW": 23.5,
+     "NP": 14.5
+    },
+    "commits_range": {
+     "NX": [
+      5.0,
+      18.0
+     ],
+     "NW": [
+      15.0,
+      28.0
+     ],
+     "NP": [
+      8.0,
+      23.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 3.209550471291141e-05,
+    "mwu_p_NX_gt_NP": 0.974487645311384,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": false,
+    "null_pass": false
+   }
+  },
+  "S-T12": {
+   "card": "b2t24-t12__t12v2__guard",
+   "track": "b2t24-t12",
+   "null_step": "ltt-guard",
+   "group_unit": "session",
+   "n_cal_items": 330,
+   "n_committable": 310,
+   "n_groups": 24,
+   "real": {
+    "threshold": 0.43,
+    "commits": 17,
+    "wrong": 10
+   },
+   "reproduction": {
+    "ltt_lambda": 0.43,
+    "sheet_lambda_hat": 0.43,
+    "commit_threshold": 0.5,
+    "ltt_commits_at_threshold": 8,
+    "ltt_wrong_at_threshold": 3,
+    "sheet_ltt_commits": 8,
+    "sheet_ltt_wrong": 3,
+    "config_id": "tcfg-da682400ae229448",
+    "reproduces_sheet": true
+   },
+   "nulls": {
+    "certified_of_20": {
+     "NX": 20,
+     "NW": 20,
+     "NP": 20
+    },
+    "commits_median": {
+     "NX": 11.0,
+     "NW": 11.0,
+     "NP": 11.0
+    },
+    "commits_range": {
+     "NX": [
+      11.0,
+      14.0
+     ],
+     "NW": [
+      11.0,
+      14.0
+     ],
+     "NP": [
+      11.0,
+      11.0
+     ]
+    },
+    "mwu_p_NW_gt_NP": 0.000409621118209747,
+    "mwu_p_NX_gt_NP": 0.0812243368284184,
+    "R1": false,
+    "R1_ref_applies": true,
+    "R2": false,
+    "null_pass": false
+   }
+  }
+ }
+}

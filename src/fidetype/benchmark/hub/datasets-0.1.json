@@ -1,7 +1,7 @@
 {
   "schema": "fidetype.hub.registry/0.1",
-  "registry_version": "0.1.0",
-  "updated": "2026-11-18",
+  "registry_version": "0.2.0",
+  "updated": "2026-11-30",
   "design": "docs/hub-design.md",
   "rule": "Metadata only. The hub never hosts, mirrors or re-publishes participant data. Every file comes from the original source.",
   "datasets": [
@@ -9,7 +9,7 @@
       "schema": "fidetype.hub.dataset/0.1",
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1,
+      "revision": 2,
       "status": "registered",
       "title": "Brain-to-Text '25, participant T15 copy task (Card et al. 2024)",
       "modality": "intracortical",
@@ -38,38 +38,65 @@
           "form": "pkl",
           "description": "Per-trial RNN phoneme logits and sentences (t15_copyTask.pkl).",
           "files": [
-            {"name": "t15_copyTask.pkl", "bytes": 57786348,
-             "sha256": "7313b9a1102794cfd31455a85d3d16a1aca962aa730a7134d9346fb8f5e165e3"}
+            {
+              "name": "t15_copyTask.pkl",
+              "bytes": 57786348,
+              "sha256": "7313b9a1102794cfd31455a85d3d16a1aca962aa730a7134d9346fb8f5e165e3"
+            }
           ]
         },
         {
           "form": "hdf5",
           "description": "Neural features, partitions train / val / test (t15_copyTask_neuralData.zip). Holds the same trials as the pkl form.",
           "files": [
-            {"name": "t15_copyTask_neuralData.zip", "bytes": null, "sha256": null,
-             "note": "checksum not yet recorded (gap 79, P13-07)"}
+            {
+              "name": "t15_copyTask_neuralData.zip",
+              "bytes": 11051034483,
+              "sha256": "fb828fa7ef937aca405d6912addc876f6747f75a8a1711f6d2052aacf34ec5b5",
+              "md5": "36fab40bd4748afca6a4d81cf7dd5456",
+              "note": "SHA-256 and MD5 of a copy downloaded from Dryad on 2026-11-13 (Dryad change log: file added 2025-07-03); computed 2026-11-30"
+            }
           ]
         }
       ],
       "same_units": [
-        {"forms": ["pkl", "hdf5"],
-         "note": "About 45 % of the b2t25-t15 test trials are in the HDF5 train partition (T15 split audit). A training-data declaration and an overlap check are required (P6-10).",
-         "map": null}
+        {
+          "forms": [
+            "pkl",
+            "hdf5"
+          ],
+          "note": "About 45 % of the b2t25-t15 test trials are in the HDF5 train partition (T15 split audit). A training-data declaration and an overlap check are required (P6-10).",
+          "map": null
+        }
       ],
       "download": {
         "instructions": "Download from Dryad (login needed) or a mirror with the same SHA-256. Load the pkl only with fidetype.adapters.b2t25.load_copytask (safe unpickler, digest check).",
         "login_required": true
       },
       "verify": {
-        "files": "sha256sum t15_copyTask.pkl",
+        "files": "sha256sum t15_copyTask.pkl t15_copyTask_neuralData.zip",
         "units": "python -m fidetype.benchmark.tracks verify b2t25-t15 --data <path>/t15_copyTask.pkl"
       },
       "prepare": null,
       "adapters": [
-        {"form": "pkl", "module": "fidetype.adapters.b2t25", "call": "load_copytask(pkl)[index] -> trial_stream(trial)",
-         "emits": "frames (phoneme CTC log-probabilities)", "transports": ["file", "lsl", "ws"]}
+        {
+          "form": "pkl",
+          "module": "fidetype.adapters.b2t25",
+          "call": "load_copytask(pkl)[index] -> trial_stream(trial)",
+          "emits": "frames (phoneme CTC log-probabilities)",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
       ],
-      "tracks": [{"track": "b2t25-t15", "split_version": "tracks-v0.2"}],
+      "tracks": [
+        {
+          "track": "b2t25-t15",
+          "split_version": "tracks-v0.2"
+        }
+      ],
       "hub_role": "implant",
       "steward": "fidetype maintainers"
     },
@@ -77,7 +104,7 @@
       "schema": "fidetype.hub.dataset/0.1",
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1,
+      "revision": 2,
       "status": "registered",
       "title": "SpanishBCBL typing MEG (Brain2Qwerty v1/v2 data)",
       "modality": "meg",
@@ -104,11 +131,9 @@
       "forms": [
         {
           "form": "fif",
-          "description": "316 MEG files (MEG/FIF/**/*.fif) and logs (MEG/logs/*.mat), 251.36 GB. No single archive.",
-          "files": [
-            {"name": "MEG/FIF/**/*.fif + MEG/logs/*.mat", "bytes": 251360000000, "sha256": null,
-             "note": "verify per-file sizes against the Hugging Face file list; a per-file manifest is gap 79 (P13-07)"}
-          ]
+          "description": "315 MEG files: 231 FIF recordings (MEG/FIF/**/*.fif) and 84 behavioural logs (MEG/logs/*.mat), 267.59 GB. No single archive: the per-file manifest lists each file with its size and SHA-256.",
+          "files": [],
+          "manifest": "manifests/spanishbcbl-hf-snapshot-2026-11-08.json"
         },
         {
           "form": "cache",
@@ -122,15 +147,29 @@
         "login_required": false
       },
       "verify": {
-        "files": null,
+        "files": "python -m fidetype.benchmark.hub verify spanishbcbl --data <root> (per-file manifest)",
         "units": "python -m fidetype.benchmark.tracks verify spanishbcbl-meg --data <cache>"
       },
       "prepare": "python tools/data/preprocess_spanishbcbl.py --root <root> --cache <cache>",
       "adapters": [
-        {"form": "cache", "module": "fidetype.adapters.spanishbcbl_meg", "call": "segment_stream(...) on your decoder's logits",
-         "emits": "frames (character CTC log-probabilities of a decoder)", "transports": ["file", "lsl", "ws"]}
+        {
+          "form": "cache",
+          "module": "fidetype.adapters.spanishbcbl_meg",
+          "call": "segment_stream(...) on your decoder's logits",
+          "emits": "frames (character CTC log-probabilities of a decoder)",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
       ],
-      "tracks": [{"track": "spanishbcbl-meg", "split_version": "tracks-v0.2"}],
+      "tracks": [
+        {
+          "track": "spanishbcbl-meg",
+          "split_version": "tracks-v0.2"
+        }
+      ],
       "hub_role": "meg",
       "steward": "fidetype maintainers"
     },
@@ -167,9 +206,12 @@
           "form": "zip",
           "description": "EMG typing dataset.zip (Intan .rhd recordings, key logs).",
           "files": [
-            {"name": "EMG typing dataset.zip", "bytes": 2766730294,
-             "sha256": "73c4f925b81c627643373dc271878a6fda6c0b59c521ae856a5610c8e5de7ef3",
-             "md5": "27d052ee1b5dcdf1e5eb0b875c698f6d"}
+            {
+              "name": "EMG typing dataset.zip",
+              "bytes": 2766730294,
+              "sha256": "73c4f925b81c627643373dc271878a6fda6c0b59c521ae856a5610c8e5de7ef3",
+              "md5": "27d052ee1b5dcdf1e5eb0b875c698f6d"
+            }
           ]
         }
       ],
@@ -184,10 +226,328 @@
       },
       "prepare": "python experiments/2026-11-11-emg-toronto/prep.py (window cache; a hub command is gap 78, P13-06)",
       "adapters": [
-        {"form": "zip", "module": "fidetype.adapters.toronto_semg", "call": "read_rhd(path), key_events(...) -> keypress_stream(...)",
-         "emits": "key-press frames (vocab_type key) and their CTC character form", "transports": ["file", "lsl", "ws"]}
+        {
+          "form": "zip",
+          "module": "fidetype.adapters.toronto_semg",
+          "call": "read_rhd(path), key_events(...) -> keypress_stream(...)",
+          "emits": "key-press frames (vocab_type key) and their CTC character form",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
       ],
-      "tracks": [{"track": "toronto-semg", "split_version": "tracks-v0.2"}],
+      "tracks": [
+        {
+          "track": "toronto-semg",
+          "split_version": "tracks-v0.2"
+        }
+      ],
+      "hub_role": "emg",
+      "steward": "fidetype maintainers"
+    },
+    {
+      "schema": "fidetype.hub.dataset/0.1",
+      "id": "brain-to-text-24",
+      "version": "zenodo-8047896",
+      "revision": 1,
+      "status": "registered",
+      "title": "Brain-to-Text '24 competitionData, participant T12 (Willett et al. 2023)",
+      "modality": "intracortical",
+      "language": "en",
+      "participants": 1,
+      "citation": {
+        "text": "Willett et al., Nature 620:1031 (2023). Dryad doi:10.5061/dryad.x69p8czpq",
+        "doi": "10.1038/s41586-023-06377-x",
+        "data_doi": "10.5061/dryad.x69p8czpq"
+      },
+      "url": "https://doi.org/10.5061/dryad.x69p8czpq",
+      "licence": {
+        "spdx": "CC0-1.0",
+        "source_text": "CC0 1.0",
+        "research_only": false,
+        "share_alike": false,
+        "attribution": "Data: Willett et al. 2023 (Dryad, CC0). No attribution is required; please cite the paper."
+      },
+      "personal_data": {
+        "participant_data": true,
+        "rehost": false,
+        "note": "Neural features of one participant. Fidetype commits only salted hashes and aggregate numbers."
+      },
+      "forms": [
+        {
+          "form": "tar.gz",
+          "description": "competitionData.tar.gz: binned neural features (tx1-tx4, spikePow) and sentences, partitions train / test / competitionHoldOut, one .mat file per session.",
+          "files": [
+            {
+              "name": "competitionData.tar.gz",
+              "bytes": 3653747969,
+              "sha256": "d1e90aabb380eea7d286c723f3ed3b69c71108954bc2e4826ae0a5e2bdd7058e",
+              "md5": "a7e9d972ac5b65171a37674eb47730b8",
+              "note": "the Zenodo 8047896 copy of the Dryad DOI; the MD5 equals the Zenodo API value. Dryad version 9 has another archive (3,669,638,707 bytes) with the same partitions: check it with the unit verify command"
+            }
+          ]
+        }
+      ],
+      "same_units": [],
+      "download": {
+        "instructions": "Download competitionData.tar.gz from https://zenodo.org/records/8047896 (the Zenodo deposit of the Dryad DOI; no login) and extract it.",
+        "login_required": false
+      },
+      "verify": {
+        "files": "sha256sum competitionData.tar.gz",
+        "units": "python -m fidetype.benchmark.tracks verify b2t24-t12 --data <path>/competitionData"
+      },
+      "prepare": null,
+      "adapters": [
+        {
+          "form": "tar.gz",
+          "module": "fidetype.benchmark.tracks",
+          "call": "t12_trial_features(unit.ref) (scipy.io.loadmat of one session file)",
+          "emits": "binned neural features of one trial (input of your decoder)",
+          "transports": [
+            "file"
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "track": "b2t24-t12",
+          "split_version": "tracks-v0.2"
+        }
+      ],
+      "hub_role": "implant",
+      "steward": "fidetype maintainers"
+    },
+    {
+      "schema": "fidetype.hub.dataset/0.1",
+      "id": "willett-handwriting",
+      "version": "dryad-v5-2021-10-15",
+      "revision": 1,
+      "status": "registered",
+      "title": "Willett 2021 handwriting BCI, participant T5 (High-performance brain-to-text communication via handwriting)",
+      "modality": "intracortical",
+      "language": "en",
+      "participants": 1,
+      "citation": {
+        "text": "Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593:249 (2021). Dryad doi:10.5061/dryad.wh70rxwmv",
+        "doi": "10.1038/s41586-021-03506-2",
+        "data_doi": "10.5061/dryad.wh70rxwmv"
+      },
+      "url": "https://doi.org/10.5061/dryad.wh70rxwmv",
+      "licence": {
+        "spdx": "CC0-1.0",
+        "source_text": "CC0 1.0",
+        "research_only": false,
+        "share_alike": false,
+        "attribution": "Data: Willett et al. 2021 (Dryad / Zenodo 4695519, CC0). No attribution is required; please cite the paper."
+      },
+      "personal_data": {
+        "participant_data": true,
+        "rehost": false,
+        "note": "Neural recordings of one participant. Fidetype commits only salted hashes and aggregate numbers."
+      },
+      "forms": [
+        {
+          "form": "tar.gz",
+          "description": "handwritingBCIData.tar.gz: per-session sentences.mat (neural cube, published real-time RNN character probabilities, sentences).",
+          "files": [
+            {
+              "name": "handwritingBCIData.tar.gz",
+              "bytes": 1408201020,
+              "sha256": "f41ff3577f8e8d0e76c24f61b46b1bc5a36ab329cd027947960c5e29ab7223ac",
+              "md5": "38b804d8bd271bd5981c7fda7f925eb8"
+            }
+          ]
+        }
+      ],
+      "same_units": [],
+      "download": {
+        "instructions": "Download handwritingBCIData.tar.gz from Dryad doi:10.5061/dryad.wh70rxwmv or its Zenodo deposit https://zenodo.org/records/4695519 (no login), and extract it.",
+        "login_required": false
+      },
+      "verify": {
+        "files": "sha256sum handwritingBCIData.tar.gz",
+        "units": "python -m fidetype.benchmark.tracks verify willett-hw --data <path>/handwritingBCIData"
+      },
+      "prepare": null,
+      "adapters": [
+        {
+          "form": "tar.gz",
+          "module": "fidetype.adapters.willett_handwriting",
+          "call": "load_sentences(file) -> trial_stream(sess, index)",
+          "emits": "frames (published RNN character probabilities)",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "track": "willett-hw",
+          "split_version": "tracks-v0.2"
+        }
+      ],
+      "hub_role": "implant",
+      "steward": "fidetype maintainers"
+    },
+    {
+      "schema": "fidetype.hub.dataset/0.1",
+      "id": "kt-semg",
+      "version": "dataverse-v1.1",
+      "revision": 1,
+      "status": "registered",
+      "title": "KT-sEMG: keyboard typing via forearm surface EMG (Nokia Bell Labs)",
+      "modality": "emg",
+      "language": "en",
+      "participants": 1,
+      "citation": {
+        "text": "Crouch, Zheng, Eggleston, arXiv:2109.10743. Harvard Dataverse doi:10.7910/DVN/AV6XIR (version 1.1)",
+        "doi": null,
+        "data_doi": "10.7910/DVN/AV6XIR"
+      },
+      "url": "https://doi.org/10.7910/DVN/AV6XIR",
+      "licence": {
+        "spdx": "CC-BY-4.0",
+        "source_text": "CC BY 4.0",
+        "research_only": false,
+        "share_alike": false,
+        "attribution": "KT-sEMG dataset, copyright 2021 Nokia, licensed CC BY 4.0 (Harvard Dataverse doi:10.7910/DVN/AV6XIR). Fidetype changed nothing in the data; splits are ours."
+      },
+      "personal_data": {
+        "participant_data": true,
+        "rehost": false,
+        "note": "Forearm sEMG and key logs of one typist."
+      },
+      "forms": [
+        {
+          "form": "files",
+          "description": "88 files: README.txt and runN.csv (EMG), runN_keys.txt (key log), runN_ts.txt (start time) for each run, 20.98 GB. The per-file manifest lists each file with its size, SHA-256 and the Dataverse MD5.",
+          "manifest": "manifests/kt-semg-dataverse-v1.1.json",
+          "files": []
+        }
+      ],
+      "same_units": [],
+      "download": {
+        "instructions": "Download every file of doi:10.7910/DVN/AV6XIR version 1.1 from Harvard Dataverse (no login). Take run2.csv and run3.csv in their original format (Dataverse shows them as tables).",
+        "login_required": false
+      },
+      "verify": {
+        "files": "python -m fidetype.benchmark.hub verify kt-semg --data <folder> (per-file manifest)",
+        "units": "python -m fidetype.benchmark.tracks verify kt-semg --data <folder>"
+      },
+      "prepare": null,
+      "adapters": [
+        {
+          "form": "files",
+          "module": "fidetype.adapters.kt_semg",
+          "call": "read_emg_csv(csv), read_keys(keys) -> keypress_stream(...)",
+          "emits": "key-press frames (vocab_type key)",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "track": "kt-semg",
+          "split_version": "tracks-v0.2"
+        }
+      ],
+      "hub_role": "emg",
+      "steward": "fidetype maintainers"
+    },
+    {
+      "schema": "fidetype.hub.dataset/0.1",
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1,
+      "status": "registered",
+      "title": "emg2qwerty: wrist sEMG touch typing (Meta, Sivakumar et al. 2024)",
+      "modality": "emg",
+      "language": "en",
+      "participants": 108,
+      "citation": {
+        "text": "Sivakumar et al., emg2qwerty, NeurIPS 2024 Datasets and Benchmarks, arXiv:2410.20081",
+        "doi": null,
+        "data_doi": null
+      },
+      "url": "https://github.com/facebookresearch/emg2qwerty",
+      "licence": {
+        "spdx": "CC-BY-NC-SA-4.0",
+        "source_text": "CC BY-NC-SA 4.0 (repository LICENSE file; the README says CC BY-NC 4.0, the stricter one is followed)",
+        "research_only": true,
+        "share_alike": true,
+        "attribution": "Contains data from emg2qwerty (Meta Platforms, Sivakumar et al. 2024), licensed CC BY-NC-SA 4.0. Non-commercial research use only; derived results keep the share-alike terms."
+      },
+      "personal_data": {
+        "participant_data": true,
+        "rehost": false,
+        "note": "Wrist sEMG and key logs of volunteers. Results and weights derived from it are research-only and share-alike."
+      },
+      "forms": [
+        {
+          "form": "tar.gz",
+          "description": "emg2qwerty-data-2021-08.tar.gz (308.38 GB): metadata.csv and one HDF5 file per session.",
+          "files": [
+            {
+              "name": "emg2qwerty-data-2021-08.tar.gz",
+              "bytes": 308382645571,
+              "sha256": "7b2d827d0068b838e0a15ffe9d5ddddbdc315f55ba1b667636c84e6b510d7581",
+              "note": "no checksum is published (the S3 ETag is multipart, not an MD5); this SHA-256 is our hash of a copy downloaded on 2026-11-15 whose size equals the HTTP Content-Length"
+            }
+          ]
+        },
+        {
+          "form": "extracted",
+          "description": "The extracted folder emg2qwerty-data-2021-08 (1,136 files: 1,135 .hdf5 and metadata.csv). The manifest lists names and sizes from the archive listing.",
+          "manifest": "manifests/emg2qwerty-2021-08.json",
+          "files": []
+        }
+      ],
+      "same_units": [
+        {
+          "forms": [
+            "tar.gz",
+            "extracted"
+          ],
+          "note": "The extracted folder is the content of the archive.",
+          "map": null
+        }
+      ],
+      "download": {
+        "instructions": "Download https://fb-ctrl-oss.s3.amazonaws.com/emg2qwerty/emg2qwerty-data-2021-08.tar.gz (the link in the repository README; no login), check its SHA-256, then extract it.",
+        "login_required": false
+      },
+      "verify": {
+        "files": "sha256sum emg2qwerty-data-2021-08.tar.gz",
+        "units": "python -m fidetype.benchmark.tracks verify emg2qwerty --data <path>/emg2qwerty-data-2021-08"
+      },
+      "prepare": null,
+      "adapters": [
+        {
+          "form": "extracted",
+          "module": "fidetype.adapters.emg2qwerty",
+          "call": "Session(path), prompt_events(...) -> prompt_stream(...)",
+          "emits": "wrist sEMG frames of one prompt",
+          "transports": [
+            "file",
+            "lsl",
+            "ws"
+          ]
+        }
+      ],
+      "tracks": [
+        {
+          "track": "emg2qwerty",
+          "split_version": "tracks-v0.2"
+        }
+      ],
       "hub_role": "emg",
       "steward": "fidetype maintainers"
     }

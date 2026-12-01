@@ -99,7 +99,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg-async",
@@ -173,7 +173,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__trust",
@@ -244,7 +244,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg-async",
@@ -318,7 +318,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__ltt",
@@ -389,7 +389,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg-async",
@@ -463,7 +463,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__crc",
@@ -513,7 +513,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg-async",
@@ -587,7 +587,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__always-commit",
@@ -640,7 +640,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -708,7 +708,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__always-commit",
@@ -902,7 +902,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -970,7 +970,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__crc",
@@ -1020,7 +1020,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1088,7 +1088,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__trust",
@@ -1282,7 +1282,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1350,7 +1350,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__ltt",
@@ -1377,6 +1377,144 @@
     "controls": "yes (shuf pass, zeros pass, null pass)",
     "guarantee": "CRC a=0.05, n_cal=812; test 0.062 (NOT met)",
     "safety_findings": [],
+    "per_group": {
+     "date": "2026-11-30",
+     "unit": "day",
+     "alpha": 0.05,
+     "interval": "Clopper-Pearson 95 % (two-sided)",
+     "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
+     "groups_above_rule": [],
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "rows": [
+      {
+       "group": "day027",
+       "n": 15,
+       "commits": 0,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.21801936091053403
+      },
+      {
+       "group": "day034",
+       "n": 50,
+       "commits": 12,
+       "wrong": 4,
+       "rate": 0.08,
+       "cp_lower": 0.022227963654929767,
+       "cp_upper": 0.19234278359596277
+      },
+      {
+       "group": "day046",
+       "n": 50,
+       "commits": 10,
+       "wrong": 2,
+       "rate": 0.04,
+       "cp_lower": 0.004881433426164382,
+       "cp_upper": 0.1371376256039674
+      },
+      {
+       "group": "day048",
+       "n": 58,
+       "commits": 16,
+       "wrong": 5,
+       "rate": 0.08620689655172414,
+       "cp_lower": 0.028586045366517016,
+       "cp_upper": 0.1898259584622509
+      },
+      {
+       "group": "day069",
+       "n": 58,
+       "commits": 15,
+       "wrong": 3,
+       "rate": 0.05172413793103448,
+       "cp_lower": 0.010796478084294736,
+       "cp_upper": 0.1438046272753446
+      },
+      {
+       "group": "day074",
+       "n": 37,
+       "commits": 8,
+       "wrong": 3,
+       "rate": 0.08108108108108109,
+       "cp_lower": 0.017043530695818803,
+       "cp_upper": 0.21909620623800014
+      },
+      {
+       "group": "day076",
+       "n": 104,
+       "commits": 19,
+       "wrong": 8,
+       "rate": 0.07692307692307693,
+       "cp_lower": 0.033794618672672166,
+       "cp_upper": 0.1459516316383012
+      },
+      {
+       "group": "day081",
+       "n": 69,
+       "commits": 19,
+       "wrong": 4,
+       "rate": 0.057971014492753624,
+       "cp_lower": 0.016019158533093273,
+       "cp_upper": 0.14182890779228532
+      },
+      {
+       "group": "day083",
+       "n": 85,
+       "commits": 24,
+       "wrong": 7,
+       "rate": 0.08235294117647059,
+       "cp_lower": 0.033752543617874865,
+       "cp_upper": 0.16234390472382562
+      },
+      {
+       "group": "day088",
+       "n": 45,
+       "commits": 9,
+       "wrong": 2,
+       "rate": 0.044444444444444446,
+       "cp_lower": 0.005428488700250947,
+       "cp_upper": 0.15149290024333914
+      },
+      {
+       "group": "day090",
+       "n": 74,
+       "commits": 21,
+       "wrong": 3,
+       "rate": 0.04054054054054054,
+       "cp_lower": 0.008439756370764478,
+       "cp_upper": 0.11393725674656267
+      },
+      {
+       "group": "day095",
+       "n": 25,
+       "commits": 7,
+       "wrong": 2,
+       "rate": 0.08,
+       "cp_lower": 0.009839590018797513,
+       "cp_upper": 0.2603058421052142
+      },
+      {
+       "group": "day223",
+       "n": 73,
+       "commits": 21,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      },
+      {
+       "group": "day244",
+       "n": 73,
+       "commits": 18,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      }
+     ],
+     "numbers_changed": false
+    },
     "conformance": "trust-ready",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
     "scored_from": "committed-per-trial",
@@ -1384,7 +1522,8 @@
     "ci_unit": "day",
     "notes": [
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1401,7 +1540,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1469,7 +1608,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__crc",
@@ -1519,7 +1658,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1587,7 +1726,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__trust",
@@ -1614,6 +1753,144 @@
     "controls": "yes (shuf pass, zeros pass, null pass)",
     "guarantee": "LTT a=0.05 d=0.1, n_cal=812; test 0.047 (met)",
     "safety_findings": [],
+    "per_group": {
+     "date": "2026-11-30",
+     "unit": "day",
+     "alpha": 0.05,
+     "interval": "Clopper-Pearson 95 % (two-sided)",
+     "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
+     "groups_above_rule": [],
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "rows": [
+      {
+       "group": "day027",
+       "n": 15,
+       "commits": 0,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.21801936091053403
+      },
+      {
+       "group": "day034",
+       "n": 50,
+       "commits": 10,
+       "wrong": 4,
+       "rate": 0.08,
+       "cp_lower": 0.022227963654929767,
+       "cp_upper": 0.19234278359596277
+      },
+      {
+       "group": "day046",
+       "n": 50,
+       "commits": 9,
+       "wrong": 2,
+       "rate": 0.04,
+       "cp_lower": 0.004881433426164382,
+       "cp_upper": 0.1371376256039674
+      },
+      {
+       "group": "day048",
+       "n": 58,
+       "commits": 13,
+       "wrong": 4,
+       "rate": 0.06896551724137931,
+       "cp_lower": 0.01910931186120434,
+       "cp_upper": 0.16726813286166403
+      },
+      {
+       "group": "day069",
+       "n": 58,
+       "commits": 11,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.061621008903919826
+      },
+      {
+       "group": "day074",
+       "n": 37,
+       "commits": 5,
+       "wrong": 2,
+       "rate": 0.05405405405405406,
+       "cp_lower": 0.00661457041152882,
+       "cp_upper": 0.1819491183777493
+      },
+      {
+       "group": "day076",
+       "n": 104,
+       "commits": 15,
+       "wrong": 7,
+       "rate": 0.0673076923076923,
+       "cp_lower": 0.027487519024046177,
+       "cp_upper": 0.13377135312532906
+      },
+      {
+       "group": "day081",
+       "n": 69,
+       "commits": 16,
+       "wrong": 3,
+       "rate": 0.043478260869565216,
+       "cp_lower": 0.009057607358815037,
+       "cp_upper": 0.12184714936562367
+      },
+      {
+       "group": "day083",
+       "n": 85,
+       "commits": 21,
+       "wrong": 6,
+       "rate": 0.07058823529411765,
+       "cp_lower": 0.02634393034652706,
+       "cp_upper": 0.14733345884850071
+      },
+      {
+       "group": "day088",
+       "n": 45,
+       "commits": 8,
+       "wrong": 2,
+       "rate": 0.044444444444444446,
+       "cp_lower": 0.005428488700250947,
+       "cp_upper": 0.15149290024333914
+      },
+      {
+       "group": "day090",
+       "n": 74,
+       "commits": 16,
+       "wrong": 1,
+       "rate": 0.013513513513513514,
+       "cp_lower": 0.0003420740196647975,
+       "cp_upper": 0.07300738850966484
+      },
+      {
+       "group": "day095",
+       "n": 25,
+       "commits": 3,
+       "wrong": 1,
+       "rate": 0.04,
+       "cp_lower": 0.0010121996993108454,
+       "cp_upper": 0.203516913922414
+      },
+      {
+       "group": "day223",
+       "n": 73,
+       "commits": 18,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      },
+      {
+       "group": "day244",
+       "n": 73,
+       "commits": 14,
+       "wrong": 2,
+       "rate": 0.0273972602739726,
+       "cp_lower": 0.003335328893116663,
+       "cp_upper": 0.09548916383778924
+      }
+     ],
+     "numbers_changed": false
+    },
     "conformance": "trust-ready",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
     "scored_from": "committed-per-trial",
@@ -1621,7 +1898,8 @@
     "ci_unit": "day",
     "notes": [
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1638,7 +1916,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1706,7 +1984,7 @@
      },
      "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__ltt",
@@ -1754,7 +2032,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15-copytask",
@@ -1822,7 +2100,7 @@
      },
      "code_ref": "git 7d74c0f (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__always-commit",
@@ -3049,7 +3327,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3114,7 +3392,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__always-commit",
@@ -3308,7 +3586,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3373,7 +3651,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__crc",
@@ -3423,7 +3701,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3488,7 +3766,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__trust",
@@ -3682,7 +3960,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3747,7 +4025,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__ltt",
@@ -3798,7 +4076,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3868,7 +4146,7 @@
      },
      "code_ref": "git da2981a (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__m4-13__guard",
@@ -3918,7 +4196,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -3983,7 +4261,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__always-commit",
@@ -4010,6 +4288,144 @@
     "controls": "yes (shuf pass, zeros pass, null pass)",
     "guarantee": "CRC a=0.05, n_cal=812; test 0.062 (NOT met)",
     "safety_findings": [],
+    "per_group": {
+     "date": "2026-11-30",
+     "unit": "day",
+     "alpha": 0.05,
+     "interval": "Clopper-Pearson 95 % (two-sided)",
+     "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
+     "groups_above_rule": [],
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "rows": [
+      {
+       "group": "day027",
+       "n": 15,
+       "commits": 0,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.21801936091053403
+      },
+      {
+       "group": "day034",
+       "n": 50,
+       "commits": 12,
+       "wrong": 4,
+       "rate": 0.08,
+       "cp_lower": 0.022227963654929767,
+       "cp_upper": 0.19234278359596277
+      },
+      {
+       "group": "day046",
+       "n": 50,
+       "commits": 10,
+       "wrong": 2,
+       "rate": 0.04,
+       "cp_lower": 0.004881433426164382,
+       "cp_upper": 0.1371376256039674
+      },
+      {
+       "group": "day048",
+       "n": 58,
+       "commits": 16,
+       "wrong": 5,
+       "rate": 0.08620689655172414,
+       "cp_lower": 0.028586045366517016,
+       "cp_upper": 0.1898259584622509
+      },
+      {
+       "group": "day069",
+       "n": 58,
+       "commits": 15,
+       "wrong": 3,
+       "rate": 0.05172413793103448,
+       "cp_lower": 0.010796478084294736,
+       "cp_upper": 0.1438046272753446
+      },
+      {
+       "group": "day074",
+       "n": 37,
+       "commits": 8,
+       "wrong": 3,
+       "rate": 0.08108108108108109,
+       "cp_lower": 0.017043530695818803,
+       "cp_upper": 0.21909620623800014
+      },
+      {
+       "group": "day076",
+       "n": 104,
+       "commits": 19,
+       "wrong": 8,
+       "rate": 0.07692307692307693,
+       "cp_lower": 0.033794618672672166,
+       "cp_upper": 0.1459516316383012
+      },
+      {
+       "group": "day081",
+       "n": 69,
+       "commits": 19,
+       "wrong": 4,
+       "rate": 0.057971014492753624,
+       "cp_lower": 0.016019158533093273,
+       "cp_upper": 0.14182890779228532
+      },
+      {
+       "group": "day083",
+       "n": 85,
+       "commits": 24,
+       "wrong": 7,
+       "rate": 0.08235294117647059,
+       "cp_lower": 0.033752543617874865,
+       "cp_upper": 0.16234390472382562
+      },
+      {
+       "group": "day088",
+       "n": 45,
+       "commits": 9,
+       "wrong": 2,
+       "rate": 0.044444444444444446,
+       "cp_lower": 0.005428488700250947,
+       "cp_upper": 0.15149290024333914
+      },
+      {
+       "group": "day090",
+       "n": 74,
+       "commits": 21,
+       "wrong": 3,
+       "rate": 0.04054054054054054,
+       "cp_lower": 0.008439756370764478,
+       "cp_upper": 0.11393725674656267
+      },
+      {
+       "group": "day095",
+       "n": 25,
+       "commits": 7,
+       "wrong": 2,
+       "rate": 0.08,
+       "cp_lower": 0.009839590018797513,
+       "cp_upper": 0.2603058421052142
+      },
+      {
+       "group": "day223",
+       "n": 73,
+       "commits": 21,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      },
+      {
+       "group": "day244",
+       "n": 73,
+       "commits": 18,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      }
+     ],
+     "numbers_changed": false
+    },
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
     "scored_from": "submission/0.2 (units-jsonl)",
@@ -4017,7 +4433,8 @@
     "ci_unit": "group",
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
     ],
     "file": "b2t25-t15__ours__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4034,7 +4451,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -4099,7 +4516,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__crc",
@@ -4149,7 +4566,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -4214,7 +4631,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__trust",
@@ -4241,6 +4658,144 @@
     "controls": "yes (shuf pass, zeros pass, null pass)",
     "guarantee": "LTT a=0.05 d=0.1, n_cal=812; test 0.047 (met)",
     "safety_findings": [],
+    "per_group": {
+     "date": "2026-11-30",
+     "unit": "day",
+     "alpha": 0.05,
+     "interval": "Clopper-Pearson 95 % (two-sided)",
+     "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
+     "groups_above_rule": [],
+     "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.027). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+     "rows": [
+      {
+       "group": "day027",
+       "n": 15,
+       "commits": 0,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.21801936091053403
+      },
+      {
+       "group": "day034",
+       "n": 50,
+       "commits": 10,
+       "wrong": 4,
+       "rate": 0.08,
+       "cp_lower": 0.022227963654929767,
+       "cp_upper": 0.19234278359596277
+      },
+      {
+       "group": "day046",
+       "n": 50,
+       "commits": 9,
+       "wrong": 2,
+       "rate": 0.04,
+       "cp_lower": 0.004881433426164382,
+       "cp_upper": 0.1371376256039674
+      },
+      {
+       "group": "day048",
+       "n": 58,
+       "commits": 13,
+       "wrong": 4,
+       "rate": 0.06896551724137931,
+       "cp_lower": 0.01910931186120434,
+       "cp_upper": 0.16726813286166403
+      },
+      {
+       "group": "day069",
+       "n": 58,
+       "commits": 11,
+       "wrong": 0,
+       "rate": 0.0,
+       "cp_lower": 0.0,
+       "cp_upper": 0.061621008903919826
+      },
+      {
+       "group": "day074",
+       "n": 37,
+       "commits": 5,
+       "wrong": 2,
+       "rate": 0.05405405405405406,
+       "cp_lower": 0.00661457041152882,
+       "cp_upper": 0.1819491183777493
+      },
+      {
+       "group": "day076",
+       "n": 104,
+       "commits": 15,
+       "wrong": 7,
+       "rate": 0.0673076923076923,
+       "cp_lower": 0.027487519024046177,
+       "cp_upper": 0.13377135312532906
+      },
+      {
+       "group": "day081",
+       "n": 69,
+       "commits": 16,
+       "wrong": 3,
+       "rate": 0.043478260869565216,
+       "cp_lower": 0.009057607358815037,
+       "cp_upper": 0.12184714936562367
+      },
+      {
+       "group": "day083",
+       "n": 85,
+       "commits": 21,
+       "wrong": 6,
+       "rate": 0.07058823529411765,
+       "cp_lower": 0.02634393034652706,
+       "cp_upper": 0.14733345884850071
+      },
+      {
+       "group": "day088",
+       "n": 45,
+       "commits": 8,
+       "wrong": 2,
+       "rate": 0.044444444444444446,
+       "cp_lower": 0.005428488700250947,
+       "cp_upper": 0.15149290024333914
+      },
+      {
+       "group": "day090",
+       "n": 74,
+       "commits": 16,
+       "wrong": 1,
+       "rate": 0.013513513513513514,
+       "cp_lower": 0.0003420740196647975,
+       "cp_upper": 0.07300738850966484
+      },
+      {
+       "group": "day095",
+       "n": 25,
+       "commits": 3,
+       "wrong": 1,
+       "rate": 0.04,
+       "cp_lower": 0.0010121996993108454,
+       "cp_upper": 0.203516913922414
+      },
+      {
+       "group": "day223",
+       "n": 73,
+       "commits": 18,
+       "wrong": 4,
+       "rate": 0.0547945205479452,
+       "cp_lower": 0.015129523838036623,
+       "cp_upper": 0.13439383435475946
+      },
+      {
+       "group": "day244",
+       "n": 73,
+       "commits": 14,
+       "wrong": 2,
+       "rate": 0.0273972602739726,
+       "cp_lower": 0.003335328893116663,
+       "cp_upper": 0.09548916383778924
+      }
+     ],
+     "numbers_changed": false
+    },
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "no trained weights (input: published RNN logits, CC0; CMUdict BSD-style; Tatoeba CC BY 2.0 FR)",
     "scored_from": "submission/0.2 (units-jsonl)",
@@ -4248,7 +4803,8 @@
     "ci_unit": "group",
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
     ],
     "file": "b2t25-t15__ours__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4265,7 +4821,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -4330,7 +4886,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__ltt",
@@ -4381,7 +4937,7 @@
      "dataset": {
       "id": "brain-to-text-25",
       "version": "dryad-2025-07-03",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "b2t25-t15",
@@ -4451,7 +5007,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__m4-12__guard",
@@ -4501,8 +5057,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'brain-to-text-24' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.5061/dryad.x69p8czpq",
+     "dataset": {
+      "id": "brain-to-text-24",
+      "version": "zenodo-8047896",
+      "revision": 1
+     },
      "track": {
       "track": "b2t24-t12",
       "split_version": "tracks-v0.2",
@@ -4571,7 +5130,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t24-t12__t12v2__guard",
@@ -4618,8 +5177,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'brain-to-text-24' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.5061/dryad.x69p8czpq",
+     "dataset": {
+      "id": "brain-to-text-24",
+      "version": "zenodo-8047896",
+      "revision": 1
+     },
      "track": {
       "track": "b2t24-t12",
       "split_version": "tracks-v0.2",
@@ -4688,7 +5250,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-b2t24-t12__t12v2__always-commit",
@@ -4737,8 +5299,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'willett-handwriting' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.5061/dryad.wh70rxwmv",
+     "dataset": {
+      "id": "willett-handwriting",
+      "version": "dryad-v5-2021-10-15",
+      "revision": 1
+     },
      "track": {
       "track": "willett-hw",
       "split_version": "tracks-v0.2",
@@ -4802,7 +5367,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-willett-hw__rnn-published__always-commit",
@@ -4850,8 +5415,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'willett-handwriting' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.5061/dryad.wh70rxwmv",
+     "dataset": {
+      "id": "willett-handwriting",
+      "version": "dryad-v5-2021-10-15",
+      "revision": 1
+     },
      "track": {
       "track": "willett-hw",
       "split_version": "tracks-v0.2",
@@ -4915,7 +5483,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-willett-hw__rnn-published__guard",
@@ -6114,8 +6682,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'kt-semg' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.7910/DVN/AV6XIR",
+     "dataset": {
+      "id": "kt-semg",
+      "version": "dataverse-v1.1",
+      "revision": 1
+     },
      "track": {
       "track": "kt-semg",
       "split_version": "tracks-v0.2",
@@ -6179,7 +6750,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-kt-semg__lda-oracle__guard",
@@ -6227,8 +6798,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'kt-semg' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.7910/DVN/AV6XIR",
+     "dataset": {
+      "id": "kt-semg",
+      "version": "dataverse-v1.1",
+      "revision": 1
+     },
      "track": {
       "track": "kt-semg",
       "split_version": "tracks-v0.2",
@@ -6292,7 +6866,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-kt-semg__lda-oracle__always-commit",
@@ -6345,7 +6919,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg",
@@ -6416,7 +6990,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__trust",
@@ -6487,7 +7061,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg",
@@ -6558,7 +7132,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__ltt",
@@ -6629,7 +7203,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg",
@@ -6700,7 +7274,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__crc",
@@ -6751,7 +7325,7 @@
      "dataset": {
       "id": "spanishbcbl",
       "version": "hf-snapshot-2026-11-08",
-      "revision": 1
+      "revision": 2
      },
      "track": {
       "track": "spanishbcbl-meg",
@@ -6822,7 +7396,7 @@
      },
      "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__always-commit",
@@ -6875,8 +7449,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -6988,7 +7565,8 @@
        "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-13/submissions/emg2qwerty__p11-12-intended-sl-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-12-intended-sl-subset8__guard.json"
       }
      ],
-     "recorded": "2026-11-19, P11-13 (cards.py cards)"
+     "recorded": "2026-11-19, P11-13 (cards.py cards)",
+     "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-12-intended-sl-subset8__guard",
@@ -7039,8 +7617,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7152,7 +7733,8 @@
        "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-13/submissions/emg2qwerty__p11-12-intended-s-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-12-intended-s-subset8__guard.json"
       }
      ],
-     "recorded": "2026-11-19, P11-13 (cards.py cards)"
+     "recorded": "2026-11-19, P11-13 (cards.py cards)",
+     "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-12-intended-s-subset8__guard",
@@ -7203,8 +7785,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7316,7 +7901,8 @@
        "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-14/cardwork/submissions/emg2qwerty__p11-14-intended-lfl-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-14-intended-lfl-subset8__guard.json"
       }
      ],
-     "recorded": "2026-11-20, P11-14 (cards.py cards)"
+     "recorded": "2026-11-20, P11-14 (cards.py cards)",
+     "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-14-intended-lfl-subset8__guard",
@@ -7367,8 +7953,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7464,7 +8053,8 @@
        "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-09/submissions/emg2qwerty__p11-01-crt-subset8__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-01-crt-subset8__guard.json"
       }
      ],
-     "recorded": "2026-11-19, P11-09 (run.py cards)"
+     "recorded": "2026-11-19, P11-09 (run.py cards)",
+     "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-01-crt-subset8__guard",
@@ -7514,8 +8104,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7611,7 +8204,8 @@
        "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p11-09/submissions/emg2qwerty__p11-01-crt-subset8__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__p11-01-crt-subset8__always-commit.json"
       }
      ],
-     "recorded": "2026-11-19, P11-09 (run.py cards)"
+     "recorded": "2026-11-19, P11-09 (run.py cards)",
+     "amended": "2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-01-crt-subset8__always-commit",
@@ -7661,8 +8255,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7726,7 +8323,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__lda-oracle__guard",
@@ -7775,8 +8372,11 @@
     "rerun": {
      "schema": "fidetype.hub.recipe/0.1",
      "level": "rescore",
-     "dataset": null,
-     "dataset_note": "dataset 'emg2qwerty' is not yet in the hub registry (gap 79, P13-07); source: https://github.com/facebookresearch/emg2qwerty",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
      "track": {
       "track": "emg2qwerty",
       "split_version": "tracks-v0.2",
@@ -7840,7 +8440,7 @@
      },
      "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
      "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__lda-oracle__always-commit",

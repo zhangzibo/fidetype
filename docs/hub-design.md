@@ -38,7 +38,14 @@ The roadmap asks for three tracks: MEG, implant, EMG.
 | implant | `brain-to-text-25` | CC0 1.0 | `b2t25-t15` (`tracks-v0.2`) | `fidetype.adapters.b2t25` |
 | EMG | `toronto-semg` | CC BY 4.0 | `toronto-semg` (`tracks-v0.2`) | `fidetype.adapters.toronto_semg` |
 
-The EMG choice is Toronto sEMG (decision Q1, 2026-11-18). KT-sEMG (CC BY 4.0) becomes a second EMG track later. The other four v0.2 datasets (B2T '24, Willett handwriting, KT-sEMG, emg2qwerty) get registry entries later (P13-07). Their tracks stay valid on the P6 leaderboard in the meantime.
+The EMG choice is Toronto sEMG (decision Q1, 2026-11-18). KT-sEMG (CC BY 4.0) becomes a second EMG track later. Since 2026-11-30 the other four v0.2 datasets also have registry entries:
+
+| Dataset id | Licence | Track | Checked files |
+|---|---|---|---|
+| `brain-to-text-24` | CC0 1.0 | `b2t24-t12` | `competitionData.tar.gz` (SHA-256; MD5 of the Zenodo copy) |
+| `willett-handwriting` | CC0 1.0 | `willett-hw` | `handwritingBCIData.tar.gz` (SHA-256 and MD5) |
+| `kt-semg` | CC BY 4.0 | `kt-semg` | 88 files, per-file manifest (SHA-256 and the Dataverse MD5) |
+| `emg2qwerty` | CC BY-NC-SA 4.0, **research only** | `emg2qwerty` | the archive (SHA-256), and a manifest of the 1,136 extracted files (sizes only: no per-file checksum is published) |
 
 ## 3. Dataset registry
 
@@ -87,7 +94,9 @@ One entry per **dataset version**. Key = `id` + `version`.
 | File checksum | `verify.files` (SHA-256 of the archive) | The source ships one archive or file (B2T '25 pkl, Toronto zip) |
 | Unit fingerprints | `verify.units` = `python -m fidetype.benchmark.tracks verify <track> --data <path>` | Always. It is the only check for SpanishBCBL (316 files, no archive) |
 
-A file without a SHA-256 must carry a `note` that says how to check it. Today two forms have no checksum: the B2T '25 HDF5 zip and the SpanishBCBL FIF files (gap 79, P13-07).
+A file without a SHA-256 must carry a `note` that says how to check it.
+
+A form with many files and no single archive names a **per-file manifest** in the key `manifest` (`manifests/<name>.json` next to the registry, schema `fidetype.hub.manifest/0.1`). The manifest lists every file of the form: the path relative to the dataset root, the size in bytes and the SHA-256 (or null, with a manifest-level `note`). It holds metadata only. Manifests today: SpanishBCBL (315 MEG files; the SHA-256 is the Git LFS id of the pinned snapshot), KT-sEMG (88 files) and the extracted emg2qwerty folder (1,136 files, sizes only). `tools/benchmark/make_hub_manifests.py` builds them from streaming hashes of a local copy and stops if a hash differs from the upstream value. Since 2026-11-30 every registered archive has a SHA-256, including the B2T '25 HDF5 zip.
 
 ## 4. Replay adapter contract
 
@@ -307,7 +316,7 @@ Run them as `python -m fidetype.benchmark.hub <command>` or `fidetype hub <comma
 
 With no command, `python -m fidetype.benchmark.hub` checks the committed registry (the P13-01 behaviour). The benchmark CLI (`python -m fidetype.benchmark`) has no `hub` subcommand. The hub is a separate module entry point, and `fidetype hub` calls it.
 
-`verify` reads files in 1 MiB chunks, so a 2.8 GB archive needs little memory. A file pattern (SpanishBCBL: 316 FIF files) shows `not-checkable` until a per-file manifest exists (gap 79, P13-07). A form without a SHA-256 shows `no-checksum`.
+`verify` reads files in 1 MiB chunks, so a 2.8 GB archive needs little memory. A form with a per-file manifest gives one row per file; `--data` is then the dataset root. With more than 20 rows, `verify` prints only the rows that are not `ok`, and a count per status. `--sizes-only` compares the sizes and skips the hashes (status `size-ok`): a fast first check of a large copy, such as the 268 GB of SpanishBCBL. A file pattern without a manifest shows `not-checkable`. A form without a SHA-256 shows `no-checksum`.
 
 ### 12.2 Recipe in every card
 
@@ -319,7 +328,7 @@ With no command, `python -m fidetype.benchmark.hub` checks the committed registr
 
 The split digest of a v0.2 card is the entries digest of its split file (`digest_kind: entries`). A v0.1 split file has no digest, so a v0.1 recipe holds the SHA-256 of the split file with LF line ends (`digest_kind: file-sha256`). A v0.1 card has no `scorer_version` field, so its recipe names the scorer `benchmark-0.1`.
 
-The backfill changed no other field of a card (checked key by key). The adapter hash (RA-9) is the SHA-256 of the adapter module source with LF line ends. So Windows and Linux checkouts give the same hash. A card whose dataset is not yet in the registry (`b2t24-t12`, `willett-hw`, `kt-semg`, `emg2qwerty`) has `dataset: null` and a `dataset_note` (gap 79).
+The backfill changed no other field of a card (checked key by key). The adapter hash (RA-9) is the SHA-256 of the adapter module source with LF line ends. So Windows and Linux checkouts give the same hash. A card whose dataset is not yet in the registry has `dataset: null` and a `dataset_note`. When the registry gets an entry or a revision, `tools/benchmark/refresh_recipe_datasets.py` writes the new `dataset` block into the recipes and adds a dated line to `amended` (2026-11-30: all seven v0.2 datasets are registered).
 
 The checker (`check_recipe`) refuses a recipe without the required fields, with an unknown level, or with a local path in a command. Local paths are `<placeholders>`: `<data>`, `<derived>`, `<submission>`, `<truth.jsonl>`.
 

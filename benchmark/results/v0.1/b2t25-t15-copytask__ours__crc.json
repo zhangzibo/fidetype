@@ -125,6 +125,144 @@
   "met_on_test": false,
   "threshold": 0.48927426845213917
  },
+ "per_group": {
+  "date": "2026-11-30",
+  "unit": "day",
+  "alpha": 0.05,
+  "interval": "Clopper-Pearson 95 % (two-sided)",
+  "rule": "a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards)",
+  "groups_above_rule": [],
+  "note": "Each day is named by its post-implant day, as in the split file of the track. No day has an interval whose lower end is above alpha (largest lower end: day076, 0.034). Days with few trials have wide intervals: an upper end above alpha alone is not proof of a rate above alpha.",
+  "rows": [
+   {
+    "group": "day027",
+    "n": 15,
+    "commits": 0,
+    "wrong": 0,
+    "rate": 0.0,
+    "cp_lower": 0.0,
+    "cp_upper": 0.21801936091053403
+   },
+   {
+    "group": "day034",
+    "n": 50,
+    "commits": 12,
+    "wrong": 4,
+    "rate": 0.08,
+    "cp_lower": 0.022227963654929767,
+    "cp_upper": 0.19234278359596277
+   },
+   {
+    "group": "day046",
+    "n": 50,
+    "commits": 10,
+    "wrong": 2,
+    "rate": 0.04,
+    "cp_lower": 0.004881433426164382,
+    "cp_upper": 0.1371376256039674
+   },
+   {
+    "group": "day048",
+    "n": 58,
+    "commits": 16,
+    "wrong": 5,
+    "rate": 0.08620689655172414,
+    "cp_lower": 0.028586045366517016,
+    "cp_upper": 0.1898259584622509
+   },
+   {
+    "group": "day069",
+    "n": 58,
+    "commits": 15,
+    "wrong": 3,
+    "rate": 0.05172413793103448,
+    "cp_lower": 0.010796478084294736,
+    "cp_upper": 0.1438046272753446
+   },
+   {
+    "group": "day074",
+    "n": 37,
+    "commits": 8,
+    "wrong": 3,
+    "rate": 0.08108108108108109,
+    "cp_lower": 0.017043530695818803,
+    "cp_upper": 0.21909620623800014
+   },
+   {
+    "group": "day076",
+    "n": 104,
+    "commits": 19,
+    "wrong": 8,
+    "rate": 0.07692307692307693,
+    "cp_lower": 0.033794618672672166,
+    "cp_upper": 0.1459516316383012
+   },
+   {
+    "group": "day081",
+    "n": 69,
+    "commits": 19,
+    "wrong": 4,
+    "rate": 0.057971014492753624,
+    "cp_lower": 0.016019158533093273,
+    "cp_upper": 0.14182890779228532
+   },
+   {
+    "group": "day083",
+    "n": 85,
+    "commits": 24,
+    "wrong": 7,
+    "rate": 0.08235294117647059,
+    "cp_lower": 0.033752543617874865,
+    "cp_upper": 0.16234390472382562
+   },
+   {
+    "group": "day088",
+    "n": 45,
+    "commits": 9,
+    "wrong": 2,
+    "rate": 0.044444444444444446,
+    "cp_lower": 0.005428488700250947,
+    "cp_upper": 0.15149290024333914
+   },
+   {
+    "group": "day090",
+    "n": 74,
+    "commits": 21,
+    "wrong": 3,
+    "rate": 0.04054054054054054,
+    "cp_lower": 0.008439756370764478,
+    "cp_upper": 0.11393725674656267
+   },
+   {
+    "group": "day095",
+    "n": 25,
+    "commits": 7,
+    "wrong": 2,
+    "rate": 0.08,
+    "cp_lower": 0.009839590018797513,
+    "cp_upper": 0.2603058421052142
+   },
+   {
+    "group": "day223",
+    "n": 73,
+    "commits": 21,
+    "wrong": 4,
+    "rate": 0.0547945205479452,
+    "cp_lower": 0.015129523838036623,
+    "cp_upper": 0.13439383435475946
+   },
+   {
+    "group": "day244",
+    "n": 73,
+    "commits": 18,
+    "wrong": 4,
+    "rate": 0.0547945205479452,
+    "cp_lower": 0.015129523838036623,
+    "cp_upper": 0.13439383435475946
+   }
+  ],
+  "numbers_changed": false
+ },
  "conformance": {
   "level": "trust-ready",
   "gate": "trust-ready",
@@ -140,7 +278,8 @@
  },
  "notes": [
   "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
-  "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+  "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+  "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above the rule, so there is no safety finding. No number changed."
  ],
  "status": "baseline",
  "safe_wpm": {
@@ -279,7 +418,7 @@
   "dataset": {
    "id": "brain-to-text-25",
    "version": "dryad-2025-07-03",
-   "revision": 1
+   "revision": 2
   },
   "track": {
    "track": "b2t25-t15-copytask",
@@ -347,6 +486,6 @@
   },
   "code_ref": "git 1d4ff8c (last commit that changed this card before P13-06)",
   "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen)"
+  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-21, P13-13: policy config_id from a refit with the build-step settings, frozen by FrozenTrustConfig.from_pipeline; the refit gives the same decisions as the card (tools/benchmark/add_rerun_recipes.py --refrozen); 2026-11-30: dataset block from the hub registry 0.2.0"
  }
 }

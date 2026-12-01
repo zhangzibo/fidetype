@@ -301,8 +301,11 @@
  "rerun": {
   "schema": "fidetype.hub.recipe/0.1",
   "level": "rescore",
-  "dataset": null,
-  "dataset_note": "dataset 'willett-handwriting' is not yet in the hub registry (gap 79, P13-07); source: https://doi.org/10.5061/dryad.wh70rxwmv",
+  "dataset": {
+   "id": "willett-handwriting",
+   "version": "dryad-v5-2021-10-15",
+   "revision": 1
+  },
   "track": {
    "track": "willett-hw",
    "split_version": "tracks-v0.2",
@@ -366,6 +369,6 @@
   },
   "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
   "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
  }
 }

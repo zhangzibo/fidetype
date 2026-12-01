@@ -1,0 +1,156 @@
+r"""Write the per-file manifests of the hub registry (``src/fidetype/benchmark/hub/manifests/``).
+
+A manifest lists every file of a dataset form that has no single archive: the path relative to the dataset root,
+the size in bytes and the SHA-256 (or null, with a note). It holds metadata only, never data.
+
+Inputs (all local, read only):
+
+- ``--hashes``: a JSON Lines file of streaming SHA-256 hashes of the local copies, one row per file
+  (``path`` relative to the data root, ``bytes``, ``sha256``, ``md5``). Make it with ``hash``: it reads each file
+  in 4 MiB blocks at low priority and at a rate limit, so a job that shares the disk keeps its speed.
+- SpanishBCBL: the Hugging Face file list of the pinned snapshot (``_filelist.tsv``: path, size, LFS SHA-256).
+  The tool writes the upstream SHA-256 and stops if any local hash differs from it.
+- KT-sEMG: the Dataverse per-file MD5 list. The tool writes our SHA-256 and the upstream MD5, and stops on an
+  MD5 difference.
+- emg2qwerty: the ``tar -tvzf`` listing of the archive (names and sizes; no per-file checksum is published).
+
+    python -I tools/benchmark/make_hub_manifests.py hash --root <data root> --out hashes.jsonl <rel path> ...
+    python -I tools/benchmark/make_hub_manifests.py build --hashes hashes.jsonl --root <data root>
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "src" / "fidetype" / "benchmark" / "hub" / "manifests"
+SCHEMA = "fidetype.hub.manifest/0.1"
+
+
+def hash_files(root: Path, rels: list[str], out: Path, rate_mb: float = 120.0) -> None:
+    """Throttled streaming SHA-256 + MD5; resumable (files already in ``out`` are skipped)."""
+    done = set()
+    if out.exists():
+        done = {json.loads(x)["path"] for x in out.read_text(encoding="utf-8").splitlines() if x.strip()}
+    rate, t0, n = rate_mb * 1e6, time.time(), 0
+    paths = []
+    for rel in rels:
+        p = root / rel
+        paths += sorted(q for q in p.rglob("*") if q.is_file()) if p.is_dir() else [p]
+    with open(out, "a", encoding="utf-8") as fo:
+        for p in paths:
+            rel = os.path.relpath(p, root)
+            if rel in done:
+                continue
+            h, m = hashlib.sha256(), hashlib.md5()
+            with open(p, "rb") as f:
+                while b := f.read(4 << 20):
+                    h.update(b)
+                    m.update(b)
+                    n += len(b)
+                    ahead = n / rate - (time.time() - t0)
+                    if ahead > 0:
+                        time.sleep(ahead)
+            fo.write(json.dumps({"path": rel, "bytes": p.stat().st_size, "sha256": h.hexdigest(),
+                                 "md5": m.hexdigest()}) + "\n")
+            fo.flush()
+
+
+def _rows(hashes: Path) -> dict[str, dict]:
+    out = {}
+    for x in hashes.read_text(encoding="utf-8").splitlines():
+        if x.strip():
+            r = json.loads(x)
+            out[r["path"].replace("\\", "/")] = r
+    return out
+
+
+def _write(name: str, head: dict, files: list[dict]) -> None:
+    m = {"schema": SCHEMA, **head, "n_files": len(files), "total_bytes": sum(f["bytes"] for f in files),
+         "files": files}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / name).write_text(json.dumps(m, indent=0, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"wrote {name}: {len(files)} files, {m['total_bytes']:,} bytes")
+
+
+def build(hashes: Path, root: Path) -> None:
+    rows = _rows(hashes)
+    # SpanishBCBL: the MEG files of the pinned snapshot (upstream LFS SHA-256, checked against our hashes)
+    up = {}
+    for line in (root / "SpanishBCBL" / "_filelist.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+        p, s, h = line.split("\t")
+        up[p] = (int(s), h)
+    files = []
+    for p in sorted(k for k in up if k.startswith("MEG/")):
+        s, h = up[p]
+        r = rows.get(f"SpanishBCBL/{p}")
+        if r is None or r["bytes"] != s or r["sha256"] != h:
+            raise SystemExit(f"SpanishBCBL {p}: the local copy does not match the upstream file list")
+        files.append({"name": p, "bytes": s, "sha256": h})
+    _write("spanishbcbl-hf-snapshot-2026-11-08.json", {
+        "dataset": "spanishbcbl", "version": "hf-snapshot-2026-11-08", "form": "fif",
+        "source": "https://huggingface.co/datasets/bcbl190626/SpanishBCBL (commit "
+                  "88f9096c6ce3a3fb17cc7b8e3131ff7f96da5684)",
+        "checksums": "SHA-256 = the Git LFS object id of each file in the upstream file list (tree API). A full "
+                     "local copy was hashed again on 2026-11-30: all files are equal.",
+        "root": "the download folder (holds MEG/)"}, files)
+    # KT-sEMG: our SHA-256 + the Dataverse MD5
+    md5 = {}
+    for line in (root / "raw" / "kt-semg.manifest.tsv").read_text(encoding="utf-8").splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 4:
+            md5[parts[1]] = (int(parts[2]), parts[3])
+    files = []
+    for name in sorted(md5):
+        r = rows.get(f"raw/kt-semg/{name}")
+        if r is None or r["md5"] != md5[name][1] or r["bytes"] != md5[name][0]:
+            raise SystemExit(f"KT-sEMG {name}: the local copy does not match the Dataverse MD5")
+        files.append({"name": name, "bytes": r["bytes"], "sha256": r["sha256"], "md5": md5[name][1]})
+    _write("kt-semg-dataverse-v1.1.json", {
+        "dataset": "kt-semg", "version": "dataverse-v1.1", "form": "files",
+        "source": "https://doi.org/10.7910/DVN/AV6XIR (version 1.1); run2.csv and run3.csv as format=original",
+        "checksums": "md5 = the Dataverse API value of each file; sha256 = our hash of a copy whose MD5 values all "
+                     "equal the Dataverse values (2026-11-30).",
+        "root": "the download folder (run*.csv, run*_keys.txt, run*_ts.txt)"}, files)
+    # emg2qwerty: names and sizes of the extracted archive (tar listing); no per-file checksum
+    files = []
+    for line in (root / "raw" / "emg2qwerty.manifest.txt").read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if len(parts) >= 6 and parts[0].startswith("-") and parts[5].startswith("emg2qwerty-data-2021-08/"):
+            files.append({"name": parts[5].split("/", 1)[1], "bytes": int(parts[2]), "sha256": None})
+    files.sort(key=lambda f: f["name"])
+    _write("emg2qwerty-2021-08.json", {
+        "dataset": "emg2qwerty", "version": "2021-08", "form": "extracted",
+        "source": "https://fb-ctrl-oss.s3.amazonaws.com/emg2qwerty/emg2qwerty-data-2021-08.tar.gz (tar -tvzf)",
+        "note": "No per-file checksum is published. The sizes come from the archive listing. Check the archive "
+                "SHA-256 (form tar.gz) before you extract it; after extraction, verify checks the sizes only.",
+        "root": "the emg2qwerty-data-2021-08 folder (metadata.csv + *.hdf5)"}, files)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    h = sub.add_parser("hash")
+    h.add_argument("--root", required=True)
+    h.add_argument("--out", required=True)
+    h.add_argument("--rate-mb", type=float, default=120.0)
+    h.add_argument("paths", nargs="+")
+    b = sub.add_parser("build")
+    b.add_argument("--hashes", required=True)
+    b.add_argument("--root", required=True)
+    a = ap.parse_args(argv)
+    if a.cmd == "hash":
+        hash_files(Path(a.root), a.paths, Path(a.out), a.rate_mb)
+    else:
+        build(Path(a.hashes), Path(a.root))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

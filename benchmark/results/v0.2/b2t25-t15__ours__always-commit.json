@@ -289,7 +289,7 @@
   "dataset": {
    "id": "brain-to-text-25",
    "version": "dryad-2025-07-03",
-   "revision": 1
+   "revision": 2
   },
   "track": {
    "track": "b2t25-t15",
@@ -354,6 +354,6 @@
   },
   "code_ref": "git b9fa645 (last commit that changed this card before P13-06)",
   "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill)"
+  "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
  }
 }

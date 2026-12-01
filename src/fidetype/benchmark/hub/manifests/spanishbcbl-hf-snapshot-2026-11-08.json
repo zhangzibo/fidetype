@@ -1,0 +1,1588 @@
+{
+"schema": "fidetype.hub.manifest/0.1",
+"dataset": "spanishbcbl",
+"version": "hf-snapshot-2026-11-08",
+"form": "fif",
+"source": "https://huggingface.co/datasets/bcbl190626/SpanishBCBL (commit 88f9096c6ce3a3fb17cc7b8e3131ff7f96da5684)",
+"checksums": "SHA-256 = the Git LFS object id of each file in the upstream file list (tree API). A full local copy was hashed again on 2026-11-30: all files are equal.",
+"root": "the download folder (holds MEG/)",
+"n_files": 315,
+"total_bytes": 267591914602,
+"files": [
+{
+"name": "MEG/FIF/01_9228/220404/Block1.fif",
+"bytes": 1898252258,
+"sha256": "9878723e20993af9d349ddda4b07a1c83d589e0d9ed7435ee1f79bccd8318791"
+},
+{
+"name": "MEG/FIF/01_9228/220404/Block2.fif",
+"bytes": 687017830,
+"sha256": "9a73edd76b0dd386027091ea16e663c263494b5030aace9109fb600b6fafded6"
+},
+{
+"name": "MEG/FIF/01_9228/220404/Block3-1.fif",
+"bytes": 971638226,
+"sha256": "6f60a9d93dfed3c73715af3181f819ae17b56ff2b1e1a95a6617cb35dfd7383f"
+},
+{
+"name": "MEG/FIF/01_9228/220404/Block3.fif",
+"bytes": 1903910226,
+"sha256": "023f8e153c71e419fe418279cfc373e89d26a191658063a7b429f87d45488f15"
+},
+{
+"name": "MEG/FIF/01_9228/220404/tapping.fif",
+"bytes": 589667438,
+"sha256": "e991e368fc78e43ef9ba4f9b3eb8804e10dc7767d22fb7e2090f9f718a686813"
+},
+{
+"name": "MEG/FIF/01_9228/220411/d2_block1-1.fif",
+"bytes": 1284271066,
+"sha256": "6f3a8b496b51ca22d742d9b6c0d766eac959252968cf5691196bf576ab43d9f2"
+},
+{
+"name": "MEG/FIF/01_9228/220411/d2_block1.fif",
+"bytes": 1903913722,
+"sha256": "6116d2d84ca789a9f2c7f1b11566dea52db4f8dc009277573dc20b8786577668"
+},
+{
+"name": "MEG/FIF/01_9228/220411/s2_block2-1.fif",
+"bytes": 447452326,
+"sha256": "7a527d2d55a492f00ee21cc2227930c6b8ce705c32d7f5a3ee87b77d21f5696c"
+},
+{
+"name": "MEG/FIF/01_9228/220411/s2_block2.fif",
+"bytes": 1903893286,
+"sha256": "cc0b606c2ea8931bef3302a6f0900362349d65de2dc5bf088748100b32ff5240"
+},
+{
+"name": "MEG/FIF/01_9228/220411/typing_s2.fif",
+"bytes": 584052642,
+"sha256": "53963f30744bd77ba1bdb58a47839e35a28847160a3aa401859b34c5dfcbdf35"
+},
+{
+"name": "MEG/FIF/02_2810/220412/block1-1.fif",
+"bytes": 464298847,
+"sha256": "906f216318dd923cc67eebb1d6f22cb34555d5a99f4c9308cab66af137d00490"
+},
+{
+"name": "MEG/FIF/02_2810/220412/block1.fif",
+"bytes": 1903891519,
+"sha256": "3490aa754043a4dc3d40cb9a5bd1bb9372743a28d656821855feca5df9c27b8d"
+},
+{
+"name": "MEG/FIF/02_2810/220412/block2-1.fif",
+"bytes": 836851371,
+"sha256": "a28fbbb35d5895e24468721eef3028b0f677b31bb438e3d71b17af4a24e7e9bb"
+},
+{
+"name": "MEG/FIF/02_2810/220412/block2.fif",
+"bytes": 1903909675,
+"sha256": "c13410e0f0d94fb2ae0b3d607776682d72b5a6a7b13679ad3057d1e42bf66370"
+},
+{
+"name": "MEG/FIF/02_2810/220412/tapping.fif",
+"bytes": 589667695,
+"sha256": "9123a339b6c037402b3b2a171a6889c37aa5abf266fa122b649385e7b5140e26"
+},
+{
+"name": "MEG/FIF/02_2810/220413/Tapping.fif",
+"bytes": 574690298,
+"sha256": "bb6e01a865e52a45f8f9f8634ba350a40e68124be0dc82b4d55556a965a97df9"
+},
+{
+"name": "MEG/FIF/02_2810/220413/block1-1.fif",
+"bytes": 861189146,
+"sha256": "1b52a45a9081e8a1192850840a10d71d3cc8aeef93fb72798d9aac7d3d15a731"
+},
+{
+"name": "MEG/FIF/02_2810/220413/block1.fif",
+"bytes": 1903911034,
+"sha256": "f736abf0c57c6f0dec28574a8760255e00c4443dee1704fdf9b9f9c1f9ee7e5b"
+},
+{
+"name": "MEG/FIF/02_2810/220413/block2-1.fif",
+"bytes": 320151294,
+"sha256": "d351e25daba96d136ddebab47f5bc32b721e2c5328162f3bcddba2941cf268a2"
+},
+{
+"name": "MEG/FIF/02_2810/220413/block2.fif",
+"bytes": 1903890430,
+"sha256": "2ebd1a33f157149dc45274110b4add728f33b6b1c4145d72a09890f796db2f4e"
+},
+{
+"name": "MEG/FIF/02__2810/220412/block1-1.fif",
+"bytes": 464298847,
+"sha256": "906f216318dd923cc67eebb1d6f22cb34555d5a99f4c9308cab66af137d00490"
+},
+{
+"name": "MEG/FIF/02__2810/220412/block1.fif",
+"bytes": 1903891519,
+"sha256": "3490aa754043a4dc3d40cb9a5bd1bb9372743a28d656821855feca5df9c27b8d"
+},
+{
+"name": "MEG/FIF/02__2810/220412/block2-1.fif",
+"bytes": 836851371,
+"sha256": "a28fbbb35d5895e24468721eef3028b0f677b31bb438e3d71b17af4a24e7e9bb"
+},
+{
+"name": "MEG/FIF/02__2810/220412/block2.fif",
+"bytes": 1903909675,
+"sha256": "c13410e0f0d94fb2ae0b3d607776682d72b5a6a7b13679ad3057d1e42bf66370"
+},
+{
+"name": "MEG/FIF/02__2810/220412/tapping.fif",
+"bytes": 589667695,
+"sha256": "9123a339b6c037402b3b2a171a6889c37aa5abf266fa122b649385e7b5140e26"
+},
+{
+"name": "MEG/FIF/03_11123/230313/block1-1.fif",
+"bytes": 477403207,
+"sha256": "29a103edda0d3deb43eeffa7adae70d2e09343c3decc079526d39e326b95df2a"
+},
+{
+"name": "MEG/FIF/03_11123/230313/block1.fif",
+"bytes": 1903891655,
+"sha256": "c152d1d4d8411bac8bcecbdd078464a232de663fe01222df6143e205e75fa79e"
+},
+{
+"name": "MEG/FIF/03_11123/230313/block2-1.fif",
+"bytes": 866800991,
+"sha256": "1f2d0fb6e66d7a4d00482a6e511a634ca0aa0627d40753327cf71bded5003335"
+},
+{
+"name": "MEG/FIF/03_11123/230313/block2.fif",
+"bytes": 1903906783,
+"sha256": "2b5a28af015485f80a9fcda39cdb384e72e1389dd26bda2c08740cbf07515664"
+},
+{
+"name": "MEG/FIF/03_11123/230313/tapping.fif",
+"bytes": 868603583,
+"sha256": "a2983e4dbf9fcb5aab58d2d608a2aea69072625988a554e4a68e68f33d9975d0"
+},
+{
+"name": "MEG/FIF/03_11123/230327/03_11123_block1-1.fif",
+"bytes": 621542379,
+"sha256": "9736b92556dae69e939da0d40b513d77e8b89ac9252bfa94748c7a709920fcc5"
+},
+{
+"name": "MEG/FIF/03_11123/230327/03_11123_block1.fif",
+"bytes": 1903884363,
+"sha256": "5f5e80624979b84ddfe04230378c46e772dc633ceceb406d85a12e7f962d0feb"
+},
+{
+"name": "MEG/FIF/03_11123/230327/03_11123_block2-1.fif",
+"bytes": 438089591,
+"sha256": "b82d7277231806268402f0aa5698122b89c466223107fdf6716f35308a1deb5e"
+},
+{
+"name": "MEG/FIF/03_11123/230327/03_11123_block2.fif",
+"bytes": 1903890711,
+"sha256": "51a2656e9ec4693fed0e5985dcd489ec3a6bc30e78081371cabd129a0b036c46"
+},
+{
+"name": "MEG/FIF/03_11123/230327/03_11123_tapping.fif",
+"bytes": 887322395,
+"sha256": "168be2c59dbaa7b428ed696cf08ef83f5c1b64b8d47aa770e9706bd000eed383"
+},
+{
+"name": "MEG/FIF/04_3660/230405/Emptyroom.fif",
+"bytes": 52547291,
+"sha256": "220b12656f096a519c6595f280095ddd85955b3f455522e8edd509d2b7a11172"
+},
+{
+"name": "MEG/FIF/04_3660/230405/block1-1.fif",
+"bytes": 78658422,
+"sha256": "7cbdef763098eecded0c0e6b872af3f87fa4798aff9152696c35641fd16c7f4d"
+},
+{
+"name": "MEG/FIF/04_3660/230405/block1.fif",
+"bytes": 1903889686,
+"sha256": "036e5d7d7064446cc13480d7a45d3a3ae03a1d60abfc541a1806449f22be5f66"
+},
+{
+"name": "MEG/FIF/04_3660/230405/block2.fif",
+"bytes": 1757867186,
+"sha256": "81ad174201e03bf8e24564dd8d375ac3b97154dd3e06f5b41c9bd66d67ba26ef"
+},
+{
+"name": "MEG/FIF/04_3660/230405/tapping.fif",
+"bytes": 739430298,
+"sha256": "11e09abe0391bf5883cb205bb02f33fe08be66a6e6af508c56ac3ae47b3222da"
+},
+{
+"name": "MEG/FIF/04_9876/230403/Block1-1.fif",
+"bytes": 724514822,
+"sha256": "b088947438043fee673af69c7dd039856e45508f5d660df8eb510e54a6912278"
+},
+{
+"name": "MEG/FIF/04_9876/230403/Block1.fif",
+"bytes": 1903895046,
+"sha256": "a634edf10023d707fae664dcbe11bb0884e629d7308af2f473f23dc3d288e506"
+},
+{
+"name": "MEG/FIF/04_9876/230403/block2-1.fif",
+"bytes": 1055882670,
+"sha256": "28aa6178203a3601888daa28f10c43893be7749330005a871a372e716ad28fee"
+},
+{
+"name": "MEG/FIF/04_9876/230403/block2.fif",
+"bytes": 1903913230,
+"sha256": "d3d91b4129bc16f0483fe4ac0704a5590f943d3ca9a0e6136d4f1bbd43fd6208"
+},
+{
+"name": "MEG/FIF/04_9876/230403/tapping.fif",
+"bytes": 838650930,
+"sha256": "0af64dc9ea08164ac7f130611aa894cfa9fa8f085ed4d71e44020d271ba19581"
+},
+{
+"name": "MEG/FIF/04_9876/230404/block1-1.fif",
+"bytes": 831238282,
+"sha256": "38ea9c69b29f4233df54ccc4ff69b5e1e75f163333a598a7604b7cc10e4a308a"
+},
+{
+"name": "MEG/FIF/04_9876/230404/block1.fif",
+"bytes": 1903912682,
+"sha256": "f6814eca97259423b7daa77a9ad0918f979888ab9a05783f7e324c1c57576998"
+},
+{
+"name": "MEG/FIF/04_9876/230404/block2-1.fif",
+"bytes": 402524914,
+"sha256": "632608df8b393566199d736518f621a96179ad44d15d37531dc375cc8514d029"
+},
+{
+"name": "MEG/FIF/04_9876/230404/block2.fif",
+"bytes": 1903894642,
+"sha256": "4aba41345489da175d485524d16786265d58b32db6851ec49495fd60ffbf8e33"
+},
+{
+"name": "MEG/FIF/04_9876/230404/tapping.fif",
+"bytes": 797465486,
+"sha256": "ba2fe2b2c0a518e0859ba3e262e9965ddbdd36542b80fc126c82d02b20b080ac"
+},
+{
+"name": "MEG/FIF/05_3660/230405/Emptyroom.fif",
+"bytes": 52547291,
+"sha256": "220b12656f096a519c6595f280095ddd85955b3f455522e8edd509d2b7a11172"
+},
+{
+"name": "MEG/FIF/05_3660/230405/block1-1.fif",
+"bytes": 78658422,
+"sha256": "7cbdef763098eecded0c0e6b872af3f87fa4798aff9152696c35641fd16c7f4d"
+},
+{
+"name": "MEG/FIF/05_3660/230405/block1.fif",
+"bytes": 1903889686,
+"sha256": "036e5d7d7064446cc13480d7a45d3a3ae03a1d60abfc541a1806449f22be5f66"
+},
+{
+"name": "MEG/FIF/05_3660/230405/block2.fif",
+"bytes": 1757867186,
+"sha256": "81ad174201e03bf8e24564dd8d375ac3b97154dd3e06f5b41c9bd66d67ba26ef"
+},
+{
+"name": "MEG/FIF/05_3660/230405/tapping.fif",
+"bytes": 739430298,
+"sha256": "11e09abe0391bf5883cb205bb02f33fe08be66a6e6af508c56ac3ae47b3222da"
+},
+{
+"name": "MEG/FIF/05_3660/230419/block1-1.fif",
+"bytes": 698326814,
+"sha256": "6d4072cb479347112e17e524f962ec892e5b87af8059383b2f7fcab7a72e5008"
+},
+{
+"name": "MEG/FIF/05_3660/230419/block1.fif",
+"bytes": 1903915486,
+"sha256": "59c7ca4e96f2b8ba58f4f3cbc482ee870d8604b5c275e28110dd7b5ce9c315d7"
+},
+{
+"name": "MEG/FIF/05_3660/230419/block2-1.fif",
+"bytes": 103001190,
+"sha256": "128b143a88946557a61c13de9d9f7f6d7c99bffa04ea5fbf0c37e9fc0e1121ce"
+},
+{
+"name": "MEG/FIF/05_3660/230419/block2.fif",
+"bytes": 1903896038,
+"sha256": "5ef3a1b0325e02c144521c205df0ff06cbc624b12398800cc019146480519929"
+},
+{
+"name": "MEG/FIF/05_3660/230419/tapping.fif",
+"bytes": 775005190,
+"sha256": "46b3987711213c551263db8713ea2b6772659d8401992e1eed2ad36532863c71"
+},
+{
+"name": "MEG/FIF/06_10216/230425/block1-1.fif",
+"bytes": 417498635,
+"sha256": "f601e1b8ac1e7f19ef873622555a067220d69a932e8f5f06ca2317022a87096b"
+},
+{
+"name": "MEG/FIF/06_10216/230425/block1.fif",
+"bytes": 1903892107,
+"sha256": "3e1e44f952eaec0a2105471453b9f21e91d4e69d164d30ddd6339960c397b742"
+},
+{
+"name": "MEG/FIF/06_10216/230425/block2-1.fif",
+"bytes": 990360443,
+"sha256": "0ecbc492d5f7d621026ea6095020a34555e61304b0b76710b11817d3ea954b04"
+},
+{
+"name": "MEG/FIF/06_10216/230425/block2.fif",
+"bytes": 1903912123,
+"sha256": "1f0d3307ed8994514cfdbdd3b8f0a128688595f01c1ff7662d26ed1bd471b23c"
+},
+{
+"name": "MEG/FIF/06_10216/230425/tapping.fif",
+"bytes": 806826043,
+"sha256": "384ca0d7dd7e8e674a62ddef28ad157be41b3f00c65ee01d3e3b98199ebf628b"
+},
+{
+"name": "MEG/FIF/06_10216/230502/block1-1.fif",
+"bytes": 975386795,
+"sha256": "a668b56fa3111a5088e4f86889cdf25ff73a26bc79934ac1ebca8a7932c5da14"
+},
+{
+"name": "MEG/FIF/06_10216/230502/block1.fif",
+"bytes": 1903914731,
+"sha256": "084e21b961856c0305238a461c02e681d944e2b0bf765cec3dd9a0696d4ede2d"
+},
+{
+"name": "MEG/FIF/06_10216/230502/block2-1.fif",
+"bytes": 1265509527,
+"sha256": "07eddf1cd87371539d0df51a614ef21be620c1ea4ade40b2ea80c5bba47a083a"
+},
+{
+"name": "MEG/FIF/06_10216/230502/block2.fif",
+"bytes": 1903872503,
+"sha256": "d4aeacc99744d92e5089eadd7fc8f793c5dc2e575da58424dd191291c156794c"
+},
+{
+"name": "MEG/FIF/06_10216/230502/block3.fif",
+"bytes": 814314295,
+"sha256": "a2223a5dcc337aba3ce3ac6432e36e182724c8515ceda701dfd97d0685774496"
+},
+{
+"name": "MEG/FIF/07_10038/230426/block1.fif",
+"bytes": 1883304047,
+"sha256": "a27ad460ed518a69a90a3caaf4bef346e435845410acd2a472d553f1c53d2cdd"
+},
+{
+"name": "MEG/FIF/07_10038/230426/block2-1.fif",
+"bytes": 423139395,
+"sha256": "2d113fdaefad67e00a93b2ed2ad67f4b6e6235bcb5d7fbba7b3bb8c8c7e2e128"
+},
+{
+"name": "MEG/FIF/07_10038/230426/block2.fif",
+"bytes": 1903916771,
+"sha256": "68e2380897300e8dda863bffce5a353463c376a46509a8eca7abb97b862a5b5a"
+},
+{
+"name": "MEG/FIF/07_10038/230426/tapping.fif",
+"bytes": 1007137071,
+"sha256": "c85e8f6f9e4ae8d4f75eaeb8bc8b5d42dd4084f4b82b3557c7011ff30b4cd087"
+},
+{
+"name": "MEG/FIF/07_10038/230503/block1-1.fif",
+"bytes": 404414511,
+"sha256": "4e8df4c3e8ee62ccc293df3670cd953f192986db2bf495b850f6879016c8df19"
+},
+{
+"name": "MEG/FIF/07_10038/230503/block1.fif",
+"bytes": 1903912207,
+"sha256": "9c1995f286add80790d49aa4df438be18b32a696743f09bf107712e8586219ae"
+},
+{
+"name": "MEG/FIF/07_10038/230503/block2-1.fif",
+"bytes": 52452283,
+"sha256": "76c7274ce7d0c004c28f95d08932b157ab502c93f623a7d07e9c46ea8391fefd"
+},
+{
+"name": "MEG/FIF/07_10038/230503/block2.fif",
+"bytes": 1903891995,
+"sha256": "a9d35e401d703f4fec946ed526d61c1a52c6c145d7c7e94fa37010bd9efd8b2d"
+},
+{
+"name": "MEG/FIF/07_10038/230503/tapping.fif",
+"bytes": 982797119,
+"sha256": "ba8d6ec0bd14cff73b741f22d4f05f8ee28f1ff444fc97b2448922e42b36d8c1"
+},
+{
+"name": "MEG/FIF/07_10038/230503/testdavid-1.fif",
+"bytes": 608556224,
+"sha256": "3a704bb201cd6d390ecbb4ab25010b28bee809c8282e15ac7b3e6a61e5b93bea"
+},
+{
+"name": "MEG/FIF/07_10038/230503/testdavid.fif",
+"bytes": 1894642272,
+"sha256": "88bc742f30123a14b5a3f4a88d964296572f2c14d3a68245fc11ab771931f395"
+},
+{
+"name": "MEG/FIF/08_11374/230508/block1-1.fif",
+"bytes": 359464007,
+"sha256": "9c1b2439a47e7b98657cbaa829cd6f210c9344754126c0030027fba948b433a5"
+},
+{
+"name": "MEG/FIF/08_11374/230508/block1.fif",
+"bytes": 1903890471,
+"sha256": "4bfa78dbc9543b89af3d3fbdcc07b66b6d392ed7611e86e0ac9844644842410f"
+},
+{
+"name": "MEG/FIF/08_11374/230508/block2-1.fif",
+"bytes": 657137631,
+"sha256": "c661256808fdea842a0003fbc3cc0bbb37a51498513c43948468e647bb499bb3"
+},
+{
+"name": "MEG/FIF/08_11374/230508/block2.fif",
+"bytes": 1903911007,
+"sha256": "fd76720e99216786f123484ca2131f3f016ded9e91d9c28045ef0262ba1a95de"
+},
+{
+"name": "MEG/FIF/08_11374/230508/tapping.fif",
+"bytes": 870473971,
+"sha256": "67618b70aa9e9eca422e770139fe2d6d22942e26a9e08b26ec108c150a1fc752"
+},
+{
+"name": "MEG/FIF/09_11482/230510/block1-1.fif",
+"bytes": 307047191,
+"sha256": "ede6c533066c1cae5d81c090a83c93a735b73c5f565dbb10ca775af8064f02fd"
+},
+{
+"name": "MEG/FIF/09_11482/230510/block1.fif",
+"bytes": 1903890551,
+"sha256": "72f77996b2f3acd4689df44be34fe7fc5167d0956b1d5bdeb6651d63c0bcc218"
+},
+{
+"name": "MEG/FIF/09_11482/230510/block2-1.fif",
+"bytes": 713298791,
+"sha256": "1ef7efaec9e680259da565f0d7d37f336d687f89c856edefee7dcc9152e78678"
+},
+{
+"name": "MEG/FIF/09_11482/230510/block2.fif",
+"bytes": 1903911207,
+"sha256": "817e66fb0611f5c3dc3de5e2a95115c7b7883a991176b1723975b9775fed23d1"
+},
+{
+"name": "MEG/FIF/09_11482/230510/tapping.fif",
+"bytes": 857369307,
+"sha256": "badd6d13200121a37d8f5068b60e011962a5ba8060820bb1df127eb4a027bf8b"
+},
+{
+"name": "MEG/FIF/09_11482/230512/block1-1.fif",
+"bytes": 454936115,
+"sha256": "0a107759cb0ed2dcdb5916760c2e821e3b28d7be864ff5977bffd5c2c2476946"
+},
+{
+"name": "MEG/FIF/09_11482/230512/block1.fif",
+"bytes": 1903888947,
+"sha256": "90c89a1e18c06b3e8567d47eafb1ab4d28906bba6550eaa26f04bf63bda64f1f"
+},
+{
+"name": "MEG/FIF/09_11482/230512/block2-1.fif",
+"bytes": 159158611,
+"sha256": "26009675d3291be477abdeb99b7e8d62c8e8edbbbbabcfaee5e50683135c4d9d"
+},
+{
+"name": "MEG/FIF/09_11482/230512/block2.fif",
+"bytes": 1903892499,
+"sha256": "746bf9a40be68471cec6cf218187c37e8871c29f584682b8b35f82974bd20792"
+},
+{
+"name": "MEG/FIF/09_11482/230512/tapping.fif",
+"bytes": 823674967,
+"sha256": "6accd8bdbd141c3126a9b99ae8d6cc3775c830dd0b7fb612f17a73215fb46ee3"
+},
+{
+"name": "MEG/FIF/10_3660/231020/block1-1.fif",
+"bytes": 56197382,
+"sha256": "000004fd145a5e7f14f3f6ba0ed302b3e57d178b4b3c5dfc98f462bca75cdb70"
+},
+{
+"name": "MEG/FIF/10_3660/231020/block1.fif",
+"bytes": 1903893030,
+"sha256": "4a87851b9bea753b104ec8298884d853f41a34aef73d60dfb470df2c0a644ce0"
+},
+{
+"name": "MEG/FIF/10_3660/231020/block2-1.fif",
+"bytes": 413776250,
+"sha256": "5ccdc3bcf4820f4eae4f3758e0199438bc4e48127b7c595dbde4fabf40b03607"
+},
+{
+"name": "MEG/FIF/10_3660/231020/block2.fif",
+"bytes": 1903913786,
+"sha256": "5c8b2c328ae09e32660e44be7760be0c31dbde66d91b5684b322929e42e9f9bc"
+},
+{
+"name": "MEG/FIF/10_3660/231020/tapping.fif",
+"bytes": 814315878,
+"sha256": "cb06d59970b54f2784b602cdc15c9caa1fb8913d8c9be4284bd2fe93f59c0ba4"
+},
+{
+"name": "MEG/FIF/10_3660/231023/block1-1.fif",
+"bytes": 361360990,
+"sha256": "829097a22862ac9e266cc3fe6008f90e3668e89db1b4a7dfe839daf2c76d3d8c"
+},
+{
+"name": "MEG/FIF/10_3660/231023/block1.fif",
+"bytes": 1903915422,
+"sha256": "0aadce53c98f5c06ca60375bdd393b7c492bddae8944190a4ddd3ad1ef104fee"
+},
+{
+"name": "MEG/FIF/10_3660/231023/block2.fif",
+"bytes": 1834629026,
+"sha256": "525a91eb4957291328084a856e57db5befac9280063555f30dfb8577ff72f05a"
+},
+{
+"name": "MEG/FIF/10_3660/231023/tapping.fif",
+"bytes": 803084750,
+"sha256": "d4fe3f03e8445bb878ac0a0f7ef91a623593a0001bcd55125810b04323a79e9f"
+},
+{
+"name": "MEG/FIF/11_11787/231023/block1.fif",
+"bytes": 1441374065,
+"sha256": "0a3f4ab8ba45f14574c3d6eb303057b5a47903f4a698f762d4835e79f5efcfe9"
+},
+{
+"name": "MEG/FIF/11_11787/231023/block2-1.fif",
+"bytes": 1190665979,
+"sha256": "c382e1058596a3a0a3c0f6f5eb51a2fced0a48c18e6fcf40834652139022ae93"
+},
+{
+"name": "MEG/FIF/11_11787/231023/block2.fif",
+"bytes": 1903910235,
+"sha256": "851eb93089aaa3419ad9629d3e4f2067c83a61d24384fb82892f200a3a5251ac"
+},
+{
+"name": "MEG/FIF/11_11787/231023/tapping.fif",
+"bytes": 892940931,
+"sha256": "081bd6f5ba9ca41a4ab061446e2f2f132454dc606c4de42e23da755b3ec77ee6"
+},
+{
+"name": "MEG/FIF/11_11787/231115/block1-1.fif",
+"bytes": 891145843,
+"sha256": "bcfd008d4f7baace77dce3e720678dc00d6f1e5a63b3d20ee077741edead9c3e"
+},
+{
+"name": "MEG/FIF/11_11787/231115/block1.fif",
+"bytes": 1903915219,
+"sha256": "9113b639d389ac182e4bd2b0cb940b14dce27d71a8138c769c343ac92a90f4d9"
+},
+{
+"name": "MEG/FIF/11_11787/231115/block2-1.fif",
+"bytes": 127336471,
+"sha256": "43d936cf43ed75cefe6d778fea511b7317c19bb07849f6f9cc6a96b687f1ccf5"
+},
+{
+"name": "MEG/FIF/11_11787/231115/block2.fif",
+"bytes": 1903894903,
+"sha256": "65632d3a13bdf2784f40d4817070b718da69b954b66b5a92ee124955e9e7231d"
+},
+{
+"name": "MEG/FIF/11_11787/231115/tapping.fif",
+"bytes": 1022112687,
+"sha256": "d98d38630447283fdd39defc5a0a6d8b2801d6d03d217931bf1ceab1d240ec70"
+},
+{
+"name": "MEG/FIF/12_11937/231026/block1-1.fif",
+"bytes": 417504867,
+"sha256": "f109f03eb0bbf1d0acb200b491b2921e7f47ff6fae2a6b5ee82c52aec2c8e694"
+},
+{
+"name": "MEG/FIF/12_11937/231026/block1.fif",
+"bytes": 1903898339,
+"sha256": "b181861503a27acf72fb842542f664f43d6b76bdbbe903235f2c4f0589690699"
+},
+{
+"name": "MEG/FIF/12_11937/231026/block2-1.fif",
+"bytes": 516738703,
+"sha256": "9b223029604af5c3741c27a301fb2c0a038a74f113ff853496ed5d4af6d1a6b7"
+},
+{
+"name": "MEG/FIF/12_11937/231026/block2.fif",
+"bytes": 1903914479,
+"sha256": "3fd086341bb2617ed61b702ad1015db9ae1d07e69f89226dda8ace96a7e04dc8"
+},
+{
+"name": "MEG/FIF/12_11937/231026/tapping.fif",
+"bytes": 780625459,
+"sha256": "b3feff8b68b2509fc62b655fa630925dfb58b03f0102de779548efc90b00b23b"
+},
+{
+"name": "MEG/FIF/13_8233/231026/block1-1.fif",
+"bytes": 572874378,
+"sha256": "36f77fa1527d4c7d38540e08b486e866aa982820224bca320f9b877505b2194d"
+},
+{
+"name": "MEG/FIF/13_8233/231026/block1.fif",
+"bytes": 1903889194,
+"sha256": "07c497a2ed11d3c9afbf94c70b62e5c49d7a86d3b3f7ee068ffba9c8762abe2a"
+},
+{
+"name": "MEG/FIF/13_8233/231026/block2-1.fif",
+"bytes": 937936610,
+"sha256": "61297a37831e26cbed5e9ac8d0ea29b4e8436653ec5ae410878613a03f1b0d95"
+},
+{
+"name": "MEG/FIF/13_8233/231026/block2.fif",
+"bytes": 1903905186,
+"sha256": "f833dab87de854deffc0cc3d979f83e86dda61e1e444d96926ebbc468409a5c5"
+},
+{
+"name": "MEG/FIF/13_8233/231026/tapping.fif",
+"bytes": 969699694,
+"sha256": "8f75f1518cbfd53ace734deec7527efb6c04636d6ebff050f8d50c16f6fce3c6"
+},
+{
+"name": "MEG/FIF/14_9875/231108/block1-1.fif",
+"bytes": 649633514,
+"sha256": "0298882322e5023e5c6d4111c8b906c1ec48e0176519af12a1e504c9db47e007"
+},
+{
+"name": "MEG/FIF/14_9875/231108/block1.fif",
+"bytes": 1903895018,
+"sha256": "630ace2607cb848e81197e664ceeaf08cee9b17ecc1ef397a7734123222fc6de"
+},
+{
+"name": "MEG/FIF/14_9875/231108/bolck2-1.fif",
+"bytes": 765714558,
+"sha256": "cbc7c2f483c71e6795288dae07b2b01a0abeebb4e7e069a6843ee10cefd0dc0a"
+},
+{
+"name": "MEG/FIF/14_9875/231108/bolck2.fif",
+"bytes": 1903910078,
+"sha256": "209101904672ece858b6c5fd49c39426d8b01cb6ad857f2e9357f358fea70d7e"
+},
+{
+"name": "MEG/FIF/14_9875/231108/typing.fif",
+"bytes": 887323894,
+"sha256": "0ec57d9c35b1dbdfd282b298c9d406fa857c731a4f2d740f4422d022ab064941"
+},
+{
+"name": "MEG/FIF/14_9875/231115/Typing.fif",
+"bytes": 982800238,
+"sha256": "3f320b0f56999a9475c6a6dc654427aff953469b39134fac6331fe57afe00c5f"
+},
+{
+"name": "MEG/FIF/14_9875/231115/block1-1.fif",
+"bytes": 941689170,
+"sha256": "4222a721067d0c692e2444c63b1b0e6f42a31ce3d09d9f99ff88422daf7f86a4"
+},
+{
+"name": "MEG/FIF/14_9875/231115/block1.fif",
+"bytes": 1903913682,
+"sha256": "5a3f738a0e28aa967716fce9ca22da7647b0d64e480c5560b43158e900c68263"
+},
+{
+"name": "MEG/FIF/14_9875/231115/block2-1.fif",
+"bytes": 273358350,
+"sha256": "0ed5e40854804a16f2927b06b9f3b568e0cadd2eea9486d8180c81f550ba4832"
+},
+{
+"name": "MEG/FIF/14_9875/231115/block2.fif",
+"bytes": 1903898286,
+"sha256": "fc85d056eef4d9c675c6b8c924346739da81652c1f3d496c0da5115d99e23da4"
+},
+{
+"name": "MEG/FIF/14_9876/231115/Typing.fif",
+"bytes": 982800238,
+"sha256": "3f320b0f56999a9475c6a6dc654427aff953469b39134fac6331fe57afe00c5f"
+},
+{
+"name": "MEG/FIF/14_9876/231115/block1-1.fif",
+"bytes": 941689170,
+"sha256": "4222a721067d0c692e2444c63b1b0e6f42a31ce3d09d9f99ff88422daf7f86a4"
+},
+{
+"name": "MEG/FIF/14_9876/231115/block1.fif",
+"bytes": 1903913682,
+"sha256": "5a3f738a0e28aa967716fce9ca22da7647b0d64e480c5560b43158e900c68263"
+},
+{
+"name": "MEG/FIF/14_9876/231115/block2-1.fif",
+"bytes": 273358350,
+"sha256": "0ed5e40854804a16f2927b06b9f3b568e0cadd2eea9486d8180c81f550ba4832"
+},
+{
+"name": "MEG/FIF/14_9876/231115/block2.fif",
+"bytes": 1903898286,
+"sha256": "fc85d056eef4d9c675c6b8c924346739da81652c1f3d496c0da5115d99e23da4"
+},
+{
+"name": "MEG/FIF/15_9337/231109/block1-1.fif",
+"bytes": 297695722,
+"sha256": "243bf30d4b861cb0e01507eeebd80cbe749e4b37c33bac027f16279075528f81"
+},
+{
+"name": "MEG/FIF/15_9337/231109/block1.fif",
+"bytes": 1903899242,
+"sha256": "1e3b17482241d6216e02dcb330542fca7ad65b34d447c966c48035982306c6d6"
+},
+{
+"name": "MEG/FIF/15_9337/231109/block2-1.fif",
+"bytes": 612218086,
+"sha256": "c00b2801df1aa42a0582ed2d11e75f7bcf26f125b0ba8a33fb1e3c6df23828a4"
+},
+{
+"name": "MEG/FIF/15_9337/231109/block2.fif",
+"bytes": 1903920230,
+"sha256": "f04d6cf43a95d94bc6240817b0f3f35864757e60cfb475a6976e94c095348a0c"
+},
+{
+"name": "MEG/FIF/15_9337/231109/tapping.fif",
+"bytes": 924771494,
+"sha256": "cd7715b20a9d3e4a2c4284094cc9519db84c47fe0df6b423a16ca8bc3d51e2d6"
+},
+{
+"name": "MEG/FIF/15_9337/231117/block1-1.fif",
+"bytes": 580386894,
+"sha256": "444ede52bec6e5bf9a5f56b59fd8c254563fcbfee9a1f2b06f5abea9ed4fc937"
+},
+{
+"name": "MEG/FIF/15_9337/231117/block1.fif",
+"bytes": 1903913582,
+"sha256": "76fa8b02f66457411e9e9cd64ec15f1fdcb8828c02c1fc2a81747079bbe08258"
+},
+{
+"name": "MEG/FIF/15_9337/231117/block2-1.fif",
+"bytes": 76789958,
+"sha256": "06ad9ee8c0257959e4d8db82801d1496a07888f740f1fe61c47b70f073b24b6b"
+},
+{
+"name": "MEG/FIF/15_9337/231117/block2.fif",
+"bytes": 1903893254,
+"sha256": "b4afea8df99b7dd9b9d22eae8faf2cd9144bdd53424e3c1aeddd11c04d1a287f"
+},
+{
+"name": "MEG/FIF/15_9337/231117/tapping.fif",
+"bytes": 883580610,
+"sha256": "2deb28a38dcf6c05f2388e350c95f5f642ee714a9f0777a3ff059471f4647656"
+},
+{
+"name": "MEG/FIF/16_11878/231110/block1-1.fif",
+"bytes": 350106851,
+"sha256": "2e250050a84b71f0010b9f07e7d268ce732b632cb0522d0d675f4da9f1b127c0"
+},
+{
+"name": "MEG/FIF/16_11878/231110/block1.fif",
+"bytes": 1903893475,
+"sha256": "ec9e8b7165a6c9707cf2dc340ec210458fa225a3dc31e939c8c90f5f9252c255"
+},
+{
+"name": "MEG/FIF/16_11878/231110/block2-1.fif",
+"bytes": 816263079,
+"sha256": "fcdc30d15e262cee6922180c25af25b48eb801bbefe8e5580347695da53d2f04"
+},
+{
+"name": "MEG/FIF/16_11878/231110/block2.fif",
+"bytes": 1903913735,
+"sha256": "81502fce521fe0948d862666902c6bd45a51c10a3e1e960aabf2c1584a02befb"
+},
+{
+"name": "MEG/FIF/16_11878/231110/tapping.fif",
+"bytes": 818060795,
+"sha256": "4e229803e590ab917e62008e2d26a6d24bcfcb5f942270832f453c3bdb826883"
+},
+{
+"name": "MEG/FIF/17_11721/231113/block1-1.fif",
+"bytes": 1237447879,
+"sha256": "74c666cfde09d6b8bad0b81543be0e5a86b18ec369ad66971aa7fc0a9dcc1ce0"
+},
+{
+"name": "MEG/FIF/17_11721/231113/block1.fif",
+"bytes": 1903891335,
+"sha256": "b0aeba8c1c5ddcede8c2da6ad0b6c25cc148b09b2dcdbd8ff1ee2922f3ecaac3"
+},
+{
+"name": "MEG/FIF/17_11721/231113/block2-1.fif",
+"bytes": 1396590723,
+"sha256": "5559fd28e732c4f592d0089df13116dcdf75c044d31905427bf5a1456fedc046"
+},
+{
+"name": "MEG/FIF/17_11721/231113/block2.fif",
+"bytes": 1903911459,
+"sha256": "282de6aa30a1c90cee7b953e016eac0af257ef829bb551b8f26e4cb2fb1f655c"
+},
+{
+"name": "MEG/FIF/17_11721/231113/tapping.fif",
+"bytes": 1018364835,
+"sha256": "25bb5d0cd1fb7a2274b3a9f2f3bbdc0919d442e0a9fa4050ca79ae30a99d93c2"
+},
+{
+"name": "MEG/FIF/17_11721/231115/block1-1.fif",
+"bytes": 1274909607,
+"sha256": "3351c49d82f63ef2b005abeaab8eaa7c21a83b01848022bc093073154fdecc67"
+},
+{
+"name": "MEG/FIF/17_11721/231115/block1.fif",
+"bytes": 1903912423,
+"sha256": "a1692e7b2308fcc4e5c56c62e0c917c7c8e295beb1c4e61f7b39100b35f96148"
+},
+{
+"name": "MEG/FIF/17_11721/231115/block2-1.fif",
+"bytes": 539179095,
+"sha256": "42030a474ed641dd95a456616c0806540478428169ff525e40d20af0aad51720"
+},
+{
+"name": "MEG/FIF/17_11721/231115/block2.fif",
+"bytes": 1903890487,
+"sha256": "5e7cb666b71404d27e3aa149dc7e04d59905c2e840621fc29fb0d42097102e9b"
+},
+{
+"name": "MEG/FIF/17_11721/231115/tapping.fif",
+"bytes": 979054979,
+"sha256": "7659c985930ca95ea5eb43b32cc03bbe7422170682ea524e5b020c6fbdcc18cc"
+},
+{
+"name": "MEG/FIF/18_9228/231116/block1.fif",
+"bytes": 1501378598,
+"sha256": "7de6bd0bb0738d9709fa1c2bcbe842c0762dd34682f73f31768729f5851ced7e"
+},
+{
+"name": "MEG/FIF/18_9228/231116/block1_1-1.fif",
+"bytes": 355726658,
+"sha256": "f3b464c42b4b8c3d6f11ebbdc1841ee4a03235b3ada509fc5841d94ac4f91040"
+},
+{
+"name": "MEG/FIF/18_9228/231116/block1_1.fif",
+"bytes": 1903897186,
+"sha256": "f6c4ea5906df4fe051dafc2504dded690a60e007aed8fa1fb064f91d2731054a"
+},
+{
+"name": "MEG/FIF/18_9228/231116/block2-1.fif",
+"bytes": 715176470,
+"sha256": "fd3486a19a3c721b1a7524010f99a934e4daf2bb9caa1c45c019fba5a6f33f58"
+},
+{
+"name": "MEG/FIF/18_9228/231116/block2.fif",
+"bytes": 1903916854,
+"sha256": "007eb6fb93d8817237276bd150016cc16647f01bd923b527c7f0ff9bd9f24c0b"
+},
+{
+"name": "MEG/FIF/18_9228/231116/tapping.fif",
+"bytes": 872353154,
+"sha256": "67570a30ba4947ffdbf78eca301270c88f27425a734afa0e3af6e171babd85db"
+},
+{
+"name": "MEG/FIF/18_9228/231121/block1.fif",
+"bytes": 1306662484,
+"sha256": "3c0f9db9efc06d0d0eddb293d0109384a7a08f85a891c5fa70ca9ba76ec1fb9f"
+},
+{
+"name": "MEG/FIF/18_9228/231121/block2.fif",
+"bytes": 1018651288,
+"sha256": "6af085c9660ec167405dd24825b15105179044fdf5808905b0e80232333e0511"
+},
+{
+"name": "MEG/FIF/18_9228/231121/tapping.fif",
+"bytes": 417885892,
+"sha256": "627b0df5fc7b700c60a804b37cb8264c50c23b97e9dc12c9dcfeeb09428b2a6f"
+},
+{
+"name": "MEG/FIF/19_9696/231120/block1-1.fif",
+"bytes": 316411698,
+"sha256": "c9c31d70d71c1a5ef6d59b225993c17fec5f10605d08f47c7dc0b3c381f7da80"
+},
+{
+"name": "MEG/FIF/19_9696/231120/block1.fif",
+"bytes": 1903894898,
+"sha256": "6d1de041d7de05b9d135c4cb24f1b7902db8d65a90962a0612d44de85d69c1ea"
+},
+{
+"name": "MEG/FIF/19_9696/231120/block2-1.fif",
+"bytes": 659013942,
+"sha256": "0be66cc1fef666212644609a6eafe13ee03b838e72c03f6f8382b91327d681d2"
+},
+{
+"name": "MEG/FIF/19_9696/231120/block2.fif",
+"bytes": 1903915286,
+"sha256": "df47c7103105b6c4e66651a2bd73d9f76759fd78c8453e620b4252312e09d9e3"
+},
+{
+"name": "MEG/FIF/19_9696/231120/tapping.fif",
+"bytes": 924767090,
+"sha256": "c9d39cf7148b58efca9626b5a0a3df707f379a73ee57a988a174ac8689d8fba3"
+},
+{
+"name": "MEG/FIF/19_9696/231127/block1-1.fif",
+"bytes": 745125182,
+"sha256": "48f3e14e553e4054879c1311dc6ca12781e0b542a5dd2b24b192c148387070b0"
+},
+{
+"name": "MEG/FIF/19_9696/231127/block1.fif",
+"bytes": 1903913054,
+"sha256": "8e36023e188953ddd594bf370784da0fcdc758c4bf7b9f362c1273407bbfe8b2"
+},
+{
+"name": "MEG/FIF/19_9696/231127/block2-1.fif",
+"bytes": 97384270,
+"sha256": "b355f9679b9b752a380ffc37f16e6f2dc539a76cf20ed789319d1b9f3e781524"
+},
+{
+"name": "MEG/FIF/19_9696/231127/block2.fif",
+"bytes": 1903895214,
+"sha256": "2eeeea6a832fbabaf661f26bc0071144eeb2a312f7f41b7d1acd4f15384971e0"
+},
+{
+"name": "MEG/FIF/19_9696/231127/tapping.fif",
+"bytes": 937872142,
+"sha256": "c6a45e878d9ab49e57b9f4abee0c7444daf077e3facd48cd162ea75eb605bf05"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block1-1.fif",
+"bytes": 174133103,
+"sha256": "cbeaa48b80abc2dddb2c1117118d475a59cf42ca63a63ca66223ecbccf345776"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block1.fif",
+"bytes": 1903890735,
+"sha256": "f70e50b1715794ebc4f905fd7ecb7e34d4eb030947b55183588722f35077d326"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block2-1.fif",
+"bytes": 166646835,
+"sha256": "93376585ef9b53b2b68c0fbac9db86a544984b24a095c1214a7c4f6b379c7941"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block2.fif",
+"bytes": 1903892595,
+"sha256": "2c6122a058d2c5f02b86108470ef51611224a7ed7a8b9f4d01dd4720926bcdf6"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block2_1-1.fif",
+"bytes": 393178467,
+"sha256": "f57242f48f71f6694613624951cf637779233352409d1ec3007a301b54fe04eb"
+},
+{
+"name": "MEG/FIF/20_11966/231122/block2_1.fif",
+"bytes": 1903908355,
+"sha256": "a3fbc92095f12feb84ceae5dfed2c8e3d9cb7dd625112cf5a7446587e37c416b"
+},
+{
+"name": "MEG/FIF/20_11966/231122/tapping.fif",
+"bytes": 889197443,
+"sha256": "e06e8bc640c4f755e7753f78531bbccd7519edfb9e545e4ffa283aac733cdcaf"
+},
+{
+"name": "MEG/FIF/20_11966/231129/block1-1.fif",
+"bytes": 571022171,
+"sha256": "ddfbd319f2ff8aa780e4d65997716de358e40d2067016c875444303a88f95856"
+},
+{
+"name": "MEG/FIF/20_11966/231129/block1.fif",
+"bytes": 1903909019,
+"sha256": "aca8932f89cd363a9921fb5a70bc4cedf4d583ee4ff33d60852ce0a05de5f1d9"
+},
+{
+"name": "MEG/FIF/20_11966/231129/block2-1.fif",
+"bytes": 114231851,
+"sha256": "01f41fd8b3b0d99bd174ca8aefcd2b327cab5c1165e7c3f9ed943166fbbc64b4"
+},
+{
+"name": "MEG/FIF/20_11966/231129/block2.fif",
+"bytes": 1903894507,
+"sha256": "4d57e23528759f4ec9e9f33d2088101e96980c7bd4546779e51e0aabb626413b"
+},
+{
+"name": "MEG/FIF/20_11966/231129/tapping.fif",
+"bytes": 872349987,
+"sha256": "1cfc5829ee8674096a0d96442a2520b4cfc14d2cd22c57726c43355aebf763e0"
+},
+{
+"name": "MEG/FIF/21_3660/231204/block1.fif",
+"bytes": 1812164730,
+"sha256": "90b11520117cc53462ea99036357490e773e1c0fac57b2b7949b88654b6887e4"
+},
+{
+"name": "MEG/FIF/21_3660/231204/block2.fif",
+"bytes": 621506838,
+"sha256": "dc714b8f996190db8fe8cf9434b12b91e7dc512bcd11f79b11ce09e20338f978"
+},
+{
+"name": "MEG/FIF/21_3660/231204/block2_1.fif",
+"bytes": 1812162350,
+"sha256": "a6148b2e48798b7e016d17f992dec3f05ee3ea073ab8c157a2316457ba6a09a2"
+},
+{
+"name": "MEG/FIF/21_3660/231204/block2_2-1.fif",
+"bytes": 312688098,
+"sha256": "33a16e69c7c112bec433e7404d26628d36176e63599098236fbb3ef65f587f5b"
+},
+{
+"name": "MEG/FIF/21_3660/231204/block2_2.fif",
+"bytes": 1903915362,
+"sha256": "1d43250a47bf45f9258617c0512fc6d485de7b6b47433975bf3ec3dd48a39035"
+},
+{
+"name": "MEG/FIF/21_3660/231204/tapping.fif",
+"bytes": 728203514,
+"sha256": "7649966f1fc27a0ec8ab2846a6d2f9bec2eb0570582d08d80365428e7656c136"
+},
+{
+"name": "MEG/FIF/21_3660/231213/block1-1.fif",
+"bytes": 612208426,
+"sha256": "6f68e9f421d8af6600620967e2874af2f1414540b5198ae8edf2f82c21dbf28c"
+},
+{
+"name": "MEG/FIF/21_3660/231213/block1.fif",
+"bytes": 1903910570,
+"sha256": "8bc68cc4ef741842084544b9ee294f69330357f41da1c49ed349c365d4ece008"
+},
+{
+"name": "MEG/FIF/21_3660/231213/block2.fif",
+"bytes": 1808419186,
+"sha256": "2bf2cb3db2b37848fd7e284634c1b6b22a7c250945a6be5e238ed68efe101b66"
+},
+{
+"name": "MEG/FIF/21_3660/231213/tapping.fif",
+"bytes": 735690670,
+"sha256": "be702537f3a55147bea4e4475c103875649530a0f615775214f0f4caf0310ceb"
+},
+{
+"name": "MEG/FIF/22_9788/231214/block1.fif",
+"bytes": 1107644612,
+"sha256": "634bf9c57ec7b6ae0697e50750233c4eed27f96e3a7493341bc21a14beaef7d0"
+},
+{
+"name": "MEG/FIF/22_9788/231214/block2.fif",
+"bytes": 1411728256,
+"sha256": "b827b6d4e5101a53ba8c6e248cc30cb50501db1628cda8768f68e588a055744e"
+},
+{
+"name": "MEG/FIF/22_9788/231214/tapping.fif",
+"bytes": 437661096,
+"sha256": "a3438935311e2b818a578482cd30b4ca0829618a5908a4fea29d7ce04a3b6cb6"
+},
+{
+"name": "MEG/FIF/22_9788/231222/Block1.fif",
+"bytes": 1560050432,
+"sha256": "dcbcb8f6c693e36be8d7632380103e4bfe35236fc6ee352f837d9257cc2dac82"
+},
+{
+"name": "MEG/FIF/22_9788/231222/Block2.fif",
+"bytes": 1136070372,
+"sha256": "659d8f5cb3a9a3786157afecc6b9881adf027d699b2b793c6b3095f802436c33"
+},
+{
+"name": "MEG/FIF/22_9788/231222/tapping.fif",
+"bytes": 436421948,
+"sha256": "4409db6c19b1f01448867f507b4c7bbe79823b3ef5c57d8a6f245a992323f4e8"
+},
+{
+"name": "MEG/FIF/23_9948/240514/block1.fif",
+"bytes": 1128235468,
+"sha256": "81e45f4c10f601190289a4fb823d5cc0921def2fd901496b81c268a600690d67"
+},
+{
+"name": "MEG/FIF/23_9948/240514/block22.fif",
+"bytes": 971088736,
+"sha256": "baf56cdd4568301f80b633634dd366efe1af375e4820915a3a9214d74dafd4ab"
+},
+{
+"name": "MEG/FIF/23_9948/240514/block2fail.fif",
+"bytes": 705733868,
+"sha256": "385fff0e0e255e41c82a52b0af56da4ff2c4abcc7ed6ec263ec146d26637367e"
+},
+{
+"name": "MEG/FIF/23_9948/240603/block1.fif",
+"bytes": 1280224344,
+"sha256": "e56573ba9d43af2702e89cbecc1a60e9b9705b11806043fb43a5ffb39cc8da38"
+},
+{
+"name": "MEG/FIF/23_9948/240603/block2.fif",
+"bytes": 958197024,
+"sha256": "c9ab653de6b1cd306c59ac249bd754f8db07e6765a50fcad7d157484744016d1"
+},
+{
+"name": "MEG/FIF/23_9948/240603/typing.fif",
+"bytes": 382396116,
+"sha256": "65c74497c4406ab02aff2738b1890fe34f600f72c140afa9955199b9c612102e"
+},
+{
+"name": "MEG/FIF/24_7010/240528/block1.fif",
+"bytes": 1415442052,
+"sha256": "1c0a318a4cc7b2f1ecbfd2cd405ec68dba45a910db3c76183d737f6bcb736a5f"
+},
+{
+"name": "MEG/FIF/24_7010/240528/block2.fif",
+"bytes": 1353635344,
+"sha256": "f48c03f4ed04625c6d2bd57e74807d6f1959aa6e0d2711d6b97333a1949421ec"
+},
+{
+"name": "MEG/FIF/24_7010/240531/block1.fif",
+"bytes": 1384552884,
+"sha256": "c6b583aab20b97ce1bc0b7deeb0501332c04483cda09b0502a90f97f2279217c"
+},
+{
+"name": "MEG/FIF/24_7010/240531/block2.fif",
+"bytes": 1048357252,
+"sha256": "b75a60d1dc7210fc6abb2b65e959b392057bc09a884296ccbe15979bd332fb1a"
+},
+{
+"name": "MEG/FIF/25_12032/240529/block1.fif",
+"bytes": 1175874145,
+"sha256": "079cc9be416bf954995c778ac2b62787f147ea159e99be24824a69c226552c60"
+},
+{
+"name": "MEG/FIF/25_12032/240529/block2.fif",
+"bytes": 1267345213,
+"sha256": "85e57e28284e22d0458971b1bc68e12e3b35e29bb0265f0277c8b7e0a30b6288"
+},
+{
+"name": "MEG/FIF/25_12032/240530/block1.fif",
+"bytes": 1271204605,
+"sha256": "1e12600678a57589004ad5b1a5062107bc27514a56984d4b93ef8d805a6d56df"
+},
+{
+"name": "MEG/FIF/25_12032/240530/block2.fif",
+"bytes": 1009713753,
+"sha256": "ef6b36fbf3efbfc86580cf68f45edf5254f2e134083a77e1fd88b22084f654be"
+},
+{
+"name": "MEG/FIF/8_11374/231023/block1-1.fif",
+"bytes": 964161766,
+"sha256": "2e9073b409618cfa71280f4425fa048c2bbe587b673f2f000092880ec2136fa3"
+},
+{
+"name": "MEG/FIF/8_11374/231023/block1.fif",
+"bytes": 1903921894,
+"sha256": "ecec7a7e827f8e00d9f657e89f5c22eeba3c9c749bb67e58666176411c4a2a99"
+},
+{
+"name": "MEG/FIF/8_11374/231023/block2.fif",
+"bytes": 1448965622,
+"sha256": "f2a7cba3a0667349862f3e48bd4c5702baae05e6d8c978857757bf2265cb92fb"
+},
+{
+"name": "MEG/FIF/8_11374/231023/block2_1-1.fif",
+"bytes": 172251574,
+"sha256": "31bb2592cd18711c0cdcf76bbf836e7d12347a37810ac4508a7c8d0b43160755"
+},
+{
+"name": "MEG/FIF/8_11374/231023/block2_1.fif",
+"bytes": 1903881338,
+"sha256": "d7a327c046a924b27c9f83ef84b4aac8d28dfc9d39b1a965581fa8d9ec8c6555"
+},
+{
+"name": "MEG/FIF/8_11374/231023/tapping.fif",
+"bytes": 1338491570,
+"sha256": "8363d41e05ff87bef129af63a69ed5f2381934b9c815f2c067630687cc8deceb"
+},
+{
+"name": "MEG/logs/S1-session1-1.mat",
+"bytes": 200010,
+"sha256": "ced85b999a681b1ab8f14968648a662acd7d4cad6bac7a4065676408ec0f02c8"
+},
+{
+"name": "MEG/logs/S1-session1-2.mat",
+"bytes": 286335,
+"sha256": "36e066fa28ca71a61df55bbdd411a061a23a72477905dcfdd77eb952a865498a"
+},
+{
+"name": "MEG/logs/S1-session2-1.mat",
+"bytes": 226904,
+"sha256": "58c68ef9d2d05559f50c9abf98f589ad451bd2151d3c42e0a1f8b0a9a638486f"
+},
+{
+"name": "MEG/logs/S1-session2-2.mat",
+"bytes": 293888,
+"sha256": "4dd23d2199bec53d3bdfb4209e35f9334a2e5a5d66c32e0b395e3f29e493c088"
+},
+{
+"name": "MEG/logs/S10-session1_block1_list1.mat",
+"bytes": 212881,
+"sha256": "5cda1fadb4d30882e8ea80956b16ba0405cc3db372af093a06cb021a53c9034b"
+},
+{
+"name": "MEG/logs/S10-session1_block2_list2.mat",
+"bytes": 277431,
+"sha256": "e2ca4fae81ef4bbbf75afb027c69be7afeb814b67ac06ae9cd155e2b0e9715a8"
+},
+{
+"name": "MEG/logs/S10-session2_block1_list2.mat",
+"bytes": 278017,
+"sha256": "aa46dedccb48e2c041bd72a8176b58b7dc98a7c9e17192d96f9695b0d22066a9"
+},
+{
+"name": "MEG/logs/S10-session2_block2_list1.mat",
+"bytes": 213657,
+"sha256": "99e49425ce2f682b38a67de7c04b734111afda6d109fdeef801dd627cb5bda6d"
+},
+{
+"name": "MEG/logs/S11-session1_block1_list1.mat",
+"bytes": 217205,
+"sha256": "19ae1a4a3e216988bfb8df11ae4aa2bb2cf4e0900eb786108276481b47ddd6e4"
+},
+{
+"name": "MEG/logs/S11-session1_block2_list2.mat",
+"bytes": 263947,
+"sha256": "98e54e2fac857e475a5b6a331ddec472a73eeb390afdcf0c7b9bc375e9f97e6a"
+},
+{
+"name": "MEG/logs/S11-session2_block1_list2.mat",
+"bytes": 290971,
+"sha256": "5b9d80c160ca4d8ad2eb0009667e647f3a7299791665353cacba350eb5e07ac8"
+},
+{
+"name": "MEG/logs/S11-session2_block2_list1.mat",
+"bytes": 225496,
+"sha256": "b56312af4345b492f4588ab523bb32bb1388498aec10bdb4d14f8ee2ee8e35ea"
+},
+{
+"name": "MEG/logs/S12-session1_block1_list1.mat",
+"bytes": 222039,
+"sha256": "f1421f0a76b6c8a205234262c6cb10294d6b90abd4a20463dd7ac09c187b4e92"
+},
+{
+"name": "MEG/logs/S12-session1_block2_list2.mat",
+"bytes": 271005,
+"sha256": "463ed653bd035bc264c5c00a54479273beef7ce2ce7277a07c309b6b5961acd9"
+},
+{
+"name": "MEG/logs/S14-session1_block1_list1.mat",
+"bytes": 230962,
+"sha256": "50b5d64636e8186ea191790f4da912be6b51a677c067733d1241f91cce5c31b2"
+},
+{
+"name": "MEG/logs/S14-session1_block2_list2.mat",
+"bytes": 278855,
+"sha256": "7edcad0079185c8409033b2629d6fddade3992d3c5707e31bb09ea3898fd6ea3"
+},
+{
+"name": "MEG/logs/S14-session2_block1_list2.mat",
+"bytes": 281967,
+"sha256": "46533fc6e6d11921bed337667f5ca1de4323ceab69f8295ac8f7d38cbda2a96a"
+},
+{
+"name": "MEG/logs/S14-session2_block2_list1.mat",
+"bytes": 232669,
+"sha256": "7c7cd8e767fd05659735309c669331327733e5caaec0a02b5bb5cc4dac1d5568"
+},
+{
+"name": "MEG/logs/S15-session1_block1_list1.mat",
+"bytes": 221338,
+"sha256": "5016ddbd5f68a99b0cee788d6ffd31c8731da92b79506b34dbc0b8424c169ad7"
+},
+{
+"name": "MEG/logs/S15-session1_block2_list2.mat",
+"bytes": 286315,
+"sha256": "b4cfbf41600b7840f4be746682e1284541925ef35448f494ca9cfe1892352bcd"
+},
+{
+"name": "MEG/logs/S15-session2_block1_list2.mat",
+"bytes": 288409,
+"sha256": "7bddb9acb0a0fa07031a83d8b357764bb7437ec01b9ad94a88013486f18987ea"
+},
+{
+"name": "MEG/logs/S15-session2_block2_list1.mat",
+"bytes": 223386,
+"sha256": "15ae16c15808a11c45e243bc0d593cf4c381b3b3ce92c18dbfd4246449e5828b"
+},
+{
+"name": "MEG/logs/S16-session1_block1_list1.mat",
+"bytes": 220282,
+"sha256": "6bae24d3562b11ebc66526e39c6259d895e534f870547389a3fdf6bfc6de2608"
+},
+{
+"name": "MEG/logs/S16-session1_block2_list2.mat",
+"bytes": 284789,
+"sha256": "f60702cf84f4f24b7b8e830fa17eafc2a87eb1412fb084dc1dd67cc9d83ebacf"
+},
+{
+"name": "MEG/logs/S17-session1_block1_list1.mat",
+"bytes": 232908,
+"sha256": "6f8580d6de96a6d24e8c771e487411ec7ccb7010e0fcc1b14783a13930a8d6ee"
+},
+{
+"name": "MEG/logs/S17-session1_block2_list2.mat",
+"bytes": 297444,
+"sha256": "d379d6f8cbf6ca202e1bd828ef8b9c8cd49883098a4eaa3ca2d98e98efb2347e"
+},
+{
+"name": "MEG/logs/S17-session2_block1_list2.mat",
+"bytes": 283604,
+"sha256": "6d566dc77f8cbe73779bf52d3044d0b3ca5f72ad39a107aead97669c3421db42"
+},
+{
+"name": "MEG/logs/S17-session2_block2_list1.mat",
+"bytes": 213624,
+"sha256": "420bca798d8e45c7b0d6321f806effb88526c7b27f8ebd8c180a52f841e822c8"
+},
+{
+"name": "MEG/logs/S18-session1_block1_list1.mat",
+"bytes": 220960,
+"sha256": "dd77a07f84e00e464315671000b07acffa7744be6cfb97c89d8d21a3373fedc1"
+},
+{
+"name": "MEG/logs/S18-session1_block2_list2.mat",
+"bytes": 285702,
+"sha256": "bcf684fb5f0590e41120554252e2e94b5d6e92498b57d2db5f21b5d03448d19b"
+},
+{
+"name": "MEG/logs/S18-session2_block1_list2.mat",
+"bytes": 269360,
+"sha256": "4e35390e8c653f1416f5e1f09f7431fd3a11937c61781bee91857f862f87bc14"
+},
+{
+"name": "MEG/logs/S18-session2_block2_list1.mat",
+"bytes": 226880,
+"sha256": "87fe8f7fc6b47ae2ea1635de93c753ac6dfa9dd6d15a1efea5a1bc94e36c17dd"
+},
+{
+"name": "MEG/logs/S19-session1_block1_list1.mat",
+"bytes": 220637,
+"sha256": "fbf76babdd332b7aa4249bf5ffe050df660746a2e71d86a04680f7fcf2190789"
+},
+{
+"name": "MEG/logs/S19-session1_block2_list2.mat",
+"bytes": 285801,
+"sha256": "d6bec734eba794a0c518f888b9acc2507cb7561575c9e69b34cc168cef762883"
+},
+{
+"name": "MEG/logs/S19-session2_block1_list2.mat",
+"bytes": 274677,
+"sha256": "907cc0e9e27e4e6a17a2a8392eb0bb1ad1f67f6523ca97ee648b2ddec7b5bc66"
+},
+{
+"name": "MEG/logs/S19-session2_block2_list1.mat",
+"bytes": 218074,
+"sha256": "5da5866c8178756019bdf468d90d198da8823529cde21dd41f7d743a3f7ffee0"
+},
+{
+"name": "MEG/logs/S2-session1-1.mat",
+"bytes": 220903,
+"sha256": "297529676865ec9d5cf8b5437240517506282b25cb692f5c8362d9304f679272"
+},
+{
+"name": "MEG/logs/S2-session1-2.mat",
+"bytes": 274324,
+"sha256": "f54a4f4428b394c99365c67b51e8d2c8b5b94d823083e1bccdde3b6bf45eecf3"
+},
+{
+"name": "MEG/logs/S2-session2-1.mat",
+"bytes": 221449,
+"sha256": "9174e6a9b83a129f19551ff6894d45e9f38f1414fe2cdf170aed7551602eb20b"
+},
+{
+"name": "MEG/logs/S2-session2-2.mat",
+"bytes": 285926,
+"sha256": "2060db9ad795eedcc1787b2964b4bd95677285d211ffad63ca4c7edf05b7c30a"
+},
+{
+"name": "MEG/logs/S20-session1_block1_list1.mat",
+"bytes": 212502,
+"sha256": "dc673dda9764bba97736f8b651873d0911cf748ef05d152177ce9157934539c3"
+},
+{
+"name": "MEG/logs/S20-session1_block2_list2.mat",
+"bytes": 268396,
+"sha256": "c7e6602f4c7d03e23fab721a2224322c773d925207ee8138c028d5599fc0ee80"
+},
+{
+"name": "MEG/logs/S20-session2_block1_list2.mat",
+"bytes": 268327,
+"sha256": "1311524feaa13409439841bf4c64312599426c538a821ca481da099400cd79ec"
+},
+{
+"name": "MEG/logs/S20-session2_block2_list1.mat",
+"bytes": 219350,
+"sha256": "e4d3917a0500b4375001a8fbcbd5e9796906b206685b5d929c6ddd6e4e2f5b8b"
+},
+{
+"name": "MEG/logs/S21-session1_block1_list1.mat",
+"bytes": 215888,
+"sha256": "9897d53202c821050625b84c8a1013d86562db7efbf0f84d74d15480798a8eb3"
+},
+{
+"name": "MEG/logs/S21-session1_block2_list2.mat",
+"bytes": 280082,
+"sha256": "0c196c847cd611f3ef39fe5ae59c3eb63cfc2964745c9f310b11c0bfd649cd06"
+},
+{
+"name": "MEG/logs/S21-session2_block1_list2.mat",
+"bytes": 265769,
+"sha256": "af96a7e8063ddcf2017fcd26d0dd5f485bcdf39eab5fa4098bbdd648e50db231"
+},
+{
+"name": "MEG/logs/S22-session1_block1_list1.mat",
+"bytes": 221606,
+"sha256": "87cd3b3a1a4512db31004b76528a23a4c39c96dff68e91ec75c4c301f8c96bc6"
+},
+{
+"name": "MEG/logs/S22-session1_block2_list2.mat",
+"bytes": 285603,
+"sha256": "d70a6bd029811e9c44a70c00a4fa93bf1ee36cc53fc6bb1e9582e5f5e166a27c"
+},
+{
+"name": "MEG/logs/S22-session2_block1_list2.mat",
+"bytes": 289761,
+"sha256": "dbdff992d8c31428dcf9b962df43a650cfdcc77559f40cc4a7bbce938ffb03de"
+},
+{
+"name": "MEG/logs/S22-session2_block2_list1.mat",
+"bytes": 220934,
+"sha256": "96085ee480ba53b0d09be0ffb1b041fd9e9526917c601357596670ed103d0992"
+},
+{
+"name": "MEG/logs/S23-session1_block1_list1.mat",
+"bytes": 222517,
+"sha256": "f36dfe637b65dda1cdb7a72a66263c6d4b7a5674525d21f004e41e457fc81be2"
+},
+{
+"name": "MEG/logs/S23-session2_block1_list2.mat",
+"bytes": 275539,
+"sha256": "0a6d67a4df0c1c034aa348b58ff266fa1b93bdaa88ff713c24fea390adbc0db6"
+},
+{
+"name": "MEG/logs/S23-session2_block2_list1.mat",
+"bytes": 225704,
+"sha256": "2e286d4cd3cf57960435bb3418c1b3635274aa02c90f835e9b2436642246d277"
+},
+{
+"name": "MEG/logs/S24-session1_block1_list1.mat",
+"bytes": 222049,
+"sha256": "a18b7c8bd552e8b360080504f41c39069d221b71c9288b875d36756e0f105130"
+},
+{
+"name": "MEG/logs/S24-session1_block2_list2.mat",
+"bytes": 280646,
+"sha256": "615211b2c1d2db8321d0724652c5d77f10706c799384d7543e9700f9f1fd9aa9"
+},
+{
+"name": "MEG/logs/S24-session2_block1_list2.mat",
+"bytes": 285166,
+"sha256": "67e7ac64df9081fda5a5e85bff351797b7ea7660b6d96b4a9d0c1757b77492a4"
+},
+{
+"name": "MEG/logs/S24-session2_block2_list1.mat",
+"bytes": 222475,
+"sha256": "4da5387cf099364071bd806970c7db715577b6bcee218296361538a86928ebb3"
+},
+{
+"name": "MEG/logs/S25-session1_block1_list1.mat",
+"bytes": 225480,
+"sha256": "23d3f55895d5a1c2527221390cd566a780cee7de50ba74429af419c271a72ea1"
+},
+{
+"name": "MEG/logs/S25-session1_block2_list2.mat",
+"bytes": 291347,
+"sha256": "c19df732403524d92971413673938232b5fc8248c7933e48e8cc7eb0ea31abb4"
+},
+{
+"name": "MEG/logs/S25-session2_block1_list2.mat",
+"bytes": 293201,
+"sha256": "05a06c9d70870f9d181794c8898388b2a2d157cba84094397feb0c83598157e8"
+},
+{
+"name": "MEG/logs/S25-session2_block2_list1.mat",
+"bytes": 226230,
+"sha256": "470888435ddf8ab3a7fc50ab568d015e260aff908b08cb58aeb7aabe1da97557"
+},
+{
+"name": "MEG/logs/S3-session1_block1_list1.mat",
+"bytes": 226195,
+"sha256": "971f5fadc3024402158f1d3696fe27545e323c99482842cd8b450a8679890bb8"
+},
+{
+"name": "MEG/logs/S3-session1_block2_list2.mat",
+"bytes": 275662,
+"sha256": "a959928ebdba816617e57947ea758428bd3234f17d0c7909c75556213f81cb64"
+},
+{
+"name": "MEG/logs/S3-session2_block2_list1.mat",
+"bytes": 224148,
+"sha256": "acfa0033c936a299ebfcd636b27577c6fd4f4fde97b9e6e25565fba4ce6e10c4"
+},
+{
+"name": "MEG/logs/S4-session1_block1_list1.mat",
+"bytes": 230046,
+"sha256": "e49815771324c201fee72b0e68ea2abfe7d887a058cafad1d11cbc6e6a8435f8"
+},
+{
+"name": "MEG/logs/S4-session1_block2_list2.mat",
+"bytes": 285598,
+"sha256": "d6e3c4e31b1e6abce17e624af67f86e997c17f1f097d90e8d66c8ff82cac2525"
+},
+{
+"name": "MEG/logs/S4-session2_block1_list2.mat",
+"bytes": 287629,
+"sha256": "fbaa5a92907a919de0f30a50299f1f51d74be1eab764748fc73dadc83183f9d8"
+},
+{
+"name": "MEG/logs/S4-session2_block2_list1.mat",
+"bytes": 229937,
+"sha256": "fd3e21b7f96f5ca7bb6270b002dc77f627df9bff9e6b33b6946dbe27dd2a953b"
+},
+{
+"name": "MEG/logs/S5-session1_block1_list1.mat",
+"bytes": 228949,
+"sha256": "bc8adc264a820737ae839c346553cb1d5e4ee8fa40dd391c4037aaa8b5a04624"
+},
+{
+"name": "MEG/logs/S5-session2_block2_list1.mat",
+"bytes": 225844,
+"sha256": "e44ffb50ead9593167e3de62fb1393d9175984406ab1b812d9adc16195970c7f"
+},
+{
+"name": "MEG/logs/S6-session1_block1_list1.mat",
+"bytes": 220881,
+"sha256": "f72915fd4ccabea7cdbc19196cec03881b25589ab328d11992a3f8d2834d9604"
+},
+{
+"name": "MEG/logs/S6-session1_block2_list2.mat",
+"bytes": 283246,
+"sha256": "e11c58698300afa3d66d1d3d4282b8f5990efaebdc99dcc9e84d8a2b04c29b63"
+},
+{
+"name": "MEG/logs/S6-session2_block1_list2.mat",
+"bytes": 295168,
+"sha256": "c0cf4a01d645b65b189a1f75b8ac70f81ce03e500d0fcad112bd1e316e21605c"
+},
+{
+"name": "MEG/logs/S7-session1_block1_list1.mat",
+"bytes": 229805,
+"sha256": "fc0f85310c1c260794f6cd87285ca7dbbcf02126df46b6b95783db27c03cb26f"
+},
+{
+"name": "MEG/logs/S7-session1_block2_list2.mat",
+"bytes": 294169,
+"sha256": "b4bc400e757e80bb9577fa121f4d19c96c31a514cfbd1827723cc799702518e7"
+},
+{
+"name": "MEG/logs/S7-session2_block1_list2.mat",
+"bytes": 286914,
+"sha256": "4e72801a3ab221f8ebd151d28c5d5cdf0d9a7eede8f923f0cd30fa8c1785464f"
+},
+{
+"name": "MEG/logs/S7-session2_block2_list1.mat",
+"bytes": 221406,
+"sha256": "71d138a456c8cfc2888c67cfa09a8313823a3853341ab84f42d26c133864469f"
+},
+{
+"name": "MEG/logs/S8-session1_block1_list1.mat",
+"bytes": 226227,
+"sha256": "683ac952c86eeaba119bc9a48ff618a5bea74e53bdd96f01ee0dbe98e9045807"
+},
+{
+"name": "MEG/logs/S8-session1_block2_list2.mat",
+"bytes": 291754,
+"sha256": "c67bfa9e9db5216a4177c7667197e2ede742b2b21da17cfa06865b56d99bd3d5"
+},
+{
+"name": "MEG/logs/S8-session2_block1_list2.mat",
+"bytes": 284666,
+"sha256": "0913eee6076fe62ad054e642c7a7488ab4a329fca798696322f81871d7941143"
+},
+{
+"name": "MEG/logs/S9-session1_block1_list1.mat",
+"bytes": 227823,
+"sha256": "df64f9b2a4f2ca8ba043d3735e7a5861581a6613ef91a30e7f4122cd44d30915"
+},
+{
+"name": "MEG/logs/S9-session1_block2_list2.mat",
+"bytes": 294408,
+"sha256": "363ab9297e65338cc0326b3ad901bf93158ad368e4c0fb7bceb6d1f2ae4ea886"
+},
+{
+"name": "MEG/logs/S9-session2_block2_list1.mat",
+"bytes": 226317,
+"sha256": "a0e9e766a789f761460a73171b2967e5fbfeb4f55b47752d57c65e0c07727d76"
+}
+]
+}
