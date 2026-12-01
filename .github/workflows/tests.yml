@@ -479,6 +479,31 @@ jobs:
       - run: node tools/hygiene/links.js --ci
       - run: node tools/hygiene/wording.js --ci   # no internal ids in README.md and user docs
 
+  # --- typing page WCAG scan (P14-80) ---------------------------------------------------------------------------
+  # WCAG 2.2 level AA scan of the typing page with axe-core (MPL-2.0), pinned in tests/js/axe/package-lock.json
+  # (npm ci checks the integrity hash; the script also checks the SHA-256 of axe.min.js). Headless Chrome of the
+  # runner. FIDETYPE_REQUIRE_WCAG_SCAN=1 turns a skip (no browser, no axe-core) into a failure. Any violation
+  # fails the job. An automated scan finds only part of the WCAG failures (docs/typing-ui.md, "Automated accessibility scan").
+  typing-wcag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --extra dev
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/js/axe
+      - name: WCAG 2.2 AA scan of the typing page (axe-core)
+        env:
+          FIDETYPE_REQUIRE_WCAG_SCAN: "1"
+        run: uv run pytest -q -rs tests/test_typing_ui.py -k "wcag_scan or headless_browser"
+  # --- end of typing page WCAG scan ------------------------------------------------------------------------------
+
   # P3-04: collector pipeline integration test and latency budget (p95 added < 50 ms x FIDETYPE_LATENCY_TOLERANCE,
   # default 1.0; docs/collector.md). The lsl extra makes the LSL receiver test run too. P7-05 / P7-07: the collector's
   # consumer entry point (file / LSL / WebSocket receiver + validate processor) against the conformance kit:
@@ -529,7 +554,7 @@ jobs:
   all-green:
     if: always()
     needs: [pytest, conformance-os, live, live-kt, proto, semconv, typescript, typescript-parity, rust, rust-parity,
-            packaging, rust-msrv, hygiene, collector, leaderboard]
+            packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

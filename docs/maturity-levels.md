@@ -126,7 +126,7 @@ State on 2026-12-01. Only evidence in the repository and its CI configuration co
 | Collector | Alpha | 9 | 2 | 1 | 0 | security basics; no outside use |
 | Benchmark | Alpha | 9 | 3 | 0 | 1 | private truth store not working yet; security basics; no outside entry |
 | Pretrained decoders | Development | 9 | 4 | 0 | 1 | weights not downloadable; quick start runs in synthetic mode only |
-| Typing page | Alpha | 7 | 4 | 2 | 1 | no automated accessibility scan; no clean-install test; not tested with users |
+| Typing page | Alpha | 8 | 3 | 2 | 1 | no clean-install test; not tested with users |
 | Devices | Alpha | 7 | 4 | 1 | 1 | no real device tested (Outside); extras not tested from the built package |
 | On-device trust core | Development | 8 | 4 | 1 | 0 | no measurement on a real embedded target; time budget not measured in CI |
 | AAC bridge | Development | 7 | 3 | 0 | 1 | not tested with a real AAC app or with users; not run from the built package; security basics; no outside use |

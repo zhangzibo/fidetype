@@ -45,6 +45,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Versioning and deprecation policy ([docs/versioning.md](docs/versioning.md)): in 0.x a deprecated public name keeps working, with a warning, for at least one minor release before it is removed; the changelog gets a `Deprecated` entry with a migration note, and a removal or other break gets a **Breaking (0.x):** entry. The warning of `PretrainedDecoder.decode(path)` (deprecated in 0.1.0) now names the earliest removal, 0.2.0. New helper `fidetype.utils.deprecation` (`warn_deprecated`, `deprecated`, `earliest_removal`, `deprecation_message`).
 
 ### Fixed
+- Typing page: a deleted decision no longer fades its label (the faded label failed the WCAG 4.5:1 text contrast). CI now scans the page with axe-core against the WCAG 2.2 level A and AA rules (docs/typing-ui.md, "Automated accessibility scan").
 - `fidetype.pretrained.lmreadout.hd_quantile` no longer imports scipy (scipy is only in the optional `data` extra, so a core install raised `ModuleNotFoundError`). It now uses a numpy-only Beta CDF; this agrees with `scipy.stats.beta.cdf` to about 1e-12, so the shipped `lo` 0.566 and `tcfg-f498c0637536daec` do not change. This also makes the `tests` CI workflow green again (it was red from commit e1f8573).
 
 ## [0.1.0] - 2026-11-21

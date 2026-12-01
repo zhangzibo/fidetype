@@ -209,7 +209,7 @@
     },
     {
       "id": "typing-page", "name": "Typing page", "level": "Alpha", "readme_row": null, "doc": "docs/typing-ui.md",
-      "blockers": "no automated accessibility scan; no clean-install test; not tested with users",
+      "blockers": "no clean-install test; not tested with users",
       "beta": {
         "beta.ci": ["met", "tests/test_typing_ui.py in the pytest job"],
         "beta.platforms": ["unknown", "the headless-browser test skips without Node 22+ and a Chromium browser; the CI logs were not checked for skips"],
@@ -223,7 +223,7 @@
         "beta.perf": ["n/a", "no budget is claimed"],
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.ui.keyboard": ["unknown", "tests/js/typing_page_cdp.mjs drives keyboard steps, but the test can skip in CI"],
-        "beta.ui.wcag-auto": ["unmet", "no automated accessibility scan"],
+        "beta.ui.wcag-auto": ["met", "tests/js/typing_page_axe.mjs (axe-core 4.14.1, WCAG 2.2 A and AA tags; 11 page states) via tests/test_typing_ui.py::test_page_wcag_scan in the typing-wcag CI job, which fails on a skip"],
         "beta.ui.local-security": ["met", "tests/test_typing_ui.py::test_host_header_is_checked_on_every_bind_address and Origin tests"]
       }
     },

@@ -176,6 +176,16 @@ The page is for users of AAC (augmentative and alternative communication) too, s
 - Partial text has a hidden label for screen readers: "partial: the rest of this sentence is not typed".
 - Buttons are at least 44 × 44 pixels. The page works at phone width (360 pixels) and in light and dark mode.
 
+### Automated accessibility scan
+
+CI scans the page with [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.0) against the WCAG 2.2 level A and AA rules (axe tags `wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`). The scan runs in headless Chrome against the live page. It checks these states, in light and dark mode: an empty page; a page with one decision of each kind (typed, partial, choices, not sure); the correction form open, also with an error message; the page after accept and delete; and phone width (360 pixels). Any violation fails CI. No rule is turned off.
+
+- The axe-core version is pinned in `tests/js/axe/package-lock.json`. `npm ci` checks its integrity hash. The scan script also checks the SHA-256 of `axe.min.js`.
+- Run it on your computer: `npm ci --ignore-scripts --prefix tests/js/axe`, then `pytest tests/test_typing_ui.py -k wcag_scan`. You need Node 22 or later and Edge or Chrome.
+- axe-core marks the decorative icons in the decision labels as "needs review" for colour contrast. Each icon has the same colour as its label text, and that text passes the scan.
+
+**An automated scan finds only part of the WCAG failures.** It cannot tell if the spoken text makes sense, if the focus order is easy to follow, or if a switch user can do a task in a sensible time. The page is not yet tested by hand with screen readers or with switch access, and not with users. These tests need outside testers.
+
 ## Full and prefix commits in your own code
 
 Every place that gives you a commit now says if it is **full** or a **prefix**. The mark is the boolean `complete`:

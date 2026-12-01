@@ -517,6 +517,58 @@ def test_page_javascript_in_a_headless_browser():
     assert [a["op"] for a in s.actions] == ["accept", "delete", "correct", "restore"]
 
 
+def test_page_wcag_scan():
+    """WCAG 2.2 level AA scan (axe-core, pinned in tests/js/axe) of the page in a headless browser.
+
+    States: empty; full, prefix, offer and abstain shown; the correction form open (also with an error
+    message); after accept and delete; phone width; each in light and dark mode. Any violation fails.
+    Skipped without Node 22+, a Chromium browser or the installed axe-core, except when
+    FIDETYPE_REQUIRE_WCAG_SCAN=1 (the CI job): then a missing tool fails the test.
+    """
+    import os
+    import shutil
+    import subprocess
+
+    required = os.environ.get("FIDETYPE_REQUIRE_WCAG_SCAN") == "1"
+
+    def unavailable(why):
+        if required:
+            pytest.fail(f"FIDETYPE_REQUIRE_WCAG_SCAN=1 but {why}")
+        pytest.skip(why)
+
+    node, browser = shutil.which("node"), _browser()
+    if not node or not browser:
+        unavailable("needs node and a Chromium browser (Edge or Chrome)")
+    ver = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v")
+    if int(ver.split(".")[0] or 0) < 22:
+        unavailable(f"needs Node 22 or later (built-in WebSocket), found {ver}")
+    js = Path(__file__).resolve().parent / "js"
+    if not (js / "axe" / "node_modules" / "axe-core" / "axe.min.js").exists():
+        unavailable("axe-core is not installed (npm ci --ignore-scripts --prefix tests/js/axe)")
+    empty = TypingSession()
+    full = TypingSession()
+    full.set_source(name="replay", status="running", detail="Replaying a test file.")
+    full.add_decision(_ev(shown=["yes please"]), reason="p_top1 0.90 is above the commit threshold")
+    full.add_decision(_ev(shown=["turn on the"], complete=False, n_words_committed=3, n_words_top1=4))
+    full.add_decision(_ev(action="OFFER", shown=["call my wife", "call my son"]))
+    full.add_decision(_ev(action="ABSTAIN", shown=["turn off the alarm"]), reason="p_top1 is below the threshold")
+    full.set_candidates(["what time is it", "what time it is"])
+    servers = [TypingServer(s, port=0, long_poll_s=0.5).start() for s in (empty, full)]
+    try:
+        r = subprocess.run([node, str(js / "typing_page_axe.mjs"), browser, servers[0].url, servers[1].url],
+                           capture_output=True, text=True, timeout=180)
+    finally:
+        for srv in servers:
+            srv.stop()
+    out = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {"ok": False, "error": r.stderr}
+    if out.get("startup") or out.get("missing"):
+        unavailable(f"the scan could not start here: {out.get('error')}")
+    assert "error" not in out, out["error"]
+    assert len(out["states"]) == 11, sorted(out["states"])
+    found = {name: st["violations"] for name, st in out["states"].items() if st["violations"]}
+    assert out["ok"] and not found, json.dumps(found, indent=1)
+
+
 def test_page_is_offline_and_accessible():
     html = page_html().decode("utf-8")
     # no external files: every src/href is local or a fragment

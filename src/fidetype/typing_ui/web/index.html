@@ -80,7 +80,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .card.prefix { border-left-color: var(--partial); border-style: dashed; border-left-style: solid; }
 .card.offer { border-left-color: var(--offer); }
 .card.abstain { border-left-color: var(--abstain); }
-.card.deleted { opacity: .75; }
+/* No opacity on a deleted card: it made the label fail the 4.5:1 text contrast (WCAG 1.4.3). */
+.card.deleted { border-left-color: var(--abstain); }
 .card.deleted .ctext { text-decoration: line-through; }
 .badge { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; font-size: .95rem;
   border-radius: .35rem; padding: .1rem .5rem; }

@@ -1,0 +1,9 @@
+{
+  "name": "fidetype-typing-page-axe",
+  "private": true,
+  "description": "Pinned axe-core for the WCAG 2.2 AA scan of the typing page (tests/js/typing_page_axe.mjs). Install with: npm ci --ignore-scripts",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}
