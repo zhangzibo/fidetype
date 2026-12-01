@@ -111,7 +111,7 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 | P1-03 versioning, SDK matrix, FEP lifecycle and index | done (RC1 section 11, spec/README) | Outside review |
 | P1-04 semconv YAML | done (registry v0 2026-11-15; modality keys 2026-11-16) | [`spec/semconv/`](../../spec/semconv/registry.md): 32 `meta` keys (24 of RC4 3.4 + 8 modality keys of [FEP-0009](../../spec/feps/0009-modality-semantic-conventions.md): `emg.*`, `meg.*`, `implant.*`, rule MET-11) + 19 recommended `trust_decision` keys, generated page, CI check `semconv` (spec tables, proto, schema, 3 SDK validators, vectors). Open: `eeg.*` and `fnirs.*` keys wait for a real producer (SC-9) |
 | P1-05 bindings | in progress | Files, LSL, WebSocket in RC1; in-process API and gRPC not written |
-| P1-06 generated docs + CI agreement check + tag RC | todo | RC1 is not tagged (draft) |
+| P1-06 generated docs + CI agreement check + tag RC | in progress (started 2026-11-30) | RC1 is not tagged (draft) |
 | P1-07 1.0 Stable | externally blocked | Two outside decoder groups |
 
 ### Deliverables
@@ -361,7 +361,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (`fidetype.utils.atomic.replace_retry`, CPU test, used by `fidetype.decoders.train` and the p15-08 save helpers; experiments README rule). Left: the other runners for new runs.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -370,7 +370,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-25 GPU-job priority and CPU-isolation rule
 - **Gap:** 282 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (GPU launchers and the queue start runs at Normal priority; the pause tool's resume sets Normal). Left: the "gpu" isolation class and the working rule.
 - **Priority:** high (CPU load slowed GPU jobs 1.5-3.8x).
 - **Serves:** every GPU job on this machine.
 - **Depends on:** `fidetype.utils.isolation`; the GPU launchers. The E2 `launch.py` changes only between runs (no change to a running job's code).
@@ -379,7 +379,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-26 Docs: CPU-only runs need HIP_VISIBLE_DEVICES=-1
 - **Gap:** 283 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `done` (2026-11-29, `b127fec`; recorded by R-52). The rule is in CONTRIBUTING.md, compute-setup and the experiments README; `tests/test_cpu_only_env.py` finds no empty value in the code, the docs and the experiment folders from 2026-11-28 on. Recorded reason: older experiment folders are a finished record and are not changed.
 - **Priority:** medium.
 - **Serves:** contributors with AMD GPUs; every CPU-only agent run.
 - **Depends on:** CPU, text only (and a small check). Files of other agents' running work are changed only after that work ends.
@@ -397,7 +397,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-28 Checkpoint interval for new runs
 - **Gap:** 288 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (library trainer `ckpt_every_min` 5 -> 10 for new runs). Left: the other trainers and the resume-test record.
 - **Priority:** low.
 - **Serves:** every long GPU job.
 - **Depends on:** the trainer config; resume tests. New runs only.
@@ -412,6 +412,33 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** AMD (or PyTorch) ships triton for ROCm on Windows (outside people).
 - **Source:** Speed audit `52bbc58`, item 9: triton is not installed in the venv, so the inductor back end cannot make GPU kernels; torch.compile is not feasible now. Check again when triton exists for this setup.
 - **Done when:** triton is available for this setup, and a bench reports the torch.compile speed-up with the grad and loss-curve checks; or a recorded reason says why not.
+
+#### P2-30 Learned config-id pin on every platform
+- **Gap:** 291 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-54.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** contributors on Linux and macOS; CI.
+- **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends (the fix touches trust code that E2 imports); CPU.
+- **Source:** CI agent 2026-11-30 and `6cac031`: the learned-score config-id pin in `tests/test_trust_user_check.py` is xfail off Windows. The cause: the `np.exp` / `np.log` clip bounds differ in the last bit across platforms. No patch exists yet.
+- **Done when:** the config id is identical on Windows, Linux and macOS, or the test pins it per platform with a recorded reason; the xfail is removed; CI passes on every platform.
+
+#### P2-31 Speed up the tests workflow
+- **Gap:** 293 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-57.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** contributors.
+- **Depends on:** the CI config; CPU.
+- **Source:** CI agent 2026-11-30: the tests workflow takes about 30-37 min per push (29 jobs).
+- **Done when:** a measured change (for example caching, test sharding, a smaller matrix on push with the full matrix nightly) cuts the median wall time and loses no test; or a recorded reason keeps the current time.
+
+#### P2-32 PC stability: crash dumps and suspects
+- **Gap:** 295 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-56.
+- **Status:** `todo`.
+- **Priority:** medium (long GPU jobs run 24/7 on this PC).
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** the user (system settings, BIOS, installed software); no change while E2 runs.
+- **Source:** PC crash 2026-11-29 21:46: bugcheck 0x139 (KERNEL_SECURITY_CHECK_FAILURE, P1=2); the dump creation failed; no WHEA errors. Earlier crash 2026-11-08 (0x1000007E). Suspects: the AMD driver under 24/7 load, ASUS Armoury Crate, Riot Vanguard, RAM EXPO. The cause cannot be proved without a dump. E2 lost about 20 h of idle time (it resumed from its checkpoint).
+- **Done when:** crash dumps are known to work (page file and dump settings checked) and the next crash, if any, gives a dump that names the driver; or the suspects are tested one by one with the user and the result is recorded.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -674,6 +701,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P5-36 (the integrity check, opt-in `frame_times=`); adapters with per-frame producer times; CPU. Optional.
 - **Source:** P5-36 (2026-11-22, results `6f45faf`, [results](../../experiments/2026-11-22-p5-36-frame-order/results.md)): the stream-integrity check flags 240 / 240 transport faults and 0 / 160 real streams, but it is opt-in, and no device adapter passes `frame_times=` yet. The Willett data has no producer times of a live device, so I2 tested regular and jittered clocks only.
 - **Done when:** each adapter that has per-frame producer times passes them as `frame_times=` to the trust layer; a replay test and a synthetic transport fault (reversed, reordered, duplicated frames) show flagged faults and unchanged decisions on valid streams; the device-support matrix notes which adapters pass times.
+
+#### P4-27 List fidetype.devices in the adapter registry and the CLI
+- **Gap:** 294 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of P4-05, M6-02.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, end users with consumer devices.
+- **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends; CPU.
+- **Source:** `ad84603` (P4-05 and M6-02 done for code; user decision 2026-11-29: devices through LSL / BrainFlow, no vendor SDKs): `fidetype.devices` has 37 device profiles and its own CLI (`python -m fidetype.devices`), but the adapter registry and the main CLI do not list it yet. The patch waits until E2 ends.
+- **Done when:** `fidetype.adapters.registry` lists the device profiles with their support level; the main `fidetype` CLI reaches the devices commands; the adapters and device-support pages show them; the tests pass.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -977,7 +1013,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-43 Compiled loop for the direction gate
 - **Gap:** 235 of the [open-gap list](open-gaps.md) (added 2026-11-25 by P5-41). Follow-up of P5-41.
-- **Status:** `todo`.
+- **Status:** `todo`. User decision 2026-11-29: numba stays deferred (not dropped).
 - **Serves:** research labs.
 - **Depends on:** P5-41 (done, `5ed098e`); the user's choice (a new optional dependency); CPU.
 - **Source:** P5-41 results ([results](../../experiments/2026-11-24-p5-41-fast-builtin-direction-gate/results.md)): a further large speed-up needs a compiled loop.
@@ -1010,7 +1046,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-47 Unintended-output rate on a non-target-behaviour track
 - **Gap:** 265 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-07, P15-15.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; code, tests, docs and synthetic results `155d35c`: demo guard 0 / 300 commits per kind; always-commit fails). Stage 2 (shipped guards on real segments) runs after E2 ends.
 - **Priority:** high (user approved 2026-11-28).
 - **Serves:** research labs, BCI companies, users.
 - **Depends on:** CPU; a track or replay with labelled non-target segments (real or synthetic).
@@ -1019,7 +1055,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-48 Bounds under two label sources
 - **Gap:** 266 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-04, P15-49.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; `fidetype.trust.label_sources` and a synthetic replay `155d35c`). Stage 2 (the E2 replay with both label sources) runs after E2 ends.
 - **Priority:** high (user approved 2026-11-28).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** CPU; a replay with two label sources (for example the E2 simulated user with noisy feedback, or prompted ground truth vs user feedback).
@@ -1556,7 +1592,6 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Source:** frontier plan (user "go", 2026-11-23), direction 5. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-certified-click-rate/plan.md); the plan said "proposed P12-07" (corrected to P12-08 on 2026-11-24), but P12-07 is already "tests with real assistive devices", so this item is P12-08). Public click decoders give no false-click rate and no bound.
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
-
 **Effort:** 20–35 agent-days; about 8 h user review. **Depends on:** P1 1.0 RC, P2, P3, P5.
 
 ## P13. Public benchmark hub (added 2026-11-11)
@@ -1703,6 +1738,15 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Source:** Card fixes (`5c4c7f6`): gap 225 gave only the "published" cards a 14-day table (day034: 9 wrong of 50); the "ours" CRC / LTT cards have none.
 - **Done when:** the B2T '25 "ours" CRC / LTT cards have the same per-day table, and any day above the rule is a safety finding; no existing number changes without a new card version.
 
+#### P13-22 Benchmark-score path with real secrets
+- **Gap:** 292 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of P13-03.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs (benchmark submitters).
+- **Depends on:** the private truth repo (user decision 2026-11-29; ask the user right before it is created); the secrets `FIDETYPE_TRUTH_TOKEN` and `FIDETYPE_TRUTH_REPO`.
+- **Source:** CI agent 2026-11-30: P13-03 (`e2dd193`) is green in CI, but the benchmark-score scoring path (gate, fetch-truth, score, report) has never run against a real PR with the secrets set.
+- **Done when:** one test PR goes through gate, fetch-truth, score and report with the real secrets; the leak check passes; no truth reaches the log, the card or the comment; the result is recorded.
+
 ## P14. Value first: a useful toolkit (added 2026-11-15)
 **Goal:** people install `fidetype` because it is useful today, not only because it is a format. The format spreads as a side effect, as with LangChain ([LangChain case study](../sources/case-study-langchain.md)). P14 adds user value and credibility. It does not change the scope, order or priority of P1–P13.
 
@@ -1794,6 +1838,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Decision (user, 2026-11-22, "all recommended"; [publishing checklist](../../docs/publishing-checklist.md) section J):** D10 host = GitHub release assets for the clean models; D11 licence = CC0-1.0 for `t15-m4-13`, `t12-v2`, `willett-hw` and CC-BY-4.0 for `kt-semg-lda`; D12 = the research-only `emg2qwerty-p11-01` weights are never hosted. DATA.md rule 1 and the manifest `weights_status` fields say so. Only the decision is recorded: no weights are uploaded and no release exists.
 - **Next step (needs a final user yes before the upload):** checklist steps J-2 to J-5: check the SHA-256 of each local file, create the release `weights-v1` with the clean files and `LICENSE-WEIGHTS.md`, fill the manifest `url` fields, test the download. Status stays `externally_blocked` until the user says yes to the upload.
 - **Decision (user, 2026-11-27):** the release comes later. Order: a licence audit ([P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release)), then a better `willett-hw` decoder ([P14-65](#p14-65-repackage-the-willett-hw-decoder-with-the-tuned-r-recipe)), then the user's explicit yes.
+- **User decision (2026-11-29):** the weights wait for the licence audit [P14-67](#p14-67-licence-audit-before-the-pretrained-weights-release) (done) and [P14-65](#p14-65-repackage-the-willett-hw-decoder-with-the-tuned-r-recipe), then the final user yes. `toronto-semg-cnn` joins the planned release under CC-BY-4.0.
 
 #### P14-03 Trust layer as a drop-in wrapper
 - **Serves:** BCI companies, research labs, small teams ([who uses Fidetype](who-uses-fidetype.md)).
@@ -1840,6 +1885,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Rule:** write-ups are not papers. They have no peer review. PUB keeps **no deadline**. P14 adds no deadline to any paper item.
 - **Depends on:** P14-01, P14-05. Links to PUB (P11-04, M4-04).
 - **Done when:** each P14-01 model and the P14-05 metric has a result page, linked from its model card or leaderboard column. The [overview](../overview.md) cites them.
+- **Update 2026-11-30 (R-52):** in progress. `19ed2b6` adds [docs/pretrained-results.md](../../docs/pretrained-results.md) (one section per model and safe WPM); every model card links it. Left: the overview does not cite it yet.
 
 #### P14-09 Example AAC integration
 - **Serves:** AAC app makers ([who uses Fidetype](who-uses-fidetype.md)).
@@ -2021,14 +2067,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-31 Packaged trust config for t12-v2 (word trigram LM in the text decoder)
 - **Gap:** 99 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-01). Follow-up of P14-01.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** code done (`19ed2b6`). The check script `experiments/2026-11-29-p14-31-t12-guard` runs after E2 ends; the manifest trust block stays null until it passes.
 - **Depends on:** P14-01 (done part); the Tatoeba word trigram LM of the T12 v2 recipe (experiments/2026-11-13-confirmatory-t12-v2/wordlm.py, about 170 MB pickle: needs a pickle-free format).
 - **Source:** P14-01 ([results](../../experiments/2026-11-19-p14-01-pretrained/results.md)): `t12-v2` decodes, but `guard()` raises NoTrustConfig: the committed T12 guards (P6-02, P14-03) used a word decoder with a word trigram LM that is not packaged.
 - **Done when:** `load("t12-v2").guard()` returns the committed T12 guard with its exact text decoder (pickle-free LM file listed in the manifest), and its decisions on the 400 test trials equal the P6-02 / P14-03 decisions.
 
 #### P14-32 Toronto sEMG key-press CNN in the pretrained registry
 - **Gap:** 100 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-01). Follow-up of P14-01.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** code done (`19ed2b6`: NumPy runtime, reader, toy model). The check script `experiments/2026-11-29-p14-32-toronto-cnn` runs after E2 ends. User decision 2026-11-29: the model joins the planned weights release under CC-BY-4.0.
 - **Depends on:** P14-01 (done part); experiments/2026-11-11-emg-toronto (local CNN, CC BY 4.0 data).
 - **Source:** P14-01 ([results](../../experiments/2026-11-19-p14-01-pretrained/results.md)): the manifest `toronto-semg-cnn` is `planned`: no NumPy runtime and no reader of the Toronto files yet.
 - **Done when:** `load("toronto-semg-cnn").decode(<Toronto file>)` gives key streams at level `provenance`, and the cross-session key accuracy reruns (card 0.168).
@@ -2049,7 +2095,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-35 End-user typing UI
 - **Gap:** 111 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P14-06, P14-09, P8-05.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** another agent started the UI (with P14-66); no commit yet.
 - **Depends on:** P14-06 (done: demo page); P3 WebSocket exporter; P14-03 (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" `demo/index.html` and `fidetype demo` show a recorded stream to a viewer. No app lets a user type with Fidetype. P14-09 connects an existing AAC app and P8-05 is the project site. Neither is our own typing UI.
 - **Done when:** A local app (browser or desktop) receives decisions from the collector WebSocket exporter. It shows committed text, OFFER choices and confidence. The user accepts or rejects an offer and corrects committed text; each action goes back as feedback (for the P15 update loops). Accessibility: switch input, eye-gaze dwell selection, large targets, keyboard-only use, screen-reader labels (WCAG 2.2 AA, checked with an automated tool). A replay test runs in CI; a headless Edge screenshot shows the UI.
@@ -2063,7 +2109,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-37 Packaged installer for end users
 - **Gap:** 115 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-08, P14-35.
-- **Status:** `todo`.
+- **Status:** `todo`. User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now.
 - **Depends on:** P14-35; code-signing certificates may be needed (user-owned, as P2-07).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" Today a user installs Fidetype with `pip` or `uv`. No one-click installer exists for a person who is not a developer (an AAC user or a carer).
 - **Done when:** A Windows installer (first; macOS and Linux later) installs the collector, the typing UI and a pretrained model with no Python setup and adds a start-menu entry. An install test on a clean virtual machine passes. If code signing needs certificates, the page names that user step.
@@ -2293,7 +2339,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-65 Repackage the willett-hw decoder with the tuned R recipe
 - **Gap:** 240 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P14-33, P15-50.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** the user said yes on 2026-11-29. Pre-registration `3fff12c`; run code `1a4db67`; val-only selection: R-ball-s0 final.pt, val CER 0.1363 (NumPy / PyTorch parity D1). Later stages in progress. The LM is rebuilt with the Willett blocklist only (licence option C).
 - **Serves:** research labs, app builders. Optional.
 - **Depends on:** P15-50 (`5069baf`); the user's choice; GPU or the stored P15-50 checkpoints.
 - **Source:** P15-50 results (`5069baf`): R-ball-s0 (tuned R+ recipe: LR 5e-4, 6,000 steps) has test CER 0.180; the shipped `willett-hw` decoder (R seed 0) has 0.305.
@@ -2302,7 +2348,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-66 Show prefix commits as partial
 - **Gap:** 246 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** another agent started it with the typing UI (P14-35); no commit yet.
 - **Serves:** app builders, end users.
 - **Depends on:** P15-56 (done, `ce15bfa`); CPU.
 - **Source:** P15-56 results (`ce15bfa`), post hoc: `A0_ngram` commits more on truncated inputs (152, 192) than on real inputs (104), mostly short proper prefixes. The rule allows prefixes, but a user who reads a prefix as a full sentence gets wrong text.
@@ -2310,7 +2356,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-67 Licence audit before the pretrained-weights release
 - **Gap:** 257 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P14-02.
-- **Status:** `todo`.
+- **Status:** `done` (2026-11-29, `19ed2b6`; recorded by R-52). [docs/weights-licence-audit.md](../../docs/weights-licence-audit.md); checklist section J links it. Confirmed: `t15-m4-13`, `t12-v2`, `willett-hw` (weights), `kt-semg-lda`. User decisions 2026-11-29: option C for the `willett-hw` LM (rebuild with the Willett blocklist only, new guard version, old file stays local); `toronto-semg-cnn` joins the release under CC-BY-4.0.
 - **Serves:** small teams, research labs, BCI companies.
 - **Depends on:** P14-02 (decisions D10-D12 recorded); CPU, text only.
 - **Source:** User decision (2026-11-27): the pretrained-weights release comes later. Order: a licence audit first, then a better `willett-hw` decoder (gap 240 = P14-65), then the user's explicit yes to the upload.
@@ -2766,7 +2812,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-49 GPU part of E2 self-teaching on T15
 - **Gap:** 209 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-03.
-- **Status:** `in_progress`: **Update 2026-11-29 18:06 (R-50):** runs. 7 of 24 runs done, plus 12 days of run 8 (ST-U1-s1); about 264 of 864 sessions. The user paused E2 15:19-16:04 with the pause file; the resume from the checkpoint was clean ("resume after 26 sessions" in ST-U1-s0). Mean WER early (S9-20) / late (S36-44): F-U1 0.651 / 1.020; FB-U1-s0 0.359 / 0.737; FB-U1-s1 0.379 / 0.727; SH-U1-s0 0.651 / 1.582; SH-U1-s1 0.651 / 1.214; ST-U1-s0 0.618 / 0.977. Expected end about 2026-12-01 03:00. Finding: 0 commits in every replay run so far, so the safety-bound outcomes are vacuous ([P15-81](#p15-81-e2-safety-bound-vacuous-follow-up-with-a-guard-that-commits), gap 290). E2 runs unchanged (user did not object, 2026-11-29). **Update 2026-11-29 (R-49):** runs. Grid gate passed (`27ee808`: `results/grid.json`, S8 only; chosen LR 3e-4, 150 nightly steps; WER 0.418). Amendment 3 (`1428701`): hybrid GRU + sync feed for the replay fits only (base, guard and grid stayed native; the first 4 replay sessions ran native before the switch). Resume fix `873aeb2` (a resume in a new process did not load the word route). Fused GRU (`e3bb660`) is available, not in use (1.09x vs hybrid, below the 1.15x rule). Relaunched 2026-11-29 00:32 (launcher pid 27984, inner pid 22196); about 40 h left (was about 70 h); priority raised to Normal by hand (gap 282 = [P2-25](#p2-25-gpu-job-priority-and-cpu-isolation-rule)). **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
+- **Status:** `in_progress`: **Update 2026-11-30 (R-52):** runs. The PC crashed 2026-11-29 21:46 (bugcheck 0x139; gap 295 = P2-32); E2 died after S23 of run OR-U1-s0 and resumed 2026-11-30 18:01 from the checkpoint (nothing redone; about 20 h idle lost). 2026-11-30 19:26: run 9 of 24 (OR-U1-s0), day S38 of S44; 0 commits so far (P15-81 covers it); GPU clock about 31.5 of 90 h. New end about 2026-12-02 midday (about 41 h more; the earlier estimate 2026-12-01 03:00 was wrong). **Update 2026-11-29 18:06 (R-50):** runs. 7 of 24 runs done, plus 12 days of run 8 (ST-U1-s1); about 264 of 864 sessions. The user paused E2 15:19-16:04 with the pause file; the resume from the checkpoint was clean ("resume after 26 sessions" in ST-U1-s0). Mean WER early (S9-20) / late (S36-44): F-U1 0.651 / 1.020; FB-U1-s0 0.359 / 0.737; FB-U1-s1 0.379 / 0.727; SH-U1-s0 0.651 / 1.582; SH-U1-s1 0.651 / 1.214; ST-U1-s0 0.618 / 0.977. Expected end about 2026-12-01 03:00. Finding: 0 commits in every replay run so far, so the safety-bound outcomes are vacuous ([P15-81](#p15-81-e2-safety-bound-vacuous-follow-up-with-a-guard-that-commits), gap 290). E2 runs unchanged (user did not object, 2026-11-29). **Update 2026-11-29 (R-49):** runs. Grid gate passed (`27ee808`: `results/grid.json`, S8 only; chosen LR 3e-4, 150 nightly steps; WER 0.418). Amendment 3 (`1428701`): hybrid GRU + sync feed for the replay fits only (base, guard and grid stayed native; the first 4 replay sessions ran native before the switch). Resume fix `873aeb2` (a resume in a new process did not load the word route). Fused GRU (`e3bb660`) is available, not in use (1.09x vs hybrid, below the 1.15x rule). Relaunched 2026-11-29 00:32 (launcher pid 27984, inner pid 22196); about 40 h left (was about 70 h); priority raised to Normal by hand (gap 282 = [P2-25](#p2-25-gpu-job-priority-and-cpu-isolation-rule)). **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; the run wrapper (gap 212 = P15-52); GPU (local or rented).
 - **Source:** frontier plan (user "go", 2026-11-23), direction 1. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)): T15, then T12 as stage 2; primary P1: FB-F WER change <= -0.02 on 2 / 2 seeds; the bound must hold through every accepted update. It is the open GPU part of P15-03.
@@ -3030,7 +3076,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-81 E2 safety bound vacuous: follow-up with a guard that commits
 - **Gap:** 290 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-50). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** pre-registered and approved by the user 2026-11-29 (`0263e2f`, `304debf`: prefix commits, 450 commits per FB-U1 run, keep U2, alpha 0.05 per item, reuse the E2 base, futility stop below 225); runner `524244b`; amendment 1 `395c450` before any GPU run (prompted check block, so its truth is known; the pessimistic rule unknown = wrong is a secondary shadow), implemented in `93e986f` (31 CPU tests); GPU queue job `p15-cg-commit-guard` after `f3-same-user`, approved false (`9220c41`). Open item: the training labels of the prompted block.
 - **Priority:** high (without commits, E2 cannot test the safety bound).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends; a new pre-registration; the local GPU.
