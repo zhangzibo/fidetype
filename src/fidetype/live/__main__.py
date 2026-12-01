@@ -12,6 +12,10 @@
         --model kt.model.json --guard kt.guard.json                    # any raw-signal LSL stream ([lsl])
     fidetype live --source file --path rec.edf --speed 0               # a recording file (reader from the registry)
     fidetype live --source file --reader openbci-gui --path my.txt     # pick the file reader by id (P4-17)
+    fidetype live --source synthetic --preset eeg-consumer             # + a signal preset before the model
+    fidetype live --source synthetic --preset auto \\
+        --device-profile brainflow-synthetic                           # the preset that fits a device profile
+    fidetype devices live muse-2 -- --preset auto                      # a device profile names itself
     fidetype live make-synthetic --out DIR                             # rebuild builtin:synthetic-keys
     fidetype live train-kt --data ~/bci-data/raw/kt-semg --out DIR     # KT-sEMG demo model + guard (local)
     fidetype live replay-kt --data ~/bci-data/raw/kt-semg --run run28  # KT-sEMG recording -> LSL ([lsl])
@@ -24,7 +28,9 @@ segment ends, end). The trust decisions go to a separate FEP-0001 decision
 log, ``--decisions-out`` (default with ``--out``: ``S.decisions.jsonl``
 next to ``S.jsonl``), never into the stream (TD-4; P14-17).
 ``--publish`` sends the same events over a binding in real time
-(:mod:`fidetype.live.publish`). Read docs/live-decode.md first.
+(:mod:`fidetype.live.publish`). ``--preset`` puts a :mod:`fidetype.signal`
+chain between the source and the model (off by default; docs/signal-processing.md).
+Read docs/live-decode.md first.
 """
 
 from __future__ import annotations
@@ -36,6 +42,8 @@ from pathlib import Path
 from typing import Any, Sequence
 
 SOURCES = ("synthetic", "brainflow", "lsl", "file")
+#: Names of the fidetype.signal presets (same order as fidetype.signal.PRESETS; a test checks it).
+PRESET_NAMES = ("wrist-semg", "hd-emg", "eeg-consumer", "eeg-research", "meg", "intracortical")
 
 
 def _err(msg: str) -> None:
@@ -80,6 +88,19 @@ def _run_parser() -> argparse.ArgumentParser:
                     "(default: the model card's onset file, else envelope)")
     ap.add_argument("--hop", type=float, help="fixed timing: seconds between windows (default: the model's)")
     ap.add_argument("--segment-s", type=float, help="end a segment every S seconds (instead of segment_end markers)")
+    sp = ap.add_argument_group(
+        "signal preset (off by default; docs/signal-processing.md)",
+        "Put a causal fidetype.signal chain (filters, notch, z-score, ...) between the source and the model. The "
+        "model then gets the processed signal, so use a model trained on the same preset.")
+    sp.add_argument("--preset", metavar="NAME",
+                    help="signal preset: " + ", ".join(PRESET_NAMES) + ", or auto (the preset that fits "
+                         "--device-profile, or the profile of a source that names one)")
+    sp.add_argument("--preset-opt", action="append", default=[], metavar="KEY=VALUE",
+                    help="one preset option, e.g. line_hz=60 or car=false (JSON value, else text; repeat)")
+    sp.add_argument("--unit", help="input unit of the source signal for the preset (V, mV, uV, T, ...); default: "
+                    "the unit that the source declares, else the preset's default")
+    sp.add_argument("--device-profile", metavar="ID",
+                    help="device profile for --preset auto (list: fidetype devices list)")
     pg = ap.add_argument_group("publish over a binding (P14-16; docs/live-decode.md)")
     pg.add_argument("--publish", action="append", default=[], metavar="TARGET",
                     help="send the NTS events in real time: lsl or lsl:NAME (frames NAME, events NAME.events, "
@@ -125,6 +146,69 @@ def _run_parser() -> argparse.ArgumentParser:
     lg.add_argument("--reconnect-backoff", type=float, default=2.0,
                     help="retry wait factor after each failed try (0.05 s, x2, at most 2 s; default 2)")
     return ap
+
+
+def _preset_options(pairs: Sequence[str], unit: str | None) -> dict[str, Any]:
+    """``--preset-opt KEY=VALUE`` pairs -> keyword options (a JSON value, else the text); ``--unit`` adds ``unit``."""
+    opts: dict[str, Any] = {}
+    for item in pairs:
+        key, sep, val = item.partition("=")
+        if not sep or not key.strip():
+            raise ValueError(f"--preset-opt needs KEY=VALUE, not {item!r}")
+        try:
+            opts[key.strip()] = json.loads(val)
+        except ValueError:
+            opts[key.strip()] = val
+    if unit:
+        opts["unit"] = unit
+    return opts
+
+
+def check_preset_name(name: str | None) -> str | None:
+    """None when ``name`` is a known preset (or auto, or not given); else the error text."""
+    if name is None or name == "auto" or name in PRESET_NAMES:
+        return None
+    return f"unknown preset {name!r}; known: auto, {', '.join(PRESET_NAMES)}"
+
+
+def wrap_preset(src: Any, name: str, options: dict[str, Any] | None = None, device_profile: str | None = None) -> Any:
+    """Wrap live source ``src`` in a :class:`fidetype.signal.ProcessedSource` with preset ``name``.
+
+    ``name="auto"``: :func:`fidetype.signal.preset_for_profile` on ``device_profile``, else on the profile
+    that the source names (``info["meta"]["fidetype.device_profile"]``). The input unit is ``options["unit"]``,
+    else the unit that the source declares, else the preset's (or profile's) default. Raises ``ValueError``,
+    ``KeyError`` or ``TypeError`` with a message for the user.
+    """
+    from fidetype.signal import ProcessedSource, preset, preset_for_profile
+    from fidetype.signal.units import declared_units
+
+    err = check_preset_name(name)
+    if err:
+        raise ValueError(err)
+    info = src.info
+    rate, n = float(info["sample_rate"]), int(info["channels"])
+    opts = dict(options or {})
+    declared = declared_units(info, src)
+    if declared and len(declared) not in (1, n):
+        declared = None  # a stream description that does not match the channels: not used
+    if "unit" not in opts and declared and name != "intracortical":
+        opts["unit"] = declared[0] if len(set(declared)) == 1 else declared
+    if name == "auto":
+        pid = device_profile or (info.get("meta") or {}).get("fidetype.device_profile")
+        if not pid:
+            raise ValueError("--preset auto needs a device profile: give --device-profile ID (list: fidetype devices "
+                             f"list), or name a preset ({', '.join(PRESET_NAMES)})")
+        pipe = preset_for_profile(pid, fs=rate, channels=n, **opts)
+    else:
+        pipe = preset(name, rate, n, **opts)
+    return ProcessedSource(src, pipe)
+
+
+def describe_pipeline(desc: dict[str, Any]) -> str:
+    """One line for the log: name, stages, rates and channels, input unit."""
+    stages = " -> ".join(str(s.get("stage")) for s in desc.get("stages", [])) or "(no stages)"
+    return (f"signal pipeline {desc.get('pipeline')}: {stages}; {desc['fs_in']:g} Hz x {desc['channels_in']} -> "
+            f"{desc['fs_out']:g} Hz x {desc['channels_out']}; input unit {desc.get('unit_in')}")
 
 
 def _open_source(a: Any) -> Any:
@@ -181,6 +265,17 @@ def run_main(argv: Sequence[str]) -> int:
         except ValueError as e:
             _err(str(e))
             return 2
+    err = check_preset_name(a.preset)
+    if err is None and a.preset is None and (a.preset_opt or a.unit or a.device_profile):
+        err = "--preset-opt, --unit and --device-profile need --preset NAME"
+    if err:
+        _err(err)
+        return 2
+    try:
+        popts = _preset_options(a.preset_opt, a.unit) if a.preset else {}
+    except ValueError as e:
+        _err(str(e))
+        return 2
     try:
         src = _open_source(a)
     except ImportError as e:  # LSLUnavailableError / BrainFlowUnavailableError
@@ -189,6 +284,21 @@ def run_main(argv: Sequence[str]) -> int:
     except Exception as e:  # noqa: BLE001 - resolve / board open errors: report and exit
         _err(f"cannot open the {a.source} source: {e}")
         return 3
+    pipeline_desc = None
+    if a.preset:
+        try:
+            src = wrap_preset(src, a.preset, popts, a.device_profile)
+        except (ValueError, KeyError, TypeError) as e:
+            src.close()
+            _err(f"signal preset: {e.args[0] if isinstance(e, KeyError) and e.args else e}")
+            return 2
+        pipeline_desc = src.info["signal_pipeline"]
+        _err(describe_pipeline(pipeline_desc))
+        from fidetype.signal import PRESET_SOURCES
+
+        for note in pipeline_desc["notes"]:
+            if note not in PRESET_SOURCES.get(pipeline_desc["pipeline"], []):
+                _err(f"signal note: {note}")
     info = src.info
     timing = a.timing or ("fixed" if a.source == "brainflow" else model.timing)
     file_mk = getattr(src, "markers", None) or []
@@ -295,6 +405,8 @@ def run_main(argv: Sequence[str]) -> int:
         _err(f"published: {json.dumps(published)}")
     if a.summary:
         s.update(source=a.source, model=model.name, config_id=guard.config_id, timing=timing)
+        if pipeline_desc is not None:
+            s["signal_pipeline"] = pipeline_desc
         Path(a.summary).write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     return 0
 

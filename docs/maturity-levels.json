@@ -264,6 +264,23 @@
         "beta.core.parity": ["met", "rust-parity job (the vector check failed in the last macOS runs; see ci_note)"],
         "beta.core.embedded-time": ["unmet", "built for thumbv7em but never run on a microcontroller; needs hardware"]
       }
+    },
+    {
+      "id": "aac-bridge", "name": "AAC bridge", "level": "Development", "readme_row": null, "doc": "docs/aac-bridge.md",
+      "blockers": "not tested with a real AAC app or with users; not run from the built package; security basics; no outside use",
+      "beta": {
+        "beta.ci": ["met", "tests/test_aac_bridge.py and tests/test_live_preset.py (fidetype aac-bridge) in the pytest job"],
+        "beta.platforms": ["met", "the page claims no platform; pytest on Linux (Python 3.12, 3.13, 3.14), Windows (3.12, 3.13) and macOS (3.13); the WebSocket tests need websockets, which the dev extra installs"],
+        "beta.install": ["unmet", "the packaging job does not start fidetype aac-bridge from the clean-venv wheel"],
+        "beta.api": ["met", "fidetype.aac_bridge.__all__; HTTP endpoints and the fidetype.aac-bridge/0.1 fields documented in docs/aac-bridge.md"],
+        "beta.deprecation": ["met", "docs/versioning.md section 3 (rule D1: one minor release with a warning before a removal), sections 4 and 5 (marks per language, changelog entries)"],
+        "beta.docs": ["met", "docs/aac-bridge.md (status line, one-command demo); tests/test_aac_bridge.py::test_demo_end_to_end_in_separate_processes runs examples/aac-bridge/demo.py --check"],
+        "beta.limits": ["met", "docs/aac-bridge.md section 'Limits'"],
+        "beta.changelog": ["met", "CHANGELOG.md, section Unreleased"],
+        "beta.security": ["unmet", "see project_wide"],
+        "beta.perf": ["n/a", "no budget is claimed; the AAC app polls (1 s or more)"],
+        "beta.outside-use": ["unmet", "see project_wide"]
+      }
     }
   ]
 }

@@ -129,10 +129,12 @@ State on 2026-12-01. Only evidence in the repository and its CI configuration co
 | Typing page | Alpha | 7 | 4 | 2 | 1 | no automated accessibility scan; no clean-install test; not tested with users |
 | Devices | Alpha | 7 | 4 | 1 | 1 | no real device tested (Outside); extras not tested from the built package |
 | On-device trust core | Development | 8 | 4 | 1 | 0 | no measurement on a real embedded target; time budget not measured in CI |
+| AAC bridge | Development | 7 | 3 | 0 | 1 | not tested with a real AAC app or with users; not run from the built package; security basics; no outside use |
 
 What this shows:
 
-- **No component meets Beta today.** The declared levels (Alpha, and Development for the pretrained decoders and the on-device trust core) agree with the checks.
+- **No component meets Beta today.** The declared levels (Alpha, and Development for the pretrained decoders, the on-device trust core and the AAC bridge) agree with the checks.
+- The AAC bridge passes 7 Beta checks, but it is at Development, not Alpha. It is a first version. CI tests it only against a fake AAC app. Nobody tested it by hand with Asterics Grid in a browser, or with users.
 - Two blockers are common to all components. The branch rule lets administrators bypass the required checks, and it does not block a force-push or a deletion. No person outside the project has a public record of use.
 - The written deprecation rule for 0.x releases is in [versioning.md](versioning.md). It meets `beta.deprecation` for every component.
 - `beta.ci` asks that CI runs the tests and that the combined job is required. It does not ask that the last run is green. On 2026-12-01 the last four CI runs on `main` failed on one job (the macOS conformance job). Fix such a failure before a level changes.

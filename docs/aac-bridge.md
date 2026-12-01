@@ -2,14 +2,14 @@
 
 The AAC bridge sends the text that the trust guard committed, and only that text, to an AAC (augmentative and alternative communication) app that runs as a separate program. The first supported app is [Asterics Grid](https://grid.asterics.eu/).
 
-**Status:** Alpha ([status levels](glossary.md#status-levels)). First version. The bridge is tested against a fake AAC app in CI. It is not tested with users yet, and not tested by hand in every browser.
+**Status:** Development ([status levels](glossary.md#status-levels); [maturity assessment](maturity-levels.md#6-assessment-beta-checks-today)). First version. The bridge is tested against a fake AAC app in CI. It is not tested with a real AAC app by hand, and not tested with users yet.
 
 ```text
 decoder -> trust guard -> decision log or /decisions channel -> AAC bridge -> http://127.0.0.1:8790/text -> AAC app
            (fidetype live, Collector)                            (own process)  (read-only, this computer)   (Asterics Grid live element)
 ```
 
-The bridge is a small program of its own: `python -m fidetype.aac_bridge`. It needs no extra package for a decision log. For a `/decisions` WebSocket channel it needs the `ws` extra (`pip install "fidetype[ws]"`).
+The bridge is a small program of its own: `fidetype aac-bridge` (the same as `python -m fidetype.aac_bridge`). It needs no extra package for a decision log. For a `/decisions` WebSocket channel it needs the `ws` extra (`pip install "fidetype[ws]"`).
 
 ## What goes to the app
 
@@ -60,14 +60,14 @@ The demo calibrates the typing page's demo trust guard on made-up data, starts t
 # terminal 1: decode and write the decision log
 fidetype live --source synthetic --decisions-out run.decisions.jsonl
 # terminal 2: the bridge follows the log
-python -m fidetype.aac_bridge --decisions run.decisions.jsonl --follow
+fidetype aac-bridge --decisions run.decisions.jsonl --follow
 ```
 
 Or read the `/decisions` WebSocket channel of `fidetype live` or of the [Collector](collector.md)'s `websocket` exporter:
 
 ```sh
 fidetype live --source synthetic --publish ws://127.0.0.1:8766/decisions
-python -m fidetype.aac_bridge --ws ws://127.0.0.1:8766/decisions
+fidetype aac-bridge --ws ws://127.0.0.1:8766/decisions
 ```
 
 After a lost connection, the bridge connects again (0.5 s, then up to 5 s between tries). It resumes after the last decision that it read, so it sends no decision twice. If the server started again (a new run), the bridge reads the new run from its start.

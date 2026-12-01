@@ -167,6 +167,9 @@ def _cmd_live(a: argparse.Namespace, rest: list[str]) -> int:
     except (DeviceNotReachable, LookupError, ValueError, ImportError) as e:
         print(f"fidetype devices: {e}", file=sys.stderr)
         return 2
+    if any(x == "--preset" or x.startswith("--preset=") for x in rest) and not any(
+            x == "--device-profile" or x.startswith("--device-profile=") for x in rest):
+        args += ["--device-profile", p.id]  # for fidetype live --preset auto
     args += rest
     if a.dry_run:
         print("fidetype live " + " ".join(args))

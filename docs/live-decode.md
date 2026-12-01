@@ -165,6 +165,17 @@ The CI job `live-kt` downloads KT-sEMG `run3` (77 s, 53 MB; copyright 2021 Nokia
 python tools/ci/kt_lsl_replay.py --cache ~/.cache/fidetype-ci/kt-semg --work /tmp/kt
 ```
 
+## 5c. A signal preset before the model: `--preset`
+
+`--preset NAME` puts a causal [signal-processing](signal-processing.md) chain (filters, notch, z-score, artifact flags) between the source and the model. It is off by default. Without `--preset`, nothing changes.
+
+```bash
+fidetype live --source synthetic --preset eeg-consumer --preset-opt line_hz=60
+fidetype devices live muse-2 -- --preset auto        # the preset that fits the device profile
+```
+
+The model gets the processed signal. Use a model that was trained on the same preset. The built-in synthetic model was not, so it withholds more with a preset. See [signal processing: in `fidetype live`](signal-processing.md#in-fidetype-live) for every option.
+
 ## 6. Latency
 
 The command reports two numbers per window and per decision:

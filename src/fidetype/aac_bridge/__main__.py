@@ -1,9 +1,9 @@
-"""Command line of the AAC bridge: ``python -m fidetype.aac_bridge``.
+"""Command line of the AAC bridge: ``fidetype aac-bridge`` (same as ``python -m fidetype.aac_bridge``).
 
 Examples::
 
-    python -m fidetype.aac_bridge --decisions run.decisions.jsonl --follow
-    python -m fidetype.aac_bridge --ws ws://127.0.0.1:8766/decisions
+    fidetype aac-bridge --decisions run.decisions.jsonl --follow
+    fidetype aac-bridge --ws ws://127.0.0.1:8766/decisions
 
 Then point the AAC app at ``http://127.0.0.1:8790/text`` (docs/aac-bridge.md).
 """
@@ -21,9 +21,9 @@ from fidetype.aac_bridge.server import DEFAULT_ORIGINS, DEFAULT_PORT, AACServer
 from fidetype.aac_bridge.sources import DecisionFileSource, DecisionsWebSocketSource, RemoteRefused
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(prog: str = "python -m fidetype.aac_bridge") -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
-        prog="python -m fidetype.aac_bridge",
+        prog=prog,
         description="Serve committed text (only final COMMIT decisions) to an AAC app on a local HTTP endpoint.")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--decisions", metavar="FILE", help="a decision log (JSON Lines of trust_decision events)")
@@ -60,8 +60,8 @@ def _log(msg: str) -> None:
     print(f"aac-bridge: {msg}", file=sys.stderr, flush=True)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    a = build_parser().parse_args(argv)
+def main(argv: Sequence[str] | None = None, prog: str = "python -m fidetype.aac_bridge") -> int:
+    a = build_parser(prog).parse_args(argv)
     if a.follow and not a.decisions:
         _log("--follow needs --decisions")
         return 2

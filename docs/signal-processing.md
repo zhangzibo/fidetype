@@ -81,7 +81,31 @@ How the wrapper behaves:
 
 The chain runs before the decoder. The [Collector](collector.md) works on decoded events (text and scores), not on raw samples, so the chain does not go into the Collector.
 
-`fidetype live` does not use the presets yet. To use one in a live decode today, wrap the source in Python as shown above.
+### In `fidetype live`
+
+`fidetype live --preset NAME` wraps the live source in `ProcessedSource` with a preset. It is off by default: without `--preset`, the decode is the same as before.
+
+```sh
+fidetype live --source synthetic --preset eeg-consumer                       # preset by name
+fidetype live --source synthetic --preset eeg-consumer --preset-opt line_hz=60 --preset-opt car=true
+fidetype live --source lsl --stream-type EEG --preset eeg-consumer --unit V  # the stream sends volts
+fidetype live --source synthetic --preset auto --device-profile brainflow-synthetic
+fidetype devices live muse-2 -- --preset auto                                # the profile names itself
+```
+
+| Option | What it does |
+|---|---|
+| `--preset NAME` | A preset name from [Presets](#presets), or `auto` |
+| `--preset auto` | `preset_for_profile` on the device profile. The profile comes from `--device-profile ID`, or from a source that names its profile. `fidetype devices live ID -- --preset auto` gives the profile for you |
+| `--preset-opt KEY=VALUE` | One preset option from [Options](#options). Repeat it for more options. The value is read as JSON (`60`, `true`, `null`, `[1, 2]`), else as text |
+| `--unit UNIT` | The input unit of the source (see [Units](#units)). Default: the unit that the source declares, else the default of the preset or the profile |
+| `--device-profile ID` | The device profile for `--preset auto` (list: `fidetype devices list`) |
+
+At the start, `fidetype live` prints the chain once on the error stream: the preset, its stages, the input and output rate and channels, and the input unit. It also prints the notes that are not in the source table (for example "chosen for device profile ..."). `--summary` writes the full description (`signal_pipeline`). The NTS header gets the preset name in `meta` (`fidetype.signal.pipeline`).
+
+The model gets the processed signal. So use a model that was trained on the same preset, at the output rate and channel count of the chain. `fidetype live` refuses a model whose rate or channel count is different from the chain output (for example `meg`, which resamples to 100 Hz).
+
+An unknown preset name, an unknown option, a unit of the wrong kind or a missing profile for `auto` stops the run with exit code 2 and a message.
 
 ## Stages
 

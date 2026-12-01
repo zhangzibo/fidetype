@@ -10,6 +10,7 @@
     fidetype demo live                                   # browser replay demo (recorded data, P14-06)
     fidetype live --source synthetic|brainflow|lsl|file  # live decode + trust guard -> decisions, NTS (P14-04)
     fidetype ui                                          # typing page in the browser (demo, decision log, stream, live)
+    fidetype aac-bridge --decisions run.decisions.jsonl  # committed text -> a local endpoint for an AAC app
     fidetype decoders list|info|path|verify|decode       # pretrained decoders: load, decode -> NTS (P14-01)
     fidetype conformance ...                             # full conformance suite (check, consumer, vectors, ...)
     fidetype lsl run|replay-to-lsl|list ...              # Lab Streaming Layer input (needs the [lsl] extra)
@@ -27,7 +28,7 @@ still works: ``python -m fidetype.conformance``,
 ``python -m fidetype.adapters.lsl``, ``python -m fidetype.adapters.ws``,
 ``python -m fidetype.benchmark``, ``python -m fidetype.benchmark.hub``, ``python -m fidetype.trust.provenance``,
 ``python -m fidetype.collector``, ``python -m fidetype.demo``, ``python -m fidetype.live``,
-``python -m fidetype.typing_ui`` and ``python -m fidetype.pretrained``.
+``python -m fidetype.typing_ui``, ``python -m fidetype.aac_bridge`` and ``python -m fidetype.pretrained``.
 """
 
 from __future__ import annotations
@@ -120,6 +121,12 @@ def _ui(argv: list[str]) -> int:
     return main(argv)
 
 
+def _aac_bridge(argv: list[str]) -> int:
+    from fidetype.aac_bridge.__main__ import main
+
+    return main(argv, prog="fidetype aac-bridge")
+
+
 def _decoders(argv: list[str]) -> int:
     from fidetype.pretrained.__main__ import main
 
@@ -146,6 +153,8 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], str, str]] = {
              "python -m fidetype.live"),
     "ui": (_ui, "the typing page in your browser: committed and partial text, guesses, abstentions; accept, "
                 "correct, delete", "python -m fidetype.typing_ui"),
+    "aac-bridge": (_aac_bridge, "serve committed text (only final commits) to an AAC app on a local HTTP endpoint",
+                   "python -m fidetype.aac_bridge"),
     "decoders": (_decoders, "pretrained decoders: list, verify, decode a data file into NTS",
                  "python -m fidetype.pretrained"),
     "conformance": (_conformance, "the full conformance suite (check, consumer, vectors)", "python -m fidetype.conformance"),
