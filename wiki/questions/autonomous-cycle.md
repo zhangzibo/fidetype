@@ -3,7 +3,7 @@ title: Autonomous work cycle (rules)
 type: question
 tags: [planning, process, orchestration, gpu, safety, internal]
 sources: []
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -38,6 +38,7 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
   - each claim against the evidence (numbers, files, commit hashes);
   - adherence to the pre-registration (plan before results, no changed criteria, amendments dated before the run);
   - bugs (logic, leakage between splits, wrong seeds, wrong units).
+- **Standing rule for group tests (since 2026-12-01):** a pre-registered plan that tests a group effect (per user, per day, per session) compares the real groups with **random groupings of the same sizes**, not with the pooled null (NP). Reason: the S-T15 and S-T12 "R2 FAIL" findings of `a8613ec` were withdrawn in `d6b93e4` (S-T15: 91 % of random groupings of the same sizes also fail R2; S-T12: p 0.068 against 500 random groupings). Gap 351 = [P13-25](roadmap-standard.md#p13-25-standing-rule-pre-registered-group-tests-compare-against-random-groupings-of-the-same-sizes).
 - Result: `pass`, or `fail` with reasons. On `fail`, the work goes back to step 3, or a new open gap records the problem. A result that failed critique is never reported as done.
 
 ## Key decisions: the cycle asks the user
@@ -60,19 +61,21 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
 The records pass reports each automatic action in HANDOFF and the log.
 
 ## Resource guards for automatic GPU runs
-**Status: the guard code is not committed yet.** Open gap 306 = [P2-34](roadmap-standard.md#p2-34-resource-guards-in-the-gpu-queue-for-automatic-gpu-runs) builds it into `tools/gpu_queue` (a code agent started it on 2026-11-30; its draft uses 100 / 50 GB for the system disk and RAM floors of max(8 GB, 25 %) / max(4 GB, 12.5 %)). No automatic GPU run starts before P2-34 is done. The orchestrator sets the final values.
+**Status (2026-12-01): the guard code is committed** (`666df76`, gap 306 = [P2-34](roadmap-standard.md#p2-34-resource-guards-in-the-gpu-queue-for-automatic-gpu-runs), done for code). Thresholds live in `tools/gpu_queue/queue.json` ("resources"); [tools/gpu_queue/README.md](../../tools/gpu_queue/README.md) documents them. New code takes effect at the next queue tick.
 
-Proposed values (machine on 2026-11-30: C: 1,064 GB free, D: 961 GB free, 32 GB RAM):
+**Before the first automatic GPU run:** each job must declare `output_dir`, `pause_file` and (where it writes checkpoints) `prune` (gap 324 = [P2-38](roadmap-standard.md#p2-38-each-gpu-queue-job-declares-output_dir-pause_file-and-its-prune-settings)). No job does this yet, so the watchdog pause and the pruning act on no job today. E2 is not watched, because the queue did not start it (gap 323 = P2-37). Other open points: no automatic resume after a watchdog pause (325 = P2-39), files that jobs write themselves are not rotated (326 = P2-40), RAM is unreadable on macOS (327 = P2-41), only one output disk per job is checked (328 = P2-42).
 
-| Guard | Rule (proposed) |
+Final values (machine on 2026-12-01: RAM total 31.2 GB, about 5.2 GB available while E2 runs, so a start stays blocked until E2 ends; this is intended):
+
+| Guard | Rule (in the code) |
 |---|---|
-| Free disk, start | Do not start a run below **150 GB** free on C: or on the target disk. |
-| Free disk, during the run | Below **75 GB** free on C: or the target disk, stop cleanly at the next checkpoint and report. |
-| Checkpoint pruning | Keep only the **last 3** checkpoints plus the selected (best) one. |
-| RAM headroom | Do not start below **8 GB** available RAM. Stop cleanly at the next checkpoint below **4 GB** available. |
+| Free disk, start | Output disk >= **150 GB**; system disk (C:) >= **100 GB**. A failed check blocks the start, logs the reason once and writes a BLOCKED line to `status.log`. |
+| Free disk, during the run | Output disk < **75 GB** or C: < **50 GB** on **3 checks in a row**: the watchdog writes the job's pause file once; the job pauses at its next checkpoint. It never kills a process. |
+| RAM | Start only with available RAM >= **max(8 GB, 25 %)**. Pause (same rule as above) below **max(4 GB, 12.5 %)**. |
+| Checkpoint pruning | Per job, **opt-in**: keep the newest **3** plus marked / selected files and young files; only regular files that match the declared pattern in the output folder; **dry run by default**. |
 | GPU jobs | **1** GPU job at a time, at **Normal** priority. |
-| Logs | Rotate each log at **100 MB**, keep **5** files. |
-| Crash or lost run | Restart automatically **at most once**. After a second failure, stop and write a report. |
+| Logs | `actions.log`, `status.log` and job logs rotate at **100 MB**, **5** files kept. |
+| Crash or lost run | A killed job (no clean exit code, also after a PC restart) restarts **once** from its checkpoint. A second failure stops the queue and reports. |
 
 Why C: also: Windows needs free space on C: for the page file and crash dumps (gap 295 = P2-32).
 
@@ -80,12 +83,14 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 - Each agent works in its own scratch subfolder.
 - Each agent stages and commits only its own files, by explicit path. It never leaves files staged.
 - **Each agent commits through a private git index** (`GIT_INDEX_FILE`), so two agents cannot mix their staged files. Reason: commit `a375ed0` (trust core) also contains the spec-docs work of another agent, because both agents staged in the shared index. A helper and the briefs are open gap 322 = [P2-36](roadmap-standard.md#p2-36-process-each-parallel-agent-commits-through-a-private-git-index).
+- **Build the private index immediately before the commit** (rule since 2026-12-01): `git pull`; set `GIT_INDEX_FILE` to a fresh temp path; `git read-tree HEAD`; `git add <only your files>`; check `git diff --cached --stat HEAD` for unintended deletions or foreign paths; commit; delete the temp index. Reason: commit `65fb6ab` was made from a private index built before `c2750e0` landed, so it deleted the `fidetype.signal` package (restored in `1effcec`). A helper with a deletion check is gap 335 = [P2-49](roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check).
+- **Shared files** (docs index, glossary, README tables): stage only your own lines. Commit `c2750e0` carried another agent's docs-index line (gap 336 = P2-50).
 - Only the records agent edits HANDOFF, the tracker, the log, the roadmap and the open-gap list.
 - CPU-only agents set `HIP_VISIBLE_DEVICES=-1` and `CUDA_VISIBLE_DEVICES=-1`.
 
 ## Limits
 - The cycle runs only while a Claude Code session is open on this PC. Cloud agents cannot reach the GPU or the local data.
-- Usage limits pause the cycle. The next session resumes from HANDOFF (`node tools/session/start.js`).
+- Usage limits pause the cycle. They stopped all agents twice so far: 2026-11-30 22:50 and 2026-12-01 03:50 (resets at 08:50). Plan agent work so that a stop loses little: commit in small steps, and keep long jobs detached. The next session resumes from HANDOFF (`node tools/session/start.js`).
 - Long jobs run as detached processes with checkpoints, so a pause loses at most minutes of work.
 
 ## Related pages

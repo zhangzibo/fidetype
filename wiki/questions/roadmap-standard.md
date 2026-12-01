@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -487,7 +487,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-33 Trust-core parity vectors confirmed on Linux CI
 - **Gap:** 300 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, recorded R-60). Done 2026-12-01 (recorded R-60). `rust-parity` (ubuntu-latest) passed on main at `d6b93e4`, tests run 46649072543, step "Trust core parity": success; parity 368 / 368; tcfg-id last-bit differences on macOS are notes (`3e401f4`).
 - **Priority:** medium.
 - **Serves:** every SDK user.
 - **Depends on:** CI (the `rust-parity` job runs on `ubuntu-latest`); CPU.
@@ -496,7 +496,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-34 Resource guards in the GPU queue for automatic GPU runs
 - **Gap:** 306 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P8-08, R-59.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** another agent started the guard code (uncommitted; draft values: output disk 150 / 75 GB, system disk 100 / 50 GB, RAM max(8 GB, 25 %) / max(4 GB, 12.5 %), keep last 3 + best / selected).
+- **Status:** `done` (2026-12-01, recorded R-60). Done for code 2026-11-30 (`666df76`; recorded 2026-12-01 by R-60). Start checks 150 GB output disk / 100 GB C: / RAM max(8 GB, 25 %); watchdog pause below 75 / 50 GB / max(4 GB, 12.5 %) on 3 checks in a row, never kills; opt-in pruning (keep 3 + selected, dry run by default); logs 100 MB x 5; at most 1 automatic restart; tests/test_gpu_guards.py. C: uses 100 / 50 GB, not 150 / 75 GB (orchestrator's final values). Follow-ups: gaps 323-328 = P2-37 ... P2-42 (P2-38 must be done before the guards act on a real job).
 - **Priority:** high.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** CPU; check the E2 freeze list before any edit of `tools/gpu_queue/` while E2 runs. Blocks the first automatic GPU run (user condition 2026-11-30).
@@ -514,12 +514,138 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-36 Process: each parallel agent commits through a private git index
 - **Gap:** 322 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of R-59.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** IN PROGRESS. Agents now commit through a private GIT_INDEX_FILE (documented commands in the briefs and on the cycle page). Not clean yet: `65fb6ab` was made from a stale private index and deleted fidetype.signal (restored `1effcec`); `c2750e0` carried another agent's docs-index line. Rule now: pull, build a fresh private index immediately before the commit, check `git diff --cached --stat HEAD` for unintended deletions. Follow-ups: gaps 335 = P2-49 (helper with deletion check), 336 = P2-50 (shared index files). Earlier: `todo`.
 - **Priority:** high.
 - **Serves:** the project (clean history).
 - **Depends on:** CPU.
 - **Source:** Commit `a375ed0` (trust core) also contains the P1-06 spec work, because two agents staged files in the shared git index. The rule is now in the [cycle rules](autonomous-cycle.md#rules-for-parallel-agents).
 - **Done when:** a helper (or documented commands) commits with a private `GIT_INDEX_FILE`; every agent brief uses it; one run with two parallel committing agents shows clean, separate commits.
+
+#### P2-37 GPU queue guards also cover a GPU job that the queue did not start
+- **Gap:** 323 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); CPU; no change while E2 runs.
+- **Source:** `666df76` (P2-34): E2 (P15-49) was started before the guards and outside the queue, so no start check and no watchdog covers it. New guard code takes effect at the next queue tick only for queue-started jobs.
+- **Done when:** every GPU job starts through the queue, or the watchdog can attach to a running job (pid and pause file) and apply the same pause rules; documented in `tools/gpu_queue/README.md`; CPU test with fakes.
+
+#### P2-38 Each GPU queue job declares output_dir, pause_file and its prune settings
+- **Gap:** 324 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** high (the watchdog pause and the pruning act on no job until this is done; first automatic GPU run).
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); CPU; queue.json edits must respect the E2 freeze.
+- **Source:** `666df76` (P2-34): no job in `tools/gpu_queue/queue.json` sets `output_dir`, `pause_file` or `prune` yet, so the output-disk check, the watchdog pause and the checkpoint pruning do not apply to any real job.
+- **Done when:** every approved job in `queue.json` declares `output_dir` and `pause_file`, and `prune` (pattern, keep rules) where it writes checkpoints; the queue refuses or warns about a job without them; test; the README lists the fields per job.
+
+#### P2-39 Automatic resume after a watchdog pause
+- **Gap:** 325 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); P2-38; CPU.
+- **Source:** `666df76` (P2-34): the watchdog writes the job's pause file below the floors, but nothing resumes the job when the disk or the RAM recovers; a person must resume it.
+- **Done when:** when the resources stay above the start thresholds for a set number of checks, the queue removes only a pause file that it wrote itself and the job resumes from its checkpoint; each step is logged; CPU tests with fakes.
+
+#### P2-40 Rotation of the files that GPU jobs write themselves
+- **Gap:** 326 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); P2-38; CPU.
+- **Source:** `666df76` (P2-34): the queue rotates `actions.log`, `status.log` and the job logs that it owns (100 MB, 5 files). Files that a job writes itself (for example its own `run.log` in the output folder) are not rotated.
+- **Done when:** a job can declare its own log files for rotation (or the job rotates them), or the README states per job why no rotation is needed; test.
+
+#### P2-41 RAM reading on macOS in the GPU queue guards
+- **Gap:** 327 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** contributors who run the queue on macOS.
+- **Depends on:** P2-34 (done for code); CPU.
+- **Source:** `666df76` (P2-34): the available-RAM reading does not work on macOS, so the RAM guards cannot apply there.
+- **Done when:** the RAM check reads available RAM on macOS (or refuses to start with a clear message); a test covers the macOS path.
+
+#### P2-42 Free-disk checks for more than one output disk per job
+- **Gap:** 328 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every long GPU job on this machine.
+- **Depends on:** P2-34 (done for code); P2-38; CPU.
+- **Source:** `666df76` (P2-34): only one output disk per job (plus the system disk) is checked. A job that writes to two disks (for example cache and checkpoints) has one disk unwatched.
+- **Done when:** a job may list several output folders; the start check and the watchdog check the disk of each; test.
+
+#### P2-43 Headless-browser typing-page test confirmed on Ubuntu CI
+- **Gap:** 329 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users of the typing page.
+- **Depends on:** CI; CPU.
+- **Source:** `3e401f4` / `b17da04`: `tests/js/typing_page_cdp.mjs` runs only where Node 22+ and Chromium (or Edge) are installed and skips otherwise. Its run on Ubuntu is not confirmed in the CI logs.
+- **Done when:** a CI log on main shows the page test ran (not skipped) on Ubuntu, with the run id recorded; CI installs Node 22+ and a browser where needed.
+
+#### P2-44 PyYAML in the local development environment
+- **Gap:** 330 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-09.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** contributors.
+- **Depends on:** CPU.
+- **Source:** Fix report for `3e401f4` / `b17da04` (2026-12-01): PyYAML is missing in the local environment, so a test that needs it cannot run locally.
+- **Done when:** PyYAML is in the dev extra and the lock file (or the test skips with a clear reason), and the local suite runs the test.
+
+#### P2-45 test_gpu_queue PermissionError on Windows CI
+- **Gap:** 331 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** contributors (stable CI).
+- **Depends on:** CI; CPU.
+- **Source:** Fix report for `3e401f4` / `b17da04` (2026-12-01): `test_gpu_queue` failed once on Windows CI with a PermissionError (a flaky file-lock or clean-up race is likely; not confirmed).
+- **Done when:** the cause is found and fixed in the test or the code; 10 Windows CI runs show no failure, or the reason is recorded.
+
+#### P2-46 First CI run of the installed-wheel trust demo in the packaging job
+- **Gap:** 332 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `done` (2026-12-01, recorded R-60). Done 2026-12-01 (recorded R-60, same pass as registered). Tests run 46696373257 on `d105312`: the packaging job step "Python wheel in a clean venv (outside the checkout)", which now runs `fidetype demo --fast --write-streams ds` and `fidetype trust ... | grep -q '"trust_decision"'` from the installed wheel, passed.
+- **Priority:** medium.
+- **Serves:** every Python user.
+- **Depends on:** CI.
+- **Source:** `d105312`: the packaging job now runs the trust demo from the installed wheel. The step has not run in CI yet (tests run 46696373257 was queued at the records pass).
+- **Done when:** the packaging job on main runs the installed-wheel trust demo and passes; run id recorded.
+
+#### P2-47 Real-browser test of the TypeScript SDK
+- **Gap:** 333 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app builders.
+- **Depends on:** CI; CPU.
+- **Source:** `65fb6ab` (maturity levels): a Beta check needs the TypeScript SDK tested in a real browser; today it is tested in Node only.
+- **Done when:** CI runs the TypeScript SDK tests in at least one real headless browser; the maturity JSON cites the job.
+
+#### P2-48 Tighten main-branch protection (remove admin bypass, block force-push and deletion)
+- **Gap:** 334 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-11.
+- **Status:** `todo`.
+- **Priority:** high (blocks Beta for every component).
+- **Serves:** every user (supply-chain trust).
+- **Depends on:** user decision D-11 (a GitHub setting on the user's account); then the agent push workflow must change (branch + CI before main).
+- **Source:** `65fb6ab` (maturity levels): the main-branch ruleset lets the admin bypass it and does not block force-push or deletion (OSPS Baseline). The `d105312` push printed "3 of 3 required status checks are expected": pushes to main go around the required checks through the admin bypass.
+- **Done when:** the ruleset on main has no admin bypass, blocks force-push and deletion, and requires the status checks; the agent briefs and RELEASING / CONTRIBUTING describe the new push path; the maturity JSON cites the ruleset.
+
+#### P2-49 Commit helper: fresh private index right before the commit and a deletion check
+- **Gap:** 335 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-36.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** the project (clean history).
+- **Depends on:** CPU.
+- **Source:** `65fb6ab` (maturity levels) was made from a private index built before `c2750e0` landed, so it deleted the `fidetype.signal` package, its tests, its docs page and two doc links; `1effcec` restored them. The rule is now on the [cycle page](autonomous-cycle.md#rules-for-parallel-agents): pull, build a fresh private index immediately before the commit, check `git diff --cached --stat HEAD` for unintended deletions.
+- **Done when:** a helper script does pull, fresh private index, `git add` of the listed paths only, and refuses to commit when `git diff --cached --stat HEAD` shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.
+
+#### P2-50 Shared index files: one agent's commit carried another agent's line
+- **Gap:** 336 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-36.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the project (clean history).
+- **Depends on:** P2-49; CPU.
+- **Source:** `c2750e0` (signal processing) carried a docs-index line of another agent, because both agents edited the same shared file (the docs index) and the whole file was staged.
+- **Done when:** shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -794,12 +920,93 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-28 Built-in signal processing per sensor type
 - **Gap:** 303 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P4-05, M6-02, P14-01.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** IN PROGRESS. Code `c2750e0`: opt-in fidetype.signal (numpy; scipy optional): band-pass, high / low-pass, notch, common average and bipolar reference, rectify, moving-RMS envelope, running z-score, artifact flags, resampling; presets wrist-semg, hd-emg, eeg-consumer, eeg-research, meg, intracortical; ProcessedSource / open_processed; docs/signal-processing.md. `65fb6ab` deleted it by a stale private index; `1effcec` restored it unchanged. A critique found 12 issues (units / min_std made the MEG preset useless on tesla data, NaN poisoning, warm-up reset on every gap, citation mismatch, CAR on 1-2 channels, doc claims, resample start transient, gap frames vs output rate, maturity test gaps, weak evidence, standards citations). Fixed in `d105312`: per-preset working unit (uV; fT for MEG; MEG input defaults to T: a BREAKING change against `c2750e0`, unreleased; fT data needs unit="fT") with signal/units.py and a Scale stage; FiniteGuard and non-finite flags; exact Envelope; a gap restarts only filters, envelope and resampler; z-score keeps its statistics; flags report partial blocks and t_start; every preset value is a preset() option; CAR needs 3+ channels; Resample init="first"; gap frames at the output rate. Full suite 2425 passed. Met: documented steps per sensor type with defaults; reachable from the device adapters (open_processed); ProcessedSource records the pipeline in the stream meta (fidetype.signal.pipeline). Done-when not met: no `fidetype live` preset (P4-29); tests use fake boards and scripted inlets, not public recordings (P4-31); no test on a decoder trained on preset output (P4-30); thresholds not validated on real data (P4-31); pretrained decoders do not state their step. New gaps 337-345 = P4-29 ... P4-37. Earlier: `todo`.
 - **Priority:** high.
 - **Serves:** small teams, research labs, device makers.
 - **Depends on:** P4-05 (done for code); P4-27 (registry); CPU; public data per sensor type.
 - **Source:** Gap review 2026-11-30 ("Fidetype today vs the north star"): users still need their own pipeline. Processing exists only per dataset (`src/fidetype/data/preprocess.py`, the pretrained readers); there is no general step per sensor type.
 - **Done when:** a documented processing step per sensor type (at least EEG and sEMG first, then MEG and implant features): filtering (band-pass, notch), normalisation and artifact handling, with defaults; reachable from the device adapters and the live path; the step is recorded in the stream metadata; tests on public data; each pretrained decoder states the step it expects.
+
+#### P4-29 fidetype live: preset flag for built-in signal processing
+- **Gap:** 337 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, device makers.
+- **Depends on:** P4-28; check the E2 freeze list (live path) first.
+- **Source:** `c2750e0` (author report): `fidetype.signal` is reachable from Python (`ProcessedSource`, `open_processed`) but `fidetype live` has no preset flag.
+- **Done when:** `fidetype live --preset <name>` (with preset options) applies the step; the step is recorded in the stream metadata; test; docs.
+
+#### P4-30 A decoder trained on preset output
+- **Gap:** 338 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, research labs.
+- **Depends on:** P4-28; public data; GPU queue (after E2).
+- **Source:** `c2750e0` (author report): no decoder is trained on the output of a `fidetype.signal` preset, so the presets are not shown to help decoding.
+- **Done when:** at least one decoder (for example sEMG or EEG) is trained and tested on preset output, with a pre-registered comparison to its own preprocessing; the decoder states the preset it expects.
+
+#### P4-31 Validate preset thresholds, reference choices and unit defaults on real public data
+- **Gap:** 339 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, device makers.
+- **Depends on:** P4-28; public data per sensor type; CPU.
+- **Source:** `c2750e0` (author report) and the `d105312` fix report: artifact thresholds (clipping, flat channel, line-noise ratio), re-reference choices and the unit defaults are not validated on real data; they are untuned.
+- **Done when:** per preset, the thresholds and reference choices are checked on at least one public recording (false-flag rate, effect on signal quality) and tuned or justified; results recorded; the docs cite them.
+
+#### P4-32 Signal-processing presets on real devices
+- **Gap:** 340 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `externally_blocked`.
+- **Priority:** medium.
+- **Serves:** device makers, end users.
+- **Depends on:** a real device (the user has no EEG / EMG hardware); P4-06.
+- **Source:** `c2750e0` and `d105312`: the presets are tested on recorded data and fake boards only, not on a real device.
+- **Done when:** each consumer preset runs live on a real device through LSL or BrainFlow; flags and output are checked; results recorded. externally_blocked; it never counts as late.
+
+#### P4-33 tSSS for the MEG preset
+- **Gap:** 341 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** MEG labs.
+- **Depends on:** P4-28; MEG data with sensor geometry; CPU.
+- **Source:** `c2750e0` (author report): the MEG preset has no temporal signal-space separation (tSSS), the usual first step for MEG noise removal.
+- **Done when:** the MEG preset offers tSSS (or SSS) when the sensor geometry is known, or the docs state why it is out of scope for a causal stream; test on public MEG data.
+
+#### P4-34 delay_s includes the IIR group delay
+- **Gap:** 342 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** small teams (latency budgets).
+- **Depends on:** P4-28; CPU.
+- **Source:** `c2750e0` (author report): the reported `delay_s` of a pipeline ignores the group delay of the IIR filters.
+- **Done when:** `delay_s` includes the group delay of each IIR stage (at the pass band centre or a stated frequency); test against a measured delay.
+
+#### P4-35 ECoG and fNIRS presets
+- **Gap:** 343 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** P4-28; public ECoG and fNIRS data; CPU.
+- **Source:** `c2750e0` (author report): presets exist for wrist sEMG, HD-EMG, consumer and research EEG, MEG and intracortical features; none for ECoG or fNIRS.
+- **Done when:** documented ECoG and fNIRS presets with cited values; chunked equals offline tests; test on public data.
+
+#### P4-36 LSLSource.info reports channel_units
+- **Gap:** 344 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, device makers.
+- **Depends on:** E2 end (`src/fidetype/live/sources.py` is imported by frozen adapters); CPU.
+- **Source:** `d105312` fix report: `open_processed` uses the stream's declared unit, but `LSLSource.info` has no `channel_units`, so LSL streams fall back to the profile unit. `live/sources.py` was not changed because frozen adapters import it: a post-E2 item.
+- **Done when:** `LSLSource.info` reads the channel units from the LSL stream description; `open_processed` uses them; test with a scripted LSL inlet.
+
+#### P4-37 Mixed-unit MEG: per-channel units from the stream metadata
+- **Gap:** 345 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** MEG labs.
+- **Depends on:** P4-28; P4-36; CPU.
+- **Source:** `d105312` fix report: MEG recordings mix magnetometers (T) and gradiometers (T/m); today the user must give the unit per channel.
+- **Done when:** per-channel units are read from the stream or file metadata and converted per channel; test on public MEG data.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -1206,6 +1413,24 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** `a375ed0`: Python `len()` and Rust code-point counting agree on the test texts only.
 - **Done when:** a test covers combining marks, emoji and ZWJ sequences, characters outside the BMP and CJK text; Python and Rust give the same lengths (or a documented rule); the vectors include such texts.
 
+#### P5-55 use_guard false still allows a commit at guard risk 1
+- **Gap:** 346 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P5-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every SDK user.
+- **Depends on:** CPU; a decision whether to refuse or require an explicit opt-in.
+- **Source:** Fix report for `3e401f4` (2026-12-01): with `use_guard: false`, a commit at guard risk 1 is still possible, in Rust and in Python alike.
+- **Done when:** a guard with `use_guard: false` either is refused by the exporter and the loaders or needs an explicit, documented opt-in; Python and Rust agree; golden vectors cover it.
+
+#### P5-56 Parity vectors for the n_frames path of a learned commit score
+- **Gap:** 347 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P5-51.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** BCI companies, device makers.
+- **Depends on:** P5-05 (done for code); P5-51 (logits-guard vectors); CPU.
+- **Source:** Fix report for `3e401f4` (2026-12-01): `decide()` now errors when a logits bundle with a learned commit score gets no `n_frames`, but no golden vector covers the `n_frames` path (logits guards in general are P5-51).
+- **Done when:** golden vectors include learned-score bundles with `n_frames`; Python and Rust decisions are equal; the error cases are tested.
+
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
 
@@ -1455,6 +1680,17 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - Second maintainer, foundation application, steering group: **externally blocked**.
 
 **Effort:** 5–10 agent-days; about 20 h user decisions over time. **Depends on:** nothing technical.
+
+### Open-gap items (added 2026-12-01)
+
+#### P9-04 Align GOVERNANCE.md with the 6-level maturity ladder
+- **Gap:** 348 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every user, contributors.
+- **Depends on:** user decision D-12 (GOVERNANCE section 7: a change needs one maintainer approval and a 7-day objection window; the user is the only maintainer).
+- **Source:** `65fb6ab` / `d105312` (maturity levels): GOVERNANCE.md section 5 says "all parts are at Development" and uses its own 4-level ladder (Development, Stable, Deprecated, Removed). This conflicts with the README and `docs/maturity-levels.md` (Development, Alpha, Beta, Release Candidate, Stable, Deprecated).
+- **Done when:** after the user approves, GOVERNANCE.md uses the 6-level ladder and points to the maturity-levels page; the 7-day objection window is respected; the maturity test checks GOVERNANCE.md too.
 
 ## P10. Adoption plan
 **Goal:** decoders and devices outside the project emit NeuralTextStream. This is the success metric ([playbook](open-source-playbook.md#success-metrics)).
@@ -1781,7 +2017,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-07 Registry entries for the other v0.2 datasets and missing checksums
 - **Gap:** 79 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P13-01). Follow-up of P13-01, P6-01.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, recorded R-60). Done 2026-12-01 (`a8613ec`, review fixes `d6b93e4`; recorded R-60). Registry 0.2.0 with all 7 v0.2 datasets; checksums and manifests for 408 files (305 GB); B2T '25 zip size + SHA-256; SpanishBCBL 315-file manifest with `hub verify`. Follow-ups: gaps 355 = P13-29, 356 = P13-30.
 - **Depends on:** P13-01 (done); local copies of the datasets (CPU, download only).
 - **Source:** P13-01 (`src/fidetype/benchmark/hub/datasets-0.1.json`): only the three hub datasets are registered. The B2T '25 HDF5 zip (`t15_copyTask_neuralData.zip`) has no recorded size or SHA-256, and SpanishBCBL (316 files, no archive) has no per-file manifest; both rely on split fingerprints only.
 - **Done when:** registry entries for B2T '24, Willett handwriting, KT-sEMG and emg2qwerty pass the checker and the test; the B2T '25 HDF5 form has its size and SHA-256; SpanishBCBL has a committed per-file size (and hash, where the source gives one) manifest with a verify command.
@@ -1853,7 +2089,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-17 Stored calibration scores for the Toronto T15 and B2T cards
 - **Gap:** 224 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the pooled-guard check). Follow-up of P13-13.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, recorded R-60). Done 2026-12-01 (`a8613ec`, review fixes `d6b93e4`; recorded R-60). Scores of 8 guards rebuilt and stored locally (hash ids); nulls NX / NW / NP x 20 ran. S-T15 and S-T12 "R2 FAIL" findings withdrawn after a shuffled-group control (S-T15 R2 not informative, 91 % of random groupings fail; S-T12 p 0.068); E-S / E-SL findings stand; nulls labelled post-hoc. Follow-ups: gaps 349-354, 357, 358.
 - **Serves:** research labs.
 - **Depends on:** the local decoder outputs of the card build steps; CPU.
 - **Source:** pooled-guard check (2026-11-25; plan `8dde818`, runner `c380617`, results `74a21f8`, [results](../../experiments/2026-11-25-pooled-guard-check/results.md)): the Toronto (T-CAL, T-XS), T15 (S-T15), T12 (S-T12) and B2T (S-B2T) guards got no label null, because their calibration-item scores are not stored under `derived/`.
@@ -1885,7 +2121,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-21 Per-day table on the B2T 25 ours cards
 - **Gap:** 248 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P13-18.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-01, recorded R-60). Done 2026-12-01 (`a8613ec`, wording `d6b93e4`; recorded R-60). Per-day table on the 4 B2T '25 "ours" cards; no day proven above alpha (no safety finding); by the pre-registered day rule 12 / 12 (CRC) and 9 / 12 (LTT) days fail, a small-sample effect stated on the cards. No number changed.
 - **Serves:** research labs.
 - **Depends on:** P13-18 (done, `5c4c7f6`); CPU.
 - **Source:** Card fixes (`5c4c7f6`): gap 225 gave only the "published" cards a 14-day table (day034: 9 wrong of 50); the "ours" CRC / LTT cards have none.
@@ -1899,6 +2135,96 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Depends on:** the private truth repo (user decision 2026-11-29; ask the user right before it is created); the secrets `FIDETYPE_TRUTH_TOKEN` and `FIDETYPE_TRUTH_REPO`.
 - **Source:** CI agent 2026-11-30: P13-03 (`e2dd193`) is green in CI, but the benchmark-score scoring path (gate, fetch-truth, score, report) has never run against a real PR with the secrets set.
 - **Done when:** one test PR goes through gate, fetch-truth, score and report with the real secrets; the leak check passes; no truth reaches the log, the card or the comment; the result is recorded.
+
+#### P13-23 Design decision: per-user p-value for small users in the label-null control
+- **Gap:** 349 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** benchmark users (trust in the cards).
+- **Depends on:** P13-17 (done); a design decision (orchestrator, with the critique step).
+- **Source:** `d6b93e4` (label-null review): `p_user` has little power for users with few items, so a user-level effect cannot be shown or excluded for small users.
+- **Done when:** a written decision (pool small users, a minimum size, or a different test) with its reason; the control code follows it; results.md states it.
+
+#### P13-24 Full rank test for E-S and E-SL
+- **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-17 (done); about 20 CPU-h per arm.
+- **Source:** `d6b93e4`: E-S and E-SL were re-checked with 20 random groupings per arm (full recalibrations); their finding stands. A full rank test (500 groupings as for the other guards) needs about 20 CPU-h per arm.
+- **Done when:** the E-S and E-SL real groups are ranked among the full set of random groupings of the same sizes; result recorded in the experiment results.
+
+#### P13-25 Standing rule: pre-registered group tests compare against random groupings of the same sizes
+- **Gap:** 351 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `in_progress`.
+- **Priority:** high.
+- **Serves:** every pre-registered experiment.
+- **Depends on:** CPU (writing).
+- **Source:** `d6b93e4`: the S-T15 and S-T12 "R2 FAIL" findings were withdrawn, because the plan compared the within-group null with the pooled null (NP), not with random groupings of the same sizes (S-T15: 91 % of random groupings fail R2). The rule is now on the [cycle page](autonomous-cycle.md#critique-step) (2026-12-01).
+- **Done when:** the rule is in the cycle rules (done 2026-12-01), in the experiments README / pre-registration template and in the critique checklist; the next pre-registered plan with a group test uses it.
+
+#### P13-26 Toronto label nulls after a grid refit
+- **Gap:** 352 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-17 (done); a refit of the Toronto grid; CPU.
+- **Source:** `a8613ec` / `d6b93e4`: the Toronto label nulls pass but are not informative, because the grid commit_p floor fixes the commit step.
+- **Done when:** the Toronto grid is refit under each null (or the floor is removed in the null runs) and the nulls are rerun; result recorded.
+
+#### P13-27 S-T15 grid commit_p recovered
+- **Gap:** 353 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-17 (done); the S-T15 build-step outputs; CPU.
+- **Source:** `d6b93e4`: the S-T15 grid `commit_p` value is unknown, so the S-T15 nulls cannot use the grid floor as for Toronto and S-T12.
+- **Done when:** the S-T15 grid commit_p is recovered from the build step (or rebuilt) and recorded; the S-T15 nulls are rerun with it if it changes the commit step.
+
+#### P13-28 Apply the user_check patch of the label-null control after E2
+- **Gap:** 354 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** benchmark users.
+- **Depends on:** E2 end (`user_check` is frozen while E2 runs).
+- **Source:** `d6b93e4`: the `user_check` fix is frozen until E2 ends; the patch is outside the repo at `C:\Users\zhang\fidetype-post-e2\label-null-control\` (`post-e2.patch`, `APPLY-AFTER-E2.txt`).
+- **Done when:** after E2 ends, the patch is applied and committed, the tests pass, and the label-null control is rerun if the patch changes a number.
+
+#### P13-29 Per-file checksums for the emg2qwerty extracted files
+- **Gap:** 355 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-07.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-07 (done); local emg2qwerty copy; CPU.
+- **Source:** `a8613ec` (P13-07): the emg2qwerty manifest of 1,136 extracted files has sizes only (no published per-file checksum); only the archive has a SHA-256.
+- **Done when:** the manifest carries a SHA-256 per extracted file (computed from the verified archive), and `hub verify` checks it.
+
+#### P13-30 Compare the B2T '25 zip with the Dryad checksum
+- **Gap:** 356 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-07.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-07 (done); the Dryad file listing; CPU, download of metadata only.
+- **Source:** `a8613ec` (P13-07): the SHA-256 of `t15_copyTask_neuralData.zip` (11,051,034,483 bytes) is from our local copy; it is not compared with the checksum that Dryad publishes.
+- **Done when:** the registry records the Dryad checksum next to ours and they agree (or the difference is explained).
+
+#### P13-31 B2T '25 fallback loss under the label nulls
+- **Gap:** 357 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users.
+- **Depends on:** P13-17 (done); CPU.
+- **Source:** `a8613ec` (P13-17 report): the B2T '25 fallback loss stays fixed under the label nulls, so the nulls do not test it.
+- **Done when:** the nulls also permute (or recompute) the fallback loss, or results.md states why it can stay fixed.
+
+#### P13-32 Commit the per-item calibration scores
+- **Gap:** 358 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** benchmark users (reruns without the decoders).
+- **Depends on:** P13-17 (done); a licence check per dataset (the report says the licences allow it); CPU.
+- **Source:** `a8613ec` (P13-17 report): the rebuilt per-item calibration scores (hash ids, no text) are stored locally; only aggregates are in the repo. The licences allow committing them.
+- **Done when:** the per-item scores (hash ids, no text) are committed with a licence note per dataset, and the label-null runner can read them from the repo.
 
 ## P14. Value first: a useful toolkit (added 2026-11-15)
 **Goal:** people install `fidetype` because it is useful today, not only because it is a format. The format spreads as a side effect, as with LangChain ([LangChain case study](../sources/case-study-langchain.md)). P14 adds user value and credibility. It does not change the scope, order or priority of P1–P13.
@@ -2262,7 +2588,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-37 Packaged installer for end users
 - **Gap:** 115 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-08, P14-35.
-- **Status:** `todo`. User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** code landed, report pending. `3569228` (09:03): tools/installer/build_windows.ps1 (python.org embeddable Python 3.14.10 + the Fidetype wheel + pinned numpy with hashes; Inno Setup 6.7.4 pinned and SHA-256 checked; writes the setup .exe and its .sha256; no admin rights, no paid tools, no model weights), fidetype.iss (per-user install, Start-menu entries for the typing page demo and a command prompt, optional user PATH entry, clean uninstall), test_windows_install.ps1 (silent install, --version, ui --help, headless typing page, demo, silent uninstall), .github/workflows/installer.yml (build + install test on windows-latest; artifact only, no release), docs/install-windows.md. No CI run for 3569228 was listed at the records pass. Done-when not met: no pretrained model in the installer; the collector is not named; the clean-VM install test result is not recorded yet. Earlier: User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now.
 - **Depends on:** P14-35; code-signing certificates may be needed (user-owned, as P2-07).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" Today a user installs Fidetype with `pip` or `uv`. No one-click installer exists for a person who is not a developer (an AAC user or a carer).
 - **Done when:** A Windows installer (first; macOS and Linux later) installs the collector, the typing UI and a pretrained model with no Python setup and adds a start-menu entry. An install test on a clean virtual machine passes. If code signing needs certificates, the page names that user step.
@@ -2517,7 +2843,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-68 Written Beta and production-ready levels for the toolkit
 - **Gap:** 304 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-01, P10.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** IN PROGRESS. `65fb6ab`: docs/maturity-levels.md + .json: 54 checks for Beta, Release Candidate and Stable (OTel maturity levels, Kubernetes stages, SemVer, PEP 387, WCAG 2.2 AA, OpenSSF Scorecard / OSPS Baseline); Beta assessment of 10 components: none meets Beta; no declared level changed; tests/test_maturity_levels.py. Review fixes `d105312`: the test checks every component page status line and the blockers column; tests/test_getting_started.py; packaging job runs the trust demo from the installed wheel (passed in tests run 46696373257; gap 332 = P2-46 closed); citations fixed; SECURITY.md says 0.1.x. Shared Beta blockers: no written 0.x deprecation rule (P14-78), main-branch protection with admin bypass (P2-48, decision D-11), no outside use (P14-69, P10). Done-when not met: the checks are not mapped to tracker items (the public page must carry no internal codes, so the map belongs in the wiki). New gaps 332-334, 348, 359-365 = P2-46, P2-47, P2-48, P9-04, P14-78 ... P14-84. Earlier: `todo`.
 - **Priority:** high.
 - **Serves:** every user, BCI companies.
 - **Depends on:** CPU (writing); the current tracker state.
@@ -2604,6 +2930,69 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** A user decision (decision queue); user tests (P14-73) would inform it.
 - **Source:** `4e38df7`: a prefix commit types only the sure words; the rest is not offered as labelled choices. Whether to offer labelled endings is a product decision for later.
 - **Done when:** the user decides; if yes, a design and a test exist; if no, the reason is recorded.
+
+#### P14-78 Written 0.x deprecation rule
+- **Gap:** 359 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** high (blocks Beta for every component).
+- **Serves:** every user.
+- **Depends on:** CPU (writing); P9-04.
+- **Source:** `65fb6ab` (maturity levels): no component meets Beta; a shared blocker is that there is no written deprecation rule for 0.x releases.
+- **Done when:** a written 0.x deprecation rule (how long a deprecated name keeps working, how it is announced) in the docs, cited by the maturity JSON; changelog entries follow it.
+
+#### P14-79 Known-limits sections for the Python SDK, the collector and the benchmark
+- **Gap:** 360 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** every user.
+- **Depends on:** CPU (writing).
+- **Source:** `65fb6ab` (maturity levels): the Beta check "known limits" fails for the Python SDK, the collector and the benchmark: their docs have no known-limits section.
+- **Done when:** each of the three docs pages has a known-limits section; the maturity JSON marks the check met.
+
+#### P14-80 Automated WCAG 2.2 AA scan of the typing page in CI
+- **Gap:** 361 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68, P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users, AAC users.
+- **Depends on:** P14-35; P2-43 (browser in CI); CPU.
+- **Source:** `65fb6ab` (maturity levels): Beta check `beta.ui.wcag-auto` (an automated WCAG 2.2 AA scan, for example axe-core) has no result for the typing page.
+- **Done when:** CI runs an automated WCAG 2.2 AA scan of the typing page and finds no violation; the maturity JSON cites the job.
+
+#### P14-81 Clean-install test of the typing page
+- **Gap:** 362 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68, P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users.
+- **Depends on:** P14-35; CI.
+- **Source:** `65fb6ab` (maturity levels): the typing page has no clean-install test (install the wheel in a fresh environment, start `fidetype ui`, load the page).
+- **Done when:** a CI step installs the wheel in a clean environment, starts the typing page and loads it; the maturity JSON cites it.
+
+#### P14-82 Release Candidate and Stable assessment of each component
+- **Gap:** 363 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-68; CPU.
+- **Source:** `65fb6ab` (maturity levels): the page assesses each component against Beta only; the Release Candidate and Stable checks are not assessed.
+- **Done when:** the maturity JSON holds an RC and a Stable assessment per component with evidence; the test checks them.
+
+#### P14-83 Unknown quick-start states in the maturity assessment
+- **Gap:** 364 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-68; `tests/test_getting_started.py` (`d105312`); CPU.
+- **Source:** `65fb6ab` (maturity levels): some components have the quick-start check in an unknown state (no test or CI step runs their quick start). `d105312` added `tests/test_getting_started.py` for the getting-started page only.
+- **Done when:** every component's quick-start check is met or failed with evidence (a test or CI step that runs it); no unknown state remains.
+
+#### P14-84 Maturity states generated from evidence, not kept by hand
+- **Gap:** 365 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** every user.
+- **Depends on:** P14-68; CPU.
+- **Source:** `65fb6ab` (maturity levels): the states in `docs/maturity-levels.json` are kept by hand; the test checks agreement between the files, not the evidence.
+- **Done when:** a script derives each state from evidence (test files, CI jobs, docs sections) where possible and the test fails when a stated state disagrees; hand-kept states are marked.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
