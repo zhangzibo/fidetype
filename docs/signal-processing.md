@@ -157,7 +157,7 @@ Every preset except `intracortical` starts with a unit conversion (when the inpu
 Shared values in every preset:
 
 - **Z-score.** A forgetting time of 60 s, the same as the causal z-score of the onset detector (`BlockScaler`). The update step of 10 ms is our choice. `BlockScaler` updates only once per second and mixes each block into the old statistics with count weights and a prior. So only the forgetting time is taken from it. A warm-up of 60 s: the KT-sEMG reference decoder, which standardises with the first minutes of a session.
-- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6 of the working unit (see [Units](#units)). It is clipped when 1 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when half or more of the block power is within 1 Hz of the mains frequency or its first 3 harmonics. These thresholds are our choice. Set them for your device.
+- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6 of the working unit (see [Units](#units)). It is clipped when 5 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when half or more of the block power is within 1 Hz of the mains frequency or its first 3 harmonics. These thresholds are our choice, checked on real recordings (see [Checked on real recordings](#checked-on-real-recordings)). Set them for your device.
 
 `preset_for_profile(profile)` picks a preset for a device profile. EMG profiles get `wrist-semg`. EEG profiles get `eeg-consumer`, or `eeg-research` for lab amplifiers and devices with 32 or more channels. For an LSL bridge with no fixed rate, give `fs` and `channels`. The input unit is the unit of the profile.
 
@@ -198,13 +198,37 @@ The thresholds `flat_std` and `min_std` are absolute numbers, so they need a kno
 - `unit=None` means "not declared": no conversion and no check.
 - `open_processed` takes the unit that the stream declares (EDF and OpenBCI GUI files, the `<unit>` of each channel in an LSL stream description), else the unit of the device profile. `ProcessedSource` refuses a chain whose input unit is different from the unit that the source declares.
 
+## Checked on real recordings
+
+In December 2026 we ran the presets on public recordings (no new hardware). The numbers are in the [P4-31 results](../experiments/2026-12-01-p4-31-preset-validation/results.md).
+
+| Preset | Checked on | Result |
+|---|---|---|
+| `wrist-semg` | KT-sEMG, emg2qwerty, Toronto sEMG (14 recordings) | No clip or flat flags. Z-score scale 0.98-1.03. Key-press features agree with the reference processing (correlation 0.93-0.98). |
+| `hd-emg` | not checked (no high-density data) | - |
+| `eeg-consumer` | PhysioNet EEGMMIDB, two OpenBCI Cyton files | No false clip or flat flags. The line-noise flag fires on almost every block of raw Cyton data. |
+| `eeg-research` | PhysioNet EEGMMIDB (64 channels) | No false flags. Z-score scale 0.98. |
+| `meg` | SpanishBCBL (3 subjects) | Flags only dead or saturated channels. Z-score scale 0.94. Units (T, T/m) are right. |
+| `intracortical` | Brain-to-Text '24, T12 (3 sessions) | Equal to the T12 recipe (correlation 0.999). |
+
+What changed:
+
+- The clip fraction went from 1 % to 5 %. At 1 %, 10-12 % of clean EEG blocks (160 Hz, 1 uV steps) were flagged as clipped, because 2 samples tied at the block maximum. At 5 %, the share is at most 0.03 %.
+
+What to know:
+
+- **Line-noise flag.** On raw consumer boards (OpenBCI Cyton) the mains holds most of the raw power. Then the flag is on for 93-98 % of blocks. The notch removes the noise. Read the flag as information about the raw signal, or raise `line_ratio_max`.
+- **Units.** Give the real unit of your data. KT-sEMG files are likely in millivolts (`unit="mV"`); the dataset does not say.
+- **MEG rate.** The SpanishBCBL files are 2048 Hz or 1000 Hz. Pass the real rate as `fs`.
+- **Artifacts.** With many large artifacts (blinks, jaw clenches, a channel at the rail), the running z-score gives an output scale below 1 (0.55 on one Cyton file).
+
 ## Limits
 
 - **Causal filters are not zero-phase filters.** A causal filter delays the signal, and the delay changes with frequency. Decoders trained on zero-phase (offline) features see different numbers. Train a new decoder on the preset output, and use the same preset live.
 - `Pipeline.delay_s` gives only the delay of the resampling filter. The IIR filters add their own delay on top.
 - A gap resets the filters. After the gap, the filters show a short start transient again.
-- The presets have not run on real devices. The project has no EEG or EMG hardware. The tests use synthetic signals, the BrainFlow fake board and scripted LSL streams.
-- The thresholds of the artifact flags are not tuned on real recordings.
+- The presets have not run live on real devices. The project has no EEG or EMG hardware. The tests use synthetic signals, the BrainFlow fake board and scripted LSL streams. The presets ran offline on public recordings (see [Checked on real recordings](#checked-on-real-recordings)).
+- The thresholds of the artifact flags are checked on a few public recordings, not tuned on labelled artifacts.
 - The `meg` preset has no tSSS (it needs the whole recording and MNE).
 - No pretrained decoder uses a preset yet.
 

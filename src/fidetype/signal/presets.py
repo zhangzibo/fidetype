@@ -88,10 +88,15 @@ MEG_FS_OUT = 100.0
 ICORT_CLIP = 10.0
 
 #: Artifact flags: 1 s blocks, flat when the standard deviation is below 1e-6 of the working unit, clipped
-#: when at least 1 % of a block sits at the rail, line noise when at least half of the block power is within
+#: when at least 5 % of a block sits at the rail, line noise when at least half of the block power is within
 #: 1 Hz of the line frequency or its harmonics (3). Our choice: no decoder in the repository flags artifacts
-#: on line.
-FLAG_BLOCK_S, FLAG_FLAT_STD, FLAG_CLIP_FRACTION, FLAG_LINE_RATIO, FLAG_HARMONICS = 1.0, 1e-6, 0.01, 0.5, 3
+#: on line. The block, flat and line values are checked on real recordings but left unchanged (P4-31).
+#: Clip fraction 5 % (was 1 %): P4-31 (experiments/2026-12-01-p4-31-preset-validation/results.md). With no
+#: ``clip_level``, 1 % of a 160-sample block (PhysioNet EEGMMIDB, 160 Hz, 1 uV steps) is 2 samples, and two
+#: samples often tie at the block maximum. So 1 % flagged 10-12 % of clean EEG channel-blocks as clipped; 2 %
+#: flagged 0.1 %, 5 % flagged at most 0.03 %. A channel held at the rail is still flagged (flat, or clipped
+#: with ``clip_level``). The sEMG recordings gave 0 clip flags at every fraction.
+FLAG_BLOCK_S, FLAG_FLAT_STD, FLAG_CLIP_FRACTION, FLAG_LINE_RATIO, FLAG_HARMONICS = 1.0, 1e-6, 0.05, 0.5, 3
 
 #: The EMG envelope window: 20 ms, the log-energy window of the onset front end (src/fidetype/live/onset.py,
 #: ``block_s=0.005`` x ``win_blocks=4``).
@@ -272,7 +277,11 @@ def eeg_research(fs: float = 1000.0, channels: int = 64, **options: Any) -> Pipe
 
 
 def meg(fs: float = 1000.0, channels: int = 306, **options: Any) -> Pipeline:
-    """MEG (306 channels at 1000 Hz by default, as the SpanishBCBL recordings). Input in tesla by default.
+    """MEG (306 channels at 1000 Hz by default). Input in tesla by default.
+
+    Pass the real rate: the SpanishBCBL FIF files are 2048 Hz (49 of 58
+    files checked) or 1000 Hz (9 of 58) (P4-31,
+    experiments/2026-12-01-p4-31-preset-validation/results.md).
 
     Pass ``unit`` per channel for a mix of magnetometers (``"T"``) and
     gradiometers (``"T/m"``). No tSSS / Maxwell filter (it needs MNE and the

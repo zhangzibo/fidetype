@@ -532,7 +532,7 @@ def test_common_average_needs_three_channels():
 
 def test_every_preset_option_can_be_changed():
     p = S.preset("wrist-semg", 2000.0, 4, low_hz=10.0, high_hz=300.0, order_low=2, order_high=4, notch_q=20.0,
-                 harmonics=2, flag_block_s=0.5, flat_std=1e-3, line_ratio_max=0.3, clip_fraction=0.05,
+                 harmonics=2, flag_block_s=0.5, flat_std=1e-3, line_ratio_max=0.3, clip_fraction=0.1,
                  flag_harmonics=2, z_step_s=0.05, z_clip=3.0, min_std=1e-4, nonfinite="zero", envelope=True,
                  envelope_s=0.05)
     d = {s["stage"]: s for s in p.describe()["stages"]}
@@ -540,7 +540,7 @@ def test_every_preset_option_can_be_changed():
             d["bandpass"]["order_high"]) == (10.0, 300.0, 2, 4)
     assert d["notch"]["q"] == 20.0 and d["notch"]["freqs_hz"] == [50.0, 100.0]
     assert (d["flags"]["block_s"], d["flags"]["flat_std"], d["flags"]["line_ratio_max"], d["flags"]["clip_fraction"],
-            d["flags"]["harmonics"]) == (0.5, 1e-3, 0.3, 0.05, 2)
+            d["flags"]["harmonics"]) == (0.5, 1e-3, 0.3, 0.1, 2)
     assert (d["zscore"]["step_s"], d["zscore"]["clip"], d["zscore"]["min_std"]) == (0.05, 3.0, 1e-4)
     assert d["finite"]["mode"] == "zero" and d["envelope"]["window_s"] == 0.05
     for name, opts in S.PRESET_OPTIONS.items():  # every listed option is accepted with its default
