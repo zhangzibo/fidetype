@@ -2,6 +2,13 @@
 
 All notable changes to the specifications in `spec/`. Newest first. Earlier v0.1 entries are also in [section 11 of the v0.1 spec](neuraltextstream-v0.1.md#11-changelog).
 
+## [1.0 RC4, DRAFT] editorial correction of 2026-12-01 (control `id`)
+**Still RC4 DRAFT.** No rule changes. No vector changed its verdict. Changes in [nts-1.0-rc4.md](nts-1.0-rc4.md) (section 1.6, "Editorial correction of 2026-12-01"; 7.4.3).
+
+### Fixed
+- 7.4.3: the `control` field `id` had no defined meaning. The field list now gives its type (string). A new informative note says that `id` is an optional label that the producer sets; it is not unique, it is not a revision handle, it has no relation to `control_enable`, and a control decision names its input by `tick` and the SHA-256 (6.1.1), not by `id`. The proto file, the generated JSON Schema and the three SDKs already checked only the type; no vector or reference producer uses the field.
+- Proto file `control.proto`: the doc comment of `Control.id` says the same. The generated JSON Schema and the [reference pages](reference/data-model.md#control) have the new description; no schema rule changed.
+
 ## [1.0 RC4, DRAFT] editorial correction of 2026-11-30 (generated reference)
 **Still RC4 DRAFT.** No rule changes. No vector changed its verdict.
 

@@ -415,7 +415,7 @@ Proto: `neuraltextstream.v1.Control` in `control.proto` · JSON `"type"`: `"cont
 | `absent` | list of: boolean (1–3 items); or null | No | `4` `repeated bool` | true: no value for that axis; null = absent (GEN-9). CTL-4. |
 | `std` | list of: number > 0 (1–3 items) | No | `5` `repeated double` | dims numbers \> 0. CTL-3, CTL-4. |
 | `source` | enum [ControlSource](enumerations.md#controlsource) | No | `6` `optional ControlSource` | Default "decoder". |
-| `id` | string | No | `7` `optional string` | Event id. The spec gives it no other rule. |
+| `id` | string | No | `7` `optional string` | Optional label that the producer of the event sets (7.4.3). Not unique; not a revision handle; a decision names its input by tick and SHA-256. |
 | *[Timing](#timing) fields* | — | No | `900` `timing` | The fields of [Timing](#timing) are keys of this object. |
 | *[Binding](#binding) fields* | — | No | `1000` `binding` | The fields of [Binding](#binding) are keys of this object. |
 | *other keys* | any JSON value | No | `2047` `ext` | Custom keys and keys of a later minor version. A consumer keeps and ignores them (GEN-4, EXT-2). |

@@ -15,7 +15,7 @@ What a git tag for an NTS 1.0 release candidate needs, and what is still open.
 
 | Case | Action |
 |---|---|
-| The open work of section 4 changes no rule text before the tag | Tag the current document [nts-1.0-rc4.md](nts-1.0-rc4.md) (RC4 with amendments 1–7 and the editorial correction of 2026-11-30). |
+| The open work of section 4 changes no rule text before the tag | Tag the current document [nts-1.0-rc4.md](nts-1.0-rc4.md) (RC4 with amendments 1–7 and the editorial corrections of 2026-11-30 and 2026-12-01). |
 | The open work changes rule text first | Publish it as a new document `nts-1.0-rc5.md` (RC4 stays unchanged as the record), then tag `spec-v1.0-rc5`. |
 
 A rule change after the tag needs a new release candidate and a new tag. A tag is never moved.
@@ -44,6 +44,7 @@ Run each check on the commit that gets the tag. All must pass.
 | Outside review by at least two decoder groups | Waiting for outside people (blocked externally) | Needed for 1.0 Stable, not for an RC tag. Until then the claim stays "conformant to NTS 1.0 RC<N> (draft)". |
 | Behaviour rules that a stream validator cannot check (Appendix C.2 of the spec: no-signal gates, consumer and network behaviour, SHOULD rules without a check, trust-layer scenarios, audit rules, evaluation reporting) | Open, listed in the spec | Known limits of the conformance suite. They do not block an RC tag. |
 | Keys for the planned namespaces `eeg` and `fnirs` | Open (needs a real producer and a proposal) | Does not block an RC tag. The namespaces stay reserved. |
+| Meaning of the `control` field `id` (it had no defined meaning) | **Closed** by the editorial correction of 2026-12-01 (7.4.3; section 1.6): an optional label that the producer sets; not unique; not a revision handle; no relation to `control_enable`; a control decision names its input by `tick` and the SHA-256, not by `id`. It writes down what the proto file, the JSON Schema, the three SDKs and the vectors already do (only the type is checked) | None: no rule text changed, so RC4 stays the document to tag. A uniqueness rule (as for `hypothesis` and `intent`) would be a new reject check: a normative change for a later version, through a FEP |
 | Proto files and JSON Schema | Status "informative draft" in [proto/README.md](proto/README.md) | Decide before 1.0 Stable if the proto files become normative. Not needed for an RC tag. |
 
 ## 5. Commands (after the yes)

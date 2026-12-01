@@ -307,7 +307,7 @@
      "x-nts-enum": "#/$defs/ControlSource"
     },
     "id": {
-     "description": "Event id. The spec gives it no other rule.",
+     "description": "Optional label that the producer of the event sets (7.4.3). Not unique; not a revision handle; a decision names its input by tick and SHA-256.",
      "type": "string"
     },
     "t_signal_start": {

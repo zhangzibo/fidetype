@@ -329,3 +329,20 @@ def test_ctl_s7_intent_commit_needs_an_engaged_control():
     assert fep0005.engaged_after(fep0005._hold(0, 0, engagement=3), 3) == (False, 3)
     assert fep0005.engaged_after(fep0005._hold(0, 0, engagement=4), 3) == (True, None)
     assert fep0005.engaged_after(fep0005._hold(0, 0, "disengaged", engagement=1), None) == (False, None)
+
+
+def test_control_id_is_an_optional_label_only():
+    """RC4 7.4.3 (editorial clarification of 2026-12-01): `id` is a string label; not unique; not the decision input."""
+    def errs(evs):
+        return fep0005.control_errors([{**e, "_line": i + 1} for i, e in enumerate(evs)])
+
+    # Not unique: two events (decoder and human) with the same id pass; no id at all passes.
+    assert errs([header(), ctl(0, id="a"), ctl(1, id="a"), ctl(1, id="a", source="human", std=None), ctl(2)]) == []
+    # Its only rule is the type.
+    assert any("id must be a string" in x for x in errs([header(), ctl(0, id=7)]))
+    # A decision names its input by tick and SHA-256, never by id; the SHA-256 covers id.
+    a = run(ControlTrustLayer(cfg()), [header(), enable(True, 0.0), ctl(0, id="x")])[0].to_event()
+    b = run(ControlTrustLayer(cfg()), [header(), enable(True, 0.0), ctl(0, id="y")])[0].to_event()
+    assert a["input"]["kind"] == "control" and a["input"]["tick"] == b["input"]["tick"] == 0
+    assert "id" not in a["input"] and a["input"]["sha256"] != b["input"]["sha256"]
+    assert (a["state"], a["velocity"]) == (b["state"], b["velocity"])

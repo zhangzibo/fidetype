@@ -180,6 +180,9 @@ Also in RC4:
 **Editorial correction of 2026-11-30 (still RC4 DRAFT).** No rule changes. No vector changed its verdict.
 - Table 4.2: the type of `top_log_probs` is "list of k numbers or null", as for `log_probs`. GEN-3 already allows `null` (= `-inf`) in every log-probability field, and the proto file, the generated JSON Schema and the three SDKs already accept it. The generated reference ([reference/](reference/README.md)) found the difference.
 
+**Editorial correction of 2026-12-01 (still RC4 DRAFT).** No rule changes. No vector changed its verdict.
+- 7.4.3: the meaning of the `control` field `id`. The field list now gives its type (string), and an informative note says what it is: an optional label that the producer sets, with no uniqueness rule, no relation to revisions or to `control_enable`, and not the reference of a decision to its input (that is `tick` and the SHA-256, 6.1.1). This writes down what already holds: the proto file, the generated JSON Schema and the three SDKs check only the type, no vector or reference producer uses `id`, and the reference control trust layer does not read it.
+
 ---
 
 ## 2. Scope and core data model
@@ -732,7 +735,7 @@ Fields of 6.1, plus: `profile = "intent"` (required), `unit` (required), `action
 - **[CTL-D4]** A control-only stream has no frames; its `vocab` is a placeholder (reference: `["control"]`, `command`, `blank_id = null`).
 
 #### 7.4.3 `control` event
-Fields: `t` (required), `tick` (integer ≥ 0, required), `values` (list of `dims` numbers; an absent axis MAY be null), `absent` (list of `dims` booleans, or null = absent, GEN-9), `std` (list of `dims` numbers > 0), `source` (`decoder` default, or `human`), `id`, timing fields of 5.2.
+Fields: `t` (required), `tick` (integer ≥ 0, required), `values` (list of `dims` numbers; an absent axis MAY be null), `absent` (list of `dims` booleans, or null = absent, GEN-9), `std` (list of `dims` numbers > 0), `source` (`decoder` default, or `human`), `id` (string), timing fields of 5.2.
 
 - **[CTL-1]** A `control` event MUST come after a header with a `control_declaration`.
 - **[CTL-2]** For decoder events, `tick` and `t` MUST increase strictly.
@@ -740,6 +743,11 @@ Fields: `t` (required), `tick` (integer ≥ 0, required), `values` (list of `dim
 - **[CTL-4]** The fields MUST have the types and lengths of the table; a null value MUST have `absent = true` on its axis.
 - **[CTL-12]** A `pointer` on a stream with a `control_declaration` MUST have `dims` equal to the declared `dims`. It is an unscored control input.
 - *Informative.* `std` is decoder output, not truth. A trust layer calibrates it.
+- *Informative (`id`; editorial clarification of 2026-12-01).* `id` is an optional label of one `control` event. The producer of the event (the decoder or the human channel) sets it, or leaves it out. Its only rule is its type, a string (CTL-4, GEN-11). This document gives it no other rule, so:
+  - `id` is not unique. Two events of a stream can have the same `id`, and a validator does not check this.
+  - `id` does not name the input of a control decision. The decision names its input by `tick` and the SHA-256 of the input event (`input.tick`, `input.sha256`: 6.1.1, CTL-S8). The SHA-256 covers `id` when it is present.
+  - `id` is not a revision handle. A `control` event is never revised, and the control profile has no `revision_of`. This is different from the `id` of `hypothesis` (4.7) and `intent` (7.3.3), which is required and unique in the stream.
+  - `control_enable` (7.4.4) has no `id`. `id` has no relation to engage or stop.
 
 #### 7.4.4 `control_enable` event
 Fields: `enabled` (boolean, required), `t`, `source` (`switch`, `caregiver`, `ui`, `voice`, `eye-tracker`, `watchdog`, `other`), `reason`.

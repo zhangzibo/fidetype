@@ -120,7 +120,8 @@ message Control {
   repeated double std = 5 [(exclusive_minimum) = 0, (min_items) = 1, (max_items) = 3];
   // Default "decoder".
   optional ControlSource source = 6;
-  // Event id. The spec gives it no other rule.
+  // Optional label that the producer of the event sets (7.4.3). Not unique;
+  // not a revision handle; a decision names its input by tick and SHA-256.
   optional string id = 7;
 
   Timing timing = 900 [(json_inline) = true];
