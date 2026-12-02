@@ -150,7 +150,7 @@ Grad checks (8 fixed trials, dropout off): `hybrid` max gradient error 6.8e-7, `
 
 **Decision:** `fused` does not pass the E2 rule (speed-up vs `G_hybrid_sync` >= 1.15). The E2 replay fits stay on `hybrid`. The backend `fused` is available in `bench.py` and in the E2 speed switch, but it is not in use. It uses about 30 % less GPU memory; this can matter for a larger batch later.
 
-## Feed `nosync2`: the fix of the nosync race (2026-11-29; CPU-tested, not run on the GPU)
+## Feed `nosync2`: the fix of the nosync race (2026-11-29; CPU-tested; GPU result 2026-12-02: fail, see below)
 
 Cause, from the code (`bench.py`):
 
@@ -190,6 +190,34 @@ After a pass, the bench run for the timings:
 ```
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py --run nosync2 --only A_base,A_repeat,G_hybrid_sync,B2_nosync_fixed,H2_hybrid_nosync_fixed --cap-min 30
 ```
+
+## Results: `nosync2` on the GPU (2026-12-02, after E2 ended)
+
+The aggregates are in [results/](results/) (`nosync2-stress/stress.json`; `nosync2/results.json`, `grad_checks.json`, `gpu_clock.json`, `variants/*.json` with all step losses). The bench process was pinned to cores 8-15; a CPU test suite of another task ran on cores 0-7.
+
+**Stress script** (14:18-14:24, `--with-old-feed`): exit code 0.
+
+| Part | Result |
+|---|---|
+| 1: feed `nosync2`, 300 steps, 600 chunks | 0 mismatches; ring waits 0, allocs 38 |
+| 2: 50 steps M4-13 step vs `nosync2` (native GRU) | 0 non-finite; max step-loss rel. diff. 1.3e-6; curve check ok (window max 3.1e-7) |
+| control: old feed `nosync`, 300 steps | **0 mismatches** |
+
+The old feed gave no mismatches in part 1. By the rule above, this points to a cause other than the pinned-buffer copy race.
+
+**Bench run** (14:24-14:43, `runs/nosync2/`, `--only A_base,A_repeat,G_hybrid_sync,B2_nosync_fixed,H2_hybrid_nosync_fixed --cap-min 30`, GPU clock 0.318 h):
+
+| variant | steps | s/step | speed-up vs A | non-finite | first non-finite step | loss curve | peak GPU memory |
+|---|---|---|---|---|---|---|---|
+| `A_base` | 300 | 1.281 | 1.00 | 0 | - | reference | 7.34 GB |
+| `A_repeat` | 100 | 1.293 | 0.99 | 0 | - | ok | 7.25 GB |
+| `G_hybrid_sync` | 300 | 0.781 | 1.64 | 0 | - | ok | 7.86 GB |
+| `B2_nosync_fixed` | 200 | 1.159 | 1.11 | **129 / 200** | 71 | reported ok, **actually fail** | 6.96 GB |
+| `H2_hybrid_nosync_fixed` | 300 | 0.664 | 1.93 | **287 / 300** | 13 | fail | 7.49 GB |
+
+**Verdict: `nosync2` fails.** Both `nosync2` variants give non-finite losses on the GPU, with the native GRU and with the hybrid GRU. The steps before the first non-finite loss equal `A_base` (first 10 steps: max rel. diff. 7.7e-8). The stress script did not see this because its part 2 has only 50 steps (`B2` became non-finite at step 71). The fix of the feed is not confirmed, and the P2-19 done-when is not met. `G_hybrid_sync` (sync feed) stays the fast setting.
+
+**Bench bug found:** `curve_check` in `bench.py` uses Python `max()` over the window list. When a window mean is NaN and the first window is finite, `max()` returns the finite value, so `B2` was reported as `curve ok`. Its `window_rel` has NaN from window 3. A NaN window must count as a fail. Not fixed in this run.
 
 ## Rules
 

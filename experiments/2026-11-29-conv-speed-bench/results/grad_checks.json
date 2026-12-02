@@ -1,0 +1,26 @@
+{
+ "fast": {
+  "mode": "fast",
+  "ok": true,
+  "out_rel": 8.329650569294245e-08,
+  "loss_rel": 0.0,
+  "train_mode_out_rel": 8.466452072752872e-08,
+  "grad_rel_max": 1.115529903472634e-05,
+  "grad_rel_worst": "adapters.h2.W",
+  "n_grads": 72,
+  "missing": [],
+  "sec": 1.6
+ },
+ "shift": {
+  "mode": "shift",
+  "ok": true,
+  "out_rel": 7.517814282209656e-08,
+  "loss_rel": 0.0,
+  "train_mode_out_rel": 7.559231107734377e-08,
+  "grad_rel_max": 1.2333594895608258e-05,
+  "grad_rel_worst": "adapters.h2.W",
+  "n_grads": 72,
+  "missing": [],
+  "sec": 1.5
+ }
+}

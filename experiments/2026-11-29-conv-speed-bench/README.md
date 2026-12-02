@@ -2,7 +2,7 @@
 
 A short GPU benchmark for the conv training-speed audit ([audit.md](audit.md)). It measures the top speed-up candidates on the real F3 target-run step (`f3s.py`: per-session input layers, P_in, 8 causal blocks with d 512, head, CTC) for a few hundred steps each. It also checks the numerics of each candidate against the unchanged step.
 
-**Status: written and CPU-tested on 2026-11-29. Not run on the GPU.** This job is not in `tools/gpu_queue/queue.json`. The user approves GPU runs.
+**Status: written and CPU-tested on 2026-11-29. GPU run on 2026-12-02 (results below).** This job is not in `tools/gpu_queue/queue.json`. The user approves GPU runs.
 
 The GRU bench ([../2026-11-28-training-speed-bench](../2026-11-28-training-speed-bench/README.md)) is the model for this bench. It covers the M4-13 / E2 GRU trainer.
 
@@ -87,6 +87,34 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-conv-speed-b
 ```
 
 16 tests. The key ones: the (B, T, d) conv equals `nn.Conv1d` for dilations 1-8 (float64, plus `gradcheck`); the bench's `A_base` and `B_prefetch` steps give the same final train loss and the same final weights as `f3s.target_run` to the last bit on the CPU; the fast conv keeps the dropout masks. The dry run (tiny model, cropped trials) ran all 8 variants: `B_prefetch` losses equal `A_base` bitwise; `C`, `D`, `S` differ by at most 1.3e-7 (relative).
+
+## Results (GPU, 2026-12-02, RX 7800 XT, torch 2.9.1+rocm7.2.1)
+
+Run 14:43-14:54 after E2 ended, default launch (all variants), GPU clock 0.175 h (cap 0.5 h). The bench process was pinned to cores 8-15; a CPU test suite of another task ran on cores 0-7. The aggregates are in [results/](results/) (`results.json`, `parts.json`, `grad_checks.json`, `gpu_clock.json`, `variants/*.json` with all step losses).
+
+| variant | steps | s/step | speed-up vs A | non-finite | loss curve (max window rel. diff. / limit) | peak GPU memory |
+|---|---|---|---|---|---|---|
+| `A_base` | 300 | 0.346 | 1.00 | 0 | reference | 3.98 GB |
+| `A_repeat` | 100 | 0.324 | 1.07 | 0 | ok (1.5e-4 / 0.03) | 3.98 GB |
+| `B_prefetch` | 300 | 0.296 | **1.17** | 0 | ok (0.015 / 0.03) | 3.91 GB |
+| `C_dwfast` | 300 | 0.338 | 1.02 | 0 | ok (0.018 / 0.03) | 3.91 GB |
+| `D_dwfast_prefetch` | 300 | 0.311 | 1.11 | 0 | ok (0.0017 / 0.03) | 3.98 GB |
+| `S_shift` | 150 | 0.425 | 0.81 | 0 | ok (7.9e-4 / 0.03) | 4.05 GB |
+| `E_best_fusedadam` (B + fused AdamW) | 200 | 0.299 | 1.16 | 0 | ok (0.0018 / 0.03) | 3.91 GB |
+| `F_best_bf16` (B + bf16) | 200 | 0.222 | 1.56 | 0 | ok, loose (0.015 / 0.09) | 2.58 GB |
+
+Every variant has 0 non-finite losses and no NaN window. Grad checks: `fast` output error 8.3e-8, max gradient error 1.1e-5; `shift` 7.5e-8 and 1.2e-5: ok.
+
+`parts` (one step, batch of 3.6 trials, 20,336 padded frames): model forward + backward 347 ms (torch conv), 365 ms (fast), 465 ms (shift); host prep 12 ms; CTC 10 ms; clip + AdamW 3 ms. Depthwise conv forward + backward, torch vs fast: dilation 1 15.7 vs 5.9 ms; dilations 2, 4, 8 about 5.6-6.6 ms for both.
+
+Findings (P2-23 done-when needs a roadmap item or a recorded "no" for each):
+
+- `B_prefetch` is the fastest exact-maths change (1.17x). `A_repeat` was 1.07x faster than `A_base`, so the timing noise is of the same size; the gain is real but small.
+- `C_dwfast` gains little (1.02x): the fast conv helps only dilation 1, and the full step does not get faster. `D` is slower than `B`.
+- Fused AdamW adds nothing over `B` (1.16x vs 1.17x).
+- `S_shift` is slower (0.81x), as P11-01 found.
+- bf16 gives 1.56x and 35 % less memory, but it changes the results: new plans only.
+- A result of this bench changes no pre-registered plan. A faster setting applies to Plans A and B only through an amendment before their start.
 
 ## Files
 

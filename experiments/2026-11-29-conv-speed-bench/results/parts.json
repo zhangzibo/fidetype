@@ -1,0 +1,25 @@
+{
+ "host_prep_ms": 12.268299993593246,
+ "batch_frames_padded_mean": 20336.0,
+ "batch_frames_real_mean": 14900.8,
+ "batch_n_mean": 3.6,
+ "model_fwd_bwd_ms_torch": 347.09395001118537,
+ "clip_adamw_ms": 2.925749999121763,
+ "ctc_fwd_bwd_ms": 10.248700011288747,
+ "block_ff_fwd_bwd_ms": 36.55304999847431,
+ "dwconv_fwd_bwd_ms_torch_dil1": 15.691300010075793,
+ "dwconv_fwd_bwd_ms_fast_dil1": 5.8633499866118655,
+ "dwconv_fwd_bwd_ms_torch_dil2": 6.609150004805997,
+ "dwconv_fwd_bwd_ms_fast_dil2": 5.696299980627373,
+ "dwconv_fwd_bwd_ms_torch_dil4": 5.577000003540888,
+ "dwconv_fwd_bwd_ms_fast_dil4": 5.782699983683415,
+ "dwconv_fwd_bwd_ms_torch_dil8": 5.59969998721499,
+ "dwconv_fwd_bwd_ms_fast_dil8": 5.902249991777353,
+ "model_fwd_bwd_ms_fast": 364.9497500009602,
+ "model_fwd_bwd_ms_shift": 464.8500999901444,
+ "shape": [
+  4,
+  5870
+ ],
+ "sec": 18.8
+}

@@ -1,0 +1,14 @@
+{
+ "hybrid": {
+  "mode": "hybrid",
+  "ok": true,
+  "out_rel": 0.0,
+  "loss_rel": 0.0,
+  "train_mode_out_rel": 0.0,
+  "grad_rel_max": 6.765584998902341e-07,
+  "grad_rel_worst": "grus.4.weight_ih_l0",
+  "n_grads": 29,
+  "missing": [],
+  "sec": 5.1
+ }
+}
