@@ -2,6 +2,16 @@
 
 All notable changes to the specifications in `spec/`. Newest first. Earlier v0.1 entries are also in [section 11 of the v0.1 spec](neuraltextstream-v0.1.md#11-changelog).
 
+## [1.0 RC4, DRAFT] registry addition of 2026-12-01 (`input` keys of the hypothesis route)
+**Still RC4 DRAFT.** Additive only. No rule changes. No vector changed its verdict. Changes in [nts-1.0-rc4.md](nts-1.0-rc4.md) (section 1.6, "Registry addition of 2026-12-01"; table 6.1.1 and a note under it) and in the registry [`semconv/attributes/trust-decision-input.yaml`](semconv/attributes/trust-decision-input.yaml).
+
+### Added
+- Four optional Development keys of `trust_decision.input` (route `hypothesis`): `is_final` (boolean), `t_start`, `t_end` (number, unit `s`) and `stream_id` (string, the `stream.id` of the input stream). The reference live decoder (`fidetype live`) already wrote them; they were not registered. Registry: 58 keys in all (19 `input` keys).
+- Tooling: the semconv check reads the spec type "number" (registry type `double`).
+
+### Not changed
+- No validator, schema, proto or vector change: `input` keys are audit data (TD-13), and the validators check only that `input` is an object (TD-F2).
+
 ## [1.0 RC4, DRAFT] editorial correction of 2026-12-01 (control `id`)
 **Still RC4 DRAFT.** No rule changes. No vector changed its verdict. Changes in [nts-1.0-rc4.md](nts-1.0-rc4.md) (section 1.6, "Editorial correction of 2026-12-01"; 7.4.3).
 

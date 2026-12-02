@@ -109,7 +109,7 @@ The NTS documents follow three models. The C standard gives the normative struct
 | [emg](semantic-conventions.md#emg) | `header.meta` | 2 |
 | [meg](semantic-conventions.md#meg) | `header.meta` | 1 |
 | [implant](semantic-conventions.md#implant) | `header.meta` | 5 |
-| [trust_decision.input](semantic-conventions.md#trust_decisioninput) | `trust_decision.input` | 15 |
+| [trust_decision.input](semantic-conventions.md#trust_decisioninput) | `trust_decision.input` | 19 |
 | [trust_decision.declaration](semantic-conventions.md#trust_decisiondeclaration) | `trust_decision.declaration` | 5 |
 <!-- END GENERATED summary:semconv -->
 

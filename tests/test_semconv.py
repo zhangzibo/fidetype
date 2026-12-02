@@ -66,7 +66,7 @@ def test_render_lists_every_key_and_open_question(base):
 
 def test_registry_covers_spec_tables(base):
     assert len(base.in_container("header.meta")) == 34  # 24 keys of RC4 3.4 + 8 modality keys (FEP-0009) + 2 (FEP-0010)
-    assert len(base.in_container("trust_decision.input")) == 15  # + research_only (FEP-0010)
+    assert len(base.in_container("trust_decision.input")) == 19  # + research_only (FEP-0010) + 4 optional (2026-12-01)
     assert len(base.in_container("trust_decision.declaration")) == 5
     planned = {n["name"] for n in base.manifest["namespaces"] if n["status"] == "planned"}
     assert planned == {"eeg", "fnirs"}

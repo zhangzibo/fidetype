@@ -183,6 +183,10 @@ Also in RC4:
 **Editorial correction of 2026-12-01 (still RC4 DRAFT).** No rule changes. No vector changed its verdict.
 - 7.4.3: the meaning of the `control` field `id`. The field list now gives its type (string), and an informative note says what it is: an optional label that the producer sets, with no uniqueness rule, no relation to revisions or to `control_enable`, and not the reference of a decision to its input (that is `tick` and the SHA-256, 6.1.1). This writes down what already holds: the proto file, the generated JSON Schema and the three SDKs check only the type, no vector or reference producer uses `id`, and the reference control trust layer does not read it.
 
+**Registry addition of 2026-12-01 (still RC4 DRAFT).** Additive only. No rule changes. No vector changed its verdict.
+- Table 6.1.1 and the registry ([`semconv/`](semconv/registry.md), MET-10): four **optional** Development `input` keys of the `hypothesis` route: `is_final` (boolean), `t_start` and `t_end` (number, seconds) and `stream_id` (string, the `stream.id` of the input stream). A trust layer MAY write them; TD-13 does not ask for them. They name the hypothesis record of a decision in a stored stream. A reference trust layer (`fidetype live`) already writes them.
+- No conformance verdict changes: like all `input` keys they are audit data, and no validator checks them (TD-13, TD-F2). A consumer that does not know them ignores them, as before.
+
 ---
 
 ## 2. Scope and core data model
@@ -563,6 +567,9 @@ Other keys are allowed (for example `attempt`, the LSL record `lsl`, the WebSock
 | `frame_range` | [integer, integer] | `frames` | Frame indices `[start, end)` of the segment |
 | `t_range` | [number, number] | `frames` | Signal times of the first and the last frame |
 | `hypothesis_id`, `revision_of` | string | `hypothesis` | The hypothesis that the decision used |
+| `is_final` | boolean | `hypothesis` (optional) | The `is_final` value of the hypothesis that the decision used |
+| `t_start`, `t_end` | number | `hypothesis` (optional) | The `t_start` and `t_end` values (signal time, seconds) of the hypothesis that the decision used |
+| `stream_id` | string | `hypothesis` (optional) | The `stream.id` (3.4) of the input stream that holds the hypothesis; only if the stream declares one |
 | `intent_id` | string | `intent` | The `intent` event id |
 | `label` | string | `decision` | The label of the `decision` event |
 | `tick` | integer | `control` | The input tick |
@@ -570,6 +577,8 @@ Other keys are allowed (for example `attempt`, the LSL record `lsl`, the WebSock
 | `score_semantics` | string | intent routes | The semantics of the input scores (INT-S2) |
 | `sha256`, `hypothesis_sha256` | string (64 lowercase hex) | event routes | SHA-256 of the input event (canonical JSON) |
 | `research_only` | boolean | the input or the lineage declares a licence | `true` if the decision depends on research-only data (TD-15) |
+
+A row marked "(optional)" is a key that a trust layer MAY write; TD-13 asks only for the other keys. The optional keys let a tool find the hypothesis record of a decision in a stored stream.
 
 #### 6.1.2 `declaration` keys (recommended)
 | Key | Type | Meaning |

@@ -236,6 +236,10 @@ The reference to the input of a trust decision: the input route, the input event
 | `t_range` | `double[2]` | s | trust-layer: recommended (kind is frames) | development (proposed development) | The signal times of the first and the last frame. |
 | `hypothesis_id` | `string` | — | trust-layer: recommended (kind is hypothesis) | development (proposed development) | The hypothesis that the decision used. |
 | `revision_of` | `string` | — | trust-layer: recommended (kind is hypothesis) | development (proposed development) | The revision_of value of the hypothesis that the decision used. |
+| `is_final` | `boolean` | — | trust-layer: optional (kind is hypothesis) | development (proposed development) | The is_final value of the hypothesis that the decision used. |
+| `t_start` | `double` | s | trust-layer: optional (kind is hypothesis) | development (proposed development) | The t_start value of the hypothesis that the decision used (signal time). |
+| `t_end` | `double` | s | trust-layer: optional (kind is hypothesis) | development (proposed development) | The t_end value of the hypothesis that the decision used (signal time). |
+| `stream_id` | `string` | — | trust-layer: optional (kind is hypothesis and the input stream has stream.id) | development (proposed development) | The stream.id of the input stream that holds the hypothesis (3.4). Only when the stream declares stream.id. |
 | `intent_id` | `string` | — | trust-layer: recommended (kind is intent) | development (proposed development) | The id of the intent event. |
 | `label` | `string` | — | trust-layer: recommended (kind is decision) | development (proposed development) | The label of the decision event. |
 | `tick` | `int` | — | trust-layer: recommended (kind is control) | development (proposed development) | The input tick. |

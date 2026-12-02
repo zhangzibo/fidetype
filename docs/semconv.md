@@ -22,7 +22,7 @@ The registry belongs to NTS 1.0 RC4 (draft). Since RC4 it is normative for the k
 | Container | Keys | Spec |
 |---|---|---|
 | Header `meta` | 34 keys in 15 reserved namespaces (24 keys of RC4 3.4 + 8 modality keys of FEP-0009 + 2 data licence keys of FEP-0010) | [3.4](../spec/nts-1.0-rc4.md#34-semantic-conventions-for-meta), [12.5](../spec/nts-1.0-rc4.md#125-semantic-convention-namespaces-policy-spec-for-the-listed-keys-first-come-outside) |
-| `trust_decision.input` | 15 recommended keys (audit data; `research_only` from FEP-0010) | [6.1.1](../spec/nts-1.0-rc4.md#611-input-keys-recommended) |
+| `trust_decision.input` | 15 recommended and 4 optional keys (audit data; `research_only` from FEP-0010) | [6.1.1](../spec/nts-1.0-rc4.md#611-input-keys-recommended) |
 | `trust_decision.declaration` | 5 recommended keys (audit data) | [6.1.2](../spec/nts-1.0-rc4.md#612-declaration-keys-recommended) |
 
 Modality keys ([FEP-0009](../spec/feps/0009-modality-semantic-conventions.md), RC4 amendment of 2026-11-16, rule MET-11):

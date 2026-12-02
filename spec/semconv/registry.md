@@ -4,7 +4,7 @@
 
 This page lists the convention keys of NeuralTextStream 1.0 RC4 (draft) ([spec](../nts-1.0-rc4.md)). The source of truth is the YAML in this folder: [manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, resolution SC-7). The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto files, the JSON Schema and the three SDK validators agree. How to use it: [docs/semconv.md](../../docs/semconv.md).
 
-Counts: 54 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namespaces, 1 open question(s), 8 resolved question(s).
+Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namespaces, 1 open question(s), 8 resolved question(s).
 
 ## How to read the tables
 
@@ -224,6 +224,10 @@ Reference to the input of a trust decision. Container: `trust_decision.input`. S
 | `t_range` | `double[2]` | s | trust-layer: recommended (kind is frames) | development (proposed development) | `none` | The signal times of the first and the last frame. | TD-13, TIM-1 |
 | `hypothesis_id` | `string` | - | trust-layer: recommended (kind is hypothesis) | development (proposed development) | `none` | The hypothesis that the decision used. | TD-13 |
 | `revision_of` | `string` | - | trust-layer: recommended (kind is hypothesis) | development (proposed development) | `none` | The revision_of value of the hypothesis that the decision used. | TD-13 |
+| `is_final` | `boolean` | - | trust-layer: optional (kind is hypothesis) | development (proposed development) | `none` | The is_final value of the hypothesis that the decision used. | TD-13 |
+| `t_start` | `double` | s | trust-layer: optional (kind is hypothesis) | development (proposed development) | `none` | The t_start value of the hypothesis that the decision used (signal time). | TD-13, TIM-1 |
+| `t_end` | `double` | s | trust-layer: optional (kind is hypothesis) | development (proposed development) | `none` | The t_end value of the hypothesis that the decision used (signal time). | TD-13, TIM-1 |
+| `stream_id` | `string` | - | trust-layer: optional (kind is hypothesis and the input stream has stream.id) | development (proposed development) | `none` | The stream.id of the input stream that holds the hypothesis (3.4). Only when the stream declares stream.id. | TD-13 |
 | `intent_id` | `string` | - | trust-layer: recommended (kind is intent) | development (proposed development) | `none` | The id of the intent event. | TD-13 |
 | `label` | `string` | - | trust-layer: recommended (kind is decision) | development (proposed development) | `none` | The label of the decision event. | TD-13 |
 | `tick` | `int` | - | trust-layer: recommended (kind is control) | development (proposed development) | `none` | The input tick. | TD-13 |

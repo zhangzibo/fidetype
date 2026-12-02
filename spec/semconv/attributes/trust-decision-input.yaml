@@ -50,6 +50,48 @@ attributes:
     stability: development
     target_stability: development
     rules: [TD-13]
+  # Registry addition of 2026-12-01: optional keys that a reference trust layer (fidetype live) already writes on the
+  # hypothesis route. They name the hypothesis record in a stored stream. No validator checks them (TD-13).
+  - key: is_final
+    type: boolean
+    validator: none
+    brief: The is_final value of the hypothesis that the decision used.
+    requirement:
+      - {scope: trust-layer, level: optional, condition: "kind is hypothesis"}
+    stability: development
+    target_stability: development
+    rules: [TD-13]
+  - key: t_start
+    type: double
+    unit: s
+    validator: none
+    brief: The t_start value of the hypothesis that the decision used (signal time).
+    requirement:
+      - {scope: trust-layer, level: optional, condition: "kind is hypothesis"}
+    stability: development
+    target_stability: development
+    rules: [TD-13, TIM-1]
+  - key: t_end
+    type: double
+    unit: s
+    validator: none
+    brief: The t_end value of the hypothesis that the decision used (signal time).
+    requirement:
+      - {scope: trust-layer, level: optional, condition: "kind is hypothesis"}
+    stability: development
+    target_stability: development
+    rules: [TD-13, TIM-1]
+  - key: stream_id
+    type: string
+    validator: none
+    brief: >-
+      The stream.id of the input stream that holds the hypothesis (3.4). Only when the stream
+      declares stream.id.
+    requirement:
+      - {scope: trust-layer, level: optional, condition: "kind is hypothesis and the input stream has stream.id"}
+    stability: development
+    target_stability: development
+    rules: [TD-13]
   - key: intent_id
     type: string
     validator: none

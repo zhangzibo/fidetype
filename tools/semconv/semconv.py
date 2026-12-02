@@ -273,6 +273,7 @@ SPEC_TYPES = {
     "enum": ("enum", None),
     "integer": ("int", None),
     "integer ≥ 1": ("int", "integer_min_1"),
+    "number": ("double", None),
     "number ≥ 0": ("double", "finite_number_min_0"),
     "[integer, integer]": ("int[2]", None),
     "[number, number]": ("double[2]", None),
