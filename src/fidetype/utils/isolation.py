@@ -8,11 +8,17 @@ Two job classes share the machine:
   ``~/bci-data/runs/cpu-isolation/`` guards the reserved cores.
 - ``background``: pinned to all logical CPUs of the other physical cores, at
   below-normal priority. Any number of background jobs can run.
+- ``gpu``: a job whose main work runs on the GPU. Its host process uses the
+  background CPUs (so the timing cores stay free) but keeps normal priority:
+  at below-normal priority, CPU-bound background jobs would delay the kernel
+  launches and leave the GPU idle. Trainers that lower their own priority at
+  start must skip that step in this class (:func:`is_gpu_class`).
 
 Use it from the command line (children inherit the affinity)::
 
     python -m fidetype.utils.isolation run --class timing -- python bench.py
     python -m fidetype.utils.isolation run --class background -- python train.py
+    python -m fidetype.utils.isolation run --class gpu -- python train.py
     python -m fidetype.utils.isolation show
 
 or in-process for a latency experiment::
@@ -43,7 +49,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator, Sequence
 
-CLASSES = ("timing", "background")
+CLASSES = ("timing", "background", "gpu")
 DEFAULT_TIMING_CORES = 4
 THREAD_ENV_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
                    "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
@@ -59,8 +65,9 @@ BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
 NORMAL_PRIORITY_CLASS = 0x00000020
 _PRIORITY_NAMES = {0x40: "idle", 0x4000: "below_normal", 0x20: "normal",
                    0x8000: "above_normal", 0x80: "high", 0x100: "realtime"}
-_CLASS_PRIORITY = {"timing": ABOVE_NORMAL_PRIORITY_CLASS, "background": BELOW_NORMAL_PRIORITY_CLASS}
-_CLASS_NICE = {"timing": -5, "background": 10}
+_CLASS_PRIORITY = {"timing": ABOVE_NORMAL_PRIORITY_CLASS, "background": BELOW_NORMAL_PRIORITY_CLASS,
+                   "gpu": NORMAL_PRIORITY_CLASS}
+_CLASS_NICE = {"timing": -5, "background": 10, "gpu": 0}
 
 IS_WIN = sys.platform == "win32"
 
@@ -141,6 +148,7 @@ class Plan:
     smt: bool
 
     def cpus(self, cls: str) -> tuple[int, ...]:
+        """CPUs of a class. ``gpu`` jobs use the background CPUs (at normal priority)."""
         return self.timing if cls == "timing" else self.background
 
 
@@ -246,6 +254,15 @@ def _set_priority_raw(value: int) -> bool:
 
 def set_class_priority(cls: str) -> bool:
     return _set_priority_raw(_CLASS_PRIORITY[cls] if IS_WIN else _CLASS_NICE[cls])
+
+
+def is_gpu_class() -> bool:
+    """True when this process runs in the ``gpu`` class (env ``FIDETYPE_ISOLATION_CLASS``).
+
+    A trainer that lowers its own priority at start calls this first and keeps
+    its priority when it is True.
+    """
+    return os.environ.get(CLASS_ENV) == "gpu"
 
 
 def thread_env(n_threads: int) -> dict[str, str]:

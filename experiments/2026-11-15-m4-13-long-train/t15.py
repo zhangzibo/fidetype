@@ -128,7 +128,15 @@ def set_threads(n: int = 4) -> None:
 
 
 def below_normal_priority() -> None:
-    """Windows: BELOW_NORMAL_PRIORITY_CLASS for this process (no-op elsewhere)."""
+    """Windows: BELOW_NORMAL_PRIORITY_CLASS for this process (elsewhere: nice 10).
+
+    2026-12-02 (note-2026-12-02-gpu-priority.md): a process in the "gpu" isolation class
+    (env FIDETYPE_ISOLATION_CLASS=gpu) keeps its priority. Without that variable nothing changes.
+    """
+    from fidetype.utils.isolation import is_gpu_class
+
+    if is_gpu_class():
+        return
     if sys.platform != "win32":
         try:
             os.nice(10)

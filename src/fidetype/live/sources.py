@@ -269,8 +269,28 @@ class BrainFlowSource:
             self.bridge.stop()
 
 
+def _desc_units(si: Any) -> list[str] | None:
+    """Channel units of an LSL stream description (``<channels><channel><unit>``), or ``None``.
+
+    One unit per channel, or one unit for all channels (then repeated). Empty
+    entries, or a list of another length, give ``None`` (not used).
+    """
+    units = [str(u).strip() for u in (getattr(si, "channel_units", None) or [])]
+    n = int(si.channel_count)
+    if not units or not all(units):
+        return None
+    if len(units) == 1:
+        return units * n
+    return units if len(units) == n else None
+
+
 class LSLSource:
     """A raw-signal LSL stream (EMG, EEG) and an optional marker stream.
+
+    ``info["channel_units"]`` holds the channel units of the stream
+    description (``<unit>`` of each channel) when the stream gives one per
+    channel (or one for all). :func:`fidetype.signal.open_processed` and
+    :class:`fidetype.signal.ProcessedSource` read it.
 
     Find the signal stream by ``name``, ``type`` or ``source_id``. The
     marker stream: ``markers="auto"`` uses ``desc/fidetype/events_source_id``
@@ -354,6 +374,9 @@ class LSLSource:
                      "channels": int(si.channel_count),
                      "modality": mod, "meta": {k: v for k, v in si.fidetype.items()
                                                if k.startswith(("brainflow.", "fidetype.replay"))}}
+        units = _desc_units(si)
+        if units:
+            self.info["channel_units"] = units
         self._period = 1.0 / float(si.nominal_srate) if si.nominal_srate > 0 else None
         self._off = 0.0
         self._moff = 0.0

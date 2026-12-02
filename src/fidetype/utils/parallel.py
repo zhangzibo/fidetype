@@ -137,7 +137,8 @@ def resolve_workers(workers: int | None = None, *, exact: bool = False, mem_per_
     cpus = background_cpus()
     me = {os.getpid(), os.getppid()}
     try:
-        jobs = [j for j in iso.list_jobs() if j.get("class") == "background" and int(j.get("pid", 0)) not in me]
+        jobs = [j for j in iso.list_jobs()  # gpu jobs also run on the background CPUs
+                if j.get("class") in ("background", "gpu") and int(j.get("pid", 0)) not in me]
     except OSError:
         jobs = []
     held = sum(int(j.get("slots") or 1) for j in jobs)

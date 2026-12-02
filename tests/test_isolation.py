@@ -126,3 +126,47 @@ def test_cli_child_inherits_class(tmp_path):
     assert str(list(plan.background)) in r.stdout
     assert "below_normal" in r.stdout
     assert out.exists()
+
+
+def test_gpu_class_uses_background_cpus_at_normal_priority(monkeypatch):
+    p = iso.plan_classes(SMT8, 4)
+    assert "gpu" in iso.CLASSES
+    assert p.cpus("gpu") == p.background
+    assert iso._CLASS_PRIORITY["gpu"] == iso.NORMAL_PRIORITY_CLASS and iso._CLASS_NICE["gpu"] == 0
+    monkeypatch.delenv(iso.CLASS_ENV, raising=False)
+    assert not iso.is_gpu_class()
+    monkeypatch.setenv(iso.CLASS_ENV, "background")
+    assert not iso.is_gpu_class()
+    monkeypatch.setenv(iso.CLASS_ENV, "gpu")
+    assert iso.is_gpu_class()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows affinity API")
+def test_isolated_gpu_class_keeps_normal_priority(tmp_path, monkeypatch):
+    monkeypatch.setenv("FIDETYPE_ISOLATION_DIR", str(tmp_path))
+    before_aff, before_prio = iso.get_affinity(), iso.get_priority()
+    with iso.isolated("gpu") as h:
+        assert iso.get_affinity() == list(h.plan.background)
+        assert iso.get_priority() == "normal"
+        assert iso.is_gpu_class()
+    assert iso.get_affinity() == before_aff and iso.get_priority() == before_prio
+    assert h.record["class"] == "gpu" and not h.record["timing_lock_held"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows priority classes")
+@pytest.mark.parametrize("cls,expected", [(None, "below_normal"), ("background", "below_normal"), ("gpu", "normal")])
+def test_t15_priority_skips_gpu_class(cls, expected):
+    """The M4-13 trainer module lowers its priority at import, except in the gpu class (child process, CPU only)."""
+    from pathlib import Path
+
+    m413 = Path(__file__).resolve().parents[1] / "experiments" / "2026-11-15-m4-13-long-train"
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import t15; "
+            "from fidetype.utils import isolation as iso; "
+            "iso._set_priority_raw(iso.NORMAL_PRIORITY_CLASS); t15.below_normal_priority(); print(iso.get_priority())")
+    env = {k: v for k, v in os.environ.items() if k != iso.CLASS_ENV}
+    env.update(HIP_VISIBLE_DEVICES="-1", CUDA_VISIBLE_DEVICES="-1")
+    if cls:
+        env[iso.CLASS_ENV] = cls
+    r = subprocess.run([sys.executable, "-c", code, str(m413)], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.strip().splitlines()[-1] == expected

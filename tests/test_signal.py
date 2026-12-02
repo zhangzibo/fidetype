@@ -701,3 +701,53 @@ def test_artifact_flags_stage_default_clip_fraction_matches_presets():
             assert opts["clip_fraction"] == S.ArtifactFlags().clip_fraction
     with pytest.raises(ValueError, match="filter stages"):
         S.ArtifactFlags(line_after=[S.CommonAverage()])
+
+
+def _lsl_info(units):
+    import uuid
+
+    from fidetype.adapters.lsl import LSLStreamInfo
+
+    return LSLStreamInfo(name="Muse", type="EEG", channel_count=5, nominal_srate=256.0, channel_format="float32",
+                         source_id="Muse", uid=uuid.uuid4().hex,
+                         channel_labels=["TP9", "AF7", "AF8", "TP10", "Right AUX"], channel_units=units)
+
+
+@pytest.mark.parametrize("units,expected", [
+    (["microvolts"] * 5, ["microvolts"] * 5),
+    (["V"], ["V"] * 5),  # one unit for all channels
+    ([], None),  # no description
+    (["V", "V"], None),  # another length: not used
+    (["V", "", "V", "V", "V"], None),  # an empty entry: not used
+])
+def test_lsl_source_info_reads_channel_units(units, expected):
+    from fidetype.adapters.lsl import ScriptedInlet
+    from fidetype.live.sources import LSLSource
+
+    src = LSLSource(inlet=ScriptedInlet(_lsl_info(units), []), clock=lambda: 0.0)
+    assert src.info.get("channel_units") == expected
+    src.close()
+
+
+def test_open_processed_lsl_units_reach_the_processed_info():
+    """The stream unit sets the pipeline input unit and the processed info states the output unit."""
+    from fidetype.adapters.lsl import ScriptedInlet
+
+    x = _sig(512, 5, 256.0) * 1e-6  # EEG in volts
+    times = [100.0 + i / 256.0 for i in range(512)]
+    inlet = ScriptedInlet(_lsl_info(["V"] * 5), [(x[:256].tolist(), times[:256]), (x[256:].tolist(), times[256:])])
+    src = S.open_processed("muse-lsl", inlet=inlet, clock=lambda: 0.0, preset_options={"warmup_s": 0.5})
+    assert src.source.info["channel_units"] == ["V"] * 5
+    assert src.pipeline.unit_in == "V"
+    assert src.info["channel_units"] == ["z-score"] * 5
+    out = [src.poll(0.01), src.poll(0.01)]
+    src.close()
+    y = np.concatenate([c.samples for c in out])
+    np.testing.assert_allclose(y, src.pipeline.run(x).astype(np.float32), rtol=1e-5, atol=1e-5)
+    # A pipeline made for microvolts does not accept the stream in volts.
+    from fidetype.live.sources import LSLSource
+
+    raw = LSLSource(inlet=ScriptedInlet(_lsl_info(["V"] * 5), []), clock=lambda: 0.0)
+    with pytest.raises(ValueError, match="declares"):
+        S.ProcessedSource(raw, S.preset("eeg-consumer", 256.0, 5, unit="uV"))
+    raw.close()
