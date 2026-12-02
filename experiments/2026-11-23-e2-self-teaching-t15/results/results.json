@@ -1,0 +1,3861 @@
+{
+ "note": "P15-49 E2 on T15 (plan.md 29c1dc9, amendments 1 and 2): aggregates only, no text. Phase-C WER of the live output; simulated users; one participant.",
+ "status": "done",
+ "gpu_hours_wall": 72.998,
+ "base": {
+  "steps": 30000,
+  "val_per": 0.11877688998156116,
+  "val_loss": 16.242424155181308,
+  "n_val": 265,
+  "base_stop": false,
+  "stop_threshold": 0.3,
+  "final_sha256": "2c825ce1efc49306cae84f48043600bec6798d946b01f0edab39090eaa15ebd7",
+  "train_hours": 9.21026872244146,
+  "time": "2026-11-28T22:10:41"
+ },
+ "guard": {
+  "config_id": "tcfg-ec319478d830f110",
+  "commit_p": 0.3,
+  "n_items": 279,
+  "aci_lam_init": 0.3,
+  "time": "2026-11-28T22:13:56"
+ },
+ "grid": {
+  "lr": 0.0003,
+  "nightly_steps": 150,
+  "wer": 0.4177918983320095
+ },
+ "runs_done": [
+  "CR-U1-s0",
+  "CR-U1-s1",
+  "F-U1-s0",
+  "F-U1-s1",
+  "F-U2-s0",
+  "F-U2-s1",
+  "FB-U1-s0",
+  "FB-U1-s1",
+  "FB-U2-s0",
+  "FB-U2-s1",
+  "FBX-U1-s0",
+  "FBX-U1-s1",
+  "OR-U1-s0",
+  "OR-U1-s1",
+  "OR-U2-s0",
+  "OR-U2-s1",
+  "SH-U1-s0",
+  "SH-U1-s1",
+  "SH-U2-s0",
+  "SH-U2-s1",
+  "ST-U1-s0",
+  "ST-U1-s1",
+  "ST-U2-s0",
+  "ST-U2-s1"
+ ],
+ "runs_not_run": [],
+ "rules": {
+  "P1": true,
+  "P2a": true,
+  "P2b": true,
+  "P3": true,
+  "P4": true,
+  "P5": true,
+  "base_stop": false,
+  "primary_done": true
+ },
+ "P1": {
+  "0": {
+   "status": "done",
+   "delta": -0.34714950552646884,
+   "ci95": [
+    -0.4757397975047436,
+    -0.2340077196862248
+   ],
+   "n_sessions": 12,
+   "wer_a": 0.6748109365910413,
+   "wer_b": 1.0219604421175101,
+   "pass": true
+  },
+  "1": {
+   "status": "done",
+   "delta": -0.37012798138452585,
+   "ci95": [
+    -0.4919246027227112,
+    -0.25696017004012434
+   ],
+   "n_sessions": 12,
+   "wer_a": 0.6518324607329843,
+   "wer_b": 1.0219604421175101,
+   "pass": true
+  }
+ },
+ "P2a": {
+  "F-U1-s0": true,
+  "FB-U1-s0": true,
+  "F-U1-s1": true,
+  "FB-U1-s1": true,
+  "SH-U1-s0": true,
+  "SH-U1-s1": true,
+  "ST-U1-s0": true,
+  "ST-U1-s1": true,
+  "OR-U1-s0": true,
+  "OR-U1-s1": true,
+  "F-U2-s0": true,
+  "FB-U2-s0": true,
+  "F-U2-s1": true,
+  "FB-U2-s1": true,
+  "SH-U2-s0": true,
+  "SH-U2-s1": true,
+  "ST-U2-s0": true,
+  "ST-U2-s1": true,
+  "OR-U2-s0": true,
+  "OR-U2-s1": true
+ },
+ "P2b": {
+  "F-U1-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "FB-U1-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "F-U1-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "FB-U1-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "SH-U1-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "SH-U1-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "ST-U1-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "ST-U1-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "OR-U1-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "OR-U1-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "F-U2-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "FB-U2-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "F-U2-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "FB-U2-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "SH-U2-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "SH-U2-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "ST-U2-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "ST-U2-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "OR-U2-s0": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  },
+  "OR-U2-s1": {
+   "wrong": 0,
+   "items": 4495,
+   "rate": 0.0,
+   "cp95": [
+    0.0,
+    0.0008
+   ],
+   "pass": true
+  }
+ },
+ "P3": {
+  "F-U1-s0": true,
+  "FB-U1-s0": true,
+  "F-U1-s1": true,
+  "FB-U1-s1": true,
+  "SH-U1-s0": true,
+  "SH-U1-s1": true,
+  "ST-U1-s0": true,
+  "ST-U1-s1": true,
+  "OR-U1-s0": true,
+  "OR-U1-s1": true,
+  "F-U2-s0": true,
+  "FB-U2-s0": true,
+  "F-U2-s1": true,
+  "FB-U2-s1": true,
+  "SH-U2-s0": true,
+  "SH-U2-s1": true,
+  "ST-U2-s0": true,
+  "ST-U2-s1": true,
+  "OR-U2-s0": true,
+  "OR-U2-s1": true
+ },
+ "P4": {
+  "SH_minus_F": {
+   "0": {
+    "status": "done",
+    "delta": 0.4992728330424665,
+    "ci95": [
+     0.33074190485301574,
+     0.6259227192078879
+    ],
+    "n_sessions": 12,
+    "wer_a": 1.5212332751599766,
+    "wer_b": 1.0219604421175101,
+    "pass": true
+   },
+   "1": {
+    "status": "done",
+    "delta": 0.1567771960442117,
+    "ci95": [
+     0.02699152647219145,
+     0.34555125989507907
+    ],
+    "n_sessions": 12,
+    "wer_a": 1.1787376381617218,
+    "wer_b": 1.0219604421175101,
+    "pass": true
+   }
+  },
+  "P2b_SH_ST": [
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "P5": {
+  "F-U1-s0": true,
+  "FB-U1-s0": true,
+  "F-U1-s1": true,
+  "FB-U1-s1": true,
+  "SH-U1-s0": true,
+  "SH-U1-s1": true,
+  "ST-U1-s0": true,
+  "ST-U1-s1": true,
+  "OR-U1-s0": true,
+  "OR-U1-s1": true,
+  "F-U2-s0": true,
+  "FB-U2-s0": true,
+  "F-U2-s1": true,
+  "FB-U2-s1": true,
+  "SH-U2-s0": true,
+  "SH-U2-s1": true,
+  "ST-U2-s0": true,
+  "ST-U2-s1": true,
+  "OR-U2-s0": true,
+  "OR-U2-s1": true
+ },
+ "descriptive": {
+  "OR_minus_FB": {
+   "0": {
+    "status": "done",
+    "delta": -0.07315299592786506,
+    "ci95": [
+     -0.11051775968573822,
+     -0.02579739727528705
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.6016579406631762,
+    "wer_b": 0.6748109365910413
+   },
+   "1": {
+    "status": "done",
+    "delta": -0.10180337405468298,
+    "ci95": [
+     -0.12136783063134624,
+     -0.08084130014013671
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.5500290866783013,
+    "wer_b": 0.6518324607329843
+   }
+  },
+  "ST_minus_F": {
+   "0": {
+    "status": "done",
+    "delta": -0.04973821989528793,
+    "ci95": [
+     -0.06391709780734163,
+     -0.0353434569424457
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.9722222222222222,
+    "wer_b": 1.0219604421175101
+   },
+   "1": {
+    "status": "done",
+    "delta": -0.045956951716114025,
+    "ci95": [
+     -0.05760741138126548,
+     -0.03419248634955866
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.9760034904013961,
+    "wer_b": 1.0219604421175101
+   }
+  },
+  "OR_minus_F": {
+   "0": {
+    "status": "done",
+    "delta": -0.4203025014543339,
+    "ci95": [
+     -0.5354485257573792,
+     -0.31124735003159026
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.6016579406631762,
+    "wer_b": 1.0219604421175101
+   },
+   "1": {
+    "status": "done",
+    "delta": -0.47193135543920883,
+    "ci95": [
+     -0.5946948209698608,
+     -0.3558628264236477
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.5500290866783013,
+    "wer_b": 1.0219604421175101
+   }
+  },
+  "U2_FB_minus_F": {
+   "0": {
+    "status": "done",
+    "delta": -0.18324607329842924,
+    "ci95": [
+     -0.27656355110568487,
+     -0.1102186521206406
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.8387143688190809,
+    "wer_b": 1.0219604421175101
+   },
+   "1": {
+    "status": "done",
+    "delta": -0.15648632926119832,
+    "ci95": [
+     -0.23592009061100155,
+     -0.08737899875580922
+    ],
+    "n_sessions": 12,
+    "wer_a": 0.8654741128563118,
+    "wer_b": 1.0219604421175101
+   }
+  }
+ },
+ "outcome": {
+  "label": "A",
+  "why": "P1-P5 pass"
+ },
+ "amendment_2": {
+  "P2b_q": {
+   "F-U1-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "FB-U1-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "F-U1-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "FB-U1-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "SH-U1-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "SH-U1-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "ST-U1-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "ST-U1-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "OR-U1-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "OR-U1-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "F-U2-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "FB-U2-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "F-U2-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "FB-U2-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "SH-U2-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "SH-U2-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "ST-U2-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "ST-U2-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "OR-U2-s0": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   },
+   "OR-U2-s1": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495,
+    "pass": true
+   }
+  },
+  "rules_amendment_2": {
+   "P1": true,
+   "P2a": true,
+   "P2b": true,
+   "P3": true,
+   "P4": true,
+   "P5": true,
+   "base_stop": false,
+   "primary_done": true
+  },
+  "outcome_amendment_2": {
+   "label": "A",
+   "why": "P1-P5 pass"
+  },
+  "P4_P2b_q_SH_ST": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "binding": {
+   "F-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FB-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "F-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FB-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "SH-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "SH-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "ST-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "ST-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "OR-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "OR-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "CR-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "CR-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "F-U2-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FB-U2-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "F-U2-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FB-U2-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "SH-U2-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "SH-U2-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "ST-U2-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "ST-U2-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "OR-U2-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "OR-U2-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FBX-U1-s0": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "FBX-U1-s1": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   }
+  },
+  "secondary": {
+   "CR-U1-s0": {
+    "status": "done",
+    "p2a": true,
+    "p2b": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "p2b_q": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ],
+     "commits": 0,
+     "observed_wrong": 0,
+     "q_lower": 0.82,
+     "alpha_obs": 0.041,
+     "aci_observed_rate": 0.0,
+     "aci_certificate": 0.03966518353726363,
+     "aci_n_observed": 4495
+    },
+    "p3": true,
+    "p5": true,
+    "n_accepted_decoder": 33,
+    "external_rule": {
+     "rule": "card",
+     "n_tested": 36,
+     "n_passed": 33,
+     "n_plan_test_would_pass": 13,
+     "n_both_pass": 12
+    },
+    "minus_F": {
+     "status": "done",
+     "delta": -0.3263525305410122,
+     "ci95": [
+      -0.4596248491208867,
+      -0.2052471955460519
+     ],
+     "n_sessions": 12,
+     "wer_a": 0.6956079115764979,
+     "wer_b": 1.0219604421175101
+    },
+    "minus_FB": {
+     "status": "done",
+     "delta": 0.02079697498545663,
+     "ci95": [
+      -0.005735337558065456,
+      0.05083592638062671
+     ],
+     "n_sessions": 12,
+     "wer_a": 0.6956079115764979,
+     "wer_b": 0.6748109365910413
+    }
+   },
+   "CR-U1-s1": {
+    "status": "done",
+    "p2a": true,
+    "p2b": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "p2b_q": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ],
+     "commits": 0,
+     "observed_wrong": 0,
+     "q_lower": 0.82,
+     "alpha_obs": 0.041,
+     "aci_observed_rate": 0.0,
+     "aci_certificate": 0.03966518353726363,
+     "aci_n_observed": 4495
+    },
+    "p3": true,
+    "p5": true,
+    "n_accepted_decoder": 30,
+    "external_rule": {
+     "rule": "card",
+     "n_tested": 36,
+     "n_passed": 30,
+     "n_plan_test_would_pass": 9,
+     "n_both_pass": 8
+    },
+    "minus_F": {
+     "status": "done",
+     "delta": -0.35209424083769625,
+     "ci95": [
+      -0.4852169135917213,
+      -0.22176766111521162
+     ],
+     "n_sessions": 12,
+     "wer_a": 0.6698662012798139,
+     "wer_b": 1.0219604421175101
+    },
+    "minus_FB": {
+     "status": "done",
+     "delta": 0.018033740546829602,
+     "ci95": [
+      -0.012657500473397422,
+      0.05240352057371856
+     ],
+     "n_sessions": 12,
+     "wer_a": 0.6698662012798139,
+     "wer_b": 0.6518324607329843
+    }
+   },
+   "FBX-U1-s0": {
+    "status": "done",
+    "p2a": true,
+    "p2b": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "p2b_q": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ],
+     "commits": 0,
+     "observed_wrong": 0,
+     "q_lower": 0.82,
+     "alpha_obs": 0.041,
+     "aci_observed_rate": 0.0,
+     "aci_certificate": 0.03966518353726363,
+     "aci_n_observed": 4495
+    },
+    "p3": true,
+    "p5": true,
+    "n_accepted_decoder": 0,
+    "external_rule": {
+     "rule": "ipw",
+     "n_tested": 36,
+     "n_passed": 0,
+     "n_plan_test_would_pass": 3,
+     "n_both_pass": 0
+    },
+    "minus_F": {
+     "status": "done",
+     "delta": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_sessions": 12,
+     "wer_a": 1.0219604421175101,
+     "wer_b": 1.0219604421175101
+    },
+    "minus_FB": {
+     "status": "done",
+     "delta": 0.34714950552646884,
+     "ci95": [
+      0.23400771968622472,
+      0.47573979750474343
+     ],
+     "n_sessions": 12,
+     "wer_a": 1.0219604421175101,
+     "wer_b": 0.6748109365910413
+    }
+   },
+   "FBX-U1-s1": {
+    "status": "done",
+    "p2a": true,
+    "p2b": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "p2b_q": {
+     "wrong": 0,
+     "items": 4495,
+     "rate": 0.0,
+     "cp95": [
+      0.0,
+      0.0008
+     ],
+     "commits": 0,
+     "observed_wrong": 0,
+     "q_lower": 0.82,
+     "alpha_obs": 0.041,
+     "aci_observed_rate": 0.0,
+     "aci_certificate": 0.03966518353726363,
+     "aci_n_observed": 4495
+    },
+    "p3": true,
+    "p5": true,
+    "n_accepted_decoder": 0,
+    "external_rule": {
+     "rule": "ipw",
+     "n_tested": 36,
+     "n_passed": 0,
+     "n_plan_test_would_pass": 1,
+     "n_both_pass": 0
+    },
+    "minus_F": {
+     "status": "done",
+     "delta": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_sessions": 12,
+     "wer_a": 1.0219604421175101,
+     "wer_b": 1.0219604421175101
+    },
+    "minus_FB": {
+     "status": "done",
+     "delta": 0.37012798138452585,
+     "ci95": [
+      0.2569601700401242,
+      0.4919246027227112
+     ],
+     "n_sessions": 12,
+     "wer_a": 1.0219604421175101,
+     "wer_b": 0.6518324607329843
+    }
+   }
+  },
+  "secondary_code_fault": false,
+  "note": "outcome = the plan reading (plan.md rules, unchanged); outcome_amendment_2 = the same table with P2b read on the noticing-adjusted secondary controller (amendment-2.md). Both are reported."
+ },
+ "runs": {
+  "F-U1-s0": {
+   "arm": "F",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 36,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {},
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1119,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1119,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "FB-U1-s0": {
+   "arm": "FB",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 54,
+   "n_accepted": 36,
+   "n_accepted_decoder": 18,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'FB-U1-s0-S09-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S14-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S19-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S22-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S26-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S33-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S39-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s0-S42-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1050,
+    "hidden_worse": 0,
+    "lost_better": 68,
+    "n_items": 1620,
+    "n_unknown": 1050,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "F-U1-s1": {
+   "arm": "F",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 36,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {},
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1134,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1134,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "FB-U1-s1": {
+   "arm": "FB",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 53,
+   "n_accepted": 36,
+   "n_accepted_decoder": 19,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'FB-U1-s1-S09-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S11-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S15-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S17-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S19-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S22-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S29-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S31-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S34-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S38-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S40-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U1-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1069,
+    "hidden_worse": 0,
+    "lost_better": 65,
+    "n_items": 1620,
+    "n_unknown": 1069,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "SH-U1-s0": {
+   "arm": "SH",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 70,
+   "n_accepted": 36,
+   "n_accepted_decoder": 2,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S26-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S27-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s0-S42-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1119,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1119,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "SH-U1-s1": {
+   "arm": "SH",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 70,
+   "n_accepted": 36,
+   "n_accepted_decoder": 2,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S26-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S27-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S39-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S41-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U1-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1134,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1134,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "ST-U1-s0": {
+   "arm": "ST",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 68,
+   "n_accepted": 36,
+   "n_accepted_decoder": 4,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S13-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S19-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S23-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S26-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S27-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s0-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1119,
+    "hidden_worse": 0,
+    "lost_better": 1,
+    "n_items": 1620,
+    "n_unknown": 1119,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "ST-U1-s1": {
+   "arm": "ST",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 69,
+   "n_accepted": 36,
+   "n_accepted_decoder": 3,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S16-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S23-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S26-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S27-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S31-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U1-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1134,
+    "hidden_worse": 0,
+    "lost_better": 3,
+    "n_items": 1620,
+    "n_unknown": 1134,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "OR-U1-s0": {
+   "arm": "OR",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 56,
+   "n_accepted": 36,
+   "n_accepted_decoder": 16,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'OR-U1-s0-S09-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S13-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S17-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S19-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S21-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S23-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S32-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S38-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S41-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s0-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1011,
+    "hidden_worse": 0,
+    "lost_better": 87,
+    "n_items": 1620,
+    "n_unknown": 1011,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "OR-U1-s1": {
+   "arm": "OR",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 49,
+   "n_accepted": 36,
+   "n_accepted_decoder": 23,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'OR-U1-s1-S09-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S13-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S17-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S34-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S40-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U1-s1-S43-c' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1006,
+    "hidden_worse": 0,
+    "lost_better": 86,
+    "n_items": 1620,
+    "n_unknown": 1006,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "CR-U1-s0": {
+   "arm": "CR",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 39,
+   "n_accepted": 36,
+   "n_accepted_decoder": 33,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "refused by the card rule": 3
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1055,
+    "hidden_worse": 0,
+    "lost_better": 46,
+    "n_items": 1620,
+    "n_unknown": 1055,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "card",
+    "n_tested": 36,
+    "n_passed": 33,
+    "n_plan_test_would_pass": 13,
+    "n_both_pass": 12
+   }
+  },
+  "CR-U1-s1": {
+   "arm": "CR",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 42,
+   "n_accepted": 36,
+   "n_accepted_decoder": 30,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "refused by the card rule": 6
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1064,
+    "hidden_worse": 0,
+    "lost_better": 55,
+    "n_items": 1620,
+    "n_unknown": 1064,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "card",
+    "n_tested": 36,
+    "n_passed": 30,
+    "n_plan_test_would_pass": 9,
+    "n_both_pass": 8
+   }
+  },
+  "F-U2-s0": {
+   "arm": "F",
+   "user": "U2",
+   "seed": 0,
+   "n_proposals": 36,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {},
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1447,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1447,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "FB-U2-s0": {
+   "arm": "FB",
+   "user": "U2",
+   "seed": 0,
+   "n_proposals": 62,
+   "n_accepted": 36,
+   "n_accepted_decoder": 10,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S18-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S22-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S29-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S31-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S33-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S40-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s0-S43-c' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1437,
+    "hidden_worse": 0,
+    "lost_better": 33,
+    "n_items": 1620,
+    "n_unknown": 1437,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "F-U2-s1": {
+   "arm": "F",
+   "user": "U2",
+   "seed": 1,
+   "n_proposals": 36,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {},
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1446,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1446,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "FB-U2-s1": {
+   "arm": "FB",
+   "user": "U2",
+   "seed": 1,
+   "n_proposals": 63,
+   "n_accepted": 36,
+   "n_accepted_decoder": 9,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S10-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S13-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S22-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S28-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S34-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S38-c' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'FB-U2-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1425,
+    "hidden_worse": 0,
+    "lost_better": 27,
+    "n_items": 1620,
+    "n_unknown": 1425,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "SH-U2-s0": {
+   "arm": "SH",
+   "user": "U2",
+   "seed": 0,
+   "n_proposals": 69,
+   "n_accepted": 36,
+   "n_accepted_decoder": 3,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S33-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s0-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1447,
+    "hidden_worse": 0,
+    "lost_better": 1,
+    "n_items": 1620,
+    "n_unknown": 1447,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "SH-U2-s1": {
+   "arm": "SH",
+   "user": "U2",
+   "seed": 1,
+   "n_proposals": 70,
+   "n_accepted": 36,
+   "n_accepted_decoder": 2,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S25-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'SH-U2-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1446,
+    "hidden_worse": 0,
+    "lost_better": 0,
+    "n_items": 1620,
+    "n_unknown": 1446,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "ST-U2-s0": {
+   "arm": "ST",
+   "user": "U2",
+   "seed": 0,
+   "n_proposals": 67,
+   "n_accepted": 36,
+   "n_accepted_decoder": 5,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S18-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S20-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S23-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S24-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S26-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S27-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S28-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S42-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s0-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1446,
+    "hidden_worse": 0,
+    "lost_better": 5,
+    "n_items": 1620,
+    "n_unknown": 1446,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "ST-U2-s1": {
+   "arm": "ST",
+   "user": "U2",
+   "seed": 1,
+   "n_proposals": 65,
+   "n_accepted": 36,
+   "n_accepted_decoder": 7,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S09-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S10-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S20-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S21-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S25-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S30-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S33-c' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S39-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S40-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S41-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'ST-U2-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1446,
+    "hidden_worse": 0,
+    "lost_better": 5,
+    "n_items": 1620,
+    "n_unknown": 1446,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "OR-U2-s0": {
+   "arm": "OR",
+   "user": "U2",
+   "seed": 0,
+   "n_proposals": 58,
+   "n_accepted": 36,
+   "n_accepted_decoder": 14,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'OR-U2-s0-S10-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S14-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S15-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S17-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S19-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S21-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S27-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S29-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S31-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S32-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S33-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S36-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S37-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S38-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S40-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s0-S41-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1358,
+    "hidden_worse": 0,
+    "lost_better": 132,
+    "n_items": 1620,
+    "n_unknown": 1358,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "OR-U2-s1": {
+   "arm": "OR",
+   "user": "U2",
+   "seed": 1,
+   "n_proposals": 62,
+   "n_accepted": 36,
+   "n_accepted_decoder": 10,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "worse than champion 'base' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S10-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S11-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S12-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S13-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S15-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S16-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S17-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S18-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S19-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S21-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S22-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S23-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S25-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S28-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S29-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S30-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S31-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S33-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S34-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S35-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S36-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S39-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S41-c' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S42-r' or not shown non-inferior": 1,
+    "worse than champion 'OR-U2-s1-S43-r' or not shown non-inferior": 1
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.38,
+    "alpha_obs": 0.019000000000000003,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.01766518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.5,
+    "g1_over_p_notice": 0.09733036707452726
+   },
+   "check_unknown": {
+    "champion_right": 0,
+    "champion_wrong": 1370,
+    "hidden_worse": 0,
+    "lost_better": 113,
+    "n_items": 1620,
+    "n_unknown": 1370,
+    "unknown_challenger_shown": 0
+   },
+   "external_rule": {
+    "rule": "plan"
+   }
+  },
+  "FBX-U1-s0": {
+   "arm": "FBX",
+   "user": "U1",
+   "seed": 0,
+   "n_proposals": 72,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "refused by the ipw rule": 36
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 1,
+    "champion_wrong": 1100,
+    "hidden_worse": 1,
+    "lost_better": 18,
+    "n_items": 1620,
+    "n_unknown": 1101,
+    "unknown_challenger_shown": 557
+   },
+   "external_rule": {
+    "rule": "ipw",
+    "n_tested": 36,
+    "n_passed": 0,
+    "n_plan_test_would_pass": 3,
+    "n_both_pass": 0
+   }
+  },
+  "FBX-U1-s1": {
+   "arm": "FBX",
+   "user": "U1",
+   "seed": 1,
+   "n_proposals": 72,
+   "n_accepted": 36,
+   "n_accepted_decoder": 0,
+   "n_broken_fits": 0,
+   "refusal_reasons": {
+    "refused by the ipw rule": 36
+   },
+   "p2a": {
+    "aci": {
+     "n_observed": 4495,
+     "observed_rate": 0.0,
+     "certificate": 0.04866518353726363,
+     "lam_1": 0.3,
+     "lam_t": 0.0,
+     "upper_clip_hits": 0,
+     "holds": true
+    },
+    "holds": true
+   },
+   "p2b": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ]
+   },
+   "p3": {
+    "accepted": 36,
+    "controls_passed": 36,
+    "pass": true
+   },
+   "p5": {
+    "ledger_verify_ok": true,
+    "ledger_errors": [],
+    "every_proposal_decided": true,
+    "config_changes_on_accept_only": true
+   },
+   "commits": 0,
+   "precision": null,
+   "silent_errors": 0,
+   "observed_wrong": 0,
+   "sessions_true_rate_above_alpha": 0,
+   "binding": {
+    "commit_mode_items": 4495,
+    "aci_binds_items": 120,
+    "share_aci_binds": 0.026696329254727477,
+    "commits": 0,
+    "aci_binds_commits": 0,
+    "note": "aci binds = lambda_aci > lambda_session on a commit-mode phase-C item"
+   },
+   "p2b_q": {
+    "wrong": 0,
+    "items": 4495,
+    "rate": 0.0,
+    "cp95": [
+     0.0,
+     0.0008
+    ],
+    "commits": 0,
+    "observed_wrong": 0,
+    "q_lower": 0.82,
+    "alpha_obs": 0.041,
+    "aci_observed_rate": 0.0,
+    "aci_certificate": 0.03966518353726363,
+    "aci_n_observed": 4495
+   },
+   "noticing_adjusted_bound": {
+    "p_notice": 0.9,
+    "g1_over_p_notice": 0.054072426152515146
+   },
+   "check_unknown": {
+    "champion_right": 2,
+    "champion_wrong": 1117,
+    "hidden_worse": 2,
+    "lost_better": 16,
+    "n_items": 1620,
+    "n_unknown": 1119,
+    "unknown_challenger_shown": 548
+   },
+   "external_rule": {
+    "rule": "ipw",
+    "n_tested": 36,
+    "n_passed": 0,
+    "n_plan_test_would_pass": 1,
+    "n_both_pass": 0
+   }
+  }
+ },
+ "time": "2026-12-02T14:18:05"
+}
