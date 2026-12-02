@@ -86,6 +86,7 @@ from fidetype.trust.types import NBest, from_lm_hypotheses
 __all__ = [
     "GUARD_SCHEMA",
     "COMMIT_GATE",
+    "INPUT_REF_RESERVED",
     "NullControlError",
     "ControlResult",
     "GuaranteeSheet",
@@ -1113,18 +1114,20 @@ class TrustGuard:
         holds the report (key ``integrity``). The times are not used for
         the decision itself.
 
-        ``input_ref`` (P14-109): keys that replace the decision's ``input``
+        ``input_ref``: keys that replace the decision's ``input``
         reference (NTS 6.1.1), for a caller that writes the input to its
         own stream: for example ``hypothesis_id``, ``hypothesis_sha256``
         of the record as written, and ``stream_id``. Without it, ``input``
         names the guard's internal copy (id ``u1``), which no file holds.
-        Audit data only (TD-13): the decision does not change.
+        Audit data only (TD-13): the decision does not change. Keys that
+        the guard owns (:data:`INPUT_REF_RESERVED`, for example ``kind``
+        and ``research_only``) raise ``ValueError``.
         """
+        ref = _check_input_ref(input_ref)
         events, st = self._codec.events(x)
         rep = self._check_times(frame_times, 0 if st is None else int(st.log_probs.shape[0]))
         r = self._result(*self._final_gated(events), integrity=rep)
-        if input_ref is not None and isinstance(r.event, dict):
-            r.event["input"] = {**dict(r.event.get("input") or {}), **dict(input_ref)}
+        _apply_input_ref(r, ref)
         self._log(r, events, utterance_id, None if r.commit_score is None else {"commit_score": r.commit_score})
         return r
 
@@ -1350,6 +1353,35 @@ def _input_sha(events: Sequence[Mapping[str, Any]]) -> str:
     return h.hexdigest()
 
 
+#: Keys of a decision's ``input`` reference that the guard owns: ``input_ref`` must not set them.
+#: ``research_only`` is the FEP-0010 licence flag that exporters and the AAC bridge read to drop
+#: research-only data; ``kind`` and the frame keys describe what the guard read.
+INPUT_REF_RESERVED = frozenset({"kind", "research_only", "frame_range", "t_range", "decoder_mode", "overflow"})
+
+
+def _check_input_ref(input_ref: Any) -> dict[str, Any] | None:
+    """``input_ref`` as a dict, checked before any work (``TypeError`` / ``ValueError`` on a bad value)."""
+    if input_ref is None:
+        return None
+    if not isinstance(input_ref, Mapping):
+        raise TypeError(f"input_ref must be a mapping of str keys, not {type(input_ref).__name__}")
+    ref = dict(input_ref)
+    bad_keys = [k for k in ref if not isinstance(k, str)]
+    if bad_keys:
+        raise TypeError(f"input_ref keys must be str: {bad_keys!r}")
+    owned = sorted(INPUT_REF_RESERVED.intersection(ref))
+    if owned:
+        raise ValueError(f"input_ref cannot set keys that the guard owns: {', '.join(owned)} "
+                         f"(reserved: {', '.join(sorted(INPUT_REF_RESERVED))})")
+    return ref
+
+
+def _apply_input_ref(r: TrustResult, ref: Mapping[str, Any] | None) -> None:
+    """Merge a checked ``input_ref`` into the decision's ``input`` (the guard's own keys stay)."""
+    if ref and isinstance(r.event, dict):
+        r.event["input"] = {**dict(r.event.get("input") or {}), **dict(ref)}
+
+
 class GuardSession:
     """One utterance, decided incrementally while its frames arrive (P3-12). Make it with :meth:`TrustGuard.session`.
 
@@ -1419,22 +1451,26 @@ class GuardSession:
         self._n += a.shape[0]
         return lp32.astype(np.float64)
 
-    def end(self) -> TrustResult:
-        """The decision on all pushed rows (the same as ``guard.decide``); the session closes."""
+    def end(self, *, input_ref: Mapping[str, Any] | None = None) -> TrustResult:
+        """The decision on all pushed rows (the same as ``guard.decide``); the session closes.
+
+        ``input_ref``: as in :meth:`TrustGuard.decide` (audit data only).
+        """
         if self._closed:
             raise RuntimeError("this session has ended")
+        ref = _check_input_ref(input_ref)
         self._closed = True
         g = self._g
         x = np.concatenate(self._raw, axis=0) if self._raw else np.zeros((0, self._V))
         times = None if self._times is None else np.concatenate(self._times)
         if not self._incremental or times is not None:
-            return g.decide(x, utterance_id=self._uid, frame_times=times)
+            return g.decide(x, utterance_id=self._uid, frame_times=times, input_ref=ref)
         st = g._codec.stream(x)
         rows = np.concatenate(self._rows, axis=0) if self._rows else np.zeros((0, self._V), np.float32)
         p = float(g._codec.frame_period)
         if (len(self._lines) != st.log_probs.shape[0] or not np.array_equal(rows, st.log_probs)
                 or not np.array_equal(p + p * np.arange(self._n), st.frame_times)):
-            return g.decide(x, utterance_id=self._uid)  # safety net: never a different result
+            return g.decide(x, utterance_id=self._uid, input_ref=ref)  # safety net: never a different result
         head = _Codec.header_event(st)
         end = {"type": "end"}
         layer = g._layer
@@ -1448,6 +1484,7 @@ class GuardSession:
             raise RuntimeError(f"expected one final decision, got {len(fin)}")
         events: list[dict[str, Any]] = [head, end]  # only the header is read on the logits path
         r = g._result(*g._gate_final(fin[0], events))
+        _apply_input_ref(r, ref)
         h = hashlib.sha256()
         for line in [_event_line(head), *self._lines, _event_line(end)]:
             h.update(line)
@@ -2758,9 +2795,19 @@ def _user_lines(u: Mapping[str, Any]) -> list[str]:
              f"{u['check_mode']}, bound {u['bound']}"]
     c = u.get("check")
     if c:
-        lines.append(f"  user check         {c['verdict'].upper()}: real {c['real_commits']} LTT commits; labels "
-                     f"permuted inside users median {c['nw_commits_median']:g} (p_user {c['p_user']:.3g}), over "
-                     f"all users median {c['np_commits_median']:g} (p_leak {c['p_leak']:.3g}); {c['n_runs']} runs")
+        head = (f"  user check         {c['verdict'].upper()}: real {c['real_commits']} LTT commits; labels "
+                f"permuted inside users median {c['nw_commits_median']:g} (p_user {c['p_user']:.3g}), ")
+        if c.get("partial_rule") == "random-groups" or "nw_random_groups_mean" in c:
+            # the partial rule since the shuffled-group control: real users vs random groups of the same sizes
+            lines.append(head + f"over all users median {c['np_commits_median']:g} (p_leak_np "
+                         f"{c['p_leak_np']:.3g}, descriptive); {c['n_runs']} runs")
+            lines.append(f"  user identity      inside real users mean {c['nw_real_users_mean']:g} vs random groups "
+                         f"of the same sizes mean {c['nw_random_groups_mean']:g} (p_leak {c['p_leak']:.3g}; "
+                         f"{c['n_groupings']} groupings)" + ("; small users: the within-user test is weak"
+                                                             if c.get("small_users") else ""))
+        else:  # a sheet saved before the shuffled-group control: p_leak was within-user vs pooled
+            lines.append(head + f"over all users median {c['np_commits_median']:g} (p_leak {c['p_leak']:.3g}, "
+                         f"old rule); {c['n_runs']} runs")
     p = u.get("per_user")
     if p:
         lines.append(f"  per-user bound     {p['mode']}: level {p['level_per_user']:.4g} per user, threshold "

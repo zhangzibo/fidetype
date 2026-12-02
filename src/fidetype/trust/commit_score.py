@@ -446,6 +446,11 @@ class LearnedCommitScore:
                 break
             active.remove(-max(bad)[1])
         dropped = tuple(feats[j] for j in range(X.shape[1]) if usable[j] and j not in active)
+        # Platform exposure that remains: lo / hi are raw feature values, so they get the absolute grid (_rb).
+        # mean / scale / coef / intercept keep the relative rounding (_r, 12 significant digits): they are sums
+        # over the fit items, where a last-bit difference of one item rarely reaches the 12th digit, but it can
+        # if a feature mean is near 0 after cancellation. They stay on _r because the absolute grid would change
+        # the config_id of every learned guard fitted before; the cross-platform pin test watches for it.
         return cls(features=feats, schema=schema, unit=unit, mean=tuple(_r(v) for v in mean), scale=tuple(_r(v) for v in scale),
                    coef=tuple(_r(v) for v in coef), intercept=_r(b), l2=float(l2),
                    lo=tuple(_rb(v) for v in lo), hi=tuple(_rb(v) for v in hi), n_fit=int(X.shape[0]),

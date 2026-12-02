@@ -172,7 +172,7 @@ def test_label_null_on_arrays():
     assert U.user_label_null(s, w, None, users.tolist(), 0.05, 0.1, seed=1, n_runs=100) == r  # deterministic
 
 
-def test_small_users_without_user_effect_are_not_partial():
+def test_four_item_users_without_user_effect_are_not_partial():
     """Users of 4 items, a score with real within-item signal and no user effect. NW keeps about a quarter of the
     real labels (one fixed point per user), so NW > NP holds for ANY grouping of these sizes. The old p_leak
     (NW vs NP) said "partial"; the rank test against random groups of the same sizes does not."""
@@ -185,6 +185,37 @@ def test_small_users_without_user_effect_are_not_partial():
     assert r["p_leak_np"] < U.P_LEAK_MAX  # the old statistic: a false "partial"
     assert r["p_leak"] >= U.P_LEAK_MAX and r["verdict"] == "pass"
     assert r["small_users"] is False and r["nw_fixed_share"] == 0.25
+    # (0.25 is the limit: four-item users are not flagged as small; see the three-item test below)
+
+
+def test_three_item_users_are_small_and_the_fail_message_says_so():
+    """B1-type leak data split into users of 3 items: most labels stay in place under the within-user null, so
+    the output flags small users, the fail message notes the weak test, and the sheet shows the new partial rule."""
+    xs, ts, us, nulls = _users_data("leak", 11, 150)
+    seen: dict[str, int] = {}
+    small = []
+    for u in us:
+        i = seen.get(u, 0)
+        seen[u] = i + 1
+        small.append(f"{u}-{i // 3}")
+    g = ft.calibrate(xs, ts, users=small, null_inputs=nulls, null_trials=60, seed=11)
+    c = g.sheet.users["check"]
+    assert c["small_users"] is True and c["nw_fixed_share"] > U.FIXED_SHARE_WARN
+    assert c["partial_rule"] == "random-groups"
+    assert c["verdict"] == "fail"
+    fail = [w for w in g.sheet.warnings if w.startswith("user check FAILED")]
+    assert len(fail) == 1 and "the users are small" in fail[0] and "this test is weak" in fail[0]
+    text = str(g.sheet)
+    assert "random groups of the same sizes" in text and "p_leak_np" in text
+
+
+def test_sheet_lines_of_an_old_users_block():
+    """A sheet saved before the random-groups rule (no partial_rule key) still prints, with p_leak marked old."""
+    old = {"n_users": 4, "n_users_ltt": 4, "check_mode": "warn", "bound": "pooled",
+           "check": {"verdict": "partial", "real_commits": 9, "nw_commits_median": 8.0, "p_user": 0.01,
+                     "np_commits_median": 3.0, "p_leak": 0.001, "n_runs": 200}}
+    lines = D._user_lines(old)
+    assert "old rule" in lines[1] and "random groups" not in " ".join(lines)
 
 
 def test_mwu_matches_scipy():

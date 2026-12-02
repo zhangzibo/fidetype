@@ -159,6 +159,9 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
         "rule": (f"fail if the guard certifies commits and p_user > {P_USER_MAX:g} (the certificate is not above "
                  f"the within-user null); partial if p_leak < {P_LEAK_MAX:g} (the mean NW commits on the real "
                  "users is above that on random groups of the same sizes, rank p-value); else pass"),
+        # "random-groups": p_leak compares the real users with random groups of the same sizes; sheets saved
+        # before this rule have no key and a p_leak that compares within-user with pooled permutations
+        "partial_rule": "random-groups",
         "n_runs": int(n_runs), "n_groupings": int(n_groupings), "group_runs": int(group_runs),
         "n_items": int(sv.size), "n_users": int(sizes.size),
         "items_per_user": [int(sizes.min()), int(sizes.max())],

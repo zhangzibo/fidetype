@@ -216,3 +216,16 @@ def test_session_errors(guards):
         s.end()
     with pytest.raises(RuntimeError, match="ended"):
         s.push(np.zeros((1, len(VOCAB))))
+
+
+def test_session_end_input_ref(guards):
+    """``GuardSession.end(input_ref=...)`` works as in ``decide``; a guard-owned key is refused before the end."""
+    g = guards["custom-logits"]
+    x = fake_logits("yes please", np.random.default_rng(3))
+    s = g.session()
+    s.push(x)
+    with pytest.raises(ValueError, match="owns"):
+        s.end(input_ref={"research_only": False})
+    r = s.end(input_ref={"hypothesis_id": "h3", "stream_id": "s1"})  # the refused call did not close it
+    assert r.event["input"]["hypothesis_id"] == "h3" and r.event["input"]["stream_id"] == "s1"
+    assert g.audit_log[-1]["input"]["hypothesis_id"] == "h3"

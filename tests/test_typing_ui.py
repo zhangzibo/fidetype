@@ -680,3 +680,27 @@ def test_decide_input_ref_replaces_the_input_reference(guard):
     for k, v in (plain.event.get("input") or {}).items():  # keys not in input_ref stay
         if k not in ref:
             assert inp[k] == v
+    assert guard.audit_log[-1]["input"] == inp  # the audit record carries the same reference
+
+
+def test_decide_input_ref_cannot_set_guard_owned_keys(guard):
+    """``research_only`` (read by exporters and the AAC bridge to drop research-only data) and ``kind`` stay the guard's."""
+    from fidetype.trust.dropin import INPUT_REF_RESERVED
+
+    rng = np.random.default_rng(17)
+    x = S.demo_nbest(str(rng.choice(S.DEMO_PHRASES)), rng)
+    n = len(guard.audit_log)
+    assert {"research_only", "kind"} <= INPUT_REF_RESERVED
+    for bad in ({"research_only": False}, {"kind": "frames"}, {"hypothesis_id": "h1", "research_only": True}):
+        with pytest.raises(ValueError, match="owns"):
+            guard.decide(x, input_ref=bad)
+    with pytest.raises(TypeError):
+        guard.decide(x, input_ref=[("hypothesis_id", "h1")])
+    assert len(guard.audit_log) == n  # refused before any decision: nothing is logged
+    # a research_only flag that the decision already has survives an input_ref merge
+    from fidetype.trust.dropin import _apply_input_ref
+
+    r = guard.decide(x)
+    r.event["input"] = {**r.event["input"], "research_only": True}
+    _apply_input_ref(r, {"hypothesis_id": "h9", "stream_id": "s2"})
+    assert r.event["input"]["research_only"] is True and r.event["input"]["hypothesis_id"] == "h9"
