@@ -1,0 +1,63 @@
+{
+ "n_tatoeba_unique": 2032357,
+ "n_kept_after_corpus_py": 2032347,
+ "n_block": 907,
+ "n_long_block": 738,
+ "n_removed_by_block": 1942,
+ "n_train": 600000,
+ "n_heldout": 5000,
+ "ppl_heldout_2000": 3.158901891927533,
+ "sha256": "849fbee0b6eda0f5e4b41b62ae654ef25fd2f448c7d572b18ed8be7a0710ace2",
+ "size": 3351214,
+ "seconds": 41.2,
+ "LMa_exact_in_lm_text": 0,
+ "LMb_containment_in_lm_text": 0,
+ "willett_trials": 1000,
+ "willett_unique_raw": 907,
+ "willett_meta_not_in_raw": 0,
+ "willett_unique": 907,
+ "LM0": {
+  "arrays": 30,
+  "arrays_different": [],
+  "header_equal": true,
+  "base_lm_sha256": "616a201e4c846490f99849aad0eaa98877d19ac05380f2c180f4d25fbcc3c538",
+  "lm0_report": {
+   "n_tatoeba_unique": 2032357,
+   "n_kept_after_corpus_py": 2032347,
+   "n_block": 0,
+   "n_long_block": 0,
+   "n_removed_by_block": 0,
+   "n_train": 600000,
+   "n_heldout": 5000,
+   "ppl_heldout_2000": 3.1579231264658674,
+   "sha256": "d13d0f41115b0f889831f2ac5ec45c27b3edddf9a560dad18057a01168e2df20",
+   "size": 3350040,
+   "seconds": 35.1
+  },
+  "pass": true
+ },
+ "LMc": {
+  "data_files_opened": [
+   "<bci-data>\\corpora\\tatoeba\\eng_sentences.tsv.bz2",
+   "<bci-data>\\derived\\p14-65\\eng_tatoeba_6gram_mkn_noWillett.npz",
+   "<bci-data>\\derived\\p14-65\\eng_tatoeba_6gram_mkn_noWillett.tmp.npz",
+   "<bci-data>\\derived\\p14-65\\lm0_eng_tatoeba_6gram_mkn.npz",
+   "<bci-data>\\derived\\p14-65\\lm0_eng_tatoeba_6gram_mkn.tmp.npz",
+   "<bci-data>\\derived\\p15-08\\willett\\meta.json",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.05.08\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.11.25\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.09\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.11\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.18\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.20\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.06\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.08\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.13\\sentences.mat",
+   "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.15\\sentences.mat"
+  ],
+  "emg2qwerty_related": [],
+  "outside_allowed": [],
+  "pass": true
+ },
+ "pass": true
+}

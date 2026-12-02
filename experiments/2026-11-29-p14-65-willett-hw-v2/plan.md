@@ -77,6 +77,10 @@ Greedy test CER v2 vs v1; greedy val CER v2; LM readout test CER (ungated, gated
 
 CPU only (`HIP_VISIBLE_DEVICES` and `CUDA_VISIBLE_DEVICES` = -1, a GPU job runs), at most 2 processes, 2 threads each, below-normal priority, detached, logged, resumable (each stage writes a checkpoint and skips finished work; a `STOP` file stops it). Derived outputs (weights, LM, log-probs, per-item records, guard files) stay local in `C:\Users\zhang\bci-data\derived\p14-65\` and the local model cache `C:\Users\zhang\bci-data\pretrained\willett-hw-v2\` (new folder). No file of `derived/p15-49` is opened. Estimated CPU time: about 4-5 h in total, no single stage above about 1.5 h; peak memory below 3 GB. If a stage would need more than about 3 h or 8 GB, it stops and the estimate is reported.
 
+## Amendments
+
+**A1 (2026-11-29, LMc input list; written down 2026-12-02).** The first `lm` run failed LMc on two files only: the Python standard-library archive `python312.zip` and `numpy-*.dist-info/direct_url.json` (both opened by the Python runtime at import, not by the build). Change: files under `sys.prefix` and `sys.base_prefix` (the Python runtime and its installed packages) are left out of the LMc input list; the repo `src/` and `experiments/` rules are unchanged. The second run passed LM0, LMa, LMb and LMc with the same LM file (SHA-256 `849fbee0...`, equal in both runs). No decoder, guard or test number was known at the time of the change. The report also writes data paths relative to `<bci-data>` (the data folder is a junction to another drive).
+
 ## Licence
 
 Willett data CC0 1.0 (the R+ runs are random-init, clean track). LM text: Tatoeba contributors, CC BY 2.0 FR (attribution required). Our code Apache-2.0. No weights, LM file, log-probs or text go into git; the manifest holds SHA-256 values and sizes only. Nothing is uploaded, tagged or released.

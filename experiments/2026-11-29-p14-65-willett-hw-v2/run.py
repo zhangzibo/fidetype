@@ -575,7 +575,9 @@ def stage_lm() -> None:
             rp = Path(p).resolve()
         except OSError:
             continue
-        if any(lp in rp.parents for lp in libs) and rp.suffix in (".py", ".pyc", ".pyd", ".dll", ".so", ".pth", ""):
+        if any(lp in rp.parents for lp in libs[:2]):  # the Python runtime and its packages (amendment A1)
+            continue
+        if any(lp in rp.parents for lp in libs[2:]) and rp.suffix in (".py", ".pyc", ".pyd", ".dll", ".so", ".pth", ""):
             continue
         if rp.suffix in (".py", ".pyc", ".pyd", ".dll"):
             continue
@@ -585,8 +587,11 @@ def stage_lm() -> None:
     allowed = [str((DATA / "corpora/tatoeba").resolve()), str(RAW_ROOT.resolve()), str(P1508.resolve()),
                str(OWN.resolve()), str(BASE_LM.resolve())]
     other = [p for p in data_files if not any(p.startswith(a_) for a_ in allowed)]
-    rep["LMc"] = {"data_files_opened": [p.replace(str(DATA), "<bci-data>") for p in data_files],
-                  "emg2qwerty_related": bad, "outside_allowed": [p.replace(str(DATA), "<bci-data>") for p in other],
+    def rel(p: str) -> str:  # DATA may be a junction (C: -> D:): mask both spellings
+        return p.replace(str(DATA.resolve()), "<bci-data>").replace(str(DATA), "<bci-data>")
+
+    rep["LMc"] = {"data_files_opened": [rel(p) for p in data_files],
+                  "emg2qwerty_related": [rel(p) for p in bad], "outside_allowed": [rel(p) for p in other],
                   "pass": bool(not bad and not other)}
     rep["pass"] = bool(rep["LM0"]["pass"] and rep["LMa_exact_in_lm_text"] == 0 and rep["LMb_containment_in_lm_text"] == 0
                        and rep["LMc"]["pass"])
