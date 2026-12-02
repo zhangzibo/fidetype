@@ -1,0 +1,15 @@
+[2026-12-02 15:21:36] export: eng_tatoeba_word3_kn.npz 107502482 bytes sha256 f15711750047459cc062ded6dda9ce6bc63bb42cb11660f819df5bb533f0d5a2; 20002 sentences, 0 score mismatches
+[2026-12-02 15:21:36] patch: trust block written to t12-v2.manifest-patched.json
+[2026-12-02 15:22:23] decide-a: {'n': 400, 'actions_equal': 400, 'raw_actions_equal': 400, 'texts_equal': 400, 'commits': 25, 'wrong_commits': 15, 'p14_03_commits': 25, 'max_abs_p_top1_diff': 0.0, 'pass': True}
+[2026-12-02 15:22:46] decide-b: t12.2022.07.14 done (40 trials, 14 s)
+[2026-12-02 15:22:59] decide-b: t12.2022.07.21 done (80 trials, 27 s)
+[2026-12-02 15:23:11] decide-b: t12.2022.07.27 done (120 trials, 39 s)
+[2026-12-02 15:23:23] decide-b: t12.2022.07.29 done (160 trials, 51 s)
+[2026-12-02 15:23:35] decide-b: t12.2022.08.02 done (200 trials, 63 s)
+[2026-12-02 15:23:47] decide-b: t12.2022.08.11 done (240 trials, 74 s)
+[2026-12-02 15:23:58] decide-b: t12.2022.08.13 done (280 trials, 86 s)
+[2026-12-02 15:24:11] decide-b: t12.2022.08.18 done (320 trials, 99 s)
+[2026-12-02 15:24:24] decide-b: t12.2022.08.23 done (360 trials, 112 s)
+[2026-12-02 15:24:36] decide-b: t12.2022.08.25 done (400 trials, 124 s)
+[2026-12-02 15:24:36] decide-b: {'n': 400, 'actions_equal': 400, 'raw_actions_equal': 400, 'texts_equal': 400, 'commits': 25, 'wrong_commits': 15, 'p14_03_commits': 25, 'max_abs_p_top1_diff': 1.722207419174726e-07, 'pass': True}
+[2026-12-02 15:24:40] patch: trust block written to t12-v2.manifest-patched.json and the packaged manifest

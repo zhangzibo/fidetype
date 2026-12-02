@@ -177,11 +177,11 @@ Licence check per model (do this before any upload). The full audit (training da
 | Model | Files (local folder `C:\Users\zhang\bci-data\pretrained\<model>\`) | Training data licence | Weights licence (proposal) | Host now? | Check |
 |---|---|---|---|---|---|
 | `t15-m4-13` | `t15-m4-13.weights.npz` (182 MB) + 3 text files of the guard (8 MB, in `pretrained\text\`) | CC0 1.0 (Card et al. 2024) | CC0-1.0 | yes (clean) | The text files are not weights: `cmudict.dict` (BSD-2-Clause style: put its licence file next to it), `eng_tatoeba_6gram_mkn.npz` and `eng_tatoeba_word_counts.json` (CC BY 2.0 FR: keep the Tatoeba attribution). |
-| `t12-v2` | `t12-v2.weights.npz` (340 MB) + the 3 text files of `t15-m4-13` + `eng_tatoeba_word3_kn.npz` (word trigram LM of the guard; made by `tools/pretrained/export_word3.py`, not exported yet) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | The word trigram file is CC BY 2.0 FR (Tatoeba attribution). |
+| `t12-v2` | `t12-v2.weights.npz` (340 MB) + the 3 text files of `t15-m4-13` + `eng_tatoeba_word3_kn.npz` (word trigram LM of the guard; made by `tools/pretrained/export_word3.py`; exported and checked 2026-12-02) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | The word trigram file is CC BY 2.0 FR (Tatoeba attribution). |
 | `kt-semg-lda` | `kt-semg-lda.model.json`, `.weights.json`, `.guard.json` (0.1 MB) | CC BY 4.0 (Nokia) | CC-BY-4.0 | yes (attribution in the release notes and the card) | The card already holds the attribution line. |
 | `emg2qwerty-p11-01` | `emg2qwerty-p11-01.weights.npz` (35 MB) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 (required) | **no** (D12) | Never in the same release as the clean weights. |
 | `willett-hw` | `willett-hw.weights.npz` (34 MB) | CC0 1.0 (Willett et al. 2021) | CC0-1.0 (provisional until D11) | yes (clean), if D11 = CC0 | Trained on Willett CC0 data only (P15-08 run R-all-s0, random init). A weak decoder (greedy CER 0.305): the card says so. |
-| `toronto-semg-cnn` | `toronto-semg-cnn.weights.npz` (not exported yet; `export_weights.py toronto-semg-cnn`) | CC BY 4.0 (Achituve et al. 2025) | CC-BY-4.0 (proposal, not in D11) | not decided | Needs a release and licence decision. Keep the dataset citation. |
+| `toronto-semg-cnn` | `toronto-semg-cnn.weights.npz` (0.6 MB; `export_weights.py toronto-semg-cnn`; exported and checked 2026-12-02) | CC BY 4.0 (Achituve et al. 2025) | CC-BY-4.0 (proposal, not in D11) | not decided | Needs a release and licence decision. Keep the dataset citation. |
 
 | Step | Do this | Check |
 |---|---|---|

@@ -14,7 +14,11 @@
   "features": "tx1 (threshold crossings) + spikePow of 256 electrodes, z-scored per trial with the 20 previous trials of the session (clip |z| <= 10)",
   "file_format": "b2t24-mat",
   "file_note": "competitionData/test/t12.YYYY.MM.DD.mat (the train file of the same session must be in ../train/ for the rolling normalisation)",
-  "normalisation": {"method": "rolling", "window_trials": 20, "clip_abs_z": 10.0},
+  "normalisation": {
+   "method": "rolling",
+   "window_trials": 20,
+   "clip_abs_z": 10.0
+  },
   "session": "required: the session name selects the per-session day layer"
  },
  "output": {
@@ -32,17 +36,82 @@
   "lookahead": null,
   "input_round": "float16",
   "code": "experiments/2026-11-13-confirmatory-t12-v2/train_decoder.py (training); fidetype.pretrained._gru (this runtime, NumPy)",
-  "sessions": ["t12.2022.04.28", "t12.2022.05.05", "t12.2022.05.17", "t12.2022.05.19", "t12.2022.05.24", "t12.2022.05.26", "t12.2022.06.02", "t12.2022.06.07", "t12.2022.06.14", "t12.2022.06.16", "t12.2022.06.21", "t12.2022.06.23", "t12.2022.06.28", "t12.2022.07.05", "t12.2022.07.14", "t12.2022.07.21", "t12.2022.07.27", "t12.2022.07.29", "t12.2022.08.02", "t12.2022.08.11", "t12.2022.08.13", "t12.2022.08.18", "t12.2022.08.23", "t12.2022.08.25"]
+  "sessions": [
+   "t12.2022.04.28",
+   "t12.2022.05.05",
+   "t12.2022.05.17",
+   "t12.2022.05.19",
+   "t12.2022.05.24",
+   "t12.2022.05.26",
+   "t12.2022.06.02",
+   "t12.2022.06.07",
+   "t12.2022.06.14",
+   "t12.2022.06.16",
+   "t12.2022.06.21",
+   "t12.2022.06.23",
+   "t12.2022.06.28",
+   "t12.2022.07.05",
+   "t12.2022.07.14",
+   "t12.2022.07.21",
+   "t12.2022.07.27",
+   "t12.2022.07.29",
+   "t12.2022.08.02",
+   "t12.2022.08.11",
+   "t12.2022.08.13",
+   "t12.2022.08.18",
+   "t12.2022.08.23",
+   "t12.2022.08.25"
+  ]
  },
  "files": [
-  {"role": "weights", "name": "t12-v2.weights.npz", "sha256": "cba3925c434b34028f91753a698aecce742e163e362bc81a25318fe7826ed3b5", "size": 340085390, "url": null}
+  {
+   "role": "weights",
+   "name": "t12-v2.weights.npz",
+   "sha256": "cba3925c434b34028f91753a698aecce742e163e362bc81a25318fe7826ed3b5",
+   "size": 340085390,
+   "url": null
+  },
+  {
+   "role": "text",
+   "name": "cmudict.dict",
+   "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22",
+   "size": 3618488,
+   "url": null
+  },
+  {
+   "role": "text",
+   "name": "eng_tatoeba_6gram_mkn.npz",
+   "sha256": "616a201e4c846490f99849aad0eaa98877d19ac05380f2c180f4d25fbcc3c538",
+   "size": 3350061,
+   "url": null
+  },
+  {
+   "role": "text",
+   "name": "eng_tatoeba_word_counts.json",
+   "sha256": "a6143894c6b64d13852656774c63f492547ec17e684ac4be8fd5cd2dfa8c393f",
+   "size": 1247300,
+   "url": null
+  },
+  {
+   "role": "text",
+   "name": "eng_tatoeba_word3_kn.npz",
+   "sha256": "f15711750047459cc062ded6dda9ce6bc63bb42cb11660f819df5bb533f0d5a2",
+   "size": 107502482,
+   "url": null
+  }
  ],
  "licence": {
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
   "weights_status": "CC0 1.0 (user decision D11, 2026-11-22). Not released yet: the upload as a GitHub release asset (D10) waits for a final user yes (P14-02, gap 98). Never in the wheel or the git repository",
-  "attribution": "Data: Willett et al., Nature 2023, Brain-to-Text '24 competitionData, Dryad doi:10.5061/dryad.x69p8czpq (CC0 1.0)"
+  "attribution": "Data: Willett et al., Nature 2023, Brain-to-Text '24 competitionData, Dryad doi:10.5061/dryad.x69p8czpq (CC0 1.0)",
+  "text_files": {
+   "cmudict.dict": "BSD-2-Clause style (CMU Pronouncing Dictionary)",
+   "eng_tatoeba_6gram_mkn.npz": "CC-BY-2.0-FR (built from Tatoeba English sentences; attribution: Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contributors, CC BY 2.0 FR)",
+   "eng_tatoeba_word_counts.json": "CC-BY-2.0-FR (word counts of Tatoeba English sentences; same attribution)",
+   "eng_tatoeba_word3_kn.npz": "CC-BY-2.0-FR (word trigram Kneser-Ney LM of Tatoeba English sentences; attribution: Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contributors, CC BY 2.0 FR)"
+  }
  },
  "training": {
   "data": "Brain-to-Text '24 competitionData, participant T12 (Willett et al. 2023)",
@@ -52,16 +121,71 @@
   "checkpoint_sha256": "5317b0600a5cbfc6679116d2c47f4da1007a1544a63962d8dbdf9308f1063787"
  },
  "metrics": [
-  {"name": "greedy PER", "split": "test blocks of the 10 test sessions (400 trials)", "value": 0.269, "source": "experiments/2026-11-13-confirmatory-t12-v2/results.md"},
-  {"name": "greedy PER", "split": "decoder validation (880 trials)", "value": 0.294, "source": "experiments/2026-11-13-confirmatory-t12-v2/results.md"}
+  {
+   "name": "greedy PER",
+   "split": "test blocks of the 10 test sessions (400 trials)",
+   "value": 0.269,
+   "source": "experiments/2026-11-13-confirmatory-t12-v2/results.md"
+  },
+  {
+   "name": "greedy PER",
+   "split": "decoder validation (880 trials)",
+   "value": 0.294,
+   "source": "experiments/2026-11-13-confirmatory-t12-v2/results.md"
+  }
  ],
  "limits": [
   "One participant (T12). The day layer exists only for the 24 sessions of the dataset.",
   "The rolling normalisation needs the earlier trials of the same session (the train file).",
-  "Weaker than t15-m4-13 (PER 0.27 against 0.12). Offline replay only."
+  "Weaker than t15-m4-13 (PER 0.27 against 0.12). Offline replay only.",
+  "The guard was calibrated on earlier sessions and tested on 10 later ones: wrong-commit rate 0.0375 (25 commits, 15 wrong, of 400); its 95 % upper bound 0.061 is above alpha 0.05, because the data drift between days. Recalibrate per session for a stronger bound."
  ],
- "trust": null,
- "trust_note": "The committed T12 guards (P6-02, P14-03) were calibrated with a word decoder that also uses a Tatoeba word trigram LM (experiments/2026-11-13-confirmatory-t12-v2/wordlm.py). The guard file (guards/t12-v2.guard.json) and the text decoder variant phoneme-words-v1+word3 are packaged (P14-31); the pickle-free LM file is not exported and checked yet (experiments/2026-11-29-p14-31-t12-guard). Until then, pass your own decode_fn to fidetype.trust.calibrate.",
+ "trust": {
+  "config": "guards/t12-v2.guard.json",
+  "config_source": "experiments/2026-11-16-p14-03-replay-validation/results/guard-t12-a0.05.json",
+  "config_id": "tcfg-ca5af419ca3738f1",
+  "alpha": 0.05,
+  "delta": 0.1,
+  "input": "the log_probs (T, 41) of a decode() stream: guard.decide(stream.log_probs)",
+  "decode": "phoneme-words-v1+word3",
+  "text_files": {
+   "lexicon": "cmudict.dict",
+   "char_lm": "eng_tatoeba_6gram_mkn.npz",
+   "word_counts": "eng_tatoeba_word_counts.json",
+   "word_lm": "eng_tatoeba_word3_kn.npz"
+  },
+  "decoder_settings": {
+   "phoneme_beam": {
+    "search": "vector",
+    "beam": 64,
+    "n_best": 20,
+    "prune_topk": null,
+    "prune_logp": -8.0,
+    "space_rules": true
+   },
+   "word_decoder": {
+    "unigram_weight": 1.0,
+    "per_slot": 6,
+    "per_hyp": 8,
+    "n_best": 10,
+    "drop_penalty": 15.0,
+    "oov_logp": -20.0,
+    "lm_weight": 1.0,
+    "edit_penalty": 12.0,
+    "word_bonus": 3.0
+   },
+   "fallback_min_count": 5,
+   "word_lm": {
+    "beta": 2.0
+   }
+  },
+  "calibration": "P14-03: trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 [0.0211, 0.0611]: the upper bound is above alpha; by-session drift)",
+  "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to P14-03 on the 400 test trials)"
+ },
  "results": "docs/pretrained-results.md#t12-v2",
- "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
+ "hosting": {
+  "host": null,
+  "release": null,
+  "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"
+ }
 }

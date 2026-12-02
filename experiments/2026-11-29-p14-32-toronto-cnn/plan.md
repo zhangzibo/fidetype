@@ -7,7 +7,9 @@ updated: 2026-11-29
 
 # P14-32: `load("toronto-semg-cnn").decode_file(<Toronto session>)`
 
-**Status (2026-11-29): code done, real-data check not run.** The agent that wrote the code was not allowed to open `C:\Users\zhang\bci-data` (E2 runs until about 2026-12-01 03:00), except the pretrained cache. The check needs the training run (`runs/emg-toronto/xsession`), the window cache and the raw Toronto files.
+**Status (2026-12-02): done, all checks pass, `--apply` written (status `available`).** export: `toronto-semg-cnn.weights.npz` 634,098 bytes, SHA-256 `3d50dfb7...98bb0` (checkpoint SHA-256 `4ee4bd24...97f4`). torch: max abs log-prob diff 2.3e-5, argmax equal 14,929 / 14,929, NumPy accuracy 0.16773. rerun: n = 14,929, key accuracy 0.16773 (diff 0.0 to the card), 983 / 983 streams `provenance`, 38 s. Aggregates: [results/results.json](results/results.json). The weights are not hosted; their release and licence wait for the owner.
+
+(2026-11-29: code done; the real-data check waited until E2 ended.)
 
 ## What is built (committed)
 - Runtime `key-cnn` (`src/fidetype/pretrained/_cnn.py`, class `KeyCnnDecoder`): the `ConvNet` of `experiments/2026-11-11-emg-toronto/train.py` in eval mode, NumPy only. Equal to the PyTorch module (max abs diff < 1e-4, test with torch on CPU) and to a plain loop reference.

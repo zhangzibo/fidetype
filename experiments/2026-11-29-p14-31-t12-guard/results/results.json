@@ -1,0 +1,50 @@
+{
+ "export": {
+  "source": "C:\\Users\\zhang\\bci-data\\lm\\eng_tatoeba_word3_kn.pkl",
+  "source_sha256": "ebfba4cf2da1e356cab51e4d80e50d33ba8dc17f061bfdfac72beed3dcabb7cf",
+  "out": "C:\\Users\\zhang\\bci-data\\pretrained\\text\\eng_tatoeba_word3_kn.npz",
+  "role": "text",
+  "name": "eng_tatoeba_word3_kn.npz",
+  "sha256": "f15711750047459cc062ded6dda9ce6bc63bb42cb11660f819df5bb533f0d5a2",
+  "size": 107502482,
+  "n_trigrams": 4633050,
+  "n_words": 82444,
+  "D": 0.75,
+  "unk_logp": -18.0,
+  "n_checked": 20002,
+  "n_score_mismatch": 0,
+  "mismatch_examples": []
+ },
+ "patch": {
+  "applied": true,
+  "word3_sha256": "f15711750047459cc062ded6dda9ce6bc63bb42cb11660f819df5bb533f0d5a2"
+ },
+ "decide-a": {
+  "n": 400,
+  "actions_equal": 400,
+  "raw_actions_equal": 400,
+  "texts_equal": 400,
+  "commits": 25,
+  "wrong_commits": 15,
+  "p14_03_commits": 25,
+  "max_abs_p_top1_diff": 0.0,
+  "pass": true,
+  "config_id": "tcfg-ca5af419ca3738f1",
+  "input": "stored PyTorch log-probs (logprobs.npz)",
+  "seconds": 41.2
+ },
+ "decide-b": {
+  "n": 400,
+  "actions_equal": 400,
+  "raw_actions_equal": 400,
+  "texts_equal": 400,
+  "commits": 25,
+  "wrong_commits": 15,
+  "p14_03_commits": 25,
+  "max_abs_p_top1_diff": 1.722207419174726e-07,
+  "pass": true,
+  "config_id": "tcfg-ca5af419ca3738f1",
+  "input": "load('t12-v2').decode_file(test .mat), NumPy runtime",
+  "seconds": 123.5
+ }
+}

@@ -11,7 +11,7 @@ This is an engineering audit, not legal advice. It records what we checked and h
 | Model | Training data (licence) | Code (licence) | Language resources of the guard or readout (licence) | Planned weights licence | Result |
 |---|---|---|---|---|---|
 | `t15-m4-13` | Brain-to-Text '25, participant T15, Card et al. 2024 (CC0 1.0) | Our own (Apache-2.0) | CMU Pronouncing Dictionary (BSD-2-Clause style); Tatoeba character 6-gram and word counts (CC BY 2.0 FR) | CC0-1.0 | **Confirmed.** Two release actions (see [actions](#actions-before-an-upload)) |
-| `t12-v2` | Brain-to-Text '24, participant T12, Willett et al. 2023 (CC0 1.0) | Our own (Apache-2.0) | Same as `t15-m4-13`, plus a Tatoeba word trigram LM (CC BY 2.0 FR) | CC0-1.0 | **Confirmed.** The word trigram file is not exported yet: a packaging gap, not a licence block |
+| `t12-v2` | Brain-to-Text '24, participant T12, Willett et al. 2023 (CC0 1.0) | Our own (Apache-2.0) | Same as `t15-m4-13`, plus a Tatoeba word trigram LM (CC BY 2.0 FR) | CC0-1.0 | **Confirmed.** The word trigram file is exported (pickle-free) and checked |
 | `willett-hw` | Willett handwriting 2021, participant T5 (CC0 1.0) | Our own (Apache-2.0) | Tatoeba character 6-gram with a text blocklist (CC BY 2.0 FR) | CC0-1.0 | **Weights confirmed. The language-model file is on hold** ([details](#willett-hw-the-language-model-file-is-on-hold)) |
 | `kt-semg-lda` | KT-sEMG v1.1, Nokia (CC BY 4.0) | Our own (Apache-2.0) | none | CC-BY-4.0 | **Confirmed.** Keep the Nokia attribution |
 | `toronto-semg-cnn` | Toronto sEMG typing, Achituve et al. 2025 (CC BY 4.0) | Our own (Apache-2.0) | none | CC-BY-4.0 (proposal) | **Not in the release decision yet.** No licence block; the owner must add it to the release list |
@@ -43,8 +43,8 @@ This is an engineering audit, not legal advice. It records what we checked and h
 ### `t12-v2`
 - Data: CC0 1.0 (Brain-to-Text '24 competition data).
 - Code: our own GRU-CTC decoder and our own word trigram LM (interpolated Kneser-Ney); no shared lines.
-- The guard needs the three text files of `t15-m4-13` plus a word trigram LM built from the same Tatoeba English sentences (CC BY 2.0 FR). Today this LM exists only as a local Python pickle. A pickle is not safe to load from a download, so the release needs a pickle-free file; the export tool (`tools/pretrained/export_word3.py`) makes it.
-- Result: **CC0-1.0 confirmed** for the weights file. The trigram file is CC BY 2.0 FR. Until the trigram file is exported and checked, the model ships without a packaged guard.
+- The guard needs the three text files of `t15-m4-13` plus a word trigram LM built from the same Tatoeba English sentences (CC BY 2.0 FR). The training run kept this LM as a local Python pickle. A pickle is not safe to load from a download, so the release uses a pickle-free file, `eng_tatoeba_word3_kn.npz`, made by the export tool (`tools/pretrained/export_word3.py`). It was exported and checked on 2026-12-02 (scores equal to the pickle; guard decisions equal to the calibration run on 400 / 400 test trials).
+- Result: **CC0-1.0 confirmed** for the weights file. The trigram file is CC BY 2.0 FR. The packaged guard is ready.
 
 ### `willett-hw`
 - Data: CC0 1.0 (Willett handwriting 2021). The run is our clean track: random initialisation, trained on these data only. The run's licence record says `research_only: false`. The research-only wristband trunks of the same study are not in this model.
@@ -82,7 +82,7 @@ The opt-in LM readout and **both packaged guards** of `willett-hw` need `eng_tat
    - The full CMU Pronouncing Dictionary copyright notice (from its `LICENSE` file; the local copy sits next to `cmudict.dict` in the lexicon folder, not in the pretrained cache).
    - "KT-sEMG dataset, copyright 2021 Nokia, CC BY 4.0 (doi:10.7910/DVN/AV6XIR)."
    - The Toronto sEMG citation above, if that model is released.
-2. Export the `t12-v2` word trigram file and check it before its guard ships.
+2. Export the `t12-v2` word trigram file and check it before its guard ships. Done 2026-12-02.
 3. Decide the `willett-hw` LM file (options A, B or C above).
 4. Decide whether `toronto-semg-cnn` joins the release, and its licence.
 5. Keep `emg2qwerty-p11-01` out of every release.

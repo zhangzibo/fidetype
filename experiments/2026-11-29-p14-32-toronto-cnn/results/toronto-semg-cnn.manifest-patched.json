@@ -1,0 +1,101 @@
+{
+ "schema": "fidetype.pretrained-manifest/0.1",
+ "name": "toronto-semg-cnn",
+ "version": "1",
+ "title": "Forearm sEMG typing (Toronto sEMG): key-press CNN, cross-session (M6-07)",
+ "status": "available",
+ "task": "key-press classification (27 classes: a-z, space), one window per key press",
+ "modality": "emg",
+ "runtime": "key-cnn",
+ "files": [
+  {
+   "role": "weights",
+   "name": "toronto-semg-cnn.weights.npz",
+   "sha256": "3d50dfb78bb7f4f8aa22855d00357ab0f6cef67451e1554f8ee3fe9eaed98bb0",
+   "size": 634098,
+   "url": null
+  }
+ ],
+ "licence": {
+  "data.licence": "CC-BY-4.0",
+  "data.research_only": false,
+  "weights": "CC-BY-4.0",
+  "weights_status": "not released; CC BY 4.0 proposed (keeps the dataset attribution); not in the release decision of 2026-11-22 yet (docs/weights-licence-audit.md)",
+  "attribution": "Toronto sEMG: Achituve, Beutel, Eby, Fetaya, Koivisto, Zariffa, Sci Data 12:440 (2025), doi:10.5683/SP3/KV65VI, CC BY 4.0"
+ },
+ "trust": null,
+ "results": "docs/pretrained-results.md#toronto-semg-cnn",
+ "hosting": {
+  "host": null,
+  "release": null,
+  "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"
+ },
+ "input": {
+  "kind": "forearm surface EMG, one window per key press (oracle key timing from the keylogger)",
+  "channels": 16,
+  "sample_rate_hz": 1000.0,
+  "raw_sample_rate_hz": 2000.0,
+  "features": "high-pass 20 Hz, notch 60 Hz, low-pass 450 Hz (zero phase), decimate to 1 kHz; each channel divided by its median std over the session's recordings; window -0.35 .. +0.35 s around the aligned key time (float16 grid); the model reads the centre 0.5 s",
+  "file_format": "toronto-semg-rhd",
+  "file_note": "one session folder CleanData/P<n>/T<m> (Data/*.rhd, Keylogs.txt, LAG_TIMINGS.csv) or one .rhd file in it"
+ },
+ "output": {
+  "vocab_type": "key",
+  "vocab_id": "key.w3c-code.az-space",
+  "frame": "one frame per key press",
+  "latency_s": null
+ },
+ "architecture": {
+  "channels": [
+   16,
+   64,
+   96,
+   128,
+   128
+  ],
+  "kernels": [
+   7,
+   5,
+   5,
+   3
+  ],
+  "stride": 2,
+  "pool": "mean + max over time",
+  "classes": 27,
+  "crop_s": 0.5,
+  "window_s": [
+   -0.35,
+   0.35
+  ],
+  "code": "experiments/2026-11-11-emg-toronto/train.py ConvNet (training); fidetype.pretrained._cnn (this runtime, NumPy)"
+ },
+ "training": {
+  "data": "Toronto sEMG typing (Achituve et al. 2025), day 1 (T1) of all 19 participants",
+  "doi": "10.5683/SP3/KV65VI",
+  "split": "xsession: train T1 (val = 10 % of the T1 files by hash); test = all T2 key presses",
+  "run": "runs/emg-toronto/xsession (experiments/2026-11-11-emg-toronto), best validation epoch",
+  "checkpoint_sha256": "4ee4bd245a3e974d6b12fefd6f2a375eceffacacca7f67fabd19dfb8e63d97f4"
+ },
+ "metrics": [
+  {
+   "name": "key accuracy (27 classes, oracle key timing)",
+   "split": "day 2 (T2), 19 participants, 14,929 key presses",
+   "value": 0.168,
+   "source": "experiments/2026-11-11-emg-toronto/results.md"
+  },
+  {
+   "name": "letter accuracy",
+   "split": "same, letters only",
+   "value": 0.249,
+   "source": "experiments/2026-11-11-emg-toronto/results.md"
+  }
+ ],
+ "limits": [
+  "Weak decoder: about one key in six is right on a new day (space only 0.010). Use it with an LM and the trust layer, not alone.",
+  "Oracle key timing: the key times come from the keylogger, so it is not a real-time decoder.",
+  "Isolated, metronome-paced key presses (5 spaces, then 10 presses of one letter per recording), not free typing.",
+  "Not causal: the filters are zero phase over the whole recording, and the window ends 0.25 s after the press.",
+  "The 19 participants of the dataset only; a new person or electrode position needs new training."
+ ],
+ "trust_note": "No packaged guard: the Toronto experiment calibrated its guards on composed sentences (not on recordings). Calibrate your own with fidetype.trust.calibrate."
+}

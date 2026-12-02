@@ -88,7 +88,15 @@ def test_packaged_manifests_parse_and_flags():
     card = ms["willett-hw"].card()
     for must in ("0.305", "0.92", "seed 1", "No language model", "Descriptive only"):
         assert must in card, must
-    assert ms["toronto-semg-cnn"].status == "planned"
+    tor = ms["toronto-semg-cnn"]
+    assert tor.status == "available" and tor.runtime == "key-cnn" and tor.research_only is False
+    assert tor.weights_sha256 and all(f.url is None for f in tor.files) and tor.trust is None
+    # the packaged T12 guard: trust block written after the decision check (400 / 400 equal)
+    t12 = ms["t12-v2"].trust
+    assert t12 is not None and t12["config"] == "guards/t12-v2.guard.json"
+    assert t12["config_id"] == "tcfg-ca5af419ca3738f1" and t12["decode"] == "phoneme-words-v1+word3"
+    assert t12["text_files"]["word_lm"] == "eng_tatoeba_word3_kn.npz"
+    assert "eng_tatoeba_word3_kn.npz" in {f.name for f in ms["t12-v2"].files}
     assert "t15-m4-13" in ms["t15-m4-13"].card()
     # the packaged T15 guard exists and is the P14-05 config
     g = json.loads((Path(ftp.__file__).parent / "guards/t15-m4-13.guard.json").read_text(encoding="utf-8"))
@@ -205,8 +213,12 @@ def test_research_only_gate(tmp_path):
 
 
 def test_planned_model_and_unknown_name(tmp_path):
+    # no packaged model is planned any more: use a test manifest
+    doc = json.loads(gru_model(tmp_path).read_text(encoding="utf-8"))
+    doc.update(name="fake-planned", status="planned", status_note="runtime not packaged yet")
+    mp = write_manifest(tmp_path, doc)
     with pytest.raises(ftp.ModelNotAvailable, match="runtime"):
-        ftp.load("toronto-semg-cnn", cache_dir=tmp_path)
+        ftp.load(str(mp), cache_dir=tmp_path)
     with pytest.raises(KeyError, match="known"):
         ftp.load("no-such-model")
 

@@ -16,11 +16,11 @@ The model cards (`fidetype decoders info <name>`) link to these sections. How to
 | Model | Signal | Main metric (set) | Value | Rerun with the package | Trust guard |
 |---|---|---|---|---|---|
 | [`t15-m4-13`](#t15-m4-13) | implant, attempted speech | greedy phoneme error rate (701 validation trials) | 0.1210 | 0.1210 | packaged: 104 commits, 17 wrong |
-| [`t12-v2`](#t12-v2) | implant, attempted speech | greedy phoneme error rate (400 test trials) | 0.269 | 0.2695 | packaged file; its word LM is not exported yet |
+| [`t12-v2`](#t12-v2) | implant, attempted speech | greedy phoneme error rate (400 test trials) | 0.269 | 0.2695 | packaged: 25 commits, 15 wrong (400 / 400 decisions equal) |
 | [`willett-hw`](#willett-hw) | implant, handwriting | greedy character error rate (80 test sentences) | 0.3051 | 0.3051 | offer only (never commits) |
 | [`kt-semg-lda`](#kt-semg-lda) | forearm EMG, typing | key accuracy (run 28) | 0.248 | 0.242 | offer only on this data |
 | [`emg2qwerty-p11-01`](#emg2qwerty-p11-01) | wrist EMG, typing (research only) | prompt character error rate (2,445 prompts) | 0.5832 | 0.5831 | none |
-| [`toronto-semg-cnn`](#toronto-semg-cnn) | forearm EMG, key presses | key accuracy, new day (14,929 presses) | 0.168 | not yet (weights not exported) | none |
+| [`toronto-semg-cnn`](#toronto-semg-cnn) | forearm EMG, key presses | key accuracy, new day (14,929 presses) | 0.168 | 0.168 | none |
 
 Safe WPM of the guards: [Safe WPM results](#safe-wpm-results).
 
@@ -53,7 +53,7 @@ Causal GRU-CTC phoneme decoder for participant T12 of Brain-to-Text '24 (Willett
 | Guard (alpha 0.05, delta 0.1, LTT) | calibrated on 480 trials of 14 earlier sessions, tested on the 400 trials of 10 later sessions: 25 commits, 15 wrong. Wrong-commit rate 0.0375 (95 % interval [0.0211, 0.0611]). The upper bound is **above** alpha: the data drift between days, so the guarantee does not fully hold on new days |
 | Commit controls | uniform 0 / 300 and frame-shuffled 0 / 300 commits (pass) |
 | Configuration | manifest `src/fidetype/pretrained/manifests/t12-v2.json`; guard file `src/fidetype/pretrained/guards/t12-v2.guard.json` (the committed guard, unchanged); text decoder "phoneme-words-v1+word3" (the T15 text decoder plus a Tatoeba word trigram LM, weight 2.0) |
-| Status of the guard | the guard file and its text decoder are in the package. The word trigram LM must still be exported to a pickle-free file and checked. Until then `load("t12-v2").guard()` raises `NoTrustConfig` |
+| Status of the guard | in the package. The word trigram LM is a pickle-free release file, `eng_tatoeba_word3_kn.npz` (exported from the training LM; scores equal on 20,002 sentences). Check of 2026-12-02: `load("t12-v2")` decodes the 10 test `.mat` files with the NumPy runtime, and `m.decide(stream)` gives the same action, raw action and text as the calibration run on 400 / 400 trials (25 commits, 15 wrong; max top-1 probability difference 1.7e-7) |
 | Limits | one participant; only the 24 sessions of the dataset; the rolling normalisation needs the earlier trials of the same session; weaker than `t15-m4-13` |
 
 Rerun of the error rate: `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-01-pretrained/run.py t12`. Guard check (export the LM, then compare the decisions on the 400 test trials): `.venv\Scripts\python.exe -I experiments/2026-11-29-p14-31-t12-guard/run.py export patch decide-a decide-b`. Details: [training record](../experiments/2026-11-13-confirmatory-t12-v2/results.md), [guard record](../experiments/2026-11-16-p14-03-replay-validation/results.md).
@@ -112,7 +112,8 @@ Our small key-press CNN for the Toronto sEMG typing dataset (Achituve et al. 202
 |---|---|
 | Key accuracy, day 2 (14,929 presses, 27 classes) | **0.168** (letters 0.249, space 0.010; chance: majority class 0.338, uniform 0.037) |
 | Control | the same training with permuted labels: 0.022 (chance) |
-| Rerun with the package | **not yet**: the NumPy runtime and the reader are in the package, but the weights are not exported from the training run |
+| Rerun with the package | **0.168** (2026-12-02): `decode_file` on the raw day-2 files of the 19 participants gives 14,929 presses and the same accuracy as the training run (difference 0.0); every stream reaches `provenance`. On the cached training windows, the NumPy runtime equals PyTorch (argmax equal on 14,929 / 14,929, max log-probability difference 2.3e-5) |
+| Weights | exported, not hosted. Release and licence are not decided yet ([licence audit](weights-licence-audit.md#toronto-semg-cnn)) |
 | Guard | none in the package (the experiment calibrated its guards on composed sentences) |
 | Limits | oracle key timing (keylogger), not causal (zero-phase filters, window to +0.25 s), isolated metronome-paced presses, not free typing |
 
