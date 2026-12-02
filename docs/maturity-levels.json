@@ -222,7 +222,7 @@
         "beta.security": ["unmet", "see project_wide"],
         "beta.perf": ["n/a", "no budget is claimed"],
         "beta.outside-use": ["unmet", "see project_wide"],
-        "beta.ui.keyboard": ["unknown", "tests/js/typing_page_cdp.mjs drives keyboard steps, but the test can skip in CI"],
+        "beta.ui.keyboard": ["met", "tests/js/typing_page_cdp.mjs (keyboard choice, delete, correction and undo) via tests/test_typing_ui.py::test_page_javascript_in_a_headless_browser in the typing-wcag CI job, which fails on a skip (FIDETYPE_REQUIRE_BROWSER=1)"],
         "beta.ui.wcag-auto": ["met", "tests/js/typing_page_axe.mjs (axe-core 4.14.1, WCAG 2.2 A and AA tags; 11 page states) via tests/test_typing_ui.py::test_page_wcag_scan in the typing-wcag CI job, which fails on a skip"],
         "beta.ui.local-security": ["met", "tests/test_typing_ui.py::test_host_header_is_checked_on_every_bind_address and Origin tests"]
       }
@@ -267,11 +267,11 @@
     },
     {
       "id": "aac-bridge", "name": "AAC bridge", "level": "Development", "readme_row": null, "doc": "docs/aac-bridge.md",
-      "blockers": "not tested with a real AAC app or with users; not run from the built package; security basics; no outside use",
+      "blockers": "not tested with a real AAC app or with users; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "tests/test_aac_bridge.py and tests/test_live_preset.py (fidetype aac-bridge) in the pytest job"],
         "beta.platforms": ["met", "the page claims no platform; pytest on Linux (Python 3.12, 3.13, 3.14), Windows (3.12, 3.13) and macOS (3.13); the WebSocket tests need websockets, which the dev extra installs"],
-        "beta.install": ["unmet", "the packaging job does not start fidetype aac-bridge from the clean-venv wheel"],
+        "beta.install": ["met", ".github/workflows/tests.yml, packaging job, step 'AAC bridge from the clean-venv wheel': fidetype aac-bridge --help, then a short run on a decision log with a loopback GET /healthz"],
         "beta.api": ["met", "fidetype.aac_bridge.__all__; HTTP endpoints and the fidetype.aac-bridge/0.1 fields documented in docs/aac-bridge.md"],
         "beta.deprecation": ["met", "docs/versioning.md section 3 (rule D1: one minor release with a warning before a removal), sections 4 and 5 (marks per language, changelog entries)"],
         "beta.docs": ["met", "docs/aac-bridge.md (status line, one-command demo); tests/test_aac_bridge.py::test_demo_end_to_end_in_separate_processes runs examples/aac-bridge/demo.py --check"],
