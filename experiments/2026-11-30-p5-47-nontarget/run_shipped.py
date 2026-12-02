@@ -1,10 +1,10 @@
-"""P5-47 stage 2 (PREPARED, NOT RUN): the 10 shipped benchmark baselines on the non-target-behaviour track.
+"""P5-47 stage 2 (run 2026-12-02 after E2 was DONE, one process per set; see results.md): the 10 shipped benchmark baselines on the non-target-behaviour track.
 
 Plan: plan.md, stage 2. Run it only after the E2 job is DONE (it reads the local data and the P15-56 caches).
 CPU only. It reuses the P15-56 runner (read only): the same sets, systems, word decoders, LLM caches and
 grounding. Templates = the held-out inputs of each set; blank 0; 300 segments per kind; seed 0. The swapped and
 near-miss language sides are not used: every system decides each segment with its own language side.
-New caches only in C:/Users/zhang/bci-data/derived/p5-47/. Repo outputs (counts only): results/stage2/ and
+New caches only in <bci-data>/derived/p5-47/ (C:/Users/zhang/bci-data on the run machine). Repo outputs (counts only): results/stage2/ and
 benchmark/results/halluc-nontarget-v0.1/.
 
 Run (repo root), detached, after E2:

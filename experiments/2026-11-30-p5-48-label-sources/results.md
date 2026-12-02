@@ -49,18 +49,19 @@ Items: 2 644 (661 demo phrases x 4 signal levels). δ = 0.1, n = 400 per replica
 
 # P5-48 stage 2: the E2 replay (2026-12-02)
 
-Run: `replay_e2.py` unchanged (CPU, a few seconds), after the E2 job was DONE (2026-12-02 14:18, 24 / 24 runs). It read the phase C per-item records of `C:/Users/zhang/bci-data/derived/p15-49/runs/*/items/` read only. Output: [results/e2-replay.json](results/e2-replay.json) (counts only, no text). δ = 0.1. `prompted-truth` = `true_loss`, `user-feedback` = `observed_loss`.
+Run: `replay_e2.py` unchanged (CPU, a few seconds), after the E2 job was DONE (2026-12-02 14:18, 24 / 24 runs). It read the phase C per-item records of `<bci-data>/derived/p15-49/runs/*/items/` read only. Output: [results/e2-replay.json](results/e2-replay.json) (counts only, no text). δ = 0.1. `prompted-truth` = `true_loss`, `user-feedback` = `observed_loss`.
 
 **Result: no commits, bounds vacuous.** Every one of the 24 runs has 0 commits in 4 495 phase C items (as the [E2 analysis](../2026-12-02-e2-analysis/results.md) found). So both label sources give k = 0, the same bound, difference 0, and an empty 2 x 2 table (0 commits to classify).
 
 | Scope | Items | Commits | `prompted-truth` k / upper | `user-feedback` k / upper | Difference | 2 x 2 table |
 |---|---|---|---|---|---|---|
 | each of the 24 runs | 4 495 | 0 | 0 / 0.0005 | 0 / 0.0005 | +0.0000 | empty |
-| arm F, FB, OR, SH, ST (pooled, 4 runs) | 17 980 | 0 | 0 / 0.00013 | 0 / 0.00013 | +0.0000 | empty |
-| arm CR, FBX (pooled, 2 runs) | 8 990 | 0 | 0 / 0.00026 | 0 / 0.00026 | +0.0000 | empty |
+
+**Per arm: no pooled bound.** The plan asks for a bound "pooled per arm". All 24 runs replay the **same** 4 495 phase C items (checked: identical item ids in every run). Pooling the runs of an arm repeats each item 2 or 4 times, so the items are not independent and a Clopper-Pearson bound on the pooled count is not valid. (The first version of this file, commit `218d38b`, reported pooled "bounds" of 0.00013 and 0.00026; they are withdrawn.) `results/e2-replay.json` now gives per arm only summed counts: arms F, FB, OR, SH, ST: 4 runs, 17 980 item decisions; arms CR, FBX: 2 runs, 8 990 item decisions; 0 commits and 0 wrong commits under both sources in every arm. The bound is per run (n = 4 495).
 
 - The bounds are small numbers only because the guard never commits: wrong commits / all items is 0 for a system that types nothing. They say nothing about how the two label sources differ on a decoder that commits. Stage 2 is **vacuous** for its question.
-- No feedback label was missing (0 commits, so no commit without feedback).
+- No label was missing (0 commits, so no commit without a label).
+- Review fix to `replay_e2.py` (2026-12-02, after the run; no change to the per-run numbers, re-checked): a commit without `true_loss` now gives a missing prompted-truth label (counts as wrong, as the plan says), not a right one; a built-in self-check tests this mapping at every run. `truth_known` is not used for this: in E2 it says whether the simulated system holds the truth (it is False for a kept right commit), not whether the prompted truth exists. No E2 record lacks `true_loss`, so the fix does not change this result.
 - The stage-2 question waits for a run with commits: the commit-guard safety experiment ([../2026-11-29-commit-guard-safety/](../2026-11-29-commit-guard-safety/README.md), RUNBOOK step 17, user approval) targets >= 450 commits per FB-U1 run. `replay_e2.py --out <its output folder>` can replay it if its per-item records have the same fields.
 
 ## What is left

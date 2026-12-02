@@ -1288,382 +1288,60 @@
  },
  "arms": {
   "CR": {
-   "items": 8990,
+   "runs": 2,
+   "item_decisions": 8990,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 8990,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00025609457626597364,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0004
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 8990,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00025609457626597364,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0004
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "F": {
-   "items": 17980,
+   "runs": 4,
+   "item_decisions": 17980,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "FB": {
-   "items": 17980,
+   "runs": 4,
+   "item_decisions": 17980,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "FBX": {
-   "items": 8990,
+   "runs": 2,
+   "item_decisions": 8990,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 8990,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00025609457626597364,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0004
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 8990,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00025609457626597364,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0004
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "OR": {
-   "items": 17980,
+   "runs": 4,
+   "item_decisions": 17980,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "SH": {
-   "items": 17980,
+   "runs": 4,
+   "item_decisions": 17980,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   },
   "ST": {
-   "items": 17980,
+   "runs": 4,
+   "item_decisions": 17980,
    "commits": 0,
-   "report": {
-    "schema": "fidetype.trust.label-sources/0.1",
-    "delta": 0.1,
-    "a": {
-     "label_source": {
-      "name": "prompted-truth",
-      "description": "the committed text is compared with the prompt text the user was asked to type"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "b": {
-     "label_source": {
-      "name": "user-feedback",
-      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
-     },
-     "n": 17980,
-     "k": 0,
-     "missing": 0,
-     "rate": 0.0,
-     "upper": 0.00012805548723689256,
-     "delta": 0.1,
-     "cp95": [
-      0.0,
-      0.0002
-     ]
-    },
-    "difference": {
-     "rate": 0.0,
-     "upper": 0.0
-    },
-    "table": {
-     "both": 0,
-     "a_only": 0,
-     "b_only": 0,
-     "neither": 0,
-     "counted": "commits"
-    },
-    "agreement": null,
-    "exact_test_p": 1.0
-   },
-   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+   "wrong_commits_prompted_truth": 0,
+   "wrong_commits_user_feedback": 0,
+   "note": "counts summed over the runs of the arm; the runs repeat the same items, so this is not a bound (the bound is per run)"
   }
  }
 }
