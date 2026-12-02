@@ -1,9 +1,15 @@
-random-subset silent_as_accept=0 m=0.10 m_check=0.10: miss-upper cov 0.997 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.264, mean bound 0.524, vacuous 0.000
-random-subset silent_as_accept=0 m=0.30 m_check=0.30: miss-upper cov 0.970 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.496, mean bound 0.718, vacuous 0.063
-random-subset silent_as_accept=0 m=0.50 m_check=0.50: miss-upper cov 0.969 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.687, mean bound 0.921, vacuous 0.552
-random-subset silent_as_accept=1 m=0.10 m_check=0.10: miss-upper cov 0.998 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.266, mean bound 0.251, vacuous 0.000
-random-subset silent_as_accept=1 m=0.30 m_check=0.30: miss-upper cov 0.969 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.490, mean bound 0.316, vacuous 0.000
-random-subset silent_as_accept=1 m=0.50 m_check=0.50: miss-upper cov 0.973 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.689, mean bound 0.443, vacuous 0.019
-copy-effect   silent_as_accept=0 m=0.30 m_check=0.15: miss-upper cov 0.571 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.326, mean bound 0.532, vacuous 0.000
-copy-effect   silent_as_accept=1 m=0.30 m_check=0.15: miss-upper cov 0.587 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.326, mean bound 0.232, vacuous 0.000
-739.1 s
+random-subset        sil=0 m=0.10 m_check=0.10: miss cov 0.995 bound cov 1.000 mean m_up 0.266 mean bound 0.523 vacuous 0.000 informative 1.000 uncertain 0.0
+random-subset        sil=0 m=0.30 m_check=0.30: miss cov 0.990 bound cov 1.000 mean m_up 0.506 mean bound 0.727 vacuous 0.090 informative 0.910 uncertain 0.0
+random-subset        sil=0 m=0.50 m_check=0.50: miss cov 0.983 bound cov 1.000 mean m_up 0.687 mean bound 0.924 vacuous 0.573 informative 0.427 uncertain 0.0
+random-subset        sil=1 m=0.10 m_check=0.10: miss cov 1.000 bound cov 1.000 mean m_up 0.268 mean bound 0.253 vacuous 0.000 informative 1.000 uncertain 0.0
+random-subset        sil=1 m=0.30 m_check=0.30: miss cov 0.975 bound cov 1.000 mean m_up 0.491 mean bound 0.318 vacuous 0.000 informative 1.000 uncertain 0.0
+random-subset        sil=1 m=0.50 m_check=0.50: miss cov 0.950 bound cov 1.000 mean m_up 0.687 mean bound 0.442 vacuous 0.022 informative 0.978 uncertain 0.0
+copy-effect          sil=0 m=0.30 m_check=0.15: miss cov 0.615 bound cov 1.000 mean m_up 0.329 mean bound 0.535 vacuous 0.000 informative 1.000 uncertain 0.0
+copy-effect          sil=1 m=0.30 m_check=0.15: miss cov 0.598 bound cov 1.000 mean m_up 0.325 mean bound 0.233 vacuous 0.000 informative 1.000 uncertain 0.0
+tight                sil=1 m=0.30 m_check=0.30: miss cov 0.973 bound cov 0.995 mean m_up 0.407 mean bound 0.178 vacuous 0.000 informative 1.000 uncertain 0.0
+tight+copy           sil=1 m=0.30 m_check=0.15: miss cov 0.107 bound cov 0.547 mean m_up 0.238 mean bound 0.138 vacuous 0.000 informative 1.000 uncertain 0.0
+wrong-link naive     sil=0 m=0.30 m_check=0.30: miss cov 0.000 bound cov 1.000 mean m_up 0.161 mean bound 0.420 vacuous 0.000 informative 1.000 uncertain 0.0
+wrong-link naive     sil=1 m=0.30 m_check=0.30: miss cov 0.005 bound cov 1.000 mean m_up 0.161 mean bound 0.184 vacuous 0.000 informative 1.000 uncertain 0.0
+wrong-link new       sil=0 m=0.30 m_check=0.30: miss cov 1.000 bound cov 1.000 mean m_up 0.711 mean bound 0.987 vacuous 0.882 informative 0.117 uncertain 11.3
+wrong-link new       sil=1 m=0.30 m_check=0.30: miss cov 1.000 bound cov 1.000 mean m_up 0.711 mean bound 0.717 vacuous 0.120 informative 0.880 uncertain 11.4
+716.3 s

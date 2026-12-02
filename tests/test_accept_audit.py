@@ -11,12 +11,37 @@ import pytest
 from fidetype.typing_ui import accept_audit as A
 from fidetype.typing_ui import feedback as F
 from fidetype.typing_ui.__main__ import _parser
+from fidetype.typing_ui.__main__ import main as ui_main
 from fidetype.typing_ui.session import CheckItems, TypingSession
 
 
-def _commit(text: str, seq: int) -> dict:
-    return {"type": "trust_decision", "is_final": True, "action": "COMMIT", "shown": [text], "p_top1": 0.9,
-            "score_semantics": "calibrated_prob", "session": "s", "seq": seq, "utterance": seq, "complete": True}
+class Clock:
+    """A fake session clock; the source clock of the decisions is the same clock."""
+
+    def __init__(self, t: float = 1000.0) -> None:
+        self.t = t
+
+    def __call__(self) -> float:
+        return self.t
+
+
+def _commit(text: str, seq: int, t0: float | None = None, t1: float | None = None, **kw) -> dict:
+    ev = {"type": "trust_decision", "is_final": True, "action": "COMMIT", "shown": [text], "p_top1": 0.9,
+          "score_semantics": "calibrated_prob", "session": "s", "seq": seq, "utterance": seq, "complete": True}
+    if t0 is not None:
+        ev["input"] = {"kind": "hypothesis", "t_start": t0, "t_end": t1}
+    ev.update(kw)
+    return ev
+
+
+def _decide(s: TypingSession, clock: Clock, text: str, seq: int, *, gap: float = 1.0, dur: float = 2.0,
+            latency: float = 0.1, start: float | None = None, **kw):
+    """One utterance: the segment starts ``gap`` s after now (or at ``start``), lasts ``dur`` s, and the decision
+    arrives ``latency`` s after its end."""
+    t0 = clock.t + gap if start is None else start
+    t1 = t0 + dur
+    clock.t = max(clock.t, t1 + latency)
+    return s.add_decision(_commit(text, seq, t0, t1, **kw))
 
 
 def test_check_items_are_off_by_default():
@@ -27,20 +52,112 @@ def test_check_items_are_off_by_default():
             s.add_decision(_commit("hello there", i))
         assert s.check is None and s.checks_done == 0
         assert all(e.check is None for e in s.entries)
-        assert s.state()["check"] == {"on": False, "rate": 0.0, "prompt": None, "id": None, "done": 0, "skipped": 0}
+        assert s.state()["check"] == {"on": False, "rate": 0.0, "prompt": None, "id": None, "done": 0, "skipped": 0,
+                                      "dropped": 0}
     with pytest.raises(ValueError):
         CheckItems(rate=1.5)
+    with pytest.raises(ValueError):
+        CheckItems(rate=0.1, min_lead_s=-1)
 
 
-def test_rate_mode_attaches_the_prompt_to_the_next_decision():
-    s = TypingSession(check_items=CheckItems(rate=1.0, sentences=["please open the window"], seed=3))
-    a = s.add_decision(_commit("hi", 0))
+def test_rate_mode_attaches_the_prompt_to_the_next_decision_after_it():
+    c = Clock()
+    s = TypingSession(check_items=CheckItems(rate=1.0, sentences=["please open the window"], seed=3), clock=c)
+    a = _decide(s, c, "hi", 0)
     assert a.check is None and s.state()["check"]["prompt"] == "please open the window"
-    b = s.add_decision(_commit("please open the window", 1))
-    assert b.check["prompt"] == "please open the window" and s.check is None  # a new roll waits for the next one
+    b = _decide(s, c, "please open the window", 1)
+    assert b.check["prompt"] == "please open the window" and b.check["link"] == "sure" and s.check is None
+    assert b.check["lead_s"] == pytest.approx(1.1)
     assert s.skip_check() is False
-    s.add_decision(_commit("x", 2))
+    _decide(s, c, "x", 2)
     assert s.skip_check() is True and s.checks_skipped == 1 and s.check is None
+
+
+def test_wrong_links_are_refused_or_marked_uncertain():
+    """A decision whose segment started before the prompt is free use; a near or untimed one is uncertain."""
+    c = Clock()
+    s = TypingSession(check_items=CheckItems(rate=0.0001, seed=1), clock=c)
+    _decide(s, c, "warm up", 0)  # learns the clock offset (latency 0.1)
+    # the user is in the middle of a sentence when the prompt appears
+    t_seg = c.t + 0.5
+    c.t = t_seg + 1.0
+    s.start_check("open the door")
+    e = _decide(s, c, "i am hungry", 1, start=t_seg)
+    assert e.check is None and s.check is not None  # free use; the check item still waits
+    e2 = _decide(s, c, "open the door", 2)
+    assert e2.check["link"] == "sure" and s.check is None
+    # a segment that starts just after the prompt (inside min_lead_s): uncertain
+    s.start_check("open the door")
+    e3 = _decide(s, c, "open the door", 3, gap=0.2)
+    assert e3.check["link"] == "uncertain"
+    # a decision without input times: uncertain
+    s.start_check("open the door")
+    e4 = s.add_decision(_commit("open the door", 4))
+    assert e4.check["link"] == "uncertain" and e4.check["lead_s"] is None
+
+
+def test_uncertain_links_count_as_missed_wrong_commits(tmp_path):
+    """A wrong link that the user 'corrects' to what they meant would look like a caught error (m too low)."""
+    p = tmp_path / "fb.jsonl"
+    w = F.FeedbackWriter(p, fsync=False)
+    c = Clock()
+    s = TypingSession(feedback=w, check_items=CheckItems(rate=0.0001, seed=1), clock=c)
+    _decide(s, c, "warm up", 0)
+    for i in range(1, 4):
+        s.start_check("open the door")
+        e = _decide(s, c, "i am hungry x", i, gap=0.1)  # free use, linked uncertain
+        s.act("correct", e.id, text="i am hungry")  # the user corrects it to what they meant
+    w.close()
+    inp = A.audit_inputs(p)
+    assert inp["counts"]["uncertain_link"] == 3 and inp["counts"]["answered"] == 0
+    assert inp["audit_truth_wrong"] == [1, 1, 1] and inp["audit_feedback_wrong"] == [None, None, None]
+    m = A.miss_rate_on_accepts(inp["audit_truth_wrong"], inp["audit_feedback_wrong"])
+    assert m["missed"] == 3 and m["estimate"] == 1.0  # not 0.0: the corrections do not count as caught errors
+    assert not A.accept_audit(p)["has_audit_data"]
+    rows = F.export_calibration(p, check_items="only", include_unknown=True)
+    assert [r["check_link"] for r in rows] == ["uncertain"] * 3
+
+
+def test_clear_and_pause_drop_the_waiting_check():
+    c = Clock()
+    s = TypingSession(check_items=CheckItems(rate=0.0001, seed=1), clock=c)
+    s.start_check("open the door")
+    s.clear()
+    assert s.check is None and s.checks_dropped == 1
+    s.start_check("open the door")
+    s.set_paused(True)
+    assert s.check is None and s.checks_dropped == 2
+    s.set_paused(False)
+    assert [a["why"] for a in s.actions if a["op"] == "drop_check"] == ["clear", "pause"]
+    assert s.state()["check"]["dropped"] == 2
+
+
+def test_check_items_need_a_source_that_can_react(tmp_path, capsys):
+    from fidetype.typing_ui import sources as S
+    from fidetype.typing_ui.server import TypingServer
+
+    log = tmp_path / "d.jsonl"
+    log.write_text(json.dumps(_commit("hi", 0)) + "\n", encoding="utf-8")
+    for argv in (["--check-rate", "0.1"], ["--check-rate", "0.1", "--decisions", str(log)],
+                 ["--check-rate", "0.1", "--live", "--source", "synthetic"],
+                 ["--check-rate", "0.1", "--live", "--source", "file", "--path", str(log)]):
+        assert ui_main(["--no-browser", "--duration", "0", *argv]) == 2
+        assert "react" in capsys.readouterr().err
+    assert not S.DemoSource().reacts_to_prompts and not S.DecisionLogSource(log).reacts_to_prompts
+    assert not S.StreamSource(log, None).reacts_to_prompts
+    assert S.LiveSource(["--source", "lsl"]).reacts_to_prompts
+    assert S.LiveSource(["--source", "brainflow"]).reacts_to_prompts
+    assert not S.LiveSource([]).reacts_to_prompts  # synthetic by default
+    c = Clock()
+    s = TypingSession(check_items=CheckItems(rate=0.5, seed=1), clock=c)
+    with pytest.raises(ValueError, match="react"):
+        TypingServer(s, S.DemoSource(), port=0)
+    srv = TypingServer(s, S.DemoSource(), port=0, check_test_override=True)  # tests only: every link uncertain
+    try:
+        s.start_check("open the door")
+        assert _decide(s, c, "open the door", 0).check["link"] == "uncertain"  # would be sure without the override
+    finally:
+        srv.httpd.server_close()
 
 
 def test_check_items_are_recorded_with_their_truth(tmp_path):
@@ -49,25 +166,27 @@ def test_check_items_are_recorded_with_their_truth(tmp_path):
     assert F.PROMPTED_TRUTH in L.LABEL_SOURCES and F.PROMPTED_TRUTH == L.PROMPTED_TRUTH.name
     path = tmp_path / "fb.jsonl"
     w = F.FeedbackWriter(path, fsync=False)
-    s = TypingSession(feedback=w)
+    c = Clock()
+    s = TypingSession(feedback=w, clock=c)
     s.start_check("please  open the window")
-    e = s.add_decision(_commit("please open the widow", 0))
+    e = _decide(s, c, "please open the widow", 0)
     s.act("accept", e.id)  # a missed error
-    d = s.add_decision(_commit("i am fine", 1))
+    d = _decide(s, c, "i am fine", 1)
     w.close()
     recs = list(F.read_records(path))
     mine = [r for r in recs if r["entry"] == e.id]
     assert len(mine) == 2
     for r in mine:
         assert r["check"]["truth"] == "please open the window" and r["check"]["source"] == "prompted-truth"
-        assert r["check"]["truth_wrong"] == 1
+        assert r["check"]["truth_wrong"] == 1 and r["check"]["link"] == "sure"
     assert mine[-1]["label"]["source"] == "user-feedback" and mine[-1]["label"]["wrong"] == 0
     assert all("check" not in r for r in recs if r["entry"] == d.id)
     rows = F.export_calibration(path, include_unknown=True)
     chk = rows[0]
     assert chk["text"] == "please open the window" and chk["label_source"] == "prompted-truth"
     assert chk["truth_wrong"] == 1 and chk["check_item"] and chk["reliability"] == "high"
-    assert rows[1]["check_item"] is None and rows[1]["truth_wrong"] is None
+    assert chk["check_link"] == "sure"
+    assert rows[1]["check_item"] is None and rows[1]["truth_wrong"] is None and rows[1]["check_link"] is None
     assert [r["check_item"] is not None for r in F.export_calibration(path, check_items="only")] == [True]
     assert all(r["check_item"] is None for r in F.export_calibration(path, check_items="exclude",
                                                                      include_unknown=True))
@@ -77,13 +196,14 @@ def _simulate(path: Path, *, n: int, m: float, rate: float, seed: int, p_wrong: 
     """The page with check items and a user who accepts a wrong commit with probability ``m``."""
     rng = random.Random(seed)
     w = F.FeedbackWriter(path, fsync=False)
+    c = Clock()
     s = TypingSession(feedback=w, check_items=CheckItems(rate=rate, sentences=["call my sister", "open the door"],
-                                                         seed=seed + 1))
+                                                         seed=seed + 1), clock=c)
     for i in range(n):
         chk = s.check
         intended = chk["prompt"] if chk else rng.choice(["i am hungry", "turn on the light"])
         wrong = rng.random() < p_wrong
-        e = s.add_decision(_commit(intended + " x" if wrong else intended, i))
+        e = _decide(s, c, intended + " x" if wrong else intended, i)
         if wrong:
             s.act("accept", e.id) if rng.random() < m else s.act("correct", e.id, text=intended)
         elif rng.random() < 0.8:
@@ -103,7 +223,169 @@ def test_audit_inputs_are_exactly_the_label_sources_inputs(tmp_path):
                                                    inp["audit_feedback_wrong"], delta=0.1)
     assert set(inp["audit_truth_wrong"]) <= {0, 1} and None not in inp["audit_feedback_wrong"]
     assert len(inp["feedback_wrong"]) + rep["counts"]["check_items"] == 300
+    assert rep["counts"]["uncertain_link"] == 0 and rep["counts"]["answered"] == rep["counts"]["used"]
     assert rep["has_audit_data"] and rep["miss"]["delta"] == 0.05 and "copy" in rep["warning"]
+
+
+def test_delta_split_is_exact(tmp_path):
+    """Deterministic: miss bound at delta/2, feedback bound at delta/2 (a delta-for-delta/2 slip fails here)."""
+    from fidetype.utils.binomial import cp_upper
+
+    p = tmp_path / "fb.jsonl"
+    w = F.FeedbackWriter(p, fsync=False)
+    c = Clock()
+    s = TypingSession(feedback=w, clock=c)
+    seq = 0
+    for i in range(10):  # 10 wrong check commits: 2 accepted (missed), 8 corrected
+        s.start_check("open the door")
+        e = _decide(s, c, "open the dor", seq)
+        seq += 1
+        s.act("accept", e.id) if i < 2 else s.act("correct", e.id, text="open the door")
+    for i in range(40):  # free use: 4 deleted, 36 accepted
+        e = _decide(s, c, "i am hungry", seq)
+        seq += 1
+        s.act("delete", e.id) if i < 4 else s.act("accept", e.id)
+    w.close()
+    d = 0.1
+    rep = A.accept_audit(p, delta=d)
+    mu, fu = cp_upper(2, 10, d / 2), cp_upper(4, 40, d / 2)
+    assert rep["miss"]["missed"] == 2 and rep["miss"]["wrong_in_audit"] == 10
+    assert rep["miss"]["upper"] == mu and rep["miss"]["upper"] != cp_upper(2, 10, d)
+    assert rep["bound"]["feedback_upper"] == fu and fu != cp_upper(4, 40, d)
+    assert rep["bound"]["upper"] == pytest.approx(min(1.0, fu / (1.0 - mu)), abs=1e-15)
+    assert rep["informative"] and rep["counts"]["answered_wrong"] == 10
+    summ = A.audit_summary(rep)
+    assert A.check_summary(summ) is None
+    assert A.check_summary({**summ, "upper": min(1.0, cp_upper(4, 40, d) / (1 - cp_upper(2, 10, d)))})
+
+
+def test_unanswered_wrong_commits(tmp_path):
+    """Without silent_as_accept unanswered items are dropped; with it, None on a wrong prefix commit is a miss."""
+    p = tmp_path / "fb.jsonl"
+    w = F.FeedbackWriter(p, fsync=False)
+    c = Clock()
+    s = TypingSession(feedback=w, clock=c)
+    s.start_check("open the door")
+    _decide(s, c, "open the dor", 0)  # wrong full commit, left alone
+    s.start_check("call my sister")
+    _decide(s, c, "call me", 1, complete=False, n_words_committed=2, n_words_top1=3)  # wrong prefix, left alone
+    s.start_check("open the door")
+    e = _decide(s, c, "open the dor", 2)
+    s.act("correct", e.id, text="open the door")  # answered, caught
+    w.close()
+    plain = A.audit_inputs(p)
+    assert plain["counts"]["unanswered"] == 2 and plain["counts"]["used"] == 1
+    assert plain["audit_truth_wrong"] == [1] and plain["audit_feedback_wrong"] == [1]
+    sil = A.audit_inputs(p, silent_as_accept=True)
+    assert sil["counts"]["unanswered"] == 0 and sil["counts"]["used"] == 3 and sil["counts"]["answered_wrong"] == 1
+    assert sil["audit_truth_wrong"] == [1, 1, 1] and sil["audit_feedback_wrong"] == [0, None, 1]
+    m = A.miss_rate_on_accepts(sil["audit_truth_wrong"], sil["audit_feedback_wrong"])
+    assert m["missed"] == 2  # the silent full commit (accept) and the prefix (None) both count as misses
+
+
+def test_text_hidden_check_commits_count_as_misses(tmp_path):
+    p = tmp_path / "fb.jsonl"
+    w = F.FeedbackWriter(p, fsync=False)
+    c = Clock()
+    s = TypingSession(feedback=w, clock=c)
+    s.start_check("open the door")
+    ev = _commit("x", 0, c.t + 1, c.t + 3)
+    del ev["shown"]
+    c.t += 3.1
+    e = s.add_decision(ev)
+    assert e.text_hidden and e.check["link"] == "sure"
+    w.close()
+    inp = A.audit_inputs(p)
+    assert inp["counts"]["text_hidden"] == 1 and inp["audit_truth_wrong"] == [1]
+    assert inp["audit_feedback_wrong"] == [None]
+
+
+def _escape_file(tmp_path: Path) -> Path:
+    plain = tmp_path / "plain.jsonl"
+    w = F.FeedbackWriter(plain, fsync=False)
+    s = TypingSession(feedback=w)
+    s.act("accept", s.add_decision(_commit("hello", 0)).id)
+    w.close()
+    return plain
+
+
+def test_export_refuses_accepts_without_an_informative_audit(tmp_path, capsys):
+    plain = _escape_file(tmp_path)
+    with pytest.raises(F.AcceptAuditError):
+        F.export_calibration(plain, min_reliability="low")
+    with pytest.raises(F.AcceptAuditError, match="no audit data"):
+        F.export_calibration(plain, min_reliability="low", accept_audit=True)
+    with pytest.raises(F.AcceptAuditError):
+        F.export_calibration(plain, min_reliability="low", accept_audit={"schema": "made-up", "has_audit_data": 1})
+    out = tmp_path / "o.jsonl"
+    assert F.main(["export", str(plain), "--min-reliability", "low", "--out", str(out)]) == 2
+    assert F.main(["export", str(plain), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 2
+    assert "refused" in capsys.readouterr().err and not out.exists()
+    # one answered wrong check item: a vacuous audit must not let accepts through
+    one = tmp_path / "one.jsonl"
+    w = F.FeedbackWriter(one, fsync=False)
+    c = Clock()
+    s = TypingSession(feedback=w, clock=c)
+    s.start_check("open the door")
+    s.act("correct", _decide(s, c, "open the dor", 0).id, text="open the door")
+    for i in range(1, 30):
+        s.act("accept", _decide(s, c, "i am hungry", i).id)
+    w.close()
+    rep = A.accept_audit(one)
+    assert rep["has_audit_data"] and not rep["informative"] and "at least 5" in rep["problem"]
+    with pytest.raises(F.AcceptAuditError, match="not informative"):
+        F.export_calibration(one, min_reliability="low", accept_audit=True)
+    with pytest.raises(F.AcceptAuditError, match="vacuous"):
+        F.export_calibration(one, min_reliability="low", accept_audit=True, min_wrong=1)
+    # audit rows (for bounds) keep accepts, but calibrate_args refuses them
+    with pytest.raises(F.AcceptAuditError):
+        F.calibrate_args(F.export_calibration(plain, audit=True))
+    # with enough check items the export works and every row carries the audit-corrected bound
+    good = tmp_path / "good.jsonl"
+    _simulate(good, n=600, m=0.1, rate=0.3, seed=9)
+    assert F.main(["export", str(good), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 0
+    rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    aud = rows[0]["export"]["accept_audit"]
+    assert aud["schema"] == A.AUDIT_SCHEMA and 0 < aud["upper"] < 1 and aud["answered_wrong"] >= 5
+    assert aud["use"].startswith("label only")
+    assert any(r["reliability"] == "low" for r in rows)
+    assert "accept audit" in capsys.readouterr().err
+    inputs, texts = F.calibrate_args(rows)
+    assert len(inputs) == len(texts) > 0
+    # a summary edited by hand is refused
+    forged = [{**r, "export": {**r["export"], "accept_audit": {**aud, "upper": aud["upper"] / 2}}} for r in rows]
+    with pytest.raises(F.AcceptAuditError, match="does not match"):
+        F.calibrate_args(forged)
+
+
+def test_escape_is_recorded_in_the_rows(tmp_path):
+    plain = _escape_file(tmp_path)
+    rows = F.export_calibration(plain, min_reliability="low", unaudited_accepts=True)
+    assert rows and all(r["export"]["unaudited_accepts"] is True and r["export"]["accept_audit"] is None
+                        for r in rows)
+    assert F.accept_rows_problem(rows) is None
+    assert len(F.calibrate_args(rows)[0]) == 1
+    stripped = [{**r, "export": {**r["export"], "unaudited_accepts": False}} for r in rows]
+    with pytest.raises(F.AcceptAuditError, match="no accept audit"):
+        F.calibrate_args(stripped)
+
+
+def test_join_applies_the_accept_gate(tmp_path, capsys):
+    from fidetype.typing_ui import feedback_join as J
+
+    plain = _escape_file(tmp_path)
+    store = tmp_path / "store.jsonl"
+    store.write_text("", encoding="utf-8")
+    bad = F.export_calibration(plain, audit=True)  # accepts kept for bounds, no accept audit
+    assert any(r["reliability"] == "low" and r["text"] for r in bad)
+    with pytest.raises(F.AcceptAuditError):
+        J.join(bad, J.nbest_store_source(store))
+    rows_file = tmp_path / "rows.jsonl"
+    rows_file.write_text("".join(json.dumps(r) + "\n" for r in bad), encoding="utf-8")
+    assert J.main([str(rows_file), "--nbest-store", str(store)]) == 2
+    assert "refused" in capsys.readouterr().err
+    ok = F.export_calibration(plain, min_reliability="low", unaudited_accepts=True)  # the recorded escape
+    assert J.join(ok, J.nbest_store_source(store)).report["rows"] == len(ok)
 
 
 def test_estimator_covers_the_known_miss_rate():
@@ -120,38 +402,6 @@ def test_estimator_covers_the_known_miss_rate():
             cover_b += rep["bound"]["upper"] >= 0.2  # the true wrong-commit rate
     assert cover / reps >= 0.93  # 0.95 minus Monte Carlo slack at 150 seeds
     assert cover_b / reps >= 0.9
-
-
-def test_export_refuses_accepts_without_an_audit(tmp_path, capsys):
-    plain = tmp_path / "plain.jsonl"
-    w = F.FeedbackWriter(plain, fsync=False)
-    s = TypingSession(feedback=w)
-    s.act("accept", s.add_decision(_commit("hello", 0)).id)
-    w.close()
-    with pytest.raises(F.AcceptAuditError):
-        F.export_calibration(plain, min_reliability="low")
-    with pytest.raises(F.AcceptAuditError, match="no audit data"):
-        F.export_calibration(plain, min_reliability="low", accept_audit=True)
-    with pytest.raises(F.AcceptAuditError):
-        F.export_calibration(plain, min_reliability="low", accept_audit={"schema": "made-up", "has_audit_data": 1})
-    out = tmp_path / "o.jsonl"
-    assert F.main(["export", str(plain), "--min-reliability", "low", "--out", str(out)]) == 2
-    assert F.main(["export", str(plain), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 2
-    assert "refused" in capsys.readouterr().err and not out.exists()
-    # audit rows (for bounds) keep accepts, but calibrate_args refuses them
-    with pytest.raises(F.AcceptAuditError):
-        F.calibrate_args(F.export_calibration(plain, audit=True))
-    # with check items the export works and every row carries the audit-corrected bound
-    good = tmp_path / "good.jsonl"
-    _simulate(good, n=200, m=0.2, rate=0.3, seed=9)
-    assert F.main(["export", str(good), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 0
-    rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
-    aud = rows[0]["export"]["accept_audit"]
-    assert aud["schema"] == A.AUDIT_SCHEMA and 0 < aud["upper"] <= 1 and aud["check_items_used"] > 0
-    assert any(r["reliability"] == "low" for r in rows)
-    assert "accept audit" in capsys.readouterr().err
-    inputs, texts = F.calibrate_args(rows)
-    assert len(inputs) == len(texts) > 0
 
 
 def test_page_shows_the_check_sentence_and_can_skip_it():

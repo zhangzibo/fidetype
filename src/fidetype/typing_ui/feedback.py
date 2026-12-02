@@ -45,8 +45,10 @@ removed, and no earlier line is changed.
     ``low``, ``none``).
 ``check``
     Only for a check item (the page asked the user to copy-type a sentence; docs/typing-ui.md, "Check items"):
-    ``id``, ``prompt``, ``truth`` (the prompt, spaces joined), ``source`` (``prompted-truth``) and
-    ``truth_wrong`` (1 = the commit differs from the prompt, 0 = right or no commit, None = text hidden).
+    ``id``, ``prompt``, ``truth`` (the prompt, spaces joined), ``source`` (``prompted-truth``),
+    ``truth_wrong`` (1 = the commit differs from the prompt, 0 = right or no commit, None = text hidden),
+    ``link`` (``sure``, or ``uncertain``: the decision may not be the answer to the prompt; session link rule)
+    and ``lead_s`` (segment start - prompt time in seconds, or None).
     Every record of the decision carries it. ``label`` stays the user's own feedback, so a check item has a
     label under both sources.
 
@@ -59,9 +61,11 @@ errors). A delete marks a commit as wrong but gives no true text.
 For an accepted commit, the true text equals the guard's own committed text
 by construction. A recalibration on accepted commits therefore makes the
 guard more permissive. So :func:`export_calibration` drops ``low`` labels by
-default (``min_reliability="medium"``). An export that keeps accepts needs an accept audit
+default (``min_reliability="medium"``). An export that keeps accepts needs an informative accept audit
 (``accept_audit``): a bound on the share of wrong commits that users accept, from check items
-(:mod:`fidetype.typing_ui.accept_audit`). The command line refuses accepts without one.
+(:mod:`fidetype.typing_ui.accept_audit`; :func:`accept_rows_problem` gives the rule). The command line refuses
+accepts without one. The audit-corrected bound goes on each row as a label only: it does not weight or limit
+the accepts.
 
 **Selection bias.** The user acts mostly on wrong decisions. Right full
 commits often get no action, and an export without ``include_unknown`` drops
@@ -107,7 +111,8 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 __all__ = [
     "RECORD_SCHEMA", "CALIBRATION_SCHEMA", "ACTIONS", "LABEL_MAP", "RELIABILITY", "NTS_OUTCOME",
     "FeedbackWriter", "label_for", "read_records", "current_records", "export_calibration",
-    "calibrate_args", "feedback_labels", "summary", "SELECTION_WARNING", "PROMPTED_TRUTH", "AcceptAuditError", "main",
+    "calibrate_args", "accept_rows_problem", "feedback_labels", "summary", "SELECTION_WARNING", "PROMPTED_TRUTH",
+    "AcceptAuditError", "main",
 ]
 
 RECORD_SCHEMA = "fidetype.typing-feedback/0.1"
@@ -295,9 +300,11 @@ class FeedbackWriter:
         if isinstance(chk, Mapping) and isinstance(chk.get("prompt"), str):
             truth = _norm(chk["prompt"])
             is_commit = entry.kind in ("full", "prefix")
+            link = chk.get("link") if chk.get("link") in ("sure", "uncertain") else "uncertain"
             self._dec[entry.id]["check"] = {
                 "id": chk.get("id"), "prompt": chk["prompt"], "truth": truth, "source": PROMPTED_TRUTH,
-                "truth_wrong": _commit_wrong(entry.kind, entry.committed, truth) if is_commit else 0}
+                "truth_wrong": _commit_wrong(entry.kind, entry.committed, truth) if is_commit else 0,
+                "link": link, "lead_s": chk.get("lead_s")}
         self._append(self._record(entry.id, "none", label_for(entry.kind, "none"), choice=None,
                                   final_text=entry.text))
 
@@ -406,9 +413,11 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
                        min_reliability: str = "medium", include_unknown: bool = False,
                        silent_as_accept: bool = False, audit: bool = False,
                        accept_audit: Mapping[str, Any] | bool | None = None, unaudited_accepts: bool = False,
-                       check_items: str = "include", delta: float = 0.1) -> list[dict[str, Any]]:
+                       check_items: str = "include", delta: float = 0.1,
+                       min_wrong: int | None = None) -> list[dict[str, Any]]:
     """Rows of a labelled calibration set from a feedback file or its records (module docstring).
 
+    ``min_wrong``: the gate's minimum of answered wrong check commits (None: the report's own value, default 5).
     ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). The default ``medium``
     drops accepts: their true text is the guard's own text, so a recalibration on them makes the guard more
     permissive. Give ``"low"`` to keep them. ``include_unknown``: keep decisions without a true text (``text``
@@ -420,9 +429,13 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
 
     Accepts (``min_reliability="low"`` without ``audit``) need ``accept_audit``: True computes the audit-corrected
     bound from the check items of ``source`` (:func:`fidetype.typing_ui.accept_audit.accept_audit`, at
-    ``delta``), or give the report of that function. Without check items that the user answered, it raises
-    :class:`AcceptAuditError`. ``unaudited_accepts=True`` skips the audit (tests and research only; the rows say
-    so, and :func:`calibrate_args` refuses them). ``audit`` rows keep accepts for bounds, not for calibration.
+    ``delta``), or give the report of that function. The audit must be informative
+    (:func:`fidetype.typing_ui.accept_audit.audit_summary`: answered check items, at least ``min_wrong``
+    answered wrong commits on them, and a corrected bound below 1); else it raises :class:`AcceptAuditError`.
+    ``unaudited_accepts=True`` is the explicit escape (tests and research only): it skips the audit, and each
+    row records it in ``export.unaudited_accepts``, so :func:`calibrate_args` and the feedback join let those
+    rows through and a reader of the rows can see the choice. ``audit`` rows keep accepts for bounds, not for
+    calibration: :func:`calibrate_args` refuses their accepts.
 
     ``check_items``: ``include`` (default), ``exclude`` or ``only`` the decisions of check items. A check-item row
     has the prompt as its true text (``label_source`` ``prompted-truth``, reliability ``high``), its
@@ -446,10 +459,14 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
         if accept_audit is None or accept_audit is False:
             raise AcceptAuditError("an export with accepts needs an accept audit (accept_audit=True and check items "
                                    "in the feedback file): users miss errors when they accept")
-        from fidetype.typing_ui.accept_audit import accept_audit as _audit, audit_summary as _summ
+        from fidetype.typing_ui.accept_audit import DEFAULT_MIN_WRONG, accept_audit as _audit, audit_summary as _summ
 
-        rep_ = _audit(recs, delta=delta, silent_as_accept=silent_as_accept) if accept_audit is True else accept_audit
-        audit_summary = _summ(rep_)
+        if accept_audit is True:
+            rep_ = _audit(recs, delta=delta, silent_as_accept=silent_as_accept,
+                          min_wrong=DEFAULT_MIN_WRONG if min_wrong is None else min_wrong)
+        else:
+            rep_ = accept_audit
+        audit_summary = _summ(rep_, min_wrong=min_wrong)
     opts = {"min_reliability": min_reliability, "include_unknown": bool(include_unknown),
             "silent_as_accept": bool(silent_as_accept), "audit": bool(audit), "check_items": check_items,
             "accept_audit": audit_summary, "unaudited_accepts": bool(keeps_accepts and unaudited_accepts)}
@@ -484,6 +501,8 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
             "label_source": src, "answer": lab.get("answer"), "channel": lab.get("channel"),
             "reliability": rel_row, "action": r.get("action"),
             "check_item": chk.get("id") if chk else None, "prompt": chk.get("prompt") if chk else None,
+            "check_link": (chk.get("link") if chk.get("link") in ("sure", "uncertain") else "uncertain")
+            if chk else None,
             "ref": {k: dec.get(k) for k in ("session", "seq", "utterance", "t", "config_id", "input")},
             "export": dict(opts),
         })
@@ -498,25 +517,54 @@ def calibrate_args(rows: Iterable[Mapping[str, Any]],
     found by ``row["ref"]`` (session, utterance, seq, input); :func:`fidetype.typing_ui.feedback_join.make_lookup`
     builds a strict one. Without it, the input is the n-best list that the page saw (texts only, no scores):
     enough to run the code, not enough for a useful guard (docs/typing-ui.md).
-    Rows whose ``lookup`` returns None, or without decoder output, are skipped. An accept (reliability ``low``)
-    from an ``audit`` export (made for bounds, without an accept audit) raises :class:`AcceptAuditError`: its true
-    text is the guard's own text. Rows of ``unaudited_accepts=True`` pass (the caller chose it; tests, research).
+    Rows whose ``lookup`` returns None, or without decoder output, are skipped. Accept rows (reliability ``low``)
+    pass only under the rule of :func:`accept_rows_problem`: a valid, informative accept audit on the row, or the
+    explicit escape ``unaudited_accepts`` recorded on the row. Else it raises :class:`AcceptAuditError` (for
+    example for the accepts of an ``audit`` export, made for bounds): their true text is the guard's own text.
     """
+    rows = list(rows)
+    problem = accept_rows_problem(rows)
+    if problem:
+        raise AcceptAuditError(problem)
     inputs: list[Any] = []
     texts: list[str] = []
     for r in rows:
         if r.get("text") is None:
             continue
-        ex = r.get("export") if isinstance(r.get("export"), Mapping) else {}
-        if r.get("reliability") == "low" and not (ex.get("accept_audit") or ex.get("unaudited_accepts")):
-            raise AcceptAuditError("an accept row without an accept audit: export with accept_audit=True "
-                                   "(check items), or leave accepts out")
         x = lookup(r) if lookup is not None else (list(r.get("decoder_output") or []) or None)
         if x is None:
             continue
         inputs.append(x)
         texts.append(str(r["text"]))
     return inputs, texts
+
+
+def accept_rows_problem(rows: Iterable[Mapping[str, Any]]) -> str | None:
+    """Why accept rows may not go to a calibration, or None if they may (the gate of :func:`calibrate_args` and
+    :func:`fidetype.typing_ui.feedback_join.join`).
+
+    A row with reliability ``low`` (an accept, or a silent accept) and a true text passes only if its
+    ``export`` records either (a) an accept audit summary that :func:`fidetype.typing_ui.accept_audit.check_summary`
+    accepts (schema, answered check items, at least ``min_wrong`` answered wrong check commits, corrected bound
+    below 1, consistent numbers), or (b) the explicit escape ``unaudited_accepts`` True. Rows without a true
+    text are not used, so they pass.
+    """
+    from fidetype.typing_ui.accept_audit import check_summary
+
+    for r in rows:
+        if not isinstance(r, Mapping) or r.get("text") is None or r.get("reliability") != "low":
+            continue
+        ex = r.get("export") if isinstance(r.get("export"), Mapping) else {}
+        if ex.get("unaudited_accepts") is True:
+            continue
+        aud = ex.get("accept_audit")
+        if not aud:
+            return (f"accept row {r.get('id')} has no accept audit: export with accept_audit=True (check items), "
+                    "or leave accepts out")
+        why = check_summary(aud)
+        if why:
+            return f"accept row {r.get('id')}: {why}"
+    return None
 
 
 def feedback_labels(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]]
@@ -598,6 +646,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--check-items", default="include", choices=("include", "exclude", "only"),
                    help="keep, drop, or keep only the check items (prompted sentences); default include")
     p.add_argument("--delta", type=float, default=0.1, help="--accept-audit: 1 - confidence (default 0.1)")
+    p.add_argument("--min-wrong", type=int, default=None,
+                   help="--accept-audit: answered wrong commits on check items needed (default 5)")
     p = sub.add_parser("summary", help="print counts of the export")
     p.add_argument("feedback")
     p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3])
@@ -608,15 +658,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             rows = export_calibration(a.feedback, min_reliability=a.min_reliability,
                                       include_unknown=a.include_unknown, silent_as_accept=a.silent_as_accept,
                                       audit=a.audit, accept_audit=bool(a.accept_audit), check_items=a.check_items,
-                                      delta=a.delta)
+                                      delta=a.delta, min_wrong=a.min_wrong)
         except AcceptAuditError as e:
             sys.stderr.write(f"refused: {e}\n")
+            return 2
+        except ValueError as e:
+            sys.stderr.write(f"error: {e}\n")
             return 2
         ex = rows[0]["export"].get("accept_audit") if rows else None
         if ex:
             sys.stderr.write(f"accept audit: miss rate upper {ex['miss_upper']:.3f}, audit-corrected wrong-commit "
-                             f"bound {ex['upper']:.3f} at delta {ex['delta']}"
-                             + (" (vacuous: no wrong commit among the check items)" if ex["vacuous"] else "") + "\n")
+                             f"bound {ex['upper']:.3f} at delta {ex['delta']} (a label on each row only)\n")
         text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
         if a.out:
             Path(a.out).write_text(text, encoding="utf-8")

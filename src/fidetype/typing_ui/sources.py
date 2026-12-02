@@ -94,6 +94,8 @@ class DemoSource:
 
     name = "demo"
     pausable = True
+    #: A replay or made-up input cannot react to a check prompt (no check items; docs/typing-ui.md).
+    reacts_to_prompts = False
 
     def __init__(self, utterances: int = 12, seed: int = 7, speed: float = 1.0, loop: bool = False,
                  null_every: int = 5) -> None:
@@ -151,6 +153,8 @@ class DecisionLogSource:
 
     name = "decision log"
     pausable = True
+    #: A replay or made-up input cannot react to a check prompt (no check items; docs/typing-ui.md).
+    reacts_to_prompts = False
 
     def __init__(self, path: str | Path, interval_s: float = 1.5, speed: float = 1.0, follow: bool = False,
                  poll_s: float = 0.25) -> None:
@@ -228,6 +232,8 @@ class StreamSource:
 
     name = "stream"
     pausable = True
+    #: A replay or made-up input cannot react to a check prompt (no check items; docs/typing-ui.md).
+    reacts_to_prompts = False
 
     def __init__(self, path: str | Path, guard: Any, speed: float = 1.0, max_wait_s: float = 3.0) -> None:
         self.path = Path(path)
@@ -324,10 +330,22 @@ class LiveSource:
 
     name = "live"
     pausable = False
+    #: Signal sources with a person behind them. ``synthetic`` and ``file`` (a recording) cannot react to a prompt.
+    REACTIVE = ("lsl", "brainflow")
 
     def __init__(self, argv: Sequence[str] = (), log: Callable[[str], None] | None = None) -> None:
         self.argv = list(argv)
         self.log = log or (lambda m: None)
+
+    @property
+    def reacts_to_prompts(self) -> bool:
+        """True if the ``--source`` can react to a check prompt (:data:`REACTIVE`)."""
+        from fidetype.live.__main__ import _run_parser
+
+        try:
+            return _run_parser().parse_args(self.argv).source in self.REACTIVE
+        except SystemExit:
+            return False
 
     def describe(self) -> str:
         return "Live decode: " + (" ".join(self.argv) if self.argv else "--source synthetic")

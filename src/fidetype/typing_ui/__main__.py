@@ -8,7 +8,8 @@
     fidetype ui --stream s.nts.jsonl --guard g.guard.json # an NTS input stream through a saved guard
     fidetype ui --live --source synthetic               # the fidetype live decoder (every live option after --live)
     fidetype ui --save-feedback my.feedback.jsonl       # also save decisions + your actions (with text) to a local file
-    fidetype ui --save-feedback f.jsonl --check-rate 0.05  # ... and now and then ask you to copy-type a sentence
+    fidetype ui --save-feedback f.jsonl --check-rate 0.05 --live --source lsl ...  # ... and now and then ask you
+                                                        # to copy-type a sentence (live signal sources only)
 
 Read docs/typing-ui.md first.
 """
@@ -62,10 +63,15 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--check-rate", type=float, default=0.0, metavar="P",
                     help="check items: after a decision, ask you with probability P (0 to 1) to copy-type a "
                          "sentence, so that its true text is known. Off by default (0). Use it with "
-                         "--save-feedback: the check items bound how many errors you miss when you accept")
+                         "--save-feedback and a live signal source (--live --source lsl or brainflow): the check "
+                         "items bound how many errors you miss when you accept. A demo, a replay or a recording "
+                         "cannot react to the sentence, so it is refused")
     ap.add_argument("--check-sentences", metavar="FILE",
                     help="check items: your own sentences, one per line (default: a short built-in list)")
     ap.add_argument("--check-seed", type=int, default=None, help="check items: random seed (default: new each run)")
+    ap.add_argument("--check-test-override", action="store_true",
+                    help="tests only: allow check items with a source that cannot react to a prompt (demo, replay, "
+                         "recording). Every link is then uncertain, so the accept audit cannot use the items")
     return ap
 
 
@@ -108,7 +114,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     from fidetype.typing_ui.server import TypingServer
     from fidetype.typing_ui.session import CheckItems, TypingSession
 
+    source = make_source(a, live_argv)
     checks = None
+    if a.check_rate and not getattr(source, "reacts_to_prompts", False) and not a.check_test_override:
+        _err("--check-rate needs a source that can react to the sentence: --live with --source lsl or brainflow. "
+             "A demo, a replay (--decisions, --stream) or a recording cannot (use --check-test-override for tests)")
+        return 2
     if a.check_rate:
         try:
             kw = {}
@@ -131,8 +142,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             _err(f"cannot open the feedback file: {e}")
             return 2
     session = TypingSession(feedback=writer, check_items=checks)
-    srv = TypingServer(session, make_source(a, live_argv), host=a.host, port=a.port,
-                       log=_err if a.verbose else None, allowed_hosts=a.allow_host)
+    try:
+        srv = TypingServer(session, source, host=a.host, port=a.port, log=_err if a.verbose else None,
+                           allowed_hosts=a.allow_host, check_test_override=a.check_test_override)
+    except ValueError as e:
+        _err(str(e))
+        if writer is not None:
+            writer.close()
+        return 2
     srv.start()
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
     if writer is not None:

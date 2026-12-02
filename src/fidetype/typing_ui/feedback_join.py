@@ -581,7 +581,20 @@ class JoinResult:
 
 def join(rows: Iterable[Mapping[str, Any]], *sources: _Source, kind: str = "nbest",
          decode_fn: Callable[[np.ndarray], Any] | None = None) -> JoinResult:
-    """Join export rows to the decoder output (module docstring). Refused rows are left out and reported."""
+    """Join export rows to the decoder output (module docstring). Refused rows are left out and reported.
+
+    The result goes to :func:`fidetype.trust.calibrate`, so the accept gate of
+    :func:`fidetype.typing_ui.feedback.calibrate_args` applies first: accept rows (reliability ``low``) need a
+    valid, informative accept audit on the row or the recorded escape ``unaudited_accepts``
+    (:func:`fidetype.typing_ui.feedback.accept_rows_problem`). Else it raises
+    :class:`~fidetype.typing_ui.feedback.AcceptAuditError` and joins nothing.
+    """
+    from fidetype.typing_ui.feedback import AcceptAuditError, accept_rows_problem
+
+    rows = list(rows)
+    problem = accept_rows_problem(rows)
+    if problem:
+        raise AcceptAuditError(problem)
     lk = make_lookup(*sources, kind=kind, decode_fn=decode_fn)
     inputs: list[Any] = []
     texts: list[str] = []
@@ -619,8 +632,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         srcs.append(nbest_store_source(*a.nbest_store))
     if not srcs:
         ap.error("give --stream, --decisions or --nbest-store")
+    from fidetype.typing_ui.feedback import AcceptAuditError
+
     rows = _read_jsonl(Path(a.rows), [])
-    res = join(rows, *srcs, kind="nbest")
+    try:
+        res = join(rows, *srcs, kind="nbest")
+    except AcceptAuditError as e:
+        sys.stderr.write(f"refused: {e}\n")
+        return 2
     if a.out:
         with open(a.out, "w", encoding="utf-8", newline="\n") as f:
             for r, x in zip(res.rows, res.inputs):

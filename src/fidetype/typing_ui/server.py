@@ -216,11 +216,22 @@ class TypingServer:
     ``allowed_hosts``: more host names that a request may give in its ``Host`` header (for example the
     name of this computer on your network). The loopback names and the bound address are always
     allowed; a server bound to all interfaces also allows this computer's own names and addresses.
+
+    Check items need a source that can react to a prompt (``source.reacts_to_prompts``: a live signal with a
+    person behind it). With check items on and another source (demo, decision log, stream, a recording), it
+    raises :class:`ValueError`. ``check_test_override=True`` allows it for tests: every check-item link is then
+    ``uncertain``, so the accept audit cannot use the items. ``source=None`` (decisions only through the Python
+    API) is allowed: the caller gives the input times that the link rule needs.
     """
 
     def __init__(self, session: TypingSession, source: Any = None, host: str = "127.0.0.1", port: int = 8780,
                  log: Callable[[str], None] | None = None, long_poll_s: float = LONG_POLL_S,
-                 allowed_hosts: Iterable[str] = ()) -> None:
+                 allowed_hosts: Iterable[str] = (), check_test_override: bool = False) -> None:
+        if session.check_items is not None and source is not None and not getattr(source, "reacts_to_prompts", False):
+            if not check_test_override:
+                raise ValueError(f"check items need a source that can react to a prompt (a live signal); the "
+                                 f"source {getattr(source, 'name', 'source')!r} cannot")
+            session.untrusted_checks("the source cannot react to a prompt (test override)")
         self.session = session
         self.source = source
         self.pausable = bool(getattr(source, "pausable", False))

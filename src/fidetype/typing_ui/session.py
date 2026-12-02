@@ -33,10 +33,25 @@ Without it, the session writes nothing.
 
 Check items (opt-in, off by default): give a :class:`CheckItems` with a ``rate`` above 0 as ``check_items``.
 After a final decision, the session then starts a check item with probability ``rate``: the page shows a
-prompted sentence, and the user copy-types it. The next final decision gets the check item (``Entry.check``),
-so its true text is known (label source ``prompted-truth``). The feedback file records it, and
-:mod:`fidetype.typing_ui.accept_audit` uses such items to bound how many wrong commits users accept
-(docs/typing-ui.md, "Check items").
+prompted sentence, and the user copy-types it. The first final decision whose input segment starts after the
+prompt was shown gets the check item (``Entry.check``), so its true text is known (label source
+``prompted-truth``). The feedback file records it, and :mod:`fidetype.typing_ui.accept_audit` uses such items
+to bound how many wrong commits users accept (docs/typing-ui.md, "Check items").
+
+Link rule (:meth:`TypingSession._link_check`). The decision's ``input`` gives ``t_start`` and ``t_end`` on the
+source clock. The session maps them to its own clock with ``offset = min(receive time - t_end)`` over the
+decisions so far. A decoder needs time after ``t_end``, so this offset is too large by at least the smallest
+decision latency, and the mapped start is never too early. Then:
+
+* mapped start < prompt time: the segment started before the prompt. The decision is free use, and the check
+  item waits for the next decision.
+* mapped start >= prompt time + ``CheckItems.min_lead_s``: link ``sure``.
+* else, or the decision has no input times, or the source cannot react to a prompt
+  (:meth:`TypingSession.untrusted_checks`): link ``uncertain``. The item is kept, but the audit cannot trust it
+  (the audit counts a committed one as a missed wrong commit).
+
+An abstention or an offer with a ``sure`` link also uses up the check item: it is the decoder's answer to the
+prompt. :meth:`TypingSession.clear` and a pause drop a waiting check item.
 """
 
 from __future__ import annotations
@@ -44,6 +59,7 @@ from __future__ import annotations
 import random
 import secrets
 import threading
+import math
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -77,16 +93,22 @@ class CheckItems:
     """Check-item mode of a session (module docstring). ``rate`` = 0 (the default) turns it off.
 
     ``rate``: the probability that a check item starts after a final decision (0 to 1). ``sentences``: the prompts,
-    picked at random. ``seed``: the seed of the random choices (None: a new seed each run).
+    picked at random. ``seed``: the seed of the random choices (None: a new seed each run). ``min_lead_s``: a
+    segment must start at least this many seconds after the prompt for a ``sure`` link (module docstring, link
+    rule). It covers the smallest decision latency, which the clock mapping cannot see.
     """
 
     rate: float = 0.0
     sentences: Sequence[str] = DEFAULT_CHECK_SENTENCES
     seed: int | None = None
+    min_lead_s: float = 0.5
 
     def __post_init__(self) -> None:
         if isinstance(self.rate, bool) or not isinstance(self.rate, (int, float)) or not 0.0 <= self.rate <= 1.0:
             raise ValueError("the check-item rate must be a number from 0 to 1")
+        if isinstance(self.min_lead_s, bool) or not isinstance(self.min_lead_s, (int, float)) \
+                or not math.isfinite(self.min_lead_s) or self.min_lead_s < 0:
+            raise ValueError("min_lead_s must be a number >= 0")
         clean = tuple(" ".join(t.split()) for t in self.sentences if isinstance(t, str) and t.strip())
         if self.rate > 0 and not clean:
             raise ValueError("check items need at least one sentence")
@@ -130,7 +152,8 @@ class Entry:
     #: True if the decision log left out the text (privacy, NTS TD-10).
     text_hidden: bool = False
     t: float = 0.0
-    #: The check item of this decision (``id``, ``prompt``, ``t``), or None for a decision of free use.
+    #: The check item of this decision (``id``, ``prompt``, ``t``, ``link``: ``sure`` or ``uncertain``,
+    #: ``lead_s``: mapped segment start - prompt time, or None), or None for a decision of free use.
     check: dict[str, Any] | None = None
 
     @property
@@ -187,7 +210,7 @@ class TypingSession:
     """The decisions of one session and the user's edits (module docstring)."""
 
     def __init__(self, max_entries: int = 2000, feedback: Any = None,
-                 check_items: CheckItems | None = None) -> None:
+                 check_items: CheckItems | None = None, clock: Any = time.time) -> None:
         self._lock = threading.Condition()
         self.entries: list[Entry] = []
         self.max_entries = int(max_entries)
@@ -213,6 +236,13 @@ class TypingSession:
         self._check_rng = random.Random(self.check_items.seed if self.check_items is not None else None)
         self._check_prefix = secrets.token_hex(3)
         self._check_n = 0
+        #: Check items dropped by clear() or a pause, and the reason of untrusted links (None: links are checked).
+        self.checks_dropped = 0
+        self._untrusted: str | None = None
+        #: min(receive time - input t_end) over final decisions: the source clock on the session clock.
+        self._offset: float | None = None
+        #: The session clock (seconds; tests give a fake one). Prompt times and receive times use it.
+        self.clock = clock
 
     # --- source side ------------------------------------------------------------------------
 
@@ -261,7 +291,7 @@ class TypingSession:
             return None
         action = str(event.get("action", ""))
         e = Entry(id=0, kind="abstain", action=action, reason=str(reason or event.get("reason") or ""),
-                  p_top1=_float_or_none(event.get("p_top1")), config_id=event.get("config_id"), t=time.time())
+                  p_top1=_float_or_none(event.get("p_top1")), config_id=event.get("config_id"), t=self.clock())
         if event.get("session") is not None or event.get("utterance") is not None:
             e.utterance = f"{event.get('session', '')}#{event.get('utterance', '')}"
         if action == "COMMIT":
@@ -294,9 +324,12 @@ class TypingSession:
         with self._lock:
             e.id = self._next_id
             self._next_id += 1
-            if self.check is not None:
-                e.check, self.check = dict(self.check), None
+            link, lead = self._link_check(e, event)
+            if link is not None:
+                e.check, self.check = {**self.check, "link": link, "lead_s": lead}, None
                 self.checks_done += 1
+            elif self.check is not None:
+                pass  # the segment started before the prompt: free use; the check item waits
             elif self.check_items is not None and self._check_rng.random() < self.check_items.rate:
                 self._new_check()
             self.entries.append(e)
@@ -308,6 +341,45 @@ class TypingSession:
             self._bump()
         return e
 
+    def _link_check(self, e: Entry, event: Mapping[str, Any]) -> tuple[str | None, float | None]:
+        """The link of the waiting check item to the decision ``e`` (lock held; module docstring, link rule).
+
+        Returns ``(link, lead_s)``: link ``sure``, ``uncertain``, or None (no check item waits, or the decision's
+        segment started before the prompt). Also updates the clock offset.
+        """
+        inp = event.get("input")
+        t0 = _float_or_none(inp.get("t_start")) if isinstance(inp, Mapping) else None
+        t1 = _float_or_none(inp.get("t_end")) if isinstance(inp, Mapping) else None
+        if t0 is not None and t1 is not None and math.isfinite(t0) and math.isfinite(t1) and t0 <= t1:
+            off = e.t - t1
+            self._offset = off if self._offset is None else min(self._offset, off)
+        else:
+            t0 = None
+        if self.check is None:
+            return None, None
+        if t0 is None or self._offset is None:
+            return "uncertain", None
+        lead = round(t0 + self._offset - float(self.check["t"]), 4)
+        if lead < 0:
+            return None, None
+        if self._untrusted is not None:
+            return "uncertain", lead
+        lead_min = self.check_items.min_lead_s if self.check_items is not None else CheckItems.min_lead_s
+        return ("sure" if lead >= lead_min else "uncertain"), lead
+
+    def untrusted_checks(self, why: str) -> None:
+        """Mark every later check-item link ``uncertain`` (for example: the source cannot react to a prompt)."""
+        with self._lock:
+            self._untrusted = str(why) or "untrusted"
+            self._bump()
+
+    def _drop_check(self, why: str) -> None:
+        """Drop the waiting check item (lock held): after clear() or a pause, its link is not sure."""
+        if self.check is not None:
+            self.check = None
+            self.checks_dropped += 1
+            self.actions.append({"entry": None, "op": "drop_check", "why": why, "t": round(self.clock(), 3)})
+
     def _new_check(self, prompt: str | None = None) -> dict[str, Any]:
         """Start a check item (lock held)."""
         if prompt is None:
@@ -315,11 +387,12 @@ class TypingSession:
             prompt = self._check_rng.choice(list(sentences))
         self._check_n += 1
         self.check = {"id": f"{self._check_prefix}-{self._check_n}", "prompt": " ".join(prompt.split()),
-                      "t": round(time.time(), 3)}
+                      "t": round(self.clock(), 3)}
         return dict(self.check)
 
     def start_check(self, prompt: str | None = None) -> dict[str, Any]:
-        """Show a check item now (``prompt``, or a random sentence of the mode). The next final decision gets it."""
+        """Show a check item now (``prompt``, or a random sentence of the mode). The next final decision whose segment
+        starts after now gets it (module docstring, link rule)."""
         if prompt is not None and (not isinstance(prompt, str) or not prompt.strip()):
             raise ActionError("the check sentence is empty")
         with self._lock:
@@ -334,7 +407,7 @@ class TypingSession:
                 return False
             self.check = None
             self.checks_skipped += 1
-            self.actions.append({"entry": None, "op": "skip_check", "t": round(time.time(), 3)})
+            self.actions.append({"entry": None, "op": "skip_check", "t": round(self.clock(), 3)})
             self._bump()
             return True
 
@@ -344,7 +417,7 @@ class TypingSession:
         return {"on": c is not None, "rate": c.rate if c is not None else 0.0,
                 "prompt": self.check["prompt"] if self.check is not None else None,
                 "id": self.check["id"] if self.check is not None else None,
-                "done": self.checks_done, "skipped": self.checks_skipped}
+                "done": self.checks_done, "skipped": self.checks_skipped, "dropped": self.checks_dropped}
 
     def wait_while_paused(self, stop: threading.Event | None = None, poll_s: float = 0.2) -> None:
         """Block a source thread while the user has paused the session."""
@@ -389,7 +462,7 @@ class TypingSession:
                 e.text = (e.committed or "") if e.kind in ("full", "prefix") else ""
             else:
                 raise ActionError(f"unknown action {op!r} (accept, correct, delete, restore)")
-            self.actions.append({"entry": e.id, "op": op, "kind": e.kind, "t": round(time.time(), 3),
+            self.actions.append({"entry": e.id, "op": op, "kind": e.kind, "t": round(self.clock(), 3),
                                  **({"choice": choice} if op == "accept" and e.kind == "offer" else {})})
             if self.feedback is not None:
                 self._write_feedback(self.feedback.on_action, e, op, text, choice)
@@ -416,16 +489,20 @@ class TypingSession:
                 "warnings": [str(w) for w in (getattr(fb, "warnings", None) or [])]}
 
     def set_paused(self, paused: bool) -> None:
+        """Pause or resume. A pause drops the waiting check item: the user may type during the pause."""
         with self._lock:
             self.paused = bool(paused)
+            if self.paused:
+                self._drop_check("pause")
             self._bump()
 
     def clear(self) -> None:
-        """Remove every entry (a new page of text). The action log stays."""
+        """Remove every entry (a new page of text) and drop the waiting check item. The action log stays."""
         with self._lock:
             self.entries = []
             self.candidates = []
-            self.actions.append({"entry": None, "op": "clear", "t": round(time.time(), 3)})
+            self._drop_check("clear")
+            self.actions.append({"entry": None, "op": "clear", "t": round(self.clock(), 3)})
             self._bump()
 
     # --- read side --------------------------------------------------------------------------
