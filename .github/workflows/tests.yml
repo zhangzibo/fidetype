@@ -140,8 +140,14 @@ jobs:
           cargo run --locked --release --bin fidetype-rs -- conformance --vectors ../../spec/conformance/kit
       - name: Full pytest suite (macOS only)
         if: ${{ !cancelled() && runner.os == 'macOS' }}
+        env:
+          # Typing page beta.platforms: the page JavaScript and the WCAG scan run in the runner's Chrome (Node 24 is
+          # set up above). A missing browser, Node or axe-core fails the tests instead of skipping them.
+          FIDETYPE_REQUIRE_BROWSER: "1"
+          FIDETYPE_REQUIRE_WCAG_SCAN: "1"
         run: |
           uv sync --extra dev
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tests/js/axe
           # Each process has its own basetemp and cache dir. Every file runs in exactly one shard (tests/conftest.py).
           pids=()
           for k in 1 2 3; do
