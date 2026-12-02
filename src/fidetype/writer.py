@@ -39,7 +39,7 @@ import numpy as np
 from fidetype.streams.spec import NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream
 from fidetype.streams.vocab import VOCAB
 
-__all__ = ["StreamWriter", "make_stream", "stream_meta", "write_stream"]
+__all__ = ["StreamWriter", "hypothesis_event", "make_stream", "stream_meta", "write_stream"]
 
 SCORE_SEMANTICS = ("calibrated_prob", "uncalibrated_prob", "power", "strength", "none")
 MODALITIES = ("meg", "eeg", "emg", "ecog", "intracortical", "fnirs", "other")
@@ -161,6 +161,56 @@ def _num(x: Any, name: str) -> float:
     if not math.isfinite(v):
         raise ValueError(f"{name} must be finite")
     return v
+
+
+def hypothesis_event(
+    nbest: Sequence[Mapping[str, Any] | tuple[str, float] | str],
+    *,
+    is_final: bool,
+    id: str,
+    revision_of: str | None = None,
+    score_semantics: str = "none",
+    t_start: float | None = None,
+    t_end: float | None = None,
+) -> dict[str, Any]:
+    """The ``hypothesis`` record (spec 3.6) that :meth:`StreamWriter.hypothesis` writes. It writes nothing.
+
+    Items as in :meth:`StreamWriter.hypothesis`. The record is checked here;
+    :meth:`StreamWriter.write_hypothesis` writes it as it is.
+    """
+    if score_semantics not in SCORE_SEMANTICS:
+        raise ValueError(f"score_semantics must be one of {SCORE_SEMANTICS}")
+    if not isinstance(id, str) or not id:
+        raise ValueError("a hypothesis needs a string id")
+    items: list[dict[str, Any]] = []
+    for it in nbest:
+        if isinstance(it, str):
+            d: dict[str, Any] = {"text": it, "score": 0.0}
+        elif isinstance(it, tuple):
+            d = {"text": it[0], "score": _num(it[1], "score")}
+        else:
+            d = dict(it)
+            if not isinstance(d.get("text"), str):
+                raise ValueError("each n-best item needs a string text")
+            d["score"] = _num(d.get("score", 0.0), "score")
+            cc = d.get("char_confidences")
+            if cc is not None:
+                cc = [float(c) for c in cc]
+                if len(cc) != len(d["text"]) or any(not 0.0 <= c <= 1.0 for c in cc):
+                    raise ValueError("char_confidences needs one value in [0, 1] per character")
+                d["char_confidences"] = cc
+        items.append(d)
+    if not items:
+        raise ValueError("nbest must not be empty")
+    ev: dict[str, Any] = {"type": "hypothesis", "id": id, "is_final": bool(is_final),
+                          "score_semantics": score_semantics, "nbest": items}
+    if revision_of is not None:
+        ev["revision_of"] = revision_of
+    if t_start is not None:
+        ev["t_start"] = _num(t_start, "t_start")
+    if t_end is not None:
+        ev["t_end"] = _num(t_end, "t_end")
+    return ev
 
 
 class StreamWriter:
@@ -328,44 +378,36 @@ class StreamWriter:
         Each item is a dict (``text``, ``score`` and the optional FEP-0001
         keys ``char_confidences``, ``logp_acoustic``, ``logp_lm``), a
         ``(text, score)`` pair or a plain string (score 0). Best first.
+        The record is built by :func:`hypothesis_event`; to know the exact
+        record before it is written (for example to hash it), build it with
+        that function and write it with :meth:`write_hypothesis`.
         """
-        if score_semantics not in SCORE_SEMANTICS:
-            raise ValueError(f"score_semantics must be one of {SCORE_SEMANTICS}")
-        items: list[dict[str, Any]] = []
-        for it in nbest:
-            if isinstance(it, str):
-                d: dict[str, Any] = {"text": it, "score": 0.0}
-            elif isinstance(it, tuple):
-                d = {"text": it[0], "score": _num(it[1], "score")}
-            else:
-                d = dict(it)
-                if not isinstance(d.get("text"), str):
-                    raise ValueError("each n-best item needs a string text")
-                d["score"] = _num(d.get("score", 0.0), "score")
-                cc = d.get("char_confidences")
-                if cc is not None:
-                    cc = [float(c) for c in cc]
-                    if len(cc) != len(d["text"]) or any(not 0.0 <= c <= 1.0 for c in cc):
-                        raise ValueError("char_confidences needs one value in [0, 1] per character")
-                    d["char_confidences"] = cc
-            items.append(d)
-        if not items:
-            raise ValueError("nbest must not be empty")
         if id is None:
             id = f"h{len(self._ids) + 1}"
-        if id in self._ids:
-            raise ValueError(f"hypothesis id {id!r} is already used")
-        self._ids.add(id)
-        ev: dict[str, Any] = {"type": "hypothesis", "id": id, "is_final": bool(is_final),
-                              "score_semantics": score_semantics, "nbest": items}
-        if revision_of is not None:
-            ev["revision_of"] = revision_of
-        if t_start is not None:
-            ev["t_start"] = _num(t_start, "t_start")
-        if t_end is not None:
-            ev["t_end"] = _num(t_end, "t_end")
-        self._write(ev)
-        return id
+        ev = hypothesis_event(nbest, is_final=is_final, id=id, revision_of=revision_of,
+                              score_semantics=score_semantics, t_start=t_start, t_end=t_end)
+        return self.write_hypothesis(ev)
+
+    def write_hypothesis(self, ev: Mapping[str, Any]) -> str:
+        """Write a ``hypothesis`` record that :func:`hypothesis_event` built, as it is. Return its ``id``.
+
+        The record must be one that :func:`hypothesis_event` gives for its own
+        fields (so it is conformant); else it is refused. Exactly this record
+        is written: a hash of it is a hash of the line's event.
+        """
+        if ev.get("type") != "hypothesis" or not isinstance(ev.get("id"), str):
+            raise ValueError("not a hypothesis record")
+        known = ("nbest", "is_final", "id", "revision_of", "score_semantics", "t_start", "t_end")
+        if any(k not in (*known, "type") for k in ev):
+            raise ValueError("the hypothesis record has an unknown key")
+        rebuilt = hypothesis_event(**{k: ev[k] for k in known if k in ev})
+        if rebuilt != dict(ev):
+            raise ValueError("the hypothesis record is not the one hypothesis_event() builds for its fields")
+        if ev["id"] in self._ids:
+            raise ValueError(f"hypothesis id {ev['id']!r} is already used")
+        self._ids.add(ev["id"])
+        self._write(rebuilt)
+        return ev["id"]
 
     def signal_quality(self, t: float, value: float, unit: str = "index") -> None:
         """Write a signal-quality event (spec 3.9). ``index`` values are in [0, 1]."""

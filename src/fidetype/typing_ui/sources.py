@@ -314,10 +314,11 @@ class LiveSource:
     """The ``fidetype live`` decoder: ``argv`` are ``fidetype live`` options (``--source``, ``--model``, ...).
 
     ``--out FILE`` writes the NTS input stream (with the decoder's scored
-    n-best lists) and ``--decisions-out FILE`` the decision log, as with
-    ``fidetype live``. Keep the stream if you save feedback: the feedback
-    join (:mod:`fidetype.typing_ui.feedback_join`) finds each decision's
-    scores in it. Other output options (``--publish``, ...) are not used
+    n-best lists) and the decision log (``--decisions-out FILE``; default
+    with ``--out S.jsonl``: ``S.decisions.jsonl``; ``none`` turns it off),
+    as with ``fidetype live``. Keep the stream if you save feedback: the
+    feedback join (:mod:`fidetype.typing_ui.feedback_join`) finds each
+    decision's scores in it. Other output options (``--publish``, ...) are not used
     here. A live signal cannot wait, so this source cannot be paused.
     """
 
@@ -333,7 +334,7 @@ class LiveSource:
 
     def run(self, session: TypingSession, stop: threading.Event) -> None:
         import fidetype.trust as ft
-        from fidetype.live.__main__ import _open_source, _run_parser
+        from fidetype.live.__main__ import _open_source, _run_parser, decisions_path
         from fidetype.live.model import load_model, resolve_asset
         from fidetype.live.runner import LiveDecoder, make_writer
         from fidetype.live.synthetic import KEYPRESS
@@ -359,7 +360,7 @@ class LiveSource:
             detector = load_onset(a.onset or model.card.get("onset") or "envelope", model.sample_rate,
                                   model.channels)
         info = src.info
-        dec_out = None if (a.decisions_out or "").lower() == "none" else a.decisions_out
+        dec_out = decisions_path(a.out, a.decisions_out)  # as `fidetype live`: S.decisions.jsonl by default
         writer = make_writer(a.out, model, info, guard, a.source, timing, dec_out) if a.out else None
         try:
             dec = LiveDecoder(model, guard, _StoppableSource(src, stop), timing=timing, hop_s=a.hop,

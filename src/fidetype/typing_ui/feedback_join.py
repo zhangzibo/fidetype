@@ -30,12 +30,17 @@ Join keys (strongest first)
 
 ``hash``
     ``input.hypothesis_sha256`` (or ``input.sha256``) equals the SHA-256 of
-    the hypothesis record (canonical JSON). Extra keys of ``input``
-    (``hypothesis_id``, ``stream_id``) must agree too.
+    the canonical JSON of a hypothesis record that the join reads (sorted
+    keys, compact separators, ensure_ascii false; not the raw line bytes).
+    Extra keys of ``input`` (``hypothesis_id``, ``stream_id``) must agree too.
 ``frames``
     ``input.frame_range`` and ``input.t_range``: the segment of the stream
     with the same number of frames and the same first and last frame times.
     It is strong only with ``input.stream_id``.
+``decision``
+    A decision of a decision log with the same ``session``, ``seq``,
+    ``utterance`` and ``input`` as the row, when the decision carries no
+    hypothesis record to hash. The hash in ``input`` is not checked: weak.
 ``id``
     ``input.stream_id`` with ``input.hypothesis_id``; or, in a stored n-best
     file without a record, ``session``, ``seq`` and ``utterance``. Session
@@ -59,6 +64,9 @@ Strict rules
   ``frames`` with a stream id); else it is refused (``no_text_check``).
 - All joined inputs have one kind (``kind``, default ``"nbest"``); a row of
   the other kind is refused (``kind_mismatch``).
+- A stored n-best line (or a decision) that carries a hypothesis record must
+  give the same n-best list (texts and scores) as that record; else the hash
+  does not cover the scores and the row is refused (``record_mismatch``).
 
 Each refusal is counted in the report, with the row id (no text). The report
 gives the join rate: joined rows / rows with a true text.
@@ -93,7 +101,7 @@ JOINED_SCHEMA = "fidetype.typing-joined/0.1"
 
 #: Why a row was left out of the join.
 REASONS = ("no_label", "no_ref", "weak_key", "unsupported_input", "no_match", "ambiguous", "kind_mismatch",
-           "no_nbest", "text_mismatch", "no_text_check")
+           "no_nbest", "text_mismatch", "no_text_check", "record_mismatch")
 
 #: n-best item keys that :func:`fidetype.trust.calibrate` reads (fidetype.adapters.text_nbest.normalise_item).
 _ITEM_KEYS = ("text", "score", "char_confidences", "logp_acoustic", "logp_lm", "spans")
@@ -125,6 +133,18 @@ def _items(nbest: Any) -> list[dict[str, Any]] | None:
     return out
 
 
+def _record_problem(nbest: Any, hyp: Any) -> str | None:
+    """``"record_mismatch"`` if a scored n-best list disagrees (texts or scores) with the record's own n-best."""
+    if not isinstance(hyp, Mapping):
+        return None
+    a, b = _items(nbest), _items(hyp.get("nbest"))
+    if a is None:
+        return None  # no scored list at all: the join refuses it as no_nbest
+    if b is None or [(x["text"], float(x["score"])) for x in a] != [(x["text"], float(x["score"])) for x in b]:
+        return "record_mismatch"
+    return None
+
+
 @dataclass
 class Candidate:
     """One decoder output that a row can join to."""
@@ -132,8 +152,9 @@ class Candidate:
     source: str
     kind: str  # "nbest" or "logits"
     value: Any  # list of n-best dicts, or a (T, V) float64 matrix
-    strength: str  # "hash", "frames", "frames+stream" or "id"
+    strength: str  # "hash", "frames", "frames+stream", "decision" or "id"
     where: str  # file name and record (no text)
+    problem: str | None = None  # a refusal reason found by the source (for example "record_mismatch")
 
     def texts(self) -> list[str]:
         return [_norm(it["text"]) for it in self.value] if self.kind == "nbest" else []
@@ -320,8 +341,8 @@ class _DecisionLogSource(_Source):
         ref = row.get("ref") or {}
         if inp is None:
             return [], "no_ref"
-        strength = "hash" if _sha_of(inp) else ("id" if inp.get("stream_id") else None)
-        if strength is None:
+        sha = _sha_of(inp)
+        if not (sha or inp.get("stream_id")):
             return [], "weak_key"
         out = []
         for f, i, e in self.events:
@@ -330,7 +351,17 @@ class _DecisionLogSource(_Source):
                 continue
             if e.get("input") != dict(inp):
                 continue
-            out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), strength, f"{f}:{i + 1}"))
+            h = e.get("hypothesis")
+            if isinstance(h, Mapping) and sha:
+                if hypothesis_sha256(h) != sha:
+                    continue  # the record that the decision carries is not the one its input names
+                # the hash is checked: the key is strong if the scored list is the record's own list
+                out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), "hash", f"{f}:{i + 1}",
+                                     _record_problem(e.get("nbest"), h)))
+            else:
+                # input equality alone checks no hash: a weak key, refused without shown text
+                out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), "decision" if sha else "id",
+                                     f"{f}:{i + 1}"))
         return out, None
 
 
@@ -353,7 +384,8 @@ def store_record(nbest: Sequence[Mapping[str, Any]], *, session: str | None = No
     """One line of a stored n-best file (:data:`STORE_SCHEMA`).
 
     ``nbest``: the decoder's scored n-best list (dicts with ``text`` and ``score``). ``hypothesis``: the NTS
-    hypothesis record the trust guard decided on, if there is one; its SHA-256 is then the join key (strong).
+    hypothesis record the trust guard decided on, if there is one; its SHA-256 is then the join key (strong),
+    and its own n-best list must equal ``nbest`` (texts and scores; else the join refuses ``record_mismatch``).
     Without it, the key is ``session``, ``seq`` and ``utterance`` of the decision (weak).
     """
     rec: dict[str, Any] = {"schema": STORE_SCHEMA, "session": session, "seq": seq, "utterance": utterance,
@@ -385,14 +417,17 @@ class _StoreSource(_Source):
             for f, i, r, rs in self.recs:
                 h = r.get("hypothesis") or {}
                 if rs == sha and (not hid or h.get("id") == hid) and (not sid or r.get("stream_id") == sid):
-                    out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), "hash", f"{f}:{i + 1}"))
+                    # the hash covers r["hypothesis"]: the returned n-best must be that record's own list
+                    out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), "hash", f"{f}:{i + 1}",
+                                         _record_problem(r.get("nbest"), h)))
             return out, None
         key = (ref.get("session"), ref.get("seq"), ref.get("utterance"))
         if not (isinstance(key[0], str) and all(isinstance(k, int) and not isinstance(k, bool) for k in key[1:])):
             return [], "weak_key"
         for f, i, r, rs in self.recs:
             if (r.get("session"), r.get("seq"), r.get("utterance")) == key and (not sid or r.get("stream_id") == sid):
-                out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), "id", f"{f}:{i + 1}"))
+                out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), "id", f"{f}:{i + 1}",
+                                     _record_problem(r.get("nbest"), r.get("hypothesis"))))
         return out, None
 
 
@@ -482,6 +517,9 @@ class Lookup:
             self._refuse(row, "ambiguous", ", ".join(c.where for c in cands[:5]))
             return None
         c = cands[0]
+        if c.problem:
+            self._refuse(row, c.problem, c.where)
+            return None
         if c.value is None:
             self._refuse(row, "no_nbest", c.where)
             return None

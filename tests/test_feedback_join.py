@@ -155,3 +155,191 @@ def test_typing_page_live_source_keeps_the_stream(tmp_path: Path) -> None:
     w.close()
     rep = J.join(F.export_calibration(fb), J.stream_source(s)).report
     assert rep["labelled"] == 4 and rep["join_rate"] == 1.0
+    # as `fidetype live`: --out S.jsonl writes the decision log S.decisions.jsonl by default (review 2026-12-01)
+    dlog = tmp_path / "ui.nts.decisions.jsonl"
+    assert dlog.exists()
+    assert sum(json.loads(x)["type"] == "trust_decision" for x in dlog.read_text(encoding="utf-8").splitlines()) == 4
+
+
+
+# ---------------------------------------------------------------------------
+# unit tests on small hand-made files (review of f0712e2, 2026-12-01)
+# ---------------------------------------------------------------------------
+
+NB = [{"text": "the cat sat", "score": -1.0}, {"text": "the hat sat", "score": -2.5}, {"text": "a cat", "score": -4.0}]
+SID = "stream-x"
+
+
+def _row(rid: str = "r#0", *, text: str | None = "the cat sat", kind: str = "full", committed: str | None = None,
+         choices: list[str] | None = None, inp: dict | None = None, session: str = "s1", seq: int = 0,
+         utterance: int = 0) -> dict:
+    return {"id": rid, "text": text, "kind": kind, "committed_text": committed, "choices": choices or [],
+            "ref": {"session": session, "seq": seq, "utterance": utterance, "input": inp}}
+
+
+def _jsonl(path: Path, evs: list[dict]) -> Path:
+    path.write_text("".join(json.dumps(e) + "\n" for e in evs), encoding="utf-8")
+    return path
+
+
+def _hyp_stream(tmp: Path) -> tuple[Path, dict]:
+    from fidetype.writer import hypothesis_event
+
+    h = hypothesis_event(NB, is_final=True, id="u0", t_start=0.1, t_end=0.3)
+    return _jsonl(tmp / "h.nts.jsonl", [{"type": "header", "meta": {"stream.id": SID}}, h, {"type": "end"}]), h
+
+
+def _frames_stream(tmp: Path) -> Path:
+    import math
+
+    lp = [round(math.log(0.5), 6), None, round(math.log(0.5), 6)]
+    evs: list[dict] = [{"type": "header", "meta": {"stream.id": SID}}]
+    evs += [{"type": "frame", "t": t, "log_probs": lp} for t in (0.1, 0.2, 0.3)]
+    evs.append({"type": "segment_end", "t": 0.3})
+    evs += [{"type": "frame", "t": t, "log_probs": lp} for t in (1.0, 1.1)]
+    evs += [{"type": "segment_end", "t": 1.1}, {"type": "end"}]
+    return _jsonl(tmp / "f.nts.jsonl", evs)
+
+
+def _frames_inp(t0: float = 0.1, t1: float = 0.3, sid: str | None = SID) -> dict:
+    inp = {"kind": "frames", "frame_range": [0, 3], "t_range": [t0, t1]}
+    return {**inp, "stream_id": sid} if sid else inp
+
+
+def test_frames_key_strength_and_t_range_tolerance(tmp_path: Path) -> None:
+    src = J.stream_source(_frames_stream(tmp_path))
+    no_text = dict(text="the cat sat")
+    lk = J.make_lookup(src, kind="logits")
+    m = lk(_row("a", inp=_frames_inp(), **no_text))  # no shown text, frames+stream: strong, kept
+    assert m is not None and m.shape == (3, 3)
+    assert lk(_row("b", inp=_frames_inp(sid=None), **no_text)) is None  # frames alone: weak, no text
+    assert lk(_row("c", inp=_frames_inp(0.1 + 1e-10, 0.3 - 1e-10), **no_text)) is not None  # within 1e-9
+    assert lk(_row("d", inp=_frames_inp(0.1 + 1e-6), **no_text)) is None  # outside the tolerance
+    assert lk(_row("e", inp=_frames_inp(sid="other"), **no_text)) is None  # another stream
+    rep = lk.report()
+    assert rep["joined_by_key"] == {"frames+stream": 2}
+    assert rep["refused_by_reason"] == {"no_text_check": 1, "no_match": 2}
+
+
+def test_frames_key_kind_mismatch_and_decode_fn(tmp_path: Path) -> None:
+    src = J.stream_source(_frames_stream(tmp_path))
+    shown = _row("a", committed="the cat sat", inp=_frames_inp(sid=None))
+    rep = J.join([shown], src, kind="nbest").report
+    assert rep["refused_by_reason"] == {"kind_mismatch": 1}
+    rep = J.join([shown], src, kind="logits").report  # a (T, V) input needs decode_fn for the text check
+    assert rep["refused_by_reason"] == {"no_text_check": 1}
+    res = J.join([shown], src, kind="logits", decode_fn=lambda m: [("the cat sat", -1.0), ("a cat", -3.0)])
+    assert res.report["joined_by_key"] == {"frames": 1} and res.rows[0]["join"]["text_check"] == "passed"
+    rep = J.join([shown], src, kind="logits", decode_fn=lambda m: "a dog").report
+    assert rep["refused_by_reason"] == {"text_mismatch": 1}
+
+
+def test_prefix_commit_check(tmp_path: Path) -> None:
+    s, h = _hyp_stream(tmp_path)
+    inp = {"kind": "hypothesis", "hypothesis_id": "u0", "hypothesis_sha256": J.hypothesis_sha256(h), "stream_id": SID}
+    rows = [_row("first", kind="prefix", committed="the", inp=inp),
+            _row("two", kind="prefix", committed="the  cat", inp=inp),  # white space is normalised
+            _row("partial", kind="prefix", committed="the ca", inp=inp),
+            _row("case", kind="prefix", committed="The", inp=inp)]
+    res = J.join(rows, J.stream_source(s))
+    assert [r["id"] for r in res.rows] == ["first", "two"]
+    assert res.report["refused_by_reason"] == {"text_mismatch": 2}
+
+
+def test_offer_with_a_foreign_choice_is_refused(tmp_path: Path) -> None:
+    s, h = _hyp_stream(tmp_path)
+    inp = {"kind": "hypothesis", "hypothesis_id": "u0", "hypothesis_sha256": J.hypothesis_sha256(h)}
+    ok = _row("ok", kind="offer", choices=["the cat sat", "the hat sat"], inp=inp)
+    bad = _row("bad", kind="offer", choices=["the cat sat", "a dog"], inp=inp)
+    res = J.join([ok, bad], J.stream_source(s))
+    assert [r["id"] for r in res.rows] == ["ok"] and res.report["refused_by_reason"] == {"text_mismatch": 1}
+
+
+def test_wrong_hypothesis_id_with_correct_sha_is_no_match(tmp_path: Path) -> None:
+    s, h = _hyp_stream(tmp_path)
+    inp = {"kind": "hypothesis", "hypothesis_id": "u9", "hypothesis_sha256": J.hypothesis_sha256(h)}
+    rep = J.join([_row(committed="the cat sat", inp=inp)], J.stream_source(s)).report
+    assert rep["refused_by_reason"] == {"no_match": 1}
+
+
+def test_store_session_seq_utterance_key(tmp_path: Path) -> None:
+    store = _jsonl(tmp_path / "s.nbest.jsonl", [J.store_record(NB, session="s1", seq=3, utterance=0, stream_id=SID)])
+    src = J.nbest_store_source(store)
+    ok = _row("ok", committed="the cat sat", seq=3, inp={"kind": "hypothesis"})
+    other = _row("other", committed="the cat sat", seq=4, inp={"kind": "hypothesis"})
+    wrong_sid = _row("sid", committed="the cat sat", seq=3, inp={"kind": "hypothesis", "stream_id": "other"})
+    bad_seq = _row("bool", committed="the cat sat", inp={"kind": "hypothesis"})
+    bad_seq["ref"]["seq"] = True
+    no_text = _row("none", seq=3, inp={"kind": "hypothesis"})  # weak key and no shown text
+    res = J.join([ok, other, wrong_sid, bad_seq, no_text], src)
+    assert [r["id"] for r in res.rows] == ["ok"] and res.report["joined_by_key"] == {"id": 1}
+    assert res.report["refused_by_reason"] == {"no_match": 2, "weak_key": 1, "no_text_check": 1}
+
+
+def test_store_nbest_must_equal_the_hashed_record(tmp_path: Path) -> None:
+    _, h = _hyp_stream(tmp_path)
+    sha = J.hypothesis_sha256(h)
+    swapped = [dict(NB[0], score=-9.0), *NB[1:]]
+    renamed = [dict(NB[0], text="the bat sat"), *NB[1:]]
+    for nb, reason in ((NB, None), (swapped, "record_mismatch"), (renamed, "record_mismatch")):
+        store = _jsonl(tmp_path / "m.nbest.jsonl", [J.store_record(nb, stream_id=SID, hypothesis=h)])
+        res = J.join([_row(committed="the hat sat", inp={"kind": "hypothesis", "hypothesis_sha256": sha})],
+                     J.nbest_store_source(store))
+        assert res.report["refused_by_reason"] == ({reason: 1} if reason else {})
+        if reason is None:
+            assert res.report["joined_by_key"] == {"hash": 1} and res.inputs[0] == NB
+    # the session key checks a carried record too
+    store = _jsonl(tmp_path / "m2.nbest.jsonl", [J.store_record(swapped, session="s1", seq=0, utterance=0,
+                                                                 hypothesis=h)])
+    rep = J.join([_row(committed="the cat sat", inp={"kind": "hypothesis"})], J.nbest_store_source(store)).report
+    assert rep["refused_by_reason"] == {"record_mismatch": 1}
+
+
+def test_decision_log_key_is_weak_unless_it_carries_the_record(tmp_path: Path) -> None:
+    _, h = _hyp_stream(tmp_path)
+    sha = J.hypothesis_sha256(h)
+    inp = {"kind": "hypothesis", "hypothesis_id": "u0", "hypothesis_sha256": sha}
+    dec = {"type": "trust_decision", "is_final": True, "session": "s1", "seq": 0, "utterance": 0, "input": inp,
+           "nbest": NB}
+    shown, silent = _row("shown", committed="the cat sat", inp=inp), _row("silent", inp=inp)
+    # no record in the log: the sha is not checked, so the key is "decision" (weak)
+    res = J.join([shown, silent], J.decision_log_source(_jsonl(tmp_path / "d1.jsonl", [dec])))
+    assert res.report["joined_by_key"] == {"decision": 1}
+    assert res.report["refused_by_reason"] == {"no_text_check": 1}
+    # the log carries the record and its hash matches: strong
+    res = J.join([shown, silent], J.decision_log_source(_jsonl(tmp_path / "d2.jsonl", [dict(dec, hypothesis=h)])))
+    assert res.report["joined_by_key"] == {"hash": 2}
+    # a carried record that does not hash to the key: no match
+    other = dict(h, t_end=9.0)
+    rep = J.join([shown], J.decision_log_source(_jsonl(tmp_path / "d3.jsonl", [dict(dec, hypothesis=other)]))).report
+    assert rep["refused_by_reason"] == {"no_match": 1}
+    # a carried record whose n-best disagrees with the decision's nbest
+    bad = dict(dec, hypothesis=h, nbest=[dict(NB[0], score=0.0), *NB[1:]])
+    rep = J.join([shown], J.decision_log_source(_jsonl(tmp_path / "d4.jsonl", [bad]))).report
+    assert rep["refused_by_reason"] == {"record_mismatch": 1}
+
+
+def test_writer_writes_exactly_the_hashed_record(tmp_path: Path) -> None:
+    from fidetype.live.runner import hypothesis_record, record_sha256
+    from fidetype.writer import StreamWriter
+
+    nb = [{"text": "hi", "score": -1, "char_confidences": [1, 0.5]}, {"text": "ho", "score": -2}]
+    rec = hypothesis_record(nb, "u0", 0.1, 0.25)
+    p = tmp_path / "w.nts.jsonl"
+    with StreamWriter(p, vocab=[], blank_id=None, source="test") as w:
+        assert w.write_hypothesis(rec) == "u0"
+        with pytest.raises(ValueError):
+            w.write_hypothesis(rec)  # the id is used
+        with pytest.raises(ValueError):
+            w.write_hypothesis(dict(rec, id="u1", nbest=[{"text": "hi", "score": "x"}]))  # not a built record
+        with pytest.raises(ValueError):
+            w.write_hypothesis(dict(rec, id="u2", extra=1))
+        w.hypothesis(nb, is_final=True, id="u3", t_start=0.1, t_end=0.25)
+    lines = p.read_text(encoding="utf-8").splitlines()
+    written = [json.loads(x) for x in lines if json.loads(x)["type"] == "hypothesis"]
+    assert written[0] == rec and J.hypothesis_sha256(written[0]) == record_sha256(rec)
+    assert written[1] == dict(rec, id="u3")  # hypothesis() and hypothesis_record() build the same record
+    raw = next(x for x in lines if '"hypothesis"' in x)
+    import hashlib
+
+    assert hashlib.sha256(raw.encode("utf-8")).hexdigest() != record_sha256(rec)  # not a hash of the raw line

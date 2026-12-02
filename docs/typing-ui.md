@@ -77,7 +77,7 @@ python -m fidetype.typing_ui.feedback summary my.feedback.jsonl
 python -m fidetype.typing_ui.feedback_join my.calibration.jsonl --stream my.nts.jsonl --out my.joined.jsonl
 ```
 
-With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input stream with the decoder's scored n-best lists, and `--decisions-out FILE` keeps the decision log. Keep the stream if you want to recalibrate: the [join](#join-the-rows-to-the-decoder-output) needs it.
+With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input stream with the decoder's scored n-best lists, and the decision log goes to `--decisions-out FILE` (default with `--out S.jsonl`: `S.decisions.jsonl`, as with `fidetype live`; `--decisions-out none` turns it off). Keep the stream if you want to recalibrate: the [join](#join-the-rows-to-the-decoder-output) needs it.
 
 (Put `--save-feedback` before `--live`: every option after `--live` goes to `fidetype live`.)
 
@@ -182,9 +182,10 @@ Sources:
 
 Join keys, strongest first:
 
-1. **Hash.** `input.hypothesis_sha256` (or `input.sha256`) equals the SHA-256 of the hypothesis record (canonical JSON). `hypothesis_id` and `stream_id`, if present, must agree too.
+1. **Hash.** `input.hypothesis_sha256` (or `input.sha256`) equals the SHA-256 of the canonical JSON of the hypothesis record (sorted keys, compact separators, `ensure_ascii` false; not the raw line bytes). The join computes this hash from a record that it reads: a hypothesis record of a stream, the `hypothesis` of a stored n-best line, or a `hypothesis` that a decision carries. `hypothesis_id` and `stream_id`, if present, must agree too.
 2. **Frames.** `input.frame_range` and `input.t_range`: the segment with the same number of frames and the same first and last frame times. Strong only with `input.stream_id`.
-3. **Ids.** `stream_id` with `hypothesis_id`; or, in a stored n-best file without a record, `session`, `seq` and `utterance`. Weak: a session name such as `default` repeats over runs.
+3. **Decision.** A decision of a decision log with the same `session`, `seq`, `utterance` and the same `input` as the row, when the decision carries no hypothesis record to hash. The join does not check the hash in `input`, so this key is weak.
+4. **Ids.** `stream_id` with `hypothesis_id`; or, in a stored n-best file without a record, `session`, `seq` and `utterance`. Weak: a session name such as `default` repeats over runs.
 
 The join is strict. A row is left out, and counted in the report by reason, if:
 
@@ -192,7 +193,8 @@ The join is strict. A row is left out, and counted in the report by reason, if:
 - it matches no decoder output (`no_match`), or more than one over all sources (`ambiguous`). The join never guesses. Give each output once: a stream and a stored n-best file with the same hypotheses make every row ambiguous;
 - the texts that the page showed are not in the joined n-best list (`text_mismatch`): the committed text of a full sentence, the words of a partial sentence as the first words of an n-best text, and each choice of an offer;
 - the page showed no text (an abstention, or a log without text) and the key is not strong (`no_text_check`). A `(T, V)` matrix also needs your `decode_fn` for the text check;
-- the decoder output has no scores (`no_nbest`), or is of the other input kind (`kind_mismatch`; all inputs of one call have one kind, default `nbest`).
+- the decoder output has no scores (`no_nbest`), or is of the other input kind (`kind_mismatch`; all inputs of one call have one kind, default `nbest`);
+- the scored n-best list disagrees with the hypothesis record that its line carries (texts or scores), so the hash does not cover the scores (`record_mismatch`). This applies to a stored n-best line and to a decision that carries `hypothesis` and `nbest`.
 
 The report gives the join rate (joined rows / rows with a true text), the counts by reason and by key, and the refused row ids. It holds no text. The command line writes the joined rows (the row, `decoder_input`, `input_kind` and `join`) and prints the report:
 

@@ -85,34 +85,34 @@ def nbest_of_frames(log_probs: np.ndarray, times: np.ndarray) -> list[dict[str, 
 
 
 def hypothesis_record(nb: list[dict[str, Any]], hid: str, t_start: float, t_end: float) -> dict[str, Any]:
-    """The final ``hypothesis`` record that :meth:`fidetype.writer.StreamWriter.hypothesis` writes for ``nb``."""
-    items = []
-    for it in nb:
-        d = dict(it)
-        d["score"] = float(d.get("score", 0.0))
-        if d.get("char_confidences") is not None:
-            d["char_confidences"] = [float(c) for c in d["char_confidences"]]
-        items.append(d)
-    return {"type": "hypothesis", "id": hid, "is_final": True, "score_semantics": "none", "nbest": items,
-            "t_start": float(t_start), "t_end": float(t_end)}
+    """The final ``hypothesis`` record for ``nb``, built by :func:`fidetype.writer.hypothesis_event`.
+
+    The decoder writes exactly this record (:meth:`~fidetype.writer.StreamWriter.write_hypothesis`) and
+    hashes exactly this record, so the hash and the stream cannot drift apart.
+    """
+    from fidetype.writer import hypothesis_event
+
+    return hypothesis_event(nb, is_final=True, id=hid, t_start=float(t_start), t_end=float(t_end))
 
 
 def record_sha256(rec: dict[str, Any]) -> str:
-    """SHA-256 of an event as canonical JSON (sorted keys, no spaces; the trust layer's ``hypothesis_sha256``)."""
+    """SHA-256 of the canonical JSON of an event (sorted keys, compact separators, ensure_ascii false, UTF-8).
+
+    This is the trust layer's ``hypothesis_sha256``. It is not a hash of the raw line bytes: the stream
+    writes its lines without sorted keys.
+    """
     import hashlib
 
     return hashlib.sha256(json.dumps(rec, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
                           .encode("utf-8")).hexdigest()
 
 
-def _stream_input_ref(event: dict[str, Any], nb: list[dict[str, Any]], hid: str, t_start: float, t_end: float,
-                      stream_id: str | None) -> dict[str, Any]:
-    """``event`` with ``input`` pointing at the stream's hypothesis record (id, sha256, times, stream id)."""
+def _stream_input_ref(event: dict[str, Any], rec: dict[str, Any], stream_id: str | None) -> dict[str, Any]:
+    """``event`` with ``input`` pointing at the stream's hypothesis record ``rec`` (id, sha256, times, stream id)."""
     ev = dict(event)
     inp = dict(ev.get("input") or {})
-    inp.update(kind="hypothesis", hypothesis_id=hid, is_final=True,
-               hypothesis_sha256=record_sha256(hypothesis_record(nb, hid, t_start, t_end)),
-               t_start=float(t_start), t_end=float(t_end))
+    inp.update(kind="hypothesis", hypothesis_id=rec["id"], is_final=rec["is_final"],
+               hypothesis_sha256=record_sha256(rec), t_start=rec["t_start"], t_end=rec["t_end"])
     if stream_id:
         inp["stream_id"] = str(stream_id)
     ev["input"] = inp
@@ -394,12 +394,13 @@ class LiveDecoder:
         complete = commit_extent(r)
         complete = None if complete is None else complete == FULL
         # The decision's input reference names the hypothesis record of the NTS stream (6.1.1): its id, the
-        # SHA-256 of the record as written, its times and the stream id. The guard alone sees an internal copy
-        # with another id, so its own reference cannot be joined to the stream (P14-109).
-        event = _stream_input_ref(event, nb, hid, float(times[0]), float(times[-1]),
-                                  getattr(self.writer, "stream_id", None))
+        # SHA-256 of the canonical JSON of the record (sorted keys, compact separators, ensure_ascii false; not
+        # of the raw line bytes), its times and the stream id. The writer writes this same record object. The
+        # guard alone sees an internal copy with another id, so its own reference cannot be joined (P14-109).
+        hrec = hypothesis_record(nb, hid, float(times[0]), float(times[-1]))
+        event = _stream_input_ref(event, hrec, getattr(self.writer, "stream_id", None))
         if self.writer is not None:
-            self.writer.hypothesis(nb, is_final=True, id=hid, t_start=float(times[0]), t_end=float(times[-1]))
+            self.writer.write_hypothesis(hrec)
             self.writer.event(dict(event))
             self.writer.segment_end(max(t_end, float(times[-1]), self._last_frame_t))  # SEG rule 5 after rounding
         d = LiveDecision(k, float(times[0]), float(t_end), len(times), r.action, r.text, tuple(r.choices),
