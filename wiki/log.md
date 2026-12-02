@@ -1949,3 +1949,11 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Cycle page: agents never run `uv run` / `uv sync`; use `.venv\Scripts\python.exe -I`.
 - E2: run 17 of 24 (SH-U2-s0), day S31 at 15:10; 0 commits; ETA about 2026-12-02 15:00.
 - Dashboard: see HANDOFF. No published number changed; no gap dropped.
+
+## [2026-12-01] setup | Records: feedback join, signal presets on public data; new gaps 417-432 (R-63)
+- Commits recorded (`663bdb5..f8b3b7e`): `f0712e2`, `7705b53`, `0cacaf7`, `f8b3b7e`.
+- Done: P14-109 (feedback join from typing-page rows to the decoder's scored n-best by hash, frames or weak id keys, with refusal reasons and a join rate; synthetic run 24/24 joined, `calibrate()` feasible; `fidetype live` decision refs fixed: they pointed at a nonexistent `u1` id and now carry `hypothesis_id`, `hypothesis_sha256`, `t_start`, `t_end`, `stream_id`). P4-31 (presets on 8 local public datasets; clip fraction 0.01 -> 0.05; line flag on the residual after the notch; `RobustZScore` on for `eeg-consumer` and `meg`). P4-31 is done for 5 of 6 presets: the `hd-emg` part (no data) moves to gap 431 = P4-46.
+- New gaps 417-432 (16 items): P1-25 (semconv keys), P14-118 ... P14-124 (feedback join follow-ups; 424 = post-E2 `input_ref=` patch), P4-40 ... P4-47 (preset follow-ups). Each has an open-gap row, a roadmap item and a tracker item.
+- Decision queue: no change.
+- E2: run 18 of 24 (SH-U2-s1), day S39 at 19:01; 0 commits; ETA about 2026-12-02 15:00 (unchanged).
+- Dashboard 422 / 731. No published number changed; no gap dropped.

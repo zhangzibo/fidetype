@@ -272,6 +272,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** `275a619` (P1-18): the `id` row of the field table in `spec/feps/0005-control-events.md` (line 82) still has an empty description.
 - **Done when:** the row points to RC4 7.4.3, or a note says that accepted FEPs stay unchanged as the record.
 
+#### P1-25 Register input.stream_id, t_start and t_end in the semconv registry
+- **Gap:** 417 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** SDK builders, implementers.
+- **Depends on:** P14-109 (done); CPU; FEP process.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): `fidetype live` decision refs now carry `input.stream_id`, `input.t_start` and `input.t_end` (besides `hypothesis_id` and `hypothesis_sha256`). These keys are not in the semconv registry (`spec/semconv/`).
+- **Done when:** an FEP or registry entry proposes the keys (type, unit, meaning), the generated docs and the agreement check pass; or a dated note says why they stay app-local.
+
 ## P2. Reference SDKs
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
 
@@ -1073,7 +1082,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-31 Validate preset thresholds, reference choices and unit defaults on real public data
 - **Gap:** 339 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`7705b53`, follow-up `f8b3b7e`; recorded R-63)** for the 5 of 6 presets that have local public data; the `hd-emg` part (no data) moves to gap 431 = P4-46. The presets ran on 8 local public datasets (aggregates in [results](../../experiments/2026-12-01-p4-31-preset-validation/results.md); per-recording outputs in `bci-data/derived/p4-31-preset-validation`, not committed). `wrist-semg` agrees with the repo preprocessing (0.93-0.98); `intracortical` matches the T12 recipe (0.999); the MEG unit defaults are correct. Changes: `FLAG_CLIP_FRACTION` 0.01 -> 0.05 (also the `ArtifactFlags` `clip_fraction` default); the line-noise flag now measures the mains residual after the notch (`line_after`; `line_flag="raw"` keeps the old flag): false flags on raw OpenBCI Cyton 0.93-0.98 -> about 0, and a wrong notch is now caught (83-85 % of Cyton blocks); new `RobustZScore` stage (median / IQR), on by default for `eeg-consumer` and `meg`; `spanishbcbl` docstring fixed. `docs/signal-processing.md` cites the results. Follow-ups: gaps 425-432.
 - **Priority:** medium.
 - **Serves:** small teams, device makers.
 - **Depends on:** P4-28; public data per sensor type; CPU.
@@ -1151,6 +1160,78 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P4-29 (done); CPU.
 - **Source:** `72a462d` (P4-29): a preset band edge above the Nyquist limit is lowered to 0.45 x fs. Nobody checked this path from `fidetype live --preset`.
 - **Done when:** a test runs `fidetype live --preset` on a low-rate source and shows the lowered edge in the printed chain and the NTS header meta.
+
+#### P4-40 Line-noise flag: check the residual threshold on labelled mains faults
+- **Gap:** 425 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** small teams, device makers.
+- **Depends on:** P4-31 (done); recordings with known mains faults; CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): no labelled mains faults were available. The residual threshold (0.5) is checked only on clean recordings and on a simulated notch failure (wrong mains frequency).
+- **Done when:** the threshold is checked on recordings with known mains faults (labelled, or made on purpose), the false-flag and missed-flag rates are stated, and the threshold is kept or tuned.
+
+#### P4-41 Line flag: wrong line_hz on weak-mains sEMG is caught in only 13 % of blocks
+- **Gap:** 426 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** EMG device makers.
+- **Depends on:** P4-31 (done); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): with the notch at the wrong mains frequency, the new flag finds 83-85 % of the Cyton blocks but only 13 % of the KT-sEMG blocks (weak mains).
+- **Done when:** a rule catches a wrong `line_hz` on weak-mains sEMG in most blocks, or the docs state the limit with the number.
+
+#### P4-42 Robust z-score: Mendeley bulk scale 0.62, not 1
+- **Gap:** 427 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** consumer EEG users.
+- **Depends on:** P4-31 (done); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): on Mendeley (`eeg-consumer`) the robust z-score gives an IQR scale of 0.62, not 1. Long artifacts move the running quartiles.
+- **Done when:** a change (for example a quartile update that skips flagged blocks) brings the scale nearer 1 with no loss on the other datasets, or the docs state the limit.
+
+#### P4-43 Robust z-score: 2-4 % of samples at the clamp on artifact-heavy EEG
+- **Gap:** 428 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** consumer EEG users.
+- **Depends on:** P4-31 (done); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): with the robust z-score on, the artifact samples go to the clamp (2.4-3.8 % of samples on the artifact-heavy consumer EEG files).
+- **Done when:** the effect of the clamped samples on a downstream decoder or on the flags is measured, and the clamp is kept, changed, or the clamped samples are flagged.
+
+#### P4-44 eeg-research preset: check on artifact-heavy data
+- **Gap:** 429 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** research labs.
+- **Depends on:** P4-31 (done); a public artifact-heavy research-grade EEG recording; CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): `eeg-research` (common average, plain z-score) was checked only on clean PhysioNet EEG.
+- **Done when:** plain against robust z-score (and the common average) are checked on at least one artifact-heavy research-grade recording; the default is kept or changed; the docs cite it.
+
+#### P4-45 Robust z-score: justify the 1 s start window and the quartile gains
+- **Gap:** 430 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** all preset users.
+- **Depends on:** P4-31 (done); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): the start window (exact quartiles of the first 1 s) and the running-quartile gains are our own choice, not tuned.
+- **Done when:** a sensitivity check over the start window and the gains on 2 or more datasets is recorded; the values are kept or tuned; the docs cite it.
+
+#### P4-46 hd-emg preset: validate on public high-density EMG data
+- **Gap:** 431 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** EMG device makers, research labs.
+- **Depends on:** P4-31 (done); a public high-density EMG dataset (download, disk); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): no high-density EMG data was available, so the `hd-emg` thresholds and its common average reference are not checked. This is the part of the P4-31 done-when that P4-31 could not meet.
+- **Done when:** `hd-emg` is checked on at least one public high-density EMG recording (false-flag rate, effect of the common average); results recorded; the docs cite them.
+
+#### P4-47 KT-sEMG unit: confirm mV
+- **Gap:** 432 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** EMG users.
+- **Depends on:** P4-31 (done); CPU.
+- **Source:** `7705b53` / `f8b3b7e` (P4-31): KT-sEMG values have a median scale of 0.032 in the stated unit; this is below any amplifier noise in uV, so the unit is probably mV. The dataset does not say.
+- **Done when:** the unit is confirmed from the dataset authors, paper or code, and the loader and the docs set it.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -3357,7 +3438,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-109 Typing-page feedback records carry the decoder scores, or a join on ref is built
 - **Gap:** 397 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`f0712e2`, review fixes `0cacaf7`; recorded R-63):** `fidetype.typing_ui.feedback_join` joins typing-page feedback rows strictly to the decoder's scored n-best: by the canonical-JSON `hypothesis_sha256`, by frames, or by weak id keys (refused unless the stream id makes them unique). Each refused row has a reason (`no_label`, `no_ref`, `weak_key`, `unsupported_input`, `no_match`, `ambiguous`, `kind_mismatch`, `no_nbest`, `text_mismatch`, `no_text_check`, `record_mismatch`); the report gives the join rate. Synthetic end-to-end run: 24/24 rows joined, and `calibrate()` gives a feasible guard (`tests/test_feedback_join.py`, 16 tests; a missing ref gives `no_ref` / `no_match`, a duplicate gives `ambiguous`). Bug fixed on the way: `fidetype live` decision refs pointed at a nonexistent `u1` id; they now carry `hypothesis_id`, the canonical-JSON `hypothesis_sha256`, `t_start`, `t_end` and `stream_id`, and the writer and the hash use one record object (`writer.hypothesis_event` / `write_hypothesis`). Review fixes (`0cacaf7`): `record_mismatch` (stored n-best must equal the hashed record), weak `decision` key, one record object, hash docs, default decision log for `ui --live`. Follow-ups: gaps 417-424 (optional post-E2 patch = gap 424).
 - **Priority:** high.
 - **Serves:** the F1 self-learning loop; recalibration.
 - **Depends on:** P14-71; CPU.
@@ -3435,6 +3516,69 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-80 (done); CPU.
 - **Source:** `efed129` (P14-80): the axe-core scan does not cover focus-visible styles, the browser `confirm()` dialog, or long sessions (many cards).
 - **Done when:** tests (or documented manual checks) cover focus-visible styles, a replacement or a check of the `confirm()` dialog, and a long session; findings fixed or logged.
+
+#### P14-118 Feedback join: old decision logs and feedback files cannot be joined
+- **Gap:** 418 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** early typing-page users.
+- **Depends on:** P14-109 (done); CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): files written before `f0712e2` carry a ref to a nonexistent `u1` id and no hypothesis hash, so the join refuses them.
+- **Done when:** the docs state that old files are not joinable and why, and either a best-effort join (marked weak, with a test) exists or a dated note says none will be built.
+
+#### P14-119 Typing page: ui --live without --out, and the demo source, keep no decoder output
+- **Gap:** 419 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users; the F1 loop.
+- **Depends on:** P14-109 (done); CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): `fidetype ui --live` without `--out`, and the demo source, keep no scored n-best, so their feedback rows cannot be joined.
+- **Done when:** `ui --live` keeps the decoder output by default (or warns at start that the join will fail), and the demo source writes its made-up n-best so the join works in the demo; tests cover both.
+
+#### P14-120 Feedback join: multi-stream collector files
+- **Gap:** 420 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** collector users.
+- **Depends on:** P14-109 (done); P3 collector; CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): the join refuses collector files that hold more than one stream.
+- **Done when:** the join selects the stream by `stream_id` in a multi-stream collector file; a test covers two streams.
+
+#### P14-121 Feedback join: frames route without a user decode_fn
+- **Gap:** 421 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** SDK and app builders.
+- **Depends on:** P14-109 (done); CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): the frames route needs the user's `decode_fn` to recompute the scored n-best.
+- **Done when:** the frames route can use stored decoder output or a registered decoder, or the docs give a complete, tested example with a `decode_fn`.
+
+#### P14-122 Feedback labels: check label quality, not only provenance
+- **Gap:** 422 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the F1 self-learning loop.
+- **Depends on:** P14-109 (done); P14-71; P15-83; CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): the join proves that a row comes from the hashed decoder output. It does not prove that the user's label is right (mis-taps, accept by default).
+- **Done when:** a label-quality check (for example agreement on audit-mode rows, or an estimated label-noise rate) is defined, measured on synthetic or pilot data, and stated in the docs.
+
+#### P14-123 Feedback join: a stream id that is a strong key
+- **Gap:** 423 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** SDK and app builders.
+- **Depends on:** P14-109 (done); CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): stream names can repeat over runs (`default`), so a key on `stream_id` with `hypothesis_id` stays weak.
+- **Done when:** the stream id is unique by construction (for example random 128 bit, or a hash of the header) and the join treats it as strong; a test covers two runs with the same name.
+
+#### P14-124 Apply the feedback-join post-E2 patch (TrustGuard.decide input_ref=)
+- **Gap:** 424 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** drop-in trust users; the F1 loop.
+- **Depends on:** P14-109 (done); E2 ends (trust modules frozen while it runs; gap 209 = P15-49); CPU.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): a 34-line local patch (`C:\Users\zhang\fidetype-post-e2\feedback-join\post-e2.patch`, not committed) adds `input_ref=` to `TrustGuard.decide` in `src/fidetype/trust/dropin.py`, so drop-in decisions can carry the hypothesis ref. It waits because E2 imports the trust modules.
+- **Done when:** after E2 ends, the patch is applied (or redone), tests pass and the docs mention `input_ref=`; or a dated note drops it as not needed.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
