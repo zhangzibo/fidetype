@@ -1957,3 +1957,13 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Decision queue: no change.
 - E2: run 18 of 24 (SH-U2-s1), day S39 at 19:01; 0 commits; ETA about 2026-12-02 15:00 (unchanged).
 - Dashboard 422 / 731. No published number changed; no gap dropped.
+
+## [2026-12-01] setup | Records: semconv input keys, packaging checks, typing page on macOS, accept audit; new gaps 433-440 (R-64)
+- Commits recorded (`fe39673..dbb6dde`): `014ea29`, `68642f4`, `e7eb257`, `d0f1589`, `1b33879`, `7989ae2`, `eb6c53f`, `9c1e84f`, `0c9b72d`, `dbb6dde`.
+- Done: P1-25 (gap 417; input keys registered, editorial, no RC5), P2-44 (gap 330; PyYAML in local .venv), P14-114 (gap 405), P14-116 (gap 410), P14-81 (gap 362), P14-125 (gap 433, opened and closed: typing page `beta.platforms` met on macOS, run 46807043909).
+- In progress: P14-110 (gap 400; accept audit). Code meets the done-when, but under a copy effect the bound fails (tight + copy: miss coverage 0.107, bound coverage 0.547; gate passes 100 %).
+- New gaps 433-440: P14-125, P1-26, P14-126 (externally blocked), P14-127 ... P14-131. Each has an open-gap row, a roadmap item and a tracker item.
+- Decision queue: new D-18 (commit-extent keys; recommendation A in RC5), D-19 SAFETY (audit unlock under a copy effect; recommendation a, disable).
+- `docs/typing-ui.md` checked for a stale macOS claim: none, no gap. `e7eb257` process only.
+- E2: run 19 of 24 (ST-U2-s0), day S16 at 20:13; 0 commits; ETA about 2026-12-02 15:00 (unchanged).
+- Dashboard 429 / 739. No published number changed; no gap dropped.

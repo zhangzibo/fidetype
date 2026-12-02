@@ -274,12 +274,21 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-25 Register input.stream_id, t_start and t_end in the semconv registry
 - **Gap:** 417 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`68642f4`; recorded R-64):** Registry addition, editorial (no RC5): `input.stream_id`, `input.t_start`, `input.t_end` and `input.is_final` are registered as optional keys with stability Development on the hypothesis input route (`spec/semconv/attributes/trust-decision-input.yaml`, table 6.1.1, section 1.6 entry); generated reference docs and the agreement check updated (`tests/test_semconv.py`). The commit-extent keys (`complete`, `n_words_committed`, `n_words_top1`) stay open: gap 434 = P1-26, decision D-18.
 - **Priority:** medium.
 - **Serves:** SDK builders, implementers.
 - **Depends on:** P14-109 (done); CPU; FEP process.
 - **Source:** `f0712e2` / `0cacaf7` (P14-109): `fidetype live` decision refs now carry `input.stream_id`, `input.t_start` and `input.t_end` (besides `hypothesis_id` and `hypothesis_sha256`). These keys are not in the semconv registry (`spec/semconv/`).
 - **Done when:** an FEP or registry entry proposes the keys (type, unit, meaning), the generated docs and the agreement check pass; or a dated note says why they stay app-local.
+
+#### P1-26 Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1)
+- **Gap:** 434 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P1-25.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** SDK builders, app makers; safety (`complete` tells an app that only a prefix was committed).
+- **Depends on:** P1-25 (done); decision D-18; RC4 tag (D-05) if option A; CPU; FEP process.
+- **Source:** `68642f4` (P1-25): the reference text trust layer writes `complete`, `n_words_committed` and `n_words_top1` on a prefix `COMMIT`, and apps read them, but the registry does not list them ([RC checklist](../../spec/release-1.0-rc-checklist.md) section 4). Options: (A) typed optional fields in the 6.1 table (normative, needs RC5); (B) a conventions table without type checks; (C) keep them as custom keys.
+- **Done when:** D-18 is decided and carried out: for (A) the 6.1 table, proto, generated docs and a conformance vector carry the keys in RC5; for (B) or (C) a dated note in the spec and the checklist.
 
 ## P2. Reference SDKs
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
@@ -622,7 +631,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-44 PyYAML in the local development environment
 - **Gap:** 330 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-09.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (recorded R-64; noted with `68642f4`):**: PyYAML 6.0.4 is installed in the local `.venv`, so the local suite now runs `tests/test_semconv.py` and the YAML part of `tests/test_spec_docs.py`; without it they skip with a clear reason (`pytest.importorskip("yaml")`), which is the done-when's second branch. Note: PyYAML is not in the dev extra or `uv.lock`, so a fresh `.venv` lacks it again (the tests then skip, not fail); CI pins `pyyaml==6.0.3` in the semconv job.
 - **Priority:** low.
 - **Serves:** contributors.
 - **Depends on:** CPU.
@@ -3186,7 +3195,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-81 Clean-install test of the typing page
 - **Gap:** 362 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68, P14-35.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`1b33879`, maturity `eb6c53f`; recorded R-64):** The packaging job step 'Typing page from the clean-venv wheel' runs `fidetype ui --help`, then the demo on a free loopback port with `--no-browser`, and polls `GET /` and `GET /api/state` until a decision is present (run 46802276788). Typing page `beta.install` is met and the maturity JSON cites the step. The pytest matrix and the macOS suite now run with `-rs`, so the logs name each skipped test. The same run showed that typing page `beta.platforms` was unmet (was unknown); met since `dbb6dde` (gap 433 = P14-125, done).
 - **Priority:** medium.
 - **Serves:** end users.
 - **Depends on:** P14-35; CI.
@@ -3447,7 +3456,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-110 Audit workflow that bounds missed errors on accepted commits
 - **Gap:** 400 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `in_progress`. IN PROGRESS 2026-12-01 (`7989ae2`, review fixes `0c9b72d`; recorded R-64). Code for the done-when exists: check items (rate-sampled prompted sentences) and `fidetype.typing_ui.accept_audit` with an exact (Clopper-Pearson) miss-rate bound; documented in `docs/typing-ui.md`; `tests/test_accept_audit.py`; experiment `experiments/2026-12-01-accept-audit/`. Rules: check items need a live `lsl` or `brainflow` source (demo, replays and recordings are refused, CLI exit 2, unless `--check-test-override`, which marks every link uncertain); a check item links only to the first decision whose segment starts at least `min_lead_s` = 0.5 s after the prompt; an uncertain link or a hidden text counts as a miss. Gate: answered check items with a sure link, at least 5 answered wrong check commits (`min_wrong`), a corrected bound below 1, and the bound values recomputed and checked; the same gate guards `calibrate_args` and the `feedback_join` path. The `unaudited_accepts` escape is recorded on each row. Coverage holds for a random subset, and wrong links are now safe. **Safety caveat (why not done):** under a copy effect (people catch more errors on prompted sentences) the bound fails: in the tight setting with the copy effect, miss coverage is 0.107 and bound coverage 0.547 (target 0.90), and the gate still passes in 100 % of runs. So the gate can unlock accepts with an invalid bound. Done when, in addition: decision D-19 is answered and carried out (recommendation: disable the audit unlock until the copy effect is measured, gap 435 = P14-126). Follow-up gaps 435-440.
 - **Priority:** medium.
 - **Serves:** end users; the F1 loop.
 - **Depends on:** P14-71; CPU.
@@ -3483,7 +3492,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-114 AAC bridge: the packaging job starts it from the built package
 - **Gap:** 405 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`014ea29`, maturity `d0f1589`; recorded R-64):** The packaging job step 'AAC bridge from the clean-venv wheel' runs `fidetype aac-bridge --help`, then a short run on a decision log with one final `COMMIT`, a loopback `GET /healthz` and a check that the COMMIT reached the bridge (`seq == 1`). AAC bridge `beta.install` is met in `docs/maturity-levels.json`.
 - **Priority:** low.
 - **Serves:** AAC app makers.
 - **Depends on:** P14-09; CI; CPU.
@@ -3501,7 +3510,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-116 Typing page: the keyboard test must not skip in CI
 - **Gap:** 410 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-80.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`014ea29`, maturity `d0f1589`; recorded R-64):** With `FIDETYPE_REQUIRE_BROWSER=1` the keyboard browser test fails instead of skipping when no browser is found; the CI steps set it. Typing page `beta.ui.keyboard` is met. On macOS the page JavaScript test still skipped (Chrome not found); fixed in `9c1e84f` / `dbb6dde` (gap 433 = P14-125, done).
 - **Priority:** medium.
 - **Serves:** end users, AAC users.
 - **Depends on:** P14-80 (done); CI; CPU.
@@ -3579,6 +3588,69 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-109 (done); E2 ends (trust modules frozen while it runs; gap 209 = P15-49); CPU.
 - **Source:** `f0712e2` / `0cacaf7` (P14-109): a 34-line local patch (`C:\Users\zhang\fidetype-post-e2\feedback-join\post-e2.patch`, not committed) adds `input_ref=` to `TrustGuard.decide` in `src/fidetype/trust/dropin.py`, so drop-in decisions can carry the hypothesis ref. It waits because E2 imports the trust modules.
 - **Done when:** after E2 ends, the patch is applied (or redone), tests pass and the docs mention `input_ref=`; or a dated note drops it as not needed.
+
+#### P14-125 Typing page: the page JavaScript test skips on macOS (Chrome not found)
+- **Gap:** 433 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-68.
+- **Status:** `done`. **Done 2026-12-01 (`9c1e84f`, maturity `dbb6dde`; opened and closed in R-64):** `_browser()` now also finds Chrome, Edge and Chromium in `/Applications`; the macOS pytest step sets `FIDETYPE_REQUIRE_BROWSER=1` and `FIDETYPE_REQUIRE_WCAG_SCAN=1` and installs axe-core, so a skip there is a failure. The page JavaScript test and the WCAG scan run on macOS: run 46807043909, job 143207565479 green. Typing page `beta.platforms` is met (typing page now 11 met, 2 unmet: security and outside use, both project-wide). Checked `docs/typing-ui.md`: it does not say the page is untested on macOS, so no docs gap.
+- **Priority:** medium.
+- **Serves:** end users on macOS; the maturity claim.
+- **Depends on:** P14-68; CI (macOS runner); CPU.
+- **Source:** `1b33879` / `eb6c53f`: CI run 46802276788 (`pytest -rs`) shows `test_page_javascript_in_a_headless_browser` skips on macOS because Chrome is not found, so typing page `beta.platforms` changed from unknown to unmet. A fix (`9c1e84f`: `_browser()` also looks in `/Applications`; the macOS step sets `FIDETYPE_REQUIRE_BROWSER=1` and `FIDETYPE_REQUIRE_WCAG_SCAN=1`) landed; an agent is still working on it.
+- **Done when:** the page JavaScript test and the WCAG scan run (not skip) on macOS in CI, and typing page `beta.platforms` is met in `docs/maturity-levels.json` with the run id.
+
+#### P14-126 Accept audit: measure the copy effect on real users
+- **Gap:** 435 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `externally_blocked`.
+- **Priority:** high.
+- **Serves:** end users; safety of the F1 loop.
+- **Depends on:** P14-110; volunteers (P14-73 user tests); ethics where needed.
+- **Source:** `7989ae2` / `0c9b72d` (P14-110): people may catch more errors on prompted check sentences than in free use (copy effect). In the simulated tight setting with a copy effect, miss coverage is 0.107 and bound coverage 0.547, and the gate still passes in 100 % of runs.
+- **Done when:** the miss rate on check items and on free use is measured for real users (same people, same sessions), and the result sets whether the audit unlock may be turned on (D-19) or how the bound is corrected.
+
+#### P14-127 Accept audit: tell a live LSL stream from an LSL replay
+- **Gap:** 436 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users; safety.
+- **Depends on:** P14-110; CPU.
+- **Source:** `0c9b72d` (P14-110): check items need a live source, but the page cannot tell a live LSL stream from an LSL replay (for example a recording played back as an LSL outlet), so a replay passes the live-source check.
+- **Done when:** the page detects or refuses a replayed LSL stream (or marks its check links uncertain), with a test.
+
+#### P14-128 Accept audit: measure the 0.5 s link margin on hardware
+- **Gap:** 437 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users; safety.
+- **Depends on:** P14-110; a real LSL or BrainFlow device; CPU.
+- **Source:** `0c9b72d` (P14-110): a check item links only to a decision whose segment starts at least `min_lead_s` = 0.5 s after the prompt. The 0.5 s value is not measured on hardware (clock offsets, buffering, decoder delay).
+- **Done when:** the prompt-to-segment timing is measured on at least one real device, and `min_lead_s` is set from the measurement (with a margin) and documented.
+
+#### P14-129 Accept audit: no mode weights or limits accepts by the bound
+- **Gap:** 438 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** the F1 loop; recalibration.
+- **Depends on:** P14-110; D-19; CPU.
+- **Source:** `0c9b72d` (P14-110): the bound is a label only. No calibration mode weights accepted rows by the audit bound or limits how many accepts enter calibration.
+- **Done when:** a documented mode weights or caps accepted rows by the audit bound, with a test (or a dated note why the label is enough).
+
+#### P14-130 Accept audit: uncertain links widen the bound
+- **Gap:** 439 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** end users (fewer check items needed).
+- **Depends on:** P14-110; CPU.
+- **Source:** `0c9b72d` (P14-110): an uncertain link (segment start within 0.5 s of the prompt, or no times) counts as a missed wrong commit. This is safe, but it makes the bound wider and the gate harder to pass.
+- **Done when:** the share of uncertain links is reported, and a safe rule (for example a better time source) lowers it, with a test that the bound stays valid.
+
+#### P14-131 Accept audit: server test with a real live source
+- **Gap:** 440 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users.
+- **Depends on:** P14-110; a live LSL outlet in CI (pylsl) or a BrainFlow synthetic board; CPU.
+- **Source:** `0c9b72d` (P14-110): the tests drive the session with a fake clock and `--check-test-override`. No test runs the typing server with check items on a real live source.
+- **Done when:** a test starts the typing server on a live LSL outlet or the BrainFlow synthetic board, answers check items and checks the link and the gate.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
