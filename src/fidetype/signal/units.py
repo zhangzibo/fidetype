@@ -76,18 +76,26 @@ def declared_units(info: dict[str, Any], source: Any = None) -> list[str] | None
 
     Looks at ``info["channel_units"]`` (the EDF and OpenBCI GUI readers set
     it), ``info["meta"]["unit"]``, then the LSL stream description of an
-    :class:`~fidetype.live.sources.LSLSource` (``<unit>`` of each channel).
+    :class:`~fidetype.live.sources.LSLSource` (``<unit>`` of each channel,
+    with the rule of ``LSLSource.info``: one unit per channel or one for all).
+
+    A list with an empty entry is a partial description: it gives ``None``, so
+    that one unit is never applied to channels that did not declare it.
     """
     units = info.get("channel_units") or (info.get("meta") or {}).get("unit")
     if not units and source is not None and getattr(source, "inlet", None) is not None:
+        from fidetype.live.sources import _desc_units
+
         try:
-            units = getattr(source.inlet.info(), "channel_units", None)
+            units = _desc_units(source.inlet.info())
         except Exception:  # noqa: BLE001 - a closed or odd inlet has no description
             units = None
     if isinstance(units, str):
         units = [units]
-    units = [str(u) for u in (units or []) if str(u).strip()]
-    return units or None
+    units = [str(u).strip() for u in (units or [])]
+    if not units or not all(units):
+        return None
+    return units
 
 
 def same_unit(a: str | Sequence[str] | None, b: str | Sequence[str] | None) -> bool | None:

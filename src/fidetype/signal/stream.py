@@ -41,6 +41,22 @@ from fidetype.signal.units import declared_units, same_unit
 __all__ = ["ProcessedSource", "open_processed"]
 
 
+def _output_unit(pipeline: Pipeline, declared: list[str] | None) -> str | None:
+    """The unit of the pipeline output: ``z-score`` after a running z-score, else the ``unit_out`` of the last
+    scaling stage, else ``pipeline.unit``, else the declared input unit when all channels share it; else ``None``."""
+    stages = list(pipeline.stages)
+    if stages and isinstance(stages[-1], RunningZScore):
+        return "z-score"
+    for s in reversed(stages):
+        if getattr(s, "unit_out", None):
+            return str(s.unit_out)
+    if pipeline.unit:
+        return str(pipeline.unit)
+    if declared and len(set(declared)) == 1:
+        return declared[0]
+    return None
+
+
 class ProcessedSource:
     """A live source whose samples pass through ``pipeline`` (module docstring).
 
@@ -83,9 +99,11 @@ class ProcessedSource:
         self.info["signal_pipeline"] = pipeline.describe()
         self.info["source_sample_rate"] = float(info["sample_rate"])
         if "channel_units" in info:
-            last = pipeline.stages[-1] if pipeline.stages else None
-            out = "z-score" if isinstance(last, RunningZScore) else (pipeline.unit or (declared or [""])[0])
-            self.info["channel_units"] = [out] * pipeline.channels_out
+            out = _output_unit(pipeline, declared)
+            if out:
+                self.info["channel_units"] = [out] * pipeline.channels_out
+            else:  # the output unit is not known (or not one unit): state none
+                self.info.pop("channel_units", None)
         self._nin = 0  # input samples since the stream start
         self._seg_in0 = 0  # input index at the last restart
         self._seg_out = 0  # output samples since the last restart

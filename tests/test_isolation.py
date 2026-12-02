@@ -144,13 +144,42 @@ def test_gpu_class_uses_background_cpus_at_normal_priority(monkeypatch):
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows affinity API")
 def test_isolated_gpu_class_keeps_normal_priority(tmp_path, monkeypatch):
     monkeypatch.setenv("FIDETYPE_ISOLATION_DIR", str(tmp_path))
-    before_aff, before_prio = iso.get_affinity(), iso.get_priority()
-    with iso.isolated("gpu") as h:
-        assert iso.get_affinity() == list(h.plan.background)
-        assert iso.get_priority() == "normal"
-        assert iso.is_gpu_class()
-    assert iso.get_affinity() == before_aff and iso.get_priority() == before_prio
-    assert h.record["class"] == "gpu" and not h.record["timing_lock_held"]
+    orig = iso._get_priority_raw()
+    iso._set_priority_raw(iso.BELOW_NORMAL_PRIORITY_CLASS)  # start low: the class must raise it to Normal
+    try:
+        before_aff = iso.get_affinity()
+        assert iso.get_priority() == "below_normal"
+        with iso.isolated("gpu") as h:
+            assert iso.get_affinity() == list(h.plan.background)
+            assert iso.get_priority() == "normal"
+            assert iso.is_gpu_class()
+            assert os.environ["OMP_NUM_THREADS"] == str(iso.default_threads("gpu", h.plan.background))
+        assert iso.get_affinity() == before_aff and iso.get_priority() == "below_normal"
+        assert h.record["class"] == "gpu" and not h.record["timing_lock_held"]
+    finally:
+        iso._set_priority_raw(orig)
+
+
+def test_gpu_default_threads():
+    assert iso.default_threads("gpu", tuple(range(8))) == iso.DEFAULT_GPU_THREADS == 2
+    assert iso.default_threads("gpu", (0,)) == 1
+    assert iso.default_threads("background", tuple(range(8))) == 8
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows job object")
+def test_cli_gpu_class_threads_and_slots(tmp_path):
+    env = dict(os.environ, FIDETYPE_ISOLATION_DIR=str(tmp_path), HIP_VISIBLE_DEVICES="-1", CUDA_VISIBLE_DEVICES="-1")
+    code = ("import json, os, time; from fidetype.utils.isolation import get_priority, isolation_dir; "
+            "t = time.monotonic()\n"
+            "while not list((isolation_dir() / 'jobs').glob('*.json')) and time.monotonic() - t < 10: time.sleep(0.05)\n"
+            "jobs = [json.loads(p.read_text()) for p in (isolation_dir() / 'jobs').glob('*.json')]; "
+            "print(get_priority(), os.environ['OMP_NUM_THREADS'], [(j['class'], j.get('slots')) for j in jobs])")
+    r = subprocess.run([sys.executable, "-m", "fidetype.utils.isolation", "run", "--class", "gpu", "--",
+                        sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    n = iso.default_threads("gpu", iso.plan_classes(iso.physical_cores()).background)
+    assert r.stdout.split()[0] == "normal" and r.stdout.split()[1] == str(n)
+    assert f"('gpu', {n})" in r.stdout
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows priority classes")

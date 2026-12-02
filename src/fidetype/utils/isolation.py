@@ -12,7 +12,9 @@ Two job classes share the machine:
   background CPUs (so the timing cores stay free) but keeps normal priority:
   at below-normal priority, CPU-bound background jobs would delay the kernel
   launches and leave the GPU idle. Trainers that lower their own priority at
-  start must skip that step in this class (:func:`is_gpu_class`).
+  start must skip that step in this class (:func:`is_gpu_class`). Without
+  ``--threads`` it gets ``DEFAULT_GPU_THREADS`` (2) CPU threads, and it holds
+  that many worker slots (``fidetype.utils.parallel`` leaves them free).
 
 Use it from the command line (children inherit the affinity)::
 
@@ -51,6 +53,8 @@ from typing import Any, Iterator, Sequence
 
 CLASSES = ("timing", "background", "gpu")
 DEFAULT_TIMING_CORES = 4
+#: Default CPU threads of a ``gpu`` job (its host work is small). The job holds this many worker slots.
+DEFAULT_GPU_THREADS = 2
 THREAD_ENV_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
                    "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
 TORCH_THREADS_ENV = "FIDETYPE_TORCH_THREADS"
@@ -263,6 +267,11 @@ def is_gpu_class() -> bool:
     its priority when it is True.
     """
     return os.environ.get(CLASS_ENV) == "gpu"
+
+
+def default_threads(cls: str, cpus: Sequence[int]) -> int:
+    """Thread count of a class when none is given: ``DEFAULT_GPU_THREADS`` for ``gpu``, else all class CPUs."""
+    return min(DEFAULT_GPU_THREADS, len(cpus)) if cls == "gpu" else len(cpus)
 
 
 def thread_env(n_threads: int) -> dict[str, str]:
@@ -508,7 +517,7 @@ def isolated(cls: str = "timing", n_timing: int | None = None, wait_s: float = 6
         pinned = set_affinity(cpus)
         prio_ok = set_class_priority(cls)
         if set_thread_env:
-            os.environ.update(thread_env(len(cpus)))
+            os.environ.update(thread_env(default_threads(cls, cpus)))
             apply_torch_threads()
         os.environ[CLASS_ENV] = cls
         os.environ[CPUS_ENV] = ",".join(map(str, cpus))
@@ -610,7 +619,8 @@ def run_command(cls: str, cmd: Sequence[str], wait_s: float = 0.0, n_threads: in
         job = _win_job(cpus, _CLASS_PRIORITY[cls]) if IS_WIN else None
         pinned = set_affinity(cpus)
         env = dict(os.environ)
-        env.update(thread_env(n_threads or len(cpus)))
+        n_threads = n_threads or default_threads(cls, cpus)
+        env.update(thread_env(n_threads))
         env[CLASS_ENV] = cls
         env[CPUS_ENV] = ",".join(map(str, cpus))
         flags = _CLASS_PRIORITY[cls] if IS_WIN else 0  # also for the child if no job object
@@ -621,11 +631,11 @@ def run_command(cls: str, cmd: Sequence[str], wait_s: float = 0.0, n_threads: in
             def preexec() -> None:  # pragma: no cover - POSIX only
                 with contextlib.suppress(OSError):
                     os.nice(nice)
-        print(f"[isolation] class={cls} cpus={list(cpus)} threads={n_threads or len(cpus)}", file=sys.stderr)
+        print(f"[isolation] class={cls} cpus={list(cpus)} threads={n_threads}", file=sys.stderr)
         s0, t0 = cpu_times(), time.perf_counter()
         exe = shutil.which(cmd[0]) or cmd[0]
         proc = subprocess.Popen([exe, *cmd[1:]], env=env, creationflags=flags, preexec_fn=preexec)
-        reg = register_job(cls, label, proc.pid)
+        reg = register_job(cls, label, proc.pid, slots=n_threads if cls == "gpu" else None)
         try:
             code = proc.wait()
         except KeyboardInterrupt:

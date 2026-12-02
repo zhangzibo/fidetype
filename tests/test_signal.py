@@ -751,3 +751,39 @@ def test_open_processed_lsl_units_reach_the_processed_info():
     with pytest.raises(ValueError, match="declares"):
         S.ProcessedSource(raw, S.preset("eeg-consumer", 256.0, 5, unit="uV"))
     raw.close()
+
+
+def test_partial_unit_description_is_not_applied_to_all_channels():
+    """Units ['', '', '', '', 'V'] on 5 channels: no declared unit (the EEG preset must not scale all by 1e6)."""
+    from fidetype.adapters.lsl import ScriptedInlet
+    from fidetype.live.sources import LSLSource
+    from fidetype.signal.units import declared_units
+
+    partial = ["", "", "", "", "V"]
+    raw = LSLSource(inlet=ScriptedInlet(_lsl_info(partial), []), clock=lambda: 0.0)
+    assert "channel_units" not in raw.info and declared_units(raw.info, raw) is None
+    raw.close()
+    assert declared_units({"channel_units": partial}) is None
+    assert declared_units({"channel_units": ["V", "V"]}) == ["V", "V"]
+    src = S.open_processed("muse-lsl", inlet=ScriptedInlet(_lsl_info(partial), []), clock=lambda: 0.0)
+    assert src.pipeline.unit_in != "V"
+    assert not any(s.name == "scale" and 1e6 in np.atleast_1d(s.factor).tolist() for s in src.pipeline.stages)
+    src.close()
+
+
+def test_processed_output_unit_rules():
+    from fidetype.live.sources import ArraySource
+    from fidetype.signal.stages import Pipeline, Scale
+
+    def processed(units, pipe):
+        raw = ArraySource(np.zeros((10, 2), np.float32), 250.0, speed=0)
+        raw.info["channel_units"] = units
+        return S.ProcessedSource(raw, pipe).info.get("channel_units")
+
+    # the last scaling stage sets the output unit
+    assert processed(["V", "V"], Pipeline([Scale(1e6, unit_in="V", unit_out="uV")], 250.0, 2, unit_in="V")) \
+        == ["uV", "uV"]
+    # no scaling stage, no pipeline unit: the declared unit when all channels share it
+    assert processed(["V", "V"], Pipeline([], 250.0, 2)) == ["V", "V"]
+    # ... and no unit when they differ
+    assert processed(["V", "mV"], Pipeline([], 250.0, 2)) is None
