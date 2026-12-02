@@ -3,7 +3,7 @@ title: P5-48 the bound under two label sources - stage 1 results (synthetic repl
 type: experiment
 task: P5-48
 gap: 266
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # P5-48 stage 1: synthetic replay with noisy feedback
@@ -47,6 +47,22 @@ Items: 2 644 (661 demo phrases x 4 signal levels). δ = 0.1, n = 400 per replica
 
 > **Our take:** a bound computed from user feedback alone is not a bound on the true wrong-commit rate when users miss errors: with half of the errors missed, it covered the true rate in 35 % (guard) and 0 % (always commit) of the replicates instead of 90 %. False rejections push the feedback bound up and partly hide the effect. The audit correction is valid but needs many wrong commits in the audit to be useful; a larger audit or a prior bound on the miss rate would make it tighter. A card should therefore state its label source, and a bound from feedback should state the assumed or audited miss rate.
 
+# P5-48 stage 2: the E2 replay (2026-12-02)
+
+Run: `replay_e2.py` unchanged (CPU, a few seconds), after the E2 job was DONE (2026-12-02 14:18, 24 / 24 runs). It read the phase C per-item records of `C:/Users/zhang/bci-data/derived/p15-49/runs/*/items/` read only. Output: [results/e2-replay.json](results/e2-replay.json) (counts only, no text). δ = 0.1. `prompted-truth` = `true_loss`, `user-feedback` = `observed_loss`.
+
+**Result: no commits, bounds vacuous.** Every one of the 24 runs has 0 commits in 4 495 phase C items (as the [E2 analysis](../2026-12-02-e2-analysis/results.md) found). So both label sources give k = 0, the same bound, difference 0, and an empty 2 x 2 table (0 commits to classify).
+
+| Scope | Items | Commits | `prompted-truth` k / upper | `user-feedback` k / upper | Difference | 2 x 2 table |
+|---|---|---|---|---|---|---|
+| each of the 24 runs | 4 495 | 0 | 0 / 0.0005 | 0 / 0.0005 | +0.0000 | empty |
+| arm F, FB, OR, SH, ST (pooled, 4 runs) | 17 980 | 0 | 0 / 0.00013 | 0 / 0.00013 | +0.0000 | empty |
+| arm CR, FBX (pooled, 2 runs) | 8 990 | 0 | 0 / 0.00026 | 0 / 0.00026 | +0.0000 | empty |
+
+- The bounds are small numbers only because the guard never commits: wrong commits / all items is 0 for a system that types nothing. They say nothing about how the two label sources differ on a decoder that commits. Stage 2 is **vacuous** for its question.
+- No feedback label was missing (0 commits, so no commit without feedback).
+- The stage-2 question waits for a run with commits: the commit-guard safety experiment ([../2026-11-29-commit-guard-safety/](../2026-11-29-commit-guard-safety/README.md), RUNBOOK step 17, user approval) targets >= 450 commits per FB-U1 run. `replay_e2.py --out <its output folder>` can replay it if its per-item records have the same fields.
+
 ## What is left
-- Stage 2 (plan): the E2 replay with `replay_e2.py` (prepared, not run; tested only on a fake folder in the scratchpad). It reads the E2 per-item records, so it waits until the E2 job is DONE.
+- Stage 2 is done but vacuous (0 E2 commits). A non-vacuous two-source replay needs a run with commits (see above).
 - Existing committed cards do not state a label source yet. `python -m fidetype.trust.label_sources stamp` adds the field without changing a number; a publisher step must run it (the re-scoring checks ignore the field).

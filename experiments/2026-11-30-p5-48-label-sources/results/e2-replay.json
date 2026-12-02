@@ -1,0 +1,1669 @@
+{
+ "plan": "experiments/2026-11-30-p5-48-label-sources/plan.md",
+ "stage": 2,
+ "delta": 0.1,
+ "label_sources": {
+  "a": {
+   "name": "prompted-truth",
+   "description": "the committed text is compared with the prompt text the user was asked to type"
+  },
+  "b": {
+   "name": "user-feedback",
+   "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+  }
+ },
+ "runs": {
+  "CR-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "CR-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "F-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "F-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "F-U2-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "F-U2-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FB-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FB-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FB-U2-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FB-U2-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FBX-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "FBX-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "OR-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "OR-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "OR-U2-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "OR-U2-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "SH-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "SH-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "SH-U2-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "SH-U2-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "ST-U1-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "ST-U1-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "ST-U2-s0": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  },
+  "ST-U2-s1": {
+   "items": 4495,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 4495,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.0005121235680999544,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0008
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   }
+  }
+ },
+ "arms": {
+  "CR": {
+   "items": 8990,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 8990,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00025609457626597364,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0004
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 8990,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00025609457626597364,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0004
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "F": {
+   "items": 17980,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "FB": {
+   "items": 17980,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "FBX": {
+   "items": 8990,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 8990,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00025609457626597364,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0004
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 8990,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00025609457626597364,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0004
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "OR": {
+   "items": 17980,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "SH": {
+   "items": 17980,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  },
+  "ST": {
+   "items": 17980,
+   "commits": 0,
+   "report": {
+    "schema": "fidetype.trust.label-sources/0.1",
+    "delta": 0.1,
+    "a": {
+     "label_source": {
+      "name": "prompted-truth",
+      "description": "the committed text is compared with the prompt text the user was asked to type"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "b": {
+     "label_source": {
+      "name": "user-feedback",
+      "description": "the user's answer to each commit (accept, or correct / undo / reject); silent errors count as right"
+     },
+     "n": 17980,
+     "k": 0,
+     "missing": 0,
+     "rate": 0.0,
+     "upper": 0.00012805548723689256,
+     "delta": 0.1,
+     "cp95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "difference": {
+     "rate": 0.0,
+     "upper": 0.0
+    },
+    "table": {
+     "both": 0,
+     "a_only": 0,
+     "b_only": 0,
+     "neither": 0,
+     "counted": "commits"
+    },
+    "agreement": null,
+    "exact_test_p": 1.0
+   },
+   "note": "pooled over the runs of the arm (users and seeds together); descriptive"
+  }
+ }
+}
