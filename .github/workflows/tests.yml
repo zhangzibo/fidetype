@@ -419,6 +419,38 @@ jobs:
           v/bin/fidetype demo --fast --write-streams ds
           v/bin/fidetype trust --config ds/trust-config-demo.json --decoder demo ds/demo-00-strong.jsonl | tee trust-out.jsonl
           grep -q '"trust_decision"' trust-out.jsonl
+      # --- P14-114: the AAC bridge from the installed wheel (maturity check beta.install of the AAC bridge) ---
+      - name: AAC bridge from the clean-venv wheel (--help, a short real run, /healthz on loopback)
+        run: |
+          cd "$RUNNER_TEMP"
+          v/bin/fidetype aac-bridge --help
+          v/bin/python - <<'PY'
+          import json, socket, subprocess, sys, time, urllib.request
+          rows = [{"type": "trust_decision", "action": "COMMIT", "is_final": True, "shown": ["yes please"],
+                   "complete": True, "n_words_committed": 2, "n_words_top1": 2}]
+          with open("aac.decisions.jsonl", "w", encoding="utf-8") as f:
+              f.writelines(json.dumps(r) + "\n" for r in rows)
+          s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+          p = subprocess.Popen(["v/bin/fidetype", "aac-bridge", "--decisions", "aac.decisions.jsonl", "--port", str(port),
+                                "--exit-when-done", "--linger", "30"])
+          try:
+              for _ in range(100):
+                  try:
+                      with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=2) as r:
+                          h = json.loads(r.read().decode())
+                      if h.get("ok") and h.get("seq") == 1:  # the one COMMIT reached the bridge
+                          break
+                  except OSError:
+                      pass
+                  time.sleep(0.2)
+              else:
+                  sys.exit("the AAC bridge did not answer /healthz with seq 1")
+              print("healthz:", h)
+          finally:
+              p.terminate()
+              p.wait(timeout=10)
+          PY
+      # --- end of P14-114 ---
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
@@ -501,6 +533,7 @@ jobs:
       - name: WCAG 2.2 AA scan of the typing page (axe-core)
         env:
           FIDETYPE_REQUIRE_WCAG_SCAN: "1"
+          FIDETYPE_REQUIRE_BROWSER: "1"   # P14-116: the keyboard browser test fails, not skips, without a browser
         run: uv run pytest -q -rs tests/test_typing_ui.py -k "wcag_scan or headless_browser"
   # --- end of typing page WCAG scan ------------------------------------------------------------------------------
 

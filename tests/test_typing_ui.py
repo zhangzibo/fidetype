@@ -477,17 +477,27 @@ def test_page_javascript_in_a_headless_browser():
     """The page script in a real browser (headless Edge or Chrome over the DevTools protocol, driven by Node).
 
     It renders the four kinds, types nothing for a blank COMMIT, and sends the user's choice, delete,
-    correction and the keyboard undo to the server. Skipped without Node 22+ or a Chromium browser.
+    correction and the keyboard undo to the server. Skipped without Node 22+ or a Chromium browser, except
+    when FIDETYPE_REQUIRE_BROWSER=1 or FIDETYPE_REQUIRE_WCAG_SCAN=1 (the typing-wcag CI job): then a missing
+    tool or a browser that does not start fails the test (maturity check beta.ui.keyboard).
     """
+    import os
     import shutil
     import subprocess
 
+    required = "1" in (os.environ.get("FIDETYPE_REQUIRE_BROWSER"), os.environ.get("FIDETYPE_REQUIRE_WCAG_SCAN"))
+
+    def unavailable(why):
+        if required:
+            pytest.fail(f"FIDETYPE_REQUIRE_BROWSER=1 or FIDETYPE_REQUIRE_WCAG_SCAN=1 but {why}")
+        pytest.skip(why)
+
     node, browser = shutil.which("node"), _browser()
     if not node or not browser:
-        pytest.skip("needs node and a Chromium browser (Edge or Chrome)")
+        unavailable("needs node and a Chromium browser (Edge or Chrome)")
     ver = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip().lstrip("v")
     if int(ver.split(".")[0] or 0) < 22:
-        pytest.skip(f"needs Node 22 or later (built-in WebSocket), found {ver}")
+        unavailable(f"needs Node 22 or later (built-in WebSocket), found {ver}")
     s = TypingSession()
     s.add_decision(_ev(shown=["yes please"]))
     s.add_decision(_ev(shown=["turn on the"], complete=False, n_words_committed=3, n_words_top1=4))
@@ -501,7 +511,7 @@ def test_page_javascript_in_a_headless_browser():
         srv.stop()
     out = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else {"ok": False, "error": r.stderr}
     if out.get("startup"):
-        pytest.skip(f"the browser did not start here: {out.get('error')}")  # an environment limit, not the page
+        unavailable(f"the browser did not start here: {out.get('error')}")  # an environment limit, not the page
     assert out["ok"], out.get("error")
     st = out["steps"]
     loaded = st["loaded"]
