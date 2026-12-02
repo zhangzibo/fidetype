@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import sys
 
 import numpy as np
 import pytest
@@ -96,15 +95,10 @@ def test_config_ids_pinned_to_the_parent_commit(tmp_path):
     assert gx.config_id == "tcfg-320799cb7f75e253"
 
 
-@pytest.mark.xfail(sys.platform != "win32", strict=False,
-                   reason="known gap: the learned commit score stores its clip bounds (lo / hi) as raw np.exp / "
-                          "np.log results, and numpy's SIMD exp / log differ in the last bit on Linux AVX-512 "
-                          "and macOS arm64, so the learned config id differs by platform; the pins are Windows "
-                          "values. Fix (rounded bounds) waits until E2 ends.")
 def test_learned_config_id_pinned_to_the_parent_commit():
-    """Value from the code at 83da5d1 (before users= existed), fitted on Windows."""
+    """The learned-score config id is the same on every platform (clip bounds rounded, gap fix)."""
     gl, _, _ = _nb_guard(confidence="learned")
-    assert gl.config_id == "tcfg-d1895d8b176cdc20"
+    assert gl.config_id == "tcfg-1650ed684df81d0c"
 
 
 @pytest.mark.parametrize("conf", ["p_top1", "learned"])

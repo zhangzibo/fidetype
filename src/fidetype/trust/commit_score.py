@@ -350,6 +350,19 @@ def _r(x: float) -> float:
     return float(f"{float(x):.12g}")
 
 
+def _rb(x: float) -> float:
+    """Round a clip bound to 10 decimal places (then 12 significant digits); +-inf stays.
+
+    The bounds are raw feature values (min / max on the fit items). Many features come from np.exp / np.log,
+    and numpy's SIMD exp / log (SVML on Linux AVX-512, NEON on macOS arm64) differ from other platforms in the
+    last bit. Features like 1 - p near p = 1 lose most significant digits to cancellation, so a relative
+    rounding (:func:`_r`) does not remove the difference; an absolute grid does. Without it the config id of
+    the same fit differs by platform and CPU.
+    """
+    x = float(x)
+    return x if not math.isfinite(x) else float(f"{round(x, 10):.12g}")
+
+
 @dataclass(frozen=True)
 class LearnedCommitScore:
     """A fitted commit score: ``sigmoid(intercept + coef . (clip(x, lo, hi) - mean) / scale)``.
@@ -435,7 +448,7 @@ class LearnedCommitScore:
         dropped = tuple(feats[j] for j in range(X.shape[1]) if usable[j] and j not in active)
         return cls(features=feats, schema=schema, unit=unit, mean=tuple(_r(v) for v in mean), scale=tuple(_r(v) for v in scale),
                    coef=tuple(_r(v) for v in coef), intercept=_r(b), l2=float(l2),
-                   lo=tuple(float(v) for v in lo), hi=tuple(float(v) for v in hi), n_fit=int(X.shape[0]),
+                   lo=tuple(_rb(v) for v in lo), hi=tuple(_rb(v) for v in hi), n_fit=int(X.shape[0]),
                    n_fit_positive=int(yv.sum()), dropped=dropped)
 
     def score(self, x: Sequence[float]) -> float:
