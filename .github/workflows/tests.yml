@@ -65,7 +65,8 @@ jobs:
       # Dev extra only: the "data" extra (mne, scipy) is not needed, and CI has no MEG data.
       - run: uv sync --extra dev
 
-      - run: uv run pytest -q --shard ${{ matrix.shard }} --durations=30 --file-durations
+      # -rs lists each skipped test with its reason (evidence for the maturity check beta.platforms).
+      - run: uv run pytest -q -rs --shard ${{ matrix.shard }} --durations=30 --file-durations
 
   # P2-09: the conformance suites of the three SDKs (Python, TypeScript, Rust) and the Python wheel smoke test
   # on Windows and macOS. Linux runs the same steps in the packaging, typescript and rust jobs.
@@ -144,7 +145,7 @@ jobs:
           # Each process has its own basetemp and cache dir. Every file runs in exactly one shard (tests/conftest.py).
           pids=()
           for k in 1 2 3; do
-            .venv/bin/python -m pytest -q --shard "$k/3" --basetemp "$RUNNER_TEMP/pt$k" -o cache_dir="$RUNNER_TEMP/pc$k"               --durations=15 --file-durations > "$RUNNER_TEMP/pytest-$k.log" 2>&1 &
+            .venv/bin/python -m pytest -q -rs --shard "$k/3" --basetemp "$RUNNER_TEMP/pt$k" -o cache_dir="$RUNNER_TEMP/pc$k"               --durations=15 --file-durations > "$RUNNER_TEMP/pytest-$k.log" 2>&1 &
             pids+=($!)
           done
           rc=0
@@ -451,6 +452,38 @@ jobs:
               p.wait(timeout=10)
           PY
       # --- end of P14-114 ---
+      # --- the typing page from the installed wheel (maturity check beta.install of the typing page) ---
+      - name: Typing page from the clean-venv wheel (--help, the demo on loopback, GET / and /api/state)
+        run: |
+          cd "$RUNNER_TEMP"
+          v/bin/fidetype ui --help
+          v/bin/python - <<'PY'
+          import json, socket, subprocess, sys, time, urllib.request
+          s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+          # No source option: the demo source (made-up decoder output, a real trust guard).
+          p = subprocess.Popen(["v/bin/fidetype", "ui", "--port", str(port), "--no-browser", "--speed", "0",
+                                "--duration", "120"])
+          try:
+              base = f"http://127.0.0.1:{port}"
+              for _ in range(300):
+                  try:
+                      with urllib.request.urlopen(base + "/", timeout=2) as r:
+                          page = r.read()
+                      with urllib.request.urlopen(base + "/api/state", timeout=5) as r:
+                          st = json.loads(r.read().decode())
+                      if b"<html" in page.lower() and st.get("entries"):  # at least one decision is on the page
+                          break
+                  except OSError:
+                      pass
+                  time.sleep(0.2)
+              else:
+                  sys.exit("fidetype ui did not serve GET / and a decision in GET /api/state")
+              print("page bytes:", len(page), "entries:", len(st["entries"]), "source:", st["source"].get("name"))
+          finally:
+              p.terminate()
+              p.wait(timeout=10)
+          PY
+      # --- end of the typing page step ---
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
