@@ -664,3 +664,19 @@ def test_commit_helpers_are_top_level_exports():
     for name in ("commit_extent", "is_prefix_commit", "mark_complete"):
         assert name in fidetype.__all__
         assert getattr(fidetype, name) is getattr(C, name)
+
+
+def test_decide_input_ref_replaces_the_input_reference(guard):
+    """``TrustGuard.decide(input_ref=...)`` points the decision's ``input`` at the caller's own record."""
+    rng = np.random.default_rng(13)
+    x = S.demo_nbest(str(rng.choice(S.DEMO_PHRASES)), rng)
+    plain = guard.decide(x)
+    ref = {"hypothesis_id": "h7", "hypothesis_sha256": "0" * 64, "stream_id": "s1"}
+    r = guard.decide(x, input_ref=ref)
+    assert r.action == plain.action and r.text == plain.text  # audit data only: the decision does not change
+    inp = r.event["input"]
+    for k, v in ref.items():
+        assert inp[k] == v
+    for k, v in (plain.event.get("input") or {}).items():  # keys not in input_ref stay
+        if k not in ref:
+            assert inp[k] == v

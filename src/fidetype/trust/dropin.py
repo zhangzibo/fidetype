@@ -1095,7 +1095,8 @@ class TrustGuard:
         events, _ = self._codec.events(x, input_scale)
         return self._result(*self._final_gated(events))
 
-    def decide(self, x: Any, *, utterance_id: str | None = None, frame_times: Any = None) -> TrustResult:
+    def decide(self, x: Any, *, utterance_id: str | None = None, frame_times: Any = None,
+               input_ref: Mapping[str, Any] | None = None) -> TrustResult:
         """Decide what to do with one decoded utterance.
 
         ``x`` has the input kind of the calibration: a ``(T, V)`` score
@@ -1111,10 +1112,19 @@ class TrustGuard:
         WITHHOLD with a ``stream integrity`` reason, and the audit record
         holds the report (key ``integrity``). The times are not used for
         the decision itself.
+
+        ``input_ref`` (P14-109): keys that replace the decision's ``input``
+        reference (NTS 6.1.1), for a caller that writes the input to its
+        own stream: for example ``hypothesis_id``, ``hypothesis_sha256``
+        of the record as written, and ``stream_id``. Without it, ``input``
+        names the guard's internal copy (id ``u1``), which no file holds.
+        Audit data only (TD-13): the decision does not change.
         """
         events, st = self._codec.events(x)
         rep = self._check_times(frame_times, 0 if st is None else int(st.log_probs.shape[0]))
         r = self._result(*self._final_gated(events), integrity=rep)
+        if input_ref is not None and isinstance(r.event, dict):
+            r.event["input"] = {**dict(r.event.get("input") or {}), **dict(input_ref)}
         self._log(r, events, utterance_id, None if r.commit_score is None else {"commit_score": r.commit_score})
         return r
 
