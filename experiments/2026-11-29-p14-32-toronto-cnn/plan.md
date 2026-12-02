@@ -2,7 +2,7 @@
 title: P14-32 Toronto sEMG key-press CNN in the registry - plan and status
 type: experiment
 task: P14-32
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # P14-32: `load("toronto-semg-cnn").decode_file(<Toronto session>)`
@@ -16,7 +16,7 @@ updated: 2026-11-29
 - Reader `read_toronto_session` (`readers.py`): the `prep.py` recipe (zero-phase filters, decimation, per-session channel scale over all recordings of the session, -0.35..+0.35 s windows on the float16 grid); one item per recording. File format `toronto-semg-rhd`.
 - Streams: `vocab_type = "key"`, one frame per key press, `decoder.causal = false`, level `provenance` (test on a synthetic session folder).
 - `tools/pretrained/export_weights.py toronto-semg-cnn` (bare state_dict -> `.npz`), toy model `key-cnn`.
-- The manifest stays `planned` (no weights file, so no SHA-256) until the stages below pass.
+- The manifest stays `planned` (no weights file, so no SHA-256) until the stages below pass (until 2026-12-02; now `available`).
 
 ## Done-when check (to run)
 ```

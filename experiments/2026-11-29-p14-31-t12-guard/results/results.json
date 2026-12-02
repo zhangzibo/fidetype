@@ -1,8 +1,8 @@
 {
  "export": {
-  "source": "C:\\Users\\zhang\\bci-data\\lm\\eng_tatoeba_word3_kn.pkl",
+  "source": "<bci-data>/lm/eng_tatoeba_word3_kn.pkl",
   "source_sha256": "ebfba4cf2da1e356cab51e4d80e50d33ba8dc17f061bfdfac72beed3dcabb7cf",
-  "out": "C:\\Users\\zhang\\bci-data\\pretrained\\text\\eng_tatoeba_word3_kn.npz",
+  "out": "<pretrained-cache>/text/eng_tatoeba_word3_kn.npz",
   "role": "text",
   "name": "eng_tatoeba_word3_kn.npz",
   "sha256": "f15711750047459cc062ded6dda9ce6bc63bb42cb11660f819df5bb533f0d5a2",

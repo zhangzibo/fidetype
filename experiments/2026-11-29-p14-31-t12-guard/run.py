@@ -90,6 +90,12 @@ def stage_export() -> dict:
     if r.returncode != 0:
         raise SystemExit(f"export failed:\n{r.stdout}\n{r.stderr}")
     res = json.loads(r.stdout)
+    for k in ("source", "out"):  # no machine paths in the committed record
+        p = Path(res[k])
+        for root, tag in ((CACHE, "<pretrained-cache>"), (DATA, "<bci-data>")):
+            if p.is_relative_to(root):
+                res[k] = f"{tag}/{p.relative_to(root).as_posix()}"
+                break
     log(f"export: {res['name']} {res['size']} bytes sha256 {res['sha256']}; {res['n_checked']} sentences, "
         f"{res['n_score_mismatch']} score mismatches")
     return res
@@ -123,10 +129,10 @@ def stage_patch(apply: bool) -> dict:
         "decode": "phoneme-words-v1+word3",
         "text_files": {**t15["trust"]["text_files"], "word_lm": WORD3},
         "decoder_settings": ds,
-        "calibration": ("P14-03: trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 "
+        "calibration": ("Calibration run (config tcfg-ca5af419ca3738f1): trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 "
                         "later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 "
                         "[0.0211, 0.0611]: the upper bound is above alpha; by-session drift)"),
-        "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to P14-03 on the 400 test trials)",
+        "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to the calibration run on the 400 test trials)",
     }
     new.pop("trust_note", None)
     lim = [x for x in new.get("limits", []) if "trust" not in x.lower()]

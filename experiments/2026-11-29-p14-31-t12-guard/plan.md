@@ -2,7 +2,7 @@
 title: P14-31 packaged T12 guard - plan and status
 type: experiment
 task: P14-31
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 # P14-31: `load("t12-v2").guard()` with the committed T12 guard

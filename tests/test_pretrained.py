@@ -97,6 +97,16 @@ def test_packaged_manifests_parse_and_flags():
     assert t12["config_id"] == "tcfg-ca5af419ca3738f1" and t12["decode"] == "phoneme-words-v1+word3"
     assert t12["text_files"]["word_lm"] == "eng_tatoeba_word3_kn.npz"
     assert "eng_tatoeba_word3_kn.npz" in {f.name for f in ms["t12-v2"].files}
+    # the packaged hashes are the ones of the checked exports
+    exps = Path(__file__).resolve().parents[1] / "experiments"
+    t12_exp = json.loads((exps / "2026-11-29-p14-31-t12-guard/results/results.json").read_text(encoding="utf-8"))
+    tor_exp = json.loads((exps / "2026-11-29-p14-32-toronto-cnn/results/results.json").read_text(encoding="utf-8"))
+    w3 = next(f for f in ms["t12-v2"].files if f.name == "eng_tatoeba_word3_kn.npz")
+    assert w3.sha256 == t12_exp["export"]["sha256"] and w3.size == t12_exp["export"]["size"]
+    assert t12_exp["decide-b"]["pass"] is True and tor_exp["rerun"]["pass"] is True
+    tw = next(f for f in tor.files if f.role == "weights")
+    assert tw.sha256 == tor_exp["export"]["files"][0]["sha256"] == tor.weights_sha256
+    assert tw.size == tor_exp["export"]["files"][0]["size"]
     assert "t15-m4-13" in ms["t15-m4-13"].card()
     # the packaged T15 guard exists and is the P14-05 config
     g = json.loads((Path(ftp.__file__).parent / "guards/t15-m4-13.guard.json").read_text(encoding="utf-8"))

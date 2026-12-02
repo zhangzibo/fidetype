@@ -179,8 +179,8 @@
     "beta": 2.0
    }
   },
-  "calibration": "P14-03: trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 [0.0211, 0.0611]: the upper bound is above alpha; by-session drift)",
-  "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to P14-03 on the 400 test trials)"
+  "calibration": "Calibration run (config tcfg-ca5af419ca3738f1): trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 [0.0211, 0.0611]: the upper bound is above alpha; by-session drift)",
+  "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to the calibration run on the 400 test trials)"
  },
  "results": "docs/pretrained-results.md#t12-v2",
  "hosting": {

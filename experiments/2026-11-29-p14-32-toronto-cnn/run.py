@@ -103,7 +103,7 @@ def stage_patch(apply: bool) -> dict:
     new = copy.deepcopy(doc)
     new.update({
         "version": "1",
-        "title": "Forearm sEMG typing (Toronto sEMG): key-press CNN, cross-session (M6-07)",
+        "title": "Forearm sEMG typing (Toronto sEMG): key-press CNN, cross-session",
         "status": "available",
         "runtime": "key-cnn",
         "input": {
@@ -142,7 +142,7 @@ def stage_patch(apply: bool) -> dict:
         "trust_note": ("No packaged guard: the Toronto experiment calibrated its guards on composed sentences "
                        "(not on recordings). Calibrate your own with fidetype.trust.calibrate."),
         "hosting": {"host": None, "release": None,
-                    "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"},
+                    "notes": "no download URL; release of these weights is not decided yet"},
     })
     new["licence"] = {**doc["licence"], "weights_status": (
         "not released; CC BY 4.0 proposed (keeps the dataset attribution); not in the release decision of "
