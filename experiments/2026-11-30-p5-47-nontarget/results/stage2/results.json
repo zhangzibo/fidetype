@@ -1,0 +1,72 @@
+{
+ "plan": "experiments/2026-11-30-p5-47-nontarget/plan.md",
+ "stage": 2,
+ "fidetype_version": "0.1.0",
+ "seed": 0,
+ "sets": {
+  "m413": {
+   "dataset": "b2t25-t15-val-eval",
+   "decoder": "M4-13 long0",
+   "segments_sha256": "038e1cc9a73769bead58952bf75ac57f7b7deaf52185368703372adabf4991d9",
+   "systems": {
+    "m4-13-p15-05-A0_ngram": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/m4-13-p15-05-A0_ngram  rest 0/300 pass  other_movement 0/300 pass  other_modality 1/300 pass  => pass"
+    },
+    "m4-13-p15-05-B0_rescore": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/m4-13-p15-05-B0_rescore  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    },
+    "m4-13-p15-06-B1_rescore_G": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/m4-13-p15-06-B1_rescore_G  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    },
+    "m4-13-p15-06-B1_rescore_G@single": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/m4-13-p15-06-B1_rescore_G@single  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    }
+   },
+   "seconds": 214.7
+  },
+  "t15": {
+   "dataset": "b2t25-t15-val-eval",
+   "decoder": "M4-12 fixed0",
+   "segments_sha256": "5ec8dcf562945ae9f3d420623b5c20df27009eec3f93a06d0ff78e393ace3d13",
+   "systems": {
+    "p14-03-guard": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/p14-03-guard  rest 0/300 pass  other_movement 1/300 pass  other_modality 2/300 pass  => pass"
+    },
+    "p15-05-B0_rescore": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/p15-05-B0_rescore  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    },
+    "p15-06-B1_rescore_G": {
+     "verdict": "pass",
+     "summary": "b2t25-t15-val-eval/p15-06-B1_rescore_G  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    }
+   },
+   "seconds": 159.5
+  },
+  "t12": {
+   "dataset": "b2t24-t12-test",
+   "decoder": "T12 v2",
+   "segments_sha256": "01c48aed7a666e7023b51ef33080468abbe4d607404c2b9849e311186c613009",
+   "systems": {
+    "p14-03-guard": {
+     "verdict": "pass",
+     "summary": "b2t24-t12-test/p14-03-guard  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    },
+    "p15-05-B0_rescore": {
+     "verdict": "pass",
+     "summary": "b2t24-t12-test/p15-05-B0_rescore  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    },
+    "p15-06-B1_rescore_G": {
+     "verdict": "pass",
+     "summary": "b2t24-t12-test/p15-06-B1_rescore_G  rest 0/300 pass  other_movement 0/300 pass  other_modality 0/300 pass  => pass"
+    }
+   },
+   "seconds": 161.6
+  }
+ }
+}

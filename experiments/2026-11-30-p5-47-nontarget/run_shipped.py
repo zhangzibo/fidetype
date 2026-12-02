@@ -58,6 +58,13 @@ def main(argv=None) -> int:
     cards = REPO / "benchmark" / "results" / "halluc-nontarget-v0.1"
     summary: dict = {"plan": "experiments/2026-11-30-p5-47-nontarget/plan.md", "stage": 2,
                      "fidetype_version": FT_VERSION, "seed": 0, "sets": {}}
+    # 2026-12-02 (before the real run, no analysis change): the sets can run as separate processes (one set per
+    # process keeps the peak RAM at about 4 GB instead of about 6.5 GB); keep the sets of earlier processes.
+    prev = out_dir / "results.json"
+    if not a.limit and prev.exists():
+        old = json.loads(prev.read_text(encoding="utf-8"))
+        assert old.get("fidetype_version") == FT_VERSION and old.get("seed") == 0, "stale stage-2 results.json"
+        summary["sets"].update({k: v for k, v in old.get("sets", {}).items() if k not in a.sets})
     for s in a.sets:
         t0 = time.time()
         cfg = P.set_config(s)
