@@ -89,6 +89,11 @@ def test_curve_check():
     assert Bn.curve_check(ref, ref, 2, ck, None, False)["ok"]
     assert not Bn.curve_check(ref, [11.0, 9.0, 8.0, 7.0], 2, ck, None, False)["ok"]
     assert Bn.curve_check(ref, [10.05, 9.0, 8.4, 7.3], 2, {**ck, "first_steps": 1}, 0.02, False)["ok"]  # tol = 3 x 0.02
+    # a non-finite window after a finite one fails (Python max() used to skip the NaN and report ok)
+    nan = float("nan")
+    bad = Bn.curve_check(ref, [10.0, 9.0, nan, 7.0], 2, ck, None, False)
+    assert not bad["ok"] and bad["finite"] is False and np.isnan(bad["window_rel_max"])
+    assert not Bn.curve_check(ref, [10.0, 9.0, float("inf"), 7.0], 2, ck, None, True)["ok"]  # loose mode too
 
 
 def test_out_refuses_the_e2_folders(tmp_path):

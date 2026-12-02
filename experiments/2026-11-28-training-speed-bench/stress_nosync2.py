@@ -147,13 +147,14 @@ def train_compare(dev: str, out, steps: int, dry: dict, log=print) -> dict:
     a, b = res["base"]["losses"], res["nosync2"]["losses"]
     rel = [abs(x - y) / max(1e-9, abs(x)) for x, y in zip(a, b)]
     cc = Bn.curve_check(a, b, win, Bn.CFG["curve_check"], None, False)
-    rec = {"steps": steps, "items": len(tr), "batch": batch, "rel_max": max(rel) if rel else None,
+    rec = {"steps": steps, "items": len(tr), "batch": batch, "rel_max": float(np.max(rel)) if rel else None,  # np.max: a NaN gives NaN (max() can skip it)
            "nonfinite_base": res["base"]["nonfinite"], "nonfinite_nosync2": res["nosync2"]["nonfinite"],
            "s_per_step_base": res["base"]["s_per_step_median"], "s_per_step_nosync2": res["nosync2"]["s_per_step_median"],
            "ring": {k: res["nosync2"].get(k) for k in ("ring_slots", "ring_waits", "ring_allocs", "ring_stages")},
            "curve_check": cc, "losses_base": a, "losses_nosync2": b}
     rec["ok"] = (len(a) == len(b) == steps and rec["nonfinite_base"] == 0 and rec["nonfinite_nosync2"] == 0
-                 and rec["rel_max"] is not None and rec["rel_max"] <= 1e-3 and cc["ok"])
+                 and rec["rel_max"] is not None and bool(np.isfinite(rec["rel_max"])) and rec["rel_max"] <= 1e-3
+                 and cc["ok"])
     return rec
 
 

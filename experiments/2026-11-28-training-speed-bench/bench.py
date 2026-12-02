@@ -613,9 +613,15 @@ def curve_check(ref: list[float], got: list[float], win: int, ck: dict, floor: f
         ma, mb = float(np.mean(ref[s:s + win])), float(np.mean(got[s:s + win]))
         wins.append(abs(ma - mb) / max(1e-9, abs(ma)))
     tol = max(ck["window_rel_tol_min"], ck["floor_factor"] * (floor or 0.0)) * (3.0 if loose else 1.0)
-    ok = (max(wins) <= tol if wins else True) and (loose or max(first) <= ck["first_step_rel_tol"])
-    return {"ok": bool(ok), "steps_compared": n, "first_step_rel_max": max(first), "window_rel": wins,
-            "window_rel_max": max(wins) if wins else None, "tol": tol, "loose": loose}
+    # Python max() skips a NaN that comes after a finite value, so a non-finite loss or window must fail on its
+    # own (a NaN window after finite ones was reported "ok" before this check).
+    finite = bool(np.all(np.isfinite(ref[:n])) and np.all(np.isfinite(got[:n]))
+                  and np.all(np.isfinite(wins)) and np.all(np.isfinite(first)))
+    wmax = float(np.max(wins)) if wins else None  # np.max propagates NaN
+    fmax = float(np.max(first)) if first else None
+    ok = finite and (wmax <= tol if wins else True) and (loose or fmax is None or fmax <= ck["first_step_rel_tol"])
+    return {"ok": bool(ok), "steps_compared": n, "first_step_rel_max": fmax, "window_rel": wins,
+            "window_rel_max": wmax, "tol": tol, "loose": loose, "finite": finite}
 
 
 # ---------------------------------------------------------------------------------------------------------------------

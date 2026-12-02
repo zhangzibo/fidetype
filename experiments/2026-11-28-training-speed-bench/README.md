@@ -217,7 +217,7 @@ The old feed gave no mismatches in part 1. By the rule above, this points to a c
 
 **Verdict: `nosync2` fails.** Both `nosync2` variants give non-finite losses on the GPU, with the native GRU and with the hybrid GRU. The steps before the first non-finite loss equal `A_base` (first 10 steps: max rel. diff. 7.7e-8). The stress script did not see this because its part 2 has only 50 steps (`B2` became non-finite at step 71). The fix of the feed is not confirmed, and the P2-19 done-when is not met. `G_hybrid_sync` (sync feed) stays the fast setting.
 
-**Bench bug found:** `curve_check` in `bench.py` uses Python `max()` over the window list. When a window mean is NaN and the first window is finite, `max()` returns the finite value, so `B2` was reported as `curve ok`. Its `window_rel` has NaN from window 3. A NaN window must count as a fail. Not fixed in this run.
+**Bench bug found:** `curve_check` in `bench.py` uses Python `max()` over the window list. When a window mean is NaN and the first window is finite, `max()` returns the finite value, so `B2` was reported as `curve ok`. Its `window_rel` has NaN from window 3. A NaN window must count as a fail. So the earlier `curve ok` of `B2` was false. **Fixed 2026-12-02:** `curve_check` now fails on any non-finite loss, window or first-step value (`finite` key; `np.max` keeps the NaN in `window_rel_max`), and the stress script's `rel_max` uses `np.max` and must be finite. Test: `test_curve_check` in `test_bench.py`.
 
 ## Rules
 
