@@ -18,6 +18,11 @@ Data are read only (~/bci-data, or $FIDETYPE_BCI_DATA); the per-recording JSON g
 <data>/derived/p4-31-preset-validation/ (local only). The repository gets aggregate
 numbers only (``results/summary.json``). No text, no per-trial data.
 
+Follow-up (same day): the line flag is measured on the residual after the notch and band-pass (the old raw
+ratio is kept as ``line_noisy_raw``), and every preset runs with the plain and the robust (median / IQR)
+z-score (variants ``z=plain`` and ``z=robust``). ``wrong-line`` runs set the notch to the other mains
+frequency (a notch failure on real mains), to check that the residual flag finds it.
+
 Run (CPU only):
     HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python.exe -I \
         experiments/2026-12-01-p4-31-preset-validation/validate.py [--only kt,toronto,...]
@@ -45,6 +50,8 @@ from fidetype.signal.stages import ArtifactFlags, RunningZScore  # noqa: E402
 
 CLIP_SWEEP = (0.02, 0.05, 0.1)
 LINE_SWEEP = (0.5, 0.7, 0.8, 0.9)
+RESID_SWEEP = (0.1, 0.2, 0.3, 0.5)
+Z_VARIANTS = (("z=plain", {"z_robust": False}), ("z=robust", {"z_robust": True}))
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", Path.home() / "bci-data"))
 OUT = DATA / "derived" / "p4-31-preset-validation"
@@ -157,7 +164,7 @@ def clean_mask(block: np.ndarray, ref_sd: np.ndarray | None) -> tuple[np.ndarray
 
 
 def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: float, ref_sd=None,
-               keep: bool = False, groups: dict | None = None) -> dict:
+               keep: bool = False, groups: dict | None = None, variant: str = "default") -> dict:
     """Run a preset chunk by chunk. ``chunks`` yields raw arrays in the file unit (lengths: whole blocks)."""
     pipe = PR.preset(name, fs, channels, **opts)
     zi = next(i for i, s in enumerate(pipe.stages) if isinstance(s, RunningZScore))
@@ -180,7 +187,7 @@ def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: f
     zall = {"n": 0, "s1": np.zeros(channels), "s2": np.zeros(channels), "clamp": 0}
     pre_rms = {"n": 0, "s2": np.zeros(channels)}
     raw_rms = {"n": 0, "s2": np.zeros(channels)}
-    kept_pre, kept_z = [], []
+    kept_pre, kept_z, z_tail = [], [], []
     n_out = n_in = 0
     clip = pipe.stages[zi].clip
     for x in chunks:
@@ -206,6 +213,9 @@ def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: f
         reports += pipe.flags()
         sp_out.add(y)
         idx = n_out + np.arange(len(y))
+        mw = idx >= warm_after
+        if mw.any():
+            z_tail.append(y[mw].astype(np.float32))
         for acc, m in ((z, idx >= warm_after), (zall, idx >= SKIP_S * fs_out)):
             if m.any():
                 yy = y[m]
@@ -234,8 +244,11 @@ def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: f
         F = np.array([r.flat for r in reports])
         L = np.array([r.line_noisy for r in reports])
         LR = np.array([r.line_ratio for r in reports])
+        RS = np.array([r.line_residual if r.line_residual is not None else np.full(channels, np.nan)
+                       for r in reports])
         k = min(len(C), len(cl))
-        C, F, L, LR, cl = C[:k], F[:k], L[:k], LR[:k], cl[:k]
+        C, F, L, LR, RS, cl = C[:k], F[:k], L[:k], LR[:k], RS[:k], cl[:k]
+        LRAW = LR >= PR.FLAG_LINE_RATIO  # the old flag (raw ratio)
         res["flags"] = {
             "blocks": int(k), "channel_blocks": int(C.size), "clean_channel_blocks": int(cl.sum()),
             "clipped": float(C.mean()), "flat": float(F.mean()), "line_noisy": float(L.mean()),
@@ -247,6 +260,13 @@ def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: f
             "line_ratio_p99": float(np.percentile(LR, 99)), "line_ratio_max": float(LR.max()),
             "channels_ever_flat": int(F.any(0).sum()), "channels_ever_clipped": int(C.any(0).sum()),
             "channels_mostly_clipped": int((C.mean(0) > 0.5).sum()),
+            "line_noisy_raw": float(LRAW.mean()),
+            "line_noisy_raw_clean": float(LRAW[cl].mean()) if cl.any() else None,
+            "line_residual_median": float(np.nanmedian(RS)) if np.isfinite(RS).any() else None,
+            "line_residual_p95": float(np.nanpercentile(RS, 95)) if np.isfinite(RS).any() else None,
+            "line_residual_p99": float(np.nanpercentile(RS, 99)) if np.isfinite(RS).any() else None,
+            "line_residual_max": float(np.nanmax(RS)) if np.isfinite(RS).any() else None,
+            "line_residual_at": {str(t): float((RS >= t).mean()) for t in RESID_SWEEP},
             "line_noisy_at": {str(t): float((LR >= t).mean()) for t in LINE_SWEEP},
             "line_noisy_clean_at": {str(t): float((LR[cl] >= t).mean()) for t in LINE_SWEEP} if cl.any() else None,
             "clipped_at": {str(cf): float(np.array([r.clipped for r in sweep_rep[cf]])[:k].mean()) for cf in sweep},
@@ -262,6 +282,15 @@ def run_preset(name: str, fs: float, chunks, channels: int, opts: dict, seg_s: f
                         "std_p05": float(np.percentile(sd, 5)), "std_p95": float(np.percentile(sd, 95)),
                         "abs_mean_median": float(np.median(np.abs(mu))),
                         "clamp_share": (acc["clamp"] / (acc["n"] * channels)) if clip else None}
+    if z_tail:
+        zt = np.concatenate(z_tail)
+        q25, q75 = np.percentile(zt, [25, 75], axis=0)
+        iq = (q75 - q25) / 1.3489795
+        res.setdefault("z_after_warmup", {})["iqr_scale_median"] = float(np.median(iq))
+        res["z_after_warmup"]["iqr_scale_p05"] = float(np.percentile(iq, 5))
+        res["z_after_warmup"]["iqr_scale_p95"] = float(np.percentile(iq, 95))
+        del zt, z_tail
+    res["variant"] = variant
     # units
     groups = groups or {"all": np.arange(channels)}
     res["size"] = {}
@@ -324,11 +353,23 @@ def kt_semg(n_runs: int, dur_s: float) -> list[dict]:
         ev = K.key_events(keys, K.start_unix(st, off), len(x) / 2000, margin_s=0.2)
         ld = raw_spectrum_line(x, 2000.0)
         line = ld["line_hz"] or 50.0
-        res = run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": line}, 0.5, keep=True)
-        res["dataset"], res["recording"] = "kt-semg", f"run{r.run}"
-        res["line_used"] = line
+        wrong = 60.0 if line == 50.0 else 50.0
+        out.append(dict(run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": wrong}, 0.5,
+                                   variant="wrong-line"), dataset="kt-semg", recording=f"run{r.run}", line_used=wrong))
         t = np.array([e.t for e in ev])
         t = t[t >= 70.0]  # after the 60 s warm-up (+ margin)
+        for v, zo in Z_VARIANTS:
+            out.append(_emg_agree(K, x, t, line, zo, v, "kt-semg", f"run{r.run}"))
+    return out
+
+
+def _emg_agree(K, x, t, line, zo, v, ds, rec) -> dict:
+    """wrist-semg run + key-press feature agreement at times ``t`` (KT-sEMG / emg2qwerty)."""
+    if True:
+        res = run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": line, **zo}, 0.5, keep=True,
+                         variant=v)
+        res["dataset"], res["recording"] = ds, rec
+        res["line_used"] = line
         fr = K.standardize_run(K.window_features(x, t))
         fp = K.standardize_run(K.window_features(res.pop("_z"), t))
         fpre = K.standardize_run(K.window_features(res.pop("_pre"), t))
@@ -339,8 +380,7 @@ def kt_semg(n_runs: int, dur_s: float) -> list[dict]:
                             "corr_prez_median": float(np.nanmedian(corr_cols(fr, fpre)))}
         if len(t) < 20:  # too few key presses after the warm-up for a correlation
             res["agreement"] = {"what": res["agreement"]["what"], "keys": int(len(t))}
-        out.append(res)
-    return out
+        return res
 
 
 def emg2qwerty(n_sess: int, dur_s: float) -> list[dict]:
@@ -349,7 +389,7 @@ def emg2qwerty(n_sess: int, dur_s: float) -> list[dict]:
     ss = E.list_sessions(DATA / "raw" / "emg2qwerty" / "extracted" / "emg2qwerty-data-2021-08")
     out, users = [], set()
     for p in ss[::37]:
-        if len(out) >= n_sess:
+        if len(users) >= n_sess:
             break
         with E.Session(p) as s:
             if s.user in users or s.duration_s < dur_s + 60:
@@ -362,20 +402,9 @@ def emg2qwerty(n_sess: int, dur_s: float) -> list[dict]:
         t = t[(t >= 70.0) & (t <= dur_s - 0.2)]
         ld = raw_spectrum_line(x, 2000.0)
         line = ld["line_hz"] or 50.0
-        res = run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": line}, 0.5, keep=True)
-        res["dataset"], res["recording"] = "emg2qwerty", f"session{len(out) + 1}"
-        res["line_used"] = line
-        fr = K.standardize_run(K.window_features(x, t))
-        fp = K.standardize_run(K.window_features(res.pop("_z"), t))
-        fpre = K.standardize_run(K.window_features(res.pop("_pre"), t))
-        res["agreement"] = {"what": "kt_semg.window_features + standardize_run at key presses after 70 s: "
-                                    "file signal vs preset output", "keys": int(len(t)),
-                            "corr_z_median": float(np.nanmedian(corr_cols(fr, fp))),
-                            "corr_z_p05": float(np.nanpercentile(corr_cols(fr, fp), 5)),
-                            "corr_prez_median": float(np.nanmedian(corr_cols(fr, fpre)))}
-        if len(t) < 20:  # too few key presses after the warm-up for a correlation
-            res["agreement"] = {"what": res["agreement"]["what"], "keys": int(len(t))}
-        out.append(res)
+        rec = f"session{len(users)}"
+        for v, zo in Z_VARIANTS:
+            out.append(_emg_agree(K, x, t, line, zo, v, "emg2qwerty", rec))
     return out
 
 
@@ -391,25 +420,27 @@ def toronto(n_part: int, per: int) -> list[dict]:
         for r in rs:
             x = T.read_rhd(r.path).amplifier_uv.T.astype(np.float64)
             x = x[: (len(x) // 2000) * 2000]
-            res = run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": 60.0}, 0.5, keep=True)
-            res["dataset"], res["recording"] = "toronto-semg", f"{p}-{len(out)}"
-            res["line_used"] = 60.0
-            ref = toronto_clean(x.T).T.astype(np.float64)  # (N/2, C), zero phase, 1 kHz
-            pre = res.pop("_pre")[::2][: len(ref)]
-            zz = res.pop("_z")[::2][: len(ref)]
-            w = 50  # 50 ms RMS envelope at 1 kHz
-            def env(a):
-                n = (len(a) // w) * w
-                return np.sqrt((a[:n].reshape(-1, w, a.shape[1]) ** 2).mean(1))
-            s0 = int(SKIP_S * 1000) // w
-            er, ep, ez = env(ref)[s0:], env(pre)[s0:], env(zz)[s0:]
-            gain = np.median(np.sqrt((pre[int(SKIP_S * 1000):] ** 2).mean(0)) / np.sqrt((ref[int(SKIP_S * 1000):] ** 2).mean(0)))
-            res["agreement"] = {"what": "50 ms RMS envelopes: toronto_clean (zero phase) vs preset before / after the "
-                                        "z-score, from 5 s", "corr_prez_median": float(np.nanmedian(corr_cols(er, ep))),
-                                "corr_z_median": float(np.nanmedian(corr_cols(er, ez))),
-                                "corr_z_p05": float(np.nanpercentile(corr_cols(er, ez), 5)),
-                                "rms_ratio_prez_median": float(gain)}
-            out.append(res)
+            for v, zo in Z_VARIANTS:
+                res = run_preset("wrist-semg", 2000.0, chunked(x, 2000), x.shape[1], {"line_hz": 60.0, **zo}, 0.5,
+                                 keep=True, variant=v)
+                res["dataset"], res["recording"] = "toronto-semg", f"{p}-{len(out) // 2}"
+                res["line_used"] = 60.0
+                ref = toronto_clean(x.T).T.astype(np.float64)  # (N/2, C), zero phase, 1 kHz
+                pre = res.pop("_pre")[::2][: len(ref)]
+                zz = res.pop("_z")[::2][: len(ref)]
+                w = 50  # 50 ms RMS envelope at 1 kHz
+                def env(a):
+                    n = (len(a) // w) * w
+                    return np.sqrt((a[:n].reshape(-1, w, a.shape[1]) ** 2).mean(1))
+                s0 = int(SKIP_S * 1000) // w
+                er, ep, ez = env(ref)[s0:], env(pre)[s0:], env(zz)[s0:]
+                gain = np.median(np.sqrt((pre[int(SKIP_S * 1000):] ** 2).mean(0)) / np.sqrt((ref[int(SKIP_S * 1000):] ** 2).mean(0)))
+                res["agreement"] = {"what": "50 ms RMS envelopes: toronto_clean (zero phase) vs preset before / after the "
+                                            "z-score, from 5 s", "corr_prez_median": float(np.nanmedian(corr_cols(er, ep))),
+                                    "corr_z_median": float(np.nanmedian(corr_cols(er, ez))),
+                                    "corr_z_p05": float(np.nanpercentile(corr_cols(er, ez), 5)),
+                                    "rms_ratio_prez_median": float(gain)}
+                out.append(res)
     return out
 
 
@@ -440,12 +471,15 @@ def meg(n_rec: int, dur_s: float) -> list[dict]:
         line = float(raw.info.get("line_freq") or 50.0)
         groups = {"mag (fT)": np.array([i for i, t in enumerate(types) if t == "mag"]),
                   "grad (fT/m)": np.array([i for i, t in enumerate(types) if t == "grad"])}
-        res = run_preset("meg", fs, chunks(), len(picks), {"unit": units, "line_hz": line}, 4.0, groups=groups)
-        res["dataset"], res["recording"] = "spanishbcbl-meg", f"sub{len(out) + 1}"
-        res["line_used"] = line
-        res["fif_highpass_hz"] = float(raw.info["highpass"])
-        res["fif_lowpass_hz"] = float(raw.info["lowpass"])
-        out.append(res)
+        rec = f"sub{len(out) // 2 + 1}"
+        for v, zo in Z_VARIANTS:
+            res = run_preset("meg", fs, chunks(), len(picks), {"unit": units, "line_hz": line, **zo}, 4.0,
+                             groups=groups, variant=v)
+            res["dataset"], res["recording"] = "spanishbcbl-meg", rec
+            res["line_used"] = line
+            res["fif_highpass_hz"] = float(raw.info["highpass"])
+            res["fif_lowpass_hz"] = float(raw.info["lowpass"])
+            out.append(res)
     return out
 
 
@@ -461,10 +495,12 @@ def eeg() -> list[dict]:
         ld = raw_spectrum_line(x, fs)
         line = ld["line_hz"] or 50.0
         for name in ("eeg-research", "eeg-consumer"):
-            res = run_preset(name, fs, chunked(x, int(fs)), x.shape[1], {"line_hz": line, "unit": unit[0]}, 4.0)
-            res["dataset"], res["recording"] = "physionet-eegmmidb", fn.split(".")[0]
-            res["line_used"], res["file_units"] = line, unit
-            out.append(res)
+            for v, zo in Z_VARIANTS:
+                res = run_preset(name, fs, chunked(x, int(fs)), x.shape[1], {"line_hz": line, "unit": unit[0], **zo},
+                                 4.0, variant=v)
+                res["dataset"], res["recording"] = "physionet-eegmmidb", fn.split(".")[0]
+                res["line_used"], res["file_units"] = line, unit
+                out.append(res)
     files = [("openbci-gui-sample", DATA / "raw" / "p4-16" / "openbci-gui-samples" / "OpenBCI_GUI-v6-blinks-jawClench-alpha.txt"),
              ("mendeley-cp586sfzrt", DATA / "raw" / "p4-18" / "mendeley-cp586sfzrt" / "OpenBCI-RAW-2026-05-07_14-48-12.txt")]
     for ds, p in files:
@@ -475,10 +511,14 @@ def eeg() -> list[dict]:
         x = x[: (len(x) // int(fs)) * int(fs)]
         ld = raw_spectrum_line(x, fs)
         line = ld["line_hz"] or 50.0
-        for name, extra in (("eeg-consumer", {}), ("eeg-consumer", {"clip_level": 187500.0 * 0.999})):
-            res = run_preset(name, fs, chunked(x, int(fs)), x.shape[1], {"line_hz": line, "unit": "uV", **extra}, 4.0)
+        wrong = 60.0 if line == 50.0 else 50.0
+        runs = [(v, {**zo}, line) for v, zo in Z_VARIANTS]
+        runs += [("clip_level=rail", {"clip_level": 187500.0 * 0.999}, line), ("wrong-line", {}, wrong)]
+        for v, extra, lh in runs:
+            res = run_preset("eeg-consumer", fs, chunked(x, int(fs)), x.shape[1], {"line_hz": lh, "unit": "uV", **extra},
+                             4.0, variant=v)
             res["dataset"], res["recording"] = ds, p.stem[:12]
-            res["line_used"] = line
+            res["line_used"] = lh
             res["raw_abs_max_uv"] = float(np.abs(x).max())
             res["raw_dc_median_uv"] = float(np.median(np.abs(x.mean(0))))
             out.append(res)
@@ -494,23 +534,28 @@ def intracortical(n_sess: int) -> list[dict]:
         del _texts
         ref = np.concatenate(b2t24_normalise(feats)).astype(np.float64)
         x = np.concatenate(feats).astype(np.float64)
-        pipe = PR.preset("intracortical", 50.0, x.shape[1])
-        y = np.concatenate([pipe.process(c) for c in chunked(x, 50)])
-        n = len(y)
-        w = int((60 + SKIP_S) * 50)
-        yy, rr = y[w:], ref[w:n]
-        sd = yy.std(0)
-        c = corr_cols(yy, rr)
-        out.append({"preset": "intracortical", "dataset": "b2t24-t12", "recording": f"session{len(out) + 1}",
-                    "trials": len(feats), "channels": int(x.shape[1]), "duration_s": n / 50,
-                    "z_after_warmup": {"std_median": float(np.median(sd)), "std_p05": float(np.percentile(sd, 5)),
-                                       "std_p95": float(np.percentile(sd, 95)),
-                                       "abs_mean_median": float(np.median(np.abs(yy.mean(0)))),
-                                       "clamp_share": float((np.abs(yy) >= 10 - 1e-9).mean())},
-                    "ref_b2t24_normalise": {"std_median": float(np.median(rr.std(0))),
-                                            "clamp_share": float((np.abs(rr) >= 10 - 1e-3).mean())},
-                    "agreement": {"what": "per-channel correlation with b2t24_normalise output after warm-up",
-                                  "corr_median": float(np.nanmedian(c)), "corr_p05": float(np.nanpercentile(c, 5))}})
+        for v, zo in Z_VARIANTS:
+            pipe = PR.preset("intracortical", 50.0, x.shape[1], **zo)
+            y = np.concatenate([pipe.process(c) for c in chunked(x, 50)])
+            n = len(y)
+            w = int((60 + SKIP_S) * 50)
+            yy, rr = y[w:], ref[w:n]
+            sd = yy.std(0)
+            c = corr_cols(yy, rr)
+            q25, q75 = np.percentile(yy, [25, 75], axis=0)
+            iq = (q75 - q25) / 1.3489795
+            out.append({"preset": "intracortical", "dataset": "b2t24-t12", "recording": f"session{len(out) // 2 + 1}",
+                        "variant": v,
+                        "trials": len(feats), "channels": int(x.shape[1]), "duration_s": n / 50,
+                        "z_after_warmup": {"std_median": float(np.median(sd)), "std_p05": float(np.percentile(sd, 5)),
+                                           "std_p95": float(np.percentile(sd, 95)),
+                                           "abs_mean_median": float(np.median(np.abs(yy.mean(0)))),
+                                           "clamp_share": float((np.abs(yy) >= 10 - 1e-9).mean()),
+                                           "iqr_scale_median": float(np.median(iq))},
+                        "ref_b2t24_normalise": {"std_median": float(np.median(rr.std(0))),
+                                                "clamp_share": float((np.abs(rr) >= 10 - 1e-3).mean())},
+                        "agreement": {"what": "per-channel correlation with b2t24_normalise output after warm-up",
+                                      "corr_median": float(np.nanmedian(c)), "corr_p05": float(np.nanpercentile(c, 5))}})
     return out
 
 
@@ -521,7 +566,7 @@ def agg(rows: list[dict]) -> dict:
     """Per (dataset, preset, variant): mean / min / max of the main numbers over the recordings."""
     keys = {}
     for r in rows:
-        v = "clip_level=rail" if r.get("options", {}).get("clip_level") else "default"
+        v = r.get("variant", "default")
         keys.setdefault((r["dataset"], r["preset"], v), []).append(r)
     out = []
 
@@ -540,9 +585,12 @@ def agg(rows: list[dict]) -> dict:
     paths = {"flags." + k: ("flags", k) for k in
              ("clipped", "flat", "line_noisy", "clipped_clean", "flat_clean", "line_noisy_clean", "blocks_any",
               "line_ratio_median", "line_ratio_p95", "line_ratio_p99", "line_ratio_max", "channels_ever_flat",
-              "channels_mostly_clipped")}
+              "channels_mostly_clipped", "line_noisy_raw", "line_noisy_raw_clean", "line_residual_median",
+              "line_residual_p95", "line_residual_p99", "line_residual_max")}
+    paths.update({f"flags.line_residual_at.{t}": ("flags", "line_residual_at", str(t)) for t in RESID_SWEEP})
     paths.update({f"{z}.{k}": (z, k) for z in ("z_after_warmup", "z_all")
-                  for k in ("std_median", "std_p05", "std_p95", "abs_mean_median", "clamp_share")})
+                  for k in ("std_median", "std_p05", "std_p95", "abs_mean_median", "clamp_share",
+                            "iqr_scale_median", "iqr_scale_p05", "iqr_scale_p95")})
     paths.update({"spectrum." + k: ("spectrum", k) for k in
                   ("passband_ripple_db", "at_low_edge_db", "at_high_edge_db", "below_band_db", "above_band_db",
                    "raw_share_below_band", "raw_share_line")})
@@ -578,6 +626,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="kt,e2q,toronto,meg,eeg,icort")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--suffix", default="-v2", help="file name suffix of the local per-recording JSON (the first "
+                                                     "run, before the follow-up, has no suffix)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -587,15 +637,15 @@ def main() -> None:
     for k in a.only.split(","):
         t = time.time()
         rows = jobs[k]()
-        (out / f"{k}.json").write_text(json.dumps(rows, indent=1, default=float))
+        (out / f"{k}{a.suffix}.json").write_text(json.dumps(rows, indent=1, default=float))
         print(f"{k}: {len(rows)} runs, {time.time() - t:.0f} s", flush=True)
     rows = []
     for k in jobs:
-        f = out / f"{k}.json"
+        f = out / f"{k}{a.suffix}.json"
         if f.exists():
             rows += json.loads(f.read_text())
     s = agg(rows)
-    (out / "summary.json").write_text(json.dumps(s, indent=1))
+    (out / f"summary{a.suffix}.json").write_text(json.dumps(s, indent=1))
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "summary.json").write_text(json.dumps(s, indent=1))
 

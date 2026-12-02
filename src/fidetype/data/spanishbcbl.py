@@ -5,7 +5,7 @@ only to learn the file quirks. No code is copied from it.
 
 The dataset (CC BY-NC 4.0, research use only) has this layout::
 
-    <root>/MEG/FIF/<NN>_<code>/<yymmdd>/<name>.fif     raw MEG (Elekta, 1 kHz)
+    <root>/MEG/FIF/<NN>_<code>/<yymmdd>/<name>.fif     raw MEG (Elekta; 2048 Hz or 1000 Hz)
     <root>/MEG/logs/S<N>-session<k>_block<b>_list<l>.mat   behavioural log
     <root>/MEG/logs/S<N>-session<k>-<b>.mat               (S1 and S2 only)
     <root>/_filelist.tsv                                    path, size, sha256

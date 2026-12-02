@@ -6,7 +6,7 @@ chunk (live) with the same result, plus one preset per sensor type:
 - :mod:`fidetype.signal.stages`: :class:`Scale`, :class:`FiniteGuard`, :class:`BandPass`, :class:`HighPass`,
   :class:`LowPass`, :class:`Notch`, :class:`CommonAverage`,
   :class:`Bipolar`, :class:`Rectify`, :class:`Envelope`,
-  :class:`RunningZScore`, :class:`ArtifactFlags`, :class:`Resample` and
+  :class:`RunningZScore`, :class:`RobustZScore`, :class:`ArtifactFlags`, :class:`Resample` and
   :class:`Pipeline`.
 - :mod:`fidetype.signal.presets`: ``wrist-semg``, ``hd-emg``,
   ``eeg-consumer``, ``eeg-research``, ``meg``, ``intracortical``.
@@ -26,10 +26,10 @@ Docs: ``docs/signal-processing.md``. Our own code (Apache-2.0).
 from fidetype.signal.presets import (PRESET_OPTIONS, PRESET_SOURCES, PRESET_UNITS, PRESETS, list_presets, preset,
                                      preset_for_profile)
 from fidetype.signal.stages import (ArtifactFlags, BandPass, Bipolar, CommonAverage, Envelope, FiniteGuard, FlagReport,
-                                    HighPass, LowPass, Notch, Pipeline, Rectify, Resample, RunningZScore, Scale,
+                                    HighPass, LowPass, Notch, Pipeline, Rectify, Resample, RobustZScore, RunningZScore, Scale,
                                     SosFilter, Stage)
 from fidetype.signal.stream import ProcessedSource, open_processed
 
 __all__ = ["ArtifactFlags", "BandPass", "Bipolar", "CommonAverage", "Envelope", "FiniteGuard", "FlagReport", "HighPass",
-           "LowPass", "Notch", "Pipeline", "Rectify", "Resample", "RunningZScore", "Scale", "SosFilter", "Stage",
+           "LowPass", "Notch", "Pipeline", "Rectify", "Resample", "RobustZScore", "RunningZScore", "Scale", "SosFilter", "Stage",
            "PRESETS", "PRESET_OPTIONS", "PRESET_SOURCES", "PRESET_UNITS", "list_presets", "preset", "preset_for_profile", "ProcessedSource", "open_processed"]

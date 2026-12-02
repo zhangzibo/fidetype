@@ -91,7 +91,12 @@ def _stages():
         ("envelope", S.Envelope(0.02), 2000.0, 3),
         ("zscore", S.RunningZScore(warmup_s=0.2, forget_s=1.0, step_s=0.01, clip=4.0), 1000.0, 3),
         ("zscore-fixed", S.RunningZScore(warmup_s=0.3, forget_s=None), 1000.0, 3),
+        ("robust-zscore", S.RobustZScore(warmup_s=0.5, forget_s=1.0, step_s=0.01, clip=4.0, init_s=0.2), 1000.0, 3),
+        ("robust-zscore-step1", S.RobustZScore(warmup_s=0.5, forget_s=2.0, step_s=0.004, init_s=0.1), 250.0, 2),
+        ("robust-zscore-fixed", S.RobustZScore(warmup_s=0.4, forget_s=None, init_s=0.1), 1000.0, 2),
         ("flags", S.ArtifactFlags(block_s=0.1), 1000.0, 3),
+        ("flags-residual", S.ArtifactFlags(block_s=0.1, line_after=[S.Notch(50.0, harmonics=2),
+                                                                     S.BandPass(0.5, 45.0)]), 1000.0, 3),
         ("resample-down", S.Resample(100.0), 1000.0, 3),
         ("resample-ratio", S.Resample(100.0), 256.0, 2),
         ("resample-up", S.Resample(500.0), 200.0, 2),
@@ -574,3 +579,125 @@ def test_gap_missing_frames_are_in_output_frames():
     g = gaps[0]
     assert g["missing_frames"] == 5 and g["source_missing_frames"] == 50
     assert g["sample_rate"] == src.info["sample_rate"] == 100.0 and g["source_sample_rate"] == 1000.0
+
+
+# --- line flag on the residual, robust z-score, stage defaults (P4-31 follow-up) -------------------------------
+
+
+def _flag_reports(stage, x, sizes=None):
+    if sizes is None:
+        stage.run(x)
+    else:
+        _chunked(stage, x, sizes)
+    return stage.drain()
+
+
+def test_residual_line_flag_chunked_equals_offline_with_nan():
+    fs = 1000.0
+    x = _sig(3300, 3, fs)
+    x[700, 1] = np.nan
+    x[2100:2103, 2] = np.inf
+    st = S.ArtifactFlags(block_s=0.5, line_after=[S.Notch(50.0, harmonics=2), S.BandPass(0.5, 45.0)]).setup(fs, 3)
+    ref = [r.as_dict() for r in _flag_reports(st, x)]
+    assert all(d["line_residual"] is not None for d in ref)
+    assert all(np.isfinite(d["line_residual"]).all() for d in ref)  # the NaN / inf do not poison the filters
+    for sizes in SPLITS:
+        assert [r.as_dict() for r in _flag_reports(st, x, sizes)] == ref
+    st.reset()  # a gap: the partial block also gets a residual, and the line filters restart
+    st.process(x[:1200])
+    st.restart()
+    st.process(x[1200:])
+    reps = st.drain()
+    assert reps[2].partial and reps[2].line_residual is not None
+
+
+def test_residual_line_flag_quiet_on_clean_signal_fires_on_mains():
+    fs, n = 250.0, 250 * 20
+    r = np.random.default_rng(3)
+    t = np.arange(n)[:, None] / fs
+    clean = r.standard_normal((n, 2)) * 20.0 + 5.0 * np.sin(2 * np.pi * 10.0 * t) + 15000.0  # EEG with a DC offset
+    mains = 2000.0 * np.sin(2 * np.pi * 50.0 * t)  # 100x the EEG amplitude: normal on a raw consumer board
+
+    def flags(x, line_hz, **kw):
+        pipe = S.preset("eeg-consumer", fs, 2, line_hz=line_hz, warmup_s=1.0, **kw)
+        pipe.run(x)
+        return pipe.flags()[2:]  # leave out the filter start
+
+    quiet = flags(clean, 50.0)
+    assert not any(rep.line_noisy.any() for rep in quiet) and max(rep.line_residual.max() for rep in quiet) < 0.1
+    notched = flags(clean + mains, 50.0)  # strong mains that the notch removes: the raw ratio is high, no flag
+    assert min(rep.line_ratio.min() for rep in notched) > 0.9
+    assert not any(rep.line_noisy.any() for rep in notched)
+    wrong = flags(clean + mains, 60.0)  # notch at the wrong mains frequency: the residual flag fires
+    assert all(rep.line_noisy.all() for rep in wrong)
+    assert all(rep.line_ratio.max() < 0.5 for rep in wrong)  # the old raw flag (at 60 Hz) saw nothing
+    off = flags(clean + 0.3 * 2000.0 * np.sin(2 * np.pi * 50.7 * t), 50.0)  # mains off its nominal frequency
+    assert all(rep.line_noisy.all() for rep in off)
+    raw = flags(clean + mains, 50.0, line_flag="raw")  # the old definition is still an option
+    assert all(rep.line_noisy.all() and rep.line_residual is None for rep in raw)
+    with pytest.raises(ValueError, match="line_flag"):
+        S.preset("eeg-consumer", fs, 2, line_flag="after")
+
+
+def test_robust_zscore_resists_outlier_bursts():
+    fs = 250.0
+    r = np.random.default_rng(5)
+    x = r.standard_normal((int(fs * 150), 2)) * 30.0 + 7.0
+    xb = x.copy()
+    for s0 in range(70, 140, 10):  # 1 s bursts at 100x the amplitude, 10 % of the time after the warm-up
+        xb[int(s0 * fs):int((s0 + 1) * fs)] *= 100.0
+    plain = S.RunningZScore(warmup_s=60.0).setup(fs, 2)
+    robust = S.RobustZScore(warmup_s=60.0).setup(fs, 2)
+    plain.run(xb)
+    robust.run(xb)
+    np.testing.assert_allclose(robust._scale(), 30.0, rtol=0.15)  # the scale stays near the true 30
+    np.testing.assert_allclose(robust.q[1], 7.0, atol=3.0)
+    assert (np.sqrt(plain.var) > 10 * 30.0).all()  # the running variance is inflated by the bursts
+    y = S.RobustZScore(warmup_s=60.0).run(x, fs)[int(65 * fs):]  # clean Gaussian data: unit scale, as the plain one
+    q25, q75 = np.percentile(y, [25, 75], axis=0)
+    np.testing.assert_allclose((q75 - q25) / 1.349, 1.0, atol=0.05)
+    np.testing.assert_allclose(y.std(axis=0), 1.0, atol=0.05)
+    flat = S.RobustZScore(warmup_s=1.0).run(np.full((500, 1), 4.0), fs)
+    assert np.isfinite(flat).all() and np.abs(flat).max() == 0.0  # a dead channel: divided by 1
+
+
+def test_robust_zscore_is_causal_and_keeps_statistics_after_a_gap():
+    fs = 500.0
+    x = _sig(2000, 2, fs)
+    st = S.RobustZScore(warmup_s=1.0, forget_s=2.0, init_s=0.2).setup(fs, 2)
+    ref = st.run(x)
+    y = x.copy()
+    y[1200:] += 1e6  # a change in the future does not change the past
+    np.testing.assert_allclose(st.run(y)[:1200], ref[:1200])
+    st.run(x[:900])
+    q = st.q.copy()
+    st.restart()
+    np.testing.assert_array_equal(st.q, q)
+    assert st.warm and st.n == 900  # the warm-up does not start again
+
+
+def test_robust_zscore_preset_defaults_and_option():
+    def z(name, **kw):
+        fs = 50.0 if name == "intracortical" else 1000.0
+        return next(s for s in S.preset(name, fs, 4, **kw).stages if isinstance(s, S.RunningZScore))
+    for name in ("eeg-consumer", "meg"):
+        assert isinstance(z(name), S.RobustZScore) and z(name).describe()["robust"] == "median/IQR"
+    for name in ("wrist-semg", "hd-emg", "eeg-research", "intracortical"):
+        assert type(z(name)) is S.RunningZScore
+        assert isinstance(z(name, z_robust=True), S.RobustZScore)
+    assert type(z("eeg-consumer", z_robust=False)) is S.RunningZScore
+    assert S.PRESET_OPTIONS["eeg-consumer"]["line_flag"] == "residual"
+    d = {s["stage"]: s for s in S.preset("wrist-semg", 2000.0, 4).describe()["stages"]}
+    assert d["flags"]["line_flag"] == "residual" and [s["stage"] for s in d["flags"]["line_after"]] == ["bandpass",
+                                                                                                          "notch"]
+
+
+def test_artifact_flags_stage_default_clip_fraction_matches_presets():
+    from fidetype.signal import presets as P
+
+    assert S.ArtifactFlags().clip_fraction == P.FLAG_CLIP_FRACTION == 0.05
+    for name, opts in S.PRESET_OPTIONS.items():
+        if "clip_fraction" in opts:
+            assert opts["clip_fraction"] == S.ArtifactFlags().clip_fraction
+    with pytest.raises(ValueError, match="filter stages"):
+        S.ArtifactFlags(line_after=[S.CommonAverage()])

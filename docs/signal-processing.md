@@ -123,7 +123,8 @@ All stages take `(samples, channels)` arrays. Each stage has `process(chunk)` (l
 | `Rectify` | Absolute value. | none |
 | `Envelope` | Moving RMS over the last `window_s` seconds (rectify and smooth in one step). | `window_s` (0.02) |
 | `RunningZScore` | Per-channel online z-score from past samples only. During the warm-up it uses all samples so far. After the warm-up the statistics update every `step_s` and forget with time constant `forget_s` (`None`: they stay fixed). A channel with a standard deviation below `min_std` (in the input unit) is divided by 1. | `warmup_s`, `forget_s`, `step_s`, `clip`, `min_std` |
-| `ArtifactFlags` | Reports on blocks of `block_s` seconds: clipped channels, flat channels, the line-noise ratio and the number of NaN / inf samples. The data pass through unchanged. Put it before the guard. | `block_s`, `clip_level`, `clip_fraction`, `flat_std`, `line_hz`, `line_ratio_max`, `harmonics` |
+| `RobustZScore` | Per-channel online robust z-score: `(x - median) / (IQR / 1.349)`. On Gaussian data this is the same scale as `RunningZScore`. Large bursts (blinks, jaw clenches) move the quartiles only a small, bounded step per update, so they do not shrink the output. See [Robust z-score](#robust-z-score). | the `RunningZScore` options, `init_s` (1 s) |
+| `ArtifactFlags` | Reports on blocks of `block_s` seconds: clipped channels, flat channels, the line-noise ratio (raw, and after the notch) and the number of NaN / inf samples. The data pass through unchanged. Put it before the guard. See [Line-noise flag](#line-noise-flag). | `block_s`, `clip_level`, `clip_fraction` (0.05), `flat_std`, `line_hz`, `line_ratio_max`, `harmonics`, `line_after`, `line_residual_max` |
 | `Resample` | Rational resampling (polyphase FIR with an anti-alias filter). | `fs_out`, `init` |
 | `Pipeline` | A chain of stages for one stream. | `stages`, `fs`, `channels` |
 
@@ -139,6 +140,29 @@ One NaN or inf sample makes the state of an IIR filter or of the z-score non-fin
 
 A chain that you build yourself has no guard unless you add one.
 
+### Line-noise flag
+
+The line-noise flag tells you that **mains noise is still in the signal that the decoder gets**.
+
+- `ArtifactFlags` runs its own copy of the chain's notch and band-pass (`line_after`). It measures the power within 1 Hz of 50 Hz, 60 Hz, `line_hz` and their harmonics in the filtered block. It divides this by the power of the filtered block. This is `line_residual`.
+- `line_noisy` is true when `line_residual` is 0.5 or more (`line_residual_max`).
+- The flag thus fires when the notch fails: `line_hz` is wrong (the flag checks 50 Hz and 60 Hz), the mains frequency is off its nominal value, or the mains is so strong that the notch leaves a large part of it.
+- Strong raw mains that the notch removes does **not** set the flag. This is normal on consumer boards.
+- Each report still gives `line_ratio`: the mains share of the **raw** block power, as information.
+- `line_flag="raw"` (a preset option) gives the old definition: `line_ratio` against `line_ratio_max`. An `ArtifactFlags` stage without `line_after` also uses the raw ratio.
+
+Why the residual, and not the mains power relative to the pass band? On raw OpenBCI Cyton data the mains holds 80-95 % of the raw power, much more than the EEG band. A ratio to the pass band is then also high on almost every block, but the notch removes this mains. The residual measures what the decoder gets.
+
+### Robust z-score
+
+`RobustZScore` is causal, and its chunked output equals its offline output.
+
+1. **Start** (the first `init_s` = 1 s): the output uses the mean and standard deviation of all samples so far. At the end of this window, the quartiles are the exact quartiles of its samples.
+2. **Then**, once per step (`step_s`, 10 ms), each quartile moves by `gain x scale x (tau - F)`. `F` is the share of the samples of the last step below the quartile. The gain gives a time constant of `forget_s` on Gaussian data. During the warm-up the gain is larger, as in a cumulative estimate.
+3. Within a step the statistics are fixed. So an output sample uses only the samples before it.
+
+A burst of any amplitude moves each quartile by at most one bounded step per update. In the test, ten 1 s bursts at 100 times the signal amplitude raise the running standard deviation more than 10 times. The robust scale stays within 15 % of the true value.
+
 The filters need only numpy. If scipy is installed, they use it for speed. The results are the same.
 
 ## Presets
@@ -147,17 +171,17 @@ The filters need only numpy. If scipy is installed, they use it for speed. The r
 |---|---|---|---|
 | `wrist-semg` | Wrist and forearm sEMG bands and armbands (bipolar electrodes) | flags, band-pass 20-450 Hz (orders 4 and 8), notch (mains and each harmonic below 450 Hz, Q 30), z-score. Option `envelope=True` adds a 20 ms moving RMS. | The band, the orders and Q 30: the filters of the pretrained Toronto sEMG decoder. 2000 Hz default rate: the emg2qwerty, KT-sEMG and Toronto datasets. 20 ms envelope: the onset detector of [live decode](live-decode.md). |
 | `hd-emg` | High-density EMG grids (monopolar) | `wrist-semg` plus a common average reference | The `wrist-semg` values. The common average reference is our choice: the repository has no high-density decoder yet. |
-| `eeg-consumer` | Headbands and small boards (1-16 channels) | flags, notch (mains and 2nd harmonic, Q 30), band-pass 0.5-45 Hz (order 4), z-score clamped at 5. No re-reference. | Band, notches and clamp: the SpanishBCBL MEG pipeline (no EEG decoder in the repository has its own filters yet). No re-reference: these devices have few channels. |
-| `eeg-research` | Lab caps (32 or more channels) | `eeg-consumer` plus a common average reference | The `eeg-consumer` values. The common average reference is our choice for many channels. |
-| `meg` | MEG systems (input in tesla by default) | scale to femtotesla, flags, notch at mains and 2nd harmonic, band-pass 0.5-45 Hz, resample to 100 Hz, z-score clamped at 5 | The SpanishBCBL MEG pipeline. That pipeline also uses tSSS and per-block robust scaling. The preset cannot do these causally, so it is an approximation. The femtotesla working unit is our choice. |
+| `eeg-consumer` | Headbands and small boards (1-16 channels) | flags, notch (mains and 2nd harmonic, Q 30), band-pass 0.5-45 Hz (order 4), **robust** z-score (median / IQR) clamped at 5. No re-reference. | Band, notches and clamp: the SpanishBCBL MEG pipeline (no EEG decoder in the repository has its own filters yet). No re-reference: these devices have few channels. Robust z-score: checked on artifact-heavy OpenBCI files (see [Checked on real recordings](#checked-on-real-recordings)). |
+| `eeg-research` | Lab caps (32 or more channels) | `eeg-consumer` plus a common average reference, with the plain z-score | The `eeg-consumer` values. The common average reference is our choice for many channels. Plain z-score: no artifact-heavy research data was checked. |
+| `meg` | MEG systems (input in tesla by default) | scale to femtotesla, flags, notch at mains and 2nd harmonic, band-pass 0.5-45 Hz, resample to 100 Hz, **robust** z-score clamped at 5 | The SpanishBCBL MEG pipeline. That pipeline also uses tSSS and per-block median / IQR scaling. The preset has no tSSS and uses the running robust z-score, so it is an approximation. The femtotesla working unit is our choice. |
 | `intracortical` | Binned features from implants (threshold crossings, spike-band power) | z-score clamped at 10, no filters | Clamp 10: the T12 decoder recipe. The bins are already features (10 ms or 20 ms bins). |
 
 Every preset except `intracortical` starts with a unit conversion (when the input is not in the working unit), the artifact flags and the NaN / inf guard. `intracortical` starts with the guard.
 
 Shared values in every preset:
 
-- **Z-score.** A forgetting time of 60 s, the same as the causal z-score of the onset detector (`BlockScaler`). The update step of 10 ms is our choice. `BlockScaler` updates only once per second and mixes each block into the old statistics with count weights and a prior. So only the forgetting time is taken from it. A warm-up of 60 s: the KT-sEMG reference decoder, which standardises with the first minutes of a session.
-- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6 of the working unit (see [Units](#units)). It is clipped when 5 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when half or more of the block power is within 1 Hz of the mains frequency or its first 3 harmonics. These thresholds are our choice, checked on real recordings (see [Checked on real recordings](#checked-on-real-recordings)). Set them for your device.
+- **Z-score.** Plain (mean and standard deviation) in every preset except `eeg-consumer` and `meg`, which use the robust z-score (`z_robust`). A forgetting time of 60 s, the same as the causal z-score of the onset detector (`BlockScaler`). The update step of 10 ms is our choice. `BlockScaler` updates only once per second and mixes each block into the old statistics with count weights and a prior. So only the forgetting time is taken from it. A warm-up of 60 s: the KT-sEMG reference decoder, which standardises with the first minutes of a session.
+- **Artifact flags.** Blocks of 1 s. A channel is flat when its standard deviation is below 1e-6 of the working unit (see [Units](#units)). It is clipped when 5 % or more of a block sits at the rail (`clip_level`) or, with no `clip_level`, at the block maximum or minimum. It is line-noisy when, **after the notch and band-pass of the chain**, half or more of the block power is within 1 Hz of 50 Hz, 60 Hz or the mains frequency, or their first 3 harmonics (see [Line-noise flag](#line-noise-flag)). These thresholds are our choice, checked on real recordings (see [Checked on real recordings](#checked-on-real-recordings)). Set them for your device.
 
 `preset_for_profile(profile)` picks a preset for a device profile. EMG profiles get `wrist-semg`. EEG profiles get `eeg-consumer`, or `eeg-research` for lab amplifiers and devices with 32 or more channels. For an LSL bridge with no fixed rate, give `fs` and `channels`. The input unit is the unit of the profile.
 
@@ -177,7 +201,9 @@ Every value of a preset is an option of `preset(name, fs, channels, **options)`.
 | `envelope`, `envelope_s` | Moving RMS on or off, and its window | `wrist-semg`, `hd-emg` |
 | `fs_out` | Output rate (resampling) | `eeg-consumer`, `eeg-research`, `meg` |
 | `flags`, `flag_block_s`, `flat_std`, `clip_level`, `clip_fraction`, `line_ratio_max`, `flag_harmonics` | Artifact flags on or off, and their thresholds | all but `intracortical` |
+| `line_flag`, `line_residual_max` | Line-noise flag on the residual after the notch (`"residual"`, default) or on the raw signal (`"raw"`, threshold `line_ratio_max`), and the residual threshold (0.5) | all but `intracortical` |
 | `warmup_s`, `forget_s`, `z_step_s`, `z_clip`, `min_std` | Z-score warm-up, forgetting time, update step, clamp and smallest standard deviation | all (`intracortical` also accepts `clip` for `z_clip`) |
+| `z_robust` | Robust (median / IQR) z-score instead of the plain one. Default: on for `eeg-consumer` and `meg`, off for the others | all |
 
 Example: `preset("meg", 1000.0, 306, fs_out=50.0, line_hz=60.0, low_hz=1.0, flat_std=1e-3)`.
 
@@ -206,21 +232,23 @@ In December 2026 we ran the presets on public recordings (no new hardware). The 
 |---|---|---|
 | `wrist-semg` | KT-sEMG, emg2qwerty, Toronto sEMG (14 recordings) | No clip or flat flags. Z-score scale 0.98-1.03. Key-press features agree with the reference processing (correlation 0.93-0.98). |
 | `hd-emg` | not checked (no high-density data) | - |
-| `eeg-consumer` | PhysioNet EEGMMIDB, two OpenBCI Cyton files | No false clip or flat flags. The line-noise flag fires on almost every block of raw Cyton data. |
+| `eeg-consumer` | PhysioNet EEGMMIDB, two OpenBCI Cyton files | No false clip or flat flags. Line-noise flag (after the notch): 0-0.7 % of blocks; it finds 83-85 % of blocks when the notch is set to the wrong mains. Robust z-score: bulk scale 0.62 and 1.08 on the Cyton files (plain: 0.19 and 0.80), 0.99 on PhysioNet. |
 | `eeg-research` | PhysioNet EEGMMIDB (64 channels) | No false flags. Z-score scale 0.98. |
-| `meg` | SpanishBCBL (3 subjects) | Flags only dead or saturated channels. Z-score scale 0.94. Units (T, T/m) are right. |
+| `meg` | SpanishBCBL (3 subjects) | Flags only dead or saturated channels. Robust z-score scale 1.04 (plain: 0.94). Units (T, T/m) are right. |
 | `intracortical` | Brain-to-Text '24, T12 (3 sessions) | Equal to the T12 recipe (correlation 0.999). |
 
 What changed:
 
-- The clip fraction went from 1 % to 5 %. At 1 %, 10-12 % of clean EEG blocks (160 Hz, 1 uV steps) were flagged as clipped, because 2 samples tied at the block maximum. At 5 %, the share is at most 0.03 %.
+- The clip fraction went from 1 % to 5 % (presets and the `ArtifactFlags` stage default). At 1 %, 10-12 % of clean EEG blocks (160 Hz, 1 uV steps) were flagged as clipped, because 2 samples tied at the block maximum. At 5 %, the share is at most 0.03 %.
+- The line-noise flag now measures the mains left after the notch (see [Line-noise flag](#line-noise-flag)). Before, it measured the mains share of the raw power and was on for 93-98 % of raw Cyton blocks and 2-19 % of resting KT-sEMG blocks. Now: 0-0.7 % and 0-0.2 %.
+- `eeg-consumer` and `meg` use the robust z-score. EMG, `eeg-research` and `intracortical` keep the plain one (the evidence is in the results).
 
 What to know:
 
-- **Line-noise flag.** On raw consumer boards (OpenBCI Cyton) the mains holds most of the raw power. Then the flag is on for 93-98 % of blocks. The notch removes the noise. Read the flag as information about the raw signal, or raise `line_ratio_max`.
+- **Line-noise flag.** When it fires, the notch did not remove the mains: check `line_hz` first. `line_ratio` in each report still gives the raw mains share (often above 0.9 on consumer boards; this is normal).
 - **Units.** Give the real unit of your data. KT-sEMG files are likely in millivolts (`unit="mV"`); the dataset does not say.
 - **MEG rate.** The SpanishBCBL files are 2048 Hz or 1000 Hz. Pass the real rate as `fs`.
-- **Artifacts.** With many large artifacts (blinks, jaw clenches, a channel at the rail), the running z-score gives an output scale below 1 (0.55 on one Cyton file).
+- **Artifacts.** With many large artifacts (blinks, jaw clenches, a channel at the rail), the plain z-score makes the output too small. The robust z-score of `eeg-consumer` reduces this, but long artifacts still move it (bulk scale 0.62 on one Cyton file). The artifact samples go to the clamp (2-4 % of samples).
 
 ## Limits
 

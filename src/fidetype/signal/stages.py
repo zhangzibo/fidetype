@@ -24,9 +24,10 @@ Stages: :class:`Scale` (unit conversion), :class:`FiniteGuard` (NaN / inf
 policy), :class:`BandPass`, :class:`HighPass`, :class:`LowPass`,
 :class:`Notch` (line frequency plus harmonics), :class:`CommonAverage`,
 :class:`Bipolar`, :class:`Rectify`, :class:`Envelope` (moving RMS),
-:class:`RunningZScore` (online z-score with a warm-up), :class:`ArtifactFlags`
-(clipping, flat channel, line-noise ratio, non-finite count; data pass
-through unchanged) and :class:`Resample` (rational polyphase FIR).
+:class:`RunningZScore` (online z-score with a warm-up), :class:`RobustZScore`
+(online median / IQR z-score), :class:`ArtifactFlags` (clipping, flat
+channel, line-noise ratio raw and after the notch, non-finite count; data
+pass through unchanged) and :class:`Resample` (rational polyphase FIR).
 
 numpy only (scipy is used for speed when it is installed). Our own code (Apache-2.0).
 """
@@ -43,7 +44,7 @@ import numpy as np
 from fidetype.signal.filters import butter_sos, notch_sos, sos_steady_state, sosfilt
 
 __all__ = ["Stage", "Scale", "FiniteGuard", "SosFilter", "BandPass", "HighPass", "LowPass", "Notch", "CommonAverage",
-           "Bipolar", "Rectify", "Envelope", "RunningZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
+           "Bipolar", "Rectify", "Envelope", "RunningZScore", "RobustZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
 
 
 def _as2d(x: Any) -> np.ndarray:
@@ -541,6 +542,119 @@ class RunningZScore(Stage):
                 "clip": self.clip, "min_std": self.min_std}
 
 
+#: Standard normal: IQR = 1.349 sigma, and the density at the median and at the quartiles (the gains below).
+_IQR_SIGMA = 1.3489795
+_TAUS = np.array([0.25, 0.5, 0.75])
+_TAU_GAIN = 1.0 / np.array([0.3177766, 0.3989423, 0.3177766])
+
+
+class RobustZScore(RunningZScore):
+    """Per-channel online robust z-score: ``(x - median) / (IQR / 1.349)``, with statistics from the past only.
+
+    The scale ``IQR / 1.349`` equals the standard deviation for Gaussian
+    data, so the output has the same scale as :class:`RunningZScore` on clean
+    data. A burst of large samples moves the quartiles by a bounded step per
+    update, whatever its amplitude, so it inflates the scale much less than
+    it inflates a running variance.
+
+    - **Start** (the first ``init_s`` seconds, rounded up to whole steps): the
+      output uses the plain mean and standard deviation of all samples so far
+      (as the warm-up of :class:`RunningZScore`). At its end the quartiles
+      are the exact sample quartiles of those samples.
+    - **Then** each quartile ``q`` follows a stochastic-approximation update
+      once per step of ``step_s`` seconds:
+      ``q += g * s * (tau - F)``, with ``F`` the share of the step's samples
+      below ``q`` (ties count half), ``s`` the current scale and
+      ``g = gain(tau) * a``. ``gain(tau)`` is ``1 / pdf(quantile)`` of a
+      standard normal, so the time constant on Gaussian data is ``1 / a``
+      steps. During the warm-up ``a = max(alpha, 1 / (k + k0))`` (``k``:
+      steps since the start window, ``k0``: steps in it), the analogue of a
+      cumulative estimate; after it ``a = alpha`` (forgetting time
+      ``forget_s``), or 0 with ``forget_s=None`` (fixed statistics).
+    - The statistics are fixed during a step; the update uses the samples
+      of the finished step only. So the output is causal and the chunked
+      output equals the offline output.
+    - ``clip``, ``min_std`` and the gap behaviour are those of
+      :class:`RunningZScore`.
+    """
+
+    name = "zscore"
+
+    def __init__(self, warmup_s: float = 60.0, forget_s: float | None = 60.0, step_s: float = 0.01,
+                 clip: float | None = None, min_std: float = 1e-6, init_s: float = 1.0) -> None:
+        super().__init__(warmup_s=warmup_s, forget_s=forget_s, step_s=step_s, clip=clip, min_std=min_std)
+        if init_s <= 0:
+            raise ValueError("init_s must be > 0")
+        self.init_s = float(init_s)
+
+    def _setup(self) -> None:
+        super()._setup()
+        k0 = max(1, -(-int(round(self.init_s * self.fs)) // self.step_n))
+        self.init_n = k0 * self.step_n
+        self.k0 = k0
+
+    def reset(self) -> None:
+        super().reset()
+        c = self.channels
+        self.q = np.zeros((3, c))  # 25 %, 50 %, 75 % quantiles
+        self.k = 0  # steps since the start window
+        self._init: list[np.ndarray] = []
+        self._pend = np.zeros((0, c))
+
+    def _scale(self) -> np.ndarray:
+        s = (self.q[2] - self.q[0]) / _IQR_SIGMA
+        return np.where(s < self.min_std, 1.0, s)
+
+    def _update(self, seg: np.ndarray) -> None:
+        a = self.alpha
+        if self.n - self.step_n < self.warm_n:  # this step ended inside the warm-up
+            a = max(a, 1.0 / (self.k + self.k0))
+        self.k += 1
+        if a <= 0:
+            return
+        q = self.q[:, None, :]  # (3, 1, C)
+        f = (seg[None] < q).mean(axis=1) + 0.5 * (seg[None] == q).mean(axis=1)  # (3, C)
+        s = self._scale()
+        q_new = self.q + (a * _TAU_GAIN)[:, None] * s * (_TAUS[:, None] - f)
+        self.q = np.sort(q_new, axis=0)  # keep q25 <= q50 <= q75
+
+    def _process(self, x: np.ndarray) -> np.ndarray:
+        out = np.empty_like(x)
+        i, n = 0, x.shape[0]
+        while i < n:
+            if self.n < self.init_n:  # start window: cumulative mean / std, current sample included
+                m = min(n - i, self.init_n - self.n)
+                seg = x[i:i + m]
+                c1 = self.s1 + np.cumsum(seg, axis=0)
+                c2 = self.s2 + np.cumsum(seg * seg, axis=0)
+                cnt = (self.n + np.arange(1, m + 1))[:, None]
+                mu = c1 / cnt
+                out[i:i + m] = (seg - mu) / self._sd(c2 / cnt - mu * mu)
+                self.s1, self.s2 = c1[-1], c2[-1]
+                self._init.append(seg.copy())
+                self.n += m
+                i += m
+                if self.n == self.init_n:
+                    self.q = np.quantile(np.concatenate(self._init), _TAUS, axis=0)
+                    self._init = []
+                continue
+            m = min(n - i, self.step_n - self._pend.shape[0])  # fixed within a step
+            seg = x[i:i + m]
+            out[i:i + m] = (seg - self.q[1]) / self._scale()
+            self._pend = np.concatenate([self._pend, seg])
+            self.n += m
+            i += m
+            if self._pend.shape[0] == self.step_n:
+                self._update(self._pend)
+                self._pend = np.zeros((0, self.channels))
+        if self.clip is not None:
+            np.clip(out, -self.clip, self.clip, out=out)
+        return out
+
+    def describe(self) -> dict[str, Any]:
+        return {**super().describe(), "robust": "median/IQR", "init_s": self.init_s}
+
+
 # --- artifact flags -------------------------------------------------------------------------------------
 
 
@@ -560,9 +674,13 @@ class FlagReport:
     ``clip_fraction``. ``flat``: the standard deviation is below
     ``flat_std``. ``line_ratio``: the power within ``+-1 Hz`` of the line
     frequency and its harmonics, divided by the power of the block (DC
-    removed). ``line_noisy``: ``line_ratio >= line_ratio_max``. A block with
-    fewer than 2 finite samples in a channel is not flat, clipped or noisy
-    in that channel.
+    removed), on the **raw** signal (information only when a residual is
+    measured). ``line_residual``: the ratio at 50 Hz, 60 Hz and the line
+    frequency (and harmonics) on the signal **after** the line filters of
+    :class:`ArtifactFlags` (``line_after``; ``None`` when there are none). ``line_noisy``: ``line_residual >= line_residual_max``
+    when the residual is measured, else ``line_ratio >= line_ratio_max``.
+    A block with fewer than 2 finite samples in a channel is not flat,
+    clipped or noisy in that channel.
     """
 
     start: int
@@ -575,6 +693,7 @@ class FlagReport:
     partial: bool = False
     t_start: float | None = None
     extra: dict[str, Any] = field(default_factory=dict)
+    line_residual: np.ndarray | None = None
 
     @property
     def any(self) -> bool:
@@ -586,6 +705,8 @@ class FlagReport:
         return {"start": self.start, "n": self.n, "t_start": self.t_start, "partial": self.partial,
                 "clipped": self.clipped.tolist(), "flat": self.flat.tolist(),
                 "line_ratio": [round(float(v), 6) for v in self.line_ratio], "line_noisy": self.line_noisy.tolist(),
+                "line_residual": (None if self.line_residual is None
+                                  else [round(float(v), 6) for v in self.line_residual]),
                 "nonfinite": nf}
 
 
@@ -600,34 +721,78 @@ class ArtifactFlags(Stage):
     of the unfinished block go into a partial report, and a new block starts.
 
     ``flat_std`` and ``clip_level`` are in the unit of the input.
+
+    **Line noise.** With ``line_after`` (a list of filter stages, for
+    example the :class:`Notch` and :class:`BandPass` of the chain), the flag
+    measures the mains power that is **left after** these filters: the stage
+    runs its own copy of them (behind a hold guard for NaN / inf samples) and
+    computes ``line_residual`` on the filtered block: the power within
+    ``+-1 Hz`` of 50 Hz, 60 Hz, ``line_hz`` and their first ``harmonics``
+    multiples, over the filtered block power. ``line_noisy`` then means "the
+    notch did not remove the mains": a wrong ``line_hz`` (both mains
+    families are checked), a mains frequency off its nominal value, or mains
+    so strong that the notch skirts leave a large part of it. Raw mains that the notch removes does not set the
+    flag. Without ``line_after``, the flag uses the raw ratio (``line_ratio``
+    against ``line_ratio_max``). The raw ratio is always reported.
+    The presets pass their own notch and band-pass (P4-31: the raw ratio was
+    on for 93-98 % of raw consumer EEG blocks).
+
+    ``clip_fraction`` (default 0.05): the default of the presets (P4-31).
     """
 
     name = "flags"
 
-    def __init__(self, block_s: float = 1.0, clip_level: float | None = None, clip_fraction: float = 0.01,
+    def __init__(self, block_s: float = 1.0, clip_level: float | None = None, clip_fraction: float = 0.05,
                  flat_std: float = 1e-6, line_hz: float | None = 50.0, line_ratio_max: float = 0.5,
-                 harmonics: int = 3) -> None:
+                 harmonics: int = 3, line_after: Sequence[Stage] | None = None,
+                 line_residual_max: float = 0.5) -> None:
         super().__init__()
         if block_s <= 0 or not 0 < clip_fraction <= 1 or flat_std < 0:
             raise ValueError("block_s > 0, 0 < clip_fraction <= 1, flat_std >= 0")
         self.block_s, self.clip_level, self.clip_fraction = float(block_s), clip_level, float(clip_fraction)
         self.flat_std, self.line_hz, self.line_ratio_max = float(flat_std), line_hz, float(line_ratio_max)
         self.harmonics = int(harmonics)
+        self.line_after = None if line_after is None else list(line_after)
+        if self.line_after is not None and any(not isinstance(s, SosFilter) for s in self.line_after):
+            raise ValueError("line_after: give filter stages (Notch, BandPass, HighPass, LowPass)")
+        self.line_residual_max = float(line_residual_max)
+        #: The residual looks at both mains families (50 and 60 Hz) and at ``line_hz``, so a notch set to the
+        #: wrong mains frequency is also found.
+        self.residual_hz = sorted({50.0, 60.0} | ({float(line_hz)} if line_hz else set()))
+        self._guard = FiniteGuard("hold")
         self.reports: list[FlagReport] = []
+
+    @property
+    def residual(self) -> bool:
+        """True when the line flag uses the residual after ``line_after``."""
+        return bool(self.line_after) and bool(self.line_hz)
 
     def _setup(self) -> None:
         self.block_n = max(2, int(round(self.block_s * self.fs)))
+        if self.line_after:
+            self._guard.setup(self.fs, self.channels)
+            for s in self.line_after:
+                s.setup(self.fs, self.channels)
 
     def reset(self) -> None:
         self._buf = np.zeros((0, self.channels))
+        self._fbuf = np.zeros((0, self.channels))
         self._start = 0
         self.reports = []
+        if self.line_after:
+            self._guard.reset()
+            for s in self.line_after:
+                s.reset()
 
     def restart(self) -> None:
         if self._buf.shape[0]:
-            self.reports.append(self._block(self._buf, self._start, partial=True))
+            self.reports.append(self._block(self._buf, self._start, partial=True, filt=self._fbuf))
             self._start += self._buf.shape[0]
             self._buf = np.zeros((0, self.channels))
+            self._fbuf = np.zeros((0, self.channels))
+        if self.line_after:  # the line filters restart after a gap, as the filters of the chain
+            for s in self.line_after:
+                s.reset()
 
     @property
     def pending_start(self) -> int:
@@ -638,7 +803,20 @@ class ArtifactFlags(Stage):
         r, self.reports = self.reports, []
         return r
 
-    def _block(self, b: np.ndarray, start: int, partial: bool = False) -> FlagReport:
+    def _line_ratio(self, b: np.ndarray, ok: np.ndarray, bases: Sequence[float]) -> np.ndarray:
+        """Power within +-1 Hz of each base frequency and its harmonics over the block power (DC removed)."""
+        n = b.shape[0]
+        spec = np.abs(np.fft.rfft(b - b.mean(axis=0), axis=0)) ** 2
+        f = np.fft.rfftfreq(n, 1.0 / self.fs)
+        sel = np.zeros(len(f), bool)
+        for base in bases:
+            for k in range(1, self.harmonics + 1):
+                sel |= np.abs(f - k * base) <= 1.0
+        tot = spec[1:].sum(axis=0)
+        return np.where((tot > 0) & ok, spec[sel].sum(axis=0) / np.where(tot > 0, tot, 1.0), 0.0)
+
+    def _block(self, b: np.ndarray, start: int, partial: bool = False,
+               filt: np.ndarray | None = None) -> FlagReport:
         n = b.shape[0]
         fin = np.isfinite(b)
         nfin = fin.sum(axis=0)
@@ -658,31 +836,44 @@ class ArtifactFlags(Stage):
         if self.clip_level is None:
             clipped &= ~flat
         ratio = np.zeros(self.channels)
+        resid = None
         if self.line_hz:
-            spec = np.abs(np.fft.rfft(b - b.mean(axis=0), axis=0)) ** 2
-            f = np.fft.rfftfreq(n, 1.0 / self.fs)
-            sel = np.zeros(len(f), bool)
-            for k in range(1, self.harmonics + 1):
-                sel |= np.abs(f - k * self.line_hz) <= 1.0
-            tot = spec[1:].sum(axis=0)
-            ratio = np.where((tot > 0) & ok, spec[sel].sum(axis=0) / np.where(tot > 0, tot, 1.0), 0.0)
-        return FlagReport(start, n, clipped, flat, ratio, ratio >= self.line_ratio_max,
-                          nonfinite=(n - nfin).astype(np.int64), partial=partial)
+            ratio = self._line_ratio(b, ok, [self.line_hz])
+            if self.residual and filt is not None:
+                resid = self._line_ratio(filt, ok & ~flat, self.residual_hz)
+        noisy = (resid >= self.line_residual_max) if resid is not None else (ratio >= self.line_ratio_max)
+        return FlagReport(start, n, clipped, flat, ratio, noisy, nonfinite=(n - nfin).astype(np.int64),
+                          partial=partial, line_residual=resid)
 
     def _process(self, x: np.ndarray) -> np.ndarray:
         buf = np.concatenate([self._buf, x])
+        fbuf = None
+        if self.residual:
+            y = self._guard.process(x)
+            for s in self.line_after:
+                y = s.process(y)
+            fbuf = np.concatenate([self._fbuf, y])
         k = 0
         while buf.shape[0] - k >= self.block_n:
-            self.reports.append(self._block(buf[k:k + self.block_n], self._start))
+            self.reports.append(self._block(buf[k:k + self.block_n], self._start,
+                                            filt=None if fbuf is None else fbuf[k:k + self.block_n]))
             self._start += self.block_n
             k += self.block_n
         self._buf = buf[k:]
+        if fbuf is not None:
+            self._fbuf = fbuf[k:]
         return x.copy()
 
     def describe(self) -> dict[str, Any]:
-        return {"stage": self.name, "block_s": self.block_s, "clip_level": self.clip_level,
-                "clip_fraction": self.clip_fraction, "flat_std": self.flat_std, "line_hz": self.line_hz,
-                "line_ratio_max": self.line_ratio_max, "harmonics": self.harmonics}
+        d = {"stage": self.name, "block_s": self.block_s, "clip_level": self.clip_level,
+             "clip_fraction": self.clip_fraction, "flat_std": self.flat_std, "line_hz": self.line_hz,
+             "line_ratio_max": self.line_ratio_max, "harmonics": self.harmonics}
+        if self.line_after:
+            d.update(line_flag="residual", line_residual_max=self.line_residual_max, residual_hz=self.residual_hz,
+                     line_after=[s.describe() for s in self.line_after])
+        else:
+            d["line_flag"] = "raw"
+        return d
 
 
 # --- resampling -----------------------------------------------------------------------------------------

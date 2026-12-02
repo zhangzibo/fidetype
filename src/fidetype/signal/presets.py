@@ -17,10 +17,10 @@ Preset             Stages (default)
                    harmonics in band) -> z-score
 ``hd-emg``         as ``wrist-semg`` plus a common average before the z-score
 ``eeg-consumer``   scale -> flags -> guard -> notch (line, 2nd harmonic) -> band-pass
-                   0.5-45 Hz -> z-score (clamp 5)
-``eeg-research``   the same as ``eeg-consumer`` plus a common average reference
+                   0.5-45 Hz -> robust (median / IQR) z-score (clamp 5)
+``eeg-research``   the same as ``eeg-consumer`` plus a common average reference, plain z-score
 ``meg``            scale -> flags -> guard -> notch 50 + 100 Hz -> band-pass 0.5-45 Hz
-                   -> resample 100 Hz -> z-score (clamp 5)
+                   -> resample 100 Hz -> robust (median / IQR) z-score (clamp 5)
 ``intracortical``  guard -> z-score (clamp 10)
 =================  =====================================================================
 
@@ -37,7 +37,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from fidetype.signal.stages import (ArtifactFlags, BandPass, CommonAverage, Envelope, FiniteGuard, Notch, Pipeline,
-                                    Resample, RunningZScore, Scale, Stage)
+                                    Resample, RobustZScore, RunningZScore, Scale, Stage)
 from fidetype.signal.units import unit_factors
 
 __all__ = ["PRESETS", "preset", "list_presets", "preset_for_profile", "PRESET_SOURCES", "PRESET_OPTIONS",
@@ -97,6 +97,27 @@ ICORT_CLIP = 10.0
 #: flagged 0.1 %, 5 % flagged at most 0.03 %. A channel held at the rail is still flagged (flat, or clipped
 #: with ``clip_level``). The sEMG recordings gave 0 clip flags at every fraction.
 FLAG_BLOCK_S, FLAG_FLAT_STD, FLAG_CLIP_FRACTION, FLAG_LINE_RATIO, FLAG_HARMONICS = 1.0, 1e-6, 0.05, 0.5, 3
+#: Line flag: on the **residual** after the preset's own notch and band-pass (P4-31 follow-up). The raw ratio
+#: (mains power over all raw power) was on for 93-98 % of raw OpenBCI Cyton blocks and 2-19 % of resting KT-sEMG
+#: blocks: raw mains is normal on consumer boards, and the notch removes it. So the flag now asks "is mains
+#: still in the signal that the decoder gets?" (a wrong line_hz, mains drift, or mains too strong for the notch).
+#: The raw ratio stays in every report as information. Threshold: see FLAG_LINE_RESIDUAL.
+FLAG_LINE_MODE = "residual"
+#: Residual threshold 0.5: half of the filtered block power still at the mains (+-1 Hz) and harmonics. P4-31
+#: follow-up (experiments/2026-12-01-p4-31-preset-validation/results.md): on every real recording the residual
+#: stays far below it; injected mains with a wrong notch frequency gives a residual near 1.
+FLAG_LINE_RESIDUAL = 0.5
+#: Robust z-score (median / IQR, :class:`RobustZScore`, option ``z_robust``): on by default only for
+#: ``eeg-consumer`` and ``meg``. P4-31 follow-up (results.md): on the two artifact-heavy OpenBCI Cyton files the
+#: plain z-score left the bulk of the output too small (IQR scale 0.19 and 0.80: blinks, jaw clenches and a
+#: channel at the rail inflate a running variance); the robust one gave 0.62 and 1.08, and about the same scale
+#: (0.99 against 0.95) on clean PhysioNet EEG. MEG (SpanishBCBL, 3 subjects): robust IQR scale 0.88-1.03 and std
+#: 0.97-1.07, plain 0.71-0.95 and 0.82-1.00; the offline MEG pipeline also scales by median / IQR
+#: (src/fidetype/data/preprocess.py). eeg-research (only clean PhysioNet data: no gain shown), EMG (bursty by
+#: nature: robust output std 1.1-2.6; the reference standardize_run uses mean / std) and intracortical (equal to
+#: b2t24_normalise, mean / std) stay plain.
+#: The robust start window (exact quartiles of the first 1 s; our choice).
+Z_ROBUST_INIT_S = 1.0
 
 #: The EMG envelope window: 20 ms, the log-energy window of the onset front end (src/fidetype/live/onset.py,
 #: ``block_s=0.005`` x ``win_blocks=4``).
@@ -126,9 +147,14 @@ PRESET_SOURCES: dict[str, list[str]] = {
                "repository yet)"],
     "eeg-consumer": ["band 0.5-45 Hz, notch line + 2nd harmonic, clamp 5: src/fidetype/data/preprocess.py",
                      "z-score 60 s forgetting time: src/fidetype/live/onset.py BlockScaler (10 ms step: our choice)",
-                     "no re-reference: consumer devices have 1-8 channels (docs/consumer-devices.md)"],
+                     "no re-reference: consumer devices have 1-8 channels (docs/consumer-devices.md)",
+                     "robust (median / IQR) z-score on by default: P4-31 follow-up on artifact-heavy OpenBCI files "
+                     "(experiments/2026-12-01-p4-31-preset-validation/results.md); median / IQR as the per-block "
+                     "scaling of src/fidetype/data/preprocess.py"],
     "eeg-research": ["the eeg-consumer values", "common average reference: our choice for 32+ channel caps"],
     "meg": ["notch 50 + 100 Hz, band 0.5-45 Hz, 100 Hz output, clamp 5: src/fidetype/data/preprocess.py",
+            "robust (median / IQR) z-score: the per-block scaling of src/fidetype/data/preprocess.py, in running "
+            "form; on by default after the P4-31 follow-up",
             "z-score 60 s forgetting time: src/fidetype/live/onset.py BlockScaler (10 ms step: our choice)",
             "input in tesla (MNE convention), working unit femtotesla: our choice"],
     "intracortical": ["clamp 10: src/fidetype/pretrained/readers.py b2t24_normalise",
@@ -139,8 +165,9 @@ PRESET_SOURCES: dict[str, list[str]] = {
 
 _COMMON = {"flags": True, "clip_level": None, "clip_fraction": FLAG_CLIP_FRACTION, "flat_std": FLAG_FLAT_STD,
            "line_ratio_max": FLAG_LINE_RATIO, "flag_block_s": FLAG_BLOCK_S, "flag_harmonics": FLAG_HARMONICS,
+           "line_flag": FLAG_LINE_MODE, "line_residual_max": FLAG_LINE_RESIDUAL,
            "line_hz": 50.0, "notch_q": NOTCH_Q, "warmup_s": Z_WARMUP_S, "forget_s": Z_FORGET_S, "z_step_s": Z_STEP_S,
-           "min_std": Z_MIN_STD, "nonfinite": "hold"}
+           "min_std": Z_MIN_STD, "z_robust": False, "nonfinite": "hold"}
 _EMG = dict(_COMMON, low_hz=EMG_HP_HZ, high_hz=EMG_LP_HZ, order_low=EMG_HP_ORDER, order_high=EMG_LP_ORDER,
             harmonics=None, envelope=False, envelope_s=ENVELOPE_S, z_clip=None, unit="uV")
 _BRAIN = dict(_COMMON, low_hz=BRAIN_LOW_HZ, high_hz=BRAIN_HIGH_HZ, order_low=BRAIN_ORDER, order_high=BRAIN_ORDER,
@@ -150,11 +177,11 @@ _BRAIN = dict(_COMMON, low_hz=BRAIN_LOW_HZ, high_hz=BRAIN_HIGH_HZ, order_low=BRA
 PRESET_OPTIONS: dict[str, dict[str, Any]] = {
     "wrist-semg": dict(_EMG, car=False),
     "hd-emg": dict(_EMG, car=True),
-    "eeg-consumer": dict(_BRAIN, car=False),
+    "eeg-consumer": dict(_BRAIN, car=False, z_robust=True),
     "eeg-research": dict(_BRAIN, car=True),
-    "meg": dict(_BRAIN, car=False, fs_out=MEG_FS_OUT, unit="T"),
+    "meg": dict(_BRAIN, car=False, fs_out=MEG_FS_OUT, unit="T", z_robust=True),
     "intracortical": {"warmup_s": Z_WARMUP_S, "forget_s": Z_FORGET_S, "z_step_s": Z_STEP_S, "z_clip": ICORT_CLIP,
-                      "min_std": Z_MIN_STD, "nonfinite": "hold"},
+                      "min_std": Z_MIN_STD, "z_robust": False, "nonfinite": "hold"},
 }
 
 
@@ -166,7 +193,10 @@ def _options(name: str, kw: dict[str, Any]) -> dict[str, Any]:
     bad = sorted(set(kw) - set(allowed))
     if bad:
         raise TypeError(f"preset {name!r}: unknown option(s) {', '.join(bad)}; known: {', '.join(sorted(allowed))}")
-    return {**allowed, **kw}
+    o = {**allowed, **kw}
+    if o.get("line_flag", "raw") not in ("residual", "raw"):
+        raise ValueError(f"preset {name!r}: line_flag must be 'residual' or 'raw', not {o['line_flag']!r}")
+    return o
 
 
 def _input_stages(name: str, channels: int, o: dict[str, Any], notes: list[str]) -> tuple[list[Stage], Any]:
@@ -186,19 +216,24 @@ def _input_stages(name: str, channels: int, o: dict[str, Any], notes: list[str])
     return [Scale(f if len(set(f.tolist())) > 1 else float(f[0]), unit_in=str(unit), unit_out=u["working"])], unit
 
 
-def _front(name: str, channels: int, o: dict[str, Any], notes: list[str]) -> tuple[list[Stage], Any]:
+def _front(name: str, channels: int, o: dict[str, Any], notes: list[str],
+           filters: Callable[[], list[Stage]]) -> tuple[list[Stage], Any]:
+    """Unit conversion, flags and guard. ``filters()`` makes a fresh copy of the chain's line filters."""
     st, unit = _input_stages(name, channels, o, notes)
     if o["flags"]:
         st.append(ArtifactFlags(block_s=o["flag_block_s"], clip_level=o["clip_level"], clip_fraction=o["clip_fraction"],
                                 flat_std=o["flat_std"], line_hz=o["line_hz"], line_ratio_max=o["line_ratio_max"],
-                                harmonics=o["flag_harmonics"]))
+                                harmonics=o["flag_harmonics"],
+                                line_after=filters() if o["line_flag"] == "residual" else None,
+                                line_residual_max=o["line_residual_max"]))
     st.append(FiniteGuard(o["nonfinite"]))
     return st, unit
 
 
 def _zscore(o: dict[str, Any]) -> RunningZScore:
-    return RunningZScore(warmup_s=o["warmup_s"], forget_s=o["forget_s"], step_s=o["z_step_s"], clip=o["z_clip"],
-                         min_std=o["min_std"])
+    kw = dict(warmup_s=o["warmup_s"], forget_s=o["forget_s"], step_s=o["z_step_s"], clip=o["z_clip"],
+              min_std=o["min_std"])
+    return RobustZScore(init_s=Z_ROBUST_INIT_S, **kw) if o["z_robust"] else RunningZScore(**kw)
 
 
 def _car(st: list[Stage], channels: int, o: dict[str, Any], notes: list[str]) -> None:
@@ -214,13 +249,17 @@ def _car(st: list[Stage], channels: int, o: dict[str, Any], notes: list[str]) ->
 def _emg(name: str, fs: float, channels: int, kw: dict[str, Any]) -> Pipeline:
     o = _options(name, kw)
     notes: list[str] = []
-    st, unit = _front(name, channels, o, notes)
-    bp = BandPass(o["low_hz"], o["high_hz"], order_low=o["order_low"], order_high=o["order_high"])
     # Notch the line frequency and every harmonic inside the pass band (the Toronto chain has only 60 Hz; an
     # EMG band up to 450 Hz holds harmonics up to 400 Hz at 50 Hz, so we notch every one below the band edge).
     top = 0.45 * fs if o["high_hz"] is None else min(o["high_hz"], 0.45 * fs)
     h = o["harmonics"] if o["harmonics"] is not None else (int(top // o["line_hz"]) or 1)
-    st += [bp, Notch(o["line_hz"], o["notch_q"], harmonics=h, max_hz=top)]
+
+    def filters() -> list[Stage]:
+        return [BandPass(o["low_hz"], o["high_hz"], order_low=o["order_low"], order_high=o["order_high"]),
+                Notch(o["line_hz"], o["notch_q"], harmonics=h, max_hz=top)]
+
+    st, unit = _front(name, channels, o, notes, filters)
+    st += filters()
     _car(st, channels, o, notes)
     if o["envelope"]:
         st.append(Envelope(o["envelope_s"]))
@@ -234,10 +273,13 @@ def _emg(name: str, fs: float, channels: int, kw: dict[str, Any]) -> Pipeline:
 def _brain(name: str, fs: float, channels: int, kw: dict[str, Any], src: str) -> Pipeline:
     o = _options(name, kw)
     notes: list[str] = [src]
-    st, unit = _front(name, channels, o, notes)
-    # preprocess.py: notch first, then band-pass (steps 4 and 5).
-    st += [Notch(o["line_hz"], o["notch_q"], harmonics=o["harmonics"]),
-           BandPass(o["low_hz"], o["high_hz"], order_low=o["order_low"], order_high=o["order_high"])]
+
+    def filters() -> list[Stage]:  # preprocess.py: notch first, then band-pass (steps 4 and 5).
+        return [Notch(o["line_hz"], o["notch_q"], harmonics=o["harmonics"]),
+                BandPass(o["low_hz"], o["high_hz"], order_low=o["order_low"], order_high=o["order_high"])]
+
+    st, unit = _front(name, channels, o, notes, filters)
+    st += filters()
     _car(st, channels, o, notes)
     if o["fs_out"] is not None and abs(o["fs_out"] - fs) > 1e-9:
         st.append(Resample(o["fs_out"]))
@@ -266,7 +308,9 @@ def eeg_consumer(fs: float = 256.0, channels: int = 4, **options: Any) -> Pipeli
     """Consumer EEG (headbands, small boards; 1-16 channels): no re-reference. Input in microvolts by default.
 
     The default rate (256 Hz, 4 channels) is the Muse profile of
-    docs/consumer-devices.md; pass your device's values.
+    docs/consumer-devices.md; pass your device's values. The z-score is the
+    robust one (median / IQR, ``z_robust=True``): blinks and jaw clenches do
+    not shrink the output scale. ``z_robust=False`` gives the plain z-score.
     """
     return _brain("eeg-consumer", fs, channels, options, _EEG_SRC)
 
@@ -286,10 +330,11 @@ def meg(fs: float = 1000.0, channels: int = 306, **options: Any) -> Pipeline:
     Pass ``unit`` per channel for a mix of magnetometers (``"T"``) and
     gradiometers (``"T/m"``). No tSSS / Maxwell filter (it needs MNE and the
     whole recording) and a running z-score instead of the per-block median /
-    IQR scaling, so this is a causal approximation of the offline MEG pipeline.
+    IQR scaling (the running z-score is the robust median / IQR one), so this
+    is a causal approximation of the offline MEG pipeline.
     """
     return _brain("meg", fs, channels, options,
-                  "causal approximation of src/fidetype/data/preprocess.py: no tSSS, running z-score")
+                  "causal approximation of src/fidetype/data/preprocess.py: no tSSS, running robust z-score")
 
 
 def intracortical(fs: float = 50.0, channels: int = 512, **options: Any) -> Pipeline:
