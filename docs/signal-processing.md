@@ -226,7 +226,7 @@ The thresholds `flat_std` and `min_std` are absolute numbers, so they need a kno
 
 ## Checked on real recordings
 
-In December 2026 we ran the presets on public recordings (no new hardware). The numbers are in the [P4-31 results](../experiments/2026-12-01-p4-31-preset-validation/results.md).
+In December 2026 we ran the presets on public recordings (no new hardware). The numbers are in the [preset validation results](../experiments/2026-12-01-p4-31-preset-validation/results.md).
 
 | Preset | Checked on | Result |
 |---|---|---|
