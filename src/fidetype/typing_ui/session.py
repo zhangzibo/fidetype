@@ -30,10 +30,19 @@ Feedback capture is opt-in: give a :class:`~fidetype.typing_ui.feedback.Feedback
 as ``feedback`` and each decision and user action is also written to a
 local file, with the user's text (docs/typing-ui.md, "Feedback file").
 Without it, the session writes nothing.
+
+Check items (opt-in, off by default): give a :class:`CheckItems` with a ``rate`` above 0 as ``check_items``.
+After a final decision, the session then starts a check item with probability ``rate``: the page shows a
+prompted sentence, and the user copy-types it. The next final decision gets the check item (``Entry.check``),
+so its true text is known (label source ``prompted-truth``). The feedback file records it, and
+:mod:`fidetype.typing_ui.accept_audit` uses such items to bound how many wrong commits users accept
+(docs/typing-ui.md, "Check items").
 """
 
 from __future__ import annotations
 
+import random
+import secrets
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -42,7 +51,7 @@ from typing import Any, Mapping, Sequence
 
 from fidetype.commits import PREFIX, commit_extent
 
-__all__ = ["Entry", "TypingSession", "ActionError", "STATE_SCHEMA"]
+__all__ = ["Entry", "TypingSession", "ActionError", "STATE_SCHEMA", "CheckItems", "DEFAULT_CHECK_SENTENCES"]
 
 STATE_SCHEMA = "fidetype.typing-ui-state/0.1"
 
@@ -52,6 +61,40 @@ KINDS = ("full", "prefix", "offer", "abstain")
 STATES = ("new", "accepted", "corrected", "deleted")
 
 _OFFER_ACTIONS = ("OFFER", "OFFER_WORDS", "ASK")
+
+
+#: Short everyday sentences for check items (our own list). Give your own with ``CheckItems(sentences=...)``.
+DEFAULT_CHECK_SENTENCES = (
+    "i would like a glass of water", "please open the window", "can you call my sister", "i am feeling tired today",
+    "turn the music down a little", "what time is it now", "i need help with my phone", "thank you for coming",
+    "the food is very good", "please close the door", "i want to go outside", "can we talk later",
+    "my back hurts a bit", "where are my glasses", "it is too cold in here", "i will read the news",
+)
+
+
+@dataclass(frozen=True)
+class CheckItems:
+    """Check-item mode of a session (module docstring). ``rate`` = 0 (the default) turns it off.
+
+    ``rate``: the probability that a check item starts after a final decision (0 to 1). ``sentences``: the prompts,
+    picked at random. ``seed``: the seed of the random choices (None: a new seed each run).
+    """
+
+    rate: float = 0.0
+    sentences: Sequence[str] = DEFAULT_CHECK_SENTENCES
+    seed: int | None = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.rate, bool) or not isinstance(self.rate, (int, float)) or not 0.0 <= self.rate <= 1.0:
+            raise ValueError("the check-item rate must be a number from 0 to 1")
+        clean = tuple(" ".join(t.split()) for t in self.sentences if isinstance(t, str) and t.strip())
+        if self.rate > 0 and not clean:
+            raise ValueError("check items need at least one sentence")
+        object.__setattr__(self, "sentences", clean)
+
+    @property
+    def on(self) -> bool:
+        return self.rate > 0
 
 
 class ActionError(ValueError):
@@ -87,6 +130,8 @@ class Entry:
     #: True if the decision log left out the text (privacy, NTS TD-10).
     text_hidden: bool = False
     t: float = 0.0
+    #: The check item of this decision (``id``, ``prompt``, ``t``), or None for a decision of free use.
+    check: dict[str, Any] | None = None
 
     @property
     def partial(self) -> bool:
@@ -141,7 +186,8 @@ def _texts(shown: Any) -> list[str]:
 class TypingSession:
     """The decisions of one session and the user's edits (module docstring)."""
 
-    def __init__(self, max_entries: int = 2000, feedback: Any = None) -> None:
+    def __init__(self, max_entries: int = 2000, feedback: Any = None,
+                 check_items: CheckItems | None = None) -> None:
         self._lock = threading.Condition()
         self.entries: list[Entry] = []
         self.max_entries = int(max_entries)
@@ -159,6 +205,14 @@ class TypingSession:
         self.feedback = feedback
         self.feedback_error: str | None = None
         self.feedback_lost = 0
+        #: Check-item mode (None or rate 0: off), the check item that waits for the next final decision, and counts.
+        self.check_items = check_items if check_items is not None and check_items.on else None
+        self.check: dict[str, Any] | None = None
+        self.checks_done = 0
+        self.checks_skipped = 0
+        self._check_rng = random.Random(self.check_items.seed if self.check_items is not None else None)
+        self._check_prefix = secrets.token_hex(3)
+        self._check_n = 0
 
     # --- source side ------------------------------------------------------------------------
 
@@ -240,6 +294,11 @@ class TypingSession:
         with self._lock:
             e.id = self._next_id
             self._next_id += 1
+            if self.check is not None:
+                e.check, self.check = dict(self.check), None
+                self.checks_done += 1
+            elif self.check_items is not None and self._check_rng.random() < self.check_items.rate:
+                self._new_check()
             self.entries.append(e)
             if len(self.entries) > self.max_entries:
                 del self.entries[: len(self.entries) - self.max_entries]
@@ -248,6 +307,44 @@ class TypingSession:
                 self._write_feedback(self.feedback.on_decision, e, event, guesses)
             self._bump()
         return e
+
+    def _new_check(self, prompt: str | None = None) -> dict[str, Any]:
+        """Start a check item (lock held)."""
+        if prompt is None:
+            sentences = self.check_items.sentences if self.check_items is not None else DEFAULT_CHECK_SENTENCES
+            prompt = self._check_rng.choice(list(sentences))
+        self._check_n += 1
+        self.check = {"id": f"{self._check_prefix}-{self._check_n}", "prompt": " ".join(prompt.split()),
+                      "t": round(time.time(), 3)}
+        return dict(self.check)
+
+    def start_check(self, prompt: str | None = None) -> dict[str, Any]:
+        """Show a check item now (``prompt``, or a random sentence of the mode). The next final decision gets it."""
+        if prompt is not None and (not isinstance(prompt, str) or not prompt.strip()):
+            raise ActionError("the check sentence is empty")
+        with self._lock:
+            c = self._new_check(prompt)
+            self._bump()
+            return c
+
+    def skip_check(self) -> bool:
+        """Drop the waiting check item (the user did not type it). Returns True if there was one."""
+        with self._lock:
+            if self.check is None:
+                return False
+            self.check = None
+            self.checks_skipped += 1
+            self.actions.append({"entry": None, "op": "skip_check", "t": round(time.time(), 3)})
+            self._bump()
+            return True
+
+    def check_status(self) -> dict[str, Any]:
+        """For the page: is the mode on, its rate, the waiting prompt (or None), and counts."""
+        c = self.check_items
+        return {"on": c is not None, "rate": c.rate if c is not None else 0.0,
+                "prompt": self.check["prompt"] if self.check is not None else None,
+                "id": self.check["id"] if self.check is not None else None,
+                "done": self.checks_done, "skipped": self.checks_skipped}
 
     def wait_while_paused(self, stop: threading.Event | None = None, poll_s: float = 0.2) -> None:
         """Block a source thread while the user has paused the session."""
@@ -353,7 +450,7 @@ class TypingSession:
             return {"schema": STATE_SCHEMA, "version": self.version, "source": dict(self.source),
                     "paused": self.paused, "candidates": list(self.candidates),
                     "entries": [e.to_dict() for e in self.entries], "text": self.text(), "counts": self.counts(),
-                    "feedback": self.feedback_status()}
+                    "feedback": self.feedback_status(), "check": self.check_status()}
 
     def wait_state(self, since: int, timeout: float) -> dict[str, Any]:
         """Wait up to ``timeout`` seconds for a version newer than ``since``, then return :meth:`state`."""

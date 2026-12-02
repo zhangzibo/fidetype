@@ -33,6 +33,7 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | `--allow-host NAME` | One more host name that a browser may use to open the page (repeat for more). See [limits](#limits) |
 | `--no-browser` | Do not open the browser; open the printed address yourself |
 | `--save-feedback FILE` | Save each decision and your action on it to a file on this computer, **with the text**. Off by default. See [Feedback file](#feedback-file) |
+| `--check-rate P` | Now and then, ask you to copy-type a sentence (a check item), with probability `P` after each decision. Off by default (0). `--check-sentences FILE` gives your own sentences (one per line), `--check-seed N` fixes the random choice. See [Check items](#check-items-and-the-accept-audit) |
 
 ## What the page shows
 
@@ -106,6 +107,7 @@ Each decision gets one line when it arrives, and one more line for each of your 
 | `action` | `none`, `accepted`, `corrected`, `deleted`, `undone`, `chose_offer` (with `choice`), `typed_myself` |
 | `final_text` | The text that this part adds to your text now |
 | `label` | `truth`, `wrong`, `answer`, `source`, `channel`, `reliability` (next table) |
+| `check` | Only for a [check item](#check-items-and-the-accept-audit): `id`, `prompt`, `truth` (the prompt), `source` (`prompted-truth`), `truth_wrong` (1 = the commit differs from the prompt). `label` stays your own answer |
 
 ### How an action becomes a label
 
@@ -122,7 +124,7 @@ Each decision gets one line when it arrives, and one more line for each of your 
 
 - A **prefix commit** is wrong if its words are not the first words of the true text. "Finish the sentence" with the same first words is a right prefix commit.
 - A **full commit** is wrong if its text differs from the true text. The comparison joins runs of spaces and strips the ends; nothing else. So a change of capital letters or punctuation ("i need water" to "I need water.") makes the commit wrong. This is the same comparison as the trust guard's own labels.
-- `source` is `user-feedback`, and `answer` is `accept`, `correction` or `delete`. These are the names of the [label sources](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources) tools (`fidetype.trust.label_sources`). A correction is near prompted truth: you typed the true text. An accept is weaker, because users miss errors. To bound how many errors users miss, check a part of the data against prompted truth (the audit-corrected bound of `label_sources`).
+- `source` is `user-feedback`, and `answer` is `accept`, `correction` or `delete`. These are the names of the [label sources](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources) tools (`fidetype.trust.label_sources`). A correction is near prompted truth: you typed the true text. An accept is weaker, because users miss errors. To bound how many errors users miss, check a part of the data against prompted truth (the audit-corrected bound of `label_sources`). The page does this with [check items](#check-items-and-the-accept-audit).
 
 ### Export to a calibration set
 
@@ -133,14 +135,16 @@ Each decision gets one line when it arrives, and one more line for each of your 
 | `decoder_output` | The n-best list that the page saw: the committed text, the choices and the guesses (texts only) |
 | `text` | The true text, or `null` (only with `--include-unknown`) |
 | `label_source`, `answer`, `channel`, `reliability` | From the label |
-| `committed`, `feedback_wrong`, `truth_wrong` | 0/1/`null` labels in the input form of `python -m fidetype.trust.label_sources compare` (`truth_wrong` is `null`: no prompted truth) |
+| `committed`, `feedback_wrong`, `truth_wrong` | 0/1/`null` labels in the input form of `python -m fidetype.trust.label_sources compare` (`truth_wrong` is `null` except for check items: no prompted truth) |
+| `check_item`, `prompt` | The check item id and its sentence, or `null`. A check-item row has the prompt as its `text`, `label_source` `prompted-truth` and reliability `high` |
 | `committed_text`, `choices`, `kind`, `text_hidden` | What the page showed for the decision (the join checks these texts) |
 | `ref` | `session`, `seq`, `utterance`, `t`, `config_id`, `input` of the decision (the join keys) |
 | `export` | The export options that made the row |
 
 Options:
 
-- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. Use `low` only if you know this.
+- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. `low` keeps accepts, and it needs `--accept-audit`: the export then bounds how many errors you miss when you accept, from the check items in the file, and puts that bound on each row. Without `--accept-audit`, or without check items, the export refuses (exit code 2). See [Check items](#check-items-and-the-accept-audit).
+- `--check-items include|exclude|only` keeps (default), drops, or keeps only the check items.
 - `--include-unknown` keeps decisions without a true text.
 - `--audit` keeps every decision with every label. A commit that got no action stays in, with an unknown label. Use it to audit the data, and for the wrong-commit bound.
 - `--silent-as-accept` reads a full sentence that you left alone as accepted (low reliability, so it needs `--min-reliability low`). A partial sentence that you left alone stays unknown: you did not say that the sentence ends there.
@@ -167,6 +171,38 @@ print(wrong_commit_bound(wrong, source="user-feedback"))
 ```
 
 You supply the stream file and `my_null_outputs` (for example `stream_nbests("null.nts.jsonl")` of `fidetype.typing_ui.feedback_join`, from a `fidetype live --null` run or a no-signal recording). `calibrate()` needs at least 20 labelled utterances. Give `feedback_labels` the file, not default export rows. A default export leaves out deletes and commits without a label, so its bound is too optimistic. `feedback_labels` refuses such rows.
+
+### Check items and the accept audit
+
+Users miss errors. When you accept a sentence, the label says only that you did not see an error. So accepts are left out of the calibration set by default. Check items measure how many errors you miss.
+
+**What the page does.** With `--check-rate P` (for example `0.05`), the page now and then shows a box "Check sentence" with a short sentence. You type that sentence with your device. The next decision of the guard gets the check item. Its true text is the sentence, so it has a label from known truth (label source `prompted-truth`), as in a standard BCI calibration session. Then you accept, correct or delete the result as usual. The page does not show the sentence next to the result, because in daily use you also only remember what you meant. If you did not type the sentence, press **Skip this sentence**. Check items are off by default. Without `--save-feedback`, they are not kept.
+
+```sh
+fidetype ui --save-feedback my.feedback.jsonl --check-rate 0.05
+python -m fidetype.typing_ui.accept_audit my.feedback.jsonl                       # the audit report
+python -m fidetype.typing_ui.feedback export my.feedback.jsonl --min-reliability low --accept-audit --out c.jsonl
+```
+
+**What the audit computes** (`fidetype.typing_ui.accept_audit`):
+
+| Value | Meaning |
+|---|---|
+| miss rate `m` | wrong commits that you accepted / all wrong commits, on the check items that you answered |
+| `miss.upper` | exact one-sided Clopper-Pearson upper bound of `m` at confidence 1 − δ/2 |
+| `bound.upper` | the audit-corrected bound of the wrong-commit rate of daily use: `min(1, U / (1 − m_upper))`, where `U` is the bound from your feedback alone at confidence 1 − δ/2. Together, it holds with confidence 1 − δ (default δ = 0.1) |
+| `bound.vacuous` | true if the bound is 1: no check item had a wrong commit, so the audit says nothing yet |
+
+The inputs are the exact inputs of `audit_corrected_bound` in [`fidetype.trust.label_sources`](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources). Without `--silent-as-accept`, a commit that you left alone counts as wrong in the bound, and only check items that you answered are used. With `--silent-as-accept`, a commit left alone counts as right, and every committed check item is used.
+
+**Test on synthetic data.** A simulated user accepts a wrong commit with a known probability `m`. In 1 000 runs per setting (`m` = 0.1, 0.3, 0.5), the upper bound of `m` covered the true `m` in 96.9 % to 99.8 % of runs (target 95 %), and the audit-corrected bound covered the true wrong-commit rate in all runs (target 90 %). Results: `experiments/2026-12-01-accept-audit/`.
+
+**Limits. Read these before you trust the bound.**
+
+- **Check items are not daily use.** People type differently when they copy a sentence. They also know the exact sentence, so they can find errors more easily. Then the miss rate on check items is lower than the miss rate in daily use, and the bound is too low. The bound is valid only if the check items are like a random part of your daily decisions. In the synthetic test, a user who missed half as many errors on check items made the upper bound of `m` fail in about 4 of 10 runs (coverage 0.57 to 0.59, target 0.95). The wrong-commit bound still held there, but only because it is wide in that setting. Every audit report repeats this warning.
+- **Many check items are needed.** The bound uses only check items with a wrong commit. With few of them, the bound is wide or 1.
+- **Timing.** The page links a check item to the next decision that arrives. If you were in the middle of a sentence when the box appeared, skip the check item.
+- Check items take your time. A small rate (a few per hundred decisions) is usually enough over many days.
 
 ### Join the rows to the decoder output
 

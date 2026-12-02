@@ -177,12 +177,14 @@ def test_round_trip_through_the_exporter(fb, tmp_path):
     assert [r["text"] for r in rows] == ["yes thanks", "call mum"]
     assert [r["feedback_wrong"] for r in rows] == [1, 0]
     assert rows[0]["decoder_output"] == ["yes please"] and rows[0]["label_source"] == "user-feedback"
-    low = F.export_calibration(path, min_reliability="low")
+    with pytest.raises(F.AcceptAuditError):
+        F.export_calibration(path, min_reliability="low")  # accepts need an accept audit
+    low = F.export_calibration(path, min_reliability="low", unaudited_accepts=True)
     assert [r["text"] for r in low] == ["i need water", "yes thanks", "call mum"]
     allr = F.export_calibration(path, include_unknown=True)
     assert len(allr) == 4 and allr[3]["text"] is None and allr[3]["feedback_wrong"] is None
     assert allr[0]["feedback_wrong"] is None  # the accept is below the cut: unknown
-    silent = F.export_calibration(path, silent_as_accept=True, min_reliability="low")
+    silent = F.export_calibration(path, silent_as_accept=True, min_reliability="low", unaudited_accepts=True)
     assert silent[3]["text"] == "hello" and silent[3]["channel"] == "silent"
     with pytest.raises(ValueError, match="silent_as_accept"):
         F.export_calibration(path, silent_as_accept=True)
@@ -209,8 +211,8 @@ def test_cli_default_drops_accepts_and_warns(fb, tmp_path, capsys):
     assert F.main(["export", str(path), "--out", str(out)]) == 0
     assert [json.loads(x)["text"] for x in out.read_text(encoding="utf-8").splitlines()] == ["yes thanks"]
     assert "selection bias" in capsys.readouterr().err
-    assert F.main(["export", str(path), "--out", str(out), "--min-reliability", "low"]) == 0
-    assert len(out.read_text(encoding="utf-8").splitlines()) == 2
+    assert F.main(["export", str(path), "--out", str(out), "--min-reliability", "low"]) == 2  # no accept audit
+    assert "refused" in capsys.readouterr().err
     assert F.main(["summary", str(path)]) == 0
     summ = json.loads(capsys.readouterr().out)
     assert summ["rows"] == 1 and summ["decisions"] == 2 and "selection bias" in summ["warning"]
@@ -221,11 +223,13 @@ def test_silent_as_accept_only_for_full_commits(fb):
     w, s, path = fb
     s.add_decision(_commit("more water", 0, complete=False, n_top1=4))
     s.add_decision(_commit("hello there", 1))
-    rows = F.export_calibration(path, silent_as_accept=True, min_reliability="low", include_unknown=True)
+    rows = F.export_calibration(path, silent_as_accept=True, min_reliability="low", include_unknown=True,
+                                unaudited_accepts=True)
     pre, full = rows
     assert pre["kind"] == "prefix" and pre["text"] is None and pre["feedback_wrong"] is None
     assert full["kind"] == "full" and full["text"] == "hello there" and full["feedback_wrong"] == 0
-    assert [r["kind"] for r in F.export_calibration(path, silent_as_accept=True, min_reliability="low")] == ["full"]
+    assert [r["kind"] for r in F.export_calibration(path, silent_as_accept=True, min_reliability="low",
+                                                    unaudited_accepts=True)] == ["full"]
 
 
 def test_feedback_labels_refuses_default_export_rows(fb):

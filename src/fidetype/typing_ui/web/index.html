@@ -131,6 +131,13 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     </div>
   </header>
 
+  <section id="check" aria-labelledby="check-h" hidden>
+    <h2 id="check-h">Check sentence</h2>
+    <p class="muted">Please type this sentence. It helps to measure how often errors get through.</p>
+    <p class="ctext" id="check-prompt" aria-live="polite"></p>
+    <div class="toolbar"><button type="button" id="check-skip">Skip this sentence</button></div>
+  </section>
+
   <div id="error" role="alert"></div>
   <div id="announce" class="sr-only" aria-live="polite" aria-atomic="false"></div>
 
@@ -302,7 +309,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 
   function renderCard(e) {
     var head = el("div", {}, [
-      el("span", { class: "badge", id: "lab-" + e.id }, [el("span", { "aria-hidden": "true", text: ICON[e.kind] }), e.label])
+      el("span", { class: "badge", id: "lab-" + e.id }, [el("span", { "aria-hidden": "true", text: ICON[e.kind] }), e.label]),
+      e.check ? el("span", { class: "tag", text: "check sentence" }) : null
     ]);
     var body = [];
     if (e.text_hidden) {
@@ -384,6 +392,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     pb.hidden = !src.pausable || src.status === "finished" || src.status === "error";
     pb.textContent = s.paused ? "Resume" : "Pause";
     pb.setAttribute("aria-pressed", s.paused ? "true" : "false");
+    var ck = s.check || {};
+    $("check").hidden = !ck.prompt;
+    $("check-prompt").textContent = ck.prompt || "";
     renderText(s);
     renderCandidates(s);
     var c = s.counts || {};
@@ -433,6 +444,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 
   $("pause").addEventListener("click", function () {
     post("/api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
+  });
+  $("check-skip").addEventListener("click", function () {
+    post("/api/control", { op: "skip_check" }).catch(function () {});
   });
   $("clear").addEventListener("click", function () {
     if (window.confirm("Remove all decisions and text from the page?")) post("/api/control", { op: "clear" }).catch(function () {});

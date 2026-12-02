@@ -5,7 +5,7 @@ Routes (bound to 127.0.0.1 by default):
 - ``GET /``                    the page (``web/index.html`` in this package; no external files)
 - ``GET /api/state?since=N``   the session state as JSON; waits up to 20 s for a version newer than N
 - ``POST /api/action``         ``{"op": "accept|correct|delete|restore", "id": 3, "text": ..., "choice": ...}``
-- ``POST /api/control``        ``{"op": "pause|resume|clear"}``
+- ``POST /api/control``        ``{"op": "pause|resume|clear|skip_check"}``
 - ``GET /api/text``            the user's text as plain text
 - ``GET /api/log``             the user's actions (entry id, action, time; no text) as JSON
 
@@ -184,8 +184,10 @@ class _Handler(BaseHTTPRequestHandler):
                 app.session.set_paused(op == "pause")
             elif op == "clear":
                 app.session.clear()
+            elif op == "skip_check":
+                app.session.skip_check()
             else:
-                return self._json(HTTPStatus.BAD_REQUEST, {"error": "op must be pause, resume or clear"})
+                return self._json(HTTPStatus.BAD_REQUEST, {"error": "op must be pause, resume, clear or skip_check"})
             return self._json(HTTPStatus.OK, {"ok": True, "version": app.session.version})
         try:
             e = app.session.act(str(op), body.get("id"), text=body.get("text"), choice=body.get("choice"))

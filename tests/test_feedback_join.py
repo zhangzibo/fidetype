@@ -52,7 +52,7 @@ def run(tmp_path_factory: pytest.TempPathFactory) -> dict:
     s, d, truth = _live(tmp, "a")
     fb = tmp / "a.feedback.jsonl"
     _simulate(d, truth, fb)
-    rows = F.export_calibration(fb, min_reliability="low")  # accepts too: a test of the join, not of the policy
+    rows = F.export_calibration(fb, min_reliability="low", unaudited_accepts=True)  # accepts too: a test of the join, not of the policy
     return {"tmp": tmp, "stream": s, "decisions": d, "truth": truth, "feedback": fb, "rows": rows}
 
 

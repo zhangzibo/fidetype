@@ -8,6 +8,7 @@
     fidetype ui --stream s.nts.jsonl --guard g.guard.json # an NTS input stream through a saved guard
     fidetype ui --live --source synthetic               # the fidetype live decoder (every live option after --live)
     fidetype ui --save-feedback my.feedback.jsonl       # also save decisions + your actions (with text) to a local file
+    fidetype ui --save-feedback f.jsonl --check-rate 0.05  # ... and now and then ask you to copy-type a sentence
 
 Read docs/typing-ui.md first.
 """
@@ -58,6 +59,13 @@ def _parser() -> argparse.ArgumentParser:
                     help="save each decision and your action on it (accept, correct, delete, undo) to FILE, with "
                          "the text, as labelled data for a later recalibration. Off by default. The file stays on "
                          "this computer; nothing is sent over the network. New records are added at the end")
+    ap.add_argument("--check-rate", type=float, default=0.0, metavar="P",
+                    help="check items: after a decision, ask you with probability P (0 to 1) to copy-type a "
+                         "sentence, so that its true text is known. Off by default (0). Use it with "
+                         "--save-feedback: the check items bound how many errors you miss when you accept")
+    ap.add_argument("--check-sentences", metavar="FILE",
+                    help="check items: your own sentences, one per line (default: a short built-in list)")
+    ap.add_argument("--check-seed", type=int, default=None, help="check items: random seed (default: new each run)")
     return ap
 
 
@@ -98,7 +106,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         except SystemExit as e:
             return int(e.code or 0)
     from fidetype.typing_ui.server import TypingServer
-    from fidetype.typing_ui.session import TypingSession
+    from fidetype.typing_ui.session import CheckItems, TypingSession
+
+    checks = None
+    if a.check_rate:
+        try:
+            kw = {}
+            if a.check_sentences:
+                kw["sentences"] = Path(a.check_sentences).read_text(encoding="utf-8").splitlines()
+            checks = CheckItems(rate=a.check_rate, seed=a.check_seed, **kw)
+        except (OSError, ValueError) as e:
+            _err(f"check items: {e}")
+            return 2
+        if not a.save_feedback:
+            _err("note: check items without --save-feedback are not kept (nothing is written)")
 
     writer = None
     if a.save_feedback:
@@ -109,7 +130,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         except OSError as e:
             _err(f"cannot open the feedback file: {e}")
             return 2
-    srv = TypingServer(TypingSession(feedback=writer), make_source(a, live_argv), host=a.host, port=a.port,
+    session = TypingSession(feedback=writer, check_items=checks)
+    srv = TypingServer(session, make_source(a, live_argv), host=a.host, port=a.port,
                        log=_err if a.verbose else None, allowed_hosts=a.allow_host)
     srv.start()
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")

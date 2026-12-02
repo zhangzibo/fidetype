@@ -1,0 +1,9 @@
+random-subset silent_as_accept=0 m=0.10 m_check=0.10: miss-upper cov 0.997 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.264, mean bound 0.524, vacuous 0.000
+random-subset silent_as_accept=0 m=0.30 m_check=0.30: miss-upper cov 0.970 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.496, mean bound 0.718, vacuous 0.063
+random-subset silent_as_accept=0 m=0.50 m_check=0.50: miss-upper cov 0.969 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.687, mean bound 0.921, vacuous 0.552
+random-subset silent_as_accept=1 m=0.10 m_check=0.10: miss-upper cov 0.998 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.266, mean bound 0.251, vacuous 0.000
+random-subset silent_as_accept=1 m=0.30 m_check=0.30: miss-upper cov 0.969 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.490, mean bound 0.316, vacuous 0.000
+random-subset silent_as_accept=1 m=0.50 m_check=0.50: miss-upper cov 0.973 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.689, mean bound 0.443, vacuous 0.019
+copy-effect   silent_as_accept=0 m=0.30 m_check=0.15: miss-upper cov 0.571 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.326, mean bound 0.532, vacuous 0.000
+copy-effect   silent_as_accept=1 m=0.30 m_check=0.15: miss-upper cov 0.587 (target 0.95), bound cov 1.000 (target 0.90), mean m_up 0.326, mean bound 0.232, vacuous 0.000
+739.1 s
