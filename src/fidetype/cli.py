@@ -127,6 +127,12 @@ def _aac_bridge(argv: list[str]) -> int:
     return main(argv, prog="fidetype aac-bridge")
 
 
+def _devices(argv: list[str]) -> int:
+    from fidetype.devices.__main__ import main
+
+    return main(argv)
+
+
 def _decoders(argv: list[str]) -> int:
     from fidetype.pretrained.__main__ import main
 
@@ -155,6 +161,8 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], str, str]] = {
                 "correct, delete", "python -m fidetype.typing_ui"),
     "aac-bridge": (_aac_bridge, "serve committed text (only final commits) to an AAC app on a local HTTP endpoint",
                    "python -m fidetype.aac_bridge"),
+    "devices": (_devices, "consumer EEG / EMG device profiles (BrainFlow and LSL paths): list, check, scan, live",
+                "python -m fidetype.devices"),
     "decoders": (_decoders, "pretrained decoders: list, verify, decode a data file into NTS",
                  "python -m fidetype.pretrained"),
     "conformance": (_conformance, "the full conformance suite (check, consumer, vectors)", "python -m fidetype.conformance"),

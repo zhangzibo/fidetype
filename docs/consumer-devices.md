@@ -43,6 +43,8 @@ muselsl stream
 python -m fidetype.devices live muse-lsl -- --model my.model.json --guard my.guard.json
 ```
 
+`fidetype devices ...` is the same command as `python -m fidetype.devices ...` (for example `fidetype devices list`).
+
 `live` puts the profile's options in front of your options and runs [`fidetype live`](live-decode.md). Your options come last, so they win. For an LSL profile it first finds the one stream that fits. If more than one stream fits, give `--stream-name`.
 
 **A model must match the device.** The built-in demo model expects 16 channels at 250 Hz (the synthetic source and the BrainFlow Synthetic board). A Muse sends 4 or 5 channels at 256 Hz, so it needs its own model and guard ([bring your own model](live-decode.md#7-bring-your-own-model-and-guard)). `fidetype live` refuses a model whose channel count or rate is different from the source.

@@ -9,7 +9,7 @@ Every adapter that connects a device, a recording file, a public dataset or a de
 
 An **adapter** connects a device, a recording file, a public dataset or a decoder to Fidetype. This page lists every adapter in the repository and the adapters that we plan. The machine-readable registry is [adapters.json](adapters.json) (schema `fidetype.adapter-registry/0.2`).
 
-**Counts:** 16 tested, 1 experimental, 16 planned. **No adapter is tested on a real device yet** (column "Real device"). Real-device tests need hardware and volunteers, so they wait on outside help.
+**Counts:** 16 tested, 3 experimental, 12 planned. **No adapter is tested on a real device yet** (column "Real device"). Real-device tests need hardware and volunteers, so they wait on outside help.
 
 Which device, file format or dataset works, on what data each one ran and its known limits: [device support matrix](device-support.md) (generated from the same metadata).
 
@@ -41,6 +41,8 @@ To add an adapter, read [CONTRIBUTING.md, section 7](../CONTRIBUTING.md#7-adapte
 |---|---|---|---|---|---|---|---|---|---|
 | `b2t25` | dataset-replay | Brain-to-Text '25 (Card et al. 2024, participant T15, attempted speech): phoneme CTC logits | intracortical | `tested` | `replay-only` | none | Code Apache-2.0. Data CC0 (Dryad). | [test_adapter_b2t25.py](../tests/test_adapter_b2t25.py), [test_conformance.py](../tests/test_conformance.py) | [docs](../wiki/entities/brain-to-text-25.md) |
 | `brainflow` | device-source | BrainFlow boards (OpenBCI Cyton, Ganglion and others) -> LSL, and in-process in fidetype live (BrainFlowSource). CI uses the BrainFlow Synthetic board and a fake board only (extra `[brainflow]`) | any | `experimental` | `synthetic-only` | none | Code Apache-2.0. brainflow is MIT. Real boards untested (needs hardware). | [test_brainflow_bridge.py](../tests/test_brainflow_bridge.py), [test_live.py](../tests/test_live.py), [test_adapter_conformance.py](../tests/test_adapter_conformance.py) | [docs](../wiki/entities/brainflow.md) |
+| `consumer-devices-brainflow` | device-source | Consumer EEG / EMG boards through BrainFlow device profiles (Muse 2 / S / S Athena / 2016, OpenBCI Cyton / Ganglion, Neurosity Crown / Notion, g.tec Unicorn, OYMotion gForce, BrainBit, Enophone, FreeEEG32, PiEEG) (extra `[brainflow]`) | any | `experimental` | `synthetic-only` | none | Code Apache-2.0. brainflow is MIT. Some boards load a closed vendor library (listed per profile). | [test_devices.py](../tests/test_devices.py) | [docs](consumer-devices.md) |
+| `consumer-devices-lsl` | device-source | Consumer EEG / EMG devices through LSL bridge apps (muse-lsl, BlueMuse, OpenBCI GUI, UnicornLSL, Brain Products LSL apps, EmotivPRO with a licence) by device profile (extra `[lsl]`) | any | `experimental` | `synthetic-only` | none | Code Apache-2.0. pylsl is MIT. The bridge apps have their own licences (listed per profile). | [test_devices.py](../tests/test_devices.py) | [docs](consumer-devices.md) |
 | `ctc-logits` | decoder-output | Any CTC decoder: (T, V) logits, probabilities or log-probabilities (.npy / .npz, batches) | any | `tested` | `replay-only` | none | Code Apache-2.0. No dependency beyond NumPy. | [test_adapter_ctc_logits.py](../tests/test_adapter_ctc_logits.py), [test_conformance.py](../tests/test_conformance.py), [test_adapter_conformance.py](../tests/test_adapter_conformance.py) | [docs](../wiki/concepts/ctc-logits-adapter.md) |
 | `edf` | file-reader | EDF, EDF+ (continuous) and BDF files (many EEG, EMG and sleep systems) | any | `tested` | `replay-only` | none | Code Apache-2.0; open format, no third-party code. Data: the licence of each file. | [test_adapter_edf.py](../tests/test_adapter_edf.py), [test_adapter_files_real.py](../tests/test_adapter_files_real.py) | [docs](#edf) |
 | `emg2qwerty` | dataset-replay | emg2qwerty (Meta, wrist sEMG during touch typing, 108 users): key presses per prompt (extra `[emg2qwerty]`) | emg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY-NC-SA 4.0: research only, streams carry data.research_only = true. | [test_adapter_emg2qwerty.py](../tests/test_adapter_emg2qwerty.py), [test_conformance.py](../tests/test_conformance.py) | [docs](../wiki/entities/emg2qwerty.md) |
@@ -61,6 +63,8 @@ Module of each adapter:
 
 - `b2t25`: `fidetype.adapters.b2t25`
 - `brainflow`: `fidetype.adapters.brainflow_bridge`
+- `consumer-devices-brainflow`: `fidetype.devices.profiles`
+- `consumer-devices-lsl`: `fidetype.devices.profiles`
 - `ctc-logits`: `fidetype.adapters.ctc_logits`
 - `edf`: `fidetype.adapters.edf`
 - `emg2qwerty`: `fidetype.adapters.emg2qwerty`
@@ -95,17 +99,13 @@ These rows have **no code**. They are not supported. The "plan" link of each row
 | `bids-eeg` | dataset-reader | BIDS-EEG datasets (for example OpenNeuro EEG studies) and MOABB-listed BCI datasets | eeg | Per dataset (often CC0 or CC BY 4.0); check each one. MOABB licence not checked. | [plan](../wiki/questions/roadmap-standard.md) |
 | `brainvision-file` | file-reader | BrainVision files (.vhdr / .eeg / .vmrk) | eeg | Open format; not checked. | [plan](../wiki/questions/roadmap-standard.md) |
 | `brainvision-lsl` | device-source | Brain Products amplifiers (LiveAmp, actiCHamp) through their LSL connector | eeg | Not checked (vendor LSL connector). The LSL path itself exists (lsl-signal-source). | [plan](../wiki/concepts/lsl-input.md) |
-| `consumer-emg-band` | device-source | Consumer sEMG wristbands (for example Myo-class bands) | emg | Not checked (vendor protocols; some bands are discontinued). | [plan](../wiki/questions/roadmap-standard.md) |
 | `emg-wristband` | device-source | Open low-cost sEMG wristband (our reference design) as NTS over LSL | emg | Our own design (planned open hardware licence). | [plan](../wiki/questions/roadmap-standard.md#p18-02-wristband-driver-and-adapter) |
-| `emotiv` | device-source | Emotiv EPOC X / Insight | eeg | Not checked. The vendor SDK is proprietary; an adapter may need a vendor licence. | [plan](../wiki/questions/roadmap-standard.md) |
+| `emotiv` | device-source | Emotiv EPOC X / Insight | eeg | Checked 2026-11-29: raw EEG needs an Emotiv account and a paid licence (EmotivPRO LSL output or the Cortex API). Optional vendor plugin, later. With a licence, the device profile emotiv-pro-lsl reads the EmotivPRO stream. | [plan](consumer-devices.md) |
 | `fnirs-lsl` | device-source | fNIRS systems that stream LSL (for example NIRx, Artinis) | fnirs | Not checked (vendor software). | [plan](../wiki/questions/roadmap-standard.md) |
 | `gdf` | file-reader | GDF files (for example BCI Competition IV 2a / 2b) | eeg | Open format. Competition data terms not checked. | [plan](../wiki/questions/roadmap-standard.md) |
 | `inner-speech-eeg` | dataset-replay | Public inner / imagined speech EEG datasets (for example 'Thinking out loud', Kara One) | eeg | Not checked; check each dataset. | [plan](../wiki/questions/roadmap-standard.md) |
-| `muse` | device-source | Interaxon Muse 2 / Muse S headband (4-channel EEG) | eeg | Not checked. BrainFlow lists Muse boards (BrainFlow is MIT). | [plan](../wiki/questions/roadmap-standard.md#p4-15-device-support-matrix-generated-from-adapter-metadata) |
-| `neurosity-crown` | device-source | Neurosity Crown (8-channel EEG) | eeg | Not checked (vendor SDK; BrainFlow lists the board). | [plan](../wiki/questions/roadmap-standard.md) |
 | `openbci-cyton-board` | device-source | OpenBCI Cyton / Ganglion on a real board (code exists in brainflow; a real-board test does not) | eeg | BrainFlow is MIT. Needs hardware (externally blocked). | [plan](../wiki/entities/brainflow.md) |
 | `opm-meg` | device-source | OPM-MEG systems (wearable MEG) | opm-meg | Not checked (vendor software; lab hardware only). | [plan](../wiki/questions/roadmap-standard.md) |
-| `unicorn` | device-source | g.tec Unicorn Hybrid Black (8-channel EEG) | eeg | Not checked (vendor SDK and LSL app). | [plan](../wiki/questions/roadmap-standard.md) |
 | `xdf` | file-reader | XDF files (LabRecorder recordings of LSL streams) | any | Open format. pyxdf licence not checked (a reader of our own needs no dependency). | [plan](../wiki/concepts/lsl-input.md) |
 | `zuco` | dataset-replay | ZuCo (EEG and eye tracking during natural reading) | eeg | Not checked. | [plan](../wiki/questions/roadmap-standard.md) |
 

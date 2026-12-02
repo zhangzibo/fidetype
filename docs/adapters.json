@@ -84,6 +84,52 @@
       "module": "fidetype.adapters.brainflow_bridge"
     },
     {
+      "id": "consumer-devices-brainflow",
+      "kind": "device-source",
+      "target": "Consumer EEG / EMG boards through BrainFlow device profiles (Muse 2 / S / S Athena / 2016, OpenBCI Cyton / Ganglion, Neurosity Crown / Notion, g.tec Unicorn, OYMotion gForce, BrainBit, Enophone, FreeEEG32, PiEEG)",
+      "signal": "any",
+      "status": "experimental",
+      "licence": "Code Apache-2.0. brainflow is MIT. Some boards load a closed vendor library (listed per profile).",
+      "tests": [
+        "tests/test_devices.py"
+      ],
+      "docs": "docs/consumer-devices.md",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "brainflow"
+      ],
+      "test_covers": "CI: every profile against BrainFlow's own board description (rate, channel count, names); the BrainFlow Synthetic board (EEG and EMG rows) and a fake board through fidetype live.",
+      "limits": "No real board is tested (externally blocked: needs hardware). Fixed timing only.",
+      "extra": "brainflow",
+      "roadmap": null,
+      "module": "fidetype.devices.profiles"
+    },
+    {
+      "id": "consumer-devices-lsl",
+      "kind": "device-source",
+      "target": "Consumer EEG / EMG devices through LSL bridge apps (muse-lsl, BlueMuse, OpenBCI GUI, UnicornLSL, Brain Products LSL apps, EmotivPRO with a licence) by device profile",
+      "signal": "any",
+      "status": "experimental",
+      "licence": "Code Apache-2.0. pylsl is MIT. The bridge apps have their own licences (listed per profile).",
+      "tests": [
+        "tests/test_devices.py"
+      ],
+      "docs": "docs/consumer-devices.md",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "lsl"
+      ],
+      "test_covers": "CI: stream matching on stream infos, scripted inlets, and a real pylsl loopback with a synthetic stream shaped like the muse-lsl stream.",
+      "limits": "No real bridge app or device is tested (needs hardware). The bridges send no Fidetype markers: fixed or detect timing only.",
+      "extra": "lsl",
+      "roadmap": null,
+      "module": "fidetype.devices.profiles"
+    },
+    {
       "id": "ctc-logits",
       "kind": "decoder-output",
       "target": "Any CTC decoder: (T, V) logits, probabilities or log-probabilities (.npy / .npz, batches)",
@@ -536,22 +582,6 @@
       "module": null
     },
     {
-      "id": "consumer-emg-band",
-      "kind": "device-source",
-      "target": "Consumer sEMG wristbands (for example Myo-class bands)",
-      "signal": "emg",
-      "status": "planned",
-      "licence": "Not checked (vendor protocols; some bands are discontinued).",
-      "tests": [],
-      "docs": "wiki/questions/roadmap-standard.md",
-      "support": "untested",
-      "hardware_tested": [],
-      "real_data_evidence": [],
-      "extra": null,
-      "roadmap": "P4-05",
-      "module": null
-    },
-    {
       "id": "emg-wristband",
       "kind": "device-source",
       "target": "Open low-cost sEMG wristband (our reference design) as NTS over LSL",
@@ -573,9 +603,9 @@
       "target": "Emotiv EPOC X / Insight",
       "signal": "eeg",
       "status": "planned",
-      "licence": "Not checked. The vendor SDK is proprietary; an adapter may need a vendor licence.",
+      "licence": "Checked 2026-11-29: raw EEG needs an Emotiv account and a paid licence (EmotivPRO LSL output or the Cortex API). Optional vendor plugin, later. With a licence, the device profile emotiv-pro-lsl reads the EmotivPRO stream.",
       "tests": [],
-      "docs": "wiki/questions/roadmap-standard.md",
+      "docs": "docs/consumer-devices.md",
       "support": "untested",
       "hardware_tested": [],
       "real_data_evidence": [],
@@ -632,38 +662,6 @@
       "module": null
     },
     {
-      "id": "muse",
-      "kind": "device-source",
-      "target": "Interaxon Muse 2 / Muse S headband (4-channel EEG)",
-      "signal": "eeg",
-      "status": "planned",
-      "licence": "Not checked. BrainFlow lists Muse boards (BrainFlow is MIT).",
-      "tests": [],
-      "docs": "wiki/questions/roadmap-standard.md#p4-15-device-support-matrix-generated-from-adapter-metadata",
-      "support": "untested",
-      "hardware_tested": [],
-      "real_data_evidence": [],
-      "extra": null,
-      "roadmap": "P4-05",
-      "module": null
-    },
-    {
-      "id": "neurosity-crown",
-      "kind": "device-source",
-      "target": "Neurosity Crown (8-channel EEG)",
-      "signal": "eeg",
-      "status": "planned",
-      "licence": "Not checked (vendor SDK; BrainFlow lists the board).",
-      "tests": [],
-      "docs": "wiki/questions/roadmap-standard.md",
-      "support": "untested",
-      "hardware_tested": [],
-      "real_data_evidence": [],
-      "extra": null,
-      "roadmap": "P4-05",
-      "module": null
-    },
-    {
       "id": "openbci-cyton-board",
       "kind": "device-source",
       "target": "OpenBCI Cyton / Ganglion on a real board (code exists in brainflow; a real-board test does not)",
@@ -686,22 +684,6 @@
       "signal": "opm-meg",
       "status": "planned",
       "licence": "Not checked (vendor software; lab hardware only).",
-      "tests": [],
-      "docs": "wiki/questions/roadmap-standard.md",
-      "support": "untested",
-      "hardware_tested": [],
-      "real_data_evidence": [],
-      "extra": null,
-      "roadmap": "P4-05",
-      "module": null
-    },
-    {
-      "id": "unicorn",
-      "kind": "device-source",
-      "target": "g.tec Unicorn Hybrid Black (8-channel EEG)",
-      "signal": "eeg",
-      "status": "planned",
-      "licence": "Not checked (vendor SDK and LSL app).",
       "tests": [],
       "docs": "wiki/questions/roadmap-standard.md",
       "support": "untested",

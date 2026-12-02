@@ -10,7 +10,7 @@ Which devices, recording files and public datasets work with Fidetype, on what d
 
 A script makes this page from the metadata in the code. The full catalogue (licences, tests, modules) is [adapters.md](adapters.md). Terms: [EEG, MEG, EMG, sEMG](glossary.md#eeg-meg-emg-semg), [LSL](glossary.md#lsl), [T12, T15](glossary.md#t12-t15) and others are in the [glossary](glossary.md).
 
-**Support:** 0 real device, 15 replay only, 2 synthetic only, 16 untested (planned).
+**Support:** 0 real device, 15 replay only, 4 synthetic only, 12 untested (planned).
 
 **No adapter has run on a real device yet.** The project has no EEG, EMG or MEG hardware. Real-device tests are planned. They need hardware and volunteers, so they wait on outside help.
 
@@ -32,6 +32,8 @@ Transports: `file` = reads recording or decoder-output files; `dataset` = reads 
 | Device or format | Reader id | Modality | Transport | Status | Support | Tests cover | Known limits | Docs |
 |---|---|---|---|---|---|---|---|---|
 | BrainFlow boards (OpenBCI Cyton, Ganglion and others) -> LSL, and in-process in fidetype live (BrainFlowSource). CI uses the BrainFlow Synthetic board and a fake board only (extra `[brainflow]`) | `brainflow` | any | brainflow, lsl | `experimental` | `synthetic-only` | CI: the BrainFlow Synthetic board (sine waves and noise, no text) and a fake board; the bridge into a real pylsl loopback. | No real board is tested (externally blocked: needs hardware). Fixed timing only: a board gives no key-onset markers. No reconnect in fidetype live. | [docs](../wiki/entities/brainflow.md) |
+| Consumer EEG / EMG boards through BrainFlow device profiles (Muse 2 / S / S Athena / 2016, OpenBCI Cyton / Ganglion, Neurosity Crown / Notion, g.tec Unicorn, OYMotion gForce, BrainBit, Enophone, FreeEEG32, PiEEG) (extra `[brainflow]`) | `consumer-devices-brainflow` | any | brainflow | `experimental` | `synthetic-only` | CI: every profile against BrainFlow's own board description (rate, channel count, names); the BrainFlow Synthetic board (EEG and EMG rows) and a fake board through fidetype live. | No real board is tested (externally blocked: needs hardware). Fixed timing only. | [docs](consumer-devices.md) |
+| Consumer EEG / EMG devices through LSL bridge apps (muse-lsl, BlueMuse, OpenBCI GUI, UnicornLSL, Brain Products LSL apps, EmotivPRO with a licence) by device profile (extra `[lsl]`) | `consumer-devices-lsl` | any | lsl | `experimental` | `synthetic-only` | CI: stream matching on stream infos, scripted inlets, and a real pylsl loopback with a synthetic stream shaped like the muse-lsl stream. | No real bridge app or device is tested (needs hardware). The bridges send no Fidetype markers: fixed or detect timing only. | [docs](consumer-devices.md) |
 | Any raw-signal LSL stream and its marker stream (LSLSource of fidetype live; with reconnect) (extra `[lsl]`) | `lsl-signal-source` | any | lsl | `tested` | `replay-only` | CI: the synthetic typist over fake inlets and a real pylsl loopback (loss and reconnect). The CI job replays the real KT-sEMG run3 over LSL into fidetype live --source lsl. Evidence: [kt_lsl_replay.py](../tools/ci/kt_lsl_replay.py). | No real amplifier has sent its LSL stream to it (needs hardware). Clock correction is tested on one machine only. | [docs](live-decode.md) |
 | Synthetic typist signal with key-press markers (SyntheticSource; no real data) | `synthetic-typist` | other | generated | `tested` | `synthetic-only` | CI: the synthetic typist signal through fidetype live and the adapter conformance helper. | Synthetic signal only. It carries no brain or muscle data. Use it to test the plumbing. | [docs](live-decode.md) |
 
@@ -73,17 +75,13 @@ These rows have no code. Their support is `untested`. The "plan" link of each ro
 | BIDS-EEG datasets (for example OpenNeuro EEG studies) and MOABB-listed BCI datasets | `bids-eeg` | dataset-reader | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | BrainVision files (.vhdr / .eeg / .vmrk) | `brainvision-file` | file-reader | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | Brain Products amplifiers (LiveAmp, actiCHamp) through their LSL connector | `brainvision-lsl` | device-source | eeg | `untested` | [plan](../wiki/concepts/lsl-input.md) |
-| Consumer sEMG wristbands (for example Myo-class bands) | `consumer-emg-band` | device-source | emg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | Open low-cost sEMG wristband (our reference design) as NTS over LSL | `emg-wristband` | device-source | emg | `untested` | [plan](../wiki/questions/roadmap-standard.md#p18-02-wristband-driver-and-adapter) |
-| Emotiv EPOC X / Insight | `emotiv` | device-source | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
+| Emotiv EPOC X / Insight | `emotiv` | device-source | eeg | `untested` | [plan](consumer-devices.md) |
 | fNIRS systems that stream LSL (for example NIRx, Artinis) | `fnirs-lsl` | device-source | fnirs | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | GDF files (for example BCI Competition IV 2a / 2b) | `gdf` | file-reader | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | Public inner / imagined speech EEG datasets (for example 'Thinking out loud', Kara One) | `inner-speech-eeg` | dataset-replay | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
-| Interaxon Muse 2 / Muse S headband (4-channel EEG) | `muse` | device-source | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md#p4-15-device-support-matrix-generated-from-adapter-metadata) |
-| Neurosity Crown (8-channel EEG) | `neurosity-crown` | device-source | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | OpenBCI Cyton / Ganglion on a real board (code exists in brainflow; a real-board test does not) | `openbci-cyton-board` | device-source | eeg | `untested` | [plan](../wiki/entities/brainflow.md) |
 | OPM-MEG systems (wearable MEG) | `opm-meg` | device-source | opm-meg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
-| g.tec Unicorn Hybrid Black (8-channel EEG) | `unicorn` | device-source | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 | XDF files (LabRecorder recordings of LSL streams) | `xdf` | file-reader | any | `untested` | [plan](../wiki/concepts/lsl-input.md) |
 | ZuCo (EEG and eye tracking during natural reading) | `zuco` | dataset-replay | eeg | `untested` | [plan](../wiki/questions/roadmap-standard.md) |
 

@@ -17,20 +17,15 @@ _R = "wiki/questions/roadmap-standard.md"
 
 PLANNED: list[dict] = [
     # --- devices (non-invasive) ---
-    {"id": "muse", "kind": "device-source", "signal": "eeg", "target": "Interaxon Muse 2 / Muse S headband (4-channel EEG)",
-     "licence": "Not checked. BrainFlow lists Muse boards (BrainFlow is MIT).", "roadmap": "P4-05",
-     "docs": f"{_R}#p4-15-device-support-matrix-generated-from-adapter-metadata"},
     {"id": "openbci-cyton-board", "kind": "device-source", "signal": "eeg",
      "target": "OpenBCI Cyton / Ganglion on a real board (code exists in brainflow; a real-board test does not)",
      "licence": "BrainFlow is MIT. Needs hardware (externally blocked).", "roadmap": "P4-06",
      "docs": "wiki/entities/brainflow.md"},
-    {"id": "unicorn", "kind": "device-source", "signal": "eeg", "target": "g.tec Unicorn Hybrid Black (8-channel EEG)",
-     "licence": "Not checked (vendor SDK and LSL app).", "roadmap": "P4-05", "docs": _R},
     {"id": "emotiv", "kind": "device-source", "signal": "eeg", "target": "Emotiv EPOC X / Insight",
-     "licence": "Not checked. The vendor SDK is proprietary; an adapter may need a vendor licence.", "roadmap": "P4-05",
-     "docs": _R},
-    {"id": "neurosity-crown", "kind": "device-source", "signal": "eeg", "target": "Neurosity Crown (8-channel EEG)",
-     "licence": "Not checked (vendor SDK; BrainFlow lists the board).", "roadmap": "P4-05", "docs": _R},
+     "licence": "Checked 2026-11-29: raw EEG needs an Emotiv account and a paid licence (EmotivPRO LSL output or "
+                "the Cortex API). Optional vendor plugin, later. With a licence, the device profile emotiv-pro-lsl "
+                "reads the EmotivPRO stream.", "roadmap": "P4-05",
+     "docs": "docs/consumer-devices.md"},
     {"id": "brainvision-lsl", "kind": "device-source", "signal": "eeg",
      "target": "Brain Products amplifiers (LiveAmp, actiCHamp) through their LSL connector",
      "licence": "Not checked (vendor LSL connector). The LSL path itself exists (lsl-signal-source).",
@@ -39,9 +34,6 @@ PLANNED: list[dict] = [
      "target": "Open low-cost sEMG wristband (our reference design) as NTS over LSL",
      "licence": "Our own design (planned open hardware licence).", "roadmap": "P18-02",
      "docs": f"{_R}#p18-02-wristband-driver-and-adapter"},
-    {"id": "consumer-emg-band", "kind": "device-source", "signal": "emg",
-     "target": "Consumer sEMG wristbands (for example Myo-class bands)",
-     "licence": "Not checked (vendor protocols; some bands are discontinued).", "roadmap": "P4-05", "docs": _R},
     {"id": "fnirs-lsl", "kind": "device-source", "signal": "fnirs", "target": "fNIRS systems that stream LSL (for example NIRx, Artinis)",
      "licence": "Not checked (vendor software).", "roadmap": "P4-05", "docs": _R},
     {"id": "opm-meg", "kind": "device-source", "signal": "opm-meg", "target": "OPM-MEG systems (wearable MEG)",
