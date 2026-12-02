@@ -302,8 +302,8 @@ Every place that gives you a commit now says if it is **full** or a **prefix**. 
 
 | Where | Field | Full commit | Prefix commit |
 |---|---|---|---|
-| `TrustResult` (Python) | `result.complete` | `True` | `False` (and `result.n_words_committed`) |
-| NTS `trust_decision` event, action `COMMIT` | key `complete` | `true` | `false`, with `n_words_committed` and `n_words_top1` |
+| `TrustResult` (Python) | `result.complete`, `result.is_prefix`, `result.extent` | `True`, `False`, `"full"` | `False`, `True`, `"prefix"` (and `result.n_words_committed`) |
+| NTS `trust_decision` event, action `COMMIT` (every `TrustGuard` commit has the key) | key `complete` | `true`, with `n_words_committed` | `false`, with `n_words_committed` and `n_words_top1` |
 | `fidetype live` decision | `LiveDecision.complete`, `--json` key `complete`, text line `(partial: ...)` | `true` | `false` |
 | Collector `guard` processor output | key `complete` on every `COMMIT`; counter `prefix_commits` | `true` | `false` |
 | Streaming prefix guard results and events | `complete` | `true` | `false` |

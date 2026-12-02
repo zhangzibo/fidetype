@@ -398,6 +398,18 @@ class TrustResult:
     #: of all top-1 words), False for a prefix commit; None if nothing is committed.
     complete: bool | None = None
 
+    @property
+    def is_prefix(self) -> bool:
+        """True for a prefix commit: only the first words of the sentence are committed (show it as partial)."""
+        return self.action == "commit" and self.complete is False
+
+    @property
+    def extent(self) -> str | None:
+        """``"full"``, ``"prefix"``, or None if nothing is committed (same as :func:`fidetype.commits.commit_extent`)."""
+        if self.action != "commit":
+            return None
+        return "prefix" if self.complete is False else "full"
+
 
 # ---------------------------------------------------------------------------
 # input handling
@@ -1067,6 +1079,9 @@ class TrustGuard:
                 k, m = self._last_prefix
                 complete = k == m
                 ev.update(n_words_committed=k, n_words_top1=m, complete=complete)
+        if text is not None and "complete" not in ev:
+            # every commit says if it is full or a prefix (docs/typing-ui.md); a sentence commit is full
+            ev.update(complete=True, n_words_committed=n_words)
         return TrustResult(
             action=act, text=text, choices=shown,
             p_top1=float(sd.inputs.p_top1), guard_risk=float(sd.inputs.guard_risk), reason=reason,

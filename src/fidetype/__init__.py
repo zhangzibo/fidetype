@@ -20,6 +20,8 @@ Run the trust layer
     :class:`FrozenTrustConfig` (``FrozenTrustConfig.load``),
     :func:`calibrate`, :func:`replay`, :func:`greedy_decoder`,
     :class:`NBest`, :class:`Candidate`
+Full and prefix commits
+    :func:`commit_extent`, :func:`is_prefix_commit`, :func:`mark_complete`
 
 Quick start::
 
@@ -69,6 +71,10 @@ _LAZY: dict[str, tuple[str, str]] = {
     "Candidate": ("fidetype.trust.types", "Candidate"),
     "calibrate": ("fidetype.api", "calibrate"),
     "greedy_decoder": ("fidetype.api", "greedy_decoder"),
+    # full / prefix commits
+    "commit_extent": ("fidetype.commits", "commit_extent"),
+    "is_prefix_commit": ("fidetype.commits", "is_prefix_commit"),
+    "mark_complete": ("fidetype.commits", "mark_complete"),
 }
 
 __all__ = ["__version__", *sorted(_LAZY)]

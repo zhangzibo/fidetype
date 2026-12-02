@@ -41,6 +41,7 @@ The Python package is the reference implementation. Install it with `pip install
 | Produce a stream | `open_stream(path, "w", ...)`, `StreamWriter`, `stream_meta(...)`, `make_stream(log_probs, ...)`, `write_stream(stream, path)` |
 | Read and check a stream | `open_stream(path)` (iterator of events), `read_stream(path)`, `validate(path_or_stream, level=None)`, `StreamRejected` |
 | Run the trust layer | `TrustLayer` (= `StreamingTrustLayer`), `FrozenTrustConfig`, `calibrate(streams, texts, decode_fn)`, `replay`, `greedy_decoder()`, `Action` |
+| Tell a full commit from a prefix commit | `commit_extent(x)` (`"full"`, `"prefix"` or `None`), `is_prefix_commit(x)`, `mark_complete(event)` (from `fidetype.commits`; [typing-ui.md](typing-ui.md#full-and-prefix-commits-in-your-own-code)) |
 
 A worked example is in [getting-started.md](getting-started.md#3-emit-a-stream-from-your-decoder). More detail, with the design notes: [wiki/concepts/python-sdk.md](../wiki/concepts/python-sdk.md).
 

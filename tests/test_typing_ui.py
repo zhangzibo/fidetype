@@ -615,3 +615,52 @@ def test_docs_page_is_linked():
     if not page.exists():
         pytest.skip("docs not in this checkout")
     assert "typing-ui.md" in (root / "docs" / "README.md").read_text(encoding="utf-8")
+
+
+# --- the full / prefix mark at the source (TrustGuard, TrustResult, top-level exports) -----------
+
+
+@pytest.fixture(scope="module")
+def sentence_guard():
+    """A sentence guard (default commit unit) on the demo's made-up n-best lists."""
+    import fidetype.trust as ft
+
+    rng = np.random.default_rng(3)
+    texts = [str(rng.choice(S.DEMO_PHRASES)) for _ in range(300)]
+    xs = [S.demo_nbest(t, rng) for t in texts]
+    nulls = [S._demo_noise(rng) for _ in range(60)]
+    return ft.calibrate(xs, texts, null_inputs=nulls, null_trials=60, decoder_name="typing-ui-sentence",
+                        modality="emg", confidence="learned")
+
+
+def test_sentence_guard_commit_event_is_marked_full(sentence_guard):
+    rng = np.random.default_rng(5)
+    rs = [sentence_guard.decide(S.demo_nbest(str(rng.choice(S.DEMO_PHRASES)), rng)) for _ in range(60)]
+    commits = [r for r in rs if r.action == "commit"]
+    assert commits, "the sentence guard committed nothing in the sample"
+    for r in commits:
+        assert r.event["complete"] is True
+        assert r.event["n_words_committed"] == len(r.text.split())
+        assert r.extent == "full" and not r.is_prefix
+    for r in rs:
+        if r.action != "commit":
+            assert "complete" not in r.event and r.extent is None and not r.is_prefix
+
+
+def test_trust_result_is_prefix_and_extent(decided):
+    _, full = _first(decided, lambda r: r.action == "commit" and r.complete)
+    _, pre = _first(decided, lambda r: r.action == "commit" and r.complete is False)
+    _, off = _first(decided, lambda r: r.action != "commit")
+    assert (full.is_prefix, full.extent) == (False, "full")
+    assert (pre.is_prefix, pre.extent) == (True, "prefix")
+    assert (off.is_prefix, off.extent) == (False, None)
+    for r in (full, pre, off):
+        assert r.extent == C.commit_extent(r)
+
+
+def test_commit_helpers_are_top_level_exports():
+    import fidetype
+
+    for name in ("commit_extent", "is_prefix_commit", "mark_complete"):
+        assert name in fidetype.__all__
+        assert getattr(fidetype, name) is getattr(C, name)
