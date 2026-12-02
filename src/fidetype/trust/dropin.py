@@ -2651,16 +2651,19 @@ def _user_step(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any], 
                    f"within-user label null (p_user {res['p_user']:.3g} > {U.P_USER_MAX:g}; median "
                    f"{res['nw_commits_median']:g} commits with labels permuted inside each user). The commits can "
                    "come from who the user is (each user's rate of right texts), not from the utterance.")
+            if res.get("small_users"):
+                msg += (f" Note: the users are small (about {res['nw_fixed_share']:.0%} of the labels stay in place "
+                        "under the within-user null), so this test is weak; give more labelled items per user.")
             if check == "refuse":
                 raise NullControlError("calibration refused (user_check='refuse'): " + msg
                                        + " No configuration was produced.", list(sheet.controls))
             warnings.append(msg)
         elif res["verdict"] == "partial":
             warnings.append(
-                f"user check: labels permuted inside each user certify more commits than labels permuted over all "
-                f"users (median {res['nw_commits_median']:g} vs {res['np_commits_median']:g}; p_leak "
-                f"{res['p_leak']:.3g}): part of the certificate is which user. The bound is on the pool; "
-                "user_bound='each' or 'all' gives a per-user bound.")
+                f"user check: labels permuted inside each user certify more commits on the real users than on "
+                f"random groups of the same sizes (mean {res['nw_real_users_mean']:g} vs "
+                f"{res['nw_random_groups_mean']:g}; p_leak {res['p_leak']:.3g}): part of the certificate is which "
+                "user. The bound is on the pool; user_bound='each' or 'all' gives a per-user bound.")
     if bound == "pooled":
         guard.sheet = replace(sheet, users=block, warnings=tuple(warnings))
         return guard

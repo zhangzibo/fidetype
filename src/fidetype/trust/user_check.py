@@ -14,8 +14,13 @@ is an OFFER_WORDS decision at ``commit_p = inf``; its fallback loss is ``w_i`` t
 :func:`~fidetype.trust.risk_control.ltt_threshold` with exact binomial p-values on the grid 1.00 -> 0.00.
 
 - :func:`user_label_null`: labels permuted **inside** each user (NW, keeps each user's base rate) and **over the
-  pool** (NP). ``p_user`` tests "the real certificate is not larger than what each user's base rate alone gives";
-  ``p_leak`` tests "NW certifies more commits than NP" (one-sided Mann-Whitney U).
+  pool** (NP). ``p_user`` tests "the real certificate is not larger than what each user's base rate alone gives".
+  ``p_leak`` tests "the real users are special": the mean NW commits on the real users, ranked among the same mean
+  on random groups of the same sizes (the user labels of the LTT items permuted). A direct NW-vs-NP comparison
+  is not a valid test of user identity: NW leaves on average one label per user in place, so with small users it
+  keeps much of the real labels, and NW on one fixed grouping scatters around a value of that grouping. Both make
+  NW > NP for random groups too (the post-hoc label-null control of 2026-12-01). The old statistic stays in the
+  output as ``p_leak_np`` (descriptive).
 - :func:`per_user_thresholds`: the same LTT step on the items of each user (Mondrian LTT,
   :func:`~fidetype.trust.session_risk.mondrian_ltt`), each at level ``delta`` (``"each"``) or ``delta / K``
   (``"all"``, Bonferroni over the K users). The max of the user thresholds and the pooled threshold bounds the
@@ -39,8 +44,14 @@ USER_BOUNDS = ("pooled", "each", "all")
 N_RUNS = 200
 #: ``fail`` if the real certificate is not above the within-user null: ``p_user > P_USER_MAX``.
 P_USER_MAX = 0.05
-#: ``partial`` if NW certifies more commits than NP: one-sided Mann-Whitney ``p_leak < P_LEAK_MAX``.
+#: ``partial`` if the real users are special: rank p-value ``p_leak < P_LEAK_MAX`` (see :func:`user_label_null`).
 P_LEAK_MAX = 0.01
+#: Random groupings of the same sizes for ``p_leak``, and NW runs per grouping (and on the real users).
+N_GROUPINGS = 200
+N_GROUP_RUNS = 10
+#: Above this expected share of labels that NW leaves in place (users / items), the within-user null is weak:
+#: ``p_user`` can say "fail" because the users are small, not because the score carries the user.
+FIXED_SHARE_WARN = 0.25
 #: Tag of the permutation generator (with the calibration seed): the split and the controls do not change.
 _RNG_TAG = 5042
 
@@ -97,13 +108,19 @@ def _permute_within(rng: np.random.Generator, w: np.ndarray, uv: np.ndarray) -> 
     return out
 
 
+def _random_groups(rng: np.random.Generator, uv: np.ndarray) -> np.ndarray:
+    """Random groups of the same sizes: the user labels permuted over the items."""
+    return uv[rng.permutation(uv.size)]
+
+
 def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | None, users: Sequence[Hashable],
-                    alpha: float, delta: float, *, seed: int = 0, n_runs: int = N_RUNS) -> dict[str, Any]:
-    """The NW-vs-NP label null on the LTT items (module docstring). Returns a JSON-ready dict with the verdict
-    ``"no commits"``, ``"fail"``, ``"partial"`` or ``"pass"``."""
+                    alpha: float, delta: float, *, seed: int = 0, n_runs: int = N_RUNS,
+                    n_groupings: int = N_GROUPINGS, group_runs: int = N_GROUP_RUNS) -> dict[str, Any]:
+    """The user-identity label null on the LTT items (module docstring). Returns a JSON-ready dict with the
+    verdict ``"no commits"``, ``"fail"``, ``"partial"`` or ``"pass"``."""
     sv, wv, ov, uv = _arrays(s, w, o, users)
-    if n_runs < 1:
-        raise ValueError("n_runs must be >= 1")
+    if n_runs < 1 or n_groupings < 1 or group_runs < 1:
+        raise ValueError("n_runs, n_groupings and group_runs must be >= 1")
     lam_real, k_real = certified(sv, wv, ov, alpha, delta)
     rng = np.random.default_rng([int(seed), _RNG_TAG])
     k_nw, k_np = [], []
@@ -112,7 +129,18 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
         k_np.append(certified(sv, wv[rng.permutation(wv.size)], ov, alpha, delta)[1])
     a_nw, a_np = np.array(k_nw), np.array(k_np)
     p_user = float((1 + np.sum(a_nw >= k_real)) / (n_runs + 1))
-    p_leak = mwu_greater_p(a_nw, a_np)
+    p_leak_np = mwu_greater_p(a_nw, a_np)
+    # p_leak: the real users against random groups of the same sizes (own generator: NW and NP above do not change)
+    rng_g = np.random.default_rng([int(seed), _RNG_TAG, 1])
+    m_real = float(np.mean([certified(sv, _permute_within(rng_g, wv, uv), ov, alpha, delta)[1]
+                            for _ in range(int(group_runs))]))
+    m_rand = []
+    for _ in range(int(n_groupings)):
+        ug = _random_groups(rng_g, uv)
+        m_rand.append(float(np.mean([certified(sv, _permute_within(rng_g, wv, ug), ov, alpha, delta)[1]
+                                     for _ in range(int(group_runs))])))
+    a_rand = np.array(m_rand)
+    p_leak = float((1 + np.sum(a_rand >= m_real)) / (n_groupings + 1))
     if k_real == 0:
         verdict = "no commits"
     elif p_user > P_USER_MAX:
@@ -122,19 +150,25 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
     else:
         verdict = "pass"
     sizes = np.bincount(uv)
+    fixed_share = float(sizes.size / sv.size)
     return {
         "method": ("label null on the LTT items at the score level: labels permuted inside each user (NW) and over "
-                   f"all LTT items (NP), {n_runs} runs each; the same LTT step as the guard"),
+                   f"all LTT items (NP), {n_runs} runs each; user identity: mean NW commits on the real users vs "
+                   f"on {n_groupings} random groupings of the same sizes ({group_runs} NW runs each); the same LTT "
+                   "step as the guard"),
         "rule": (f"fail if the guard certifies commits and p_user > {P_USER_MAX:g} (the certificate is not above "
-                 f"the within-user null); partial if p_leak < {P_LEAK_MAX:g} (NW certifies more than NP, "
-                 "one-sided Mann-Whitney U); else pass"),
-        "n_runs": int(n_runs), "n_items": int(sv.size), "n_users": int(sizes.size),
+                 f"the within-user null); partial if p_leak < {P_LEAK_MAX:g} (the mean NW commits on the real "
+                 "users is above that on random groups of the same sizes, rank p-value); else pass"),
+        "n_runs": int(n_runs), "n_groupings": int(n_groupings), "group_runs": int(group_runs),
+        "n_items": int(sv.size), "n_users": int(sizes.size),
         "items_per_user": [int(sizes.min()), int(sizes.max())],
+        "nw_fixed_share": fixed_share, "small_users": bool(fixed_share > FIXED_SHARE_WARN),
         "real_threshold": _jf(lam_real), "real_commits": int(k_real),
         "nw_commits_median": float(np.median(a_nw)), "np_commits_median": float(np.median(a_np)),
         "nw_commits_max": int(a_nw.max()), "np_commits_max": int(a_np.max()),
         "nw_certified_runs": int(np.sum(a_nw > 0)), "np_certified_runs": int(np.sum(a_np > 0)),
-        "p_user": p_user, "p_leak": p_leak, "verdict": verdict,
+        "nw_real_users_mean": m_real, "nw_random_groups_mean": float(a_rand.mean()),
+        "p_user": p_user, "p_leak": p_leak, "p_leak_np": p_leak_np, "verdict": verdict,
     }
 
 

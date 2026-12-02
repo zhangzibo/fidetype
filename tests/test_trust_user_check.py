@@ -172,6 +172,21 @@ def test_label_null_on_arrays():
     assert U.user_label_null(s, w, None, users.tolist(), 0.05, 0.1, seed=1, n_runs=100) == r  # deterministic
 
 
+def test_small_users_without_user_effect_are_not_partial():
+    """Users of 4 items, a score with real within-item signal and no user effect. NW keeps about a quarter of the
+    real labels (one fixed point per user), so NW > NP holds for ANY grouping of these sizes. The old p_leak
+    (NW vs NP) said "partial"; the rank test against random groups of the same sizes does not."""
+    rng = np.random.default_rng(7)
+    n = 400
+    users = np.repeat(np.arange(n // 4), 4)
+    z = rng.uniform(0.0, 1.0, n)
+    w = rng.random(n) > z
+    r = U.user_label_null(z, w, None, users.tolist(), 0.05, 0.1, seed=3, n_runs=100)
+    assert r["p_leak_np"] < U.P_LEAK_MAX  # the old statistic: a false "partial"
+    assert r["p_leak"] >= U.P_LEAK_MAX and r["verdict"] == "pass"
+    assert r["small_users"] is False and r["nw_fixed_share"] == 0.25
+
+
 def test_mwu_matches_scipy():
     sp = pytest.importorskip("scipy.stats")
     rng = np.random.default_rng(4)
