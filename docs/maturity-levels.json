@@ -209,11 +209,11 @@
     },
     {
       "id": "typing-page", "name": "Typing page", "level": "Alpha", "readme_row": null, "doc": "docs/typing-ui.md",
-      "blockers": "no clean-install test; not tested with users",
+      "blockers": "page JavaScript not tested in a browser on macOS; not tested with users",
       "beta": {
         "beta.ci": ["met", "tests/test_typing_ui.py in the pytest job"],
-        "beta.platforms": ["unknown", "the headless-browser test skips without Node 22+ and a Chromium browser; the CI logs were not checked for skips"],
-        "beta.install": ["unmet", "the packaging job does not start fidetype ui from the clean-venv wheel"],
+        "beta.platforms": ["unmet", "CI run 46802276788 (pytest -rs): tests/test_typing_ui.py and tests/test_typing_feedback.py run on ubuntu (py3.12, 3.13, 3.14), windows (py3.12, 3.13) and macOS (py3.13), but test_page_javascript_in_a_headless_browser skips on macOS (the test finds no Chromium browser there) and test_page_wcag_scan runs only on ubuntu (typing-wcag job). Expected skips: the POSIX file-mode test on Windows, the 127.0.0.2 bind test on macOS"],
+        "beta.install": ["met", ".github/workflows/tests.yml, packaging job, step 'Typing page from the clean-venv wheel': fidetype ui --help, then the demo on a free loopback port with --no-browser, polling GET / and GET /api/state until a decision is present (run 46802276788)"],
         "beta.api": ["met", "fidetype.typing_ui.__all__; HTTP endpoints documented in docs/typing-ui.md"],
         "beta.deprecation": ["met", "docs/versioning.md section 3 (rule D1: one minor release with a warning before a removal), sections 4 and 5 (marks per language, changelog entries)"],
         "beta.docs": ["met", "docs/typing-ui.md; the demo guard is tested in tests/test_typing_ui.py"],
