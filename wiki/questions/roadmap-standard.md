@@ -406,7 +406,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-19 No-sync training feed: fix the pinned-buffer race
 - **Gap:** 274 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `in_progress`. Started 2026-11-29. **Update 2026-11-29 (R-50):** fix committed as feed `nosync2` in `f667b2d` (`PinnedRing`) + a GPU stress script. The GPU stress test is not run yet (after E2 ends).
+- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** GPU stress + bench ran after E2 (`7ac0cce`). Stress: exit 0, 0 mismatches (old-feed control also 0). Bench: `B2_nosync_fixed` 129 / 200 and `H2_hybrid_nosync_fixed` 287 / 300 non-finite losses. **FAILED: the done-when is not met; the item stays open.** The first bench report said "curve ok" for B2; that was false (a `curve_check` NaN bug, gap 447 = P2-64, fixed in `9040bfe`). The no-sync feed stays unused. Started 2026-11-29. **Update 2026-11-29 (R-50):** fix committed as feed `nosync2` in `f667b2d` (`PinnedRing`) + a GPU stress script. The GPU stress test is not run yet (after E2 ends).
 - **Priority:** high (it blocks the no-sync speed-up).
 - **Serves:** contributors with AMD GPUs; every new GPU training run.
 - **Depends on:** the speed bench code (`52bbc58`, `1428701`); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).
@@ -442,7 +442,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-23 Speed audit of the causal-conv trainer
 - **Gap:** 280 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `in_progress`. Started 2026-11-29. **Update 2026-11-29 (R-50):** written audit + GPU bench script committed in `91cd7b8`. The GPU bench is not run yet (after E2 ends).
+- **Status:** `done`. **Done 2026-12-02 (GPU bench `7ac0cce`; recorded R-65):** Audit `91cd7b8` plus the GPU bench (2026-12-02 14:43-14:54, GPU clock 0.175 h, cap 0.5 h; [README](../../experiments/2026-11-29-conv-speed-bench/README.md)). All variants have 0 non-finite losses; grad checks ok (fast conv output error 8.3e-8, max gradient error 1.1e-5). Speed vs `A_base` (0.346 s/step): `B_prefetch` 1.17x, `C_dwfast` 1.02x, `D_dwfast_prefetch` 1.11x, `S_shift` 0.81x, `E_best_fusedadam` 1.16x, `F_best_bf16` 1.56x (35 % less memory; loose curve check). `A_repeat` was 1.07x, so the noise is of the same size as the `B_prefetch` gain. **Recorded "no" for each finding (records R-65):** `C_dwfast`, `D`, fused AdamW and `S_shift`: no (no gain or slower). `B_prefetch`: no amendment for Plan B (it started 2026-12-02 14:55 without it) or Plan A (a 1.17x gain near the noise floor does not justify an amendment after the user's approval). bf16: no for Plans A and B (it changes results); a new conv plan may choose it in its pre-registration (option recorded in the bench README). Note: this is an orchestrator-side judgement; it can become a roadmap item if a later plan needs the speed.
 - **Priority:** medium.
 - **Serves:** research labs; the F3 runners (Plans A and B).
 - **Depends on:** the F3 runner code (`f3s.py`); CPU first, then a short GPU bench. Another agent works on it (2026-11-29, a new conv speed-bench folder).
@@ -505,7 +505,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-30 Learned config-id pin on every platform
 - **Gap:** 291 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-54.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** fix committed in `ed4232c`: `LearnedCommitScore.fit` rounds the clip bounds lo / hi to 10 decimals (numpy SIMD `exp` / `log` differ in the last bit on Linux AVX-512 and macOS arm64); the learned pin test drops its non-Windows xfail; new pin `tcfg-1650ed684df81d0c`; saved guard files keep their ids. The tests run for `ed4232c` (46984643704) was green. **Not closed yet:** the rule is a green CI tests run on Linux and macOS for `6620a37` (run 46992296364); it was still queued at the records pass (2026-12-02 15:30). Close it in the next records pass when that run is green. Remaining platform exposure of mean / scale / coef: gap 446 = P2-63.
 - **Priority:** medium.
 - **Serves:** contributors on Linux and macOS; CI.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends (the fix touches trust code that E2 imports); CPU.
@@ -791,6 +791,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** `26cc184` (P2-31): `tests/test_trust_user_check.py` takes about 290 s and sets the lower limit of a shard.
 - **Done when:** the file is split (or its slow cases are marked and moved) so no single file takes more than a stated share of a shard; no test lost.
 
+#### P2-62 Training runners record s/step
+- **Gap:** 444 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** speed reports; amendment checks of GPU runs.
+- **Depends on:** CPU; new runs only (a running job is not changed).
+- **Source:** E2 results (`5514397`, amendment-3 report): the E2 runner does not record the fit s/step, so the speed switch of amendment 3 cannot be checked from the run outputs.
+- **Done when:** the E2-style replay runner and the commit-guard runner write s/step per fit (median and per window) into their outputs, with a CPU test.
+
+#### P2-63 Learned commit score: config_id can differ by platform on other data
+- **Gap:** 446 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P2-30.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** contributors on Linux and macOS; reproducible guard ids.
+- **Depends on:** P2-30; CPU; CI on Windows, Linux and macOS.
+- **Source:** `6620a37` (comment in `src/fidetype/trust/commit_score.py` and CHANGELOG note): `ed4232c` rounds the clip bounds to 10 decimals, but `mean`, `scale` and `coef` of `LearnedCommitScore` still use relative rounding only. So `config_id` can differ by platform on other data. Documented, not fixed (relative rounding keeps the saved config ids).
+- **Done when:** a CI test shows the same `config_id` on Windows, Linux and macOS for fits on several datasets, or a fixed quantisation with a version flag keeps old ids; or a dated note keeps the limit with its reason.
+
+#### P2-64 Speed bench: curve_check passed a NaN window after a finite first window
+- **Gap:** 447 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P2-19.
+- **Status:** `done`. **Done 2026-12-02 (`9040bfe`; opened and closed in R-65):** `curve_check` checks finiteness explicitly (new key `finite`) and uses `np.max`; the stress script's `rel_max` uses `np.max` and must be finite. A test covers the case. The bench README notes that the earlier B2 "curve ok" was false.
+- **Priority:** medium.
+- **Serves:** every speed bench (numerics checks).
+- **Depends on:** CPU.
+- **Source:** `7ac0cce` report: `curve_check` in the GRU speed bench used Python `max()`, which skips a NaN window after a finite one. So `B2_nosync_fixed` was reported "curve ok" while its losses went non-finite.
+- **Done when:** curve_check fails on any non-finite loss or window, with a test.
+
+#### P2-65 Windows CI: typing-page browser test flake (EBUSY DevToolsActivePort)
+- **Gap:** 448 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P14-116.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (stable CI).
+- **Depends on:** CI; CPU.
+- **Source:** CI 2026-12-02 (post-E2 patch runs): a headless-browser test in `tests/test_typing_ui.py` failed once on `pytest (windows-latest, py3.12, shard 3/4)` with "EBUSY ... DevToolsActivePort". A shared or locked browser profile folder is likely (not confirmed).
+- **Done when:** the cause is found and fixed (for example a fresh user-data folder per test and a short retry); 10 Windows CI runs show no failure, or the reason is recorded.
+
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
 
@@ -1055,7 +1091,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-27 List fidetype.devices in the adapter registry and the CLI
 - **Gap:** 294 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of P4-05, M6-02.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-02 (`f62d160`; recorded R-65):** `fidetype.devices.profiles` is in the adapter registry (`EXTRA_MODULES`), and the main CLI has a `fidetype devices` command (after `aac-bridge`; patch rebased by hand). `planned.py` drops the planned rows that are now device profiles (muse, unicorn, neurosity-crown, consumer-emg-band) and states the checked Emotiv licence. Generated docs (`docs/adapters.md` / `.json`, `docs/device-support.md`) regenerated; `docs/consumer-devices.md` and the CHANGELOG updated. Full suite: 2621 passed, 13 skipped, 0 failed.
 - **Priority:** medium.
 - **Serves:** small teams, end users with consumer devices.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends; CPU.
@@ -2417,7 +2453,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-28 Apply the user_check patch of the label-null control after E2
 - **Gap:** 354 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-02 (`357e362`, review fixes `6620a37`; recorded R-65):** The post-E2 patch is applied: `user_check.p_leak` is now a rank p-value of the mean within-user commits on the real users among 200 random groupings of the same sizes; the old statistic stays as `p_leak_np` (descriptive); new keys include `nw_fixed_share` and `small_users`; the fail message notes small users. Review fixes: the user-check sheet lines show the new partial rule (`partial_rule` "random-groups"; old saved sheets print "old rule"). No decision, threshold or `config_id` changes. No committed label-null number uses `user_check.p_leak` (the label-null results have their own shuffled-group control), so no rerun is needed. Full suite after the post-E2 patches: 2621 passed, 13 skipped, 0 failed.
 - **Priority:** medium.
 - **Serves:** benchmark users.
 - **Depends on:** E2 end (`user_check` is frozen while E2 runs).
@@ -3096,7 +3132,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-70 Apply the post-E2 patch for prefix commits in the drop-in guard
 - **Gap:** 307 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-02 (`28b41bf`; recorded R-65):** The post-E2 patch is applied: sentence-guard `COMMIT` events carry `complete=true` and `n_words_committed`; `TrustResult.is_prefix` / `extent`; `fidetype.commit_extent`, `is_prefix_commit` and `mark_complete` are lazy top-level exports. Three tests in `tests/test_typing_ui.py`; `docs/sdks.md`, `docs/typing-ui.md` and the CHANGELOG updated (new-event hash change; `config_id` unchanged). Full suite: 2621 passed, 13 skipped, 0 failed.
 - **Priority:** medium.
 - **Serves:** app builders.
 - **Depends on:** E2 (P15-49) ends (the patch changes frozen trust modules); CPU.
@@ -3582,7 +3618,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-124 Apply the feedback-join post-E2 patch (TrustGuard.decide input_ref=)
 - **Gap:** 424 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-02 (`ab03aac`, review fixes `6620a37`; recorded R-65):** `TrustGuard.decide(input_ref=...)` and `GuardSession.end(input_ref=...)` point the decision input at the caller's record (audit data only; the decision does not change). Review fixes: a non-mapping raises `TypeError`, and guard-owned keys (`INPUT_REF_RESERVED`: `kind`, `research_only`, `frame_range`, `t_range`, `decoder_mode`, `overflow`) raise `ValueError` before any decision, so a caller cannot clear the `research_only` flag. Tests in `tests/test_typing_ui.py`; CHANGELOG entry. Full suite: 2621 passed, 13 skipped, 0 failed.
 - **Priority:** medium.
 - **Serves:** drop-in trust users; the F1 loop.
 - **Depends on:** P14-109 (done); E2 ends (trust modules frozen while it runs; gap 209 = P15-49); CPU.
@@ -4102,7 +4138,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-49 GPU part of E2 self-teaching on T15
 - **Gap:** 209 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-03.
-- **Status:** `in_progress`: **Update 2026-11-30 (R-52):** runs. The PC crashed 2026-11-29 21:46 (bugcheck 0x139; gap 295 = P2-32); E2 died after S23 of run OR-U1-s0 and resumed 2026-11-30 18:01 from the checkpoint (nothing redone; about 20 h idle lost). 2026-11-30 19:26: run 9 of 24 (OR-U1-s0), day S38 of S44; 0 commits so far (P15-81 covers it); GPU clock about 31.5 of 90 h. New end about 2026-12-02 midday (about 41 h more; the earlier estimate 2026-12-01 03:00 was wrong). **Update 2026-11-29 18:06 (R-50):** runs. 7 of 24 runs done, plus 12 days of run 8 (ST-U1-s1); about 264 of 864 sessions. The user paused E2 15:19-16:04 with the pause file; the resume from the checkpoint was clean ("resume after 26 sessions" in ST-U1-s0). Mean WER early (S9-20) / late (S36-44): F-U1 0.651 / 1.020; FB-U1-s0 0.359 / 0.737; FB-U1-s1 0.379 / 0.727; SH-U1-s0 0.651 / 1.582; SH-U1-s1 0.651 / 1.214; ST-U1-s0 0.618 / 0.977. Expected end about 2026-12-01 03:00. Finding: 0 commits in every replay run so far, so the safety-bound outcomes are vacuous ([P15-81](#p15-81-e2-safety-bound-vacuous-follow-up-with-a-guard-that-commits), gap 290). E2 runs unchanged (user did not object, 2026-11-29). **Update 2026-11-29 (R-49):** runs. Grid gate passed (`27ee808`: `results/grid.json`, S8 only; chosen LR 3e-4, 150 nightly steps; WER 0.418). Amendment 3 (`1428701`): hybrid GRU + sync feed for the replay fits only (base, guard and grid stayed native; the first 4 replay sessions ran native before the switch). Resume fix `873aeb2` (a resume in a new process did not load the word route). Fused GRU (`e3bb660`) is available, not in use (1.09x vs hybrid, below the 1.15x rule). Relaunched 2026-11-29 00:32 (launcher pid 27984, inner pid 22196); about 40 h left (was about 70 h); priority raised to Normal by hand (gap 282 = [P2-25](#p2-25-gpu-job-priority-and-cpu-isolation-rule)). **runs** (2026-11-28). Launched 2026-11-28 12:54:27 (worker pid 22312); base stage 30,000 steps, about 10.6 h; output `D:\bci-data\derived\p15-49`. Next stop: the grid gate (exit code 4: commit and push `results/grid.json`, then launch again). The GPU queue runner guards its `run.pid` (`b051e6b`). Before: `todo`. **Update 2026-11-28:** the `bci-data` move to D: is done (2026-11-27), so E2 is unblocked; it is next on the GPU after the P15-54 main run. **Update 2026-11-27:** GPU queue after A1: P15-54 pilot, then P15-54 main (if "go"), then E2. The second SSD is installed; E2 waits for the `bci-data` move to D: after A1. Before: `todo`. Ready to run (2026-11-24): wrapper `83053f3` and pre-run amendment 1 `44e64da`. Queued on the local GPU after A1 (P16-07). About 45 h local estimate, 90 h cap. **Update 2026-11-25:** pre-run amendment 2 `3979330` (literature check; 5 changes approved by the user), correction 1 `b1662ce` (arm CR labels follow the Card et al. 2026 fine-tuning text), code `01a5bc9` (no GPU run, no result). Unknown-truth check pairs score as ties, not as "worse" (valid test, less power). New shadow controller (target alpha x q_lower) and a second outcome reading (P2b_q); the results page prints both readings. 24 runs (plan U1 10, CR 2, plan U2 10, FBX 2); new estimate about 54 h (54-70 h), cap 90 h. Launch command unchanged; CPU dry runs need OMP / MKL thread limits. Follow-ups: gap 236 = [P15-59](#p15-59-power-of-the-e2-check-block), gap 238 = [P15-61](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound). T12 stage 2 needs [P15-53](#p15-53-t12-stage-2-wrapper-for-e2) (gap 218) first.
+- **Status:** `done`. **Done 2026-12-02 WITH CAVEATS (results `fb9a549`, review fixes `5514397` after an independent critique, all findings fixed; recorded R-65):** E2 ended 2026-12-02 14:18:05: 24 / 24 runs, 73.0 GPU h ([results](../../experiments/2026-12-02-e2-analysis/results.md)). Pre-registered outcome A (P1-P5 pass) in both readings. Real evidence: P1 (FB - F phase-C WER, last third, U1: -0.347 [-0.476, -0.234] seed 0, -0.370 [-0.492, -0.257] seed 1), the WER part of P4 (SH - F +0.499 / +0.157) and P5 (gate audit). **Caveats:** (1) P2a, P2b, P2b_q, P3 and the wrong-commit bound are VACUOUS: 0 commits in every run (0 of 4,495 phase-C items per run). E2 gives no evidence about wrong-commit safety across updates; the follow-up is gap 290 = P15-81. Cause confirmed: start guard `commit_max_risk` 0.1 vs median guard risk 0.816; 0 / 104 LTT commits on S8; 0 / 210 on the S8 grid. (2) The update gate accepted harmful shuffled-label decoders (gap 441 = P15-84). (3) Naive self-training gave a small CI-clear gain (ST - F -0.050 / -0.046), and CR is about equal to FB with no equivalence margin (gap 445 = P15-87). (4) The start-guard offer null control failed in warn mode (gap 443 = P15-86). (5) The runner does not record s/step (gap 444 = P2-62). (6) T12 stage 2 did not run; that part of the done-when stays with gap 218 = P15-53 (T12 wrapper and a second amendment first). Lesson: a pre-replay check that the start guard commits (gap 442 = P15-85).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; the run wrapper (gap 212 = P15-52); GPU (local or rented).
 - **Source:** frontier plan (user "go", 2026-11-23), direction 1. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)): T15, then T12 as stage 2; primary P1: FB-F WER change <= -0.02 on 2 / 2 seeds; the bound must hold through every accepted update. It is the open GPU part of P15-03.
@@ -4252,7 +4288,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-68 Same-user pretraining with controls
 - **Gap:** 261 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `in_progress`. **Update 2026-11-29 (R-50):** runner committed in `77a2078` (tracks F and O, P / PD pretraining, 6 run types; CPU-tested, no GPU run). The queue entry `f3-same-user` stays `approved` false until E2 ends; it runs after Plan B. **Update 2026-11-29 (R-49):** the user approved the GPU run on 2026-11-28. Runner in progress by another agent (not committed yet). GPU queue entry `f3-same-user` being added, `approved` false; it runs after Plan B and only after E2 ends. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** queue entry `f3-same-user` set `approved` true (`20a0e6c`; user approval 2026-11-28). It starts after Plan B (P15-70) ends. No GPU run yet. **Update 2026-11-29 (R-50):** runner committed in `77a2078` (tracks F and O, P / PD pretraining, 6 run types; CPU-tested, no GPU run). The queue entry `f3-same-user` stays `approved` false until E2 ends; it runs after Plan B. **Update 2026-11-29 (R-49):** the user approved the GPU run on 2026-11-28. Runner in progress by another agent (not committed yet). GPU queue entry `f3-same-user` being added, `approved` false; it runs after Plan B and only after E2 ends. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs, BCI companies.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): P (same user, permuted electrodes, earlier sessions) is the only large gain: mean test CER 0.295 vs 0.704 for R at 12 sentences per session, 0.188 vs 0.325 at 24. P had no C2 runs (not planned), so its gains are descriptive. Started 2026-11-28: another agent writes the plan.
@@ -4268,7 +4304,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-70 More seeds for E vs R at 12 sentences per session
 - **Gap:** 263 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `in_progress`. **Update 2026-11-29 (R-49):** runner `2e723bc` (12 CPU tests, incl. an end-to-end tiny run with pause / resume; no GPU run). GPU queue entry `p15-70-emg-seeds` (`8d867eb`), `approved` false. The user approved the GPU run on 2026-11-28; the orchestrator sets `approved` true only after E2 ends. About 7.6 GPU h expected. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** the orchestrator set `approved` true after E2 ended (`20a0e6c`; user approval 2026-11-28). The GPU queue started Plan B 2026-12-02 14:55:54 (pid 41412; log `C:\Users\zhang\bci-data\derived\f3-emg-seeds\run.log`). First run F/R-b12-s40 done (test CER 0.6196); about 0.34 s/step. Expected about 7.6 GPU h (caps 6 h group F, 11 h total). **Update 2026-11-29 (R-49):** runner `2e723bc` (12 CPU tests, incl. an end-to-end tiny run with pause / resume; no GPU run). GPU queue entry `p15-70-emg-seeds` (`8d867eb`), `approved` false. The user approved the GPU run on 2026-11-28; the orchestrator sets `approved` true only after E2 ends. About 7.6 GPU h expected. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): at 12 sentences per session E beats R on seeds 0 and 1 by +0.088 and loses on seed 2 (-0.027); C2(E, 12) fails on seed 2 only (2 of 3). With 3 seeds there is no verdict. Started 2026-11-28: another agent writes the plan.
@@ -4366,7 +4402,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-81 E2 safety bound vacuous: follow-up with a guard that commits
 - **Gap:** 290 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-50). Follow-up of P15-49.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** pre-registered and approved by the user 2026-11-29 (`0263e2f`, `304debf`: prefix commits, 450 commits per FB-U1 run, keep U2, alpha 0.05 per item, reuse the E2 base, futility stop below 225); runner `524244b`; amendment 1 `395c450` before any GPU run (prompted check block, so its truth is known; the pessimistic rule unknown = wrong is a secondary shadow), implemented in `93e986f` (31 CPU tests); GPU queue job `p15-cg-commit-guard` after `f3-same-user`, approved false (`9220c41`). Open item: the training labels of the prompted block.
+- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** E2 ended (P15-49 done; 0 commits confirmed; cause: start guard `commit_max_risk` 0.1 vs median risk 0.816). The queue entry `p15-cg-commit-guard` stays `approved` false (`20a0e6c`; decision D-04, the user decides on 2026-12-04). New E2 findings that the design must address before the GPU run: the update gate is blind to a WER rise when the champion is mostly wrong, and accepted harmful SH decoders (gap 441 = P15-84; SH is a safety arm of this experiment); a pre-replay check that the start guard commits (gap 442 = P15-85). **Update 2026-11-30 (R-52):** pre-registered and approved by the user 2026-11-29 (`0263e2f`, `304debf`: prefix commits, 450 commits per FB-U1 run, keep U2, alpha 0.05 per item, reuse the E2 base, futility stop below 225); runner `524244b`; amendment 1 `395c450` before any GPU run (prompted check block, so its truth is known; the pessimistic rule unknown = wrong is a secondary shadow), implemented in `93e986f` (31 CPU tests); GPU queue job `p15-cg-commit-guard` after `f3-same-user`, approved false (`9220c41`). Open item: the training labels of the prompted block.
 - **Priority:** high (without commits, E2 cannot test the safety bound).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends; a new pre-registration; the local GPU.
@@ -4376,7 +4412,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-82 E2 analysis command verified before E2 ends
 - **Gap:** 371 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-01 (`221aa75`; recorded R-65):** `experiments/2026-12-02-e2-analysis/analyze.py` is a read-only analysis over the frozen `e2.verdict`. It recomputes P1-P5 and both outcome readings, writes nothing into the run folder, cross-checks `summary.json`, and adds the reports that the runner leaves to the analysis step (commits per session, silent errors, eWPM, safe WPM v0.2, amendment-2 predictions, speed report, vacuity note). The synthetic dry run (trees from the `e2.py` writer schema, 0 commits) passes `test_analysis.py`. On 2026-12-02 it ran on the real E2 output (`fb9a549`): the recomputed verdict equals the runner's verdict.
 - **Priority:** high (first step after E2).
 - **Serves:** the E2 result.
 - **Depends on:** P15-49 (runs); CPU, read-only on the E2 output.
@@ -4391,6 +4427,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-71 (in progress); P14-109; the F1 update loop (P15-02); E2 ends if trust modules change.
 - **Source:** `fd43ab8` (P14-71): the feedback file and the exporter exist, but nothing feeds the labels into a learner or the guarded update loop.
 - **Done when:** a replay test shows that the personal trust / update loop takes the exported labels and that the update gate decides on them; the docs say so.
+
+#### P15-84 Update gate: blind to a WER rise when the champion is mostly wrong
+- **Gap:** 441 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** high (safety; before the commit-guard GPU run).
+- **Serves:** the F1 self-learning loop; safety of every guarded update.
+- **Depends on:** P15-49 (done); CPU replay on the E2 logs or a synthetic test; must feed the commit-guard follow-up design (P15-81, decision D-04) before its GPU run.
+- **Source:** E2 results (`5514397`, "Gate findings"): the update gate accepted shuffled-label (SH) decoder challengers: SH-U1-s0 at S36 and S44, SH-U1-s1 at S39 and S41. After that, the live WER per session rose to about 1.26-1.83 (SH-U1-s0) and 0.99-1.79 (SH-U1-s1), against F 0.99-1.05. Cause: the gate scores each check item on sentence right / wrong (`_pair_outcome` in `src/fidetype/trust/adaptive.py`). A pair with a wrong champion and an unknown challenger result is a tie; a pair where both are wrong and the truth is unknown is also a tie. With a champion that is mostly wrong, most pairs are ties, so the gate cannot see a WER change (FB-U1-s0: 1,050 of 1,620 check items have unknown truth; the champion is wrong on all 1,050). Safety-relevant: the commit-guard follow-up uses SH as a safety arm.
+- **Done when:** the gate (or an added check) refuses a challenger that raises the WER, for example with a word-level or edit-distance pair outcome on items with known truth; a replay of the E2 SH runs (or a synthetic test of the same case) shows that the SH challengers are refused and the FB gains stay; the commit-guard design (P15-81) takes the fix through a written amendment before its GPU run, or the amendment explains why its SH safety arm is still valid.
+
+#### P15-85 Pre-replay check: the start guard must commit on the calibration session
+- **Gap:** 442 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** high (before the commit-guard GPU run).
+- **Serves:** every pre-registered GPU replay; GPU time.
+- **Depends on:** P15-49 (done); CPU; the commit-guard runner (P15-81) first.
+- **Source:** E2 results (`5514397`, "Vacuity"): the start guard committed 0 of 104 LTT items on S8, and the S8 grid committed 0 of 210 phase-C items. The guard's own warning said "expect few or no commits on new data". So the 0 commits were visible before the 73 GPU-h replay, and the safety rules of the plan became vacuous.
+- **Done when:** the run wrappers of pre-registered replays (first the commit-guard runner) stop before the replay when the start guard commits 0 items (or fewer than a stated minimum) on the calibration session, with a CPU test; the experiments README states the rule and cites the E2 lesson.
+
+#### P15-86 E2 start guard: the offer null control fails (offers on every null trial)
+- **Gap:** 443 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs; the F1 loop (offer lists as a feedback source).
+- **Depends on:** P15-49 (done); CPU.
+- **Source:** E2 results (`5514397`, "Limits"): in warn mode, the start guard offered on 300 / 300 null trials, as on 104 / 104 real items. So the offer list does not depend on the signal. The simulated user still picks from the list, so the feedback labels are real, but the offer list alone is no evidence of intent.
+- **Done when:** the cause is named (for example an offer rule that accepts any top-k list); new pre-registered runs use the offer null control in fail mode, or the offer rule depends on the signal, with a test; or a dated note says why warn mode is enough.
+
+#### P15-87 E2 public wording: the learning result only, no claim that the gate beats the simpler rule
+- **Gap:** 445 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** public credibility.
+- **Depends on:** P15-49 (done); docs, README, site and wiki overview; CPU.
+- **Source:** E2 results (`5514397`): H-control (ST part) is not supported: naive self-training gave a small, CI-clear gain (ST - F -0.050 [-0.064, -0.035] and -0.046 [-0.058, -0.034]). CR (the Card-rule baseline) gets almost the same gain as FB (CR - FB +0.021 [-0.006, +0.051] and +0.018 [-0.013, +0.052]); no equivalence margin was pre-registered. The safety bound is vacuous (0 commits).
+- **Done when:** every public text about this result (docs, README, site, wiki overview) states only the learning result against the frozen decoder on simulated feedback, says that the simpler rule did about as well and that self-training also gained a little, and does not say that the feedback gate beats the simpler rule or that the safety bound held; a review note records the check. A later pre-registered run with an equivalence margin is optional.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

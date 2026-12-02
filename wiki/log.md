@@ -1967,3 +1967,14 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - `docs/typing-ui.md` checked for a stale macOS claim: none, no gap. `e7eb257` process only.
 - E2: run 19 of 24 (ST-U2-s0), day S16 at 20:13; 0 commits; ETA about 2026-12-02 15:00 (unchanged).
 - Dashboard 429 / 739. No published number changed; no gap dropped.
+
+## [2026-12-02] setup | Records: E2 done (outcome A, safety rules vacuous), post-E2 patches, GPU benches, Plan B started; new gaps 441-448 (R-65)
+- Commits recorded (`55c329d..6620a37`): `221aa75`, `fb9a549`, `ed4232c`, `5514397`, `357e362`, `28b41bf`, `f62d160`, `ab03aac`, `7ac0cce`, `20a0e6c`, `9040bfe`, `6620a37`.
+- E2 (P15-49, gap 209) DONE with caveats: ended 2026-12-02 14:18:05, 24 / 24 runs, 73.0 GPU h. Pre-registered outcome A (P1-P5 pass). P1 passed with real evidence (FB - F last-third WER -0.347 and -0.370). P2a, P2b, P2b_q, P3 and the wrong-commit bound passed only VACUOUSLY (0 commits in every run). Independent critique done; all findings fixed (`5514397`). T12 stage 2 stays with P15-53.
+- Done: P15-82 (gap 371, analysis script), P13-28 (gap 354), P14-70 (gap 307), P4-27 (gap 294), P14-124 (gap 424), P2-23 (gap 280; a recorded "no" for each conv-bench finding), P2-64 (gap 447, opened and closed: `curve_check` NaN bug, fixed in `9040bfe`).
+- In progress: P2-30 (gap 291): fix `ed4232c` landed; it closes when CI tests is green on Linux and macOS for `6620a37` (run 46992296364 still queued). P2-19 (gap 274) stays open: the nosync2 bench FAILED (129 / 200 and 287 / 300 non-finite losses).
+- GPU: Plan B (P15-70) started 2026-12-02 14:55:54 through the queue; Plan A (P15-68) approved and queued after it (`20a0e6c`); the commit-guard run stays unapproved (D-04).
+- New gaps 441-448: P15-84 (update gate blind to a WER rise; accepted harmful SH decoders; safety), P15-85 (pre-replay commit check), P15-86 (offer null control fails), P2-62 (s/step not recorded), P15-87 (public wording), P2-63 (config_id platform exposure), P2-64 (done), P2-65 (Windows browser test flake).
+- Decision queue: D-04 has the E2 result and the gate finding as new evidence (recommendation: address the gate blind spot in the follow-up design before launch). D-19 safe default kept. No status changed. The user decides on Friday 2026-12-04.
+- Full suite after the post-E2 patches: 2621 passed, 13 skipped, 0 failed.
+- Dashboard 438 / 748. No published number changed; no gap dropped.
