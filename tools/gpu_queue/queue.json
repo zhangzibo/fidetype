@@ -20,7 +20,7 @@
   "jobs": [
     {
       "id": "p15-70-emg-seeds",
-      "approved": false,
+      "approved": true,
       "mode": "detached",
       "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-11-28-f3-emg-vs-scratch-seeds/launch.py"],
       "cwd": ".",
@@ -37,7 +37,7 @@
     },
     {
       "id": "f3-same-user",
-      "approved": false,
+      "approved": true,
       "mode": "detached",
       "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-11-28-f3-same-user-pretraining/launch.py"],
       "cwd": ".",
