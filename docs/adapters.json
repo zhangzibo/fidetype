@@ -58,6 +58,32 @@
       "module": "fidetype.adapters.b2t25"
     },
     {
+      "id": "bigp3bci",
+      "kind": "dataset-replay",
+      "target": "bigP3BCI (PhysioNet, P300 speller EEG): flashes as stimulus events, speller choices as hypotheses, LDA reference decoder",
+      "signal": "eeg",
+      "status": "tested",
+      "licence": "Code Apache-2.0. Data CC BY 4.0 (PhysioNet bigP3BCI v1.0.0).",
+      "tests": [
+        "tests/test_adapter_bigp3bci.py"
+      ],
+      "docs": "docs/p300-speller.md",
+      "support": "replay-only",
+      "hardware_tested": [],
+      "real_data_evidence": [
+        "docs/p300-speller.md"
+      ],
+      "transport": [
+        "dataset",
+        "file"
+      ],
+      "test_covers": "CI: a synthetic P300 speller run written as an EDF file in the bigP3BCI layout, read back, decoded and written as NTS. Real: Study A (13 participants, row-column paradigm) in a local run; the numbers are in docs/p300-speller.md.",
+      "limits": "Reads the EDF+ files of bigP3BCI (any grid, any flash paradigm). The LDA decoder is a baseline. Replay only, no live speller.",
+      "extra": null,
+      "roadmap": null,
+      "module": "fidetype.adapters.bigp3bci"
+    },
+    {
       "id": "brainflow",
       "kind": "device-source",
       "target": "BrainFlow boards (OpenBCI Cyton, Ganglion and others) -> LSL, and in-process in fidetype live (BrainFlowSource). CI uses the BrainFlow Synthetic board and a fake board only",

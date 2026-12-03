@@ -91,6 +91,8 @@ Write your decoder output as NTS files (for CTC logits: `fidetype.adapters.ctc_l
 
 Then run `fidetype demo live --config my-demo.json --tracks my-decoder`. `decoder` is `greedy` (CTC greedy), `keys` (key-press streams) or `demo`. Without `truth`, the page says that the wrong-commit rate is unknown. Our generic EMG decoder plugs in the same way (template track `p11-01-emg`).
 
+A P300 speller (EEG) demo on a public dataset runs in the terminal with one command: see [P300 speller](p300-speller.md).
+
 ## For app developers
 
 The same server also sends only the `trust_decision` events ([FEP-0001](glossary.md#fep), the text profile) on `ws://127.0.0.1:<port>/decisions` (the WebSocket binding `nts-ws/0.1`, FEP-0004), as an AAC app would read them. The page itself uses `/events` (demo messages) and `/state/state.json`.

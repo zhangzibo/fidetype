@@ -42,6 +42,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
 | Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
+| Try the trust layer on a P300 speller (EEG, public dataset, one command) | [P300 speller](p300-speller.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
 | Send committed text to an AAC app (Asterics Grid) in a separate process | [AAC bridge](aac-bridge.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
