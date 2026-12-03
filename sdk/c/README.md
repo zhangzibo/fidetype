@@ -11,7 +11,7 @@ Status: first version. The API can change before 1.0.
 | Task | Functions |
 |---|---|
 | Get the SDK version | `ft_version` |
-| Decide commit, offer or withhold for an n-best list | `ft_trust_core_new`, `ft_trust_core_decide`, `ft_decision_free`, `ft_trust_core_free` |
+| Decide commit, offer or withhold for an n-best list | `ft_trust_core_new`, `ft_trust_core_needs_n_frames`, `ft_trust_core_decide`, `ft_decision_free`, `ft_trust_core_free` |
 | Read `trust_decision` events and find what a consumer may act on | `ft_tracker_new`, `ft_tracker_push`, `ft_handled_decision_free`, `ft_tracker_free` |
 | Check a NeuralTextStream event by event | `ft_validator_new`, `ft_validator_push`, `ft_validator_last_row`, `ft_validator_free` |
 | Read the last error message | `ft_last_error` |
@@ -23,9 +23,16 @@ The header [`include/fidetype.h`](include/fidetype.h) documents each function an
 - Handles (`FtTrustCore`, `FtTracker`, `FtValidator`) are opaque. Make a handle with its `*_new` function. Free it with its `*_free` function.
 - A function that can fail returns an `FtStatus`. `FT_STATUS_OK` is 0. For any other value, `ft_last_error()` gives the message.
 - The message of `ft_last_error()` belongs to the library. Do not free it. It is valid until the next failed call on the same thread.
-- All strings are UTF-8 and end with a NUL byte.
+- All strings are UTF-8 and end with a NUL byte. A NUL character inside an output text becomes U+FFFD (the replacement character).
 - An output struct (`FtDecision`, `FtHandledDecision`) owns its strings. Free them with `ft_decision_free` or `ft_handled_decision_free`. Never call `free()` on them. A second call to the free function is safe.
-- Every function checks its pointer arguments for NULL. A NULL argument gives `FT_STATUS_NULL_POINTER`. The free functions accept NULL.
+- A function overwrites its `*out` argument. It does not free the old contents. Free an old result before you pass the same struct again, or the old strings leak.
+- Set every `FtHypothesis` to zero before you fill it (`FtHypothesis h = {0};` or `memset`). Then the optional fields are off. The `has_*` fields are bytes: 0 means false, any other value means true.
+- Every function checks its pointer arguments for NULL. A NULL argument gives `FT_STATUS_NULL_POINTER`. There are these exceptions:
+  - The free functions accept NULL and do nothing.
+  - `ft_validator_push` accepts `out` = NULL. It then only checks the event.
+  - `ft_validator_last_row` returns NULL (and sets `*n` to 0) if the handle is NULL or no frame was read yet.
+  - `ft_trust_core_needs_n_frames` returns false for a NULL handle.
+- Call `ft_trust_core_needs_n_frames` once after loading a bundle. If it returns true, `ft_trust_core_decide` needs `n_frames` >= 0.
 - A Rust panic never crosses into C. The function returns `FT_STATUS_PANIC`. Please report it as a bug.
 - A handle is not thread-safe. Use one handle on one thread at a time.
 

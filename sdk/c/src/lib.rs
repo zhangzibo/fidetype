@@ -8,6 +8,9 @@
 //! - Fallible functions return an [`FtStatus`]. On an error, [`ft_last_error`] gives the message.
 //! - Strings are UTF-8 and NUL-terminated. Strings inside an output struct belong to that struct:
 //!   free them with the struct's free function, never with `free()`.
+//! - A NUL character inside an output text becomes U+FFFD (the replacement character).
+//! - A function that fills an output struct overwrites it and does not free its old contents:
+//!   free an old result before you pass the struct again.
 //! - No Rust panic crosses the C boundary. A panic becomes [`FtStatus::Panic`].
 //! - Every pointer argument is checked for NULL.
 
@@ -59,8 +62,13 @@ thread_local! {
 }
 
 fn set_error(msg: &str) {
-    let c = CString::new(msg.replace('\0', " ")).unwrap_or_default();
-    LAST_ERROR.with(|e| *e.borrow_mut() = Some(c));
+    let c = CString::new(msg.replace('\0', "\u{FFFD}")).unwrap_or_default();
+    // During thread exit the thread-local storage can be gone: then the message is dropped.
+    let _ = LAST_ERROR.try_with(|e| {
+        if let Ok(mut slot) = e.try_borrow_mut() {
+            *slot = Some(c);
+        }
+    });
 }
 
 fn panic_text(p: &(dyn std::any::Any + Send)) -> String {
@@ -108,15 +116,14 @@ unsafe fn read_str<'a>(p: *const c_char, what: &str) -> Result<&'a str, Fail> {
     c.to_str().map_err(|_| Fail(FtStatus::InvalidUtf8, format!("{} is not valid UTF-8", what)))
 }
 
-fn to_c(s: &str) -> Result<*mut c_char, Fail> {
-    CString::new(s).map(CString::into_raw).map_err(|_| Fail::invalid("an output text contains a NUL character"))
+/// An owned C copy of an output text. A NUL character becomes U+FFFD, so this cannot fail.
+fn to_c(s: &str) -> *mut c_char {
+    let c = if s.contains('\0') { CString::new(s.replace('\0', "\u{FFFD}")) } else { CString::new(s) };
+    c.unwrap_or_default().into_raw()
 }
 
-fn opt_to_c(s: Option<&str>) -> Result<*mut c_char, Fail> {
-    match s {
-        Some(s) => to_c(s),
-        None => Ok(ptr::null_mut()),
-    }
+fn opt_to_c(s: Option<&str>) -> *mut c_char {
+    s.map_or(ptr::null_mut(), to_c)
 }
 
 /// # Safety
@@ -129,26 +136,14 @@ unsafe fn free_c(p: *mut c_char) {
 }
 
 /// An array of owned C strings. Empty lists give (NULL, 0).
-fn to_c_list(items: &[String]) -> Result<(*mut *mut c_char, usize), Fail> {
+fn to_c_list(items: &[String]) -> (*mut *mut c_char, usize) {
     if items.is_empty() {
-        return Ok((ptr::null_mut(), 0));
+        return (ptr::null_mut(), 0);
     }
-    let mut out: Vec<*mut c_char> = Vec::with_capacity(items.len());
-    for s in items {
-        match to_c(s) {
-            Ok(p) => out.push(p),
-            Err(e) => {
-                for p in out {
-                    // SAFETY: each pointer came from to_c.
-                    unsafe { free_c(p) };
-                }
-                return Err(e);
-            }
-        }
-    }
+    let out: Vec<*mut c_char> = items.iter().map(|s| to_c(s)).collect();
     let n = out.len();
     let raw = Box::into_raw(out.into_boxed_slice()) as *mut *mut c_char;
-    Ok((raw, n))
+    (raw, n)
 }
 
 /// # Safety
@@ -178,7 +173,9 @@ pub extern "C" fn ft_version() -> *const c_char {
 /// thread. Do not free it. A successful call does not clear it.
 #[no_mangle]
 pub extern "C" fn ft_last_error() -> *const c_char {
-    LAST_ERROR.with(|e| e.borrow().as_ref().map_or(ptr::null(), |c| c.as_ptr()))
+    LAST_ERROR
+        .try_with(|e| e.try_borrow().ok().and_then(|b| b.as_ref().map(|c| c.as_ptr())).unwrap_or(ptr::null()))
+        .unwrap_or(ptr::null())
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +241,10 @@ pub enum FtReason {
 }
 
 /// One n-best item from the decoder (input).
+///
+/// Set every byte of each item to zero before you fill it (for example `FtHypothesis h = {0};`
+/// or `memset`). Then the optional fields are off. The `has_*` flags are bytes: 0 means false,
+/// any other value means true.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct FtHypothesis {
@@ -251,12 +252,12 @@ pub struct FtHypothesis {
     pub text: *const c_char,
     /// Total decoder score, log domain, higher is better.
     pub score: f64,
-    /// True if `logp_acoustic` is set.
-    pub has_logp_acoustic: bool,
+    /// Non-zero if `logp_acoustic` is set.
+    pub has_logp_acoustic: u8,
     /// Log-probability of the text under the signal only (<= 0).
     pub logp_acoustic: f64,
-    /// True if `logp_lm` is set.
-    pub has_logp_lm: bool,
+    /// Non-zero if `logp_lm` is set.
+    pub has_logp_lm: u8,
     /// Log-probability of the text under the language model only (<= 0).
     pub logp_lm: f64,
     /// One acoustic posterior in [0, 1] per Unicode code point of `text`, or NULL.
@@ -347,17 +348,10 @@ fn reason(r: Reason) -> FtReason {
     }
 }
 
-fn decision_to_c(d: &Decision) -> Result<FtDecision, Fail> {
-    let text = opt_to_c(d.text.as_deref())?;
-    let (choices, n_choices) = match to_c_list(&d.choices) {
-        Ok(x) => x,
-        Err(e) => {
-            // SAFETY: `text` came from to_c.
-            unsafe { free_c(text) };
-            return Err(e);
-        }
-    };
-    Ok(FtDecision {
+fn decision_to_c(d: &Decision) -> FtDecision {
+    let text = opt_to_c(d.text.as_deref());
+    let (choices, n_choices) = to_c_list(&d.choices);
+    FtDecision {
         action: action(d.action),
         raw_action: raw_action(d.raw_action),
         reason: reason(d.reason),
@@ -372,12 +366,13 @@ fn decision_to_c(d: &Decision) -> Result<FtDecision, Fail> {
         n_words_committed: d.n_words_committed.unwrap_or(0),
         has_complete: d.complete.is_some(),
         complete: d.complete.unwrap_or(false),
-    })
+    }
 }
 
 /// Load a trust-core bundle from JSON text (schema `fidetype.trust-core/0.1`).
 ///
-/// On success, `*out` is a new handle. Free it with [`ft_trust_core_free`].
+/// On success, `*out` is a new handle. Free it with [`ft_trust_core_free`]. The function
+/// overwrites `*out`: it does not free a handle that `*out` held before.
 ///
 /// # Safety
 /// `json` must be NULL or a NUL-terminated string. `out` must be NULL or point to writable memory.
@@ -412,11 +407,34 @@ pub unsafe extern "C" fn ft_trust_core_free(core: *mut FtTrustCore) {
     })
 }
 
+/// True if [`ft_trust_core_decide`] needs `n_frames >= 0` for this bundle (a logits guard
+/// with a learned commit score). NULL gives false.
+///
+/// # Safety
+/// `core` must be NULL or a live handle from [`ft_trust_core_new`].
+#[no_mangle]
+pub unsafe extern "C" fn ft_trust_core_needs_n_frames(core: *const FtTrustCore) -> bool {
+    let mut needs = false;
+    guard_void(|| {
+        if !core.is_null() {
+            // SAFETY: the caller guarantees a live handle.
+            needs = unsafe { (*core).inner.needs_n_frames() };
+        }
+    });
+    needs
+}
+
 /// Decide commit / offer / withhold for an n-best list.
 ///
 /// `n_frames` is the number of signal frames of the utterance; pass a negative value if
-/// unknown. `hyps` may be NULL only if `n_hyps` is 0. On success, `*out` holds the decision:
-/// free it with [`ft_decision_free`]. On an error, `*out` is empty (safe to free).
+/// unknown. A bundle for which [`ft_trust_core_needs_n_frames`] is true refuses a negative
+/// value; an n-best bundle with a learned commit score refuses a non-negative value.
+/// `hyps` may be NULL only if `n_hyps` is 0.
+///
+/// The function overwrites `*out` and does not free its old contents: free an old decision
+/// with [`ft_decision_free`] first. On success, `*out` holds the decision: free it with
+/// [`ft_decision_free`]. On an error, `*out` is empty (safe to free). A NUL character in an
+/// output text becomes U+FFFD.
 ///
 /// # Safety
 /// `hyps` must point to `n_hyps` valid items; each `text` and `char_confidences` must be valid
@@ -463,8 +481,8 @@ pub unsafe extern "C" fn ft_trust_core_decide(
             list.push(Hypothesis {
                 text,
                 score: h.score,
-                logp_acoustic: h.has_logp_acoustic.then_some(h.logp_acoustic),
-                logp_lm: h.has_logp_lm.then_some(h.logp_lm),
+                logp_acoustic: (h.has_logp_acoustic != 0).then_some(h.logp_acoustic),
+                logp_lm: (h.has_logp_lm != 0).then_some(h.logp_lm),
                 char_confidences: cc,
             });
         }
@@ -472,7 +490,7 @@ pub unsafe extern "C" fn ft_trust_core_decide(
         let core = unsafe { &(*core).inner };
         let nf = usize::try_from(n_frames).ok();
         let d = core.decide(&list, nf).map_err(|e| Fail::invalid(e.0))?;
-        let c = decision_to_c(&d)?;
+        let c = decision_to_c(&d);
         // SAFETY: as above.
         unsafe { out.write(c) };
         Ok(())
@@ -489,14 +507,13 @@ pub unsafe extern "C" fn ft_decision_free(d: *mut FtDecision) {
         if d.is_null() {
             return;
         }
-        // SAFETY: the caller guarantees a valid decision.
-        let d = unsafe { &mut *d };
-        // SAFETY: the pointers came from to_c / to_c_list.
+        // Read only the pointer fields through raw pointers: no reference to the C-owned struct.
+        // SAFETY: the caller guarantees a valid decision; the pointers came from to_c / to_c_list.
         unsafe {
-            free_c(d.text);
-            free_c_list(d.choices, d.n_choices);
+            free_c(ptr::addr_of_mut!((*d).text).read());
+            free_c_list(ptr::addr_of_mut!((*d).choices).read(), ptr::addr_of_mut!((*d).n_choices).read());
+            d.write(FtDecision::empty());
         }
-        *d = FtDecision::empty();
     })
 }
 
@@ -581,42 +598,25 @@ impl FtHandledDecision {
         }
     }
 
-    /// # Safety
-    /// The pointers must come from to_c / to_c_list (or be NULL).
-    unsafe fn release(&mut self) {
-        // SAFETY: see the function contract.
-        unsafe {
-            free_c(self.profile);
-            free_c(self.committed);
-            free_c_list(self.offered, self.n_offered);
-            free_c_list(self.errors, self.n_errors);
-            free_c_list(self.warnings, self.n_warnings);
-        }
-        *self = FtHandledDecision::empty();
-    }
 }
 
-fn handled_to_c(h: &HandledDecision) -> Result<FtHandledDecision, Fail> {
-    let mut out = FtHandledDecision::empty();
-    out.kind = decision_kind(h.kind);
-    out.forward = h.forward;
-    out.has_tick = h.tick.is_some();
-    out.tick = h.tick.unwrap_or(0.0);
-    let r = (|| {
-        out.profile = to_c(&h.profile)?;
-        out.committed = opt_to_c(h.committed.as_deref())?;
-        (out.offered, out.n_offered) = to_c_list(&h.offered)?;
-        (out.errors, out.n_errors) = to_c_list(&h.errors)?;
-        (out.warnings, out.n_warnings) = to_c_list(&h.warnings)?;
-        Ok(())
-    })();
-    match r {
-        Ok(()) => Ok(out),
-        Err(e) => {
-            // SAFETY: every pointer set so far came from to_c / to_c_list.
-            unsafe { out.release() };
-            Err(e)
-        }
+fn handled_to_c(h: &HandledDecision) -> FtHandledDecision {
+    let (offered, n_offered) = to_c_list(&h.offered);
+    let (errors, n_errors) = to_c_list(&h.errors);
+    let (warnings, n_warnings) = to_c_list(&h.warnings);
+    FtHandledDecision {
+        kind: decision_kind(h.kind),
+        forward: h.forward,
+        profile: to_c(&h.profile),
+        committed: opt_to_c(h.committed.as_deref()),
+        has_tick: h.tick.is_some(),
+        tick: h.tick.unwrap_or(0.0),
+        offered,
+        n_offered,
+        errors,
+        n_errors,
+        warnings,
+        n_warnings,
     }
 }
 
@@ -653,8 +653,11 @@ pub unsafe extern "C" fn ft_tracker_free(t: *mut FtTracker) {
 /// Handle one `trust_decision` event given as one line of JSON text.
 ///
 /// A decision that breaks a rule is not a call error: the call returns FT_STATUS_OK and
-/// `out->kind` is FT_DECISION_KIND_INVALID with the reasons in `out->errors`. On success,
-/// free `*out` with [`ft_handled_decision_free`]. On an error, `*out` is empty (safe to free).
+/// `out->kind` is FT_DECISION_KIND_INVALID with the reasons in `out->errors`.
+///
+/// The function overwrites `*out` and does not free its old contents: free an old result with
+/// [`ft_handled_decision_free`] first. On success, free `*out` with [`ft_handled_decision_free`].
+/// On an error, `*out` is empty (safe to free). A NUL character in an output text becomes U+FFFD.
 ///
 /// # Safety
 /// `t` must be a live tracker handle, `json` a NUL-terminated string, `out` writable memory
@@ -675,7 +678,7 @@ pub unsafe extern "C" fn ft_tracker_push(t: *mut FtTracker, json: *const c_char,
         // SAFETY: the handle came from ft_tracker_new.
         let tracker = unsafe { &mut (*t).inner };
         let h = tracker.push_text(text);
-        let c = handled_to_c(&h)?;
+        let c = handled_to_c(&h);
         // SAFETY: as above.
         unsafe { out.write(c) };
         Ok(())
@@ -689,9 +692,18 @@ pub unsafe extern "C" fn ft_tracker_push(t: *mut FtTracker, json: *const c_char,
 #[no_mangle]
 pub unsafe extern "C" fn ft_handled_decision_free(h: *mut FtHandledDecision) {
     guard_void(|| {
-        if !h.is_null() {
-            // SAFETY: the caller guarantees a valid struct with pointers from this library.
-            unsafe { (*h).release() };
+        if h.is_null() {
+            return;
+        }
+        // Read only the pointer fields through raw pointers: no reference to the C-owned struct.
+        // SAFETY: the caller guarantees a valid struct; the pointers came from to_c / to_c_list.
+        unsafe {
+            free_c(ptr::addr_of_mut!((*h).profile).read());
+            free_c(ptr::addr_of_mut!((*h).committed).read());
+            free_c_list(ptr::addr_of_mut!((*h).offered).read(), ptr::addr_of_mut!((*h).n_offered).read());
+            free_c_list(ptr::addr_of_mut!((*h).errors).read(), ptr::addr_of_mut!((*h).n_errors).read());
+            free_c_list(ptr::addr_of_mut!((*h).warnings).read(), ptr::addr_of_mut!((*h).n_warnings).read());
+            h.write(FtHandledDecision::empty());
         }
     })
 }

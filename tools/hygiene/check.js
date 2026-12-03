@@ -27,6 +27,7 @@ const FORBIDDEN_PATHS = [
   [/(^|\/)venv\//, 'virtual env'],
   [/(^|\/)node_modules\//, 'npm dependencies'],
   [/^sdk\/rust\/target\//, 'Rust build output'],
+  [/^sdk\/c\/target\//, 'Rust build output (C API)'],
   [/^sdk\/typescript\/dist\//, 'TypeScript build output'],
   [/^(dist|build)\//, 'package build output'],
   [/\.egg-info\//, 'Python build metadata'],

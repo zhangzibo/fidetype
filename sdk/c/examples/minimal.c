@@ -45,9 +45,13 @@ static int decide(const FtTrustCore *core, const FtHypothesis *hyps, size_t n, F
     if (d.text) printf(" text \"%s\"", d.text);
     for (i = 0; i < d.n_choices; i++) printf(" [%s]", d.choices[i]);
     printf("\n");
-    st = d.action == want ? FT_STATUS_OK : FT_STATUS_INVALID;
+    if (d.action != want) {
+        fprintf(stderr, "mismatch: action %s, expected %s\n", action_name(d.action), action_name(want));
+        ft_decision_free(&d);
+        return 1;
+    }
     ft_decision_free(&d);
-    return st == FT_STATUS_OK ? 0 : fail("expected action", st);
+    return 0;
 }
 
 int main(void) {
@@ -108,7 +112,10 @@ int main(void) {
             for (k = 0; k < h.n_offered; k++) printf(" [%s]", h.offered[k]);
             for (k = 0; k < h.n_errors; k++) printf(" error: %s", h.errors[k]);
             printf("\n");
-            if (h.kind != want[i]) errors += fail("expected kind", FT_STATUS_INVALID);
+            if (h.kind != want[i]) {
+                fprintf(stderr, "mismatch: event %u has kind %d, expected %d\n", (unsigned)i, (int)h.kind, (int)want[i]);
+                errors++;
+            }
             ft_handled_decision_free(&h);
         }
     }

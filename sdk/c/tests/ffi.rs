@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::ptr;
 
 use fidetype::json::{dump_json, parse_json, Map, Value};
+use fidetype::trust_core::{Hypothesis, TrustCore};
 use fidetype_c::*;
 
 fn rust_dir() -> PathBuf {
@@ -68,9 +69,9 @@ fn inputs(nbest: &[Value]) -> Inputs {
             FtHypothesis {
                 text: texts[i].as_ptr(),
                 score: num(m.get("score")).unwrap(),
-                has_logp_acoustic: la.is_some(),
+                has_logp_acoustic: u8::from(la.is_some()),
                 logp_acoustic: la.unwrap_or(0.0),
-                has_logp_lm: ll.is_some(),
+                has_logp_lm: u8::from(ll.is_some()),
                 logp_lm: ll.unwrap_or(0.0),
                 char_confidences: cc[i].as_ref().map_or(ptr::null(), |v| v.as_ptr()),
                 n_char_confidences: cc[i].as_ref().map_or(0, |v| v.len()),
@@ -78,6 +79,21 @@ fn inputs(nbest: &[Value]) -> Inputs {
         })
         .collect();
     Inputs { _texts: texts, _cc: cc, hyps }
+}
+
+/// The same n-best list as Rust SDK input.
+fn rust_hyps(inp: &Inputs) -> Vec<Hypothesis<'_>> {
+    inp.hyps
+        .iter()
+        .map(|h| Hypothesis {
+            text: unsafe { CStr::from_ptr(h.text) }.to_str().unwrap(),
+            score: h.score,
+            logp_acoustic: (h.has_logp_acoustic != 0).then_some(h.logp_acoustic),
+            logp_lm: (h.has_logp_lm != 0).then_some(h.logp_lm),
+            char_confidences: (!h.char_confidences.is_null())
+                .then(|| unsafe { std::slice::from_raw_parts(h.char_confidences, h.n_char_confidences) }),
+        })
+        .collect()
 }
 
 fn action_name(a: FtAction) -> &'static str {
@@ -124,6 +140,8 @@ fn trust_core_golden_vectors_through_c() {
         let v = parse_json(&std::fs::read_to_string(p).unwrap()).unwrap();
         let m = v.as_obj().unwrap();
         let core = new_core(m);
+        let rust_core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap();
+        assert!(!unsafe { ft_trust_core_needs_n_frames(core) }, "{:?}: an n-best bundle", p);
         for c in m.get("cases").as_arr().unwrap() {
             let c = c.as_obj().unwrap();
             let id = c.get("id").as_str().unwrap();
@@ -140,7 +158,30 @@ fn trust_core_golden_vectors_through_c() {
             assert!((d.p_top1 - e.get("p_top1").as_f64().unwrap()).abs() <= 1e-12, "{}: p_top1", id);
             assert!((d.guard_risk - e.get("guard_risk").as_f64().unwrap()).abs() <= 1e-12, "{}: guard_risk", id);
             assert_eq!(d.has_commit_score, e.get("commit_score").as_f64().is_some(), "{}", id);
+            if let Some(w) = e.get("commit_score").as_f64() {
+                assert!((d.commit_score - w).abs() <= 1e-12, "{}: commit_score", id);
+            }
+            let want_nw = e.get("n_words_committed").as_f64().map(|x| x as usize);
+            assert_eq!(d.has_n_words_committed.then_some(d.n_words_committed), want_nw, "{}", id);
             assert_eq!(d.has_complete.then_some(d.complete), e.get("complete").as_bool(), "{}", id);
+            // The reason is not in the vectors: compare it (and every field) with the Rust SDK.
+            let rd = rust_core.decide(&rust_hyps(&inp), None).unwrap();
+            assert_eq!(format!("{:?}", d.reason), format!("{:?}", rd.reason), "{}: reason", id);
+            assert_eq!(d.p_top1.to_bits(), rd.p_top1.to_bits(), "{}", id);
+            assert_eq!(d.guard_risk.to_bits(), rd.guard_risk.to_bits(), "{}", id);
+            assert_eq!(d.has_commit_score.then_some(d.commit_score.to_bits()), rd.commit_score.map(f64::to_bits), "{}", id);
+            assert_eq!(d.has_n_words_committed.then_some(d.n_words_committed), rd.n_words_committed, "{}", id);
+            // An n-best bundle without a learned score ignores n_frames; with one, n_frames is refused.
+            let mut d2 = unsafe { std::mem::zeroed::<FtDecision>() };
+            let st2 = unsafe { ft_trust_core_decide(core, inp.hyps.as_ptr(), inp.hyps.len(), 40, &mut d2) };
+            if m.get("core").as_obj().unwrap().get("commit_score").as_obj().is_some() {
+                assert_eq!(st2, FtStatus::Invalid, "{}: n_frames on an n-best bundle with a learned score", id);
+            } else {
+                assert_eq!(st2, FtStatus::Ok, "{}: {}", id, last_error());
+                assert_eq!((d2.action, d2.reason), (d.action, d.reason), "{}: n_frames changed the decision", id);
+                assert_eq!(c_list(d2.choices, d2.n_choices), c_list(d.choices, d.n_choices), "{}", id);
+            }
+            unsafe { ft_decision_free(&mut d2) };
             unsafe { ft_decision_free(&mut d) };
             assert!(d.text.is_null() && d.choices.is_null() && d.n_choices == 0);
             unsafe { ft_decision_free(&mut d) }; // twice is safe
@@ -324,9 +365,9 @@ impl TrustCoreRef {
             .map(|t| FtHypothesis {
                 text: t.as_ptr(),
                 score: 0.0,
-                has_logp_acoustic: false,
+                has_logp_acoustic: 0,
                 logp_acoustic: 0.0,
-                has_logp_lm: false,
+                has_logp_lm: 0,
                 logp_lm: 0.0,
                 char_confidences: ptr::null(),
                 n_char_confidences: 0,
@@ -348,4 +389,60 @@ impl Drop for TrustCoreRef {
 
 fn ref_hyp(s: &str) -> CString {
     CString::new(s).unwrap()
+}
+
+#[test]
+fn n_frames_rules_and_needs_n_frames() {
+    // A logits guard with a learned commit score needs n_frames: the learned-sentence bundle as a logits bundle.
+    let path = rust_dir().join("tests").join("trust_core").join("learned-sentence.json");
+    let v = parse_json(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let mut core_map = v.as_obj().unwrap().get("core").as_obj().unwrap().clone();
+    core_map.insert("input_kind".to_string(), Value::Str("logits".to_string()));
+    let json = CString::new(dump_json(&Value::Obj(core_map)).unwrap()).unwrap();
+    let text = CString::new("hello world").unwrap();
+    let hyps = [hyp(&text)];
+    unsafe {
+        let mut core: *mut FtTrustCore = ptr::null_mut();
+        assert_eq!(ft_trust_core_new(json.as_ptr(), &mut core), FtStatus::Ok, "{}", last_error());
+        assert!(ft_trust_core_needs_n_frames(core));
+        assert!(!ft_trust_core_needs_n_frames(ptr::null()));
+        let mut d = std::mem::zeroed::<FtDecision>();
+        assert_eq!(ft_trust_core_decide(core, hyps.as_ptr(), 1, -1, &mut d), FtStatus::Invalid);
+        assert!(last_error().contains("n_frames"), "{}", last_error());
+        assert_eq!(ft_trust_core_decide(core, hyps.as_ptr(), 1, 0, &mut d), FtStatus::Ok, "{}", last_error());
+        ft_decision_free(&mut d);
+        assert_eq!(ft_trust_core_decide(core, hyps.as_ptr(), 1, 40, &mut d), FtStatus::Ok, "{}", last_error());
+        ft_decision_free(&mut d);
+        ft_trust_core_free(core);
+    }
+}
+
+#[test]
+fn nul_in_an_output_text_becomes_replacement_character() {
+    let line = r#"{"type":"trust_decision","seq":0,"utterance":0,"is_final":true,"action":"COMMIT","p_top1":0.9,"score_semantics":"calibrated_prob","shown":["hi\u0000there"]}"#;
+    unsafe {
+        let mut t: *mut FtTracker = ptr::null_mut();
+        assert_eq!(ft_tracker_new(&mut t), FtStatus::Ok);
+        let c = CString::new(line).unwrap();
+        let mut h = std::mem::zeroed::<FtHandledDecision>();
+        assert_eq!(ft_tracker_push(t, c.as_ptr(), &mut h), FtStatus::Ok, "{}", last_error());
+        assert_eq!(h.kind, FtDecisionKind::Commit);
+        assert_eq!(c_str(h.committed).as_deref(), Some("hi\u{FFFD}there"));
+        assert_eq!(c_list(h.offered, h.n_offered).len(), h.n_offered);
+        ft_handled_decision_free(&mut h);
+        ft_tracker_free(t);
+    }
+}
+
+fn hyp(text: &CString) -> FtHypothesis {
+    FtHypothesis {
+        text: text.as_ptr(),
+        score: -1.0,
+        has_logp_acoustic: 0,
+        logp_acoustic: 0.0,
+        has_logp_lm: 0,
+        logp_lm: 0.0,
+        char_confidences: ptr::null(),
+        n_char_confidences: 0,
+    }
 }

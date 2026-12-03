@@ -108,17 +108,21 @@ typedef struct FtTrustCore FtTrustCore;
 typedef struct FtValidator FtValidator;
 
 // One n-best item from the decoder (input).
+//
+// Set every byte of each item to zero before you fill it (for example `FtHypothesis h = {0};`
+// or `memset`). Then the optional fields are off. The `has_*` flags are bytes: 0 means false,
+// any other value means true.
 typedef struct FtHypothesis {
     // The text (UTF-8, NUL-terminated). Must not be NULL.
     const char *text;
     // Total decoder score, log domain, higher is better.
     double score;
-    // True if `logp_acoustic` is set.
-    bool has_logp_acoustic;
+    // Non-zero if `logp_acoustic` is set.
+    uint8_t has_logp_acoustic;
     // Log-probability of the text under the signal only (<= 0).
     double logp_acoustic;
-    // True if `logp_lm` is set.
-    bool has_logp_lm;
+    // Non-zero if `logp_lm` is set.
+    uint8_t has_logp_lm;
     // Log-probability of the text under the language model only (<= 0).
     double logp_lm;
     // One acoustic posterior in [0, 1] per Unicode code point of `text`, or NULL.
@@ -201,7 +205,8 @@ const char *ft_last_error(void);
 
 // Load a trust-core bundle from JSON text (schema `fidetype.trust-core/0.1`).
 //
-// On success, `*out` is a new handle. Free it with [`ft_trust_core_free`].
+// On success, `*out` is a new handle. Free it with [`ft_trust_core_free`]. The function
+// overwrites `*out`: it does not free a handle that `*out` held before.
 //
 // # Safety
 // `json` must be NULL or a NUL-terminated string. `out` must be NULL or point to writable memory.
@@ -213,11 +218,24 @@ enum FtStatus ft_trust_core_new(const char *json, struct FtTrustCore **out);
 // `core` must be NULL or a handle from [`ft_trust_core_new`] that was not freed yet.
 void ft_trust_core_free(struct FtTrustCore *core);
 
+// True if [`ft_trust_core_decide`] needs `n_frames >= 0` for this bundle (a logits guard
+// with a learned commit score). NULL gives false.
+//
+// # Safety
+// `core` must be NULL or a live handle from [`ft_trust_core_new`].
+bool ft_trust_core_needs_n_frames(const struct FtTrustCore *core);
+
 // Decide commit / offer / withhold for an n-best list.
 //
 // `n_frames` is the number of signal frames of the utterance; pass a negative value if
-// unknown. `hyps` may be NULL only if `n_hyps` is 0. On success, `*out` holds the decision:
-// free it with [`ft_decision_free`]. On an error, `*out` is empty (safe to free).
+// unknown. A bundle for which [`ft_trust_core_needs_n_frames`] is true refuses a negative
+// value; an n-best bundle with a learned commit score refuses a non-negative value.
+// `hyps` may be NULL only if `n_hyps` is 0.
+//
+// The function overwrites `*out` and does not free its old contents: free an old decision
+// with [`ft_decision_free`] first. On success, `*out` holds the decision: free it with
+// [`ft_decision_free`]. On an error, `*out` is empty (safe to free). A NUL character in an
+// output text becomes U+FFFD.
 //
 // # Safety
 // `hyps` must point to `n_hyps` valid items; each `text` and `char_confidences` must be valid
@@ -249,8 +267,11 @@ void ft_tracker_free(struct FtTracker *t);
 // Handle one `trust_decision` event given as one line of JSON text.
 //
 // A decision that breaks a rule is not a call error: the call returns FT_STATUS_OK and
-// `out->kind` is FT_DECISION_KIND_INVALID with the reasons in `out->errors`. On success,
-// free `*out` with [`ft_handled_decision_free`]. On an error, `*out` is empty (safe to free).
+// `out->kind` is FT_DECISION_KIND_INVALID with the reasons in `out->errors`.
+//
+// The function overwrites `*out` and does not free its old contents: free an old result with
+// [`ft_handled_decision_free`] first. On success, free `*out` with [`ft_handled_decision_free`].
+// On an error, `*out` is empty (safe to free). A NUL character in an output text becomes U+FFFD.
 //
 // # Safety
 // `t` must be a live tracker handle, `json` a NUL-terminated string, `out` writable memory

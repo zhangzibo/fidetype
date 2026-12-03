@@ -624,6 +624,8 @@ jobs:
           rustup toolchain install "$msrv" --profile minimal
           cargo +"$msrv" build --locked --lib --bins
           cargo +"$msrv" build --locked --lib --no-default-features
+          # The C API crate has the same MSRV.
+          cargo +"$msrv" build --locked --manifest-path ../c/Cargo.toml
 
   # R-23 repository hygiene: no caches, build output, data or model files, secrets, private e-mail
   # addresses or files over 5 MB in the tracked tree; no broken relative links in README.md and docs/;
