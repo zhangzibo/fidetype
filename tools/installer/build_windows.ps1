@@ -110,8 +110,12 @@ $Init = Get-Content (Join-Path $Src 'src\fidetype\__init__.py') -Raw
 if ($Init -notmatch '(?m)^__version__\s*=\s*"([^"]+)"') { throw 'no __version__ in src\fidetype\__init__.py' }
 $Version = $Matches[1]
 # The .exe version resource needs four numbers (for example 0.2.0 -> 0.2.0.0; 0.2.0rc1 -> 0.2.0.0).
+if ($Version.Contains('!')) { throw "version '$Version' has a PEP 440 epoch ('!'); the .exe version resource cannot show it" }
 if ($Version -notmatch '^(\d+(?:\.\d+){0,3})') { throw "version '$Version' does not start with a number" }
 $NumParts = @($Matches[1].Split('.'))
+foreach ($part in $NumParts) {
+    if ([long]$part -gt 65535) { throw "version '$Version' has a part above 65535; the .exe version resource cannot show it" }
+}
 while ($NumParts.Count -lt 4) { $NumParts += '0' }
 $FileVersion = $NumParts -join '.'
 Write-Host "Fidetype $Version (commit $Commit), embeddable Python $PyVersion, Inno Setup $IsVersion"

@@ -16,7 +16,7 @@ The project plans to apply to the SignPath Foundation programme for open-source 
 |---|---|
 | The Windows installer `fidetype-<version>-windows-x64-setup.exe` | Planned |
 | Files that the project does not build: the python.org embeddable Python, numpy and their libraries | No. The installer bundles them unchanged. The build script pins each one by version and SHA-256 |
-| Python, npm and Rust packages | No code signing. The package registries publish them from the GitHub release workflow |
+| Python, npm and Rust packages | No Authenticode signing. The GitHub release workflow publishes them to the registries. npm and PyPI add signed provenance (Sigstore) |
 
 The project signs only files that it builds from its own public source code.
 
@@ -33,11 +33,13 @@ Today the project owner is the only maintainer, so one person holds all three ro
 ## Rules
 
 1. Every maintainer must use multi-factor authentication for GitHub and for the signing service.
-2. Signed release files come only from the GitHub Actions release workflow of this repository. The workflow builds them from a tagged commit of the public source.
-3. The approver approves each signing request by hand. Nothing is signed without this approval.
-4. Nobody signs a file that was built on a personal computer.
-5. The project signs no file that contains code from another project in a changed form.
-6. The release page states the SHA-256 of each signed file.
+2. Signed release files will come only from the GitHub Actions release workflow of this repository. The workflow will build them from a tagged commit of the public source.
+3. The approver will approve each signing request by hand. Nothing will be signed without this approval.
+4. Nobody will sign a file that was built on a personal computer.
+5. The project will sign no file that contains code from another project in a changed form.
+6. The release page will state the SHA-256 of each signed file.
+
+Today the installer workflow builds unsigned previews from main. Signing will run in a tag-triggered release job that does not exist yet.
 
 ## Privacy
 
@@ -47,8 +49,9 @@ Fidetype runs offline. It does not transfer any information to other networked s
 
 The installer changes only these things on your computer, and the uninstaller removes them:
 
-- The install folder in your user profile (`%LOCALAPPDATA%\Programs\Fidetype`).
+- The install folder (by default `%LOCALAPPDATA%\Programs\Fidetype`). It also holds two small files of the installer: a marker file that identifies the folder as a Fidetype install, and a file that records the state of your user `PATH` before the install.
 - Start-menu entries for your user account.
+- An entry in Apps and Features (a registry key under your user account).
 - An optional entry in your user `PATH`.
 
 ## Report a problem

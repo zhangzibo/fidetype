@@ -148,7 +148,7 @@ Folders such as `wiki/`, `experiments/` and `papers/` hold internal research rec
 
 - The Windows installer is an **unsigned beta preview** today. Windows warns before it runs.
 - **Planned, not active yet:** free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-- The project owner approves each release. Signed release files will come only from the GitHub Actions release workflow of this repository.
+- The project owner approves each release. Signed release files will come only from the GitHub Actions release workflow of this repository. Today the installer workflow builds unsigned previews from main. Signing will run in a tag-triggered release job that does not exist yet.
 - The installer sends no data. Fidetype transfers no information to other networked systems unless you ask for it.
 
 The full policy (roles, rules, privacy): [code signing policy](docs/code-signing-policy.md).

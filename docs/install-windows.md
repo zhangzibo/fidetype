@@ -77,7 +77,7 @@ If the values are different, do not run the installer. Download it again.
 5. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
 6. Select **Install**, then **Finish**.
 
-**Why the warning?** Windows trusts an installer when a known publisher signs it. A signing certificate costs money. This beta is not signed. The project plans to apply to a free code-signing programme for open-source projects (for example SignPath Foundation). Until then, the SHA-256 check in step 2 is your check. The [code signing policy](code-signing-policy.md) states who approves releases and what the installer does with your data.
+**Why the warning?** Windows trusts an installer when a known publisher signs it. A signing certificate costs money. This beta is not signed. The project plans to apply to SignPath Foundation (see the [code signing policy](code-signing-policy.md)). Until then, the SHA-256 check in step 2 is your check. The policy also states who approves releases and what the installer does with your data.
 
 **Silent install** (for example for an IT department or a test machine):
 
