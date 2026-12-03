@@ -512,14 +512,17 @@ def test_willett_hw_real_weights():
 
 BCI_DATA = Path(r"C:\Users\zhang\bci-data")
 V2_EXP = Path(__file__).resolve().parents[1] / "experiments" / "2026-11-29-p14-65-willett-hw-v2" / "results"
-# release file name -> local path (data-root relative); the guards and the LM stay where the run wrote them
+# release file name -> local path (data-root relative). The guards are the release copies (plain metadata names,
+# release_guards.py); the run's own guard files stay next to them in derived/p14-65.
 V2_LOCAL = {
     "willett-hw-v2.weights.npz": "pretrained/willett-hw-v2/willett-hw-v2.weights.npz",
-    "willett-hw-v2.guard.json": "derived/p14-65/willett-hw-v2.guard.json",
-    "willett-hw-v2.lm.guard.json": "derived/p14-65/willett-hw-v2.lm.guard.json",
+    "willett-hw-v2.guard.json": "derived/p14-65/release/willett-hw-v2.guard.json",
+    "willett-hw-v2.lm.guard.json": "derived/p14-65/release/willett-hw-v2.lm.guard.json",
     "eng_tatoeba_6gram_mkn_noWillett.npz": "derived/p14-65/eng_tatoeba_6gram_mkn_noWillett.npz",
 }
 V2_CHECKPOINT = "derived/p15-50/s2/R/runs/R-ball-s0/final.pt"
+V2_IDS = {"builtin": ("tcfg-f7eac22b0037598d", "tcfg-c1064e56428da12e"),  # run guard -> release copy
+          "lm": ("tcfg-e0818705c699b421", "tcfg-42b527a6b5b076d5")}
 
 
 def _sha256(p: Path) -> str:
@@ -535,6 +538,8 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     v1, v2 = ms["willett-hw"], ms["willett-hw-v2"]
     res = json.loads((V2_EXP / "results.json").read_text(encoding="utf-8"))
     lmr = json.loads((V2_EXP / "lm-report.json").read_text(encoding="utf-8"))
+    rel = json.loads((V2_EXP / "release-guards.json").read_text(encoding="utf-8"))
+    assert rel["byte_equal"] is True
     assert v2.version == "2" and v2.status == "available" and v2.runtime == "xbody-ctc" and v2.language == "en"
     assert v2.research_only is False and v2.licence["weights"] == "CC0-1.0"
     assert all(f.url is None for f in v2.files) and v2.raw["hosting"]["host"] is None  # nothing hosted yet
@@ -545,7 +550,10 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     assert w.size == res["export"]["weights_size"]
     for k, fname in (("builtin", "willett-hw-v2.guard.json"), ("lm", "willett-hw-v2.lm.guard.json")):
         assert by[fname].role == "guard" and res[k]["ship"] is True
-        assert (by[fname].sha256, by[fname].size) == (res[k]["guard_sha256"], res[k]["guard_size"])
+        r = rel["guards"][fname]  # the release copy: same decisions, plain metadata names
+        assert (r["old_sha256"], r["old_size"]) == (res[k]["guard_sha256"], res[k]["guard_size"])
+        assert (by[fname].sha256, by[fname].size) == (r["new_sha256"], r["new_size"])
+        assert r["byte_equal"] is True and all(v["equal"] == v["n"] == 80 for v in r["decisions"].values())
     lm = by["eng_tatoeba_6gram_mkn_noWillett.npz"]
     assert lm.role == "text" and lm.sha256 == lmr["sha256"] == res["lm_report"]["sha256"]
     assert lm.sha256.startswith("849fbee0") and lm.size == lmr["size"] and lmr["pass"] is True
@@ -558,8 +566,10 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     assert vals[1] == 0.1363 == round(res["lp"]["D2"]["val_cer_numpy"], 4)
     # both guards: config ids, coherence thresholds (tau), the gate lists and the offer control
     t, tl = v2.trust, v2.raw["readouts"]["lm"]["trust"]
-    for blk, k, cid in ((t, "builtin", "tcfg-f7eac22b0037598d"), (tl, "lm", "tcfg-e0818705c699b421")):
-        assert blk["config_id"] == res[k]["config_id"] == cid
+    for blk, k, fname in ((t, "builtin", "willett-hw-v2.guard.json"), (tl, "lm", "willett-hw-v2.lm.guard.json")):
+        old_id, new_id = V2_IDS[k]
+        assert res[k]["config_id"] == rel["guards"][fname]["old_config_id"] == old_id
+        assert blk["config_id"] == rel["guards"][fname]["new_config_id"] == new_id
         assert [g["feature"] for g in blk["offer_gate"]] == ["coherence", "lm_beam_direction"]
         assert blk["offer_gate"][0]["threshold"] == res[k]["tau"] and blk["offer_gate"][1]["threshold"] == 0.0
         assert blk["offer_gate"][1]["lm_name"] + ".npz" == lm.name
@@ -570,7 +580,7 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     assert v2.raw["readouts"]["lm"]["lm_file"] == lm.name
     # the honest limits are on the card
     card = v2.card()
-    for must in ("never commit", "45", "frame-shuffled", "Descriptive only", "2 of 5 seeds"):
+    for must in ("never commit", "45", "frame-shuffled", "Descriptive only", "2 of 5 seeds", "297 / 300"):
         assert must in card, must
     # v1 stays as it was
     assert v1.version == "1" and v1.weights_sha256.startswith("66ac6590")
@@ -594,10 +604,34 @@ def test_willett_hw_v2_local_files_hash_and_load(tmp_path):
     st = model.decode(np.zeros((50, 192), np.uint8), session="t5.2020.01.15")
     assert st.log_probs.shape == (50, 98) and C.check(st).passes("provenance")
     g = model.guard()
-    assert g.config_id == "tcfg-f7eac22b0037598d" and g.guard_id == m.guard_id()
+    assert g.config_id == V2_IDS["builtin"][1] and g.guard_id == m.guard_id()
     gl = model.guard(readout="lm")
-    assert gl.config_id == "tcfg-e0818705c699b421" and gl.guard_id == m.guard_id("lm")
+    assert gl.config_id == V2_IDS["lm"][1] and gl.guard_id == m.guard_id("lm")
     assert model.text(st, readout="lm") == ""  # zero input: the no-signal gate stops it
+    for guard in (g, gl):  # public files carry no internal codes
+        text = json.dumps(guard.to_dict())
+        assert not any(s in text for s in ("p14-", "P14-", "P5-", "paper1")), text
+    # a few test-set streams (the run's decoder output, read only): the released guards (offer gates on)
+    # give the decisions that the run recorded with its own guard files
+    lp = BCI_DATA / "derived/p14-65/lp_test_real.npz"
+    lp_ts = BCI_DATA / "derived/p14-65/lp_test_timeshuf.npz"
+    if not (lp.is_file() and lp_ts.is_file()):
+        return
+    with np.load(lp) as z, np.load(lp_ts) as zt:
+        xs = {("real", i): np.asarray(z[f"arr_{i}"], np.float32) for i in (0, 1, 2)}
+        xs[("timeshuf", 0)] = np.asarray(zt["arr_0"], np.float32)
+    for guard, k in ((g, "builtin"), (gl, "lm")):
+        rows = {}
+        with open(BCI_DATA / f"derived/p14-65/test-{k}.jsonl", encoding="utf-8") as f:
+            for line in f:
+                r = json.loads(line)
+                rows[(r["kind"], r["i"])] = r
+        for key, x in xs.items():
+            d = guard.decide(x)
+            want = rows[key]
+            assert str(getattr(d.action, "value", d.action)).lower() == want["action"], (k, key)
+            assert d.p_top1 == pytest.approx(want["p_top1"], abs=1e-9), (k, key)
+            assert d.text is None  # offer-only guards: nothing is committed
 
 
 # --- key-window model (KT-sEMG runtime), with the packaged synthetic-keys files ------------------------------
@@ -643,3 +677,23 @@ def test_cli_list_info_path(capsys, tmp_path):
     from fidetype.cli import main as ft_main
 
     assert ft_main(["decoders", "list", "--json"]) == 0
+
+
+def test_weights_release_sha256sums_match_the_manifests_and_the_repo_files():
+    """release/weights/SHA256SUMS: model files equal the manifests; the text files in git equal their bytes."""
+    root = Path(__file__).resolve().parents[1]
+    sums = {}
+    for line in (root / "release" / "weights" / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        sha, name = line.split("  ", 1)
+        sums[name] = sha
+    ms = {m.name: m for m in all_manifests()}
+    model_files = [f for n in ("willett-hw-v2", "toronto-semg-cnn") for f in ms[n].files]
+    for f in model_files:
+        assert sums.pop(f.name) == f.sha256, f.name
+    texts = {"LICENSE-WEIGHTS.md": root / "LICENSE-WEIGHTS.md",
+             "willett-hw-v2.model-card.md": root / "release/weights/willett-hw-v2.model-card.md",
+             "toronto-semg-cnn.model-card.md": root / "release/weights/toronto-semg-cnn.model-card.md"}
+    assert set(sums) == set(texts)
+    for name, p in texts.items():
+        assert _sha256(p) == sums[name], name  # LF bytes (.gitattributes eol=lf)
+    assert "emg2qwerty-p11-01.weights" not in " ".join(sums)

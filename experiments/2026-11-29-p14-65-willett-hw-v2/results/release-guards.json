@@ -1,0 +1,117 @@
+{
+ "date": "2026-12-03",
+ "script": "release_guards.py",
+ "inputs": "lp_test_{real,timeshuf,zero}.npz (80 test streams each)",
+ "release_folder": "<bci-data>/derived/p14-65/release/",
+ "guards": {
+  "willett-hw-v2.guard.json": {
+   "old_config_id": "tcfg-f7eac22b0037598d",
+   "new_config_id": "tcfg-c1064e56428da12e",
+   "old_sha256": "890e8a3589cfb68c51d585a59023bae7c37ab8fe7e2c69405615d34c25020d69",
+   "new_sha256": "f694e04b7d8ba3108d00c456c6e19cc144f9ef718d7dcba279f62d494590ab0f",
+   "old_size": 8271,
+   "new_size": 8228,
+   "changed_fields": [
+    ".config.name",
+    ".config.recipe.fitted_by",
+    ".config.recipe.git_tag",
+    ".config.recipe.name",
+    ".sheet.config_id",
+    ".sheet.warnings[2]"
+   ],
+   "offer_gate_id": "ogate-fc6cf232b14d07de",
+   "new_guard_id": "tcfg-c1064e56428da12e+ogate-fc6cf232b14d07de",
+   "decisions": {
+    "real (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "offer": 77,
+      "withhold": 3
+     }
+    },
+    "timeshuf (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "withhold": 71,
+      "offer": 9
+     }
+    },
+    "zero (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "withhold": 80
+     }
+    },
+    "real (manifest offer gates)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "offer": 77,
+      "withhold": 3
+     }
+    }
+   },
+   "decisions_sha256_old": "a52bdbd670022343df14cc44fc31ca82cfd4c79d97bfec4535ed01ea8e0120ee",
+   "decisions_sha256_new": "a52bdbd670022343df14cc44fc31ca82cfd4c79d97bfec4535ed01ea8e0120ee",
+   "byte_equal": true
+  },
+  "willett-hw-v2.lm.guard.json": {
+   "old_config_id": "tcfg-e0818705c699b421",
+   "new_config_id": "tcfg-42b527a6b5b076d5",
+   "old_sha256": "a4a6af97437498e65ee2b45140298a1914c12d72b04e51412150338ce49a8ec9",
+   "new_sha256": "fbe2550766f07df4b988a92f5321c83b3436c36fb08564036ddb499e2e26fd6f",
+   "old_size": 8621,
+   "new_size": 8579,
+   "changed_fields": [
+    ".config.name",
+    ".config.recipe.fitted_by",
+    ".config.recipe.git_tag",
+    ".config.recipe.name",
+    ".sheet.config_id",
+    ".sheet.warnings[3]"
+   ],
+   "offer_gate_id": "ogate-7ae0ed461f772fa6",
+   "new_guard_id": "tcfg-42b527a6b5b076d5+ogate-7ae0ed461f772fa6",
+   "decisions": {
+    "real (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "offer": 77,
+      "withhold": 3
+     }
+    },
+    "timeshuf (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "withhold": 80
+     }
+    },
+    "zero (no offer gate)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "withhold": 80
+     }
+    },
+    "real (manifest offer gates)": {
+     "n": 80,
+     "equal": 80,
+     "actions": {
+      "offer": 75,
+      "withhold": 5
+     }
+    }
+   },
+   "decisions_sha256_old": "df94f389b2705e1520abbad7e9d8e722cbe53caa45472a53c478a1615d00bc53",
+   "decisions_sha256_new": "df94f389b2705e1520abbad7e9d8e722cbe53caa45472a53c478a1615d00bc53",
+   "byte_equal": true
+  }
+ },
+ "byte_equal": true,
+ "seconds": 253.5
+}

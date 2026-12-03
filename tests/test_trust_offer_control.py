@@ -79,7 +79,7 @@ def test_default_is_warn_and_the_sheet_reports_offers(data, guards):
     assert sh.offers["real"]["n"] == sh.n_ltt
     # This n-best guard offers on every no-evidence input: it fails, as a warning only.
     assert not sh.offers["passed"]
-    assert any(w.startswith("offer null control (P5-31) FAILED") for w in sh.warnings)
+    assert any(w.startswith("offer null control FAILED") for w in sh.warnings)
     assert "offer null control" in str(sh)
     # The status does not change: same config, same commit controls, same threshold.
     assert g.config_id == off.config_id

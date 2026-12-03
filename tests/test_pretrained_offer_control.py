@@ -42,7 +42,13 @@ def test_manifest_offer_control_equals_recheck(model, key, fname):
     rc = json.loads(path.read_text(encoding="utf-8"))
     m = {x.name: x for x in all_manifests()}[model]
     oc = m.offer_controls[key]
-    assert _trust_block(m, key)["config_id"] == rc["config_id"]
+    cid = rc["config_id"]
+    rel = path.parent / "release-guards.json"  # willett-hw-v2 ships release copies (new id, same decisions)
+    if rel.is_file():
+        ids = {g["old_config_id"]: g for g in json.loads(rel.read_text(encoding="utf-8"))["guards"].values()}
+        assert ids[cid]["byte_equal"] is True
+        cid = ids[cid]["new_config_id"]
+    assert _trust_block(m, key)["config_id"] == cid
     assert oc["verdict"] == ("pass" if rc["passed"] else "fail")
     assert oc["mode"] == rc["mode"] == "warn"
     assert oc["real"] == {"n": rc["real"]["n"], "n_offer": rc["real"]["n_offer"]}

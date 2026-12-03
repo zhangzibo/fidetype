@@ -7,7 +7,7 @@ updated: 2026-11-29
 
 # P14-65: `willett-hw` v2 with new LM and new guards (pre-registration, 2026-11-29)
 
-Roadmap: P14-65 (gap 240); the LM option C of the [licence audit](../../docs/weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold); aim P14-47 (gap 138). User decisions of 2026-11-29: (1) repackage `willett-hw` with the tuned R recipe of P15-50; choose the checkpoint by val CER only; give new and old test CER; keep the old version. (2) Rebuild the character 6-gram LM from Tatoeba with the Willett blocklist only (no emg2qwerty prompt filter; nothing derived from emg2qwerty enters the release), then calibrate new guard versions with the recipe and checks of the shipped guards.
+Roadmap: P14-65 (gap 240); the LM option C of the [licence audit](../../docs/weights-licence-audit.md#willett-hw-the-language-model-file-option-c-done); aim P14-47 (gap 138). User decisions of 2026-11-29: (1) repackage `willett-hw` with the tuned R recipe of P15-50; choose the checkpoint by val CER only; give new and old test CER; keep the old version. (2) Rebuild the character 6-gram LM from Tatoeba with the Willett blocklist only (no emg2qwerty prompt filter; nothing derived from emg2qwerty enters the release), then calibrate new guard versions with the recipe and checks of the shipped guards.
 
 This plan is committed **before** any val or test number of this work is computed. Known at this time: the P15-50 results (`5069baf`; stored per-run val curves and test CER, e.g. R-ball-s0 test CER 0.180), the shipped `willett-hw` v1 numbers, and the structure of the stored checkpoints (`best.pt` of R-ball-s0 has step 6,000, the same step as `final.pt`). No number below is computed by this work yet.
 

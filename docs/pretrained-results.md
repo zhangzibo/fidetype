@@ -72,7 +72,7 @@ Causal handwriting decoder for participant T5 of the Willett handwriting dataset
 | Guard | offer only: 40 calibration items are fewer than the 45 that alpha 0.05 needs, so no commit threshold is certified. Test: 0 commits, 77 offers, 3 withholds; safe WPM 0 (vacuous) |
 | Controls | commits 0 on every null input (uniform, frame-shuffled, time-shuffled). Offers with the packaged offer gates (guard without LM): frame-shuffled 0 / 80, time-shuffled 1 / 80, real 77 / 80 (76 with the direction gate) |
 | Configuration | manifest `src/fidetype/pretrained/manifests/willett-hw.json`; guards `willett-hw.guard.json` and `willett-hw.lm3.guard.json` (release files) |
-| Limits | one participant, 10 sessions; a different split from the benchmark track `willett-hw` (score it only on its own test blocks); the guards need the local LM file (see the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold)) |
+| Limits | one participant, 10 sessions; a different split from the benchmark track `willett-hw` (score it only on its own test blocks); the guards need the local LM file (see the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-option-c-done)) |
 
 Rerun (CPU): `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-33-willett-hw/run.py numpy`. Details: [record](../experiments/2026-11-19-p14-33-willett-hw/results.md), [guard record](../experiments/2026-11-20-p14-41-willett-guard/results.md), [LM readout record](../experiments/2026-11-22-p14-59-ship-lo/results.md).
 
@@ -85,10 +85,10 @@ Version 2 of the `willett-hw` decoder: the same model and data split, a tuned tr
 | Checkpoint choice | the lowest validation character error rate among 10 stored checkpoints of 5 seeds; no test number was read for the choice. Validation: **0.1363** (106 sentences); the NumPy runtime gives the same value |
 | Greedy character error rate, test (no LM) | **0.1798** (620 / 3,448); version 1: 0.3051. Difference v1 - v2: 0.125, paired bootstrap 95 % interval [0.109, 0.142] |
 | Unstable recipe | with the same recipe, only 2 of 5 seeds trained; this is the best one by validation |
-| Language model | `eng_tatoeba_6gram_mkn_noWillett.npz`: Tatoeba English 6-gram (CC BY 2.0 FR), every Willett text removed, no emg2qwerty input (option C of the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold)). 0 exact and 0 containment matches with Willett texts |
+| Language model | `eng_tatoeba_6gram_mkn_noWillett.npz`: Tatoeba English 6-gram (CC BY 2.0 FR), every Willett text removed, no emg2qwerty input (option C of the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-option-c-done)). 0 exact and 0 containment matches with Willett texts |
 | Opt-in LM readout | character error rate 0.0821 with its no-signal gate (3 of 80 real inputs stopped), 0.0780 without the gate |
 | Guards | two guards (without LM, and on the LM readout), each with the offer gates `coherence` and `lm_beam_direction >= 0`. Offer only: 40 calibration items are fewer than the 45 that alpha 0.05 needs, so no commit threshold is certified. Test: 0 commits; offers 77 / 80 (guard without LM) and 75 / 80 (LM guard); safe WPM 0 (vacuous) |
-| Controls | commits 0 on every null input, so the commit-side checks pass trivially and show nothing yet. Offers with the gates: time-shuffled, zero, uniform, frame-shuffled and time-reversed input 0 / 80 each, for both guards. Offer null control (validation): pass for both guards |
+| Controls | commits 0 on every null input, so the commit-side checks pass trivially and show nothing yet. Offers with the gates: time-shuffled, zero, uniform, frame-shuffled and time-reversed input 0 / 80 each, for both guards. Offer null control (validation): **pass only with the offer gates**. Each guard file's own sheet (no offer gate) says **FAILED**: frame-shuffled frames get an offer on 297 / 300 (guard without LM) and 296 / 300 (LM guard), real 40 / 40. So use a guard with its offer gates on (the default); with `offer_gate=False` its offers do not depend on the signal |
 | Known gap | the no-signal gate of the LM readout does not catch frame-shuffled decoder frames (text on 77 / 80, as on real input). Only the guards' offer gates stop them |
 | Configuration | manifest `src/fidetype/pretrained/manifests/willett-hw-v2.json`; guards `willett-hw-v2.guard.json` and `willett-hw-v2.lm.guard.json` (release files) |
 | Limits | one participant, 10 sessions; the split of version 1 (score it only on its own test blocks); the guards need the local LM file |
@@ -133,7 +133,7 @@ Our small key-press CNN for the Toronto sEMG typing dataset (Achituve et al. 202
 | Key accuracy, day 2 (14,929 presses, 27 classes) | **0.168** (letters 0.249, space 0.010; chance: majority class 0.338, uniform 0.037) |
 | Control | the same training with permuted labels: 0.022 (chance) |
 | Rerun with the package | **0.168** (2026-12-02): `decode_file` on the raw day-2 files of the 19 participants gives 14,929 presses and the same accuracy as the training run (difference 0.0); every stream reaches `provenance`. On the cached training windows, the NumPy runtime equals PyTorch (argmax equal on 14,929 / 14,929, max log-probability difference 2.3e-5) |
-| Weights | exported, not hosted. Release and licence are not decided yet ([licence audit](weights-licence-audit.md#toronto-semg-cnn)) |
+| Weights | exported, not hosted yet. The owner added the model to the weights release under CC-BY-4.0 (2026-11-29; [licence audit](weights-licence-audit.md#toronto-semg-cnn)) |
 | Guard | none in the package (the experiment calibrated its guards on composed sentences) |
 | Limits | oracle key timing (keylogger), not causal (zero-phase filters, window to +0.25 s), isolated metronome-paced presses, not free typing |
 

@@ -63,15 +63,15 @@
   {
    "role": "guard",
    "name": "willett-hw-v2.guard.json",
-   "sha256": "890e8a3589cfb68c51d585a59023bae7c37ab8fe7e2c69405615d34c25020d69",
-   "size": 8271,
+   "sha256": "f694e04b7d8ba3108d00c456c6e19cc144f9ef718d7dcba279f62d494590ab0f",
+   "size": 8228,
    "url": null
   },
   {
    "role": "guard",
    "name": "willett-hw-v2.lm.guard.json",
-   "sha256": "a4a6af97437498e65ee2b45140298a1914c12d72b04e51412150338ce49a8ec9",
-   "size": 8621,
+   "sha256": "fbe2550766f07df4b988a92f5321c83b3436c36fb08564036ddb499e2e26fd6f",
+   "size": 8579,
    "url": null
   },
   {
@@ -86,9 +86,9 @@
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
-  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). Not released yet: the upload waits for the project owner's final look at the file list. Never in the wheel or the git repository",
+  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). The owner approved the release on 2026-12-03 (decision D-02). Not uploaded yet: the upload waits for the owner's look at the exact file list. Never in the wheel or the git repository",
   "attribution": "Data: Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593, 249-254 (2021), handwriting BCI dataset (CC0 1.0, Dryad doi:10.5061/dryad.wh70rxwmv)",
-  "notes": "clean track: random init, trained on Willett CC0 data only (run licence record: research_only false). No emg2qwerty-derived trunk or text is used. The two guard files are our own calibration output on the CC0 data (CC0 1.0).",
+  "notes": "clean track: random init, trained on Willett CC0 data only (run licence record: research_only false). No emg2qwerty-derived trunk or text is used. The two guard files are our own calibration output on the CC0 data (CC0 1.0). The released guard files are release copies of the run's guards: only metadata names changed (new config_id), with byte-equal decisions on the 80 test inputs (experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json).",
   "text_files": {
    "eng_tatoeba_6gram_mkn_noWillett.npz": "CC-BY-2.0-FR (6-gram character LM built from Tatoeba English sentences; attribution: Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contributors, CC BY 2.0 FR). Rebuilt with the Willett blocklist only (option C of docs/weights-licence-audit.md): every Willett text is removed (0 exact and 0 containment matches in its train and held-out text), and the build reads no emg2qwerty file (recorded list of opened inputs). Used by the LM readout and by the direction offer gate of both guards"
   }
@@ -137,6 +137,7 @@
   "Decoder: greedy test CER 0.180 (v1: 0.305). The published Willett et al. 2021 real-time decoder is better (other recipe).",
   "Unstable recipe: with the same recipe, only 2 of 5 seeds trained (the other 3 stayed on a high-loss plateau, test CER 0.887-0.942). This checkpoint is the best of the 5 by validation CER. One good seed is not a reliable method.",
   "The guards never commit: they OFFER or WITHHOLD only. The 106 validation sentences give 40 LTT items; alpha 0.05 with delta 0.1 needs at least 45, so LTT is not feasible and no commit threshold is certified. Test: 0 commits on every input, safe WPM v0.1 0.00 (vacuous). So the commit-side checks (0 null commits, 0 / 80 wrong commits) pass trivially and show nothing yet; a commit needs about 120 or more calibration sentences. The offer lists are not certified.",
+  "Offer null control: each guard file's own sheet says FAILED (frame-shuffled decoder frames get an offer on 297 / 300 for the guard without LM and 296 / 300 for the LM guard, real 40 / 40). The manifest verdict pass holds only with the offer gates (coherence, then lm_beam_direction >= 0; on by default). With m.guard(offer_gate=False) the offers do not depend on the signal: do not show them as a suggestion.",
   "The no-signal gate of the LM readout does not catch frame-shuffled decoder frames: on them the gated readout emits text on 77 / 80 test inputs, as on real input (77 / 80). Its five features ignore the frame order. Only the offer gates of the guards stop these inputs (0 / 80 offers). Treat a text from m.text(stream, readout=\"lm\") as a suggestion, not as evidence that the signal was read.",
   "Direction gate (lm_beam_direction >= 0, both guards): fixed threshold 0, tested on the 781 sentences that trained the decoder (weak evidence; the dataset has no unused sentences). Both guards need the local LM file for it.",
   "Descriptive only: an offline replay of one participant (T5); not a user study and not a clinical claim.",
@@ -145,8 +146,8 @@
  ],
  "trust": {
   "config": "file:willett-hw-v2.guard.json",
-  "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/willett-hw-v2.guard.json)",
-  "config_id": "tcfg-f7eac22b0037598d",
+  "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.guard.json); release copy of the run guard tcfg-f7eac22b0037598d (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
+  "config_id": "tcfg-c1064e56428da12e",
   "offer_gate": [
    {
     "schema": "fidetype.offer-gate/0.1",
@@ -201,8 +202,15 @@
    ],
    "ltt_commits": 0,
    "commits_match_sheet": true,
-   "effect": "with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
-   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-builtin-gated.json"
+   "effect": "verdict pass holds ONLY with the offer gates. The guard file's own sheet (no gate) says FAILED (frame-shuffled 297/300 vs real 40/40). with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-builtin-gated.json",
+   "verdict_scope": "with the offer-gate list only (on by default)",
+   "without_offer_gates": {
+    "verdict": "fail",
+    "source": "the guarantee sheet in willett-hw-v2.guard.json (no offer gate)",
+    "shuffled": "frame-shuffled decoder frames 297/300 offers vs real 40/40",
+    "meaning": "with offer_gate=False the offers do not depend on the signal; do not show them as a suggestion of the user's intent"
+   }
   },
   "alpha": 0.05,
   "delta": 0.1,
@@ -280,8 +288,8 @@
    "test_overlap": "none: the LM is built with every Willett text blocked (0 exact, 0 containment matches in its train and held-out text)",
    "trust": {
     "config": "file:willett-hw-v2.lm.guard.json",
-    "config_id": "tcfg-e0818705c699b421",
-    "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/willett-hw-v2.lm.guard.json); calibrate() on the 106 validation sentences with the gated LM readout as decode_fn",
+    "config_id": "tcfg-42b527a6b5b076d5",
+    "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.lm.guard.json); calibrate() on the 106 validation sentences with the gated LM readout as decode_fn; release copy of the run guard tcfg-e0818705c699b421 (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
     "offer_gate": [
      {
       "schema": "fidetype.offer-gate/0.1",
@@ -336,8 +344,15 @@
      ],
      "ltt_commits": 0,
      "commits_match_sheet": true,
-     "effect": "with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
-     "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-lm-gated.json"
+     "effect": "verdict pass holds ONLY with the offer gates. The guard file's own sheet (no gate) says FAILED (frame-shuffled 296/300 vs real 40/40). with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
+     "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-lm-gated.json",
+     "verdict_scope": "with the offer-gate list only (on by default)",
+     "without_offer_gates": {
+      "verdict": "fail",
+      "source": "the guarantee sheet in willett-hw-v2.lm.guard.json (no offer gate)",
+      "shuffled": "frame-shuffled decoder frames 296/300 offers vs real 40/40",
+      "meaning": "with offer_gate=False the offers do not depend on the signal; do not show them as a suggestion of the user's intent"
+     }
     },
     "alpha": 0.05,
     "delta": 0.1,
@@ -352,6 +367,6 @@
  "hosting": {
   "host": null,
   "release": null,
-  "notes": "no download URL yet; the upload waits for the project owner's final look at the file list (docs/publishing-checklist.md)"
+  "notes": "no download URL yet; release approved by the owner (D-02, 2026-12-03); the upload waits for the owner's look at the exact file list (release/weights/SHA256SUMS, docs/publishing-checklist.md)"
  }
 }

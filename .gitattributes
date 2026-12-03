@@ -9,3 +9,6 @@ src/fidetype/live/assets/** text eol=lf
 *.sh text eol=lf
 # Site fonts (WOFF2) are binary files.
 *.woff2 binary
+# Weights release text files: SHA256SUMS pins their bytes, so keep LF on every platform (also with core.autocrlf=true).
+release/weights/** text eol=lf
+LICENSE-WEIGHTS.md text eol=lf

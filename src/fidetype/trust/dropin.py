@@ -2939,14 +2939,14 @@ def _offer_lines(o: Mapping[str, Any]) -> list[str]:
 def _offer_warning(o: Mapping[str, Any]) -> str:
     bad = [f"{r['name']} {r['n_offer']}/{r['n']}" for r in o["controls"] if not r["passed"]]
     real = o["real"]
-    return (f"offer null control (P5-31) FAILED: the guard offers on null input about as often as on real input "
+    return (f"offer null control FAILED: the guard offers on null input about as often as on real input "
             f"({', '.join(bad)} vs real {real['n_offer']}/{real['n']}). The offer list does not depend on the "
             "signal: do not show it as a suggestion of the user's intent. The commit guarantee is not affected.")
 
 
 def _with_offers(offers: Mapping[str, Any] | None, warnings: list[str]) -> list[str]:
-    """``warnings`` without an old offer warning, plus the new one if ``offers`` fails."""
-    out = [w for w in warnings if not w.startswith("offer null control (P5-31)")]
+    """``warnings`` without an old offer warning (old and new wording), plus the new one if ``offers`` fails."""
+    out = [w for w in warnings if not w.startswith(("offer null control FAILED", "offer null control (P5-31)"))]
     if offers is not None and not offers["passed"]:
         out.append(_offer_warning(offers))
     return out

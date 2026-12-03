@@ -20,7 +20,7 @@
   "data.licence": "CC-BY-4.0",
   "data.research_only": false,
   "weights": "CC-BY-4.0",
-  "weights_status": "not released; CC BY 4.0 proposed (keeps the dataset attribution); not in the release decision of 2026-11-22 yet (docs/weights-licence-audit.md)",
+  "weights_status": "CC BY 4.0 (keeps the dataset attribution). The owner added this model to the weights release under CC-BY-4.0 on 2026-11-29 (docs/weights-licence-audit.md). Not uploaded yet: the upload waits for the owner's look at the exact file list",
   "attribution": "Toronto sEMG: Achituve, Beutel, Eby, Fetaya, Koivisto, Zariffa, Sci Data 12:440 (2025), doi:10.5683/SP3/KV65VI, CC BY 4.0"
  },
  "trust": null,
@@ -28,7 +28,7 @@
  "hosting": {
   "host": null,
   "release": null,
-  "notes": "no download URL; release of these weights is not decided yet"
+  "notes": "no download URL yet; release approved (CC-BY-4.0), the upload waits for the owner's look at the exact file list (docs/publishing-checklist.md)"
  },
  "input": {
   "kind": "forearm surface EMG, one window per key press (oracle key timing from the keylogger)",
