@@ -13,13 +13,14 @@
 <tr><td>Wrong-commit rate</td><td>Wrong commits divided by all test units. The main safety number. Lower is better.</td></tr>
 <tr><td>Typed by itself</td><td>Commits divided by all test units. The other units were offered or withheld.</td></tr>
 <tr><td>CER and WER</td><td>Character and word error rate of the decoder text, before the trust policy acts.</td></tr>
-<tr><td>Controls</td><td>The scorer feeds time-shuffled and all-zero input. A system that still types text from such input fails.</td></tr>
+<tr><td>Controls</td><td>You also run your system on time-shuffled input and on all-zero input, and submit these outputs. A control passes only if the error rate rises clearly on that input. The null-commit check passes only if the system commits on at most {{claim:null_max}} of the all-zero units.</td></tr>
 <tr><td>Safe WPM</td><td>Words per minute that the system types right by itself. It counts only when the trust policy has a certified bound on the wrong-commit rate.</td></tr>
 </tbody></table></div>
 <p>Definitions: <a href="{{href_safe_wpm}}">Safe WPM</a>, <a href="{{href_submission}}">score card fields</a>, <a href="{{href_halluc}}">hallucination tracks</a> (null, scrambled and swapped input).</p>
 
 <h2 id="flow">How a result gets on the board</h2>
 <figure class="flow">
+<div class="flow-scroll">
 <svg viewBox="0 0 720 250" role="img" aria-labelledby="flow-t flow-d">
 <title id="flow-t">Scoring flow</title>
 <desc id="flow-d">You publish your outputs and open a pull request. Automatic checks run without secrets. A maintainer starts the scoring. The scorer compares your outputs with the private truth set and writes a score card. The card becomes a row of the leaderboard.</desc>
@@ -32,11 +33,13 @@
 <g class="fl-box fl-out"><rect x="10" y="150" width="200" height="80" rx="10"/><text x="110" y="182" class="fl-t">Leaderboard row</text><text x="110" y="204" class="fl-s">card committed, page</text><text x="110" y="220" class="fl-s">built from the card</text></g>
 <g class="fl-line"><path d="M212 60H256"/><path d="M462 60H506"/><path d="M610 102V146"/><path d="M508 190H464"/><path d="M258 190H214"/></g>
 </svg>
+</div>
 <figcaption>Your decoded text never enters the repository. You never see the test truth. The scoring step runs only code from the main branch.</figcaption>
 </figure>
 
 <h2 id="leaderboard">Current leaderboard</h2>
-<p>Each row is one score card in <a href="{{href_results}}">the results folder</a>. The build reads the numbers from the cards and fails if the board file and the cards do not agree. Brackets give the {{claim:ci}} confidence interval. A row link opens the full entry: CI of every metric, controls, the command to reproduce it.</p>
+<p>Each row is one score card in <a href="{{href_results}}">the results folder</a>. The page takes every number, control result and status from the cards. The build fails if the board file names a different value or name, or if a card is not on the board. Brackets give the {{ci_level}} confidence interval. A row link opens the full entry: the interval of every metric, the controls and the command to reproduce it.</p>
+<p class="muted">Order in each table: rows with passed controls come first. In each group, entries on the full test set come before partial entries, and a higher safe WPM comes first. <b>text-only</b>: the decoder gives a fixed text (for example a published sentence), so the controls cannot change its output and cannot pass. <b>partial</b>: the entry covers only some test units; compare it with care.</p>
 {{tracks_scored}}
 <h3 id="research-only">Research-only tracks</h3>
 <p>These datasets have a non-commercial licence. Results, streams and weights from them are research only. CI does not score these tracks: a maintainer scores them on a local copy of the data.</p>

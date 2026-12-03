@@ -31,6 +31,7 @@
     "split_pol":  { "value": "37.5 %", "source": "docs/trust-guarantee.md", "quote": "| 3. Policy part (37.5 %) |" },
     "split_ltt":  { "value": "37.5 %", "source": "docs/trust-guarantee.md", "quote": "| 4. LTT part (37.5 %) |" },
     "tq_min":     { "value": "10 minutes", "source": "docs/trust-quickstart.md", "quote": "# Add trust to your decoder in 10 minutes" },
+    "null_max":   { "value": "5 %", "source": "docs/benchmark-submission.md", "quote": "`null_commit` passes if the commit rate on zeros is at most 5 %" },
     "gs_min":     { "value": "15 minutes", "source": "docs/getting-started.md", "quote": "in about 15 minutes" }
   },
   "chart": [

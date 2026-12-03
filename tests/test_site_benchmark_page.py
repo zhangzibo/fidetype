@@ -40,23 +40,34 @@ def page(tmp_path_factory) -> str:
 
 def test_every_v02_card_is_a_row_with_the_card_numbers(page):
     lb = json.loads((ROOT / "benchmark/site/leaderboard.json").read_text(encoding="utf-8"))
-    tracks = [json.loads(f.read_text(encoding="utf-8"))["track"] for f in sorted(SPLITS.glob("*.json"))]
-    n = 0
-    for track in tracks:
-        for e in lb["tracks"].get(track, []):
-            card = json.loads((ROOT / "benchmark/results/v0.2" / e["file"]).read_text(encoding="utf-8"))
-            m = re.search(rf'<tr id="r-{re.escape(e["file"][:-5])}"[^>]*>(.*?)</tr>', page, re.S)
-            assert m, e["file"]
-            row = m.group(1)
-            for key in ("wrong_commit_rate", "commit_rate", "cer"):
-                assert _pct(card["metrics"][key]["value"]) in row, (e["file"], key)
-            lo, hi = card["metrics"]["wrong_commit_rate"]["ci"]
-            assert f"[{_fix(100 * lo, 1)}, {_fix(100 * hi, 1)}]" in row, e["file"]
-            v = card["safe_wpm_v02"]["value"]
-            if e["safe_wpm_status"] == "certified" and v is not None:
-                assert _fix(v, 2) in row, e["file"]
-            n += 1
-    assert n > 0
+    tracks = {json.loads(f.read_text(encoding="utf-8"))["track"] for f in SPLITS.glob("*.json")}
+    cards = sorted((ROOT / "benchmark/results/v0.2").glob("*.json"))
+    assert cards
+    for f in cards:
+        card = json.loads(f.read_text(encoding="utf-8"))
+        track = card["track"]
+        assert track in tracks, f.name
+        files = sorted(e["file"] for e in lb["tracks"][track])
+        assert f.name in files, f"{f.name}: no board entry names this card"
+        rid = f"r-{track}-{files.index(f.name) + 1}"
+        m = re.search(rf'<tr id="{re.escape(rid)}">(.*?)</tr>', page, re.S)
+        assert m, (f.name, rid)
+        row = m.group(1)
+        for key in ("wrong_commit_rate", "commit_rate", "cer"):
+            assert _pct(card["metrics"][key]["value"]) in row, (f.name, key)
+        lo, hi = card["metrics"]["wrong_commit_rate"]["ci"]
+        assert f"[{_fix(100 * lo, 1)}, {_fix(100 * hi, 1)}]" in row, f.name
+        w = card["safe_wpm_v02"]
+        if w["status"] == "certified" and w["value"] is not None:
+            assert _fix(w["value"], 2) in row, f.name
+        else:
+            assert "badge muted" in row and w["status"] not in row, f.name  # plain words, not the status code
+        if card["controls"]["passed"]:
+            assert ">pass<" in row, f.name
+        else:
+            assert ">fail<" in row or "text-only: controls cannot run" in row, f.name
+        if card.get("coverage", {}).get("partial"):
+            assert f'partial: {card["coverage"]["n_covered"]} of {card["coverage"]["n_scored_units"]}' in row, f.name
 
 
 def test_submission_note_matches_the_submission_folders(page):
@@ -75,4 +86,4 @@ def test_licences_come_from_the_split_files(page):
 
 def test_no_internal_codes_in_the_page_text(page):
     text = re.sub(r"<[^>]*>", " ", page)
-    assert not re.search(r"\b(P\d+-\d+|M\d+-\d+|D-\d+|tcfg-[0-9a-f]+)\b", text)
+    assert not re.search(r"\b([A-Z]{1,2}\d+-\d+[a-z]?|D-\d+|G-\d+[a-z]?|tcfg-[0-9a-f]+)\b", text, re.I)
