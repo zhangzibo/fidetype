@@ -55,7 +55,7 @@
     },
     {
       "id": "p15-cg-commit-guard",
-      "approved": false,
+      "approved": true,
       "mode": "detached",
       "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-11-29-commit-guard-safety/launch.py"],
       "cwd": ".",
@@ -71,7 +71,7 @@
       "pause_file": "C:/Users/zhang/bci-data/derived/p15-cg/pause",
       "prune": {"enabled": true, "dir": ".", "pattern": "ckpt-*", "keep_last": 3, "keep_patterns": ["*best*", "*selected*"],
                 "dry_run": true, "min_age_s": 600, "interval_s": 900},
-      "note": "Commit-guard follow-up of E2 (prefix commits; plan 304debf, user-approved 2026-11-29; runner 524244b). User approved the GPU run on 2026-11-29; set approved true only when its turn comes (after the E2 job p15-49 ends, as for Plans A / B). It reuses the E2 base decoder read only, so it needs E2 DONE (launch.py exit 4 until then). 10 runs, about 23 GPU h expected (range 17-25 h), cap 30 h; about 4.3 h if the futility stop triggers. Exit 5 = data stop (futility: DONE written; or the E2 replica fault: FAULT file, no DONE). Exit 3 = pause / stop file; remove it, then requeue. Guards (P2-38): output_dir and pause_file = config.json 'out' and its 'pause' file (cg.py stops on a pause / stop file in --out). Prune: dry run only, by design. cg.py CGRun.checkpoint writes ckpt-NNN FOLDERS in each run folder and deletes the older ones itself (keeps the newest + LATEST); the queue pruner never deletes folders, so the dry run lists nothing. Never set dry_run false."
+      "note": "Commit-guard follow-up of E2 (prefix commits; plan 304debf, user-approved 2026-11-29; runner 524244b). User approved the GPU run on 2026-11-29; set approved true only when its turn comes (after the E2 job p15-49 ends, as for Plans A / B). It reuses the E2 base decoder read only, so it needs E2 DONE (launch.py exit 4 until then). 10 runs, about 23 GPU h expected (range 17-25 h), cap 30 h; about 4.3 h if the futility stop triggers. Exit 5 = data stop (futility: DONE written; or the E2 replica fault: FAULT file, no DONE). Exit 3 = pause / stop file; remove it, then requeue. Guards (P2-38): output_dir and pause_file = config.json 'out' and its 'pause' file (cg.py stops on a pause / stop file in --out). Prune: dry run only, by design. cg.py CGRun.checkpoint writes ckpt-NNN FOLDERS in each run folder and deletes the older ones itself (keeps the newest + LATEST); the queue pruner never deletes folders, so the dry run lists nothing. Never set dry_run false. 2026-12-03: user decision D-04 (approve after the gap 441 and 442 fixes); amendment-2 with review fixes c622b5c + 5cddef3 passed an independent re-review, so approved true. Exit 5 can now also mean PRE_REPLAY_STOP (the pre-replay commit check failed)."
     }
   ]
 }

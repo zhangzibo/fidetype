@@ -165,3 +165,12 @@ No. All three changes live in `cg.py` (and one stop file name in `launch.py`). `
 ### 6f. Run settings and the queue
 - `config.json` `amendment_2_switches` holds the run settings of the table at the top (enforce on F / FB, report on SH, pre-replay check on, offer control warn). `launch.py` starts `cg.py all` with no switch arguments, so the queued command uses these settings. The queue entry's command does not change.
 - No pre-registered rule of plan.md changes (as at the top of this amendment). Cost of all fixes: 0 GPU-h, plus a small, not measured, cost for the base decode of fix 1.
+
+### 6g. Re-review 2026-12-03 and approval
+
+An independent re-review found fixes 1 to 5 correct (40 of 40 CPU tests pass) and called the run ready to approve. The owner approved the run under decision D-04, so the queue job is now approved. The results report must state these limits of the pre-replay check:
+
+- The simulated items are held out only from the 45-item block. lambda_1 and the confidence score were fitted on all 544 items, so the predicted rate (0.455) is in-sample for the guard.
+- The simulation is optimistic. It uses the base decoder only, a fresh ACI state per draw, skips the null controls, and has no drift.
+- Rule (c) (the 5 % quantile of commits per simulated 36-session run) was changed after we saw the data. It treats sessions as independent, so it is nearly implied by rule (b). Rule (b) passes by 4.5x, so the change does not decide the outcome.
+- The futility stop (after about 4 GPU hours) bounds the cost if the live commit rate is much lower than predicted.
