@@ -2,6 +2,13 @@
 
 All notable changes to the specifications in `spec/`. Newest first. Earlier v0.1 entries are also in [section 11 of the v0.1 spec](neuraltextstream-v0.1.md#11-changelog).
 
+## [1.0 RC4, DRAFT] release-candidate tag `spec-v1.0-rc4` (2026-12-03)
+**Still RC4 DRAFT for public comment.** No rule changes. No vector changed its verdict. This entry marks the commit that gets the annotated git tag `spec-v1.0-rc4` ([release-1.0-rc-checklist.md](release-1.0-rc-checklist.md)). The tag freezes [nts-1.0-rc4.md](nts-1.0-rc4.md) with amendments 1-7, the editorial corrections of 2026-11-30 and 2026-12-01 and the registry addition of 2026-12-01, plus the proto files, the generated JSON Schema, the registry, the reference pages and the conformance vectors of that commit. The tag publishes no package.
+
+### Counts (measured at the tagged commit)
+- Vectors 355 (v0.1 104, fep-0001 66, fep-0002 37, fep-0003 51, fep-0004 44, fep-0005 53). Streaming cases 6. Kit 36. Python = TypeScript = Rust on all 355 vectors (`cross-check.mjs`), on the 36 kit entries (`cross-check.mjs --vectors ../../spec/conformance/kit`) and on 28,487 fuzz mutants (`fuzz-parity.mjs`, seeds 1-3, `--n 30`: 9,495 + 9,498 + 9,494; 0 differences).
+- Registry: 58 keys, 3 containers. `nts-conform kit --require-level trust-ready`: 36 of 36 for the Python, TypeScript and Rust consumers. `nts-conform certified --check`: 17 entries.
+
 ## [1.0 RC4, DRAFT] registry addition of 2026-12-01 (`input` keys of the hypothesis route)
 **Still RC4 DRAFT.** Additive only. No rule changes. No vector changed its verdict. Changes in [nts-1.0-rc4.md](nts-1.0-rc4.md) (section 1.6, "Registry addition of 2026-12-01"; table 6.1.1 and a note under it) and in the registry [`semconv/attributes/trust-decision-input.yaml`](semconv/attributes/trust-decision-input.yaml).
 
