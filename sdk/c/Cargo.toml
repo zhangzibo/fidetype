@@ -1,0 +1,25 @@
+[package]
+name = "fidetype-c"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "Apache-2.0"
+authors = ["Zibo Zhang"]
+description = "C API for the Fidetype Rust SDK: a thin layer for C and C++ programs"
+repository = "https://github.com/zhangzibo/fidetype"
+readme = "README.md"
+# Not published to crates.io yet: C users build it from the repository.
+publish = false
+
+[lib]
+name = "fidetype_c"
+# cdylib: fidetype_c.dll / libfidetype_c.so / libfidetype_c.dylib. staticlib: fidetype_c.lib / libfidetype_c.a.
+# rlib: the Rust integration tests call the extern functions directly.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+fidetype = { path = "../rust" }
+
+[profile.release]
+lto = true
+codegen-units = 1

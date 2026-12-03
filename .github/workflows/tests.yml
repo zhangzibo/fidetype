@@ -386,11 +386,25 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             sdk/rust/target
-          key: rust-${{ runner.os }}-${{ hashFiles('sdk/rust/Cargo.lock') }}
+            sdk/c/target
+            ~/.cargo/bin/cbindgen
+          key: rust-${{ runner.os }}-${{ hashFiles('sdk/rust/Cargo.lock', 'sdk/c/Cargo.lock') }}
       - run: cargo test --locked
       - run: cargo build --locked --no-default-features --lib --target thumbv7em-none-eabihf
       - run: cargo run --locked --release --bin fidetype-rs -- conformance
       - run: cargo run --locked --release --bin fidetype-rs -- conformance --vectors ../../spec/conformance/kit
+      # C API (sdk/c): the extern functions, the committed header (must equal the cbindgen output) and the
+      # C example, built as C99 and as C++ against the static library.
+      - name: C API (sdk/c)
+        working-directory: sdk/c
+        run: |
+          cbindgen --version 2>/dev/null | grep -q 'cbindgen 0.27.0' || cargo install cbindgen --version 0.27.0 --locked --force
+          FIDETYPE_REQUIRE_CBINDGEN=1 cargo test --locked
+          cargo build --locked
+          gcc -std=c99 -Wall -Wextra -Werror -pedantic -Iinclude examples/minimal.c target/debug/libfidetype_c.a -lpthread -ldl -lm -o target/minimal
+          ./target/minimal
+          g++ -x c++ -Wall -Wextra -Werror -Iinclude examples/minimal.c target/debug/libfidetype_c.a -lpthread -ldl -lm -o target/minimal-cpp
+          ./target/minimal-cpp
 
   # Python, TypeScript and Rust must give the same verdict on every golden vector and on the fuzz mutants.
   rust-parity:
