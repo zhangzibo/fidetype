@@ -113,6 +113,9 @@ string(APPEND _fidetype_out "/${FIDETYPE_CARGO_PROFILE}")
 # --- File names and system libraries per Rust target -----------------------------------------------------------
 # The system libraries are the ones that Rust std needs in a static library. To list them for your toolchain:
 #   cargo rustc --release --lib --crate-type staticlib -- --print native-static-libs
+# CI output (Rust stable, late 2026). Linux: -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc (the C compiler adds
+# gcc_s and c; util and rt are part of glibc 2.34+). Windows MSVC: kernel32 ntdll userenv ws2_32 dbghelp
+# synchronization /defaultlib:msvcrt (the /MD C runtime).
 # FIDETYPE_SYSTEM_LIBS is for the build tree, FIDETYPE_SYSTEM_LIBS_CONFIG for the installed CMake package
 # (evaluated by the consumer) and FIDETYPE_PC_LIBS_PRIVATE for pkg-config.
 set(_fidetype_implib "")
@@ -121,12 +124,12 @@ if(_fidetype_rust_target MATCHES "-windows-msvc$")
   set(_fidetype_static "fidetype_c.lib")
   set(_fidetype_shared "fidetype_c.dll")
   set(_fidetype_implib "fidetype_c.dll.lib")
-  set(FIDETYPE_SYSTEM_LIBS kernel32 advapi32 ntdll userenv ws2_32 dbghelp synchronization)
+  set(FIDETYPE_SYSTEM_LIBS kernel32 ntdll userenv ws2_32 dbghelp synchronization)
 elseif(_fidetype_rust_target MATCHES "-windows-gnu")
   set(_fidetype_static "libfidetype_c.a")
   set(_fidetype_shared "fidetype_c.dll")
   set(_fidetype_implib "libfidetype_c.dll.a")
-  set(FIDETYPE_SYSTEM_LIBS kernel32 advapi32 ntdll userenv ws2_32 dbghelp synchronization)
+  set(FIDETYPE_SYSTEM_LIBS kernel32 ntdll userenv ws2_32 dbghelp synchronization)
 elseif(_fidetype_rust_target MATCHES "-apple-")
   set(_fidetype_static "libfidetype_c.a")
   set(_fidetype_shared "libfidetype_c.dylib")
@@ -157,13 +160,18 @@ if(_fidetype_implib)
 endif()
 
 # --- Build: cargo runs on every build; it does nothing if no source changed --------------------------------
-add_custom_target(fidetype_c_cargo ALL
+# The custom command has one symbolic (never existing) output, so it runs on every build. The cargo files are
+# outputs of this one command and target, so the install rules can depend on them.
+set(_fidetype_always "${CMAKE_CURRENT_BINARY_DIR}/fidetype_c_cargo.always")
+set_source_files_properties("${_fidetype_always}" PROPERTIES SYMBOLIC TRUE)
+add_custom_command(
+  OUTPUT ${_fidetype_byproducts} "${_fidetype_always}"
   COMMAND "${FIDETYPE_CARGO}" ${_fidetype_cargo_args}
-  BYPRODUCTS ${_fidetype_byproducts}
   WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
   COMMENT "cargo build (fidetype-c, ${_fidetype_rust_target}, ${FIDETYPE_CARGO_PROFILE})"
   USES_TERMINAL
   VERBATIM)
+add_custom_target(fidetype_c_cargo ALL DEPENDS ${_fidetype_byproducts} "${_fidetype_always}")
 
 # --- Imported targets for add_subdirectory() users ----------------------------------------------------------
 add_library(fidetype::fidetype_c STATIC IMPORTED GLOBAL)
@@ -221,6 +229,7 @@ if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}" OR IS_ABSOLUTE "${CMAKE_INSTALL_INCLUDE
   set(FIDETYPE_PC_PREFIX "${CMAKE_INSTALL_PREFIX}")
 else()
   file(RELATIVE_PATH _fidetype_pc_up "/fidetype-root/${_fidetype_pc_dir}" "/fidetype-root")
+  string(REGEX REPLACE "/+$" "" _fidetype_pc_up "${_fidetype_pc_up}")
   set(FIDETYPE_PC_PREFIX "\${pcfiledir}/${_fidetype_pc_up}")
 endif()
 if(IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
