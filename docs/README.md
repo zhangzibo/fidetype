@@ -37,6 +37,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Load a pretrained decoder for a public dataset | [Pretrained decoders](pretrained-decoders.md) |
 | See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |
 | Decode a live signal (LSL, BrainFlow / OpenBCI, a file or a synthetic source) | [Live decode](live-decode.md) |
+| Read signals from Lab Streaming Layer (LSL) and send decisions to LabRecorder or other LSL tools | [LSL](lsl.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
 | Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
