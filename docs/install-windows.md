@@ -32,7 +32,13 @@ The installer contains its own Python (the embeddable package from python.org), 
 
 ## 1. Download
 
-There is no release page for the installer yet. The GitHub Actions workflow **installer** makes the installer as a workflow download. It runs when a push to the main branch changes the package or the installer files (not on every push), and when a maintainer starts it by hand. Pull request runs build and test the installer, but they do not upload it.
+**From a release (from version 0.2.0).** The GitHub Actions workflow **release-installer** builds the installer from the release tag `py-vX.Y.Z` and attaches it to the GitHub release of that tag. It is still an unsigned preview. The workflow checks that the version in the installer file is the version of the tag. It makes only a draft release; a maintainer checks the draft and publishes it by hand.
+
+1. Open the [releases page](https://github.com/zhangzibo/fidetype/releases) and the release `py-vX.Y.Z` that you want.
+2. Under **Assets**, download the two files `fidetype-<version>-windows-x64-setup.exe` and `fidetype-<version>-windows-x64-setup.exe.sha256`.
+3. Continue with step 2. To compare the hash with the log, open the **release-installer** run of the tag: the step **Write the SHA-256 file** prints the hash.
+
+**From a build of the main branch** (newer than the last release, for testing). The GitHub Actions workflow **installer** makes the installer as a workflow download. It runs when a push to the main branch changes the package or the installer files (not on every push), and when a maintainer starts it by hand. Pull request runs build and test the installer, but they do not upload it.
 
 1. Open the [installer runs for pushes to main](https://github.com/zhangzibo/fidetype/actions/workflows/installer.yml?query=branch%3Amain+event%3Apush). This link shows only runs of the event **push** on the branch **main**. Do not use a run of a pull request. You must be signed in to GitHub to download a workflow file.
 2. Open the newest run with a green check. Make sure that the run page shows the branch `main` and the event `push`.
@@ -147,6 +153,7 @@ powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps
 | [`tools/installer/build-requirements.txt`](../tools/installer/build-requirements.txt) | The build tools for the wheel (hatchling and its dependencies, pip), pinned with hashes |
 | [`tools/installer/test_windows_install.ps1`](../tools/installer/test_windows_install.ps1) | Refused install into a foreign folder, silent install, isolation check, smoke test (all launchers, `fidetype` through PATH, the typing page with the demo source, `fidetype demo`), install over the same folder, silent uninstall, exact PATH check (value and type). With `-PathEdgeCases` (CI runners only): PATH edge cases |
 | [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) | The same build and test on a clean Windows runner. Only pushes to main and manual runs on main upload the workflow download |
+| [`.github/workflows/release-installer.yml`](../.github/workflows/release-installer.yml) | On a release tag `py-vX.Y.Z`: runs the same build and test on the tag, checks the installer version against the tag, and attaches the installer and its `.sha256` file to a draft release |
 
 **Why this approach.** The python.org embeddable package is the normal CPython, so Fidetype runs exactly as from `pip install`, with its package files (web page, conformance vectors) in place. A freezer (PyInstaller, Nuitka) changes how Python finds modules and files and needs extra rules for each of them. Inno Setup is free, maintained and makes per-user installers with an uninstaller. Both tools are pinned and checked by hash on every build.
 
@@ -158,7 +165,7 @@ The test script changes your user PATH during the test and restores it at the en
 
 - **Not signed.** SmartScreen warns until the installer is signed (see step 3).
 - **Windows x64 only.** Installers for macOS and Linux come later. On these systems, use `pip install fidetype` ([getting started](getting-started.md#1-install)).
-- **No release page yet.** Publishing the installer as a release is a maintainer step.
+- **Releases are drafts first.** The release workflow attaches the installer to a draft release. A maintainer publishes each release by hand.
 - **No automatic updates.** To update, uninstall and install the new version (or install over it).
 - **No extras and no weights** (see [What you get](#what-you-get)).
 - The launchers are `.cmd` files, not `.exe` files (see the Ctrl+C note in step 4).

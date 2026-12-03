@@ -1,0 +1,179 @@
+# The Windows installer as a GitHub release file (unsigned preview).
+#
+# Triggers:
+#   - a push of a tag py-vX.Y.Z (the Python release tag, docs/RELEASING.md). The installer bundles the Python
+#     package, and build_windows.ps1 takes the installer version from src/fidetype/__init__.py, so the installer
+#     version is always the Python package version. One tag gives one release page with the Python package notes
+#     and the installer. A separate installer tag could point at a different commit than the py-v tag.
+#   - workflow_dispatch with an existing tag py-vX.Y.Z (only from main), for example to build again after a
+#     runner failure.
+#
+# What it does:
+#   1. build: calls installer.yml (workflow_call) on the tag. It builds, installs, tests and uninstalls the
+#      installer on windows-latest and uploads it as a workflow artifact. No write permission.
+#   2. release: checks that the version resource of the installer (FileVersion, ProductVersion) and its file name
+#      match the tag version, writes the .sha256 file, and attaches both files to the GitHub release of the tag.
+#      If the tag has no release, it makes a DRAFT release. It never publishes a release: the maintainer
+#      reviews the draft and publishes it by hand. It replaces files only in a draft release. In a published
+#      release it only adds files that are not there yet.
+#
+# Signing: not active. The disabled SignPath step below shows where signing will go (docs/code-signing-policy.md).
+# The actions in this workflow are pinned by commit SHA (the tag is in the comment), as in installer.yml.
+name: release-installer
+
+on:
+  push:
+    tags: ["py-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag py-vX.Y.Z to build the installer from"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-installer-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    # A manual run must use the workflow file from main (Use workflow from: main).
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - name: Tag name and version
+        id: tag
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+        run: |
+          # PEP 440 forms used by this project: X.Y.Z, X.Y.ZaN, X.Y.ZbN, X.Y.ZrcN.
+          if ! [[ "$TAG" =~ ^py-v([0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?)$ ]]; then
+            echo "::error::'$TAG' is not a tag of the form py-vX.Y.Z (optionally aN, bN or rcN)"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    permissions:
+      contents: read
+    uses: ./.github/workflows/installer.yml
+    with:
+      ref: refs/tags/${{ needs.resolve.outputs.tag }}
+
+  release:
+    needs: [resolve, build]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # create a draft release and upload release files; nothing else
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
+      VERSION: ${{ needs.resolve.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
+        with:
+          name: fidetype-windows-installer-unsigned
+          path: ${{ runner.temp }}\release-dist
+
+      - name: Installer version = tag version
+        shell: pwsh
+        run: |
+          $env:DIST = Join-Path $env:RUNNER_TEMP 'release-dist'
+          $setups = @(Get-ChildItem $env:DIST -Filter '*-setup.exe')
+          if ($setups.Count -ne 1) { throw "expected one *-setup.exe in the artifact, found $($setups.Count)" }
+          $setup = $setups[0]
+          $wantName = "fidetype-$env:VERSION-windows-x64-setup.exe"
+          if ($setup.Name -ne $wantName) { throw "file name $($setup.Name) != $wantName" }
+          # The same four-number rule as build_windows.ps1: 0.2.0 -> 0.2.0.0, 0.2.0rc1 -> 0.2.0.0.
+          if ($env:VERSION -notmatch '^(\d+(?:\.\d+){0,3})') { throw "bad version $env:VERSION" }
+          $parts = @($Matches[1].Split('.')); while ($parts.Count -lt 4) { $parts += '0' }
+          $wantFile = $parts -join '.'
+          $vi = (Get-Item $setup.FullName).VersionInfo
+          $gotFile = '{0}.{1}.{2}.{3}' -f $vi.FileMajorPart, $vi.FileMinorPart, $vi.FileBuildPart, $vi.FilePrivatePart
+          # Inno Setup pads the version strings with spaces, so trim them.
+          $gotProduct = "$($vi.ProductVersion)".Trim([char[]]@(' ', [char]0))
+          "FileVersion: $gotFile (expected $wantFile). ProductVersion: $gotProduct (expected $env:VERSION)."
+          if ($gotFile -ne $wantFile) { throw "installer FileVersion $gotFile != tag version $wantFile ($env:TAG)" }
+          if ($gotProduct -ne $env:VERSION) { throw "installer ProductVersion '$gotProduct' != tag version $env:VERSION ($env:TAG)" }
+          # The .sha256 file of the build job must match the downloaded installer.
+          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
+          $built = (Get-Content "$($setup.FullName).sha256" -TotalCount 1).Split(' ')[0].ToLowerInvariant()
+          if ($hash -ne $built) { throw "SHA-256 of the downloaded installer $hash != build job value $built" }
+
+      # ---------------------------------------------------------------- SignPath signing: DISABLED PLACEHOLDER
+      # Not active. The project has no SignPath account yet, and this workflow uses no signing secret.
+      # Rules for signing: docs/code-signing-policy.md
+      # (https://github.com/zhangzibo/fidetype/blob/main/docs/code-signing-policy.md).
+      # When signing is approved: upload the unsigned installer as an artifact, call the SignPath GitHub action
+      # with that artifact id, wait for the manual approval in SignPath, download the signed installer back into
+      # the release-dist folder, and move the signing into a job with a protected environment. Pin the action by commit SHA.
+      # The next step writes the .sha256 file again, so it then describes the signed file.
+      #
+      # - name: Sign the installer (SignPath)
+      #   uses: signpath/github-action-submit-signing-request@<commit-sha>  # v1
+      #   with:
+      #     api-token: <SignPath API token secret>
+      #     organization-id: <SignPath organization id>
+      #     project-slug: <SignPath project slug>
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: <id of the uploaded unsigned installer artifact>
+      #     wait-for-completion: true
+      #     output-artifact-directory: <the release-dist folder>
+      # -----------------------------------------------------------------------------------------------------
+
+      - name: Write the SHA-256 file
+        shell: pwsh
+        run: |
+          $env:DIST = Join-Path $env:RUNNER_TEMP 'release-dist'
+          $setup = Get-ChildItem $env:DIST -Filter '*-setup.exe' | Select-Object -First 1
+          $hash = (Get-FileHash -Algorithm SHA256 $setup.FullName).Hash.ToLowerInvariant()
+          Set-Content -Path "$($setup.FullName).sha256" -Encoding ascii -Value "$hash *$($setup.Name)"
+          "sha256 of $($setup.Name): ``$hash``" >> $env:GITHUB_STEP_SUMMARY
+          "sha256    : $hash"
+
+      - name: Attach to the release of the tag (draft if new; never publishes)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $env:DIST = Join-Path $env:RUNNER_TEMP 'release-dist'
+          $setup = Get-ChildItem $env:DIST -Filter '*-setup.exe' | Select-Object -First 1
+          $files = @($setup.FullName, "$($setup.FullName).sha256")
+          $out = gh release view $env:TAG --json isDraft --jq .isDraft 2>&1
+          $code = $LASTEXITCODE
+          if ($code -ne 0 -and "$out" -match 'release not found') {
+            $notes = @(
+              "Draft made by the release-installer workflow from tag $env:TAG.",
+              '',
+              "The Windows installer is an **unsigned preview**: Windows SmartScreen shows the warning Unknown publisher.",
+              'Check the SHA-256 before you run it: docs/install-windows.md.',
+              '',
+              'Maintainer: replace these notes with the release notes, review the files, then publish the release by hand.'
+            ) -join "`n"
+            $extra = @()
+            if ($env:VERSION -match '(a|b|rc)\d+$') { $extra += '--prerelease' }
+            gh release create $env:TAG @files --draft --verify-tag --title "fidetype $env:VERSION (Python)" --notes $notes @extra
+            if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
+            "Made a draft release for $env:TAG. Nothing was published." >> $env:GITHUB_STEP_SUMMARY
+          } elseif ($code -ne 0) {
+            throw "gh release view failed: $out"
+          } elseif ("$out".Trim() -eq 'true') {
+            gh release upload $env:TAG @files --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
+            "Attached the installer to the existing draft release $env:TAG." >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            # A published release: add the files only if they are not there yet. Never replace a published file.
+            gh release upload $env:TAG @files
+            if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed (a published release keeps its files; delete an old file by hand first if it must change)' }
+            "Added the installer to the published release $env:TAG." >> $env:GITHUB_STEP_SUMMARY
+          }

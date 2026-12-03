@@ -39,7 +39,12 @@ Today the project owner is the only maintainer, so one person holds all three ro
 5. The project will sign no file that contains code from another project in a changed form.
 6. The release page will state the SHA-256 of each signed file.
 
-Today the installer workflow builds unsigned previews from main. Signing will run in a tag-triggered release job that does not exist yet.
+Today two workflows build the installer, and both make unsigned previews:
+
+- The workflow [installer](../.github/workflows/installer.yml) builds and tests it on each relevant push to main. Its file is a workflow download, not a release file.
+- The workflow [release-installer](../.github/workflows/release-installer.yml) starts when a release tag `py-vX.Y.Z` is pushed. It builds the installer from the tagged commit, checks that the version in the file is the tag version, and attaches the installer and its SHA-256 file to the GitHub release of the tag. It makes only draft releases. The approver publishes each release by hand.
+
+Signing will run in the release-installer workflow. Its signing step is a disabled placeholder today, and the workflow uses no signing secret.
 
 ## Privacy
 
