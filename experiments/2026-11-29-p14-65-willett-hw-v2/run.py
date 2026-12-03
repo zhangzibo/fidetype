@@ -537,10 +537,66 @@ def build_lm(block: set[str], dst: Path, task: str) -> dict:
     return rep
 
 
+LMC_NAMES = ("emg2qwerty", "p11-09", "p11-11", "p15-38", "noe2q", "p15-49")
+CODE_SUFFIXES = (".py", ".pyc", ".pyd", ".dll")
+
+
+def lmc_split(opened: list[str], prefixes: list[Path]) -> tuple[list[str], list[str]]:
+    """LMc input list. Returns (data_files, name_hits).
+
+    1. The name check runs on ALL opened files (also code and files under the Python prefixes), so a pip-installed
+       emg2qwerty or a venv inside bci-data cannot hide a leak. Only our own package code in the repo src/ is not
+       name-checked (src/fidetype/adapters/emg2qwerty.py is the reader module, not data).
+    2. Under the Python prefixes only the stdlib zip (python3*.zip) and files in a *.dist-info folder are left out.
+    3. Code files (.py .pyc .pyd .dll) are left out of the data-file list (they are still name-checked).
+    """
+    pre = [q.resolve() for q in prefixes]
+    src = (REPO / "src").resolve()
+    exp = (REPO / "experiments").resolve()
+    data_files: list[str] = []
+    bad: list[str] = []
+    for p in opened:
+        try:
+            rp = Path(p).resolve()
+        except OSError:
+            rp = Path(p)
+        own_code = src in rp.parents and rp.suffix in CODE_SUFFIXES + (".pth", "")
+        if not own_code and any(n in str(rp).lower() or n in p.lower() for n in LMC_NAMES):
+            bad.append(str(rp))
+        if any(q in rp.parents for q in pre) and (
+                (rp.name.lower().startswith("python3") and rp.suffix.lower() == ".zip")
+                or any(a.name.lower().endswith(".dist-info") for a in rp.parents)):
+            continue
+        if (src in rp.parents or exp in rp.parents) and rp.suffix in CODE_SUFFIXES + (".so", ".pth", ""):
+            continue
+        if rp.suffix in CODE_SUFFIXES:
+            continue
+        data_files.append(str(rp))
+    return data_files, bad
+
+
+def lmc_self_check() -> None:
+    """Small CPU check of lmc_split on made-up paths (no file is opened)."""
+    pre = REPO.parent / "_lmc_selfcheck_venv"
+    sp = pre / "Lib" / "site-packages"
+    data = REPO.parent / "_lmc_selfcheck_data"
+    opened = [str(pre / "python312.zip"), str(sp / "numpy-2.0.dist-info" / "direct_url.json"),
+              str(sp / "emg2qwerty" / "__init__.py"), str(sp / "emg2qwerty-0.1.dist-info" / "METADATA"),
+              str(sp / "pkg" / "table.npz"), str(data / "derived" / "p15-49" / "x.npz"),
+              str(data / "corpora" / "a.tsv.bz2"), str(REPO / "src" / "fidetype" / "adapters" / "emg2qwerty.py")]
+    files, bad = lmc_split(opened, [pre])
+    rs = lambda q: str(Path(q).resolve())  # noqa: E731
+    assert files == [rs(sp / "pkg" / "table.npz"), rs(data / "derived" / "p15-49" / "x.npz"),
+                     rs(data / "corpora" / "a.tsv.bz2")], files
+    assert bad == [rs(sp / "emg2qwerty" / "__init__.py"), rs(sp / "emg2qwerty-0.1.dist-info" / "METADATA"),
+                   rs(data / "derived" / "p15-49" / "x.npz")], bad
+
+
 def stage_lm() -> None:
     if (OWN / "lm-report.json").exists():
         log("lm: done before, skipped")
         return
+    lmc_self_check()
     opened: list[str] = []
     on = [True]
 
@@ -566,24 +622,9 @@ def stage_lm() -> None:
     b.close()
     rep["LM0"] = {"arrays": len(keys), "arrays_different": diff, "header_equal": bool(same_hdr),
                   "base_lm_sha256": sha256(BASE_LM), "lm0_report": r0, "pass": bool(not diff and same_hdr)}
-    # LMc: every data file the build opened (Python library files left out)
-    libs = [Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve(), (REPO / "src").resolve(),
-            (REPO / "experiments").resolve()]
-    data_files = []
-    for p in sorted(set(opened)):
-        try:
-            rp = Path(p).resolve()
-        except OSError:
-            continue
-        if any(lp in rp.parents for lp in libs[:2]):  # the Python runtime and its packages (amendment A1)
-            continue
-        if any(lp in rp.parents for lp in libs[2:]) and rp.suffix in (".py", ".pyc", ".pyd", ".dll", ".so", ".pth", ""):
-            continue
-        if rp.suffix in (".py", ".pyc", ".pyd", ".dll"):
-            continue
-        data_files.append(str(rp))
-    bad = [p for p in data_files if any(s in p.lower() for s in ("emg2qwerty", "p11-09", "p11-11", "p15-38", "noe2q",
-                                                                  "p15-49"))]
+    # LMc: the name check runs on every opened file first (review 2026-12-02); then only the Python stdlib zip and
+    # *.dist-info files under sys.prefix / sys.base_prefix are left out of the data-file list (amendment A1, narrowed)
+    data_files, bad = lmc_split(sorted(set(opened)), [Path(sys.prefix), Path(sys.base_prefix)])
     allowed = [str((DATA / "corpora/tatoeba").resolve()), str(RAW_ROOT.resolve()), str(P1508.resolve()),
                str(OWN.resolve()), str(BASE_LM.resolve())]
     other = [p for p in data_files if not any(p.startswith(a_) for a_ in allowed)]
@@ -1085,6 +1126,10 @@ def run_stage(s: str) -> None:
 
 def main(argv: list[str]) -> int:
     global PROC
+    if argv == ["lmc-selfcheck"]:
+        lmc_self_check()
+        print("lmc self-check: pass")
+        return 0
     stages = argv or ["select", "export", "lp"]
     PROC = "-".join(stages)[:40]
     order = [x for s in stages for x in CHAINS.get(s, [s])]

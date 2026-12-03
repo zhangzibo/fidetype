@@ -1,15 +1,18 @@
 """Start run.py fully detached and hidden (pattern: experiments/2026-11-23-p14-60-ship-direction-gate/launch.py).
 
-    C:\\venvs\\fidetype-rocm\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py select export lp
-    C:\\venvs\\fidetype-rocm\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py A   # built-in chain
-    C:\\venvs\\fidetype-rocm\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py lm B  # LM chain
+    <venv>\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py select export lp
+    <venv>\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py A   # built-in chain
+    <venv>\\Scripts\\python.exe experiments/2026-11-29-p14-65-willett-hw-v2/launch.py lm B  # LM chain
+
+<venv> is the Python environment that starts this launcher (``sys.executable``; override: env var
+FIDETYPE_VENV_PYTHON). <bci-data> is env var FIDETYPE_BCI_DATA, else the folder ``bci-data`` in the user home.
 
 Process tree: this launcher (exits at once) -> a hidden driver (``--drive``) ->
 ``python -m fidetype.utils.isolation run --class background --threads 2 -- <python> -I run.py <stages>``
 (below-normal priority). CPU only: HIP_VISIBLE_DEVICES and CUDA_VISIBLE_DEVICES are -1.
 
-Check: tail C:/Users/zhang/bci-data/derived/p14-65/run-<stages>.log; done when DONE-<stages> exists there.
-Stop: create C:/Users/zhang/bci-data/derived/p14-65/STOP (exit within 2 s). Resume: delete STOP, run the same
+Check: tail <bci-data>/derived/p14-65/run-<stages>.log; done when DONE-<stages> exists there.
+Stop: create <bci-data>/derived/p14-65/STOP (exit within 2 s). Resume: delete STOP, run the same
 command again (finished stages and items are skipped).
 """
 
@@ -23,8 +26,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-OWN = Path("C:/Users/zhang/bci-data/derived/p14-65")
-VENV = Path(r"C:\venvs\fidetype-rocm\Scripts\python.exe")
+OWN = Path(os.environ.get("FIDETYPE_BCI_DATA", str(Path.home() / "bci-data"))) / "derived" / "p14-65"
+VENV = Path(os.environ.get("FIDETYPE_VENV_PYTHON", sys.executable))  # the <venv> python that starts this launcher
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_BREAKAWAY_FROM_JOB = 0x01000000

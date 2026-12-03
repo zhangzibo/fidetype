@@ -75,7 +75,7 @@ Greedy test CER v2 vs v1; greedy val CER v2; LM readout test CER (ungated, gated
 
 ## 6. Run
 
-CPU only (`HIP_VISIBLE_DEVICES` and `CUDA_VISIBLE_DEVICES` = -1, a GPU job runs), at most 2 processes, 2 threads each, below-normal priority, detached, logged, resumable (each stage writes a checkpoint and skips finished work; a `STOP` file stops it). Derived outputs (weights, LM, log-probs, per-item records, guard files) stay local in `C:\Users\zhang\bci-data\derived\p14-65\` and the local model cache `C:\Users\zhang\bci-data\pretrained\willett-hw-v2\` (new folder). No file of `derived/p15-49` is opened. Estimated CPU time: about 4-5 h in total, no single stage above about 1.5 h; peak memory below 3 GB. If a stage would need more than about 3 h or 8 GB, it stops and the estimate is reported.
+CPU only (`HIP_VISIBLE_DEVICES` and `CUDA_VISIBLE_DEVICES` = -1, a GPU job runs), at most 2 processes, 2 threads each, below-normal priority, detached, logged, resumable (each stage writes a checkpoint and skips finished work; a `STOP` file stops it). Derived outputs (weights, LM, log-probs, per-item records, guard files) stay local in `<bci-data>\derived\p14-65\` and the local model cache `<bci-data>\pretrained\willett-hw-v2\` (new folder). No file of `derived/p15-49` is opened. Estimated CPU time: about 4-5 h in total, no single stage above about 1.5 h; peak memory below 3 GB. If a stage would need more than about 3 h or 8 GB, it stops and the estimate is reported.
 
 ## Amendments
 
