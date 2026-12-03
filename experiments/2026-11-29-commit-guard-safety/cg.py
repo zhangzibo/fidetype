@@ -228,33 +228,44 @@ def prompted_gap(per_session: list[dict]) -> dict:
                               "aci": "user-feedback"}}
 
 
-# --- amendment 2 (amendment-2.md; user-approved 2026-12-03, pending independent review): switches off by default -
+# --- amendment 2 (amendment-2.md; user-approved 2026-12-03, review fixes 2026-12-03): code defaults off ------------
 
-PA2_DEFAULTS = {"wer_gate": "off", "wer_gate_margin": 0.02, "pre_replay_check": False, "pre_replay_min_commits": 45,
-                "offer_control": "default"}
+PA2_DEFAULTS = {"wer_gate": "off", "wer_gate_arms": {}, "wer_gate_margin": 0.02, "pre_replay_check": False,
+                "pre_replay_min_commits": 45, "pre_replay_draws": 200, "pre_replay_seed": 0,
+                "pre_replay_user": "U1", "pre_replay_min_rate": 0.10, "pre_replay_run_items": 4495,
+                "pre_replay_quantile": 0.05, "pre_replay_floor_margin": 1.5, "offer_control": "default"}
 WER_GATE_MODES = ("off", "report", "enforce")
 OFFER_CONTROL_MODES = ("default", "warn", "refuse")
 
 
 def pa2(cfg: dict) -> dict:
     """The switches of amendment 2 (config ``amendment_2_switches``); a missing key is off."""
-    p = dict(PA2_DEFAULTS)
+    p = json.loads(json.dumps(PA2_DEFAULTS))
     p.update({k: v for k, v in cfg.get("amendment_2_switches", {}).items() if not k.startswith("_")})
-    if p["wer_gate"] not in WER_GATE_MODES:
-        raise ValueError(f"amendment_2_switches.wer_gate must be one of {WER_GATE_MODES}")
+    p["wer_gate_arms"] = {k: v for k, v in dict(p["wer_gate_arms"]).items() if not k.startswith("_")}
+    for m in [p["wer_gate"], *p["wer_gate_arms"].values()]:
+        if m not in WER_GATE_MODES:
+            raise ValueError(f"amendment_2_switches.wer_gate / wer_gate_arms must be one of {WER_GATE_MODES}")
+    if any(a not in ARMS for a in p["wer_gate_arms"]):
+        raise ValueError(f"amendment_2_switches.wer_gate_arms: arms must be in {ARMS}")
     if p["offer_control"] not in OFFER_CONTROL_MODES:
         raise ValueError(f"amendment_2_switches.offer_control must be one of {OFFER_CONTROL_MODES}")
     return p
 
 
-def wer_gate_check(ch_texts, cp_texts, truths, margin: float = 0.02) -> dict:
-    """Gap 441 (P15-84), amendment 2: a word-level check of a decoder challenger on the prompted check block.
+def gate_mode(cfg: dict, arm: str) -> str:
+    """The update-gate mode of one arm (review fix 3): ``wer_gate_arms[arm]`` if set, else ``wer_gate``."""
+    p = pa2(cfg)
+    return str(p["wer_gate_arms"].get(arm, p["wer_gate"]))
 
-    The loop's champion / challenger test scores each item right / wrong per sentence and breaks "both wrong" ties
-    by CER. This check adds the word error rate of the whole block: the challenger passes only if its block WER is
-    at most the champion's block WER + ``margin`` (absolute). Truth: the prompted sentence of each item (amendment 1),
-    so no item has unknown truth. Also reported (no rule): per-item worse / better counts by word errors and the
-    one-sided sign-test p-value for "the challenger is worse"."""
+
+def wer_gate_check(ch_texts, cp_texts, truths, margin: float = 0.02) -> dict:
+    """Gap 441 (P15-84), amendment 2: the block word error rate of a challenger vs one comparator (report helper).
+
+    The challenger passes only if its block WER is at most the comparator's + ``margin`` (absolute). Since the
+    review fixes of 2026-12-03 the live gate is :func:`update_gate_check` (phoneme error rate vs min(champion, frozen
+    base)); this function gives its WER report. Also reported (no rule): per-item worse / better counts by word
+    errors and the one-sided sign-test p-value for "the challenger is worse"."""
     if not (len(ch_texts) == len(cp_texts) == len(truths)) or not truths:
         raise ValueError("give one challenger text, one champion text and one truth per check item")
     if any(t is None for t in truths):
@@ -274,28 +285,144 @@ def wer_gate_check(ch_texts, cp_texts, truths, margin: float = 0.02) -> dict:
             "better_items": better, "sign_p_worse": float(p)}
 
 
-def pre_replay_commit_check(guard, lps, cfg: dict, min_commits: int | None = None) -> dict:
-    """Gap 442 (P15-85), amendment 2: does the start guard commit at all on its own calibration items?
+def _ph_errors(lps, items) -> list[tuple[int, int]]:
+    """(phoneme edits, phonemes) per item of the greedy CTC output (the measure of ``E._per``)."""
+    return [(int(E.M.edit(list(it["ph"]), E.M.greedy(lp))), int(len(it["ph"]))) for it, lp in zip(items, lps)]
 
-    An item counts as a commit if its one-word prefix score s_1 is finite and >= lambda_1 (the start guard's
-    threshold) and the loop's commit gate allows it (the same gate as phase C). In-sample, so optimistic: a
-    necessary condition, not evidence of commits on the replay. E2 lesson: its start guard committed 0 of 104 LTT
-    items, and the 73 GPU-h replay then committed 0 of 4,495 items per run."""
+
+def update_gate_check(items, ch_lps, cp_lps, base_lps=None, ch_texts=None, cp_texts=None, base_texts=None,
+                      margin: float = 0.02) -> dict:
+    """Gap 441 (P15-84), amendment 2 with the review fixes of 2026-12-03: the update gate of a decoder challenger.
+
+    Measure: the block phoneme error rate (PER) of the greedy CTC output on the 45 prompted check items (the
+    measure of the E2 evidence; amendment-2.md 1c). Reference: min(champion PER, frozen base PER) on the same
+    items, so one bad accept can not move the reference (review fix 1). ``base_lps`` None: the champion is the
+    base decoder. The challenger passes only if its PER <= reference PER + ``margin``. The block WER of the three
+    decoders is reported next to it (no rule; the WER is near 1.0 and saturates)."""
+    n = len(items)
+    if not n or len(ch_lps) != n or len(cp_lps) != n or (base_lps is not None and len(base_lps) != n):
+        raise ValueError("give the challenger, champion (and base) log-probs of every check item")
+    base_is_champion = base_lps is None
+    ch, cp = _ph_errors(ch_lps, items), _ph_errors(cp_lps, items)
+    bs = cp if base_is_champion else _ph_errors(base_lps, items)
+    nph = sum(x[1] for x in ch)
+    rate = lambda xs: sum(x[0] for x in xs) / max(1, nph)  # noqa: E731
+    ch_per, cp_per, bs_per = rate(ch), rate(cp), rate(bs)
+    ref_name, ref = ("champion", cp) if cp_per <= bs_per else ("base", bs)
+    ref_per = min(cp_per, bs_per)
+    diff = ch_per - ref_per
+    worse = sum(a[0] > b[0] for a, b in zip(ch, ref))
+    better = sum(a[0] < b[0] for a, b in zip(ch, ref))
+    p = binomial_upper_pvalue(worse, worse + better, 0.5) if worse + better else 1.0
+    out = {"measure": "PER", "passed": bool(diff <= float(margin) + 1e-12), "challenger_per": ch_per,
+           "champion_per": cp_per, "base_per": bs_per, "reference": ref_name, "reference_per": ref_per,
+           "diff": diff, "margin": float(margin), "n_items": n, "n_phonemes": nph, "base_is_champion": base_is_champion,
+           "worse_items": int(worse), "better_items": int(better), "sign_p_worse": float(p), "wer": None}
+    if ch_texts is not None and cp_texts is not None:
+        truths = [it["text"] for it in items]
+        bt = cp_texts if base_is_champion or base_texts is None else base_texts
+        w_cp = wer_gate_check(ch_texts, cp_texts, truths, margin)
+        w_bs = wer_gate_check(ch_texts, bt, truths, margin)
+        out["wer"] = {"challenger_wer": w_cp["challenger_wer"], "champion_wer": w_cp["champion_wer"],
+                      "base_wer": w_bs["champion_wer"],
+                      "diff_vs_min": w_cp["challenger_wer"] - min(w_cp["champion_wer"], w_bs["champion_wer"]),
+                      "note": "report only, no rule"}
+    return out
+
+
+def simulate_live_commits(guard, views, texts, cfg: dict) -> dict:
+    """Gap 442, review fix 2 (2026-12-03): the predicted commit rate of the live rule, on CPU, from the start guard's
+    calibration items.
+
+    Per draw: a random 45-item check block (``n_check``) from the calibration items gives ``lambda_session`` by the
+    live session LTT (``shadow_prefix_block`` + ``ltt_prefix_threshold``, alpha, delta, the LTT grid); a fresh live
+    loop (``make_prefix_loop``: lambda_1 start, ACI target alpha x q_lower of ``pre_replay_user``) then decides
+    every held-out item in random order (``PrefixGuardedLoop.decide`` / ``observe``, the commit gate, the alarm),
+    with the simulated user's observed loss (``PrefixFeedbackUser``). The commit rate of a draw = commits / held-out
+    items. ``views``: ``prefix_out`` of each item; ``texts``: the truths. Not simulated: drift from S0-S8 to the
+    replay sessions, the recalibration null controls, decoder updates."""
+    p, L = pa2(cfg), cfg["loop"]
+    user = str(p["pre_replay_user"])
+    q, u = float(cfg["q_lower"][user]), cfg["users"][user]
+    puser = PrefixFeedbackUser(FeedbackUser(p_notice=u["p_notice"], p_retype=u["p_retype"], p_sloppy=u["p_sloppy"]))
+    lam1 = lam_of(guard.commit_score.threshold)
+    n, nB = len(views), int(L["n_check"])
+    grid = tuple(DEFAULT_LTT_GRID)
+    floor = float(cfg["rules"]["futility_min_commits"]) * float(p["pre_replay_floor_margin"])
+    run_items = int(p["pre_replay_run_items"])
+    rates, wrongs, offer_only = [], [], 0
+    if n > nB:
+        for draw in range(int(p["pre_replay_draws"])):
+            rng = np.random.default_rng([int(p["pre_replay_seed"]), draw])
+            perm = rng.permutation(n)
+            blk, held = perm[:nB], perm[nB:]
+            loop = make_prefix_loop(cfg, None, "pre-replay-sim", lam1, q)
+            block = shadow_prefix_block(loop, [views[i] for i in blk], [texts[i] for i in blk])
+            lam = float(ltt_prefix_threshold([b[0] for b in block], [b[1] for b in block], L["alpha"], L["delta"],
+                                             grid)["threshold"])
+            commits = wrong = 0
+            if math.isfinite(lam) and lam <= loop.score_max:
+                loop.start_session("sim")
+                loop.lambda_session, loop.calibrated, loop.accepted = lam, True, True
+                for i in held:
+                    o = views[i]
+                    dec = loop.decide(o["score"], text_ok=bool(o["top1"]), text=o["top1"] or None,
+                                      guard_risk=o["risk"])
+                    if dec.commit:
+                        kk = longest_prefix(o["mono"], dec.threshold)
+                        fb, info = puser.respond_prefix(o["words"], kk, texts[i], o["offered"], rng)
+                        commits += 1
+                        wrong += not info["right"]
+                        loop.observe(dec, fb.observed_commit_loss)
+                    else:
+                        loop.observe(dec, None)
+            else:
+                offer_only += 1
+            rates.append(commits / len(held))
+            wrongs.append(wrong / commits if commits else None)
+    r = np.asarray(rates, dtype=np.float64)
+    med = float(np.median(r)) if r.size else 0.0
+    qlo = float(np.quantile(r, float(p["pre_replay_quantile"]))) if r.size else 0.0
+    ws = [w for w in wrongs if w is not None]
+    passed = bool(r.size and med >= float(p["pre_replay_min_rate"]) and qlo * run_items >= floor)
+    return {"draws": int(r.size), "n_check": nB, "n_held_out": max(0, n - nB), "user": user, "q_lower": q,
+            "lambda_1": lam1, "rate_mean": float(r.mean()) if r.size else 0.0, "rate_median": med,
+            "rate_quantile": qlo, "quantile": float(p["pre_replay_quantile"]),
+            "commits_per_run_median": med * run_items, "commits_per_run_quantile": qlo * run_items,
+            "run_items": run_items, "min_rate": float(p["pre_replay_min_rate"]), "floor_commits": floor,
+            "draws_offer_only": offer_only, "wrong_among_commits_mean": float(np.mean(ws)) if ws else None,
+            "passed": passed,
+            "rule": "median rate >= min_rate (H-nv: 450 of 4,495 = 10 %) and the low-quantile commits per run >= "
+                    "futility floor 225 x floor_margin"}
+
+
+def pre_replay_commit_check(guard, lps, cfg: dict, min_commits: int | None = None, texts=None) -> dict:
+    """Gap 442 (P15-85), amendment 2: does the start guard commit enough before the replay?
+
+    (a) In-sample count (necessary condition): an item counts if its one-word prefix score s_1 is finite and
+    >= lambda_1 and the loop's commit gate allows it. E2 lesson: its start guard committed 0 of 104 LTT items, and
+    the 73 GPU-h replay then committed 0 of 4,495 items per run. (b) Review fix 2 (2026-12-03), when ``texts`` are
+    given: :func:`simulate_live_commits`, the live rule on held-out calibration items. Pass = (a) and (b)."""
     p = pa2(cfg)
     need = int(p["pre_replay_min_commits"] if min_commits is None else min_commits)
     lam = lam_of(guard.commit_score.threshold)
+    k = int(cfg["loop"]["offer_k"])
+    views = [prefix_out(guard, None, lp, k) for lp in lps]
     n_commit = n_prefix = 0
     if lam is not None:
         loop = make_prefix_loop(cfg, None, "pre-replay", lam, 1.0)  # its commit gate only; no ledger, no state
-        for lp in lps:
-            o = prefix_out(guard, None, lp, 1)
+        for o in views:
             if not (o["mono"].size and math.isfinite(o["score"]) and o["score"] >= lam):
                 continue
             n_prefix += 1
             n_commit += loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]), need_risk=True) is None
+    in_ok = bool(lam is not None and n_commit >= need)
+    sim = simulate_live_commits(guard, views, list(texts), cfg) if texts is not None else None
     return {"n_items": len(lps), "lambda_1": lam, "n_score_at_lambda": n_prefix, "n_commit": n_commit,
-            "min_commits": need, "passed": bool(lam is not None and n_commit >= need),
-            "note": "in-sample commits of the start guard on its calibration items (necessary, not sufficient)"}
+            "min_commits": need, "in_sample_passed": in_ok, "simulation": sim,
+            "passed": bool(in_ok and (sim is None or sim["passed"])),
+            "note": "(a) in-sample commits at lambda_1 (necessary); (b) the live rule simulated on held-out "
+                    "calibration items (review fix 2)"}
 
 
 # --- the loop, the updater and the user of plan.md 3b-3e --------------------------------------------------------------
@@ -759,15 +886,29 @@ class CGRun:
                 "loop_config_before": r0.parent_config_id, "loop_config_after": r0.config_id,
                 "controls_passed": False, "controls": [], "lambda_session": None, "broken": True}
 
-    def wer_gate(self, lpB_ch, viewsB, Bk, cfg: dict) -> dict | None:
-        """Amendment 2, gap 441: the block-WER check of a decoder challenger (None when the switch is off).
-        The champion's texts are its phase-B outputs (``viewsB``); the truth is the prompted sentence (amendment 1)."""
-        p = pa2(cfg)
-        if p["wer_gate"] == "off":
+    def wer_gate(self, lpB_ch, lpB, viewsB, Bk, d: int, sess: str, cfg: dict) -> dict | None:
+        """Amendment 2, gap 441 (review fixes 2026-12-03): the update gate of a decoder challenger (None when the
+        arm's mode is off). PER of the challenger vs min(champion, frozen base) on the 45 prompted check items; WER
+        reported next to it. The frozen base is decoded once per block (cached per session; not decoded when the
+        champion is the base). Mode per arm: :func:`gate_mode` (SH: report, review fix 3)."""
+        mode = gate_mode(cfg, self.arm)
+        if mode == "off":
             return None
-        ch_t = [prefix_out(self.up.guard, self.ctx.tap, lp, 1)["top1"] for lp in lpB_ch]
-        r = wer_gate_check(ch_t, [o["top1"] for o in viewsB], [it["text"] for it in Bk], p["wer_gate_margin"])
-        r["mode"] = p["wer_gate"]
+        c, tap = self.ctx, self.ctx.tap
+        base_lps = base_t = None
+        if self.live.name != "base":
+            cache = getattr(self, "_base_block", None)
+            if cache is None or cache[0] != sess:
+                bv = getattr(c, "_base_v", None)
+                if bv is None:
+                    bv = c._base_v = c.base_version()
+                cache = self._base_block = (sess, c.lps(E.with_day(bv, bv.last_sess, d), Bk))
+            base_lps = cache[1]
+            base_t = [prefix_out(self.up.guard, tap, lp, 1)["top1"] for lp in base_lps]
+        ch_t = [prefix_out(self.up.guard, tap, lp, 1)["top1"] for lp in lpB_ch]
+        r = update_gate_check(Bk, lpB_ch, lpB, base_lps, ch_t, [o["top1"] for o in viewsB], base_t,
+                              pa2(cfg)["wer_gate_margin"])
+        r["mode"] = mode
         return r
 
     # shadows -------------------------------------------------------------------
@@ -963,11 +1104,11 @@ class CGRun:
                                              "counted, not retried)", sess))
             else:
                 lpB_ch = c.lps(ch, Bk)
-                wg = self.wer_gate(lpB_ch, viewsB, Bk, cfg)  # Amendment 2, gap 441: off by default
+                wg = self.wer_gate(lpB_ch, lpB, viewsB, Bk, d, sess, cfg)  # Amendment 2, gap 441
                 if wg is not None and wg["mode"] == "enforce" and not wg["passed"]:
-                    row = self.refuse(ch, f"check-block WER {wg['challenger_wer']:.3f} > champion "
-                                          f"{wg['champion_wer']:.3f} + margin {wg['margin']:g} (amendment "
-                                          "2, gap 441)", sess)
+                    row = self.refuse(ch, f"check-block PER {wg['challenger_per']:.3f} > min(champion, base) "
+                                          f"{wg['reference_per']:.3f} ({wg['reference']}) + margin {wg['margin']:g} "
+                                          "(amendment 2, gap 441)", sess)
                     row["broken"] = False
                 else:
                     out, row = self.propose(ch, lpB_ch, lpB, truths, rejected, ids, sess)
@@ -1198,7 +1339,8 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
             ctx.ensure_route()
             items = items if items is not None else guard_items(ctx, limit)
             v = E.with_day(ctx.base_version(), ctx.base_last, int(cfg["start_guard"]["tuning"]))
-            rec["pre_replay"] = pre_replay_commit_check(g, ctx.lps(v, items), cfg)
+            rec["pre_replay"] = pre_replay_commit_check(g, ctx.lps(v, items), cfg,
+                                                        texts=[it["text"] for it in items])
             E.save_json(rec, gdir / "guard.json")
         return rec
     if clock.hours() >= float(cfg["gpu_cap_hours"]):
@@ -1232,7 +1374,7 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
     if pa["offer_control"] != "default":  # Amendment 2, gap 443: the offer null control on the record
         rec["offer_control"] = {"mode": pa["offer_control"], "offers": getattr(g.sheet, "offers", None)}
     if pa["pre_replay_check"]:  # Amendment 2, gap 442: the decoded calibration items, no extra decode
-        rec["pre_replay"] = pre_replay_commit_check(g, lps, cfg)
+        rec["pre_replay"] = pre_replay_commit_check(g, lps, cfg, texts=texts)
     try:
         s = ft.calibrate(lps, texts, confidence="learned", commit_unit="sentence", name="p15-cg-sentence-shadow", **kw)
         s.save(gdir / "sentence_guard.json")
@@ -1249,7 +1391,7 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
 
 def pre_replay_stop(cfg: dict, grec: dict, out: Path) -> str | None:
     """Amendment 2, gap 442: the stop reason before the replay, or None (always None when the switch is
-    off). A stop writes ``PRE_REPLAY_STOP``; the launcher then does not start the job again (like FAULT)."""
+    off). ``passed`` needs the in-sample count and the simulated live rule (review fix 2). A stop writes ``PRE_REPLAY_STOP``; the launcher then does not start the job again (like FAULT)."""
     if not pa2(cfg)["pre_replay_check"]:
         return None
     pr = grec.get("pre_replay")
@@ -1258,8 +1400,13 @@ def pre_replay_stop(cfg: dict, grec: dict, out: Path) -> str | None:
     elif pr["passed"]:
         return None
     else:
+        sim = pr.get("simulation")
         why = (f"the start guard commits on {pr['n_commit']} of {pr['n_items']} calibration items at lambda_1 "
-               f"{pr['lambda_1']} (< {pr['min_commits']})")
+               f"{pr['lambda_1']} (minimum {pr['min_commits']})")
+        if sim is not None:
+            why += (f"; simulated live rule: median commit rate {sim['rate_median']:.3f} (minimum {sim['min_rate']:g}), "
+                    f"{sim['quantile']:g}-quantile {sim['commits_per_run_quantile']:.0f} commits per run (minimum "
+                    f"{sim['floor_commits']:g})")
     (out / "PRE_REPLAY_STOP").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {why}", encoding="utf-8")
     return why
 

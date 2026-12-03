@@ -1,6 +1,6 @@
 # Commit-guard follow-up of E2
 
-**Status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 ([amendment-1.md](amendment-1.md); training labels decided 2026-12-03, D-07) and 2026-12-03 ([amendment-2.md](amendment-2.md), approved, pending independent review, switches off), not run.** The runner is built and CPU-tested. Nothing here has run on the GPU. Nothing here changes the running E2 (P15-49).
+**Status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 ([amendment-1.md](amendment-1.md); training labels decided 2026-12-03, D-07) and 2026-12-03 ([amendment-2.md](amendment-2.md), approved; review fixes 2026-12-03 applied, run switches set), not run.** The runner is built and CPU-tested. Nothing here has run on the GPU. Nothing here changes the running E2 (P15-49).
 
 E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit bound holds without content. [plan.md](plan.md) designs a follow-up whose guard commits often enough that the bound can fail, and pre-registers how we test it.
 
@@ -17,7 +17,7 @@ E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit b
 |---|---|
 | `plan.md` | the pre-registration (user-approved 2026-11-29, commit 304debf) |
 | `amendment-1.md` | amendment 1 (2026-11-29, before any GPU run): prompted check block; the pessimistic rule as a secondary shadow |
-| `amendment-2.md` | amendment 2 (2026-12-03, approved by the user, pending independent review): E2 safety gaps 441-443 (WER check in the update gate, pre-replay commit check, offer control on the record); code switches off until the review passes |
+| `amendment-2.md` | amendment 2 (2026-12-03, approved by the user): E2 safety gaps 441-443 (update gate on check-block PER vs min(champion, frozen base), report mode on SH; pre-replay commit check with a simulated live rule; offer control on the record). Section 6: review fixes 2026-12-03. Run switches set in `config.json` |
 | `config.json` | the run configuration of `cg.py`; all other values come read only from the E2 `config.json` |
 | `cg.py` | the runner: `PrefixGuardedLoop`, `PrefixGuardUpdater` (the fixed score path), `PrefixFeedbackUser`, the session loop, the shadows, the gates and stop rules, the outcome |
 | `launch.py` | starts `cg.py all` detached (no window, Normal priority), as the E2 launcher does |

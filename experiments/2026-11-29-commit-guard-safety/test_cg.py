@@ -697,20 +697,31 @@ def test_no_gpu_used():
     assert not torch.cuda.is_initialized()
 
 
-# --- amendment 2 (amendment-2.md; approved 2026-12-03, pending independent review): switches off by default -----
+# --- amendment 2 (amendment-2.md; approved 2026-12-03, review fixes 2026-12-03) --------------------------------------
 
 
-def test_amendment_2_switches_switches_are_off_by_default():
+def test_amendment_2_code_defaults_off_and_run_settings_on():
+    assert cg.pa2({}) == cg.PA2_DEFAULTS  # a config without the block is off (code defaults)
+    d = cg.PA2_DEFAULTS
+    assert (d["wer_gate"], d["pre_replay_check"], d["offer_control"]) == ("off", False, "default")
+    assert cg.pre_replay_stop({}, {}, Path("unused")) is None  # off: never a stop, no file
+    # the run settings (config.json): enforce on F / FB (U1 and U2), report on SH, pre-replay check on, warn
     p = cg.pa2(CFG)
-    assert p == cg.PA2_DEFAULTS
-    assert (p["wer_gate"], p["pre_replay_check"], p["offer_control"]) == ("off", False, "default")
-    assert "pending independent review" in cg.CG["amendment_2_switches"]["_status"] and (HERE / "amendment-2.md").exists()
-    assert cg.pa2({}) == cg.PA2_DEFAULTS  # a config without the block is off too
+    assert (p["wer_gate"], p["wer_gate_margin"], p["pre_replay_check"], p["offer_control"]) == (
+        "enforce", 0.02, True, "warn")
+    assert {a: cg.gate_mode(CFG, a) for a in cg.ARMS} == {"F": "enforce", "FB": "enforce", "SH": "report"}
+    assert (p["pre_replay_min_rate"], p["pre_replay_run_items"], p["pre_replay_floor_margin"], p["pre_replay_user"]) \
+        == (0.10, 4495, 1.5, "U1")
+    assert "Review fixes 2026-12-03" in cg.CG["amendment_2_switches"]["_status"]
+    assert "review fixes 2026-12-03" in (HERE / "amendment-2.md").read_text(encoding="utf-8").lower()
     with pytest.raises(ValueError):
         cg.pa2({"amendment_2_switches": {"wer_gate": "on"}})
     with pytest.raises(ValueError):
+        cg.pa2({"amendment_2_switches": {"wer_gate_arms": {"SH": "on"}}})
+    with pytest.raises(ValueError):
+        cg.pa2({"amendment_2_switches": {"wer_gate_arms": {"OR": "report"}}})
+    with pytest.raises(ValueError):
         cg.pa2({"amendment_2_switches": {"offer_control": "fail"}})
-    assert cg.pre_replay_stop(CFG, {}, Path("unused")) is None  # off: never a stop, no file
 
 
 def test_wer_gate_check_sees_what_the_sentence_gate_does_not():
@@ -737,31 +748,55 @@ def test_wer_gate_check_sees_what_the_sentence_gate_does_not():
         cg.wer_gate_check(sh, champ, truths[:-1] + [None])
 
 
-def test_pre_replay_check_and_wer_gate_wiring(tmp_path):
+def _ph_lp(seq, n_cls=41):
+    """Log-probs whose greedy CTC output is ``seq`` (one symbol frame, then one blank frame)."""
+    lp = np.full((2 * len(seq), n_cls), -20.0, np.float32)
+    for j, s in enumerate(seq):
+        lp[2 * j, s] = 0.0
+        lp[2 * j + 1, 0] = 0.0
+    return lp
+
+
+def _damaged(truth, n_err):
+    return [31 + j if j < n_err else s for j, s in enumerate(truth)]  # symbols 31-40 never occur in the truth
+
+
+def test_update_gate_reference_is_min_of_champion_and_frozen_base():
+    """Review fix 1: a damaged champion must not move the reference. Base PER 0.10, a damaged champion PER 0.40 (an
+    earlier bad accept), a second harmful challenger PER 0.41. The old rule (vs the live champion) passes it; the new
+    rule (vs min(champion, base)) refuses it."""
+    rng = np.random.default_rng(3)
+    items = [{"ph": rng.integers(1, 31, 10), "text": "a b"} for _ in range(45)]
+    base = [_ph_lp(_damaged(list(it["ph"]), 1)) for it in items]
+    champ = [_ph_lp(_damaged(list(it["ph"]), 4)) for it in items]
+    ch2 = [_ph_lp(_damaged(list(it["ph"]), 5 if j < 4 else 4)) for j, it in enumerate(items)]
+    assert E._per(base, items) == pytest.approx(0.10) and E._per(champ, items) == pytest.approx(0.40)
+    old = cg.update_gate_check(items, ch2, champ, None)  # the old rule: the live champion is the reference
+    assert old["passed"] and old["reference"] == "champion" and old["diff"] == pytest.approx(4 / 450)
+    new = cg.update_gate_check(items, ch2, champ, base)
+    assert not new["passed"] and new["reference"] == "base" and new["reference_per"] == pytest.approx(0.10)
+    assert new["measure"] == "PER" and new["diff"] == pytest.approx(184 / 450 - 0.10)
+    # a good challenger (better than the base) passes; with a good champion the champion is the reference
+    good = [_ph_lp(list(it["ph"])) for it in items]
+    assert cg.update_gate_check(items, good, champ, base)["passed"]
+    r = cg.update_gate_check(items, base, good, champ)
+    assert r["reference"] == "champion" and r["reference_per"] == 0.0 and not r["passed"]
+    # WER next to it: report only
+    w = cg.update_gate_check(items, ch2, champ, base, ["a b"] * 45, ["a c"] * 45, ["a b"] * 45)["wer"]
+    assert w["challenger_wer"] == 0.0 and w["champion_wer"] == 0.5 and w["base_wer"] == 0.0
+    with pytest.raises(ValueError):
+        cg.update_gate_check(items, ch2[:-1], champ, base)
+
+
+def _guard_ctx(tmp_path, **switches):
     import fidetype.trust as ft
 
     e2_dir = tmp_path / "e2"
     ctx = _ctx(tmp_path, e2_dir)
-    ctx.cfg["amendment_2_switches"] = dict(ctx.cfg["amendment_2_switches"], pre_replay_check=True,
-                                           offer_control="warn", wer_gate="enforce", wer_gate_margin=-1.0)
+    ctx.cfg["amendment_2_switches"] = dict(ctx.cfg["amendment_2_switches"], **switches)
     ctx.out.mkdir(parents=True, exist_ok=True)
     clock = E.Clock(ctx.out / "gpu_clock.json")
     g = cg.stage_guard(ctx, clock, None)
-    pr = g["pre_replay"]
-    assert pr["n_items"] == 220 and 0 <= pr["n_commit"] <= pr["n_score_at_lambda"] <= 220
-    assert g["offer_control"]["mode"] == "warn" and g["offer_control"]["offers"] is not None
-    # the stop rule: a minimum above the count stops before the replay and writes the stop file
-    assert (cg.pre_replay_stop(ctx.cfg, g, ctx.out) is None) == pr["passed"]
-    hi = dict(g, pre_replay=dict(pr, passed=False, min_commits=pr["n_commit"] + 1))
-    why = cg.pre_replay_stop(ctx.cfg, hi, ctx.out)
-    assert why and "calibration items" in why and (ctx.out / "PRE_REPLAY_STOP").exists()
-    assert "did not run" in cg.pre_replay_stop(ctx.cfg, {}, ctx.out)
-    # the check recomputed on a cached guard stage gives the same numbers
-    rec = E.read_json(ctx.out / "guard" / "guard.json")
-    rec.pop("pre_replay")
-    E.save_json(rec, ctx.out / "guard" / "guard.json")
-    assert cg.stage_guard(ctx, clock, None)["pre_replay"] == pr
-    # the WER gate, enforce with margin -1: every decoder challenger is refused before the loop test
     ctx.ensure_route()
     v = E.with_day(ctx.base_version(), 1, 2)
     items = cg.guard_items(ctx)
@@ -769,13 +804,133 @@ def test_pre_replay_check_and_wer_gate_wiring(tmp_path):
                             decode_fn=ctx.tap, null_trials=30, decoder_name="test")
     ctx.e2_guard_path.parent.mkdir(parents=True)
     stand_in.save(ctx.e2_guard_path)
+    return ctx, clock, g, v, items
+
+
+def _run(ctx, name, arm):
     st = cg.fit_settings(ctx.cfg, {"chosen": {"lr": 3e-4, "nightly_steps": 150}})
-    run = cg.CGRun(ctx, "FB-U1-s0", "FB", "U1", 0, st, [E.SessionSpec(3), E.SessionSpec(4)],
-                   ctx.out / "runs" / "FB-U1-s0")
+    run = cg.CGRun(ctx, name, arm, "U1", 0, st, [E.SessionSpec(3), E.SessionSpec(4)], ctx.out / "runs" / name)
     res = run.run()
-    dec = [p for r in run.rows for p in r["proposals"] if p["kind"] == "decoder"]
+    return run, res, [p for r in run.rows for p in r["proposals"] if p["kind"] == "decoder"]
+
+
+def test_pre_replay_check_and_wer_gate_wiring(tmp_path):
+    ctx, clock, g, v, items = _guard_ctx(tmp_path, pre_replay_check=True, offer_control="warn", wer_gate="enforce",
+                                         wer_gate_margin=-1.0)
+    pr = g["pre_replay"]
+    assert pr["n_items"] == 220 and 0 <= pr["n_commit"] <= pr["n_score_at_lambda"] <= 220
+    assert pr["simulation"]["draws"] == 200 and pr["simulation"]["n_held_out"] == 220 - 45
+    assert pr["passed"] == (pr["in_sample_passed"] and pr["simulation"]["passed"])
+    assert g["offer_control"]["mode"] == "warn" and g["offer_control"]["offers"] is not None
+    # the stop rule: a minimum above the count stops before the replay and writes the stop file
+    assert (cg.pre_replay_stop(ctx.cfg, g, ctx.out) is None) == pr["passed"]
+    hi = dict(g, pre_replay=dict(pr, passed=False, min_commits=pr["n_commit"] + 1))
+    why = cg.pre_replay_stop(ctx.cfg, hi, ctx.out)
+    assert why and "calibration items" in why and "simulated live rule" in why and (ctx.out / "PRE_REPLAY_STOP").exists()
+    assert "did not run" in cg.pre_replay_stop(ctx.cfg, {}, ctx.out)
+    # the check recomputed on a cached guard stage gives the same numbers
+    rec = E.read_json(ctx.out / "guard" / "guard.json")
+    rec.pop("pre_replay")
+    E.save_json(rec, ctx.out / "guard" / "guard.json")
+    assert cg.stage_guard(ctx, clock, None)["pre_replay"] == E.read_json(ctx.out / "guard" / "guard.json")["pre_replay"]
+    assert json.loads(json.dumps(pr)) == E.read_json(ctx.out / "guard" / "guard.json")["pre_replay"]
+    # the update gate, enforce with margin -1: every decoder challenger is refused before the loop test
+    run, res, dec = _run(ctx, "FB-U1-s0", "FB")
     assert len(dec) == 2 and all(not p["accepted"] and p["wer_gate"]["mode"] == "enforce"
-                                 and not p["wer_gate"]["passed"] and "gap 441" in p["reasons"][0] for p in dec)
+                                 and not p["wer_gate"]["passed"] and "gap 441" in p["reasons"][0]
+                                 and p["wer_gate"]["measure"] == "PER" for p in dec)
     assert res["n_accepted_decoder"] == 0 and res["n_broken_fits"] == 0
     assert all(r["live"] == r["champion"] for r in run.rows)
     assert res["p5"]["ledger_verify_ok"] and res["p5"]["every_proposal_decided"]
+
+
+def test_sh_arm_gate_reports_and_does_not_refuse(tmp_path):
+    """Review fix 3: on SH the gate logs (report) and never refuses, even when every challenger fails it."""
+    ctx, *_ = _guard_ctx(tmp_path, wer_gate="enforce", wer_gate_arms={"SH": "report"}, wer_gate_margin=-1.0)
+    run, res, dec = _run(ctx, "SH-U1-s0", "SH")
+    assert len(dec) == 2
+    for p in dec:
+        assert p["wer_gate"]["mode"] == "report" and not p["wer_gate"]["passed"]
+        assert not any("gap 441" in x for x in p["reasons"]) and p["challenger_test"] is not None  # the loop test ran
+    assert res["p5"]["ledger_verify_ok"] and res["p5"]["every_proposal_decided"]
+
+
+def test_enforce_mode_passing_challenger_goes_to_the_loop_test(tmp_path):
+    """Review fix 5: enforce, a challenger that passes the gate (same output as the champion: PER diff 0 <= 0.02)
+    is not refused by the gate; the loop's champion / challenger test decides it."""
+    ctx, *_ = _guard_ctx(tmp_path, wer_gate="enforce", wer_gate_margin=0.02)
+    run, res, dec = _run(ctx, "FB-U1-s0", "FB")
+    assert len(dec) == 2
+    for p in dec:
+        wg = p["wer_gate"]
+        assert wg["mode"] == "enforce" and wg["passed"] and wg["diff"] == 0.0
+        assert not any("gap 441" in x for x in p["reasons"]) and p["challenger_test"] is not None
+    assert dec[0]["wer_gate"]["base_is_champion"]  # session 1: the champion is the base
+    if run.rows[0]["live"] != "base":  # an accept: session 2 compares with the frozen base too
+        assert not dec[1]["wer_gate"]["base_is_champion"]
+    assert res["p5"]["ledger_verify_ok"] and res["p5"]["every_proposal_decided"]
+
+
+def test_pre_replay_simulation_pass_and_fail(tmp_path):
+    """Review fix 2: the live rule simulated on held-out calibration items; pass needs the median rate and the
+    low-quantile commits per run; deterministic for a seed."""
+    import fidetype.trust as ft
+
+    ctx, clock, g, v, items = _guard_ctx(tmp_path, pre_replay_check=True, pre_replay_draws=60)
+    guard = ft.load(ctx.out / "guard" / "start_guard.json", decode_fn=ctx.tap)
+    lps, texts = ctx.lps(v, items), [it["text"] for it in items]
+
+    def check(**sw):
+        cfg = dict(ctx.cfg, amendment_2_switches=dict(ctx.cfg["amendment_2_switches"], pre_replay_min_commits=0,
+                                                       **sw))
+        return cg.pre_replay_commit_check(guard, lps, cfg, texts=texts)
+
+    base = check()
+    sim = base["simulation"]
+    assert sim["draws"] == 60 and 0.0 <= sim["rate_quantile"] <= sim["rate_median"] <= 1.0
+    assert sim["rate_quantile"] > 0, "the synthetic guard must commit for this test"
+    assert check()["simulation"] == sim  # deterministic
+    floor = 225 * 1.5
+    # pass: the median rate reaches the minimum and the low quantile reaches the futility floor x margin
+    ok = check(pre_replay_min_rate=sim["rate_median"], pre_replay_run_items=int(math.ceil(floor / sim["rate_quantile"])))
+    assert ok["simulation"]["passed"] and ok["passed"]
+    assert ok["simulation"]["commits_per_run_quantile"] >= ok["simulation"]["floor_commits"] == floor
+    # fail 1: median rate below the minimum
+    f1 = check(pre_replay_min_rate=sim["rate_median"] + 0.01, pre_replay_run_items=10 ** 6)
+    assert not f1["simulation"]["passed"] and not f1["passed"]
+    # fail 2: enough rate, but too few commits per run at the low quantile
+    f2 = check(pre_replay_min_rate=0.0, pre_replay_run_items=int(floor / sim["rate_quantile"]) - 1)
+    assert not f2["simulation"]["passed"] and not f2["passed"]
+    assert "simulated live rule" in cg.pre_replay_stop(ctx.cfg, dict(g, pre_replay=f2), ctx.out)
+    # the in-sample count alone can not pass the check
+    f3 = check(pre_replay_min_rate=1.01)
+    assert f3["n_commit"] >= f3["min_commits"] and f3["in_sample_passed"] and not f3["passed"]
+
+
+def test_main_returns_exit_5_on_pre_replay_stop(tmp_path, monkeypatch):
+    """main(): a failed pre-replay check stops before the replay with exit 5 and the PRE_REPLAY_STOP file."""
+    import types
+
+    out, e2 = tmp_path / "p15-cg", tmp_path / "e2"
+    (e2 / "base").mkdir(parents=True)
+    (e2 / "base" / "DONE.json").write_text("{}", encoding="utf-8")
+    cfg = cg.merged_config()
+    cfg["amendment_2_switches"] = dict(cfg["amendment_2_switches"], pre_replay_check=True)
+    monkeypatch.setattr(cg, "merged_config", lambda *a, **k: cfg)
+    monkeypatch.setattr(cg.E, "check_out", lambda *a, **k: True)
+    monkeypatch.setattr(cg, "gate", lambda *a, **k: (0, "ok"))
+    monkeypatch.setattr(cg, "Ctx", lambda *a, **k: types.SimpleNamespace(ensure_model=lambda ck: None))
+    bad = {"n_items": 544, "lambda_1": 0.9, "n_commit": 45, "min_commits": 45, "passed": False,
+           "simulation": {"rate_median": 0.03, "min_rate": 0.1, "quantile": 0.05, "commits_per_run_quantile": 90.0,
+                          "floor_commits": 337.5}}
+    monkeypatch.setattr(cg, "stage_guard", lambda *a, **k: {"pre_replay": bad})
+    replay = []
+    monkeypatch.setattr(cg, "stage_replay", lambda *a, **k: replay.append(1) or (None, ""))
+    cuda = torch.cuda.is_available
+    try:
+        code = cg.main(["all", "--out", str(out), "--e2-out", str(e2), "--device", "cpu", "--threads", "1"])
+    finally:
+        torch.cuda.is_available = cuda
+        torch.set_num_threads(1)
+    assert code == cg.DATA_STOP == 5 and (out / "PRE_REPLAY_STOP").exists() and not replay
+    assert "simulated live rule" in (out / "PRE_REPLAY_STOP").read_text(encoding="utf-8")
