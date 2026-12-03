@@ -609,6 +609,20 @@ def join(rows: Iterable[Mapping[str, Any]], *sources: _Source, kind: str = "nbes
     return JoinResult(inputs, texts, out, lk.report(), kind)
 
 
+CLI_UNAUDITED_REFUSED = ("The test and research switch unaudited_accepts is honoured only by the Python API "
+                         "(decision D-19); the command line refuses such rows. Export the rows again without it.")
+
+
+def _cli_refused_rows(rows: Iterable[Mapping[str, Any]]) -> list[Any]:
+    """Ids of the rows whose ``export`` records the Python-only switch as true (refused by :func:`main`)."""
+    out: list[Any] = []
+    for i, r in enumerate(rows):
+        ex = r.get("export") if isinstance(r, Mapping) else None
+        if isinstance(ex, Mapping) and ex.get("unaudited_accepts") is True:
+            out.append(r.get("id", i))
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="python -m fidetype.typing_ui.feedback_join",
@@ -635,6 +649,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     from fidetype.typing_ui.feedback import AcceptAuditError
 
     rows = _read_jsonl(Path(a.rows), [])
+    # D-19: the switch is Python-only. The command line never honours it, also in a hand-edited file.
+    marked = _cli_refused_rows(rows)
+    if marked:
+        sys.stderr.write(f"refused: {len(marked)} row(s) carry export.unaudited_accepts true (first: row "
+                         f"{marked[0]}). {CLI_UNAUDITED_REFUSED}\n")
+        return 2
     try:
         res = join(rows, *srcs, kind="nbest")
     except AcceptAuditError as e:

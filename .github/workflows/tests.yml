@@ -18,13 +18,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # D-17 (decided 2026-12-03): a push to main that changes ONLY wiki/ (not wiki/diagrams/), HANDOFF.md or
-  # agent-memory/ skips the test jobs below. Records passes change only these files. Code, docs/, spec/, diagram and
-  # workflow changes still run everything. Pull requests and manual runs always run everything. If the changed
-  # files cannot be listed (new branch, API error, 0 or 300+ files), everything runs. The hygiene job always runs.
+  # D-17 (decided 2026-12-03): a push to main that changes ONLY wiki/ (not wiki/diagrams/ or wiki/progress/),
+  # HANDOFF.md or agent-memory/ skips the test jobs below. Records passes change only these files. Code, docs/, spec/,
+  # diagram, progress and workflow changes still run everything (tests build from wiki/progress/). Pull requests and
+  # manual runs always run everything. If the changed files cannot be listed (new branch, API error, 0 or 300+
+  # files), everything runs. A skip also needs the all-green check of the BEFORE commit to be a success: else a
+  # records-only push after a red code commit would turn the head of main green. If that check is missing, pending,
+  # failed or cannot be read, everything runs (fail closed). The hygiene job always runs.
   # all-green accepts the skipped jobs only when this job says run=false, so the required check still reports.
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     outputs:
       run: ${{ steps.filter.outputs.run }}
     steps:
@@ -44,8 +50,19 @@ jobs:
                 jq -r '.files[] | .filename, (.previous_filename // empty)' "$RUNNER_TEMP/cmp.json" > "$RUNNER_TEMP/files.txt"
                 cat "$RUNNER_TEMP/files.txt"
                 if ! grep -Ev '^(HANDOFF\.md$|agent-memory/|wiki/)' "$RUNNER_TEMP/files.txt" | grep -q . \
-                   && ! grep -q '^wiki/diagrams/' "$RUNNER_TEMP/files.txt"; then
-                  run=false
+                   && ! grep -Eq '^wiki/(diagrams|progress)/' "$RUNNER_TEMP/files.txt"; then
+                  # records-only push: skip only if the newest all-green check run of BEFORE concluded success
+                  before_green=unknown
+                  if gh api "repos/$REPO/commits/$BEFORE/check-runs?check_name=all-green&filter=all&per_page=100" \
+                       > "$RUNNER_TEMP/before-checks.json"; then
+                    before_green=$(jq -r '[.check_runs[]? | select(.name == "all-green")] | sort_by(.started_at // "", .id)
+                      | last | if . == null then "missing" elif .status != "completed" then "pending"
+                      else (.conclusion // "none") end' "$RUNNER_TEMP/before-checks.json") || before_green=unknown
+                  fi
+                  echo "all-green of BEFORE $BEFORE: $before_green"
+                  if [ "$before_green" = success ]; then
+                    run=false
+                  fi
                 fi
               fi
             fi

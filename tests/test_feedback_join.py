@@ -133,7 +133,10 @@ def test_decision_log_without_scores_and_nbest_store(run: dict) -> None:
 
 def test_command_line(run: dict, capsys: pytest.CaptureFixture[str]) -> None:
     rows = run["tmp"] / "rows.jsonl"
-    rows.write_text("".join(json.dumps(r) + "\n" for r in run["rows"]), encoding="utf-8")
+    # the command line refuses rows marked unaudited_accepts (D-19), so it gets the default export (no accepts)
+    cli_rows = F.export_calibration(run["feedback"])
+    assert cli_rows and not any(r["export"]["unaudited_accepts"] for r in cli_rows)
+    rows.write_text("".join(json.dumps(r) + "\n" for r in cli_rows), encoding="utf-8")
     out = run["tmp"] / "joined.jsonl"
     assert J.main([str(rows), "--stream", str(run["stream"]), "--out", str(out)]) == 0
     rep = json.loads(capsys.readouterr().out)

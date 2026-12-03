@@ -405,6 +405,35 @@ def test_app_and_cli_cannot_set_unaudited_accepts(tmp_path, capsys):
     for lvl in ("medium", "low"):
         assert F.main(["summary", str(good), "--min-reliability", lvl]) == 0
     capsys.readouterr()
+    # (4) no CLI entry honours the switch: only feedback.py and feedback_join.py call the gate that honours it,
+    # no other module calls feedback_join.join, feedback.main never calibrates or joins, and feedback_join.main
+    # refuses marked rows before join()
+    from fidetype.typing_ui import feedback_join as J
+
+    gate = re.compile(r"\b(accept_rows_problem|calibrate_args)\(")
+    callers = sorted(f.relative_to(root).as_posix() for f in root.rglob("*.py")
+                     if gate.search(f.read_text(encoding="utf-8")))
+    assert callers == ["typing_ui/feedback.py", "typing_ui/feedback_join.py"], callers
+    joiners = sorted(f.relative_to(root).as_posix() for f in root.rglob("*.py")
+                     if f.name != "feedback_join.py"
+                     and re.search(r"\bJ\.join\(|feedback_join\.join\(|feedback_join import[^\n]*\bjoin\b",
+                                   f.read_text(encoding="utf-8")))
+    assert joiners == [], joiners
+    fsrc = inspect.getsource(F.main)
+    assert not gate.search(fsrc) and "feedback_join" not in fsrc and not re.search(r"(?<![.\w])join\(", fsrc)
+    jsrc = inspect.getsource(J.main)
+    assert "unaudited_accepts=" not in jsrc
+    assert 0 <= jsrc.index("_cli_refused_rows(rows)") < jsrc.index("join(rows")
+    with pytest.raises(SystemExit):
+        J.main(["--help"])
+    assert "unaudited" not in capsys.readouterr().out
+    marked = tmp_path / "marked.jsonl"
+    marked.write_text("".join(json.dumps(r) + "\n" for r in F.export_calibration(
+        _escape_file(tmp_path), min_reliability="low", unaudited_accepts=True)), encoding="utf-8")
+    store = tmp_path / "store.jsonl"
+    store.write_text("", encoding="utf-8")
+    assert J.main([str(marked), "--nbest-store", str(store)]) == 2
+    assert "unaudited_accepts" in capsys.readouterr().err
 
 
 def test_escape_is_recorded_in_the_rows(tmp_path):
@@ -435,6 +464,28 @@ def test_join_applies_the_accept_gate(tmp_path, capsys):
     assert "refused" in capsys.readouterr().err
     ok = F.export_calibration(plain, min_reliability="low", unaudited_accepts=True)  # the recorded escape
     assert J.join(ok, J.nbest_store_source(store)).report["rows"] == len(ok)
+
+
+def test_join_cli_refuses_unaudited_rows(tmp_path, capsys):
+    """D-19: the feedback_join command line refuses rows marked unaudited_accepts, also in a hand-edited file."""
+    from fidetype.typing_ui import feedback_join as J
+
+    plain = _escape_file(tmp_path)
+    store = tmp_path / "store.jsonl"
+    store.write_text("", encoding="utf-8")
+    ok = F.export_calibration(plain, min_reliability="low", unaudited_accepts=True)
+    assert J.join(ok, J.nbest_store_source(store)).report["rows"] == len(ok)  # the Python API honours it
+    # a hand-edited file: the switch set by hand on one row of a CLI export (--audit)
+    edited = F.export_calibration(plain, audit=True)
+    edited[0] = {**edited[0], "export": {**edited[0]["export"], "unaudited_accepts": True}}
+    for data in (ok, edited):
+        f = tmp_path / "rows.jsonl"
+        f.write_text("".join(json.dumps(r) + "\n" for r in data), encoding="utf-8")
+        out = tmp_path / "joined.jsonl"
+        assert J.main([str(f), "--nbest-store", str(store), "--out", str(out)]) == 2
+        err = capsys.readouterr().err
+        assert "refused" in err and "unaudited_accepts" in err and "Python API" in err
+        assert not out.exists()
 
 
 def test_estimator_covers_the_known_miss_rate():
