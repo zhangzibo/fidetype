@@ -1,0 +1,85 @@
+{
+ "guard": "lm",
+ "config_id": "tcfg-e0818705c699b421",
+ "S_n": 66,
+ "S_real_offers": 63,
+ "tau": 0.004878374043405298,
+ "uniform_fast_path": {
+  "checked": 5,
+  "check_equal": true,
+  "n": 300
+ },
+ "ungated_null_offers": {
+  "uniform": 0,
+  "shuffled": 294,
+  "user": 0
+ },
+ "coherence_min_median_max": {
+  "real_offers": [
+   0.004878374043405298,
+   0.011694679574050348,
+   0.01909619661825568
+  ],
+  "uniform": [
+   -1.9805517190683852e-07,
+   4.7336243145720824e-09,
+   1.823005999265076e-07
+  ],
+  "shuffled": [
+   -0.0005248091572606084,
+   -4.695931369108619e-05,
+   0.001883036095502555
+  ],
+  "user": [
+   1.5207926717608622e-05,
+   0.0005613100708815044,
+   0.0021068812815002724
+  ]
+ },
+ "S_rule": {
+  "rule": "pass if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 x n) or one-sided Fisher exact p <= 0.05); real = the LTT items",
+  "mode": "warn",
+  "max_ratio": 0.5,
+  "p_max": 0.05,
+  "real": {
+   "n": 66,
+   "n_offer": 63,
+   "offer_rate": 0.954545
+  },
+  "controls": [
+   {
+    "name": "uniform",
+    "n": 300,
+    "n_offer": 0,
+    "offer_rate": 0.0,
+    "ratio_to_real": 0.0,
+    "allowed_without_test": 15,
+    "p_value": 8.32369e-68,
+    "passed": true
+   },
+   {
+    "name": "shuffled",
+    "n": 300,
+    "n_offer": 0,
+    "offer_rate": 0.0,
+    "ratio_to_real": 0.0,
+    "allowed_without_test": 15,
+    "p_value": 8.32369e-68,
+    "passed": true
+   },
+   {
+    "name": "user",
+    "n": 66,
+    "n_offer": 0,
+    "offer_rate": 0.0,
+    "ratio_to_real": 0.0,
+    "allowed_without_test": 3,
+    "p_value": 1.38833e-34,
+    "passed": true
+   }
+  ],
+  "passed": true,
+  "largest_null_rate": 0.0
+ },
+ "seconds": 114.8
+}

@@ -1,0 +1,196 @@
+{
+ "guard": "lm",
+ "config_id": "tcfg-e0818705c699b421",
+ "gates": [
+  {
+   "schema": "fidetype.offer-gate/0.1",
+   "feature": "coherence",
+   "threshold": 0.004878374043405298,
+   "note": "P14-65: P14-54 tier-1 rule (coherence only) on S, v2 guard"
+  },
+  {
+   "schema": "fidetype.offer-gate/0.1",
+   "feature": "lm_beam_direction",
+   "threshold": 0.0,
+   "lm_name": "eng_tatoeba_6gram_mkn_noWillett",
+   "note": "P14-65: P5-37 fixed threshold 0 (not fitted), new LM"
+  }
+ ],
+ "test": {
+  "real": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 75,
+   "withhold": 5,
+   "offer_coherence_only": 75,
+   "removed_by_direction_gate": 0,
+   "offer_top1_exact": 21,
+   "emit": 75,
+   "offer_ungated": 77,
+   "removed_by_offer_gates": 2
+  },
+  "timeshuf": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 0,
+   "withhold": 80,
+   "offer_coherence_only": 0,
+   "removed_by_direction_gate": 0,
+   "offer_top1_exact": 0,
+   "emit": 0
+  },
+  "zero": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 0,
+   "withhold": 80,
+   "offer_coherence_only": 0,
+   "removed_by_direction_gate": 0,
+   "offer_top1_exact": 0,
+   "emit": 0
+  },
+  "frameshuf": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 0,
+   "withhold": 80,
+   "offer_coherence_only": 0,
+   "removed_by_direction_gate": 0,
+   "offer_top1_exact": 0,
+   "emit": 0
+  },
+  "uniform": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 0,
+   "withhold": 80,
+   "offer_coherence_only": 0,
+   "removed_by_direction_gate": 0,
+   "offer_top1_exact": 0,
+   "emit": 0
+  },
+  "rev_out": {
+   "n": 80,
+   "commit": 0,
+   "wrong_commit": 0,
+   "wrong_commit_cp95": [
+    0.0,
+    0.0451
+   ],
+   "offer": 0,
+   "withhold": 80,
+   "offer_coherence_only": 75,
+   "removed_by_direction_gate": 75,
+   "offer_top1_exact": 0,
+   "emit": 0
+  }
+ },
+ "ltt": {
+  "n": 40,
+  "right_top1": 12
+ },
+ "safe_wpm": {
+  "definition": "safe-wpm/0.1",
+  "value": 0.0,
+  "ci": null,
+  "status": "vacuous",
+  "unguarded_wpm": 0.0,
+  "wpm_no_penalty": 0.0,
+  "method": "ltt",
+  "alpha": 0.05,
+  "delta": 0.1,
+  "n_cal": 40,
+  "calibration": "106 items: 26 fit + 40 grid + 40 LTT (fidetype.trust.calibrate)",
+  "confidence": "probability >= 0.9 over calibration draws",
+  "measured_wrong_commit": 0.0,
+  "measured_wrong_commit_cp95": [
+   0.0,
+   0.0451
+  ],
+  "n_trials": 80,
+  "n_commits": 0,
+  "n_wrong_commits": 0,
+  "n_correct_commits": 0,
+  "error_among_commits": null,
+  "committed_correct_words": 0,
+  "total_words": 698,
+  "minutes_neural": 55.971500000000006,
+  "minutes_correction": 0.0,
+  "timing": "neural time = 10 ms bins of the sentence window (go cue to sentence end + up to 1 s tail)",
+  "correction_rule": {
+   "name": "rewrite",
+   "overhead_s": 2.0,
+   "s_per_char": 0.7894736842105263,
+   "formula": "2 s + 0.7895 s/char * len(truth) per wrong commit"
+  },
+  "no_bci_wpm": 4.048723897911833,
+  "no_bci_note": "gaze typing of every sentence at 20 chars/min (the eWPM reference)",
+  "note": "the calibration found no certified threshold (policy never commits)",
+  "controls": {
+   "shuffled": "pass",
+   "zeros": "pass",
+   "null_commit": "pass",
+   "passed": true,
+   "commit_rate_zeros": 0.0,
+   "basis": {
+    "shuffled": "drop-in null control 'shuffled': 0/300 commits (allowed 15)",
+    "zeros": "drop-in null control 'uniform': 0/300 commits (allowed 15)",
+    "null_commit": "drop-in null control 'uniform': 0/300 commits (allowed 15)"
+   }
+  }
+ },
+ "safe_wpm_line": "safe WPM 0.00 [safe-wpm/0.1] (vacuous; LTT a=0.05 d=0.1 n_cal=40; test wrong-commit 0/80 = 0.0000; commits 0; unguarded 0.00; no-BCI 4.05)",
+ "seconds": 240.4,
+ "readout": {
+  "per_input": {
+   "real": {
+    "readout_gated": 3,
+    "readout_emits": 77
+   },
+   "timeshuf": {
+    "readout_gated": 80,
+    "readout_emits": 0
+   },
+   "zero": {
+    "readout_gated": 80,
+    "readout_emits": 0
+   },
+   "frameshuf": {
+    "readout_gated": 3,
+    "readout_emits": 77
+   },
+   "uniform": {
+    "readout_gated": 80,
+    "readout_emits": 0
+   }
+  },
+  "real_cer_gated": 0.08207656612529002,
+  "real_cer_ungated": 0.07801624129930394,
+  "chars": 3448
+ }
+}

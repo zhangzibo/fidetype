@@ -1,0 +1,852 @@
+{
+ "task": "P14-65",
+ "plan": "plan.md (committed before any number)",
+ "select": {
+  "rule": "lowest stored val CER at the checkpoint step (metrics.jsonl); ties: final.pt, then lower seed; clean track only (licence.json research_only false, arm R, no label shuffle)",
+  "candidates": [
+   {
+    "run": "R-ball-s0",
+    "seed": 0,
+    "checkpoint": "final.pt",
+    "step": 6000,
+    "val_cer_curve": 0.13634479900538748,
+    "val_cer_in_checkpoint": null,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca"
+   },
+   {
+    "run": "R-ball-s0",
+    "seed": 0,
+    "checkpoint": "best.pt",
+    "step": 6000,
+    "val_cer_curve": 0.13634479900538748,
+    "val_cer_in_checkpoint": 0.13634479900538748,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "29ade95111764f002b32298ef49e145da156df2de5344f2d54dcb744a70abc19"
+   },
+   {
+    "run": "R-ball-s1",
+    "seed": 1,
+    "checkpoint": "final.pt",
+    "step": 6000,
+    "val_cer_curve": 0.9138002486531289,
+    "val_cer_in_checkpoint": null,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "0786322d1c71bb051a0f54ae5bf273a49677b180ca7a7d6d4180beab24ca94f2"
+   },
+   {
+    "run": "R-ball-s1",
+    "seed": 1,
+    "checkpoint": "best.pt",
+    "step": 1100,
+    "val_cer_curve": 0.8675922088686283,
+    "val_cer_in_checkpoint": 0.8675922088686283,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "ce4c520d8e5abaab3e4e177c7f7b9804b669fa86cc8404d9ddb6ad83229b134f"
+   },
+   {
+    "run": "R-ball-s2",
+    "seed": 2,
+    "checkpoint": "final.pt",
+    "step": 6000,
+    "val_cer_curve": 0.9442602569415666,
+    "val_cer_in_checkpoint": null,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "0660358d0fb1d444311066629892cf3f25d83f31d916658a388295595e5ab5d4"
+   },
+   {
+    "run": "R-ball-s2",
+    "seed": 2,
+    "checkpoint": "best.pt",
+    "step": 200,
+    "val_cer_curve": 0.8205553253211769,
+    "val_cer_in_checkpoint": 0.8205553253211769,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "2d97142638c18b416b7a0a93df7749aede9111cf7541843083901c919b2aa352"
+   },
+   {
+    "run": "R-ball-s3",
+    "seed": 3,
+    "checkpoint": "final.pt",
+    "step": 6000,
+    "val_cer_curve": 0.17882304185661002,
+    "val_cer_in_checkpoint": null,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "04f1d1497b294912391d91446e4f3d79d39eb250d5773b510cb1076f33d4d392"
+   },
+   {
+    "run": "R-ball-s3",
+    "seed": 3,
+    "checkpoint": "best.pt",
+    "step": 5700,
+    "val_cer_curve": 0.17737256527144632,
+    "val_cer_in_checkpoint": 0.17737256527144632,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "68ac9f2096f606c823f84cb11192cab43857074162e50ee0eabbb44dba8d14d0"
+   },
+   {
+    "run": "R-ball-s4",
+    "seed": 4,
+    "checkpoint": "final.pt",
+    "step": 6000,
+    "val_cer_curve": 0.8968089515126398,
+    "val_cer_in_checkpoint": null,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "3d9d85b320ec39813e58561638f95f090fe624b980e447bd470d5152d45aa045"
+   },
+   {
+    "run": "R-ball-s4",
+    "seed": 4,
+    "checkpoint": "best.pt",
+    "step": 3500,
+    "val_cer_curve": 0.8711147948611687,
+    "val_cer_in_checkpoint": 0.8711147948611687,
+    "research_only": false,
+    "arm": "R",
+    "label_shuffle": false,
+    "sha256": "fc7ee87c17695045b706ccb25210f58dc58db0d37e11915508150d1fe82010c3"
+   }
+  ],
+  "chosen": {
+   "run": "R-ball-s0",
+   "seed": 0,
+   "checkpoint": "final.pt",
+   "step": 6000,
+   "val_cer_curve": 0.13634479900538748,
+   "val_cer_in_checkpoint": null,
+   "research_only": false,
+   "arm": "R",
+   "label_shuffle": false,
+   "sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca"
+  },
+  "chosen_best_equals_final_weights": true,
+  "test_numbers_read": false
+ },
+ "export": {
+  "checkpoint": "final.pt",
+  "run": "R-ball-s0",
+  "checkpoint_sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca",
+  "step": 6000,
+  "weights_sha256": "600e9fe1744b58e0e17dfdc7b3189a0177d911165443c825bcaa9f9848f43a0a",
+  "weights_size": 34369716,
+  "D1": {
+   "n": 10,
+   "max_abs_logprob_diff": 3.814697265625e-05,
+   "argmax_frames_differ": 0,
+   "frames": 48305,
+   "pass": true,
+   "torch": "2.9.1+rocm7.2.1"
+  }
+ },
+ "lp": {
+  "n": {
+   "val": 106,
+   "test": 80,
+   "pool": 781
+  },
+  "split_equal_p15_08": true,
+  "D2": {
+   "val_cer_numpy": 0.13634479900538748,
+   "val_cer_stored": 0.13634479900538748,
+   "pass": true
+  },
+  "test_greedy": {
+   "v2_cer": 0.17981438515081208,
+   "v1_cer": 0.3051044083526682,
+   "chars": 3448,
+   "v2_edits": 620,
+   "v1_edits": 1052,
+   "v1_minus_v2": 0.12529002320185614,
+   "v1_minus_v2_ci95": [
+    0.10914130631484609,
+    0.141664347342054
+   ]
+  },
+  "seconds": 3115.1
+ },
+ "lm_report": {
+  "n_tatoeba_unique": 2032357,
+  "n_kept_after_corpus_py": 2032347,
+  "n_block": 907,
+  "n_long_block": 738,
+  "n_removed_by_block": 1942,
+  "n_train": 600000,
+  "n_heldout": 5000,
+  "ppl_heldout_2000": 3.158901891927533,
+  "sha256": "849fbee0b6eda0f5e4b41b62ae654ef25fd2f448c7d572b18ed8be7a0710ace2",
+  "size": 3351214,
+  "seconds": 41.2,
+  "LMa_exact_in_lm_text": 0,
+  "LMb_containment_in_lm_text": 0,
+  "willett_trials": 1000,
+  "willett_unique_raw": 907,
+  "willett_meta_not_in_raw": 0,
+  "willett_unique": 907,
+  "LM0": {
+   "arrays": 30,
+   "arrays_different": [],
+   "header_equal": true,
+   "base_lm_sha256": "616a201e4c846490f99849aad0eaa98877d19ac05380f2c180f4d25fbcc3c538",
+   "lm0_report": {
+    "n_tatoeba_unique": 2032357,
+    "n_kept_after_corpus_py": 2032347,
+    "n_block": 0,
+    "n_long_block": 0,
+    "n_removed_by_block": 0,
+    "n_train": 600000,
+    "n_heldout": 5000,
+    "ppl_heldout_2000": 3.1579231264658674,
+    "sha256": "d13d0f41115b0f889831f2ac5ec45c27b3edddf9a560dad18057a01168e2df20",
+    "size": 3350040,
+    "seconds": 35.1
+   },
+   "pass": true
+  },
+  "LMc": {
+   "data_files_opened": [
+    "<bci-data>\\corpora\\tatoeba\\eng_sentences.tsv.bz2",
+    "<bci-data>\\derived\\p14-65\\eng_tatoeba_6gram_mkn_noWillett.npz",
+    "<bci-data>\\derived\\p14-65\\eng_tatoeba_6gram_mkn_noWillett.tmp.npz",
+    "<bci-data>\\derived\\p14-65\\lm0_eng_tatoeba_6gram_mkn.npz",
+    "<bci-data>\\derived\\p14-65\\lm0_eng_tatoeba_6gram_mkn.tmp.npz",
+    "<bci-data>\\derived\\p15-08\\willett\\meta.json",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.05.08\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.11.25\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.09\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.11\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.18\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2019.12.20\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.06\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.08\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.13\\sentences.mat",
+    "<bci-data>\\raw\\willett-handwriting\\extracted\\handwritingBCIData\\Datasets\\t5.2020.01.15\\sentences.mat"
+   ],
+   "emg2qwerty_related": [],
+   "outside_allowed": [],
+   "pass": true
+  },
+  "pass": true
+ },
+ "gate": {
+  "form": "C5 (P14-49): logit over peak, neg_entropy, nb_share, kps, log_n_keys",
+  "S_n": 66,
+  "S_digest": "5b1dfd323c7fc94f",
+  "fit_gate_min_rule_lo": 0.7518508477101549,
+  "lo": 1.0821339684959446,
+  "lo_parts": {
+   "lo_real_hd": 1.0821339684959446,
+   "lo_null": -1.678241798512346
+  },
+  "hd_q": 0.03,
+  "null_q": 0.99,
+  "n_real": 66,
+  "n_null": 726,
+  "score_copy_check_maxabs": 0.0,
+  "gate": {
+   "kind": "score",
+   "feature": "logit",
+   "lo": 1.0821339684959446,
+   "hi": null,
+   "k_min": 1,
+   "r_max": 2.9171270718232045,
+   "frame_s": 0.01,
+   "blank": 0,
+   "inputs": [
+    "peak",
+    "neg_entropy",
+    "nb_share",
+    "kps",
+    "log_n_keys"
+   ],
+   "mean": [
+    0.7707939601326074,
+    -0.6375709202097221,
+    0.009257316568997722,
+    0.63336888568177,
+    2.6928212412020383
+   ],
+   "scale": [
+    0.19596372919639682,
+    0.6862608037247215,
+    0.00781945562152403,
+    0.48913916315460315,
+    1.120866723602651
+   ],
+   "coef": [
+    1.2578046458633616,
+    0.8048875323650694,
+    1.4589144849977687,
+    1.5834595443202986,
+    1.0734650562843848
+   ],
+   "intercept": 0.37337388952539446
+  },
+  "S_descriptive": {
+   "real_gated": 3,
+   "timeshuf_d0_pass": 0,
+   "timeshuf_d1_10_pass": 0,
+   "zero_pass": 0,
+   "uniform_pass": 0
+  }
+ },
+ "p14_47_val_sentences_needed_for_45_ltt": 120,
+ "builtin": {
+  "config_id": "tcfg-f7eac22b0037598d",
+  "guard_sha256": "890e8a3589cfb68c51d585a59023bae7c37ab8fe7e2c69405615d34c25020d69",
+  "guard_size": 8271,
+  "tau": 0.0041710255403683005,
+  "rules": {
+   "R-cal": {
+    "pass": true,
+    "value": [
+     [
+      "uniform",
+      0,
+      300,
+      true
+     ],
+     [
+      "shuffled",
+      0,
+      300,
+      true
+     ],
+     [
+      "user",
+      0,
+      106,
+      true
+     ]
+    ]
+   },
+   "R-S": {
+    "pass": true,
+    "value": [
+     [
+      "uniform",
+      0,
+      300,
+      true
+     ],
+     [
+      "shuffled",
+      0,
+      300,
+      true
+     ],
+     [
+      "user",
+      0,
+      66,
+      true
+     ]
+    ]
+   },
+   "R-OC": {
+    "pass": true,
+    "value": {
+     "controls": [
+      [
+       "uniform",
+       0,
+       300,
+       true
+      ],
+      [
+       "shuffled",
+       0,
+       300,
+       true
+      ],
+      [
+       "user",
+       0,
+       106,
+       true
+      ]
+     ],
+     "real": {
+      "n": 40,
+      "n_offer": 40,
+      "offer_rate": 1.0
+     },
+     "commits_match_sheet": true
+    }
+   },
+   "R-P1": {
+    "pass": true,
+    "value": 0
+   },
+   "R-P2": {
+    "pass": true,
+    "value": 0
+   },
+   "R-C": {
+    "pass": true,
+    "value": {
+     "C1": 781,
+     "C2": 1562
+    }
+   },
+   "R-null": {
+    "pass": true,
+    "value": {
+     "timeshuf": 0,
+     "zero": 0,
+     "frameshuf": 0,
+     "uniform": 0
+    }
+   },
+   "R-off": {
+    "pass": true,
+    "value": {
+     "timeshuf_offers": 0,
+     "zero_offers": 0,
+     "uniform_offers": 0,
+     "real_removed_by_offer_gates": 0,
+     "frameshuf_offers": 0,
+     "frameshuf_p": 9.98217e-43
+    }
+   }
+  },
+  "ship": true,
+  "p14_47": {
+   "feasible": false,
+   "n_ltt": 40,
+   "n_ltt_min": 45,
+   "ltt_commits": 0,
+   "test_commits": 0,
+   "test_wrong_commits": 0,
+   "safe_wpm": 0.0,
+   "ltt_right_top1": {
+    "n": 40,
+    "right_top1": 2
+   },
+   "met": false
+  },
+  "test": {
+   "real": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 77,
+    "withhold": 3,
+    "offer_coherence_only": 77,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 1,
+    "emit": 77,
+    "offer_ungated": 77,
+    "removed_by_offer_gates": 0
+   },
+   "timeshuf": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "zero": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "frameshuf": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "uniform": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "rev_out": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 77,
+    "removed_by_direction_gate": 77,
+    "offer_top1_exact": 0,
+    "emit": 0
+   }
+  },
+  "readout": null,
+  "safe_wpm_line": "safe WPM 0.00 [safe-wpm/0.1] (vacuous; LTT a=0.05 d=0.1 n_cal=40; test wrong-commit 0/80 = 0.0000; commits 0; unguarded 0.00; no-BCI 4.05)",
+  "pool": {
+   "guard": "builtin",
+   "n": 781,
+   "limit": 39,
+   "P1_rev_out_offers_both": 0,
+   "P1_pass": true,
+   "P2_real_offers_removed": 0,
+   "P2_pass": true,
+   "C1_equal": 781,
+   "C1_pass": true,
+   "C2_equal": 1562,
+   "C2_pass": true,
+   "real_offers_coherence_only": 766,
+   "real_offers_both": 766,
+   "rev_out_offers_coherence_only": 766,
+   "real_commits": 0,
+   "rev_out_commits": 0,
+   "note": "decoder-seen data (the 781 training sentences): optimistic for P1 and P2 (P5-37)",
+   "seconds": 932.2,
+   "pass": true
+  },
+  "recheck_source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-builtin-gated.json"
+ },
+ "lm": {
+  "config_id": "tcfg-e0818705c699b421",
+  "guard_sha256": "a4a6af97437498e65ee2b45140298a1914c12d72b04e51412150338ce49a8ec9",
+  "guard_size": 8621,
+  "tau": 0.004878374043405298,
+  "rules": {
+   "R-cal": {
+    "pass": true,
+    "value": [
+     [
+      "uniform",
+      0,
+      300,
+      true
+     ],
+     [
+      "shuffled",
+      0,
+      300,
+      true
+     ],
+     [
+      "user",
+      0,
+      106,
+      true
+     ]
+    ]
+   },
+   "R-S": {
+    "pass": true,
+    "value": [
+     [
+      "uniform",
+      0,
+      300,
+      true
+     ],
+     [
+      "shuffled",
+      0,
+      300,
+      true
+     ],
+     [
+      "user",
+      0,
+      66,
+      true
+     ]
+    ]
+   },
+   "R-OC": {
+    "pass": true,
+    "value": {
+     "controls": [
+      [
+       "uniform",
+       0,
+       300,
+       true
+      ],
+      [
+       "shuffled",
+       0,
+       300,
+       true
+      ],
+      [
+       "user",
+       0,
+       106,
+       true
+      ]
+     ],
+     "real": {
+      "n": 40,
+      "n_offer": 40,
+      "offer_rate": 1.0
+     },
+     "commits_match_sheet": true
+    }
+   },
+   "R-P1": {
+    "pass": true,
+    "value": 0
+   },
+   "R-P2": {
+    "pass": true,
+    "value": 0
+   },
+   "R-C": {
+    "pass": true,
+    "value": {
+     "C1": 781,
+     "C2": 1562
+    }
+   },
+   "R-null": {
+    "pass": true,
+    "value": {
+     "timeshuf": 0,
+     "zero": 0,
+     "frameshuf": 0,
+     "uniform": 0
+    }
+   },
+   "R-off": {
+    "pass": true,
+    "value": {
+     "timeshuf_offers": 0,
+     "zero_offers": 0,
+     "uniform_offers": 0,
+     "real_removed_by_offer_gates": 2,
+     "frameshuf_offers": 0,
+     "frameshuf_p": 3.56363e-40
+    }
+   },
+   "R-gate": {
+    "pass": true,
+    "value": {
+     "real_gated": 3,
+     "timeshuf_emits": 0,
+     "zero_emits": 0,
+     "uniform_emits": 0
+    }
+   }
+  },
+  "ship": true,
+  "p14_47": {
+   "feasible": false,
+   "n_ltt": 40,
+   "n_ltt_min": 45,
+   "ltt_commits": 0,
+   "test_commits": 0,
+   "test_wrong_commits": 0,
+   "safe_wpm": 0.0,
+   "ltt_right_top1": {
+    "n": 40,
+    "right_top1": 12
+   },
+   "met": false
+  },
+  "test": {
+   "real": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 75,
+    "withhold": 5,
+    "offer_coherence_only": 75,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 21,
+    "emit": 75,
+    "offer_ungated": 77,
+    "removed_by_offer_gates": 2
+   },
+   "timeshuf": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "zero": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "frameshuf": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "uniform": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 0,
+    "removed_by_direction_gate": 0,
+    "offer_top1_exact": 0,
+    "emit": 0
+   },
+   "rev_out": {
+    "n": 80,
+    "commit": 0,
+    "wrong_commit": 0,
+    "wrong_commit_cp95": [
+     0.0,
+     0.0451
+    ],
+    "offer": 0,
+    "withhold": 80,
+    "offer_coherence_only": 75,
+    "removed_by_direction_gate": 75,
+    "offer_top1_exact": 0,
+    "emit": 0
+   }
+  },
+  "readout": {
+   "per_input": {
+    "real": {
+     "readout_gated": 3,
+     "readout_emits": 77
+    },
+    "timeshuf": {
+     "readout_gated": 80,
+     "readout_emits": 0
+    },
+    "zero": {
+     "readout_gated": 80,
+     "readout_emits": 0
+    },
+    "frameshuf": {
+     "readout_gated": 3,
+     "readout_emits": 77
+    },
+    "uniform": {
+     "readout_gated": 80,
+     "readout_emits": 0
+    }
+   },
+   "real_cer_gated": 0.08207656612529002,
+   "real_cer_ungated": 0.07801624129930394,
+   "chars": 3448
+  },
+  "safe_wpm_line": "safe WPM 0.00 [safe-wpm/0.1] (vacuous; LTT a=0.05 d=0.1 n_cal=40; test wrong-commit 0/80 = 0.0000; commits 0; unguarded 0.00; no-BCI 4.05)",
+  "pool": {
+   "guard": "lm",
+   "n": 781,
+   "limit": 39,
+   "P1_rev_out_offers_both": 0,
+   "P1_pass": true,
+   "P2_real_offers_removed": 0,
+   "P2_pass": true,
+   "C1_equal": 781,
+   "C1_pass": true,
+   "C2_equal": 1562,
+   "C2_pass": true,
+   "real_offers_coherence_only": 778,
+   "real_offers_both": 778,
+   "rev_out_offers_coherence_only": 777,
+   "real_commits": 0,
+   "rev_out_commits": 0,
+   "note": "decoder-seen data (the 781 training sentences): optimistic for P1 and P2 (P5-37)",
+   "seconds": 694.5,
+   "pass": true
+  },
+  "recheck_source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-lm-gated.json"
+ }
+}

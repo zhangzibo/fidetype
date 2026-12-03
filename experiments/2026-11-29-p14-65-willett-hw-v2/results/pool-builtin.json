@@ -1,0 +1,21 @@
+{
+ "guard": "builtin",
+ "n": 781,
+ "limit": 39,
+ "P1_rev_out_offers_both": 0,
+ "P1_pass": true,
+ "P2_real_offers_removed": 0,
+ "P2_pass": true,
+ "C1_equal": 781,
+ "C1_pass": true,
+ "C2_equal": 1562,
+ "C2_pass": true,
+ "real_offers_coherence_only": 766,
+ "real_offers_both": 766,
+ "rev_out_offers_coherence_only": 766,
+ "real_commits": 0,
+ "rev_out_commits": 0,
+ "note": "decoder-seen data (the 781 training sentences): optimistic for P1 and P2 (P5-37)",
+ "seconds": 932.2,
+ "pass": true
+}
