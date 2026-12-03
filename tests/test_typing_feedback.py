@@ -178,7 +178,7 @@ def test_round_trip_through_the_exporter(fb, tmp_path):
     assert [r["feedback_wrong"] for r in rows] == [1, 0]
     assert rows[0]["decoder_output"] == ["yes please"] and rows[0]["label_source"] == "user-feedback"
     with pytest.raises(F.AcceptAuditError):
-        F.export_calibration(path, min_reliability="low")  # accepts need an accept audit
+        F.export_calibration(path, min_reliability="low")  # accepts never go to a calibration
     low = F.export_calibration(path, min_reliability="low", unaudited_accepts=True)
     assert [r["text"] for r in low] == ["i need water", "yes thanks", "call mum"]
     allr = F.export_calibration(path, include_unknown=True)
@@ -211,7 +211,7 @@ def test_cli_default_drops_accepts_and_warns(fb, tmp_path, capsys):
     assert F.main(["export", str(path), "--out", str(out)]) == 0
     assert [json.loads(x)["text"] for x in out.read_text(encoding="utf-8").splitlines()] == ["yes thanks"]
     assert "selection bias" in capsys.readouterr().err
-    assert F.main(["export", str(path), "--out", str(out), "--min-reliability", "low"]) == 2  # no accept audit
+    assert F.main(["export", str(path), "--out", str(out), "--min-reliability", "low"]) == 2  # accepts refused
     assert "refused" in capsys.readouterr().err
     assert F.main(["summary", str(path)]) == 0
     summ = json.loads(capsys.readouterr().out)

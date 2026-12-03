@@ -323,15 +323,12 @@ class PretrainedDecoder:
     def decode(self, x: Any, **kwargs: Any) -> Any:
         """One input array -> one stream (the same as :meth:`decode_array`).
 
-        Deprecated (P14-44): a path (str or PathLike) still gives a list of streams, with a
-        ``DeprecationWarning``. Use :meth:`decode_file` for files: it always returns a list.
+        Use :meth:`decode_file` for a data file: it returns a list. ``decode(path)`` was deprecated in 0.1.0 and
+        removed in 0.2.0: a path (str or PathLike) raises ``TypeError``.
         """
         if isinstance(x, (str, PathLike)):
-            from fidetype.utils.deprecation import warn_deprecated
-            warn_deprecated("decode(path)", since="0.1.0",
-                            replacement="decode_file(path) for a data file (it returns a list); "
-                                        "decode(array) returns one stream")
-            return self.decode_file(x, **kwargs)
+            raise TypeError("decode() takes one input array; decode(path) was removed in 0.2.0. "
+                            "Use decode_file(path) for a data file (it returns a list)")
         return self.decode_array(x, **kwargs)
 
     def n_items(self, path: str | PathLike[str], **kwargs: Any) -> int:

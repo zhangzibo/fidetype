@@ -69,7 +69,7 @@ On the command line the opt-in is `--accept-research-only`. Use it only for non-
 |---|---|
 | `m.decode_file(path)` | Always a list of streams, one per trial (T15, T12), text prompt (emg2qwerty), typing burst (KT-sEMG) or sentence (Willett; a session folder or its `sentences.mat`; `blocks=` keeps some blocks) |
 | `m.decode(array)` (= `m.decode_array(array)`) | One stream. T15 / T12: `(T, 512)` features of one trial plus `session=` (the session name, see `m.sessions`). emg2qwerty: `(n, 32)` raw EMG at 2 kHz. KT-sEMG: `(n, 32)` EMG plus `times=` (key onsets in seconds). Willett: `(T, 192)` threshold crossings in 10 ms bins from the go cue, plus `session=` (one of the 10 `t5.*` sessions) |
-| `m.decode(path)` | **Deprecated**. It still returns the list of `decode_file(path)`, with a `DeprecationWarning`. Use `decode_file()` for files |
+| `m.decode(path)` | **Removed in 0.2.0** (deprecated in 0.1.0). A path raises `TypeError`. Use `decode_file()` for files |
 
 `m.n_items(path)` counts the items of a file without decoding (`blocks=` for Willett). For T15 it reads only the HDF5 group names. For KT-sEMG it reads only `runN_keys.txt` and `runN_ts.txt`; it does not open `runN.csv`, and the CSV may be absent. The KT-sEMG count is the `decode_file` count if the typing starts within one hour of the EMG start and no key press falls in the last 0.15 s of the recording or after it. Both are true on all 29 KT-sEMG runs (run28: 22 items in 2 ms, against 26.5 s to read the CSV). `decode_file(path, indices=[...])` (T15, T12) takes positions `0 .. n_items(path) - 1` (negative positions count from the end). A position outside this range raises `IndexError` with the item count of the file.
 

@@ -60,12 +60,12 @@ errors). A delete marks a commit as wrong but gives no true text.
 
 For an accepted commit, the true text equals the guard's own committed text
 by construction. A recalibration on accepted commits therefore makes the
-guard more permissive. So :func:`export_calibration` drops ``low`` labels by
-default (``min_reliability="medium"``). An export that keeps accepts needs an informative accept audit
-(``accept_audit``): a bound on the share of wrong commits that users accept, from check items
-(:mod:`fidetype.typing_ui.accept_audit`; :func:`accept_rows_problem` gives the rule). The command line refuses
-accepts without one. The audit-corrected bound goes on each row as a label only: it does not weight or limit
-the accepts.
+guard more permissive. So accepts **never** go to a guard calibration (decision D-19):
+:func:`export_calibration` refuses ``min_reliability="low"`` (accepts kept for calibration), and
+:func:`calibrate_args` and the feedback join refuse accept rows (:func:`accept_rows_problem`). An accept audit
+(:mod:`fidetype.typing_ui.accept_audit`) is a measurement only: it bounds the share of wrong commits that users
+accept, and it does not unlock accepts. The only exception is ``unaudited_accepts=True``, a Python-only switch
+for tests and research: each row records it. The command line, the typing page and the app cannot set it.
 
 **Selection bias.** The user acts mostly on wrong decisions. Right full
 commits often get no action, and an export without ``include_unknown`` drops
@@ -112,7 +112,7 @@ __all__ = [
     "RECORD_SCHEMA", "CALIBRATION_SCHEMA", "ACTIONS", "LABEL_MAP", "RELIABILITY", "NTS_OUTCOME",
     "FeedbackWriter", "label_for", "read_records", "current_records", "export_calibration",
     "calibrate_args", "accept_rows_problem", "feedback_labels", "summary", "SELECTION_WARNING", "PROMPTED_TRUTH",
-    "AcceptAuditError", "main",
+    "AcceptAuditError", "ACCEPTS_REFUSED", "main",
 ]
 
 RECORD_SCHEMA = "fidetype.typing-feedback/0.1"
@@ -136,7 +136,13 @@ PROMPTED_TRUTH = "prompted-truth"
 
 
 class AcceptAuditError(ValueError):
-    """An export that keeps accepts without a usable accept audit (module docstring)."""
+    """Accepts were offered for a guard calibration (module docstring: accepts never go to a calibration)."""
+
+
+#: The refusal of an export or a calibration that keeps accepts (decision D-19).
+ACCEPTS_REFUSED = ("accepts never go to a guard calibration: their true text is the guard's own text, and users "
+                   "miss errors. An accept audit does not change this. Leave accepts out (min_reliability "
+                   "'medium' or 'high'), or use audit=True for bounds only")
 
 #: action -> (answer in the label_sources vocabulary, channel, reliability). ``label_for`` adds the true text.
 LABEL_MAP: dict[str, tuple[str | None, str, str]] = {
@@ -411,37 +417,45 @@ def _check_of(r: Mapping[str, Any]) -> dict[str, Any] | None:
 
 def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *,
                        min_reliability: str = "medium", include_unknown: bool = False,
-                       silent_as_accept: bool = False, audit: bool = False,
-                       accept_audit: Mapping[str, Any] | bool | None = None, unaudited_accepts: bool = False,
-                       check_items: str = "include", delta: float = 0.1,
-                       min_wrong: int | None = None) -> list[dict[str, Any]]:
+                       silent_as_accept: bool = False, audit: bool = False, unaudited_accepts: bool = False,
+                       check_items: str = "include") -> list[dict[str, Any]]:
     """Rows of a labelled calibration set from a feedback file or its records (module docstring).
 
-    ``min_wrong``: the gate's minimum of answered wrong check commits (None: the report's own value, default 5).
     ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). The default ``medium``
     drops accepts: their true text is the guard's own text, so a recalibration on them makes the guard more
-    permissive. Give ``"low"`` to keep them. ``include_unknown``: keep decisions without a true text (``text``
+    permissive. ``"low"`` (keep accepts) raises :class:`AcceptAuditError`: accepts never go to a calibration.
+    ``include_unknown``: keep decisions without a true text (``text``
     None). ``silent_as_accept``: read a full commit that the user left alone as accepted (``channel``
     ``silent``, reliability ``low``, so it needs ``min_reliability="low"``); label_sources calls this a silent
     label. A prefix commit without an action is not a sentence that the user accepted, so it stays unknown.
     ``audit``: every decision, with every label (``include_unknown`` and ``min_reliability="low"``); a commit
     without an action stays in with ``wrong`` None. The rows are not a random sample (:data:`SELECTION_WARNING`).
 
-    Accepts (``min_reliability="low"`` without ``audit``) need ``accept_audit``: True computes the audit-corrected
-    bound from the check items of ``source`` (:func:`fidetype.typing_ui.accept_audit.accept_audit`, at
-    ``delta``), or give the report of that function. The audit must be informative
-    (:func:`fidetype.typing_ui.accept_audit.audit_summary`: answered check items, at least ``min_wrong``
-    answered wrong commits on them, and a corrected bound below 1); else it raises :class:`AcceptAuditError`.
-    ``unaudited_accepts=True`` is the explicit escape (tests and research only): it skips the audit, and each
-    row records it in ``export.unaudited_accepts``, so :func:`calibrate_args` and the feedback join let those
-    rows through and a reader of the rows can see the choice. ``audit`` rows keep accepts for bounds, not for
-    calibration: :func:`calibrate_args` refuses their accepts.
+    ``unaudited_accepts=True`` (tests and research only; Python only, the command line and the page cannot set
+    it) allows ``min_reliability="low"``. Each row then records ``export.unaudited_accepts`` True, so
+    :func:`calibrate_args` and the feedback join let those rows through and a reader of the rows can see the
+    choice. ``audit`` rows keep accepts for bounds, not for calibration: :func:`calibrate_args` refuses them.
 
     ``check_items``: ``include`` (default), ``exclude`` or ``only`` the decisions of check items. A check-item row
     has the prompt as its true text (``label_source`` ``prompted-truth``, reliability ``high``), its
     ``truth_wrong``, and the user's own label in ``feedback_wrong``, ``answer`` and ``channel``.
     Each row records these options in ``export``.
     """
+    if audit:
+        min_reliability = "low"
+    keeps_accepts = min_reliability == "low" and not audit
+    if min_reliability in RELIABILITY[:3] and keeps_accepts and not unaudited_accepts:
+        raise AcceptAuditError(ACCEPTS_REFUSED)
+    return _export_rows(source, min_reliability=min_reliability, include_unknown=include_unknown,
+                        silent_as_accept=silent_as_accept, audit=audit, check_items=check_items,
+                        mark_unaudited=keeps_accepts and bool(unaudited_accepts))
+
+
+def _export_rows(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *, min_reliability: str,
+                 include_unknown: bool, silent_as_accept: bool, audit: bool, check_items: str,
+                 mark_unaudited: bool) -> list[dict[str, Any]]:
+    """The rows of :func:`export_calibration`, without its accept rule. Accept rows pass a calibration only if
+    ``mark_unaudited`` (the recorded switch ``unaudited_accepts``)."""
     if audit:
         min_reliability, include_unknown = "low", True
     if min_reliability not in RELIABILITY[:3]:
@@ -452,24 +466,9 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
         raise ValueError("check_items must be include, exclude or only")
     cut = RELIABILITY.index(min_reliability)
     recs = read_records(source) if isinstance(source, (str, os.PathLike)) else source
-    audit_summary: dict[str, Any] | None = None
-    keeps_accepts = min_reliability == "low" and not audit
-    if keeps_accepts and not unaudited_accepts:
-        recs = list(recs)
-        if accept_audit is None or accept_audit is False:
-            raise AcceptAuditError("an export with accepts needs an accept audit (accept_audit=True and check items "
-                                   "in the feedback file): users miss errors when they accept")
-        from fidetype.typing_ui.accept_audit import DEFAULT_MIN_WRONG, accept_audit as _audit, audit_summary as _summ
-
-        if accept_audit is True:
-            rep_ = _audit(recs, delta=delta, silent_as_accept=silent_as_accept,
-                          min_wrong=DEFAULT_MIN_WRONG if min_wrong is None else min_wrong)
-        else:
-            rep_ = accept_audit
-        audit_summary = _summ(rep_, min_wrong=min_wrong)
     opts = {"min_reliability": min_reliability, "include_unknown": bool(include_unknown),
             "silent_as_accept": bool(silent_as_accept), "audit": bool(audit), "check_items": check_items,
-            "accept_audit": audit_summary, "unaudited_accepts": bool(keeps_accepts and unaudited_accepts)}
+            "unaudited_accepts": bool(mark_unaudited)}
     rows: list[dict[str, Any]] = []
     for r in current_records(recs):
         chk = _check_of(r)
@@ -518,9 +517,9 @@ def calibrate_args(rows: Iterable[Mapping[str, Any]],
     builds a strict one. Without it, the input is the n-best list that the page saw (texts only, no scores):
     enough to run the code, not enough for a useful guard (docs/typing-ui.md).
     Rows whose ``lookup`` returns None, or without decoder output, are skipped. Accept rows (reliability ``low``)
-    pass only under the rule of :func:`accept_rows_problem`: a valid, informative accept audit on the row, or the
-    explicit escape ``unaudited_accepts`` recorded on the row. Else it raises :class:`AcceptAuditError` (for
-    example for the accepts of an ``audit`` export, made for bounds): their true text is the guard's own text.
+    raise :class:`AcceptAuditError` (:func:`accept_rows_problem`): accepts never go to a calibration, also with an
+    accept audit on the row. The only exception is the test and research switch ``unaudited_accepts`` recorded on
+    the row.
     """
     rows = list(rows)
     problem = accept_rows_problem(rows)
@@ -543,27 +542,17 @@ def accept_rows_problem(rows: Iterable[Mapping[str, Any]]) -> str | None:
     """Why accept rows may not go to a calibration, or None if they may (the gate of :func:`calibrate_args` and
     :func:`fidetype.typing_ui.feedback_join.join`).
 
-    A row with reliability ``low`` (an accept, or a silent accept) and a true text passes only if its
-    ``export`` records either (a) an accept audit summary that :func:`fidetype.typing_ui.accept_audit.check_summary`
-    accepts (schema, answered check items, at least ``min_wrong`` answered wrong check commits, corrected bound
-    below 1, consistent numbers), or (b) the explicit escape ``unaudited_accepts`` True. Rows without a true
-    text are not used, so they pass.
+    A row with reliability ``low`` (an accept, or a silent accept) and a true text never passes (decision D-19),
+    also if its ``export`` carries an accept audit. The only exception is the test and research switch:
+    ``export.unaudited_accepts`` True. Rows without a true text are not used, so they pass.
     """
-    from fidetype.typing_ui.accept_audit import check_summary
-
     for r in rows:
         if not isinstance(r, Mapping) or r.get("text") is None or r.get("reliability") != "low":
             continue
         ex = r.get("export") if isinstance(r.get("export"), Mapping) else {}
         if ex.get("unaudited_accepts") is True:
             continue
-        aud = ex.get("accept_audit")
-        if not aud:
-            return (f"accept row {r.get('id')} has no accept audit: export with accept_audit=True (check items), "
-                    "or leave accepts out")
-        why = check_summary(aud)
-        if why:
-            return f"accept row {r.get('id')}: {why}"
+        return f"accept row {r.get('id')}: {ACCEPTS_REFUSED}"
     return None
 
 
@@ -632,22 +621,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("feedback", help="the feedback file")
     p.add_argument("--out", help="output JSON Lines file (default: print)")
     p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3],
-                   help="drop weaker labels (default medium: accepts are dropped; low keeps them)")
+                   help="drop weaker labels (default medium: accepts are dropped). low is refused: accepts never "
+                        "go to a calibration (use --audit for bounds)")
     p.add_argument("--include-unknown", action="store_true", help="keep decisions without a true text")
     p.add_argument("--silent-as-accept", action="store_true",
-                   help="read a full commit that the user left alone as accepted (low reliability: needs "
-                        "--min-reliability low)")
+                   help="read a full commit that the user left alone as accepted (low reliability: only with "
+                        "--audit)")
     p.add_argument("--audit", action="store_true",
                    help="every decision with every label; commits without an action stay in as unknown")
-    p.add_argument("--accept-audit", action="store_true",
-                   help="with --min-reliability low: bound the share of wrong commits that users accept from the "
-                        "check items of the file, and attach the audit-corrected bound to each row. Accepts "
-                        "without it are refused")
     p.add_argument("--check-items", default="include", choices=("include", "exclude", "only"),
                    help="keep, drop, or keep only the check items (prompted sentences); default include")
-    p.add_argument("--delta", type=float, default=0.1, help="--accept-audit: 1 - confidence (default 0.1)")
-    p.add_argument("--min-wrong", type=int, default=None,
-                   help="--accept-audit: answered wrong commits on check items needed (default 5)")
     p = sub.add_parser("summary", help="print counts of the export")
     p.add_argument("feedback")
     p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3])
@@ -657,18 +640,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             rows = export_calibration(a.feedback, min_reliability=a.min_reliability,
                                       include_unknown=a.include_unknown, silent_as_accept=a.silent_as_accept,
-                                      audit=a.audit, accept_audit=bool(a.accept_audit), check_items=a.check_items,
-                                      delta=a.delta, min_wrong=a.min_wrong)
+                                      audit=a.audit, check_items=a.check_items)
         except AcceptAuditError as e:
             sys.stderr.write(f"refused: {e}\n")
             return 2
         except ValueError as e:
             sys.stderr.write(f"error: {e}\n")
             return 2
-        ex = rows[0]["export"].get("accept_audit") if rows else None
-        if ex:
-            sys.stderr.write(f"accept audit: miss rate upper {ex['miss_upper']:.3f}, audit-corrected wrong-commit "
-                             f"bound {ex['upper']:.3f} at delta {ex['delta']} (a label on each row only)\n")
         text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
         if a.out:
             Path(a.out).write_text(text, encoding="utf-8")
@@ -677,8 +655,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write(text)
         sys.stderr.write(f"warning: {SELECTION_WARNING}\n")
     else:
-        rows = export_calibration(a.feedback, min_reliability=a.min_reliability, include_unknown=a.include_unknown,
-                                  unaudited_accepts=True)  # counts only, no calibration
+        # counts only: accept rows are not marked unaudited_accepts, so no calibration takes them
+        rows = _export_rows(a.feedback, min_reliability=a.min_reliability, include_unknown=a.include_unknown,
+                            silent_as_accept=False, audit=False, check_items="include", mark_unaudited=False)
         sys.stdout.write(json.dumps(summary(rows, export_calibration(a.feedback, audit=True)), indent=1) + "\n")
     return 0
 

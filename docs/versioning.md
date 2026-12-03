@@ -47,7 +47,7 @@ In 0.x, pin the minor version: `fidetype~=0.2.0` (pip), `"@fidetype/sdk": "~0.2.
 
 **Rule D2. The old name and the new name work side by side.** During the deprecation period the old name gives the same result as before. When a behaviour changes (not only a name), the old behaviour stays available where this is practical, for example as an option with the old default.
 
-**Rule D3. The warning names the replacement and the earliest removal.** For example: `decode(path) is deprecated since 0.1.0 and will be removed in 0.2.0 at the earliest; use decode_file(path) instead.`
+**Rule D3. The warning names the replacement and the earliest removal.** For example: `old_api() is deprecated since 0.2.0 and will be removed in 0.3.0 at the earliest; use new_api() instead.`
 
 ## 4. How to mark a deprecation
 
@@ -99,10 +99,10 @@ from fidetype.utils.deprecation import deprecated, warn_deprecated
 def old_function(x):
     return new_function(x)
 
-def decode(self, data):
+def load(self, data):
     if isinstance(data, str):
-        warn_deprecated("decode(path)", since="0.1.0", replacement="decode_file(path)")
-        return self.decode_file(data)
+        warn_deprecated("load(path)", since="0.2.0", replacement="load_file(path)")
+        return self.load_file(data)
     ...
 ```
 

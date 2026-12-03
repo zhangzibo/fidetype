@@ -50,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
 from fidetype.typing_ui.accept_audit import accept_audit  # noqa: E402
-from fidetype.typing_ui.feedback import FeedbackWriter, export_calibration  # noqa: E402
+from fidetype.typing_ui.feedback import FeedbackWriter  # noqa: E402
 from fidetype.typing_ui.session import CheckItems, TypingSession  # noqa: E402
 
 DAILY = ("i am hungry", "call the nurse please", "open the curtains", "i want to sleep now", "is it raining",
@@ -192,9 +192,8 @@ def main(argv=None) -> int:
                 simulate(p, n=nd, m=m, m_check=mc, rate=a.rate, seed=seed, check_seed=seed + 1, p_right=pr,
                          wrong_link=wl, naive=nv)
                 rep = accept_audit(p, delta=a.delta, silent_as_accept=sil)
-                if r == 0 and rep["informative"]:  # the export path with accepts, once per setting
-                    rows = export_calibration(p, min_reliability="low", accept_audit=rep, silent_as_accept=sil)
-                    assert rows and rows[0]["export"]["accept_audit"]["upper"] == rep["bound"]["upper"]
+                # (2026-12-03, D-19: the export path with accepts after an audit was removed; accepts never go to
+                # a calibration. The audit numbers of this script do not depend on it.)
                 p.unlink()
                 cov_m += rep["miss"]["upper"] >= m
                 cov_mc += rep["miss"]["upper"] >= mc

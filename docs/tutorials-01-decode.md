@@ -77,6 +77,6 @@ A newcomer test of this tutorial found these points. The API now has a fix for e
 |---|---|
 | No toy model helper: the script had to know the GRU parameter names and write a manifest with a SHA-256 by hand | `ftp.toy_model()` and `ftp.make_toy_manifest(folder)` ([pretrained decoders](pretrained-decoders.md#try-the-api-without-weights-the-toy-model)) |
 | No item count, and `decode_file(indices=[...])` past the end raised a bare `IndexError` | `model.n_items(path)`; a bad index raises `IndexError` with the item count of the file |
-| `decode()` returned one stream for an array but a list for a file | `decode(array)` gives one stream; `decode_file(path)` gives a list. `decode(path)` still works, with a `DeprecationWarning` |
+| `decode()` returned one stream for an array but a list for a file | `decode(array)` gives one stream; `decode_file(path)` gives a list. `decode(path)` was removed in 0.2.0 and raises `TypeError` |
 | The guard input differed per model (`stream.log_probs`, `model.nbest(stream)`) | `model.decide(stream)` for every model; `model.guard_input(stream)` gives the input |
 | `h5py` came with the extra `emg2qwerty`, also for T15 and T12 files | the extra `hdf5` (the old name still works) |

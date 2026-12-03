@@ -143,11 +143,11 @@ Each decision gets one line when it arrives, and one more line for each of your 
 
 Options:
 
-- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. `low` keeps accepts, and it needs `--accept-audit`: the export then bounds how many errors you miss when you accept, from the check items in the file, and puts that bound on each row. Without `--accept-audit`, or without an informative audit (see the gate rule in [Check items](#check-items-and-the-accept-audit)), the export refuses (exit code 2). The calibration step (`calibrate_args`) and the feedback join apply the same rule to the rows. See [Check items](#check-items-and-the-accept-audit).
+- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. **Accepts never go to a guard calibration.** So the export refuses `low` (exit code 2), also when the file has check items and the [accept audit](#check-items-and-the-accept-audit) passes. The calibration step (`calibrate_args`) and the feedback join refuse accept rows too. To use accepts for bounds, use `--audit`.
 - `--check-items include|exclude|only` keeps (default), drops, or keeps only the check items.
 - `--include-unknown` keeps decisions without a true text.
 - `--audit` keeps every decision with every label. A commit that got no action stays in, with an unknown label. Use it to audit the data, and for the wrong-commit bound.
-- `--silent-as-accept` reads a full sentence that you left alone as accepted (low reliability, so it needs `--min-reliability low`). A partial sentence that you left alone stays unknown: you did not say that the sentence ends there.
+- `--silent-as-accept` reads a full sentence that you left alone as accepted (low reliability, so only with `--audit`). A partial sentence that you left alone stays unknown: you did not say that the sentence ends there.
 
 **Warning: selection bias.** You act mostly on wrong decisions. A right sentence often gets no action, unless you use **Mark as right**. The default export drops decisions without a label. So the exported rows are not a random sample of the decisions, and their error rate is not the guard's error rate. The export and the summary print this warning. For a fair sample, mark right sentences as right, or check a random part of the data against prompted truth.
 
@@ -174,7 +174,7 @@ You supply the stream file and `my_null_outputs` (for example `stream_nbests("nu
 
 ### Check items and the accept audit
 
-Users miss errors. When you accept a sentence, the label says only that you did not see an error. So accepts are left out of the calibration set by default. Check items measure how many errors you miss.
+Users miss errors. When you accept a sentence, the label says only that you did not see an error. So accepts never go to a guard calibration. Check items measure how many errors you miss. The accept audit is a measurement only: a passed audit does not add accepts to a calibration.
 
 **What the page does.** With `--check-rate P` (for example `0.05`), the page now and then shows a box "Check sentence" with a short sentence. You type that sentence with your device. The first decision whose signal segment starts after the box appeared gets the check item. Its true text is the sentence, so it has a label from known truth (label source `prompted-truth`), as in a standard BCI calibration session. Then you accept, correct or delete the result as usual. The page does not show the sentence next to the result, because in daily use you also only remember what you meant. If you did not type the sentence, press **Skip this sentence**. Check items are off by default. Without `--save-feedback`, they are not kept.
 
@@ -183,7 +183,6 @@ Check items need a person who reacts to the box. So the page allows them only wi
 ```sh
 fidetype ui --save-feedback my.feedback.jsonl --check-rate 0.05 --live --source lsl --stream-name MyEMG --model my.model.json --guard my.guard.json --out s.jsonl
 python -m fidetype.typing_ui.accept_audit my.feedback.jsonl                       # the audit report
-python -m fidetype.typing_ui.feedback export my.feedback.jsonl --min-reliability low --accept-audit --out c.jsonl
 ```
 
 **Link rule.** A check item must go to the decision that answers it, not to a sentence that you started before the box appeared. Each live decision has the start and end time of its signal segment (`input.t_start`, `input.t_end`, on the source clock). The page maps the source clock to its own clock with the smallest delay between a segment end and the arrival of its decision. This mapping can only put a segment start too late, never too early.
@@ -205,7 +204,7 @@ An abstention or an offer with a `sure` link also uses up the check item, becaus
 | `bound.upper` | the audit-corrected bound of the wrong-commit rate of daily use: `min(1, U / (1 − m_upper))`, where `U` is the bound from your feedback alone at confidence 1 − δ/2. Together, it holds with confidence 1 − δ (default δ = 0.1) |
 | `bound.vacuous` | true if the bound is 1: the audit says nothing yet |
 | `has_audit_data` | true if at least one check item with a `sure` link has your answer (accept, correct, delete) |
-| `informative`, `problem` | true if the audit passes the gate below; else `problem` says why |
+| `informative`, `problem` | true if the audit says enough (the rule below); else `problem` says why |
 
 The inputs are the exact inputs of `audit_corrected_bound` in [`fidetype.trust.label_sources`](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources). Which check items are used:
 
@@ -214,20 +213,20 @@ The inputs are the exact inputs of `audit_corrected_bound` in [`fidetype.trust.l
 - Without `--silent-as-accept`, a commit that you left alone counts as wrong in the bound `U`, and check items without your answer are dropped. The share of accepts among answered wrong commits is at least the share among all wrong commits, so the bound stays valid.
 - With `--silent-as-accept`, a full commit that you left alone counts as an accept, so every committed check item is used. A partial commit that you left alone keeps no label, and a missing label on a wrong commit counts as a miss.
 
-**Gate rule.** An export that keeps accepts (`--min-reliability low`) needs an informative audit. All of these must be true:
+**Informative rule.** An audit is informative if all of these are true:
 
 1. at least one answered check item with a `sure` link (`has_audit_data`);
 2. at least `min_wrong` answered wrong commits on `sure` check items (default 5; `--min-wrong N`);
 3. `bound.upper` < 1.
 
-The export puts a summary of the audit on each row (`export.accept_audit`). `calibrate_args` and the feedback join check each accept row again: the summary must pass the same gate, and its bounds must agree with its own counts. The only other way is the explicit escape `unaudited_accepts=True` (Python only; tests and research). Each row then records `export.unaudited_accepts: true`. **The bound is a label only.** It does not weight or limit the accepts in the calibration.
+**The audit does not unlock accepts** (decision of 2026-12-03). A development version after 0.1.0 let a passed audit add accepts to the calibration. This path is removed: `export_calibration` has no `accept_audit` argument, `fidetype.typing_ui.feedback export` has no `--accept-audit` option, and `calibrate_args` and the feedback join refuse every accept row, also with an audit summary on it. The only exception is `unaudited_accepts=True` in Python, for tests and research. Each row then records `export.unaudited_accepts: true`. The command line, the typing page and the app cannot set it.
 
 **Test on synthetic data.** A simulated user accepts a wrong commit with a known probability `m`. Each decision has segment times, so the link rule runs as with a live source. In 400 runs per setting, when check items behave like daily use, the upper bound of `m` covered the true `m` in 95.0 % to 100 % of runs (target 95 %), and the audit-corrected bound covered the true wrong-commit rate in 99.5 % to 100 % of runs (target 90 %). When 30 % of the check prompts appeared in the middle of a sentence, the earlier rule (the next decision gets the check item) made the upper bound of `m` cover in 0 % to 0.5 % of runs. The link rule above covered in 100 %, but the uncertain items made the bound wide (vacuous in 12 % to 88 % of runs). Results, also for the settings below: `experiments/2026-12-01-accept-audit/`.
 
 **Limits. Read these before you trust the bound.**
 
 - **Check items are not daily use.** People type differently when they copy a sentence. They also know the exact sentence, so they can find errors more easily. Then the miss rate on check items is lower than the miss rate in daily use, and the bound is too low. The bound is valid only if the check items are like a random part of your daily decisions. In the synthetic test, a user who missed half as many errors on check items (0.15 against 0.30) made the upper bound of the daily `m` fail in about 4 of 10 runs (coverage 0.60 to 0.62, target 0.95). The wrong-commit bound still covered in all those runs, but only because the feedback bound `U` had slack there: false deletes of right commits (5 % of right commits), and, without `--silent-as-accept`, commits left alone that count as wrong. In the tight setting (no false deletes, `--silent-as-accept`, 3 000 decisions), the same copy effect made the wrong-commit bound cover in only 55 % of runs (target 90 %). See the table in `experiments/2026-12-01-accept-audit/results.md`. Every audit report repeats this warning.
-- **Many check items are needed.** The bound uses only check items with a wrong commit. With few of them, the bound is wide or 1, and the gate refuses accepts.
+- **Many check items are needed.** The bound uses only check items with a wrong commit. With few of them, the bound is wide or 1, and the audit is not informative.
 - **Timing.** The link rule needs segment times. It cannot see what you do between the box and the start of the segment. Skip the check item if you did not type the sentence.
 - Check items take your time. A small rate (a few per hundred decisions) is usually enough over many days.
 

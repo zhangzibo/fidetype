@@ -252,7 +252,7 @@ def test_b2t25_hdf5_reader_and_decode_file(tmp_path):
             g.create_dataset("input_features", data=rng.standard_normal((30 + i, 8)).astype(np.float32))
             g.attrs["sentence_label"] = f"secret sentence {i}"
     m = ftp.load(str(mp), weights=tmp_path)
-    pairs = m.decode(str(d / "data_val.hdf5"), with_items=True)
+    pairs = m.decode_file(d / "data_val.hdf5", with_items=True)
     assert len(pairs) == 3 and pairs[0][0].session == "t15.2023.08.11"
     for it, st in pairs:
         assert "secret" not in json.dumps(st.meta)  # truth never in a stream
@@ -467,7 +467,7 @@ def test_willett_reader_and_xbody_model_end_to_end(tmp_path):
         R.read_willett_session(sess, max_bytes=10)
     m = ftp.load(str(xbody_manifest(tmp_path)), weights=tmp_path)
     assert isinstance(m, ftp.XBodyCtcDecoder)
-    pairs = m.decode(str(sess), with_items=True)
+    pairs = m.decode_file(sess, with_items=True)
     assert len(pairs) == 3
     for it, st in pairs:
         assert st.vocab_type == "char" and len(st.vocab) == 98 and st.blank_id == 0

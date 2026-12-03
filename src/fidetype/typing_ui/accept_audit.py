@@ -1,4 +1,4 @@
-"""Accept audit: bound the share of wrong commits that users accept, from check items.
+"""Accept audit: bound the share of wrong commits that users accept, from check items (a measurement only).
 
 Users miss errors. An accept on the typing page says only that the user did not see an error, so the feedback
 file under-counts wrong commits. Check items (docs/typing-ui.md, "Check items") give known truth: the page asks
@@ -33,10 +33,13 @@ Which check items count. Only committed check items enter ``m`` (an abstention o
   counts as an accept, so every committed check item is used; a prefix commit left alone keeps feedback None, and
   :func:`fidetype.trust.label_sources.miss_rate_upper` counts None on a wrong commit as a miss.
 
-Gate (:func:`audit_summary`). An export that keeps accepts needs an **informative** audit: at least one answered
-check item with a sure link (``has_audit_data``), at least ``min_wrong`` (default :data:`DEFAULT_MIN_WRONG`)
-answered wrong commits on sure check items, and a corrected bound below 1. The bound is attached to the rows as a
-label only; it does not weight or limit the accepts.
+Measurement only. The audit does **not** unlock accepts for a guard calibration: accepts never go to a
+calibration, also after a passed audit (decision D-19; :func:`fidetype.typing_ui.feedback.accept_rows_problem`).
+It reports how often users miss errors, and an audit-corrected bound of the wrong-commit rate of free use.
+
+Informative (``informative``, ``problem``). A report is informative if it has at least one answered check item
+with a sure link (``has_audit_data``), at least ``min_wrong`` (default :data:`DEFAULT_MIN_WRONG`) answered wrong
+commits on sure check items, and a corrected bound below 1. Else the numbers say little.
 
 **Limit.** The union bound of label_sources assumes that the check items are a random part of the decisions.
 Prompted items are not free use: a person who copies a sentence types differently, and may check the result
@@ -55,14 +58,14 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from fidetype.typing_ui.feedback import AcceptAuditError, export_calibration
+from fidetype.typing_ui.feedback import export_calibration
 
 __all__ = ["AUDIT_SCHEMA", "PROMPTED_WARNING", "DEFAULT_MIN_WRONG", "audit_inputs", "miss_rate_on_accepts",
-           "accept_audit", "audit_summary", "check_summary", "main"]
+           "accept_audit", "main"]
 
 AUDIT_SCHEMA = "fidetype.typing-accept-audit/0.1"
 DEFAULT_DELTA = 0.1
-#: The minimum number of answered wrong commits on sure check items for an informative audit (the gate).
+#: The minimum number of answered wrong commits on sure check items for an informative audit.
 DEFAULT_MIN_WRONG = 5
 
 #: The warning of every audit report.
@@ -133,7 +136,8 @@ def accept_audit(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
     ``miss`` = :func:`miss_rate_on_accepts` at ``delta / 2``; ``bound`` = the result of
     :func:`fidetype.trust.label_sources.audit_corrected_bound` at ``delta`` (``upper``: the audit-corrected bound
     of the wrong-commit rate of free use, ``vacuous`` if it is 1). ``has_audit_data``: at least one answered check
-    item with a sure link. ``informative``: the gate of :func:`audit_summary` passes (``problem`` says why not).
+    item with a sure link. ``informative``: the report says enough (module docstring; ``problem`` says why not).
+    The report never unlocks accepts for a calibration.
     """
     from fidetype.trust.label_sources import audit_corrected_bound
 
@@ -159,7 +163,7 @@ def _min_wrong(x: Any) -> int:
 
 
 def _gate_problem(rep: Mapping[str, Any]) -> str | None:
-    """Why an audit report is not informative enough for an export with accepts (module docstring, gate)."""
+    """Why an audit report is not informative (module docstring)."""
     c, mw = rep["counts"], rep.get("min_wrong", DEFAULT_MIN_WRONG)
     if not rep.get("has_audit_data"):
         return ("no audit data: the feedback file has no check item with a sure link that the user answered "
@@ -169,69 +173,6 @@ def _gate_problem(rep: Mapping[str, Any]) -> str | None:
                 f"at least {mw} are needed (min_wrong)")
     if rep["bound"]["upper"] >= 1.0:
         return "the audit is not informative: the audit-corrected bound is 1 (vacuous)"
-    return None
-
-
-def audit_summary(report: Mapping[str, Any], *, min_wrong: int | None = None) -> dict[str, Any]:
-    """The short form of an :func:`accept_audit` report that an export puts on each row.
-
-    Raises :class:`~fidetype.typing_ui.feedback.AcceptAuditError` if it is not such a report, or if the audit is
-    not informative (module docstring, gate). ``min_wrong``: None keeps the report's own value; a number replaces it.
-    """
-    if not isinstance(report, Mapping) or report.get("schema") != AUDIT_SCHEMA:
-        raise AcceptAuditError("accept_audit must be True or a report of fidetype.typing_ui.accept_audit")
-    try:
-        rep = dict(report)
-        rep["min_wrong"] = _min_wrong(rep.get("min_wrong", DEFAULT_MIN_WRONG) if min_wrong is None else min_wrong)
-        b, m, c = rep["bound"], rep["miss"], rep["counts"]
-        problem = _gate_problem(rep)
-    except (KeyError, TypeError, ValueError) as e:
-        raise AcceptAuditError(f"not a usable accept audit report ({type(e).__name__}: {e})") from None
-    if problem:
-        raise AcceptAuditError(problem)
-    summ = {"schema": AUDIT_SCHEMA, "delta": rep["delta"], "min_wrong": rep["min_wrong"],
-            "check_items_used": c["used"], "answered": c["answered"], "answered_wrong": c["answered_wrong"],
-            "uncertain_link": c.get("uncertain_link", 0), "text_hidden": c.get("text_hidden", 0),
-            "wrong_in_audit": m["wrong_in_audit"], "missed": m["missed"], "miss_upper": m["upper"],
-            "n": b["n"], "k_feedback": b["k_feedback"], "feedback_upper": b["feedback_upper"], "upper": b["upper"],
-            "vacuous": b["vacuous"], "use": "label only: the bound does not weight or limit the accepts",
-            "warning": PROMPTED_WARNING}
-    why = check_summary(summ)
-    if why:
-        raise AcceptAuditError(why)
-    return summ
-
-
-def check_summary(summary: Any) -> str | None:
-    """Why an audit summary on an export row does not pass the gate, or None if it does.
-
-    It checks the schema, the gate (answered wrong check commits >= ``min_wrong`` >= 1, bound below 1), and that
-    the numbers agree: ``miss_upper`` = cp_upper(missed, wrong_in_audit, delta / 2), ``feedback_upper`` =
-    cp_upper(k_feedback, n, delta / 2) and ``upper`` = min(1, feedback_upper / (1 - miss_upper)), exact up to 1e-9.
-    """
-    from fidetype.utils.binomial import cp_upper
-
-    if not isinstance(summary, Mapping) or summary.get("schema") != AUDIT_SCHEMA:
-        return "the accept audit on the row is not a summary of fidetype.typing_ui.accept_audit"
-    try:
-        d = float(summary["delta"])
-        mw = _min_wrong(summary["min_wrong"])
-        aw, wia, mis, n, k = (summary[x] for x in ("answered_wrong", "wrong_in_audit", "missed", "n", "k_feedback"))
-        if not all(isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in (aw, wia, mis, n, k)) \
-                or mis > wia or k > n or aw > wia or not 0.0 < d < 1.0:
-            return "the accept audit on the row has bad counts"
-        if aw < mw:
-            return (f"the accept audit is not informative: {aw} answered wrong commits on check items, at least "
-                    f"{mw} are needed (min_wrong)")
-        mu, fu = cp_upper(mis, wia, d / 2.0), cp_upper(k, n, d / 2.0)
-        up = 1.0 if mu >= 1.0 else min(1.0, fu / (1.0 - mu))
-        if any(abs(float(summary[x]) - v) > 1e-9 for x, v in (("miss_upper", mu), ("feedback_upper", fu),
-                                                               ("upper", up))):
-            return "the accept audit on the row does not match its own counts"
-    except (KeyError, TypeError, ValueError):
-        return "the accept audit on the row is incomplete"
-    if up >= 1.0 or summary.get("vacuous"):
-        return "the accept audit is not informative: the audit-corrected bound is 1 (vacuous)"
     return None
 
 

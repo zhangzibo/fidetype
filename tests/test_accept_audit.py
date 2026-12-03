@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from pathlib import Path
 
 import pytest
@@ -254,9 +255,6 @@ def test_delta_split_is_exact(tmp_path):
     assert rep["bound"]["feedback_upper"] == fu and fu != cp_upper(4, 40, d)
     assert rep["bound"]["upper"] == pytest.approx(min(1.0, fu / (1.0 - mu)), abs=1e-15)
     assert rep["informative"] and rep["counts"]["answered_wrong"] == 10
-    summ = A.audit_summary(rep)
-    assert A.check_summary(summ) is None
-    assert A.check_summary({**summ, "upper": min(1.0, cp_upper(4, 40, d) / (1 - cp_upper(2, 10, d)))})
 
 
 def test_unanswered_wrong_commits(tmp_path):
@@ -309,19 +307,14 @@ def _escape_file(tmp_path: Path) -> Path:
     return plain
 
 
-def test_export_refuses_accepts_without_an_informative_audit(tmp_path, capsys):
+def test_export_refuses_accepts_without_an_audit(tmp_path, capsys):
     plain = _escape_file(tmp_path)
-    with pytest.raises(F.AcceptAuditError):
+    with pytest.raises(F.AcceptAuditError, match="never go to a guard calibration"):
         F.export_calibration(plain, min_reliability="low")
-    with pytest.raises(F.AcceptAuditError, match="no audit data"):
-        F.export_calibration(plain, min_reliability="low", accept_audit=True)
-    with pytest.raises(F.AcceptAuditError):
-        F.export_calibration(plain, min_reliability="low", accept_audit={"schema": "made-up", "has_audit_data": 1})
     out = tmp_path / "o.jsonl"
     assert F.main(["export", str(plain), "--min-reliability", "low", "--out", str(out)]) == 2
-    assert F.main(["export", str(plain), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 2
     assert "refused" in capsys.readouterr().err and not out.exists()
-    # one answered wrong check item: a vacuous audit must not let accepts through
+    # one answered wrong check item: the audit is not informative (a measurement; it unlocks nothing either way)
     one = tmp_path / "one.jsonl"
     w = F.FeedbackWriter(one, fsync=False)
     c = Clock()
@@ -333,40 +326,96 @@ def test_export_refuses_accepts_without_an_informative_audit(tmp_path, capsys):
     w.close()
     rep = A.accept_audit(one)
     assert rep["has_audit_data"] and not rep["informative"] and "at least 5" in rep["problem"]
-    with pytest.raises(F.AcceptAuditError, match="not informative"):
-        F.export_calibration(one, min_reliability="low", accept_audit=True)
-    with pytest.raises(F.AcceptAuditError, match="vacuous"):
-        F.export_calibration(one, min_reliability="low", accept_audit=True, min_wrong=1)
     # audit rows (for bounds) keep accepts, but calibrate_args refuses them
     with pytest.raises(F.AcceptAuditError):
         F.calibrate_args(F.export_calibration(plain, audit=True))
-    # with enough check items the export works and every row carries the audit-corrected bound
+
+
+def test_passed_audit_does_not_add_accepts_to_calibration(tmp_path, capsys):
+    """D-19: a passed (informative) accept audit never lets accepts into a guard calibration."""
+    from fidetype.typing_ui import feedback_join as J
+
     good = tmp_path / "good.jsonl"
     _simulate(good, n=600, m=0.1, rate=0.3, seed=9)
-    assert F.main(["export", str(good), "--min-reliability", "low", "--accept-audit", "--out", str(out)]) == 0
-    rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
-    aud = rows[0]["export"]["accept_audit"]
-    assert aud["schema"] == A.AUDIT_SCHEMA and 0 < aud["upper"] < 1 and aud["answered_wrong"] >= 5
-    assert aud["use"].startswith("label only")
-    assert any(r["reliability"] == "low" for r in rows)
-    assert "accept audit" in capsys.readouterr().err
+    rep = A.accept_audit(good)
+    assert rep["informative"] and rep["problem"] is None and 0 < rep["bound"]["upper"] < 1
+    assert not hasattr(A, "audit_summary") and not hasattr(A, "check_summary")
+    # the export: no way to pass the audit, and low (accepts kept) is refused
+    with pytest.raises(F.AcceptAuditError, match="never go to a guard calibration"):
+        F.export_calibration(good, min_reliability="low")
+    with pytest.raises(F.AcceptAuditError):
+        F.export_calibration(good, min_reliability="low", silent_as_accept=True)
+    with pytest.raises(TypeError):
+        F.export_calibration(good, min_reliability="low", accept_audit=rep)  # the argument is gone
+    out = tmp_path / "o.jsonl"
+    assert F.main(["export", str(good), "--min-reliability", "low", "--out", str(out)]) == 2
+    with pytest.raises(SystemExit):
+        F.main(["export", str(good), "--min-reliability", "low", "--accept-audit", "--out", str(out)])
+    assert not out.exists()
+    capsys.readouterr()
+    # the default export has no accept rows; the calibration set is the same with or without the passed audit
+    rows = F.export_calibration(good)
+    assert rows and not any(r["reliability"] == "low" for r in rows)
+    assert all("accept_audit" not in r["export"] for r in rows)
     inputs, texts = F.calibrate_args(rows)
-    assert len(inputs) == len(texts) > 0
-    # a summary edited by hand is refused
-    forged = [{**r, "export": {**r["export"], "accept_audit": {**aud, "upper": aud["upper"] / 2}}} for r in rows]
-    with pytest.raises(F.AcceptAuditError, match="does not match"):
+    assert len(texts) == sum(r["text"] is not None for r in rows)
+    # rows that keep accepts (audit export) with an old-style audit summary on each row are refused
+    aud = {"schema": A.AUDIT_SCHEMA, "delta": rep["delta"], "upper": rep["bound"]["upper"], "min_wrong": 5}
+    forged = [{**r, "export": {**r["export"], "accept_audit": aud}} for r in F.export_calibration(good, audit=True)]
+    assert any(r["reliability"] == "low" and r["text"] for r in forged)
+    assert F.accept_rows_problem(forged) is not None
+    with pytest.raises(F.AcceptAuditError, match="never go to a guard calibration"):
         F.calibrate_args(forged)
+    store = tmp_path / "store.jsonl"
+    store.write_text("", encoding="utf-8")
+    with pytest.raises(F.AcceptAuditError):
+        J.join(forged, J.nbest_store_source(store))
+
+
+def test_app_and_cli_cannot_set_unaudited_accepts(tmp_path, capsys):
+    """D-19: unaudited_accepts is a Python-only test and research switch. No CLI, page or app path sets it."""
+    import inspect
+
+    import fidetype
+
+    # (1) no source file of the package outside the definition (feedback.py) sets or passes the switch
+    root = Path(fidetype.__file__).parent
+    sets = re.compile(r"unaudited_accepts\s*=(?!=)|unaudited_accepts['\"]\s*[:\]]|setattr\(.*unaudited")
+    users = sorted(str(f.relative_to(root)) for f in root.rglob("*.py")
+                   if f.name != "feedback.py" and sets.search(f.read_text(encoding="utf-8")))
+    assert users == [], users
+    # (2) the command lines have no option for it
+    src = inspect.getsource(F.main)
+    assert not sets.search(src) and "mark_unaudited=False" in src and "mark_unaudited=True" not in src
+    opts = [o for a in _parser()._actions for o in a.option_strings]  # fidetype ui
+    assert not any("unaudited" in o or "accept-audit" in o for o in opts)
+    for bad in (["--unaudited-accepts"], ["--accept-audit"]):
+        with pytest.raises(SystemExit):
+            F.main(["export", str(tmp_path / "x.jsonl"), *bad])
+    capsys.readouterr()
+    # (3) every export the CLI can make leaves the switch off on every row
+    good = tmp_path / "good.jsonl"
+    _simulate(good, n=200, m=0.1, rate=0.3, seed=3)
+    out = tmp_path / "o.jsonl"
+    for args in ([], ["--include-unknown"], ["--audit"], ["--audit", "--silent-as-accept"],
+                 ["--check-items", "only"], ["--min-reliability", "high"]):
+        assert F.main(["export", str(good), "--out", str(out), *args]) == 0, args
+        rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+        assert rows and all(r["export"]["unaudited_accepts"] is False for r in rows), args
+    for lvl in ("medium", "low"):
+        assert F.main(["summary", str(good), "--min-reliability", lvl]) == 0
+    capsys.readouterr()
 
 
 def test_escape_is_recorded_in_the_rows(tmp_path):
     plain = _escape_file(tmp_path)
     rows = F.export_calibration(plain, min_reliability="low", unaudited_accepts=True)
-    assert rows and all(r["export"]["unaudited_accepts"] is True and r["export"]["accept_audit"] is None
+    assert rows and all(r["export"]["unaudited_accepts"] is True and "accept_audit" not in r["export"]
                         for r in rows)
     assert F.accept_rows_problem(rows) is None
     assert len(F.calibrate_args(rows)[0]) == 1
     stripped = [{**r, "export": {**r["export"], "unaudited_accepts": False}} for r in rows]
-    with pytest.raises(F.AcceptAuditError, match="no accept audit"):
+    with pytest.raises(F.AcceptAuditError, match="never go to a guard calibration"):
         F.calibrate_args(stripped)
 
 

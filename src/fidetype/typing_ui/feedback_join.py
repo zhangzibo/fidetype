@@ -584,9 +584,9 @@ def join(rows: Iterable[Mapping[str, Any]], *sources: _Source, kind: str = "nbes
     """Join export rows to the decoder output (module docstring). Refused rows are left out and reported.
 
     The result goes to :func:`fidetype.trust.calibrate`, so the accept gate of
-    :func:`fidetype.typing_ui.feedback.calibrate_args` applies first: accept rows (reliability ``low``) need a
-    valid, informative accept audit on the row or the recorded escape ``unaudited_accepts``
-    (:func:`fidetype.typing_ui.feedback.accept_rows_problem`). Else it raises
+    :func:`fidetype.typing_ui.feedback.calibrate_args` applies first: accept rows (reliability ``low``) never pass,
+    also with an accept audit on the row; only the recorded test and research switch ``unaudited_accepts`` lets
+    them through (:func:`fidetype.typing_ui.feedback.accept_rows_problem`). Else it raises
     :class:`~fidetype.typing_ui.feedback.AcceptAuditError` and joins nothing.
     """
     from fidetype.typing_ui.feedback import AcceptAuditError, accept_rows_problem

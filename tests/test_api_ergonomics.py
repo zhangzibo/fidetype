@@ -82,15 +82,14 @@ def test_n_items_and_clear_index_error(tmp_path):
         R.count_items("nope", p)
 
 
-def test_decode_path_is_deprecated_but_unchanged(tmp_path):
+def test_decode_path_is_removed(tmp_path):
+    """decode(path) warned in 0.1.0 and is removed in 0.2.0 (D-13): a path raises TypeError, decode_file works."""
     m = ftp.toy_model(folder=tmp_path / "m", sessions=["toy.2026.01.01"])
     p = _hdf5(tmp_path / "toy.2026.01.01", 2)
-    with pytest.warns(DeprecationWarning, match="decode_file"):
-        old = m.decode(str(p))
-    new = m.decode_file(p)
-    assert isinstance(old, list) and len(old) == len(new) == 2
-    for a, b in zip(old, new):
-        np.testing.assert_array_equal(a.log_probs, b.log_probs)
+    for x in (str(p), p):
+        with pytest.raises(TypeError, match="decode_file"):
+            m.decode(x)
+    assert len(m.decode_file(p)) == 2
     with warnings.catch_warnings():
         warnings.simplefilter("error")  # an array gives one stream, no warning
         st = m.decode(np.zeros((30, 16), np.float32), session=0)
