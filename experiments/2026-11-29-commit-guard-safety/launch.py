@@ -87,7 +87,7 @@ def preflight(out: Path = OUT, e2_out: Path = E2_OUT) -> tuple[int, str]:
     for f in ("pause", "stop"):
         if (out / f).exists():
             return 2, f"{out / f} exists: remove it first"
-    for f in ("DONE", "FAULT"):
+    for f in ("DONE", "FAULT", "PRE_REPLAY_STOP"):  # PRE_REPLAY_STOP: amendment 2 (gap 442)
         if (out / f).exists():
             return 2, f"{out / f} exists: the run is finished or stopped (see run.log)"
     pid = alive(out / "run.pid")

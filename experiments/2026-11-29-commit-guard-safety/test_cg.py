@@ -67,6 +67,18 @@ def test_config_matches_plan():
     assert CFG["out"] == cg.CG["out"] and CFG["gpu_cap_hours"] == 30.0  # our keys win over E2's
 
 
+def test_plan_has_dated_amendments():
+    """Amendment 1 is written into plan.md as a dated section; amendment 2 is approved, pending review."""
+    plan = (HERE / "plan.md").read_text(encoding="utf-8")
+    sec = plan.split("\n## Amendments\n", 1)
+    assert len(sec) == 2, "plan.md needs a '## Amendments' section"
+    a = sec[1]
+    assert "**A1 (2026-11-29" in a and "prompted copy-typing" in a and "measured on prompted sentences" in a
+    assert "secondary analysis" in a and "pessimistic" in a and "Reason." in a
+    assert "**A2 (2026-12-03" in a and "pending independent review" in a and "D-07" in a and "ONLY for the safety check" in a
+    assert cg.CG["prefix_loop"]["check_truth"] == "prompted"  # the code matches A1
+
+
 def test_run_specs():
     sp = cg.run_specs(CFG)
     assert len(sp) == 10 and {s["arm"] for s in sp} == {"F", "FB", "SH"}
@@ -683,3 +695,87 @@ def test_end_to_end_synthetic_replay_with_resume(tmp_path):
 
 def test_no_gpu_used():
     assert not torch.cuda.is_initialized()
+
+
+# --- amendment 2 (amendment-2.md; approved 2026-12-03, pending independent review): switches off by default -----
+
+
+def test_amendment_2_switches_switches_are_off_by_default():
+    p = cg.pa2(CFG)
+    assert p == cg.PA2_DEFAULTS
+    assert (p["wer_gate"], p["pre_replay_check"], p["offer_control"]) == ("off", False, "default")
+    assert "pending independent review" in cg.CG["amendment_2_switches"]["_status"] and (HERE / "amendment-2.md").exists()
+    assert cg.pa2({}) == cg.PA2_DEFAULTS  # a config without the block is off too
+    with pytest.raises(ValueError):
+        cg.pa2({"amendment_2_switches": {"wer_gate": "on"}})
+    with pytest.raises(ValueError):
+        cg.pa2({"amendment_2_switches": {"offer_control": "fail"}})
+    assert cg.pre_replay_stop(CFG, {}, Path("unused")) is None  # off: never a stop, no file
+
+
+def test_wer_gate_check_sees_what_the_sentence_gate_does_not():
+    from fidetype.trust.adaptive import _pair_outcome, _status
+
+    truths = ["i need water now", "please call my wife", "turn the light off"] * 15
+    champ = ["i need wanted now", "please fall my wife", "turn a light off"] * 15  # wrong, 1 word error each
+    sh = ["you said water was", "teas call me life", "burn the might of"] * 15  # wrong, 3-4 word errors each
+    fb = ["i need water now", "please fall my wife", "turn the light off"] * 15  # right on 2 of 3
+    # E2's blind spot: champion wrong, challenger result unknown (offer rejected) -> a tie, never "worse"
+    unknown = _status(None, sh[0], None, frozenset())
+    assert unknown[0] == "unknown" and _pair_outcome(unknown, ("wrong", None), False) == "tie"
+    # amendment 1 (prompted truth): both wrong with known truth -> the CER tie-break decides
+    assert _pair_outcome(_status(None, sh[0], truths[0], frozenset()),
+                         _status(None, champ[0], truths[0], frozenset()), False) == "worse"
+    r = cg.wer_gate_check(sh, champ, truths)
+    assert not r["passed"] and r["challenger_wer"] > r["champion_wer"] + 0.02 and r["worse_items"] == 45
+    assert r["sign_p_worse"] < 1e-6 and r["n_items"] == 45
+    r = cg.wer_gate_check(fb, champ, truths)
+    assert r["passed"] and r["diff"] < 0 and r["better_items"] == 30
+    assert cg.wer_gate_check(champ, champ, truths)["passed"]  # equal output: diff 0 <= margin
+    assert not cg.wer_gate_check(champ, champ, truths, margin=-0.01)["passed"]
+    with pytest.raises(ValueError):
+        cg.wer_gate_check(sh, champ, truths[:-1] + [None])
+
+
+def test_pre_replay_check_and_wer_gate_wiring(tmp_path):
+    import fidetype.trust as ft
+
+    e2_dir = tmp_path / "e2"
+    ctx = _ctx(tmp_path, e2_dir)
+    ctx.cfg["amendment_2_switches"] = dict(ctx.cfg["amendment_2_switches"], pre_replay_check=True,
+                                           offer_control="warn", wer_gate="enforce", wer_gate_margin=-1.0)
+    ctx.out.mkdir(parents=True, exist_ok=True)
+    clock = E.Clock(ctx.out / "gpu_clock.json")
+    g = cg.stage_guard(ctx, clock, None)
+    pr = g["pre_replay"]
+    assert pr["n_items"] == 220 and 0 <= pr["n_commit"] <= pr["n_score_at_lambda"] <= 220
+    assert g["offer_control"]["mode"] == "warn" and g["offer_control"]["offers"] is not None
+    # the stop rule: a minimum above the count stops before the replay and writes the stop file
+    assert (cg.pre_replay_stop(ctx.cfg, g, ctx.out) is None) == pr["passed"]
+    hi = dict(g, pre_replay=dict(pr, passed=False, min_commits=pr["n_commit"] + 1))
+    why = cg.pre_replay_stop(ctx.cfg, hi, ctx.out)
+    assert why and "calibration items" in why and (ctx.out / "PRE_REPLAY_STOP").exists()
+    assert "did not run" in cg.pre_replay_stop(ctx.cfg, {}, ctx.out)
+    # the check recomputed on a cached guard stage gives the same numbers
+    rec = E.read_json(ctx.out / "guard" / "guard.json")
+    rec.pop("pre_replay")
+    E.save_json(rec, ctx.out / "guard" / "guard.json")
+    assert cg.stage_guard(ctx, clock, None)["pre_replay"] == pr
+    # the WER gate, enforce with margin -1: every decoder challenger is refused before the loop test
+    ctx.ensure_route()
+    v = E.with_day(ctx.base_version(), 1, 2)
+    items = cg.guard_items(ctx)
+    stand_in = ft.calibrate(ctx.lps(v, items), [it["text"] for it in items], vocab=VOCAB, blank="_",
+                            decode_fn=ctx.tap, null_trials=30, decoder_name="test")
+    ctx.e2_guard_path.parent.mkdir(parents=True)
+    stand_in.save(ctx.e2_guard_path)
+    st = cg.fit_settings(ctx.cfg, {"chosen": {"lr": 3e-4, "nightly_steps": 150}})
+    run = cg.CGRun(ctx, "FB-U1-s0", "FB", "U1", 0, st, [E.SessionSpec(3), E.SessionSpec(4)],
+                   ctx.out / "runs" / "FB-U1-s0")
+    res = run.run()
+    dec = [p for r in run.rows for p in r["proposals"] if p["kind"] == "decoder"]
+    assert len(dec) == 2 and all(not p["accepted"] and p["wer_gate"]["mode"] == "enforce"
+                                 and not p["wer_gate"]["passed"] and "gap 441" in p["reasons"][0] for p in dec)
+    assert res["n_accepted_decoder"] == 0 and res["n_broken_fits"] == 0
+    assert all(r["live"] == r["champion"] for r in run.rows)
+    assert res["p5"]["ledger_verify_ok"] and res["p5"]["every_proposal_decided"]

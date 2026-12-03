@@ -228,6 +228,76 @@ def prompted_gap(per_session: list[dict]) -> dict:
                               "aci": "user-feedback"}}
 
 
+# --- amendment 2 (amendment-2.md; user-approved 2026-12-03, pending independent review): switches off by default -
+
+PA2_DEFAULTS = {"wer_gate": "off", "wer_gate_margin": 0.02, "pre_replay_check": False, "pre_replay_min_commits": 45,
+                "offer_control": "default"}
+WER_GATE_MODES = ("off", "report", "enforce")
+OFFER_CONTROL_MODES = ("default", "warn", "refuse")
+
+
+def pa2(cfg: dict) -> dict:
+    """The switches of amendment 2 (config ``amendment_2_switches``); a missing key is off."""
+    p = dict(PA2_DEFAULTS)
+    p.update({k: v for k, v in cfg.get("amendment_2_switches", {}).items() if not k.startswith("_")})
+    if p["wer_gate"] not in WER_GATE_MODES:
+        raise ValueError(f"amendment_2_switches.wer_gate must be one of {WER_GATE_MODES}")
+    if p["offer_control"] not in OFFER_CONTROL_MODES:
+        raise ValueError(f"amendment_2_switches.offer_control must be one of {OFFER_CONTROL_MODES}")
+    return p
+
+
+def wer_gate_check(ch_texts, cp_texts, truths, margin: float = 0.02) -> dict:
+    """Gap 441 (P15-84), amendment 2: a word-level check of a decoder challenger on the prompted check block.
+
+    The loop's champion / challenger test scores each item right / wrong per sentence and breaks "both wrong" ties
+    by CER. This check adds the word error rate of the whole block: the challenger passes only if its block WER is
+    at most the champion's block WER + ``margin`` (absolute). Truth: the prompted sentence of each item (amendment 1),
+    so no item has unknown truth. Also reported (no rule): per-item worse / better counts by word errors and the
+    one-sided sign-test p-value for "the challenger is worse"."""
+    if not (len(ch_texts) == len(cp_texts) == len(truths)) or not truths:
+        raise ValueError("give one challenger text, one champion text and one truth per check item")
+    if any(t is None for t in truths):
+        raise ValueError("the WER check needs the truth of every check item (prompted block, amendment 1)")
+    ch_e = cp_e = n = worse = better = 0
+    for a, b, t in zip(ch_texts, cp_texts, truths):
+        ea, nw = E.word_errors(a or "", t)
+        eb, _ = E.word_errors(b or "", t)
+        ch_e, cp_e, n = ch_e + ea, cp_e + eb, n + nw
+        worse += ea > eb
+        better += ea < eb
+    ch_wer, cp_wer = ch_e / max(1, n), cp_e / max(1, n)
+    diff = ch_wer - cp_wer
+    p = binomial_upper_pvalue(worse, worse + better, 0.5) if worse + better else 1.0
+    return {"passed": bool(diff <= float(margin) + 1e-12), "challenger_wer": ch_wer, "champion_wer": cp_wer,
+            "diff": diff, "margin": float(margin), "n_items": len(truths), "n_words": n, "worse_items": worse,
+            "better_items": better, "sign_p_worse": float(p)}
+
+
+def pre_replay_commit_check(guard, lps, cfg: dict, min_commits: int | None = None) -> dict:
+    """Gap 442 (P15-85), amendment 2: does the start guard commit at all on its own calibration items?
+
+    An item counts as a commit if its one-word prefix score s_1 is finite and >= lambda_1 (the start guard's
+    threshold) and the loop's commit gate allows it (the same gate as phase C). In-sample, so optimistic: a
+    necessary condition, not evidence of commits on the replay. E2 lesson: its start guard committed 0 of 104 LTT
+    items, and the 73 GPU-h replay then committed 0 of 4,495 items per run."""
+    p = pa2(cfg)
+    need = int(p["pre_replay_min_commits"] if min_commits is None else min_commits)
+    lam = lam_of(guard.commit_score.threshold)
+    n_commit = n_prefix = 0
+    if lam is not None:
+        loop = make_prefix_loop(cfg, None, "pre-replay", lam, 1.0)  # its commit gate only; no ledger, no state
+        for lp in lps:
+            o = prefix_out(guard, None, lp, 1)
+            if not (o["mono"].size and math.isfinite(o["score"]) and o["score"] >= lam):
+                continue
+            n_prefix += 1
+            n_commit += loop.gate_violation(o["top1"] or None, o["risk"], bool(o["top1"]), need_risk=True) is None
+    return {"n_items": len(lps), "lambda_1": lam, "n_score_at_lambda": n_prefix, "n_commit": n_commit,
+            "min_commits": need, "passed": bool(lam is not None and n_commit >= need),
+            "note": "in-sample commits of the start guard on its calibration items (necessary, not sufficient)"}
+
+
 # --- the loop, the updater and the user of plan.md 3b-3e --------------------------------------------------------------
 
 
@@ -689,6 +759,17 @@ class CGRun:
                 "loop_config_before": r0.parent_config_id, "loop_config_after": r0.config_id,
                 "controls_passed": False, "controls": [], "lambda_session": None, "broken": True}
 
+    def wer_gate(self, lpB_ch, viewsB, Bk, cfg: dict) -> dict | None:
+        """Amendment 2, gap 441: the block-WER check of a decoder challenger (None when the switch is off).
+        The champion's texts are its phase-B outputs (``viewsB``); the truth is the prompted sentence (amendment 1)."""
+        p = pa2(cfg)
+        if p["wer_gate"] == "off":
+            return None
+        ch_t = [prefix_out(self.up.guard, self.ctx.tap, lp, 1)["top1"] for lp in lpB_ch]
+        r = wer_gate_check(ch_t, [o["top1"] for o in viewsB], [it["text"] for it in Bk], p["wer_gate_margin"])
+        r["mode"] = p["wer_gate"]
+        return r
+
     # shadows -------------------------------------------------------------------
     def shadow_block(self, d: int, sess: str, champ, Bk, lpB, lpB_live, viewsB, truths, rejected, ids, rng_user,
                      nA: int, k: int, viewsB_live=None, offer_known=None) -> dict:
@@ -882,10 +963,19 @@ class CGRun:
                                              "counted, not retried)", sess))
             else:
                 lpB_ch = c.lps(ch, Bk)
-                out, row = self.propose(ch, lpB_ch, lpB, truths, rejected, ids, sess)
+                wg = self.wer_gate(lpB_ch, viewsB, Bk, cfg)  # Amendment 2, gap 441: off by default
+                if wg is not None and wg["mode"] == "enforce" and not wg["passed"]:
+                    row = self.refuse(ch, f"check-block WER {wg['challenger_wer']:.3f} > champion "
+                                          f"{wg['champion_wer']:.3f} + margin {wg['margin']:g} (amendment "
+                                          "2, gap 441)", sess)
+                    row["broken"] = False
+                else:
+                    out, row = self.propose(ch, lpB_ch, lpB, truths, rejected, ids, sess)
+                    accepted_ch = bool(out.accepted)
                 row["per_check"] = {"challenger": E._per(lpB_ch, Bk), "champion": E._per(lpB, Bk)}
+                if wg is not None:
+                    row["wer_gate"] = wg
                 props.append(row)
-                accepted_ch = bool(out.accepted)
         if not accepted_ch:
             out, row = self.propose(champ, lpB, None, truths, rejected, ids, sess)
             props.append(row)
@@ -1098,8 +1188,19 @@ def guard_items(ctx: Ctx, limit: int | None = None) -> list[dict]:
 def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: list[dict] | None = None) -> dict:
     cfg, out = ctx.cfg, ctx.out
     gdir = out / "guard"
+    pa = pa2(cfg)
     if (gdir / "guard.json").exists():
-        return E.read_json(gdir / "guard.json")
+        rec = E.read_json(gdir / "guard.json")
+        if pa["pre_replay_check"] and "pre_replay" not in rec:  # switched on after the guard stage: decode again
+            g = ft.load(gdir / "start_guard.json", decode_fn=ctx.tap)
+            if ckpt is not None:
+                ctx.ensure_model(ckpt)
+            ctx.ensure_route()
+            items = items if items is not None else guard_items(ctx, limit)
+            v = E.with_day(ctx.base_version(), ctx.base_last, int(cfg["start_guard"]["tuning"]))
+            rec["pre_replay"] = pre_replay_commit_check(g, ctx.lps(v, items), cfg)
+            E.save_json(rec, gdir / "guard.json")
+        return rec
     if clock.hours() >= float(cfg["gpu_cap_hours"]):
         raise E.CapReached()
     if ckpt is not None:
@@ -1113,6 +1214,8 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
     texts = [it["text"] for it in items]
     nt = int(ctx.dry.get("guard_null_trials", sg["null_trials"]))
     kw = dict(alpha=sg["alpha"], delta=sg["delta"], seed=sg["seed"], null_trials=nt, **ctx.guard_kwargs(items))
+    if pa["offer_control"] != "default":  # Amendment 2, gap 443 (off by default: the calibrate default)
+        kw["offer_control"] = pa["offer_control"]
     ctx.log(f"[guard] calibrate the learned prefix start guard on {len(items)} items (null trials {nt})")
     try:
         g = ft.calibrate(lps, texts, confidence="learned", commit_unit="prefix", name="p15-cg-start-guard", **kw)
@@ -1126,6 +1229,10 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
     rec = {"config_id": g.config_id, "lambda_1": g.commit_score.threshold, "n_items": len(items),
            "expected_items": sg["expected_items"], "commit_unit": g.commit_unit,
            "certification": g.commit_score.certification, "dropped_features": list(g.commit_score.dropped)}
+    if pa["offer_control"] != "default":  # Amendment 2, gap 443: the offer null control on the record
+        rec["offer_control"] = {"mode": pa["offer_control"], "offers": getattr(g.sheet, "offers", None)}
+    if pa["pre_replay_check"]:  # Amendment 2, gap 442: the decoded calibration items, no extra decode
+        rec["pre_replay"] = pre_replay_commit_check(g, lps, cfg)
     try:
         s = ft.calibrate(lps, texts, confidence="learned", commit_unit="sentence", name="p15-cg-sentence-shadow", **kw)
         s.save(gdir / "sentence_guard.json")
@@ -1138,6 +1245,23 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
     ctx.log(f"[guard] start guard {rec['config_id']} lambda_1 {rec['lambda_1']} on {len(items)} items "
             f"(expected {sg['expected_items']}); sentence shadow {rec['sentence_shadow']}")
     return rec
+
+
+def pre_replay_stop(cfg: dict, grec: dict, out: Path) -> str | None:
+    """Amendment 2, gap 442: the stop reason before the replay, or None (always None when the switch is
+    off). A stop writes ``PRE_REPLAY_STOP``; the launcher then does not start the job again (like FAULT)."""
+    if not pa2(cfg)["pre_replay_check"]:
+        return None
+    pr = grec.get("pre_replay")
+    if pr is None:
+        why = "the pre-replay commit check did not run"
+    elif pr["passed"]:
+        return None
+    else:
+        why = (f"the start guard commits on {pr['n_commit']} of {pr['n_items']} calibration items at lambda_1 "
+               f"{pr['lambda_1']} (< {pr['min_commits']})")
+    (out / "PRE_REPLAY_STOP").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {why}", encoding="utf-8")
+    return why
 
 
 def fit_settings(cfg: dict, grid: dict, u1_steps=None, nightly_steps=None) -> dict:
@@ -1473,10 +1597,14 @@ def main(argv: list[str] | None = None) -> int:
             return REFUSED
         ctx.ensure_model(ck)
         try:
-            stage_guard(ctx, clock, ck)
+            grec = stage_guard(ctx, clock, ck)
         except ft.NullControlError as ex:
             log(f"[guard] the start guard calibration refused (null controls): {ex}; see guard/refused.json")
             return REFUSED
+        stop = pre_replay_stop(cfg, grec, out)
+        if stop:
+            log(f"[pre-replay] {stop}; no replay (Amendment 2, gap 442)")
+            return DATA_STOP
         grid = E.read_json(ROOT / cfg["e2_grid"])
         log(f"[grid] E2 fit settings {grid['chosen']} (E2 results/grid.json, read only)")
         stop, why = stage_replay(ctx, clock, grid)

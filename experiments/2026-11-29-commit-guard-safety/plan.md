@@ -2,15 +2,15 @@
 title: Commit-guard follow-up of E2 - a wrong-commit bound that is not vacuous (pre-registration)
 type: experiment-plan
 task: follow-up of P15-49 (E2); roadmap id to be given by the orchestrator
-status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 (amendment-1.md), not run. Nothing is launched by this file.
-updated: 2026-11-29
+status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 (amendment-1.md; section "Amendments"), not run. Amendment 2 (amendment-2.md, 2026-12-03): approved by the user, pending independent review; its code switches stay off until the review passes. Nothing is launched by this file.
+updated: 2026-12-03
 ---
 
 # Commit-guard follow-up of E2: make the wrong-commit bound non-vacuous (pre-registration)
 
 **Status: pre-registered (user-approved 2026-11-29), not run.** This plan is written while E2 (P15-49) runs. It changes nothing in E2. No GPU run of this plan may start before (1) the user approves this plan (done 2026-11-29, section 0), (2) E2 writes `DONE`, and (3) the plan, the runner and its CPU tests are committed and pushed. The only numbers in this file are E2 aggregates from `run.log` (commit counts, phase-C WER, session sizes and seconds per session), a power calculation and a synthetic CPU simulation. No E2 per-item file was opened.
 
-> **Amendment 1 (2026-11-29, before any GPU run): [amendment-1.md](amendment-1.md).** The 45 check-block items of section 3c are prompted copy-typing items, so their truth is always known. The pessimistic rule (unknown truth = every prefix wrong) becomes a pre-registered secondary shadow with no decision role. Targets, hypotheses, outcome letters and stop rules are unchanged. The text below is the pre-registered text; read it together with the amendment.
+> **Amendment 1 (2026-11-29, before any GPU run): [amendment-1.md](amendment-1.md); summary in section "Amendments" at the end.** The 45 check-block items of section 3c are prompted copy-typing items, so their truth is always known. The pessimistic rule (unknown truth = every prefix wrong) becomes a pre-registered secondary shadow with no decision role. Targets, hypotheses, outcome letters and stop rules are unchanged. The text below is the pre-registered text; read it together with the amendment.
 
 ## 0. User decisions (2026-11-29)
 The user answered the six open questions of the draft on 2026-11-29. All answers are the recommended ones. This plan is now fixed. A change needs a dated amendment before the first GPU run (section 9).
@@ -224,3 +224,18 @@ Seconds per session from E2 `run.log` (the task brief says about 3.3 min; the lo
 - Late F sessions (WER > 1) should be offer-only; that is correct behaviour, but it lowers F's count. H-nv is on FB only for this reason.
 - A wrong first word is a wrong commit; short prefixes give little value per commit. H-value reports right committed words, not only commits.
 - The simulated user is not a real user; one participant; two seeds; prefix feedback rules (3e) are our model.
+
+## Amendments
+
+The text above is the pre-registered text (commit `304debf`). Each change below is dated, gives its reason and was written before any GPU run of this plan. Section 9 allows a change only in this form.
+
+**A1 (2026-11-29, prompted check block; user decision 2026-11-29; written into this section 2026-12-03).** Full text: [amendment-1.md](amendment-1.md) (commit `395c450`); runner `93e986f`.
+- **Change.** The 45 daily check items of section 3c are **prompted copy-typing**: the system shows a sentence and the user copies it, as in standard BCI calibration. The truth of every check item is the shown sentence, so it is always known. The session threshold uses the label source `prompted-truth`. The champion / challenger test of the primary loop also gets this truth.
+- **The pessimistic rule stays as a secondary analysis.** The rule "unknown truth = every prefix wrong" (runner `524244b`) is the shadow `pessimistic`. It runs in every run, it is reported against the primary targets as a description only, and it never changes a live decision, the outcome letter or a stop rule.
+- **What the guarantee then says.** The per-session guarantee of section 3f is measured on prompted sentences. It is a statement about sentences like the prompted ones, not about free use. In this replay all T15 items are prompted, so the replay can not show a prompted-vs-free gap. The runner reports the gap between the block risk and the phase-C risk at `lambda_session` (`prompted_gap`, descriptive). A guarantee page or card must name the label source (`prompted-truth`, on prompted copy-typing items).
+- **Reason.** Section 3c did not say how the check block gets its truth. With the offer-answer truth and the pessimistic rule, the synthetic commit count falls by more than half (0.60 word accuracy: 570 -> 234-237), so H-nv becomes unlikely for a reason that is not the decoder. A bound that gets its labels from user feedback is also not a bound on the true rate when users miss errors (P5-48).
+- **Training labels (user decision D-07, 2026-12-03).** The decoder trains on the answer that the user picked from the offer list, as in E2. The known copy-typed truth is used ONLY for the safety check (the session threshold, the champion / challenger test and the gap report). It is never a training label. Reason: with the prompt as a label, FB and SH would get 45 oracle labels per session, and the learning signal would differ from E2. This closes the open item of amendment-1.md section 8. The runner already does this; no code change.
+- **Unchanged.** Alpha, delta, n_check 45, the runs, users, seeds, the GPU cap, H-nv (>= 450), H-bound (true phase-C rate, simulator truth), H-id, H-prec, H-value, the outcome letters and the stop rules.
+- **Code.** `config.json` `prefix_loop.check_truth` = `prompted`; `cg.block_truths("prompted", ...)` gives the shown sentence as the truth of every check item; the offer answer is still drawn from the same random stream (training label and shadow mask only). CPU tests: `test_block_truths_prompted_and_feedback`, `test_pessimistic_shadow_block_and_threshold`, `test_block_wrong_and_prompted_gap`, `test_pessimistic_shadow_never_changes_the_outcome`, the end-to-end replay, and `test_plan_has_dated_amendments`.
+
+**A2 (2026-12-03, E2 safety gaps 441-443; approved by the user 2026-12-03 (decision D-04), pending independent review).** Full text: [amendment-2.md](amendment-2.md). The user approves the GPU run only after two fixes: (1) the update gate sees a WER rise (gap 441), (2) a pre-replay check that the start guard commits on its calibration items (gap 442). Gap 443 (offer null control) is reported, not enforced. The code exists behind switches in `config.json` `amendment_2_switches`. **All switches stay off until the independent review passes.** Then a dated commit sets them; the GPU queue entry stays unapproved until then.

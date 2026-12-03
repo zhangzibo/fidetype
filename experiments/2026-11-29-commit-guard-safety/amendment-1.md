@@ -3,7 +3,7 @@ title: Commit-guard follow-up of E2 - amendment 1 (prompted check block)
 type: experiment-plan-amendment
 amends: plan.md (pre-registered 2026-11-29, commit 304debf; runner 524244b)
 status: user decision 2026-11-29; written before any GPU run of this plan
-updated: 2026-11-29
+updated: 2026-12-03
 ---
 
 # Amendment 1: the 45 check-block items are prompted copy-typing
@@ -99,4 +99,5 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard
 
 ## 8. Open items for the user (not changed here)
 - Training labels of the prompted block: kept as the simulated offer answers (section 4). Option: use the prompt as the training label (then FB / SH get 45 oracle labels per session).
+  - **Decided 2026-12-03 (user decision D-07; added 2026-12-03, before any GPU run):** the decoder trains on the answer that the user picked from the offer list, as in E2. The known copy-typed truth is used ONLY for the safety check (session threshold, champion / challenger test, gap report). Reason: the learning signal stays the E2 signal. The runner already does this (section 4); no code change.
 - If the real FB-U1-s0 count falls between 225 and 450, outcome B follows. A stronger decoder (D5) is then the next plan, as plan.md section 8 says.
