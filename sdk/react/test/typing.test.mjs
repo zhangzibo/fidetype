@@ -321,3 +321,11 @@ test("number keys and Escape do not reach the app's own key handlers", () => {
   fireEvent.keyDown(within(r.container).getAllByRole("button")[0], { key: "x" });
   assert.equal(outer, 1);
 });
+
+test("words are counted with the Python white-space set", () => {
+  const { push, box } = setup();
+  push(commit(1, "call\x1fmom now", { n_words_committed: 1 }));
+  assert.equal(box.state.text, "call");
+  push(commit(2, "a　b c", { n_words_committed: 2 }));
+  assert.equal(box.state.text, "call a b");
+});

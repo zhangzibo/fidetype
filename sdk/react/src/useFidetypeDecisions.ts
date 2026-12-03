@@ -131,6 +131,9 @@ function isHandled(x: unknown): x is HandledDecision {
   return !("type" in o) && typeof o.kind === "string" && typeof o.forward === "boolean" && typeof o.event === "object";
 }
 
+/** Python `str.split()` white space: the same set as the SDK's blank-text check. */
+const PY_SPACE = /[\t\n\v\f\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
+
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const int = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) ? x : null);
 
@@ -147,7 +150,7 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
     case "commit": {
       // Only a decision that the SDK says may be forwarded is typed (rules 1, 3 and 9).
       if (!d.forward || d.committed === null) return { ...base, kind: "withheld" };
-      let words = d.committed.split(/\s+/).filter((w) => w !== "");
+      let words = d.committed.split(PY_SPACE).filter((w) => w !== "");
       if (!words.length) return { ...base, kind: "withheld" };
       // An unknown extent is read as a prefix: never claim a whole sentence that the guard did not certify.
       let kind: EntryKind = commitExtent(ev) === "full" ? "full" : "prefix";
