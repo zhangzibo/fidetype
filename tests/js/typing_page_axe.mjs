@@ -52,9 +52,12 @@ async function scan(name) {
 }
 
 async function load(url, cards) {
-  await b.send("Page.navigate", { url });
-  await b.waitFor(`document.getElementById("conn").textContent === "Connected" &&
-    document.querySelectorAll("#entries li.card").length === ${cards}`, `${cards} decision cards`);
+  await b.navigate(url);
+  await b.waitFor(`(function () {
+    var conn = document.getElementById("conn");
+    return !!conn && conn.textContent === "Connected" &&
+      document.querySelectorAll("#entries li.card").length === ${cards};
+  })()`, `the connected page with ${cards} decision cards`);
   await b.evaluate(readFileSync(axePath, "utf8") + "\n;true");
   const v = await b.evaluate("axe.version");
   if (v !== AXE_VERSION) throw new Error(`axe-core ${v} was loaded, expected ${AXE_VERSION}`);
@@ -96,7 +99,8 @@ try {
       i.form.querySelector('button[type="submit"]').click();
       return true;
     })()`);
-    await b.waitFor(`document.getElementById("error").className === "show"`, "the error message");
+    await b.waitFor(`(function () { var e = document.getElementById("error"); return !!e && e.className === "show"; })()`,
+                    "the error message");
     await scan(`${scheme}: correction form with an error message`);
   }
 

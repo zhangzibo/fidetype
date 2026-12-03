@@ -2,7 +2,7 @@
 // Needs Node 22 or later (built-in fetch and WebSocket); no npm packages. Licence: Apache-2.0.
 //
 //   const b = await openBrowser(browserExe);   // throws an Error with e.startup = true if the browser cannot start
-//   await b.send("Page.navigate", { url });
+//   await b.navigate(url);                      // returns when the new document has loaded
 //   const v = await b.evaluate("document.title");
 //   await b.waitFor("!!document.getElementById('x')", "the x element");
 //   await b.close();
@@ -94,12 +94,42 @@ export async function openBrowser(browser) {
     if (r.exceptionDetails) throw new Error("page error: " + JSON.stringify(r.exceptionDetails));
     return r.result.value;
   }
-  async function waitFor(expr, what) {
-    for (let i = 0; i < 100; i++) {
-      if (await evaluate(expr)) return;
+  // Poll expr until it is truthy (10 s). A page error in expr fails at once, with what we waited for.
+  // Write expr so that it is false, not an error, while an element is missing.
+  async function waitFor(expr, what, timeoutMs = 10000) {
+    const end = Date.now() + timeoutMs;
+    let last;
+    for (;;) {
+      try {
+        last = await evaluate(expr);
+      } catch (e) {
+        throw new Error(`while waiting for ${what}: ${e.message}`);
+      }
+      if (last) return;
+      if (Date.now() >= end) break;
       await sleep(100);
     }
-    throw new Error("timed out waiting for: " + what);
+    throw new Error(`timed out after ${timeoutMs} ms waiting for ${what} (last value: ${JSON.stringify(last)})`);
   }
-  return { send: (m, p) => page.send(m, p), evaluate, waitFor, close };
+  // Load url and wait until the NEW document has finished loading. Page.navigate can reply before the new
+  // document exists or is parsed, so a check right after it can run on the old page or on a page without
+  // its elements yet. The old document gets a mark first; a fresh document never has it.
+  async function navigate(url, timeoutMs = 10000) {
+    await evaluate("document.__fidetypeOld = true; true");
+    const r = await page.send("Page.navigate", { url });
+    if (r && r.errorText) throw new Error(`could not load ${url}: ${r.errorText}`);
+    const end = Date.now() + timeoutMs;
+    for (;;) {
+      try {
+        if (await evaluate(`!document.__fidetypeOld && document.readyState === "complete"`)) return;
+      } catch (e) {
+        // While the browser swaps documents, the DevTools protocol can answer that the old execution context
+        // is gone. That means "not loaded yet"; any other error fails at once.
+        if (!/execution context/i.test(e.message)) throw new Error(`while loading ${url}: ${e.message}`);
+      }
+      if (Date.now() >= end) throw new Error(`timed out after ${timeoutMs} ms waiting for the page ${url} to load`);
+      await sleep(100);
+    }
+  }
+  return { send: (m, p) => page.send(m, p), evaluate, waitFor, navigate, close };
 }

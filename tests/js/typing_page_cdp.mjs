@@ -37,7 +37,7 @@ const click = (key) => evaluate(`(function () {
 const out = { steps: {} };
 try {
   b = await openBrowser(browser);
-  await b.send("Page.navigate", { url });
+  await b.navigate(url);
   await waitFor(`document.querySelectorAll("#entries li.card").length === 4`, "four decision cards");
   out.steps.loaded = await snapshot();
 
