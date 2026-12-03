@@ -48,8 +48,15 @@ def test_job_declares_output_dir_pause_file_and_dry_run_prune(jid):
     assert pr["enabled"] is True and pr["dry_run"] is True
 
 
-def test_safety_job_stays_unapproved():
-    assert JOBS["p15-cg-commit-guard"]["approved"] is False
+def test_safety_job_approval_is_documented():
+    # The safety run may be approved only with the owner's decision (D-04, 2026-12-03)
+    # and a passed independent re-review, both recorded in the amendment.
+    if JOBS["p15-cg-commit-guard"]["approved"] is not True:
+        return
+    root = Path(__file__).resolve().parents[1]
+    am = (root / "experiments/2026-11-29-commit-guard-safety/amendment-2.md").read_text(encoding="utf-8")
+    assert "### 6g. Re-review 2026-12-03 and approval" in am
+    assert "D-04" in am
 
 
 def _old(p: Path) -> None:
