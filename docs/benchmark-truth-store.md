@@ -4,7 +4,7 @@ How to set up the private truth store, so that CI can score benchmark pull reque
 
 **Status:** Alpha ([status levels](glossary.md#status-levels)). Maintainers only.
 
-The test truth (the true sentences of the test units) must stay secret. It lives in a **private GitHub repository** that only the maintainer can open. The public scoring workflow reads one truth file from it with a **read-only token**, stored as a GitHub Actions secret. Until you do the steps below, CI checks submissions but skips the scoring with a notice ("the truth store is not set up"). The run still passes.
+The test truth (the true sentences of the test units) must stay secret. It lives in a **private GitHub repository** that only the maintainer can open. The public scoring workflow reads one truth file from it with a **read-only SSH deploy key** of that repository, stored as the GitHub Actions secret `FIDETYPE_TRUTH_DEPLOY_KEY`. Rotate the key every 90 days. When that secret is not set, the workflow uses a **read-only fine-grained token** (secret `FIDETYPE_TRUTH_TOKEN`) as the fallback. Until you do the steps below, CI checks submissions but skips the scoring with a notice ("the truth store is not set up"). The run still passes.
 
 - Submitter guide: [benchmark-pull-requests.md](benchmark-pull-requests.md).
 - Workflows: [`benchmark-submission.yml`](../.github/workflows/benchmark-submission.yml), [`benchmark-score.yml`](../.github/workflows/benchmark-score.yml). Code: [`src/fidetype/benchmark/pr.py`](../src/fidetype/benchmark/pr.py).
@@ -14,7 +14,7 @@ The test truth (the true sentences of the test units) must stay secret. It lives
 | Part | Event | Secrets | Token | Runs pull request code? |
 |---|---|---|---|---|
 | Check (`benchmark-submission.yml`) | `pull_request` | none | read-only | It can: a pull request can change this workflow. So nothing trusts its result |
-| Scoring (`benchmark-score.yml`, job `score`) | `workflow_run` (after the check) | the truth token, in **one step only** | read-only | No. GitHub runs it from the default branch. It checks out the default branch and reads the submitted files as data |
+| Scoring (`benchmark-score.yml`, job `score`) | `workflow_run` (after the check) | the read-only deploy key `FIDETYPE_TRUTH_DEPLOY_KEY` (or the fallback token `FIDETYPE_TRUTH_TOKEN`), in **one step only** | read-only | No. GitHub runs it from the default branch. It checks out the default branch and reads the submitted files as data |
 | Comment (`benchmark-score.yml`, job `report`) | same run | none | can write comments and labels | No. It runs no project code. It posts the comment file of the `score` job |
 
 The scoring job checks everything again with the code of the default branch, before it reads the truth:

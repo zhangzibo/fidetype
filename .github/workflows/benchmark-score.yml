@@ -98,16 +98,16 @@ jobs:
           FIDETYPE_TRUTH_REPO: ${{ secrets.FIDETYPE_TRUTH_REPO }}
           TRACK: ${{ steps.gate.outputs.track }}
         run: |
+          case "$TRACK" in ''|*[!a-z0-9-]*) echo "::error::bad track name"; exit 1;; esac
           if [ -z "$FIDETYPE_TRUTH_DEPLOY_KEY" ]; then
             exec uv run python -m fidetype.benchmark.pr fetch-truth --track "$TRACK" --out "$RUNNER_TEMP/truth/truth.jsonl"
           fi
-          case "$TRACK" in ''|*[!a-z0-9-]*) echo "::error::bad track name"; exit 1;; esac
           case "$FIDETYPE_TRUTH_REPO" in ''|*/*/*|*[!A-Za-z0-9._/-]*) echo "::error::bad FIDETYPE_TRUTH_REPO"; exit 1;; esac
           T="$RUNNER_TEMP/truth"; umask 077; mkdir -p "$T"
           printf '%s\n' "$FIDETYPE_TRUTH_DEPLOY_KEY" > "$T/key"
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$T/known_hosts"
           export GIT_SSH_COMMAND="ssh -i $T/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$T/known_hosts"
-          git clone --quiet --depth 1 --no-checkout --branch "${FIDETYPE_TRUTH_REF:-main}" \
+          git clone --quiet --depth 1 --no-checkout --branch main \
             "git@github.com:$FIDETYPE_TRUTH_REPO.git" "$T/store" || { rm -f "$T/key"; echo "::error::cannot read the truth store"; exit 2; }
           git -C "$T/store" show "HEAD:v0.2/$TRACK/truth.jsonl" > "$T/truth.jsonl" \
             || { rm -rf "$T/store" "$T/key"; echo "::error::the truth store has no file for this track"; exit 2; }
