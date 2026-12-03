@@ -6,7 +6,7 @@
 
 This page is for the maintainer. It lists every step to publish Fidetype for the first time: the Python package, the TypeScript SDK, the Rust crate, the GitHub Pages site and the GitHub releases. Do the steps in order. Each step has a time estimate, the exact commands, a check and a rollback.
 
-Prepared on 2026-11-18 (task P2-08). Rechecked on 2026-11-21 (pre-flight). Published on 2026-11-21 (see the status line above). The release rules (semver, SDK and spec versions) are in [RELEASING.md](RELEASING.md).
+Prepared on 2026-11-18. Rechecked on 2026-11-21 (pre-flight). Published on 2026-11-21 (see the status line above). The release rules (semver, SDK and spec versions) are in [RELEASING.md](RELEASING.md).
 
 ## Summary
 | What | Registry or host | Name | Version now | State on 2026-11-21 |
@@ -34,7 +34,7 @@ Package content checks (2026-11-18; again 2026-11-21): no e-mail address except 
 | H. GitHub releases | 10 |
 | I. Final checks | 10 |
 | **Total** | **about 2 h 25 min** (1 h 15 min if you publish only Python and the site) |
-| J. Pretrained weights (optional, P14-02; not in the total) | 45 |
+| J. Pretrained weights (optional; not in the total) | 45 |
 
 ## A. Decisions you must make (15 min)
 Write your answer next to each item. Claude can then make the release commit (step C1) for you.
@@ -44,12 +44,12 @@ Write your answer next to each item. Claude can then make the release commit (st
 | D1 | Which packages this weekend | all three; Python only; Python + site | All three. They are ready, and the names are free today. |
 | D2 | Python version | keep `0.0.1`; use `0.1.0` like the TypeScript and Rust SDKs | `0.1.0` for all three: one number is easier to explain. `0.0.x` signals "not usable yet". |
 | D3 | npm name | `@fidetype/sdk` (needs the npm organization `fidetype`); unscoped `fidetype` (also free) | `@fidetype/sdk`: the scope also protects later packages (`@fidetype/…`). Create the organization even if you choose the unscoped name. |
-| D4 | Licence of the spec text (roadmap P9-01, open) | Apache-2.0 like the code (today); CC BY 4.0; Open Web Foundation Agreement | Keep Apache-2.0 for this release; the sdist ships `spec/` under the repository licence. A later change to a more open licence is still possible for new versions. |
+| D4 | Licence of the spec text (open) | Apache-2.0 like the code (today); CC BY 4.0; Open Web Foundation Agreement | Keep Apache-2.0 for this release; the sdist ships `spec/` under the repository licence. A later change to a more open licence is still possible for new versions. |
 | D5 | Copyright line in `LICENSE` (appendix) | `Copyright 2026 zhangzibo` (today); `Copyright 2026 Zibo Zhang` | `Zibo Zhang`, the same as the package metadata (`authors`). Same change in `sdk/typescript/LICENSE` and `sdk/rust/LICENSE`. |
 | D6 | Progress dashboard on the public site | include (today); leave out | Your choice. It shows task times and agent token counts. To leave it out, set `INCLUDE_PROGRESS = false` in `tools/site/build.js`. **Confirmed by the user 2026-11-22: keep it on (public).** |
 | D7 | First Python upload | TestPyPI first; PyPI directly | TestPyPI first (10 extra minutes). A PyPI version number can never be used again. |
 | D8 | Upload method | trusted publishing from GitHub Actions (no token on disk); API token on your computer | Trusted publishing for PyPI (works for the first upload). npm and crates.io need one manual first upload; then add trusted publishing. |
-| D9 | Supported Python | `>=3.12`. CI tests 3.12, 3.13, 3.14 on Linux, 3.12 and 3.13 on Windows, 3.13 on macOS (P2-09) | Keep. Say "tested on 3.12-3.14 (Linux), Windows and macOS" in the release notes. |
+| D9 | Supported Python | `>=3.12`. CI tests 3.12, 3.13, 3.14 on Linux, 3.12 and 3.13 on Windows, 3.13 on macOS | Keep. Say "tested on 3.12-3.14 (Linux), Windows and macOS" in the release notes. |
 
 ## B. Accounts and 2FA (30 min, once)
 | Step | Do this | Check |
@@ -88,7 +88,7 @@ git tag -a ts-v0.1.0 -m "@fidetype/sdk 0.1.0"
 git tag -a rs-v0.1.0 -m "fidetype 0.1.0 (Rust crate)"
 git push origin py-v0.1.0 ts-v0.1.0 rs-v0.1.0
 ```
-A tag push starts no workflow. Check: `git ls-remote --tags origin` lists the three tags. Rollback (before any upload only): `git push --delete origin py-v0.1.0` and `git tag -d py-v0.1.0`.
+For 0.1.0, a tag push started no workflow. Since 0.2.0, a `py-v` tag push starts the workflow `release-installer`: it builds the Windows installer and attaches it to a **draft** release of the tag (it publishes nothing). The `ts-v` and `rs-v` tags start no workflow. Check: `git ls-remote --tags origin` lists the three tags. Rollback (before any upload only): delete the draft release first (`gh release delete py-v0.1.0`, after the `release-installer` run has ended), then `git push --delete origin py-v0.1.0` and `git tag -d py-v0.1.0`.
 
 ## D. Python: TestPyPI, then PyPI (25 min)
 The workflow [.github/workflows/release.yml](../.github/workflows/release.yml) never runs by itself. Its only trigger is "Run workflow" in the Actions tab. Each upload waits for your approval in the protected environment.
@@ -135,7 +135,7 @@ The first upload is manual too.
 **Rollback:** `cargo yank --version 0.1.0 fidetype` (new projects can no longer depend on it; `cargo yank --version 0.1.0 --undo fidetype` reverses it). A crate cannot be deleted, except in narrow cases of the crates.io policy.
 
 ## G. GitHub Pages (10 min)
-The project site (hub decision Q6, built locally on 2026-11-18, rebuilt 2026-11-21: 77 files, includes `docs/device-support.md` and the tutorials; P13-08): a landing page (what Fidetype is, the north star, quick start), the benchmark overview and leaderboard (safe WPM v0.2 marked PROPOSED), the hub dataset registry, the docs and the NTS spec rendered from Markdown, the certified conformance list, the synthetic trust demo, the diagrams and the progress dashboard. `node tools/site/build.js` generates every page from repository files. It has no trackers and no external scripts. A fuller docs site is roadmap P8-05.
+The project site (built locally on 2026-11-18, rebuilt 2026-11-21: 77 files, includes `docs/device-support.md` and the tutorials): a landing page (what Fidetype is, the north star, quick start), the benchmark overview and leaderboard (safe WPM v0.2 marked PROPOSED), the hub dataset registry, the docs and the NTS spec rendered from Markdown, the certified conformance list, the synthetic trust demo, the diagrams and the progress dashboard. `node tools/site/build.js` generates every page from repository files. It has no trackers and no external scripts. A fuller docs site is planned.
 
 | Step | Do this | Check |
 |---|---|---|
@@ -149,22 +149,24 @@ The site updates by itself on every push to `main`. You can also run the `pages`
 ## H. GitHub releases (10 min)
 One release per tag, with the changelog entry as the text:
 ```bash
-gh release create py-v0.1.0 --title "fidetype 0.1.0 (Python)" --notes-file <(sed -n '/^## \[0.1.0\]/,/^## \[/p' CHANGELOG.md | sed '$d')
+gh release edit py-vX.Y.Z --title "fidetype X.Y.Z (Python)" --notes-file <(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md | sed '$d') --draft=false
 gh release create ts-v0.1.0 --title "@fidetype/sdk 0.1.0" --notes-file <(sed -n '/^## \[0.1.0\]/,/^## \[/p' sdk/typescript/CHANGELOG.md | sed '$d')
 gh release create rs-v0.1.0 --title "fidetype 0.1.0 (Rust crate)" --notes-file <(sed -n '/^## \[0.1.0\]/,/^## \[/p' sdk/rust/CHANGELOG.md | sed '$d')
 ```
+**Python since 0.2.0:** the `py-v` tag push of step C made a draft release with the Windows installer (workflow `release-installer`). So do not run `gh release create` for `py-v`: it would make a second release. Check the installer files in the draft, then the `gh release edit ... --draft=false` line above puts in the changelog entry and publishes the draft. For 0.1.0 the line was `gh release create py-v0.1.0 ...` with the same notes. The `ts-v` and `rs-v` lines are unchanged.
+
 Optional: attach the Python files (`gh release upload py-v0.1.0 dist/*`). Mark the releases as pre-releases (`--prerelease`) if you want to show the pre-alpha status. **Rollback:** `gh release delete py-v0.1.0` (the tag stays).
 
 ## I. Final checks (10 min)
 - [ ] The README badge and install lines work: `pip install fidetype`, `npm install @fidetype/sdk`, `cargo add fidetype`.
 - [ ] The PyPI, npm and crates.io pages show the README with working links (the SDK READMEs use absolute GitHub links since 2026-11-18).
 - [ ] No page shows an e-mail address. (The vendored draw.io viewer JS, `diagrams/viewer-static.min.js`, holds the jgraph support address in its code. It is not shown on any page.)
-- [ ] Ask Claude to record the release: tracker items P2-07 and M7-09 `done`, `## [Unreleased]` headings back in the changelogs, RELEASING.md section 3.1 (names: taken by us), HANDOFF.md.
+- [ ] Ask Claude to record the release: the release items in the tracker `done`, `## [Unreleased]` headings back in the changelogs, RELEASING.md section 3.1 (names: taken by us), HANDOFF.md.
 
-## J. Pretrained weights (optional, 45 min; roadmap P14-02)
+## J. Pretrained weights (optional, 45 min)
 The package has a registry of pretrained decoders (`fidetype decoders list`, [pretrained-decoders.md](pretrained-decoders.md)). Each model has a manifest with a SHA-256, a size and an empty `url` slot. The weights are **not** in the wheel or the repository, and no file is hosted yet. This section is the hosting step. You can skip it this weekend: the package works without it (users then pass `weights=<folder>`).
 
-**Decided 2026-11-22 (user: "all recommended"): D10-D12 as recommended below.** D10: GitHub release assets for the clean models. D11: CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda`. D12: the research-only `emg2qwerty-p11-01` weights are never hosted. Only the decision is recorded: no file is uploaded and no release exists yet. Steps J-2 to J-5 (the upload) wait for a final user yes (roadmap P14-02).
+**Decided 2026-11-22 (user: "all recommended"): D10-D12 as recommended below.** D10: GitHub release assets for the clean models. D11: CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda`. D12: the research-only `emg2qwerty-p11-01` weights are never hosted. Only the decision is recorded: no file is uploaded and no release exists yet. Steps J-2 to J-5 (the upload) wait for a final user yes.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
@@ -172,7 +174,7 @@ The package has a registry of pretrained decoders (`fidetype decoders list`, [pr
 | D11 | Licence of our clean weights | CC0-1.0 (like the T15 / T12 data); Apache-2.0 (like the code); CC-BY-4.0 where the data needs attribution | CC0-1.0 for `t15-m4-13`, `t12-v2` and `willett-hw`; CC-BY-4.0 for `kt-semg-lda` (keeps the Nokia attribution). Then change rule 1 of [`LICENSES/DATA.md`](../LICENSES/DATA.md) ("no trained weights") to "weights only as separate release assets, never in the repository or the wheel". |
 | D12 | Research-only weights (`emg2qwerty-p11-01`, CC BY-NC-SA 4.0) | do not host; host separately behind a licence page | Do not host this weekend. Later, if at all: a separate release (never with the clean weights), the licence text next to the file, and the package keeps the `accept_research_only=True` gate. The weights keep the share-alike terms. |
 
-Licence check per model (do this before any upload). The full audit (training data, code and language-model licences per model, with the blocks it found): [weights-licence-audit.md](weights-licence-audit.md) (2026-11-29, roadmap P14-67). Its findings: the planned weights licences are confirmed for `t15-m4-13`, `t12-v2`, `willett-hw` and `kt-semg-lda`; the `willett-hw` LM file is not released (option C chosen: `willett-hw-v2` ships the rebuilt LM); `toronto-semg-cnn` joins the release under CC-BY-4.0 (owner, 2026-11-29). The first release (`willett-hw-v2` and `toronto-semg-cnn`, approved as D-02 on 2026-12-03) has [`LICENSE-WEIGHTS.md`](../LICENSE-WEIGHTS.md), its model cards and `SHA256SUMS` in [`release/weights/`](../release/weights/). When other models join a release, add their lines (CMUdict, Nokia) to `LICENSE-WEIGHTS.md` first.
+Licence check per model (do this before any upload). The full audit (training data, code and language-model licences per model, with the blocks it found): [weights-licence-audit.md](weights-licence-audit.md) (2026-11-29). Its findings: the planned weights licences are confirmed for `t15-m4-13`, `t12-v2`, `willett-hw` and `kt-semg-lda`; the `willett-hw` LM file is not released (option C chosen: `willett-hw-v2` ships the rebuilt LM); `toronto-semg-cnn` joins the release under CC-BY-4.0 (owner, 2026-11-29). The first release (`willett-hw-v2` and `toronto-semg-cnn`, approved on 2026-12-03) has [`LICENSE-WEIGHTS.md`](../LICENSE-WEIGHTS.md), its model cards and `SHA256SUMS` in [`release/weights/`](../release/weights/). When other models join a release, add their lines (CMUdict, Nokia) to `LICENSE-WEIGHTS.md` first.
 
 | Model | Files (local folder `C:\Users\zhang\bci-data\pretrained\<model>\`) | Training data licence | Weights licence (proposal) | Host now? | Check |
 |---|---|---|---|---|---|
@@ -180,14 +182,14 @@ Licence check per model (do this before any upload). The full audit (training da
 | `t12-v2` | `t12-v2.weights.npz` (340 MB) + the 3 text files of `t15-m4-13` + `eng_tatoeba_word3_kn.npz` (word trigram LM of the guard; made by `tools/pretrained/export_word3.py`; exported and checked 2026-12-02) | CC0 1.0 (Willett et al. 2023) | CC0-1.0 | yes (clean) | The word trigram file is CC BY 2.0 FR (Tatoeba attribution). |
 | `kt-semg-lda` | `kt-semg-lda.model.json`, `.weights.json`, `.guard.json` (0.1 MB) | CC BY 4.0 (Nokia) | CC-BY-4.0 | yes (attribution in the release notes and the card) | The card already holds the attribution line. |
 | `emg2qwerty-p11-01` | `emg2qwerty-p11-01.weights.npz` (35 MB) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 (required) | **no** (D12) | Never in the same release as the clean weights. |
-| `willett-hw` | `willett-hw.weights.npz` (34 MB) | CC0 1.0 (Willett et al. 2021) | CC0-1.0 (provisional until D11) | yes (clean), if D11 = CC0 | Trained on Willett CC0 data only (P15-08 run R-all-s0, random init). A weak decoder (greedy CER 0.305): the card says so. |
+| `willett-hw` | `willett-hw.weights.npz` (34 MB) | CC0 1.0 (Willett et al. 2021) | CC0-1.0 (provisional until D11) | yes (clean), if D11 = CC0 | Trained on Willett CC0 data only (random init). A weak decoder (greedy CER 0.305): the card says so. |
 | `toronto-semg-cnn` | `toronto-semg-cnn.weights.npz` (0.6 MB; `export_weights.py toronto-semg-cnn`; exported and checked 2026-12-02) | CC BY 4.0 (Achituve et al. 2025) | CC-BY-4.0 (proposal, not in D11) | not decided | Needs a release and licence decision. Keep the dataset citation. |
 
 | Step | Do this | Check |
 |---|---|---|
-| J-1 (5 min) | Decide D10-D12. Tell Claude the decisions. Claude records them on the roadmap (P14-02) and changes DATA.md rule 1. **Done 2026-11-22.** | The decisions are in the wiki. |
+| J-1 (5 min) | Decide D10-D12. Tell Claude the decisions. Claude records them on the roadmap and changes DATA.md rule 1. **Done 2026-11-22.** | The decisions are in the wiki. |
 | J-2 (10 min) | `.venv\Scripts\python.exe -I tools/pretrained/export_weights.py --list` prints the SHA-256 and the size of each local file. Compare them with `fidetype decoders info <model> --json`. | Every file matches its manifest. |
-| J-3 (15 min) | **Only after a final user yes (P14-02).** GitHub → Releases → Draft a new release: tag `weights-v1`, title "Pretrained decoders v1 (weights only)". Attach the files of the clean models only (table above), plus a `LICENSE-WEIGHTS.md` with the licence and the attribution of each file. Publish. | The release page lists the files with their sizes. No `emg2qwerty` file. |
+| J-3 (15 min) | **Only after a final user yes.** GitHub → Releases → Draft a new release: tag `weights-v1`, title "Pretrained decoders v1 (weights only)". Attach the files of the clean models only (table above), plus a `LICENSE-WEIGHTS.md` with the licence and the attribution of each file. Publish. | The release page lists the files with their sizes. No `emg2qwerty` file. |
 | J-4 (10 min) | Ask Claude to put the asset URLs into the `url` fields of the manifests (`src/fidetype/pretrained/manifests/*.json`) and to run the download test. | `fidetype decoders verify <model>` passes after a `download=True` load into an empty cache. |
 | J-5 (5 min) | Test from a clean folder: `pip install fidetype`, then in Python: `import fidetype.pretrained as p; m = p.load("t15-m4-13", download=True)`. | The SHA-256 check passes; `print(m.card())` prints the card. |
 

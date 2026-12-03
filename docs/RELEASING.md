@@ -60,10 +60,10 @@ Do these steps for each SDK that you release. `X.Y.Z` is the new version.
    - TypeScript: `cd sdk/typescript && npm ci && npm run ci && npm pack --dry-run`.
    - Rust: `cd sdk/rust && cargo test --locked && cargo package --list && cargo publish --dry-run --locked`.
 6. [ ] Commit (`Release <sdk> X.Y.Z`), open a pull request, merge when CI is green.
-7. [ ] Tag the merge commit: `py-vX.Y.Z`, `ts-vX.Y.Z` or `rs-vX.Y.Z`. Push the tag.
+7. [ ] Tag the merge commit: `py-vX.Y.Z`, `ts-vX.Y.Z` or `rs-vX.Y.Z`. Push the tag. A `py-v` tag push starts the workflow `release-installer` (section 4). It builds the Windows installer and attaches it to a **draft** release of the tag.
 8. [ ] Run the release workflow (section 4) for that SDK and tag, or publish by hand (section 5).
 9. [ ] Check the registry page: README, licence, links, version. Install the package from the registry in a clean folder and run its CLI once.
-10. [ ] Create a GitHub release from the tag with the changelog entry.
+10. [ ] Create a GitHub release from the tag with the changelog entry. For `py-v`: do not run `gh release create`, because the draft release of step 7 exists. Put the changelog entry into the draft, check the installer files, and publish it: `gh release edit py-vX.Y.Z --notes-file <notes> --draft=false`. For `ts-v` and `rs-v`: `gh release create` as before.
 11. [ ] Add an `[Unreleased]` heading to the changelog again.
 
 ## 3. One-time setup (maintainer only)
@@ -101,7 +101,7 @@ Before 2026-11-21 the three names were free (read-only checks: each registry API
 3. On the crate settings page, add a **trusted publisher**: GitHub, owner `zhangzibo`, repository `fidetype`, workflow `release.yml`, environment `release-crates`. Later releases from the workflow need no token.
 
 ## 4. Release workflow
-The workflow is [.github/workflows/release.yml](../.github/workflows/release.yml) (it was `docs/release-workflow.example.yml` until 2026-11-18). Its only trigger is `workflow_dispatch`: GitHub never runs it by itself. Without the setup of section 3, every upload step fails. To use it:
+The workflow is [.github/workflows/release.yml](../.github/workflows/release.yml) (it was `docs/release-workflow.example.yml` until 2026-11-18). Its only trigger is `workflow_dispatch`: GitHub never runs it by itself. Without the setup of section 3, every upload step fails. A second workflow, [.github/workflows/release-installer.yml](../.github/workflows/release-installer.yml), runs by itself on a `py-v` tag push: it builds the Windows installer (unsigned preview) from the tag commit, which must be on main, and attaches it to a draft release; it publishes nothing. To use the release workflow:
 
 1. Do the one-time setup (section 3).
 2. Push the tag (section 2, step 7).

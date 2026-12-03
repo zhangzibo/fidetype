@@ -5,8 +5,9 @@
 # Only a push to main or a manual run on main uploads the installer. A pull request run (also from a fork) builds
 # and tests, but uploads nothing, so that no one takes a pull request build for an official one.
 #
-# The workflow release-installer.yml calls this workflow (workflow_call) with a release tag as "ref". Then the build
-# uses that tag, and the artifact goes to the calling run. release-installer.yml attaches it to the draft release.
+# The workflow release-installer.yml calls this workflow (workflow_call) with the commit SHA of a release tag as
+# "ref". Then the build uses that commit, and the artifact goes to the calling run. release-installer.yml
+# attaches it to the draft release.
 #
 # The actions in this workflow are pinned by commit SHA (the tag is in the comment). The other workflows of this
 # repository still use tags.
@@ -32,7 +33,7 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: "The tag to build, as refs/tags/<tag> (release-installer.yml only)"
+        description: "The commit SHA of a release tag to build (release-installer.yml only)"
         required: true
         type: string
 
@@ -47,7 +48,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          # Empty (push, pull_request, workflow_dispatch): the commit of the event. workflow_call: the release tag.
+          # Empty (push, pull_request, workflow_dispatch): the commit of the event. workflow_call: the tag commit SHA.
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
@@ -85,12 +86,12 @@ jobs:
           $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\dist" -Filter '*-setup.exe' | Select-Object -First 1
           ./tools/installer/test_windows_install.ps1 -Installer $setup.FullName -InstallDir "$env:RUNNER_TEMP\inst-path\Fidetype" -PathEdgeCases
 
-      # workflow_call from release-installer.yml: inputs.ref is refs/tags/<tag>. For the other events, inputs.ref is empty.
+      # workflow_call from release-installer.yml: inputs.ref is the tag commit SHA. For the other events, inputs.ref is empty.
       - name: Upload the installer (workflow artifact, not a release)
         id: upload
         if: >-
           (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))
-          || startsWith(inputs.ref, 'refs/tags/')
+          || inputs.ref != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: fidetype-windows-installer-unsigned

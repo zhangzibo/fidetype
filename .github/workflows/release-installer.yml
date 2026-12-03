@@ -5,17 +5,21 @@
 #     package, and build_windows.ps1 takes the installer version from src/fidetype/__init__.py, so the installer
 #     version is always the Python package version. One tag gives one release page with the Python package notes
 #     and the installer. A separate installer tag could point at a different commit than the py-v tag.
-#   - workflow_dispatch with an existing tag py-vX.Y.Z (only from main), for example to build again after a
-#     runner failure.
+#   - workflow_dispatch with an existing tag py-vX.Y.Z (only from main; a run from another ref fails), for
+#     example to build again after a runner failure.
 #
 # What it does:
-#   1. build: calls installer.yml (workflow_call) on the tag. It builds, installs, tests and uninstalls the
-#      installer on windows-latest and uploads it as a workflow artifact. No write permission.
+#   0. resolve: checks the tag form, gets the commit SHA of the tag, and fails unless that commit is on main.
+#   1. build: calls installer.yml (workflow_call) on that commit SHA. It builds, installs, tests and uninstalls
+#      the installer on windows-latest and uploads it as a workflow artifact. No write permission.
 #   2. release: checks that the version resource of the installer (FileVersion, ProductVersion) and its file name
-#      match the tag version, writes the .sha256 file, and attaches both files to the GitHub release of the tag.
-#      If the tag has no release, it makes a DRAFT release. It never publishes a release: the maintainer
-#      reviews the draft and publishes it by hand. It replaces files only in a draft release. In a published
-#      release it only adds files that are not there yet.
+#      match the tag version, writes the .sha256 file, checks that the tag still points at the built commit, and
+#      attaches both files to the GitHub release of the tag.
+#      - No release for the tag: it makes a DRAFT release. It never publishes a release: the maintainer reviews
+#        the draft and publishes it by hand.
+#      - A draft release: it replaces the two files.
+#      - A published release: it fails ("already published; attach by hand after review"). Only a manual run with
+#        attach_to_published = true adds the files, and then only files that are not there yet.
 #
 # Signing: not active. The disabled SignPath step below shows where signing will go (docs/code-signing-policy.md).
 # The actions in this workflow are pinned by commit SHA (the tag is in the comment), as in installer.yml.
@@ -30,6 +34,11 @@ on:
         description: "Existing tag py-vX.Y.Z to build the installer from"
         required: true
         type: string
+      attach_to_published:
+        description: "Also add the files to the release if it is already published (only files that are not there yet)"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -39,27 +48,46 @@ concurrency:
 
 jobs:
   resolve:
-    # A manual run must use the workflow file from main (Use workflow from: main).
-    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read   # read the tag commit and compare it with main
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       version: ${{ steps.tag.outputs.version }}
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
-      - name: Tag name and version
+      - name: Tag name, version and commit
         id: tag
         env:
           TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # A manual run must use the workflow file from main (Use workflow from: main).
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::run this workflow from main (Use workflow from: main), not from $GITHUB_REF"
+            exit 1
+          fi
           # PEP 440 forms used by this project: X.Y.Z, X.Y.ZaN, X.Y.ZbN, X.Y.ZrcN.
           if ! [[ "$TAG" =~ ^py-v([0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?)$ ]]; then
             echo "::error::'$TAG' is not a tag of the form py-vX.Y.Z (optionally aN, bN or rcN)"
             exit 1
           fi
+          version="${BASH_REMATCH[1]}"
+          # The commit of the tag (the API peels an annotated tag). The build and the release use this SHA.
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha) || { echo "::error::tag $TAG not found"; exit 1; }
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit id '$sha' for $TAG"; exit 1; }
+          # The tagged commit must be on main: main is ahead of it or equal to it.
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/main...$sha" --jq .status) || { echo "::error::compare with main failed"; exit 1; }
+          if [ "$status" != "behind" ] && [ "$status" != "identical" ]; then
+            echo "::error::the commit $sha of $TAG is not on main (compare status: $status)"
+            exit 1
+          fi
+          echo "$TAG -> $sha (version $version, on main: $status)"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
   build:
     needs: resolve
@@ -67,7 +95,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/installer.yml
     with:
-      ref: refs/tags/${{ needs.resolve.outputs.tag }}
+      ref: ${{ needs.resolve.outputs.sha }}
 
   release:
     needs: [resolve, build]
@@ -78,6 +106,7 @@ jobs:
     env:
       TAG: ${{ needs.resolve.outputs.tag }}
       VERSION: ${{ needs.resolve.outputs.version }}
+      SHA: ${{ needs.resolve.outputs.sha }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
@@ -145,10 +174,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ATTACH_PUBLISHED: ${{ github.event_name == 'workflow_dispatch' && inputs.attach_to_published == true }}
         run: |
           $env:DIST = Join-Path $env:RUNNER_TEMP 'release-dist'
           $setup = Get-ChildItem $env:DIST -Filter '*-setup.exe' | Select-Object -First 1
           $files = @($setup.FullName, "$($setup.FullName).sha256")
+          # The tag must still point at the commit that was built.
+          $now = gh api "repos/$env:GH_REPO/commits/refs/tags/$env:TAG" --jq .sha
+          if ($LASTEXITCODE -ne 0 -or "$now".Trim() -ne $env:SHA) { throw "tag $env:TAG now points at '$now', not at the built commit $env:SHA" }
           $out = gh release view $env:TAG --json isDraft --jq .isDraft 2>&1
           $code = $LASTEXITCODE
           if ($code -ne 0 -and "$out" -match 'release not found') {
@@ -156,7 +189,7 @@ jobs:
               "Draft made by the release-installer workflow from tag $env:TAG.",
               '',
               "The Windows installer is an **unsigned preview**: Windows SmartScreen shows the warning Unknown publisher.",
-              'Check the SHA-256 before you run it: docs/install-windows.md.',
+              "Check the SHA-256 before you run it: $env:GITHUB_SERVER_URL/$env:GH_REPO/blob/main/docs/install-windows.md",
               '',
               'Maintainer: replace these notes with the release notes, review the files, then publish the release by hand.'
             ) -join "`n"
@@ -171,9 +204,14 @@ jobs:
             gh release upload $env:TAG @files --clobber
             if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
             "Attached the installer to the existing draft release $env:TAG." >> $env:GITHUB_STEP_SUMMARY
+          } elseif ($env:ATTACH_PUBLISHED -ne 'true') {
+            # A published release does not change by itself.
+            "::error::release $env:TAG is already published; attach the installer by hand after review, or run this workflow by hand with attach_to_published"
+            throw "release $env:TAG is already published; attach by hand after review"
           } else {
-            # A published release: add the files only if they are not there yet. Never replace a published file.
+            # Manual run with attach_to_published: add the files only if they are not there yet. Never replace a
+            # published file.
             gh release upload $env:TAG @files
             if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed (a published release keeps its files; delete an old file by hand first if it must change)' }
-            "Added the installer to the published release $env:TAG." >> $env:GITHUB_STEP_SUMMARY
+            "Added the installer to the published release $env:TAG (attach_to_published)." >> $env:GITHUB_STEP_SUMMARY
           }

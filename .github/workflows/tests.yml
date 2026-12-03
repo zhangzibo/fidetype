@@ -317,7 +317,7 @@ jobs:
       - name: Spec reference pages up to date; prose, proto and registry agree
         run: uv run --no-project --with pyyaml==6.0.3 python tools/spec/specdocs.py --check --require-semconv
       - name: Tests of the generators and the checks
-        run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py tests/test_spec_docs.py
+        run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py tests/test_spec_docs.py tests/test_release_installer_workflow.py
 
   # TypeScript SDK (sdk/typescript, M7-06): build, schema drift check, browser-safety check,
   # unit tests and the golden vectors, on the oldest and the newest supported Node.
