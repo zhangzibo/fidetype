@@ -9,8 +9,9 @@
 #   - it changes only one submission folder,
 #   - every output file has the SHA-256 that outputs.json at the pull request head gives.
 #
-# The truth store secrets (FIDETYPE_TRUTH_TOKEN, FIDETYPE_TRUTH_REPO) are in the env of one step only:
-# "Fetch the truth file". If they are not set (a fork, or before the setup), scoring is skipped with a
+# The truth store secrets (FIDETYPE_TRUTH_DEPLOY_KEY or FIDETYPE_TRUTH_TOKEN, and FIDETYPE_TRUTH_REPO) are in
+# the env of one step only: "Fetch the truth file". The deploy key (a read-only SSH key of the private store)
+# is used when it is set; else the fine-grained token. If they are not set (a fork, or before the setup), scoring is skipped with a
 # notice and the run passes. The truth file stays in the runner temp folder and is deleted at the end;
 # it is never uploaded or printed. The scorer checks the card and the comment for truth text before
 # they are published. Only the "report" job can write to the pull request, and it runs no project code.
@@ -41,7 +42,7 @@ jobs:
       actions: read        # download the artifact of the validation run
       pull-requests: read  # read the pull request, its labels and its files
     env:
-      TRUTH_STORE_SET: ${{ secrets.FIDETYPE_TRUTH_TOKEN != '' }}
+      TRUTH_STORE_SET: ${{ secrets.FIDETYPE_TRUTH_DEPLOY_KEY != '' || secrets.FIDETYPE_TRUTH_TOKEN != '' }}
     outputs:
       pr: ${{ steps.gate.outputs.pr }}
       comment: ${{ steps.gate.outputs.comment }}
@@ -50,7 +51,7 @@ jobs:
       - name: Truth store setup check
         if: env.TRUTH_STORE_SET != 'true'
         run: |
-          echo "::notice::Scoring skipped: the truth store is not set up (no FIDETYPE_TRUTH_TOKEN secret). See docs/benchmark-truth-store.md."
+          echo "::notice::Scoring skipped: the truth store is not set up (no FIDETYPE_TRUTH_DEPLOY_KEY or FIDETYPE_TRUTH_TOKEN secret). See docs/benchmark-truth-store.md."
           echo "Scoring skipped: the truth store is not set up in this repository. See docs/benchmark-truth-store.md." >> "$GITHUB_STEP_SUMMARY"
 
       # The default branch, not the pull request.
@@ -92,12 +93,26 @@ jobs:
       - name: Fetch the truth file
         if: steps.gate.outputs.go == 'true'
         env:
+          FIDETYPE_TRUTH_DEPLOY_KEY: ${{ secrets.FIDETYPE_TRUTH_DEPLOY_KEY }}
           FIDETYPE_TRUTH_TOKEN: ${{ secrets.FIDETYPE_TRUTH_TOKEN }}
           FIDETYPE_TRUTH_REPO: ${{ secrets.FIDETYPE_TRUTH_REPO }}
           TRACK: ${{ steps.gate.outputs.track }}
-        run: >-
-          uv run python -m fidetype.benchmark.pr fetch-truth
-          --track "$TRACK" --out "$RUNNER_TEMP/truth/truth.jsonl"
+        run: |
+          if [ -z "$FIDETYPE_TRUTH_DEPLOY_KEY" ]; then
+            exec uv run python -m fidetype.benchmark.pr fetch-truth --track "$TRACK" --out "$RUNNER_TEMP/truth/truth.jsonl"
+          fi
+          case "$TRACK" in ''|*[!a-z0-9-]*) echo "::error::bad track name"; exit 1;; esac
+          case "$FIDETYPE_TRUTH_REPO" in ''|*/*/*|*[!A-Za-z0-9._/-]*) echo "::error::bad FIDETYPE_TRUTH_REPO"; exit 1;; esac
+          T="$RUNNER_TEMP/truth"; umask 077; mkdir -p "$T"
+          printf '%s\n' "$FIDETYPE_TRUTH_DEPLOY_KEY" > "$T/key"
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$T/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $T/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$T/known_hosts"
+          git clone --quiet --depth 1 --no-checkout --branch "${FIDETYPE_TRUTH_REF:-main}" \
+            "git@github.com:$FIDETYPE_TRUTH_REPO.git" "$T/store" || { rm -f "$T/key"; echo "::error::cannot read the truth store"; exit 2; }
+          git -C "$T/store" show "HEAD:v0.2/$TRACK/truth.jsonl" > "$T/truth.jsonl" \
+            || { rm -rf "$T/store" "$T/key"; echo "::error::the truth store has no file for this track"; exit 2; }
+          rm -rf "$T/store" "$T/key"
+          echo "truth file of $TRACK fetched"
 
       - name: Score
         id: score

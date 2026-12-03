@@ -344,3 +344,6 @@ def test_workflow_secret_path_is_safe():
     assert score.count("secrets.FIDETYPE_TRUTH_TOKEN") == 2  # job flag (is it set?) + the fetch step
     fetch = score.split("name: Fetch the truth file")[1].split("\n      - ")[0]
     assert "secrets.FIDETYPE_TRUTH_TOKEN" in fetch and "secrets.FIDETYPE_TRUTH_REPO" in fetch
+    # The read-only deploy key (the other way to read the store) follows the same rule.
+    assert score.count("secrets.FIDETYPE_TRUTH_DEPLOY_KEY") == 2
+    assert "secrets.FIDETYPE_TRUTH_DEPLOY_KEY" in fetch
