@@ -21,7 +21,7 @@ The run ended on 2026-12-03 01:24 with status `done`. All 118 runs trained (S2).
 | R qualifier | F and O | C2(R) passes on every seed | **R-reads** (both groups) |
 | outcome | | primary = secondary | `agree` = true |
 
-**Primary label: E-inconclusive-noread.** The 12 seeds cannot decide whether E is better than R. E also does not read the signal on every seed. Plan 9 gives the meaning: E does not reliably read the signal at 12 sentences per session. Close the E-at-12 question for this checkpoint.
+**Primary label: E-inconclusive-noread.** The 12 seeds cannot decide whether E is better than R. E is not shown to beat its deranged-label control (C2) on 7 of 12 seeds in group F and on 5 of 8 seeds in group O. C1 (time-shuffled test) passes for E in both groups. A C2 failure means "not shown to read the signal", not "does not read the signal". For example, F seeds 45 and 48 fail C2 but pass C1 (shuffled CER 0.959 and 0.945). Plan 9 gives the meaning of the label: E is not shown to read the signal reliably at 12 sentences per session. Close the E-at-12 question for this checkpoint.
 
 HB1 is **not supported**. HB2 is not tested (it needs a valid win). HB3 is **not supported**. The groups agree.
 
@@ -50,6 +50,7 @@ Paired contrasts. d_s = CER(R) − CER(A) per seed (d > 0: A is better). CI95 = 
 | O | E0 vs R | −0.071 | [−0.129, −0.010] | 3 / 5 | 6 of 8 | **INC** |
 
 - E vs R is not NULL: neither CI is inside (−0.03, +0.03).
+- F, E0 vs R: 9 of 12 seeds have d < 0, which is the count that NEG needs. The verdict is INC only because the CI upper bound is +0.014 (above 0). The seed-51 outlier (d = +0.334; section 6) alone causes this. The primary label does not change: HB2 needs a WIN of E0, and a NEG would not give one.
 - O, E0 vs R: the CI is below 0, but only 5 of 8 seeds have d < 0 (6 needed). By the rule this is INC, not NEG.
 
 ## 3. Controls
@@ -96,17 +97,17 @@ Applies to E runs with CER ≤ 0.70: 7 runs in F, 3 runs in O. Every shuffled CE
 | test CER | 0.695 | 0.550-0.751 |
 
 - Group O seed 45 (arm E) has the same init and the same batch-index stream, but different sessions. It is not a replicate, so we do not use it as a check.
-- **The pause cannot change a label.** Group F, E vs R: 6 of 12 seeds have d > 0 and 6 have d < 0; WIN or NEG needs 9. Any value of seed 45 leaves the verdict INC. C2(E) in group F fails on 6 other seeds without seed 45. Group O was not affected.
+- **The pause cannot change a label.** Group F, E vs R: 6 of 12 seeds have d > 0 and 6 have d < 0; WIN or NEG needs 9. Any value of seed 45 leaves the verdict INC. The NULL branch is also out of reach for any seed-45 value: NULL needs the CI inside (−0.03, +0.03), and the CI half-width of about 0.045 comes from the other seeds. C2(E) in group F fails on 6 other seeds without seed 45. Group O was not affected.
 
 ## 6. Exploratory notes (not pre-registered)
 
 These are our interpretation. They do not change a label.
 
-> **Our take:** With 12 seeds, the P15-54 gain at 12 sentences (d = +0.088, +0.088, −0.027 on seeds 0-2) does not repeat. The group-F mean is −0.008. The P15-54 seeds 0 and 1 were probably lucky seeds.
+> **Our take:** With 12 seeds, the P15-54 gain at 12 sentences (d = +0.088, +0.088, −0.027 on seeds 0-2) does not repeat. The group-F mean is −0.008. The P15-54 gains on seeds 0 and 1 are consistent with seed noise.
 
-> **Our take:** E0 (EMG trunk with a new head) is worse than R in both groups (F −0.093, O −0.071) and has a large seed spread (SD 0.17 in F). Whatever E gives, the trunk alone does not give it. This agrees with the P15-54 "head" reading, but it is not a test of HB2.
+> **Our take:** E0 (EMG trunk with a new head) is worse than R in both groups (F −0.093, O −0.071) and has a large seed spread (SD 0.17 in F). E itself gives no measurable gain over R here (mean d ≈ 0). The trunk with a new head (E0) does worse than R. This agrees with the P15-54 "head" reading, but it is not a test of HB2.
 
-> **Our take:** One E0 run is an outlier: group F, seed 51, test CER 0.367 (final train loss 0.175). This is the lowest CER of all 118 runs; the next E0 run in group F is 0.560 (seed 48). E0 has no C2 run (plan 5), so we cannot say whether this run reads the signal or gets this CER through the character prior and a lucky init. One run is not a finding; it is a reason to look at E0 seed spread in a later plan.
+> **Our take:** One E0 run is an outlier: group F, seed 51, test CER 0.367 (final train loss 0.175). This is the lowest CER of all 118 runs; the next E0 run in group F is 0.560 (seed 48). E0 has no C2 run (plan 5), so we cannot say whether this run reads the signal or gets this CER through the character prior and a lucky init. In group F, E0 vs R has 9 of 12 seeds with d < 0; this run (d = +0.334) alone puts the CI upper bound above 0 (+0.014), so the verdict is INC, not NEG (section 2). One run is not a finding; it is a reason to look at E0 seed spread in a later plan.
 
 > **Our take:** Deranged E converges to an almost fixed CER near 0.77. This looks like the output prior of the copied EMG character head. Normal E beats that floor by 0.10 only on its better seeds. So E is a high-variance decoder at this data size: some seeds read the signal, some stay near the head prior.
 
