@@ -2,7 +2,7 @@
 
 Every version of the NeuralTextStream (NTS) specification, the enhancement proposals (FEPs) and the conformance material.
 
-**Status:** NTS 1.0 RC4: Release Candidate (draft for public comment). NTS 0.1: the first released version ([status levels](../docs/glossary.md#status-levels))
+**Status:** NTS 1.0 RC4: Release Candidate (draft for public comment), git tag [`spec-v1.0-rc4`](https://github.com/zhangzibo/fidetype/releases/tag/spec-v1.0-rc4). NTS 0.1: the first released version ([status levels](../docs/glossary.md#status-levels))
 
 This folder holds the written specifications of Fidetype. A spec is the normative contract. The Python code in `src/fidetype/` is the reference implementation.
 

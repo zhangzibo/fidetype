@@ -4,6 +4,19 @@ This file lists the changes of the TypeScript SDK (npm package `@fidetype/sdk`).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+Released together with the Python toolkit 0.2.0. Install: `npm install @fidetype/sdk@~0.2.0`. In 0.x, pin the minor version (`"@fidetype/sdk": "~0.2.0"`).
+
+Spec support (rule SDK-V1; matrix in spec section 11.7):
+- NeuralTextStream v0.1 streams: read, write, check. The default written `spec_version` stays `"0.1"`.
+- NTS 1.0 RC4 (draft for public comment, git tag `spec-v1.0-rc4`): the same rules as in 0.1.0.
+- Profiles: `v0.1`, `fep-0001` … `fep-0005` (`fep-0002` structural).
+
+### Changed
+- No API change and no verdict change since 0.1.0. The minor version follows the Python and Rust 0.2.0 release.
+- Package description: "Open-source toolkit for brain and body-signal typing: TypeScript SDK for the NeuralTextStream (NTS) format". Plain wording in the README.
+
 ## [0.1.0] - 2026-11-21
 
 First public release (npm). The 0.1.0 development version (M7-06) was never published; this entry includes it.

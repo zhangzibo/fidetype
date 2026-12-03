@@ -75,7 +75,7 @@ These limits of the Python SDK are true today. The TypeScript and Rust SDKs list
 
 | Area | Limit |
 |---|---|
-| API stability | The package is at 0.x. A minor release can break the API, after the [deprecation rule](versioning.md) (one minor release with a warning). Pin the minor version, for example `fidetype~=0.1.0`. |
+| API stability | The package is at 0.x. A minor release can break the API, after the [deprecation rule](versioning.md) (one minor release with a warning). Pin the minor version, for example `fidetype~=0.2.0`. |
 | API checks | `tests/test_sdk.py` checks that each name in `fidetype.__all__` imports. No test fails when a public name is renamed or removed (there is no API snapshot). |
 | Type hints | The package ships `py.typed`, but no type checker (for example mypy) runs in CI. The type hints are not checked. |
 | Spec version | The writer writes `spec_version` `"0.1"` by default. NTS 1.0 is a release candidate (RC4), not a final spec, so the 1.0 rules that the SDK implements can still change ([spec](../spec/README.md)). |

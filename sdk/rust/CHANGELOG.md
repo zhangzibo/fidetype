@@ -4,6 +4,15 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+Released together with the Python toolkit 0.2.0. Install: `cargo add fidetype` (`fidetype = "0.2"`). MSRV 1.81. In 0.x, pin the minor version.
+
+Spec support (rule SDK-V1; matrix in spec section 11.7):
+- NeuralTextStream v0.1 streams: read, write, check. The default written `spec_version` stays `"0.1"`.
+- NTS 1.0 RC4 (draft for public comment, git tag `spec-v1.0-rc4`): the same rules as in 0.1.0.
+- Profiles: `v0.1`, `fep-0001` … `fep-0005` (`fep-0002`, `fep-0004` structural / sans-IO).
+
 ### Added
 - `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
 - Example `trust_core_bench` (latency per decision).

@@ -53,7 +53,7 @@ export { sha256Hex } from "./sha256.js";
 import { blocks as _blocks, levelReached as _levelReached, runChecks as _runChecks } from "./checks.js";
 import { readRaw as _readRaw } from "./raw.js";
 
-export const SDK_VERSION = "0.1.0";
+export const SDK_VERSION = "0.2.0";
 
 /**
  * Check a stream file (the v0.1 suite): every check result, the level it
