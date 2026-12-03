@@ -72,7 +72,7 @@ The workflow reads the branch `main` and the path `v0.2/<track>/truth.jsonl`. Ke
 
 1. On GitHub, select your picture (top right) → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
 2. Token name: for example `fidetype truth store read`.
-3. Expiration: choose a date (for example 90 days). Write the date in your calendar: see [Renew the token](#renew-the-token).
+3. Expiration: choose a date (for example 90 days). Write the date in your calendar: see [Renew the token or the key](#renew-the-token-or-the-key).
 4. Resource owner: your account.
 5. Repository access: **Only select repositories** → select `fidetype-truth` only.
 6. Permissions → Repository permissions → **Contents: Read-only**. GitHub adds "Metadata: Read-only" itself. Give no other permission.
@@ -83,6 +83,17 @@ The workflow reads the branch `main` and the path `v0.2/<track>/truth.jsonl`. Ke
 1. In this repository, select **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
 2. Name `FIDETYPE_TRUTH_TOKEN`. Secret: the token of step 3. Select **Add secret**.
 3. Select **New repository secret** again. Name `FIDETYPE_TRUTH_REPO`. Secret: `<you>/fidetype-truth` (owner and name, no URL). Select **Add secret**.
+
+**Other way: a read-only deploy key.** Instead of steps 3 and 4.2, you can use an SSH deploy key of the private repository. The workflow uses the key when the secret `FIDETYPE_TRUTH_DEPLOY_KEY` is set, and the token otherwise.
+
+```bash
+ssh-keygen -t ed25519 -N "" -f truthkey          # in a temporary folder outside this repository
+gh repo deploy-key add truthkey.pub --repo <you>/fidetype-truth --title "fidetype CI truth read"   # read-only (no --allow-write)
+gh secret set FIDETYPE_TRUTH_DEPLOY_KEY --repo <owner>/<this repository> < truthkey
+rm truthkey                                       # keep no local copy of the private key
+```
+
+A deploy key gives access to that one repository only, but it does not expire. Rotate it: see [Renew the token or the key](#renew-the-token-or-the-key).
 
 Use **repository** secrets, not environment secrets: the workflow reads repository secrets. GitHub never gives repository secrets to `pull_request` runs from forks, and the check workflow does not ask for them.
 
@@ -118,7 +129,7 @@ In **Settings** → **Actions** → **General**:
 | Research-only track | Score it locally with `python -m fidetype.benchmark score`. The board marks it |
 | Limit guessing | Every scoring run is a look at the hidden truth (only pooled numbers). Do not score the same submitter again and again in a short time. One scoring per entry per day is a good limit |
 
-## Renew the token
+## Renew the token or the key
 
 A fine-grained token expires. After it expires, the truth step fails with "HTTP 401" and nothing is scored. To renew:
 
@@ -126,9 +137,11 @@ A fine-grained token expires. After it expires, the truth step fails with "HTTP 
 2. In this repository, open **Settings** → **Secrets and variables** → **Actions** → `FIDETYPE_TRUTH_TOKEN` → **Update**, and paste the new token.
 3. Delete the old token in **Developer settings**.
 
+A deploy key does not expire. Rotate it on a fixed schedule (for example every 90 days): make a new key pair, add the new public key, set `FIDETYPE_TRUTH_DEPLOY_KEY` again, then delete the old key in the private repository (**Settings** → **Deploy keys**) and the local private key.
+
 ## Turn CI scoring off
 
-Delete the secret `FIDETYPE_TRUTH_TOKEN`. The scoring workflow then skips with a notice, and the check workflow continues as before. If you think the token leaked, delete the token in **Developer settings** first.
+Delete the secrets `FIDETYPE_TRUTH_DEPLOY_KEY` and `FIDETYPE_TRUTH_TOKEN`. The scoring workflow then skips with a notice, and the check workflow continues as before. If you think the token or the key leaked, delete the token in **Developer settings** or the deploy key in the private repository first.
 
 ## Local test mode
 
