@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -451,7 +451,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (`fidetype.utils.atomic.replace_retry`, CPU test, used by `fidetype.decoders.train` and the p15-08 save helpers; experiments README rule). Left: the other runners for new runs.
+- **Status:** `in_progress`. **Note 2026-12-02 (R-67):** deferred until the commit-guard run (P15-81, decision D-04): the save changes in the E2 runner and the queued Plan A / B runners were deferred in `ec96c30` (frozen or undecided runs). **Update 2026-11-30 (R-52):** partly met by `b127fec` (`fidetype.utils.atomic.replace_retry`, CPU test, used by `fidetype.decoders.train` and the p15-08 save helpers; experiments README rule). Left: the other runners for new runs.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -460,7 +460,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-25 GPU-job priority and CPU-isolation rule
 - **Gap:** 282 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (GPU launchers and the queue start runs at Normal priority; the pause tool's resume sets Normal). Left: the "gpu" isolation class and the working rule.
+- **Status:** `done`. **Done 2026-12-02 (`ec96c30`, review fixes `f80abce`; recorded R-67):** `fidetype.utils.isolation` has a `gpu` class (background CPUs, Normal priority, 2 CPU threads by default) and `is_gpu_class()`; `fidetype.utils.parallel` counts gpu jobs; `experiments/README.md` states the priority rule with the gpu class. Earlier part `b127fec` (GPU launchers start at Normal priority). The frozen E2 runner and the queued Plan A / B runners are not changed. Earlier: **Update 2026-11-30 (R-52):** partly met by `b127fec` (GPU launchers and the queue start runs at Normal priority; the pause tool's resume sets Normal). Left: the "gpu" isolation class and the working rule.
 - **Priority:** high (CPU load slowed GPU jobs 1.5-3.8x).
 - **Serves:** every GPU job on this machine.
 - **Depends on:** `fidetype.utils.isolation`; the GPU launchers. The E2 `launch.py` changes only between runs (no change to a running job's code).
@@ -487,7 +487,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-28 Checkpoint interval for new runs
 - **Gap:** 288 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** partly met by `b127fec` (library trainer `ckpt_every_min` 5 -> 10 for new runs). Left: the other trainers and the resume-test record.
+- **Status:** `in_progress`. **Note 2026-12-02 (R-67):** deferred until the commit-guard run (P15-81, decision D-04): `ec96c30` states the 10-min rule in `experiments/README.md`; the checkpoint changes in the queued runners were deferred (frozen or undecided runs). **Update 2026-11-30 (R-52):** partly met by `b127fec` (library trainer `ckpt_every_min` 5 -> 10 for new runs). Left: the other trainers and the resume-test record.
 - **Priority:** low.
 - **Serves:** every long GPU job.
 - **Depends on:** the trainer config; resume tests. New runs only.
@@ -505,7 +505,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-30 Learned config-id pin on every platform
 - **Gap:** 291 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-54.
-- **Status:** `in_progress`. **Update 2026-12-02 (R-65):** fix committed in `ed4232c`: `LearnedCommitScore.fit` rounds the clip bounds lo / hi to 10 decimals (numpy SIMD `exp` / `log` differ in the last bit on Linux AVX-512 and macOS arm64); the learned pin test drops its non-Windows xfail; new pin `tcfg-1650ed684df81d0c`; saved guard files keep their ids. The tests run for `ed4232c` (46984643704) was green. **Not closed yet:** the rule is a green CI tests run on Linux and macOS for `6620a37` (run 46992296364); it was still queued at the records pass (2026-12-02 15:30). Close it in the next records pass when that run is green. Remaining platform exposure of mean / scale / coef: gap 446 = P2-63.
+- **Status:** `done`. **Done 2026-12-02 (`ed4232c`, CI on `f80abce`; recorded R-67):** CI `tests` passed on `f80abce` (Windows, Linux and macOS); this head includes `6620a37` and `ec96c30`. The learned config-id pin is the same on every platform, and the non-Windows xfail is gone (`ed4232c`). The rest (mean / scale / coef rounding) is gap 446 = P2-63. Earlier: **Update 2026-12-02 (R-65):** fix committed in `ed4232c`: `LearnedCommitScore.fit` rounds the clip bounds lo / hi to 10 decimals (numpy SIMD `exp` / `log` differ in the last bit on Linux AVX-512 and macOS arm64); the learned pin test drops its non-Windows xfail; new pin `tcfg-1650ed684df81d0c`; saved guard files keep their ids. The tests run for `ed4232c` (46984643704) was green. **Not closed yet:** the rule is a green CI tests run on Linux and macOS for `6620a37` (run 46992296364); it was still queued at the records pass (2026-12-02 15:30). Close it in the next records pass when that run is green. Remaining platform exposure of mean / scale / coef: gap 446 = P2-63.
 - **Priority:** medium.
 - **Serves:** contributors on Linux and macOS; CI.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends (the fix touches trust code that E2 imports); CPU.
@@ -1181,7 +1181,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-36 LSLSource.info reports channel_units
 - **Gap:** 344 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-02 (`ec96c30`, review fixes `f80abce`; recorded R-67):** `LSLSource.info` carries `channel_units` from the LSL stream description (one per channel, or one for all); `open_processed` / `ProcessedSource` use it and state the output unit. A unit list with an empty entry gives no declared unit (fix `f80abce`). Tests with a scripted LSL inlet.
 - **Priority:** medium.
 - **Serves:** small teams, device makers.
 - **Depends on:** E2 end (`src/fidetype/live/sources.py` is imported by frozen adapters); CPU.
@@ -1640,7 +1640,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-47 Unintended-output rate on a non-target-behaviour track
 - **Gap:** 265 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-07, P15-15.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; code, tests, docs and synthetic results `155d35c`: demo guard 0 / 300 commits per kind; always-commit fails). Stage 2 (shipped guards on real segments) runs after E2 ends.
+- **Status:** `done`. **Done 2026-12-02 (stage 2 `0a1c760`, review fixes `0979c2b`; recorded R-67):** **done with caveats.** 10 shipped baselines on the non-target track: all pass (6 informative passes, 2 vacuous, 2 not informative in the "at real rate" test); 9,000 decisions on 2,700 distinct synthetic segments per set triple; 4 commits in total (T15 only); no existing card changed. Caveats: synthetic segments only; the offer gate was not applied; guards without a grounded offer list offer text on nearly every rest segment. Follow-ups: gap 453 = P5-57, gap 455 = P5-59, gap 456 = P5-60. Earlier: **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; code, tests, docs and synthetic results `155d35c`: demo guard 0 / 300 commits per kind; always-commit fails). Stage 2 (shipped guards on real segments) runs after E2 ends.
 - **Priority:** high (user approved 2026-11-28).
 - **Serves:** research labs, BCI companies, users.
 - **Depends on:** CPU; a track or replay with labelled non-target segments (real or synthetic).
@@ -1649,7 +1649,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-48 Bounds under two label sources
 - **Gap:** 266 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-04, P15-49.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; `fidetype.trust.label_sources` and a synthetic replay `155d35c`). Stage 2 (the E2 replay with both label sources) runs after E2 ends.
+- **Status:** `done`. **Done 2026-12-02 (stage 2 `218d38b`, review fixes `0979c2b`; recorded R-67):** **done with caveats.** The E2 replay reports the bound under both label sources. All 24 E2 runs have 0 phase C commits (0 / 4,495 each), so both sources give k = 0, the same bound and an empty 2x2 table (counts only; pooled per-arm bounds withdrawn, because the runs repeat the same items). The difference between the sources is not measured. Follow-up: gap 454 = P5-58. Earlier: **Update 2026-11-30 (R-52):** stage 1 done (plan `f6ed8c0`; `fidetype.trust.label_sources` and a synthetic replay `155d35c`). Stage 2 (the E2 replay with both label sources) runs after E2 ends.
 - **Priority:** high (user approved 2026-11-28).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** CPU; a replay with two label sources (for example the E2 simulated user with noisy feedback, or prompted ground truth vs user feedback).
@@ -1727,6 +1727,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P5-05 (done for code); P5-51 (logits-guard vectors); CPU.
 - **Source:** Fix report for `3e401f4` (2026-12-01): `decide()` now errors when a logits bundle with a learned commit score gets no `n_frames`, but no golden vector covers the `n_frames` path (logits guards in general are P5-51).
 - **Done when:** golden vectors include learned-score bundles with `n_frames`; Python and Rust decisions are equal; the error cases are tested.
+
+#### P5-57 Offer activity gate: no offers on non-target activity
+- **Gap:** 453 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** users, BCI companies.
+- **Depends on:** P5-47 (done); CPU.
+- **Source:** P5-47 stage 2 (`0a1c760`, review fixes `0979c2b`): guards without a grounded offer list offer text on nearly every rest segment (descriptive). Offers are shown to the user, so an offer on rest is unintended output, even with 0 commits.
+- **Done when:** an opt-in offer gate withholds offers when the input shows no target activity (for example a rest / activity detector or a null-likeness feature); on the non-target track the offer rate per kind (rest, other movement, other modality) has a confidence interval and passes a pre-registered limit; the loss of real offers is reported; no existing card number changes.
+
+#### P5-58 Two-label-source bounds on a replay that commits
+- **Gap:** 454 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-48.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** research labs, BCI companies.
+- **Depends on:** P15-81 (the commit-guard run, decision D-04) or another replay with commits > 0; CPU.
+- **Source:** P5-48 stage 2 (`218d38b`, review fixes `0979c2b`): all 24 E2 runs have 0 phase C commits (0 / 4,495 each). So both label sources give k = 0, the same bound and an empty 2x2 table. The difference between the label sources is not measured yet.
+- **Done when:** the two-label-source replay runs on a run with commits > 0; it reports both wrong-commit bounds, their difference and the 2x2 table; when runs repeat the same items, per-run results only (no pooled bound).
+
+#### P5-59 Non-target track amendment: real labelled rest windows
+- **Gap:** 455 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs, BCI companies, users.
+- **Depends on:** a public dataset with labelled rest or non-task windows (licence check first); CPU.
+- **Source:** P5-47 stage 2 (`0a1c760`, `0979c2b`) used synthetic non-target segments only (9,000 decisions on 2,700 distinct segments). No real rest window is tested.
+- **Done when:** a dated amendment to the P5-47 plan, committed before any number, adds real labelled rest windows; the shipped guards are scored on them (unintended-output rate with a confidence interval); the synthetic results stay unchanged.
+
+#### P5-60 Score the gated shipped guards on the non-target track
+- **Gap:** 456 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Serves:** users, BCI companies.
+- **Depends on:** P5-47 (done); the shipped offer gates; CPU.
+- **Source:** P5-47 review fixes (`0979c2b`): the stage-2 offers are the offers of guards without the offer gate; the offer gate was not applied. The shipped guards use offer gates, so the shipped behaviour on non-target input is not measured.
+- **Done when:** the shipped guards run on the non-target track with their shipped offer gates; commits and offers per kind with confidence intervals, next to the ungated numbers; no existing card number changes.
 
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
@@ -1965,6 +2001,24 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Depends on:** CPU.
 - **Source:** `4e38df7`: `docs/sdks.md` does not list the new modules.
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
+
+#### P8-12 Remove local absolute paths from tracked files
+- **Gap:** 457 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of the repo hygiene rule.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** outside readers, contributors.
+- **Depends on:** CPU. Files of a running or queued job change only after the job ends.
+- **Source:** Review of P14-65 (2026-12-02): about 311 tracked files (most under `experiments/`, also `wiki/`, `tools/`, `tests/`, `docs/`, `papers/`) hold local absolute paths of the form `C:\Users\...`. The P14-65 plan and launcher were fixed in `2948fb4`.
+- **Done when:** tracked files use placeholders (`<bci-data>`, `<repo>`, `<venv>`) or resolve paths at run time (env var `FIDETYPE_BCI_DATA`, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.
+
+#### P8-13 Older pretrained manifests: no internal codes
+- **Gap:** 458 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P8-09, P14-01.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** outside readers (public wording).
+- **Depends on:** CPU; text only.
+- **Source:** Review 2026-12-02: text fields in older manifests in `src/fidetype/pretrained/manifests/` (for example `emg2qwerty-p11-01`, `kt-semg-lda`, `t12-v2`, `t15-m4-13`, `willett-hw`) still hold internal codes (for example D10, D11, gap 98, P14-02). `4b5c6be` fixed only the Toronto texts and the t12-v2 trust texts.
+- **Done when:** manifest text fields hold no internal codes; config ids, SHA-256 values and model ids stay unchanged (a model-id rename is a separate decision); a test finds no internal-code pattern in manifest text fields.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -2855,14 +2909,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-31 Packaged trust config for t12-v2 (word trigram LM in the text decoder)
 - **Gap:** 99 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-01). Follow-up of P14-01.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** code done (`19ed2b6`). The check script `experiments/2026-11-29-p14-31-t12-guard` runs after E2 ends; the manifest trust block stays null until it passes.
+- **Status:** `done`. **Done 2026-12-02 (`3d09acb`, review fixes `4b5c6be`; recorded R-67):** word trigram LM exported pickle-free (0 score mismatches on 20,002 sentences); guard decisions equal P14-03 on 400 / 400 test trials (stored log-probs and NumPy runtime end to end; 25 commits, 15 wrong); the t12-v2 manifest trust block is applied; packaged SHA-256 values are tested. Earlier: **Update 2026-11-30 (R-52):** code done (`19ed2b6`). The check script `experiments/2026-11-29-p14-31-t12-guard` runs after E2 ends; the manifest trust block stays null until it passes.
 - **Depends on:** P14-01 (done part); the Tatoeba word trigram LM of the T12 v2 recipe (experiments/2026-11-13-confirmatory-t12-v2/wordlm.py, about 170 MB pickle: needs a pickle-free format).
 - **Source:** P14-01 ([results](../../experiments/2026-11-19-p14-01-pretrained/results.md)): `t12-v2` decodes, but `guard()` raises NoTrustConfig: the committed T12 guards (P6-02, P14-03) used a word decoder with a word trigram LM that is not packaged.
 - **Done when:** `load("t12-v2").guard()` returns the committed T12 guard with its exact text decoder (pickle-free LM file listed in the manifest), and its decisions on the 400 test trials equal the P6-02 / P14-03 decisions.
 
 #### P14-32 Toronto sEMG key-press CNN in the pretrained registry
 - **Gap:** 100 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-01). Follow-up of P14-01.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** code done (`19ed2b6`: NumPy runtime, reader, toy model). The check script `experiments/2026-11-29-p14-32-toronto-cnn` runs after E2 ends. User decision 2026-11-29: the model joins the planned weights release under CC-BY-4.0.
+- **Status:** `done`. **Done 2026-12-02 (`3d09acb`, review fixes `4b5c6be`; recorded R-67):** weights exported; NumPy vs PyTorch argmax equal on 14,929 / 14,929 (max diff 2.3e-5); rerun from raw files n = 14,929, key accuracy 0.16773 (card diff 0.0), 983 / 983 provenance; manifest status `available` (weights not hosted; the release waits for D-02). Earlier: **Update 2026-11-30 (R-52):** code done (`19ed2b6`: NumPy runtime, reader, toy model). The check script `experiments/2026-11-29-p14-32-toronto-cnn` runs after E2 ends. User decision 2026-11-29: the model joins the planned weights release under CC-BY-4.0.
 - **Depends on:** P14-01 (done part); experiments/2026-11-11-emg-toronto (local CNN, CC BY 4.0 data).
 - **Source:** P14-01 ([results](../../experiments/2026-11-19-p14-01-pretrained/results.md)): the manifest `toronto-semg-cnn` is `planned`: no NumPy runtime and no reader of the Toronto files yet.
 - **Done when:** `load("toronto-semg-cnn").decode(<Toronto file>)` gives key streams at level `provenance`, and the cross-session key accuracy reruns (card 0.168).
@@ -3127,7 +3181,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-65 Repackage the willett-hw decoder with the tuned R recipe
 - **Gap:** 240 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P14-33, P15-50.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-52):** the user said yes on 2026-11-29. Pre-registration `3fff12c`; run code `1a4db67`; val-only selection: R-ball-s0 final.pt, val CER 0.1363 (NumPy / PyTorch parity D1). Later stages in progress. The LM is rebuilt with the Willett blocklist only (licence option C).
+- **Status:** `in_progress`. **Update 2026-12-02 (R-67):** chains A and B are done (results `2fa1600` and `d8d6aa7`; review fixes `2948fb4`: LMc name check on all opened files, re-check of the saved list passes; review note `results/notes-2026-12-02-review.md`). Both v2 guards pass every pre-registered rule, but the commit-side rules are vacuous (0 commits; gap 462 = P14-135). Stays `in_progress` until the manifest is packaged (gap 459 = P14-132). Follow-ups: gaps 460 = P14-133, 461 = P14-134. **Update 2026-11-30 (R-52):** the user said yes on 2026-11-29. Pre-registration `3fff12c`; run code `1a4db67`; val-only selection: R-ball-s0 final.pt, val CER 0.1363 (NumPy / PyTorch parity D1). Later stages in progress. The LM is rebuilt with the Willett blocklist only (licence option C).
 - **Serves:** research labs, app builders. Optional.
 - **Depends on:** P15-50 (`5069baf`); the user's choice; GPU or the stored P15-50 checkpoints.
 - **Source:** P15-50 results (`5069baf`): R-ball-s0 (tuned R+ recipe: LR 5e-4, 6,000 steps) has test CER 0.180; the shipped `willett-hw` decoder (R seed 0) has 0.305.
@@ -3725,6 +3779,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P14-110; a live LSL outlet in CI (pylsl) or a BrainFlow synthetic board; CPU.
 - **Source:** `0c9b72d` (P14-110): the tests drive the session with a fake clock and `--check-test-override`. No test runs the typing server with check items on a real live source.
 - **Done when:** a test starts the typing server on a live LSL outlet or the BrainFlow synthetic board, answers check items and checks the link and the gate.
+
+#### P14-132 willett-hw-v2 manifest: decoder, both v2 guards and the v2 LM
+- **Gap:** 459 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-65.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs, app developers.
+- **Depends on:** P14-65 results (`2fa1600`, `d8d6aa7`, review fixes `2948fb4`); CPU. The weights release still waits for decision D-02.
+- **Source:** P14-65 chains A and B are done, but no manifest in `src/fidetype/pretrained/manifests/` lists willett-hw-v2 with the guard SHA-256 values, the `offer_control` block (R-OC, verdict pass) and the v2 LM entry. P14-65 stays `in_progress` until this item is done.
+- **Done when:** a `willett-hw-v2` manifest lists the weights, the built-in guard (`tcfg-f7eac22b0037598d`) and the LM guard (`tcfg-e0818705c699b421`) with SHA-256, the `offer_control` block, the v2 LM file (SHA-256 `849fbee0...`) and the LM readout gate; the card gives v2 and v1 greedy test CER (0.1798 / 0.3051) and states that the guards are offer-only (gap 462); every v1 file and manifest value stays unchanged; status stays not hosted until D-02; tests pass.
+
+#### P14-133 New pre-registration for P14-47 with 120 or more val sentences
+- **Gap:** 460 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-47, P14-65.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs.
+- **Depends on:** a split design with 120 or more val sentences (Willett handwriting has 106 now); maybe a decoder retrain on the new split (GPU or CPU, cost stated in the plan).
+- **Source:** P14-65 (`d8d6aa7`, `results.json`): with 106 val sentences the calibrate split gives 40 LTT items; alpha 0.05 / delta 0.1 need 45, so LTT is not feasible. About 120 val sentences would be needed. P14-65 did not change the split (that needs a new pre-registration).
+- **Done when:** a new plan, committed before any number, sets a split with 120 or more val sentences (or another design with 45 or more LTT items at alpha 0.05 / delta 0.1); the run reports `feasible`, commits, wrong commits (CP95) and safe WPM v0.1; P14-47 is met or the reason is recorded.
+
+#### P14-134 LM readout gate is blind to frame-shuffled input
+- **Gap:** 461 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-49, P14-58, P14-65.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers who use the bare LM readout.
+- **Depends on:** CPU; a new pre-registration (the rule R-gate of P14-65 does not change).
+- **Source:** P14-65 test (`results/test-lm.json`, `readout.per_input.frameshuf`): the gated readout gates 3 / 80 and emits 77 / 80, the same as on real input. The five C5 features (peak, neg_entropy, nb_share, kps, log_n_keys) ignore the frame order. R-gate tests real, time-shuffled, zero and uniform input only. Only the guard's offer gates stop it (0 / 80 offers). Review note `experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md`.
+- **Done when:** a pre-registered change adds an order-sensitive feature (or the coherence / direction gate) to the readout gate, and the gated readout emits on frame-shuffled test input <= 4 / 80 with real gated <= 4 / 80; or the docs and the card state the limit of the bare readout.
+
+#### P14-135 willett-hw v2 guards commit 0, so their commit-side safety rules are vacuous
+- **Gap:** 462 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-65.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers, research labs.
+- **Depends on:** P14-133 (gap 460: a split where LTT is feasible).
+- **Source:** P14-65 (`d8d6aa7`) and review (`2948fb4`): LTT is not feasible (n_ltt 40 < 45), so neither guard commits. R-null, the R-cal commit controls, `commits_match_sheet` and wrong commits 0 / 80 pass trivially. The offer rules (R-off, R-S, R-P1, R-P2, R-OC) are real tests.
+- **Done when:** the public wording of willett-hw-v2 (manifest, card, docs) says the guards are offer-only and the commit-side checks are vacuous; the commit-side rules run again on a guard that commits (P14-133).
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.

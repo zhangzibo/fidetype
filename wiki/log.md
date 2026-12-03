@@ -1984,3 +1984,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New gaps 449-452 (all `todo`): P4-48 (ROS 2 bridge for NTS streams and trust decisions), P2-66 (drop-in React / TypeScript typing component; phase P2 because it builds on the TypeScript SDK; separate from P14-35), P6-17 (public benchmark page: latency, guard overhead, false-activation and wrong-commit rate with and without the guard; depends on P15-81 / D-04, because E2 made 0 commits), P4-49 (P300 speller public dataset: replay adapter and end-to-end example).
 - Quickstart demo (guard holds back a wrong LLM completion on a public dataset): P8-02 already covers it, so a note on P8-02, no new item.
 - Decision queue: new D-20 (C / C++ interface: thin C ABI over the Rust core with cbindgen vs the separate C11 core of P2-02, decision R-22). Recommendation: cbindgen over the Rust core (lower maintenance). Open; the user decides on Friday 2026-12-04.
+
+## [2026-12-02] setup | Records: post-E2 landed work, P14-65 chains A and B; new gaps 453-462 (R-67)
+- Recorded: `3d09acb` / `4b5c6be` (P14-31, P14-32 done: T12 guard 400 / 400 equal, Toronto CNN key accuracy 0.16773), `218d38b` / `0a1c760` / `0979c2b` (P5-48 and P5-47 stage 2, done with caveats), `ec96c30` / `f80abce` (P4-36 and P2-25 done). P2-30 done: CI `tests` green on `f80abce`.
+- P14-65: chains A and B done (`2fa1600`, `d8d6aa7`); review fixes `2948fb4` (LMc name check on all opened files; re-check of the saved first-run list passes; review note; path placeholders). Stays `in_progress` until the manifest (P14-132).
+- P2-24, P2-28: deferred until the commit-guard run.
+- New gaps 453-462 (all `todo`): P5-57, P5-58, P5-59, P5-60, P8-12, P8-13, P14-132, P14-133, P14-134, P14-135.
+- Decision queue: D-02 note (P14-65 packaging left). GPU Plan B paused by the user at 17:22.
