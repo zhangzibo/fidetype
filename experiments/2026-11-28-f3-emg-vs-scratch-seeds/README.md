@@ -1,6 +1,6 @@
 # E vs R at 12 sentences per session, more seeds (follow-up to P15-54): how to run it
 
-**Status: runner ready, CPU-tested; no GPU run yet.** The pre-registration is [plan.md](plan.md) (`d7b699b`, frozen). [amendment-1.md](amendment-1.md) (before any GPU run) records the runner details where the plan is not exact. The user approved the GPU run on 2026-11-28. It starts only after the E2 job ends, through the GPU queue (`tools/gpu_queue/queue.json`, entry `p15-70-emg-seeds`, `approved` set by the orchestrator).
+**Status: done (2026-12-03). Results: [results.md](results.md) (primary label E-inconclusive-noread).** The pre-registration is [plan.md](plan.md) (`d7b699b`, frozen). [amendment-1.md](amendment-1.md) (before any GPU run) records the runner details where the plan is not exact. The user approved the GPU run on 2026-11-28. It starts only after the E2 job ends, through the GPU queue (`tools/gpu_queue/queue.json`, entry `p15-70-emg-seeds`, `approved` set by the orchestrator).
 
 | file | what it does |
 |---|---|

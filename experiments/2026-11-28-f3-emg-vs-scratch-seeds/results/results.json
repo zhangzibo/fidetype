@@ -1,0 +1,700 @@
+{
+ "experiment": "2026-11-28-f3-emg-vs-scratch-seeds",
+ "task": "P15-70 (Plan B)",
+ "plan": "plan.md d7b699b + amendment-1.md",
+ "source": "<bci-data>/derived/f3-emg-seeds/summary.json (copy: results/summary.json)",
+ "status": "done",
+ "gpu_hours": 8.804,
+ "gpu_hours_by_group": {
+  "F": 5.5,
+  "O": 3.3
+ },
+ "gpu_hours_plan": {
+  "expected": 7.6,
+  "with_allowances": 9.1,
+  "cap_F": 6.0,
+  "cap_total": 11.0
+ },
+ "n_runs": 118,
+ "all_runs_trained": true,
+ "outcome": {
+  "primary": "E-inconclusive-noread",
+  "secondary": "E-inconclusive-noread",
+  "agree": true,
+  "reads_R": {
+   "F": "R-reads",
+   "O": "R-reads"
+  },
+  "E0": {
+   "F": "inconclusive-no-control",
+   "O": "inconclusive-no-control"
+  }
+ },
+ "crosscheck": {
+  "match": true,
+  "what": "verdicts, group labels, E0 labels, R qualifiers and outcome recomputed with emg_seeds_rules.py from the summary's d_seeds / CI95 / C2 / C1 values (the hierarchical CI itself needs per-sentence edits, which stay local; not recomputed)"
+ },
+ "groups": {
+  "F": {
+   "E_vs_R": {
+    "verdict": "INC",
+    "mean_d": -0.0085,
+    "ci95": [
+     -0.0537,
+     0.037
+    ],
+    "n_seeds": 12,
+    "n_d_positive": 6,
+    "n_d_negative": 6,
+    "seeds_needed": 9,
+    "d_seeds": [
+     -0.1233,
+     -0.1182,
+     0.0923,
+     -0.0111,
+     0.1228,
+     0.0106,
+     0.0069,
+     -0.0794,
+     0.0185,
+     -0.0669,
+     -0.0549,
+     0.1011
+    ],
+    "secondary_p1554_rule": false
+   },
+   "E0_vs_R": {
+    "verdict": "INC",
+    "mean_d": -0.0929,
+    "ci95": [
+     -0.1873,
+     0.0142
+    ],
+    "n_seeds": 12,
+    "n_d_positive": 3,
+    "n_d_negative": 9,
+    "seeds_needed": 9,
+    "d_seeds": [
+     -0.0448,
+     -0.3102,
+     -0.1367,
+     -0.2119,
+     -0.1898,
+     0.0596,
+     -0.1459,
+     -0.2281,
+     0.1551,
+     -0.2331,
+     -0.1625,
+     0.3338
+    ],
+    "secondary_p1554_rule": false
+   },
+   "label": "E-inconclusive-noread",
+   "E0_label": "inconclusive-no-control",
+   "reads_R": "R-reads",
+   "C2_E": {
+    "pass": false,
+    "n_seeds_fail": 7,
+    "n_seeds": 12,
+    "seeds": {
+     "40": {
+      "normal": 0.7428,
+      "deranged": [
+       0.7678
+      ],
+      "needed": 0.8428,
+      "pass": false
+     },
+     "41": {
+      "normal": 0.7507,
+      "deranged": [
+       0.771
+      ],
+      "needed": 0.8507,
+      "pass": false
+     },
+     "42": {
+      "normal": 0.5933,
+      "deranged": [
+       0.7872
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "43": {
+      "normal": 0.6551,
+      "deranged": [
+       0.7498,
+       0.7678,
+       0.7585
+      ],
+      "needed": 0.7551,
+      "pass": true
+     },
+     "44": {
+      "normal": 0.5503,
+      "deranged": [
+       0.7761,
+       0.7645,
+       0.771
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "45": {
+      "normal": 0.6953,
+      "deranged": [
+       0.7673,
+       0.7821,
+       0.777
+      ],
+      "needed": 0.7953,
+      "pass": false
+     },
+     "46": {
+      "normal": 0.6611,
+      "deranged": [
+       0.7682,
+       0.7599,
+       0.7701
+      ],
+      "needed": 0.7611,
+      "pass": true
+     },
+     "47": {
+      "normal": 0.7378,
+      "deranged": [
+       0.7664
+      ],
+      "needed": 0.8378,
+      "pass": false
+     },
+     "48": {
+      "normal": 0.6962,
+      "deranged": [
+       0.8084,
+       0.7696,
+       0.7844
+      ],
+      "needed": 0.7962,
+      "pass": false
+     },
+     "49": {
+      "normal": 0.7433,
+      "deranged": [
+       0.7655
+      ],
+      "needed": 0.8433,
+      "pass": false
+     },
+     "50": {
+      "normal": 0.7295,
+      "deranged": [
+       0.7729
+      ],
+      "needed": 0.8295,
+      "pass": false
+     },
+     "51": {
+      "normal": 0.5997,
+      "deranged": [
+       0.7632,
+       0.7886,
+       0.8112
+      ],
+      "needed": 0.75,
+      "pass": true
+     }
+    }
+   },
+   "C2_R": {
+    "pass": true,
+    "n_seeds_fail": 0,
+    "n_seeds": 12,
+    "seeds": {
+     "40": {
+      "normal": 0.6196,
+      "deranged": [
+       0.8786
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "41": {
+      "normal": 0.6325,
+      "deranged": [
+       0.8684
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "42": {
+      "normal": 0.6856,
+      "deranged": [
+       0.844
+      ],
+      "needed": 0.7856,
+      "pass": true
+     },
+     "43": {
+      "normal": 0.644,
+      "deranged": [
+       0.9229
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "44": {
+      "normal": 0.6731,
+      "deranged": [
+       0.7946,
+       0.9765,
+       0.9354
+      ],
+      "needed": 0.7731,
+      "pass": true
+     },
+     "45": {
+      "normal": 0.7059,
+      "deranged": [
+       0.8518
+      ],
+      "needed": 0.8059,
+      "pass": true
+     },
+     "46": {
+      "normal": 0.6681,
+      "deranged": [
+       0.9741
+      ],
+      "needed": 0.7681,
+      "pass": true
+     },
+     "47": {
+      "normal": 0.6584,
+      "deranged": [
+       0.9464
+      ],
+      "needed": 0.7584,
+      "pass": true
+     },
+     "48": {
+      "normal": 0.7147,
+      "deranged": [
+       0.9718
+      ],
+      "needed": 0.8147,
+      "pass": true
+     },
+     "49": {
+      "normal": 0.6764,
+      "deranged": [
+       0.8107
+      ],
+      "needed": 0.7764,
+      "pass": true
+     },
+     "50": {
+      "normal": 0.6745,
+      "deranged": [
+       0.9838
+      ],
+      "needed": 0.7745,
+      "pass": true
+     },
+     "51": {
+      "normal": 0.7008,
+      "deranged": [
+       0.9367
+      ],
+      "needed": 0.8008,
+      "pass": true
+     }
+    }
+   },
+   "C1_E": {
+    "pass": true,
+    "n_runs_tested": 7,
+    "min_shuffled_cer": 0.9331
+   },
+   "test_cer": {
+    "R": {
+     "mean": 0.6711,
+     "sd": 0.0291,
+     "n": 12,
+     "min": 0.6196,
+     "max": 0.7147
+    },
+    "E": {
+     "mean": 0.6796,
+     "sd": 0.0681,
+     "n": 12,
+     "min": 0.5503,
+     "max": 0.7507
+    },
+    "E0": {
+     "mean": 0.764,
+     "sd": 0.1708,
+     "n": 12,
+     "min": 0.367,
+     "max": 0.9428
+    }
+   },
+   "test_sessions": [
+    "20220901",
+    "20220929",
+    "20221006",
+    "20221018",
+    "20221025"
+   ],
+   "seeds": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "missing_runs": [],
+   "stability": {
+    "R|normal": {
+     "slots": 12,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E|normal": {
+     "slots": 12,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E0|normal": {
+     "slots": 12,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E|deranged": {
+     "slots": 24,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "R|deranged": {
+     "slots": 14,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    }
+   }
+  },
+  "O": {
+   "E_vs_R": {
+    "verdict": "INC",
+    "mean_d": 0.0062,
+    "ci95": [
+     -0.0236,
+     0.0411
+    ],
+    "n_seeds": 8,
+    "n_d_positive": 3,
+    "n_d_negative": 5,
+    "seeds_needed": 6,
+    "d_seeds": [
+     0.0533,
+     -0.0071,
+     -0.0076,
+     0.0089,
+     -0.0258,
+     0.1026,
+     -0.0502,
+     -0.0249
+    ],
+    "secondary_p1554_rule": false
+   },
+   "E0_vs_R": {
+    "verdict": "INC",
+    "mean_d": -0.0709,
+    "ci95": [
+     -0.1293,
+     -0.01
+    ],
+    "n_seeds": 8,
+    "n_d_positive": 3,
+    "n_d_negative": 5,
+    "seeds_needed": 6,
+    "d_seeds": [
+     -0.1448,
+     -0.1839,
+     0.0333,
+     -0.1564,
+     0.0258,
+     0.0329,
+     -0.108,
+     -0.0662
+    ],
+    "secondary_p1554_rule": false
+   },
+   "label": "E-inconclusive-noread",
+   "E0_label": "inconclusive-no-control",
+   "reads_R": "R-reads",
+   "C2_E": {
+    "pass": false,
+    "n_seeds_fail": 5,
+    "n_seeds": 8,
+    "seeds": {
+     "40": {
+      "normal": 0.6433,
+      "deranged": [
+       0.8059
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "41": {
+      "normal": 0.7348,
+      "deranged": [
+       0.7921
+      ],
+      "needed": 0.8348,
+      "pass": false
+     },
+     "42": {
+      "normal": 0.6766,
+      "deranged": [
+       0.8019,
+       0.7699,
+       0.7979
+      ],
+      "needed": 0.7766,
+      "pass": true
+     },
+     "43": {
+      "normal": 0.753,
+      "deranged": [
+       0.7721
+      ],
+      "needed": 0.853,
+      "pass": false
+     },
+     "44": {
+      "normal": 0.7641,
+      "deranged": [
+       0.8094
+      ],
+      "needed": 0.8641,
+      "pass": false
+     },
+     "45": {
+      "normal": 0.6326,
+      "deranged": [
+       0.7965
+      ],
+      "needed": 0.75,
+      "pass": true
+     },
+     "46": {
+      "normal": 0.7668,
+      "deranged": [
+       0.8108
+      ],
+      "needed": 0.8668,
+      "pass": false
+     },
+     "47": {
+      "normal": 0.7303,
+      "deranged": [
+       0.8094,
+       0.7979,
+       0.793
+      ],
+      "needed": 0.8303,
+      "pass": false
+     }
+    }
+   },
+   "C2_R": {
+    "pass": true,
+    "n_seeds_fail": 0,
+    "n_seeds": 8,
+    "seeds": {
+     "40": {
+      "normal": 0.6966,
+      "deranged": [
+       1.0
+      ],
+      "needed": 0.7966,
+      "pass": true
+     },
+     "41": {
+      "normal": 0.7277,
+      "deranged": [
+       0.9729
+      ],
+      "needed": 0.8277,
+      "pass": true
+     },
+     "42": {
+      "normal": 0.669,
+      "deranged": [
+       1.0
+      ],
+      "needed": 0.769,
+      "pass": true
+     },
+     "43": {
+      "normal": 0.7619,
+      "deranged": [
+       0.9876
+      ],
+      "needed": 0.8619,
+      "pass": true
+     },
+     "44": {
+      "normal": 0.7383,
+      "deranged": [
+       0.9809
+      ],
+      "needed": 0.8383,
+      "pass": true
+     },
+     "45": {
+      "normal": 0.7352,
+      "deranged": [
+       1.0
+      ],
+      "needed": 0.8352,
+      "pass": true
+     },
+     "46": {
+      "normal": 0.7166,
+      "deranged": [
+       0.9893
+      ],
+      "needed": 0.8166,
+      "pass": true
+     },
+     "47": {
+      "normal": 0.7055,
+      "deranged": [
+       0.9809
+      ],
+      "needed": 0.8055,
+      "pass": true
+     }
+    }
+   },
+   "C1_E": {
+    "pass": true,
+    "n_runs_tested": 3,
+    "min_shuffled_cer": 0.9431
+   },
+   "test_cer": {
+    "R": {
+     "mean": 0.7188,
+     "sd": 0.0286,
+     "n": 8,
+     "min": 0.669,
+     "max": 0.7619
+    },
+    "E": {
+     "mean": 0.7127,
+     "sd": 0.0542,
+     "n": 8,
+     "min": 0.6326,
+     "max": 0.7668
+    },
+    "E0": {
+     "mean": 0.7898,
+     "sd": 0.102,
+     "n": 8,
+     "min": 0.6357,
+     "max": 0.9183
+    }
+   },
+   "test_sessions": [
+    "20220603",
+    "20220606",
+    "20220613",
+    "20220615",
+    "20220622"
+   ],
+   "seeds": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "missing_runs": [],
+   "stability": {
+    "R|normal": {
+     "slots": 8,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E|normal": {
+     "slots": 8,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E0|normal": {
+     "slots": 8,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "E|deranged": {
+     "slots": 12,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    },
+    "R|deranged": {
+     "slots": 8,
+     "attempt0_untrained": 0,
+     "reseeds_used": 0,
+     "never_trained": 0
+    }
+   }
+  }
+ },
+ "pause_resume": {
+  "run": "F/E-b12-s45",
+  "paused_at_step": 372,
+  "pause": "2026-12-02T17:22:40",
+  "resume": "2026-12-02T19:03:07",
+  "mechanism": "latest.pt holds model, optimizer, step, loss window; batch, augmentation and torch seeds are keyed by the step index, so the resume is exact by design; not bit-verified (no re-run of this run)",
+  "run_result": {
+   "test_cer": 0.6953,
+   "final_train_loss": 0.8578,
+   "loss_step300": 2.3704,
+   "loss_step400_block": 1.7625
+  },
+  "other_E_F_runs": {
+   "test_cer_range": [
+    0.5503,
+    0.7507
+   ],
+   "final_train_loss_range": [
+    0.5588,
+    1.2713
+   ]
+  },
+  "label_sensitivity": "E vs R F: 6 of 12 seeds d > 0, 9 needed for WIN; 6 of 12 d < 0, 9 needed for NEG; any value of seed 45 leaves the verdict INC. C2(E) F fails on 6 other seeds. The group-F label cannot change.",
+  "gpu_clock": "counts launch time only (8805.6 s + 22889.9 s); the 1.7 h pause is not counted"
+ }
+}
