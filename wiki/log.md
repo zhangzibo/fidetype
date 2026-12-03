@@ -1991,3 +1991,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - P2-24, P2-28: deferred until the commit-guard run.
 - New gaps 453-462 (all `todo`): P5-57, P5-58, P5-59, P5-60, P8-12, P8-13, P14-132, P14-133, P14-134, P14-135.
 - Decision queue: D-02 note (P14-65 packaging left). GPU Plan B paused by the user at 17:22.
+
+## [2026-12-03] setup | Records: owner decisions D-01 to D-20 ("all recommend"); D-12 governance ladder; D-17 docs-only CI filter (R-68)
+- The owner answered "all recommend" to every item of the [decision queue](questions/decision-queue.md). D-01 to D-20 moved to Decided with the recommended option. D-10 (no recommendation in the queue): gap 120 stays open until the Plan B (`p15-70-emg-seeds`) result. D-19 side question: `unaudited_accepts=True` stays for tests and research only and never appears in the app.
+- D-12: GOVERNANCE.md section 5 now uses the 6-level ladder (Development, Alpha, Beta, Release Candidate, Stable, Deprecated) and points to `docs/maturity-levels.md`; `tests/test_maturity_levels.py` checks it. 7-day objection window to 2026-12-10, so P9-04 (gap 348) is `in_progress`, not closed.
+- D-17: `.github/workflows/tests.yml` has a `changes` job. A push to `main` that changes only `wiki/` (not `wiki/diagrams/`), `HANDOFF.md` or `agent-memory/` skips the test jobs; `hygiene` always runs; `all-green` (required check) accepts the skipped jobs only on such a push. Pull requests and manual runs run everything.
+- D-08, D-09, D-16: recorded only. D-11 (branch protection) is a separate later step.
+- Tracker: notes on the linked tasks; P14-02 externally_blocked -> todo; P13-03 externally_blocked -> in_progress; P9-04 -> in_progress; new R-68.

@@ -2047,7 +2047,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P9-04 Align GOVERNANCE.md with the 6-level maturity ladder
 - **Gap:** 348 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-03 (R-68):** decision D-12 = yes (owner: "all recommend"). GOVERNANCE.md section 5 now uses the 6-level ladder and points to `docs/maturity-levels.md`; `tests/test_maturity_levels.py` checks the GOVERNANCE table against the JSON levels. The 7-day objection window runs until 2026-12-10; the item is done after that if no objection. Earlier: `todo`.
 - **Priority:** medium.
 - **Serves:** every user, contributors.
 - **Depends on:** user decision D-12 (GOVERNANCE section 7: a change needs one maintainer approval and a 7-day objection window; the user is the only maintainer).

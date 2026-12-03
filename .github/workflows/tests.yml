@@ -18,6 +18,41 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # D-17 (decided 2026-12-03): a push to main that changes ONLY wiki/ (not wiki/diagrams/), HANDOFF.md or
+  # agent-memory/ skips the test jobs below. Records passes change only these files. Code, docs/, spec/, diagram and
+  # workflow changes still run everything. Pull requests and manual runs always run everything. If the changed
+  # files cannot be listed (new branch, API error, 0 or 300+ files), everything runs. The hygiene job always runs.
+  # all-green accepts the skipped jobs only when this job says run=false, so the required check still reports.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.filter.outputs.run }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          run=true
+          if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ -n "${BEFORE//0/}" ]; then
+            if gh api "repos/$REPO/compare/$BEFORE...$AFTER" > "$RUNNER_TEMP/cmp.json"; then
+              n=$(jq '.files // [] | length' "$RUNNER_TEMP/cmp.json")
+              if [ "$n" -gt 0 ] && [ "$n" -lt 300 ]; then
+                jq -r '.files[] | .filename, (.previous_filename // empty)' "$RUNNER_TEMP/cmp.json" > "$RUNNER_TEMP/files.txt"
+                cat "$RUNNER_TEMP/files.txt"
+                if ! grep -Ev '^(HANDOFF\.md$|agent-memory/|wiki/)' "$RUNNER_TEMP/files.txt" | grep -q . \
+                   && ! grep -q '^wiki/diagrams/' "$RUNNER_TEMP/files.txt"; then
+                  run=false
+                fi
+              fi
+            fi
+          fi
+          echo "run=$run (event $EVENT)"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   # P2-09: the full Python suite on every supported Python (Linux) and on Windows and macOS.
   # 3.15 is not in the matrix: h5py (dev extra) has no cp315 wheel yet (gap 64). macOS runs the suite (3.13) inside
   # the conformance-os job: GitHub's macOS arm64 runners have "capacity constraints", and separate macOS jobs queued
@@ -32,6 +67,8 @@ jobs:
   # P2-31 (gap 293): 4 shards on Windows (the full suite takes about 29 min there; 3 shards gave 10-12 min jobs),
   # weights refreshed from the slowest cell (windows py3.13).
   pytest:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     name: pytest (${{ matrix.os }}, py${{ matrix.python }}, shard ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -74,6 +111,8 @@ jobs:
   # P2-31 (gap 293): that suite was the critical path of the whole workflow (18-21 min in one process). It now runs as
   # the 3 shards of `--shard K/3` in 3 parallel processes on the 3-core runner: the same files, the same job.
   conformance-os:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     name: conformance (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -165,6 +204,8 @@ jobs:
   # P14-04 / P4-02: `fidetype live` end to end on the real BrainFlow Synthetic board and a real pylsl loopback
   # (synthetic recording). Only tests/test_live.py runs here, so other LSL tests stay out of this job.
   live:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -201,6 +242,8 @@ jobs:
   # and validate the NTS output. Data: KT-sEMG run3, copyright 2021 Nokia, CC BY 4.0 (doi:10.7910/DVN/AV6XIR);
   # downloaded at run time, SHA-256 pinned in tools/ci/kt-semg-run3.sha256, cached, never committed.
   live-kt:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -219,6 +262,8 @@ jobs:
   # generated JSON Schema must be up to date, and the schema must give the SDK verdict on every
   # vector that fails or passes on schema grounds (with our validator and with the jsonschema library).
   proto:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -241,6 +286,8 @@ jobs:
   # The spec reference pages (spec/reference/, tools/spec/specdocs.py) must be up to date, and the spec
   # text, the proto files and the registry must agree.
   semconv:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -258,6 +305,8 @@ jobs:
   # TypeScript SDK (sdk/typescript, M7-06): build, schema drift check, browser-safety check,
   # unit tests and the golden vectors, on the oldest and the newest supported Node.
   typescript:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -275,6 +324,8 @@ jobs:
 
   # The TypeScript and the Python reference consumers must give the same verdict on every golden vector.
   typescript-parity:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -299,6 +350,8 @@ jobs:
   # Rust SDK (sdk/rust, M7-07): unit + integration tests and the golden vectors, the no_std core
   # on a bare-metal target (Cortex-M4F/M7), and the CLI conformance run. Stable toolchain.
   rust:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -324,6 +377,8 @@ jobs:
 
   # Python, TypeScript and Rust must give the same verdict on every golden vector and on the fuzz mutants.
   rust-parity:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -371,6 +426,8 @@ jobs:
   # P2 packaging guard (docs/RELEASING.md section 6): build every SDK package and run the registry
   # dry-run checks on every push, so packaging cannot break silently. Nothing is published.
   packaging:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -522,6 +579,8 @@ jobs:
 
   # The Rust crate builds with its declared rust-version (Cargo.toml), std and no_std.
   rust-msrv:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -556,6 +615,8 @@ jobs:
   # runner. FIDETYPE_REQUIRE_WCAG_SCAN=1 turns a skip (no browser, no axe-core) into a failure. Any violation
   # fails the job. An automated scan finds only part of the WCAG failures (docs/typing-ui.md, "Automated accessibility scan").
   typing-wcag:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -581,6 +642,8 @@ jobs:
   # consumer entry point (file / LSL / WebSocket receiver + validate processor) against the conformance kit:
   # NTS Trust-ready for text, intent and control, with both bindings.
   collector:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -606,6 +669,8 @@ jobs:
   # parent of the commit that holds them (src/fidetype/benchmark/entry_history.py), so a card committed together
   # with its regenerated pages passes. P13-11: the recipe tests (value or reason) run here too.
   leaderboard:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -621,15 +686,19 @@ jobs:
       - name: Entry history and rerun recipe tests with the full history
         run: uv run pytest -q -rs tests/test_leaderboard_track_pages.py tests/test_hub_cli.py
 
-  # P2-09: one check that is green only when every job above is green. Make this the required status check
+  # P2-09: one check that is green only when every job above is green (D-17: or skipped on a docs-only push). Make this the required status check
   # (branch rule on main) so that a red platform blocks the merge.
   all-green:
     if: always()
-    needs: [pytest, conformance-os, live, live-kt, proto, semconv, typescript, typescript-parity, rust, rust-parity,
+    needs: [changes, pytest, conformance-os, live, live-kt, proto, semconv, typescript, typescript-parity, rust, rust-parity,
             packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
         run: |
           echo '${{ toJSON(needs.*.result) }}'
-          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "true" ]; then exit 1; fi
+          echo 'changes.run=${{ needs.changes.outputs.run }}'
+          if [ "${{ needs.changes.result }}" != "success" ]; then exit 1; fi
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = "true" ]; then exit 1; fi
+          # D-17: skipped test jobs are green only on a docs-only push (changes.run == 'false').
+          if [ "${{ needs.changes.outputs.run }}" != "false" ] && [ "${{ contains(needs.*.result, 'skipped') }}" = "true" ]; then exit 1; fi

@@ -158,3 +158,13 @@ def test_assessment_table_on_the_page_matches_the_json():
         assert r[6] == comp["blockers"], f"{comp['name']}: page blockers {r[6]!r}, JSON {comp['blockers']!r}"
         if counts["unmet"] or counts["unknown"]:
             assert comp["blockers"].strip(), f"{comp['name']} has open Beta checks but no blockers text"
+
+
+def test_governance_uses_the_same_ladder():
+    """GOVERNANCE.md section 5 lists exactly the levels of the JSON file, in the same order."""
+    gov = ROOT / "GOVERNANCE.md"
+    if not gov.exists():  # pragma: no cover - not in the sdist
+        pytest.skip("GOVERNANCE.md not in this checkout")
+    rows = _table_rows(gov.read_text(encoding="utf-8"), "## 5. Stability levels")
+    assert [r[0].strip("*").strip() for r in rows] == LEVELS
+    assert "docs/maturity-levels.md" in gov.read_text(encoding="utf-8")

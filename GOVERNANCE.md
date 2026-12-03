@@ -31,16 +31,22 @@ Record each vote in the issue or the PR.
 - Details: [CONTRIBUTING.md, section 8](CONTRIBUTING.md#8-spec-changes-feps).
 
 ## 5. Stability levels
-Each spec part and each public API has one level:
+Each spec part and each public API has one level. Fidetype uses one ladder of six levels for all parts. It is the same ladder as in the [README status table](README.md#status) and the [glossary](docs/glossary.md#status-levels):
 
 | Level | Meaning |
 |---|---|
-| **Development** | Can change or go away in any release |
-| **Stable** | No breaking change within one major version (semver) |
-| **Deprecated** | Still supported. Removed after its support window (at least 12 months for Stable parts) |
-| **Removed** | Gone |
+| **Development** | Parts are missing or can change at any time |
+| **Alpha** | It works and has tests, but the API can change in any release |
+| **Beta** | Complete for its scope. The API changes only with notice in the changelog |
+| **Release Candidate** | The proposed final version. Only changes from review can follow |
+| **Stable** | No breaking change within one major version (semver). A deprecation period comes first |
+| **Deprecated** | Still works. A later release removes it after its support window (at least 12 months for Stable parts) |
 
-Today, all parts are at Development.
+- The measurable checks for Beta, Release Candidate and Stable are in [maturity levels](docs/maturity-levels.md).
+- The current level of each component is in the [README status table](README.md#status). Each documentation page states its level in its status line.
+- A level goes up only when the component passes every check of that level and of all lower levels.
+
+This section changed on 2026-12-03: it replaced an older 4-level ladder (Development, Stable, Deprecated, Removed). The change follows the decision process (section 3). Objections are open for 7 days, until 2026-12-10.
 
 ## 6. Code of conduct
 All participants follow the [Code of Conduct](CODE_OF_CONDUCT.md). The maintainers enforce it.
