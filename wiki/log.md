@@ -2014,3 +2014,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Closed: P15-73 (gap 271) by its note branch (Plan B gives no E-head reading).
 - New gaps 469-472 (all `todo`): P13-33 (deploy-key rotation every 90 days, first due 2027-03-03), P14-137 (SignPath prerequisites, then the D-15 application), P13-34 (leftover `FIDETYPE_TRUTH_REF` in `pr.py`; after the GPU job), P13-35 (repeatable live scoring test; follow-up of P13-22).
 - Decision queue: D-01..D-20 were already marked decided (R-68); added a "waiting for the owner" list. Tracker: new R-70 and the four items; notes on P13-03, P13-22, P1-06, R-57, P14-37.
+
+## [2026-12-03] setup | Records: C API (D-20), SignPath prerequisites, Plan A gate; new gaps 473-478 (R-71)
+- Recorded: `3ac37b2`, `be48149`, `4f5093a` (D-20: C API crate `fidetype-c` in `sdk/c`, cbindgen header, C99 and C++ example in CI, 8 FFI tests). P2-02 is `done` with caveats.
+- Recorded: `facca49`, `a5a0b45` (SignPath prerequisites steps 1-2). P14-137 (gap 470) is `in_progress`; the owner's 2FA check and the application are still open. Note: ask SignPath about the Inno Setup licence.
+- Plan A (P15-68): pretrain gate passed (`669477a`), requeued 05:41; fine-tune grid (track O) at 11:35, about 9.5 of 14.4 GPU h.
+- New gaps 473-478 (all `todo`): P2-68 (CMake / pkg-config), P2-69 (frame row access), P2-70 (C API prebuilt libraries in the release workflow), P2-71 (header-only C++ wrapper), P14-138 (tag-triggered Windows installer job), P2-72 (`typing-wcag` axe scan flake; gap 448 is only EBUSY).
+- Decision queue: D-20 carried out, D-15 progress. Tracker: R-71 and six new items; dashboard rebuilt: 457 / 786 done.

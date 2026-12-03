@@ -4,6 +4,14 @@
 
 This file tells a new Claude Code session where the last session stopped. The orchestrator updates it after each finished task.
 
+Update 2026-12-03 12:00 (records R-71): repo head before this pass `4f5093a`. The R-70 and R-69 blocks below are still valid, except for the lines that this block replaces.
+- **A GPU job runs: Plan A (P15-68, `f3-same-user`)**: the pretrain gate passed; `results/pretrain.json` committed (`669477a`); the job was requeued at 05:41. At 11:35 it was in the fine-tune grid (track O), about 9.5 of about 14.4 GPU h. Next in the queue: `p15-cg-commit-guard`. Check, stop and resume commands: see the R-69 block. Do not touch `src/` or the Plan A experiment folder while the job runs.
+- **Done with caveats: P2-02 (D-20, C / C++ interface)**: crate `fidetype-c` in `sdk/c` (cbindgen 0.27.0 header `include/fidetype.h` with a staleness test; C99 and C++ example built and run in CI; MSRV build; 8 FFI tests). Commits `3ac37b2`, `be48149` (10 review fixes), `4f5093a` (CI C++ link fix). Open: 473 = P2-68 (CMake / pkg-config), 474 = P2-69 (frame row only via `ft_validator_last_row`), 475 = P2-70 (no C API in the release workflow, no prebuilt libraries), 476 = P2-71 (header-only C++ wrapper not written).
+- **In progress: P14-137 (SignPath, gap 470)**: steps 1-2 done (`facca49`, `a5a0b45`: installer version resource from `__version__`, code-signing policy page, README and site home). Open: installer as a release asset (477 = P14-138, tag-triggered Windows installer job in `release.yml`); owner 2FA confirmation; maturity (expect "too early"); the application. Note: ask SignPath about the Inno Setup licence.
+- **CI flake:** the `typing-wcag` axe scan failed once on `669477a` ("Cannot read properties of null (reading 'textContent')") and passed on re-run. Gap 448 covers only EBUSY, so this is new gap 478 = P2-72.
+- **Roadmap page:** it now shows the last 24 h and is refreshed daily (owner request).
+- Dashboard (build 2026-12-03 12:00): 457 / 786 done, 290 todo, 39 in progress, 50 externally blocked.
+
 Update 2026-12-03 05:15 (records R-70): repo head before this pass `af823c5`. The R-69 block below is still valid, except for the lines that this block replaces.
 - **A GPU job runs: Plan A (P15-68, `f3-same-user`)**: pretrain step 8000 / 10000 at 05:10 on 2026-12-03. Gate 1 comes after pretraining (exit 4: commit and push `results/pretrain.json`, then requeue). Next in the queue: the commit-guard run `p15-cg-commit-guard` (approved, queued after Plan A). Check, stop and resume commands: see the R-69 block.
 - **Done:** D-03 (`6836617`, `af823c5`): benchmark-score reads the private truth store with a read-only SSH deploy key (`FIDETYPE_TRUTH_DEPLOY_KEY`; the token is a fallback). Tag `spec-v1.0-rc4` (`3fb1e43`). Hygiene check allows the GitHub SSH user name (`7c90132`). 0.2.0 release notes draft (`ac336e5`, not published).

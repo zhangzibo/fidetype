@@ -19,12 +19,14 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 ## Open
 None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item takes the recommended option. See [Decided](#decided).
 
-**Decided, but waiting for the owner (update 2026-12-03, records R-70):**
+**Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): release notes draft `ac336e5` (not published); release PR #2 is green. The release waits for the owner to set up trusted publishing on npm and crates.io, and for the owner's "release ready".
 - D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
 - D-03 carried out: read-only SSH deploy key for the private truth store (`6836617`, `af823c5`). Rotation every 90 days, first due 2027-03-03 (gap 469 = [P13-33](roadmap-standard.md#p13-33-rotate-the-truth-store-deploy-key-every-90-days)).
 - D-05 carried out: tag `spec-v1.0-rc4` (`3fb1e43`).
 - D-15: the prerequisites come first, then the owner sends the application (gap 470 = [P14-137](roadmap-standard.md#p14-137-signpath-prerequisites-and-the-code-signing-application)). Expected answer: "too early" (0 stars).
+- D-15 update (R-71): steps 1-2 done (`facca49`, `a5a0b45`: installer version resource, code-signing policy page, README and site home). Still open: the installer as a release asset (gap 477 = [P14-138](roadmap-standard.md#p14-138-tag-triggered-windows-installer-job-in-the-release-workflow)), the owner's 2FA confirmation, then the application. Ask SignPath about the Inno Setup licence.
+- D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
 
 ## Decided
 | # | Date asked | Item | Answer | Date decided |

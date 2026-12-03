@@ -305,13 +305,17 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **Python** (`fidetype`) | First-class. Research, decoders, trust layer, benchmark | PyPI | 1 |
 | **TypeScript/JS** (`@fidetype/nts`) | Web apps, AAC web apps, WebSocket client, browser demo | npm | 1 |
 | **Rust** (`nts`) | Safe native core; collector components; WASM for the browser | crates.io | 1 |
-| **C core** (`libnts`, C11) + C++ header wrapper | Devices, firmware, toolkit plugins (BCI2000, OpenViBE), FFI core for other bindings. After 1.0 (decision 2026-11-14) | vcpkg, Conan; nanopb for MCUs | 2 |
+| **C core** (`libnts`, C11) + C++ header wrapper | Devices, firmware, toolkit plugins (BCI2000, OpenViBE), FFI core for other bindings. After 1.0 (decision 2026-11-14). **Replaced by D-20 (2026-12-03): a thin C ABI over the Rust SDK, crate `fidetype-c` in `sdk/c`. Done with caveats (R-71); see P2-02 below** | vcpkg, Conan; nanopb for MCUs | 2 |
 | **C#** | Windows input (Text Services Framework), Unity | NuGet | 4 |
 | **Kotlin** | Android input (IME), BLE devices | Maven Central | 4 |
 
 - One **shared conformance suite** (P7) runs in the CI of every SDK.
 - Same API shape in each language: `StreamWriter`, `StreamReader`, `validate()`, event types, semconv constants (generated).
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
+
+**P2-02 C / C++ interface: `done` with caveats (2026-12-03, records R-71).** Decision D-20 (owner, 2026-12-03) chose option (B): a thin C ABI over the Rust SDK (cbindgen header) plus a header-only C++ wrapper. Option (C), a small C11 encoder for microcontrollers (nanopb), comes later and only if a user asks. This replaces the separate C11 core `libnts` of decision R-22.
+- **Done:** crate `fidetype-c` in `sdk/c` (shared and static library over the `fidetype` crate; the Rust API does not change). Header `include/fidetype.h` made by cbindgen 0.27.0, with a staleness test. Opaque handles, status codes, explicit free functions; no panic crosses the boundary. It exposes the version, the last error, the trust core (decide commit / offer / withhold), the decision tracker and the stream validator. 8 FFI tests (all trust-core golden vectors equal through C). The C example builds and runs as C99 and as C++ in CI; MSRV build in CI. Commits `3ac37b2` (C API), `be48149` (10 independent-review fixes: NUL becomes U+FFFD, `uint8_t` flags, raw-pointer frees, `try_with` for thread-local state, `needs_n_frames`, more golden comparisons), `4f5093a` (CI: C++ link fix).
+- **Caveats (open items):** no CMake or pkg-config files (gap 473 = [P2-68](#p2-68-c-api-cmake-package-and-pkg-config-files)); frame rows only through `ft_validator_last_row` (gap 474 = [P2-69](#p2-69-c-api-frame-row-access-only-through-ft_validator_last_row)); no C API in the release workflow, so no prebuilt libraries are published (gap 475 = [P2-70](#p2-70-c-api-in-the-release-workflow-prebuilt-libraries)); the header-only C++ wrapper of option (B) does not exist yet (gap 476 = [P2-71](#p2-71-c-api-header-only-c-wrapper)). The nanopb encoder (option C) stays unscheduled until a user asks.
 
 ### Exit criteria
 - Each SDK passes 100 % of the conformance kit in CI on Linux, Windows and macOS.
@@ -826,6 +830,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** CI; CPU.
 - **Source:** CI 2026-12-02 (post-E2 patch runs): a headless-browser test in `tests/test_typing_ui.py` failed once on `pytest (windows-latest, py3.12, shard 3/4)` with "EBUSY ... DevToolsActivePort". A shared or locked browser profile folder is likely (not confirmed).
 - **Done when:** the cause is found and fixed (for example a fresh user-data folder per test and a short retry); 10 Windows CI runs show no failure, or the reason is recorded.
+- **Note (2026-12-03, R-71):** a second flaky test is tracked separately: the `typing-wcag` axe scan (gap 478 = [P2-72](#p2-72-ci-typing-page-wcag-axe-scan-flake-null-textcontent)). Fix both together if they have one cause.
 
 #### P2-66 Drop-in React / TypeScript typing component driven by NTS events
 - **Gap:** 450 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P2-04, P2-35, P14-35.
@@ -844,6 +849,51 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** CPU for the test; one short GPU run on the local GPU when no other GPU job runs.
 - **Source:** Plan B results (`c724b8c`, section 5): one run (F/E-b12-s45) was paused at step 372 and resumed. The resume is exact by design (model, optimizer, step and loss window in `latest.pt`; batch, augmentation and torch seeds keyed by the step), but nobody checked it bit for bit. No runner has such a check.
 - **Done when:** a test pauses a tiny run at a step, resumes it and compares weights, optimizer state and losses with an unpaused run: equal bit for bit on CPU (in CI); one short GPU run gives the same comparison, equal or within the difference between two unpaused GPU runs, and the result is recorded.
+
+#### P2-68 C API: CMake package and pkg-config files
+- **Gap:** 473 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** C and C++ developers (device hosts, toolkit plugins).
+- **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
+- **Source:** D-20 carried out (`3ac37b2`, `be48149`, `4f5093a`): the crate `fidetype-c` (`sdk/c`) builds a shared and a static library and the header `include/fidetype.h`. There is no CMake package file and no pkg-config `.pc` file. A C or C++ project must set the include path, the library path and the link flags by hand.
+- **Done when:** a CMake package (`find_package(fidetype)` with an imported target) and a pkg-config file `fidetype.pc` exist; CI builds the C example through CMake (Linux, Windows) and through `pkg-config --cflags --libs` (Linux); the `sdk/c` README shows both.
+
+#### P2-69 C API: frame row access only through ft_validator_last_row
+- **Gap:** 474 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** C and C++ developers (stream consumers).
+- **Depends on:** P2-02 (C API, done with caveats); CPU.
+- **Source:** D-20 carried out (`3ac37b2`, `be48149`): the C API gives a frame row of the stream validator only through `ft_validator_last_row` (the row of the last frame read). It returns NULL before the first frame. There is no other access to frame rows.
+- **Done when:** the frame-row access that C callers need is decided and written down (README of `sdk/c`); the chosen calls exist with FFI tests and golden comparisons against the Rust SDK, or the README says why `ft_validator_last_row` is enough.
+
+#### P2-70 C API in the release workflow: prebuilt libraries
+- **Gap:** 475 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02, P2-08.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** C and C++ developers who do not use Rust.
+- **Depends on:** P2-02 (C API, done with caveats); P2-68 (pack the CMake and pkg-config files too); the owner approves each release.
+- **Source:** D-20 carried out: `.github/workflows/release.yml` publishes the Python, TypeScript and Rust packages. It does not build the C API. No prebuilt library (Windows `.dll` and `.lib`, Linux `.so` and `.a`, macOS `.dylib`) is a release asset. A C user must install Rust and build from source.
+- **Done when:** a tag-triggered release job builds the C API for Windows, Linux and macOS; it packs each library with `fidetype.h`, the licence and a SHA-256 file; it attaches the archives to a GitHub release; the crate `fidetype-c` has a version and a changelog entry; `docs/RELEASING.md` names the steps.
+
+#### P2-71 C API: header-only C++ wrapper
+- **Gap:** 476 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** C++ developers (toolkit plugins, desktop apps).
+- **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
+- **Source:** D-20 option (B) is "a thin C ABI over the Rust core plus a header-only C++ wrapper". The C ABI is done (`3ac37b2`, `be48149`, `4f5093a`). The C++ wrapper does not exist. C++ programs use the C header through its `extern "C"` guards (CI builds the example as C++). They must call the free functions by hand.
+- **Done when:** a header-only C++ wrapper (for example `include/fidetype.hpp`) gives classes that own the handles (no manual free) and maps the status codes to C++ errors; CI builds and runs a C++ example and a small test with it on Linux, Windows and macOS.
+
+#### P2-72 CI: typing-page WCAG (axe) scan flake (null textContent)
+- **Gap:** 478 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-65, P14-125.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (stable CI).
+- **Depends on:** CI; CPU.
+- **Source:** CI on `669477a` (2026-12-03): the job `typing-wcag` (axe scan of the typing page, `tests/test_typing_ui.py`) failed once with "Cannot read properties of null (reading 'textContent')". A re-run passed. A likely cause is a scan before an element exists (not confirmed). This is a second flaky test. The first one (P2-65, gap 448) is a different failure (EBUSY on Windows).
+- **Done when:** the cause is found and fixed (for example the test waits until the page is ready before the scan, or the page script checks for a null element); 10 runs of the job show no failure, or the reason is recorded.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -3872,12 +3922,22 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-137 SignPath prerequisites and the code-signing application
 - **Gap:** 470 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Update 2026-12-03 (R-71):** steps 1 and 2 done. `facca49`: the installer has a version resource (file and product version) from `__version__`; a code-signing policy page, a README section and a section on the site home page. `a5a0b45`: review fixes. Still open: step 3 (the installer is not built by `release.yml` and is not a release asset: gap 477 = [P14-138](#p14-138-tag-triggered-windows-installer-job-in-the-release-workflow)); step 4 (the owner confirms 2FA); project maturity (SignPath asks for an established project; the repo has 0 stars, so the expected answer is "too early"); step 5 (the owner sends the application).
+- **Note (2026-12-03):** the installer is built with Inno Setup, which has its own licence. In the application, ask SignPath whether this is acceptable for a signed open-source release.
 - **Priority:** medium.
 - **Serves:** end users (a signed installer, no SmartScreen warning).
 - **Depends on:** D-15 (yes, 2026-12-03); CPU and text for steps 1-3; the owner for steps 4-5.
 - **Source:** D-15 (SignPath Foundation free code signing, application in the owner's name). The SignPath Foundation asks for these items before it accepts a project.
 - **Done when:** (1) the home page has a code-signing policy section; (2) the installer has version fields (file and product version); (3) the installer is an asset of a GitHub release; (4) the owner confirms that 2FA is on for the accounts; (5) the owner sends the application (D-15) and the answer is recorded. Expected answer: "too early" (the repo has 0 stars). Then the item records the answer and a date to apply again. Steps 4-5 are owner actions.
+
+#### P14-138 Tag-triggered Windows installer job in the release workflow
+- **Gap:** 477 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P14-37, P14-137.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users (a download from the release page); the SignPath application (step 3 of P14-137).
+- **Depends on:** P14-37 (installer); decision D-14 (publish the setup .exe and its .sha256 as a preview release asset); the owner approves each release.
+- **Source:** SignPath prerequisites (`facca49`, `a5a0b45`): the installer has version fields, but `.github/workflows/release.yml` does not build it. `installer.yml` builds it as a CI artifact only. So the installer is not an asset of a GitHub release.
+- **Done when:** a release-workflow job, started by a release tag, builds the installer on `windows-latest` with `tools/installer/build_windows.ps1`, runs the silent install test, and attaches the setup .exe and its .sha256 to the GitHub release, labelled a preview; the job has a clear place for a later signing step (P14-137); `docs/RELEASING.md` names the job.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
