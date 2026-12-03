@@ -887,19 +887,20 @@ def test_pre_replay_simulation_pass_and_fail(tmp_path):
 
     base = check()
     sim = base["simulation"]
-    assert sim["draws"] == 60 and 0.0 <= sim["rate_quantile"] <= sim["rate_median"] <= 1.0
-    assert sim["rate_quantile"] > 0, "the synthetic guard must commit for this test"
+    assert sim["draws"] == 60 and 0.0 <= sim["rate_quantile_session"] <= sim["rate_median"] <= 1.0
+    assert sim["rate_quantile_session"] <= sim["rate_quantile_run"] <= 1.0 and sim["sessions_per_run"] == 36
+    assert sim["rate_quantile_run"] > 0, "the synthetic guard must commit for this test"
     assert check()["simulation"] == sim  # deterministic
     floor = 225 * 1.5
     # pass: the median rate reaches the minimum and the low quantile reaches the futility floor x margin
-    ok = check(pre_replay_min_rate=sim["rate_median"], pre_replay_run_items=int(math.ceil(floor / sim["rate_quantile"])))
+    ok = check(pre_replay_min_rate=sim["rate_median"], pre_replay_run_items=int(math.ceil(floor / sim["rate_quantile_run"])))
     assert ok["simulation"]["passed"] and ok["passed"]
     assert ok["simulation"]["commits_per_run_quantile"] >= ok["simulation"]["floor_commits"] == floor
     # fail 1: median rate below the minimum
     f1 = check(pre_replay_min_rate=sim["rate_median"] + 0.01, pre_replay_run_items=10 ** 6)
     assert not f1["simulation"]["passed"] and not f1["passed"]
     # fail 2: enough rate, but too few commits per run at the low quantile
-    f2 = check(pre_replay_min_rate=0.0, pre_replay_run_items=int(floor / sim["rate_quantile"]) - 1)
+    f2 = check(pre_replay_min_rate=0.0, pre_replay_run_items=int(floor / sim["rate_quantile_run"]) - 1)
     assert not f2["simulation"]["passed"] and not f2["passed"]
     assert "simulated live rule" in cg.pre_replay_stop(ctx.cfg, dict(g, pre_replay=f2), ctx.out)
     # the in-sample count alone can not pass the check

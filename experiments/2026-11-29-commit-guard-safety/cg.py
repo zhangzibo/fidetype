@@ -233,7 +233,8 @@ def prompted_gap(per_session: list[dict]) -> dict:
 PA2_DEFAULTS = {"wer_gate": "off", "wer_gate_arms": {}, "wer_gate_margin": 0.02, "pre_replay_check": False,
                 "pre_replay_min_commits": 45, "pre_replay_draws": 200, "pre_replay_seed": 0,
                 "pre_replay_user": "U1", "pre_replay_min_rate": 0.10, "pre_replay_run_items": 4495,
-                "pre_replay_quantile": 0.05, "pre_replay_floor_margin": 1.5, "offer_control": "default"}
+                "pre_replay_quantile": 0.05, "pre_replay_floor_margin": 1.5, "pre_replay_sessions": 36,
+                "pre_replay_run_resamples": 2000, "offer_control": "default"}
 WER_GATE_MODES = ("off", "report", "enforce")
 OFFER_CONTROL_MODES = ("default", "warn", "refuse")
 
@@ -339,7 +340,9 @@ def simulate_live_commits(guard, views, texts, cfg: dict) -> dict:
     loop (``make_prefix_loop``: lambda_1 start, ACI target alpha x q_lower of ``pre_replay_user``) then decides
     every held-out item in random order (``PrefixGuardedLoop.decide`` / ``observe``, the commit gate, the alarm),
     with the simulated user's observed loss (``PrefixFeedbackUser``). The commit rate of a draw = commits / held-out
-    items. ``views``: ``prefix_out`` of each item; ``texts``: the truths. Not simulated: drift from S0-S8 to the
+    items. A run has ``pre_replay_sessions`` (36) sessions, each with its own block: the commits per run of one
+    simulated run = the mean rate of ``pre_replay_sessions`` draws (drawn with replacement, ``pre_replay_run_resamples``
+    runs) x ``pre_replay_run_items``. ``views``: ``prefix_out`` of each item; ``texts``: the truths. Not simulated: drift from S0-S8 to the
     replay sessions, the recalibration null controls, decoder updates."""
     p, L = pa2(cfg), cfg["loop"]
     user = str(p["pre_replay_user"])
@@ -382,18 +385,25 @@ def simulate_live_commits(guard, views, texts, cfg: dict) -> dict:
             wrongs.append(wrong / commits if commits else None)
     r = np.asarray(rates, dtype=np.float64)
     med = float(np.median(r)) if r.size else 0.0
-    qlo = float(np.quantile(r, float(p["pre_replay_quantile"]))) if r.size else 0.0
+    qlo = float(np.quantile(r, float(p["pre_replay_quantile"]))) if r.size else 0.0  # one session (report)
+    run_q = 0.0
+    if r.size:
+        rr = np.random.default_rng([int(p["pre_replay_seed"]), 10 ** 6])
+        runs = r[rr.integers(0, r.size, (int(p["pre_replay_run_resamples"]), int(p["pre_replay_sessions"])))].mean(1)
+        run_q = float(np.quantile(runs, float(p["pre_replay_quantile"])))
     ws = [w for w in wrongs if w is not None]
-    passed = bool(r.size and med >= float(p["pre_replay_min_rate"]) and qlo * run_items >= floor)
+    passed = bool(r.size and med >= float(p["pre_replay_min_rate"]) and run_q * run_items >= floor)
     return {"draws": int(r.size), "n_check": nB, "n_held_out": max(0, n - nB), "user": user, "q_lower": q,
             "lambda_1": lam1, "rate_mean": float(r.mean()) if r.size else 0.0, "rate_median": med,
-            "rate_quantile": qlo, "quantile": float(p["pre_replay_quantile"]),
-            "commits_per_run_median": med * run_items, "commits_per_run_quantile": qlo * run_items,
+            "rate_quantile_session": qlo, "draws_zero_commits": int((r == 0).sum()),
+            "quantile": float(p["pre_replay_quantile"]), "sessions_per_run": int(p["pre_replay_sessions"]),
+            "commits_per_run_median": med * run_items, "rate_quantile_run": run_q,
+            "commits_per_run_quantile": run_q * run_items,
             "run_items": run_items, "min_rate": float(p["pre_replay_min_rate"]), "floor_commits": floor,
             "draws_offer_only": offer_only, "wrong_among_commits_mean": float(np.mean(ws)) if ws else None,
             "passed": passed,
-            "rule": "median rate >= min_rate (H-nv: 450 of 4,495 = 10 %) and the low-quantile commits per run >= "
-                    "futility floor 225 x floor_margin"}
+            "rule": "median session rate >= min_rate (H-nv: 450 of 4,495 = 10 %) and the low quantile of the simulated "
+                    "commits per run (36 sessions) >= futility floor 225 x floor_margin"}
 
 
 def pre_replay_commit_check(guard, lps, cfg: dict, min_commits: int | None = None, texts=None) -> dict:

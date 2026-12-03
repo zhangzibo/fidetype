@@ -49,7 +49,7 @@
     "_wer_gate_note": "gap 441 (P15-84): 'off' | 'report' (computed and logged, no effect) | 'enforce' (a decoder challenger whose check-block PHONEME error rate is above min(champion PER, frozen base PER) by more than wer_gate_margin is refused before the loop test; block WER reported next to it). The switch keeps its first name 'wer_gate'. Function cg.update_gate_check",
     "wer_gate_margin": 0.02,
     "pre_replay_check": true,
-    "_pre_replay_note": "gap 442 (P15-85): true = stop before the replay (exit 5, file PRE_REPLAY_STOP) unless (a) >= pre_replay_min_commits calibration items commit at lambda_1 and (b) the live rule simulated on CPU (pre_replay_draws random 45-item check blocks, session LTT, ACI target alpha x q_lower of pre_replay_user, held-out calibration items) gives a median commit rate >= pre_replay_min_rate and a pre_replay_quantile commit count per run (rate x pre_replay_run_items) >= futility floor 225 x pre_replay_floor_margin. Functions cg.pre_replay_commit_check, cg.simulate_live_commits",
+    "_pre_replay_note": "gap 442 (P15-85): true = stop before the replay (exit 5, file PRE_REPLAY_STOP) unless (a) >= pre_replay_min_commits calibration items commit at lambda_1 and (b) the live rule simulated on CPU (pre_replay_draws random 45-item check blocks, session LTT, ACI target alpha x q_lower of pre_replay_user, held-out calibration items) gives a median session commit rate >= pre_replay_min_rate and a pre_replay_quantile commit count per simulated run (mean rate of pre_replay_sessions draws x pre_replay_run_items) >= futility floor 225 x pre_replay_floor_margin. Functions cg.pre_replay_commit_check, cg.simulate_live_commits",
     "pre_replay_min_commits": 45,
     "pre_replay_draws": 200,
     "pre_replay_seed": 0,
@@ -59,6 +59,9 @@
     "_pre_replay_run_items_note": "phase-C items per run in E2 (S9-S44, the same sessions and split; E2 results.md)",
     "pre_replay_quantile": 0.05,
     "pre_replay_floor_margin": 1.5,
+    "pre_replay_sessions": 36,
+    "pre_replay_run_resamples": 2000,
+    "_pre_replay_run_note": "a simulated run = the mean commit rate of 36 sessions (draws with replacement), as the replay has 36 sessions (S9-S44) with one check block each",
     "offer_control": "warn",
     "_offer_control_note": "gap 443 (P15-86): 'default' (do not pass the argument: fidetype.trust.calibrate default 'warn', as before) | 'warn' (pass it and record the offer null control in guard.json) | 'refuse' (calibration refused when the offer null control fails)"
   },
