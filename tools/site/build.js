@@ -9,7 +9,9 @@
 // Pages (source -> site):
 //   tools/site/templates/home.html + numbers.json + README.md (install) -> index.html (home page)
 //   tools/site/templates/how-it-works.html + numbers.json  -> how-it-works.html (visual guide)
-//   benchmark/site/* + tracks-v0.2 split files             -> benchmark/index.html, benchmark/leaderboard.html
+//   templates/benchmark.html + benchmark/site/leaderboard.json + benchmark/results/v0.2/*.json
+//     + tracks-v0.2 split files + hub registry             -> benchmark/index.html
+//   benchmark/site/index.html                              -> benchmark/leaderboard.html
 //   benchmark/site/tracks/*.html (one page per track)      -> benchmark/tracks/*.html (P13-09)
 //   src/fidetype/benchmark/hub/datasets-0.1.json           -> hub/index.html
 //   spec/conformance/certified.json (+ evidence reports)   -> conformance/index.html
@@ -25,6 +27,8 @@
 // phone width, in dark mode and with reduced motion.
 // Numbers check: each number on the home page and on how-it-works.html comes from
 // tools/site/numbers.json, and the build fails if it is not found word for word in its source file.
+// On benchmark/index.html each leaderboard number comes from a committed score card, and the build
+// fails if benchmark/site/leaderboard.json does not give the same value (benchmarkNumbers).
 // Exit 0: built and no broken local links. Exit 1: a source is missing, a number check fails or a
 // link is broken.
 // Nothing is uploaded. Publishing is a maintainer step: docs/publishing-checklist.md (section G).
@@ -256,6 +260,24 @@ a.card:hover{border-color:var(--accent)}
 .toc summary{cursor:pointer;font-weight:600}
 .toc ol{margin:8px 0 4px;padding-left:20px;font-size:14.5px}
 .crumbs{font-size:14px;color:var(--muted);margin:0 0 12px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.act{border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:8px;background:var(--card);padding:10px 14px}
+.act b{display:block;font-family:var(--f-head)}
+.act span{color:var(--muted);font-size:14.5px}
+.act.commit{border-left-color:var(--commit)}
+.act.offer{border-left-color:var(--offer)}
+.act.withhold{border-left-color:var(--withhold)}
+figure.flow{margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px}
+figure.flow svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.lbt td:first-child{min-width:15em}
+figure.flow figcaption{color:var(--muted);font-size:14.5px;margin-top:8px}
+.fl-box rect{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5}
+.fl-key rect{stroke:var(--brand-ink);stroke-width:2.5}
+.fl-out rect{stroke:var(--commit);stroke-width:2.5}
+.fl-t{fill:var(--fg);font:600 17px var(--f-head);text-anchor:middle}
+.fl-s{fill:var(--muted);font:13px var(--f-body);text-anchor:middle}
+.fl-line path{fill:none;stroke:var(--muted);stroke-width:2;marker-end:url(#flow-arrow)}
+.fl-head{fill:var(--muted)}
 .ds{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px 16px 12px;margin:16px 0}
 .ds h3{margin-top:14px}
 dl.kv{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 14px;margin:8px 0;font-size:14.5px}
@@ -459,12 +481,12 @@ function loadClaims() {
   return { claims: j.claims, chart: j.chart, errors };
 }
 
-function strayNumbers(html, where) {
+function strayNumbers(html, where, extra = []) {
   let t = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ').replace(/\{\{[^}]*\}\}/g, ' ');
   const attrs = [...t.matchAll(/\b(?:aria-label|title|alt)="([^"]*)"/g)].map(m => m[1]);
   t = [t.replace(/<[^>]*>/g, ' '), ...attrs].join(' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
-  for (const [re] of NON_CLAIM_NUMBERS) t = t.replace(re, ' ');
+  for (const [re] of [...NON_CLAIM_NUMBERS, ...extra]) t = t.replace(re, ' ');
   return [...t.matchAll(/(?<![\p{L}\p{N}_])\d+(?:[.,]\d+)*/gu)].map(m => `${where}: number "${m[0]}" near "${t.slice(Math.max(0, m.index - 30), m.index + 30).replace(/\s+/g, ' ').trim()}" has no {{claim:...}} slot`);
 }
 
@@ -561,79 +583,171 @@ function trackSplits() {
 
 function fmt(x, d = 2) { return x == null || Number.isNaN(x) ? '—' : Number(x).toFixed(d); }
 
+// ---------------------------------------------------------------------------------------------
+// Benchmark page (benchmark/index.html): templates/benchmark.html + generated tables.
+//
+// Numbers: every number in a leaderboard table comes from a committed score card
+// (benchmark/results/v0.2/<file>). benchmarkNumbers() checks that benchmark/site/leaderboard.json
+// gives the same values as the cards, and the build fails if they differ. The template text is
+// checked like the home page: a number in it must come from a {{claim:...}} slot.
+
+const RESULTS_V02 = 'benchmark/results/v0.2';
+const SUBMISSIONS = 'benchmark/submissions';
+// Non-claim numbers that the benchmark template may contain.
+const BENCH_NON_CLAIM = [
+  [/SHA-256/g, 'hash name'],
+  [/\bv\d+\.\d+\b/g, 'version label (tracks v0.1, safe WPM v0.2)'],
+];
+// leaderboard.json field -> score card value. All are numbers or null.
+const CARD_FIELDS = [
+  ['cer', c => c.metrics.cer && c.metrics.cer.value],
+  ['wer', c => c.metrics.wer && c.metrics.wer.value],
+  ['commit_rate', c => c.metrics.commit_rate && c.metrics.commit_rate.value],
+  ['wrong_commit_rate', c => c.metrics.wrong_commit_rate && c.metrics.wrong_commit_rate.value],
+  ['safe_wpm', c => c.safe_wpm_v02 && c.safe_wpm_v02.value],
+];
+
+// The v0.2 board entries with their score cards. Throws with every mismatch at once.
+function benchmarkNumbers(lb, splits) {
+  const errors = [];
+  const out = new Map();
+  for (const s of splits) {
+    const rows = [];
+    for (const e of lb.tracks[s.track] || []) {
+      const f = `${RESULTS_V02}/${e.file}`;
+      if (!exists(f)) { errors.push(`${s.track}: score card ${f} does not exist`); continue; }
+      const card = readJson(f);
+      if (card.track !== s.track) errors.push(`${f}: track "${card.track}" is not "${s.track}"`);
+      for (const [k, get] of CARD_FIELDS) {
+        const a = e[k] == null ? null : e[k];
+        const b = get(card) == null ? null : get(card);
+        if (a !== b) errors.push(`${f}: ${k} is ${b} in the card but ${a} in benchmark/site/leaderboard.json`);
+      }
+      rows.push({ e, card, file: f });
+    }
+    out.set(s.track, rows);
+  }
+  if (errors.length) throw new Error(`benchmark numbers check failed (${errors.length}):\n  ${errors.join('\n  ')}`);
+  return out;
+}
+
+// External entries = submission folders benchmark/submissions/<track>/<entry>/.
+function submissionFolders() {
+  const dir = path.join(ROOT, SUBMISSIONS);
+  if (!fs.existsSync(dir)) return [];
+  const r = [];
+  for (const t of fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()))
+    for (const e of fs.readdirSync(path.join(dir, t.name), { withFileTypes: true }).filter(d => d.isDirectory()))
+      r.push(`${t.name}/${e.name}`);
+  return r.sort();
+}
+
+// Display name of a decoder: the board text without project-internal model codes (for example "M4-13").
+const displayName = s => String(s || '').replace(/\b[A-Z]{1,2}\d+-\d+[a-z]?\b\s*/g, '').trim();
+const pct = x => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(1)} %`);
+const pctCi = m => (m && m.ci ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
+
 function benchmarkPage(map) {
   const lb = readJson('benchmark/site/leaderboard.json');
   const splits = trackSplits();
   const v2 = new Set(splits.map(s => s.track));
-  // Headline: safe-wpm/0.2 (adopted 2026-11-22; fields safe_wpm*). Tracks v0.1 have v0.1 values only (safe_wpm_v01*).
-  const bestBy = (entries, val, st) => {
-    const c = (entries || []).filter(e => e[st] === 'certified' && e[val] != null);
-    return c.length ? c.reduce((a, b) => (b[val] > a[val] ? b : a)) : null;
-  };
-  const best = entries => bestBy(entries, 'safe_wpm', 'safe_wpm_status');
-  const best01 = entries => bestBy(entries, 'safe_wpm_v01', 'safe_wpm_v01_status');
-  const testN = s => {
-    const parts = Object.entries(s.counts).map(([unit, c]) => (c && c.test != null ? `${c.test} ${unit}s` : null)).filter(Boolean);
-    return parts.join(', ') || '—';
-  };
-  // P13-09: each track cell links to the generated track page (stable URL), when there is one.
+  const cards = benchmarkNumbers(lb, splits);
+  const reg = readJson('src/fidetype/benchmark/hub/datasets-0.1.json');
+  const regFor = t => reg.datasets.find(d => (d.tracks || []).some(x => x.track === t && x.split_version === 'tracks-v0.2'));
   const pages = lb.track_pages || {};
-  const trackCell = t => {
+  const trackLink = t => {
     const pg = pages[t] && pages[t].page;
     const f = pg && P.basename(pg);
-    return f && trackPages().includes(f) ? `<a href="tracks/${esc(f)}"><code>${esc(t)}</code></a>` : `<code>${esc(t)}</code>`;
+    return f && trackPages().includes(f) ? `tracks/${f}` : null;
   };
-  const rowsFor = list => list.map(s => {
-    const e = lb.tracks[s.track] || [];
-    const b = best(e);
-    return `<tr><td class="nw">${trackCell(s.track)}${s.research_only ? '<br><span class="badge ro">RESEARCH ONLY</span>' : ''}</td><td class="nw"><code>${esc(s.dataset)}</code></td><td>${esc(s.licence)}</td><td class="num">${esc(testN(s))}</td><td class="num">${e.length}</td><td>${b ? `<span class="num">${fmt(b.safe_wpm)}</span> <span class="muted">(${esc(b.decoder)}; ${esc(b.policy)})</span>` : '<span class="muted">none certified</span>'}</td></tr>`;
-  }).join('\n');
-  const head = '<thead><tr><th>Track</th><th>Dataset</th><th>Licence</th><th>Test units</th><th>Entries</th><th>Best certified safe WPM (v0.2)</th></tr></thead>';
+  const trackCell = t => {
+    const h = trackLink(t);
+    return h ? `<a href="${esc(h)}"><code>${esc(t)}</code></a>` : `<code>${esc(t)}</code>`;
+  };
+  const testN = s => Object.entries(s.counts).map(([u, c]) => (c && c.test != null ? `${c.test} ${u}s` : null)).filter(Boolean).join(', ') || '—';
+  const swpm = e => (e.safe_wpm_status === 'certified' && e.safe_wpm != null
+    ? `<span class="num">${fmt(e.safe_wpm)}</span>` : `<span class="badge muted">${esc(String(e.safe_wpm_status || 'n/a').replace(/-/g, ' '))}</span>`);
+  const order = r => (r.e.safe_wpm_status === 'certified' && r.e.safe_wpm != null ? r.e.safe_wpm : -1);
+  const trackTable = s => {
+    const rows = [...(cards.get(s.track) || [])].sort((a, b) => order(b) - order(a) || (a.e.wrong_commit_rate ?? 1) - (b.e.wrong_commit_rate ?? 1));
+    const d = regFor(s.track);
+    const title = d ? esc(d.title) : esc(s.dataset);
+    const body = rows.map(({ e, card }) => {
+      const m = card.metrics;
+      const guard = /always/i.test(e.policy) ? '<span class="badge muted">none</span>' : '<span class="badge ok">yes</span>';
+      const ctl = e.controls_passed ? '<span class="badge ok">pass</span>' : '<span class="badge ro">fail</span>';
+      const id = `r-${P.basename(e.file, '.json')}`;
+      const href = e.link && trackLink(s.track) ? `tracks/${P.basename(e.link.split('#')[0])}#${e.link.split('#')[1] || ''}` : null;
+      const name = esc(displayName(e.decoder));
+      return `<tr id="${esc(id)}" data-card="${esc(`${RESULTS_V02}/${e.file}`)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}</td><td class="num">${pct(e.wrong_commit_rate)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(e.commit_rate)}</td><td class="num">${pct(e.cer)}</td><td>${ctl}</td><td>${swpm(e)}</td></tr>`;
+    }).join('\n');
+    return `<h4 id="lb-${esc(s.track)}">${trackCell(s.track)} <span class="muted">${title}</span></h4>
+<p class="muted">Licence ${esc(s.licence)}. Test set: ${esc(testN(s))}. Entries: ${rows.length}.</p>
+<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
+${body || '<tr><td colspan="7" class="muted">no entries yet</td></tr>'}
+</tbody></table></div>`;
+  };
   const clean = splits.filter(s => !s.research_only);
   const ro = splits.filter(s => s.research_only);
+  const subs = submissionFolders();
+  const nEntries = splits.reduce((n, s) => n + (cards.get(s.track) || []).length, 0);
+  const externalNote = subs.length
+    ? `<div class="banner"><b>External submissions: ${subs.length}.</b> Folders: ${subs.map(s => `<code>${esc(s)}</code>`).join(', ')}. The rows below show the score cards that a maintainer accepted.</div>`
+    : `<div class="banner"><b>No external submissions yet.</b> All ${nEntries} rows on the v0.2 tracks are baselines that the project team scored with the same scorer. They are reference points, not a ranking of other groups. Your entry can be the first: see <a href="#submit">how to submit</a>.</div>`;
+  const licenceRows = splits.map(s => {
+    const d = regFor(s.track);
+    const src = d && d.url ? `<a href="${esc(d.url)}">${esc(d.title)}</a>` : esc(s.dataset);
+    return `<tr><td class="nw">${trackCell(s.track)}</td><td>${src}</td><td>${esc(s.licence)}${s.research_only ? '<br><span class="badge ro">RESEARCH ONLY</span>' : ''}</td><td>${s.research_only ? 'A maintainer, on a local copy' : 'CI, after a maintainer label'}</td><td class="num">${esc(testN(s))}</td></tr>`;
+  }).join('\n');
+  const licenceTable = `<div class="table-wrap"><table><thead><tr><th>Track</th><th>Dataset (original source)</th><th>Licence</th><th>Scored by</th><th>Test units</th></tr></thead><tbody>
+${licenceRows}
+</tbody></table></div>`;
+  const prop = read('docs/safe-wpm-v0.2-proposal.md');
+  const propStatus = docStatus(prop) || 'see the page';
+  const L = f => siteRel('benchmark/index.html', map.get(f));
+  const metrics = `<p>Safe WPM counts the words that the system types right by itself, and only when the trust layer has a certified bound on the wrong-commit rate.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric version</th><th>State</th><th>Definition</th></tr></thead><tbody>
+<tr><td><code>safe-wpm/0.2</code></td><td><span class="badge ok">${esc(propStatus.toUpperCase())}</span> Headline column of the leaderboard since 2026-11-22: prefix credit and a reading cost of 0.5 s + 0.3 s per committed word per commit</td><td><a href="${L('docs/safe-wpm.md')}">Safe WPM</a> (section 6a), <a href="${L('docs/safe-wpm-v0.2-proposal.md')}">v0.2 text and history</a></td></tr>
+<tr><td><code>safe-wpm/0.1</code></td><td><span class="badge">EARLIER</span> Second column of the leaderboard. Every earlier number keeps its value and its v0.1 label</td><td><a href="${L('docs/safe-wpm.md')}">Safe WPM</a></td></tr>
+</tbody></table></div>`;
+  const best01 = entries => {
+    const c = (entries || []).filter(e => e.safe_wpm_v01_status === 'certified' && e.safe_wpm_v01 != null);
+    return c.length ? c.reduce((a, b) => (b.safe_wpm_v01 > a.safe_wpm_v01 ? b : a)) : null;
+  };
   const legacy = Object.keys(lb.tracks).filter(t => !v2.has(t)).map(t => {
     const e = lb.tracks[t];
     const b = best01(e);
-    const ro = pages[t] && pages[t].research_only ? '<br><span class="badge ro">RESEARCH ONLY</span>' : '';
-    return `<tr><td class="nw">${trackCell(t)}${ro}</td><td class="num">${e.length}</td><td>${b ? fmt(b.safe_wpm_v01) : '<span class="muted">none certified</span>'}</td></tr>`;
+    const roB = pages[t] && pages[t].research_only ? '<br><span class="badge ro">RESEARCH ONLY</span>' : '';
+    return `<tr><td class="nw">${trackCell(t)}${roB}</td><td class="num">${e.length}</td><td>${b ? fmt(b.safe_wpm_v01) : '<span class="muted">none certified</span>'}</td></tr>`;
   }).join('\n');
-  const prop = read('docs/safe-wpm-v0.2-proposal.md');
-  const propStatus = docStatus(prop) || 'see the page';
-  const metrics = `<div class="table-wrap"><table><thead><tr><th>Metric version</th><th>State</th><th>Definition</th></tr></thead><tbody>
-<tr><td><code>safe-wpm/0.2</code></td><td><span class="badge ok">${esc(propStatus.toUpperCase())}</span> Headline column of the leaderboard since 2026-11-22: prefix credit and a reading cost of 0.5 s + 0.3 s per committed word per commit</td><td><a href="${siteRel('benchmark/index.html', map.get('docs/safe-wpm.md'))}">Safe WPM</a> (section 6a), <a href="${siteRel('benchmark/index.html', map.get('docs/safe-wpm-v0.2-proposal.md'))}">v0.2 text and history</a></td></tr>
-<tr><td><code>safe-wpm/0.1</code></td><td><span class="badge">EARLIER</span> Second column of the leaderboard. Every earlier number keeps its value and its v0.1 label</td><td><a href="${siteRel('benchmark/index.html', map.get('docs/safe-wpm.md'))}">Safe WPM</a></td></tr>
-</tbody></table></div>`;
-  const L = f => siteRel('benchmark/index.html', map.get(f));
-  const body = `<h1>Benchmark</h1>
-<p class="lead">The open benchmark scores neural text entry from NeuralTextStream files. It ships no data and no weights. You download every dataset from its original source.</p>
-<div class="grid">
-<a class="card" href="leaderboard.html"><h3>Leaderboard</h3><p>All entries with CER, WER, eWPM against gaze typing, wrong-commit rate, controls and safe WPM.</p></a>
-<a class="card" href="${L('docs/benchmark-tracks.md')}"><h3>Tracks</h3><p>Seven tracks v0.2 with fixed, hash-only splits. Verify your dataset copy.</p></a>
-<a class="card" href="${L('docs/benchmark-submission.md')}"><h3>Submit a result</h3><p>Submission format v0.2, required controls, the one-command scorer.</p></a>
-<a class="card" href="${L('docs/hallucination-benchmark.md')}"><h3>Hallucination benchmark</h3><p>Null, scrambled and swapped-signal tracks: does a decoder invent text?</p></a>
-<a class="card" href="${siteRel('benchmark/index.html', 'hub/index.html')}"><h3>Hub dataset registry</h3><p>Dataset versions, licences, checksums and replay adapters.</p></a>
-<a class="card" href="guide.html"><h3>Benchmark guide</h3><p>How the benchmark works, how to run the scorer, how to submit.</p></a>
-</div>
-<h2 id="safe-wpm">Safe WPM versions</h2>
-<p>Safe WPM counts the words that the system types right by itself, and only when the trust layer has a certified bound on the wrong-commit rate.</p>
-${metrics}
-<h2 id="tracks-v02">Tracks v0.2: commercially clean data</h2>
-<div class="table-wrap"><table>${head}<tbody>
-${rowsFor(clean)}
-</tbody></table></div>
-<h2 id="research-only">Tracks v0.2: research-only data</h2>
-<p>These datasets carry a non-commercial licence. Results, streams and weights from them are research only.</p>
-<div class="table-wrap"><table>${head}<tbody>
-${rowsFor(ro)}
-</tbody></table></div>
-<h2 id="tracks-v01">Tracks v0.1 (earlier splits)</h2>
-<p class="muted">These entries were not scored again under v0.2. They show safe WPM v0.1 only.</p>
-<div class="table-wrap"><table><thead><tr><th>Track</th><th>Entries</th><th>Best certified safe WPM (v0.1)</th></tr></thead><tbody>
+  const tracksV01 = `<div class="table-wrap"><table><thead><tr><th>Track</th><th>Entries</th><th>Best certified safe WPM (v0.1)</th></tr></thead><tbody>
 ${legacy}
 </tbody></table></div>
-<p class="muted">Machine-readable: <a href="leaderboard.json">leaderboard.json</a>, <a href="leaderboard.md">leaderboard.md</a>. Benchmark version ${esc(lb.benchmark_version)}.</p>`;
+<p class="muted">Benchmark version ${esc(lb.benchmark_version)}.</p>`;
+  const T = tpl('benchmark.html');
+  const { claims } = loadClaims();
+  const stray = strayNumbers(T, 'templates/benchmark.html', BENCH_NON_CLAIM);
+  if (stray.length) throw new Error(`site numbers check failed (${stray.length}):\n  ${stray.join('\n  ')}`);
+  const slots = {
+    external_note: externalNote,
+    tracks_scored: clean.map(trackTable).join('\n'),
+    tracks_research: ro.map(trackTable).join('\n'),
+    licence_table: licenceTable,
+    metric_versions: metrics,
+    tracks_old: tracksV01,
+    href_safe_wpm: L('docs/safe-wpm.md'),
+    href_submission: L('docs/benchmark-submission.md'),
+    href_halluc: L('docs/hallucination-benchmark.md'),
+    href_pr: L('docs/benchmark-pull-requests.md'),
+    href_tracks: L('docs/benchmark-tracks.md'),
+    href_hub: siteRel('benchmark/index.html', 'hub/index.html'),
+    href_results: `${TREE}${RESULTS_V02}`,
+  };
+  const body = fillSlots(T, claims, slots, 'templates/benchmark.html');
+  if (body.includes("{{")) throw new Error(`templates/benchmark.html: unfilled slot near "${body.slice(body.indexOf("{{"), body.indexOf("{{") + 40)}"`);
   return page({ sitePath: 'benchmark/index.html', title: 'Benchmark | Fidetype', active: 'benchmark/index.html', body, wide: true,
-    sources: ['benchmark/site/leaderboard.json', 'src/fidetype/benchmark/splits/tracks-v0.2/', 'docs/safe-wpm-v0.2-proposal.md'] });
+    description: 'The open Fidetype benchmark: wrong commits, offers and withholds of text-entry decoders on public datasets, the leaderboard, and how to submit.',
+    sources: ['tools/site/templates/benchmark.html', 'benchmark/site/leaderboard.json', `${RESULTS_V02}/`, 'src/fidetype/benchmark/splits/tracks-v0.2/', 'src/fidetype/benchmark/hub/datasets-0.1.json'] });
 }
 
 function hubPage(map) {
