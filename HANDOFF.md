@@ -4,6 +4,8 @@
 
 This file tells a new Claude Code session where the last session stopped. The orchestrator updates it after each finished task.
 
+Update 2026-12-02 16:30 (records R-66, records only): adoption items from outside advice. New gaps 449-452: P4-48 (ROS 2 bridge), P2-66 (React / TypeScript typing component), P6-17 (public benchmark page with and without the guard; after P15-81 / D-04), P4-49 (P300 speller replay + example). Quickstart demo: note on P8-02 (no new item). New decision D-20 (C / C++ via cbindgen over the Rust core vs the C11 core of P2-02; recommendation cbindgen; the user decides 2026-12-04). The state below (R-65) is otherwise unchanged.
+
 Last update: 2026-12-02 15:50 (records R-65: **E2 DONE** (P15-49; outcome A; safety rules VACUOUS, 0 commits; results `fb9a549`, `5514397`); E2 analysis script (P15-82 done); post-E2 patches applied (P13-28, P14-70, P4-27, P14-124 done; P2-30 waits for CI); conv bench (P2-23 done) and nosync2 bench (FAILED, P2-19 open); Plan B started on the GPU; new gaps 441-448; D-04 gets the E2 evidence; the user decides on Friday 2026-12-04).
 
 Current state (2026-12-02 15:50): repo head before this records pass `6620a37`. **A GPU job runs: Plan B (P15-70, queue job `p15-70-emg-seeds`), started 2026-12-02 14:55:54 by the GPU queue (pid 41412).** Do not start another GPU job. Plan A (`f3-same-user`, P15-68) is approved and starts after Plan B. The commit-guard run (`p15-cg-commit-guard`, P15-81) stays `approved` false (decision D-04).

@@ -1978,3 +1978,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Decision queue: D-04 has the E2 result and the gate finding as new evidence (recommendation: address the gate blind spot in the follow-up design before launch). D-19 safe default kept. No status changed. The user decides on Friday 2026-12-04.
 - Full suite after the post-E2 patches: 2621 passed, 13 skipped, 0 failed.
 - Dashboard 438 / 748. No published number changed; no gap dropped.
+
+## [2026-12-02] setup | Records: adoption items from outside advice; new gaps 449-452; decision D-20 (R-66)
+- Source: outside adoption advice shared by the user 2026-12-02. Records only, no code.
+- New gaps 449-452 (all `todo`): P4-48 (ROS 2 bridge for NTS streams and trust decisions), P2-66 (drop-in React / TypeScript typing component; phase P2 because it builds on the TypeScript SDK; separate from P14-35), P6-17 (public benchmark page: latency, guard overhead, false-activation and wrong-commit rate with and without the guard; depends on P15-81 / D-04, because E2 made 0 commits), P4-49 (P300 speller public dataset: replay adapter and end-to-end example).
+- Quickstart demo (guard holds back a wrong LLM completion on a public dataset): P8-02 already covers it, so a note on P8-02, no new item.
+- Decision queue: new D-20 (C / C++ interface: thin C ABI over the Rust core with cbindgen vs the separate C11 core of P2-02, decision R-22). Recommendation: cbindgen over the Rust core (lower maintenance). Open; the user decides on Friday 2026-12-04.

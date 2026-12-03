@@ -827,6 +827,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** CI 2026-12-02 (post-E2 patch runs): a headless-browser test in `tests/test_typing_ui.py` failed once on `pytest (windows-latest, py3.12, shard 3/4)` with "EBUSY ... DevToolsActivePort". A shared or locked browser profile folder is likely (not confirmed).
 - **Done when:** the cause is found and fixed (for example a fresh user-data folder per test and a short retry); 10 Windows CI runs show no failure, or the reason is recorded.
 
+#### P2-66 Drop-in React / TypeScript typing component driven by NTS events
+- **Gap:** 450 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P2-04, P2-35, P14-35.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers (web and Electron typing apps, AAC apps).
+- **Depends on:** P2-04 (TypeScript SDK), P2-35 (full or prefix field in `HandledDecision`), P2-47 (real-browser test); CPU. Phase P2, not P14: the component is a package on top of the TypeScript SDK, and the TypeScript SDK items live in P2. It is separate from the stand-alone typing page P14-35 (a Python server page).
+- **Source:** Outside adoption advice (shared by the user 2026-12-02): app developers want a ready UI part, not only a stream. A component that shows what the guard did makes the trust layer visible in their own app.
+- **Done when:** an npm package (for example `@fidetype/react`) has a typing component that shows speculative (not committed) text, committed text, partial (prefix) commits, a confidence mark, and undo / veto; it reads events only through the TypeScript SDK; undo / veto emit feedback events; keyboard and screen-reader support (live regions); tests in jsdom and in one real browser; a small example app; docs in public wording.
+
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
 
@@ -1277,6 +1286,24 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P4-31 (done); CPU.
 - **Source:** `7705b53` / `f8b3b7e` (P4-31): KT-sEMG values have a median scale of 0.032 in the stated unit; this is below any amplifier noise in uV, so the unit is probably mV. The dataset does not say.
 - **Done when:** the unit is confirmed from the dataset authors, paper or code, and the loader and the docs set it.
+
+#### P4-48 ROS 2 bridge for NTS streams and trust decisions
+- **Gap:** 449 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P4-02, P4-21.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** robotics and assistive-robot developers (ROS 2 users).
+- **Depends on:** P4-02 (done), P4-21 (done); a ROS 2 install (for example `rclpy` on Linux or in a container) for the tests; CPU.
+- **Source:** Outside adoption advice (shared by the user 2026-12-02): many BCI control projects (robot arms, wheelchairs) run on ROS 2. A bridge lets them use NTS and the trust layer without a new transport. The LSL bridge (P4-02, P4-21) is the model.
+- **Done when:** a bridge carries NTS events and `trust_decision` events out to ROS 2 topics and in from ROS 2 topics, as the LSL bridge does; the message types and topic names are documented; a round-trip test passes (ROS 2 in CI or in a container, or a recorded skip reason); a docs page in public wording.
+
+#### P4-49 P300 speller public dataset: replay adapter and end-to-end example
+- **Gap:** 452 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P4-01.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** EEG users and research labs (P300 spellers are the most common non-invasive typing BCI).
+- **Depends on:** a public P300 speller dataset whose licence allows use (candidates: BNCI Horizon 2020 P300 sets, BCI Competition III data set II; licence check first); CPU.
+- **Source:** Outside adoption advice (shared by the user 2026-12-02): a P300 speller demo shows that NTS and the trust layer work on cheap EEG, not only on implants and EMG.
+- **Done when:** the licence is checked and recorded in `references/README.md`; a replay adapter emits NTS (flashes as stimulus events, character choices as hypotheses with scores); one command runs an end-to-end example (replay -> simple classifier -> trust guard -> text); tests on a small fixture; docs in public wording.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -1829,6 +1856,15 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Source:** Literature check 2026-11-28: Jayalath, Ballyk & Parker Jones 2026, "A Common Measure of Communication for Speech Brain-Computer Interfaces" (arXiv 2609.02887, CC BY 4.0). Open-vocabulary mutual information (OVMI) measures the information a decoder conveys relative to a reference distribution of words. Accuracy and WER over supported words only can overstate communication. The trust layer trades coverage for safety, so WER on committed text alone can mislead. User approved 2026-11-28 (priority low).
 - **Done when:** the benchmark scorer can report an OVMI-style information-committed value next to WER on committed text, the wrong-commit rate and the abstain rate, as a new optional field; the docs define it; no existing card number changes.
 
+#### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
+- **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
+- **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
+- **Source:** Outside adoption advice (shared by the user 2026-12-02): adopters ask what the guard costs and what it prevents. One page with measured numbers on real public data answers both.
+- **Done when:** a public page (no internal codes) shows, on real public data (for example B2T '25 replay and Willett handwriting): end-to-end latency (p50, p95), guard overhead in ms, false-activation rate (commits on null input) and wrong-commit rate, each with and without the trust guard, with confidence intervals; the numbers come from committed results; each number has a command to reproduce it and the data licence.
+
 ## P7. Conformance + certification
 **Goal:** anyone can prove that an implementation speaks NTS correctly.
 
@@ -1885,6 +1921,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 **Effort:** 15–25 agent-days; user: video voice-over or review (about 10 h). **Depends on:** P2, P3, P4.
 
 **Value-first link (2026-11-15):** [P14-06](#p14-06-visible-demo-recorded-emg-to-text) is a smaller single-modality demo (recorded EMG → text). The three-device demo (P8-03) can reuse it. [P14-03](#p14-03-trust-layer-as-a-drop-in-wrapper) adds one quickstart to P8-02.
+
+**Adoption note on P8-02 (2026-12-02, R-66):** outside adoption advice (shared by the user 2026-12-02) asks for a short quickstart demo: about 10 lines of setup on a public dataset (Willett handwriting or B2T '25 replay) that shows the guard hold back a wrong LLM completion. P8-02 already covers it ("replay a public dataset" and "add calibrated confidence and abstention"), so no new item. P8-02 adds this demo as one of its quickstarts. It needs a guard that commits on real data, so it follows the commit-guard run (P15-81, decision D-04).
 
 ### Open-gap items (added 2026-11-19)
 
