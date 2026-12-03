@@ -57,7 +57,7 @@ const SECRETS = [
 ];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 // Allowed addresses: documentation placeholders and no-reply addresses.
-const EMAIL_OK = /@(example\.(com|org|net)|users\.noreply\.github\.com|anthropic\.com)$|^noreply@|^no-reply@/i;
+const EMAIL_OK = /@(example\.(com|org|net)|users\.noreply\.github\.com|anthropic\.com)$|^noreply@|^no-reply@|^git@github\.com$/i;   // git@github.com = the SSH user of GitHub, not a mailbox
 // File names that look like addresses, allowed only in one file and only in one exact form: [path, name].
 // emg2qwerty session files are named <date>-<unix time>-keystrokes-dca-study@1-<user UUID>.hdf5. The UUID is the
 // upstream pseudonymous user id, not a mailbox. A real address in the same file is still an error.
