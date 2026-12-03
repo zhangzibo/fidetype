@@ -1998,3 +1998,12 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - D-17: `.github/workflows/tests.yml` has a `changes` job. A push to `main` that changes only `wiki/` (not `wiki/diagrams/`), `HANDOFF.md` or `agent-memory/` skips the test jobs; `hygiene` always runs; `all-green` (required check) accepts the skipped jobs only on such a push. Pull requests and manual runs run everything.
 - D-08, D-09, D-16: recorded only. D-11 (branch protection) is a separate later step.
 - Tracker: notes on the linked tasks; P14-02 externally_blocked -> todo; P13-03 externally_blocked -> in_progress; P9-04 -> in_progress; new R-68.
+
+## [2026-12-03] setup | Records: commit-guard approved, willett-hw-v2 manifest, Plan B done, Plan A started; new gaps 463-468 (R-69)
+- Recorded: `b7bd2e8` (D-19: the accept audit no longer unlocks accepts; D-13: `decode(path)` removed), `677575d` (CI skip filter fails closed on a red BEFORE; `feedback_join` CLI refuses `unaudited_accepts` rows), `b43546d` / `c622b5c` / `5cddef3` / `165e1c2` (commit-guard amendments 1 and 2, review fixes, re-review, D-04 approval), `410af7a` / `95994e0` (willett-hw-v2 manifest and release files), `c724b8c` (Plan B results). D-01 to D-20 were recorded in R-68 (`57ab076`).
+- Plan B wording fixes from an independent review (`b4f5831`): no label change.
+- Done: P14-132 (gap 459), P14-65 (gap 240), P15-70 (gap 263), P14-110 (gap 400). The weights upload waits only for the owner's final "upload".
+- In progress: P15-84, P15-85, P15-86 (gaps 441-443); the commit-guard run confirms. Queue job `p15-cg-commit-guard` approved; runs after Plan A.
+- D-10 / gap 120 (P15-33): Plan B evidence recorded (R reads at 12 sentences per session, C2(R) passes on all seeds, CER about 0.67). The done-when is not met, so the gap stays open.
+- GPU: Plan A (`f3-same-user`, P15-68) started 2026-12-03 01:38:14.
+- New gaps 463-468 (all `todo`): P14-136, P8-14, P15-88, P15-89, P15-90, P2-67. Dashboard rebuilt: 453 / 774 done.
