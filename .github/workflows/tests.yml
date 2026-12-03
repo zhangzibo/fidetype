@@ -405,25 +405,6 @@ jobs:
           ./target/minimal
           g++ -Wall -Wextra -Werror -Iinclude -x c++ examples/minimal.c -x none target/debug/libfidetype_c.a -lpthread -ldl -lm -o target/minimal-cpp
           ./target/minimal-cpp
-      # C API packaging: build and install with CMake into a temporary prefix, then build the example
-      # with find_package (static + shared) and with pkg-config (shared), and run each program.
-      - name: C API with CMake and pkg-config (sdk/c)
-        working-directory: sdk/c
-        run: |
-          prefix="$RUNNER_TEMP/fidetype-prefix"
-          cmake -S . -B target/cmake-build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX="$prefix"
-          cmake --build target/cmake-build
-          cmake --install target/cmake-build
-          find "$prefix" -type f | sort
-          cmake -S examples/cmake-consumer -B target/cmake-consumer -DCMAKE_PREFIX_PATH="$prefix"
-          cmake --build target/cmake-consumer
-          ./target/cmake-consumer/minimal_static
-          ./target/cmake-consumer/minimal_shared
-          export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$prefix/lib64/pkgconfig"
-          pkg-config --modversion fidetype
-          pkg-config --static --libs fidetype
-          gcc -std=c99 -Wall -Wextra -Werror -pedantic examples/minimal.c $(pkg-config --cflags --libs fidetype) -o target/minimal-pkgconfig
-          LD_LIBRARY_PATH="$(pkg-config --variable=libdir fidetype)" ./target/minimal-pkgconfig
 
   # Python, TypeScript and Rust must give the same verdict on every golden vector and on the fuzz mutants.
   rust-parity:
@@ -738,12 +719,54 @@ jobs:
       - name: Entry history and rerun recipe tests with the full history
         run: uv run pytest -q -rs tests/test_leaderboard_track_pages.py tests/test_hub_cli.py
 
+  # C API packaging (sdk/c): the CMake package and the pkg-config file on Linux, macOS and Windows (MSVC).
+  # Each OS prints the system libraries that Rust std needs in a static library (CMakeLists.txt lists them).
+  c-api-cmake:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            config: Debug
+          - os: macos-latest
+            config: Release
+          - os: windows-latest
+            config: Release
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: sdk/c
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust stable (minimal profile)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc -vV
+          cmake --version
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdk/c/target
+          key: c-api-cmake-${{ runner.os }}-${{ hashFiles('sdk/rust/Cargo.lock', 'sdk/c/Cargo.lock') }}
+      - name: System libraries for the static library (native-static-libs)
+        run: |
+          touch src/lib.rs
+          cargo rustc --locked --release --lib --crate-type staticlib -- --print native-static-libs 2>&1 | grep -i 'native-static-libs'
+      - name: CMake package and pkg-config
+        run: bash scripts/cmake-check.sh ${{ matrix.config }}
+
   # P2-09: one check that is green only when every job above is green (D-17: or skipped on a docs-only push). Make this the required status check
   # (branch rule on main) so that a red platform blocks the merge.
   all-green:
     if: always()
     needs: [changes, pytest, conformance-os, live, live-kt, proto, semconv, typescript, typescript-parity, rust, rust-parity,
-            packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag]
+            packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag, c-api-cmake]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

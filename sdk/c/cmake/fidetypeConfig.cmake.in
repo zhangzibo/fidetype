@@ -6,6 +6,12 @@
 
 @PACKAGE_INIT@
 
+if(@FIDETYPE_NEEDS_THREADS@)
+  include(CMakeFindDependencyMacro)
+  set(THREADS_PREFER_PTHREAD_FLAG ON)
+  find_dependency(Threads)
+endif()
+
 set_and_check(fidetype_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 set_and_check(_fidetype_libdir "@PACKAGE_CMAKE_INSTALL_LIBDIR@")
 set(_fidetype_bindir "@PACKAGE_CMAKE_INSTALL_BINDIR@")
@@ -16,24 +22,24 @@ if(NOT TARGET fidetype::fidetype_c)
     IMPORTED_LOCATION "${_fidetype_libdir}/@FIDETYPE_STATIC_NAME@"
     IMPORTED_LINK_INTERFACE_LANGUAGES "C"
     INTERFACE_INCLUDE_DIRECTORIES "${fidetype_INCLUDE_DIR}"
-    INTERFACE_LINK_LIBRARIES "@FIDETYPE_SYSTEM_LIBS@")
+    INTERFACE_LINK_LIBRARIES "@FIDETYPE_SYSTEM_LIBS_CONFIG@")
 endif()
 
 if(NOT TARGET fidetype::fidetype_c_shared)
   add_library(fidetype::fidetype_c_shared SHARED IMPORTED)
   set_target_properties(fidetype::fidetype_c_shared PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${fidetype_INCLUDE_DIR}")
-  if(WIN32)
+  if("@FIDETYPE_IMPLIB_NAME@" STREQUAL "")
+    set_target_properties(fidetype::fidetype_c_shared PROPERTIES
+      IMPORTED_LOCATION "${_fidetype_libdir}/@FIDETYPE_SHARED_NAME@")
+    if(NOT "@FIDETYPE_SHARED_NAME@" MATCHES "\\.dylib$")
+      set_target_properties(fidetype::fidetype_c_shared PROPERTIES IMPORTED_SONAME "@FIDETYPE_SHARED_NAME@")
+    endif()
+  else()
+    # Windows: the DLL is in bin/, the import library in lib/.
     set_target_properties(fidetype::fidetype_c_shared PROPERTIES
       IMPORTED_LOCATION "${_fidetype_bindir}/@FIDETYPE_SHARED_NAME@"
       IMPORTED_IMPLIB "${_fidetype_libdir}/@FIDETYPE_IMPLIB_NAME@")
-  elseif(APPLE)
-    set_target_properties(fidetype::fidetype_c_shared PROPERTIES
-      IMPORTED_LOCATION "${_fidetype_libdir}/@FIDETYPE_SHARED_NAME@")
-  else()
-    set_target_properties(fidetype::fidetype_c_shared PROPERTIES
-      IMPORTED_LOCATION "${_fidetype_libdir}/@FIDETYPE_SHARED_NAME@"
-      IMPORTED_SONAME "@FIDETYPE_SHARED_NAME@")
   endif()
 endif()
 

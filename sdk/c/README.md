@@ -99,22 +99,40 @@ You need CMake 3.16 or newer, a C compiler and Rust. CMake calls cargo to build 
 Run these commands in this folder:
 
 ```sh
-cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/path/to/prefix
-cmake --build build
-cmake --install build
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/path/to/prefix
+cmake --build build --config Release
+cmake --install build --config Release
 ```
 
-The install puts these files in the prefix:
+The install puts these files in the prefix.
+`<libdir>` is `CMAKE_INSTALL_LIBDIR`: usually `lib`, on some Linux systems `lib64`.
 
-| File | Use |
-|---|---|
-| `include/fidetype.h` | The header |
-| `lib/libfidetype_c.a`, `lib/libfidetype_c.so` (or `.dylib`, `.dll`) | The static and the shared library |
-| `lib/cmake/fidetype/fidetypeConfig.cmake` | The CMake package |
-| `lib/pkgconfig/fidetype.pc` | The pkg-config file |
+| File | Linux / macOS | Windows (MSVC) | Windows (MinGW) |
+|---|---|---|---|
+| Header | `include/fidetype.h` | `include/fidetype.h` | `include/fidetype.h` |
+| Static library | `<libdir>/libfidetype_c.a` | `lib/fidetype_c.lib` | `lib/libfidetype_c.a` |
+| Shared library | `<libdir>/libfidetype_c.so` or `.dylib` | `bin/fidetype_c.dll` | `bin/fidetype_c.dll` |
+| Import library | (none) | `lib/fidetype_c.dll.lib` | `lib/libfidetype_c.dll.a` |
+| CMake package | `<libdir>/cmake/fidetype/` | `lib/cmake/fidetype/` | `lib/cmake/fidetype/` |
+| pkg-config file | `<libdir>/pkgconfig/fidetype.pc` | `lib/pkgconfig/fidetype.pc` | `lib/pkgconfig/fidetype.pc` |
 
-The default is a release build. To make a debug build, add `-DCMAKE_BUILD_TYPE=Debug` (or `-DFIDETYPE_CARGO_PROFILE=debug`).
-Other options: `FIDETYPE_RUST_TARGET` (a Rust target triple for a cross build) and `FIDETYPE_CARGO` (the path to cargo).
+You can move the installed prefix to a different folder. The CMake package and the pkg-config file find their files relative to their own location.
+
+Options:
+
+| Option | Default | Use |
+|---|---|---|
+| `FIDETYPE_CARGO_PROFILE` | `release`, or `debug` if `CMAKE_BUILD_TYPE` is `Debug` | The cargo profile |
+| `FIDETYPE_RUST_TARGET` | the Rust host | A Rust target triple, for a cross build |
+| `FIDETYPE_CARGO` | `cargo` on the `PATH` | The path to cargo |
+| `FIDETYPE_INSTALL` | `ON` for a top-level build, `OFF` in `add_subdirectory` | Add the install rules |
+
+The first configure sets `FIDETYPE_CARGO_PROFILE` and the CMake cache keeps it. A later change of `CMAKE_BUILD_TYPE` does not change it. Set `FIDETYPE_CARGO_PROFILE` yourself, or use a new build folder.
+Multi-config generators (Visual Studio, Xcode) have no `CMAKE_BUILD_TYPE`. They use the release profile for every configuration.
+
+The Rust target sets the file names and the system libraries, not the C compiler.
+With MSVC (or clang-cl), the Rust target must be a `*-windows-msvc` target. That is the default on Windows.
+With a MinGW compiler, CMake uses the `*-windows-gnu` target of the same CPU. Install it first, for example `rustup target add x86_64-pc-windows-gnu`.
 
 ### CMake
 
@@ -138,15 +156,31 @@ You can also skip the install. Add this folder to your project with `add_subdire
 
 Before version 1.0, `find_package(fidetype 0.1 CONFIG)` accepts only a 0.1.x release. A minor version can change the API.
 
+The system must find the shared library at run time:
+
+- Linux and macOS: CMake gives the program an rpath to the library folder in the build tree. For an installed program, set your own rpath (`INSTALL_RPATH`), or set `LD_LIBRARY_PATH` (Linux) or `DYLD_LIBRARY_PATH` (macOS).
+- Windows: put `fidetype_c.dll` in the folder of the program, or in a folder on the `PATH`. The example copies it after the build.
+
+Windows (MSVC): the Rust library uses the release DLL C runtime (`/MD`). Use `/MD` in your program too. This is the CMake default for a release build. A debug build with `/MDd` can give linker warning LNK4098.
+
 ### pkg-config
+
+Shared library:
 
 ```sh
 export PKG_CONFIG_PATH=/path/to/prefix/lib/pkgconfig
 cc -std=c99 main.c $(pkg-config --cflags --libs fidetype) -o app
 ```
 
-This links the shared library. At run time, the system must find it. For example, on Linux set `LD_LIBRARY_PATH=/path/to/prefix/lib`.
-`pkg-config --static --libs fidetype` also gives the system libraries for a static link.
+At run time, the system must find the shared library. On Linux, set `LD_LIBRARY_PATH=/path/to/prefix/lib` or add an rpath (`-Wl,-rpath,/path/to/prefix/lib`). On macOS, the `.pc` file adds an rpath to the library folder. If you move the program or the library, set `DYLD_LIBRARY_PATH`.
+
+Static library: `pkg-config --static --libs fidetype` does not give a static link. It gives `-lfidetype_c`, and the linker then prefers the shared library. Give the path of the archive instead. The variable `static_libs` holds the archive path and the system libraries:
+
+```sh
+cc -std=c99 main.c $(pkg-config --cflags fidetype) $(pkg-config --variable=static_libs fidetype) -o app
+```
+
+`pkg-config --static --libs-only-l fidetype` gives `-lfidetype_c` and the system libraries (from `Libs.private`).
 
 ## Use it from C
 

@@ -1,11 +1,13 @@
 prefix=@FIDETYPE_PC_PREFIX@
 libdir=@FIDETYPE_PC_LIBDIR@
 includedir=@FIDETYPE_PC_INCLUDEDIR@
+# For a static link: the archive and the system libraries. Use: $(pkg-config --variable=static_libs fidetype)
+static_libs=${libdir}/@FIDETYPE_STATIC_NAME@ @FIDETYPE_PC_LIBS_PRIVATE@
 
 Name: fidetype
 Description: C API for the Fidetype SDK
 URL: https://github.com/zhangzibo/fidetype
 Version: @PROJECT_VERSION@
-Libs: -L${libdir} -lfidetype_c
+Libs: -L${libdir}@FIDETYPE_PC_LIBS_EXTRA@ -lfidetype_c
 Libs.private: @FIDETYPE_PC_LIBS_PRIVATE@
 Cflags: -I${includedir}
