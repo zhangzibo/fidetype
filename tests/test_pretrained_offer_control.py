@@ -25,6 +25,8 @@ CASES = [
     ("willett-hw", "lm", "../../2026-11-23-p14-60-ship-direction-gate/results/recheck-lm-gated.json"),
     ("t15-m4-13", "default", "../../2026-11-21-p5-33-withhold/results/recheck-t15-gated.json"),
     ("kt-semg-lda", "default", "recheck-kt.json"),
+    ("willett-hw-v2", "default", "../../2026-11-29-p14-65-willett-hw-v2/results/recheck-builtin-gated.json"),
+    ("willett-hw-v2", "lm", "../../2026-11-29-p14-65-willett-hw-v2/results/recheck-lm-gated.json"),
 ]
 
 
@@ -82,7 +84,10 @@ def test_every_packaged_guard_has_an_offer_control():
     assert get[("kt-semg-lda", "default")]["user nulls: key windows drawn at random"] == (173, 173)
     verdicts = {(n, k): oc["verdict"] for n, m in ms.items() for k, oc in m.offer_controls.items()}
     assert verdicts == {("willett-hw", "default"): "pass", ("willett-hw", "lm"): "pass",
-                        ("t15-m4-13", "default"): "pass", ("kt-semg-lda", "default"): "fail"}
+                        ("t15-m4-13", "default"): "pass", ("kt-semg-lda", "default"): "fail",
+                        ("willett-hw-v2", "default"): "pass", ("willett-hw-v2", "lm"): "pass"}
+    for key in ("default", "lm"):  # the v2 guards: gated re-check only (no ungated re-check was run)
+        assert get[("willett-hw-v2", key)]["frame-shuffled decoder frames"] == (0, 300)
 
 
 def test_t15_manifest_offer_gate():

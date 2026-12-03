@@ -18,6 +18,7 @@ The model cards (`fidetype decoders info <name>`) link to these sections. How to
 | [`t15-m4-13`](#t15-m4-13) | implant, attempted speech | greedy phoneme error rate (701 validation trials) | 0.1210 | 0.1210 | packaged: 104 commits, 17 wrong |
 | [`t12-v2`](#t12-v2) | implant, attempted speech | greedy phoneme error rate (400 test trials) | 0.269 | 0.2695 | packaged: 25 commits, 15 wrong (400 / 400 decisions equal) |
 | [`willett-hw`](#willett-hw) | implant, handwriting | greedy character error rate (80 test sentences) | 0.3051 | 0.3051 | offer only (never commits) |
+| [`willett-hw-v2`](#willett-hw-v2) | implant, handwriting | greedy character error rate (80 test sentences) | 0.1798 | 0.1798 (NumPy runtime) | offer only (never commits) |
 | [`kt-semg-lda`](#kt-semg-lda) | forearm EMG, typing | key accuracy (run 28) | 0.248 | 0.242 | offer only on this data |
 | [`emg2qwerty-p11-01`](#emg2qwerty-p11-01) | wrist EMG, typing (research only) | prompt character error rate (2,445 prompts) | 0.5832 | 0.5831 | none |
 | [`toronto-semg-cnn`](#toronto-semg-cnn) | forearm EMG, key presses | key accuracy, new day (14,929 presses) | 0.168 | 0.168 | none |
@@ -74,6 +75,25 @@ Causal handwriting decoder for participant T5 of the Willett handwriting dataset
 | Limits | one participant, 10 sessions; a different split from the benchmark track `willett-hw` (score it only on its own test blocks); the guards need the local LM file (see the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold)) |
 
 Rerun (CPU): `.venv\Scripts\python.exe -I experiments/2026-11-19-p14-33-willett-hw/run.py numpy`. Details: [record](../experiments/2026-11-19-p14-33-willett-hw/results.md), [guard record](../experiments/2026-11-20-p14-41-willett-guard/results.md), [LM readout record](../experiments/2026-11-22-p14-59-ship-lo/results.md).
+
+## `willett-hw-v2`
+
+Version 2 of the `willett-hw` decoder: the same model and data split, a tuned training recipe (random initialisation, learning rate 5e-4, 6,000 steps), a new language model and two new guards. `willett-hw` (version 1) stays available and unchanged.
+
+| Item | Value |
+|---|---|
+| Checkpoint choice | the lowest validation character error rate among 10 stored checkpoints of 5 seeds; no test number was read for the choice. Validation: **0.1363** (106 sentences); the NumPy runtime gives the same value |
+| Greedy character error rate, test (no LM) | **0.1798** (620 / 3,448); version 1: 0.3051. Difference v1 - v2: 0.125, paired bootstrap 95 % interval [0.109, 0.142] |
+| Unstable recipe | with the same recipe, only 2 of 5 seeds trained; this is the best one by validation |
+| Language model | `eng_tatoeba_6gram_mkn_noWillett.npz`: Tatoeba English 6-gram (CC BY 2.0 FR), every Willett text removed, no emg2qwerty input (option C of the [licence audit](weights-licence-audit.md#willett-hw-the-language-model-file-is-on-hold)). 0 exact and 0 containment matches with Willett texts |
+| Opt-in LM readout | character error rate 0.0821 with its no-signal gate (3 of 80 real inputs stopped), 0.0780 without the gate |
+| Guards | two guards (without LM, and on the LM readout), each with the offer gates `coherence` and `lm_beam_direction >= 0`. Offer only: 40 calibration items are fewer than the 45 that alpha 0.05 needs, so no commit threshold is certified. Test: 0 commits; offers 77 / 80 (guard without LM) and 75 / 80 (LM guard); safe WPM 0 (vacuous) |
+| Controls | commits 0 on every null input, so the commit-side checks pass trivially and show nothing yet. Offers with the gates: time-shuffled, zero, uniform, frame-shuffled and time-reversed input 0 / 80 each, for both guards. Offer null control (validation): pass for both guards |
+| Known gap | the no-signal gate of the LM readout does not catch frame-shuffled decoder frames (text on 77 / 80, as on real input). Only the guards' offer gates stop them |
+| Configuration | manifest `src/fidetype/pretrained/manifests/willett-hw-v2.json`; guards `willett-hw-v2.guard.json` and `willett-hw-v2.lm.guard.json` (release files) |
+| Limits | one participant, 10 sessions; the split of version 1 (score it only on its own test blocks); the guards need the local LM file |
+
+Details: [pre-registration](../experiments/2026-11-29-p14-65-willett-hw-v2/plan.md), [results](../experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json), [review notes](../experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md).
 
 ## `kt-semg-lda`
 

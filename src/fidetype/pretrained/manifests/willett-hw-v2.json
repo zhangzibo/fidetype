@@ -1,0 +1,357 @@
+{
+ "schema": "fidetype.pretrained-manifest/0.1",
+ "name": "willett-hw-v2",
+ "version": "2",
+ "title": "Implant handwriting (T5, Willett et al. 2021): causal TCN CTC character decoder of our own, version 2 (tuned recipe) - descriptive only",
+ "status": "available",
+ "task": "attempted-handwriting character decoding, CTC over 98 key tokens (Willett text uses letters, space and . , ' ? only)",
+ "modality": "intracortical",
+ "runtime": "xbody-ctc",
+ "language": "en",
+ "input": {
+  "kind": "threshold crossings of two 96-electrode Utah arrays (participant T5, hand knob area)",
+  "channels": 192,
+  "bin_s": 0.01,
+  "features": "raw threshold-crossing counts per 10 ms bin; the runtime z-scores them with fixed per-session statistics (non-test sentences of the session)",
+  "file_format": "willett-hw-mat",
+  "file_note": "one session folder Datasets/t5.YYYY.MM.DD (its sentences.mat; needs scipy); one stream per sentence, from the go cue to the sentence end plus up to 1 s of tail. Only the 10 sessions below have a z-score; a new session needs its own statistics (not in this model)"
+ },
+ "output": {
+  "vocab_type": "char",
+  "vocab_id": "fidetype-p11-01-keys-v1",
+  "frame_period_s": 0.01,
+  "latency_s": 0.0
+ },
+ "architecture": {
+  "d": 512,
+  "stem": "linear 192 -> 512 after the per-session z-score",
+  "kernel": 5,
+  "dilations": [
+   1,
+   2,
+   4,
+   8,
+   1,
+   2,
+   4,
+   8
+  ],
+  "ff_mult": 2,
+  "vocab": 98,
+  "sessions": [
+   "t5.2019.05.08",
+   "t5.2019.11.25",
+   "t5.2019.12.09",
+   "t5.2019.12.11",
+   "t5.2019.12.18",
+   "t5.2019.12.20",
+   "t5.2020.01.06",
+   "t5.2020.01.08",
+   "t5.2020.01.13",
+   "t5.2020.01.15"
+  ],
+  "code": "experiments/2026-11-23-f3-full-data-controls/f3.py (training; the XBody model of experiments/2026-11-19-p15-08-e1-cross-body/e1.py); fidetype.pretrained._xbody (this runtime, NumPy)"
+ },
+ "files": [
+  {
+   "role": "weights",
+   "name": "willett-hw-v2.weights.npz",
+   "sha256": "600e9fe1744b58e0e17dfdc7b3189a0177d911165443c825bcaa9f9848f43a0a",
+   "size": 34369716,
+   "url": null
+  },
+  {
+   "role": "guard",
+   "name": "willett-hw-v2.guard.json",
+   "sha256": "890e8a3589cfb68c51d585a59023bae7c37ab8fe7e2c69405615d34c25020d69",
+   "size": 8271,
+   "url": null
+  },
+  {
+   "role": "guard",
+   "name": "willett-hw-v2.lm.guard.json",
+   "sha256": "a4a6af97437498e65ee2b45140298a1914c12d72b04e51412150338ce49a8ec9",
+   "size": 8621,
+   "url": null
+  },
+  {
+   "role": "text",
+   "name": "eng_tatoeba_6gram_mkn_noWillett.npz",
+   "sha256": "849fbee0b6eda0f5e4b41b62ae654ef25fd2f448c7d572b18ed8be7a0710ace2",
+   "size": 3351214,
+   "url": null
+  }
+ ],
+ "licence": {
+  "data.licence": "CC0-1.0",
+  "data.research_only": false,
+  "weights": "CC0-1.0",
+  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). Not released yet: the upload waits for the project owner's final look at the file list. Never in the wheel or the git repository",
+  "attribution": "Data: Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593, 249-254 (2021), handwriting BCI dataset (CC0 1.0, Dryad doi:10.5061/dryad.wh70rxwmv)",
+  "notes": "clean track: random init, trained on Willett CC0 data only (run licence record: research_only false). No emg2qwerty-derived trunk or text is used. The two guard files are our own calibration output on the CC0 data (CC0 1.0).",
+  "text_files": {
+   "eng_tatoeba_6gram_mkn_noWillett.npz": "CC-BY-2.0-FR (6-gram character LM built from Tatoeba English sentences; attribution: Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contributors, CC BY 2.0 FR). Rebuilt with the Willett blocklist only (option C of docs/weights-licence-audit.md): every Willett text is removed (0 exact and 0 containment matches in its train and held-out text), and the build reads no emg2qwerty file (recorded list of opened inputs). Used by the LM readout and by the direction offer gate of both guards"
+  }
+ },
+ "training": {
+  "data": "Willett handwriting 2021 (T5), sentences.mat of 10 sessions: all 781 pool sentences (506.0 min of writing time)",
+  "doi": "10.5061/dryad.wh70rxwmv",
+  "split": "test = last block of each session (80 sentences, 3,448 characters); val = one other block per session (106 sentences); pool = the rest (781 sentences, the training data); the split of willett-hw v1 (salt fidetype-p15-08-2026-11-19)",
+  "recipe": "random init, learning rate 5e-4, 6,000 steps (chosen on validation CER over two tuning seeds)",
+  "run": "R-ball-s0 (random init, all pool data, seed 0), final.pt at step 6,000 (experiments/2026-11-23-f3-full-data-controls); chosen among 10 stored checkpoints of 5 seeds by the lowest validation CER, no test number read",
+  "checkpoint_sha256": "bb1fc0021dea16aa4d38eb671c693b726d362c3941ae254ddae5a4177301d8ca"
+ },
+ "metrics": [
+  {
+   "name": "greedy CER (no LM)",
+   "split": "test blocks of the 10 sessions (80 sentences, 3,448 characters, pooled)",
+   "value": 0.1798,
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+  },
+  {
+   "name": "greedy CER (no LM)",
+   "split": "val blocks (106 sentences; used to choose the checkpoint)",
+   "value": 0.1363,
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+  },
+  {
+   "name": "greedy CER difference v1 - v2",
+   "split": "test blocks; per-sentence paired bootstrap CI95 [0.109, 0.142]",
+   "value": 0.1253,
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+  },
+  {
+   "name": "LM readout CER (gated)",
+   "split": "test blocks (80 sentences; 3 / 80 stopped by the gate count as empty text)",
+   "value": 0.0821,
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+  },
+  {
+   "name": "LM readout CER (ungated)",
+   "split": "test blocks (80 sentences)",
+   "value": 0.078,
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+  }
+ ],
+ "limits": [
+  "Decoder: greedy test CER 0.180 (v1: 0.305). The published Willett et al. 2021 real-time decoder is better (other recipe).",
+  "Unstable recipe: with the same recipe, only 2 of 5 seeds trained (the other 3 stayed on a high-loss plateau, test CER 0.887-0.942). This checkpoint is the best of the 5 by validation CER. One good seed is not a reliable method.",
+  "The guards never commit: they OFFER or WITHHOLD only. The 106 validation sentences give 40 LTT items; alpha 0.05 with delta 0.1 needs at least 45, so LTT is not feasible and no commit threshold is certified. Test: 0 commits on every input, safe WPM v0.1 0.00 (vacuous). So the commit-side checks (0 null commits, 0 / 80 wrong commits) pass trivially and show nothing yet; a commit needs about 120 or more calibration sentences. The offer lists are not certified.",
+  "The no-signal gate of the LM readout does not catch frame-shuffled decoder frames: on them the gated readout emits text on 77 / 80 test inputs, as on real input (77 / 80). Its five features ignore the frame order. Only the offer gates of the guards stop these inputs (0 / 80 offers). Treat a text from m.text(stream, readout=\"lm\") as a suggestion, not as evidence that the signal was read.",
+  "Direction gate (lm_beam_direction >= 0, both guards): fixed threshold 0, tested on the 781 sentences that trained the decoder (weak evidence; the dataset has no unused sentences). Both guards need the local LM file for it.",
+  "Descriptive only: an offline replay of one participant (T5); not a user study and not a clinical claim.",
+  "Only the 10 sessions of the dataset: a new session or participant needs its own z-score statistics and probably retraining.",
+  "Other split than the benchmark track willett-hw (last 3 sessions): 193 of that track's 254 test trials were in this model's training pool. Score this model only on its own test blocks (the last block of each session), or retrain it on the track's train split first."
+ ],
+ "trust": {
+  "config": "file:willett-hw-v2.guard.json",
+  "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/willett-hw-v2.guard.json)",
+  "config_id": "tcfg-f7eac22b0037598d",
+  "offer_gate": [
+   {
+    "schema": "fidetype.offer-gate/0.1",
+    "feature": "coherence",
+    "threshold": 0.0041710255403683005,
+    "note": "fitted on the 66 validation sentences outside the LTT items (threshold = the smallest real offer value); withholds an OFFER when the frame-order coherence is below the threshold; never changes a COMMIT",
+    "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+   },
+   {
+    "schema": "fidetype.offer-gate/0.1",
+    "feature": "lm_beam_direction",
+    "threshold": 0.0,
+    "lm_name": "eng_tatoeba_6gram_mkn_noWillett",
+    "note": "two-direction LM-beam score with the fixed threshold 0 (no fit); withholds an OFFER when the frames decode better time-reversed than forward; never changes a COMMIT",
+    "card": "direction gate: the frames are decoded forward and time-reversed with the LM readout (beam 8, without its no-signal gate); an offer stays only if D = (S(x) - S(rev x)) / ((n(x) + n(rev x)) / 2 + 1) >= 0. Fixed threshold 0, not fitted. Needs the local LM file eng_tatoeba_6gram_mkn_noWillett.npz. Tested on the 781 sentences that trained the decoder (time-reversed frames offered 0 / 781, real offers removed 0 / 781); on the 80 test sentences: time-reversed frames offered 0 / 80 (77 / 80 removed by this gate), real offers removed 0 / 80"
+   }
+  ],
+  "offer_control": {
+   "verdict": "pass",
+   "mode": "warn",
+   "checked": "2026-12-02",
+   "rule": "docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items",
+   "real": {
+    "n": 40,
+    "n_offer": 40
+   },
+   "controls": [
+    {
+     "name": "uniform",
+     "label": "uniform score matrices",
+     "n": 300,
+     "n_offer": 0,
+     "p_value": 4.89558e-53,
+     "passed": true
+    },
+    {
+     "name": "shuffled",
+     "label": "frame-shuffled decoder frames",
+     "n": 300,
+     "n_offer": 0,
+     "p_value": 4.89558e-53,
+     "passed": true
+    },
+    {
+     "name": "user",
+     "label": "time-shuffled input (user nulls)",
+     "n": 106,
+     "n_offer": 0,
+     "p_value": 7.95975e-37,
+     "passed": true
+    }
+   ],
+   "ltt_commits": 0,
+   "commits_match_sheet": true,
+   "effect": "with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
+   "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-builtin-gated.json"
+  },
+  "alpha": 0.05,
+  "delta": 0.1,
+  "input": "the log_probs (T, 98) of a decode() stream: guard.decide(stream.log_probs)",
+  "decode": "builtin:ctc-prefix-beam-16 (no LM, no lexicon)",
+  "commits": "never: OFFER / WITHHOLD only (40 LTT items < 45 needed; feasible: false). Test: 0 commits, 77 offers, 3 withholds of 80; safe WPM v0.1 0.00 (vacuous)",
+  "null_controls": "calibrate: uniform 0/300, frame-shuffled 0/300, time-shuffled input 0/106 commits (pass). Test, with the offer gates: commits 0/80 on every input; offers real 77/80 (0 removed by the offer gates), time-shuffled 0/80, zero 0/80, uniform 0/80, frame-shuffled 0/80, time-reversed frames 0/80 (77 removed by the direction gate)"
+ },
+ "trust_note": "Offer-only guards: they never commit (LTT not feasible with 40 calibration items). A guard that can commit needs about 120 or more calibration sentences. Both guards ship the offer-gate list (coherence, then lm_beam_direction >= 0), on by default; it needs the local LM file. m.guard(offer_gate=False) switches the gates off.",
+ "readouts": {
+  "lm": {
+   "decode": "ctc-lmbeam-ngram-gated-v1",
+   "status": "opt-in: m.text(stream, readout=\"lm\"); m.text(stream) stays greedy",
+   "lm_file": "eng_tatoeba_6gram_mkn_noWillett.npz",
+   "settings": {
+    "lm_weight": 0.5,
+    "bonus": 1.0,
+    "beam": 8,
+    "prune_logp": -8.0,
+    "n_best": 8
+   },
+   "code": "fidetype.pretrained.lmreadout (CTC prefix beam with a character n-gram LM, NumPy)",
+   "gate": {
+    "kind": "score",
+    "feature": "logit",
+    "lo": 1.0821339684959446,
+    "hi": null,
+    "k_min": 1,
+    "r_max": 2.9171270718232045,
+    "frame_s": 0.01,
+    "blank": 0,
+    "inputs": [
+     "peak",
+     "neg_entropy",
+     "nb_share",
+     "kps",
+     "log_n_keys"
+    ],
+    "mean": [
+     0.7707939601326074,
+     -0.6375709202097221,
+     0.009257316568997722,
+     0.63336888568177,
+     2.6928212412020383
+    ],
+    "scale": [
+     0.19596372919639682,
+     0.6862608037247215,
+     0.00781945562152403,
+     0.48913916315460315,
+     1.120866723602651
+    ],
+    "coef": [
+     1.2578046458633616,
+     0.8048875323650694,
+     1.4589144849977687,
+     1.5834595443202986,
+     1.0734650562843848
+    ],
+    "intercept": 0.37337388952539446
+   },
+   "gate_rule": "kind score, feature logit: pass iff greedy CTC emissions n_keys >= 1, n_keys / (0.01 T) <= r_max, and intercept + coef . (z - mean) / scale >= lo, with z = (peak, neg_entropy, nb_share, kps, log(1 + n_keys)) of fidetype.pretrained.lmreadout.posterior_features. Fitted on the 66 validation sentences outside the LTT items: L2 logistic regression of real vs time-shuffled input, r_max = 2 x the largest real rate. lo = max(HD_0.03(real scores), Q_0.99(726 time-shuffled validation scores)) = 1.0821. Test never used",
+   "gate_source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/gate.json",
+   "licence": "LM text CC BY 2.0 FR (Tatoeba contributors, attribution required); see licence.text_files",
+   "metrics": {
+    "test_cer_ungated": 0.078,
+    "test_cer_gated": 0.0821,
+    "test_cer_greedy": 0.1798,
+    "real_test_gated": "3 / 80",
+    "split": "test blocks (80 sentences, 3,448 characters)",
+    "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+   },
+   "null_controls": "test, gated readout emits text on: uniform 0 / 80, zero 0 / 80, time-shuffled input 0 / 80, frame-shuffled frames 77 / 80 (the gate cannot see the frame order)",
+   "warning": "the gate reads only per-frame posterior statistics: it stops flat, empty and time-shuffled input on test, but frame-shuffled decoder frames pass it (77 / 80). Treat a text from this readout as a suggestion, not as evidence that the signal was read",
+   "test_overlap": "none: the LM is built with every Willett text blocked (0 exact, 0 containment matches in its train and held-out text)",
+   "trust": {
+    "config": "file:willett-hw-v2.lm.guard.json",
+    "config_id": "tcfg-e0818705c699b421",
+    "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/willett-hw-v2.lm.guard.json); calibrate() on the 106 validation sentences with the gated LM readout as decode_fn",
+    "offer_gate": [
+     {
+      "schema": "fidetype.offer-gate/0.1",
+      "feature": "coherence",
+      "threshold": 0.004878374043405298,
+      "note": "fitted on the 66 validation sentences outside the LTT items (threshold = the smallest real offer value); withholds an OFFER when the frame-order coherence is below the threshold; never changes a COMMIT",
+      "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+     },
+     {
+      "schema": "fidetype.offer-gate/0.1",
+      "feature": "lm_beam_direction",
+      "threshold": 0.0,
+      "lm_name": "eng_tatoeba_6gram_mkn_noWillett",
+      "note": "two-direction LM-beam score with the fixed threshold 0 (no fit); withholds an OFFER when the frames decode better time-reversed than forward; never changes a COMMIT",
+      "card": "direction gate: the frames are decoded forward and time-reversed with the LM readout (beam 8, without its no-signal gate); an offer stays only if D = (S(x) - S(rev x)) / ((n(x) + n(rev x)) / 2 + 1) >= 0. Fixed threshold 0, not fitted. Needs the local LM file eng_tatoeba_6gram_mkn_noWillett.npz. Tested on the 781 sentences that trained the decoder (time-reversed frames offered 0 / 781, real offers removed 0 / 781); on the 80 test sentences: time-reversed frames offered 0 / 80 (75 / 80 removed by this gate), real offers removed 0 / 80"
+     }
+    ],
+    "offer_control": {
+     "verdict": "pass",
+     "mode": "warn",
+     "checked": "2026-12-02",
+     "rule": "docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items",
+     "real": {
+      "n": 40,
+      "n_offer": 40
+     },
+     "controls": [
+      {
+       "name": "uniform",
+       "label": "uniform score matrices",
+       "n": 300,
+       "n_offer": 0,
+       "p_value": 4.89558e-53,
+       "passed": true
+      },
+      {
+       "name": "shuffled",
+       "label": "frame-shuffled decoder frames",
+       "n": 300,
+       "n_offer": 0,
+       "p_value": 4.89558e-53,
+       "passed": true
+      },
+      {
+       "name": "user",
+       "label": "time-shuffled input (user nulls)",
+       "n": 106,
+       "n_offer": 0,
+       "p_value": 7.95975e-37,
+       "passed": true
+      }
+     ],
+     "ltt_commits": 0,
+     "commits_match_sheet": true,
+     "effect": "with the offer-gate list (coherence, then lm_beam_direction >= 0; on by default): the guard withholds offers on frame-shuffled, time-reversed and other no-evidence input; commits, config_id and the status do not change (offer-only, 0 LTT commits)",
+     "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/recheck-lm-gated.json"
+    },
+    "alpha": 0.05,
+    "delta": 0.1,
+    "input": "guard.decide(stream.log_probs); m.guard(readout=\"lm\") builds the gated LM readout as decode_fn",
+    "commits": "never: OFFER / WITHHOLD only (40 LTT items < 45 needed; feasible: false). Test: 0 commits, 75 offers, 5 withholds of 80; safe WPM v0.1 0.00 (vacuous)",
+    "null_controls": "calibrate: uniform 0/300, frame-shuffled 0/300, time-shuffled input 0/106 commits (pass). Test, with the offer gates: commits 0/80 on every input; offers real 75/80 (2 removed by the offer gates), time-shuffled 0/80, zero 0/80, uniform 0/80, frame-shuffled 0/80, time-reversed frames 0/80 (75 removed by the direction gate)",
+    "source": "experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json"
+   }
+  }
+ },
+ "results": "docs/pretrained-results.md#willett-hw-v2",
+ "hosting": {
+  "host": null,
+  "release": null,
+  "notes": "no download URL yet; the upload waits for the project owner's final look at the file list (docs/publishing-checklist.md)"
+ }
+}

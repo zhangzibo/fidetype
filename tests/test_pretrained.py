@@ -508,6 +508,98 @@ def test_willett_hw_real_weights():
         assert ed / sum(len(it.truth) for it in test) < 0.6  # weak, but far from chance
 
 
+# --- willett-hw v2 (tuned recipe, Willett-only LM blocklist, two new guards) ---------------------------------
+
+BCI_DATA = Path(r"C:\Users\zhang\bci-data")
+V2_EXP = Path(__file__).resolve().parents[1] / "experiments" / "2026-11-29-p14-65-willett-hw-v2" / "results"
+# release file name -> local path (data-root relative); the guards and the LM stay where the run wrote them
+V2_LOCAL = {
+    "willett-hw-v2.weights.npz": "pretrained/willett-hw-v2/willett-hw-v2.weights.npz",
+    "willett-hw-v2.guard.json": "derived/p14-65/willett-hw-v2.guard.json",
+    "willett-hw-v2.lm.guard.json": "derived/p14-65/willett-hw-v2.lm.guard.json",
+    "eng_tatoeba_6gram_mkn_noWillett.npz": "derived/p14-65/eng_tatoeba_6gram_mkn_noWillett.npz",
+}
+V2_CHECKPOINT = "derived/p15-50/s2/R/runs/R-ball-s0/final.pt"
+
+
+def _sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def test_willett_hw_v2_manifest_equals_the_run_results():
+    ms = {m.name: m for m in all_manifests()}
+    v1, v2 = ms["willett-hw"], ms["willett-hw-v2"]
+    res = json.loads((V2_EXP / "results.json").read_text(encoding="utf-8"))
+    lmr = json.loads((V2_EXP / "lm-report.json").read_text(encoding="utf-8"))
+    assert v2.version == "2" and v2.status == "available" and v2.runtime == "xbody-ctc" and v2.language == "en"
+    assert v2.research_only is False and v2.licence["weights"] == "CC0-1.0"
+    assert all(f.url is None for f in v2.files) and v2.raw["hosting"]["host"] is None  # nothing hosted yet
+    by = {f.name: f for f in v2.files}
+    assert set(by) == set(V2_LOCAL)
+    w = by["willett-hw-v2.weights.npz"]
+    assert w.role == "weights" and w.sha256 == res["export"]["weights_sha256"] == v2.weights_sha256
+    assert w.size == res["export"]["weights_size"]
+    for k, fname in (("builtin", "willett-hw-v2.guard.json"), ("lm", "willett-hw-v2.lm.guard.json")):
+        assert by[fname].role == "guard" and res[k]["ship"] is True
+        assert (by[fname].sha256, by[fname].size) == (res[k]["guard_sha256"], res[k]["guard_size"])
+    lm = by["eng_tatoeba_6gram_mkn_noWillett.npz"]
+    assert lm.role == "text" and lm.sha256 == lmr["sha256"] == res["lm_report"]["sha256"]
+    assert lm.sha256.startswith("849fbee0") and lm.size == lmr["size"] and lmr["pass"] is True
+    assert "CC-BY-2.0-FR" in v2.licence["text_files"][lm.name]
+    # decoder: the chosen checkpoint and its numbers
+    assert v2.raw["training"]["checkpoint_sha256"] == res["export"]["checkpoint_sha256"]
+    assert res["select"]["chosen"]["run"] == "R-ball-s0" and res["select"]["chosen"]["checkpoint"] == "final.pt"
+    vals = [mm["value"] for mm in v2.metrics]
+    assert vals[0] == 0.1798 == round(res["lp"]["test_greedy"]["v2_cer"], 4)
+    assert vals[1] == 0.1363 == round(res["lp"]["D2"]["val_cer_numpy"], 4)
+    # both guards: config ids, coherence thresholds (tau), the gate lists and the offer control
+    t, tl = v2.trust, v2.raw["readouts"]["lm"]["trust"]
+    for blk, k, cid in ((t, "builtin", "tcfg-f7eac22b0037598d"), (tl, "lm", "tcfg-e0818705c699b421")):
+        assert blk["config_id"] == res[k]["config_id"] == cid
+        assert [g["feature"] for g in blk["offer_gate"]] == ["coherence", "lm_beam_direction"]
+        assert blk["offer_gate"][0]["threshold"] == res[k]["tau"] and blk["offer_gate"][1]["threshold"] == 0.0
+        assert blk["offer_gate"][1]["lm_name"] + ".npz" == lm.name
+        assert blk["offer_control"]["verdict"] == "pass" and blk["offer_control"]["ltt_commits"] == 0
+        assert res[k]["p14_47"]["feasible"] is False and res[k]["test"]["real"]["commit"] == 0
+    assert t["config"] == "file:willett-hw-v2.guard.json" and tl["config"] == "file:willett-hw-v2.lm.guard.json"
+    assert v2.raw["readouts"]["lm"]["gate"] == res["gate"]["gate"]
+    assert v2.raw["readouts"]["lm"]["lm_file"] == lm.name
+    # the honest limits are on the card
+    card = v2.card()
+    for must in ("never commit", "45", "frame-shuffled", "Descriptive only", "2 of 5 seeds"):
+        assert must in card, must
+    # v1 stays as it was
+    assert v1.version == "1" and v1.weights_sha256.startswith("66ac6590")
+    assert v1.trust["config_id"] == "tcfg-39aac48688b8bd12"
+
+
+@pytest.mark.skipif(not all((BCI_DATA / p).is_file() for p in V2_LOCAL.values()),
+                    reason="willett-hw-v2 files are local only (not hosted yet)")
+def test_willett_hw_v2_local_files_hash_and_load(tmp_path):
+    m = ftp.info("willett-hw-v2")
+    by = {f.name: f for f in m.files}
+    for name, rel in V2_LOCAL.items():
+        p = BCI_DATA / rel
+        assert p.stat().st_size == by[name].size, name
+        assert _sha256(p) == by[name].sha256, name
+        shutil.copy(p, tmp_path / name)
+    ck = BCI_DATA / V2_CHECKPOINT
+    if ck.is_file():
+        assert _sha256(ck) == m.raw["training"]["checkpoint_sha256"]
+    model = ftp.load("willett-hw-v2", weights=tmp_path, cache_dir=tmp_path / "cache")
+    st = model.decode(np.zeros((50, 192), np.uint8), session="t5.2020.01.15")
+    assert st.log_probs.shape == (50, 98) and C.check(st).passes("provenance")
+    g = model.guard()
+    assert g.config_id == "tcfg-f7eac22b0037598d" and g.guard_id == m.guard_id()
+    gl = model.guard(readout="lm")
+    assert gl.config_id == "tcfg-e0818705c699b421" and gl.guard_id == m.guard_id("lm")
+    assert model.text(st, readout="lm") == ""  # zero input: the no-signal gate stops it
+
+
 # --- key-window model (KT-sEMG runtime), with the packaged synthetic-keys files ------------------------------
 
 

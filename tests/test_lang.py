@@ -146,7 +146,7 @@ def test_packaged_manifests_are_english():
     assert ms and all(m.language == "en" for m in ms)
     # The P14-34 manifests have no key (default en); willett-hw (P14-33) states "en" explicitly.
     assert all(m.raw.get("language", "en") == "en" for m in ms)
-    assert {m.name for m in ms if "language" in m.raw} == {"willett-hw"}
+    assert {m.name for m in ms if "language" in m.raw} == {"willett-hw", "willett-hw-v2"}
 
 
 def test_manifest_language_key_is_checked():
