@@ -19,6 +19,13 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 ## Open
 None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item takes the recommended option. See [Decided](#decided).
 
+**Decided, but waiting for the owner (update 2026-12-03, records R-70):**
+- D-01 (release 0.2.0): release notes draft `ac336e5` (not published); release PR #2 is green. The release waits for the owner to set up trusted publishing on npm and crates.io, and for the owner's "release ready".
+- D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
+- D-03 carried out: read-only SSH deploy key for the private truth store (`6836617`, `af823c5`). Rotation every 90 days, first due 2027-03-03 (gap 469 = [P13-33](roadmap-standard.md#p13-33-rotate-the-truth-store-deploy-key-every-90-days)).
+- D-05 carried out: tag `spec-v1.0-rc4` (`3fb1e43`).
+- D-15: the prerequisites come first, then the owner sends the application (gap 470 = [P14-137](roadmap-standard.md#p14-137-signpath-prerequisites-and-the-code-signing-application)). Expected answer: "too early" (0 stars).
+
 ## Decided
 | # | Date asked | Item | Answer | Date decided |
 |---|---|---|---|---|

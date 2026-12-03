@@ -4,6 +4,16 @@
 
 This file tells a new Claude Code session where the last session stopped. The orchestrator updates it after each finished task.
 
+Update 2026-12-03 05:15 (records R-70): repo head before this pass `af823c5`. The R-69 block below is still valid, except for the lines that this block replaces.
+- **A GPU job runs: Plan A (P15-68, `f3-same-user`)**: pretrain step 8000 / 10000 at 05:10 on 2026-12-03. Gate 1 comes after pretraining (exit 4: commit and push `results/pretrain.json`, then requeue). Next in the queue: the commit-guard run `p15-cg-commit-guard` (approved, queued after Plan A). Check, stop and resume commands: see the R-69 block.
+- **Done:** D-03 (`6836617`, `af823c5`): benchmark-score reads the private truth store with a read-only SSH deploy key (`FIDETYPE_TRUTH_DEPLOY_KEY`; the token is a fallback). Tag `spec-v1.0-rc4` (`3fb1e43`). Hygiene check allows the GitHub SSH user name (`7c90132`). 0.2.0 release notes draft (`ac336e5`, not published).
+- **Waits for the owner:** release PR #2 is green; the release waits for the owner's trusted-publishing setup on npm and crates.io and for "release ready". D-02 weights upload waits for "upload".
+- **Dated reminder:** rotate the truth deploy key every 90 days. **First due 2027-03-03** (gap 469 = P13-33).
+- **After the GPU job ends:** remove the leftover `FIDETYPE_TRUTH_REF` read in `src/fidetype/benchmark/pr.py` (about line 930) (gap 471 = P13-34). Do not touch `src/` while the GPU job runs.
+- **Closed:** P15-73 (gap 271) by its note branch (Plan B gives no E-head reading).
+- **New gaps 469-472:** 469 = P13-33 (deploy-key rotation), 470 = P14-137 (SignPath prerequisites: code-signing policy section on the home page, installer version fields, installer in a GitHub release, owner 2FA check; then the owner sends the D-15 application; expect "too early", 0 stars), 471 = P13-34 (leftover `FIDETYPE_TRUTH_REF`), 472 = P13-35 (no repeatable live scoring test; P13-22 real run still to do).
+- Dashboard (build 2026-12-03 05:15): 455 / 779 done, 50 externally blocked.
+
 Update 2026-12-03 02:10 (records R-69): repo head before this pass `b4f5831`. This block replaces the "Plan B is PAUSED" line of R-67 below.
 - **A GPU job runs: Plan A (P15-68, queue job `f3-same-user`)**, started 2026-12-03 01:38:14 by the GPU queue (pid 42712). Do not start another GPU job. About 14.4 GPU h expected (caps: track F 8 h, total 20 h). Check: `Get-Content <bci-data>\derived\f3-same-user\run.log -Tail 20` and `<bci-data>\derived\gpu-queue\logs\f3-same-user.log`. Stop: `New-Item -ItemType File <bci-data>\derived\f3-same-user\stop` (saves `latest.pt`, exit 3). Resume: remove the stop file, then `gpu_queue.py requeue f3-same-user --note "..."` (resumes from `latest.pt`, at most 4 min lost). **Gate 1:** after pretraining the job exits 4; then commit and push `results/pretrain.json` and requeue. Next in the queue: `p15-cg-commit-guard` (approved `165e1c2`; exit 5 can mean PRE_REPLAY_STOP).
 - **Plan B (P15-70) DONE** (results `c724b8c`, wording fixes `b4f5831`): E vs R INC in both groups, d about 0; C2(E) fails on 7 of 12 (F) and 5 of 8 (O) seeds; label E-inconclusive-noread; C2(R) passes on every seed (R-reads). 8.80 GPU h.

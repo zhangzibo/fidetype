@@ -2007,3 +2007,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - D-10 / gap 120 (P15-33): Plan B evidence recorded (R reads at 12 sentences per session, C2(R) passes on all seeds, CER about 0.67). The done-when is not met, so the gap stays open.
 - GPU: Plan A (`f3-same-user`, P15-68) started 2026-12-03 01:38:14.
 - New gaps 463-468 (all `todo`): P14-136, P8-14, P15-88, P15-89, P15-90, P2-67. Dashboard rebuilt: 453 / 774 done.
+
+## [2026-12-03] setup | Records: 0.2.0 release prep, D-03 deploy key, spec RC4 tag; new gaps 469-472 (R-70)
+- Recorded: `6836617` and `af823c5` (D-03: benchmark-score reads the private truth store with a read-only SSH deploy key), `3fb1e43` (tag `spec-v1.0-rc4`, changelog entry), `7c90132` (hygiene check allows the GitHub SSH user name), `ac336e5` (0.2.0 release notes draft, not published).
+- Release PR #2 is green. It waits for the owner's trusted-publishing setup on npm and crates.io and for "release ready". D-02 (weights upload) waits for "upload".
+- Closed: P15-73 (gap 271) by its note branch (Plan B gives no E-head reading).
+- New gaps 469-472 (all `todo`): P13-33 (deploy-key rotation every 90 days, first due 2027-03-03), P14-137 (SignPath prerequisites, then the D-15 application), P13-34 (leftover `FIDETYPE_TRUTH_REF` in `pr.py`; after the GPU job), P13-35 (repeatable live scoring test; follow-up of P13-22).
+- Decision queue: D-01..D-20 were already marked decided (R-68); added a "waiting for the owner" list. Tracker: new R-70 and the four items; notes on P13-03, P13-22, P1-06, R-57, P14-37.

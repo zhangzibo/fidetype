@@ -2606,6 +2606,33 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Source:** `a8613ec` (P13-17 report): the rebuilt per-item calibration scores (hash ids, no text) are stored locally; only aggregates are in the repo. The licences allow committing them.
 - **Done when:** the per-item scores (hash ids, no text) are committed with a licence note per dataset, and the label-null runner can read them from the repo.
 
+#### P13-33 Rotate the truth-store deploy key every 90 days
+- **Gap:** 469 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-03.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** benchmark users (the hidden test truth stays private).
+- **Depends on:** the owner (a new key pair in the private truth repo and the secret `FIDETYPE_TRUTH_DEPLOY_KEY`); a dated reminder. **First due: 2027-03-03**, then every 90 days.
+- **Source:** D-03 carried out 2026-12-03 (`6836617`, `af823c5`): benchmark-score reads the private truth store with a read-only SSH deploy key. A deploy key does not expire. `docs/benchmark-truth-store.md` gives a rotation rule.
+- **Done when:** Repeating item. Each rotation: a new read-only deploy key is in the truth repo, the old key is removed, the secret is replaced, one scoring run reads the truth file, and the date is recorded here with the next due date (90 days later). The item stays open while the deploy key is in use.
+
+#### P13-34 Remove the leftover truth-ref variable in the benchmark PR code
+- **Gap:** 471 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-03.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** maintainers (one clear truth-store path).
+- **Depends on:** CPU. **Only after the GPU job ends** (the GPU job imports `src/`).
+- **Source:** Review after D-03 (`6836617`, `af823c5`): the workflow now reads the truth branch `main`, but `src/fidetype/benchmark/pr.py` (about line 930) still reads the environment variable `FIDETYPE_TRUTH_REF` (default `main`). Nothing sets it.
+- **Done when:** `pr.py` has no `FIDETYPE_TRUTH_REF` read (or the variable is documented in `docs/benchmark-truth-store.md` with a test); the benchmark tests pass.
+
+#### P13-35 Repeatable live test of the benchmark scoring path
+- **Gap:** 472 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-22.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** benchmark users (scoring that is known to work).
+- **Depends on:** P13-22 (the first real run); the deploy key (P13-33); CI.
+- **Source:** D-03 carried out 2026-12-03: no test runs the live scoring path (gate, fetch-truth with the real deploy key, score, report). [P13-22](roadmap-standard.md#p13-22-benchmark-score-path-with-real-secrets) is one manual run only. A key rotation or a workflow change can break scoring without a signal.
+- **Done when:** a repeatable test (manual dispatch or schedule) sends a fixed test submission through all four steps with the real key; the leak check passes; no truth reaches the log, the card or the comment; a failure is visible in CI.
+
 ## P14. Value first: a useful toolkit (added 2026-11-15)
 **Goal:** people install `fidetype` because it is useful today, not only because it is a format. The format spreads as a side effect, as with LangChain ([LangChain case study](../sources/case-study-langchain.md)). P14 adds user value and credibility. It does not change the scope, order or priority of P1–P13.
 
@@ -3843,6 +3870,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** Review 2026-12-03: in `src/fidetype/typing_ui/feedback.py` (`LABEL_MAP`, about line 153) the action `chose_offer` maps to reliability `medium`. But its true text is one of the decoder's own offers. So, as with an accept, the label can hold a decoder error that the user did not see. D-19 keeps accepts out of calibration; a chosen offer can still enter the default calibration as a medium-reliability row. Phase P14 (typing page and its feedback file), not P5.
 - **Done when:** a written decision (keep `medium`, lower it to `low`, or keep chosen offers out of the default calibration) with its reason; the code, `docs/typing-ui.md` and the tests follow it; a change that affects calibrated guards is in the changelog.
 
+#### P14-137 SignPath prerequisites and the code-signing application
+- **Gap:** 470 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P14-37.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** end users (a signed installer, no SmartScreen warning).
+- **Depends on:** D-15 (yes, 2026-12-03); CPU and text for steps 1-3; the owner for steps 4-5.
+- **Source:** D-15 (SignPath Foundation free code signing, application in the owner's name). The SignPath Foundation asks for these items before it accepts a project.
+- **Done when:** (1) the home page has a code-signing policy section; (2) the installer has version fields (file and product version); (3) the installer is an asset of a GitHub release; (4) the owner confirms that 2FA is on for the accounts; (5) the owner sends the application (D-15) and the answer is recorded. Expected answer: "too early" (the repo has 0 stars). Then the item records the answer and a date to apply again. Steps 4-5 are owner actions.
+
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
 
@@ -4485,7 +4521,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-73 Text-only head prior on R if Plan B says E-head
 - **Gap:** 271 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-70.
-- **Status:** `todo` (candidate). **Update 2026-12-03 (R-69): Plan B gives no E-head reading (no valid E win; HB2 not tested). Trigger not met.**
+- **Status:** `done` 2026-12-03 (records R-70), closed by the note branch: Plan B (`c724b8c`) gives no E-head reading (no valid E win; HB2 not tested), so the text-only head prior is not needed. A later E-head reading opens a new item. **Update 2026-12-03 (R-69): Plan B gives no E-head reading (no valid E win; HB2 not tested). Trigger not met.**
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** the Plan B result (P15-70); a new pre-registration; the local GPU. Candidate; priority low.
