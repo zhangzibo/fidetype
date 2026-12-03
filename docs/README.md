@@ -32,7 +32,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 
 | Task | Page |
 |---|---|
-| Install on Windows without Python (beta installer, not signed yet) | [Install on Windows](install-windows.md) |
+| Install on Windows without Python (beta installer, not signed yet) | [Install on Windows](install-windows.md), [code signing policy](code-signing-policy.md) |
 | Add the trust layer to your own decoder | [Trust quickstart](trust-quickstart.md) |
 | Load a pretrained decoder for a public dataset | [Pretrained decoders](pretrained-decoders.md) |
 | See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |
@@ -108,6 +108,7 @@ These pages record designs and the decisions behind them. They are not user guid
 | [Releasing](RELEASING.md) | Versioning policy and the release checklist of each SDK |
 | [Publishing checklist](publishing-checklist.md) | The first public release, step by step |
 | [Benchmark truth store](benchmark-truth-store.md) | Setup of the private truth store, so that CI scores benchmark pull requests |
+| [Code signing policy](code-signing-policy.md) | Who approves releases, how release files are built and signed, privacy of the installer |
 | [Governance](../GOVERNANCE.md), [Contributing](../CONTRIBUTING.md), [Security](../SECURITY.md) | Decision process, how to contribute, how to report a vulnerability |
 
 ## Writing rules for these pages

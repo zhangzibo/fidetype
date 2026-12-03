@@ -4,6 +4,7 @@
 ; (embeddable Python + Fidetype + numpy) and calls ISCC with the defines below.
 ;
 ;   /DAppVersion=0.1.0          package version (from src\fidetype\__init__.py)
+;   /DFileVersion=0.1.0.0       the same version as four numbers, for the .exe version resource
 ;   /DPayloadDir=<folder>       the payload: bin\, runtime\, LICENSE.txt, THIRD-PARTY-NOTICES.txt
 ;   /DOutputDir=<folder>        where the setup .exe goes
 ;   /DRepoDir=<folder>          the clean source export (for LICENSE)
@@ -13,6 +14,9 @@
 
 #ifndef AppVersion
   #error AppVersion is not defined. Run tools\installer\build_windows.ps1.
+#endif
+#ifndef FileVersion
+  #error FileVersion is not defined. Run tools\installer\build_windows.ps1.
 #endif
 #ifndef MarkerName
   #define MarkerName "fidetype-install.marker"
@@ -30,6 +34,16 @@ AppPublisher=Fidetype contributors
 AppPublisherURL=https://github.com/zhangzibo/fidetype
 AppSupportURL=https://github.com/zhangzibo/fidetype/issues
 AppUpdatesURL=https://github.com/zhangzibo/fidetype/blob/main/docs/install-windows.md
+; The version resource of the setup .exe (Windows file properties, Details tab). Code signing services check
+; that these fields name the product and its version. All versions come from src\fidetype\__init__.py.
+VersionInfoProductName=Fidetype
+VersionInfoCompany=Fidetype contributors
+VersionInfoDescription=Fidetype {#AppVersion} setup (Windows x64, per user)
+VersionInfoCopyright=Apache-2.0, Fidetype contributors
+VersionInfoVersion={#FileVersion}
+VersionInfoProductVersion={#FileVersion}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
 ; Per user: {autopf} is %LOCALAPPDATA%\Programs when the installer runs without admin rights.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\Fidetype

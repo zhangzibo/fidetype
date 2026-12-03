@@ -109,6 +109,11 @@ if ($dirty) { Write-Warning "uncommitted changes are NOT in this build (it uses 
 $Init = Get-Content (Join-Path $Src 'src\fidetype\__init__.py') -Raw
 if ($Init -notmatch '(?m)^__version__\s*=\s*"([^"]+)"') { throw 'no __version__ in src\fidetype\__init__.py' }
 $Version = $Matches[1]
+# The .exe version resource needs four numbers (for example 0.2.0 -> 0.2.0.0; 0.2.0rc1 -> 0.2.0.0).
+if ($Version -notmatch '^(\d+(?:\.\d+){0,3})') { throw "version '$Version' does not start with a number" }
+$NumParts = @($Matches[1].Split('.'))
+while ($NumParts.Count -lt 4) { $NumParts += '0' }
+$FileVersion = $NumParts -join '.'
 Write-Host "Fidetype $Version (commit $Commit), embeddable Python $PyVersion, Inno Setup $IsVersion"
 
 # ---- 1. Embeddable Python ----
@@ -222,7 +227,7 @@ if (-not $Iscc) {
         if ($attempt -eq 2) { throw "Inno Setup install failed (exit $($p.ExitCode))" }
     }
 }
-Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
+Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DFileVersion=$FileVersion", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
                        "/DMarkerName=$MarkerName", (Join-Path $PSScriptRoot 'fidetype.iss'))
 
 # ---- 6. Checksum and sizes ----

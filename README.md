@@ -144,6 +144,15 @@ Fidetype grew out of research on reading text from brain signals. On public impl
 
 Folders such as `wiki/`, `experiments/` and `papers/` hold internal research records. You do not need them to use Fidetype.
 
+## Code signing policy
+
+- The Windows installer is an **unsigned beta preview** today. Windows warns before it runs.
+- **Planned, not active yet:** free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+- The project owner approves each release. Signed release files will come only from the GitHub Actions release workflow of this repository.
+- The installer sends no data. Fidetype transfers no information to other networked systems unless you ask for it.
+
+The full policy (roles, rules, privacy): [code signing policy](docs/code-signing-policy.md).
+
 ## Licence and data rules
 
 - The code is licensed **Apache-2.0** ([LICENSE](LICENSE)). Committed results that quote CC BY-NC data keep the terms of that data ([LICENSES/DATA.md](LICENSES/DATA.md)).
