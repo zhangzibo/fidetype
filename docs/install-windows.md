@@ -48,11 +48,11 @@ A workflow download stays available for 14 days. After that, it is deleted. If n
 The checksum shows that the file is complete and not changed. Open PowerShell in the folder with the two files and run:
 
 ```powershell
-Get-FileHash .\fidetype-0.1.0-windows-x64-setup.exe -Algorithm SHA256
-Get-Content .\fidetype-0.1.0-windows-x64-setup.exe.sha256
+Get-FileHash .\fidetype-0.2.0-windows-x64-setup.exe -Algorithm SHA256
+Get-Content .\fidetype-0.2.0-windows-x64-setup.exe.sha256
 ```
 
-The two hash values must be the same (upper or lower case does not matter). Without PowerShell, use `certutil -hashfile fidetype-0.1.0-windows-x64-setup.exe SHA256` in Command Prompt.
+The two hash values must be the same (upper or lower case does not matter). Without PowerShell, use `certutil -hashfile fidetype-0.2.0-windows-x64-setup.exe SHA256` in Command Prompt.
 
 The `.sha256` file comes from the same ZIP file as the installer. It finds a broken or incomplete file. It does not show that the file comes from the Fidetype project: a person who changes the installer can also change the `.sha256` file.
 
@@ -82,7 +82,7 @@ If the values are different, do not run the installer. Download it again.
 **Silent install** (for example for an IT department or a test machine):
 
 ```powershell
-.\fidetype-0.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+.\fidetype-0.2.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 # other folder:      /DIR="D:\Apps\Fidetype"   (a new or empty folder)
 # no PATH change:    /MERGETASKS="!addtopath"
 ```
@@ -136,7 +136,7 @@ The build is one script. It needs Windows, PowerShell, git and a throwaway venv 
 ```powershell
 python -m venv C:\temp\hostvenv
 powershell -ExecutionPolicy Bypass -File tools\installer\build_windows.ps1 -OutDir C:\temp\fidetype-installer -HostPython C:\temp\hostvenv\Scripts\python.exe
-powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps1 -Installer C:\temp\fidetype-installer\dist\fidetype-0.1.0-windows-x64-setup.exe
+powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps1 -Installer C:\temp\fidetype-installer\dist\fidetype-0.2.0-windows-x64-setup.exe
 ```
 
 | File | Purpose |

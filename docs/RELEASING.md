@@ -23,7 +23,7 @@ Each SDK has its own [semver](https://semver.org/) version. One SDK can release 
 | **1.x and later** | a breaking API change | a new feature, a new spec minor version or profile | a bug fix |
 
 - A breaking change to a public name follows the deprecation rule of [versioning.md](versioning.md#3-the-deprecation-rule-for-0x): the old name keeps working, with a warning, for at least one minor release before it is removed. The changelog marks the deprecation in `### Deprecated` and the removal with **Breaking (0.x):** ([versioning.md section 5](versioning.md#5-changelog-entries)).
-- In 0.x, users must pin the minor version (`fidetype~=0.1.0`, `"@fidetype/sdk": "~0.1.0"`, `fidetype = "0.1"` in Cargo, which Cargo reads as `>=0.1.0, <0.2.0`).
+- In 0.x, users must pin the minor version (`fidetype~=0.2.0`, `"@fidetype/sdk": "~0.2.0"`, `fidetype = "0.2"` in Cargo, which Cargo reads as `>=0.2.0, <0.3.0`).
 - A change in a verdict on a golden vector is a **breaking** change, unless the spec changed the rule (then it follows section 1.2).
 - Pre-releases use the registry form: Python `0.2.0rc1`, npm and Cargo `0.2.0-rc.1`.
 - A version number is never reused. To fix a bad release, publish a new patch version. Yank (PyPI, crates.io) or deprecate (npm) the bad one; do not delete it.

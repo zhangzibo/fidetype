@@ -32,7 +32,7 @@ cargo run --bin fidetype-rs -- conformance        # all profiles in spec/conform
 cargo build --no-default-features --lib           # the no_std core alone
 ```
 
-From 0.1.0: `cargo add fidetype`, or `fidetype = "0.1"` in `Cargo.toml`, or `fidetype = { version = "0.1", default-features = false }` for firmware (`no_std` + `alloc`) (release rules: [docs/RELEASING.md](https://github.com/zhangzibo/fidetype/blob/main/docs/RELEASING.md)). For development, use a clone; in another local project: `fidetype = { path = "../path/to/sdk/rust" }`.
+From 0.1.0: `cargo add fidetype`, or `fidetype = "0.2"` in `Cargo.toml`, or `fidetype = { version = "0.2", default-features = false }` for firmware (`no_std` + `alloc`) (release rules: [docs/RELEASING.md](https://github.com/zhangzibo/fidetype/blob/main/docs/RELEASING.md)). For development, use a clone; in another local project: `fidetype = { path = "../path/to/sdk/rust" }`.
 
 Minimum supported Rust version (MSRV): **1.81** (`rust-version` in `Cargo.toml`; CI job `rust-msrv`). The published crate contains only `src/`, `README.md`, `CHANGELOG.md` and `LICENSE`. It does not contain the golden vectors: outside the repository, run `fidetype-rs conformance --vectors DIR` with `spec/conformance/` of a checkout. Changes: [CHANGELOG.md](https://github.com/zhangzibo/fidetype/blob/main/sdk/rust/CHANGELOG.md).
 
