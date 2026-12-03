@@ -11,7 +11,7 @@ A React component that shows what a Fidetype trust guard did with each sentence:
 | Decision | On the screen | In the user's text |
 |---|---|---|
 | final `COMMIT` of the whole sentence | **Typed** (✓) | yes, at once |
-| final `COMMIT` of the first words only (`complete: false`) | **Partial** (◐, dashed line, "…") | the first words; the rest, no |
+| final `COMMIT` of the first words only (`complete: false`, or `n_words_committed` smaller than the words in `shown[0]`) | **Partial** (◐, dashed line, "…") | only the first `n_words_committed` words; the rest, no. With `n_words_committed: 0`, nothing |
 | final `OFFER`, `ASK` or `OFFER_WORDS` with choices | **Not sure: choose one** (?), one button for each choice | nothing, until the user picks a choice |
 | final `ABSTAIN`, or a decision that the SDK does not forward | **Not sure: nothing typed** (∅) | nothing. The candidates are not shown |
 | `is_final: false` (the decoder is still working) | a list of guesses, apart from the text | never |
@@ -27,7 +27,7 @@ Each kind has a word, a symbol and a border style. The component never uses colo
 | **Accept as it is** | a partial sentence | the sentence ends after the typed words |
 | **Mark as right** | a typed sentence | no change to the text; a "right" label |
 | **Remove** | a typed or partial sentence | the text is removed |
-| **Undo** | any action | back to the guard's decision |
+| **Undo** | any action | back one step (for example, from removed to accepted), then to the guard's decision |
 
 Each action calls `onFeedback` with one record (see [Feedback](#feedback)).
 
@@ -67,7 +67,9 @@ function Editor() {
 }
 ```
 
-Define `source` outside the component (or wrap it in `useCallback`). A new function starts a new connection.
+The hook reads `source` once, when the component mounts, and calls its stop function when the component unmounts. A new `source` function on a later render has no effect. To change the source, give the component a new `key`.
+
+With `state`, `<FidetypeTyping>` ignores its own `onFeedback` and `decisions` props. Give `onFeedback` to the hook.
 
 A full example is in [examples/basic.tsx](examples/basic.tsx).
 
@@ -76,9 +78,9 @@ A full example is in [examples/basic.tsx](examples/basic.tsx).
 | Way | How | When |
 |---|---|---|
 | Controlled | `const typing = useFidetypeDecisions(opts)`, then `<FidetypeTyping state={typing} />`. Call `typing.push(decision)`, or give `opts.source`. | Your app needs the text (`typing.text`) or the entries. |
-| Uncontrolled | `<FidetypeTyping decisions={list} onFeedback={...} />`. `list` only grows: the component reads the new items. | A quick view of a decision log. |
+| Uncontrolled | `<FidetypeTyping decisions={list} onFeedback={...} />`. On each change, the component reads only the items that it did not read before: objects by identity, strings by value. A sliding window and a new list both work. Items that leave the list stay in the view. | A quick view of a decision log. |
 
-`push` accepts a `trust_decision` as JSON text or as an object. It also accepts a decision that the SDK already handled (`HandledDecision`, for example from `DecisionSubscriber`). Raw decisions go through one `DecisionTracker`, so the order rules apply.
+`push` accepts a `trust_decision` as JSON text or as an object. It also accepts a decision that the SDK already handled (`HandledDecision`, for example from `DecisionSubscriber`). All decisions go through the hook's own `DecisionTracker`, so the order rules apply. A decision for a sentence that already has a final decision is not used, and the same object pushed twice is used once. A text COMMIT never types more words than `n_words_committed`.
 
 ### The hook
 
@@ -87,13 +89,16 @@ A full example is in [examples/basic.tsx](examples/basic.tsx).
 | Field | Meaning |
 |---|---|
 | `entries` | one entry for each final text decision, oldest first: `kind` (`full`, `prefix`, `offer`, `withheld`), `state` (`new`, `chosen`, `accepted`, `vetoed`, `dismissed`), `committed`, `offered`, `chosen`, `score`, `scoreSemantics` |
-| `text` | the user's text now |
+| `text` | the user's text now (`frozenText` first, then the entries) |
+| `frozenText` | the text of old entries that `maxEntries` removed. It does not change any more |
 | `preview` | the newest guesses of the decoder (never typed) |
 | `announcement` | the last message for screen readers |
 | `ignored` | number of decisions that were not used (invalid, or of an unknown newer version) |
 | `push`, `choose(id, i)`, `accept(id)`, `veto(id)`, `dismiss(id)`, `undo(id)`, `clear()` | input and actions. An action returns `false` if it does not apply |
 
-Options: `onFeedback`, `onDecision` (each decision as the SDK handled it), `source`, `maxEntries`.
+Options: `onFeedback`, `onDecision` (each decision as the hook handled it), `source` (read once), `maxEntries`.
+
+`maxEntries` limits the list of entries, not the text. When an old entry goes, its text at that time moves to `frozenText` and stays in `text`. The user can no longer change or undo that entry. An offer without a choice adds nothing.
 
 The hook uses only the text profile. Intent and control decisions are not shown.
 

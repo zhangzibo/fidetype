@@ -1,7 +1,7 @@
 import "./setup.mjs";
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createElement as h } from "react";
+import { createElement as h, useState } from "react";
 import { render, screen, fireEvent, cleanup, act, within } from "@testing-library/react";
 import { DecisionTracker } from "@fidetype/sdk";
 import { FidetypeTyping, useFidetypeDecisions, commitExtent } from "../dist/index.js";
@@ -134,9 +134,12 @@ test("a prefix commit is marked partial; accept, remove and undo give feedback",
   assert.equal(box.state.text, "");
   fireEvent.click(screen.getByRole("button", { name: "Undo" }));
   assert.equal(box.state.text, "please call");
+  assert.equal(box.state.entries[0].state, "accepted"); // undo goes back one step
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
   assert.equal(box.state.entries[0].state, "new");
+  assert.equal(screen.queryByRole("button", { name: "Undo" }), null);
   assert.deepEqual(box.feedback.map((f) => [f.op, f.state, f.session, f.utterance]),
-    [["accept", "accepted", "s", 1], ["veto", "vetoed", "s", 1], ["undo", "new", "s", 1]]);
+    [["accept", "accepted", "s", 1], ["veto", "vetoed", "s", 1], ["undo", "accepted", "s", 1], ["undo", "new", "s", 1]]);
   assert.equal(box.feedback[1].text, "please call");
 });
 
@@ -179,4 +182,142 @@ test("commitExtent follows the reference rules", () => {
   assert.equal(commitExtent(c({ commit_unit: "sentence" })), "full");
   assert.equal(commitExtent(c({ action: "OFFER" })), null);
   assert.equal(commitExtent(c({ profile: "intent" })), null);
+});
+
+// --- review fixes -------------------------------------------------------------------------------------------
+
+test("a prefix commit types only n_words_committed words; 0 words types nothing", () => {
+  const { push, box, container } = setup();
+  push(commit(1, "please call my mother", { complete: false, n_words_committed: 2, n_words_top1: 4 }));
+  assert.equal(box.state.text, "please call");
+  assert.equal(box.state.entries[0].kind, "prefix");
+  assert.doesNotMatch(container.textContent, /my mother/);
+  // no complete mark, but fewer words committed than shown: cut, and partial
+  push(commit(2, "go home now", { n_words_committed: 1 }));
+  assert.equal(box.state.text, "please call go");
+  assert.equal(box.state.entries[1].kind, "prefix");
+  assert.equal(box.state.entries[1].wordsCommitted, 1);
+  push(commit(3, "stop here", { n_words_committed: 0, n_words_top1: 2 }));
+  assert.equal(box.state.entries[2].kind, "withheld");
+  assert.equal(box.state.text, "please call go");
+  assert.doesNotMatch(container.textContent, /stop here/);
+});
+
+test("an unknown extent is read as a prefix, not a full sentence", () => {
+  const { push, box } = setup();
+  push(commit(1, "maybe this", { complete: "unknown" }));
+  assert.equal(box.state.entries[0].kind, "prefix");
+});
+
+test("a push and a user action in one batch both survive", () => {
+  const { push, box } = setup();
+  push(offer(1, ["a", "b"]));
+  const id = box.state.entries[0].id;
+  act(() => {
+    box.state.push(commit(2, "hello"));
+    box.state.choose(id, 0);
+    box.state.push(commit(3, "world"));
+  });
+  assert.equal(box.state.entries.length, 3);
+  assert.equal(box.state.text, "a hello world");
+  assert.equal(box.state.entries[0].state, "chosen");
+});
+
+test("maxEntries keeps the text of removed entries (frozen) and shows it", () => {
+  const box = { state: null };
+  function Harness() {
+    box.state = useFidetypeDecisions({ maxEntries: 2 });
+    return h(FidetypeTyping, { state: box.state });
+  }
+  const r = render(h(Harness));
+  act(() => { box.state.push(commit(1, "one")); box.state.push(offer(2, ["two", "too"])); });
+  act(() => { box.state.choose(box.state.entries[1].id, 0); });
+  act(() => { box.state.push(commit(3, "three")); box.state.push(commit(4, "four")); });
+  assert.equal(box.state.entries.length, 2);
+  assert.equal(box.state.frozenText, "one two");
+  assert.equal(box.state.text, "one two three four");
+  assert.match(r.container.querySelector('[data-ft="text"]').textContent, /one two three four/);
+  // an offer removed before a choice adds nothing
+  act(() => { box.state.push(offer(5, ["x", "y"])); box.state.push(commit(6, "six")); box.state.push(commit(7, "seven")); });
+  assert.equal(box.state.text, "one two three four six seven");
+});
+
+test("a handled decision pushed twice is typed once", () => {
+  const { push, box } = setup();
+  const t = new DecisionTracker();
+  const d = t.push(commit(1, "dup"));
+  push(d, d);
+  assert.equal(box.state.text, "dup");
+  // a copy of the same decision (new object, same session and utterance) is also dropped
+  push({ ...d, event: { ...d.event } });
+  assert.equal(box.state.text, "dup");
+  assert.equal(box.state.ignored, 2);
+  // a raw object without keys, pushed twice
+  const ev = { type: "trust_decision", is_final: true, action: "COMMIT", shown: ["again"], p_top1: 0.9, score_semantics: "calibrated_prob" };
+  push(ev, ev);
+  assert.equal(box.state.text, "dup again");
+});
+
+test("an inline source starts once and stops on unmount", () => {
+  let starts = 0;
+  let stops = 0;
+  let bump;
+  function Harness() {
+    const [n, setN] = useState(0);
+    bump = setN;
+    const s = useFidetypeDecisions({ source: (p) => { starts++; p(commit(100 + starts, "from source")); return () => { stops++; }; } });
+    return h("div", null, s.text, n);
+  }
+  const r = render(h(Harness));
+  act(() => bump(1));
+  act(() => bump(2));
+  assert.equal(starts, 1);
+  r.unmount();
+  assert.equal(stops, 1);
+});
+
+test("uncontrolled: a sliding window and a replaced list read each new item once", () => {
+  let set;
+  const a = commit(1, "w1"), b = commit(2, "w2"), c = commit(3, "w3"), d = commit(4, "w4");
+  function U() {
+    const [l, sl] = useState([a, b]);
+    set = sl;
+    return h(FidetypeTyping, { decisions: l });
+  }
+  const r = render(h(U));
+  const text = () => r.container.querySelector('[data-ft="text"]').textContent;
+  act(() => set([b, c])); // same length, one new item
+  assert.match(text(), /w1 w2 w3/);
+  act(() => set([d])); // a shorter new list
+  assert.match(text(), /w1 w2 w3 w4/);
+  assert.doesNotMatch(text(), /w1.*w1|w2.*w2/);
+  act(() => set([d, d])); // the same object again: not read again
+  assert.doesNotMatch(text(), /w4.*w4/);
+});
+
+test("the live region gets a new node per message, so a repeated message is read again", () => {
+  const { push } = setup();
+  push(abstain(1));
+  const first = screen.getByRole("status").firstElementChild;
+  push(abstain(2));
+  const second = screen.getByRole("status").firstElementChild;
+  assert.equal(second.textContent, "Not sure. Nothing typed.");
+  assert.notEqual(first, second);
+});
+
+test("number keys and Escape do not reach the app's own key handlers", () => {
+  let outer = 0;
+  const box = { state: null };
+  function Harness() {
+    box.state = useFidetypeDecisions();
+    return h("div", { onKeyDown: () => { outer++; } }, h(FidetypeTyping, { state: box.state }));
+  }
+  const r = render(h(Harness));
+  act(() => { box.state.push(offer(1, ["a", "b"])); box.state.push(offer(2, ["c", "d"])); });
+  const groups = within(r.container).getAllByRole("group");
+  fireEvent.keyDown(groups[0], { key: "Escape" });
+  fireEvent.keyDown(groups[1], { key: "1" });
+  assert.equal(outer, 0);
+  fireEvent.keyDown(within(r.container).getAllByRole("button")[0], { key: "x" });
+  assert.equal(outer, 1);
 });

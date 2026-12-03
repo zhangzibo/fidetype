@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { DecisionTracker, type HandledDecision } from "@fidetype/sdk";
 import { commitExtent } from "./extent.js";
 
@@ -25,7 +25,7 @@ export interface TypingEntry {
   id: number;
   kind: EntryKind;
   state: EntryState;
-  /** The committed text (full and prefix commits). null for other kinds and when the log omits the text. */
+  /** The committed text (full and prefix commits). null for other kinds. */
   committed: string | null;
   /** The choices of an offer. Empty for other kinds: a withheld entry never shows candidates. */
   offered: string[];
@@ -35,9 +35,11 @@ export interface TypingEntry {
   score: number | null;
   /** `score_semantics` of the decision ("calibrated_prob", "uncalibrated_prob", ...), or null. */
   scoreSemantics: string | null;
-  /** Prefix commits: number of words committed and words in the top candidate, if the decision gives them. */
+  /** Prefix commits: number of words typed and words in the top candidate, if known. */
   wordsCommitted: number | null;
   wordsTotal: number | null;
+  /** Earlier states of this entry, oldest first. `undo` goes back one step. */
+  history: { state: EntryState; chosen: number | null }[];
   /** The decision as the SDK handled it. */
   decision: HandledDecision;
 }
@@ -47,7 +49,7 @@ export type FeedbackOp = "choose" | "accept" | "veto" | "dismiss" | "undo";
 
 /**
  * A feedback record for one user action. This is a record of this component, not an NTS event type.
- * `text` holds the user's text (the chosen text, or the text that the action removed): treat it as private.
+ * `text` holds the user's text (the chosen text, or the text that the action removed or restored): treat it as private.
  */
 export interface TypingFeedback {
   type: "fidetype.ui_feedback";
@@ -71,14 +73,19 @@ export type DecisionInput = string | Record<string, unknown> | HandledDecision;
 export interface UseFidetypeDecisionsOptions {
   /** Called once for each user action. */
   onFeedback?: (f: TypingFeedback) => void;
-  /** Called once for each input, with what the SDK made of it (also for previews and invalid decisions). */
+  /** Called once for each input, with what the hook made of it (also for previews and invalid decisions). */
   onDecision?: (d: HandledDecision) => void;
   /**
    * A source of decisions: a function that starts it, calls `push` for each decision, and returns a stop function.
+   * The hook reads it ONCE, when the component mounts, and stops it when the component unmounts. A new function
+   * on a later render has no effect. To change the source, give the component a new `key`.
    * Example: `(push) => { const s = new DecisionSubscriber(url, { onDecision: push }); s.start(); return () => s.stop(); }`
    */
   source?: (push: (d: DecisionInput) => void) => (() => void) | void;
-  /** Keep at most this many entries (the oldest go first). Default: no limit. */
+  /**
+   * Keep at most this many entries; the oldest go first. The text of an entry that goes stays in `text`
+   * (as typed at that time), but the entry can no longer be changed or undone. Default: no limit.
+   */
   maxEntries?: number;
 }
 
@@ -91,13 +98,15 @@ export interface Announcement {
 export interface FidetypeTypingState {
   /** Entries, oldest first. */
   entries: TypingEntry[];
-  /** The user's text: each entry's contribution, joined with a space. Offers add text only after a choice. */
+  /** The user's text: the frozen text of removed old entries, then each entry's contribution, joined with a space. */
   text: string;
+  /** The text of entries that `maxEntries` removed. It does not change any more. */
+  frozenText: string;
   /** Candidates of the newest non-final decision (the decoder is still working). Never typed. */
   preview: string[];
   /** The last message for screen readers. */
   announcement: Announcement;
-  /** Decisions that were not acted on (invalid, or of an unknown newer version). */
+  /** Decisions that were not acted on (invalid, duplicate, or of an unknown newer version). */
   ignored: number;
   push: (d: DecisionInput) => void;
   choose: (id: number, index: number) => boolean;
@@ -105,7 +114,7 @@ export interface FidetypeTypingState {
   veto: (id: number) => boolean;
   dismiss: (id: number) => boolean;
   undo: (id: number) => boolean;
-  /** Remove all entries (the tracker keeps its order checks). */
+  /** Remove all entries and the frozen text (the tracker keeps its order checks). */
   clear: () => void;
 }
 
@@ -132,14 +141,26 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
   const base = {
     id, state: "new" as EntryState, committed: null, offered: [] as string[], chosen: null,
     score: num(ev.p_top1), scoreSemantics: typeof ev.score_semantics === "string" ? ev.score_semantics : null,
-    wordsCommitted: null, wordsTotal: null, decision: d,
+    wordsCommitted: null, wordsTotal: int(ev.n_words_top1), history: [], decision: d,
   };
   switch (d.kind) {
     case "commit": {
       // Only a decision that the SDK says may be forwarded is typed (rules 1, 3 and 9).
       if (!d.forward || d.committed === null) return { ...base, kind: "withheld" };
-      const kind = commitExtent(ev) === "prefix" ? "prefix" : "full";
-      return { ...base, kind, committed: d.committed, wordsCommitted: int(ev.n_words_committed), wordsTotal: int(ev.n_words_top1) };
+      let words = d.committed.split(/\s+/).filter((w) => w !== "");
+      if (!words.length) return { ...base, kind: "withheld" };
+      // An unknown extent is read as a prefix: never claim a whole sentence that the guard did not certify.
+      let kind: EntryKind = commitExtent(ev) === "full" ? "full" : "prefix";
+      // Never type more words than the guard committed (as the reference AAC bridge does).
+      const k = int(ev.n_words_committed);
+      if (k !== null) {
+        if (k < 1) return { ...base, kind: "withheld" };
+        if (words.length > k) {
+          words = words.slice(0, k);
+          kind = "prefix";
+        }
+      }
+      return { ...base, kind, committed: words.join(" "), wordsCommitted: kind === "prefix" ? words.length : null };
     }
     case "offer":
     case "ask":
@@ -155,12 +176,23 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
 
 function describe(e: TypingEntry): string {
   switch (e.kind) {
-    case "full": return e.committed === null ? "Typed (text not logged)." : `Typed: ${e.committed}`;
+    case "full": return `Typed: ${e.committed ?? ""}`;
     case "prefix": return `Partial, the rest was not sure. Typed: ${e.committed ?? ""}`;
     case "offer": return `Not sure. ${e.offered.length} ${e.offered.length === 1 ? "choice" : "choices"} to choose from. Nothing typed.`;
     default: return "Not sure. Nothing typed.";
   }
 }
+
+/** The whole state. One canonical copy lives in a ref; every input and action reads and writes it at once. */
+interface Model {
+  entries: TypingEntry[];
+  frozen: string[];
+  preview: string[];
+  announcement: Announcement;
+  ignored: number;
+}
+
+const EMPTY: Model = { entries: [], frozen: [], preview: [], announcement: { n: 0, text: "" }, ignored: 0 };
 
 /**
  * Keep the typing state for a stream of trust decisions. Each final decision becomes an entry.
@@ -169,52 +201,71 @@ function describe(e: TypingEntry): string {
 export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}): FidetypeTypingState {
   const tracker = useRef<DecisionTracker | null>(null);
   if (tracker.current === null) tracker.current = new DecisionTracker();
+  const seen = useRef(new WeakSet<object>());
   const nextId = useRef(1);
   const opts = useRef(options);
   opts.current = options;
-  const [entries, setEntries] = useState<TypingEntry[]>([]);
-  const entriesRef = useRef(entries);
-  entriesRef.current = entries;
-  const [preview, setPreview] = useState<string[]>([]);
-  const [announcement, setAnnouncement] = useState<Announcement>({ n: 0, text: "" });
-  const [ignored, setIgnored] = useState(0);
+  const model = useRef<Model>(EMPTY);
+  const [, render] = useReducer((n: number) => n + 1, 0);
 
-  const announce = useCallback((text: string) => setAnnouncement((a) => ({ n: a.n + 1, text })), []);
+  /** Replace the model and render again. Calls in one batch see each other's changes. */
+  const update = useCallback((f: (m: Model) => Model) => {
+    model.current = f(model.current);
+    render();
+  }, []);
+  const said = (m: Model, text: string): Announcement => ({ n: m.announcement.n + 1, text });
 
   const push = useCallback((input: DecisionInput) => {
-    const d = isHandled(input) ? input : (tracker.current as DecisionTracker).push(input as string | Record<string, unknown>);
+    let d: HandledDecision;
+    const t = tracker.current as DecisionTracker;
+    if (isHandled(input)) {
+      // A decision handled elsewhere still goes through this hook's tracker: its order and one-final checks
+      // drop a decision that arrives twice. A decision that the other tracker rejected stays rejected.
+      const again = seen.current.has(input.event);
+      d = input.kind === "invalid" || input.kind === "unknown" || again ? input : t.push(input.event);
+      if (again) d = { ...input, kind: "invalid", forward: false, errors: ["the same decision object was pushed twice"] };
+      else seen.current.add(input.event);
+    } else if (typeof input === "object" && input !== null && seen.current.has(input)) {
+      d = { event: input, kind: "invalid", profile: "text", committed: null, tick: null, offered: [], forward: false,
+        errors: ["the same decision object was pushed twice"], warnings: [] };
+    } else {
+      if (typeof input === "object" && input !== null) seen.current.add(input);
+      d = t.push(input as string | Record<string, unknown>);
+    }
     opts.current.onDecision?.(d);
     if (d.kind === "preview") {
-      if (d.profile === "text") setPreview([...d.offered]);
+      if (d.profile === "text") update((m) => ({ ...m, preview: [...d.offered] }));
       return;
     }
     if (d.kind === "invalid" || d.kind === "unknown") {
-      setIgnored((n) => n + 1);
+      update((m) => ({ ...m, ignored: m.ignored + 1 }));
       return;
     }
     const e = toEntry(d, nextId.current);
     if (!e) return;
     nextId.current++;
-    setPreview([]);
-    setEntries((xs) => {
-      const all = [...xs, e];
+    update((m) => {
+      let entries = [...m.entries, e];
+      let frozen = m.frozen;
       const max = opts.current.maxEntries;
-      return max && max > 0 && all.length > max ? all.slice(all.length - max) : all;
+      if (max && max > 0 && entries.length > max) {
+        const gone = entries.slice(0, entries.length - max);
+        frozen = [...frozen, ...gone.map(entryText).filter((s) => s !== "")];
+        entries = entries.slice(entries.length - max);
+      }
+      return { ...m, entries, frozen, preview: [], announcement: said(m, describe(e)) };
     });
-    announce(describe(e));
-  }, [announce]);
+  }, [update]);
 
   /** Apply a state change to one entry if `allowed`; emit feedback and an announcement. */
   const act = useCallback((id: number, op: FeedbackOp, allowed: (e: TypingEntry) => boolean,
     change: (e: TypingEntry) => Partial<TypingEntry>, say: (before: TypingEntry, after: TypingEntry) => string,
     choice?: number): boolean => {
-    const e = entriesRef.current.find((x) => x.id === id);
+    const e = model.current.entries.find((x) => x.id === id);
     if (!e || !allowed(e)) return false;
     const after: TypingEntry = { ...e, ...change(e) };
-    const next = entriesRef.current.map((x) => (x.id === id ? after : x));
-    entriesRef.current = next; // two actions in one event handler see each other
-    setEntries(next);
-    const text = op === "undo" || op === "veto" || op === "dismiss" ? entryText(e) || entryText(after) : entryText(after);
+    update((m) => ({ ...m, entries: m.entries.map((x) => (x.id === id ? after : x)), announcement: said(m, say(e, after)) }));
+    const text = entryText(after) || entryText(e);
     const d = e.decision.event;
     const f: TypingFeedback = {
       type: "fidetype.ui_feedback", op, entry: id, kind: e.kind, state: after.state,
@@ -223,33 +274,43 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
     if (choice !== undefined) f.choice = choice;
     if (text) f.text = text;
     opts.current.onFeedback?.(f);
-    announce(say(e, after));
     return true;
-  }, [announce]);
+  }, [update]);
+
+  const step = (e: TypingEntry, state: EntryState, chosen: number | null = e.chosen): Partial<TypingEntry> =>
+    ({ state, chosen, history: [...e.history, { state: e.state, chosen: e.chosen }] });
 
   const choose = useCallback((id: number, index: number) => act(id, "choose",
     (e) => e.kind === "offer" && e.state === "new" && Number.isInteger(index) && index >= 0 && index < e.offered.length,
-    () => ({ state: "chosen", chosen: index }), (_b, a) => `Chosen and typed: ${entryText(a)}`, index), [act]);
+    (e) => step(e, "chosen", index), (_b, a) => `Chosen and typed: ${entryText(a)}`, index), [act]);
   const accept = useCallback((id: number) => act(id, "accept",
     (e) => (e.kind === "full" || e.kind === "prefix") && e.state === "new",
-    () => ({ state: "accepted" }), (b) => (b.kind === "prefix" ? "Accepted as it is. The sentence ends here." : "Marked as right.")), [act]);
+    (e) => step(e, "accepted"), (b) => (b.kind === "prefix" ? "Accepted as it is. The sentence ends here." : "Marked as right.")), [act]);
   const veto = useCallback((id: number) => act(id, "veto",
     (e) => (e.kind === "full" || e.kind === "prefix") && (e.state === "new" || e.state === "accepted"),
-    () => ({ state: "vetoed" }), () => "Removed from your text."), [act]);
+    (e) => step(e, "vetoed"), () => "Removed from your text."), [act]);
   const dismiss = useCallback((id: number) => act(id, "dismiss",
     (e) => (e.kind === "offer" || e.kind === "withheld") && e.state === "new",
-    () => ({ state: "dismissed" }), () => "Dismissed. Nothing typed."), [act]);
-  const undo = useCallback((id: number) => act(id, "undo", (e) => e.state !== "new",
-    () => ({ state: "new", chosen: null }), (_b, a) => `Undone. ${describe(a)}`), [act]);
-  const clear = useCallback(() => { entriesRef.current = []; setEntries([]); setPreview([]); announce("Cleared."); }, [announce]);
+    (e) => step(e, "dismissed"), () => "Dismissed. Nothing typed."), [act]);
+  const undo = useCallback((id: number) => act(id, "undo", (e) => e.history.length > 0,
+    (e) => { const p = e.history[e.history.length - 1]; return { state: p.state, chosen: p.chosen, history: e.history.slice(0, -1) }; },
+    (_b, a) => (a.state === "new" ? `Undone. ${describe(a)}` : `Undone. Back to: ${a.state}.`)), [act]);
+  const clear = useCallback(() => update((m) => ({ ...m, entries: [], frozen: [], preview: [], announcement: said(m, "Cleared.") })), [update]);
 
-  const source = options.source;
+  // The source is read once, on mount (see the option's comment).
+  const source = useRef(options.source);
   useEffect(() => {
-    if (!source) return undefined;
-    const stop = source(push);
+    const start = source.current;
+    if (!start) return undefined;
+    const stop = start(push);
     return typeof stop === "function" ? stop : undefined;
-  }, [source, push]);
+  }, [push]);
 
-  const text = useMemo(() => entries.map(entryText).filter((s) => s !== "").join(" "), [entries]);
-  return { entries, text, preview, announcement, ignored, push, choose, accept, veto, dismiss, undo, clear };
+  const m = model.current;
+  const text = useMemo(() => [...m.frozen, ...m.entries.map(entryText)].filter((s) => s !== "").join(" "), [m.frozen, m.entries]);
+  const frozenText = useMemo(() => m.frozen.join(" "), [m.frozen]);
+  return {
+    entries: m.entries, text, frozenText, preview: m.preview, announcement: m.announcement, ignored: m.ignored,
+    push, choose, accept, veto, dismiss, undo, clear,
+  };
 }

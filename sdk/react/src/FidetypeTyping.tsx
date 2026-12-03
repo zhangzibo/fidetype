@@ -4,11 +4,15 @@ import {
 } from "./useFidetypeDecisions.js";
 
 export interface FidetypeTypingProps {
-  /** The state from `useFidetypeDecisions` (controlled use). If omitted, the component keeps its own state. */
+  /**
+   * The state from `useFidetypeDecisions` (controlled use). If omitted, the component keeps its own state.
+   * With `state`, the props `decisions` and `onFeedback` are ignored: give `onFeedback` to the hook instead.
+   */
   state?: FidetypeTypingState;
   /**
-   * Uncontrolled use: an append-only list of decisions. When the list grows, the component reads the new items.
-   * Ignored when `state` is given.
+   * Uncontrolled use: a list of decisions. On each change the component reads the items that it has not read
+   * before (by object identity; a string by its value). A sliding window or a new list works. Items that leave
+   * the list stay in the view. Ignored when `state` is given.
    */
   decisions?: readonly DecisionInput[];
   /** Uncontrolled use: called for each user action. */
@@ -59,13 +63,21 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
   const own = useFidetypeDecisions({ onFeedback: props.onFeedback });
   const s = props.state ?? own;
   const uid = useId();
-  const read = useRef(0);
+  const readObjects = useRef(new WeakSet<object>());
+  const readTexts = useRef(new Set<string>());
   const decisions = props.state ? undefined : props.decisions;
   useEffect(() => {
     if (!decisions) return;
-    if (decisions.length < read.current) read.current = 0; // a new list: start again
-    for (let i = read.current; i < decisions.length; i++) own.push(decisions[i]);
-    read.current = decisions.length;
+    for (const d of decisions) {
+      if (typeof d === "string") {
+        if (readTexts.current.has(d)) continue;
+        readTexts.current.add(d);
+      } else {
+        if (readObjects.current.has(d)) continue;
+        readObjects.current.add(d);
+      }
+      own.push(d);
+    }
   }, [decisions, own.push]);
 
   // After an action the buttons change. Move the focus to the entry, so that keyboard users do not lose their place.
@@ -83,9 +95,11 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
     const n = Number(ev.key);
     if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, e.offered.length)) {
       ev.preventDefault();
+      ev.stopPropagation();
       run(e.id, () => s.choose(e.id, n - 1));
     } else if (ev.key === "Escape") {
       ev.preventDefault();
+      ev.stopPropagation();
       run(e.id, () => s.dismiss(e.id));
     }
   };
@@ -97,7 +111,8 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
   return (
     <section className={`ft-typing${props.className ? ` ${props.className}` : ""}`} aria-labelledby={`${uid}-h`}>
       <h2 id={`${uid}-h`} className="ft-h">{label}</h2>
-      <p className="ft-text" data-ft="text" aria-label={label}>
+      <p className="ft-text" data-ft="text">
+        {s.frozenText ? <span className="ft-seg ft-frozen">{s.frozenText}{" "}</span> : null}
         {s.entries.map((e) => {
           const t = entryText(e);
           if (!t) return null;
@@ -112,7 +127,7 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
         {s.text === "" ? <span className="ft-empty">Nothing typed yet.</span> : null}
       </p>
       <div className="ft-sr-only" role="status" aria-live="polite" aria-atomic="true" data-ft="announce">
-        {s.announcement.text}
+        <span key={s.announcement.n}>{s.announcement.text}</span>
       </div>
       {(props.showPreview ?? true) && s.preview.length ? (
         <div className="ft-preview" data-ft="preview">
