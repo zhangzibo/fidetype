@@ -1,0 +1,11 @@
+prefix=@FIDETYPE_PC_PREFIX@
+libdir=@FIDETYPE_PC_LIBDIR@
+includedir=@FIDETYPE_PC_INCLUDEDIR@
+
+Name: fidetype
+Description: C API for the Fidetype SDK
+URL: https://github.com/zhangzibo/fidetype
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lfidetype_c
+Libs.private: @FIDETYPE_PC_LIBS_PRIVATE@
+Cflags: -I${includedir}

@@ -1,3 +1,4 @@
 /target
 /examples/*.exe
 /examples/minimal
+/build

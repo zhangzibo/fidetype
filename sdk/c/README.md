@@ -90,6 +90,64 @@ A static library needs the system libraries that Rust uses. To list them for you
 cargo rustc --release --lib --crate-type staticlib -- --print native-static-libs
 ```
 
+## Use with CMake / pkg-config
+
+You need CMake 3.16 or newer, a C compiler and Rust. CMake calls cargo to build the library.
+
+### Install
+
+Run these commands in this folder:
+
+```sh
+cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/path/to/prefix
+cmake --build build
+cmake --install build
+```
+
+The install puts these files in the prefix:
+
+| File | Use |
+|---|---|
+| `include/fidetype.h` | The header |
+| `lib/libfidetype_c.a`, `lib/libfidetype_c.so` (or `.dylib`, `.dll`) | The static and the shared library |
+| `lib/cmake/fidetype/fidetypeConfig.cmake` | The CMake package |
+| `lib/pkgconfig/fidetype.pc` | The pkg-config file |
+
+The default is a release build. To make a debug build, add `-DCMAKE_BUILD_TYPE=Debug` (or `-DFIDETYPE_CARGO_PROFILE=debug`).
+Other options: `FIDETYPE_RUST_TARGET` (a Rust target triple for a cross build) and `FIDETYPE_CARGO` (the path to cargo).
+
+### CMake
+
+The CMake package gives two targets:
+
+| Target | Library |
+|---|---|
+| `fidetype::fidetype_c` | Static. It also links the system libraries that Rust needs. |
+| `fidetype::fidetype_c_shared` | Shared |
+
+```cmake
+find_package(fidetype CONFIG REQUIRED)
+add_executable(app main.c)
+target_link_libraries(app PRIVATE fidetype::fidetype_c)
+```
+
+Give CMake the install prefix: `-DCMAKE_PREFIX_PATH=/path/to/prefix`.
+[`examples/cmake-consumer/CMakeLists.txt`](examples/cmake-consumer/CMakeLists.txt) is a full example.
+
+You can also skip the install. Add this folder to your project with `add_subdirectory(path/to/sdk/c)`. The same two targets are then available.
+
+Before version 1.0, `find_package(fidetype 0.1 CONFIG)` accepts only a 0.1.x release. A minor version can change the API.
+
+### pkg-config
+
+```sh
+export PKG_CONFIG_PATH=/path/to/prefix/lib/pkgconfig
+cc -std=c99 main.c $(pkg-config --cflags --libs fidetype) -o app
+```
+
+This links the shared library. At run time, the system must find it. For example, on Linux set `LD_LIBRARY_PATH=/path/to/prefix/lib`.
+`pkg-config --static --libs fidetype` also gives the system libraries for a static link.
+
 ## Use it from C
 
 ```c

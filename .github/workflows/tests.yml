@@ -405,6 +405,25 @@ jobs:
           ./target/minimal
           g++ -Wall -Wextra -Werror -Iinclude -x c++ examples/minimal.c -x none target/debug/libfidetype_c.a -lpthread -ldl -lm -o target/minimal-cpp
           ./target/minimal-cpp
+      # C API packaging: build and install with CMake into a temporary prefix, then build the example
+      # with find_package (static + shared) and with pkg-config (shared), and run each program.
+      - name: C API with CMake and pkg-config (sdk/c)
+        working-directory: sdk/c
+        run: |
+          prefix="$RUNNER_TEMP/fidetype-prefix"
+          cmake -S . -B target/cmake-build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX="$prefix"
+          cmake --build target/cmake-build
+          cmake --install target/cmake-build
+          find "$prefix" -type f | sort
+          cmake -S examples/cmake-consumer -B target/cmake-consumer -DCMAKE_PREFIX_PATH="$prefix"
+          cmake --build target/cmake-consumer
+          ./target/cmake-consumer/minimal_static
+          ./target/cmake-consumer/minimal_shared
+          export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$prefix/lib64/pkgconfig"
+          pkg-config --modversion fidetype
+          pkg-config --static --libs fidetype
+          gcc -std=c99 -Wall -Wextra -Werror -pedantic examples/minimal.c $(pkg-config --cflags --libs fidetype) -o target/minimal-pkgconfig
+          LD_LIBRARY_PATH="$(pkg-config --variable=libdir fidetype)" ./target/minimal-pkgconfig
 
   # Python, TypeScript and Rust must give the same verdict on every golden vector and on the fuzz mutants.
   rust-parity:
