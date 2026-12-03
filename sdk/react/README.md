@@ -1,0 +1,135 @@
+# Fidetype React component (`@fidetype/react`)
+
+A React component that shows what a Fidetype trust guard did with each sentence: typed it, offered choices, or typed nothing. Offered text goes into the user's text **only after the user picks it**. The component never puts words in the user's mouth.
+
+**Status:** Alpha. Version 0.1.0. This package is not on npm yet. Build it from this folder.
+
+> Part of [Fidetype](https://github.com/zhangzibo/fidetype/blob/main/README.md). The component reads decisions through the [TypeScript SDK](../typescript/README.md) (`@fidetype/sdk`).
+
+## What it shows
+
+| Decision | On the screen | In the user's text |
+|---|---|---|
+| final `COMMIT` of the whole sentence | **Typed** (✓) | yes, at once |
+| final `COMMIT` of the first words only (`complete: false`) | **Partial** (◐, dashed line, "…") | the first words; the rest, no |
+| final `OFFER`, `ASK` or `OFFER_WORDS` with choices | **Not sure: choose one** (?), one button for each choice | nothing, until the user picks a choice |
+| final `ABSTAIN`, or a decision that the SDK does not forward | **Not sure: nothing typed** (∅) | nothing. The candidates are not shown |
+| `is_final: false` (the decoder is still working) | a list of guesses, apart from the text | never |
+
+Each kind has a word, a symbol and a border style. The component never uses colour alone. Each decision also shows its score (`p_top1`) and what the score means (`score_semantics`).
+
+## User actions
+
+| Action | Applies to | Result |
+|---|---|---|
+| **1, 2, 3 …** (a choice) | an offer | the chosen text is typed |
+| **Dismiss** | an offer, or a decision with nothing typed | nothing is typed |
+| **Accept as it is** | a partial sentence | the sentence ends after the typed words |
+| **Mark as right** | a typed sentence | no change to the text; a "right" label |
+| **Remove** | a typed or partial sentence | the text is removed |
+| **Undo** | any action | back to the guard's decision |
+
+Each action calls `onFeedback` with one record (see [Feedback](#feedback)).
+
+## Install and build
+
+```bash
+cd sdk/typescript && npm ci && npm run build   # the SDK first
+cd ../react
+npm ci
+npm test        # build + tests (jsdom)
+npm run build   # dist/ and dist/styles.css
+```
+
+Peer dependencies: `react` 18 or newer, and `@fidetype/sdk` 0.1.
+
+## Use
+
+```tsx
+import { FidetypeTyping, useFidetypeDecisions, type DecisionInput } from "@fidetype/react";
+import { DecisionSubscriber } from "@fidetype/sdk";
+import "@fidetype/react/styles.css";
+
+const live = (push: (d: DecisionInput) => void) => {
+  const sub = new DecisionSubscriber("ws://127.0.0.1:8765/decisions", { onDecision: push });
+  sub.start();
+  return () => sub.stop();
+};
+
+function Editor() {
+  const typing = useFidetypeDecisions({ source: live, onFeedback: (f) => console.log(f.op) });
+  return (
+    <>
+      <FidetypeTyping state={typing} />
+      <textarea readOnly value={typing.text} />
+    </>
+  );
+}
+```
+
+Define `source` outside the component (or wrap it in `useCallback`). A new function starts a new connection.
+
+A full example is in [examples/basic.tsx](examples/basic.tsx).
+
+### Two ways to give decisions
+
+| Way | How | When |
+|---|---|---|
+| Controlled | `const typing = useFidetypeDecisions(opts)`, then `<FidetypeTyping state={typing} />`. Call `typing.push(decision)`, or give `opts.source`. | Your app needs the text (`typing.text`) or the entries. |
+| Uncontrolled | `<FidetypeTyping decisions={list} onFeedback={...} />`. `list` only grows: the component reads the new items. | A quick view of a decision log. |
+
+`push` accepts a `trust_decision` as JSON text or as an object. It also accepts a decision that the SDK already handled (`HandledDecision`, for example from `DecisionSubscriber`). Raw decisions go through one `DecisionTracker`, so the order rules apply.
+
+### The hook
+
+`useFidetypeDecisions(options)` returns:
+
+| Field | Meaning |
+|---|---|
+| `entries` | one entry for each final text decision, oldest first: `kind` (`full`, `prefix`, `offer`, `withheld`), `state` (`new`, `chosen`, `accepted`, `vetoed`, `dismissed`), `committed`, `offered`, `chosen`, `score`, `scoreSemantics` |
+| `text` | the user's text now |
+| `preview` | the newest guesses of the decoder (never typed) |
+| `announcement` | the last message for screen readers |
+| `ignored` | number of decisions that were not used (invalid, or of an unknown newer version) |
+| `push`, `choose(id, i)`, `accept(id)`, `veto(id)`, `dismiss(id)`, `undo(id)`, `clear()` | input and actions. An action returns `false` if it does not apply |
+
+Options: `onFeedback`, `onDecision` (each decision as the SDK handled it), `source`, `maxEntries`.
+
+The hook uses only the text profile. Intent and control decisions are not shown.
+
+## Feedback
+
+Each user action gives one record:
+
+```json
+{"type": "fidetype.ui_feedback", "op": "choose", "entry": 3, "kind": "offer", "state": "chosen",
+ "session": "s", "utterance": 2, "seq": 7, "choice": 1, "text": "I need a walk", "t": 1764720000000}
+```
+
+`op` is `choose`, `accept`, `veto`, `dismiss` or `undo`. This record is part of this component. It is not an NTS event type.
+
+**Privacy:** `text` holds the user's text. The component sends nothing over the network. Your app decides where the records go.
+
+## Accessibility
+
+The component aims at WCAG 2.2 level AA.
+
+- A polite live region (`role="status"`, `aria-live="polite"`) announces each new decision and each action, for example "Typed: hello world" or "Not sure. 2 choices to choose from. Nothing typed."
+- All controls are native buttons. Use <kbd>Tab</kbd> to move, and <kbd>Enter</kbd> or <kbd>Space</kbd> to press.
+- In a group of choices, the keys <kbd>1</kbd> … <kbd>9</kbd> pick a choice, and <kbd>Escape</kbd> dismisses the offer.
+- After an action, the focus moves to the decision, so keyboard users keep their place.
+- Buttons are at least 44 × 44 CSS pixels. Focus has a visible outline.
+- A partial sentence has the text "(partial)" for screen readers, in addition to the dashed line.
+
+## Styles and dark mode
+
+`@fidetype/react/styles.css` is a small style sheet with no framework. All colours are CSS variables on `.ft-typing` (`--ft-bg`, `--ft-text`, `--ft-muted`, `--ft-line`, `--ft-focus`, `--ft-full`, `--ft-partial`, `--ft-offer`, `--ft-withheld`, and a `-bg` variant of each kind). Dark mode follows `prefers-color-scheme`. Set `data-theme="light"` or `data-theme="dark"` on the `<html>` element to force a theme. Set your own values of the variables to match your app.
+
+## Limits
+
+- Tests run in jsdom only. A test in a real browser is not done yet.
+- The component has no text box for corrections. Use **Remove** and let the user type the text in your own input.
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE).

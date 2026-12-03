@@ -1,0 +1,60 @@
+/* @fidetype/react: minimal styles. Override the --ft-* variables to theme the component. */
+.ft-typing {
+  --ft-bg: #ffffff; --ft-text: #1d1d1b; --ft-muted: #5c5a55; --ft-line: #d6d3cc; --ft-focus: #1a5fd0;
+  --ft-full: #1e6b3a; --ft-full-bg: #e7f4ec;
+  --ft-partial: #8a4b00; --ft-partial-bg: #fff3df;
+  --ft-offer: #3d4fa8; --ft-offer-bg: #ebeefb;
+  --ft-withheld: #6b6760; --ft-withheld-bg: #efeee9;
+  --ft-radius: .5rem;
+  background: var(--ft-bg); color: var(--ft-text); border: 1px solid var(--ft-line); border-radius: .75rem;
+  padding: 1rem; font: inherit; line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ft-typing {
+    --ft-bg: #201f1c; --ft-text: #f0eee8; --ft-muted: #b3afa6; --ft-line: #3c3a35; --ft-focus: #8db4ff;
+    --ft-full: #7fd39b; --ft-full-bg: #18301f;
+    --ft-partial: #ffc46b; --ft-partial-bg: #3a2a10;
+    --ft-offer: #aab6ff; --ft-offer-bg: #23284a;
+    --ft-withheld: #c2bdb3; --ft-withheld-bg: #2b2a26;
+  }
+}
+:root[data-theme="dark"] .ft-typing {
+  --ft-bg: #201f1c; --ft-text: #f0eee8; --ft-muted: #b3afa6; --ft-line: #3c3a35; --ft-focus: #8db4ff;
+  --ft-full: #7fd39b; --ft-full-bg: #18301f;
+  --ft-partial: #ffc46b; --ft-partial-bg: #3a2a10;
+  --ft-offer: #aab6ff; --ft-offer-bg: #23284a;
+  --ft-withheld: #c2bdb3; --ft-withheld-bg: #2b2a26;
+}
+.ft-typing *, .ft-typing *::before, .ft-typing *::after { box-sizing: border-box; }
+.ft-h { font-size: 1.15rem; margin: 0 0 .5rem; }
+.ft-text { font-size: 1.25rem; margin: 0 0 .75rem; min-height: 1.5em; overflow-wrap: anywhere; }
+.ft-empty, .ft-muted { color: var(--ft-muted); }
+.ft-muted { margin: .25rem 0; font-size: .95rem; }
+.ft-partial { border-bottom: 2px dashed var(--ft-partial); }
+.ft-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ft-preview { border: 1px dashed var(--ft-line); border-radius: var(--ft-radius); padding: .5rem .75rem; margin: 0 0 .75rem; }
+.ft-preview ul { margin: .25rem 0 0; padding-left: 1.25rem; color: var(--ft-muted); font-style: italic; }
+.ft-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ft-card { border: 1px solid var(--ft-line); border-left: 6px solid var(--ft-line); border-radius: var(--ft-radius); padding: .5rem .75rem; }
+.ft-card.ft-full { border-left-color: var(--ft-full); }
+.ft-card.ft-prefix { border-left-color: var(--ft-partial); border-style: dashed; border-left-style: solid; }
+.ft-card.ft-offer { border-left-color: var(--ft-offer); }
+.ft-card.ft-withheld { border-left-color: var(--ft-withheld); }
+.ft-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.ft-badge { font-weight: 600; border-radius: 999px; padding: .05rem .6rem; font-size: .95rem; }
+.ft-full .ft-badge { color: var(--ft-full); background: var(--ft-full-bg); }
+.ft-prefix .ft-badge { color: var(--ft-partial); background: var(--ft-partial-bg); }
+.ft-offer .ft-badge { color: var(--ft-offer); background: var(--ft-offer-bg); }
+.ft-withheld .ft-badge { color: var(--ft-withheld); background: var(--ft-withheld-bg); }
+.ft-score { color: var(--ft-muted); font-size: .9rem; }
+.ft-ctext { margin: .25rem 0; font-size: 1.1rem; }
+.ft-removed { color: var(--ft-muted); }
+.ft-choices, .ft-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.ft-typing button { font: inherit; min-height: 44px; min-width: 44px; padding: .4rem .9rem; border-radius: var(--ft-radius);
+  border: 1px solid var(--ft-line); background: transparent; color: var(--ft-text); cursor: pointer; }
+.ft-typing .ft-choice { border-color: var(--ft-offer); }
+.ft-num { display: inline-block; min-width: 1.5em; font-weight: 700; color: var(--ft-offer); }
+.ft-typing :focus-visible { outline: 3px solid var(--ft-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .ft-typing button { transition: background-color .1s; } }
+.ft-typing button:hover { background: var(--ft-offer-bg); }

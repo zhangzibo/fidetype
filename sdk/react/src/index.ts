@@ -1,0 +1,15 @@
+/**
+ * Fidetype React component: show what the trust guard typed (COMMIT), offered (OFFER, ASK, OFFER_WORDS) or
+ * withheld (ABSTAIN). Offered text goes into the user's text only after the user picks it.
+ * Decisions are read through `@fidetype/sdk` (`DecisionTracker`).
+ * Styles: `import "@fidetype/react/styles.css"`.
+ */
+export { FidetypeTyping } from "./FidetypeTyping.js";
+export type { FidetypeTypingProps } from "./FidetypeTyping.js";
+export { useFidetypeDecisions, entryText } from "./useFidetypeDecisions.js";
+export type {
+  Announcement, DecisionInput, EntryKind, EntryState, FeedbackOp, FidetypeTypingState, TypingEntry, TypingFeedback,
+  UseFidetypeDecisionsOptions,
+} from "./useFidetypeDecisions.js";
+export { commitExtent } from "./extent.js";
+export type { CommitExtent } from "./extent.js";
