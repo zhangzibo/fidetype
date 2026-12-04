@@ -68,6 +68,30 @@ Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool.
 - At the end of a session, print a short summary: commits (hashes), what is done, what failed critique, new gaps, new decision-queue items.
 - Never report a result as done before its critique passed (or before CI is green, for code).
 
+### If your CLI supports subagents (orchestrator mode)
+Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI can too (feature `multi_agent`; tools `spawn_agent`, `send_input`, `wait_agent`, `resume_agent`, `close_agent`; `/subagents` shows the threads). Codex starts workers only when the user or an instruction file asks. This section is that request. A CLI without subagents uses the single-agent cycle above.
+
+| Rule | Detail |
+|---|---|
+| Roles | The main session is the orchestrator: it plans, delegates, reviews and reports. Workers do the edits, code and commands. |
+| Load | At most 3-4 workers at once. At most 1 GPU job. Workers use more tokens than one agent. |
+| Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the private-index commit recipe ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
+| Disjoint paths | Give workers disjoint paths. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
+| Records | Only one records agent at a time ([Records](#5-records)). |
+| Review | Every code change goes to a separate reviewer agent. The reviewer gets the diff, not the author's conclusion. Then the findings go back to the author or to a fix agent. A docs-only change needs no reviewer. |
+| Decisions | Key decisions still go to the owner ([decision queue](wiki/questions/decision-queue.md)). |
+
+### Switching to Codex
+Codex has no self-paced wake-up loop. Use `codex exec` from the OS scheduler for unattended rounds.
+
+| Step | Action |
+|---|---|
+| 1 | Make sure the last records pass is pushed and [HANDOFF.md](HANDOFF.md) is current. |
+| 2 | `cd <repo>`. Run `codex login` once. |
+| 3 | Start `codex` and say: "Read AGENTS.md and HANDOFF.md, then run one round of the work cycle in orchestrator mode." |
+| 4 | Unattended rounds (Windows Task Scheduler, every 2 h): `schtasks /Create /SC HOURLY /MO 2 /TN fidetype-codex /TR "powershell -NoProfile -Command cd <repo>; codex exec 'Read AGENTS.md and HANDOFF.md, then run one round of the work cycle in orchestrator mode. Stop after the records pass.' >> <log-file> 2>&1"` |
+| 5 | Review its commits with `codex review` or with a fresh session (see [Independent review](#independent-review-without-subagents)). |
+
 ## 3. Hard rules
 
 ### Repo and git
