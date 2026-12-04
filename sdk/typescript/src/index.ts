@@ -6,7 +6,7 @@
  * Produce a stream:  {@link NtsWriter}, {@link toJsonl}
  * Read a stream:     {@link parseNtsText}, {@link readNtsEvents}, {@link validateNtsStream}, {@link loadStream}
  * Check a stream:    {@link checkStream}, {@link StreamValidator}, {@link validateEventSchema}
- * Act on decisions:  {@link DecisionTracker}, {@link isFinalCommit}, {@link emptyCommitWarning}
+ * Act on decisions:  {@link DecisionTracker}, {@link isFinalCommit}, {@link emptyCommitWarning}, {@link commitExtent}
  * Conformance:       {@link runVectors}, {@link CONSUMERS}
  * WebSocket:         {@link DecisionSubscriber}, {@link subscribeEvents}, {@link IngestCore} (FEP-0004)
  */
@@ -31,6 +31,8 @@ export { parseNtsText, readLines, readNtsEvents, validateNtsStream } from "./rea
 export type { ChunkSource } from "./reader.js";
 export { DecisionTracker, handleDecisions, isFinalCommit, committedText, emptyCommitWarning, blankCandidateWarning } from "./trust.js";
 export type { HandledDecision, DecisionKind } from "./trust.js";
+export { commitExtent, isPrefixCommit, isFullCommit, FULL_COMMIT, PREFIX_COMMIT, STREAM_EVENT_SCHEMA } from "./commits.js";
+export type { CommitExtent } from "./commits.js";
 export { validateSchema, validateEventSchema, schemaKeyFor, SCHEMAS } from "./schema.js";
 export type { Schema, SchemaError } from "./schema.js";
 export type { SchemaKey } from "./schemas.generated.js";

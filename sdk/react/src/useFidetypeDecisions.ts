@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { DecisionTracker, type HandledDecision } from "@fidetype/sdk";
-import { commitExtent } from "./extent.js";
+import { DecisionTracker, commitExtent, type HandledDecision } from "@fidetype/sdk";
 
 /**
  * What the trust guard did with one sentence or phrase.

@@ -15,7 +15,7 @@ TypeScript SDK for **NeuralTextStream (NTS) v0.1** and the draft FEP profiles. I
 | Reference consumer | `loadStream(name, bytes)`: accept or reject a `.jsonl` or `.npz` file with the core rules of the Python reference (`fidetype.conformance.io.load_stream`). |
 | Checks | `checkStream`: all v0.1 checks with levels `core`, `trust-ready`, `provenance`, `advisory` (61 of the 62 checks that `fidetype conformance list` prints; the 62nd, `NTS-LEAK-TRUTH`, runs only with a truth text (`--truth`) and is Python only). `StreamValidator`: event-by-event checks for live streams. |
 | Schemas | `validateEventSchema`: structural check against `spec/schemas/`. The TypeScript types (`NtsHeader`, `Fep0001TrustDecision`, ...) are generated from the same schemas. |
-| Decisions | `DecisionTracker`, `isFinalCommit`, `committedText`, `emptyCommitWarning`: what a consumer may do with each `trust_decision` (COMMIT / OFFER / ASK / ABSTAIN; text, intent and control profiles). |
+| Decisions | `DecisionTracker`, `isFinalCommit`, `committedText`, `emptyCommitWarning`: what a consumer may do with each `trust_decision` (COMMIT / OFFER / ASK / ABSTAIN; text, intent and control profiles). `commitExtent` (and `HandledDecision.extent`): a full commit (the whole sentence) or a prefix commit (only its first words), as Python `fidetype.commits.commit_extent`. |
 | Conformance | `runVectors`: run the golden vectors in `spec/conformance/` (the same files as the Python suite) for every profile. |
 
 ## Where it lives and why
@@ -146,6 +146,7 @@ Since 2026-11-14, `DecisionTracker` tracks control decisions (`profile = "contro
 
 NTS 1.0 RC2 (2026-11-14): the reader accepts a header `spec_version` of `"0.1"`, `"1.0"` or `"1.<minor>"` (`isSupportedSpecVersion`, exported); the writer still writes `"0.1"`. Seeds 1-6 at `--n 30` (36,636 mutants) give the Python verdict in TypeScript and Rust.
 
+- `npm run extent-parity` compares `commitExtent` with Python `fidetype.commits.commit_extent` on the shared vectors `test/commit-extent-vectors.json`.
 - `npm run cross-check` runs the Python reference consumer and the TypeScript consumer on every vector and compares the verdict (accept / reject) and the "ok" result (verdict and expected values). It needs a Python with the `fidetype` package (the repo `.venv`, or `FIDETYPE_PYTHON`).
 - `npm run fuzz -- --n 30` mutates the JSON and JSON Lines vectors (fixed seed) and compares the verdicts on the mutants. Seeds 1-6 (about 4,070 mutants each, 24,396 in total) give identical verdicts. CI runs seeds 1-3.
 - Both scripts take `--rust BIN` (or `$FIDETYPE_RUST_BIN`): they then also run the Rust SDK CLI (`sdk/rust`) on the same files and require its verdict to match. A later fix closed the 4 TypeScript gaps that this three-way fuzz found (the last three FEP-0002 rows of the table below, and the `blank_id` null fix in Python).

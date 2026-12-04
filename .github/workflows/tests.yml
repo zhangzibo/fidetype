@@ -361,6 +361,8 @@ jobs:
           FIDETYPE_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" npm run cross-check
           # P7-01: the same verdicts on the conformance kit
           FIDETYPE_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node scripts/cross-check.mjs --vectors ../../spec/conformance/kit
+          # P2-76: commitExtent (full or prefix commit) = Python fidetype.commits.commit_extent on shared vectors
+          FIDETYPE_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node scripts/extent-parity.mjs
           # M7-11: --n 30 at 3 seeds (about 12,000 mutants); --n 10 at one seed missed 4 TypeScript gaps.
           for s in 1 2 3; do FIDETYPE_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node scripts/fuzz-parity.mjs --n 30 --seed $s || exit 1; done
 

@@ -41,7 +41,7 @@ npm test        # build + tests (jsdom)
 npm run build   # dist/ and dist/styles.css
 ```
 
-Peer dependencies: `react` 18 or newer, and `@fidetype/sdk` 0.1.
+Peer dependencies: `react` 18 or newer, and `@fidetype/sdk` 0.2 (the first SDK version with `commitExtent`; until 0.2.0 is on npm, build the SDK from `sdk/typescript`).
 
 ## Use
 

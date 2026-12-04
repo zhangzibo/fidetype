@@ -11,5 +11,6 @@ export type {
   Announcement, DecisionInput, EntryKind, EntryState, FeedbackOp, FidetypeTypingState, TypingEntry, TypingFeedback,
   UseFidetypeDecisionsOptions,
 } from "./useFidetypeDecisions.js";
-export { commitExtent } from "./extent.js";
-export type { CommitExtent } from "./extent.js";
+// Re-exported from the SDK (one copy of the full / prefix commit rule).
+export { commitExtent } from "@fidetype/sdk";
+export type { CommitExtent } from "@fidetype/sdk";

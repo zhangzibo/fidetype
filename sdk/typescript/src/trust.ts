@@ -17,6 +17,7 @@ import { isTextDecision, tdShownAdvisories } from "./profiles/fep0001.js";
 import { unknownIntentValues } from "./profiles/fep0003.js";
 import { ControlSafety, STATES, tdControlFormatErrors } from "./profiles/fep0005.js";
 import { isInt } from "./profiles/common.js";
+import { commitExtent, type CommitExtent } from "./commits.js";
 
 /** "unknown": a valid decision of a newer minor version with an unknown `action` or `profile` (VER-8): never acted on. */
 export type DecisionKind = "commit" | "offer" | "ask" | "abstain" | "offer_words" | "preview" | "invalid" | "unknown";
@@ -40,6 +41,12 @@ export interface HandledDecision {
   errors: string[];
   /** SHOULD-level findings, for example rule 9 (empty committed text) and TD-12 (blank candidates in a 1.x decision). */
   warnings: string[];
+  /**
+   * Text COMMIT (kind "commit", profile "text"): "full" (the whole sentence) or "prefix" (only its first words),
+   * from {@link commitExtent}. null for every other decision. The tracker always sets it (added after 0.1.0;
+   * optional only so that objects built by hand stay valid).
+   */
+  extent?: CommitExtent | null;
 }
 
 /** Python `str.strip()` emptiness (white space only). */
@@ -117,7 +124,7 @@ export class DecisionTracker {
       if (!isObj(parsed)) throw new TypeError("a decision must be a JSON object");
       ev = parsed;
     } catch (e) {
-      return { event: {}, kind: "invalid", profile: "text", committed: null, tick: null, offered: [], forward: false, errors: [(e as Error).message], warnings: [] };
+      return { event: {}, kind: "invalid", profile: "text", committed: null, tick: null, offered: [], forward: false, errors: [(e as Error).message], warnings: [], extent: null };
     }
     const errors: string[] = [];
     if (get(ev, "type") !== "trust_decision") errors.push("not a trust_decision event");
@@ -150,7 +157,8 @@ export class DecisionTracker {
     // VER-8: no actuation on an unknown intent risk class / role / confirmation path, no motion on an unknown control state.
     const unknownValue = (profile === "intent" && unknownIntentValues(ev)) || (control && !(STATES as readonly unknown[]).includes(get(ev, "state")));
     const forward = kind === "commit" && !unknownValue && (control || (committed !== null && !w));
-    return { event: ev, kind, profile, committed, tick, offered: kind === "commit" ? [] : offered, forward, errors, warnings };
+    const extent = kind === "commit" && profile === "text" ? commitExtent(ev) : null;
+    return { event: ev, kind, profile, committed, tick, offered: kind === "commit" ? [] : offered, forward, errors, warnings, extent };
   }
 
   /**

@@ -4,6 +4,11 @@ This file lists the changes of the TypeScript SDK (npm package `@fidetype/sdk`).
 
 ## [Unreleased]
 
+### Added
+- **`commitExtent(event)` (P2-76): full commit or prefix commit.** Returns `"full"`, `"prefix"` or `null` (not a final text COMMIT), with the same rules as Python `fidetype.commits.commit_extent` for an event: the `complete` mark first (a value that is not a boolean gives `"prefix"`, fail-safe), then `n_words_committed` < `n_words_top1`, then `commit_unit`; a streaming commit event (`schema` = `STREAM_EVENT_SCHEMA`) is full only with `complete: true`. Also `isPrefixCommit`, `isFullCommit`, `FULL_COMMIT`, `PREFIX_COMMIT`, `STREAM_EVENT_SCHEMA` and the type `CommitExtent`. One known difference: a count of +/- infinity makes Python raise; here the count is not an integer and the next rule applies.
+- **`HandledDecision.extent`.** `DecisionTracker` sets it on every decision: the `commitExtent` of a text COMMIT, else `null`. The field is optional in the type, so objects built by hand stay valid.
+- Parity: 59 shared vectors (`test/commit-extent-vectors.json`); `npm run extent-parity` checks TypeScript = Python = expected on each one (CI job `typescript-parity`).
+
 ## [0.1.0] - 2026-11-21
 
 First public release (npm). The 0.1.0 development version (M7-06) was never published; this entry includes it.

@@ -1,0 +1,754 @@
+{
+ "schema": "fidetype.sdk-ts.commit-extent-vectors/1",
+ "about": "Events and the expected result of commitExtent (TypeScript) and fidetype.commits.commit_extent (Python). Checked by test/commits.test.mjs and scripts/extent-parity.mjs. Not covered: counts of +/- Infinity (Python raises OverflowError), integers above 2**53 (JavaScript numbers lose precision).",
+ "vectors": [
+  {
+   "id": "no-marks",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": "full"
+  },
+  {
+   "id": "complete-true",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": true
+   },
+   "expected": "full"
+  },
+  {
+   "id": "complete-false",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-string",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": "yes"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-one",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": 1
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-zero",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": 0
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-list",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": []
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-null",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": null
+   },
+   "expected": "full"
+  },
+  {
+   "id": "complete-null-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": null,
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-false-wins-over-counts",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": false,
+    "n_words_committed": 4,
+    "n_words_top1": 4
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "complete-true-wins-over-counts",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": true,
+    "n_words_committed": 2,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-fewer",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 2,
+    "n_words_top1": 4
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-equal",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 4,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-more",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 5,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-zero-zero",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 0,
+    "n_words_top1": 0
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-negative",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": -1,
+    "n_words_top1": 4
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-whole-float",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 2.0,
+    "n_words_top1": 4.0
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-equal-whole-float",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 4.0,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-huge-floats",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 1e300,
+    "n_words_top1": 1e300
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-fraction",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 2.5,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-fraction-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 2.5,
+    "n_words_top1": 4,
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-bool",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": true,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-bool-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": false,
+    "n_words_top1": 4,
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-string",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": "2",
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-null",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": null,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-only-committed",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 1
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-only-committed-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 1,
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "counts-only-top1",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-equal-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": 4,
+    "n_words_top1": 4,
+    "commit_unit": "prefix"
+   },
+   "expected": "full"
+  },
+  {
+   "id": "unit-sentence",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": "sentence"
+   },
+   "expected": "full"
+  },
+  {
+   "id": "unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "unit-word",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": "word"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "unit-empty",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": ""
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "unit-null",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": null
+   },
+   "expected": "full"
+  },
+  {
+   "id": "unit-number",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "commit_unit": 1
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "action-offer",
+   "event": {
+    "type": "trust_decision",
+    "action": "OFFER",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "action-abstain",
+   "event": {
+    "type": "trust_decision",
+    "action": "ABSTAIN",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "action-lowercase",
+   "event": {
+    "type": "trust_decision",
+    "action": "commit",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "action-missing",
+   "event": {
+    "type": "trust_decision",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "is-final-false",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": false,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "is-final-missing",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": "full"
+  },
+  {
+   "id": "is-final-null",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": null,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": "full"
+  },
+  {
+   "id": "is-final-zero",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": 0,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": "full"
+  },
+  {
+   "id": "profile-text",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "profile": "text"
+   },
+   "expected": "full"
+  },
+  {
+   "id": "profile-intent",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "profile": "intent"
+   },
+   "expected": null
+  },
+  {
+   "id": "profile-control",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "profile": "control"
+   },
+   "expected": null
+  },
+  {
+   "id": "profile-null",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "profile": null
+   },
+   "expected": null
+  },
+  {
+   "id": "type-missing",
+   "event": {
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "type-null",
+   "event": {
+    "type": null,
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "type-other",
+   "event": {
+    "type": "hypothesis",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ]
+   },
+   "expected": null
+  },
+  {
+   "id": "empty-object",
+   "event": {},
+   "expected": null
+  },
+  {
+   "id": "stream-complete-true",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.1",
+    "text": "please",
+    "complete": true
+   },
+   "expected": "full"
+  },
+  {
+   "id": "stream-complete-false",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.1",
+    "text": "please",
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "stream-complete-missing",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.1",
+    "text": "please"
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "stream-complete-one",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.1",
+    "text": "please",
+    "complete": 1
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "stream-wins-over-type",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.1",
+    "text": "please",
+    "type": "other",
+    "action": "OFFER",
+    "complete": true
+   },
+   "expected": "full"
+  },
+  {
+   "id": "stream-schema-other-version",
+   "event": {
+    "schema": "fidetype.stream-commit-event/0.2",
+    "complete": true
+   },
+   "expected": null
+  },
+  {
+   "id": "counts-nan",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": NaN,
+    "n_words_top1": 4
+   },
+   "expected": "full"
+  },
+  {
+   "id": "counts-nan-unit-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please call my mother"
+    ],
+    "n_words_committed": NaN,
+    "n_words_top1": 4,
+    "commit_unit": "prefix"
+   },
+   "expected": "prefix"
+  }
+ ]
+}
