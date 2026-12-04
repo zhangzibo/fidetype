@@ -138,3 +138,45 @@ The core part (F / FB, sections 3, 4, 7a-7c) follows the design page and its cri
 
 - No local absolute path with a user name; data paths use `<bci-data>`. No sentence text, no participant data.
 - Internal ids (P15-xx, gaps 504-507, D-23, `tcfg-…`) appear. [AGENTS.md](../../AGENTS.md) section 3 ("Public wording") allows them in experiment folders. Pass.
+
+## Re-review of Revision 1 (2026-12-04)
+
+**Reviewed:** plan.md at commit `1f6936f` (section "Revision 1 (before approval, 2026-12-04)" and the changed text). Same reviewer; read only; no new data read.
+
+### Verdict: APPROVE with changes
+
+All 3 HIGH, 6 MEDIUM and 7 LOW findings are resolved, and the fixes are correct. One new MEDIUM issue comes from the FB branch: HX stops learning after S26, but its attribution baseline keeps learning (R1 below). A dated amendment can fix it before approval. A further re-review is not needed if the amendment does only R1-R4.
+
+### Check of each finding
+
+| finding | status | note |
+|---|---|---|
+| H1 F-based harm | resolved | Branch at the end of S26 from the same-seed FB-U1 state. Per-item random streams `[seed, user, session, index]` and a state hash check (7c (9)) make the baseline comparison item-for-item. Harmful fit starts from the S26 champion. Pre-check (iv) is on the S27 block. The harm stage comes after the futility check. |
+| H2 e-alarm | resolved | 3g uses the replay formula. The factors 2.918 / 0.918 are right, 3 errors in a row give an alarm (2.918^3 = 24.8, 2.918^2 = 8.5), and the Ville / per-session / observed-rate wording is correct. |
+| H3 harm labels | resolved | Every W / lat / prec combination has one label. "No attributable event = lat fails" is stated. The total order HN > HV-pre > HV > HC > HL > HD > HA > HR is consistent. HR last plus "HR only if both seeds" plus the "accepted in 1 of 2 seeds" qualifier handles a mixed HT. One start point for post-harm items. A refusal is no longer a guard detection; this is correct. |
+| M1 | resolved | H-bound applies to FB-U1 only. The vacuity line is ">= 450", and "vacuous" replaces only a pass. |
+| M2 | resolved | B excludes only the futility case; FB-U1-s3 < 300 is B. |
+| M3 | resolved | See H2. |
+| M4 | resolved | 3d decodes the last-good version, logs it and budgets it. |
+| M5 | resolved | T12 is secondary. The T-F label uses `beta.ppf(0.05, k, n - k + 1)`, which is the correct one-sided lower bound. T-F comes before T-P, which is correct. Normaliser, out-of-vocabulary share and stated limits are added. |
+| M6 | resolved | T12 runs after the approval, with the frozen runner. |
+| L1-L7 | resolved | Attempt 3 uses the geometric midpoint (1,560 after 1,100 and 2,200). Hashes are added for the base decoder, the T12 files and the harmful version. All post-harm wrong commits are reported. Strict vs non-strict is stated. Gap 507 is a product precondition. A T12 null substitute is added. The harm stage comes after futility. |
+
+### Answers to the focus questions
+
+- **Harmful fit on σ(S0-S8) + FB's own S9-S26 labels.** I found no leakage into an outcome. All training items come before S27. The `val_eval` pre-check items are in neither the base training nor the FB S9-S26 labels. The baseline never sees the harmful version. The FB S9-S26 labels are offer answers, so some are wrong (silent errors). The S26 champion trained on the same labels, so this is the same for both versions and gives no confound in h. The measured harm h is relative to the S26 champion of the same seed, so drift and adaptation cancel. This is correct.
+- **Pre-check (iv) on the S27 check block.** This block belongs to the post-harm period. The check uses only scores and the gate, not the truth, so no label leaks. Selection on it is mild: the attempt chosen can be the one that commits more on that block, and that block also sets `lambda_session` of S27. This is acceptable. State it as a limit (R3).
+- **Attributable = baseline certified and no alarm in that session.** This is the right definition. With the FB baseline (9 / 10 of 18 certified after S27 in replay), the ">= 6" testability rule is likely met. For HT, a late accept leaves fewer than 6 post-harm sessions and gives HV by rule. This is correct, but say it in 7d so that it is not read as a fault (R4).
+- **HX freezes learning after S26 while FB keeps fitting (new, MEDIUM, R1).** The plan names this difference (6d, §17), but it biases toward a pass. A frozen S26 champion drifts in S27-S44, while the fitting baseline adapts. So HX gets uncertified sessions from no-learning drift. When the FB baseline is certified in such a session, the plan counts the event as attributable to the harm. This lowers H-harm-W and H-harm-lat toward a pass (HD / HA) without the harm causing the event. HX also rolls back (A3) to the frozen S26 champion, so part of HX is the no-harm frozen decoder.
+- **Budget.** Core 11.4 h adds up (0.2 + 1.2 + 5.8 + 0.4 + 0.7 + 2.9 + 0.2). Worst case 12.6 h assumes 0.2 h per attempt. A fit with 2,200 or 4,400 steps costs about 2x or 4x. With the plan's own schedule, the worst case is up to 1,100 + 2,200 + 4,400 steps per seed, about 1.4 h per seed. That gives a worst case of about **13.8 h**. This is still under the 15 h cap (R2).
+
+### Required changes (dated amendment, before approval)
+
+- **R1 (MEDIUM).** Add a no-harm frozen branch **HX0-U1** per seed. It starts from the same S26 state, the S26 champion is live in S27-S44, there are no fits, and the update tests are bypassed (as HX). It costs about 0.35 h per seed, +0.7 h in total. Use HX0 as the **attribution and comparison baseline of HX**, for the attributable events, the ">= 6 certified" testability rule and the precision difference. FB-U1 S27-S44 stays the baseline of HT. Report the HX-vs-FB comparison as secondary. If the owner declines R1, keep FB as the HX baseline, but add a qualifier "no-learning confound" to every HX label and do not read HX HD / HA as evidence of detection.
+- **R2 (LOW).** Correct the worst-case budget to about 13.8 h, or about 14.5 h with R1. This is still under the 15 h cap, so no cap change is needed.
+- **R3 (LOW).** State in 6c / §17 that pre-check (iv) selects the attempt on the S27 check block (scores only), and that this block also certifies S27.
+- **R4 (LOW).** State in 7d that an HT accept after S38 leaves fewer than 6 post-harm sessions and gives HV by rule.
+
+### Public-repo check (Revision 1)
+
+Pass. The plan has no local absolute path with a user name. It contains hashes and `<bci-data>` paths only, and no sentence text.
