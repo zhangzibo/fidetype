@@ -135,6 +135,9 @@ const PY_SPACE = /[\t\n\v\f\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u
 
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const int = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) ? x : null);
+/** A word count: an integer >= 0, also a `bigint` (as `asCount` in `@fidetype/sdk`), as a number; else null. */
+const count = (x: unknown): number | null =>
+  typeof x === "bigint" ? (x >= 0n ? Number(x) : null) : typeof x === "number" && Number.isInteger(x) && x >= 0 ? x : null;
 
 /** Make an entry from a final text decision, or null if the decision is not shown as an entry. */
 function toEntry(d: HandledDecision, id: number): TypingEntry | null {
@@ -143,7 +146,7 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
   const base = {
     id, state: "new" as EntryState, committed: null, offered: [] as string[], chosen: null,
     score: num(ev.p_top1), scoreSemantics: typeof ev.score_semantics === "string" ? ev.score_semantics : null,
-    wordsCommitted: null, wordsTotal: int(ev.n_words_top1), history: [], decision: d,
+    wordsCommitted: null, wordsTotal: count(ev.n_words_top1), history: [], decision: d,
   };
   switch (d.kind) {
     case "commit": {
@@ -155,16 +158,19 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
       if (!words.length) return { ...base, kind: "withheld" };
       // An unknown extent is read as a prefix: never claim a whole sentence that the guard did not certify.
       let kind: EntryKind = commitExtent(ev) === "full" ? "full" : "prefix";
+      let wordsTotal = base.wordsTotal;
       // Never type more words than the guard committed (as the reference AAC bridge does).
-      const k = int(ev.n_words_committed);
+      const k = count(ev.n_words_committed);
       if (k !== null) {
         if (k < 1) return { ...base, kind: "withheld" };
         if (words.length > k) {
+          // the label counts the words of shown[0], so it never says "first 1 of 1 words" for a cut
+          wordsTotal = Math.max(wordsTotal ?? 0, words.length);
           words = words.slice(0, k);
           kind = "prefix";
         }
       }
-      return { ...base, kind, committed: words.join(" "), wordsCommitted: kind === "prefix" ? words.length : null };
+      return { ...base, kind, committed: words.join(" "), wordsCommitted: kind === "prefix" ? words.length : null, wordsTotal };
     }
     case "offer":
     case "ask":

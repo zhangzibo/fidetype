@@ -297,6 +297,8 @@ CI scans the page with [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.
 
 ## Full and prefix commits in your own code
 
+**Main rule: type at most the first `n_words_committed` words of `shown[0]`.** If `shown[0]` has more words than `n_words_committed`, type only the first `n_words_committed` words and show the commit as a prefix, also when the event says `complete: true`. Type nothing when the count is 0 or is not a valid word count (see below). The typing page, the AAC bridge and `@fidetype/react` follow this rule.
+
 Every place that gives you a commit now says if it is **full** or a **prefix**. The mark is the boolean `complete`:
 
 | Where | Field | Full commit | Prefix commit |

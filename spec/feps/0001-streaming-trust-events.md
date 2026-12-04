@@ -162,6 +162,8 @@ fidetype conformance vectors --profile fep-0001 --out DIR
 
 **`is_final` semantics for consumers.** For a decision log, the reference consumer returns `acted`: the texts a bridge may act on (`shown[0]` of each final `COMMIT`). The manifest gives the expected list. F23 has a provisional `COMMIT` followed by a final `ABSTAIN`: a conforming consumer acts on nothing.
 
+*Informative note (not normative):* a consumer that also reads the custom keys `n_words_committed` and `complete` should type at most the first `n_words_committed` words of `shown[0]`, and nothing if the count is 0 or not a valid word count; see [docs/typing-ui.md](../../docs/typing-ui.md#full-and-prefix-commits-in-your-own-code).
+
 ## Reference implementation
 - `fidetype.trust.streaming`: reads `segment_end`, the evidence fields (`nbest_from_hypothesis`) and `decode_declaration`, and writes `trust_decision` (`StreamDecision.to_event`). Tests: `tests/test_trust_streaming.py`, `tests/test_fep_profiles.py`.
 - `fidetype.trust.declaration`: `validate_declaration`, `compare_declaration`.

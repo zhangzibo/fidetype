@@ -292,6 +292,7 @@ class TypingSession:
             e.utterance = f"{event.get('session', '')}#{event.get('utterance', '')}"
         if action == "COMMIT":
             ext = commit_extent(dict(event))
+            total = as_word_count(event.get("n_words_top1"))
             e.kind = "prefix" if ext == PREFIX else "full"
             if "shown" not in event:
                 e.text_hidden = True
@@ -309,6 +310,8 @@ class TypingSession:
                 # Never show more words than the guard committed (as the AAC bridge and @fidetype/react do).
                 k = as_word_count(event.get("n_words_committed"))
                 if k is not None and len(words) > k:
+                    # the label counts the words of shown[0], so it never says "first 1 of 1 words" for a cut
+                    total = max(total or 0, len(words))
                     words = words[:k]
                     e.kind = "prefix"
                 if words:
@@ -316,9 +319,12 @@ class TypingSession:
                 else:
                     e.kind = "abstain"  # blank text or a count of 0: type nothing
             e.text = e.committed or ""
-            e.n_words_committed = (len(e.committed.split()) if e.committed
-                                   else as_word_count(event.get("n_words_committed")))
-            e.n_words_top1 = as_word_count(event.get("n_words_top1"))
+            if e.kind == "abstain":  # withheld: no words committed, no counts (as committed is None)
+                e.n_words_committed = e.n_words_top1 = None
+            else:
+                e.n_words_committed = (len(e.committed.split()) if e.committed
+                                       else as_word_count(event.get("n_words_committed")))  # text hidden
+                e.n_words_top1 = total
         elif action in _OFFER_ACTIONS:
             if shown:
                 e.kind = "offer"
