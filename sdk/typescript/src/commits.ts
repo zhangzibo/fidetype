@@ -9,8 +9,8 @@
  * Rules for a `trust_decision` event (in this order):
  * 1. Not a final text COMMIT (a preview, an offer, an intent or control decision): null.
  * 2. Key `complete`: `true` = full, `false` = prefix; any other value that is not null = prefix (fail-safe).
- * 3. `n_words_committed` and `n_words_top1` both integers: prefix if fewer words were committed.
- *    If either count is an integer beyond +/- (2^53 - 1) that was not written as a float literal, the
+ * 3. `n_words_committed` and `n_words_top1` both integers (`number` or `bigint`, mixed too): prefix if
+ *    fewer words were committed. A `bigint` is exact. If either count is a `number` beyond +/- (2^53 - 1) that was not written as a float literal, the
  *    result is prefix (fail-safe): JSON parsing rounds such numbers, so two different counts can
  *    compare as equal. (Float literals such as `1e300` are floats in Python too and compare exactly.)
  * 4. `commit_unit` other than `"sentence"` (and not null): prefix.
@@ -46,8 +46,12 @@ export const PREFIX_COMMIT: CommitExtent = "prefix";
 /** Schema of a streaming commit event (Python `fidetype.trust.stream_commit`). */
 export const STREAM_EVENT_SCHEMA = "fidetype.stream-commit-event/0.1";
 
-/** Python `_as_int`: an integer value (int, or a whole float), not a boolean, not NaN. */
-function asInt(x: unknown): number | null {
+/**
+ * Python `_as_int`: an integer value (int, or a whole float), not a boolean, not NaN. A `bigint` is an exact
+ * integer (a Python int); `<` compares a `bigint` and a `number` exactly.
+ */
+function asInt(x: unknown): number | bigint | null {
+  if (typeof x === "bigint") return x;
   return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) ? x : null;
 }
 
@@ -56,8 +60,8 @@ function asInt(x: unknown): number | null {
  * (recorded by `parseJson`; Python reads it as the same float). An event from `JSON.parse` has no such record,
  * so there every count beyond 2^53 - 1 is treated as rounded.
  */
-function exactCount(ev: Record<string, unknown>, key: string, v: number): boolean {
-  return Number.isSafeInteger(v) || isFloatLiteral(ev, key);
+function exactCount(ev: Record<string, unknown>, key: string, v: number | bigint): boolean {
+  return typeof v === "bigint" || Number.isSafeInteger(v) || isFloatLiteral(ev, key);
 }
 
 /**

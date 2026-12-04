@@ -150,3 +150,25 @@ test("finality: only an accepted final COMMIT has an extent", () => {
   assert.equal(d3.forward, false);
   assert.equal(d3.extent, null);
 });
+
+test("bigint counts are exact integers (Python int), also mixed with numbers", () => {
+  const c = (k, m) => ({ type: "trust_decision", action: "COMMIT", is_final: true, n_words_committed: k, n_words_top1: m });
+  assert.equal(sdk.commitExtent(c(3n, 5n)), "prefix");
+  assert.equal(sdk.commitExtent(c(5n, 5n)), "full");
+  assert.equal(sdk.commitExtent(c(3n, 5)), "prefix");
+  assert.equal(sdk.commitExtent(c(3, 5n)), "prefix");
+  assert.equal(sdk.commitExtent(c(5n, 5)), "full");
+  // exact above 2^53: 2^53 < 2^53 + 1
+  assert.equal(sdk.commitExtent(c(9007199254740992n, 9007199254740993n)), "prefix");
+  assert.equal(sdk.commitExtent(c(9007199254740993n, 9007199254740993n)), "full");
+  assert.equal(sdk.commitExtent(c(9007199254740992n, Number.MAX_SAFE_INTEGER + 1)), "prefix"); // the number may be rounded
+  // a bigint with a rounded number: the number is not exact (fail-safe)
+  assert.equal(sdk.commitExtent(c(9007199254740993n, Number.MAX_SAFE_INTEGER + 1)), "prefix");
+  assert.equal(sdk.isPrefixCommit(c(3n, 5n)), true);
+});
+
+test("counts of another type are ignored, as in Python (rule 5 gives full)", () => {
+  const ev = { type: "trust_decision", action: "COMMIT", is_final: true, n_words_committed: 3, n_words_top1: "5" };
+  assert.equal(sdk.commitExtent(ev), "full");
+  assert.equal(sdk.commitExtent({ ...ev, commit_unit: "prefix" }), "prefix");
+});

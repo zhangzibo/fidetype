@@ -121,7 +121,18 @@ A commit is **final** when the event has `type = "trust_decision"`, `action = "C
 
 - **A prefix commit is final too.** Its words are certified and do not change. The words after the prefix were not certified, and the guard did not type them. Show the sentence as not finished.
 - **Use `d.extent`, not `commitExtent(d.event)`, to decide what to show.** `commitExtent` follows the Python reference: it reads an event with no `is_final` key as final (older logs). The tracker sets `extent` only on a final text COMMIT that it accepts.
-- **Fail-safe.** `commitExtent` never reports `"full"` unless the event shows a full commit. A `complete` mark that is not a boolean, a streaming commit event without `complete: true`, and word counts that JavaScript cannot hold exactly (integers above 2^53 - 1, which JSON parsing rounds) all give `"prefix"`. Python compares such counts exactly, so for them the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
+- **What `commitExtent` guarantees.** It never gives `"full"` where the Python reference gives `"prefix"`. It does not prove that a sentence is complete: the rules are those of the Python reference, in this order.
+
+  | Event | Result |
+  |---|---|
+  | `complete` is `true` / `false` | `"full"` / `"prefix"` |
+  | `complete` is set but is not a boolean | `"prefix"` (fail-safe) |
+  | Streaming commit event without `complete: true` | `"prefix"` (fail-safe) |
+  | `n_words_committed` and `n_words_top1` both integers (`number` or `bigint`) | `"prefix"` if fewer words were committed, else `"full"` |
+  | `commit_unit` set and not `"sentence"` | `"prefix"` |
+  | None of the above (no mark, no integer counts, no `commit_unit`; also counts of another type, such as the string `"5"`) | `"full"`: the meaning of a COMMIT before prefix commits existed |
+
+  One difference from Python: an integer count above 2^53 - 1 is rounded by JSON parsing, so two different counts can look equal. Such a count gives `"prefix"`; Python compares the exact values. Counts written as float literals (for example `1e300`) are floats in Python too: when the event comes from `parseJson`, which records float literals, they compare as in Python. An event from `JSON.parse` has no such record, so there every count above 2^53 - 1 gives `"prefix"`. So the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
 
 Example program (decision log or NTS input stream):
 

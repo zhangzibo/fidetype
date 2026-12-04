@@ -365,3 +365,14 @@ test("frameRow: a dense frame with sparse keys (RC4 amendment, G-13 a, option A2
     assert.throws(() => sdk.frameRow({ ...dense, ...bad }, 2), /dense frame/);
   }
 });
+
+test("parseJson reads numbers of any length; integer literals stop at 4300 digits, as in Python", () => {
+  assert.equal(sdk.parseJson("1".repeat(500)), Infinity);
+  assert.equal(sdk.parseJson("[" + "1".repeat(500) + ".5, 2]")[1], 2);
+  assert.equal(sdk.parseJson("-" + "1".repeat(4300)), -Infinity);
+  assert.equal(sdk.parseJson("1".repeat(5000) + ".5"), Infinity);
+  assert.equal(sdk.parseJson("1".repeat(5000) + "e1"), Infinity);
+  assert.throws(() => sdk.parseJson("1".repeat(4301)), sdk.JsonParseError);
+  assert.throws(() => sdk.parseJson("-" + "1".repeat(4301)), sdk.JsonParseError);
+  assert.equal(sdk.parseJson('{"a": 12, "b": 3.5}').b, 3.5);
+});

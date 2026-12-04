@@ -52,6 +52,10 @@ export class JsonParseError extends SyntaxError {
 }
 
 const WS = new Set([0x20, 0x09, 0x0a, 0x0d]);
+/** A JSON number at `lastIndex` (sticky: no length limit, as in Python). */
+const NUMBER = /-?(?:0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/y;
+/** Python's default `sys.int_max_str_digits`. */
+const PY_INT_MAX_DIGITS = 4300;
 
 /** Parse one JSON text. Throws {@link JsonParseError} (Python `ValueError`) on anything that is not JSON. */
 export function parseJson(text: string, opts: { allowConstants?: boolean } = {}): JsonValue {
@@ -97,8 +101,14 @@ export function parseJson(text: string, opts: { allowConstants?: boolean } = {})
   };
 
   const number = (): [number, boolean] => {
-    const m = /^-?(?:0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/.exec(text.slice(i, i + 400));
+    NUMBER.lastIndex = i;
+    const m = NUMBER.exec(text);
     if (!m) return fail("Expecting value");
+    const isIntLiteral = m[1] === undefined && m[2] === undefined;
+    // Python int() refuses more than 4300 digits (sys.int_max_str_digits): json.loads raises ValueError.
+    if (isIntLiteral && m[0].length - (m[0][0] === "-" ? 1 : 0) > PY_INT_MAX_DIGITS) {
+      return fail(`Exceeds the limit (${PY_INT_MAX_DIGITS} digits) for integer string conversion`);
+    }
     i += m[0].length;
     const v = Number(m[0]);
     const isFloat = m[1] !== undefined || m[2] !== undefined;
