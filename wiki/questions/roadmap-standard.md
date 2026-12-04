@@ -824,7 +824,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-65 Windows CI: typing-page browser test flake (EBUSY DevToolsActivePort)
 - **Gap:** 448 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P14-116.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-03 (R-72): `e58c77f`.** Cause: on Windows the browser can still hold `DevToolsActivePort` open while it writes it, so the read failed with EBUSY. `openBrowser()` in `tests/js/cdp_browser.mjs` now polls again on EBUSY within the existing time limit; other errors still fail at once. Closed by the second done-when branch (the cause is recorded); the 10-run check was not done. If the flake comes back, a new item opens.
 - **Priority:** low.
 - **Serves:** the project (stable CI).
 - **Depends on:** CI; CPU.
@@ -834,7 +834,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-66 Drop-in React / TypeScript typing component driven by NTS events
 - **Gap:** 450 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P2-04, P2-35, P14-35.
-- **Status:** `todo`.
+- **Status:** `done` (with caveats). **Done with caveats 2026-12-03 (R-72): `b0aac94`, review fixes `7937541`, `3b0dddc`.** `@fidetype/react` (`sdk/react`, version 0.1.0, not published): component `FidetypeTyping` and hook `useFidetypeDecisions`. It shows commits (full or partial, cut to `n_words_committed`), offers as buttons and withholds. choose / accept / veto / dismiss / undo each emit a feedback record. Polite live region, native buttons, number keys and Escape. It reads decisions through the TypeScript SDK `DecisionTracker`. Example app and README; 21 jsdom tests; CI job `react`. The independent review found 3 HIGH bugs; all were fixed; the re-review was clean. Caveats (new gaps 482-487): `commitExtent` is copied into `sdk/react` (not in the TypeScript SDK); no real-browser test; React 19 untested; no correction text box; the feedback record is not an NTS event; duplicate final COMMITs without session or utterance keys are typed twice.
 - **Priority:** medium.
 - **Serves:** app developers (web and Electron typing apps, AAC apps).
 - **Depends on:** P2-04 (TypeScript SDK), P2-35 (full or prefix field in `HandledDecision`), P2-47 (real-browser test); CPU. Phase P2, not P14: the component is a package on top of the TypeScript SDK, and the TypeScript SDK items live in P2. It is separate from the stand-alone typing page P14-35 (a Python server page).
@@ -852,7 +852,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-68 C API: CMake package and pkg-config files
 - **Gap:** 473 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-03 (R-72): `436f464`, `50ad545`, `5c6b7b3`.** `sdk/c/CMakeLists.txt` builds the crate with cargo and defines `fidetype::fidetype_c` (static) and `fidetype::fidetype_c_shared`. Install writes `fidetypeConfig.cmake` (with a version file) and a relocatable `fidetype.pc` (with a `static_libs` variable). The CI job `c-api-cmake` (Linux Debug, Windows MSVC Release, macOS Release) installs, moves the prefix, and builds and runs the example through `find_package`, `add_subdirectory` and pkg-config (shared and static link). The `sdk/c` README shows CMake and pkg-config. Independent review and a fix round. Open: gaps 479-481 (MinGW and cross builds, Linux Release profile, macOS runner capacity).
 - **Priority:** medium.
 - **Serves:** C and C++ developers (device hosts, toolkit plugins).
 - **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
@@ -888,12 +888,93 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-72 CI: typing-page WCAG (axe) scan flake (null textContent)
 - **Gap:** 478 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-65, P14-125.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-03 (R-72): `7e19ed8`.** Cause: `Page.navigate` can reply before the new document is parsed, so the first check read `#conn` on a page without it, or on the old page. `navigate(url)` in `tests/js/cdp_browser.mjs` now waits for a fresh document with readyState "complete" (10 s); `waitFor` is deadline-based and names what it waited for; the axe scan stays strict. Closed by the second done-when branch (the cause is recorded); the 10-run check was not done. Not the same cause as P2-65.
 - **Priority:** low.
 - **Serves:** the project (stable CI).
 - **Depends on:** CI; CPU.
 - **Source:** CI on `669477a` (2026-12-03): the job `typing-wcag` (axe scan of the typing page, `tests/test_typing_ui.py`) failed once with "Cannot read properties of null (reading 'textContent')". A re-run passed. A likely cause is a scan before an element exists (not confirmed). This is a second flaky test. The first one (P2-65, gap 448) is a different failure (EBUSY on Windows).
 - **Done when:** the cause is found and fixed (for example the test waits until the page is ready before the scan, or the page script checks for a null element); 10 runs of the job show no failure, or the reason is recorded.
+
+#### P2-73 C API CMake: MinGW path and cross builds untested
+- **Gap:** 479 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** C and C++ developers on MinGW or cross toolchains.
+- **Depends on:** P2-68 (done); CI; CPU.
+- **Source:** P2-68 review (`50ad545`, `5c6b7b3`): the CMake files choose library names and system libraries from the Rust target (MSVC or GNU, MinGW default). The `c-api-cmake` CI job builds Windows only with MSVC. No job builds with MinGW, and no cross build runs.
+- **Done when:** CI builds and runs the C example with the MinGW toolchain on Windows and with one cross build (for example Linux aarch64), or the `sdk/c` README states these as not supported, with the reason.
+
+#### P2-74 C API CMake: Linux Release profile untested in CI
+- **Gap:** 480 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** C and C++ developers on Linux.
+- **Depends on:** P2-68 (done); CI.
+- **Source:** P2-68 (`50ad545`): the `c-api-cmake` job builds Linux in Debug only (macOS and Windows in Release). The Linux Release build is not tested.
+- **Done when:** the `c-api-cmake` job also builds, installs and runs the example on Linux in Release (or a Debug / Release matrix).
+
+#### P2-75 CI: macOS runner capacity can cancel the c-api-cmake job
+- **Gap:** 481 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** the project (stable CI).
+- **Depends on:** P2-68 (done); CI.
+- **Source:** P2-68 CI runs 2026-12-03: when no macOS runner is free, the `c-api-cmake` macOS job can be cancelled. A manual rerun is then needed.
+- **Done when:** a rule is set and written in the CI docs: for example a longer queue timeout, an automatic rerun, or the macOS leg is optional on pushes and required before a release; or a dated note records why manual reruns are acceptable.
+
+#### P2-76 TypeScript SDK: no commitExtent helper; @fidetype/react carries a copy
+- **Gap:** 482 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P14-70.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers (TypeScript); one rule for partial commits in every SDK.
+- **Depends on:** P2-66 (done with caveats); P14-70 (done); CPU.
+- **Source:** P2-66 (`b0aac94`, `7937541`): the Python SDK has `fidetype.commit_extent`, but `@fidetype/sdk` has no `commitExtent`. `sdk/react` has its own copy of the rule (cut a COMMIT to `n_words_committed` words; unknown extent counts as partial).
+- **Done when:** `@fidetype/sdk` exports `commitExtent` with the same rules as the Python helper; golden tests compare it with Python on shared cases; `sdk/react` imports it and its copy is removed.
+
+#### P2-77 @fidetype/react: no real-browser test
+- **Gap:** 483 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P2-47.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers (confidence that the component works in a browser).
+- **Depends on:** P2-66 (done with caveats); the CDP browser driver (`tests/js/cdp_browser.mjs`); CI.
+- **Source:** P2-66 done-when asks for tests in jsdom and in one real browser. The 21 tests (`b0aac94`, `7937541`, `3b0dddc`) run in jsdom only.
+- **Done when:** CI runs the example app in one real headless browser and checks commit, offer and withhold display, the keyboard keys and the live region; an axe scan finds no violation.
+
+#### P2-78 @fidetype/react: React 19 untested
+- **Gap:** 484 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** app developers on React 19.
+- **Depends on:** P2-66 (done with caveats); CI.
+- **Source:** P2-66 (`b0aac94`): the component is tested with one React version only. React 19 is not tested.
+- **Done when:** CI runs the `sdk/react` tests on React 18 and React 19; the peer-dependency range in `package.json` matches the tested versions.
+
+#### P2-79 @fidetype/react: no correction text box
+- **Gap:** 485 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** users who correct wrong text; label quality for calibration.
+- **Depends on:** P2-66 (done with caveats); CPU.
+- **Source:** P2-66 (`b0aac94`): the user can choose, accept, veto, dismiss and undo. The user cannot type the correct text. A typed correction is a strong feedback label.
+- **Done when:** an optional correction input emits a correction feedback record with the typed text; keyboard and screen-reader support; tests; README.
+
+#### P2-80 @fidetype/react: feedback record is not an NTS event
+- **Gap:** 486 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers; calibration from daily use (feedback join).
+- **Depends on:** P2-66 (done with caveats); the typing-page feedback format (P14-109); CPU.
+- **Source:** P2-66 (`b0aac94`): choose / accept / veto / dismiss / undo emit a component-specific feedback object. It is not an NTS event, and `feedback_join` cannot read it as it is.
+- **Done when:** the feedback record is a registered NTS event or maps 1:1 to the format that `feedback_join` reads; a test joins component feedback to a decision log; or a dated note gives the reason not to.
+
+#### P2-81 TypeScript SDK: duplicate final COMMITs without session or utterance keys are typed twice
+- **Gap:** 487 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P2-04.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers; users (no double text).
+- **Depends on:** P2-66 (done with caveats); CPU.
+- **Source:** P2-66 (`3b0dddc`, README): duplicate final decisions are dropped only when the decision has session and utterance keys. Without them, the SDK tracker cannot tell a repeat from a new decision, so a repeated final COMMIT is typed twice.
+- **Done when:** the SDK drops a repeated final COMMIT by a stable key (for example `hypothesis_sha256` or the event id) when session and utterance keys are missing, or the spec makes the keys required for final COMMITs; tests in the TypeScript SDK and the component.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -1357,12 +1438,66 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-49 P300 speller public dataset: replay adapter and end-to-end example
 - **Gap:** 452 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P4-01.
-- **Status:** `todo`.
+- **Status:** `done` (with caveats). **Done with caveats 2026-12-03 (R-72): `a0c2b6d`, review fixes `f8d488f`, `49d1ce6`.** Data: bigP3BCI (PhysioNet, CC BY 4.0, doi:10.13026/0byy-ry86), Study A, row-column, 13 participants; 1.07 GB local in `bci-data/raw/bigp3bci` (no data in the repo; per-file SHA-256 manifest committed; recorded in `references/README.md`). Adapter `fidetype.adapters.bigp3bci` (EDF+ runs, NumPy shrinkage-LDA reference decoder with a "no selection" class, NTS JSON Lines: one stimulus event per flash, one frame and one final hypothesis per character). `python -m fidetype.demo.p300_speller` runs replay -> classifier -> NTS -> trust guard -> text (`--synthetic` without data). Docs `docs/p300-speller.md`; tests on synthetic EDF fixtures. The independent review found a post-hoc switch of the null control. Fix: the sequence-shuffle control is the gate, with a 10-seed rule (pass on 9 or more of 10 seeds, and the lag control passes), set before the 10-seed results were seen. Results on 468 held-out characters (null limit 23 commits): **7 sequences** calibrated, 288 commits, 2 wrong, wrong-commit rate 0.0043 (limit 0.05), shuffle 10 / 10 seeds, lag 22; **3 sequences** guard refused (0 / 10 seeds, median 31.5); **2 sequences** calibrated (10 / 10, lag 10) but the offer null control fails (the offers are not signal-driven). Open: gaps 493-497.
 - **Priority:** medium.
 - **Serves:** EEG users and research labs (P300 spellers are the most common non-invasive typing BCI).
 - **Depends on:** a public P300 speller dataset whose licence allows use (candidates: BNCI Horizon 2020 P300 sets, BCI Competition III data set II; licence check first); CPU.
 - **Source:** Outside adoption advice (shared by the user 2026-12-02): a P300 speller demo shows that NTS and the trust layer work on cheap EEG, not only on implants and EMG.
 - **Done when:** the licence is checked and recorded in `references/README.md`; a replay adapter emits NTS (flashes as stimulus events, character choices as hypotheses with scores); one command runs an end-to-end example (replay -> simple classifier -> trust guard -> text); tests on a small fixture; docs in public wording.
+
+#### P4-50 LSL: no LabRecorder or OpenViBE test
+- **Gap:** 490 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-02, P4-21.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** EEG labs that record with LabRecorder or use OpenViBE.
+- **Depends on:** P4-02 (done); LabRecorder and OpenViBE installs; CPU.
+- **Source:** LSL docs page (`7ec64a7`): the commands were checked on a pylsl loopback only. Nobody checked that LabRecorder records the decision stream to XDF, or that OpenViBE receives it.
+- **Done when:** a recorded check (versions and date) shows that LabRecorder records the NTS and decision streams to XDF and that the file reads back, and that OpenViBE receives the stream; or `docs/lsl.md` states these as untested.
+
+#### P4-51 Adapters table links lsl to the wiki page, not docs/lsl.md
+- **Gap:** 491 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-02.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** outside readers (docs navigation).
+- **Depends on:** CPU; text only.
+- **Source:** LSL docs page (`7ec64a7`): the `lsl` row of the adapters table in `docs/adapters.md` links to the wiki page, not to the new user page `docs/lsl.md`.
+- **Done when:** the `lsl` row links to `docs/lsl.md`; the docs link check passes.
+
+#### P4-52 P300 demo: why 2 sequences pass and 3 sequences fail the shuffle control
+- **Gap:** 493 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs (trust in the null control).
+- **Depends on:** P4-49 (done with caveats); CPU.
+- **Source:** P4-49 (`49d1ce6`): the sequence-shuffle control passes at 2 sequences (10 of 10 seeds, median 11.5 commits on 468 null inputs) and fails at 3 sequences (0 of 10, median 31.5; limit 23). Nobody has explained why fewer sequences pass.
+- **Done when:** an analysis explains the difference with numbers (for example the score distributions on real and null inputs per sequence count); the pre-set gate rule does not change.
+
+#### P4-53 P300 demo: lag control at 22 of 23 at 7 sequences (thin margin)
+- **Gap:** 494 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs, users (a robust gate).
+- **Depends on:** P4-49 (done with caveats); CPU.
+- **Source:** P4-49 (`49d1ce6`): at 7 sequences the lag control gives 22 commits on 468 null inputs; the limit is 23. One more commit would refuse the guard.
+- **Done when:** the lag control is reported over several lags or seeds with an interval; if the interval crosses the limit, `docs/p300-speller.md` says that the 7-sequence guard is not robust.
+
+#### P4-54 P300 demo: same 5 words in calibration and test
+- **Gap:** 495 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** research labs (a fair held-out test).
+- **Depends on:** P4-49 (done with caveats); bigP3BCI data with other words (other studies or sessions); CPU.
+- **Source:** P4-49 (`f8d488f`, docs): calibration and test runs of Study A use the same 5 words, so the test is not word-disjoint. The docs state the caveat.
+- **Done when:** a test on words not in the calibration set gives the wrong-commit rate with an interval, or a dated note says why the data cannot give such a split.
+
+#### P4-55 P300 demo: per-user bound not certified
+- **Gap:** 496 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** users (a bound that holds for each person).
+- **Depends on:** P4-49 (done with caveats); CPU.
+- **Source:** P4-49 (`f8d488f`, docs): the guard is calibrated on pooled participants. The wrong-commit bound holds for the pool, not for each user. The docs warn about it.
+- **Done when:** per-user results (calibrated or not, commits, wrong commits) for each participant, and the number of items per user that a per-user guarantee needs; or the docs keep the warning with these numbers.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -1823,6 +1958,24 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** P5-47 review fixes (`0979c2b`): the stage-2 offers are the offers of guards without the offer gate; the offer gate was not applied. The shipped guards use offer gates, so the shipped behaviour on non-target input is not measured.
 - **Done when:** the shipped guards run on the non-target track with their shipped offer gates; commits and offers per kind with confidence intervals, next to the ungated numbers; no existing card number changes.
 
+#### P5-61 Drop-in guard names every n-best null_inputs control "shuffled"
+- **Gap:** 497 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** research labs (correct control names in the guarantee sheet).
+- **Depends on:** CPU. **Only after the GPU job ends** (the E2 runner imports `src/fidetype/trust/dropin.py`).
+- **Source:** P4-49 review: `src/fidetype/trust/dropin.py` (about line 2869) labels every n-best `null_inputs` control "shuffled", also when the caller gives another kind (for example the P300 sequence-shuffle or lag control).
+- **Done when:** the label states the real control kind (given by the caller, default unchanged); a test; no decision, threshold or `config_id` changes.
+
+#### P5-62 Provider-neutral language-model plug-in for offers
+- **Gap:** 498 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P5-02.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** users and app developers (better offers with any model provider, including local models).
+- **Depends on:** D-21 (decided 2026-12-03 by the owner); a written design review first; CPU.
+- **Source:** Owner decision D-21 (2026-12-03): Fidetype must not be limited to one model provider. Item text: "Provider-neutral language-model plug-in. Any provider (OpenAI, Claude, local models) through one interface. Off by default and opt-in, with clear privacy text. It may only re-rank or suggest OFFERS. It never commits by itself. It sits behind the trust guard and must pass the same null controls. A design review comes first."
+- **Done when:** (1) a design review is written and reviewed before code; (2) one interface takes any provider (hosted APIs and local models), with at least one hosted and one local adapter; (3) off by default, opt-in, with clear privacy text (what text leaves the device); (4) the plug-in may only re-rank or suggest offers and never commits; the trust guard decides after it; (5) it passes the same null controls as other offer sources; (6) tests with a mock provider.
+
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.
 
@@ -1953,12 +2106,21 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
-- **Status:** `todo`.
+- **Status:** `in_progress`. **Page done 2026-12-03 (R-72): `36053b7`, review fixes `6acd706`.** `benchmark/index.html` (from `templates/benchmark.html`) explains commit, offer and withhold, the metrics and the scoring flow (inline SVG), how to submit, the rules and a licence table per track. The v0.2 track tables read the numbers from the committed score cards; the build fails on a mismatch with `benchmark/site/leaderboard.json` or a number outside a claim slot; a banner says "No external submissions yet"; test `tests/test_site_benchmark_page.py`. **Not done yet:** latency p50 / p95, guard overhead and false-activation rate, with and without the guard (every v0.2 card has latency null); the with-guard part still waits for the commit-guard run (P15-81). New gaps 488 (offer and withhold counts) and 489 (internal model codes on the track pages and the full leaderboard).
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
 - **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
 - **Source:** Outside adoption advice (shared by the user 2026-12-02): adopters ask what the guard costs and what it prevents. One page with measured numbers on real public data answers both.
 - **Done when:** a public page (no internal codes) shows, on real public data (for example B2T '25 replay and Willett handwriting): end-to-end latency (p50, p95), guard overhead in ms, false-activation rate (commits on null input) and wrong-commit rate, each with and without the trust guard, with confidence intervals; the numbers come from committed results; each number has a command to reproduce it and the data licence.
+
+#### P6-18 Score cards do not count offers and withholds separately
+- **Gap:** 488 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P6-17.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers, research labs (what the guard did, not only what it committed).
+- **Depends on:** P6-17 (page done); the scorer; CPU.
+- **Source:** P6-17 page review (`36053b7`, `6acd706`): the page explains commit, offer and withhold, but the v0.2 score cards give no separate offer and withhold counts, so the board cannot show them.
+- **Done when:** the score card has optional offer and withhold counts (new optional fields), the scorer fills them, the benchmark page shows them; no existing card number changes.
 
 ## P7. Conformance + certification
 **Goal:** anyone can prove that an implementation speaks NTS correctly.
@@ -2087,6 +2249,24 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Depends on:** CPU; text only.
 - **Source:** Review 2026-12-03: `card()` in `src/fidetype/pretrained/manifest.py` still prints the internal codes "P5-31" and "P5-33" in the offer null control and offer gate lines (about lines 220 and 230). Public output must not hold internal codes. P8-13 covers the manifest text fields, not this printed text.
 - **Done when:** the printed card text holds no internal code; a test runs `card()` on every packaged manifest and finds no internal-code pattern; no number on a card changes.
+
+#### P8-15 Benchmark track pages and full leaderboard still show internal model codes
+- **Gap:** 489 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P6-17, P8-13.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers (public wording).
+- **Depends on:** CPU; text only. The pages are generated by `src/fidetype/benchmark/leaderboard.py`. Only after the GPU job if that module is imported by a running job.
+- **Source:** P6-17 review (`6acd706`): the new benchmark page uses display names without internal codes, but the generated track pages and the full leaderboard still show internal model codes.
+- **Done when:** the generated track pages and the full leaderboard use display names only; a test builds them and finds no internal-code pattern; no number changes.
+
+#### P8-16 Tool-neutral agent handbook (AGENTS.md)
+- **Gap:** 499 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P8-02.
+- **Status:** `in_progress`.
+- **Priority:** medium.
+- **Serves:** the project (the work cycle continues when Claude usage runs out).
+- **Depends on:** D-22 (decided 2026-12-03 by the owner); text only.
+- **Source:** Owner decision D-22 (2026-12-03): a tool-neutral agent handbook (AGENTS.md), so the work cycle can run with other agent CLIs (for example OpenAI Codex CLI) when Claude usage runs out. Another agent works on it now (2026-12-03).
+- **Done when:** `AGENTS.md` at the repo root gives the work-cycle rules in tool-neutral words (roles, layout, records pass, commit and safety rules, GPU and data rules); the Claude-specific file points to it or stays in step with it; one work-cycle step with another agent CLI is recorded, or the reason it was not run.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -3929,15 +4109,25 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** D-15 (yes, 2026-12-03); CPU and text for steps 1-3; the owner for steps 4-5.
 - **Source:** D-15 (SignPath Foundation free code signing, application in the owner's name). The SignPath Foundation asks for these items before it accepts a project.
 - **Done when:** (1) the home page has a code-signing policy section; (2) the installer has version fields (file and product version); (3) the installer is an asset of a GitHub release; (4) the owner confirms that 2FA is on for the accounts; (5) the owner sends the application (D-15) and the answer is recorded. Expected answer: "too early" (the repo has 0 stars). Then the item records the answer and a date to apply again. Steps 4-5 are owner actions.
+- **Note (2026-12-03, R-72):** step 3 has its job now: `release-installer.yml` (P14-138, `ab20d63`, `ae15583`) attaches the installer and its .sha256 to a draft release on a `py-v*` tag. Step 3 is met when the first release with the installer is published (0.2.0, D-01).
 
 #### P14-138 Tag-triggered Windows installer job in the release workflow
 - **Gap:** 477 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P14-37, P14-137.
-- **Status:** `todo`.
+- **Status:** `done`. **Done 2026-12-03 (R-72): `ab20d63`, review fixes `ae15583`.** New `.github/workflows/release-installer.yml`: on a `py-vX.Y.Z` tag it builds the installer through `installer.yml` on the tag SHA, checks the file version, product version and file name against the tag, writes the SHA-256 file and attaches both files to a draft release. It never publishes. It refuses a published release unless a manual run sets `attach_to_published`. The tag must be on `main`; its SHA is pinned and checked again before upload. A disabled SignPath step marks the place for signing. Guard test `tests/test_release_installer_workflow.py`. `docs/RELEASING.md` and the publishing checklist are updated. Independent review and a fix round. **Release note:** after the `py-v0.2.0` tag, edit and publish the draft (`gh release edit --draft=false`); do not run `gh release create`.
 - **Priority:** medium.
 - **Serves:** end users (a download from the release page); the SignPath application (step 3 of P14-137).
 - **Depends on:** P14-37 (installer); decision D-14 (publish the setup .exe and its .sha256 as a preview release asset); the owner approves each release.
 - **Source:** SignPath prerequisites (`facca49`, `a5a0b45`): the installer has version fields, but `.github/workflows/release.yml` does not build it. `installer.yml` builds it as a CI artifact only. So the installer is not an asset of a GitHub release.
 - **Done when:** a release-workflow job, started by a release tag, builds the installer on `windows-latest` with `tools/installer/build_windows.ps1`, runs the silent install test, and attaches the setup .exe and its .sha256 to the GitHub release, labelled a preview; the job has a clear place for a later signing step (P14-137); `docs/RELEASING.md` names the job.
+
+#### P14-139 Public speech-BCI live demo needs published speech decoder weights
+- **Gap:** 492 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-02, P14-02.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers, app developers (a live demo they can run).
+- **Depends on:** D-02 (the owner's "upload" of the weights); P14-02.
+- **Source:** LSL docs page (`7ec64a7`): a live LSL demo of a speech BCI with the trust guard needs a speech decoder that outside users can download. No speech decoder weights are published yet.
+- **Done when:** the weights are published (D-02), and a documented command runs replay -> LSL -> speech decoder -> trust guard -> text with the published weights only.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.

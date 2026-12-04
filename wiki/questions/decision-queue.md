@@ -14,7 +14,7 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-03. The owner answered "all recommend" to every open and waiting item (D-01 to D-20).
+**Last decision day:** 2026-12-03. The owner answered "all recommend" to every open and waiting item (D-01 to D-20). The same day the owner also decided D-21 and D-22 (new items, not from the queue).
 
 ## Open
 None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item takes the recommended option. See [Decided](#decided).
@@ -26,6 +26,9 @@ None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item 
 - D-05 carried out: tag `spec-v1.0-rc4` (`3fb1e43`).
 - D-15: the prerequisites come first, then the owner sends the application (gap 470 = [P14-137](roadmap-standard.md#p14-137-signpath-prerequisites-and-the-code-signing-application)). Expected answer: "too early" (0 stars).
 - D-15 update (R-71): steps 1-2 done (`facca49`, `a5a0b45`: installer version resource, code-signing policy page, README and site home). Still open: the installer as a release asset (gap 477 = [P14-138](roadmap-standard.md#p14-138-tag-triggered-windows-installer-job-in-the-release-workflow)), the owner's 2FA confirmation, then the application. Ask SignPath about the Inno Setup licence.
+- D-01 note (R-72): the release-installer job exists (`ab20d63`, `ae15583`). After the `py-v0.2.0` tag, edit and publish the draft release (`gh release edit --draft=false`); do not run `gh release create`.
+- D-21 (R-72): gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers); the design review comes first.
+- D-22 (R-72): gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd); in progress (another agent writes it).
 - D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
 
 ## Decided
@@ -51,6 +54,8 @@ None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item 
 | D-18 | 2026-12-01 | Commit-extent keys on `trust_decision` (gap 434 = [P1-26](roadmap-standard.md#p1-26-register-the-commit-extent-keys-of-trust_decision-complete-n_words_committed-n_words_top1); `68642f4`) | (A): typed optional fields in the 6.1 table, in RC5 after the RC4 tag. Owner: "all recommend". | 2026-12-03 |
 | D-19 | 2026-12-01 | **SAFETY:** accept unlock through the audit is not safe under a copy effect (gap 400 = [P14-110](roadmap-standard.md#p14-110-audit-workflow-that-bounds-missed-errors-on-accepted-commits); `7989ae2`, `0c9b72d`) | (a): turn the audit unlock off until the copy effect is measured on real users (gap 435 = P14-126). Only corrections and choices calibrate. Side question: `unaudited_accepts=True` stays for tests and research only and never appears in the app. Owner: "all recommend". | 2026-12-03 |
 | D-20 | 2026-12-02 | C / C++ interface: thin C ABI over the Rust core, or the separate C11 core ([P2-02](roadmap-standard.md#p2-reference-sdks); decision R-22 of 2026-11-14: C core after 1.0) | (B): a thin C ABI over the Rust core (cbindgen header) plus a header-only C++ wrapper; (C) later: a small C11 encoder for microcontrollers (nanopb) only if a user asks. Owner: "all recommend". | 2026-12-03 |
+| D-21 | 2026-12-03 | Language-model plug-in: one provider or any provider (owner idea: optional LLM re-ranker) | Provider-neutral: Fidetype must not be limited to one model provider. Any provider (OpenAI, Claude, local models) through one interface. Off by default and opt-in, with clear privacy text. It may only re-rank or suggest offers; it never commits by itself; it sits behind the trust guard and must pass the same null controls. A design review comes first. Item: gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers). Owner decision. | 2026-12-03 |
+| D-22 | 2026-12-03 | Work cycle with other agent CLIs when Claude usage runs out | Yes: write a tool-neutral agent handbook (`AGENTS.md`), so the work cycle can run with other agent CLIs (for example OpenAI Codex CLI). Item: gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd) (in progress). Owner decision. | 2026-12-03 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

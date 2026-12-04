@@ -2021,3 +2021,15 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Plan A (P15-68): pretrain gate passed (`669477a`), requeued 05:41; fine-tune grid (track O) at 11:35, about 9.5 of 14.4 GPU h.
 - New gaps 473-478 (all `todo`): P2-68 (CMake / pkg-config), P2-69 (frame row access), P2-70 (C API prebuilt libraries in the release workflow), P2-71 (header-only C++ wrapper), P14-138 (tag-triggered Windows installer job), P2-72 (`typing-wcag` axe scan flake; gap 448 is only EBUSY).
 - Decision queue: D-20 carried out, D-15 progress. Tracker: R-71 and six new items; dashboard rebuilt: 457 / 786 done.
+
+## [2026-12-03] setup | Records: C API packaging, installer release job, React component, benchmark page, P300 demo, CI flakes; D-21, D-22; new gaps 479-499 (R-72)
+- Each item below had an independent review and a fix round.
+- Done: P2-68 (gap 473; `436f464`, `50ad545`, `5c6b7b3`: CMake package and relocatable `fidetype.pc`; CI on Linux, Windows MSVC and macOS via `find_package`, `add_subdirectory` and pkg-config, shared and static). P14-138 (gap 477; `ab20d63`, `ae15583`: `release-installer.yml` on `py-v*` tags, draft only, tag SHA pinned, tag on `main`, guard test). Release note: after the `py-v0.2.0` tag, edit and publish the draft; do not run `gh release create`.
+- Done with caveats: P2-66 (gap 450; `b0aac94`, `7937541`, `3b0dddc`: `@fidetype/react`, not published; 3 HIGH review bugs fixed, re-review clean; 21 tests). P4-49 (gap 452; `a0c2b6d`, `f8d488f`, `49d1ce6`: P300 speller demo on bigP3BCI, CC BY 4.0. The review found a post-hoc null-control switch; fixed with the shuffle control as the gate and a 10-seed rule set before the results. 7 sequences: wrong-commit rate 0.0043 on 468 held-out characters, 288 commits; 3 sequences: guard refused; 2 sequences: offer null control fails).
+- Done (cause recorded, no 10-run check): P2-72 (gap 478, `7e19ed8`, navigation race) and P2-65 (gap 448, `e58c77f`, EBUSY retry).
+- In progress: P6-17 (gap 451): benchmark page done (`36053b7`, `6acd706`); latency p50 / p95, guard overhead and false-activation rate are still missing (v0.2 cards have latency null).
+- LSL: the bridge already existed (P4-02, P14-04); user page `docs/lsl.md` added (`7ec64a7`).
+- Owner decisions 2026-12-03: D-21 provider-neutral language-model plug-in, offers only, behind the trust guard, design review first (gap 498 = P5-62); D-22 tool-neutral agent handbook `AGENTS.md` (gap 499 = P8-16, in progress).
+- New gaps 479-499: P2-73 to P2-75 (C API CMake: MinGW / cross, Linux Release, macOS runner capacity), P2-76 to P2-81 (React / TypeScript SDK caveats), P6-18 (offer and withhold counts), P8-15 (internal model codes on generated benchmark pages), P4-50, P4-51 (LSL tests and docs link), P14-139 (speech live demo needs published weights), P4-52 to P4-55 (P300 caveats), P5-61 (`dropin.py` control label; after the GPU job), P5-62, P8-16.
+- A usage limit stopped all agents from about 13:40 to 17:10; no work was lost. Plan A: fine-tune grid (track O) at 17:11.
+- Tracker: R-72 and 21 new items; dashboard rebuilt: 464 / 808 done, 303 todo, 41 in progress, 50 externally blocked.
