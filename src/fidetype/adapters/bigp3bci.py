@@ -1,10 +1,16 @@
 """bigP3BCI adapter: P300 speller EEG -> NeuralTextStream (flashes as stimulus events, choices as hypotheses).
 
-Source: "bigP3BCI: An Open, Diverse and Machine Learning Ready P300-based
-Brain-Computer Interface Dataset", version 1.0.0, PhysioNet,
-doi:10.13026/0byy-ry86, **CC BY 4.0** (PhysioNet ``LICENSE.txt``,
-checked 2026-12-03). The dataset gives each file's SHA-256 in
-``SHA256SUMS.txt``.
+Source: Mainsah, B., Fleeting, C., Balmat, T., Sellers, E., & Collins, L.
+(2025). bigP3BCI: An Open, Diverse and Machine Learning Ready P300-based
+Brain-Computer Interface Dataset (version 1.0.0). PhysioNet.
+https://doi.org/10.13026/0byy-ry86 . Licence **CC BY 4.0**
+(https://creativecommons.org/licenses/by/4.0/; PhysioNet ``LICENSE.txt``,
+checked 2026-12-03). PhysioNet also asks to cite: Goldberger, A., Amaral, L.,
+Glass, L., Hausdorff, J., Ivanov, P. C., Mark, R., ... & Stanley, H. E.
+(2000). PhysioBank, PhysioToolkit, and PhysioNet: Components of a new
+research resource for complex physiologic signals. Circulation, 101 (23),
+e215-e220. The dataset gives each file's SHA-256 in ``SHA256SUMS.txt``.
+What we derive from the data: decoder outputs (NTS streams), never the EEG.
 
 This is our own code (Apache-2.0). No code comes with the dataset.
 
@@ -71,7 +77,9 @@ from fidetype import __version__ as _FIDETYPE_VERSION
 PHYSIONET_DOI = "10.13026/0byy-ry86"
 DATASET_VERSION = "1.0.0"
 LICENCE = "CC-BY-4.0"
-ATTRIBUTION = "bigP3BCI dataset v1.0.0, PhysioNet, doi:10.13026/0byy-ry86, CC BY 4.0"
+ATTRIBUTION = ("bigP3BCI v1.0.0 by B. Mainsah, C. Fleeting, T. Balmat, E. Sellers and L. Collins (PhysioNet, "
+               "https://doi.org/10.13026/0byy-ry86), licensed CC BY 4.0 "
+               "(https://creativecommons.org/licenses/by/4.0/). Derived: decoder outputs.")
 DATASET_SLUG = "bigp3bci"
 ADAPTER_NAME = "fidetype.adapters.bigp3bci"
 SOURCE = "bigp3bci-replay"
@@ -89,8 +97,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: a synthetic P300 speller run written as an EDF file in the bigP3BCI layout, read back, "
                    "decoded and written as NTS. Real: Study A (13 participants, row-column paradigm) in a local "
                    "run; the numbers are in docs/p300-speller.md.",
-    "limits": "Reads the EDF+ files of bigP3BCI (any grid, any flash paradigm). The LDA decoder is a baseline. "
-              "Replay only, no live speller.",
+    "limits": "Reads the EDF+ files of bigP3BCI. Row-column paradigm tested (Study A); checkerboard and random "
+              "paradigms and other grids untested. The LDA decoder is a baseline. Replay only, no live speller.",
 }
 
 #: Display text of the speller items that are not one printable character.
@@ -134,6 +142,8 @@ class P300Run:
 
 def item_text(label: str) -> str:
     """Screen text of a speller item: the character, or ``[label]`` for a command key."""
+    if not label:
+        return ""
     if label in ITEM_TEXT:
         return ITEM_TEXT[label]
     return label if len(label) == 1 else f"[{label}]"

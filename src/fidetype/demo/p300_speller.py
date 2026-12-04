@@ -9,17 +9,21 @@ Steps (docs/p300-speller.md):
 
 1. **Replay.** Read the speller runs of each participant
    (:mod:`fidetype.adapters.bigp3bci`; or make synthetic runs).
-2. **Classifier.** Per participant, fit the reference decoder
-   (:class:`~fidetype.adapters.bigp3bci.FlashLda`) on the calibration
-   runs. Leave-one-run-out scores on the calibration runs give held-out
-   n-best lists to calibrate the trust layer.
-3. **NTS.** Decode each test run and write it as NTS JSON Lines (flashes as
+2. **Classifier.** Per participant, one reference decoder
+   (:class:`~fidetype.adapters.bigp3bci.FlashLda`) per left-out calibration
+   run. Model ``i`` decodes calibration run ``i`` (n-best lists for the trust
+   calibration) and the test runs assigned to it. Its score model comes from
+   an inner leave-one-run-out, so it never saw the labels of a run it scores.
+3. **NTS.** Each test run is written as NTS JSON Lines (flashes as
    ``fidetype.stimulus`` events, one frame and one ``hypothesis`` per
    character).
-4. **Trust guard.** Calibrate one guard on the pooled held-out n-best lists
-   (:func:`fidetype.trust.calibrate`, n-best route; null input = "no
-   attention": every flash gets a held-out non-target score). Then read the test streams back and
-   let the guard decide each character: commit, offer or withhold.
+4. **Trust guard.** One guard on the pooled calibration lists
+   (:func:`fidetype.trust.calibrate`, n-best route). Gate controls: the flash
+   ratios shuffled inside each flash sequence (``null_inputs``; stimulus log
+   out of step with the EEG) and a marker lag of one flash (checked here with
+   the same rule). "No attention" is reported only. If a gate fails, the guard
+   is refused and nothing is typed: a valid result. Otherwise the guard reads
+   the test streams back and decides each character: commit, offer or withhold.
 5. **Text.** Print each word: committed characters as they are, offered
    characters in parentheses, withheld characters as ``_``.
 
@@ -60,59 +64,87 @@ class Decoded:
 
     cal_nbest: list[list[tuple[str, float]]] = field(default_factory=list)
     cal_texts: list[str] = field(default_factory=list)
-    null_nbest: list[list[tuple[str, float]]] = field(default_factory=list)
-    shuffled_nbest: list[list[tuple[str, float]]] = field(default_factory=list)
-    test_runs: list[tuple[P.P300Run, np.ndarray]] = field(default_factory=list)
-    weights_sha256: str | None = None
+    #: n-best lists on null input, by control name (see :func:`null_llrs`); one per calibration item.
+    nulls: dict[str, list[list[tuple[str, float]]]] = field(default_factory=dict)
+    #: (run, log-posteriors, index of the model that decoded it)
+    test_runs: list[tuple[P.P300Run, np.ndarray, int]] = field(default_factory=list)
+    weights_sha256: list[str] = field(default_factory=list)
 
 
-def _xy(runs: Sequence[P.P300Run]) -> tuple[np.ndarray, np.ndarray]:
-    X, y = [], []
-    for r in runs:
-        keep = r.flash_trial >= 0
-        X.append(P.flash_features(r)[keep])
-        y.append(r.flash_is_target[keep])
-    return np.vstack(X), np.concatenate(y)
+def _fit_with_score_model(feats: Sequence[np.ndarray], runs: Sequence[P.P300Run]) -> P.FlashLda:
+    """LDA on all ``runs``; its Gaussian score model from an inner leave-one-run-out on the same runs.
+
+    So the score model never sees the run that the model later scores.
+    """
+    keep = [r.flash_trial >= 0 for r in runs]
+    X = np.vstack([f[k] for f, k in zip(feats, keep)])
+    y = np.concatenate([r.flash_is_target[k] for r, k in zip(runs, keep)])
+    model = P.FlashLda.fit(X, y)
+    if len(runs) < 2:
+        return model
+    s_in, y_in = [], []
+    for i in range(len(runs)):
+        o = [j for j in range(len(runs)) if j != i]
+        Xi = np.vstack([feats[j][keep[j]] for j in o])
+        yi = np.concatenate([runs[j].flash_is_target[keep[j]] for j in o])
+        s_in.append(P.FlashLda.fit(Xi, yi).score(feats[i][keep[i]]))
+        y_in.append(runs[i].flash_is_target[keep[i]])
+    return model.fit_scores(np.concatenate(s_in), np.concatenate(y_in))
+
+
+def null_llrs(run: P.P300Run, llr: np.ndarray, nontarget: np.ndarray,
+              rng: np.random.Generator) -> dict[str, np.ndarray]:
+    """Flash ratios of the null inputs of one run (each keeps the real ratios, only the timing is wrong).
+
+    - ``sequence-shuffle``: inside each flash sequence, the ratios are shuffled over the flashes (the
+      stimulus log is out of step with the EEG). The gate (``null_inputs`` of the calibration).
+    - ``lag``: each flash gets the ratio of the flash before it (a marker lag of one flash). A second gate.
+    - ``no-attention``: each flash gets a held-out non-target ratio (the user looks at no item). Reported only.
+    """
+    seq, lag = llr.copy(), llr.copy()
+    nc = max(run.n_codes, 1)
+    for f in P.trial_flashes(run):
+        for a in range(0, len(f), nc):
+            blk = f[a:a + nc]
+            seq[blk] = llr[rng.permutation(blk)]
+        lag[f[1:]] = llr[f[:-1]]
+    return {"sequence-shuffle": seq, "lag": lag, "no-attention": rng.choice(nontarget, size=len(llr))}
 
 
 def decode_subject(s: Subject, sequences: int | None, n_best: int, rng: np.random.Generator) -> Decoded:
-    """Leave-one-run-out on the calibration runs, then the final model on the test runs."""
+    """Leave-one-run-out models on the calibration runs; the same models decode the test runs.
+
+    Model ``i`` is fitted on all calibration runs except run ``i`` (its score model on an inner
+    leave-one-run-out). It decodes calibration run ``i`` (calibration items) and test run ``j`` with
+    ``j mod n_runs = i``. So calibration items and test items come from the same models, and no score
+    model saw the labels of the run it scores.
+    """
     out = Decoded()
-    if len(s.train) < 2:
-        raise ValueError(f"{s.name}: needs at least 2 calibration runs")
+    n = len(s.train)
+    if n < 3:
+        raise ValueError(f"{s.name}: needs at least 3 calibration runs")
     feats = [P.flash_features(r) for r in s.train]
-    cv_scores: list[np.ndarray] = []
+    models = [_fit_with_score_model([feats[j] for j in range(n) if j != i], [s.train[j] for j in range(n) if j != i])
+              for i in range(n)]
     for i, r in enumerate(s.train):
-        others = [j for j in range(len(s.train)) if j != i]
-        X = np.vstack([feats[j][s.train[j].flash_trial >= 0] for j in others])
-        y = np.concatenate([s.train[j].flash_is_target[s.train[j].flash_trial >= 0] for j in others])
-        cv_scores.append(P.FlashLda.fit(X, y).score(feats[i]))
-    keep = [r.flash_trial >= 0 for r in s.train]
-    s_all = np.concatenate([c[k] for c, k in zip(cv_scores, keep)])
-    y_all = np.concatenate([r.flash_is_target[k] for r, k in zip(s.train, keep)])
-    X, y = _xy(s.train)
-    model = P.FlashLda.fit(X, y).fit_scores(s_all, y_all)  # score model from held-out scores
-    nontarget = s_all[~y_all]
-    for r, sc in zip(s.train, cv_scores):
-        llr = model.llr(sc)
+        m = models[i]
+        sc = m.score(feats[i])
+        llr = m.llr(sc)
         lp = P.item_log_posteriors(r, llr, sequences)
-        # null input 1, "no attention": every flash gets a held-out non-target score (no P300 anywhere)
-        lp_null = P.item_log_posteriors(r, model.llr(rng.choice(nontarget, size=len(sc))), sequences)
-        # null input 2, "shuffled": the trial's own flash scores, shuffled over its flashes (a diagnostic)
-        shuffled = llr.copy()
-        for f in P.trial_flashes(r):
-            shuffled[f] = llr[rng.permutation(f)]
-        lp_shuf = P.item_log_posteriors(r, shuffled, sequences)
+        own = r.flash_trial >= 0
+        nontarget = m.llr(sc[own & ~r.flash_is_target])  # this run's non-target ratios, any trial
+        nulls = {k: P.item_log_posteriors(r, v, sequences) for k, v in null_llrs(r, llr, nontarget, rng).items()}
         for k in range(r.n_trials):
             if r.trial_target[k] < 0:
                 continue
             out.cal_nbest.append(P.nbest(lp[k], P.vocab(r), n_best))
             out.cal_texts.append(r.item_labels[r.trial_target[k]])
-            out.null_nbest.append(P.nbest(lp_null[k], P.vocab(r), n_best))
-            out.shuffled_nbest.append(P.nbest(lp_shuf[k], P.vocab(r), n_best))
-    out.weights_sha256 = model.weights_sha256()
-    for r in s.test:
-        out.test_runs.append((r, P.item_log_posteriors(r, model.llr(model.score(P.flash_features(r))), sequences)))
+            for name, nl in nulls.items():
+                out.nulls.setdefault(name, []).append(P.nbest(nl[k], P.vocab(r), n_best))
+    out.weights_sha256 = [m.weights_sha256() for m in models]
+    for j, r in enumerate(s.test):
+        m = models[j % n]
+        out.test_runs.append((r, P.item_log_posteriors(r, m.llr(m.score(P.flash_features(r))), sequences), j % n))
     return out
 
 
@@ -133,37 +165,82 @@ def render(actions: Sequence[str], texts: Sequence[str | None]) -> str:
     for a, t in zip(actions, texts):
         if a == "commit":
             parts.append(P.item_text(t or ""))
-        elif a == "offer":
+        elif a == "offer" and t:
             parts.append(f"({P.item_text(t or '')})")
         else:
             parts.append("_")
     return "".join(parts)
 
 
+#: Null controls of the demo. ``gate``: a failure refuses the guard (rule: commits <= floor(alpha * n)).
+CONTROLS = {"sequence-shuffle": "gate (calibration null_inputs)", "lag": "gate (same rule, checked by the demo)",
+            "no-attention": "reported only"}
+
+
 def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: float = ALPHA, delta: float = DELTA,
         n_best: int = 5, out: Path | None = None, seed: int = 0, null_trials: int = 300,
         print_fn: Any = print) -> dict[str, Any]:
-    """The whole pipeline. Return the result summary (also written to ``out/results.json``)."""
+    """The whole pipeline. Return the result summary (also written to ``out/results.json``).
+
+    If a gate control fails, the guard is refused: ``summary["guard_refused"]`` holds the reason, no
+    character is decided, and the command prints ``guard refused: <reason>``. That is a valid result.
+    """
     import tempfile
 
     import fidetype.trust as ft
 
     rng = np.random.default_rng(seed)
-    cal_nbest, cal_texts, null_nbest, shuf_nbest, users = [], [], [], [], []
+    cal_nbest: list[list[tuple[str, float]]] = []
+    cal_texts: list[str] = []
+    users: list[str] = []
+    nulls: dict[str, list[list[tuple[str, float]]]] = {}
     decoded = []
     for s in subjects:
         d = decode_subject(s, sequences, n_best, rng)
         decoded.append((s, d))
         cal_nbest += d.cal_nbest
         cal_texts += d.cal_texts
-        null_nbest += d.null_nbest
-        shuf_nbest += d.shuffled_nbest
+        for k, v in d.nulls.items():
+            nulls.setdefault(k, []).extend(v)
         users += [s.name] * len(d.cal_texts)
         print_fn(f"{s.name}: {len(s.train)} calibration runs, {len(s.test)} test runs, "
                  f"held-out top-1 {np.mean([nb[0][0] == t for nb, t in zip(d.cal_nbest, d.cal_texts)]):.3f}")
-    guard = ft.calibrate(cal_nbest, cal_texts, null_inputs=null_nbest, alpha=alpha, delta=delta,
-                         decoder_name="fidetype-p300-lda-baseline", modality="eeg", null_trials=null_trials,
-                         users=users if len(set(users)) > 1 else None, seed=seed)
+    summary: dict[str, Any] = {
+        "schema": "fidetype.p300-speller-demo/0.2",
+        "dataset": "synthetic" if all(r.info.get("synthetic") for s in subjects for r in s.train) else P.DATASET_SLUG,
+        "participants": len(subjects), "sequences": sequences, "alpha": alpha, "delta": delta,
+        "calibration_characters": len(cal_texts),
+        "calibration_top1_accuracy": float(np.mean([nb[0][0] == t for nb, t in zip(cal_nbest, cal_texts)])),
+        "guard_refused": None, "controls": {},
+    }
+    guard = None
+    try:
+        guard = ft.calibrate(cal_nbest, cal_texts, null_inputs=nulls["sequence-shuffle"], alpha=alpha, delta=delta,
+                             decoder_name="fidetype-p300-lda-baseline", modality="eeg", null_trials=null_trials,
+                             users=users if len(set(users)) > 1 else None, seed=seed)
+    except ft.NullControlError as e:
+        summary["guard_refused"] = str(e.args[0])
+        n = len(nulls["sequence-shuffle"])
+        for c in e.report:
+            if c.name == "shuffled" and c.n == n:  # the sheet names the null_inputs control "shuffled"
+                summary["controls"]["sequence-shuffle"] = {"n": c.n, "commits": c.n_commit, "allowed": c.allowed,
+                                                           "role": CONTROLS["sequence-shuffle"],
+                                                           "passed": c.n_commit <= c.allowed}
+    if guard is not None:
+        for name, items in nulls.items():
+            k = sum(guard._decide_quiet(nb).action == "commit" for nb in items)  # not logged in the audit
+            allowed = int(math.floor(alpha * len(items) + 1e-9))
+            summary["controls"][name] = {"n": len(items), "commits": int(k), "allowed": allowed,
+                                         "role": CONTROLS[name], "passed": k <= allowed}
+        bad = [n for n, c in summary["controls"].items() if c["role"].startswith("gate") and not c["passed"]]
+        if bad:
+            c = summary["controls"][bad[0]]
+            summary["guard_refused"] = (f"calibration refused: the guard commits on null input ({bad[0]}: "
+                                        f"{c['commits']}/{c['n']} commits, allowed {c['allowed']})")
+            guard = None
+    for name, c in summary["controls"].items():
+        print_fn(f"null control {name} ({c['role']}): {c['commits']}/{c['n']} commits, allowed {c['allowed']}: "
+                 f"{'PASS' if c['passed'] else 'FAIL'}")
     tmp = None
     if out is None:
         tmp = tempfile.TemporaryDirectory()
@@ -176,23 +253,24 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
     try:
         n_file = 0
         for s, d in decoded:
-            for r, lp in d.test_runs:
+            for r, lp, mi in d.test_runs:
                 path = nts_dir / f"run-{n_file:03d}.jsonl"
-                n_file += 1
                 P.write_replay(path, r, lp, sequences=sequences, n_best=n_best,
-                               meta=P.stream_meta(r, sequences=sequences,
-                                                  weights_sha256=d.weights_sha256,
+                               meta=P.stream_meta(r, sequences=sequences, weights_sha256=d.weights_sha256[mi],
                                                   stream_id=f"bigp3bci-replay-{n_file:03d}"))
+                n_file += 1
                 hyps = read_hypotheses(path)  # the trust guard reads the stream, not the decoder
                 acts, texts = [], []
                 for k, nb in enumerate(hyps):
-                    res = guard(nb)
                     truth = r.item_labels[r.trial_target[k]] if r.trial_target[k] >= 0 else None
-                    acts.append(res.action)
-                    texts.append(res.text if res.action == "commit" else (res.choices[0] if res.choices else None))
-                    rows.append({"user": s.name, "action": res.action, "text": res.text, "top1": nb[0][0],
-                                 "item_top1": next((t for t, _ in nb if t), None), "shown": texts[-1],
-                                 "truth": truth, "p_top1": res.p_top1})
+                    res = guard(nb) if guard is not None else None
+                    act = res.action if res is not None else "withhold"
+                    acts.append(act)
+                    texts.append(None if res is None else
+                                 (res.text if act == "commit" else (res.choices[0] if res.choices else None)))
+                    rows.append({"user": s.name, "action": act, "text": None if res is None else res.text,
+                                 "top1": nb[0][0], "item_top1": next((t for t, _ in nb if t), None),
+                                 "shown": texts[-1], "truth": truth})
                 lines.append((s.name, r.target_text(), render(acts, texts)))
     finally:
         if tmp is not None:
@@ -201,12 +279,14 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
     commits = [x for x in rows if x["action"] == "commit"]
     offers = [x for x in rows if x["action"] == "offer"]
     wrong = sum(x["text"] != x["truth"] for x in commits)
-    summary = {
-        "schema": "fidetype.p300-speller-demo/0.1",
-        "dataset": "synthetic" if all(r.info.get("synthetic") for s in subjects for r in s.train) else P.DATASET_SLUG,
-        "participants": len(subjects), "sequences": sequences, "alpha": alpha, "delta": delta,
-        "calibration_characters": len(cal_texts),
-        "calibration_top1_accuracy": float(np.mean([nb[0][0] == t for nb, t in zip(cal_nbest, cal_texts)])),
+    per_user: dict[str, dict[str, int]] = {}
+    for x in rows:
+        u = per_user.setdefault(x["user"], {"characters": 0, "commits": 0, "offers": 0, "wrong_commits": 0})
+        u["characters"] += 1
+        u["commits"] += x["action"] == "commit"
+        u["offers"] += x["action"] == "offer"
+        u["wrong_commits"] += x["action"] == "commit" and x["text"] != x["truth"]
+    summary.update({
         "test_characters": n,
         "test_top1_accuracy": float(np.mean([x["top1"] == x["truth"] for x in rows])) if n else None,
         "test_item_accuracy": float(np.mean([x["item_top1"] == x["truth"] for x in rows])) if n else None,
@@ -218,25 +298,31 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
         "wrong_commit_rate": wrong / n if n else None,
         "wrong_among_commits": wrong / len(commits) if commits else None,
         "offer_first_choice_right": float(np.mean([x["shown"] == x["truth"] for x in offers])) if offers else None,
-        "config_id": guard.config_id,
-    }
+        "per_user": per_user,
+        "config_id": guard.config_id if guard is not None else None,
+        "commit_threshold": float(guard.sheet.commit_threshold) if guard is not None else None,
+        "offer_null_control_passed": (bool(guard.sheet.offers.get("passed"))
+                                      if guard is not None and guard.sheet.offers else None),
+        "sheet_warnings": list(guard.sheet.warnings) if guard is not None else [],
+    })
     for user, target, shown in lines:
         print_fn(f"  {user:>6}  intended {target!r:<14} shown {shown!r}")
-    print_fn(f"{n} test characters: top-1 accuracy {summary['test_top1_accuracy']:.3f} "
-             f"(best item {summary['test_item_accuracy']:.3f}); "
-             f"commit {len(commits)}, offer {len(offers)}, withhold {n - len(commits) - len(offers)}; "
-             f"wrong commits {wrong} ({summary['wrong_commit_rate']:.4f} of all characters; target <= {alpha})")
+    if guard is None:
+        print_fn(f"guard refused: {summary['guard_refused']}")
+        print_fn(f"{n} test characters: decoder best-item accuracy {summary['test_item_accuracy']:.3f}; "
+                 "nothing typed (no trust configuration)")
+    else:
+        print_fn(f"{n} test characters: top-1 accuracy {summary['test_top1_accuracy']:.3f} "
+                 f"(best item {summary['test_item_accuracy']:.3f}); "
+                 f"commit {len(commits)}, offer {len(offers)}, withhold {n - len(commits) - len(offers)}; "
+                 f"wrong commits {wrong} ({summary['wrong_commit_rate']:.4f} of all characters; limit {alpha}; "
+                 "an empirical check, see the docs)")
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
-        guard.save(out / "trust-config.json")
-        guard.write_audit(out / "audit.jsonl")
-        (out / "sheet.txt").write_text(str(guard.sheet) + "\n", encoding="utf-8")
-    # A diagnostic after the audit is written: commits on the shuffled-flash null (strong responses on random
-    # flashes). It is not the calibration null; docs/p300-speller.md says why.
-    n_shuf = sum(guard(nb).action == "commit" for nb in shuf_nbest)
-    summary["shuffled_null_commits"], summary["shuffled_null_inputs"] = n_shuf, len(shuf_nbest)
-    print_fn(f"diagnostic: commits on the shuffled-flash null input {n_shuf}/{len(shuf_nbest)}")
-    if out is not None:
+        if guard is not None:
+            guard.save(out / "trust-config.json")
+            guard.write_audit(out / "audit.jsonl")
+            (out / "sheet.txt").write_text(str(guard.sheet) + "\n", encoding="utf-8")
         (out / "results.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
 

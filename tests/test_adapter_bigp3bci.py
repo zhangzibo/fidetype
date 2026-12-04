@@ -133,6 +133,44 @@ def test_end_to_end_synthetic(tmp_path):
     assert json.loads((tmp_path / "results.json").read_text(encoding="utf-8"))["config_id"] == s["config_id"]
 
 
+def test_null_llrs_keep_values_and_break_timing():
+    r = _run("HI", sequences=3)
+    llr = np.arange(len(r.flash_samples), dtype=float)
+    nt = np.array([-1.0, -2.0])
+    v = D.null_llrs(r, llr, nt, np.random.default_rng(0))
+    assert set(v) == set(D.CONTROLS)
+    nc = r.n_codes
+    for f in P.trial_flashes(r):
+        for a in range(0, len(f), nc):  # a shuffle inside each sequence keeps the sequence's values
+            blk = f[a:a + nc]
+            assert sorted(v["sequence-shuffle"][blk]) == sorted(llr[blk])
+        np.testing.assert_array_equal(v["lag"][f[1:]], llr[f[:-1]])
+    assert not np.array_equal(v["sequence-shuffle"], llr)
+    assert set(np.unique(v["no-attention"])) <= set(nt)
+
+
+def test_decode_subject_uses_the_same_models_for_calibration_and_test():
+    subj = D.synthetic_subjects(n_subjects=1, n_cal=4, n_test=5)[0]
+    d = D.decode_subject(subj, None, 5, np.random.default_rng(0))
+    assert [mi for _, _, mi in d.test_runs] == [0, 1, 2, 3, 0]
+    assert len(d.weights_sha256) == 4 and len(set(d.weights_sha256)) == 4
+    assert all(len(v) == len(d.cal_texts) for v in d.nulls.values())
+
+
+def test_refused_guard_types_nothing(tmp_path, monkeypatch):
+    import fidetype.trust as ft
+
+    def refuse(*a, **k):
+        raise ft.NullControlError("calibration refused: test", [])
+
+    monkeypatch.setattr(ft, "calibrate", refuse)
+    lines = []
+    s = D.run(D.synthetic_subjects(n_subjects=2, n_cal=3, n_test=1), out=tmp_path, print_fn=lines.append)
+    assert s["guard_refused"] == "calibration refused: test" and s["commit_rate"] == 0 and s["offer_rate"] == 0
+    assert any(x.startswith("guard refused: ") for x in lines)
+    assert (tmp_path / "results.json").is_file() and not (tmp_path / "trust-config.json").exists()
+
+
 def test_main_synthetic_and_missing_data(tmp_path, capsys):
     assert D.main(["--synthetic"]) == 0
     assert "test characters" in capsys.readouterr().out
