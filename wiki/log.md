@@ -2033,3 +2033,13 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New gaps 479-499: P2-73 to P2-75 (C API CMake: MinGW / cross, Linux Release, macOS runner capacity), P2-76 to P2-81 (React / TypeScript SDK caveats), P6-18 (offer and withhold counts), P8-15 (internal model codes on generated benchmark pages), P4-50, P4-51 (LSL tests and docs link), P14-139 (speech live demo needs published weights), P4-52 to P4-55 (P300 caveats), P5-61 (`dropin.py` control label; after the GPU job), P5-62, P8-16.
 - A usage limit stopped all agents from about 13:40 to 17:10; no work was lost. Plan A: fine-tune grid (track O) at 17:11.
 - Tracker: R-72 and 21 new items; dashboard rebuilt: 464 / 808 done, 303 todo, 41 in progress, 50 externally blocked.
+
+## [2026-12-03] setup | Records: Plan A run, SDK parity review and Codex work cycle (R-73)
+- Codex resumed from the handoff, checked the GPU queue and CI, and delegated the Plan A report and independent reviews. The daemon restarted during the round. Codex restored the two interrupted assignments.
+- The GPU queue recorded exit 0 for Plan A at 18:09:01 and started the approved commit-guard experiment (D-04) at 18:09:02.
+- Plan A results and independent review passed and landed in `3ec9f21` (P15-68, gap 261). F/12 reached `P-own-labels`. Mean CER fell from 0.6227 to 0.2318 (paired reduction 0.3910, 95% CI 0.3551 to 0.4251). Both budget-3 cells failed the pipeline control. GPU wall time was 15.982 h versus the 14.4 h estimate, under the 17.0 h allowance. The review flagged existing personalized paths under gap 457.
+- P2-76 / gap 482 stays open. CI passed on `20d9b3a` for TypeScript on Node 18 and 24, parity and React (run 47244605456). In the cold review, two distinct counts, `9007199254740992` and `9007199254740993`, rounded to the same JavaScript number. Python returned prefix. The SDK and tracker returned full. Numeric overflow also differs. Follow up on helper finality docs and tracker tests for intent and control commits.
+- Closed gaps 488 and 499. The score-card decision counts landed in `62bc78b` and `836b697`. The common handbook and Codex workflow landed in `5c4dc16` and `40925f0`.
+- New gap 500 (P8-17) covers internal codes in generated benchmark history subjects. The 350 matching lines include repeated subjects from card history. The browser-test edits for P2-77 stayed in the working tree. No new owner decision.
+- Local checks passed for eight Plan A rule tests, nine tracker fragment checks, links and hygiene. The Plan A runner suite could not collect in the CPU environment because it lacks PyTorch.
+- Tracker and dashboard updated. 468 of 810 countable tasks are done, 302 are todo and 40 are in progress. 50 are externally blocked.

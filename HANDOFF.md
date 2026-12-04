@@ -6,6 +6,17 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-03 22:37 (records R-73)
+- **Repo head before records:** `3ec9f21`.
+- **Plan A done (P15-68 / gap 261):** `3ec9f21` records the results and passing independent review. In fresh track F at 12 sentences per session, mean CER fell from 0.6227 to 0.2318 (paired reduction 0.3910, 95% CI 0.3551 to 0.4251). Both 3-sentence cells failed the pipeline control. Reused track O reached `O-win`. This is a retrospective result with joint target fine-tuning for one participant.
+- **GPU:** The queue started `p15-cg-commit-guard` (P15-81, D-04) at 18:09:02 after Plan A exited 0. Check: `.venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status` and `Get-Content <bci-data>\derived\p15-cg\run.log -Tail 20`. To pause if needed, create `<bci-data>\derived\p15-cg\pause`. To resume an intentional pause, remove that marker, run `gpu_queue.py requeue p15-cg-commit-guard --note "<reason>"`, then let the next scheduled tick start it. Keep `src/`, the commit-guard experiment and its E2 inputs frozen while it runs.
+- **Landed:** P6-18 / gap 488 (`62bc78b`, `836b697`), optional decision counts and benchmark display. P8-16 / gap 499 (`5c4dc16`, `40925f0`), shared agent handbook. Codex checked the queue and CI and delegated work in this round.
+- **New gap 500 / P8-17:** public benchmark history includes internal codes in git subjects. Fix the generator and add a regression test once the applicable freeze is clear.
+- **P2-76 / gap 482:** `20d9b3a` passed TypeScript (Node 18 and 24), TypeScript parity and React CI. The independent review found that rounding distinct large JSON integers can turn a prefix extent into full. The gap stays open. The review also flagged finality docs and intent/control test coverage.
+- **Next CPU item:** P2-77 / gap 483 has pre-existing, unreviewed browser-test edits described in the pause note. This round prioritized the finished Plan A run.
+- **Owner decisions:** no new items. The release, weights upload, crash-dump command and 2FA check remain in the prior handoff.
+- **Dashboard:** 468 of 810 countable tasks done, 302 todo and 40 in progress. 50 externally blocked.
+
 ## PAUSE 2026-12-03 ~18:00: the owner paused all Claude work (usage limit). Next session may be Codex CLI: read AGENTS.md first.
 - **No agents run. No loop. No daily roadmap refresh.** The GPU queue still runs on its own (Task Scheduler tick every 30 min).
 - **GPU:** Plan A (`f3-same-user`) is in its last fine-tune runs (15.85 GPU-h at 17:50). When it ends: if it stops at a gate (exit 4), read the status log, commit the named results file with the private-index rule, then `requeue f3-same-user` and `tick`. Write the Plan A results and send them to an independent review. After Plan A, `p15-cg-commit-guard` (approved, D-04) starts by itself (~23 GPU-h, futility stop after ~4 h).

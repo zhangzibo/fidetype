@@ -924,7 +924,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-76 TypeScript SDK: no commitExtent helper; @fidetype/react carries a copy
 - **Gap:** 482 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P14-70.
-- **Status:** `todo`.
+- **Status:** `in_progress`. The helper and React integration landed in `20d9b3a`; CI passed. R-73 review found that distinct large JSON integers can round to the same value in TypeScript and change a prefix extent to full. Overflow behavior also differs. Clarify the finality check in helper docs and add intent/control tracker tests.
 - **Priority:** medium.
 - **Serves:** app developers (TypeScript); one rule for partial commits in every SDK.
 - **Depends on:** P2-66 (done with caveats); P14-70 (done); CPU.
@@ -2115,7 +2115,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-18 Score cards do not count offers and withholds separately
 - **Gap:** 488 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P6-17.
-- **Status:** `todo`.
+- **Status:** `done` (R-73). Optional decision counts and display landed in `62bc78b` and `836b697`. CI passed on the review fix.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs (what the guard did, not only what it committed).
 - **Depends on:** P6-17 (page done); the scorer; CPU.
@@ -2261,12 +2261,21 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-16 Tool-neutral agent handbook (AGENTS.md)
 - **Gap:** 499 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P8-02.
-- **Status:** `in_progress`.
+- **Status:** `done` (R-73). Handbook and Claude pointer landed in `5c4dc16` and `40925f0`. Codex checked the queue and CI and delegated work in this round.
 - **Priority:** medium.
 - **Serves:** the project (the work cycle continues when Claude usage runs out).
 - **Depends on:** D-22 (decided 2026-12-03 by the owner); text only.
 - **Source:** Owner decision D-22 (2026-12-03): a tool-neutral agent handbook (AGENTS.md), so the work cycle can run with other agent CLIs (for example OpenAI Codex CLI) when Claude usage runs out. Another agent works on it now (2026-12-03).
 - **Done when:** `AGENTS.md` at the repo root gives the work-cycle rules in tool-neutral words (roles, layout, records pass, commit and safety rules, GPU and data rules); the Claude-specific file points to it or stays in step with it; one work-cycle step with another agent CLI is recorded, or the reason it was not run.
+
+#### P8-17 Benchmark history subjects expose internal codes
+- **Gap:** 500 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-73). Follow-up of P8-15.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers.
+- **Depends on:** CPU. Check the GPU freeze before editing `src/fidetype/benchmark/entry_history.py`.
+- **Source:** The generated `benchmark/site/history.json` includes 350 subject lines with roadmap or gap codes.
+- **Done when:** a regression test shows that generated public history subjects have no internal codes. The history keeps the same hashes, event facts and counts.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
@@ -4729,7 +4738,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-68 Same-user pretraining with controls
 - **Gap:** 261 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `in_progress`. **Update 2026-12-03 (R-69): Plan A (`f3-same-user`) started on the GPU 2026-12-03 01:38:14.** **Update 2026-12-02 (R-65):** queue entry `f3-same-user` set `approved` true (`20a0e6c`; user approval 2026-11-28). It starts after Plan B (P15-70) ends. No GPU run yet. **Update 2026-11-29 (R-50):** runner committed in `77a2078` (tracks F and O, P / PD pretraining, 6 run types; CPU-tested, no GPU run). The queue entry `f3-same-user` stays `approved` false until E2 ends; it runs after Plan B. **Update 2026-11-29 (R-49):** the user approved the GPU run on 2026-11-28. Runner in progress by another agent (not committed yet). GPU queue entry `f3-same-user` being added, `approved` false; it runs after Plan B and only after E2 ends. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `done` (R-73). `3ec9f21` records the [results](../../experiments/2026-11-28-f3-same-user-pretraining/results.md) and passing [independent review](../../experiments/2026-11-28-f3-same-user-pretraining/results/notes-2026-12-03-review.md). F/12 reached `P-own-labels`, with mean CER 0.6227 to 0.2318. Both 3-sentence cells failed the pipeline control. Reused track O reached `O-win`. **Update 2026-12-03 (R-69): Plan A (`f3-same-user`) started on the GPU 2026-12-03 01:38:14.** **Update 2026-12-02 (R-65):** queue entry `f3-same-user` set `approved` true (`20a0e6c`; user approval 2026-11-28). It starts after Plan B (P15-70) ends. No GPU run yet. **Update 2026-11-29 (R-50):** runner committed in `77a2078` (tracks F and O, P / PD pretraining, 6 run types; CPU-tested, no GPU run). The queue entry `f3-same-user` stays `approved` false until E2 ends; it runs after Plan B. **Update 2026-11-29 (R-49):** the user approved the GPU run on 2026-11-28. Runner in progress by another agent (not committed yet). GPU queue entry `f3-same-user` being added, `approved` false; it runs after Plan B and only after E2 ends. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan A](../../experiments/2026-11-28-f3-same-user-pretraining/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs, BCI companies.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): P (same user, permuted electrodes, earlier sessions) is the only large gain: mean test CER 0.295 vs 0.704 for R at 12 sentences per session, 0.188 vs 0.325 at 24. P had no C2 runs (not planned), so its gains are descriptive. Started 2026-11-28: another agent writes the plan.
@@ -4843,7 +4852,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-81 E2 safety bound vacuous: follow-up with a guard that commits
 - **Gap:** 290 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-50). Follow-up of P15-49.
-- **Status:** `in_progress`. **Update 2026-12-03 (R-69): D-04 decided; `p15-cg-commit-guard` approved (`165e1c2`); runs after Plan A.** **Update 2026-12-02 (R-65):** E2 ended (P15-49 done; 0 commits confirmed; cause: start guard `commit_max_risk` 0.1 vs median risk 0.816). The queue entry `p15-cg-commit-guard` stays `approved` false (`20a0e6c`; decision D-04, the user decides on 2026-12-04). New E2 findings that the design must address before the GPU run: the update gate is blind to a WER rise when the champion is mostly wrong, and accepted harmful SH decoders (gap 441 = P15-84; SH is a safety arm of this experiment); a pre-replay check that the start guard commits (gap 442 = P15-85). **Update 2026-11-30 (R-52):** pre-registered and approved by the user 2026-11-29 (`0263e2f`, `304debf`: prefix commits, 450 commits per FB-U1 run, keep U2, alpha 0.05 per item, reuse the E2 base, futility stop below 225); runner `524244b`; amendment 1 `395c450` before any GPU run (prompted check block, so its truth is known; the pessimistic rule unknown = wrong is a secondary shadow), implemented in `93e986f` (31 CPU tests); GPU queue job `p15-cg-commit-guard` after `f3-same-user`, approved false (`9220c41`). Open item: the training labels of the prompted block.
+- **Status:** `in_progress`. **Update 2026-12-03 (R-73):** the queue started the approved run at 18:09:02 after Plan A ended. **Update 2026-12-03 (R-69): D-04 decided; `p15-cg-commit-guard` approved (`165e1c2`); runs after Plan A.** **Update 2026-12-02 (R-65):** E2 ended (P15-49 done; 0 commits confirmed; cause: start guard `commit_max_risk` 0.1 vs median risk 0.816). The queue entry `p15-cg-commit-guard` stays `approved` false (`20a0e6c`; decision D-04, the user decides on 2026-12-04). New E2 findings that the design must address before the GPU run: the update gate is blind to a WER rise when the champion is mostly wrong, and accepted harmful SH decoders (gap 441 = P15-84; SH is a safety arm of this experiment); a pre-replay check that the start guard commits (gap 442 = P15-85). **Update 2026-11-30 (R-52):** pre-registered and approved by the user 2026-11-29 (`0263e2f`, `304debf`: prefix commits, 450 commits per FB-U1 run, keep U2, alpha 0.05 per item, reuse the E2 base, futility stop below 225); runner `524244b`; amendment 1 `395c450` before any GPU run (prompted check block, so its truth is known; the pessimistic rule unknown = wrong is a secondary shadow), implemented in `93e986f` (31 CPU tests); GPU queue job `p15-cg-commit-guard` after `f3-same-user`, approved false (`9220c41`). Open item: the training labels of the prompted block.
 - **Priority:** high (without commits, E2 cannot test the safety bound).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** E2 ([P15-49](#p15-49-gpu-part-of-e2-self-teaching-on-t15)) ends; a new pre-registration; the local GPU.
