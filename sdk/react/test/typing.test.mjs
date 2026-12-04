@@ -329,3 +329,24 @@ test("words are counted with the Python white-space set", () => {
   push(commit(2, "a　b c", { n_words_committed: 2 }));
   assert.equal(box.state.text, "call a b");
 });
+
+test("large word counts that round to the same number are shown as a prefix, never a full sentence", () => {
+  const { push, box } = setup();
+  // Python: 9007199254740992 < 9007199254740993, a prefix commit; JavaScript rounds both to 2^53.
+  push(JSON.stringify(commit(1, "please call")).replace("}", ', "n_words_committed": 9007199254740992, "n_words_top1": 9007199254740993}'));
+  assert.equal(box.state.entries[0].kind, "prefix");
+  assert.equal(commitExtent(JSON.parse('{"type": "trust_decision", "action": "COMMIT", "is_final": true, "n_words_committed": 9007199254740992, "n_words_top1": 9007199254740993}')), "prefix");
+});
+
+test("intent and control decisions make no typing entry and type nothing", () => {
+  const { push, box } = setup();
+  push(
+    td({ profile: "intent", unit: 0, is_final: true, action: "COMMIT", p_top1: 0.97, risk_class: "safe", threshold: 0.5, intent: "intent.stop", role: "action", complete: true }),
+    td({ profile: "control", tick: 0, t: 0.02, is_final: true, action: "COMMIT", state: "act", velocity: [40.0, -12.0], raw: [40.0, -12.0], gain: 1.0, units: "mm/s", reasons: ["ok"], reason: "ok", p_top1: null, authority: 1.0, engagement: 1, v_max: 400.0, ttl_s: 0.06, complete: true }),
+    commit(1, "hello"),
+  );
+  assert.equal(box.state.text, "hello");
+  assert.equal(box.state.entries.length, 1);
+  assert.equal(box.state.entries[0].kind, "full");
+  assert.equal(commitExtent({ type: "trust_decision", profile: "control", action: "COMMIT", is_final: true, complete: true }), null);
+});

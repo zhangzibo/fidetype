@@ -106,6 +106,23 @@ Rules that the tracker applies (FEP-0001 section 3):
 | 8. A COMMIT with `shown` has at least one text | an entry in `errors` |
 | 9 (SHOULD). No final COMMIT with an empty or white-space text | an entry in `warnings`, `forward = false` |
 
+#### When a commit is final
+
+A commit is **final** when the event has `type = "trust_decision"`, `action = "COMMIT"` and `is_final = true` (`isFinalCommit`). Only a final commit may change the user's text. The tracker then gives `kind = "commit"`.
+
+| Event | `kind` | `forward` | `extent` |
+|---|---|---|---|
+| Text COMMIT, `is_final = true`, no errors | `"commit"` | `true` if the committed text is not empty | `"full"` or `"prefix"` |
+| Text COMMIT, `is_final = false` (a preview) | `"preview"` | `false` | `null` |
+| Text COMMIT with errors (for example a second final decision for the same utterance) | `"invalid"` | `false` | `null` |
+| Intent COMMIT, `is_final = true` | `"commit"` | `true` unless a value is unknown | `null` |
+| Control COMMIT, `is_final = true` | `"commit"` (a move at `tick`) | `true` on a valid move | `null` |
+| OFFER, ASK, OFFER_WORDS, ABSTAIN | `"offer"`, `"ask"`, `"offer_words"`, `"abstain"` | `false` | `null` |
+
+- **A prefix commit is final too.** Its words are certified and do not change. The words after the prefix were not certified, and the guard did not type them. Show the sentence as not finished.
+- **Use `d.extent`, not `commitExtent(d.event)`, to decide what to show.** `commitExtent` follows the Python reference: it reads an event with no `is_final` key as final (older logs). The tracker sets `extent` only on a final text COMMIT that it accepts.
+- **Fail-safe.** `commitExtent` never reports `"full"` unless the event shows a full commit. A `complete` mark that is not a boolean, a streaming commit event without `complete: true`, and word counts that JavaScript cannot hold exactly (integers above 2^53 - 1, which JSON parsing rounds) all give `"prefix"`. Python compares such counts exactly, so for them the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
+
 Example program (decision log or NTS input stream):
 
 ```bash

@@ -10,17 +10,31 @@
  * 1. Not a final text COMMIT (a preview, an offer, an intent or control decision): null.
  * 2. Key `complete`: `true` = full, `false` = prefix; any other value that is not null = prefix (fail-safe).
  * 3. `n_words_committed` and `n_words_top1` both integers: prefix if fewer words were committed.
+ *    If either count is an integer beyond +/- (2^53 - 1) that was not written as a float literal, the
+ *    result is prefix (fail-safe): JSON parsing rounds such numbers, so two different counts can
+ *    compare as equal. (Float literals such as `1e300` are floats in Python too and compare exactly.)
  * 4. `commit_unit` other than `"sentence"` (and not null): prefix.
  * 5. Else full.
  *
  * A streaming commit event (`schema` = {@link STREAM_EVENT_SCHEMA}) is full
  * only if `complete` is `true`, else prefix.
  *
- * Known difference from Python: a count of +/- infinity makes Python raise
- * (`int(float("inf"))`); here it is not an integer, so the next rule applies.
+ * Known differences from Python:
+ * - A count of +/- infinity makes Python raise (`int(float("inf"))`); here it
+ *   is not an integer, so the next rule applies.
+ * - Both counts are integers but one is an integer literal beyond 2^53 - 1
+ *   (or any count beyond it, in an event from `JSON.parse`): Python compares
+ *   the exact values; here the result is always prefix. JavaScript cannot
+ *   hold such a count exactly, and a prefix commit must never read as full.
+ *   Real word counts are far below 2^53.
+ *
+ * Finality: this function treats a missing `is_final` as final (as Python
+ * does, for older logs). A consumer acts only on `is_final = true`. Use
+ * `HandledDecision.extent` from `DecisionTracker`: it is set only on a final
+ * text COMMIT.
  */
 
-import { get } from "./json.js";
+import { get, isFloatLiteral } from "./json.js";
 
 /** The extent of a commit: the whole sentence or only its first words. */
 export type CommitExtent = "full" | "prefix";
@@ -35,6 +49,15 @@ export const STREAM_EVENT_SCHEMA = "fidetype.stream-commit-event/0.1";
 /** Python `_as_int`: an integer value (int, or a whole float), not a boolean, not NaN. */
 function asInt(x: unknown): number | null {
   return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) ? x : null;
+}
+
+/**
+ * True if the count holds the same value as in Python: a safe integer, or a number written as a float literal
+ * (recorded by `parseJson`; Python reads it as the same float). An event from `JSON.parse` has no such record,
+ * so there every count beyond 2^53 - 1 is treated as rounded.
+ */
+function exactCount(ev: Record<string, unknown>, key: string, v: number): boolean {
+  return Number.isSafeInteger(v) || isFloatLiteral(ev, key);
 }
 
 /**
@@ -55,7 +78,12 @@ export function commitExtent(event: Record<string, unknown>): CommitExtent | nul
   if (c !== null && c !== undefined) return PREFIX_COMMIT; // a mark that is not a boolean: do not claim the whole sentence
   const k = asInt(get(ev, "n_words_committed"));
   const m = asInt(get(ev, "n_words_top1"));
-  if (k !== null && m !== null) return k < m ? PREFIX_COMMIT : FULL_COMMIT;
+  if (k !== null && m !== null) {
+    // An integer literal beyond 2^53 - 1 was rounded by the JSON parser, so the comparison cannot prove a full
+    // commit (fail-safe). A float literal (`1e300`) is a float in Python too: the same value, compared exactly.
+    if (!exactCount(ev, "n_words_committed", k) || !exactCount(ev, "n_words_top1", m)) return PREFIX_COMMIT;
+    return k < m ? PREFIX_COMMIT : FULL_COMMIT;
+  }
   const unit = get(ev, "commit_unit");
   if (unit !== null && unit !== undefined && unit !== "sentence") return PREFIX_COMMIT;
   return FULL_COMMIT;

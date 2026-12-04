@@ -1,6 +1,6 @@
 {
  "schema": "fidetype.sdk-ts.commit-extent-vectors/1",
- "about": "Events and the expected result of commitExtent (TypeScript) and fidetype.commits.commit_extent (Python). Checked by test/commits.test.mjs and scripts/extent-parity.mjs. Not covered: counts of +/- Infinity (Python raises OverflowError), integers above 2**53 (JavaScript numbers lose precision).",
+ "about": "Events and the expected result of commitExtent (TypeScript) and fidetype.commits.commit_extent (Python). Checked by test/commits.test.mjs and scripts/extent-parity.mjs. Not covered: counts of +/- Infinity (Python raises OverflowError), integer literals above 2**53 - 1 (JavaScript numbers lose precision; TypeScript then gives prefix, fail-safe, checked in test/commits.test.mjs).",
  "vectors": [
   {
    "id": "no-marks",
