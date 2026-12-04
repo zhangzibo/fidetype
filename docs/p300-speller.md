@@ -32,7 +32,7 @@ With `--out`, the command writes:
 
 - `nts/run-NNN.jsonl`: one NTS stream per test run (see [Stream format](#stream-format)).
 - `trust-config.json`, `audit.jsonl`, `sheet.txt`: the frozen trust configuration, one record per decision, and the guarantee sheet. Only if the guard is not refused.
-- `results.json`: the numbers below, the null controls, the sheet warnings and the counts per participant.
+- `results.json`: the numbers below, the null controls (all shuffle seeds), the sheet warnings and the counts per participant.
 
 Each test word prints as one line. Committed characters show as they are, offered characters in parentheses, withheld characters as `_`:
 
@@ -41,7 +41,7 @@ Each test word prints as one line. Committed characters show as they are, offere
   A_17  intended '5149736'      shown '5_____6'
 ```
 
-If a null control fails, the command prints `guard refused: <reason>` and types nothing.
+If the gate rule fails (see [Null controls](#null-controls)), the command prints `guard refused: <reason>` and types nothing.
 
 ## Data
 
@@ -87,29 +87,36 @@ EDF+ run  ->  flashes + EEG  ->  flash classifier  ->  item posteriors  ->  NTS 
 
 ### Null controls
 
-A guard must not commit when the EEG does not carry the user's choice ([guarantee sheet](trust-guarantee.md)). The n-best route needs the decoder output on null input. The demo makes three null inputs from each calibration run. Each keeps the real flash ratios. Only their link to the flashes is wrong.
+A guard must not commit when the EEG does not carry the user's choice ([guarantee sheet](trust-guarantee.md)). The n-best route needs the decoder output on null input. The demo makes three kinds of null input from each calibration run. Each keeps the real flash ratios. Only their link to the flashes is wrong.
 
 | Control | What it stands for | Role |
 |---|---|---|
-| Sequence shuffle | the flash ratios shuffled over the flashes of each sequence: the stimulus log and the EEG are out of step (marker or EEG desynchronisation) | gate: the `null_inputs` of the calibration |
-| Lag of one flash | each flash gets the ratio of the flash before it: a constant marker delay | gate: the demo applies the same rule to it |
+| Sequence shuffle | the flash ratios shuffled over the flashes of each sequence: the stimulus log and the EEG are out of step (marker or EEG desynchronisation). 10 shuffle seeds. | gate |
+| Lag of one flash | each flash gets the ratio of the flash before it: a constant marker delay. No randomness, so one run. | gate |
 | No attention | each flash gets a non-target ratio of the same run: the user looks at no item | reported only |
 
-Rule for a gate: the calibrated guard may commit on at most floor(0.05 x 468) = 23 of the 468 null inputs. If a gate fails, the guard is refused. The guarantee sheet calls the `null_inputs` control "shuffled"; in this demo it is the sequence shuffle.
+**Rule.** A control passes if the calibrated guard commits on at most floor(0.05 x 468) = 23 of the 468 null inputs. The guard is calibrated only if:
 
-**History of this choice.** An earlier version of this demo shuffled the ratios over all flashes of a trial. That control refused the guard. The earlier version then used "no attention" as the gate. That was wrong: it replaced a failed control by an easier one. The "no selection" class and its prior 0.5 were also chosen after we had seen test results. Treat the numbers below as a demonstration, not as a pre-registered result.
+1. the sequence-shuffle control passes for at least 9 of the 10 shuffle seeds,
+2. the lag control passes, and
+3. the automatic controls of `fidetype.trust.calibrate` pass.
+
+Else the guard is refused and the speller types nothing. We fixed this rule before we looked at the 10-seed results. The thresholds of the guard do not depend on the null inputs: the null inputs only feed the controls. The saved guarantee sheet shows the shuffle seed that it was calibrated with, under the name "shuffled"; `results.json` holds all 10 seeds.
+
+**History of this choice.** The first version of this demo shuffled the ratios over all flashes of a trial. That control refused the guard. The first version then used "no attention" as the gate. That was wrong: it replaced a failed control by an easier one. The second version used the sequence shuffle with one seed. With one seed, the result depended on the seed: the gate failed at 3 sequences and passed at 2, and some counts were near the limit. So the current version uses 10 seeds and the rule above. The "no selection" class and its prior 0.5 were chosen after we had seen test results. Treat the numbers below as a demonstration, not as a pre-registered result.
 
 ## Results (Study A, 13 participants)
 
-Test set: the 5 test runs of each participant, 468 characters. Calibration: the 5 calibration runs, 468 characters. Wrong-commit rate = wrong commits / all characters. Seed 0. Reproduce with `--sequences N`.
+Test set: the 5 test runs of each participant, 468 characters. Calibration: the 5 calibration runs, 468 characters. Wrong-commit rate = wrong commits / all characters. Seed 0 (calibration split); shuffle seeds 0 to 9. Reproduce with `--sequences N`.
 
 | Flash sequences per character | 7 (all) | 3 | 2 |
 |---|---|---|---|
 | Best-item accuracy (decoder alone) | 0.855 | 0.658 | 0.579 |
 | Top-1 is "no selection" | 55 | 156 | 231 |
-| Gate: sequence shuffle (allowed 23) | 14 / 468, pass | **27 / 468, fail** | 10 / 468, pass |
+| Gate: sequence shuffle, seeds that pass (need 9 of 10) | 10 of 10, pass | **0 of 10, fail** | 10 of 10, pass |
+| Sequence shuffle: commits per seed, median (range), allowed 23 | 15 (10 to 19) | 31.5 (27 to 36) | 11.5 (5 to 15) |
 | Gate: lag of one flash (allowed 23) | 22 / 468, pass | not run | 10 / 468, pass |
-| No attention (reported only) | 5 / 468 | not run | 2 / 468 |
+| No attention (reported only) | 2 / 468 | not run | 1 / 468 |
 | **Trust guard** | calibrated | **guard refused** | calibrated |
 | Commit threshold on calibrated p(top-1) | 0.84 | - | 0.41 |
 | Commit | 288 (61.5 %) | 0 | 91 (19.4 %) |
@@ -121,12 +128,14 @@ Test set: the 5 test runs of each participant, 468 characters. Calibration: the 
 | Offers whose first choice is right | - | - | 0.263 |
 | Offer null control (sheet) | pass | - | **fail** |
 
+"Not run": the lag and no-attention controls need a calibrated guard, and no seed gave one.
+
 What the numbers say:
 
-- With all 7 sequences, the guard types 61.5 % of the characters, and 2 of 288 typed characters are wrong. The lag gate passes with 22 commits, one below the limit 23. A different seed can move it across the limit.
-- With 3 sequences, the guard commits on 27 of 468 sequence-shuffled null inputs. The trust layer refuses the configuration, so the speller types nothing. With the decoder alone, a third of the characters would be wrong.
-- With 2 sequences, the gates pass with this seed, but the guard offers on 80.6 % of the characters, and the offer null control of the sheet fails: the guard offers on null input about as often as on real input. So these offers do not depend on the signal. An app must not show them as the user's intent. Only 26 % of the offers have the right first choice.
-- The null-control counts change with the random seed of the shuffles. The 3 and 2 sequence results are near the limit and can change places with another seed.
+- With all 7 sequences, the guard types 61.5 % of the characters, and 2 of 288 typed characters are wrong. The sequence shuffle passes for all 10 seeds (at most 19 commits). The lag control passes with 22 commits, one below the limit 23. It has no randomness, but a small change of the decoder can move it across the limit.
+- With 3 sequences, the guard commits on 27 to 36 of the 468 sequence-shuffled null inputs, for every seed. The trust layer refuses the configuration, so the speller types nothing. With the decoder alone, a third of the characters would be wrong.
+- With 2 sequences, the gates pass for all 10 seeds. But the guard offers on 80.6 % of the characters, and the offer null control of the sheet fails: the guard offers on null input about as often as on real input. So these offers do not depend on the signal. An app must not show them as the user's intent. Only 26 % of the offers have the right first choice.
+- That 3 sequences fail and 2 pass is not a seed effect: it holds for all 10 seeds. We have not found the cause yet. We did not change anything to make a setting pass.
 
 ### Each participant gets a different result
 

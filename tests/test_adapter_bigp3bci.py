@@ -126,6 +126,9 @@ def test_end_to_end_synthetic(tmp_path):
     assert s["dataset"] == "synthetic" and s["test_characters"] == sum(r.n_trials for x in subjects for r in x.test)
     assert s["commit_rate"] + s["offer_rate"] + s["withhold_rate"] == pytest.approx(1.0)
     assert 0 < s["commit_rate"] < 1 and s["wrong_commit_rate"] <= 0.1
+    sh = s["controls"]["sequence-shuffle"]
+    assert sh["seeds"] == D.N_SHUFFLE_SEEDS == len(sh["commits_per_seed"]) and sh["passed"]
+    assert sh["seeds_passed"] >= D.MIN_PASS and s["controls"]["lag"]["passed"]
     for f in ("trust-config.json", "audit.jsonl", "results.json", "sheet.txt"):
         assert (tmp_path / f).is_file()
     files = sorted((tmp_path / "nts").glob("*.jsonl"))
@@ -137,8 +140,10 @@ def test_null_llrs_keep_values_and_break_timing():
     r = _run("HI", sequences=3)
     llr = np.arange(len(r.flash_samples), dtype=float)
     nt = np.array([-1.0, -2.0])
-    v = D.null_llrs(r, llr, nt, np.random.default_rng(0))
-    assert set(v) == set(D.CONTROLS)
+    v = D.null_llrs(r, llr, nt, np.random.default_rng(0), [np.random.default_rng(k) for k in range(3)])
+    assert set(v) == {"sequence-shuffle#0", "sequence-shuffle#1", "sequence-shuffle#2", "lag", "no-attention"}
+    assert not np.array_equal(v["sequence-shuffle#0"], v["sequence-shuffle#1"])
+    v["sequence-shuffle"] = v["sequence-shuffle#0"]
     nc = r.n_codes
     for f in P.trial_flashes(r):
         for a in range(0, len(f), nc):  # a shuffle inside each sequence keeps the sequence's values
@@ -175,3 +180,11 @@ def test_main_synthetic_and_missing_data(tmp_path, capsys):
     assert D.main(["--synthetic"]) == 0
     assert "test characters" in capsys.readouterr().out
     assert D.main(["--data", str(tmp_path / "nothing")]) == 2
+
+
+def test_rule_refuses_when_too_few_seeds_pass(tmp_path):
+    # min_pass above the number of seeds: the rule can never be met, so the guard is refused
+    subjects = D.synthetic_subjects(n_subjects=2, n_cal=3, n_test=1)
+    s = D.run(subjects, n_shuffle_seeds=2, min_pass=3, null_trials=50, print_fn=lambda *a: None)
+    assert s["guard_refused"].startswith("calibration refused: the sequence-shuffle control")
+    assert s["commit_rate"] == 0 and s["controls"]["sequence-shuffle"]["seeds"] == 2

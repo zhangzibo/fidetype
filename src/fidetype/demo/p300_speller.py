@@ -92,26 +92,35 @@ def _fit_with_score_model(feats: Sequence[np.ndarray], runs: Sequence[P.P300Run]
     return model.fit_scores(np.concatenate(s_in), np.concatenate(y_in))
 
 
-def null_llrs(run: P.P300Run, llr: np.ndarray, nontarget: np.ndarray,
-              rng: np.random.Generator) -> dict[str, np.ndarray]:
+def null_llrs(run: P.P300Run, llr: np.ndarray, nontarget: np.ndarray, rng: np.random.Generator,
+              shuffle_rngs: Sequence[np.random.Generator] | None = None) -> dict[str, np.ndarray]:
     """Flash ratios of the null inputs of one run (each keeps the real ratios, only the timing is wrong).
 
-    - ``sequence-shuffle``: inside each flash sequence, the ratios are shuffled over the flashes (the
-      stimulus log is out of step with the EEG). The gate (``null_inputs`` of the calibration).
-    - ``lag``: each flash gets the ratio of the flash before it (a marker lag of one flash). A second gate.
+    - ``sequence-shuffle#k``: inside each flash sequence, the ratios are shuffled over the flashes (the
+      stimulus log is out of step with the EEG); one input per generator in ``shuffle_rngs`` (default:
+      ``rng``). A gate.
+    - ``lag``: each flash gets the ratio of the flash before it (a marker lag of one flash). A gate.
     - ``no-attention``: each flash gets a held-out non-target ratio (the user looks at no item). Reported only.
     """
-    seq, lag = llr.copy(), llr.copy()
     nc = max(run.n_codes, 1)
+    lag = llr.copy()
     for f in P.trial_flashes(run):
-        for a in range(0, len(f), nc):
-            blk = f[a:a + nc]
-            seq[blk] = llr[rng.permutation(blk)]
         lag[f[1:]] = llr[f[:-1]]
-    return {"sequence-shuffle": seq, "lag": lag, "no-attention": rng.choice(nontarget, size=len(llr))}
+    out: dict[str, np.ndarray] = {}
+    for k, g in enumerate(shuffle_rngs if shuffle_rngs is not None else [rng]):
+        seq = llr.copy()
+        for f in P.trial_flashes(run):
+            for a in range(0, len(f), nc):
+                blk = f[a:a + nc]
+                seq[blk] = llr[g.permutation(blk)]
+        out[f"sequence-shuffle#{k}"] = seq
+    out["lag"] = lag
+    out["no-attention"] = rng.choice(nontarget, size=len(llr))
+    return out
 
 
-def decode_subject(s: Subject, sequences: int | None, n_best: int, rng: np.random.Generator) -> Decoded:
+def decode_subject(s: Subject, sequences: int | None, n_best: int, rng: np.random.Generator,
+                   shuffle_rngs: Sequence[np.random.Generator] | None = None) -> Decoded:
     """Leave-one-run-out models on the calibration runs; the same models decode the test runs.
 
     Model ``i`` is fitted on all calibration runs except run ``i`` (its score model on an inner
@@ -133,7 +142,8 @@ def decode_subject(s: Subject, sequences: int | None, n_best: int, rng: np.rando
         lp = P.item_log_posteriors(r, llr, sequences)
         own = r.flash_trial >= 0
         nontarget = m.llr(sc[own & ~r.flash_is_target])  # this run's non-target ratios, any trial
-        nulls = {k: P.item_log_posteriors(r, v, sequences) for k, v in null_llrs(r, llr, nontarget, rng).items()}
+        nulls = {k: P.item_log_posteriors(r, v, sequences)
+                 for k, v in null_llrs(r, llr, nontarget, rng, shuffle_rngs).items()}
         for k in range(r.n_trials):
             if r.trial_target[k] < 0:
                 continue
@@ -172,31 +182,38 @@ def render(actions: Sequence[str], texts: Sequence[str | None]) -> str:
     return "".join(parts)
 
 
-#: Null controls of the demo. ``gate``: a failure refuses the guard (rule: commits <= floor(alpha * n)).
-CONTROLS = {"sequence-shuffle": "gate (calibration null_inputs)", "lag": "gate (same rule, checked by the demo)",
-            "no-attention": "reported only"}
+#: Null controls of the demo and their role.
+CONTROLS = {"sequence-shuffle": "gate: must pass for at least min_pass of n_shuffle_seeds seeds",
+            "lag": "gate: must pass", "no-attention": "reported only"}
+#: The rule of the demo, fixed before the 10-seed results were seen.
+N_SHUFFLE_SEEDS, MIN_PASS = 10, 9
 
 
 def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: float = ALPHA, delta: float = DELTA,
         n_best: int = 5, out: Path | None = None, seed: int = 0, null_trials: int = 300,
-        print_fn: Any = print) -> dict[str, Any]:
+        n_shuffle_seeds: int = N_SHUFFLE_SEEDS, min_pass: int = MIN_PASS, print_fn: Any = print) -> dict[str, Any]:
     """The whole pipeline. Return the result summary (also written to ``out/results.json``).
 
-    If a gate control fails, the guard is refused: ``summary["guard_refused"]`` holds the reason, no
-    character is decided, and the command prints ``guard refused: <reason>``. That is a valid result.
+    Gate rule: a null control passes if the guard commits on at most ``floor(alpha * n)`` of its ``n``
+    inputs. The sequence-shuffle control runs with ``n_shuffle_seeds`` shuffle seeds and must pass for at
+    least ``min_pass`` of them; the lag control (no randomness) must pass; the automatic controls of
+    :func:`fidetype.trust.calibrate` must pass. Else the guard is refused: ``summary["guard_refused"]``
+    holds the reason, no character is decided, and the command prints ``guard refused: <reason>``.
+    That is a valid result.
     """
     import tempfile
 
     import fidetype.trust as ft
 
     rng = np.random.default_rng(seed)
+    shuffle_rngs = [np.random.default_rng([seed, 1, k]) for k in range(n_shuffle_seeds)]
     cal_nbest: list[list[tuple[str, float]]] = []
     cal_texts: list[str] = []
     users: list[str] = []
     nulls: dict[str, list[list[tuple[str, float]]]] = {}
     decoded = []
     for s in subjects:
-        d = decode_subject(s, sequences, n_best, rng)
+        d = decode_subject(s, sequences, n_best, rng, shuffle_rngs)
         decoded.append((s, d))
         cal_nbest += d.cal_nbest
         cal_texts += d.cal_texts
@@ -206,41 +223,71 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
         print_fn(f"{s.name}: {len(s.train)} calibration runs, {len(s.test)} test runs, "
                  f"held-out top-1 {np.mean([nb[0][0] == t for nb, t in zip(d.cal_nbest, d.cal_texts)]):.3f}")
     summary: dict[str, Any] = {
-        "schema": "fidetype.p300-speller-demo/0.2",
+        "schema": "fidetype.p300-speller-demo/0.3",
         "dataset": "synthetic" if all(r.info.get("synthetic") for s in subjects for r in s.train) else P.DATASET_SLUG,
         "participants": len(subjects), "sequences": sequences, "alpha": alpha, "delta": delta,
         "calibration_characters": len(cal_texts),
         "calibration_top1_accuracy": float(np.mean([nb[0][0] == t for nb, t in zip(cal_nbest, cal_texts)])),
+        "rule": f"sequence shuffle passes for >= {min_pass} of {n_shuffle_seeds} seeds, lag passes, automatic "
+                f"controls pass; a control passes if commits <= floor({alpha:g} x n)",
         "guard_refused": None, "controls": {},
     }
-    guard = None
-    try:
-        guard = ft.calibrate(cal_nbest, cal_texts, null_inputs=nulls["sequence-shuffle"], alpha=alpha, delta=delta,
-                             decoder_name="fidetype-p300-lda-baseline", modality="eeg", null_trials=null_trials,
-                             users=users if len(set(users)) > 1 else None, seed=seed)
-    except ft.NullControlError as e:
-        summary["guard_refused"] = str(e.args[0])
-        n = len(nulls["sequence-shuffle"])
-        for c in e.report:
-            if c.name == "shuffled" and c.n == n:  # the sheet names the null_inputs control "shuffled"
-                summary["controls"]["sequence-shuffle"] = {"n": c.n, "commits": c.n_commit, "allowed": c.allowed,
-                                                           "role": CONTROLS["sequence-shuffle"],
-                                                           "passed": c.n_commit <= c.allowed}
+    shuf_names = [f"sequence-shuffle#{k}" for k in range(n_shuffle_seeds)]
+    n_null = len(cal_texts)
+    allowed = int(math.floor(alpha * n_null + 1e-9))
+    # The guard (its thresholds) does not depend on null_inputs; null_inputs only feed a control. So try the
+    # seeds in order until calibrate returns a guard; a refusal by another control (uniform) ends the search.
+    guard, sheet_seed, counts = None, None, {}
+    for k, name in enumerate(shuf_names):
+        try:
+            guard = ft.calibrate(cal_nbest, cal_texts, null_inputs=nulls[name], alpha=alpha, delta=delta,
+                                 decoder_name="fidetype-p300-lda-baseline", modality="eeg", null_trials=null_trials,
+                                 users=users if len(set(users)) > 1 else None, seed=seed)
+            sheet_seed = k
+            break
+        except ft.NullControlError as e:
+            own = [c for c in e.report if c.name == "shuffled" and c.n == len(nulls[name])]  # the null_inputs row
+            other = [c for c in e.report if c not in own and not c.passed]
+            if own:
+                counts[name] = own[0].n_commit
+            if other or not own:
+                summary["guard_refused"] = str(e.args[0])
+                break
     if guard is not None:
-        for name, items in nulls.items():
-            k = sum(guard._decide_quiet(nb).action == "commit" for nb in items)  # not logged in the audit
-            allowed = int(math.floor(alpha * len(items) + 1e-9))
-            summary["controls"][name] = {"n": len(items), "commits": int(k), "allowed": allowed,
-                                         "role": CONTROLS[name], "passed": k <= allowed}
-        bad = [n for n, c in summary["controls"].items() if c["role"].startswith("gate") and not c["passed"]]
-        if bad:
-            c = summary["controls"][bad[0]]
-            summary["guard_refused"] = (f"calibration refused: the guard commits on null input ({bad[0]}: "
-                                        f"{c['commits']}/{c['n']} commits, allowed {c['allowed']})")
-            guard = None
+        for name in [*shuf_names, "lag", "no-attention"]:
+            counts[name] = int(sum(guard._decide_quiet(nb).action == "commit" for nb in nulls[name]))  # not logged
+    shuf = [counts[n] for n in shuf_names if n in counts]
+    if shuf:
+        n_pass = sum(c <= allowed for c in shuf)
+        summary["controls"]["sequence-shuffle"] = {
+            "n": n_null, "allowed": allowed, "seeds": len(shuf), "commits_per_seed": shuf, "seeds_passed": n_pass,
+            "median": float(np.median(shuf)), "min": min(shuf), "max": max(shuf), "role": CONTROLS["sequence-shuffle"],
+            "passed": len(shuf) == n_shuffle_seeds and n_pass >= min_pass}
+    for name in ("lag", "no-attention"):
+        if name in counts:
+            summary["controls"][name] = {"n": n_null, "allowed": allowed, "commits": counts[name],
+                                         "role": CONTROLS[name], "passed": counts[name] <= allowed}
+    summary["sheet_null_inputs_seed"] = sheet_seed
+    if summary["guard_refused"] is None:
+        sh = summary["controls"].get("sequence-shuffle")
+        lag = summary["controls"].get("lag")
+        if sh is None or not sh["passed"]:
+            summary["guard_refused"] = (f"calibration refused: the sequence-shuffle control passes for "
+                                        f"{sh['seeds_passed'] if sh else 0} of {n_shuffle_seeds} seeds (needs "
+                                        f"{min_pass}; commits per seed {shuf}, allowed {allowed})")
+        elif lag is None or not lag["passed"]:
+            summary["guard_refused"] = (f"calibration refused: the lag control commits on "
+                                        f"{lag['commits'] if lag else '?'}/{n_null} null inputs (allowed {allowed})")
+    if summary["guard_refused"] is not None:
+        guard = None
     for name, c in summary["controls"].items():
-        print_fn(f"null control {name} ({c['role']}): {c['commits']}/{c['n']} commits, allowed {c['allowed']}: "
-                 f"{'PASS' if c['passed'] else 'FAIL'}")
+        if name == "sequence-shuffle":
+            print_fn(f"null control {name} ({c['role']}): commits per seed {c['commits_per_seed']} of {c['n']}, "
+                     f"allowed {c['allowed']}; {c['seeds_passed']}/{c['seeds']} seeds pass: "
+                     f"{'PASS' if c['passed'] else 'FAIL'}")
+        else:
+            print_fn(f"null control {name} ({c['role']}): {c['commits']}/{c['n']} commits, allowed {c['allowed']}: "
+                     f"{'PASS' if c['passed'] else 'FAIL'}")
     tmp = None
     if out is None:
         tmp = tempfile.TemporaryDirectory()
