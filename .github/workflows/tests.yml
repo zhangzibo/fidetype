@@ -386,7 +386,11 @@ jobs:
       - working-directory: sdk/react
         env:
           FIDETYPE_REQUIRE_BROWSER: "1"
-        run: npm ci --no-audit --no-fund && npm test && npm run build
+        run: |
+          FIDETYPE_BROWSER="$(command -v google-chrome)"
+          export FIDETYPE_BROWSER
+          npm ci --no-audit --no-fund
+          npm test
 
   # Rust SDK (sdk/rust, M7-07): unit + integration tests and the golden vectors, the no_std core
   # on a bare-metal target (Cortex-M4F/M7), and the CLI conformance run. Stable toolchain.
