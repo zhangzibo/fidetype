@@ -290,6 +290,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** `68642f4` (P1-25): the reference text trust layer writes `complete`, `n_words_committed` and `n_words_top1` on a prefix `COMMIT`, and apps read them, but the registry does not list them ([RC checklist](../../spec/release-1.0-rc-checklist.md) section 4). Options: (A) typed optional fields in the 6.1 table (normative, needs RC5); (B) a conventions table without type checks; (C) keep them as custom keys.
 - **Done when:** D-18 is decided and carried out: for (A) the 6.1 table, proto, generated docs and a conformance vector carry the keys in RC5; for (B) or (C) a dated note in the spec and the checklist.
 
+#### P1-27 FEP-0001 conformance acted_texts ignores the commit-extent keys
+- **Gap:** 509 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-77). Follow-up of P1-26 and P2-83.
+- **Status:** `todo`.
+- **Priority:** low / medium (owner / spec decision; normative if carried out).
+- **Serves:** SDK builders, conformance users; one prefix rule in the conformance profile and in every front end.
+- **Depends on:** P1-26 (D-18 option (A), RC5); a spec decision; CPU.
+- **Source:** R-77 (P2-83 follow-up `0f1ba27`): FEP-0001 does not define `n_words_committed`, `n_words_top1` or `complete` (`0f1ba27` adds only an informative, non-normative note). The conformance `acted_texts` (Python `src/fidetype/conformance/profiles/fep0001.py` and the Rust copy `sdk/rust/src/profiles/fep0001.rs`) reports the whole `shown[0]` on a prefix COMMIT. This is correct by the current spec. If option (A) of the [RC checklist](../../spec/release-1.0-rc-checklist.md) section 4 is carried out (D-18 chose (A) on 2026-12-03, for RC5), `acted_texts` must cut to the count and withhold on an invalid count.
+- **Done when:** with P1-26 carried out as (A), `acted_texts` in Python and Rust cut to `n_words_committed` on a prefix COMMIT and withhold on an invalid count, and new conformance vectors pass in both (normative change); or a dated spec decision says why not.
+
 ## P2. Reference SDKs
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
 
@@ -987,7 +996,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-83 Python typing session shows uncommitted words on a prefix commit
 - **Gap:** 507 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P2-82.
-- **Status:** `in_progress`. Fix `0147887` (2026-12-04) shows only the committed words of a prefix commit; it waits for an independent review and CI.
+- **Status:** `done` (R-77). `0147887`: the typing page shows only the first `n_words_committed` words of a prefix commit; a count of 0 or an invalid count types nothing. Independent review: clean (24 edge cases agree across the typing page, AAC bridge and React). Follow-ups `0f1ba27`: React bigint counts, withheld entries keep no counts, label "first 1 of 4 words", own-code rule in `docs/typing-ui.md`, informative non-normative note in FEP-0001. CI green. React 34, Python 181 passed, 1 skipped. Follow-up: P1-27.
 - **Priority:** high (safety: uncommitted words reach the screen).
 - **Serves:** users of the Python typing page; one prefix rule in every front end.
 - **Depends on:** P2-82 (done); CPU.
@@ -4979,7 +4988,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-91 Commit guard under a harmful decoder that still commits
 - **Gap:** 504 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81, P15-84.
-- **Status:** `todo`.
+- **Status:** `in_progress` (R-77). Design [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765`). Pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md`: `c023f34`; cold review `44909a8` (REVISE); Revision 1 `1f6936f`; re-review `dbfdee4` (APPROVE with changes); Revision 2 `45fa2c4` (R1-R4: no-harm frozen branch HX0, budget, two disclosures). **Open before approval:** the GPU-cap rule gives HN only for HX / HT, not for an HX0 run that does not finish; settle it in the runner review or a dated amendment. **Preconditions before the GPU start:** the 1-word cap in the library (validity precondition) with Python / TS / Rust parity tests, reviewed; runner code and its CPU tests, reviewed; owner approval (D-23). The P2-83 precondition is met.
 - **Priority:** high (the harmful-update safety claim is untested).
 - **Serves:** research labs, BCI companies; safety of every guarded update.
 - **Depends on:** P15-81 (done); a new pre-registration and the owner's approval (decision queue D-23); the local GPU; the design of P15-92.
@@ -4988,7 +4997,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-92 Commit precision and the start-guard lambda collapse
 - **Gap:** 505 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
-- **Status:** `todo`.
+- **Status:** `in_progress` (R-77). The design is written: [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765` after an independent critique). It feeds the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (Revision 2 `45fa2c4`; see P15-91). The done-when needs the GPU run under D-23.
 - **Priority:** high.
 - **Serves:** users (fewer wrong committed words); the next guard design.
 - **Depends on:** P15-81 (done); CPU design first; then a GPU run with P15-91 (pre-registration, D-23).
@@ -4997,7 +5006,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-93 ACI threshold almost never binds
 - **Gap:** 506 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
-- **Status:** `todo`.
+- **Status:** `todo`. **R-77:** the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (section 3f) makes ACI a monitor only, with a dated decision note (2026-12-04): ACI never sets the live threshold; the ACI identity G1 stays a code check. The gap closes when the plan is approved and the runner carries it out.
 - **Priority:** medium.
 - **Serves:** the guard design (one fewer idle part).
 - **Depends on:** P15-81 (done); CPU.
