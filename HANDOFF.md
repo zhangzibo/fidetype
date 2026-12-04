@@ -4,6 +4,8 @@
 
 This file tells a new Claude Code session where the last session stopped. The orchestrator updates it after each finished task.
 
+Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
+
 Update 2026-12-03 12:00 (records R-71): repo head before this pass `4f5093a`. The R-70 and R-69 blocks below are still valid, except for the lines that this block replaces.
 - **A GPU job runs: Plan A (P15-68, `f3-same-user`)**: the pretrain gate passed; `results/pretrain.json` committed (`669477a`); the job was requeued at 05:41. At 11:35 it was in the fine-tune grid (track O), about 9.5 of about 14.4 GPU h. Next in the queue: `p15-cg-commit-guard`. Check, stop and resume commands: see the R-69 block. Do not touch `src/` or the Plan A experiment folder while the job runs.
 - **Done with caveats: P2-02 (D-20, C / C++ interface)**: crate `fidetype-c` in `sdk/c` (cbindgen 0.27.0 header `include/fidetype.h` with a staleness test; C99 and C++ example built and run in CI; MSRV build; 8 FFI tests). Commits `3ac37b2`, `be48149` (10 review fixes), `4f5093a` (CI C++ link fix). Open: 473 = P2-68 (CMake / pkg-config), 474 = P2-69 (frame row only via `ft_validator_last_row`), 475 = P2-70 (no C API in the release workflow, no prebuilt libraries), 476 = P2-71 (header-only C++ wrapper not written).

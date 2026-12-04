@@ -1,0 +1,185 @@
+> **Internal working notes for the AI-assisted workflow. Not user documentation.** To use Fidetype, start at the [README](README.md).
+
+# Agent handbook (any agent CLI)
+
+This file is the shared rule set for every coding agent that works in this repo. It works for a single agent with no special features: no subagents, no built-in loop or timer, no hosted pages, no agent memory folder. Claude Code also reads [CLAUDE.md](CLAUDE.md); that file adds only Claude-specific parts (orchestrator + subagents). When the two files disagree, this file wins for the shared rules.
+
+Project in one line: Fidetype is a public, Apache-2.0, open-source toolkit for non-invasive brain-computer interfaces (BCI). The owner makes the key decisions. The agent does the work.
+
+## 1. Start here
+
+| Step | Command or file | Why |
+|---|---|---|
+| 1 | `git branch --show-current` (must be `main`), `git pull` | Work on the latest `main`. |
+| 2 | Read [HANDOFF.md](HANDOFF.md), the newest blocks first | Where the last session stopped. Running GPU jobs and frozen folders are listed there. |
+| 3 | `node tools/session/start.js` | Prints the HANDOFF head and the last 5 log entries. |
+| 4 | Read [wiki/questions/decision-queue.md](wiki/questions/decision-queue.md) | Key decisions that wait for the owner. Do not act on them. |
+| 5 | Skim [wiki/questions/autonomous-cycle.md](wiki/questions/autonomous-cycle.md) | The full cycle rules. This file gives the single-agent form. |
+| 6 | Read [CLAUDE.md](CLAUDE.md) sections "Layout", "Page conventions" and "Operations" | Wiki layout, page format, ingest / query / lint steps. They apply to every agent. |
+
+## 2. The work cycle (single agent)
+
+```
+ Sense -> Pick -> Do -> Critique -> Learn -> Decide -> (next round)
+                         | fail
+                         +-> back to Do, or log a gap
+```
+
+| Step | What you do | Inputs and outputs |
+|---|---|---|
+| 1. Sense | Read the state. | `wiki/progress/tracker.json`, [open gaps](wiki/questions/open-gaps.md), GPU queue (`tools/gpu_queue/queue.json`, `gpu_queue.py status`), CI (`gh run list`), job logs, free disk, free RAM. |
+| 2. Pick | Rank the unblocked items by north-star value ([north star](wiki/questions/north-star.md)). Prefer to finish open items over starting new ones. | Respect the freezes in HANDOFF (no change to code that a running GPU job imports). |
+| 3. Do | Do one item. Commit in small steps. | Code, results, docs. |
+| 4. Critique | Get an independent review (see below). | `pass`, or `fail` with reasons. A failed result is never reported as done. |
+| 5. Learn | Do a records pass (see [Records](#5-records)). | HANDOFF, tracker, log, roadmap, open gaps. |
+| 6. Decide | Put each key decision in the decision queue. Continue with work that does not depend on it. | The owner answers when they have time. |
+
+### Independent review without subagents
+The reviewer must not see your reasoning. It reviews the diff "cold".
+
+| Option | How |
+|---|---|
+| A. Fresh session (default) | End the work session. Start a new session of the same CLI. Give it only: the commit range (`git diff <base>..<head>`), the data paths, the pre-registration file and the claims to check. Do not paste your conclusion. |
+| B. Second CLI or model | Run another agent CLI or model on the same inputs. This gives the most independent view. |
+| C. Docs-only change | No reviewer is needed for a change that touches only docs or wiki text. Code, data and safety work always get a reviewer. |
+
+The reviewer checks:
+- each claim against the evidence (numbers, files, commit hashes);
+- adherence to the pre-registration (plan before results, no changed criteria, amendments dated before the run);
+- bugs (logic, leakage between splits, wrong seeds, wrong units);
+- group tests: a pre-registered group effect (per user, day or session) is compared with random groupings of the same sizes, not only with the pooled null.
+
+The reviewer writes its findings to a file (for example `experiments/<id>/results/notes-<date>-review.md`) or to a new open gap. The next work session fixes them.
+
+### Pacing without a built-in loop
+There is no timer inside the agent. The owner, or the OS scheduler, starts the next round.
+
+| Way | Example |
+|---|---|
+| Owner runs the CLI again | `<agent-cli> "Run one round of the work cycle in AGENTS.md. Stop after the records pass."` |
+| Windows Task Scheduler (every 2 h) | `schtasks /Create /SC HOURLY /MO 2 /TN fidetype-cycle /TR "powershell -NoProfile -Command cd <repo>; <agent-cli> <non-interactive-flag> 'Run one round of the work cycle in AGENTS.md.'"` |
+| cron (Linux / macOS, every 2 h) | `0 */2 * * * cd <repo> && <agent-cli> <non-interactive-flag> "Run one round of the work cycle in AGENTS.md." >> <log-file> 2>&1` |
+| GPU queue tick (every 30 min) | `<cpu-python> -I tools/gpu_queue/gpu_queue.py tick` |
+
+Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool. Each round must end in a clean state: work committed and pushed, nothing staged, HANDOFF updated. A usage limit or a machine sleep must lose at most minutes of work.
+
+### How to report
+- Write the report into the records (HANDOFF block and `wiki/log.md` entry). The owner reads HANDOFF first.
+- At the end of a session, print a short summary: commits (hashes), what is done, what failed critique, new gaps, new decision-queue items.
+- Never report a result as done before its critique passed (or before CI is green, for code).
+
+## 3. Hard rules
+
+### Repo and git
+| Rule | Detail |
+|---|---|
+| Public repo | Never commit raw recordings, participant data, datasets, model weights, third-party PDFs or code (`references/papers/`, `references/repos/`), secrets, tokens, keys, large binaries or any personal e-mail address. |
+| No history rewrite | Never force-push, rebase published commits, amend pushed commits, move refs or use worktrees to get around a refusal. |
+| Refused git action | If a git action is refused or fails strangely, stop and report. Do not work around it. |
+| Commit only your files | Stage by explicit path only. Never `git add -A` or `git add .`. In shared files (docs index, glossary, README tables), stage only your own lines. |
+| Private index | Commit through a private git index built right before the commit (recipe below). |
+| Nothing staged | Never leave files staged in the shared index. |
+| Licence of upstream code | Meta's Brain2Qwerty code is CC BY-NC 4.0. Write our own implementation; never copy it. |
+
+**Commit recipe, PowerShell:**
+```powershell
+git pull
+$idx = Join-Path $env:TEMP ("idx-" + [guid]::NewGuid() + ".tmp")
+$env:GIT_INDEX_FILE = $idx
+git read-tree HEAD
+git add -- <path1> <path2>
+git diff --cached --stat HEAD          # check: only your paths, no unintended deletions
+$msg = Join-Path $env:TEMP "commit-msg.txt"
+[IO.File]::WriteAllText($msg, "<subject>`n`n<body>`n`n<your tool's co-author trailer>`n", (New-Object Text.UTF8Encoding $false))
+git commit -F $msg
+Remove-Item Env:GIT_INDEX_FILE; Remove-Item $idx, $msg
+git reset -q -- <path1> <path2>        # sync the shared index for these paths
+git push
+```
+
+**Commit recipe, bash:**
+```bash
+git pull
+export GIT_INDEX_FILE="$(mktemp -u)"
+git read-tree HEAD
+git add -- <path1> <path2>
+git diff --cached --stat HEAD          # check: only your paths, no unintended deletions
+git commit -F <message-file>
+rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
+git reset -q -- <path1> <path2>
+git push
+```
+
+Why: two agents once mixed their staged files in the shared index, and one commit built from an old private index deleted a package. Build the index fresh, right before the commit.
+
+### GPU, data and experiments
+| Rule | Detail |
+|---|---|
+| 1 GPU job | At most 1 GPU job at a time. Start GPU jobs only through `tools/gpu_queue/` (see its [README](tools/gpu_queue/README.md)). Never launch a GPU script by hand. |
+| Approval | A queue job runs only with `"approved": true`. Safety GPU runs need the owner's yes. Non-safety runs may start only if pre-registered, passed critique and run under the queue's resource guards. |
+| Running job | Do not edit files that a running GPU job imports. Check: find the job's `command` in `tools/gpu_queue/queue.json`, then `grep -rn "^\s*\(import\|from\)" <launch script and its experiment folder>` and follow the `fidetype.*` modules into `src/`. If in doubt, do not touch `src/` or the job's experiment folder. HANDOFF names the frozen paths. |
+| Derived folders | Never write into another experiment's derived folder (`<bci-data>/derived/<other-id>/`). Read only `run.log` and `run.pid` of a running job. |
+| Pre-registration | A pre-registered experiment must not change mid-way. An amendment is dated and committed before the run. No changed criteria after results. |
+| CPU-only work | Set `HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`, `OMP_NUM_THREADS=1`. An empty `HIP_VISIBLE_DEVICES` does not hide the GPU on this machine. Keep heavy CPU tests off the machine while a GPU job runs. |
+| Long jobs | Run detached, log to a file, checkpoint every few minutes, resume from the latest checkpoint. List check, stop and resume commands in HANDOFF. |
+| Data deletion | Never delete data (raw or derived) without the owner's yes. |
+
+### Public wording
+| Rule | Detail |
+|---|---|
+| No internal codes in public text | README, `docs/`, `tutorials/`, the site and package descriptions carry no roadmap codes, gap numbers, experiment ids or config ids. Internal pages (wiki, experiments, HANDOFF, this file) may use them. |
+| People | Use "they / them" for people. No personal names or e-mail addresses in commits or files. |
+| Paths | No local absolute paths with a user name. Write `C:\Users\<user>\...` or `<bci-data>`. |
+
+### Key decisions: ask the owner, never act alone
+Put each one in [the decision queue](wiki/questions/decision-queue.md) with options and a recommendation. Continue other work.
+
+| Kind | Examples |
+|---|---|
+| Publishing | PyPI, npm, crates.io releases; weights upload; spec tags; public benchmark submissions |
+| Money | Any spending (hardware, certificates, cloud) |
+| Accounts and secrets | Creating accounts, repos, tokens or secrets |
+| Data deletion | Deleting raw or derived data, or meaningful files |
+| People | Outreach, ethics, partners, volunteers |
+| Direction | Changing the north star or a licence choice |
+| Safety GPU runs | Runs that test a safety claim |
+| Git history | Force-push or history rewrite |
+
+Automatic (report afterwards): all CPU work, and non-safety GPU runs that are pre-registered, passed critique and run under the resource guards.
+
+## 4. Environment
+
+| Item | Value |
+|---|---|
+| OS and shell | Windows 11, PowerShell 5.1 (no `&&`; use `;` and `if ($?) { ... }`). Git Bash also exists. |
+| CPU Python | `.venv\Scripts\python.exe -I` (repo venv, editable install) |
+| GPU Python (torch, ROCm) | `C:\venvs\fidetype-rocm\Scripts\python.exe -I`, only through the GPU queue |
+| CPU-only env vars | `HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`, `OMP_NUM_THREADS=1` |
+| Package manager | Never run `uv run` or `uv sync`: they rewrite the shared `.venv`. |
+| Data | `C:\Users\<user>\bci-data` (a junction to a second disk). `derived\` holds experiment outputs; `derived\gpu-queue\` holds the queue state and logs. Never in git. |
+| Tests | Run the tests near your change. CI runs the full suites after the push. Check CI with `gh run list`. |
+| Hygiene | `node tools/hygiene/check.js` (tracked-file check) and `node tools/hygiene/wording.js --ci` (public wording) before a commit that touches public files. |
+
+## 5. Records
+
+Only one agent at a time edits the records. Batch them: one records pass covers several finished tasks.
+
+| Record | File | How to update |
+|---|---|---|
+| Where we are | [HANDOFF.md](HANDOFF.md) | Add a new dated block at the top ("Update YYYY-MM-DD HH:MM (records R-NN)"): repo head, running jobs with check / stop / resume commands, done items with commit hashes, new gaps, dashboard counts. |
+| Tasks and times | `wiki/progress/tracker.json` | Add or update the item: status, start, finish. Then run `node tools/progress/build.js` (regenerates `wiki/progress/index.html`; never edit it by hand). Items that wait for outside people are `externally_blocked`. |
+| Roadmap | [wiki/questions/roadmap-standard.md](wiki/questions/roadmap-standard.md) | One section per item, with a "done when". New item = next free number of its phase. |
+| Open gaps | [wiki/questions/open-gaps.md](wiki/questions/open-gaps.md) | Each newly found gap gets a row here and a roadmap item. A gap closes only when its "done when" is met and committed. Gaps are never dropped. |
+| Decisions | [wiki/questions/decision-queue.md](wiki/questions/decision-queue.md) | `open`, `waiting` or `decided` (with the answer and date). |
+| Chronology | `wiki/log.md` | Append `## [YYYY-MM-DD] <ingest\|query\|lint\|setup> \| <title>` plus a few bullets. |
+| Wiki index | `wiki/index.md` | One line per new wiki page. |
+
+Agents without a memory folder keep standing knowledge in these records, not in private notes. `node tools/session/snapshot.js` is Claude-specific (it mirrors Claude's memory notes); other agents skip it and run only `node tools/progress/build.js`.
+
+## 6. Writing style
+
+"80% ASD-STE100" (Simplified Technical English): short sentences, active voice, one idea per sentence, simple words with one meaning each, no idioms or filler. Keep exact technical terms. Use a table or a diagram when it explains better than prose. Wiki pages follow the frontmatter and citation rules in [CLAUDE.md](CLAUDE.md#page-conventions).
+
+## 7. Commit trailer
+
+End each commit message with a blank line, then your own tool's co-author trailer (for example `Co-Authored-By: <your tool or model> <its noreply address>`). Do not copy another tool's trailer.
