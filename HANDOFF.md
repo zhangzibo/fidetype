@@ -6,6 +6,14 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## PAUSE 2026-12-03 ~18:00: the owner paused all Claude work (usage limit). Next session may be Codex CLI: read AGENTS.md first.
+- **No agents run. No loop. No daily roadmap refresh.** The GPU queue still runs on its own (Task Scheduler tick every 30 min).
+- **GPU:** Plan A (`f3-same-user`) is in its last fine-tune runs (15.85 GPU-h at 17:50). When it ends: if it stops at a gate (exit 4), read the status log, commit the named results file with the private-index rule, then `requeue f3-same-user` and `tick`. Write the Plan A results and send them to an independent review. After Plan A, `p15-cg-commit-guard` (approved, D-04) starts by itself (~23 GPU-h, futility stop after ~4 h).
+- **Landed after R-72, not yet in the records:** `62bc78b` + `836b697` P6-18 / gap 488 done (score cards count offers and withholds; reviewed, fixes applied). `20d9b3a` P2-76 / gap 482: `commitExtent` in `@fidetype/sdk`, sdk/react uses it — **check its CI (typescript, typescript-parity, react) and give it an independent review**; the agent was stopped before it reported. `5c4dc16` + `40925f0` AGENTS.md: P8-16 / gap 499 done.
+- **Uncommitted and UNREVIEWED in the work tree (P2-77 / gap 483, React real-browser test):** `.github/workflows/tests.yml`, `sdk/react/README.md`, `sdk/react/package.json`, `tests/js/cdp_browser.mjs`, `sdk/react/examples/browser/`, `sdk/react/test/browser.test.mjs`. The agent was stopped mid-work. Read the diff, finish or discard it, review it, then commit by explicit path. `cdp_browser.mjs` changes must stay additive for existing callers.
+- **New gap to record:** `benchmark/site/history.json` shows commit subjects with internal codes (from `entry_history.py`); sanitise them.
+- **Waiting for the owner:** "release ready" (trusted publishing on npm + crates.io), "upload" (9 weight files), D-06 crash-dump command, GitHub 2FA check.
+
 Update 2026-12-03 17:50 (records R-72): repo head before this pass `49d1ce6`. The R-71, R-70 and R-69 blocks below are still valid, except for the lines that this block replaces.
 - **A GPU job runs: Plan A (P15-68, `f3-same-user`)**: still in the fine-tune grid (track O) at 17:11. Next in the queue: `p15-cg-commit-guard`. Check, stop and resume commands: see the R-69 block.
 - **Usage limit:** all agents stopped from about 13:40 to 17:10. No work was lost.
