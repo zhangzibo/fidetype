@@ -65,7 +65,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from fidetype.commits import PREFIX, commit_extent, has_invalid_word_count
+from fidetype.commits import PREFIX, as_word_count, commit_extent, has_invalid_word_count
 
 __all__ = ["Entry", "TypingSession", "ActionError", "STATE_SCHEMA", "CheckItems", "DEFAULT_CHECK_SENTENCES"]
 
@@ -190,10 +190,6 @@ class Entry:
         return d
 
 
-def _int_or_none(x: Any) -> int | None:
-    return int(x) if isinstance(x, int) and not isinstance(x, bool) else None
-
-
 def _float_or_none(x: Any) -> float | None:
     if isinstance(x, bool) or not isinstance(x, (int, float)) or x != x:
         return None
@@ -309,15 +305,20 @@ class TypingSession:
                 # types nothing.
                 raw = event.get("shown")
                 first = raw[0] if isinstance(raw, list) and raw else None
-                if isinstance(first, str) and first.strip():
-                    e.committed = " ".join(first.split())
+                words = first.split() if isinstance(first, str) else []
+                # Never show more words than the guard committed (as the AAC bridge and @fidetype/react do).
+                k = as_word_count(event.get("n_words_committed"))
+                if k is not None and len(words) > k:
+                    words = words[:k]
+                    e.kind = "prefix"
+                if words:
+                    e.committed = " ".join(words)
                 else:
-                    e.kind = "abstain"
+                    e.kind = "abstain"  # blank text or a count of 0: type nothing
             e.text = e.committed or ""
-            e.n_words_committed = _int_or_none(event.get("n_words_committed"))
-            if e.n_words_committed is None and e.committed:
-                e.n_words_committed = len(e.committed.split())
-            e.n_words_top1 = _int_or_none(event.get("n_words_top1"))
+            e.n_words_committed = (len(e.committed.split()) if e.committed
+                                   else as_word_count(event.get("n_words_committed")))
+            e.n_words_top1 = as_word_count(event.get("n_words_top1"))
         elif action in _OFFER_ACTIONS:
             if shown:
                 e.kind = "offer"

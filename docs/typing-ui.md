@@ -47,7 +47,7 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 
 The page never uses colour alone: each kind also has a word, a symbol and a border style.
 
-**A partial sentence.** A prefix guard ([trust guarantee, section 10b](trust-guarantee.md#10b-optional-certified-word-prefix-commits)) can commit the first words of a sentence when the whole sentence is not sure. These words carry the same guarantee as a full commit. But the sentence is not finished, and the guard did not type the rest. The page marks the part with a dashed line and "…", and the decision says, for example, "Partial: first 3 of 4 words. The rest was not sure".
+**A partial sentence.** A prefix guard ([trust guarantee, section 10b](trust-guarantee.md#10b-optional-certified-word-prefix-commits)) can commit the first words of a sentence when the whole sentence is not sure. These words carry the same guarantee as a full commit. But the sentence is not finished, and the guard did not type the rest. The page marks the part with a dashed line and "…", and the decision says, for example, "Partial: first 3 of 4 words. The rest was not sure". The page shows only the first `n_words_committed` words of `shown[0]`, never more, also when the event says `complete: true`. A count of 0 types nothing. A count that is not valid types nothing (see [Invalid word count](#full-and-prefix-commits-in-your-own-code)). The AAC bridge and `@fidetype/react` use the same rule.
 
 **Why?** Each decision has a "Why?" button. It shows the guard's reason, for example `commit 3 of 4 words: learned prefix score 0.97 >= threshold 0.89`.
 

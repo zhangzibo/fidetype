@@ -145,6 +145,37 @@ def test_invalid_word_counts_never_raise_and_are_withheld():
     assert e.kind == "abstain" and not e.committed and not e.text
 
 
+def test_session_shows_only_the_committed_words_of_a_prefix_commit():
+    s = TypingSession()
+    sh = ["turn on the light"]
+    # a prefix commit with a valid count smaller than the words of shown[0]: only those words
+    e = s.add_decision(_ev(shown=sh, n_words_committed=2, n_words_top1=4, complete=False))
+    assert e.kind == "prefix" and e.committed == "turn on" and e.text == "turn on"
+    assert e.n_words_committed == 2 and e.n_words_top1 == 4 and "first 2 of 4 words" in e.label()
+    # a whole float count is valid too
+    e = s.add_decision(_ev(shown=sh, n_words_committed=3.0, n_words_top1=4))
+    assert e.kind == "prefix" and e.text == "turn on the"
+    # the count is the guard's word: even with complete=True, never more words than it committed
+    e = s.add_decision(_ev(shown=sh, n_words_committed=1, n_words_top1=1, complete=True))
+    assert e.kind == "prefix" and e.text == "turn" and e.n_words_committed == 1
+    # count 0: nothing typed
+    e = s.add_decision(_ev(shown=sh, n_words_committed=0, n_words_top1=4, complete=False))
+    assert e.kind == "abstain" and not e.committed and not e.text
+    # count >= the words of shown[0]: the whole text; the extent comes from commit_extent
+    e = s.add_decision(_ev(shown=sh, n_words_committed=4, n_words_top1=4))
+    assert e.kind == "full" and e.text == "turn on the light" and e.n_words_committed == 4
+    e = s.add_decision(_ev(shown=sh, n_words_committed=6, n_words_top1=6))
+    assert e.kind == "full" and e.text == "turn on the light" and e.n_words_committed == 4
+    e = s.add_decision(_ev(shown=sh, n_words_committed=4, n_words_top1=6, complete=False))
+    assert e.kind == "prefix" and e.text == "turn on the light"
+    # complete=True without counts: the whole text
+    e = s.add_decision(_ev(shown=sh, complete=True))
+    assert e.kind == "full" and e.text == "turn on the light" and e.n_words_committed == 4
+    # an invalid count still withholds
+    e = s.add_decision(_ev(shown=sh, n_words_committed=2.5, n_words_top1=4, complete=True))
+    assert e.kind == "abstain" and not e.text
+
+
 def test_mark_complete_adds_the_key_only_to_commits():
     m = C.mark_complete(_ev())
     assert m["complete"] is True and m["n_words_committed"] == 3
