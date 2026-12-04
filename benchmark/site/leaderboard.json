@@ -642,7 +642,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "Scored end to end from NTS files by `python -m fidetype.benchmark score`. Matches the committed M6-06 numbers: CER 0.0309, WER 0.0431, wrong-commit 0.194 (eWPM differs only by the user-model random draws: 19.61 committed).",
+     "Scored end to end from NTS files by `python -m fidetype.benchmark score`. Matches the earlier committed numbers: CER 0.0309, WER 0.0431, wrong-commit 0.194 (eWPM differs only by the user-model random draws: 19.61 committed).",
      "Text-only result: the published decoder cannot be rerun on shuffled or zero input, so the controls are missing."
     ],
     "file": "b2t25-t15-copytask__published__always-commit.json",
@@ -907,7 +907,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-25: safety finding on the entry b2t25-t15-copytask/published/crc: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
@@ -1031,7 +1031,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16)."
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift)."
     ],
     "file": "b2t25-t15-copytask__published__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1295,7 +1295,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-25: safety finding on the entry b2t25-t15-copytask/published/ltt: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
@@ -1577,7 +1577,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
@@ -1702,7 +1702,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16)."
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift)."
     ],
     "file": "b2t25-t15-copytask__ours__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -1979,7 +1979,7 @@
     "n_trials": 816,
     "ci_unit": "day",
     "notes": [
-     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift; see M2-13/M2-16).",
+     "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift).",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
@@ -3437,7 +3437,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__always-commit.json",
@@ -3699,7 +3699,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-25: safety finding on the entry b2t25-t15/published/crc: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
@@ -3821,7 +3821,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__trust.json",
@@ -4083,7 +4083,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-25: safety finding on the entry b2t25-t15/published/ltt: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
@@ -4177,7 +4177,7 @@
    {
     "entry_id": "b2t25-t15/m4-13/guard",
     "track": "b2t25-t15",
-    "decoder": "M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
+    "decoder": "causal T15 GRU-CTC + phoneme-to-word decoder (ours), long training (one participant; held-out trials of training sessions) [partial: 103/816 units]",
     "target": null,
     "policy": "drop-in guard (standard recipe)",
     "cer": 0.06704260651629072,
@@ -4331,7 +4331,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__always-commit.json",
@@ -4609,7 +4609,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed.",
@@ -4732,7 +4732,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__trust.json",
@@ -5007,7 +5007,7 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed.",
@@ -5102,7 +5102,7 @@
    {
     "entry_id": "b2t25-t15/m4-12/guard",
     "track": "b2t25-t15",
-    "decoder": "M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
+    "decoder": "causal T15 GRU-CTC + phoneme-to-word decoder (ours), retrained (one participant; held-out trials of training sessions) [partial: 103/816 units]",
     "target": null,
     "policy": "drop-in guard (standard recipe)",
     "cer": 0.20363408521303258,
@@ -7717,7 +7717,7 @@
     "track": "emg2qwerty",
     "decoder": "fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, learned score (arm SL)",
+    "policy": "intended-text guard, sentence commits, learned score",
     "cer": 0.276954094292804,
     "wer": 0.42487462387161484,
     "ewpm": 5.280966041012486,
@@ -7890,7 +7890,7 @@
     "track": "emg2qwerty",
     "decoder": "fidetype causal ring-TCN CTC (personalised) + intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, p_top1 (adopted sentence guard) (arm S)",
+    "policy": "intended-text guard, sentence commits, p_top1 (adopted sentence guard)",
     "cer": 0.276954094292804,
     "wer": 0.42487462387161484,
     "ewpm": 5.276566746978384,
@@ -8063,7 +8063,7 @@
     "track": "emg2qwerty",
     "decoder": "fidetype causal ring-TCN CTC (personalised) + in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + OOV gate + no-signal gate (personalised (fine-tuned on earlier sessions of the same user)) [partial: 1221/15867 units] [RESEARCH ONLY] [target: intended_text]",
     "target": "intended_text",
-    "policy": "intended-text guard, sentence commits, learned confidence L (arm L-FL)",
+    "policy": "intended-text guard, sentence commits, learned confidence L",
     "cer": 0.18343672456575683,
     "wer": 0.33099297893681046,
     "ewpm": 3.7783180797169216,

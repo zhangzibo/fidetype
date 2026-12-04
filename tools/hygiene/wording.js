@@ -35,6 +35,11 @@ const RULES = [
   [/\btcfg-[0-9a-f]{6,}/g, 'calibration-run id'],
   [/\buser decisions?\b/gi, '"user decision" text'],
 ];
+// Extra rule for the generated leaderboard pages only (benchmark/site/): model codes (M4-13), owner decisions
+// (D-04), gap ids (G-13a) and records passes (R-73). Other pages still use "G-N" for spec guarantees.
+const BOARD_RULES = [
+  [/\b(?:M\d{1,2}-\d+[a-z]?|[DGR]-\d+[a-z]?)\b/g, 'model, decision, gap or records code'],
+];
 
 function defaultFiles() {
   const docs = fs.readdirSync(path.join(ROOT, 'docs'))
@@ -66,9 +71,10 @@ function stripTargets(line) {
 function check(rel) {
   const out = [];
   const lines = fs.readFileSync(path.resolve(ROOT, rel), 'utf8').split(/\r?\n/);
+  const rules = /(^|\/)benchmark\/site\//.test(rel.replace(/\\/g, '/')) ? [...RULES, ...BOARD_RULES] : RULES;
   lines.forEach((raw, i) => {
     const line = stripTargets(raw);
-    for (const [re, why] of RULES) {
+    for (const [re, why] of rules) {
       re.lastIndex = 0;
       let m;
       while ((m = re.exec(line)) !== null) out.push({ rel, line: i + 1, text: m[0], why });

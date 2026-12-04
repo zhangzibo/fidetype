@@ -618,8 +618,9 @@ const CARD_FIELDS = [
 // Project-internal codes (task, model, gap ids). Never shown on the page.
 const INTERNAL_CODE = /\b[A-Z]{1,2}\d+-\d+[a-z]?\b/gi;
 // A name as the board shows it: the card name with the internal codes taken out.
+// Experiment arm labels "(arm SL)" are dropped too (the leaderboard generator drops them).
 const publicName = s => String(s || '').replace(/\bP14-03 recipe\b/g, 'standard recipe').replace(INTERNAL_CODE, '')
-  .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').trim();
+  .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s*\(arm [^)]*\)/g, '').replace(/\s+/g, ' ').trim();
 // Display name: no internal codes, no "(arm ...)" or "[target: ...]" / "[RESEARCH ONLY]" suffixes.
 const displayName = s => publicName(s).replace(/\s*\(arm [^)]*\)/g, '').replace(/\s*\[(target: [^\]]*|RESEARCH ONLY|partial: [^\]]*)\]/g, '').trim();
 // Row id: track + position of the card in the sorted card file names of the track (the file names

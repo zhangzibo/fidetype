@@ -7,7 +7,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -184,7 +184,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "notes",
@@ -433,7 +433,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "notes",
@@ -682,7 +682,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -880,7 +880,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -1057,7 +1057,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -1303,7 +1303,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -1549,7 +1549,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -1747,7 +1747,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -1924,7 +1924,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -2170,7 +2170,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -2416,7 +2416,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -4271,7 +4271,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "notes"
@@ -4503,7 +4503,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -4735,7 +4735,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -4967,7 +4967,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -5174,7 +5174,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "notes",
@@ -5431,7 +5431,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "notes",
@@ -5688,7 +5688,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -5916,7 +5916,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -6123,7 +6123,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -6377,7 +6377,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -6631,7 +6631,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -7632,7 +7632,7 @@
    {
     "commit": "ca73b5c",
     "date": "2026-11-19",
-    "subject": "first emg2qwerty intended_text score cards (declared subset, 8 users): arm S certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, SL 5.08 [2.54, 7.95]; all controls pass; scorer reproduces value, commits and words exactly (CI differs only by cluster label order); leaderboard regenerated with a separate intended_text table",
+    "subject": "first emg2qwerty intended_text score cards (declared subset, 8 users): the p_top1 guard certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, the learned-score guard 5.08 [2.54, 7.95]; all controls pass; scorer reproduces value, commits and words exactly (CI differs only by cluster label order); leaderboard regenerated with a separate intended_text table",
     "action": "added",
     "changed": [],
     "schema": "fidetype.benchmark.result/0.2",
@@ -7777,7 +7777,7 @@
    {
     "commit": "ca73b5c",
     "date": "2026-11-19",
-    "subject": "first emg2qwerty intended_text score cards (declared subset, 8 users): arm S certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, SL 5.08 [2.54, 7.95]; all controls pass; scorer reproduces value, commits and words exactly (CI differs only by cluster label order); leaderboard regenerated with a separate intended_text table",
+    "subject": "first emg2qwerty intended_text score cards (declared subset, 8 users): the p_top1 guard certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, the learned-score guard 5.08 [2.54, 7.95]; all controls pass; scorer reproduces value, commits and words exactly (CI differs only by cluster label order); leaderboard regenerated with a separate intended_text table",
     "action": "added",
     "changed": [],
     "schema": "fidetype.benchmark.result/0.2",
@@ -7922,7 +7922,7 @@
    {
     "commit": "db96a4e",
     "date": "2026-11-20",
-    "subject": "learned confidence L-FL (selected on calibration tuning items) gives certified EMG safe WPM v0.1 6.80 [4.49, 9.63] with the in-beam LM decoder (SL 5.08, S 3.37; no-BCI 3.09, clearly above); H1-H4 and C0 pass, all controls pass; acoustic-only posterior fails; new intended_text card",
+    "subject": "learned confidence (selected on calibration tuning items) gives certified EMG safe WPM v0.1 6.80 [4.49, 9.63] with the in-beam LM decoder (learned-score guard 5.08, earlier p_top1 guard 3.37; no-BCI 3.09, clearly above); the four pre-registered hypotheses and the reproduction check pass, all controls pass; acoustic-only posterior fails; new intended_text card",
     "action": "added",
     "changed": [],
     "schema": "fidetype.benchmark.result/0.2",
@@ -8383,7 +8383,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -8590,7 +8590,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -8844,7 +8844,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"
@@ -9098,7 +9098,7 @@
    {
     "commit": "d6b93e4",
     "date": "2026-12-01",
-    "subject": "Label-null review fixes: shuffled-group control, withdrawn S-T15 / S-T12 findings, card wording, hub verify --complete",
+    "subject": "Label-null review fixes: shuffled-group control, withdrawn per-participant (T15 / T12) safety findings, card wording, hub verify --complete",
     "action": "changed",
     "changed": [
      "rerun"

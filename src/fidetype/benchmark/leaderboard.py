@@ -117,7 +117,32 @@ _PHRASES = (
     ("P11-14 decisions (", "Decisions of the learned-confidence run ("),
     ("pre-P5-23", "older"),
     ("(P13-11 convention)", "(the recipe convention)"),
+    ("M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
+     "causal T15 GRU-CTC + phoneme-to-word decoder (ours), retrained"),
+    ("M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
+     "causal T15 GRU-CTC + phoneme-to-word decoder (ours), long training"),
+    ("Matches the committed M6-06 numbers", "Matches the earlier committed numbers"),
+    (", M2-13 items,", ","),
+    ("(drift; see M2-13/M2-16)", "(drift)"),
+    (" (P11-14 arm L-FL)", ""),
+    (" (P11-12 arm SL)", ""),
+    (" (P11-12 arm S)", ""),
 )
+#: Commit-subject phrases with experiment arm or finding labels (applied before the generic rules).
+_SUBJECT_PHRASES = (
+    ("withdrawn S-T15 / S-T12 findings", "withdrawn per-participant (T15 / T12) safety findings"),
+    ("P11-12 arm S certified", "the p_top1 guard certified"),
+    (", SL 5.08 [", ", the learned-score guard 5.08 ["),
+    ("learned confidence L-FL (", "learned confidence ("),
+    ("(P11-12 SL 5.08, P11-07 S 3.37;", "(learned-score guard 5.08, earlier p_top1 guard 3.37;"),
+    ("H1-H4 and C0 pass", "the four pre-registered hypotheses and the reproduction check pass"),
+)
+#: Other internal ids: model / milestone codes ("M4-13"), owner decisions ("D-04"), gap ids ("G-13a") and records
+#: passes ("R-73"). Only these prefixes, case-sensitive, so names such as "F1-2", "T5-11" or "b2t25-t15" stay.
+_CODE = r"(?:\bM\d{1,2}-\d+[a-z]?\b|\b[DGR]-\d+[a-z]?\b)"
+_CODES = rf"{_CODE}(?:\s*(?:,|;|\+|/|and)\s*{_CODE})*"
+#: A range of task or model codes ("P5-1a..P5-3", "M5-01..03"): kept as its first code, which the rules then remove.
+_RANGE = re.compile(r"(\b[PM]\d{1,2}-\d+[a-z]?)\.\.(?:[PM]\d{1,2}-)?\d+[a-z]?\b")
 #: Clauses of commit subjects that are only project records ("P13-06 done", "gap 78 closed", "new gaps 82, 83").
 _RECORD_CLAUSE = re.compile(rf"(?:{_REFS})\s+(?:done|closed)\b|\bnew gaps?\b|\bgaps? \d+ closed\b")
 
@@ -128,10 +153,14 @@ def public_text(s: Any) -> Any:
         return s
     for a, b in _PHRASES:
         s = s.replace(a, b)
+    s = _RANGE.sub(r"\1", s)
     s = re.sub(rf"\s*\(\s*{_REFS}\s*\)", "", s)  # "(P13-11)", "(gap 79, P13-07)"
     s = re.sub(rf"(?<=\.)\s+{_REFS}\.", "", s)  # a sentence that is only an id: "... end. P11-09."
     s = re.sub(rf"{_REFS}\s+(?=[A-Za-z(])", "", s)  # an id before a word: "P11-01 causal" -> "causal"
     s = re.sub(rf"\s*\b(?:as|by|see)?\s*{_REFS}", "", s)  # what is left: "scored by P11-13"
+    s = re.sub(rf"\s*\(\s*{_CODES}\s*\)", "", s)  # "(D-04)"
+    s = re.sub(rf"{_CODES}\s+(?=[A-Za-z(])", "", s)  # "R-73 records" -> "records"
+    s = re.sub(rf"\s*\b(?:as|by|see)?\s*{_CODES}", "", s)  # "see M2-13/M2-16"
     s = re.sub(r"\btcfg-[0-9a-f]{6,}", "(config id in the card)", s)
     return s
 
@@ -139,24 +168,14 @@ def public_text(s: Any) -> Any:
 def public_subject(s: Any) -> str:
     """A commit subject for the history tooltips: no ids, no record-keeping clauses ("" if nothing is left)."""
     s = str(s or "")
+    for a, b in _SUBJECT_PHRASES:
+        s = s.replace(a, b)
+    s = _RANGE.sub(r"\1", s)
     s = re.sub(rf"\s*\(\s*{_REFS}\s*\)", "", s)
     # "P14-05: ...", "P11-09 cards: ...", "P6-01 done: ...", "M4-13 rows: ...", "M5-01..03: ..."
-    s = re.sub(rf"^(?:{_REFS}|{_SUBJECT_CODES})(?:\s+[a-z]+)?:\s*", "", s)
-    keep = [_drop_subject_codes(public_text(c)).strip() for c in s.split("; ") if not _RECORD_CLAUSE.search(c)]
+    s = re.sub(rf"^(?:{_REFS}|{_CODES})(?:\s+[a-z]+)?:\s*", "", s)
+    keep = [re.sub(r"\s{2,}", " ", public_text(c)).strip() for c in s.split("; ") if not _RECORD_CLAUSE.search(c)]
     return "; ".join(c for c in keep if c and not re.fullmatch(r"[A-Za-z]+:", c))
-
-
-#: Other internal ids that commit subjects carry: model / milestone codes ("M4-13", "M5-01..03"), owner decisions
-#: ("D-04"), gap ids ("G-13a") and records passes ("R-73"). Case-sensitive, so data names such as "b2t25-t15" stay.
-_SUBJECT_CODE = r"(?:\b[A-Z]{1,2}\d+-\d+(?:\.\.\d+)?[a-z]?\b|\b[DGR]-\d+[a-z]?\b)"
-_SUBJECT_CODES = rf"{_SUBJECT_CODE}(?:\s*(?:,|;|\+|/|and)\s*{_SUBJECT_CODE})*"
-
-
-def _drop_subject_codes(s: str) -> str:
-    s = re.sub(rf"\s*\(\s*{_SUBJECT_CODES}\s*\)", "", s)  # "(D-04)"
-    s = re.sub(rf"{_SUBJECT_CODES}\s+(?=[A-Za-z(])", "", s)  # "R-73 records" -> "records"
-    s = re.sub(rf"\s*\b(?:as|by|see)?\s*{_SUBJECT_CODES}", "", s)
-    return re.sub(r"\s{2,}", " ", s)
 
 
 #: Public subject of a commit whose subject held only project-record clauses.

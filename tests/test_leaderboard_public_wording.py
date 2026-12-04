@@ -35,7 +35,17 @@ def _ids(text: str) -> list[str]:
     ("Drop-in guard (P14-03 recipe, as P14-05) calibrated on 616", "Drop-in guard (standard recipe) calibrated on 616"),
     ("fidetype P11-01 causal ring-TCN CTC", "fidetype causal ring-TCN CTC"),
     ("+ P11-11 OOV gate + P11-12 no-signal gate", "+ OOV gate + no-signal gate"),
-    ("learned score (P11-12 arm SL)", "learned score (arm SL)"),
+    ("learned score (P11-12 arm SL)", "learned score"),
+    ("intended-text guard, learned confidence L (P11-14 arm L-FL)", "intended-text guard, learned confidence L"),
+    ("M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
+     "causal T15 GRU-CTC + phoneme-to-word decoder (ours), retrained"),
+    ("M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
+     "causal T15 GRU-CTC + phoneme-to-word decoder (ours), long training"),
+    ("cal and test are not exchangeable (drift; see M2-13/M2-16).", "cal and test are not exchangeable (drift)."),
+    ("Matches the committed M6-06 numbers: CER 0.0309", "Matches the earlier committed numbers: CER 0.0309"),
+    ("as the v0.1 entry (experiments/x, M2-13 items, tools/y.py)", "as the v0.1 entry (experiments/x, tools/y.py)"),
+    ("tasks P5-1a..P5-3 and M5-01..03 done", "tasks and done"),
+    ("approved (D-04) after the G-13a fix; R-73 records follow", "approved after the fix; records follow"),
     ("not yet in the hub registry (gap 79, P13-07); source: x", "not yet in the hub registry; source: x"),
     ("waits 0.20 s after the prompt end. P11-09.", "waits 0.20 s after the prompt end."),
     ("needs the P11-09, P11-11 and P11-12 local files", "needs the local files"),
@@ -47,7 +57,14 @@ def _ids(text: str) -> list[str]:
 def test_public_text(raw, want):
     assert LB.public_text(raw) == want
     if isinstance(want, str):
-        assert not _ids(want)
+        assert not _history_ids(want)
+        assert LB.public_text(want) == want
+
+
+def test_names_that_are_not_internal_codes_stay():
+    """Only the internal prefixes (P, M, D, G, R) are removed: band or electrode names and versions stay."""
+    for t in ("bands F1-2 and T5-11 kept; data v5-2021", "Fz-4 and C3-1 channels"):
+        assert LB.public_text(t) == t and LB.public_subject(t) == t
 
 
 @pytest.mark.parametrize("raw,want", [
@@ -62,6 +79,14 @@ def test_public_text(raw, want):
     ("Record work cycle R-73 and refresh roadmap progress", "Record work cycle and refresh roadmap progress"),
     ("Approve the run (D-04) after the G-13a fix", "Approve the run after the fix"),
     ("cards (P13-11 convention) for b2t25-t15", "cards (the recipe convention) for b2t25-t15"),
+    ("P5-1a..P5-3: range of tasks", "range of tasks"),
+    ("Label-null review fixes: withdrawn S-T15 / S-T12 findings, card wording",
+     "Label-null review fixes: withdrawn per-participant (T15 / T12) safety findings, card wording"),
+    ("learned confidence L-FL (selected on tuning items) (P11-12 SL 5.08, P11-07 S 3.37; no-BCI 3.09); H1-H4 and C0 pass",
+     "learned confidence (selected on tuning items) (learned-score guard 5.08, earlier p_top1 guard 3.37; no-BCI 3.09); "
+     "the four pre-registered hypotheses and the reproduction check pass"),
+    ("P11-12 arm S certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, SL 5.08 [2.54, 7.95]",
+     "the p_top1 guard certified safe WPM v0.1 4.10 [1.99, 6.56] vs no-BCI 3.09, the learned-score guard 5.08 [2.54, 7.95]"),
     (None, ""),
 ])
 def test_public_subject(raw, want):
@@ -70,9 +95,11 @@ def test_public_subject(raw, want):
     assert not _history_ids(want)
 
 
-#: Internal-id rules for history.json: the wording.js rules (CODE, OTHER) plus the site-page rule of
-#: tests/test_site_benchmark_page.py (any "XN-N" code, D-N, G-N, tcfg ids) and records passes (R-N).
-SITE_RULE = re.compile(r"\b([A-Z]{1,2}\d+-\d+[a-z]?|D-\d+|G-\d+[a-z]?|tcfg-[0-9a-f]+)\b", re.I)
+#: Internal-id rules for the public outputs: the wording.js rules (CODE, OTHER) plus the site-page rule of
+#: tests/test_site_benchmark_page.py (any "XN-N" code, D-N, G-N, tcfg ids) and records passes (R-N). The site
+#: rule is case-sensitive here: the pages keep lower-case file and folder names in rerun commands and links
+#: (for example "experiments/2026-11-20-p11-12-.../launch.py"), which are identifiers, not wording.
+SITE_RULE = re.compile(r"\b([A-Z]{1,2}\d+-\d+[a-z]?|D-\d+|G-\d+[a-z]?|tcfg-[0-9a-f]+)\b")
 RECORDS_RULE = re.compile(r"\bR-\d+\b")
 
 
@@ -117,7 +144,7 @@ def test_rendered_pages_have_no_internal_ids():
     pages = {k: v for k, v in out.items() if k.endswith((".md", ".html"))}
     assert len(pages) >= 3
     for name, text in pages.items():
-        assert not _ids(text), (name, _ids(text)[:5])
+        assert not _history_ids(text), (name, _history_ids(text)[:5])
     assert 'title="safe WPM column"' in out["tracks/b2t25-t15.html"]
     # The JSON keeps the identifiers; only the display fields are scrubbed.
     assert "P11-01" in out["leaderboard.json"]  # entry_id of the emg2qwerty entries
@@ -125,14 +152,23 @@ def test_rendered_pages_have_no_internal_ids():
     for rows in lb["tracks"].values():
         for r in rows:
             for k in ("decoder", "policy", "controls", "guarantee"):
-                assert not _ids(r[k]), (r["file"], k)
-            assert not any(_ids(n) for n in r["notes"]), r["file"]
+                assert not _history_ids(r[k]), (r["file"], k)
+            assert not any(_history_ids(n) for n in r["notes"]), r["file"]
 
 
 def test_committed_pages_have_no_internal_ids():
-    for p in [SITE / "leaderboard.md", SITE / "index.html", *sorted((SITE / "tracks").glob("*.html"))]:
+    """Every Markdown and HTML file under benchmark/site, and the display fields of leaderboard.json."""
+    pages = sorted([*SITE.rglob("*.md"), *SITE.rglob("*.html")])
+    assert SITE / "leaderboard.md" in pages and SITE / "index.html" in pages
+    for p in pages:
         text = p.read_text(encoding="utf-8")
-        assert not _ids(text), (p.name, _ids(text)[:5])
+        assert not _history_ids(text), (p.name, _history_ids(text)[:5])
+    lb = json.loads((SITE / "leaderboard.json").read_text(encoding="utf-8"))
+    for rows in lb["tracks"].values():
+        for r in rows:
+            for k in ("decoder", "policy", "controls", "guarantee"):
+                assert not _history_ids(r[k]), (r["file"], k)
+            assert not any(_history_ids(n) for n in r["notes"]), r["file"]
 
 
 NODE = shutil.which("node")
@@ -152,6 +188,14 @@ def test_wording_checker_covers_the_leaderboard_pages(tmp_path):
     assert r.returncode == 1
     for x in ("P14-05", "P13-06", "gap 78", "tcfg-3c03e78a91ba60a9"):
         assert x in r.stdout, x
+    # The extra board rule (model, decision, gap and records codes) applies to files under benchmark/site/ only.
+    board = tmp_path / "benchmark" / "site" / "index.html"
+    board.parent.mkdir(parents=True)
+    board.write_text("<p>M4-12 causal decoder (D-04, G-13a, R-73)</p>\n", encoding="utf-8")
+    r = subprocess.run([NODE, str(js), "--ci", str(board)], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 1 and all(x in r.stdout for x in ("M4-12", "D-04", "G-13a", "R-73"))
+    board.write_text(LB.public_page(board.read_text(encoding="utf-8")), encoding="utf-8")
+    assert subprocess.run([NODE, str(js), "--ci", str(board)], cwd=ROOT, capture_output=True, text=True).returncode == 0
     good = tmp_path / "good.html"
     good.write_text(LB.public_page(bad.read_text(encoding="utf-8")), encoding="utf-8")
     assert subprocess.run([NODE, str(js), "--ci", str(good)], cwd=ROOT, capture_output=True, text=True).returncode == 0
