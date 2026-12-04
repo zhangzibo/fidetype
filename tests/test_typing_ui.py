@@ -97,6 +97,28 @@ def test_commit_unit_and_bad_marks_fail_safe():
     assert s.add_decision(_ev(commit_unit="prefix", shown=["turn on"])).kind == "prefix"
 
 
+
+def test_commit_extent_counts_that_are_not_valid_word_counts_fail_safe():
+    for bad in ("5", 5.5, True, False, float("nan"), float("inf"), float("-inf"), -1, -2.0, [5], {"n": 5}):
+        assert C.commit_extent(_ev(n_words_committed=5, n_words_top1=bad)) == C.PREFIX, bad
+        assert C.commit_extent(_ev(n_words_committed=bad, n_words_top1=5)) == C.PREFIX, bad
+        assert C.commit_extent(_ev(n_words_committed=bad, n_words_top1=5, commit_unit="sentence")) == C.PREFIX, bad
+        assert C.commit_extent(_ev(n_words_top1=bad)) == C.PREFIX, bad  # one count alone
+        assert C.commit_extent(_ev(n_words_committed=5, n_words_top1=bad, complete=True)) == C.FULL, bad
+        assert C.mark_complete(_ev(n_words_committed=5, n_words_top1=bad))["complete"] is False, bad
+    # missing or None counts are absent: the next rule applies
+    assert C.commit_extent(_ev(n_words_committed=None, n_words_top1=None)) == C.FULL
+    assert C.commit_extent(_ev(n_words_committed=5, n_words_top1=None, commit_unit="prefix")) == C.PREFIX
+    # whole floats compare exactly; zero is a valid count
+    assert C.commit_extent(_ev(n_words_committed=5.0, n_words_top1=5)) == C.FULL
+    assert C.commit_extent(_ev(n_words_committed=1e299, n_words_top1=1e300)) == C.PREFIX
+    assert C.commit_extent(_ev(n_words_committed=1e300, n_words_top1=1e300)) == C.FULL
+    assert C.commit_extent(_ev(n_words_committed=-0.0, n_words_top1=0)) == C.FULL
+    assert C.commit_extent(_ev(n_words_committed=np.int64(3), n_words_top1=np.int64(5))) == C.PREFIX
+    assert C.commit_extent(_ev(n_words_committed=np.float64(5.0), n_words_top1=5)) == C.FULL
+    assert C.commit_extent(_ev(n_words_committed=np.bool_(True), n_words_top1=5)) == C.PREFIX
+
+
 def test_mark_complete_adds_the_key_only_to_commits():
     m = C.mark_complete(_ev())
     assert m["complete"] is True and m["n_words_committed"] == 3

@@ -128,9 +128,10 @@ A commit is **final** when the event has `type = "trust_decision"`, `action = "C
   | `complete` is `true` / `false` | `"full"` / `"prefix"` |
   | `complete` is set but is not a boolean | `"prefix"` (fail-safe) |
   | Streaming commit event without `complete: true` | `"prefix"` (fail-safe) |
-  | `n_words_committed` and `n_words_top1` both integers (`number` or `bigint`) | `"prefix"` if fewer words were committed, else `"full"` |
+  | `n_words_committed` or `n_words_top1` is set (not null) but is not a valid word count: a string such as `"5"`, a fraction such as `5.5`, NaN, infinity, a negative number, a boolean, an array or an object | `"prefix"` (fail-safe) |
+  | `n_words_committed` and `n_words_top1` both valid word counts (integers >= 0: a whole `number`, also a float literal such as `4.0`, or a `bigint`) | `"prefix"` if fewer words were committed, else `"full"` |
   | `commit_unit` set and not `"sentence"` | `"prefix"` |
-  | None of the above (no mark, no integer counts, no `commit_unit`; also counts of another type, such as the string `"5"`) | `"full"`: the meaning of a COMMIT before prefix commits existed |
+  | None of the above (no mark, at most one count, no `commit_unit`) | `"full"`: the meaning of a COMMIT before prefix commits existed |
 
   One difference from Python: an integer count above 2^53 - 1 is rounded by JSON parsing, so two different counts can look equal. Such a count gives `"prefix"`; Python compares the exact values. Counts written as float literals (for example `1e300`) are floats in Python too: when the event comes from `parseJson`, which records float literals, they compare as in Python. An event from `JSON.parse` has no such record, so there every count above 2^53 - 1 gives `"prefix"`. So the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
 

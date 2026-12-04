@@ -18,10 +18,11 @@ test("isPrefixCommit and isFullCommit follow commitExtent", () => {
   }
 });
 
-test("a count of infinity is not an integer (Python raises here)", () => {
+test("a count of infinity is not a valid word count: prefix (fail-safe), as in Python", () => {
   const ev = { type: "trust_decision", action: "COMMIT", is_final: true, n_words_committed: Infinity, n_words_top1: 3 };
-  assert.equal(sdk.commitExtent(ev), "full");
-  assert.equal(sdk.commitExtent({ ...ev, commit_unit: "prefix" }), "prefix");
+  assert.equal(sdk.commitExtent(ev), "prefix");
+  assert.equal(sdk.commitExtent({ ...ev, n_words_committed: 3, n_words_top1: -Infinity }), "prefix");
+  assert.equal(sdk.commitExtent({ ...ev, commit_unit: "sentence" }), "prefix");
 });
 
 test("DecisionTracker sets extent on text COMMIT decisions only", () => {
@@ -167,8 +168,23 @@ test("bigint counts are exact integers (Python int), also mixed with numbers", (
   assert.equal(sdk.isPrefixCommit(c(3n, 5n)), true);
 });
 
-test("counts of another type are ignored, as in Python (rule 5 gives full)", () => {
-  const ev = { type: "trust_decision", action: "COMMIT", is_final: true, n_words_committed: 3, n_words_top1: "5" };
-  assert.equal(sdk.commitExtent(ev), "full");
-  assert.equal(sdk.commitExtent({ ...ev, commit_unit: "prefix" }), "prefix");
+test("a present count that is not a valid word count gives prefix (fail-safe), as in Python", () => {
+  const c = (k, m, extra = {}) => ({ type: "trust_decision", action: "COMMIT", is_final: true, n_words_committed: k, n_words_top1: m, ...extra });
+  for (const bad of ["5", 5.5, true, false, NaN, Infinity, -1, -1n, [5], { n: 5 }]) {
+    assert.equal(sdk.commitExtent(c(5, bad)), "prefix", `top1 ${String(bad)}`);
+    assert.equal(sdk.commitExtent(c(bad, 5)), "prefix", `committed ${String(bad)}`);
+    assert.equal(sdk.commitExtent(c(5, bad, { commit_unit: "sentence" })), "prefix", `unit sentence ${String(bad)}`);
+    const alone = { type: "trust_decision", action: "COMMIT", is_final: true, n_words_top1: bad };
+    assert.equal(sdk.commitExtent(alone), "prefix", `alone ${String(bad)}`);
+    // the complete mark comes first
+    assert.equal(sdk.commitExtent(c(5, bad, { complete: true })), "full", `complete ${String(bad)}`);
+  }
+  // missing or null counts are absent: the next rule applies
+  assert.equal(sdk.commitExtent(c(null, null)), "full");
+  assert.equal(sdk.commitExtent(c(5, undefined)), "full");
+  assert.equal(sdk.commitExtent(c(5, null, { commit_unit: "prefix" })), "prefix");
+  // whole floats and zero are valid counts
+  assert.equal(sdk.commitExtent(c(5.0, 5)), "full");
+  assert.equal(sdk.commitExtent(c(-0, 0)), "full");
+  assert.equal(sdk.commitExtent(c(0n, 1)), "prefix");
 });

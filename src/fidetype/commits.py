@@ -32,16 +32,24 @@ no ``action`` key: each event is one append-only commit.
 Older decision logs and other producers can omit the key. Then
 :func:`commit_extent` reads the other fields, in this order:
 
-1. ``n_words_committed`` and ``n_words_top1``, if both are there: a prefix
-   commit if fewer words were committed than the top candidate has.
+1. ``n_words_committed`` and ``n_words_top1``. A count that is present
+   (not missing, not null) but is not a valid word count gives a prefix
+   commit (fail-safe). A valid word count is an integer >= 0: an ``int``
+   (not a ``bool``) or a whole, finite float such as ``4.0`` or ``1e300``.
+   A string such as ``"5"``, a fraction such as ``5.5``, NaN, infinity, a
+   negative number, a boolean, a list or an object is not valid. If both
+   counts are valid: a prefix commit if fewer words were committed than
+   the top candidate has, else a full commit. If only one count is there,
+   the next rule applies.
 2. ``commit_unit``: ``"prefix"`` (or any value other than ``"sentence"``)
    gives a prefix commit. The guard committed word prefixes, so the
    sentence may be partial.
 3. Else a full commit: the meaning of a ``trust_decision`` COMMIT before
    prefix commits existed.
 
-Fail-safe rule: when the mark is there but is not a boolean, or a
-streaming commit or a streaming result does not say that it is complete,
+Fail-safe rule: when the mark is there but is not a boolean, a word count
+is there but is not a valid word count, or a streaming commit or a
+streaming result does not say that it is complete,
 the commit is read as a **prefix** commit. An app then shows the sentence
 as possibly not finished; it never claims a whole sentence that the guard
 did not certify.
@@ -54,6 +62,8 @@ or send it.
 
 from __future__ import annotations
 
+import math
+import numbers
 from typing import Any, Mapping
 
 __all__ = ["FULL", "PREFIX", "commit_extent", "is_prefix_commit", "is_full_commit", "mark_complete",
@@ -77,6 +87,26 @@ def _as_int(x: Any) -> int | None:
     return int(x)
 
 
+def _as_count(x: Any) -> int | None:
+    """A valid word count (an integer >= 0), or None.
+
+    An integer (not a boolean) or a whole, finite float. Whole floats such as
+    ``1e300`` keep their exact value, so two counts compare exactly (the
+    TypeScript SDK does the same for float literals).
+    """
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, numbers.Integral):
+        n = int(x)
+    elif isinstance(x, numbers.Real):
+        if not math.isfinite(x) or int(x) != x:  # NaN, infinity or not whole
+            return None
+        n = int(x)
+    else:
+        return None
+    return n if n >= 0 else None
+
+
 def _event_extent(ev: Mapping[str, Any]) -> str | None:
     """The extent of a ``trust_decision`` or streaming commit dict (None if it is not a final text COMMIT)."""
     if ev.get("schema") == STREAM_EVENT_SCHEMA:
@@ -91,7 +121,10 @@ def _event_extent(ev: Mapping[str, Any]) -> str | None:
         return FULL if c else PREFIX
     if c is not None:
         return PREFIX  # a mark that is not a boolean: do not claim the whole sentence
-    k, m = _as_int(ev.get("n_words_committed")), _as_int(ev.get("n_words_top1"))
+    raw_k, raw_m = ev.get("n_words_committed"), ev.get("n_words_top1")
+    k, m = _as_count(raw_k), _as_count(raw_m)
+    if (raw_k is not None and k is None) or (raw_m is not None and m is None):
+        return PREFIX  # a count that is not a valid word count: do not claim the whole sentence
     if k is not None and m is not None:
         return PREFIX if k < m else FULL
     unit = ev.get("commit_unit")

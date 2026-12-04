@@ -9,19 +9,21 @@
  * Rules for a `trust_decision` event (in this order):
  * 1. Not a final text COMMIT (a preview, an offer, an intent or control decision): null.
  * 2. Key `complete`: `true` = full, `false` = prefix; any other value that is not null = prefix (fail-safe).
- * 3. `n_words_committed` and `n_words_top1` both integers (`number` or `bigint`, mixed too): prefix if
+ * 3. A count (`n_words_committed`, `n_words_top1`) that is present (not missing, not null) but is not a
+ *    valid word count: prefix (fail-safe). A valid word count is an integer >= 0: a whole, finite `number`
+ *    (a float literal such as `4.0` or `1e300` too) or a `bigint`. A string such as `"5"`, a fraction, NaN,
+ *    +/- infinity, a negative number, a boolean, an array or an object is not valid.
+ * 4. `n_words_committed` and `n_words_top1` both valid (`number` or `bigint`, mixed too): prefix if
  *    fewer words were committed. A `bigint` is exact. If either count is a `number` beyond +/- (2^53 - 1) that was not written as a float literal, the
  *    result is prefix (fail-safe): JSON parsing rounds such numbers, so two different counts can
  *    compare as equal. (Float literals such as `1e300` are floats in Python too and compare exactly.)
- * 4. `commit_unit` other than `"sentence"` (and not null): prefix.
- * 5. Else full.
+ * 5. `commit_unit` other than `"sentence"` (and not null): prefix.
+ * 6. Else full.
  *
  * A streaming commit event (`schema` = {@link STREAM_EVENT_SCHEMA}) is full
  * only if `complete` is `true`, else prefix.
  *
- * Known differences from Python:
- * - A count of +/- infinity makes Python raise (`int(float("inf"))`); here it
- *   is not an integer, so the next rule applies.
+ * Known difference from Python:
  * - Both counts are integers but one is an integer literal beyond 2^53 - 1
  *   (or any count beyond it, in an event from `JSON.parse`): Python compares
  *   the exact values; here the result is always prefix. JavaScript cannot
@@ -47,12 +49,12 @@ export const PREFIX_COMMIT: CommitExtent = "prefix";
 export const STREAM_EVENT_SCHEMA = "fidetype.stream-commit-event/0.1";
 
 /**
- * Python `_as_int`: an integer value (int, or a whole float), not a boolean, not NaN. A `bigint` is an exact
- * integer (a Python int); `<` compares a `bigint` and a `number` exactly.
+ * Python `_as_count`: a valid word count, an integer >= 0 (a `bigint`, or a whole, finite `number`), else null.
+ * Not a boolean, a string, NaN or +/- infinity. `<` compares a `bigint` and a `number` exactly.
  */
-function asInt(x: unknown): number | bigint | null {
-  if (typeof x === "bigint") return x;
-  return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) ? x : null;
+function asCount(x: unknown): number | bigint | null {
+  if (typeof x === "bigint") return x >= 0n ? x : null;
+  return typeof x === "number" && Number.isFinite(x) && Number.isInteger(x) && x >= 0 ? x : null;
 }
 
 /**
@@ -80,8 +82,14 @@ export function commitExtent(event: Record<string, unknown>): CommitExtent | nul
   const c = get(ev, "complete");
   if (typeof c === "boolean") return c ? FULL_COMMIT : PREFIX_COMMIT;
   if (c !== null && c !== undefined) return PREFIX_COMMIT; // a mark that is not a boolean: do not claim the whole sentence
-  const k = asInt(get(ev, "n_words_committed"));
-  const m = asInt(get(ev, "n_words_top1"));
+  const rawK = get(ev, "n_words_committed");
+  const rawM = get(ev, "n_words_top1");
+  const k = asCount(rawK);
+  const m = asCount(rawM);
+  // A count that is present but not a valid word count: do not claim the whole sentence (fail-safe).
+  if ((rawK !== null && rawK !== undefined && k === null) || (rawM !== null && rawM !== undefined && m === null)) {
+    return PREFIX_COMMIT;
+  }
   if (k !== null && m !== null) {
     // An integer literal beyond 2^53 - 1 was rounded by the JSON parser, so the comparison cannot prove a full
     // commit (fail-safe). A float literal (`1e300`) is a float in Python too: the same value, compared exactly.
