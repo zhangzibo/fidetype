@@ -97,7 +97,7 @@
  },
  "decisions": {
   "definition": "decisions/0.1: every scored unit counts once as commit, offer or withhold (submission action abstain = withhold); rate = count / n_units",
-  "source": "added after scoring from the action of each scored unit in the local submission (no truth read)",
+  "source": "scorer",
   "n_units": 816,
   "commit": 199,
   "offer": 617,
@@ -442,7 +442,8 @@
   "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
   "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
   "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
-  "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
+  "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed.",
+  "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
  ],
  "scorer_version": "0.2",
  "track_info": {

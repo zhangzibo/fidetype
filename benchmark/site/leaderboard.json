@@ -3437,7 +3437,8 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable."
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -3700,7 +3701,8 @@
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-25: safety finding on the entry b2t25-t15/published/crc: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
+     "2026-11-25: safety finding on the entry b2t25-t15/published/crc: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -3819,7 +3821,8 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable."
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4082,7 +4085,8 @@
     "notes": [
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-25: safety finding on the entry b2t25-t15/published/ltt: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
+     "2026-11-25: safety finding on the entry b2t25-t15/published/ltt: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4202,7 +4206,8 @@
     "ci_unit": "group",
     "notes": [
      "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__m4-13__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4326,7 +4331,8 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable."
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4606,7 +4612,8 @@
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
-     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -4725,7 +4732,8 @@
     "n_trials": 816,
     "ci_unit": "group",
     "notes": [
-     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable."
+     "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5002,7 +5010,8 @@
      "Same pipeline, fit and thresholds as the v0.1 entry (experiments/2026-11-10-b2t25-trust, M2-13 items, tools/benchmark/import_baselines.py). cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable.",
      "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
      "2026-11-30: per-day table added (key per_group; the same table as on the \"published\" cards). Rule: a day is a safety finding if the lower end of its two-sided Clopper-Pearson 95 % interval of the wrong-commit rate is above alpha (the rule of the \"published\" cards). Result: no day is above this rule (no day is proven above alpha; see the 2026-12-01 note for the pre-registered day rule). No number changed.",
-     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
+     "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5122,7 +5131,8 @@
     "ci_unit": "group",
     "notes": [
      "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__m4-12__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5250,7 +5260,8 @@
     "notes": [
      "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials.",
      "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-12-01: caveat on the certificate (wording only). Of the 330 Learn then Test items of the guard, the guard can commit 310, and 26 of these have a right top-1 text. On 330 items, Learn then Test with exact binomial p-values (alpha 0.05, delta 0.1) accepts a threshold with up to 11 losses, whatever the labels are. So this certificate comes mostly from committing rarely: with the labels permuted over all items, the same step also certifies a threshold (0.45 in each of 20 runs). The test numbers of this card show the same thing: 9 of 17 commits are wrong (error among commits 0.53), while the wrong-commit rate per trial is 0.010. The bound is on wrong commits per trial, not on the error rate among commits. Source: https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-30-cal-scores-label-nulls/results.md. No number changed."
+     "2026-12-01: caveat on the certificate (wording only). Of the 330 Learn then Test items of the guard, the guard can commit 310, and 26 of these have a right top-1 text. On 330 items, Learn then Test with exact binomial p-values (alpha 0.05, delta 0.1) accepts a threshold with up to 11 losses, whatever the labels are. So this certificate comes mostly from committing rarely: with the labels permuted over all items, the same step also certifies a threshold (0.45 in each of 20 runs). The test numbers of this card show the same thing: 9 of 17 commits are wrong (error among commits 0.53), while the wrong-commit rate per trial is 0.010. The bound is on wrong commits per trial, not on the error rate among commits. Source: https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-30-cal-scores-label-nulls/results.md. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t24-t12__t12v2__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5374,7 +5385,8 @@
     "n_trials": 880,
     "ci_unit": "group",
     "notes": [
-     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials."
+     "Checkpoint chosen by early stopping on the decoder val part = this track's cal split (open). Decisions use the same drop-in guard recipe but calibrated on the track cal split, not on test-partition trials.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t24-t12__t12v2__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5500,7 +5512,8 @@
     "n_trials": 81,
     "ci_unit": "group",
     "notes": [
-     "Calibration on the closed-loop trials of the train + val splits of the 7 earlier sessions (the docs name the val trials; train trials are open as well and the RNN output is fixed)."
+     "Calibration on the closed-loop trials of the train + val splits of the 7 earlier sessions (the docs name the val trials; train trials are open as well and the RNN output is fixed).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "willett-hw__rnn-published__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5620,7 +5633,8 @@
     "ci_unit": "group",
     "notes": [
      "Calibration on the closed-loop trials of the train + val splits of the 7 earlier sessions (the docs name the val trials; train trials are open as well and the RNN output is fixed).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all sessions of one participant, not each session (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "willett-hw__rnn-published__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5742,7 +5756,8 @@
     "ci_unit": "group",
     "notes": [
      "day 1 + half of day 2 (cross-fitted: the other half is predicted). Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -5872,7 +5887,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "day 1 + half of day 2 (cross-fitted: the other half is predicted). Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "day 1 + half of day 2 (cross-fitted: the other half is predicted). Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6002,7 +6018,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "day 1 + half of day 2 (cross-fitted: the other half is predicted). Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "day 1 + half of day 2 (cross-fitted: the other half is predicted). Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6133,7 +6150,8 @@
     "ci_unit": "group",
     "notes": [
      "decoder trained on day 1 of all 19 participants; day-2 presses. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6258,7 +6276,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "decoder trained on day 1 of all 19 participants; day-2 presses. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "decoder trained on day 1 of all 19 participants; day-2 presses. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6383,7 +6402,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "decoder trained on day 1 of all 19 participants; day-2 presses. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "decoder trained on day 1 of all 19 participants; day-2 presses. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6509,7 +6529,8 @@
     "ci_unit": "group",
     "notes": [
      "4-fold leave-participants-out; no data of the user. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6647,7 +6668,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "4-fold leave-participants-out; no data of the user. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "4-fold leave-participants-out; no data of the user. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6785,7 +6807,8 @@
     "n_trials": 551,
     "ci_unit": "group",
     "notes": [
-     "4-fold leave-participants-out; no data of the user. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py)."
+     "4-fold leave-participants-out; no data of the user. Composed sentences from isolated key presses: not natural typing. Same plan, decoder, LM weight and fits as the v0.1 entry (experiments/2026-11-11-emg-toronto/trust.py).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -6927,7 +6950,8 @@
     "notes": [
      "Oracle key timing from the key log (the decoder is told when a key is pressed). Not a track-conformant key detector; reference only.",
      "Key track: one character per key, so CER = key error rate.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all runs, not each run (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all runs, not each run (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "kt-semg__lda-oracle__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7047,7 +7071,8 @@
     "ci_unit": "group",
     "notes": [
      "Oracle key timing from the key log (the decoder is told when a key is pressed). Not a track-conformant key detector; reference only.",
-     "Key track: one character per key, so CER = key error rate."
+     "Key track: one character per key, so CER = key error rate.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "kt-semg__lda-oracle__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7169,7 +7194,8 @@
     "ci_unit": "two_way:sentence,group",
     "notes": [
      "RESEARCH ONLY (CC BY-NC 4.0 data). Same pipeline, fit (val) and thresholds as the v0.1 entry (experiments/2026-11-11-g1-async-meg-trust, tools/benchmark/import_baselines.py).",
-     "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial."
+     "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__trust.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7315,7 +7341,8 @@
      "RESEARCH ONLY (CC BY-NC 4.0 data). Same pipeline, fit (val) and thresholds as the v0.1 entry (experiments/2026-11-11-g1-async-meg-trust, tools/benchmark/import_baselines.py).",
      "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial.",
      "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-25: safety finding on the entry spanishbcbl-meg/convctc-m-async/ltt: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
+     "2026-11-25: safety finding on the entry spanishbcbl-meg/convctc-m-async/ltt: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__ltt.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7461,7 +7488,8 @@
      "RESEARCH ONLY (CC BY-NC 4.0 data). Same pipeline, fit (val) and thresholds as the v0.1 entry (experiments/2026-11-11-g1-async-meg-trust, tools/benchmark/import_baselines.py).",
      "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial.",
      "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-11-25: safety finding on the entry spanishbcbl-meg/convctc-m-async/crc: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
+     "2026-11-25: safety finding on the entry spanishbcbl-meg/convctc-m-async/crc: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__crc.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7587,7 +7615,8 @@
     "ci_unit": "two_way:sentence,group",
     "notes": [
      "RESEARCH ONLY (CC BY-NC 4.0 data). Same pipeline, fit (val) and thresholds as the v0.1 entry (experiments/2026-11-11-g1-async-meg-trust, tools/benchmark/import_baselines.py).",
-     "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial."
+     "RESEARCH ONLY: CC BY-NC 4.0 data. Results and weights are non-commercial.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7718,7 +7747,8 @@
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-12-intended-sl-subset8__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -7890,7 +7920,8 @@
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-12-intended-s-subset8__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -8062,7 +8093,8 @@
      "Target intended_text (intended-text/1): truth and outputs are compared after Backspace is applied, so CER is the character error rate of the intended text and the no-BCI reference is gaze typing of the intended text. Not ranked with raw-key entries.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-14-intended-lfl-subset8__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -8234,7 +8266,8 @@
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
      "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-01-crt-subset8__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -8389,7 +8422,8 @@
      "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Track-conformant: the decoder sees only the EMG (no key times). Causal, no lookahead; the decision waits 0.20 s after the prompt end.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
-     "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0)."
+     "FEP-0010: data.research_only = true (CC BY-NC-SA 4.0).",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-01-crt-subset8__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -8544,7 +8578,8 @@
      "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
      "Key track: one character per key, so CER = key error rate.",
      "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__lda-oracle__guard.json",
     "safe_wpm_definition": "safe-wpm/0.2",
@@ -8665,7 +8700,8 @@
     "notes": [
      "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
      "Key track: one character per key, so CER = key error rate.",
-     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial."
+     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__lda-oracle__always-commit.json",
     "safe_wpm_definition": "safe-wpm/0.2",

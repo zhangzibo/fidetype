@@ -634,6 +634,37 @@ function cardFiles() {
   return fs.readdirSync(path.join(ROOT, RESULTS_V02)).filter(f => f.endsWith('.json')).sort();
 }
 
+// The optional "decisions" block of a card: commit + offer + withhold = n_units = n_trials (n_units > 0),
+// each rate = count / n_units, and commits / n_units = metrics.commit_rate. A null block (counts not
+// available) must say why and give no count. Returns the problems (an empty list = consistent).
+function decisionsErrors(card, f) {
+  const dc = card.decisions;
+  if (dc == null) return [];
+  const errs = [];
+  const kinds = ['commit', 'offer', 'withhold'];
+  if (dc.n_units == null) {
+    if (!dc.reason) errs.push(`${f}: decisions block has no counts and no reason`);
+    for (const k of kinds) if (dc[k] != null || dc[`${k}_rate`] != null) errs.push(`${f}: decisions ${k} is set but n_units is null`);
+    return errs;
+  }
+  const isCount = x => Number.isInteger(x) && x >= 0;
+  if (!Number.isInteger(dc.n_units) || dc.n_units <= 0) return [`${f}: decisions n_units must be a whole number > 0, not ${JSON.stringify(dc.n_units)}`];
+  for (const k of kinds) if (!isCount(dc[k])) errs.push(`${f}: decisions ${k} must be a whole number >= 0, not ${JSON.stringify(dc[k])}`);
+  if (errs.length) return errs;
+  const sum = dc.commit + dc.offer + dc.withhold;
+  if (sum !== dc.n_units || dc.n_units !== card.n_trials)
+    errs.push(`${f}: decisions commit + offer + withhold = ${sum}, n_units ${dc.n_units}, n_trials ${card.n_trials}`);
+  for (const k of kinds) {
+    const r = dc[`${k}_rate`];
+    if (typeof r !== 'number' || Math.abs(dc[k] / dc.n_units - r) > 1e-12)
+      errs.push(`${f}: decisions ${k}_rate is ${JSON.stringify(r)}, but ${dc[k]} / ${dc.n_units} = ${dc[k] / dc.n_units}`);
+  }
+  const cr = card.metrics && card.metrics.commit_rate && card.metrics.commit_rate.value;
+  if (cr != null && Math.abs(dc.commit / dc.n_units - cr) > 1e-12)
+    errs.push(`${f}: decisions give ${dc.commit} commits of ${dc.n_units}, but commit_rate is ${cr}`);
+  return errs;
+}
+
 // The v0.2 board entries with their score cards. Throws with every mismatch at once.
 function benchmarkNumbers(lb, splits) {
   const errors = [];
@@ -648,15 +679,7 @@ function benchmarkNumbers(lb, splits) {
       if (!exists(f)) { errors.push(`${s.track}: score card ${f} does not exist`); continue; }
       const card = readJson(f);
       if (card.track !== s.track) errors.push(`${f}: track "${card.track}" is not "${s.track}"`);
-      const dc = card.decisions;
-      if (dc && dc.n_units != null) {
-        const sum = dc.commit + dc.offer + dc.withhold;
-        if (sum !== dc.n_units || dc.n_units !== card.n_trials)
-          errors.push(`${f}: decisions commit + offer + withhold = ${sum}, n_units ${dc.n_units}, n_trials ${card.n_trials}`);
-        const cr = card.metrics.commit_rate && card.metrics.commit_rate.value;
-        if (cr != null && Math.abs(dc.commit / dc.n_units - cr) > 1e-12)
-          errors.push(`${f}: decisions give ${dc.commit} commits of ${dc.n_units}, but commit_rate is ${cr}`);
-      }
+      errors.push(...decisionsErrors(card, f));
       for (const [k, get] of CARD_FIELDS) {
         const a = e[k] == null ? null : e[k];
         const b = get(card) == null ? null : get(card);
@@ -1042,4 +1065,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { build, checkLinks, rewriteWikiLinks, siteMap, mdPages, COPIED };
+module.exports = { build, checkLinks, rewriteWikiLinks, siteMap, mdPages, COPIED, decisionsErrors };
