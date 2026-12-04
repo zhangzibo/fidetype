@@ -58,6 +58,20 @@ function asCount(x: unknown): number | bigint | null {
 }
 
 /**
+ * True if `n_words_committed` or `n_words_top1` is set (not null) but is not a valid word count (an integer
+ * >= 0). Such a commit is a prefix commit ({@link commitExtent}), and nobody knows how many words the guard
+ * committed: a consumer must type or send **no** words of it (withhold), not the whole `shown[0]`. Python:
+ * `fidetype.commits.has_invalid_word_count`.
+ */
+export function hasInvalidWordCount(event: Record<string, unknown>): boolean {
+  for (const key of ["n_words_committed", "n_words_top1"]) {
+    const raw = get(event, key);
+    if (raw !== null && raw !== undefined && asCount(raw) === null) return true;
+  }
+  return false;
+}
+
+/**
  * True if the count holds the same value as in Python: a safe integer, or a number written as a float literal
  * (recorded by `parseJson`; Python reads it as the same float). An event from `JSON.parse` has no such record,
  * so there every count beyond 2^53 - 1 is treated as rounded.
@@ -82,14 +96,10 @@ export function commitExtent(event: Record<string, unknown>): CommitExtent | nul
   const c = get(ev, "complete");
   if (typeof c === "boolean") return c ? FULL_COMMIT : PREFIX_COMMIT;
   if (c !== null && c !== undefined) return PREFIX_COMMIT; // a mark that is not a boolean: do not claim the whole sentence
-  const rawK = get(ev, "n_words_committed");
-  const rawM = get(ev, "n_words_top1");
-  const k = asCount(rawK);
-  const m = asCount(rawM);
   // A count that is present but not a valid word count: do not claim the whole sentence (fail-safe).
-  if ((rawK !== null && rawK !== undefined && k === null) || (rawM !== null && rawM !== undefined && m === null)) {
-    return PREFIX_COMMIT;
-  }
+  if (hasInvalidWordCount(ev)) return PREFIX_COMMIT;
+  const k = asCount(get(ev, "n_words_committed"));
+  const m = asCount(get(ev, "n_words_top1"));
   if (k !== null && m !== null) {
     // An integer literal beyond 2^53 - 1 was rounded by the JSON parser, so the comparison cannot prove a full
     // commit (fail-safe). A float literal (`1e300`) is a float in Python too: the same value, compared exactly.

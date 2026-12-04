@@ -14,6 +14,10 @@ final text ``COMMIT`` with a non-blank committed text:
 - Fail-safe: the segment never has more words than ``n_words_committed``.
   If ``shown[0]`` has more words than the count, the bridge cuts the text
   to the count and marks the segment partial.
+- Fail-safe: a word count that is set but is not valid (for example the
+  string ``"2"``, ``2.5``, infinity or a negative number; see
+  :func:`fidetype.commits.has_invalid_word_count`) gives None. Nobody knows
+  how many words the guard committed, so the bridge sends no words.
 
 :class:`BridgeState` keeps the committed segments in order. Each segment
 gets ``seq`` 1, 2, 3, ... A partial segment stays partial: a later segment
@@ -29,7 +33,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
-from fidetype.commits import PREFIX, commit_extent
+from fidetype.commits import PREFIX, as_word_count, commit_extent, has_invalid_word_count
 
 __all__ = ["SCHEMA", "DEFAULT_PARTIAL_MARKER", "Segment", "committed_segment", "licence_verdict", "is_loopback",
            "BridgeState"]
@@ -38,14 +42,6 @@ __all__ = ["SCHEMA", "DEFAULT_PARTIAL_MARKER", "Segment", "committed_segment", "
 SCHEMA = "fidetype.aac-bridge/0.1"
 #: What the bridge adds to the display form (``shown``) of a partial segment.
 DEFAULT_PARTIAL_MARKER = " …"
-
-
-def _as_int(x: Any) -> int | None:
-    if isinstance(x, bool) or not isinstance(x, (int, float)):
-        return None
-    if x != x or int(x) != x:
-        return None
-    return int(x)
 
 
 def is_loopback(host: str) -> bool:
@@ -99,17 +95,17 @@ def committed_segment(ev: Any) -> Segment | None:
     if not words:
         return None
     ext = commit_extent(ev)
-    if ext is None:
+    if ext is None or has_invalid_word_count(ev):  # an invalid count: the committed words are unknown (withhold)
         return None
     partial = ext == PREFIX
-    k = _as_int(ev.get("n_words_committed"))
+    k = as_word_count(ev.get("n_words_committed"))
     if k is not None:
         if k < 1:
             return None
         if len(words) > k:  # never send more words than the guard committed
             words = words[:k]
             partial = True
-    m = _as_int(ev.get("n_words_top1"))
+    m = as_word_count(ev.get("n_words_top1"))
     inp = ev.get("input")
     hid = inp.get("hypothesis_id") if isinstance(inp, Mapping) else None
     return Segment(text=" ".join(words), partial=partial, n_words=len(words),

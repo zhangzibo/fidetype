@@ -14,6 +14,7 @@ A React component that shows what a Fidetype trust guard did with each sentence:
 | final `COMMIT` of the first words only (`complete: false`, or `n_words_committed` smaller than the words in `shown[0]`) | **Partial** (◐, dashed line, "…") | only the first `n_words_committed` words; the rest, no. With `n_words_committed: 0`, nothing |
 | final `OFFER`, `ASK` or `OFFER_WORDS` with choices | **Not sure: choose one** (?), one button for each choice | nothing, until the user picks a choice |
 | final `ABSTAIN`, or a decision that the SDK does not forward | **Not sure: nothing typed** (∅) | nothing. The candidates are not shown |
+| final `COMMIT` with a word count that is set but not valid (`n_words_committed` or `n_words_top1` is, for example, `"2"`, `2.5` or `-1`; `hasInvalidWordCount` in `@fidetype/sdk`) | **Not sure: nothing typed** (∅) | nothing (fail-safe: nobody knows how many words were committed) |
 | `is_final: false` (the decoder is still working) | a list of guesses, apart from the text | never |
 
 Each kind has a word, a symbol and a border style. The component never uses colour alone. Each decision also shows its score (`p_top1`) and what the score means (`score_semantics`).

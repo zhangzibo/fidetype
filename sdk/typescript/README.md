@@ -133,6 +133,8 @@ A commit is **final** when the event has `type = "trust_decision"`, `action = "C
   | `commit_unit` set and not `"sentence"` | `"prefix"` |
   | None of the above (no mark, at most one count, no `commit_unit`) | `"full"`: the meaning of a COMMIT before prefix commits existed |
 
+  **Invalid word count: withhold.** When `n_words_committed` or `n_words_top1` is set but is not a valid word count (`hasInvalidWordCount(d.event)` is `true`), the commit is a prefix commit, and nobody knows how many words the guard committed. Type or send **no** words of it; do not type the whole `shown[0]`. `forward` follows the FEP-0001 rules only and does not check the counts, so check `hasInvalidWordCount` before you type `d.committed`. `@fidetype/react` and the Python AAC bridge (`fidetype.commits.has_invalid_word_count`) withhold such a commit.
+
   One difference from Python: an integer count above 2^53 - 1 is rounded by JSON parsing, so two different counts can look equal. Such a count gives `"prefix"`; Python compares the exact values. Counts written as float literals (for example `1e300`) are floats in Python too: when the event comes from `parseJson`, which records float literals, they compare as in Python. An event from `JSON.parse` has no such record, so there every count above 2^53 - 1 gives `"prefix"`. So the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
 
 Example program (decision log or NTS input stream):

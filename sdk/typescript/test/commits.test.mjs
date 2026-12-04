@@ -25,6 +25,22 @@ test("a count of infinity is not a valid word count: prefix (fail-safe), as in P
   assert.equal(sdk.commitExtent({ ...ev, commit_unit: "sentence" }), "prefix");
 });
 
+test("hasInvalidWordCount: a set count that is not a valid word count (withhold)", () => {
+  const c = (extra) => ({ type: "trust_decision", action: "COMMIT", is_final: true, shown: ["a b c"], ...extra });
+  for (const bad of ["2", 2.5, true, NaN, Infinity, -Infinity, -1, -1n, [2], { n: 2 }]) {
+    assert.equal(sdk.hasInvalidWordCount(c({ n_words_committed: bad, n_words_top1: 3 })), true, String(bad));
+    assert.equal(sdk.hasInvalidWordCount(c({ n_words_committed: 2, n_words_top1: bad })), true, String(bad));
+  }
+  assert.equal(sdk.hasInvalidWordCount(c({})), false);
+  assert.equal(sdk.hasInvalidWordCount(c({ n_words_committed: null, n_words_top1: null })), false);
+  assert.equal(sdk.hasInvalidWordCount(c({ n_words_committed: 2, n_words_top1: 3.0 })), false);
+  assert.equal(sdk.hasInvalidWordCount(c({ n_words_committed: 2n, n_words_top1: 0 })), false);
+  // every shared vector with an invalid count is a prefix commit
+  for (const v of data.vectors) {
+    if (v.expected !== null && sdk.hasInvalidWordCount(v.event) && v.event.complete === undefined) assert.equal(v.expected, "prefix", v.id);
+  }
+});
+
 test("DecisionTracker sets extent on text COMMIT decisions only", () => {
   const t = new sdk.DecisionTracker();
   const base = { type: "trust_decision", session: "s", is_final: true, p_top1: 0.9, score_semantics: "calibrated_prob" };

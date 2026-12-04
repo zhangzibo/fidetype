@@ -67,7 +67,7 @@ import numbers
 from typing import Any, Mapping
 
 __all__ = ["FULL", "PREFIX", "commit_extent", "is_prefix_commit", "is_full_commit", "mark_complete",
-           "describe_commit"]
+           "describe_commit", "as_word_count", "has_invalid_word_count"]
 
 #: :func:`commit_extent` of a commit that claims the whole sentence.
 FULL = "full"
@@ -79,15 +79,7 @@ PREFIX = "prefix"
 STREAM_EVENT_SCHEMA = "fidetype.stream-commit-event/0.1"
 
 
-def _as_int(x: Any) -> int | None:
-    if isinstance(x, bool) or not isinstance(x, (int, float)):
-        return None
-    if x != x or int(x) != x:  # NaN or not whole
-        return None
-    return int(x)
-
-
-def _as_count(x: Any) -> int | None:
+def as_word_count(x: Any) -> int | None:
     """A valid word count (an integer >= 0), or None.
 
     An integer (not a boolean) or a whole, finite float. Whole floats such as
@@ -107,6 +99,19 @@ def _as_count(x: Any) -> int | None:
     return n if n >= 0 else None
 
 
+def has_invalid_word_count(event: Any) -> bool:
+    """True if ``n_words_committed`` or ``n_words_top1`` is set (not None) but is not a valid word count.
+
+    Such a commit is a prefix commit (:func:`commit_extent`), and nobody
+    knows how many words the guard committed. A consumer must then send or
+    type **no** words of it (withhold), not the whole ``shown[0]``.
+    """
+    if not isinstance(event, Mapping):
+        return False
+    return any(event.get(key) is not None and as_word_count(event.get(key)) is None
+               for key in ("n_words_committed", "n_words_top1"))
+
+
 def _event_extent(ev: Mapping[str, Any]) -> str | None:
     """The extent of a ``trust_decision`` or streaming commit dict (None if it is not a final text COMMIT)."""
     if ev.get("schema") == STREAM_EVENT_SCHEMA:
@@ -121,10 +126,9 @@ def _event_extent(ev: Mapping[str, Any]) -> str | None:
         return FULL if c else PREFIX
     if c is not None:
         return PREFIX  # a mark that is not a boolean: do not claim the whole sentence
-    raw_k, raw_m = ev.get("n_words_committed"), ev.get("n_words_top1")
-    k, m = _as_count(raw_k), _as_count(raw_m)
-    if (raw_k is not None and k is None) or (raw_m is not None and m is None):
+    if has_invalid_word_count(ev):
         return PREFIX  # a count that is not a valid word count: do not claim the whole sentence
+    k, m = as_word_count(ev.get("n_words_committed")), as_word_count(ev.get("n_words_top1"))
     if k is not None and m is not None:
         return PREFIX if k < m else FULL
     unit = ev.get("commit_unit")
@@ -193,18 +197,27 @@ def mark_complete(event: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def describe_commit(obj: Any) -> str:
-    """A short label in plain words: ``"full commit"``, ``"prefix commit (3 of 5 words)"`` or ``"no commit"``."""
+    """A short label in plain words: ``"full commit"``, ``"prefix commit (3 of 5 words)"`` or ``"no commit"``.
+
+    A prefix commit with a word count that is not valid gives ``"prefix commit (word count not valid)"``.
+    """
     ext = commit_extent(obj)
     if ext is None:
         return "no commit"
     if ext == FULL:
         return "full commit"
     if isinstance(obj, Mapping):
-        k, m = _as_int(obj.get("n_words_committed")), _as_int(obj.get("n_words_top1"))
+        ev: Mapping[str, Any] = obj
+        raw_k = ev.get("n_words_committed")
     else:
-        ev = getattr(obj, "event", None) or {}
-        k = _as_int(getattr(obj, "n_words_committed", None)) or _as_int(ev.get("n_words_committed"))
-        m = _as_int(ev.get("n_words_top1")) if isinstance(ev, Mapping) else None
+        e = getattr(obj, "event", None)
+        ev = e if isinstance(e, Mapping) else {}
+        raw_k = getattr(obj, "n_words_committed", None)
+        if raw_k is None:
+            raw_k = ev.get("n_words_committed")
+    if has_invalid_word_count({"n_words_committed": raw_k, "n_words_top1": ev.get("n_words_top1")}):
+        return "prefix commit (word count not valid)"
+    k, m = as_word_count(raw_k), as_word_count(ev.get("n_words_top1"))
     if k is not None and m is not None:
         return f"prefix commit ({k} of {m} words)"
     if k is not None:

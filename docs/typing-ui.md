@@ -321,11 +321,14 @@ event = mark_complete(r.event)              # the decision event with "complete"
 
 Rules for a decision that does not have the key (older decision logs, other producers):
 
-1. With `n_words_committed` and `n_words_top1`: a prefix commit if `n_words_committed < n_words_top1`, else full.
-2. Else, with `commit_unit` `"prefix"` (or any value other than `"sentence"`): a prefix commit. The guard commits word prefixes, so the sentence can be partial.
-3. Else: a full commit. This was the meaning of every `COMMIT` before prefix commits existed.
+1. A word count (`n_words_committed`, `n_words_top1`) that is set (not null) but is not a valid word count (an integer >= 0; for example `"5"`, `5.5`, `true`, NaN, infinity or `-1`): a prefix commit. Whole floats such as `5.0` are valid.
+2. With `n_words_committed` and `n_words_top1` both valid: a prefix commit if `n_words_committed < n_words_top1`, else full.
+3. Else, with `commit_unit` `"prefix"` (or any value other than `"sentence"`): a prefix commit. The guard commits word prefixes, so the sentence can be partial.
+4. Else: a full commit. This was the meaning of every `COMMIT` before prefix commits existed.
 
 Fail-safe rule: if the key `complete` is there but is not `true` or `false`, the helpers read a prefix commit. A streaming commit event (schema `fidetype.stream-commit-event/0.1`, no `action` key) or a streaming result is full only if it has `complete: true`. So an app never shows a sentence as finished when the guard did not certify the whole sentence.
+
+**Invalid word count: withhold.** When a word count is set but is not valid (`fidetype.commits.has_invalid_word_count`, TypeScript `hasInvalidWordCount`), nobody knows how many words the guard committed. Type or send no words of that commit, even with `complete: true`. The AAC bridge, the typing page and `@fidetype/react` withhold it.
 
 A preview (`is_final = false`), an offer and an abstention have no extent (`None`). The NTS rule stays: a consumer acts only on final decisions.
 

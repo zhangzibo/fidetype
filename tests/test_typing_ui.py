@@ -119,6 +119,32 @@ def test_commit_extent_counts_that_are_not_valid_word_counts_fail_safe():
     assert C.commit_extent(_ev(n_words_committed=np.bool_(True), n_words_top1=5)) == C.PREFIX
 
 
+def test_invalid_word_counts_never_raise_and_are_withheld():
+    from fidetype.aac_bridge import committed_segment
+
+    ev = {"type": "trust_decision", "action": "COMMIT", "is_final": True, "shown": ["a b c"],
+          "n_words_committed": float("inf"), "n_words_top1": 3}
+    assert C.commit_extent(ev) == C.PREFIX
+    assert C.describe_commit(ev) == "prefix commit (word count not valid)"
+    assert committed_segment(ev) is None  # no OverflowError, and no words sent
+    for bad in ("2", 2.5, -1, True, float("nan"), float("-inf"), [2]):
+        for k, m in ((bad, 3), (2, bad)):
+            e = {**ev, "n_words_committed": k, "n_words_top1": m}
+            assert C.has_invalid_word_count(e), (k, m)
+            assert C.describe_commit(e) == "prefix commit (word count not valid)", (k, m)
+            assert committed_segment(e) is None, (k, m)
+            assert committed_segment({**e, "complete": True}) is None, (k, m)
+    assert not C.has_invalid_word_count({**ev, "n_words_committed": None, "n_words_top1": None})
+    assert not C.has_invalid_word_count({**ev, "n_words_committed": 2.0, "n_words_top1": 3})
+    assert C.describe_commit({**ev, "n_words_committed": 2, "n_words_top1": 3}) == "prefix commit (2 of 3 words)"
+    assert C.describe_commit({**ev, "n_words_committed": 0, "n_words_top1": 3}) == "prefix commit (0 of 3 words)"
+    seg = committed_segment({**ev, "n_words_committed": 2, "n_words_top1": 3})
+    assert seg is not None and seg.text == "a b" and seg.partial and seg.n_words_top1 == 3
+    s = TypingSession()
+    e = s.add_decision(_ev(n_words_committed="2", n_words_top1=3, shown=["turn on the light"]))
+    assert e.kind == "abstain" and not e.committed and not e.text
+
+
 def test_mark_complete_adds_the_key_only_to_commits():
     m = C.mark_complete(_ev())
     assert m["complete"] is True and m["n_words_committed"] == 3

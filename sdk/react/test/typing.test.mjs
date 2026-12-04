@@ -186,6 +186,22 @@ test("commitExtent follows the reference rules", () => {
 
 // --- review fixes -------------------------------------------------------------------------------------------
 
+test("a commit with an invalid word count is withheld: nothing typed", () => {
+  const { push, box, container } = setup();
+  const bad = ["2", 2.5, -1, true, Infinity, [2]];
+  bad.forEach((k, i) => push(commit(i + 1, "please call my mother", { n_words_committed: k, n_words_top1: 4 })));
+  push(commit(bad.length + 1, "turn on the light", { n_words_committed: 4, n_words_top1: "4" }));
+  // even a complete: true mark does not make the unknown count safe to type
+  push(commit(bad.length + 2, "open the door", { complete: true, n_words_committed: "3", n_words_top1: 3 }));
+  assert.equal(box.state.text, "");
+  assert.equal(box.state.entries.length, bad.length + 2);
+  for (const e of box.state.entries) assert.equal(e.kind, "withheld");
+  assert.doesNotMatch(container.textContent, /please call|turn on|open the door/);
+  // a null count is absent: the commit is typed
+  push(commit(bad.length + 3, "hello there", { n_words_committed: null }));
+  assert.equal(box.state.text, "hello there");
+});
+
 test("a prefix commit types only n_words_committed words; 0 words types nothing", () => {
   const { push, box, container } = setup();
   push(commit(1, "please call my mother", { complete: false, n_words_committed: 2, n_words_top1: 4 }));

@@ -65,7 +65,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from fidetype.commits import PREFIX, commit_extent
+from fidetype.commits import PREFIX, commit_extent, has_invalid_word_count
 
 __all__ = ["Entry", "TypingSession", "ActionError", "STATE_SCHEMA", "CheckItems", "DEFAULT_CHECK_SENTENCES"]
 
@@ -300,6 +300,9 @@ class TypingSession:
             if "shown" not in event:
                 e.text_hidden = True
                 e.committed = None
+            elif has_invalid_word_count(event):
+                # A word count that is not valid: nobody knows how many words were committed. Type none.
+                e.kind = "abstain"
             else:
                 # The committed text is shown[0] itself. Do not take it from the filtered list: a blank
                 # shown[0] would let the next string be typed. A blank COMMIT (TD-9 forbids it in 1.x)

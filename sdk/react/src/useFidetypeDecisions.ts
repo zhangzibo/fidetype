@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
-import { DecisionTracker, commitExtent, type HandledDecision } from "@fidetype/sdk";
+import { DecisionTracker, commitExtent, hasInvalidWordCount, type HandledDecision } from "@fidetype/sdk";
 
 /**
  * What the trust guard did with one sentence or phrase.
@@ -149,6 +149,8 @@ function toEntry(d: HandledDecision, id: number): TypingEntry | null {
     case "commit": {
       // Only a decision that the SDK says may be forwarded is typed (rules 1, 3 and 9).
       if (!d.forward || d.committed === null) return { ...base, kind: "withheld" };
+      // A word count that is set but not valid: nobody knows how many words were committed, so type none.
+      if (hasInvalidWordCount(ev)) return { ...base, kind: "withheld", wordsTotal: null };
       let words = d.committed.split(PY_SPACE).filter((w) => w !== "");
       if (!words.length) return { ...base, kind: "withheld" };
       // An unknown extent is read as a prefix: never claim a whole sentence that the guard did not certify.
