@@ -57,11 +57,52 @@ def test_public_text(raw, want):
     ("P13-11 + P13-12: recipe values or reasons (gaps 83, 84)", "recipe values or reasons"),
     ("P6-01 done: benchmark tracks v0.2", "benchmark tracks v0.2"),
     ("Records: P13-06 done, gap 78 closed (hub CLI 81df2af); new gaps 82, 83", ""),
-    ("M4-13 rows: safe WPM 2.23, split audit; new gap 53 = P14-23", "M4-13 rows: safe WPM 2.23, split audit"),
+    ("M4-13 rows: safe WPM 2.23, split audit; new gap 53 = P14-23", "safe WPM 2.23, split audit"),
+    ("M5-01..03: open benchmark v0.1 (harness)", "open benchmark v0.1 (harness)"),
+    ("Record work cycle R-73 and refresh roadmap progress", "Record work cycle and refresh roadmap progress"),
+    ("Approve the run (D-04) after the G-13a fix", "Approve the run after the fix"),
+    ("cards (P13-11 convention) for b2t25-t15", "cards (the recipe convention) for b2t25-t15"),
     (None, ""),
 ])
 def test_public_subject(raw, want):
     assert LB.public_subject(raw) == want
+    assert LB.public_subject(want) == want  # idempotent: pages regenerated from history.json stay identical
+    assert not _history_ids(want)
+
+
+#: Internal-id rules for history.json: the wording.js rules (CODE, OTHER) plus the site-page rule of
+#: tests/test_site_benchmark_page.py (any "XN-N" code, D-N, G-N, tcfg ids) and records passes (R-N).
+SITE_RULE = re.compile(r"\b([A-Z]{1,2}\d+-\d+[a-z]?|D-\d+|G-\d+[a-z]?|tcfg-[0-9a-f]+)\b", re.I)
+RECORDS_RULE = re.compile(r"\bR-\d+\b")
+
+
+def _history_ids(text: str) -> list[str]:
+    return _ids(text) + [m.group(0) for m in SITE_RULE.finditer(text)] + RECORDS_RULE.findall(text)
+
+
+def test_committed_history_json_has_no_internal_ids():
+    """benchmark/site/history.json is published on the site: no internal id anywhere in the file."""
+    text = (SITE / "history.json").read_text(encoding="utf-8")
+    assert not _history_ids(text), sorted(set(_history_ids(text)))[:10]
+    hist = json.loads(text)
+    subjects = [v["subject"] for vs in hist["cards"].values() for v in vs] + [r["subject"] for r in hist["removed"]]
+    assert subjects and all(s.strip() for s in subjects)
+
+
+def test_rendered_history_json_scrubs_commit_subjects():
+    files = sorted(p.name for d in RESULTS for p in d.glob("*.json"))[:2]
+    subjects = ["P14-05 (gap 78): safe WPM column; new gaps 82, 83", "Records: P13-06 done, gap 78 closed",
+                "R-73 records: M4-13 rows (D-04, G-13a) with tcfg-3c03e78a91ba60a9"]
+    hist = {"available": True, "note": "test history", "removed": [],
+            "cards": {f: [{"commit": "abc1234", "date": "2026-11-16", "action": "added", "seq": 0, "subject": s,
+                           "split_version": "tracks-v0.2", "split_digest": "1120f819", "scorer_version": "0.2",
+                           "metric_versions": {}, "rerun_level": "rescore", "ewpm": 1.0} for s in subjects]
+                      for f in files}}
+    out = json.loads(LB.render(RESULTS, hist)["history.json"])
+    got = [v["subject"] for v in out["cards"][files[0]]]
+    assert got == ["safe WPM column", LB.RECORDS_SUBJECT, "rows with (config id in the card)"]
+    assert not _history_ids(json.dumps(out))
+    assert hist["cards"][files[0]][0]["subject"].startswith("P14-05")  # the input is not changed
 
 
 def test_rendered_pages_have_no_internal_ids():

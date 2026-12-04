@@ -32,7 +32,7 @@ import math
 import re
 from os import PathLike
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from fidetype.benchmark import tracks as TR2
 from fidetype.benchmark.entry_history import build_history, git_runner, repo_root, site_base, track_events
@@ -102,7 +102,8 @@ POOL_SCOPE_NOTE = ("Pool scope: the Guarantee column is a bound on the wrong-com
 # Public wording: the pages are public, so they show no internal project ids (roadmap task codes such as
 # "P14-05", gap numbers, calibration-run ids "tcfg-..."; rules: tools/hygiene/wording.js). Score cards and
 # commit subjects may hold such ids; the pages show the text without them. The JSON outputs keep ids in the
-# fields that are identifiers (entry_id, file, rerun, history.json); the display fields are scrubbed.
+# fields that are identifiers (entry_id, file, rerun); the display fields are scrubbed. history.json is public
+# too: its commit subjects are scrubbed with public_subject (the commit hash still names the full message).
 
 _REF = r"(?:\bP\d{1,2}-\d+[a-z]?\b|\bgaps? \d+(?:(?:, | and )\d+)*\b)"
 _REFS = rf"{_REF}(?:\s*(?:,|;|\+|/|and|=)\s*{_REF})*"
@@ -115,6 +116,7 @@ _PHRASES = (
     ("P11-12 decisions, scored by P11-13.", "Decisions of the no-signal gate run, scored on the intended text."),
     ("P11-14 decisions (", "Decisions of the learned-confidence run ("),
     ("pre-P5-23", "older"),
+    ("(P13-11 convention)", "(the recipe convention)"),
 )
 #: Clauses of commit subjects that are only project records ("P13-06 done", "gap 78 closed", "new gaps 82, 83").
 _RECORD_CLAUSE = re.compile(rf"(?:{_REFS})\s+(?:done|closed)\b|\bnew gaps?\b|\bgaps? \d+ closed\b")
@@ -138,9 +140,41 @@ def public_subject(s: Any) -> str:
     """A commit subject for the history tooltips: no ids, no record-keeping clauses ("" if nothing is left)."""
     s = str(s or "")
     s = re.sub(rf"\s*\(\s*{_REFS}\s*\)", "", s)
-    s = re.sub(rf"^(?:{_REFS})(?:\s+[a-z]+)?:\s*", "", s)  # "P14-05: ...", "P11-09 cards: ...", "P6-01 done: ..."
-    keep = [public_text(c).strip() for c in s.split("; ") if not _RECORD_CLAUSE.search(c)]
+    # "P14-05: ...", "P11-09 cards: ...", "P6-01 done: ...", "M4-13 rows: ...", "M5-01..03: ..."
+    s = re.sub(rf"^(?:{_REFS}|{_SUBJECT_CODES})(?:\s+[a-z]+)?:\s*", "", s)
+    keep = [_drop_subject_codes(public_text(c)).strip() for c in s.split("; ") if not _RECORD_CLAUSE.search(c)]
     return "; ".join(c for c in keep if c and not re.fullmatch(r"[A-Za-z]+:", c))
+
+
+#: Other internal ids that commit subjects carry: model / milestone codes ("M4-13", "M5-01..03"), owner decisions
+#: ("D-04"), gap ids ("G-13a") and records passes ("R-73"). Case-sensitive, so data names such as "b2t25-t15" stay.
+_SUBJECT_CODE = r"(?:\b[A-Z]{1,2}\d+-\d+(?:\.\.\d+)?[a-z]?\b|\b[DGR]-\d+[a-z]?\b)"
+_SUBJECT_CODES = rf"{_SUBJECT_CODE}(?:\s*(?:,|;|\+|/|and)\s*{_SUBJECT_CODE})*"
+
+
+def _drop_subject_codes(s: str) -> str:
+    s = re.sub(rf"\s*\(\s*{_SUBJECT_CODES}\s*\)", "", s)  # "(D-04)"
+    s = re.sub(rf"{_SUBJECT_CODES}\s+(?=[A-Za-z(])", "", s)  # "R-73 records" -> "records"
+    s = re.sub(rf"\s*\b(?:as|by|see)?\s*{_SUBJECT_CODES}", "", s)
+    return re.sub(r"\s{2,}", " ", s)
+
+
+#: Public subject of a commit whose subject held only project-record clauses.
+RECORDS_SUBJECT = "project records update"
+
+
+def public_history(history: Mapping[str, Any]) -> dict[str, Any]:
+    """A copy of an entry history (``entry_history.build_history``) with public commit subjects only.
+
+    A subject with only record-keeping clauses becomes :data:`RECORDS_SUBJECT`."""
+    def row(v: Mapping[str, Any]) -> dict[str, Any]:
+        return {**v, "subject": public_subject(v.get("subject")) or RECORDS_SUBJECT} if "subject" in v else dict(v)
+    out = dict(history)
+    if isinstance(history.get("cards"), Mapping):
+        out["cards"] = {k: [row(v) for v in vs] for k, vs in history["cards"].items()}
+    if isinstance(history.get("removed"), list):
+        out["removed"] = [row(v) for v in history["removed"]]
+    return out
 
 
 def public_page(text: str) -> str:
@@ -934,6 +968,7 @@ DEFAULT_OUT = "benchmark/site"
 def render(results_dir: str | PathLike[str] | list, history: dict[str, Any]) -> dict[str, str]:
     """All leaderboard outputs as {path relative to the output folder: text (LF line ends)}."""
     folders = list(results_dir) if isinstance(results_dir, (list, tuple)) else [results_dir]
+    history = public_history(history)  # history.json and the tooltips show public commit subjects only
     by = build_rows(load_results(folders))
     payload = {"benchmark_version": BENCHMARK_VERSION,
                "track_pages": {k: {"page": track_page(k), "anchor": track_anchor(k),
