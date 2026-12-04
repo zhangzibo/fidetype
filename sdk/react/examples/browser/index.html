@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidetype React component: browser demo</title>
+<link rel="stylesheet" href="/dist/styles.css">
+<style>
+  :root { color-scheme: light dark; --page-bg: #fafaf7; --page-text: #1d1d1b; }
+  @media (prefers-color-scheme: dark) { :root { --page-bg: #141412; --page-text: #f0eee8; } }
+  body { margin: 0; background: var(--page-bg); color: var(--page-text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; }
+</style>
+<script>
+  // Collect page errors and React warnings, so that the browser test can fail on them.
+  window.__ftErrors = [];
+  window.addEventListener("error", function (e) { window.__ftErrors.push("error: " + e.message); });
+  window.addEventListener("unhandledrejection", function (e) { window.__ftErrors.push("rejection: " + e.reason); });
+  ["error", "warn"].forEach(function (k) {
+    var f = console[k];
+    console[k] = function () { window.__ftErrors.push(k + ": " + Array.prototype.join.call(arguments, " ")); f.apply(console, arguments); };
+  });
+</script>
+<!-- Local files only (served by serve.mjs from node_modules and dist/); no CDN. -->
+<script src="/vendor/react.development.js"></script>
+<script src="/vendor/react-dom.development.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "/shims/react.js",
+    "react/jsx-runtime": "/shims/jsx-runtime.js",
+    "react-dom/client": "/shims/react-dom-client.js",
+    "@fidetype/sdk": "/sdk/index.js",
+    "@fidetype/react": "/dist/index.js"
+  }
+}
+</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>

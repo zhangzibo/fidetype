@@ -37,9 +37,12 @@ Each action calls `onFeedback` with one record (see [Feedback](#feedback)).
 cd sdk/typescript && npm ci && npm run build   # the SDK first
 cd ../react
 npm ci
-npm test        # build + tests (jsdom)
+npm test        # build + tests (jsdom, and a real browser if one is found)
 npm run build   # dist/ and dist/styles.css
+npm run demo:browser   # a demo page on a local URL; add ?play to the URL to play sample decisions
 ```
+
+The browser tests (`test/browser.test.mjs`) open the demo page in headless Edge or Chrome. They use real mouse clicks and key presses and scan representative states with axe-core for WCAG 2.2 level AA. Use Node 22 or newer and install axe-core once with `npm ci --ignore-scripts --prefix ../../tests/js/axe` from `sdk/react`. If a requirement is missing, the browser tests skip with a message. Set `FIDETYPE_REQUIRE_BROWSER=1` to require the browser tests and `FIDETYPE_BROWSER=<path>` to pick the browser.
 
 Peer dependencies: `react` 18 or newer, and `@fidetype/sdk` 0.2 (the first SDK version with `commitExtent`; until 0.2.0 is on npm, build the SDK from `sdk/typescript`).
 
@@ -132,7 +135,8 @@ The component aims at WCAG 2.2 level AA.
 
 ## Limits
 
-- Tests run in jsdom only. A test in a real browser is not done yet.
+- The automatic tests use Chromium browsers only (Edge, Chrome). An automated scan finds only part of the WCAG failures: tests with screen readers and switch access are still to do.
+- If a new decision moves a choice between mouse press and release, the click can miss. Click the choice again if it was not selected.
 - The component has no text box for corrections. Use **Remove** and let the user type the text in your own input.
 
 ## Licence

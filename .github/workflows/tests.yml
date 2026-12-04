@@ -366,11 +366,15 @@ jobs:
           # M7-11: --n 30 at 3 seeds (about 12,000 mutants); --n 10 at one seed missed 4 TypeScript gaps.
           for s in 1 2 3; do FIDETYPE_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" node scripts/fuzz-parity.mjs --n 30 --seed $s || exit 1; done
 
-  # React component (sdk/react): build the TypeScript SDK it uses, then its own tests (jsdom) and build.
+  # React component (sdk/react): build the TypeScript SDK it uses, then its own tests and build. The tests run in
+  # jsdom and in the runner's headless Chrome (test/browser.test.mjs over the DevTools protocol: real mouse and
+  # keys, plus an axe-core WCAG 2.2 AA scan with the pinned copy in tests/js/axe, as in the typing-wcag job).
+  # FIDETYPE_REQUIRE_BROWSER=1: a missing browser or axe-core fails the job instead of skipping the browser tests.
   react:
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -378,7 +382,10 @@ jobs:
           node-version: "24"
       - working-directory: sdk/typescript
         run: npm ci --no-audit --no-fund && npm run build
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tests/js/axe
       - working-directory: sdk/react
+        env:
+          FIDETYPE_REQUIRE_BROWSER: "1"
         run: npm ci --no-audit --no-fund && npm test && npm run build
 
   # Rust SDK (sdk/rust, M7-07): unit + integration tests and the golden vectors, the no_std core

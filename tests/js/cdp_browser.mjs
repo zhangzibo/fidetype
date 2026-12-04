@@ -140,3 +140,26 @@ export async function openBrowser(browser) {
   }
   return { send: (m, p) => page.send(m, p), evaluate, waitFor, navigate, close };
 }
+
+// Find a Chromium browser (Edge or Chrome): first on PATH, then at the usual install paths. The same order as
+// _browser() in tests/test_typing_ui.py. Returns the path, or null. FIDETYPE_BROWSER, if set, wins.
+export function findBrowser() {
+  if (process.env.FIDETYPE_BROWSER) return existsSync(process.env.FIDETYPE_BROWSER) ? process.env.FIDETYPE_BROWSER : null;
+  const win = process.platform === "win32";
+  const dirs = (process.env.PATH || "").split(win ? ";" : ":").filter(Boolean);
+  for (const name of ["msedge", "chrome", "chromium", "google-chrome"]) {
+    for (const d of dirs) {
+      const p = join(d, win ? name + ".exe" : name);
+      if (existsSync(p)) return p;
+    }
+  }
+  for (const p of ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium"]) {
+    if (existsSync(p)) return p;
+  }
+  return null;
+}
