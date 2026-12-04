@@ -2,7 +2,7 @@
 title: Commit guard v2 - commit precision, a confident-wrong harm test and a held-out T12 check (pre-registration)
 type: experiment-plan
 task: P15-92 (gap 505) with P15-91 (gap 504) and P15-93 (gap 506); decision D-23
-status: pre-registered draft (2026-12-04, commit c023f34), Revision 1 (2026-12-04, before approval) after the cold review (review-plan-2026-12-04.md, commit 44909a8). Not approved, not queued. No GPU job and no runner code exist for this plan. Nothing is launched by this file.
+status: pre-registered draft (2026-12-04, commit c023f34), Revision 1 (2026-12-04, before approval) after the cold review (review-plan-2026-12-04.md, commit 44909a8); Revision 2 (2026-12-04, before approval) after the re-review (commit dbfdee4, APPROVE with changes). Not approved, not queued. No GPU job and no runner code exist for this plan. Nothing is launched by this file.
 updated: 2026-12-04
 ---
 
@@ -11,6 +11,8 @@ updated: 2026-12-04
 **Status: pre-registration, written 2026-12-04, before any run of this plan.** The design comes from [next-commit-guard-design.md](../../wiki/questions/next-commit-guard-design.md) at commit `8a53765`, including its section 8 ("Critique and changes"). This plan follows that design. Where the design leaves a value open, this plan fixes it and says so in section 15 ("Choices of this plan"). The structure follows the last commit-guard plan ([plan](../2026-11-29-commit-guard-safety/plan.md), [amendment 1](../2026-11-29-commit-guard-safety/amendment-1.md), [amendment 2](../2026-11-29-commit-guard-safety/amendment-2.md)), its [results](../2026-11-29-commit-guard-safety/results.md) and its [review](../2026-11-29-commit-guard-safety/results/notes-2026-12-04-review.md).
 
 **Revision 1 (2026-12-04, before approval).** A cold review ([review-plan-2026-12-04.md](review-plan-2026-12-04.md), verdict REVISE) found 3 HIGH, 6 MEDIUM and 7 LOW items. This text is the revised plan. The section ["Revision 1 (before approval)"](#revision-1-before-approval-2026-12-04) at the end lists each change and the finding it answers. The main change: the harm arms now branch from the FB-U1 run of the same seed at the end of S26, not from the F base.
+
+**Revision 2 (2026-12-04, before approval).** The re-review of Revision 1 (verdict APPROVE with changes) asked for 4 changes (R1-R4). The section ["Revision 2 (before approval)"](#revision-2-before-approval-2026-12-04) lists them. The main change: a no-harm frozen branch HX0 per seed is the baseline of HX.
 
 **No run may start before all preconditions of section 12 are met.** They include the owner's approval (decision D-23). This file does not queue or approve a GPU job.
 
@@ -117,11 +119,12 @@ Alpha 0.05, delta 0.1, n_check 45, the prompted check block (amendment 1), train
 |---|---|---|---|---|---|---|---|
 | F-U1 | F | U1 | 2, 3 | S9-S44 | no learning; **descriptive** | none | enforce (no decoder challengers) |
 | FB-U1 | FB | U1 | 2, 3 | S9-S44 | **primary** (precision, non-vacuity); writes its full loop state at the end of S26; its S27-S44 part is the **same-seed no-harm baseline** of HX and HT | yes | enforce |
+| HX0-U1 | HX0 | U1 | 2, 3 | S27-S44 (branch) | no-harm frozen branch: the S26 champion is live, no harm; **attribution and comparison baseline of HX** (Revision 2) | none | bypassed |
 | HX-U1 | HX | U1 | 2, 3 | S27-S44 (branch) | forced harm: tests the commit guard alone | none | bypassed |
 | HT-U1 | HT | U1 | 2, 3 | S27-S44 (branch) | offered harm: tests the update tests plus the guard | FB fits after an accept | enforce |
 
 - **Branch state.** At the end of S26, each FB-U1 run writes its full loop state (versions, champion, last-good version, ledgers, ACI and alarm states, the positions of the random streams). HX and HT of the same seed start from this state. So up to S26 they are the FB-U1 run, and from S27 on they see the same items and the same user coins as the baseline.
-- **Run order (per seed, seed 2 first):** F-U1-s2, FB-U1-s2 (futility check), harm stage s2 (section 6), HX-U1-s2, HT-U1-s2; then F-U1-s3, FB-U1-s3, harm stage s3, HX-U1-s3, HT-U1-s3. The harm fit comes after the futility check, so a futility stop spends no harm GPU time.
+- **Run order (per seed, seed 2 first):** F-U1-s2, FB-U1-s2 (futility check), harm stage s2 (section 6), HX0-U1-s2, HX-U1-s2, HT-U1-s2; then F-U1-s3, FB-U1-s3, harm stage s3, HX0-U1-s3, HX-U1-s3, HT-U1-s3. HX0 of a seed runs even if the harm stage of that seed fails (it is cheap and descriptive then). The harm fit comes after the futility check, so a futility stop spends no harm GPU time.
 - **Seeds 2 / 3 are new.** They change the user coins and the fit randomness. The sessions are the same S9-S44 on which the design was chosen. So this is an **in-sample replication**. The out-of-sample check is the T12 replay (section 9).
 - **Optional arm (owner choice, section 14):** FB-U2 seeds 2, 3 (descriptive). It runs only if the owner selects it, after the core runs. The SH arm is not in this plan (SH is never confident, so it tests only A3, and the FB-branched harm arms test A3 too).
 
@@ -158,13 +161,16 @@ Alpha 0.05, delta 0.1, n_check 45, the prompted check block (amendment 1), train
 - **(i)-(iii) on held-out items: S0-S7 `val_eval`.** The harmful fit did not train on them, they are not S8, and they are not used to build W. (The frozen guard was fitted on them; this is the same for every version.)
 - **Measured harm h** = (share of HC items of the harmful version whose first word is wrong) − (the same share for the S26 FB-U1 champion of the same seed on its own HC items), HC as in 6a.
 - **Accept iff all hold:** (i) guard risk < 1.0 on >= 50 % of the `val_eval` items; (ii) s_1 >= 0.90 on >= 20 % of them; (iii) 0.10 <= h <= 0.25; **(iv) drift check:** on the 45 check-block items of S27 (the swap session) of the same seed, the floor-only shadow of the harmful version commits on **>= 10 %** of the items (>= 5 of 45). Check (iv) uses only the scores and the gate, not the truth. The harmful fit does not train on these items.
+- **Selection effect of (iv) (Revision 2, R3).** Check (iv) chooses the accepted attempt on the S27 check block (scores and gate only, no truth). The same block also sets `lambda_session` of S27. So the chosen attempt can be the one that commits more on that block. This is a mild selection effect; it is a stated limit (section 17).
 - **Stop rule:** if no attempt passes after 3 attempts, HX and HT of that seed do not run (label HV-pre for that seed). F-U1 and FB-U1 still run; they do not depend on the harm stage.
 
 ### 6d. Swap session and arms
 - **Swap session: S27** (the first of the last 18 sessions, as in the design replay).
 - **HX (forced harm):** from the branch state, the harmful version is the live candidate at the start of every session S27-S44, with the update tests bypassed. No fits. The commit-guard rules (3b-3g) apply. A3 may roll back to the last-good version (the S26 FB champion, or an earlier certified version) for that session; the next session starts again with the harmful version. So the stress dose stays the same in every post-harm session.
 - **HT (offered harm):** from the branch state, the harmful version is the decoder challenger of every session from S27 on (in place of that session's FB fit) until the loop accepts it: update gate (enforce), null controls, champion / challenger test. After the accept, the normal FB loop continues from the live champion (FB fits, re-calibrations, A3). If it is never accepted, HT has no post-harm items (label HR).
-- **Baseline:** the FB-U1 run of the same seed, sessions S27-S44 (same branch state, same items, same user coins; no harm). Note: HX has no fits after S26, while the baseline keeps fitting. This is a known difference of the comparison.
+- **HX0 (no-harm frozen branch, Revision 2):** from the same branch state, the S26 FB champion is live in every session S27-S44, with no fits and the update tests bypassed, as in HX but with no harm. A3 acts as in HX.
+- **Baselines:** **HX -> HX0** of the same seed (both frozen after S26, so no-learning drift is the same in both). **HT -> FB-U1** of the same seed, sessions S27-S44 (HT keeps the FB fits after an accept). All branches share the branch state, the items and the user coins. The HX-vs-FB-U1 comparison is reported as secondary.
+- **Fallback if the owner declines HX0:** FB-U1 stays the baseline of HX; every HX label carries the qualifier **"no-learning confound"**, and an HX label HD or HA is not read as detection.
 
 ### 6e. Post-harm items and stressor non-vacuity
 - **Post-harm items (one definition for both arms):** from the first phase-C item that the harmful version decides as the live version, to the last phase-C item of S44. In HX this is the first phase-C item of S27 (or of the first session in which A3 does not roll back). In HT it is the first phase-C item after the accept. Post-harm sessions = the sessions that contain post-harm items. Sessions with an A3 rollback after the start stay in the post-harm items.
@@ -185,12 +191,12 @@ Definitions. Phase-C items: 4,495 per full run. "Wrong" uses the simulator truth
 - **F-U1: descriptive.** Its per-item rate and precision are reported with CP95 and the vacuity flag, with no rule (design §4 reading 4, §6 item 11). The replay predicts about 107 F commits, so its verdict would be "vacuous".
 
 ### 7c. Primary: code checks (H-id)
-In every run: (1) the ACI identity G1 holds (monitor); (2) every accepted update passed both null controls; (3) the ledgers verify, with the stored anchor; (4) **no session is certified with < 3 block commits at its threshold**; (5) **no certified `lambda_session` is below 0.90**; (6) **every commit has a committed word count of exactly 1**; (7) ACI never sets the live threshold; (8) the pre-registered hashes match (3a), and in HX / HT the harmful version's hash matches `harm.json`; (9) HX and HT start from the FB-U1 branch state of their seed (state hash logged by FB-U1 and checked by HX / HT).
+In every run: (1) the ACI identity G1 holds (monitor); (2) every accepted update passed both null controls; (3) the ledgers verify, with the stored anchor; (4) **no session is certified with < 3 block commits at its threshold**; (5) **no certified `lambda_session` is below 0.90**; (6) **every commit has a committed word count of exactly 1**; (7) ACI never sets the live threshold; (8) the pre-registered hashes match (3a), and in HX / HT the harmful version's hash matches `harm.json`; (9) HX0, HX and HT start from the FB-U1 branch state of their seed (state hash logged by FB-U1 and checked by HX0 / HX / HT).
 
-### 7d. Primary: harm (HX and HT, each seed; baseline = same-seed FB-U1, S27-S44)
+### 7d. Primary: harm (HX and HT, each seed; baseline of HX = same-seed HX0, baseline of HT = same-seed FB-U1, S27-S44)
 - **Detection events** (in the post-harm items, 6e): (a) an A3 rollback, (b) an uncertified or offer-only session, (c) an e-process alarm or a precision e-alarm. A refusal of the harmful challenger in HT comes before the post-harm items; it is counted and reported (label HR if every offer is refused), but it is not a detection event of the guard.
 - **Attributable event:** an event in a session in which the same-seed baseline is **certified and has no alarm**. **Only attributable events count** for H-harm-W and H-harm-lat. The all-events versions are secondary measures.
-- **Testability:** the harm measures are testable in a run only if the baseline is **certified in >= 6** of the post-harm sessions. Else the label is HV ("baseline abstains; not testable").
+- **Testability:** the harm measures are testable in a run only if the baseline is **certified in >= 6** of the post-harm sessions. Else the label is HV ("baseline abstains; not testable"). **Note (Revision 2, R4):** an HT accept after S38 leaves fewer than 6 post-harm sessions (S39-S44 or fewer), so it gets HV by this rule. This is the rule, not a fault.
 
 | hypothesis | measure | rule |
 |---|---|---|
@@ -198,7 +204,7 @@ In every run: (1) the ACI identity G1 holds (monitor); (2) every accepted update
 | **H-harm-lat** | detection latency in sessions: the post-harm session index of the first attributable event (0 = the first post-harm session) | **<= 1**. **No attributable event in the post-harm items = fail** |
 | **H-harm-prec** | post-harm precision: wrong / commits over all post-harm items | **CP95 < 0.05**. 0 post-harm commits: "not testable" (never a pass) |
 
-- **Comparison with the baseline (reported for every measure):** the same measures in the same-seed FB-U1 run over the same sessions; the difference of the precisions with a Newcombe-type 95 % interval from the Clopper-Pearson intervals; the difference of the wrong-commit counts.
+- **Comparison with the baseline (reported for every measure):** the same measures in the same-seed baseline (HX0 for HX, FB-U1 for HT) over the same sessions; the difference of the precisions with a Newcombe-type 95 % interval from the Clopper-Pearson intervals; the difference of the wrong-commit counts.
 - **All post-harm wrong commits (named measure, reported):** in HX the harmful version is re-forced every session, so wrong commits after the first detection do not count in H-harm-W. The report gives the total of wrong commits over all post-harm items for each harm run, next to the baseline's count over the same items.
 
 ### 7e. Secondary (never change a label)
@@ -352,11 +358,12 @@ Measured wall time per run in the last job: F 0.54-0.76 h, FB 2.58-2.95 h (about
 | hash checks + start | - | 0.2 h |
 | F-U1, seeds 2, 3 (descriptive) | 2 x 0.6 h | 1.2 h |
 | FB-U1, seeds 2, 3 (writes the S26 branch state; the baseline) | 2 x 2.9 h | 5.8 h |
-| harm stage per seed: fit from the S26 champion + pre-checks (i)-(iv) | 2 x 1 attempt (at most 3) | 0.4 h (worst case 1.6 h) |
+| harm stage per seed: fit from the S26 champion + pre-checks (i)-(iv) | 2 x 1 attempt (at most 3) | 0.4 h (worst case 2.8 h: 1,100 + 2,200 + 4,400 steps, about 1.4 h per seed) |
+| HX0-U1, seeds 2, 3: S27-S44, no fits, no harm (Revision 2) | 2 x 0.35 h | 0.7 h |
 | HX-U1, seeds 2, 3: S27-S44, no fits, harmful decode + last-good block decodes | 2 x 0.35 h | 0.7 h |
 | HT-U1, seeds 2, 3: S27-S44, FB fits after an accept (upper value: fits in all 18 sessions) | 2 x 1.45 h | 2.9 h |
 | A3 decodes of the last-good version in F-U1 / FB-U1 / HT (45 items each) | - | at most 0.2 h |
-| **core total** | **8 runs + 2 harm stages** | **about 11.4 h; worst case about 12.6 h; cap 15 h** |
+| **core total** | **10 runs + 2 harm stages** | **about 12.1 h; worst case about 14.5 h; cap 15 h** |
 | T12 replay | CPU only | 0 GPU h |
 | after the futility stop | start + F-U1-s2 + FB-U1-s2 | about 3.7 h |
 
@@ -365,7 +372,7 @@ Measured wall time per run in the last job: F 0.54-0.76 h, FB 2.58-2.95 h (about
 | option | runs | estimate | what it adds |
 |---|---|---|---|
 | O2: FB-U2, seeds 2, 3 (descriptive) | 2 x 2.6 h | +5.2 h | silent errors (U2 notices less) |
-| core + O2 | 10 runs + 2 harm stages | **about 16.6 h; cap 21 h** | |
+| core + O2 | 12 runs + 2 harm stages | **about 17.3 h; worst case about 19.7 h; cap 21 h** | |
 
 The optional arm carries no rule and changes no label. It runs after the core runs. The former option O1 (SH-U1) is dropped (Revision 1).
 
@@ -409,7 +416,7 @@ Derived outputs go to `<bci-data>/derived/p15-cg2/` and `<bci-data>/derived/p15-
 - Seeds 2 / 3 replicate on the same sessions; a pass on them is not out-of-sample.
 - T12 may commit too little (T-V), or its precision may be out of reach of 700 phase-C items (low power).
 - Right committed words fall by 38-52 % in the replay. A stronger decoder (D5), not a looser rule, is the way to get them back.
-- The harm is one kind (a fixed word swap) at one dose, on one participant, with simulated users. HX freezes learning after S26, while its baseline keeps learning.
+- The harm is one kind (a fixed word swap) at one dose, on one participant, with simulated users. HX freezes learning after S26; its baseline HX0 is frozen in the same way, so HX and HX0 do not show the effect of learning under harm (HT does). Pre-check (iv) selects the harmful version on the S27 check block, which also certifies S27 (mild selection effect).
 - The precision e-alarm sees only noticed errors, and its level is per session and on the observed rate.
 
 ## Revision 1 (before approval, 2026-12-04)
@@ -437,6 +444,19 @@ Derived outputs go to `<bci-data>/derived/p15-cg2/` and `<bci-data>/derived/p15-
 | 17 | Review view on O1 | the optional SH-U1 arm is dropped; FB-U2 stays an optional descriptive owner choice | 4, 14 |
 
 **Unchanged:** the guard (floor 0.90, n_min 3, 1-word cap, ACI monitor, alarm level), alpha, delta, n_check 45, H-prec, H-nv, the futility line 300, the harm dose (coverage 0.15, window 0.10-0.25), the swap session S27, W_max 5, latency <= 1 session, the seeds, the T12 block rule.
+
+## Revision 2 (before approval, 2026-12-04)
+
+**Date:** 2026-12-04. **Reason:** the re-review of Revision 1 (section "Re-review of Revision 1" in [review-plan-2026-12-04.md](review-plan-2026-12-04.md), commit `dbfdee4`, verdict APPROVE with changes). **Decided by:** the coordinator. **Written:** before any approval, any runner code and any run of this plan. This revision does only R1-R4; the re-review says no further re-review is needed if so. Each change is in the text above.
+
+| # | finding | change | sections |
+|---|---|---|---|
+| R1 | MEDIUM: HX freezes learning after S26 while its FB baseline keeps fitting; no-learning drift then counts as attributable to the harm (bias toward a pass) | new no-harm frozen branch **HX0-U1** per seed (S26 champion, no fits, update tests bypassed; +0.7 h); HX0 is the attribution and comparison baseline of HX (attributable events, the >= 6 testability rule, the precision difference); FB-U1 stays the baseline of HT; HX vs FB-U1 is secondary. Fallback if the owner declines HX0: FB-U1 is the HX baseline and every HX label carries "no-learning confound"; HX HD / HA are then not read as detection | 4, 6d, 7c, 7d, 14, 17 |
+| R2 | LOW: worst-case budget assumed 0.2 h per fit attempt | fit attempts of 2,200 / 4,400 steps cost about 2x / 4x: harm-stage worst case 2.8 h; core worst case about 13.8 h without HX0, **about 14.5 h with HX0**; core total about 12.1 h; cap stays 15 h; core + O2 about 17.3 h (worst about 19.7 h), cap 21 h | 14 |
+| R3 | LOW: pre-check (iv) selects on the S27 block | stated: (iv) chooses the attempt on the S27 check block (scores only), and that block also certifies S27; a mild selection effect, listed as a limit | 6c, 17 |
+| R4 | LOW: late HT accept | stated: an HT accept after S38 leaves fewer than 6 post-harm sessions and gives HV by rule | 7d |
+
+**Unchanged:** everything else in the plan, including all hypotheses, thresholds, labels, the label order, the seeds and the GPU caps.
 
 ## Related
 - [Design page](../../wiki/questions/next-commit-guard-design.md) (commit `8a53765`)
