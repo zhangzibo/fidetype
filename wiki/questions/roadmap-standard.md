@@ -933,7 +933,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-77 @fidetype/react: no real-browser test
 - **Gap:** 483 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P2-47.
-- **Status:** `todo`.
+- **Status:** `done` (R-74). `ba5b8a0` and `09d5239` add a browser demo and require Chrome in React CI. The React job passed in run `47286498357`. Axe found no violations in 12 states. Manual contrast and screen-reader checks remain.
 - **Priority:** medium.
 - **Serves:** app developers (confidence that the component works in a browser).
 - **Depends on:** P2-66 (done with caveats); the CDP browser driver (`tests/js/cdp_browser.mjs`); CI.

@@ -2043,3 +2043,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New gap 500 (P8-17) covers internal codes in generated benchmark history subjects. The 350 matching lines include repeated subjects from card history. The browser-test edits for P2-77 stayed in the working tree. No new owner decision.
 - Local checks passed for eight Plan A rule tests, nine tracker fragment checks, links and hygiene. The Plan A runner suite could not collect in the CPU environment because it lacks PyTorch.
 - Tracker and dashboard updated. 468 of 810 countable tasks are done, 302 are todo and 40 are in progress. 50 are externally blocked.
+
+## [2026-12-03] setup | React browser CI and pause (R-74)
+- Closed P2-77 and gap 483. `ba5b8a0` adds the demo and nine browser tests for decision display, keyboard and live-region behavior. Review fixes cover visible text, stylesheet loading, axe rule selection, local serving and Node 18 compatibility.
+- The first React CI job failed to start Chromium. `09d5239` selects Google Chrome. Independent review passed, and the React job passed in CI run `47286498357`. The 12 axe scans found no violations. Some contrast checks remain manual.
+- The owner asked to pause after this item. The previously approved GPU queue continues. No new roadmap work started.

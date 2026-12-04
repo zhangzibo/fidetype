@@ -6,6 +6,12 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-03 23:09 (records R-74)
+- **Pause at the owner's request.** Start no new roadmap work. The previously approved GPU queue can continue to run the commit-guard experiment. See R-73 for the run controls and freeze.
+- **P2-77 / gap 483 done.** `ba5b8a0` adds required headless browser tests to React CI. `09d5239` selects Google Chrome after the runner's Chromium failed to start. CI run `47286498357` passed the React job, following a passing independent re-review.
+- **Checks:** 21 jsdom and 9 browser tests passed locally on Node 24. Node 18 passed 21 jsdom tests and skipped 9 browser tests. Axe found 0 violations over 12 states. Manual contrast and screen-reader checks remain.
+- **Dashboard:** 470 of 811 countable tasks done, 301 todo and 40 in progress. 50 externally blocked. No new owner decisions.
+
 ## Update 2026-12-03 22:37 (records R-73)
 - **Repo head before records:** `3ec9f21`.
 - **Plan A done (P15-68 / gap 261):** `3ec9f21` records the results and passing independent review. In fresh track F at 12 sentences per session, mean CER fell from 0.6227 to 0.2318 (paired reduction 0.3910, 95% CI 0.3551 to 0.4251). Both 3-sentence cells failed the pipeline control. Reused track O reached `O-win`. This is a retrospective result with joint target fine-tuning for one participant.
