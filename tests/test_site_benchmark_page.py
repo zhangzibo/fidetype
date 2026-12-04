@@ -55,6 +55,11 @@ def test_every_v02_card_is_a_row_with_the_card_numbers(page):
         row = m.group(1)
         for key in ("wrong_commit_rate", "commit_rate", "cer"):
             assert _pct(card["metrics"][key]["value"]) in row, (f.name, key)
+        dc = card.get("decisions") or {}
+        # Columns in order: typed by itself, offered, withheld (a dash when the card has no decisions block).
+        want = "".join(f'<td class="num">{_pct(x)}</td>' for x in
+                       (card["metrics"]["commit_rate"]["value"], dc.get("offer_rate"), dc.get("withhold_rate")))
+        assert want in row, f.name
         lo, hi = card["metrics"]["wrong_commit_rate"]["ci"]
         assert f"[{_fix(100 * lo, 1)}, {_fix(100 * hi, 1)}]" in row, f.name
         w = card["safe_wpm_v02"]

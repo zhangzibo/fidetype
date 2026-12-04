@@ -606,6 +606,11 @@ const CARD_FIELDS = [
   ['wer', c => c.metrics.wer && c.metrics.wer.value],
   ['commit_rate', c => c.metrics.commit_rate && c.metrics.commit_rate.value],
   ['wrong_commit_rate', c => c.metrics.wrong_commit_rate && c.metrics.wrong_commit_rate.value],
+  // Offer and withhold counts and shares: the optional "decisions" block of the card (null when it has none).
+  ['offer_rate', c => c.decisions && c.decisions.offer_rate],
+  ['withhold_rate', c => c.decisions && c.decisions.withhold_rate],
+  ['n_offer', c => c.decisions && c.decisions.offer],
+  ['n_withhold', c => c.decisions && c.decisions.withhold],
   ['safe_wpm', c => c.safe_wpm_v02 && c.safe_wpm_v02.value],
   ['safe_wpm_status', c => c.safe_wpm_v02 && c.safe_wpm_v02.status],
   ['controls_passed', c => c.controls && c.controls.passed],
@@ -643,6 +648,15 @@ function benchmarkNumbers(lb, splits) {
       if (!exists(f)) { errors.push(`${s.track}: score card ${f} does not exist`); continue; }
       const card = readJson(f);
       if (card.track !== s.track) errors.push(`${f}: track "${card.track}" is not "${s.track}"`);
+      const dc = card.decisions;
+      if (dc && dc.n_units != null) {
+        const sum = dc.commit + dc.offer + dc.withhold;
+        if (sum !== dc.n_units || dc.n_units !== card.n_trials)
+          errors.push(`${f}: decisions commit + offer + withhold = ${sum}, n_units ${dc.n_units}, n_trials ${card.n_trials}`);
+        const cr = card.metrics.commit_rate && card.metrics.commit_rate.value;
+        if (cr != null && Math.abs(dc.commit / dc.n_units - cr) > 1e-12)
+          errors.push(`${f}: decisions give ${dc.commit} commits of ${dc.n_units}, but commit_rate is ${cr}`);
+      }
       for (const [k, get] of CARD_FIELDS) {
         const a = e[k] == null ? null : e[k];
         const b = get(card) == null ? null : get(card);
@@ -684,6 +698,8 @@ function submissionFolders() {
 }
 
 const pct = x => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(1)} %`);
+// A share from the optional "decisions" block of a card; null (shown as a dash) when the card has none.
+const dec = (card, k) => (card.decisions && card.decisions[k] != null ? card.decisions[k] : null);
 const pctCi = m => (m && m.ci ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
 
 function benchmarkPage(map) {
@@ -735,12 +751,12 @@ function benchmarkPage(map) {
       const [lp, la] = (e.link || '').split('#');
       const href = lp && trackLink(s.track) ? `tracks/${P.basename(lp)}#${la || ''}` : null;
       const name = esc(displayName(e.decoder));
-      return `<tr id="${esc(slug)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}${partBadge}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}</td><td class="num">${pct(m.wrong_commit_rate && m.wrong_commit_rate.value)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(m.commit_rate && m.commit_rate.value)}</td><td class="num">${pct(m.cer && m.cer.value)}</td><td>${controlsCell(card)}</td><td>${swpm(card)}</td></tr>`;
+      return `<tr id="${esc(slug)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}${partBadge}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}</td><td class="num">${pct(m.wrong_commit_rate && m.wrong_commit_rate.value)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(m.commit_rate && m.commit_rate.value)}</td><td class="num">${pct(dec(card, 'offer_rate'))}</td><td class="num">${pct(dec(card, 'withhold_rate'))}</td><td class="num">${pct(m.cer && m.cer.value)}</td><td>${controlsCell(card)}</td><td>${swpm(card)}</td></tr>`;
     }).join('\n');
     return `<h4 id="lb-${esc(s.track)}">${trackCell(s.track)} <span class="muted">${title}</span></h4>
 <p class="muted">Licence ${esc(s.licence)}. Test set: ${esc(testN(s))}. Entries: ${rows.length}.</p>
-<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
-${body || '<tr><td colspan="7" class="muted">no entries yet</td></tr>'}
+<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>Offered</th><th>Withheld</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
+${body || '<tr><td colspan="9" class="muted">no entries yet</td></tr>'}
 </tbody></table></div>`;
   };
   const clean = splits.filter(s => !s.research_only);

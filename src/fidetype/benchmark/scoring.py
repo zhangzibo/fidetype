@@ -27,6 +27,12 @@ Metrics (all on the scored split, pooled over trials)
     high while the marginal rate is low, if the system rarely commits.
 ``commit_rate``
     Commits / all trials.
+``decisions`` (block, optional; P6-18)
+    How the trust policy decided on the scored units: counts and shares of
+    commit, offer and withhold (commit + offer + withhold = all units). An
+    ``offer`` row is an OFFER or OFFER_WORDS of the trust layer, an
+    ``abstain`` row is an ASK or ABSTAIN: the layer withholds the text.
+    Plain counts, no CI. Cards scored before this block existed may lack it.
 ``silent_error_rate``
     Trials that end with a wrong text that the user did not correct.
 ``safe_wpm`` (block, P14-05)
@@ -97,6 +103,30 @@ class TrialScore:
     #: Neural input time (s): measured duration if given, else the track rate model.
     neural_s: float = math.nan
     neural_measured: bool = False
+
+
+#: Submission action -> decision kind of the ``decisions`` block (the trust layer's three outcomes, as in
+#: :data:`fidetype.trust.dropin._ACTION_MAP`: OFFER / OFFER_WORDS = offer, ASK / ABSTAIN = withhold).
+DECISION_KINDS = {"commit": "commit", "offer": "offer", "abstain": "withhold"}
+DECISIONS_DEFINITION = ("decisions/0.1: every scored unit counts once as commit, offer or withhold "
+                        "(submission action abstain = withhold); rate = count / n_units")
+
+
+def decisions_block(actions: Sequence[str], source: str = "scorer") -> dict[str, Any]:
+    """Counts and shares of commit, offer and withhold over the scored units (P6-18).
+
+    ``actions``: the submission action of each scored unit (``commit``, ``offer`` or ``abstain``).
+    """
+    n = len(actions)
+    counts = {"commit": 0, "offer": 0, "withhold": 0}
+    for a in actions:
+        if a not in DECISION_KINDS:
+            raise ValueError(f"unknown action {a!r} (allowed: {sorted(DECISION_KINDS)})")
+        counts[DECISION_KINDS[a]] += 1
+    out: dict[str, Any] = {"definition": DECISIONS_DEFINITION, "source": source, "n_units": n, **counts}
+    for k in ("commit", "offer", "withhold"):
+        out[f"{k}_rate"] = _ratio(counts[k], n)
+    return out
 
 
 def _seed(trial_id: str) -> int:
@@ -359,6 +389,7 @@ def build_result(track: Track | str, real: Sequence[TrialScore], *, decoder: dic
         "n_trials": len(real),
         "ci": {"unit": t.ci_unit, "method": "percentile cluster bootstrap", "B": B, "seed": seed, "level": 0.95},
         "metrics": metrics,
+        "decisions": decisions_block([s.action for s in real]),
         "controls": ctl,
         "guarantee": guarantee_block(guarantee or {"method": "none"}, metrics, n_cal_split),
         # Two safe-WPM blocks, each labelled by its "definition": "safe_wpm" keeps safe-wpm/0.1 (its key and
@@ -392,5 +423,6 @@ def to_jsonable(o: Any) -> Any:
 
 
 __all__ = ["RESULT_SCHEMA", "NULL_COMMIT_MAX", "TrialScore", "score_trials", "arrays", "weighted_metrics",
+           "DECISION_KINDS", "DECISIONS_DEFINITION", "decisions_block",
            "bootstrap_ci", "control_block", "guarantee_block", "safe_wpm_block", "build_result", "to_jsonable",
            "asdict"]

@@ -167,6 +167,7 @@ Schema `fidetype.benchmark.submission/0.2`. All v0.1 fields stay. New fields: `r
 | Wrong-commit | Wrong commits / all units (the quantity CRC / LTT control) |
 | Error among commits | Wrong commits / commits |
 | Commit rate | Commits / all units |
+| Offers and withholds | Optional block `decisions`: `n_units`, the counts `commit`, `offer` and `withhold`, and each count / `n_units` (`commit_rate`, `offer_rate`, `withhold_rate`). Every scored unit counts once, so commit + offer + withhold = `n_units`. Action `abstain` counts as a withhold. No CI. The scorer writes this block on every new card. We added it to the committed v0.2 cards later, from the action of each unit in their submissions; no other number changed. A card without the block shows a dash on the board |
 | CIs | Percentile cluster bootstrap (B = 2000, seed 0) over the track CI unit (the split group: day, session, participant, run or user; MEG: sentence x participant) |
 | Controls | `shuffled` and `zeros` pass if their top-1 CER is higher than on real input (lower 95 % bound of the paired gap > 0). `null_commit` passes if the commit rate on zeros is at most 5 % |
 | Timing | Measured per unit from the truth where the track has it (speech duration, neural bins, key times). Else the track rate model. The submission cannot set it |
@@ -263,4 +264,4 @@ The cards in `benchmark/results/v0.2/` were scored before the overlap check exis
 
 ## Versioning
 
-The format and the scorer are version 0.2 (`SCORER_VERSION`). A change to a rule, a normaliser or a rate gives a new version; old cards keep their version field.
+The format and the scorer are version 0.2 (`SCORER_VERSION`). A change to a rule, a normaliser or a rate gives a new version; old cards keep their version field. A new optional card field (for example `decisions`) changes no rule and no number, so the version stays the same.

@@ -80,7 +80,7 @@ def track_info(slug: str) -> dict[str, Any] | None:
     return None
 
 COLUMNS = ("Decoder", "Policy", "CER", "eWPM [95% CI]", "Safe WPM v0.2 @ alpha", "Safe WPM v0.1 @ alpha",
-           "Wrong-commit", "Error among commits", "Commit rate",
+           "Wrong-commit", "Error among commits", "Commit rate", "Offered", "Withheld",
            "Controls", "Guarantee", "Conformance", "Weights licence", "Scored from", "Rerun")
 #: The dated note on the safe-WPM columns (the switch to v0.2, docs/safe-wpm.md section 6a).
 SAFE_WPM_NOTE = ("Safe WPM v0.2 is the headline column since 2026-11-22 (ADOPTED on that date): prefix credit and a "
@@ -397,6 +397,11 @@ def target_label(name: str) -> str:
     return f"Target {name} ({version}): {rule}."
 
 
+def _dec(d: dict[str, Any], key: str) -> Any:
+    """A value of the optional ``decisions`` block of a card (P6-18), or None."""
+    return (d.get("decisions") or {}).get(key)
+
+
 def row(d: dict[str, Any]) -> dict[str, Any]:
     m = d.get("metrics", {})
     ew, ci = _v(m, "ewpm"), _ci(m, "ewpm")
@@ -426,6 +431,9 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         "cer": _v(m, "cer"), "wer": _v(m, "wer"), "ewpm": ew, "ewpm_ci": ci, "gaze_ewpm": _v(m, "gaze_ewpm"),
         "wrong_commit_rate": _v(m, "wrong_commit_rate"), "error_among_commits": _v(m, "error_among_commits"),
         "commit_rate": _v(m, "commit_rate"),
+        # P6-18: offer and withhold shares (optional card block "decisions"; None when the card has none).
+        "offer_rate": _dec(d, "offer_rate"), "withhold_rate": _dec(d, "withhold_rate"),
+        "n_offer": _dec(d, "offer"), "n_withhold": _dec(d, "withhold"),
         "controls_passed": (d.get("controls") or {}).get("passed"),
         "controls": public_text(controls_text(d.get("controls") or {})),
         "guarantee": public_text(guarantee_text(d.get("guarantee") or {}) + "".join(f" [{m}]" for m in safety_marks(d))),
@@ -454,7 +462,8 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
 def cells(r: dict[str, Any]) -> list[str]:
     return [r["decoder"], r["policy"], fmt(r["cer"]), r["ewpm_s"], r["safe_wpm_s"], r["safe_wpm_v01_s"],
             fmt(r["wrong_commit_rate"]),
-            fmt(r["error_among_commits"]), fmt(r["commit_rate"]), r["controls"], r["guarantee"], r["conformance"],
+            fmt(r["error_among_commits"]), fmt(r["commit_rate"]), fmt(r["offer_rate"]), fmt(r["withhold_rate"]),
+            r["controls"], r["guarantee"], r["conformance"],
             r["weights_licence"], r["scored_from"], r["rerun_level"]]
 
 
@@ -713,7 +722,8 @@ def _board_table(slug: str, rows: list[dict[str, Any]], link: str) -> str:
         out.append('<tr class="ref">' + _td(f"No-BCI reference: gaze typing ({cpm:.0f} chars/min)") + _td("type all")
                    + _td("n/a", "num") + _td(f"{g:.2f}", "num") + _td("n/a", "num") + _td("0.000", "num")
                    + _td("n/a", "num") + _td("n/a", "num")
-                   + _td("0.000", "num") + "".join(_td("") for _ in range(6)) + "</tr>")
+                   + _td("0.000", "num") + _td("n/a", "num") + _td("n/a", "num") + "".join(_td("") for _ in range(6))
+                   + "</tr>")
     for r in rows:
         c = cells(r)
         ctl_cls = "ok" if r["controls_passed"] else "bad"
@@ -723,7 +733,7 @@ def _board_table(slug: str, rows: list[dict[str, Any]], link: str) -> str:
         first = f'<td><a href="{html.escape(link)}#{r["anchor"]}">{html.escape(c[0])}</a></td>'
         tds = ([first, _td(c[1]), _td(c[2], "num"), _td(c[3], "num"), _td(c[4], cls(r["safe_wpm_status"])),
                 _td(c[5], cls(r["safe_wpm_v01_status"]))]
-               + [_td(x, "num") for x in c[6:9]] + [_td(c[9], ctl_cls)] + [_td(x) for x in c[10:]])
+               + [_td(x, "num") for x in c[6:11]] + [_td(c[11], ctl_cls)] + [_td(x) for x in c[12:]])
         out.append("<tr>" + "".join(tds) + "</tr>")
     out.append("</tbody></table></div>")
     return "\n".join(out)

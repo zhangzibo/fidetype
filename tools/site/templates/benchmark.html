@@ -12,6 +12,8 @@
 <div class="table-wrap"><table><thead><tr><th>Metric</th><th>What it tells you</th></tr></thead><tbody>
 <tr><td>Wrong-commit rate</td><td>Wrong commits divided by all test units. The main safety number. Lower is better.</td></tr>
 <tr><td>Typed by itself</td><td>Commits divided by all test units. The other units were offered or withheld.</td></tr>
+<tr><td>Offered</td><td>Offers divided by all test units. The system showed the text as a suggestion.</td></tr>
+<tr><td>Withheld</td><td>Withholds divided by all test units. The system typed nothing. Typed by itself, offered and withheld add up to all test units. A dash means that the score card does not give this count.</td></tr>
 <tr><td>CER and WER</td><td>Character and word error rate of the decoder text, before the trust policy acts.</td></tr>
 <tr><td>Controls</td><td>You also run your system on time-shuffled input and on all-zero input, and submit these outputs. A control passes only if the error rate rises clearly on that input. The null-commit check passes only if the system commits on at most {{claim:null_max}} of the all-zero units.</td></tr>
 <tr><td>Safe WPM</td><td>Words per minute that the system types right by itself. It counts only when the trust policy has a certified bound on the wrong-commit rate.</td></tr>

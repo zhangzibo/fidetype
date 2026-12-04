@@ -95,6 +95,17 @@
    ]
   }
  },
+ "decisions": {
+  "definition": "decisions/0.1: every scored unit counts once as commit, offer or withhold (submission action abstain = withhold); rate = count / n_units",
+  "source": "added after scoring from the action of each scored unit in the local submission (no truth read)",
+  "n_units": 816,
+  "commit": 159,
+  "offer": 657,
+  "withhold": 0,
+  "commit_rate": 0.1948529411764706,
+  "offer_rate": 0.8051470588235294,
+  "withhold_rate": 0.0
+ },
  "controls": {
   "shuffled": {
    "status": "pass",

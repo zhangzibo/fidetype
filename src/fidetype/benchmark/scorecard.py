@@ -739,6 +739,15 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     return res
 
 
+def _decisions_text(dc: dict[str, Any] | None) -> str:
+    """One line with the commit, offer and withhold counts (P6-18); cards without the block say so."""
+    if not dc or dc.get("n_units") is None:
+        return "  decisions: commit / offer / withhold counts not in this card"
+    n = dc["n_units"]
+    return "  decisions: " + ", ".join(f"{k} {dc[k]} ({100 * dc[k] / n:.1f}%)" if n else f"{k} {dc[k]}"
+                                       for k in ("commit", "offer", "withhold")) + f" of {n} units"
+
+
 def score_card_text(res: dict[str, Any]) -> str:
     """A short human-readable score card."""
     m = res["metrics"]
@@ -771,6 +780,7 @@ def score_card_text(res: dict[str, Any]) -> str:
         + f"   v0.1: {('n/a' if sw1.get('value') is None else format(sw1['value'], '.2f'))}",
         f"  wrong-commit {v('wrong_commit_rate')}   error among commits {v('error_among_commits')}   "
         f"commit rate {v('commit_rate')}",
+        _decisions_text(res.get("decisions")),
         f"  controls: shuffled {c['shuffled']['status']}, zeros {c['zeros']['status']}, "
         f"null-commit {c['null_commit']['status']}"
         + (f" ({c['null_commit'].get('commit_rate_zeros'):.3f})" if c['null_commit'].get('commit_rate_zeros') is not None else ""),
