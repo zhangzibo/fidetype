@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -17,7 +17,11 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 **Last decision day:** 2026-12-03. The owner answered "all recommend" to every open and waiting item (D-01 to D-20). The same day the owner also decided D-21 and D-22 (new items, not from the queue).
 
 ## Open
-None. The owner decided D-01 to D-20 on 2026-12-03 ("all recommend"): each item takes the recommended option. See [Decided](#decided).
+| # | Date | Item | What is asked | Recommendation | Status |
+|---|---|---|---|---|---|
+| D-23 | 2026-12-04 | Next GPU run after the commit-guard experiment ([P15-91](roadmap-standard.md#p15-91-commit-guard-under-a-harmful-decoder-that-still-commits), [P15-92](roadmap-standard.md#p15-92-commit-precision-and-the-start-guard-lambda-collapse)) | The commit-guard run ended 2026-12-04 (outcome A; H-prec failed; the harmful-update part is vacuous, because SH made 0 commits under the harmful decoders). The GPU is idle and the queue is empty. The next GPU run (a stronger harmful-update test: a harmful decoder that keeps the start-guard risk below 1.0 and still commits; plus the commit-precision fix) needs a new pre-registration and the owner's approval. Approve that a pre-registration is written and reviewed, and then queued for the owner's go? | Yes: write the pre-registration (CPU design of P15-92 first), give it an independent review, then ask the owner to approve the queue job. Until then, the GPU stays idle. | `open` |
+
+The owner decided D-01 to D-22 on 2026-12-03 ("all recommend" for D-01 to D-20). See [Decided](#decided).
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): release notes draft `ac336e5` (not published); release PR #2 is green. The release waits for the owner to set up trusted publishing on npm and crates.io, and for the owner's "release ready".

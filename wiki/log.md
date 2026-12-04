@@ -2056,3 +2056,12 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New gaps 501 (P2-82, `commit_extent` type fail-safe, after the GPU job), 502 (P8-18, codes in public docs outside the benchmark), 503 (P8-19, leaderboard identifiers).
 - GPU: the commit-guard run continues (arm FB, seed 1, session S28 at 23:56).
 - Tracker and dashboard updated: 473 of 815 countable tasks done, 303 todo, 39 in progress, 50 externally blocked.
+
+## [2026-12-04] setup | Records: commit-guard experiment and commit_extent fail-safe done; new gaps 504-508 (R-76)
+- Closed P15-81 and gap 290. The GPU job `p15-cg-commit-guard` exited 0 at 13:15:41 after 19.11 GPU wall h. Results `b1e0f58`, fixes `a8853c9`; independent review `e953eb1` (PASS with fixes, all applied). Outcome A: H-nv pass (FB-U1 1,157 / 1,240 commits, target >= 450); H-bound pass (CP95 upper 0.010-0.018), non-vacuous only for FB-U1; H-id pass 10 / 10. H-prec (secondary) fails: FB-U1 wrong / commits 0.049 / 0.053, CP95 0.061 / 0.065. H-value holds.
+- Limits: SH committed 0 items after the first accepted harmful decoder (17 / 18 sessions; start-guard risk >= 1.0; `lambda_session` 0.0 = cause C3), so the harmful-update part is vacuous. ACI almost never bound (`aci_binds` 0 in 8 / 10 runs, cause C4).
+- Closed P2-82 and gap 501. `b94d003`: an invalid word count gives prefix in Python and TypeScript (79 parity vectors). `73d2445`: infinity no longer raises; an invalid count gives withhold (no words sent) in the AAC bridge, React and the Python typing session. Review: no HIGH. CI green. Python 1150 passed, TS 59 / 59, parity 79 / 79, React 33 / 33.
+- Closed P8-15 and gap 489: `962035e` meets the done-when (display names only, a test scans every page under `benchmark/site`, no number changed; 46 tests passed on 2026-12-04). Closed P15-88 and gap 465: `results.md` states the optimistic pre-replay simulation with numbers.
+- New gaps: 504 (P15-91, harmful decoder that still commits; GPU; high), 505 (P15-92, commit precision and the C3 collapse; high), 506 (P15-93, ACI never binds, C4; medium), 507 (P2-83, Python typing session shows uncommitted words on a prefix commit; safety; high; fix `0147887` landed, waits for review and CI), 508 (P15-94, ledger check without anchor; low).
+- New owner decision D-23: the next GPU run needs a pre-registration and the owner's approval. The GPU queue is idle and empty.
+- Tracker and dashboard updated: 478 of 821 countable tasks done, 304 todo, 39 in progress, 50 externally blocked.

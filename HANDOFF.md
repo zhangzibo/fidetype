@@ -6,6 +6,17 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-04 15:00 (records R-76)
+- **Repo head before records:** `0147887`.
+- **P15-81 / gap 290 done (commit-guard safety experiment).** GPU job `p15-cg-commit-guard` exit 0 at 2026-12-04 13:15:41, 19.11 GPU wall h. Results `b1e0f58`, fixes `a8853c9`; independent review `e953eb1` (PASS with fixes, all applied). **Outcome A:** H-nv pass (FB-U1 1,157 / 1,240 commits, target >= 450); H-bound pass (CP95 upper 0.010-0.018), non-vacuous only for FB-U1; H-id pass 10 / 10. **H-prec (secondary) FAIL:** FB-U1 wrong / commits 0.049 / 0.053, CP95 0.061 / 0.065. H-value holds. **Limits:** the harmful-update (SH) part is vacuous: SH committed 0 after the first accepted harmful decoder (17 / 18 sessions; start-guard risk >= 1.0; `lambda_session` 0.0 = cause C3). ACI almost never bound (`aci_binds` 0 in 8 / 10 runs, cause C4).
+- **P2-82 / gap 501 done.** `b94d003` (an invalid word count gives prefix in Python and TS, 79 parity vectors) and `73d2445` (review fixes: infinity no longer raises in `describe_commit` / AAC bridge; an invalid count gives withhold, no words sent, in the AAC bridge, React and the Python typing session; docs). Review: no HIGH. CI green. Python 1150 passed, TS 59 / 59, parity 79 / 79, React 33 / 33.
+- **P8-15 / gap 489 done** (checked in this pass): `962035e` meets the done-when (display names only on the track pages and full leaderboard; the test scans every page under `benchmark/site`; names changed, no numbers). **P15-88 / gap 465 done:** `results.md` point 3 states the optimistic pre-replay simulation with numbers.
+- **New gaps:** 504 = P15-91 (harmful decoder that keeps start-guard risk < 1.0 and still commits; GPU; new pre-registration; high). 505 = P15-92 (commit precision ~5 % wrong on FB, 20-31 % on F / SH; C3 lambda collapse; design for the next guard; high). 506 = P15-93 (ACI almost never binds, C4; medium). 507 = P2-83 (Python typing session showed the whole `shown[0]` on a prefix commit with a valid smaller count; safety; high): **fix `0147887` landed, needs an independent review and CI**. 508 = P15-94 (ledger verify without stored anchor misses tail truncation; low).
+- **Still open after the run:** P15-84 (gate blind to a WER rise) and P15-85 stay `in_progress`; harmful SH decoders were still accepted (the SH gate ran in report mode, review L4). Check whether the run confirms the gate fix before closing them.
+- **GPU:** idle; the queue is empty. No job runs. The `src/fidetype` freeze of the commit-guard run has ended (P5-61 `dropin.py` label fix is now unblocked).
+- **Owner decision (new, open):** D-23: the next GPU run (P15-91 / P15-92) needs a pre-registration and the owner's approval. Recommendation: CPU design of P15-92 first, then the pre-registration with an independent review, then ask for approval.
+- **Dashboard:** 478 of 821 countable tasks done, 304 todo, 39 in progress. 50 externally blocked.
+
 ## Update 2026-12-04 00:01 (records R-75)
 - **Owner resumed work with Claude** after the Codex round. R-73 and R-74 were done by Codex CLI. Claude checked them: good quality.
 - **Repo head before records:** `962035e`.
