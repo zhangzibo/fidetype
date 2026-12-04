@@ -924,7 +924,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-76 TypeScript SDK: no commitExtent helper; @fidetype/react carries a copy
 - **Gap:** 482 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P14-70.
-- **Status:** `in_progress`. The helper and React integration landed in `20d9b3a`; CI passed. R-73 review found that distinct large JSON integers can round to the same value in TypeScript and change a prefix extent to full. Overflow behavior also differs. Clarify the finality check in helper docs and add intent/control tracker tests.
+- **Status:** `done` (R-75). `1b1d014` and review fixes `81ea24b`: bigint counts are compared exactly, so a prefix is never full where Python gives prefix; `parseJson` reads numbers of any length (integers capped at 4300 digits like Python); finality docs and intent/control tests. Independent review: no HIGH. CI green. Follow-up: P2-82.
 - **Priority:** medium.
 - **Serves:** app developers (TypeScript); one rule for partial commits in every SDK.
 - **Depends on:** P2-66 (done with caveats); P14-70 (done); CPU.
@@ -975,6 +975,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P2-66 (done with caveats); CPU.
 - **Source:** P2-66 (`3b0dddc`, README): duplicate final decisions are dropped only when the decision has session and utterance keys. Without them, the SDK tracker cannot tell a repeat from a new decision, so a repeated final COMMIT is typed twice.
 - **Done when:** the SDK drops a repeated final COMMIT by a stable key (for example `hypothesis_sha256` or the event id) when session and utterance keys are missing, or the spec makes the keys required for final COMMITs; tests in the TypeScript SDK and the component.
+
+#### P2-82 commit_extent ignores a word count of another type
+- **Gap:** 501 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P2-76.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** app developers; one fail-safe rule for partial commits in every SDK.
+- **Depends on:** P2-76 (done); CPU. Blocked until the GPU job ends (freeze on `src/fidetype`).
+- **Source:** R-75 review of P2-76: Python `fidetype.commit_extent` ignores a count of another type (for example `n_words_top1` given as `"5"`) and falls to the default `full`. The fail-safe rule says that a present non-integer count gives `prefix`.
+- **Done when:** Python, TypeScript and the shared golden vectors change in one step; a present non-integer count gives `prefix` in both SDKs; parity tests pass.
 
 ## P3. Collector (pipeline)
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
@@ -2270,12 +2279,30 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-17 Benchmark history subjects expose internal codes
 - **Gap:** 500 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-73). Follow-up of P8-15.
-- **Status:** `todo`.
+- **Status:** `done` (R-75). `2bf5905` scrubs history subjects with a regression test; review fixes `962035e` scrub page text, entry names and notes in all benchmark outputs. CI green. Follow-ups: P8-18, P8-19.
 - **Priority:** medium.
 - **Serves:** outside readers.
 - **Depends on:** CPU. Check the GPU freeze before editing `src/fidetype/benchmark/entry_history.py`.
 - **Source:** The generated `benchmark/site/history.json` includes 350 subject lines with roadmap or gap codes.
 - **Done when:** a regression test shows that generated public history subjects have no internal codes. The history keeps the same hashes, event facts and counts.
+
+#### P8-18 Internal codes in public docs outside the benchmark
+- **Gap:** 502 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** outside readers (public wording).
+- **Depends on:** CPU; text only.
+- **Source:** R-75 review of P8-17: `G-1` to `G-13` in `spec/README.md` and `sdk/rust/README.md`; `M4-13` in `docs/safe-wpm.md` (about line 140); `D-02` in `docs/weights-licence-audit.md` (about line 16). The `G-n` ids may be public spec gap names; check this first.
+- **Done when:** each hit is removed, reworded or recorded as a legitimate public name; a dated decision says whether the `tools/hygiene/wording.js` rule (now scoped to `benchmark/site/`) becomes repo-wide; if yes, the rule is widened and passes in CI.
+
+#### P8-19 Benchmark leaderboard identifiers keep internal codes
+- **Gap:** 503 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17, P8-15.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** outside readers; reproducibility (stable public ids).
+- **Depends on:** CPU. Check the GPU freeze before changing the generator.
+- **Source:** R-75 review of P8-17: `benchmark/leaderboard.json` keeps internal codes in identifier fields (`entry_id`, rerun recipe fields, `tcfg` ids) and the policy name "learned confidence L". Page text is already scrubbed (`962035e`).
+- **Done when:** a dated decision says whether identifiers need a public naming scheme; if yes, the scheme is applied with a mapping from old ids, and hashes and numbers stay traceable; if no, the decision note gives the reason.
 
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.

@@ -2048,3 +2048,11 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Closed P2-77 and gap 483. `ba5b8a0` adds the demo and nine browser tests for decision display, keyboard and live-region behavior. Review fixes cover visible text, stylesheet loading, axe rule selection, local serving and Node 18 compatibility.
 - The first React CI job failed to start Chromium. `09d5239` selects Google Chrome. Independent review passed, and the React job passed in CI run `47286498357`. The 12 axe scans found no violations. Some contrast checks remain manual.
 - The owner asked to pause after this item. The previously approved GPU queue continues. No new roadmap work started.
+
+## [2026-12-04] setup | commitExtent parity and benchmark wording done; new gaps 501-503 (R-75)
+- The owner resumed work with Claude after the Codex round. Claude checked R-73 and R-74 (Codex CLI): good quality.
+- Closed P2-76 and gap 482. `1b1d014` never reports a prefix as full for word counts above 2^53 - 1 and adds finality docs and intent/control tests. `81ea24b` fixes the re-review findings (exact bigint compare, README guarantee, `parseJson` reads long numbers). Review: no HIGH; 2 MEDIUM and 2 LOW fixed. CI green. SDK 58/58, extent parity 59/59, react 32/32.
+- Closed P8-17 and gap 500. `2bf5905` scrubs history subjects. `962035e` fixes the HIGH review finding: page text, entry names and notes are scrubbed in all benchmark outputs. The code pattern is narrowed to P/M/D/G/R ids. CI green; 241 tests passed, 1 skipped.
+- New gaps 501 (P2-82, `commit_extent` type fail-safe, after the GPU job), 502 (P8-18, codes in public docs outside the benchmark), 503 (P8-19, leaderboard identifiers).
+- GPU: the commit-guard run continues (arm FB, seed 1, session S28 at 23:56).
+- Tracker and dashboard updated: 473 of 815 countable tasks done, 303 todo, 39 in progress, 50 externally blocked.
