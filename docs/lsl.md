@@ -109,7 +109,7 @@ One sample from a run with the synthetic typist (the format is FEP-0001; some fi
 ```json
 {"type": "trust_decision", "session": "default", "seq": 1, "utterance": 1, "is_final": true,
  "action": "COMMIT", "reason": "p_top1 0.71 >= 0.70", "p_top1": 0.7095505979072914,
- "score_semantics": "calibrated_prob", "set_size": 2, "config_id": "tcfg-6d773da9eaeb41ed",
+ "score_semantics": "calibrated_prob", "set_size": 2, "config_id": "tcfg-...",
  "shown": ["well call group"], "complete": true, "n_words_committed": 3,
  "input": {"kind": "hypothesis", "t_start": 314358.1789616028, "t_end": 314361.2784592248, "...": "..."},
  "latency_s": 0.0004763000179082155}

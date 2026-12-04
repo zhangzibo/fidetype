@@ -67,7 +67,14 @@ export async function openBrowser(browser) {
     const f = join(dir, "DevToolsActivePort");
     let port = null;
     for (let i = 0; i < 300 && !port; i++) {
-      if (existsSync(f)) port = readFileSync(f, "utf8").split("\n")[0].trim() || null;
+      if (existsSync(f)) {
+        try {
+          port = readFileSync(f, "utf8").split("\n")[0].trim() || null;
+        } catch (e) {
+          // Windows: the browser can still hold the file open while it writes it. Poll again.
+          if (e.code !== "EBUSY") throw e;
+        }
+      }
       if (!port) {
         if (exited !== null) break;
         await sleep(100);
