@@ -17,7 +17,8 @@ items; phase C = the last 35 ``pool`` items (700 in total). Truth: ``texts.json`
 
 Reads (read only): <bci-data>/derived/2026-11-13-confirmatory-t12-v2/{logprobs.npz, logprobs-meta.json, texts.json},
 <bci-data>/derived/p15-cg/guard. Writes: per-item records in <bci-data>/derived/p15-cg2-t12 only; aggregates (no
-text) in results/t12.json.
+text) in results/t12.json. Repeating a full run reuses its first aggregate. A custom output folder,
+--diagnostic, --no-null or --no-shadow saves a separate run under the output folder's diagnostics/ directory.
 
 Run (repo root, CPU; after the freeze; a GPU job may run in parallel)::
 
@@ -36,9 +37,14 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import argparse  # noqa: E402
-import json  # noqa: E402
+import hashlib  # noqa: E402
 import math  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
 import time  # noqa: E402
+import zipfile  # noqa: E402
+import zlib  # noqa: E402
+from contextlib import ExitStack  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -46,6 +52,7 @@ sys.path.insert(0, str(HERE))
 import cg2  # noqa: E402
 
 import numpy as np  # noqa: E402
+from filelock import FileLock  # noqa: E402
 
 E = cg2.E
 B = E.B
@@ -71,34 +78,67 @@ def frozen_gate() -> tuple[int, str]:
     return OK, "frozen"
 
 
-def hash_checks(cfg: dict, derived: Path) -> dict:
-    """The pre-registered SHA-256 values of the frozen guard files and the T12 files (a mismatch -> T-X)."""
-    out = {}
+def registered_digest(source: Path, snapshot: Path | None) -> str | None:
+    """Hash the entire source. Retain exactly the bytes consumed later by either replay route."""
+    with ExitStack() as stack:
+        try:
+            reader = stack.enter_context(source.open("rb"))
+        except OSError:
+            return None
+        writer = stack.enter_context(snapshot.open("xb")) if snapshot is not None else None
+        digest = hashlib.sha256()
+        while True:
+            try:
+                chunk = reader.read(1 << 20)
+            except OSError:
+                return None
+            if not chunk:
+                break
+            digest.update(chunk)
+            if writer is not None:
+                writer.write(chunk)
+        return digest.hexdigest()
+
+
+def hash_checks(cfg: dict, derived: Path, snapshots: dict[Path, Path] | None = None) -> dict:
+    """Sections 3a, 7c(8) and 9c include the E2 checkpoint even though T12 never loads it."""
+    snapshots = snapshots or {}
+    files = {}
     for k, want in cfg["frozen"]["sha256"].items():
-        if k.endswith(".pt"):
-            continue  # the T15 base decoder is not used by the T12 replay
-        h = cg2.sha256_file(cg2.resolve(k))
-        out[k] = {"sha256": h, "ok": h == want}
+        files[k] = (cg2.resolve(k), want)
     for name, want in cfg["t12"]["sha256"].items():
-        h = cg2.sha256_file(derived / name)
-        out[f"t12/{name}"] = {"sha256": h, "ok": h == want}
+        files[f"t12/{name}"] = (derived / name, want)
+    out = {}
+    for key, (path, want) in files.items():
+        h = registered_digest(path, snapshots.get(path))
+        out[key] = {"sha256": h, "ok": h == want}
     return out
 
 
 def layout(keys, texts: dict, T: dict) -> dict:
     """Sessions in date order (sorted names), the trial counts of plan.md 9a, and the block / phase-C keys of the
     used sessions. ``ok`` False with ``why`` if a count differs (-> T-X)."""
+    if not isinstance(texts, dict):
+        return {"ok": False, "why": "invalid texts.json"}
     names = sorted(texts)
     keyset = set(keys)
+    expected_streams = 0
     if len(names) != int(T["n_sessions"]):
         return {"ok": False, "why": f"{len(names)} sessions, expected {T['n_sessions']}"}
     sess = []
     for j, s in enumerate(names, start=1):
-        nv, npool = len(texts[s].get("val", [])), len(texts[s].get("pool", []))
+        parts = texts[s]
+        if not isinstance(parts, dict) or any(
+            not isinstance(parts.get(p), list) or not all(isinstance(t, str) for t in parts[p])
+            for p in ("val", "pool")
+        ):
+            return {"ok": False, "why": f"session {j}: invalid truth text layout"}
+        nv, npool = len(parts["val"]), len(parts["pool"])
+        expected_streams += nv + npool
         grp = T["counts_small"] if T["counts_small"]["sessions"][0] <= j <= T["counts_small"]["sessions"][1] \
             else T["counts_large"]
         if (nv, npool) != (int(grp["val"]), int(grp["pool"])):
-            return {"ok": False, "why": f"session {j} ({s}): val {nv} / pool {npool}, expected "
+            return {"ok": False, "why": f"session {j}: val {nv} / pool {npool}, expected "
                                         f"{grp['val']} / {grp['pool']}"}
         missing = [f"{s}|{p}|{i}" for p, n in (("val", nv), ("pool", npool)) for i in range(n)
                    if f"{s}|{p}|{i}" not in keyset]
@@ -111,24 +151,27 @@ def layout(keys, texts: dict, T: dict) -> dict:
             phc = [(f"{s}|pool|{i}", "pool", i) for i in range(int(T["block_pool"]),
                                                                int(T["block_pool"]) + int(T["phase_c_pool"]))]
             sess.append({"index": j, "name": s, "block": block, "phase_c": phc})
+    if len(keys) != expected_streams:
+        return {"ok": False, "why": "unexpected log-prob stream count"}
     return {"ok": True, "sessions": sess, "not_used": [j for j in range(1, len(names) + 1)
                                                         if not T["sessions_used"][0] <= j <= T["sessions_used"][1]]}
 
 
 def input_ok(lp, T: dict) -> bool:
-    return bool(getattr(lp, "ndim", 0) == 2 and lp.shape[1] == int(T["n_vocab"]) == len(B.VOCAB)
+    return bool(getattr(lp, "ndim", 0) == 2 and lp.shape[0] > 0 and lp.dtype.kind in "fiu"
+                and lp.shape[1] == int(T["n_vocab"]) == len(B.VOCAB)
                 and np.all(np.isfinite(lp)))
 
 
 def meta_ok(meta: dict | None, T: dict) -> tuple[bool, str]:
     """80 ms frames: decoder stride 4 x 20 ms bins (logprobs-meta.json); parts val + pool; 1,760 streams."""
-    if meta is None:
-        return False, "logprobs-meta.json missing"
-    stride = (meta.get("config") or {}).get("stride")
-    if stride is None or abs(int(stride) * 0.02 - float(T["frame_s"])) > 1e-9:
-        return False, f"frame period {stride} x 20 ms != {T['frame_s']} s"
-    if list(meta.get("parts", [])) != ["val", "pool"]:
-        return False, f"parts {meta.get('parts')}"
+    if not isinstance(meta, dict) or not isinstance(meta.get("config"), dict):
+        return False, "missing or invalid metadata config"
+    stride = meta["config"].get("stride")
+    if stride != float(T["frame_s"]) / 0.02:
+        return False, "unexpected frame period"
+    if meta.get("parts") != ["val", "pool"]:
+        return False, "unexpected metadata parts"
     return True, "ok"
 
 
@@ -271,26 +314,42 @@ def shadow_route(streams, texts_n, lay, guard_path: Path, cfg: dict) -> dict:
             "cp95_precision": cg2.cp_upper(wrong, commits)}
 
 
+def input_fault(T, hashes, reason):
+    return {"label": t12_label({}, False, T), "why": [reason], "hashes": hashes}
+
+
+def validate_inputs(streams, texts, meta, T, hashes):
+    """Return the layout or a terminal input fault, including for streams outside the replay sessions."""
+    if hashes is not None and not all(v["ok"] for v in hashes.values()):
+        return input_fault(T, hashes, "registered digest mismatch or unreadable file")
+    mok, mwhy = meta_ok(meta, T)
+    if not mok:
+        return input_fault(T, hashes, mwhy)
+    keys = list(streams.keys())
+    lay = layout(keys, texts, T)
+    if not lay["ok"]:
+        return input_fault(T, hashes, lay["why"])
+    try:
+        for key in keys:
+            if not input_ok(streams(key), T):
+                return input_fault(T, hashes, "invalid log-prob stream")
+    except (OSError, ValueError, TypeError, KeyError, EOFError, zipfile.BadZipFile, zlib.error,
+            NotImplementedError, RuntimeError):
+        return input_fault(T, hashes, "unreadable log-prob stream")
+    return lay
+
+
 def run(streams, texts: dict, meta: dict | None, guard, tap, route_vocab, cfg: dict, hashes: dict | None,
         guard_path: Path | None = None, null: bool = True, shadow: bool = True) -> dict:
     """The whole replay on loaded inputs (``streams(key)`` -> log-probs). Returns the aggregates and the records."""
+    lay = validate_inputs(streams, texts, meta, cfg["t12"], hashes)
+    if "label" in lay:
+        return lay
+    return replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, guard_path, null, shadow)
+
+
+def replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, guard_path, null, shadow):
     T = cfg["t12"]
-    lay = layout(streams.keys(), texts, T)
-    code_ok, why = True, []
-    if hashes is not None and not all(v["ok"] for v in hashes.values()):
-        code_ok = False
-        why.append("hash mismatch")
-    mok, mwhy = meta_ok(meta, T)
-    if not mok:
-        code_ok = False
-        why.append(mwhy)
-    if not lay["ok"]:
-        return {"label": t12_label({}, False, T), "why": why + [lay["why"]], "hashes": hashes}
-    bad_inputs = [key for s in lay["sessions"] for key, _, _ in s["block"] + s["phase_c"]
-                  if not input_ok(streams(key), T)]
-    if bad_inputs:
-        code_ok = False
-        why.append(f"{len(bad_inputs)} streams fail the input check")
     texts_n = {f"{s}|{p}|{i}": normalise(t) for s in texts for p in ("val", "pool")
                for i, t in enumerate(texts[s].get(p, []))}
     per, records = {}, {}
@@ -298,12 +357,15 @@ def run(streams, texts: dict, meta: dict | None, guard, tap, route_vocab, cfg: d
         r = replay_seed(streams, texts_n, lay, guard, tap, cfg, int(seed), T["user"])
         records[seed] = r.pop("_records")
         per[seed] = r
-        code_ok &= r["code_ok"]
+        if not r["code_ok"]:
+            res = input_fault(T, hashes, f"code check failed on seed {seed}")
+            res.update(per_seed=per, _records=records)
+            return res
     first = per[T["seeds"][0]]
     lam = {x["session"]: x["lambda_session"] for x in first["sessions"]}
     phc = [key for s in lay["sessions"] for key, _, _ in s["phase_c"]]
     oov = sum(1 for key in phc if texts_n[key] and texts_n[key].split()[0] not in route_vocab)
-    out = {"label": t12_label(per, code_ok, T), "why": why, "hashes": hashes,
+    out = {"label": t12_label(per, True, T), "why": [], "hashes": hashes,
            "sessions_used": [s["index"] for s in lay["sessions"]], "sessions_not_used": lay["not_used"],
            "phase_c_items": len(phc), "oov_first_word_share": oov / len(phc) if phc else None,
            "per_seed": per, "null_substitute": (null_substitute(streams, lay, guard, lam, cfg) if null else None),
@@ -322,7 +384,10 @@ class NpzStreams:
         self.z = z
 
     def __call__(self, key):
-        return self.z[key].astype(np.float32)
+        arr = self.z[key]
+        if not isinstance(arr, np.ndarray) or arr.dtype.kind not in "fiu":
+            raise ValueError("invalid log-prob array type")
+        return arr.astype(np.float32, copy=False)
 
     def keys(self):
         return list(self.z.files)
@@ -338,11 +403,139 @@ def word_route_and_vocab():
     return m14.make_decode_fn(wdec), set(wdec.lex.words)
 
 
+def replay_files(cfg, null, shadow, snapshot_dir):
+    T = cfg["t12"]
+    derived = cg2.resolve(T["derived"])
+    gpath = cg2.resolve(cfg["frozen"]["guard_dir"]) / cfg["frozen"]["start_guard"]
+    archive, truth = derived / "logprobs.npz", derived / "texts.json"
+    snapshots = {p: snapshot_dir / p.name for p in (gpath, archive, truth)}
+    hashes = hash_checks(cfg, derived, snapshots)
+    if not all(v["ok"] for v in hashes.values()):
+        return input_fault(T, hashes, "registered digest mismatch or unreadable file")
+
+    with ExitStack() as stack:
+        try:
+            meta = E.read_json(derived / "logprobs-meta.json")
+            texts = E.read_json(snapshots[truth])
+            z = np.load(snapshots[archive], allow_pickle=False)
+            if not isinstance(z, np.lib.npyio.NpzFile):
+                return input_fault(T, hashes, "invalid log-prob archive")
+            streams = NpzStreams(stack.enter_context(z))
+        except (OSError, ValueError, EOFError, zipfile.BadZipFile):
+            return input_fault(T, hashes, "unreadable T12 input")
+        lay = validate_inputs(streams, texts, meta, T, hashes)
+        if "label" in lay:
+            return lay
+
+        cg2.ALLOW_LOCAL_CAP_STANDIN = False
+        route, vocab = word_route_and_vocab()
+        tap = E.NBestTap(route)
+        try:
+            guard = cg2.ft.load(snapshots[gpath], decode_fn=tap)
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError):
+            return input_fault(T, hashes, "unreadable frozen guard")
+        return replay_validated(streams, texts, lay, guard, tap, vocab, cfg, hashes, snapshots[gpath], null, shadow)
+
+
+def write_replay(out, null, shadow, diagnostic):
+    t0 = time.time()
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".t12-inputs-", dir=out) as scratch:
+        res = replay_files(CFG, null, shadow, Path(scratch))
+    for seed, rr in res.pop("_records", {}).items():
+        E.save_items(rr, out / f"items-s{seed}.jsonl")
+    res.update(seconds=round(time.time() - t0, 1), time=time.strftime("%Y-%m-%dT%H:%M:%S"),
+               runner_commit=cg2.code_committed(FROZEN_FILES)[1])
+    if diagnostic:
+        res["diagnostic"] = {"null_requested": null, "shadow_requested": shadow}
+    E.save_json(res, out / "t12.json")
+    return res
+
+
+class FrozenResultError(ValueError):
+    """An existing aggregate cannot be used for publication."""
+
+
+def read_result(path):
+    try:
+        res = E.read_json(path)
+    except ValueError as ex:
+        raise FrozenResultError("unreadable frozen T12 aggregate") from ex
+    if not isinstance(res, dict) or not isinstance(res.get("label"), dict) or (
+        res["label"].get("label") not in T12_LABELS or "diagnostic" in res
+    ):
+        raise FrozenResultError("invalid frozen T12 aggregate")
+    return res
+
+
+def move_if_absent(source, dest):
+    """Atomically claim a name on the same volume. Raise FileExistsError if another writer won."""
+    if os.name == "nt":
+        os.rename(source, dest)  # Windows rename fails when the destination exists.
+    else:
+        os.link(source, dest)
+        source.unlink()
+
+
+def publish_aggregate(source, dest):
+    """Install complete bytes with create-if-absent semantics, even across private output roots/volumes."""
+    res = read_result(source)
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".t12-publish-", dir=dest.parent) as scratch:
+            staged = Path(scratch) / "t12.json"
+            with source.open("rb") as reader, staged.open("xb") as writer:
+                shutil.copyfileobj(reader, writer)
+                writer.flush()
+                os.fsync(writer.fileno())
+            try:
+                move_if_absent(staged, dest)
+            except FileExistsError:
+                pass  # Another root published its complete aggregate first.
+    if read_result(dest) != res:
+        raise FrozenResultError("the two frozen T12 aggregates disagree")
+    return res
+
+
+def canonical_result(out):
+    """Publish one completed replay. A retry finishes interrupted publication before inspecting inputs."""
+    private, public = out / "t12.json", cg2.RESULTS / "t12.json"
+    pending = out / ".t12-pending"
+    with FileLock(out / ".t12.lock"):
+        if not (private.exists() or public.exists() or pending.exists()):
+            with tempfile.TemporaryDirectory(dir=out) as tmp:
+                bundle = Path(tmp) / "bundle"
+                write_replay(bundle, null=True, shadow=True, diagnostic=False)
+                bundle.rename(pending)
+        if pending.exists():
+            aggregate = pending / private.name
+            if aggregate.exists() and private.exists() and read_result(aggregate) != read_result(private):
+                raise FrozenResultError("pending and private T12 aggregates disagree")
+            # Publish records first. After an interruption a link may exist under both names.
+            for path in pending.glob("items-s*.jsonl"):
+                dest = out / path.name
+                try:
+                    move_if_absent(path, dest)
+                except FileExistsError:
+                    if not path.samefile(dest) and cg2.sha256_file(path) != cg2.sha256_file(dest):
+                        raise FrozenResultError("pending and private T12 records disagree")
+                    path.unlink()
+            if aggregate.exists():
+                publish_aggregate(aggregate, private)
+                aggregate.unlink()
+            pending.rmdir()
+
+        if private.exists():
+            return publish_aggregate(private, public)
+        return publish_aggregate(public, private)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Commit guard v2: T12 out-of-sample replay (CPU)")
     ap.add_argument("--out", default=str(cg2.resolve(CFG["t12_out"])))
     ap.add_argument("--no-null", action="store_true")
     ap.add_argument("--no-shadow", action="store_true")
+    ap.add_argument("--diagnostic", action="store_true", help="save a separate replay under diagnostics/")
     a = ap.parse_args(argv)
     code, why = frozen_gate()
     if code:
@@ -353,31 +546,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"never write into {out}", file=sys.stderr)
         return REFUSED
     out.mkdir(parents=True, exist_ok=True)
-    log = E.Log(out / "run.log")
-    T = CFG["t12"]
-    derived = cg2.resolve(T["derived"])
-    hashes = hash_checks(CFG, derived)
-    log(f"hashes: {json.dumps({k: v['ok'] for k, v in hashes.items()})}")
-    meta_p = derived / "logprobs-meta.json"
-    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else None
-    texts = json.loads((derived / "texts.json").read_text(encoding="utf-8"))
-    cg2.ALLOW_LOCAL_CAP_STANDIN = False
-    route, vocab = word_route_and_vocab()
-    tap = E.NBestTap(route)
-    gpath = cg2.resolve(CFG["frozen"]["guard_dir"]) / CFG["frozen"]["start_guard"]
-    guard = cg2.ft.load(gpath, decode_fn=tap)
-    t0 = time.time()
-    with np.load(derived / "logprobs.npz") as z:
-        res = run(NpzStreams(z), texts, meta, guard, tap, vocab, CFG, hashes, gpath, null=not a.no_null,
-                  shadow=not a.no_shadow)
-    recs = res.pop("_records", {})
-    for seed, rr in recs.items():
-        E.save_items(rr, out / f"items-s{seed}.jsonl")
-    res.update(seconds=round(time.time() - t0, 1), time=time.strftime("%Y-%m-%dT%H:%M:%S"),
-               runner_commit=cg2.code_committed(FROZEN_FILES)[1])
-    E.save_json(res, out / "t12.json")
-    E.save_json(res, cg2.RESULTS / "t12.json")
-    log(f"T12 label {res['label']}")
+    diagnostic = a.diagnostic or a.no_null or a.no_shadow or out != cg2.resolve(CFG["t12_out"]).resolve()
+    if diagnostic:
+        root = out / "diagnostics"
+        root.mkdir(exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix="t12-", dir=root))
+        res = write_replay(out, not a.no_null, not a.no_shadow, diagnostic=True)
+    else:
+        try:
+            res = canonical_result(out)
+        except FrozenResultError as ex:
+            print(str(ex), file=sys.stderr)
+            return REFUSED
+    E.Log(out / "run.log")(f"T12 label {res['label']} ({out / 't12.json'})")
     return OK if res["label"]["label"] != "T-X" else FAULT
 
 
