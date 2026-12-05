@@ -4952,7 +4952,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-87 E2 public wording: the learning result only, no claim that the gate beats the simpler rule
 - **Gap:** 445 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Gauss is auditing E2 public claims against the preregistered evidence.
 - **Priority:** medium.
 - **Serves:** public credibility.
 - **Depends on:** P15-49 (done); docs, README, site and wiki overview; CPU.
@@ -5068,7 +5068,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Parent:** P15-96, runner review item 24 (gap 511).
 - **Status:** `in_progress`.
 - **Done when:** The mixed-seed qualifier requires recorded acceptance. Checks cover both seed orders and recovery of reports from the previous writer. Cold review and aggregate CI pass.
-- **Evidence:** The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending.
+- **Evidence:** The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. Gauss confirmed that all 157 masked synthetic CPU tests passed on the three reviewed blobs for `9f97d85`. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

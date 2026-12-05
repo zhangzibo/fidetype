@@ -6,9 +6,13 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 15:05 (E2 claims audit)
+
+Gauss is auditing E2 public claims against the preregistered evidence. P15-87 and gap 445 are in progress. Herschel and Bohr continue the event-report work.
+
 ## Update 2026-12-05 14:56 (R-81 item 24)
 
-P15-101 tracks review item 24 under P15-96. The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending. P15-96 and D-24 remain open. The restart-accounting closeout is `5fbb559`.
+P15-101 tracks review item 24 under P15-96. The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. Gauss confirmed that all 157 masked synthetic CPU tests passed on the three reviewed blobs for `9f97d85`. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending. P15-96 and D-24 remain open. The restart-accounting closeout is `5fbb559`.
 
 ## Update 2026-12-05 14:52 (R-81 restart accounting)
 

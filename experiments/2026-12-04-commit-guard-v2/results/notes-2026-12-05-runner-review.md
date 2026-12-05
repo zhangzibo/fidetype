@@ -52,7 +52,7 @@ Independent review of `1cc5730` passed. Either empty denominator now gives an un
 
 The first critique found two compatibility failures with reports from `52307c3`. A provisional report could retain an unsupported acceptance qualifier. An interrupted terminal publication could leave older provisional reports beside a valid terminal snapshot.
 
-Cold re-review of `9f97d85` passed both cases with reports from the actual `52307c3` writer. The revised code repairs the provisional qualifier, recovers the terminal snapshot when the older reports agree, and refuses conflicting reports. The review covered 54 focused tests and 36 ordered cases. See the [qualifier tests](../test_ht_accept_qualifier.py). P15-101 tracks this reporting fix. P15-96 and D-24 remain open.
+Cold re-review of `9f97d85` passed both cases with reports from the actual `52307c3` writer. The revised code repairs the provisional qualifier, recovers the terminal snapshot when the older reports agree, and refuses conflicting reports. The review covered 54 focused tests and 36 ordered cases. Gauss confirmed that all 157 masked synthetic CPU tests passed on the three reviewed blobs for `9f97d85`. See the [qualifier tests](../test_ht_accept_qualifier.py). P15-101 tracks this reporting fix. P15-96 and D-24 remain open.
 
 ## Follow-up for findings 3 and 4
 
