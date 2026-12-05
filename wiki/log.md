@@ -2120,3 +2120,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Clarified the November 30 decision in [AGENTS.md](../AGENTS.md) and the [cycle rules](questions/autonomous-cycle.md). A live session proceeds after review and records. A one-round request ends after records. Pause and stop requests take effect when received.
 - Gauss is implementing P15-99 restart accounting (gap 514). P15-100 closed in `fb03d90`.
+
+## [2026-12-05] setup | Restart accounting under CI
+
+- Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. See the [finding 5 follow-up](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md#follow-up-for-finding-5).
+- P15-99 and gap 514 remain in progress while the [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) runs.

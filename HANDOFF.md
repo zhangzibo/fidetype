@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 14:41 (R-81 restart accounting)
+
+Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The fix preserves elapsed time and fit reservations across a restart. P15-99 and gap 514 await the [aggregate CI result](https://github.com/zhangzibo/fidetype/actions/runs/47578152621).
+
 ## Update 2026-12-05 13:50 (R-81 pacing addendum)
 
 Gauss is implementing restart accounting for P15-99 (gap 514). P15-100 and gap 515 closed in `fb03d90`. The [cycle rules](wiki/questions/autonomous-cycle.md) clarify the November 30 decision to continue with authorized work after review and records in a live session.

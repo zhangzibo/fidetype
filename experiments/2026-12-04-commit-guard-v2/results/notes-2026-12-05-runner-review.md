@@ -53,6 +53,10 @@ Independent review of `1cc5730` passed. Either empty denominator now gives an un
 - **Branch recovery (finding 3).** Independent re-review of `cc61efd` passed. The runner checks the source run, seed, ordered sessions and checkpoint digest before it restores a branch. The [test workflow](https://github.com/zhangzibo/fidetype/actions/runs/47562874490) passed for that commit.
 - **Frozen inputs (finding 4).** The T12 fix is in `5b6370a`. For T15, `dc49171` checks the four frozen inputs before opening the feature store or loading the model. The independent reviewer checked the normal entry point, missing and changed input files, and the recorded fault. All 15 focused CPU tests used synthetic inputs. Whole-runner review remains open.
 
+## Follow-up for finding 5
+
+Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The [restart tests](../test_t15_budget.py) cover elapsed time across a pause, admission at the budget limit, fit reservations after interruption, and rejecting an unavailable production device before charging time.
+
 ## Follow-up for finding 6
 
 The first T15 recovery patch failed independent review on synthetic inputs. All 32 existing summary and input checks passed, but three additional probes failed.

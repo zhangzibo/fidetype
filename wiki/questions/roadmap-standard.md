@@ -5055,7 +5055,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Status:** `in_progress`.
 - **Done when:** Verify time and attempt accounting across interruption, partial-run admission and the production device check. A cold review and tests pass.
 - **Source:** [Runner review, finding 5](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
-- **R-80:** The CPU design covers durable admission, time and attempt counts. Implementation remains open.
+- **Verification (2026-12-05):** Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) is pending.
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
