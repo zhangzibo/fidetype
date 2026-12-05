@@ -17,13 +17,12 @@ FB-U1 branch state at the end of S26, the harm stage (word set, harmful fit, pre
 branches, the shadows of plan.md section 5, the label tables of section 10 and the sensitivity grid of section 8b.
 
 Stages (``all`` runs them in order; finished parts are skipped; every run resumes from its last checkpoint):
-  gate     the runner files committed and on origin/main; the library cap present and committed; the frozen files
-           exist. Exit code 4 = waiting.
-  hashes   SHA-256 of the frozen guard files and the base decoder (plan.md 3a); a mismatch = label X (exit 5).
+  gate     the runner files committed and on origin/main; the library cap present and committed. Exit 4 = waiting.
+  hashes   SHA-256 of the frozen guard files and the base decoder (plan.md 3a); unreadable or mismatch = X (exit 5).
   per seed (2, then 3): F-U1, FB-U1 (writes the S26 branch state), futility check after FB-U1-s2, the harm stage,
            HX0-U1, HX-U1, HT-U1. GPU cap 15 h, checked before each run and each harm stage.
   summary  every hypothesis and label -> summary.json (+ results/results.json, aggregates only)
-  check    print the gate status only
+  check    check frozen file presence and print the gate status
   smoke    CPU-only run of the whole job on tiny synthetic data into a scratch folder (synthetic.py; not a result)
 
 Exit codes: 0 done (or cap), 2 refused, 3 paused (pause / stop file), 4 waiting at the gate, 5 data stop (futility
@@ -53,6 +52,7 @@ import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
 from fractions import Fraction  # noqa: E402
+from functools import cached_property  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
 
@@ -772,12 +772,13 @@ def library_cap_committed() -> tuple[bool, str]:
     return (True, "library cap committed") if ok else (False, f"library cap: {why}")
 
 
-def gate(cfg: dict, check_code: bool = True) -> tuple[int, str]:
+def gate(cfg: dict, check_code: bool = True, check_presence: bool = False) -> tuple[int, str]:
     """(0, why) if the job may start; (WAITING, why) or (REFUSED, why) else."""
-    F = cfg["frozen"]
-    for p in [resolve(k) for k in F["sha256"]]:
-        if not p.exists():
-            return REFUSED, f"frozen file missing: {p.name}"
+    if check_presence:
+        for k in cfg["frozen"]["sha256"]:
+            p = resolve(k)
+            if not p.exists():
+                return REFUSED, f"frozen file missing: {p.name}"
     if check_code:
         ok, why = code_committed(cfg["code_files"])
         if not ok:
@@ -792,7 +793,10 @@ def check_frozen_hashes(cfg: dict) -> dict:
     """plan.md 3a: every pre-registered SHA-256; raises :class:`HashFault` on a mismatch (label X)."""
     got = {}
     for k, want in cfg["frozen"]["sha256"].items():
-        h = sha256_file(resolve(k))
+        try:
+            h = sha256_file(resolve(k))
+        except OSError as ex:
+            raise HashFault(f"cannot read registered input {k} ({type(ex).__name__})") from ex
         got[k] = {"sha256": h, "ok": h == want}
         if h != want:
             raise HashFault(f"SHA-256 of {k} is {h}, pre-registered {want}")
@@ -810,8 +814,10 @@ class Ctx:
     def __init__(self, cfg: dict, out: Path, dev: str, log, dry: dict | None = None, store=None, cmu=None):
         self.cfg, self.out, self.dev, self.log = cfg, Path(out), dev, log
         self.dry = dry or {}
-        self.store = store if store is not None else E.Store(Path(cfg["t15_derived"]))
-        self.cmu = cmu if cmu is not None else E.T.load_cmudict(E.T.CONFIG["cmudict"])
+        if store is not None:
+            self.store = store
+        if cmu is not None:
+            self.cmu = cmu
         self.tap = E.NBestTap()
         self.null_trials = int(self.dry.get("null_trials", cfg["loop"]["null_trials"]))
         self.batch = int(self.dry.get("batch", cfg["fit"]["batch_choice"]))
@@ -822,6 +828,14 @@ class Ctx:
         self.fit_fn = E.fit
         self.guard_dir = resolve(cfg["frozen"]["guard_dir"])
         self.harm_sigma: dict = {}  # informational (the synthetic world reads it)
+
+    @cached_property
+    def store(self):
+        return E.Store(Path(self.cfg["t15_derived"]))
+
+    @cached_property
+    def cmu(self):
+        return E.T.load_cmudict(E.T.CONFIG["cmudict"])
 
     def ensure_route(self) -> None:
         if self.tap.inner is None:
@@ -2089,7 +2103,7 @@ def set_normal_priority() -> None:
         pass
 
 
-def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict, check_hashes=True, speed=None) -> int:
+def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_hashes=True, speed=None) -> int:
     """The job body after the gate: hash checks, the runs, the summary. Returns the exit code."""
     out, log, cfg = ctx.out, ctx.log, ctx.cfg
     try:
@@ -2097,6 +2111,10 @@ def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict, check_hashes=True, s
             hs = check_frozen_hashes(cfg)
             E.save_json(hs, out / "hashes.json")
             log(f"[hashes] {len(hs)} pre-registered SHA-256 values match")
+        ctx.ensure_model(resolve(cfg["frozen"]["base_ckpt"]))
+        if grid is None:
+            grid = E.read_json(ROOT / cfg["e2_grid"])
+            log(f"[grid] E2 fit settings {grid['chosen']} (read only)")
         stop, why = stage_job(ctx, clock, grid, speed=speed)
         clock.save()
         if stop == "futility":
@@ -2138,7 +2156,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"never write into {out}", file=sys.stderr)
         return REFUSED
     if a.stage == "check":
-        code, why = gate(cfg)
+        code, why = gate(cfg, check_presence=True)
         print(code, why)
         return code
     if a.stage == "smoke":
@@ -2179,10 +2197,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception:  # noqa: BLE001
         pass
     try:
-        ctx.ensure_model(resolve(cfg["frozen"]["base_ckpt"]))
-        grid = E.read_json(ROOT / cfg["e2_grid"])
-        log(f"[grid] E2 fit settings {grid['chosen']} (read only)")
-        return run_job(ctx, clock, repo, grid)
+        return run_job(ctx, clock, repo)
     except Exception as ex:  # noqa: BLE001
         log(f"FAILED: {ex!r}")
         (out / "FAILED").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {ex!r}", encoding="utf-8")
