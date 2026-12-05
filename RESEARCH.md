@@ -1,6 +1,6 @@
 # Research status
 
-Last update: 2026-11-22.
+Last update: 2026-12-05.
 
 This page says what the Fidetype research has shown so far, what failed, and what comes next. You do not need it to use the toolkit: for that, start at the [README](README.md).
 
@@ -28,8 +28,9 @@ The research asks three questions:
 
 ## What works
 
-- **The wrong-commit bound holds after updates.** The trust layer keeps its stated error bound when it learns only from items that it showed to the user. An audit of other thresholds found 0 violations in 200 checks ([details](wiki/questions/frontier-f1-online-guarantees.md)).
-- **Worse decoders are refused.** The update gate refuses worse and broken decoders under partial feedback ([details](wiki/questions/frontier-e2-self-teaching.md)). A re-calibration rule for the same decoder refused 0 of 8 good updates and still refused every broken or worse decoder ([details](experiments/2026-11-18-p15-24-recal-rule/results.md)).
+- **Learning from simulated feedback lowered word error.** In a replay of one participant's T15 sessions, the decoder trained with simulated feedback made fewer word errors than the frozen decoder. For the main simulated user, the word error rate over the last 12 sessions fell by 34.7 and 37.0 percentage points across the two seeds. A simpler update rule did about as well. Training on the decoder's own output also helped a little (5.0 and 4.6 points). The guard committed no text in any run, so the replay gave no evidence about safety after updates. [Replay results](experiments/2026-12-02-e2-analysis/results.md).
+- **An earlier test checked the wrong-commit bound.** The trust layer kept its stated error bound when it learned only from items that it showed to the user. An audit of other thresholds found 0 violations in 200 checks ([details](wiki/questions/frontier-f1-online-guarantees.md)).
+- **Earlier tests of worse decoders.** The update gate refused the worse and broken decoders tested under partial feedback ([details](wiki/questions/frontier-e2-self-teaching.md)). A re-calibration rule for the same decoder refused 0 of 8 good updates and still refused every broken or worse decoder ([details](experiments/2026-11-18-p15-24-recal-rule/results.md)).
 - **Unsupported text is blocked.** Language-model rescoring lowers the WER on T15. A grounding check stops every commit when the brain signal is swapped for another sentence's signal. A certified bound on fluent but wrong text commits 36 sentences on T15, and 34 of them are right ([details](wiki/questions/frontier-e3-hallucination.md)).
 - **EMG typing beats the no-BCI baseline, narrowly.** With the trust layer and one sentence guard, EMG typing gives 5.90 [3.45, 8.89] safe WPM against a no-BCI baseline of 3.09, across calibration draws. A repeat with new draws gives 5.99 [3.52, 8.96]. This holds for 8 users and one test set of the emg2qwerty data (research-only licence) ([details](experiments/2026-11-21-p11-19-multi-split/results.md), [repeat](experiments/2026-11-22-p11-28-bx3-headroom/results.md)).
 - **Faster first words.** A hybrid guard that commits word by word shows the first correct word about 5 times sooner than a guard that waits for the full sentence (median 2.7 s against 14.0 s). Its total speed gain is not robust ([details](experiments/2026-11-19-p5-28-hybrid-prefix/results.md)).

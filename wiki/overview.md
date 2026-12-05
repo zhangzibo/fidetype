@@ -3,7 +3,7 @@ title: Overview — non-invasive brain-to-text, where things stand
 type: overview
 tags: [synthesis, north-star, frontier]
 sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy]
-updated: 2026-11-29
+updated: 2026-12-05
 ---
 
 # Overview
@@ -30,13 +30,14 @@ The first experiments (E2 for F1, E3 for F2, E1 for F3) are in roadmap phase [P1
 - **EMG decoders:** the published emg2qwerty bar moved: generic 19.94 % (non-causal) and 25.13 % (causal), personalised 3.43 % ([Wang et al. 2026 + Typing Matters](sources/wang-semg-beam-llm.md)).
 
 **Literature update (2026-11-29, [details](questions/novelty-check-2026-11.md#update-2026-11-29-literature-check)):**
-- **Guard feasibility limit:** if the base error µ of the items we try to commit is above α, any valid guard must abstain on at least (µ − α) / (M − α) of them ([Kotte 2026](sources/kotte-crc-feasibility.md), [abstention floor](concepts/abstention-floor.md)). This is the simple reason for our "certified but vacuous" runs (E2: 0 commits). Static CRC and ACI also failed under cross-dataset shift (14 / 16).
+- **Guard feasibility limit:** if the base error µ of the items we try to commit is above α, any valid guard must abstain on at least (µ − α) / (M − α) of them ([Kotte 2026](sources/kotte-crc-feasibility.md), [abstention floor](concepts/abstention-floor.md)). Static CRC and ACI also failed under cross-dataset shift (14 / 16).
 - **Near neighbour on gate vs agents:** on real P300 data from 47 people with ALS, no LLM agent beat a deterministic confidence gate at matched coverage ([Gorenshtein et al. 2026](sources/gorenshtein-agents-bci.md)). This backs our design (the guard decides, not the LLM) and must be cited in our F2 / trust wording.
 - **End-to-end decoders lead on T15:** [FETTUCCINE](sources/fettuccine.md) 4.39 % WER (no LM, runs on a phone; zero-shot fails on later sessions) and [BEST](sources/best-speech-bci.md) 1.62 % (+ 5-gram; internal mismatches). Their text prior sits inside the model, so F2 tests must cover them ([end-to-end decoding](concepts/end-to-end-decoding.md)).
 - **Small conv models are strong on EMG:** [NHN](sources/nhn-neuromotor-hierarchy.md), 0.88 M parameters, causal: 9.41 % / 3.83 % CER fine-tuned, 28.75 % cross-user (a third protocol next to 25.13 % and 19.94 %).
 
 **Frontier results so far (2026-11-18, write-ups of [P15-12](questions/north-star.md#frontier-result-write-ups-p15-12-2026-11-18)):**
-- [E2 self-teaching (F1)](questions/frontier-e2-self-teaching.md): feedback lowers PER in a T12 replay, and the wrong-commit bound holds through every update. The update gate first failed with partial feedback (P15-03a H2, H3); the default-deny gate fixed it (P15-13, G1-G6 pass). The GPU runs have not run.
+- **E2 self-teaching (F1), T15 result of 2026-12-02.** In the T15 replay of one participant, learning from simulated feedback lowered word error rate against the frozen decoder. For the main simulated user, the gain over the last 12 sessions was 34.7 and 37.0 percentage points on the two seeds. The simpler Card rule did about as well. Both 95% intervals for its difference from the feedback gate included zero, and the plan set no margin for equivalence. Self-training on the decoder's own output also gained 5.0 and 4.6 points over the frozen decoder. The guard committed no text in any of the 24 runs, so safety after updates remains untested in this replay. [T15 results](../experiments/2026-12-02-e2-analysis/results.md).
+- In the earlier T12 pilot, feedback lowered PER. Across 16 daily updates, each of the seven guarded arms met the 5% wrong-commit bound over all 6,720 replay items per arm. Commits were rare (32 to 87 per arm). [T12 pilot results](../experiments/2026-11-16-f1-e2-selfimprove-pilot/results.md). In separate gate tests, the update gate first failed with partial feedback (P15-03a H2, H3). The default-deny gate fixed those failures (P15-13, G1-G6 pass). [Gate tests](questions/frontier-e2-self-teaching.md).
 - [F1 online guarantees](questions/frontier-f1-online-guarantees.md): the `aci` bound holds with shown-only feedback; a new IPW audit has 0 / 200 violations; an independent review found one high issue, now fixed.
 - [E3 hallucination (F2)](questions/frontier-e3-hallucination.md): E3 fails its pre-registered rule (S4, fluent-wrong commits) on both T15 decoders. Grounding stops every swapped-signal commit. A certified fluent-wrong bound exists on T15 and T12. The M4-13 bound guard is the first entry that passes all hallucination-benchmark tracks.
 - [Decoder quality](questions/frontier-decoder-quality.md): M4-13 (PER 0.1210) made the guarantees useful on T15 without a method change.
