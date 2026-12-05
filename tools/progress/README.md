@@ -6,6 +6,8 @@
 - `fragments.js`: the fragment merge (also usable alone: `node tools/progress/fragments.js [--dry-run]`).
 - `test-fragments.js`: self-check of the merge. Run `node tools/progress/test-fragments.js`. It uses temporary copies only.
 
+When the current priority changes, update `focus` in `tracker.json` before rebuilding. Use one or two short sentences for the latest result and next step. The category bars update from task status and milestone.
+
 ## Tracker fragments: one file per agent, no edit clashes
 
 Several agents may run at the same time. If each one edits `tracker.json` by text, the edits clash. Instead, each agent writes **its own fragment file**:

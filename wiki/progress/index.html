@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project progress</title>
+<title>Fidetype roadmap</title>
 <style>
   :root { color-scheme: light; --bg:#f7f7f5; --card:#ffffff; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --zebra:#f6f6f3;
     --accent:#2a78d6; --tbar:#cde2fb; --tbar-line:#86b6ef; --abar:#1c5cab; --today:#d03b3b; --tgt:#7a6a00;
@@ -25,6 +25,22 @@
   .sub, .muted { color:var(--muted); }
   .sub { margin:0 0 4px; }
   .note { margin:0 0 18px; font-size:14px; color:var(--muted); max-width:90ch; }
+  .overview { max-width:840px; margin:auto; }
+  .overview h2 { margin:20px 0 8px; font-size:17px; }
+  .overview header p, .focus p { margin:0; color:var(--muted); }
+  .overall, .categories { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
+  .overall { margin-top:18px; }
+  .overall .bar-label { font-size:19px; }
+  .overall p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
+  .bar-label { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
+  .bar-label span { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .completion progress { display:block; width:100%; height:10px; margin-top:5px; accent-color:var(--abar); }
+  .focus { margin-top:18px; border-inline-start:3px solid var(--abar); padding-inline-start:12px; }
+  .focus h2 { margin:0 0 2px; }
+  details { margin-top:24px; }
+  summary { max-width:840px; margin:0 auto 12px; padding:10px 0; border-top:1px solid var(--line); color:var(--prog); cursor:pointer; font-weight:600; }
+  @media (max-width:640px) { .categories { grid-template-columns:1fr; gap:12px; } }
   .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
   .card .k { font-size:13px; color:var(--muted); }
@@ -97,8 +113,46 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Project progress</h1>
+<main class="wrap">
+  <div class="overview">
+    <header><h1>Fidetype roadmap</h1><p>Updated 2026-12-05</p></header>
+    <div class="overall">
+      <div class="completion">
+    <div class="bar-label"><strong>Overall completion</strong><span>481 / 824 · 58%</span></div>
+    <progress aria-label="Overall completion" aria-valuetext="481 of 824 tasks done" value="481" max="824"></progress>
+  </div>
+      <p>Completion counts exclude 50 externally blocked tasks.</p>
+    </div>
+    <section class="focus"><h2>Current focus</h2><p>The one-word limit for Commit Guard v2 passed independent review. Next, check the automated test results and review the experiment code. Then test it on a small sample before the full GPU run.</p></section>
+    <h2>Roadmap categories</h2>
+    <div class="categories"><div class="completion">
+    <div class="bar-label"><strong>Research &amp; decoding</strong><span>201 / 277 · 73%</span></div>
+    <progress aria-label="Research &amp; decoding" aria-valuetext="201 of 277 tasks done" value="201" max="277"></progress>
+  </div>
+<div class="completion">
+    <div class="bar-label"><strong>Trust &amp; safety</strong><span>62 / 88 · 70%</span></div>
+    <progress aria-label="Trust &amp; safety" aria-valuetext="62 of 88 tasks done" value="62" max="88"></progress>
+  </div>
+<div class="completion">
+    <div class="bar-label"><strong>Standards &amp; SDKs</strong><span>47 / 112 · 42%</span></div>
+    <progress aria-label="Standards &amp; SDKs" aria-valuetext="47 of 112 tasks done" value="47" max="112"></progress>
+  </div>
+<div class="completion">
+    <div class="bar-label"><strong>Devices &amp; pipelines</strong><span>45 / 93 · 48%</span></div>
+    <progress aria-label="Devices &amp; pipelines" aria-valuetext="45 of 93 tasks done" value="45" max="93"></progress>
+  </div>
+<div class="completion">
+    <div class="bar-label"><strong>Benchmarks &amp; publications</strong><span>50 / 83 · 60%</span></div>
+    <progress aria-label="Benchmarks &amp; publications" aria-valuetext="50 of 83 tasks done" value="50" max="83"></progress>
+  </div>
+<div class="completion">
+    <div class="bar-label"><strong>Products &amp; community</strong><span>76 / 171 · 44%</span></div>
+    <progress aria-label="Products &amp; community" aria-valuetext="76 of 171 tasks done" value="76" max="171"></progress>
+  </div></div>
+  </div>
+
+  <details>
+  <summary>Milestones, timeline and task details</summary>
   <p class="sub">Actual effort and dates against the targets. Built 12-05 10:46 (2026-12-05). Tracker updated 2026-12-05 10:46.</p>
   <p class="note">Targets set by the user on 2026-11-08: M0 done by 2026-11-09; M1-M7 done by 2026-11-15. Items that depend on outside people are externally_blocked. They are tracked, but they never count as late. Times are local (UTC-8). 2026-11-13 (user decision): paper writing and publishing are decoupled from the research project. They form the PUB track, which has no deadline, never counts as late and is not part of the M1-M7 target. M3 and M4 are research milestones; the roadmap never waits on a paper.</p>
 
@@ -10155,6 +10209,7 @@
   </table>
 
   <footer>Source: wiki/progress/tracker.json. Rebuild: node tools/progress/build.js</footer>
-</div>
+  </details>
+</main>
 </body>
 </html>

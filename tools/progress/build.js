@@ -75,6 +75,40 @@ const ext = t => t.status === 'externally_blocked';
 const countable = tasks.filter(t => !ext(t));
 const doneCount = countable.filter(t => t.status === 'done').length;
 const extCount = tasks.length - countable.length;
+// Group by the assigned milestone. A task can keep its original ID after it moves.
+const roadmapGroups = new Map([
+  ['Research & decoding', ['R', 'M0', 'M1', 'M4', 'P11', 'P15', 'P16']],
+  ['Trust & safety', ['M2', 'M3', 'P5']],
+  ['Standards & SDKs', ['P1', 'P2', 'P7']],
+  ['Devices & pipelines', ['M6', 'P3', 'P4', 'P12', 'P18']],
+  ['Benchmarks & publications', ['M5', 'P6', 'P13', 'PUB']],
+  ['Products & community', ['M7', 'P8', 'P9', 'P10', 'P14', 'P17']],
+]);
+const categoryByMilestone = new Map();
+const categoryCounts = new Map();
+for (const [name, milestones] of roadmapGroups) {
+  categoryCounts.set(name, { done: 0, total: 0 });
+  for (const milestone of milestones) categoryByMilestone.set(milestone, name);
+}
+for (const task of tasks) {
+  const name = categoryByMilestone.get(task.milestone) || 'Other milestones';
+  if (!categoryCounts.has(name)) categoryCounts.set(name, { done: 0, total: 0 });
+  if (ext(task)) continue;
+  const counts = categoryCounts.get(name);
+  counts.total++;
+  if (task.status === 'done') counts.done++;
+}
+
+function completionBar(label, done, total) {
+  const pct = total ? Math.round(100 * done / total) : 0;
+  const value = total ? `${done} / ${total} · ${pct}%` : 'No countable tasks';
+  return `<div class="completion">
+    <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
+    ${total ? `<progress aria-label="${esc(label)}" aria-valuetext="${done} of ${total} tasks done" value="${done}" max="${total}"></progress>` : ''}
+  </div>`;
+}
+const categoryBars = Array.from(categoryCounts, ([name, counts]) =>
+  completionBar(name, counts.done, counts.total)).join('\n');
 const allRuns = tasks.flatMap(agentRuns);
 const allJobRuns = tasks.flatMap(jobRuns);
 const totalAgentS = sum(allRuns, r => r.duration_s);
@@ -233,7 +267,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project progress</title>
+<title>Fidetype roadmap</title>
 <style>
   :root { color-scheme: light; --bg:#f7f7f5; --card:#ffffff; --fg:#1d1d1f; --muted:#5f6368; --line:#e3e3e0; --zebra:#f6f6f3;
     --accent:#2a78d6; --tbar:#cde2fb; --tbar-line:#86b6ef; --abar:#1c5cab; --today:#d03b3b; --tgt:#7a6a00;
@@ -255,6 +289,22 @@ const html = `<!doctype html>
   .sub, .muted { color:var(--muted); }
   .sub { margin:0 0 4px; }
   .note { margin:0 0 18px; font-size:14px; color:var(--muted); max-width:90ch; }
+  .overview { max-width:840px; margin:auto; }
+  .overview h2 { margin:20px 0 8px; font-size:17px; }
+  .overview header p, .focus p { margin:0; color:var(--muted); }
+  .overall, .categories { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
+  .overall { margin-top:18px; }
+  .overall .bar-label { font-size:19px; }
+  .overall p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
+  .bar-label { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
+  .bar-label span { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .completion progress { display:block; width:100%; height:10px; margin-top:5px; accent-color:var(--abar); }
+  .focus { margin-top:18px; border-inline-start:3px solid var(--abar); padding-inline-start:12px; }
+  .focus h2 { margin:0 0 2px; }
+  details { margin-top:24px; }
+  summary { max-width:840px; margin:0 auto 12px; padding:10px 0; border-top:1px solid var(--line); color:var(--prog); cursor:pointer; font-weight:600; }
+  @media (max-width:640px) { .categories { grid-template-columns:1fr; gap:12px; } }
   .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
   .card .k { font-size:13px; color:var(--muted); }
@@ -327,8 +377,20 @@ const html = `<!doctype html>
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Project progress</h1>
+<main class="wrap">
+  <div class="overview">
+    <header><h1>Fidetype roadmap</h1><p>Updated ${esc(String(data.updated).slice(0, 10))}</p></header>
+    <div class="overall">
+      ${completionBar('Overall completion', doneCount, countable.length)}
+      <p>Completion counts exclude ${extCount} externally blocked tasks.</p>
+    </div>
+    ${data.focus ? `<section class="focus"><h2>Current focus</h2><p>${esc(data.focus)}</p></section>` : ''}
+    <h2>Roadmap categories</h2>
+    <div class="categories">${categoryBars}</div>
+  </div>
+
+  <details>
+  <summary>Milestones, timeline and task details</summary>
   <p class="sub">Actual effort and dates against the targets. Built ${esc(fmtWhen(NOW_WALL))} (${esc(TODAY)}). Tracker updated ${esc(String(data.updated).slice(0, 16).replace('T', ' '))}.</p>
   <p class="note">${esc(data.target_note)}</p>
 
@@ -353,7 +415,8 @@ ${taskRows}
   </table>
 
   <footer>Source: wiki/progress/tracker.json. Rebuild: node tools/progress/build.js</footer>
-</div>
+  </details>
+</main>
 </body>
 </html>
 `;
