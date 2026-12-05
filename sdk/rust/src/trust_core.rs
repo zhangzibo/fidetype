@@ -625,14 +625,17 @@ impl TrustCore {
     /// first-word score s_1), `n_words_committed` is `min(k, c)`, and `complete` is true only if that is
     /// every word of the top-1 text. `Some(1)` commits the first word only.
     ///
-    /// The cap is not part of the bundle or of `config_id`. Errors: `Some(0)`, or a bundle without a
-    /// learned prefix score ([`TrustCore::commits_prefixes`] is false).
+    /// The cap is not part of the bundle or of `config_id`. A cap must be positive and requires a
+    /// learned prefix score ([`TrustCore::commits_prefixes`]) and `policy.commit_p = +inf`.
     pub fn with_max_commit_words(mut self, cap: Option<usize>) -> Result<Self, CoreError> {
         if cap == Some(0) {
             return err("max_commit_words must be None or an integer >= 1");
         }
         if cap.is_some() && !self.commits_prefixes() {
             return err("max_commit_words is only for a bundle with a learned prefix score");
+        }
+        if cap.is_some() && self.policy.commit_p != f64::INFINITY {
+            return err("max_commit_words requires policy.commit_p = inf");
         }
         self.max_commit_words = cap;
         Ok(self)

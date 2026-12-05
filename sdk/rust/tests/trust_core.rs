@@ -375,3 +375,27 @@ fn word_cap_refuses_bad_values() {
     assert!(sentence.clone().with_max_commit_words(Some(1)).is_err(), "a cap needs a prefix bundle");
     assert!(sentence.clone().with_max_commit_words(None).is_ok());
 }
+
+#[test]
+fn word_cap_requires_positive_infinite_base_threshold() {
+    let fixture = std::fs::read_to_string(dir().join("learned-prefix.json")).unwrap();
+    let vectors = parse_json(&fixture).unwrap();
+    let mut bundle = vectors.get("core").as_obj().unwrap().clone();
+    bundle.get_mut("commit_score").unwrap().as_obj_mut().unwrap().insert("threshold", Value::Num(1.0, true));
+    let input = [Hypothesis::new("we call you now", 0.0)];
+
+    let capped = TrustCore::from_map(&bundle).unwrap().with_max_commit_words(Some(1)).unwrap();
+    let offered = capped.decide(&input, None).unwrap();
+    assert_eq!(offered.action.name(), "offer");
+    assert!(offered.commit_score.unwrap() < 1.0);
+
+    for (threshold, expected_text) in [("-inf", Some("we call you now")), ("nan", None)] {
+        let policy = bundle.get_mut("policy").unwrap().as_obj_mut().unwrap();
+        policy.insert("commit_p", Value::Str(threshold.into()));
+        let uncapped = TrustCore::from_map(&bundle).unwrap().with_max_commit_words(None).unwrap();
+        let decision = uncapped.decide(&input, None).unwrap();
+        assert_eq!(decision.text.as_deref(), expected_text);
+        assert_eq!(decision.commit_score, offered.commit_score);
+        assert!(uncapped.with_max_commit_words(Some(1)).is_err(), "commit_p={threshold}");
+    }
+}

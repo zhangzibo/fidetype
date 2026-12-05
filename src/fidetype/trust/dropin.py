@@ -80,7 +80,7 @@ import numpy as np
 
 from fidetype.streams.spec import NeuralTextStream
 from fidetype.trust.frozen import PAPER1_V4_RECIPE, FrozenTrustConfig, paper1_v4_harness_config
-from fidetype.trust.policy import Action
+from fidetype.trust.policy import Action, DecisionPolicy
 from fidetype.trust.types import NBest, from_lm_hypotheses
 
 __all__ = [
@@ -731,7 +731,6 @@ class TrustGuard:
         #: ``"sentence"`` or ``"prefix"`` (P5-24: commit the longest certified word prefix of the top-1 text).
         self.commit_unit = self.commit_score.unit if self.commit_score is not None else "sentence"
         self._max_commit_words: int | None = None
-        self.max_commit_words = max_commit_words
         self._last_nb: NBest | None = None
         #: P5-33 offer gates (:class:`~fidetype.trust.offer_gate.OfferGate`, all must pass), or ``()`` (off).
         #: They change OFFER to WITHHOLD only; commits and ``config_id`` do not change.
@@ -766,6 +765,7 @@ class TrustGuard:
 
         sc = StreamingConfig(route="frames" if frames else "hypothesis", max_attempts=1, provisional=False)
         self._layer = StreamingTrustLayer(config, decode_fn=capture if frames else None, streaming=sc)
+        self.max_commit_words = max_commit_words
         self._nocommit_layer = None
         if self.halluc_gate is not None:
             self._nocommit_layer = StreamingTrustLayer(config.with_policy(commit_p=math.inf), decode_fn=capture,
@@ -801,8 +801,9 @@ class TrustGuard:
         too), so the certified wrong-commit bound still holds. The cap is therefore a deployment setting:
         it is not part of the frozen configuration, ``config_id``, ``guard_id`` or the saved guard file.
         Set it again after :func:`load` (or pass ``max_commit_words=`` to :func:`load`) and on a guard that
-        an update or a recalibration made. Only a prefix guard (``commit_unit == "prefix"``) takes a cap;
-        it must be None or an integer >= 1 (:func:`~fidetype.trust.commit_score.check_max_commit_words`).
+        an update or a recalibration made. A cap requires a prefix guard with the ``"trust"`` base policy
+        and an explicit ``commit_p = +inf``. The value must be None or an integer >= 1
+        (:func:`~fidetype.trust.commit_score.check_max_commit_words`).
         """
         return self._max_commit_words
 
@@ -811,9 +812,14 @@ class TrustGuard:
         from fidetype.trust.commit_score import check_max_commit_words
 
         cap = check_max_commit_words(value)
-        if cap is not None and self.commit_unit != "prefix":
-            raise ValueError("max_commit_words is only for a prefix guard (commit_unit='prefix'); this guard "
-                             f"commits whole sentences (commit_unit={self.commit_unit!r})")
+        if cap is not None:
+            if self.commit_unit != "prefix":
+                raise ValueError("max_commit_words is only for a prefix guard (commit_unit='prefix'); this guard "
+                                 f"commits whole sentences (commit_unit={self.commit_unit!r})")
+            policy = self._layer.components.policy
+            if (self.config.policy_class != "trust" or self.config.policy.get("commit_p") != math.inf
+                    or not isinstance(policy, DecisionPolicy) or policy.config.commit_p != math.inf):
+                raise ValueError("max_commit_words requires a 'trust' base policy with explicit commit_p = +inf")
         self._max_commit_words = cap
 
     @property

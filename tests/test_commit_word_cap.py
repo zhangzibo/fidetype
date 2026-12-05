@@ -11,12 +11,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from fidetype.commits import commit_extent, describe_commit, is_prefix_commit
+from fidetype.trust import TrustGuard, load
 from fidetype.trust.commit_score import COMMIT_UNITS, check_max_commit_words, longest_prefix
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -232,8 +234,6 @@ def test_bad_setter_value_keeps_the_cap(prefix_guard):
 
 def test_constructor_and_load(prefix_guard, tmp_path):
     """The cap is a deployment setting: not in the file, config_id or guard_id; load(max_commit_words=) sets it."""
-    from fidetype.trust.dropin import TrustGuard, load
-
     p = prefix_guard.save(tmp_path / "g.json")
     before = p.read_bytes()
     prefix_guard.max_commit_words = 1
@@ -249,3 +249,46 @@ def test_constructor_and_load(prefix_guard, tmp_path):
         load(p, max_commit_words=0)
     x = mv.cap_edge_cases()[3]
     assert g.decide(x).text == "we"
+
+
+@pytest.mark.parametrize(("policy_class", "policy", "uncapped_action"), [
+    pytest.param("always_commit", {"commit_p": math.inf}, "commit", id="always-commit"),
+    pytest.param("trust", {}, "commit", id="omitted-threshold"),
+    pytest.param("trust", {"commit_p": -math.inf}, "commit", id="negative-infinity"),
+    pytest.param("trust", {"commit_p": math.nan}, "offer", id="nan"),
+])
+def test_cap_requires_noncommitting_base_policy(prefix_guard, tmp_path, policy_class, policy, uncapped_action):
+    score = prefix_guard.commit_score
+    recipe = dict(prefix_guard.config.recipe, commit_score=score.with_threshold(1.0, score.certification).to_dict())
+    config = replace(prefix_guard.config, policy_class=policy_class, policy=policy, recipe=recipe)
+    x = [{"text": "we call you now", "score": 0.0}]
+    guard = TrustGuard(config, prefix_guard._codec)
+    path = guard.save(tmp_path / "guard.json")
+    for uncapped in (guard, load(path)):
+        result = uncapped.decide(x)
+        assert result.commit_score < 1.0
+        assert result.action == uncapped_action
+        if uncapped_action == "commit":
+            assert result.n_words_committed == 4
+        assert uncapped.max_commit_words is None
+
+    with pytest.raises(ValueError, match="max_commit_words.*commit_p"):
+        TrustGuard(config, prefix_guard._codec, max_commit_words=1)
+    with pytest.raises(ValueError, match="max_commit_words.*commit_p"):
+        guard.max_commit_words = 1
+    assert guard.max_commit_words is None
+    with pytest.raises(ValueError, match="max_commit_words.*commit_p"):
+        load(path, max_commit_words=1)
+
+
+@pytest.mark.parametrize("policy_class", ["trust", "always_commit"])
+def test_cap_setter_checks_live_policy(prefix_guard, policy_class):
+    config = replace(prefix_guard.config, policy_class=policy_class, policy={})
+    guard = TrustGuard(config, prefix_guard._codec)
+    config.policy["commit_p"] = math.inf
+    if policy_class == "always_commit":
+        guard.config = replace(config, policy_class="trust")
+
+    with pytest.raises(ValueError, match="max_commit_words.*commit_p"):
+        guard.max_commit_words = 1
+    assert guard.max_commit_words is None
