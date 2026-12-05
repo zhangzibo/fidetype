@@ -48,6 +48,12 @@ Reviewed the [plan](../plan.md) and [amendment 1](../amendment-1.md) against the
 
 Independent review of `1cc5730` passed. Either empty denominator now gives an unmeasured difference and keeps the next fit at the same step count. Exact counts include both ends of the registered window. The reviewer traced the retry and selection paths and ran 11 focused CPU tests across the two changes under review. Findings 2 through 6 still block execution.
 
+## Follow-up for review item 24
+
+The first critique found two compatibility failures with reports from `52307c3`. A provisional report could retain an unsupported acceptance qualifier. An interrupted terminal publication could leave older provisional reports beside a valid terminal snapshot.
+
+Cold re-review of `9f97d85` passed both cases with reports from the actual `52307c3` writer. The revised code repairs the provisional qualifier, recovers the terminal snapshot when the older reports agree, and refuses conflicting reports. The review covered 54 focused tests and 36 ordered cases. See the [qualifier tests](../test_ht_accept_qualifier.py). P15-101 tracks this reporting fix. P15-96 and D-24 remain open.
+
 ## Follow-up for findings 3 and 4
 
 - **Branch recovery (finding 3).** Independent re-review of `cc61efd` passed. The runner checks the source run, seed, ordered sessions and checkpoint digest before it restores a branch. The [test workflow](https://github.com/zhangzibo/fidetype/actions/runs/47562874490) passed for that commit.

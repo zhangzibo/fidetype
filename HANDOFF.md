@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 14:56 (R-81 item 24)
+
+P15-101 tracks review item 24 under P15-96. The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending. P15-96 and D-24 remain open. The restart-accounting closeout is `5fbb559`.
+
 ## Update 2026-12-05 14:52 (R-81 restart accounting)
 
 P15-99 and gap 514 closed at 22:52:49 UTC when the [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed for `52307c3`. The [finding 5 review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md#follow-up-for-finding-5) records the cold review and synthetic CPU tests. The [dashboard](wiki/progress/index.html) shows 491 of 835 countable tasks done, 50 externally blocked, 14 finished and 20 added in the last 24 hours.

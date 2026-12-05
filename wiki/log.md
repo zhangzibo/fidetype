@@ -2129,3 +2129,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-05] setup | Restart accounting CI closeout
 
 - P15-99 and gap 514 closed when the [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed for `52307c3` at 2026-12-05T22:52:49Z.
+
+## [2026-12-05] setup | Mixed-seed acceptance report under CI
+
+- P15-101 tracks review item 24 under P15-96. The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. See the [review evidence](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md#follow-up-for-review-item-24).
+- The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending. P15-96 and D-24 remain open.

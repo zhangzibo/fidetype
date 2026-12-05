@@ -5064,6 +5064,12 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) passed at 2026-12-05T21:25:14Z.
 
+#### P15-101 Require recorded acceptance in mixed-seed HT reports
+- **Parent:** P15-96, runner review item 24 (gap 511).
+- **Status:** `in_progress`.
+- **Done when:** The mixed-seed qualifier requires recorded acceptance. Checks cover both seed orders and recovery of reports from the previous writer. Cold review and aggregate CI pass.
+- **Evidence:** The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending.
+
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
 
