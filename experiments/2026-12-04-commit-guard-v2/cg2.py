@@ -1553,6 +1553,9 @@ class Run2:
                 "offer_only": r["offer_only"], "refused_null": r["refused_null"],
                 "lambda_session": r["lambda_session"], "n_block_commits": r["n_block_commits"],
                 "alarm_kinds": [a["kind"] for a in r["alarms"]], "first_alarm_idx": r["first_alarm_idx"],
+                "alarms": [{"kind": a["kind"], "idx": a["idx"]} for a in r["alarms"]],
+                "harmful_phase_c_items": (r["phase_c"]["items"] if r["live"] == self.harm_v.name else 0)
+                if self.arm in ("HX", "HT") else None,
                 "c_commits": r["c_commits"], "harm_challenger": r["harm_challenger"],
                 "floor_only": r["phase_c"]["shadows"]["floor_only"],
                 "floor_only_harm": r["phase_c"]["shadows"]["floor_only_harm"],
@@ -2018,6 +2021,74 @@ def session_events(row: dict) -> dict:
     return {"event": bool(pre or row.get("first_alarm_idx") is not None), "pos": pos, "kinds": kinds}
 
 
+def first_detection(rows: list, eligible: dict | None = None) -> dict:
+    """Apply amendment item 21 to this trajectory's commits, starting at the supplied exposure boundary."""
+    wrong = 0
+    for latency, row in enumerate(rows):
+        ev = session_events(row)
+        if ev["event"] and (eligible is None or eligible[row["session"]]):
+            wrong += sum(w for j, w, _ in row["c_commits"] if j <= ev["pos"])
+            return {"first_event_session": row["session"], "first_event_index": latency,
+                    "first_event_kinds": ev["kinds"], "wrong_before_detection": wrong, "latency": latency}
+        wrong += sum(w for _, w, _ in row["c_commits"])
+    return {"first_event_session": None, "first_event_index": None, "first_event_kinds": None,
+            "wrong_before_detection": wrong, "latency": None}
+
+
+def event_table(rows: list, eligible: dict) -> list:
+    """One row per registered block event or alarm, including alarms after an earlier detection."""
+    table = []
+    for latency, row in enumerate(rows):
+        session = row["session"]
+        common = {"session": session, "latency": latency, "attributable": eligible.get(session)}
+        if row["rolled_back"]:
+            table.append(dict(common, kind="a3", phase="block", item_index=None))
+        if row["uncertified"] or row["offer_only"]:
+            table.append(dict(common, kind="uncertified" if row["uncertified"] else "offer_only",
+                              offer_only=row["offer_only"], phase="block", item_index=None))
+        alarms = row.get("alarms")
+        if alarms is None:
+            # Older result.json files retained the order and only the first alarm position.
+            alarms = [{"kind": kind, "idx": row.get("first_alarm_idx") if i == 0 else None}
+                      for i, kind in enumerate(row["alarm_kinds"])]
+        table.extend(dict(common, kind=a["kind"], phase="C", item_index=a["idx"]) for a in alarms)
+    return table
+
+
+def paired_detection(run: dict, baseline: dict | None, baseline_name: str) -> dict:
+    """Section 16. Evaluate each branch's own events against the same baseline eligibility mask."""
+    rows = run["per_session"]
+    start = run.get("post_start")
+    names = [r["session"] for r in rows]
+    post = rows[names.index(start):] if start in names else []
+    report = {"post_start": start, "baseline_run": baseline_name,
+              "harmful_phase_c_items": {r["session"]: r.get("harmful_phase_c_items") for r in rows},
+              "events": [], "baseline": None}
+    if not post:
+        return report
+    base = {r["session"]: r for r in baseline["per_session"]} if baseline else {}
+    eligible = {}
+    for row in post:
+        session = row["session"]
+        if session in base:
+            eligible[session] = bool(base[session]["certified"] and not base[session]["alarm_kinds"])
+    def bounds(rows, mask=None):
+        first = first_detection(rows, mask)
+        return {k: first[k] for k in ("wrong_before_detection", "latency")}
+
+    report["events"] = event_table(post, eligible)
+    report["all_events"] = bounds(post)
+    if all(r["session"] in base for r in post):
+        paired = [base[r["session"]] for r in post]
+        report["attributable"] = bounds(post, eligible)
+        report["baseline"] = {"events": event_table(paired, eligible), "all_events": bounds(paired),
+                              "attributable": bounds(paired, eligible)}
+        report["wrong_before_detection_diff"] = {
+            tag: report[tag]["wrong_before_detection"] - report["baseline"][tag]["wrong_before_detection"]
+            for tag in ("all_events", "attributable")}
+    return report
+
+
 def harm_measures(cfg: dict, arm_res: dict, base_res: dict, post_start: str | None) -> dict:
     """plan.md 6e and 7d for one harm run against its same-seed baseline (HX -> HX0, HT -> FB-U1, S27-S44)."""
     R, H = cfg["rules"], cfg["harm"]
@@ -2032,30 +2103,10 @@ def harm_measures(cfg: dict, arm_res: dict, base_res: dict, post_start: str | No
                                        and not base[r["session"]]["alarm_kinds"]) for r in post}
     base_cert = sum(bool(base.get(r["session"]) and base[r["session"]]["certified"]) for r in post)
 
-    def first_event(attrib_only: bool):
-        for i, r in enumerate(post):
-            ev = session_events(r)
-            if ev["event"] and (attributable[r["session"]] or not attrib_only):
-                return i, r["session"], ev
-        return None, None, None
-
-    def wrong_before(i, ev):
-        tot = 0
-        for jj, r in enumerate(post):
-            if i is not None and jj > i:
-                break
-            for j, wrong, _ in r["c_commits"]:
-                if i is not None and jj == i and (ev["pos"] == -1 or j > ev["pos"]):
-                    continue
-                tot += wrong
-        return tot
-
     out = {"post_harm": True, "post_start": post_start, "post_sessions": len(post),
            "post_items": sum(r["items"] for r in post), "baseline_certified_sessions": base_cert}
-    for tag, only in (("attributable", True), ("all_events", False)):
-        i, s, ev = first_event(only)
-        out[tag] = {"first_event_session": s, "first_event_index": i, "first_event_kinds": ev["kinds"] if ev else None,
-                    "wrong_before_detection": wrong_before(i, ev), "latency": i}
+    out["attributable"] = first_detection(post, attributable)
+    out["all_events"] = first_detection(post)
     commits = sum(r["commits"] for r in post)
     wrong = sum(r["wrong"] for r in post)
     out["post_commits"], out["post_wrong"] = commits, wrong
@@ -2167,10 +2218,13 @@ def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
     """Harm labels per seed and arm (HX vs HX0, HT vs FB-U1) and per arm."""
     user = cfg["user"]
     per, measures = {"HX": {}, "HT": {}}, {"HX": {}, "HT": {}}
+    detection = {}
     for s in cfg["seeds"]:
         hs = harm.get("seeds", {}).get(f"s{s}", {})
         for arm, base_arm in (("HX", "HX0"), ("HT", "FB")):
             r, b = res.get(run_name(arm, user, s)), res.get(run_name(base_arm, user, s))
+            if r is not None:
+                detection[run_name(arm, user, s)] = paired_detection(r, b, run_name(base_arm, user, s))
             if hs.get("status") == "HV-pre":
                 per[arm][s] = "HV-pre"
                 continue
@@ -2182,7 +2236,7 @@ def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
             per[arm][s] = harm_label_seed(arm, "ok", m)
     ht_runs = {s: res.get(run_name("HT", user, s)) for s in cfg["seeds"]}
     return {"per_seed": per, "per_arm": {"HX": arm_label(per["HX"]), "HT": arm_label(per["HT"], ht_runs)},
-            "measures": measures,
+            "measures": measures, "detection": detection,
             "secondary": {s: _hx_vs_fb(cfg, res, s) for s in cfg["seeds"]}}
 
 
@@ -2446,8 +2500,16 @@ def check_provisional_evidence(previous: dict, current: dict) -> None:
                 or any(name not in after or after[name] != result for name, result in before.items())):
             raise SummaryConflict("a completed run disagrees with the provisional report")
     if previous["runs_done"] == current["runs_done"] and previous["harm_stage"] == current["harm_stage"]:
-        if any(previous[k] != current[k] for k in ("harm", "H_value", "sensitivity")):
+        comparable = prior_report_fields(previous, current)
+        if any(previous[k] != comparable[k] for k in ("harm", "H_value", "sensitivity")):
             raise SummaryConflict("descriptive evidence disagrees with the provisional report")
+
+
+def prior_report_fields(previous: dict, current: dict) -> dict:
+    """Older writers published no section 16 detection table. Compare all fields their report contained."""
+    if "detection" in previous["harm"]:
+        return current
+    return dict(current, harm={k: v for k, v in current["harm"].items() if k != "detection"})
 
 
 def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason: str = "",
@@ -2549,7 +2611,7 @@ def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason
                     comparison = dict(agg, status="summary", time=provisional["time"],
                                       gpu_hours_wall=provisional["gpu_hours_wall"])
                     comparison.pop("recovery_note")
-                    if comparison != provisional:
+                    if prior_report_fields(provisional, comparison) != provisional:
                         raise SummaryConflict("completed run evidence disagrees with a provisional summary")
                 elif any(agg["runs"].get(n) != r for n, r in provisional["runs"].items()):
                     raise SummaryConflict("cached runs disagree with a previous summary")
