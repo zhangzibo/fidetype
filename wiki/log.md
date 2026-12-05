@@ -2125,3 +2125,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. See the [finding 5 follow-up](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md#follow-up-for-finding-5).
 - P15-99 and gap 514 remain in progress while the [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) runs.
+
+## [2026-12-05] setup | Restart accounting CI closeout
+
+- P15-99 and gap 514 closed when the [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed for `52307c3` at 2026-12-05T22:52:49Z.

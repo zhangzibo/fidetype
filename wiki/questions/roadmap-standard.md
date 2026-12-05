@@ -5052,10 +5052,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-99 Enforce the compute budget and fit attempts after restart
 - **Gap:** 514. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`.
+- **Status:** `done` (2026-12-05).
 - **Done when:** Verify time and attempt accounting across interruption, partial-run admission and the production device check. A cold review and tests pass.
 - **Source:** [Runner review, finding 5](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
-- **Verification (2026-12-05):** Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) is pending.
+- **Verification (2026-12-05):** Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed at 2026-12-05T22:52:49Z.
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.

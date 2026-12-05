@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 14:52 (R-81 restart accounting)
+
+P15-99 and gap 514 closed at 22:52:49 UTC when the [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed for `52307c3`. The [finding 5 review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md#follow-up-for-finding-5) records the cold review and synthetic CPU tests. The [dashboard](wiki/progress/index.html) shows 491 of 835 countable tasks done, 50 externally blocked, 14 finished and 20 added in the last 24 hours.
+
 ## Update 2026-12-05 14:41 (R-81 restart accounting)
 
 Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The fix preserves elapsed time and fit reservations across a restart. P15-99 and gap 514 await the [aggregate CI result](https://github.com/zhangzibo/fidetype/actions/runs/47578152621).

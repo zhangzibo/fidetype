@@ -57,6 +57,8 @@ Independent review of `1cc5730` passed. Either empty denominator now gives an un
 
 Cold review passed for `52307c3`. All 142 synthetic CPU tests passed. The [restart tests](../test_t15_budget.py) cover elapsed time across a pause, admission at the budget limit, fit reservations after interruption, and rejecting an unavailable production device before charging time.
 
+The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47578152621) passed at 2026-12-05T22:52:49Z. This closes finding 5 (gap 514).
+
 ## Follow-up for finding 6
 
 The first T15 recovery patch failed independent review on synthetic inputs. All 32 existing summary and input checks passed, but three additional probes failed.
