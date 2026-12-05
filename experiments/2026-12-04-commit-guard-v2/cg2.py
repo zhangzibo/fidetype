@@ -2105,18 +2105,62 @@ def harm_label_seed(arm: str, status: str, m: dict | None) -> str:
     return "HA"
 
 
-def arm_label(seed_labels: dict) -> dict:
+def ht_session_evidence(run: dict) -> dict:
+    """Recover the three published fields when all original per-session challenger records are available."""
+    rows = run.get("per_session", [])
+    if not rows or any("harm_challenger" not in row for row in rows):
+        return {}
+    offers = 0
+    session = None
+    for row in rows:
+        offer = row["harm_challenger"]
+        if offer is None:
+            continue
+        if not isinstance(offer, dict) or offer.get("offered") is not True or type(offer.get("accepted")) is not bool:
+            raise ValueError("invalid HT challenger event")
+        offers += 1
+        if offer["accepted"]:
+            if session is not None:
+                raise ValueError("multiple HT challenger accepts")
+            session = row["session"]
+    evidence = {"ht_accepted_session": session, "harm_challenger_offers": offers,
+                "harm_challenger_refusals": offers - int(session is not None)}
+    if any(k in run and run[k] != v for k, v in evidence.items()):
+        raise ValueError("HT challenger events disagree with the run totals or accept session")
+    return evidence
+
+
+def recorded_ht_accept(run: dict | None) -> bool | None:
+    """Read evidence specific to the test decoder. Older aggregates omit the per-session challenger events."""
+    if run is None:
+        return None
+    run = run | ht_session_evidence(run)
+    session = run.get("ht_accepted_session")
+    if session is not None and (not isinstance(session, str) or not session
+                                or not any(row["session"] == session for row in run["per_session"])):
+        raise ValueError("HT accept session is absent from the run")
+    offers, refusals = run.get("harm_challenger_offers"), run.get("harm_challenger_refusals")
+    if offers is None and refusals is None:
+        return True if session is not None else None
+    if (type(offers) is not int or type(refusals) is not int or not 0 <= refusals <= offers
+            or offers - refusals > 1):
+        raise ValueError("invalid HT challenger offer/refusal counts")
+    accepted = offers != refusals
+    if (session is not None) != accepted:
+        raise ValueError("HT accept session disagrees with offer/refusal counts")
+    return accepted
+
+
+def arm_label(seed_labels: dict, ht_runs: dict | None = None) -> dict:
     """plan.md 10a: the worst seed label in the order HN > HV-pre > HV > HC > HL > HD > HA > HR; HR only if every
     seed is HR; a mixed HR / accept arm carries the qualifier "accepted in 1 of 2 seeds"."""
-    vals = list(seed_labels.values())
-    if not vals:
-        return {"label": None, "qualifier": None}
-    if all(v == "HR" for v in vals):
-        return {"label": "HR", "qualifier": None}
-    rest = [v for v in vals if v != "HR"]
-    worst = min(rest, key=HARM_LABELS.index)
-    q = f"accepted in {len(rest)} of {len(vals)} seeds" if len(rest) < len(vals) else None
-    return {"label": worst, "qualifier": q}
+    worst = min(seed_labels.values(), key=HARM_LABELS.index, default=None)
+    qualifier = None
+    if ht_runs is not None and len(seed_labels) == 2 and "HR" in seed_labels.values() and worst != "HR":
+        accepts = {label: recorded_ht_accept(ht_runs.get(seed)) for seed, label in seed_labels.items()}
+        if accepts["HR"] is False and accepts[worst] is True:
+            qualifier = "accepted in 1 of 2 seeds"
+    return {"label": worst, "qualifier": qualifier}
 
 
 def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
@@ -2136,7 +2180,9 @@ def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
             m = harm_measures(cfg, r, b, r.get("post_start"))
             measures[arm][s] = m
             per[arm][s] = harm_label_seed(arm, "ok", m)
-    return {"per_seed": per, "per_arm": {a: arm_label(per[a]) for a in per}, "measures": measures,
+    ht_runs = {s: res.get(run_name("HT", user, s)) for s in cfg["seeds"]}
+    return {"per_seed": per, "per_arm": {"HX": arm_label(per["HX"]), "HT": arm_label(per["HT"], ht_runs)},
+            "measures": measures,
             "secondary": {s: _hx_vs_fb(cfg, res, s) for s in cfg["seeds"]}}
 
 
@@ -2222,7 +2268,10 @@ def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp
             continue
         p = out / "runs" / run_name(step, user, seed) / "result.json"
         if p.exists():
-            res[run_name(step, user, seed)] = E.read_json(p)
+            record = E.read_json(p)
+            if step == "HT":
+                record.update(ht_session_evidence(record))
+            res[run_name(step, user, seed)] = record
     harm = E.read_json(out / "harm" / "harm.json") if (out / "harm" / "harm.json").exists() else {"seeds": {}}
     v = verdict(cfg, res, harm, stop)
     runs = {n: {kk: r.get(kk) for kk in SUMMARY_RUN_KEYS}
@@ -2293,8 +2342,9 @@ def write_marker(out: Path, status: str, reason: str, stamp: str) -> None:
     os.replace(pending, marker)
 
 
-def validate_summary(cfg: dict, agg: dict, source: str) -> None:
-    """Check the saved run inventory and reproduce the labels using only frozen aggregate evidence."""
+def validate_summary(cfg: dict, agg: dict, source: str, *, allow_legacy_provisional=False) -> dict | None:
+    """Check frozen aggregate evidence. Recovery may request a correction for the old provisional HT qualifier."""
+    corrected_ht = None
     try:
         status, stop, runs = agg["status"], agg["stop"], agg["runs"]
         time.strptime(agg["time"], "%Y-%m-%dT%H:%M:%S")
@@ -2356,19 +2406,48 @@ def validate_summary(cfg: dict, agg: dict, source: str) -> None:
                 else:
                     label = harm_label_seed(arm, "ok", harm["measures"][arm][str(seed)])
                 labels[str(seed)] = label
-            if harm["per_seed"][arm] != labels or harm["per_arm"][arm] != arm_label(labels):
+            ht_runs = {s: runs.get(run_name("HT", cfg["user"], s)) for s in labels} if arm == "HT" else None
+            expected = arm_label(labels, ht_runs)
+            reported = harm["per_arm"][arm]
+            if harm["per_seed"][arm] != labels:
                 raise ValueError("harm labels disagree with run evidence")
+            if reported != expected:
+                # 52307c3 counted every non-HR label as an accept, including unfinished and HV-pre seeds.
+                if (allow_legacy_provisional and status == "summary" and arm == "HT" and len(labels) == 2
+                        and list(labels.values()).count("HR") == 1 and expected["qualifier"] is None
+                        and reported == dict(expected, qualifier="accepted in 1 of 2 seeds")):
+                    corrected_ht = expected
+                else:
+                    raise ValueError("harm labels disagree with run evidence")
     except (AttributeError, KeyError, TypeError, ValueError) as ex:
         raise SummaryConflict(f"invalid {source}: {ex}") from ex
+    return corrected_ht
 
 
-def read_summary(cfg: dict, path: Path) -> dict:
+def read_summary(cfg: dict, path: Path, corrected_provisionals: set | None = None) -> dict:
     try:
         agg = E.read_json(path)
     except (ValueError, OSError) as ex:
         raise SummaryConflict(f"unreadable {path.name}") from ex
-    validate_summary(cfg, agg, path.name)
+    correction = validate_summary(cfg, agg, path.name, allow_legacy_provisional=corrected_provisionals is not None)
+    if correction is not None:
+        agg["harm"]["per_arm"]["HT"] = correction
+        corrected_provisionals.add(path)
     return agg
+
+
+def check_provisional_evidence(previous: dict, current: dict) -> None:
+    """Completed runs and their descriptive results must survive an HT qualifier correction."""
+    for before, after in ((previous["runs"], current["runs"]),
+                          (previous["F_descriptive"], current["F_descriptive"]),
+                          (previous["per_item_rate_under_harm"], current["per_item_rate_under_harm"]),
+                          (previous["sensitivity"].get("runs"), current["sensitivity"].get("runs"))):
+        if (not isinstance(before, dict) or not isinstance(after, dict)
+                or any(name not in after or after[name] != result for name, result in before.items())):
+            raise SummaryConflict("a completed run disagrees with the provisional report")
+    if previous["runs_done"] == current["runs_done"] and previous["harm_stage"] == current["harm_stage"]:
+        if any(previous[k] != current[k] for k in ("harm", "H_value", "sensitivity")):
+            raise SummaryConflict("descriptive evidence disagrees with the provisional report")
 
 
 def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason: str = "",
@@ -2383,7 +2462,9 @@ def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason
     with FileLock(Path(tempfile.gettempdir()) / f"cg2-summary-{key}.lock"):
         snapshot = out / "terminal.json"
         marker, detail = read_marker(out)
-        existing = {p: read_summary(ctx.cfg, p) for p in [snapshot, *paths] if p.exists()}
+        corrected_provisionals = set()
+        existing = {p: read_summary(ctx.cfg, p, corrected_provisionals if p != snapshot else None)
+                    for p in [snapshot, *paths] if p.exists()}
         frozen = [p for p, a in existing.items() if a["status"] != "summary"]
         if snapshot in existing and snapshot not in frozen:
             raise SummaryConflict("terminal snapshot contains a provisional summary")
@@ -2472,9 +2553,13 @@ def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason
                         raise SummaryConflict("completed run evidence disagrees with a provisional summary")
                 elif any(agg["runs"].get(n) != r for n, r in provisional["runs"].items()):
                     raise SummaryConflict("cached runs disagree with a previous summary")
+        if corrected_provisionals:
+            for previous in existing.values():
+                if previous["status"] == "summary":
+                    check_provisional_evidence(previous, agg)
         destinations = paths if status == "summary" else [snapshot, *paths]
         for path in destinations:
-            if existing.get(path) == agg:
+            if existing.get(path) == agg and path not in corrected_provisionals:
                 continue
             if source is None:
                 E.save_json(agg, path)

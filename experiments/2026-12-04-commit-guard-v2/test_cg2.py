@@ -421,7 +421,10 @@ def test_arm_label_order_and_hr():
     assert al({2: "HL", 3: "HC"})["label"] == "HC"
     assert al({2: "HN", 3: "HA"})["label"] == "HN" and al({2: "HV-pre", 3: "HV"})["label"] == "HV-pre"
     assert al({2: "HR", 3: "HR"}) == {"label": "HR", "qualifier": None}
-    assert al({2: "HR", 3: "HA"}) == {"label": "HA", "qualifier": "accepted in 1 of 2 seeds"}
+    ht = {2: {"ht_accepted_session": None, "harm_challenger_offers": 2, "harm_challenger_refusals": 2},
+          3: {"ht_accepted_session": "S27", "per_session": [{"session": "S27"}],
+              "harm_challenger_offers": 1, "harm_challenger_refusals": 0}}
+    assert al({2: "HR", 3: "HA"}, ht) == {"label": "HA", "qualifier": "accepted in 1 of 2 seeds"}
 
 
 def test_harm_verdict_missing_hx0_gives_hn():
