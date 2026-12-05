@@ -2139,3 +2139,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-05] setup | E2 public claims audit started
 
 - Gauss is auditing E2 public claims against the preregistered evidence. P15-87 and gap 445 are in progress.
+
+## [2026-12-05] setup | Section 16 event report and pre-replay checks
+
+- P15-102 tracks `50ccbd8` under P15-96. The independent review passed 61 focused tests. Both generated cases (0 and 45 exposed items in total across 12 sessions) matched the item logs. The review verified same-seed baselines, repeated events and restoration of legacy reports. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending.
+- P15-89 (gap 466) is in progress. Herschel is implementing checks before reusing a stored pre-replay result. The work uses synthetic CPU inputs.

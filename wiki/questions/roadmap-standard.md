@@ -4970,7 +4970,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-89 Commit-guard runner reuses a stale guard.json with an old pre-replay result
 - **Gap:** 466 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P15-85.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Herschel is implementing checks before reusing a stored pre-replay result. The work uses synthetic CPU inputs.
 - **Priority:** high.
 - **Serves:** safety of the commit-guard run.
 - **Depends on:** CPU; before any re-run of the commit-guard job (after a stop, a FAULT or a rule change). A change to the runner of a queued job needs a dated amendment.
@@ -5069,6 +5069,12 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Status:** `in_progress`.
 - **Done when:** The mixed-seed qualifier requires recorded acceptance. Checks cover both seed orders and recovery of reports from the previous writer. Cold review and aggregate CI pass.
 - **Evidence:** The mixed-seed HT report uses the recorded challenger decision. Cold re-review passed for `9f97d85`, including both compatibility cases with the `52307c3` writer, 54 focused tests and 36 ordered cases. Gauss confirmed that all 157 masked synthetic CPU tests passed on the three reviewed blobs for `9f97d85`. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47579555977) is pending.
+
+#### P15-102 Report detection events with their same-seed baseline
+- **Parent:** P15-96, section 16 reporting (gap 511).
+- **Status:** `in_progress`.
+- **Done when:** Event rows match the item logs, retain repeated events and include the matched baseline. Legacy report restoration, independent review and aggregate CI pass.
+- **Evidence:** `50ccbd8`. The independent review passed 61 focused tests. Both generated cases (0 and 45 exposed items in total across 12 sessions) matched the item logs. The review verified same-seed baselines, repeated events and restoration of legacy reports. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

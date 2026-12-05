@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 15:11 (R-81 section 16)
+
+P15-102 tracks the section 16 report under P15-96. Independent review passed for `50ccbd8`. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending. Herschel started P15-89 (gap 466) on synthetic CPU inputs. The queue is idle.
+
 ## Update 2026-12-05 15:05 (E2 claims audit)
 
 Gauss is auditing E2 public claims against the preregistered evidence. P15-87 and gap 445 are in progress. Herschel and Bohr continue the event-report work.

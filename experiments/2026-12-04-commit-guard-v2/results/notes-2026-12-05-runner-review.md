@@ -54,6 +54,10 @@ The first critique found two compatibility failures with reports from `52307c3`.
 
 Cold re-review of `9f97d85` passed both cases with reports from the actual `52307c3` writer. The revised code repairs the provisional qualifier, recovers the terminal snapshot when the older reports agree, and refuses conflicting reports. The review covered 54 focused tests and 36 ordered cases. Gauss confirmed that all 157 masked synthetic CPU tests passed on the three reviewed blobs for `9f97d85`. See the [qualifier tests](../test_ht_accept_qualifier.py). P15-101 tracks this reporting fix. P15-96 and D-24 remain open.
 
+## Follow-up for the section 16 event report
+
+Bohr reviewed the `cg2.py` blob `abe88742e7e6` and the `test_harm_detection.py` blob `b345e76d4154`, both included in `50ccbd8`. The independent review passed 61 focused tests. Both generated cases (0 and 45 exposed items in total across 12 sessions) matched the item logs. The review verified same-seed baselines, repeated events and restoration of legacy reports. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. P15-102 tracks the section 16 report under P15-96.
+
 ## Follow-up for findings 3 and 4
 
 - **Branch recovery (finding 3).** Independent re-review of `cc61efd` passed. The runner checks the source run, seed, ordered sessions and checkpoint digest before it restores a branch. The [test workflow](https://github.com/zhangzibo/fidetype/actions/runs/47562874490) passed for that commit.
