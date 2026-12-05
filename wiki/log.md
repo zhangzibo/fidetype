@@ -2103,3 +2103,11 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - `cc61efd`: verified the parent seed and complete session prefix during interrupted branch recovery and before fitting. Cold re-review passed.
 - `5b6370a`: T12 verifies the bytes it consumes and preserves the first published aggregate. Cold re-review passed. The T15 input and summary paths remain open.
 - The GPU is idle. D-24 and five aggregate CI results remain pending at this records pass.
+
+## [2026-12-05] setup | Frozen inputs and experiment report recovery (R-81)
+
+- Three tasks passed CI and closed in `92efe9a`. These cover the 24-hour dashboard, the harm-rate calculation and branch recovery.
+- The CI fix in `cec86a1` isolates the viewer's temporary files. Independent review and two focused tests passed.
+- T15 now checks its four frozen inputs before it loads the decoder (`dc49171`). Independent review and 15 focused tests passed. The broader local run passed all 86 tests for the runner, inputs and branch recovery.
+- Two reviews found cases where an interrupted or overlapping report could change the outcome. The final fix (`9b82661`) passed independent review and 52 focused tests. The reviewer also recovered a valid report produced by the older runner. All inputs were synthetic. No research GPU job ran.
+- The complete local check of the final code passed all 123 synthetic CPU tests, including 71 broader runner and branch-recovery tests.

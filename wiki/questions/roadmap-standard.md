@@ -5045,10 +5045,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-98 Validate frozen inputs before loading them
 - **Gap:** 513. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`.
+- **Status:** `done` (2026-12-05).
 - **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
 - **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
-- **Partial completion (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. The T15 path remains open.
+- **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `dc49171` passed cold review with 15 synthetic entry-point tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47567923346) passed at 2026-12-05T21:16:51Z.
 
 #### P15-99 Enforce the compute budget and fit attempts after restart
 - **Gap:** 514. Follow-up of P15-91 and P15-92.
@@ -5062,7 +5062,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Status:** `in_progress`.
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
-- **Partial completion (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. Preserve the original T15 terminal result next.
+- **Partial completion (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. [CI run 47569842972](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) is pending.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

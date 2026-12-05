@@ -47,3 +47,20 @@ Reviewed the [plan](../plan.md) and [amendment 1](../amendment-1.md) against the
 ## Follow-up for finding 1
 
 Independent review of `1cc5730` passed. Either empty denominator now gives an unmeasured difference and keeps the next fit at the same step count. Exact counts include both ends of the registered window. The reviewer traced the retry and selection paths and ran 11 focused CPU tests across the two changes under review. Findings 2 through 6 still block execution.
+
+## Follow-up for findings 3 and 4
+
+- **Branch recovery (finding 3).** Independent re-review of `cc61efd` passed. The runner checks the source run, seed, ordered sessions and checkpoint digest before it restores a branch. The [test workflow](https://github.com/zhangzibo/fidetype/actions/runs/47562874490) passed for that commit.
+- **Frozen inputs (finding 4).** The T12 fix is in `5b6370a`. For T15, `dc49171` checks the four frozen inputs before opening the feature store or loading the model. The independent reviewer checked the normal entry point, missing and changed input files, and the recorded fault. All 15 focused CPU tests used synthetic inputs. Whole-runner review remains open.
+
+## Follow-up for finding 6
+
+The first T15 recovery patch failed independent review on synthetic inputs. All 32 existing summary and input checks passed, but three additional probes failed.
+
+1. Publication stopped after writing the marker. Rebuilding from changed run files changed the core label from X to N and the wall time from 1.25 hours to zero.
+2. An incomplete legacy summary with a P label and no runs produced a public pass.
+3. A second publisher returned success after another publisher had recorded a fault.
+
+Re-review confirmed the fixes for all three probes. Two further cases failed on runner blob `cf9be2e7`. A separate summary process finalized a live run at 1.00 hour before the runner recorded 1.25 hours. Both commands also refused a complete legacy run after its original summary command rewrote its reports. The same legacy run recovered when a terminal copy survived.
+
+Final independent review of `9b82661` passed. A live summary returned 2 while the runner held the lock. The runner preserved the futility stop at 1.25 hours. Both commands recovered an actual legacy writer's complete P result. The interrupted X result remained byte-identical. A fabricated pass, a competing completion and contradictory legacy evidence each produced a refusal. All 52 focused synthetic CPU tests passed on the final reviewed files.

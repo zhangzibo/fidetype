@@ -6,6 +6,16 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 13:18 (records R-81)
+
+- **GPU idle.** Check with `.venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status`. No T15 run, real S8 dry run or T12 replay started.
+- **Three tasks closed after CI.** `92efe9a` records the 24-hour dashboard, the harm-rate calculation and recovery of the correct session 26 branch. Gaps 510 and 512 are closed.
+- **Input checks.** `dc49171` verifies the four frozen T15 inputs before loading the decoder. All 15 synthetic entry-point tests and independent review passed. The T12 part passed CI in the previous batch.
+- **Queue test.** The macOS viewer test could see a temporary file from another process. `cec86a1` checks the viewer's own temporary files. Two focused tests and independent review passed.
+- **Report recovery.** `9b82661` preserves the first terminal result. A report request during an active run returns a refusal. An interrupted writer recovers its exact result, and a complete legacy report can be repaired. After two failed critiques, the final independent review and 52 focused synthetic CPU tests passed. See the [review record](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+- **Next.** Gap 514 covers time and fit attempts after an interruption. D-24 still needs the owner's choice about the decoder used for comparison and the last eligible session. Re-review the whole runner before any real-data checks.
+- **CI and dashboard.** The macOS fix passed [CI](https://github.com/zhangzibo/fidetype/actions/runs/47567892881). The input fix passed [CI](https://github.com/zhangzibo/fidetype/actions/runs/47567923346), closing gap 513. The report fix passed all 123 local synthetic tests. Its [test workflow](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) was running at the records pass. Close gap 515 after it passes. [Dashboard](wiki/progress/index.html) at this snapshot: 489 of 835 done, 50 externally blocked, 15 finished and 20 added in 24 hours. Latest code commit: `9b82661`. No new owner decisions.
+
 ## Update 2026-12-05 12:03 (records R-80)
 - **GPU idle.** T15, S8 and the T12 replay remain on hold. Check the queue with the CPU interpreter as in R-79. No new participant results.
 - **Dashboard.** The owner requested up to four workers within resource limits, a refresh on every tracker change and a 24-hour view. The cycle rules are in `e02f55d`. The [dashboard](wiki/progress/index.html) now shows recent work in light blue (`9c8dfc5`). Cold review, fixtures and browser checks passed.
