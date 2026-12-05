@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -14,17 +14,13 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-03. The owner answered "all recommend" to every open and waiting item (D-01 to D-20). The same day the owner also decided D-21 and D-22 (new items, not from the queue).
+**Last decision day:** 2026-12-04. The owner approved the scope of D-23. The queue entry still depends on the run preconditions.
 
 ## Open
-| # | Date | Item | What is asked | Recommendation | Status |
-|---|---|---|---|---|---|
-| D-23 | 2026-12-04 (updated R-77) | Next GPU run after the commit-guard experiment ([P15-91](roadmap-standard.md#p15-91-commit-guard-under-a-harmful-decoder-that-still-commits), [P15-92](roadmap-standard.md#p15-92-commit-precision-and-the-start-guard-lambda-collapse)) | The final plan is ready: pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (Revision 2 `45fa2c4`; cold review `44909a8` REVISE, Revision 1 `1f6936f`, re-review `dbfdee4` APPROVE with changes; design [next-commit-guard-design](next-commit-guard-design.md) `8a53765`). Guard: session threshold never below 0.90, >= 3 block commits to certify, 1-word commit cap, ACI as monitor only; harm arms HX / HT branch from the same-seed FB-U1 state at S26, with a no-harm frozen branch HX0. Owner questions: **(1)** core only (about 12.1 GPU h, worst case about 14.5 h, cap 15 h) or core + optional FB-U2 descriptive arm (+5.2 h: about 17.3 h, worst case about 19.7 h, cap 21 h)? **(2)** accept the a-priori harm thresholds: <= 5 wrong commits before detection, detection within 1 session, baseline certified in >= 6 post-harm sessions? **(3)** accept the T12 check block = 40 validation items + the first 5 trust-pool items (mild exposure: the validation items chose the decoder epoch and the LM weight)? The owner's approval of the queue job comes after these preconditions: the 1-word cap in the library with Python / TS / Rust parity tests (reviewed); the runner code and its CPU tests (reviewed); the HX0 GPU-cap label settled (runner review or a dated amendment). The P2-83 precondition is met. | (1) core only; (2) accept the thresholds; (3) accept the T12 block as a secondary check. Then finish the preconditions and ask for the go. Until then, the GPU stays idle. | `open` |
-
-The owner decided D-01 to D-22 on 2026-12-03 ("all recommend" for D-01 to D-20). See [Decided](#decided).
+No new owner decision is open. See [Decided](#decided).
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
-- D-01 (release 0.2.0): release notes draft `ac336e5` (not published); release PR #2 is green. The release waits for the owner to set up trusted publishing on npm and crates.io, and for the owner's "release ready".
+- D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.
 - D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
 - D-03 carried out: read-only SSH deploy key for the private truth store (`6836617`, `af823c5`). Rotation every 90 days, first due 2027-03-03 (gap 469 = [P13-33](roadmap-standard.md#p13-33-rotate-the-truth-store-deploy-key-every-90-days)).
 - D-05 carried out: tag `spec-v1.0-rc4` (`3fb1e43`).
@@ -60,6 +56,7 @@ The owner decided D-01 to D-22 on 2026-12-03 ("all recommend" for D-01 to D-20).
 | D-20 | 2026-12-02 | C / C++ interface: thin C ABI over the Rust core, or the separate C11 core ([P2-02](roadmap-standard.md#p2-reference-sdks); decision R-22 of 2026-11-14: C core after 1.0) | (B): a thin C ABI over the Rust core (cbindgen header) plus a header-only C++ wrapper; (C) later: a small C11 encoder for microcontrollers (nanopb) only if a user asks. Owner: "all recommend". | 2026-12-03 |
 | D-21 | 2026-12-03 | Language-model plug-in: one provider or any provider (owner idea: optional LLM re-ranker) | Provider-neutral: Fidetype must not be limited to one model provider. Any provider (OpenAI, Claude, local models) through one interface. Off by default and opt-in, with clear privacy text. It may only re-rank or suggest offers; it never commits by itself; it sits behind the trust guard and must pass the same null controls. A design review comes first. Item: gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers). Owner decision. | 2026-12-03 |
 | D-22 | 2026-12-03 | Work cycle with other agent CLIs when Claude usage runs out | Yes: write a tool-neutral agent handbook (`AGENTS.md`), so the work cycle can run with other agent CLIs (for example OpenAI Codex CLI). Item: gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd) (done in R-73). Owner decision. | 2026-12-03 |
+| D-23 | 2026-12-04 | Scope of the next commit-guard run (P15-91 and P15-92) | Core only, 15 GPU-hour cap. The owner accepted the registered harm thresholds, T12 check block and HX0 baseline. The [runner amendment](../../experiments/2026-12-04-commit-guard-v2/amendment-1.md) records the decision and settles the unfinished HX0 label. Enable the queue entry only after the required code reviews, green CI and S8 pseudo-session dry run. | 2026-12-04 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

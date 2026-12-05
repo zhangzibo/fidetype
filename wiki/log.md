@@ -2086,3 +2086,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Open before approval: the GPU-cap rule gives HN only for HX / HT, not for an unfinished HX0 run. Preconditions before the GPU start: 1-word cap in the library with Python / TS / Rust parity tests (reviewed), runner code and CPU tests (reviewed), owner approval.
 - D-23 updated with three owner questions (core only or + FB-U2; harm thresholds; T12 check block). Recommendation: core only, accept both.
 - Tracker and dashboard updated: 480 of 823 countable tasks done, 303 todo, 40 in progress, 50 externally blocked.
+
+## [2026-12-05] setup | Records: word-cap review, release readiness and next GPU gates (R-78)
+- The GPU queue is idle. Recorded D-23 as decided using amendment 1. Core-only scope remains subject to the runner review, green CI and the S8 pseudo-session dry run.
+- The [word-cap review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-word-cap-review.md) failed on a base COMMIT that bypassed the cap in Python and Rust. Fix `e335c3d` passed independent re-review. Locally, 29 Python tests, 7 Rust tests and 476 Python/Rust golden decisions passed. CI on the fix was pending at the records pass.
+- Release PR #2 has merge conflicts with `main` in the Python and TypeScript changelogs. The GitHub release environments already require reviewers. The owner still needs registry Trusted Publishing setup and the separate approvals for release and weight upload.
+- Tracker and dashboard updated: 481 of 824 countable tasks done, 303 todo, 40 in progress and 50 externally blocked. No new owner decision.

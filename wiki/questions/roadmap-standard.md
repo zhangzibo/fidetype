@@ -4988,6 +4988,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-91 Commit guard under a harmful decoder that still commits
 - **Gap:** 504 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81, P15-84.
+- **Update (R-78):** D-23 scope approved. Amendment 1 settles the unfinished HX0 result. An independent review found a word-cap bypass. Fix `e335c3d` passed re-review and local CPU tests. Verify its CI, review the runner and pass the S8 pseudo-session dry run before starting the GPU job.
 - **Status:** `in_progress` (R-77). Design [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765`). Pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md`: `c023f34`; cold review `44909a8` (REVISE); Revision 1 `1f6936f`; re-review `dbfdee4` (APPROVE with changes); Revision 2 `45fa2c4` (R1-R4: no-harm frozen branch HX0, budget, two disclosures). **Open before approval:** the GPU-cap rule gives HN only for HX / HT, not for an HX0 run that does not finish; settle it in the runner review or a dated amendment. **Preconditions before the GPU start:** the 1-word cap in the library (validity precondition) with Python / TS / Rust parity tests, reviewed; runner code and its CPU tests, reviewed; owner approval (D-23). The P2-83 precondition is met.
 - **Priority:** high (the harmful-update safety claim is untested).
 - **Serves:** research labs, BCI companies; safety of every guarded update.
