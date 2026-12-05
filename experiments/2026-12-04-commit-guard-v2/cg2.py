@@ -21,7 +21,7 @@ Stages (``all`` runs them in order; finished parts are skipped; every run resume
   hashes   SHA-256 of the frozen guard files and the base decoder (plan.md 3a); unreadable or mismatch = X (exit 5).
   per seed (2, then 3): F-U1, FB-U1 (writes the S26 branch state), futility check after FB-U1-s2, the harm stage,
            HX0-U1, HX-U1, HT-U1. GPU cap 15 h, checked before each run and each harm stage.
-  summary  every hypothesis and label -> summary.json (+ results/results.json, aggregates only)
+  summary  terminal.json freezes the execution aggregate; summary.json and results/results.json mirror it
   check    check frozen file presence and print the gate status
   smoke    CPU-only run of the whole job on tiny synthetic data into a scratch folder (synthetic.py; not a result)
 
@@ -50,7 +50,9 @@ import json  # noqa: E402
 import math  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
+import tempfile  # noqa: E402
 import time  # noqa: E402
+from contextlib import ExitStack  # noqa: E402
 from fractions import Fraction  # noqa: E402
 from functools import cached_property  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -93,6 +95,7 @@ E = _load_e2()
 
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+from filelock import FileLock, Timeout  # noqa: E402
 
 import fidetype.trust as ft  # noqa: E402
 from fidetype.trust import commit_score as CS  # noqa: E402
@@ -2050,9 +2053,9 @@ def verdict(cfg: dict, res: dict, harm: dict, stop: str | None = None) -> dict:
                     "T12) never change a label (plan.md 7e, 10a). cp level %.2f" % lev}
 
 
-def stage_summary(ctx: Ctx, status: str, gpu_h: float, repo: Path | None, stop: str | None = None,
-                  extra: dict | None = None) -> dict:
+def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp: str) -> dict:
     cfg, out = ctx.cfg, ctx.out
+    stop = None if status in ("done", "summary") else status
     res = {}
     for step, seed, user in job_plan(cfg):
         if step == "harm":
@@ -2075,15 +2078,248 @@ def stage_summary(ctx: Ctx, status: str, gpu_h: float, repo: Path | None, stop: 
                                                     "fit_day", "seconds", "why")}
                           for s, x in harm.get("seeds", {}).items()}}
     planned = [run_name(st, u, s) for st, s, u in job_plan(cfg) if st != "harm"]
-    agg = {"note": "Commit guard v2 (plan.md, owner-approved 2026-12-04, D-23): aggregates only, no text. T15, "
+    extra = {}
+    if status == "fault":
+        extra["fault"] = reason
+    elif reason:
+        extra["stop_reason"] = reason
+    return {"note": "Commit guard v2 (plan.md, owner-approved 2026-12-04, D-23): aggregates only, no text. T15, "
                    "simulated user U1, one participant; seeds 2 / 3 replicate in sample.",
-           "status": status, "stop": stop, "gpu_hours_wall": round(gpu_h, 3), "library_cap": library_cap_status(),
+           "status": status, "stop": stop, "gpu_hours_wall": None if gpu_h is None else round(gpu_h, 3),
+           "library_cap": library_cap_status(),
            "runs_done": sorted(res), "runs_not_run": [n for n in planned if n not in res],
-           **v, "harm_stage": harm_pub, "runs": runs, **(extra or {}), "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
-    E.save_json(agg, out / "summary.json")
-    if repo is not None:
-        E.save_json(agg, repo / "results.json")
+           **v, "harm_stage": harm_pub, "runs": runs, **extra, "time": stamp}
+
+
+class SummaryConflict(ValueError):
+    """Existing terminal records cannot be reconciled safely."""
+
+
+def read_marker(out: Path) -> tuple[str | None, str]:
+    fault, done = out / "FAULT", out / "DONE"
+    if fault.exists() and done.exists():
+        raise SummaryConflict("both FAULT and DONE exist")
+    if fault.exists():
+        message = fault.read_text(encoding="utf-8").strip()
+        stamp, _, reason = message.partition(" ")
+        return "fault", reason if len(stamp) == 19 and stamp[10] == "T" else message
+    if done.exists():
+        lines = done.read_text(encoding="utf-8").strip().splitlines()
+        if lines:
+            stamp, _, status = lines[0].partition(" ")
+            if len(stamp) == 19 and stamp[10] == "T" and status in ("", "futility", "cap"):
+                return status or "done", "\n".join(lines[1:])
+        raise SummaryConflict("unrecognized DONE marker")
+    return None, ""
+
+
+def write_marker(out: Path, status: str, reason: str, stamp: str) -> None:
+    marker = out / ("FAULT" if status == "fault" else "DONE")
+    if status == "fault":
+        message = f"{stamp} {reason}"
+    elif status == "done":
+        message = stamp
+    else:
+        message = f"{stamp} {status}" + (f"\n{reason}" if reason else "")
+    pending = marker.with_suffix(".tmp")
+    pending.write_text(message, encoding="utf-8")
+    os.replace(pending, marker)
+
+
+def validate_summary(cfg: dict, agg: dict, source: str) -> None:
+    """Check the saved run inventory and reproduce the labels using only frozen aggregate evidence."""
+    try:
+        status, stop, runs = agg["status"], agg["stop"], agg["runs"]
+        time.strptime(agg["time"], "%Y-%m-%dT%H:%M:%S")
+        planned = {run_name(a, u, s): (a, u, s) for a, s, u in job_plan(cfg) if a != "harm"}
+        if (not isinstance(agg["note"], str) or status not in ("summary", "done", "cap", "fault", "futility")
+                or stop != (None if status in ("summary", "done") else status)
+                or (status == "fault" and not (isinstance(agg["fault"], str) and agg["fault"]))
+                or agg["runs_done"] != sorted(runs)
+                or agg["runs_not_run"] != [n for n in planned if n not in runs]):
+            raise ValueError("invalid status or run inventory")
+        for key in ("library_cap", "harm_stage", "F_descriptive", "H_value", "per_item_rate_under_harm", "sensitivity"):
+            if not isinstance(agg[key], dict):
+                raise ValueError(f"invalid {key}")
+        stages = agg["harm_stage"]["seeds"]
+        if status == "done":
+            if (set(stages) != {f"s{s}" for s in cfg["seeds"]}
+                    or any(h["status"] not in ("ok", "HV-pre") for h in stages.values())):
+                raise ValueError("completed job lacks a final harm stage for each seed")
+            for name, (arm, _, seed) in planned.items():
+                skipped = arm in ("HX", "HT") and stages[f"s{seed}"]["status"] == "HV-pre"
+                if (name in runs) == skipped:
+                    raise ValueError("completed run inventory disagrees with the harm stages")
+            rules = cfg["rules"]
+            first_fb = run_name("FB", cfg["user"], rules["futility_run_seed"])
+            if first_fb in planned and runs[first_fb]["commits"] < rules["futility_min_commits"]:
+                raise ValueError("completion contradicts the first FB futility check")
+        hours = agg["gpu_hours_wall"]
+        if not (hours is None and agg.get("recovery_note")) and not (math.isfinite(hours) and hours >= 0):
+            raise ValueError("invalid elapsed time")
+        for name, r in runs.items():
+            if (r["arm"], r["user"], r["seed"]) != planned[name] or not set(SUMMARY_RUN_KEYS).issubset(r):
+                raise ValueError("invalid run identity or fields")
+            n, c, w = r["items"], r["commits"], r["wrong"]
+            if (any(type(v) is not int for v in (w, c, n)) or not 0 <= w <= c <= n
+                    or not r["h_id"] or not all(type(v) is bool for v in r["h_id"].values())
+                    or r["h_id_pass"] is not all(r["h_id"].values())):
+                raise ValueError("invalid counts or H-id")
+            for key in ("items", "commits", "wrong"):
+                if sum(row[key] for row in r["per_session"]) != r[key]:
+                    raise ValueError("session counts disagree")
+            level = cfg["rules"]["cp_one_sided_level"]
+            for key, size in (("true_rate_cp_upper", n), ("err_among_commits_cp_upper", c)):
+                expected = cp_upper(w, size, level)
+                if expected != r[key] and (expected is None or not math.isclose(expected, r[key], abs_tol=1e-12)):
+                    raise ValueError("confidence bound disagrees with counts")
+        if agg["core"] != core_label(cfg, runs, stop):
+            raise ValueError("core label disagrees with run evidence")
+        harm = agg["harm"]
+        for arm, baseline in (("HX", "HX0"), ("HT", "FB")):
+            labels = {}
+            for seed in cfg["seeds"]:
+                r = runs.get(run_name(arm, cfg["user"], seed))
+                base = runs.get(run_name(baseline, cfg["user"], seed))
+                hs = stages.get(f"s{seed}", {})
+                if hs.get("status") == "HV-pre":
+                    label = "HV-pre"
+                elif r is None or base is None or not r["h_id_pass"]:
+                    label = "HN"
+                else:
+                    label = harm_label_seed(arm, "ok", harm["measures"][arm][str(seed)])
+                labels[str(seed)] = label
+            if harm["per_seed"][arm] != labels or harm["per_arm"][arm] != arm_label(labels):
+                raise ValueError("harm labels disagree with run evidence")
+    except (AttributeError, KeyError, TypeError, ValueError) as ex:
+        raise SummaryConflict(f"invalid {source}: {ex}") from ex
+
+
+def read_summary(cfg: dict, path: Path) -> dict:
+    try:
+        agg = E.read_json(path)
+    except (ValueError, OSError) as ex:
+        raise SummaryConflict(f"unreadable {path.name}") from ex
+    validate_summary(cfg, agg, path.name)
     return agg
+
+
+def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason: str = "",
+                  gpu_h: float | None = None) -> dict | None:
+    """Recover a terminal publication before consulting mutable inputs. No status means recovery only."""
+    out = ctx.out
+    paths = [out / "summary.json"]
+    if repo is not None:
+        paths.append(repo / "results.json")
+    # Serialize short publication/recovery operations, including two output roots sharing a public result.
+    key = hashlib.sha256(os.fsencode(os.path.normcase(str(paths[-1].resolve())))).hexdigest()
+    with FileLock(Path(tempfile.gettempdir()) / f"cg2-summary-{key}.lock"):
+        snapshot = out / "terminal.json"
+        marker, detail = read_marker(out)
+        existing = {p: read_summary(ctx.cfg, p) for p in [snapshot, *paths] if p.exists()}
+        frozen = [p for p, a in existing.items() if a["status"] != "summary"]
+        if snapshot in existing and snapshot not in frozen:
+            raise SummaryConflict("terminal snapshot contains a provisional summary")
+        source = frozen[0] if frozen else None
+        agg = existing.get(source)
+        if any(existing[p] != agg for p in frozen[1:]):
+            raise SummaryConflict("terminal summaries disagree")
+        if status not in (None, "summary") and (marker or frozen):
+            # Only a live execution proposes a terminal status. Even equal stop codes can mask different labels.
+            previous = agg["status"] if agg else marker
+            raise SummaryConflict(f"cannot publish {status}: {previous} was recorded during this execution")
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
+        if agg is not None:
+            status = agg["status"]
+            recorded = agg.get("fault") or agg.get("stop_reason")
+            if marker and (marker != status or (detail and recorded and detail != recorded)):
+                raise SummaryConflict("terminal marker and aggregate disagree")
+            reason = recorded or detail
+            stamp = agg["time"]
+        elif marker:
+            status, reason = marker, detail
+            if marker not in ("fault", "futility", "done"):
+                raise SummaryConflict("completion marker alone cannot establish the original run inventory")
+        inferred_futility = False
+        if status in (None, "summary"):
+            # The FB result can reach disk just before the runner records its futility stop.
+            rules = ctx.cfg["rules"]
+            name = run_name("FB", ctx.cfg["user"], rules["futility_run_seed"])
+            fb = out / "runs" / name / "result.json"
+            if fb.exists():
+                try:
+                    commits = E.read_json(fb)["commits"]
+                    if type(commits) is not int or commits < 0:
+                        raise ValueError("invalid commit count")
+                except (KeyError, TypeError, ValueError, OSError) as ex:
+                    raise SummaryConflict(f"unreadable cached count for {name}") from ex
+                if commits < rules["futility_min_commits"]:
+                    status, reason = "futility", f"{name} has {commits} commits < {rules['futility_min_commits']}"
+                    inferred_futility = True
+        if status is None:
+            return None
+        if agg is None:
+            if marker == "fault" and not reason:
+                reason = "FAULT marker has no recorded reason"
+            legacy_done = marker == "done" and bool(existing)
+            if legacy_done:
+                previous = next(iter(existing.values()))
+                if any(copy != previous for copy in existing.values()):
+                    raise SummaryConflict("provisional copies of the completed job disagree")
+                gpu_h = previous["gpu_hours_wall"]
+            try:
+                if gpu_h is None:
+                    clock = out / "gpu_clock.json"
+                    if clock.exists():
+                        gpu_h = E.read_json(clock)["seconds"] / 3600
+                    elif marker is None and not inferred_futility:
+                        gpu_h = 0.0
+                agg = E.jsonable(build_summary(ctx, status, gpu_h, reason, stamp))
+            except (KeyError, TypeError, ValueError, OSError) as ex:
+                raise SummaryConflict("cannot build summary from the surviving caches") from ex
+            if marker:
+                agg["recovery_note"] = ("The legacy marker records the stop. Counts, H-id checks and harm labels "
+                                        "use surviving caches. The original aggregate and wall time are unverified. "
+                                        "The time field records this reconstruction.")
+            if legacy_done:
+                agg["recovery_note"] = ("The legacy DONE marker records completion. The complete run caches "
+                                        "reproduce the provisional summary. Elapsed hours come from that summary. "
+                                        "The original terminal wall time is unverified. The time field records recovery.")
+            if inferred_futility:
+                agg["recovery_note"] = "Recovered the futility stop from the cached first F and FB runs."
+            if marker == "futility" or inferred_futility:
+                rules = ctx.cfg["rules"]
+                required = [run_name(a, ctx.cfg["user"], rules["futility_run_seed"]) for a in ("F", "FB")]
+                if (set(agg["runs"]) != set(required)
+                        or agg["runs"][required[1]]["commits"] >= rules["futility_min_commits"]):
+                    raise SummaryConflict("futility recovery needs exactly the two pre-stop runs and qualifying FB count")
+            validate_summary(ctx.cfg, agg, "rebuilt summary")
+            for provisional in existing.values():
+                if marker == "done":
+                    # The old summary command rewrote the timestamp, elapsed hours and status.
+                    # Check every scientific field against the complete cache before promoting it.
+                    comparison = dict(agg, status="summary", time=provisional["time"],
+                                      gpu_hours_wall=provisional["gpu_hours_wall"])
+                    comparison.pop("recovery_note")
+                    if comparison != provisional:
+                        raise SummaryConflict("completed run evidence disagrees with a provisional summary")
+                elif any(agg["runs"].get(n) != r for n, r in provisional["runs"].items()):
+                    raise SummaryConflict("cached runs disagree with a previous summary")
+        destinations = paths if status == "summary" else [snapshot, *paths]
+        for path in destinations:
+            if existing.get(path) == agg:
+                continue
+            if source is None:
+                E.save_json(agg, path)
+                source = path
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                staged = path.with_suffix(".json.tmp")
+                shutil.copyfile(source, staged)
+                os.replace(staged, path)
+        if status != "summary" and marker is None:
+            write_marker(out, status, reason, stamp)
+        return agg
 
 
 # --- main ---------------------------------------------------------------------------------------------------------------
@@ -2103,7 +2339,37 @@ def set_normal_priority() -> None:
         pass
 
 
-def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_hashes=True, speed=None) -> int:
+def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_hashes=True, speed=None,
+            *, summary_only=False) -> int:
+    """Only an idle output can be recovered. OS locks release on normal exit and process death."""
+    try:
+        with ExitStack() as locks:
+            locks.enter_context(FileLock(ctx.out / ".run.lock", timeout=0))
+            if repo is not None:
+                # Distinct private roots can publish to the same repository result.
+                key = hashlib.sha256(os.fsencode(os.path.normcase(str(repo.resolve())))).hexdigest()
+                locks.enter_context(FileLock(Path(tempfile.gettempdir()) / f"cg2-run-{key}.lock", timeout=0))
+            E.save_json(E.LICENCE, ctx.out / "licence.json")
+            agg = stage_summary(ctx, repo, "summary" if summary_only else None)
+            if agg is not None:
+                ctx.log(f"[summary] core {agg['core']['label']}")
+                return DATA_STOP if not summary_only and agg["status"] in ("fault", "futility") else DONE_OK
+            if clock is not None:
+                return _execute_job(ctx, clock, repo, grid, check_hashes, speed)
+            clock = E.Clock(ctx.out / "gpu_clock.json")
+            try:
+                return _execute_job(ctx, clock, repo, grid, check_hashes, speed)
+            finally:
+                clock.save()
+    except Timeout:
+        ctx.log("[refused] another process is using this job output")
+        return REFUSED
+    except SummaryConflict as ex:
+        ctx.log(f"[refused] {ex}")
+        return REFUSED
+
+
+def _execute_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None, check_hashes: bool, speed) -> int:
     """The job body after the gate: hash checks, the runs, the summary. Returns the exit code."""
     out, log, cfg = ctx.out, ctx.log, ctx.cfg
     try:
@@ -2116,21 +2382,18 @@ def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_
             grid = E.read_json(ROOT / cfg["e2_grid"])
             log(f"[grid] E2 fit settings {grid['chosen']} (read only)")
         stop, why = stage_job(ctx, clock, grid, speed=speed)
-        clock.save()
         if stop == "futility":
-            agg = stage_summary(ctx, "futility", clock.hours(), repo, stop="futility")
-            (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + " futility", encoding="utf-8")
+            agg = stage_summary(ctx, repo, "futility", why, clock.hours())
             log(f"[stop] futility stop: {why}; core label {agg['core']['label']}")
             return DATA_STOP
-        agg = stage_summary(ctx, "done", clock.hours(), repo)
+        clock.save()
+        agg = stage_summary(ctx, repo, "done", gpu_h=clock.hours())
         log(f"[summary] core {agg['core']['label']} harm {agg['harm']['per_arm']} wall h {agg['gpu_hours_wall']:.2f}")
-        (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"), encoding="utf-8")
         log("ALL DONE")
         return DONE_OK
     except HashFault as ex:
         log(f"[stop] hash fault: {ex} (label X)")
-        stage_summary(ctx, "fault", clock.hours(), repo, stop="fault", extra={"fault": str(ex)})
-        (out / "FAULT").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {ex}", encoding="utf-8")
+        stage_summary(ctx, repo, "fault", str(ex), clock.hours())
         return DATA_STOP
     except E.Paused:
         log("pause / stop: exit (resume with the same command)")
@@ -2138,8 +2401,7 @@ def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_
     except E.CapReached:
         clock.save()
         log(f"GPU cap {cfg['gpu_cap_hours']} h reached: stop; remaining runs not run (N / HN)")
-        stage_summary(ctx, "cap", clock.hours(), repo, stop="cap")
-        (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + " cap", encoding="utf-8")
+        stage_summary(ctx, repo, "cap", gpu_h=clock.hours())
         return DONE_OK
 
 
@@ -2180,30 +2442,24 @@ def main(argv: list[str] | None = None) -> int:
     torch.set_num_threads(a.threads)
     out.mkdir(parents=True, exist_ok=True)
     log = E.Log(out / "run.log")
-    E.save_json(E.LICENCE, out / "licence.json")
     ctx = Ctx(cfg, out, dev, log)
     log(f"start stage={a.stage} device={dev} torch={torch.__version__} pid={os.getpid()} "
         f"library cap {library_cap_status()}")
     repo = RESULTS if out == OUT.resolve() else None
     if a.stage == "summary":
-        c = E.read_json(out / "gpu_clock.json")["seconds"] / 3600 if (out / "gpu_clock.json").exists() else 0.0
-        agg = stage_summary(ctx, "summary", c, repo)
-        log(f"[summary] core {agg['core']['label']}")
-        return 0
-    clock = E.Clock(out / "gpu_clock.json")
+        return run_job(ctx, None, repo, summary_only=True)
     try:
         from fidetype.utils.power import set_keep_awake
         set_keep_awake(True)
     except Exception:  # noqa: BLE001
         pass
     try:
-        return run_job(ctx, clock, repo)
+        return run_job(ctx, None, repo)
     except Exception as ex:  # noqa: BLE001
         log(f"FAILED: {ex!r}")
         (out / "FAILED").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + f" {ex!r}", encoding="utf-8")
         raise
     finally:
-        clock.save()
         try:
             from fidetype.utils.power import set_keep_awake
             set_keep_awake(False)
