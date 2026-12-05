@@ -6,6 +6,14 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 12:03 (records R-80)
+- **GPU idle.** T15, S8 and the T12 replay remain on hold. Check the queue with the CPU interpreter as in R-79. No new participant results.
+- **Dashboard.** The owner requested up to four workers within resource limits, a refresh on every tracker change and a 24-hour view. The cycle rules are in `e02f55d`. The [dashboard](wiki/progress/index.html) now shows recent work in light blue (`9c8dfc5`). Cold review, fixtures and browser checks passed.
+- **Branch recovery.** `cc61efd` verifies the source run, seed, ordered session prefix and digest before restoring or fitting. The first review rejected a valid digest from the wrong session. After correction, 25 focused checks and independent re-review passed.
+- **T12.** `5b6370a` validates frozen inputs before use and preserves the first aggregate across reruns. Independent re-review verified wrong input digests, snapshot replacement and concurrent publication from different data roots. The author ran 35 focused tests on synthetic inputs.
+- **Next.** Address the T15 parts of gaps 513 and 515 and implement the clock, admission, attempt recovery and production device checks (gap 514). D-24 awaits the owner. Re-review the whole runner before the real-data stages.
+- **Checks and counts.** Code commits await their aggregate CI results. Verify them before moving tasks to done. Dashboard at the records pass: 483 of 833 countable items done and 50 externally blocked. Repo head before records: `5b6370a`.
+
 ## Update 2026-12-05 11:46 (records R-79)
 - **GPU idle.** The queue has no v2 entry. Check with `.venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status`. Hold the real S8 test, T15 run and T12 replay until their gates pass.
 - **Runner review failed.** [Review report](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md), `5a28560`. The word-limit fix passed CI. All four original inputs match their registered hashes. The 40 original runner tests passed on CPU.

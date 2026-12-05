@@ -5038,27 +5038,31 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-97 Recover the session 26 branch after interruption
 - **Gap:** 512. Follow-up of P15-91 and P15-92.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Done when:** Verify the branch digest before fitting. Interrupt all three branches before their first checkpoint and recover the same states and records. A cold review and tests pass.
 - **Source:** [Runner review, finding 3](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+- **R-80:** Branch recovery and source checks passed cold re-review in cc61efd. CI pending.
 
 #### P15-98 Validate frozen inputs before loading them
 - **Gap:** 513. Follow-up of P15-91 and P15-92.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
 - **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+- **R-80:** The T12 path passed cold re-review in 5b6370a. The T15 path remains open.
 
 #### P15-99 Enforce the compute budget and fit attempts after restart
 - **Gap:** 514. Follow-up of P15-91 and P15-92.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Done when:** Verify time and attempt accounting across interruption, partial-run admission and the production device check. A cold review and tests pass.
 - **Source:** [Runner review, finding 5](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+- **R-80:** The CPU design covers durable admission, time and attempt counts. Implementation remains open.
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+- **R-80:** The T12 path passed cold re-review in 5b6370a. Preserve the original T15 terminal result next.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

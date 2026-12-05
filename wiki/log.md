@@ -2097,3 +2097,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Independent runner review `5a28560` failed. All 40 original CPU tests passed. Six new gaps (510–515) track the findings. D-24 covers the exposure rule and the six-session cutoff.
 - Fix `1cc5730` rejects undefined error rates and compares inclusive boundaries exactly. It passed cold re-review and 47 CPU tests. The S8-only harness `3667683` passed cold re-review and 21 synthetic tests. The real S8 run remains pending. Both code commits awaited CI at the records pass.
 - The queue is idle. Repair branch recovery next. The [dashboard](progress/index.html) shows 482 of 831 countable tasks done.
+
+## [2026-12-05] setup | Parallel review fixes and rolling roadmap (R-80)
+- [Dashboard](progress/index.html): prior completions, recent completions and unfinished work have distinct segments. The count of new task IDs uses the Git snapshot at the 24-hour cutoff. Build and browser checks passed (`9c8dfc5`).
+- `cc61efd`: verified the parent seed and complete session prefix during interrupted branch recovery and before fitting. Cold re-review passed.
+- `5b6370a`: T12 verifies the bytes it consumes and preserves the first published aggregate. Cold re-review passed. The T15 input and summary paths remain open.
+- The GPU is idle. D-24 and five aggregate CI results remain pending at this records pass.
