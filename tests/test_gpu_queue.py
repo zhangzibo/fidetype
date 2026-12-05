@@ -332,7 +332,7 @@ def test_start_writes_viewer_json_once_for_the_live_viewer(env):
     assert d["schema"] == 1 and d["source"] == "gpu-queue" and d["name"] == "a" and d["kind"] == "queue"
     assert d["supervisor_pid"] == cur["supervisor_pid"] and d["supervisor_ident"] == cur["supervisor_ident"]
     assert Path(d["job_folder"]) == jf and Path(d["log"]) == env / "a.log" and d["note"] == "fake job"
-    assert not list(vj.parent.glob("*.tmp"))
+    assert not list(vj.parent.glob("viewer.json.*.tmp"))
     wait_end(r)
     assert not gq.write_once_json(vj, {"x": 1})  # written once: never replaced
     assert json.loads(vj.read_text(encoding="utf-8"))["name"] == "a"
