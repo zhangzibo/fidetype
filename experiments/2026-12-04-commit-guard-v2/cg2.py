@@ -889,6 +889,34 @@ def dir_hash(d: Path, names=("state.pt", "ledger.jsonl", "live_guard.json", "sta
     return h.hexdigest()
 
 
+def verified_branch(ctx: Ctx, seed: int) -> tuple[Path, str, dict]:
+    """Verify the full FB snapshot before a branch arm or the harm fit consumes it."""
+    bd = branch_dir(ctx.out, seed)
+    checkpoint = bd / "ckpt"
+    try:
+        meta = E.read_json(bd / "branch.json")
+        expected = meta["hash"]
+        actual = dir_hash(checkpoint)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise HashFault(f"s{seed}: unreadable branch state or digest (plan.md 7c (9))") from exc
+    if actual != expected:
+        raise HashFault(f"s{seed}: branch state hash {actual} != {expected} (plan.md 7c (9))")
+    run = run_name("FB", ctx.cfg["user"], seed)
+    after = ctx.cfg["branch"]["after"]
+    if meta.get("run") != run or meta.get("after") != after:
+        raise HashFault(f"s{seed}: expected branch metadata for {run} after {after}")
+    state = torch.load(checkpoint / "state.pt", map_location="cpu", weights_only=False)
+    loop = state.get("loop")
+    if getattr(loop, "ledger_chain", None) != f"p15-cg2-{run}":
+        raise HashFault(f"s{seed}: branch checkpoint belongs to a different run than {run}")
+    sessions = [spec.name() for spec in session_specs(ctx.cfg, "FB")]
+    prefix = sessions[:sessions.index(after) + 1]
+    if (loop.session != after or state.get("done") != prefix
+            or [row.get("session") for row in state.get("rows", [])] != prefix):
+        raise HashFault(f"s{seed}: branch checkpoint lacks the exact {run} session prefix through {after}")
+    return checkpoint, actual, state
+
+
 def load_harm(path: Path, want_sha: str):
     """The frozen harmful version of one seed; its SHA-256 must equal ``harm.json`` (plan.md 6b, 7c (8))."""
     got = sha256_file(path)
@@ -947,15 +975,8 @@ class Run2:
                       "post_start": None, "decode_log": []}
 
     def _from_branch(self) -> None:
-        bd = branch_dir(self.ctx.out, self.seed)
-        meta = E.read_json(bd / "branch.json")
-        h = dir_hash(bd / "ckpt")
-        if h != meta["hash"]:
-            raise HashFault(f"{self.name}: branch state hash {h} != {meta['hash']} (plan.md 7c (9))")
-        d = self.out / "ckpt-branch"
-        shutil.copytree(bd / "ckpt", d)
-        (self.out / "LATEST").write_text(d.name, encoding="utf-8")
-        self.resume(branch=True)
+        checkpoint, h, state = verified_branch(self.ctx, self.seed)
+        self._restore_checkpoint(checkpoint, state)
         self.rows = []  # the rows of S9-S26 belong to FB-U1
         self.extra = {"branch_hash": h, "harm_sha256": None, "frozen_v": self.live, "ht_accepted_session": None,
                       "post_start": None, "decode_log": []}
@@ -990,15 +1011,23 @@ class Run2:
                     shutil.rmtree(old, ignore_errors=True)
         return d
 
-    def resume(self, branch: bool = False) -> bool:
+    def resume(self) -> bool:
         p = self.out / "LATEST"
         if not p.exists():
             return False
+        name = p.read_text(encoding="utf-8").strip()
+        if self.arm in BRANCH_ARMS and name == "ckpt-branch":
+            # Older runners published the FB copy before S27. Rebuild from the verified snapshot.
+            return False
+        self._restore_checkpoint(self.out / name)
+        return True
+
+    def _restore_checkpoint(self, d: Path, st: dict | None = None) -> None:
         c = self.ctx
         c.ensure_route()
-        d = self.out / p.read_text(encoding="utf-8").strip()
         shutil.copyfile(d / "ledger.jsonl", self.ledger_path)
-        st = torch.load(d / "state.pt", map_location="cpu", weights_only=False)
+        if st is None:
+            st = torch.load(d / "state.pt", map_location="cpu", weights_only=False)
         self.start_guard = ft.load(d / "start_guard.json", decode_fn=c.tap)
         guard = ft.load(d / "live_guard.json", decode_fn=c.tap)
         loop = st["loop"]
@@ -1012,9 +1041,6 @@ class Run2:
         self.pool, self.rows, self.done = st["pool"], st["rows"], st["done"]
         self.sh, self.lam1 = st["sh"], st["lam1"]
         self.extra = st.get("extra") or {}
-        if not branch and self.arm in ("HX", "HT"):
-            self.harm_v = load_harm(Path(self.harm_info["path"]), self.extra["harm_sha256"])
-        return True
 
     # helpers -------------------------------------------------------------------
     def decode(self, version, items, why: str, sess: str) -> list[np.ndarray]:
@@ -1420,7 +1446,7 @@ class Run2:
             self.fresh()
         else:
             c.log(f"[{self.name}] resume after {len(self.done)} sessions")
-        if self.arm in ("HX", "HT") and not hasattr(self, "harm_v"):
+        if self.arm in ("HX", "HT"):
             self.harm_v = load_harm(Path(self.harm_info["path"]), self.extra["harm_sha256"])
         for spec in self.sessions:
             if spec.name() in self.done:
@@ -1672,7 +1698,7 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
         return rec["seeds"][key]
     sigma = decode_sigma(ws, ctx.cmu)
     ctx.harm_sigma = dict(sigma)
-    st = torch.load(branch_dir(out, seed) / "ckpt" / "state.pt", map_location="cpu", weights_only=False)
+    _, _, st = verified_branch(ctx, seed)
     champ, pool = st["live"], st["pool"]
     day = int(H["fit_day"])
     start = E.with_day(champ, champ.last_sess, day)
