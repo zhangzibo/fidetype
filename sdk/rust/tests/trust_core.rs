@@ -42,7 +42,11 @@ fn load() -> Vec<(String, TrustCore, Vec<Case>)> {
             let v = parse_json(&std::fs::read_to_string(p).unwrap()).unwrap();
             let m = v.as_obj().unwrap();
             assert_eq!(m.get("schema").as_str(), Some("fidetype.trust-core-vectors/0.1"));
-            let core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap_or_else(|e| panic!("{:?}: {}", p, e));
+            let mut core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap_or_else(|e| panic!("{:?}: {}", p, e));
+            // the word-cap files (`<name>-cap1.json`): the Python guard decided with max_commit_words set
+            if let Some(c) = m.get("max_commit_words").as_f64() {
+                core = core.with_max_commit_words(Some(c as usize)).unwrap_or_else(|e| panic!("{:?}: {}", p, e));
+            }
             let cases = m
                 .get("cases")
                 .as_arr()
@@ -321,4 +325,53 @@ fn bad_inputs_are_refused_like_python() {
     ] {
         assert!(core.decide(&[h], None).is_err());
     }
+}
+
+/// The word cap (Python `TrustGuard.max_commit_words`): the capped files must hold real capped prefix
+/// commits (a 1-word prefix of a longer sentence), and a cap never changes whether a decision commits.
+#[test]
+fn word_cap_first_word_commits() {
+    let sets = load();
+    let mut capped_files = 0usize;
+    for (name, core, cases) in &sets {
+        let Some(cap) = core.max_commit_words() else { continue };
+        capped_files += 1;
+        assert_eq!(cap, 1, "{}", name);
+        let free = core.clone().with_max_commit_words(None).unwrap();
+        let wide = core.clone().with_max_commit_words(Some(10_000)).unwrap();
+        let mut partial = 0usize;
+        for c in cases {
+            let d = core.decide(&hyps(&c.items), None).unwrap();
+            let f = free.decide(&hyps(&c.items), None).unwrap();
+            assert_eq!(f, wide.decide(&hyps(&c.items), None).unwrap(), "{}: a large cap must equal no cap", c.id);
+            assert_eq!(d.action, f.action, "{}: the cap changed whether it commits", c.id);
+            assert_eq!(d.raw_action, f.raw_action, "{}", c.id);
+            if let (Some(t), Some(ft)) = (&d.text, &f.text) {
+                let first = ft.split(' ').next().unwrap();
+                assert_eq!(t, first, "{}: the capped commit is not the first word", c.id);
+                assert_eq!(d.n_words_committed, Some(1), "{}", c.id);
+                assert_eq!(d.choices, vec![t.clone()], "{}", c.id);
+                // complete only if the top-1 text has one word (then the uncapped commit was that whole word)
+                let one_word = f.complete == Some(true) && !ft.contains(' ');
+                assert_eq!(d.complete, Some(one_word), "{}: complete only for a 1-word sentence", c.id);
+                if d.complete == Some(false) {
+                    partial += 1; // a 1-word prefix of a longer sentence
+                }
+            }
+        }
+        assert!(partial >= 20, "{}: only {} capped prefix commits of a longer sentence", name, partial);
+    }
+    assert_eq!(capped_files, 2, "expected the two capped vector files");
+}
+
+#[test]
+fn word_cap_refuses_bad_values() {
+    let sets = load();
+    let (_, prefix, _) = sets.iter().find(|(_, c, _)| c.commits_prefixes()).unwrap();
+    let base = prefix.clone().with_max_commit_words(None).unwrap();
+    assert!(base.clone().with_max_commit_words(Some(0)).is_err(), "a cap of 0 must be refused");
+    assert_eq!(base.clone().with_max_commit_words(Some(1)).unwrap().max_commit_words(), Some(1));
+    let (_, sentence, _) = sets.iter().find(|(_, c, _)| !c.commits_prefixes()).unwrap();
+    assert!(sentence.clone().with_max_commit_words(Some(1)).is_err(), "a cap needs a prefix bundle");
+    assert!(sentence.clone().with_max_commit_words(None).is_ok());
 }

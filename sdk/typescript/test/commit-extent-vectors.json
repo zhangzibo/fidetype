@@ -1,6 +1,6 @@
 {
  "schema": "fidetype.sdk-ts.commit-extent-vectors/1",
- "about": "Events and the expected result of commitExtent (TypeScript) and fidetype.commits.commit_extent (Python). Checked by test/commits.test.mjs and scripts/extent-parity.mjs. Not covered: integer literals above 2**53 - 1 (JavaScript numbers lose precision; TypeScript then gives prefix, fail-safe, checked in test/commits.test.mjs).",
+ "about": "Events and the expected result of commitExtent (TypeScript) and fidetype.commits.commit_extent (Python). Checked by test/commits.test.mjs and scripts/extent-parity.mjs. The cap1-* events are the commit keys that the Python trust guard writes with max_commit_words=1 (a first-word commit; checked by tests/test_commit_word_cap.py). Not covered: integer literals above 2**53 - 1 (JavaScript numbers lose precision; TypeScript then gives prefix, fail-safe, checked in test/commits.test.mjs).",
  "vectors": [
   {
    "id": "no-marks",
@@ -1030,6 +1030,125 @@
     ],
     "n_words_committed": 1e299,
     "n_words_top1": 1e300
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "cap1-one-word-sentence",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "yes"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 1,
+    "complete": true
+   },
+   "expected": "full"
+  },
+  {
+   "id": "cap1-one-word-punctuation",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "help!"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 1,
+    "complete": true
+   },
+   "expected": "full"
+  },
+  {
+   "id": "cap1-punctuation-prefix",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "hello,"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 2,
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "cap1-prefix-of-longer",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "we"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 4,
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "cap1-tab-newline-split",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "we"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 4,
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "cap1-leading-trailing-space",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "please"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 3,
+    "complete": false
+   },
+   "expected": "prefix"
+  },
+  {
+   "id": "cap1-six-words",
+   "event": {
+    "type": "trust_decision",
+    "action": "COMMIT",
+    "is_final": true,
+    "shown": [
+     "the"
+    ],
+    "commit_unit": "prefix",
+    "max_commit_words": 1,
+    "n_words_committed": 1,
+    "n_words_top1": 6,
+    "complete": false
    },
    "expected": "prefix"
   }

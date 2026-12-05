@@ -46,6 +46,7 @@ Licence: our own code, Apache-2.0.
 from __future__ import annotations
 
 import math
+import numbers
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
@@ -65,6 +66,7 @@ __all__ = [
     "prefix_right",
     "monotone_prefix_scores",
     "longest_prefix",
+    "check_max_commit_words",
     "ltt_prefix_threshold",
     "FEATURES",
     "SIGNS",
@@ -275,10 +277,36 @@ def monotone_prefix_scores(raw: Sequence[float]) -> np.ndarray:
     return np.minimum.accumulate(r) if r.size else r
 
 
-def longest_prefix(scores: Sequence[float], threshold: float) -> int:
-    """Number of words of the longest prefix whose (monotone) score is >= ``threshold`` (0: no commit)."""
+def check_max_commit_words(max_words: Any) -> int | None:
+    """Check a word cap for prefix commits: None (no cap) or an integer >= 1. Else ``ValueError``.
+
+    An ``int`` (or another integral number) that is not a ``bool``. A float such as ``1.0``, a string, 0
+    or a negative number is refused: a cap of 0 would never commit, and a silent conversion could hide a
+    caller error.
+    """
+    if max_words is None:
+        return None
+    if isinstance(max_words, bool) or not isinstance(max_words, numbers.Integral) or int(max_words) < 1:
+        raise ValueError(f"max_commit_words must be None or an integer >= 1, not {max_words!r}")
+    return int(max_words)
+
+
+def longest_prefix(scores: Sequence[float], threshold: float, max_words: int | None = None) -> int:
+    """Number of words of the longest prefix whose (monotone) score is >= ``threshold`` (0: no commit).
+
+    ``max_words`` (default None: no cap) caps the result: ``min(k, max_words)``. The cap never changes
+    *whether* an item commits (that needs the first-word score ``scores[0] >= threshold``); it only
+    shortens the committed prefix. With ``max_words=1`` this is the first-word commit of the commit-guard
+    v2 plan (experiments/2026-12-04-commit-guard-v2/plan.md, section 3e): "A commit claims exactly the
+    first word of the top-1 text: the committed word count (`commit_extent`, `describe_commit` in
+    `fidetype.commits`) is capped at 1. The rest of the text stays an offer. This is the existing prefix
+    commit with k = 1, not a new commit type." The score is s_1 = ``scores[0]`` (section 3a: "the
+    first-word score of the frozen prefix guard"), and the item commits iff s_1 >= the threshold.
+    """
+    cap = check_max_commit_words(max_words)
     s = np.asarray(scores, dtype=np.float64)
-    return int(np.sum(s >= threshold)) if s.size else 0
+    k = int(np.sum(s >= threshold)) if s.size else 0
+    return k if cap is None else min(k, cap)
 
 
 def ltt_prefix_threshold(scores: Sequence[Sequence[float]], right: Sequence[Sequence[bool]], alpha: float,

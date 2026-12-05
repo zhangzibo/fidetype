@@ -276,6 +276,7 @@ pub struct TrustCore {
     score: Option<Score>,
     offer_gates: Vec<OfferGate>,
     final_attempt: bool,
+    max_commit_words: Option<usize>,
 }
 
 /// Features of the sentence score, in order (Python `commit_score.FEATURES`).
@@ -612,7 +613,34 @@ impl TrustCore {
             score,
             offer_gates,
             final_attempt,
+            max_commit_words: None,
         })
+    }
+
+    /// Cap the words of a prefix commit (Python `TrustGuard.max_commit_words`). `None` (the default):
+    /// no cap. With a cap `c`, a prefix bundle commits the first `min(k, c)` words of the top-1 text,
+    /// where `k` is the longest certified prefix. Whether a decision commits does not change: it commits
+    /// iff the first-word score (the monotone score of the first word) passes the threshold and the
+    /// commit gate passes. `commit_score` is the score of the committed prefix (with `Some(1)`: the
+    /// first-word score s_1), `n_words_committed` is `min(k, c)`, and `complete` is true only if that is
+    /// every word of the top-1 text. `Some(1)` commits the first word only.
+    ///
+    /// The cap is not part of the bundle or of `config_id`. Errors: `Some(0)`, or a bundle without a
+    /// learned prefix score ([`TrustCore::commits_prefixes`] is false).
+    pub fn with_max_commit_words(mut self, cap: Option<usize>) -> Result<Self, CoreError> {
+        if cap == Some(0) {
+            return err("max_commit_words must be None or an integer >= 1");
+        }
+        if cap.is_some() && !self.commits_prefixes() {
+            return err("max_commit_words is only for a bundle with a learned prefix score");
+        }
+        self.max_commit_words = cap;
+        Ok(self)
+    }
+
+    /// The word cap of prefix commits (`None`: no cap). See [`TrustCore::with_max_commit_words`].
+    pub fn max_commit_words(&self) -> Option<usize> {
+        self.max_commit_words
     }
 
     /// True if the bundle has a learned prefix score (it can commit the first words of the top-1 text only).
@@ -714,7 +742,11 @@ impl TrustCore {
                             run = if i == 0 { s } else if run.is_nan() || s.is_nan() { f64::NAN } else if s < run { s } else { run };
                             mono.push(run);
                         }
-                        let k = mono.iter().filter(|&&s| s >= sc.threshold).count();
+                        let mut k = mono.iter().filter(|&&s| s >= sc.threshold).count();
+                        // the cap shortens the committed prefix only (k > 0 iff the first-word score passes)
+                        if let Some(c) = self.max_commit_words {
+                            k = k.min(c);
+                        }
                         let words = py_split(texts[0]);
                         if k == 0 {
                             commit_score = Some(mono[0]);

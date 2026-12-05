@@ -682,7 +682,7 @@ class TrustGuard:
     def __init__(self, config: FrozenTrustConfig, codec: _Codec, sheet: GuaranteeSheet | None = None,
                  decode_fn: UserDecodeFn | None = None, audit_text: bool = True, *,
                  halluc_gate: Any = None, grounding: Any = None, language: str = "en",
-                 offer_gate: Any = None, prefix_score: Any = None) -> None:
+                 offer_gate: Any = None, prefix_score: Any = None, max_commit_words: int | None = None) -> None:
         from fidetype.lang import check_tag
         from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer
 
@@ -730,6 +730,8 @@ class TrustGuard:
             raise ValueError("prefix_score= is only for a guard calibrated with an external prefix score (P5-35)")
         #: ``"sentence"`` or ``"prefix"`` (P5-24: commit the longest certified word prefix of the top-1 text).
         self.commit_unit = self.commit_score.unit if self.commit_score is not None else "sentence"
+        self._max_commit_words: int | None = None
+        self.max_commit_words = max_commit_words
         self._last_nb: NBest | None = None
         #: P5-33 offer gates (:class:`~fidetype.trust.offer_gate.OfferGate`, all must pass), or ``()`` (off).
         #: They change OFFER to WITHHOLD only; commits and ``config_id`` do not change.
@@ -770,6 +772,49 @@ class TrustGuard:
                                                        streaming=sc)
 
     # --- properties -----------------------------------------------------
+
+    @property
+    def max_commit_words(self) -> int | None:
+        """The word cap of a prefix guard's commits (None: no cap, the default).
+
+        With a cap ``c``, a prefix guard commits the first ``min(k, c)`` words, where ``k`` is the longest
+        certified prefix. Whether a decision commits does not change: it commits iff the first-word score
+        s_1 (the monotone prefix score of the first word) is >= the threshold and the commit gate passes
+        (the gate reads the whole top-1 text, as without a cap). The other words are not committed.
+        ``TrustResult.n_words_committed`` is ``min(k, c)``, ``complete`` is True only if that is every
+        word of the top-1 text, and the decision event carries ``n_words_committed``, ``n_words_top1``,
+        ``complete`` and ``max_commit_words``. So :func:`fidetype.commits.commit_extent` and
+        :func:`fidetype.commits.describe_commit` read it as an ordinary prefix commit
+        (``"prefix commit (1 of 5 words)"``).
+
+        ``max_commit_words=1`` is the first-word commit of the commit-guard v2 plan
+        (experiments/2026-12-04-commit-guard-v2/plan.md, section 3e): "A commit claims exactly the first
+        word of the top-1 text: the committed word count (`commit_extent`, `describe_commit` in
+        `fidetype.commits`) is capped at 1. The rest of the text stays an offer. This is the existing
+        prefix commit with k = 1, not a new commit type." Its score (section 3a) is "s_1, the first-word
+        score of the frozen prefix guard"; :attr:`TrustResult.commit_score` of a capped commit is that
+        s_1 (the score of the committed prefix). With cap 1 every decision that has a prefix score
+        reports s_1, also when no prefix passes or when the commit gate blocks the commit.
+
+        The cap can only shorten a commit. A committed prefix that is right stays right when it is
+        shortened (a complete prefix is right only if it equals the truth, so its first words are right
+        too), so the certified wrong-commit bound still holds. The cap is therefore a deployment setting:
+        it is not part of the frozen configuration, ``config_id``, ``guard_id`` or the saved guard file.
+        Set it again after :func:`load` (or pass ``max_commit_words=`` to :func:`load`) and on a guard that
+        an update or a recalibration made. Only a prefix guard (``commit_unit == "prefix"``) takes a cap;
+        it must be None or an integer >= 1 (:func:`~fidetype.trust.commit_score.check_max_commit_words`).
+        """
+        return self._max_commit_words
+
+    @max_commit_words.setter
+    def max_commit_words(self, value: int | None) -> None:
+        from fidetype.trust.commit_score import check_max_commit_words
+
+        cap = check_max_commit_words(value)
+        if cap is not None and self.commit_unit != "prefix":
+            raise ValueError("max_commit_words is only for a prefix guard (commit_unit='prefix'); this guard "
+                             f"commits whole sentences (commit_unit={self.commit_unit!r})")
+        self._max_commit_words = cap
 
     @property
     def input_kind(self) -> str:
@@ -889,7 +934,9 @@ class TrustGuard:
         if mono is None or not sd.inputs.texts:
             return sd, None
         thr = cs.threshold
-        k = longest_prefix(mono, thr)
+        cap = self._max_commit_words
+        # the cap shortens the committed prefix only; k > 0 iff the first-word score passes (with or without cap)
+        k = longest_prefix(mono, thr, cap)
         m = len(words)
         if k == 0:
             return sd, float(mono[0])
@@ -905,7 +952,8 @@ class TrustGuard:
         prov["commit_threshold"] = float(thr)
         self._last_prefix = (k, m)
         kind = "external" if _is_external(cs) else "learned"
-        d = Decision(Action.COMMIT, (text,), f"{kind} prefix score {s:.2f} >= {thr:.2f} ({k} of {m} words)")
+        capped = f", cap {cap}" if cap is not None else ""
+        d = Decision(Action.COMMIT, (text,), f"{kind} prefix score {s:.2f} >= {thr:.2f} ({k} of {m} words{capped})")
         return replace(sd, decision=d, provenance=prov), s
 
     def _learned_commit(self, sd: Any, events: Sequence[Mapping[str, Any]]) -> tuple[Any, float]:
@@ -1076,6 +1124,8 @@ class TrustGuard:
         complete = None if text is None else True
         if prefix:
             ev["commit_unit"] = "prefix"
+            if self._max_commit_words is not None:
+                ev["max_commit_words"] = self._max_commit_words
             if text is not None and self._last_prefix is not None:
                 k, m = self._last_prefix
                 complete = k == m
@@ -1496,7 +1546,7 @@ class GuardSession:
 
 def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
          audit_text: bool = True, grounding: Any = None, offer_gate: Any = None, lm: Any = None,
-         prefix_score: Any = None) -> TrustGuard:
+         prefix_score: Any = None, max_commit_words: int | None = None) -> TrustGuard:
     """Load a guard saved with :meth:`TrustGuard.save`.
 
     If the guard was calibrated with your own ``decode_fn``, pass the
@@ -1512,6 +1562,9 @@ def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
     ``prefix_score`` (P5-35): a guard calibrated with a frozen external prefix score needs the same
     :class:`~fidetype.trust.external_score.FrozenPrefixScore` again (the file keeps its digest and spec, not the
     function). A missing or different score (other digest) raises ``ValueError``.
+
+    ``max_commit_words`` (default None: no cap): the word cap of a prefix guard's commits
+    (:attr:`TrustGuard.max_commit_words`; ``1`` = commit the first word only). It is not stored in the file.
     """
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     if d.get("schema") != GUARD_SCHEMA:
@@ -1538,7 +1591,7 @@ def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
         offer_gate = [OfferGate.from_dict(x, lm=lm) for x in (raw if isinstance(raw, list) else [raw])]
     return TrustGuard(FrozenTrustConfig.from_dict(d["config"]), codec, sheet, decode_fn, audit_text,
                       halluc_gate=gate, grounding=grounding, language=d.get("language", "en"),
-                      offer_gate=offer_gate, prefix_score=prefix_score)
+                      offer_gate=offer_gate, prefix_score=prefix_score, max_commit_words=max_commit_words)
 
 
 def _as_commit_grounding(g: Any) -> Any:

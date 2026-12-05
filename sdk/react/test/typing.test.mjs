@@ -219,6 +219,26 @@ test("a prefix commit types only n_words_committed words; 0 words types nothing"
   assert.doesNotMatch(container.textContent, /stop here/);
 });
 
+test("a first-word commit (word cap 1 of the Python guard) is shown as a 1-word prefix", () => {
+  const { push, box, container } = setup();
+  // the commit keys that the Python guard writes with max_commit_words=1 (sdk/typescript commit-extent vectors cap1-*)
+  const cap = { commit_unit: "prefix", max_commit_words: 1, n_words_committed: 1 };
+  push(commit(1, "we", { ...cap, n_words_top1: 4, complete: false }));
+  assert.equal(box.state.text, "we");
+  assert.equal(box.state.entries[0].kind, "prefix");
+  assert.equal(box.state.entries[0].wordsCommitted, 1);
+  assert.equal(box.state.entries[0].wordsTotal, 4);
+  assert.equal(commitExtent(box.state.entries[0].decision.event), "prefix");
+  // a 1-word sentence: the capped commit claims the whole sentence
+  push(commit(2, "yes", { ...cap, n_words_top1: 1, complete: true }));
+  assert.equal(box.state.entries[1].kind, "full");
+  assert.equal(box.state.text, "we yes");
+  push(commit(3, "hello,", { ...cap, n_words_top1: 2, complete: false }));
+  assert.equal(box.state.entries[2].kind, "prefix");
+  assert.equal(box.state.text, "we yes hello,");
+  assert.match(container.textContent, /hello,/);
+});
+
 test("a bigint word count is valid: the commit is cut to it, even with complete: true", () => {
   const { push, box, container } = setup();
   push(commit(1, "turn on the light", { n_words_committed: 1n, n_words_top1: 1n, complete: true }));

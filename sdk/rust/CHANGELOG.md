@@ -8,6 +8,7 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 - `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
 - Example `trust_core_bench` (latency per decision).
 - `TrustCore::needs_n_frames`.
+- `TrustCore::with_max_commit_words(Option<usize>)` and `TrustCore::max_commit_words()`: a word cap for the commits of a prefix bundle (`Some(1)`: the first word only), equal to the Python `TrustGuard.max_commit_words`. Golden vectors `tests/trust_core/*-cap1.json`. Default `None`: no change. `Some(0)` or a bundle without a prefix score is an error.
 
 ### Changed
 - `trust_core` loader is strict: it refuses an unknown key at any level (also inside nested objects), a value of the wrong type (for example `"use_guard": "false"`), and a bundle without a commit gate, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Before, such a bundle loaded and could commit a blank text at guard risk 1.

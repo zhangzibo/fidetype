@@ -117,6 +117,23 @@ def edge_cases() -> list[list[dict[str, Any]]]:
     ]
 
 
+def cap_edge_cases() -> list[list[dict[str, Any]]]:
+    """Extra inputs for the word-cap files (``max_commit_words``): one-word texts, punctuation, other whitespace."""
+    def it(text: str, score: float, conf: float) -> dict[str, Any]:
+        return {"text": text, "score": score, "char_confidences": [conf] * len(text)}
+
+    return [
+        [it("yes", 0.0, 0.99)],
+        [it("help!", 0.0, 0.98), it("help", -3.0, 0.5)],
+        [it("hello, world.", 0.0, 0.97), it("hello world", -4.0, 0.5)],
+        [it("we call you now", 0.0, 0.99), it("we call you", -5.0, 0.4)],
+        [it("we\tcall\nyou  now", 0.0, 0.99), it("we call", -5.0, 0.4)],
+        [it("  please   help me  ", 0.0, 0.99), it("please help", -6.0, 0.4)],
+        [it("water", 0.0, 0.99), it("water please", -6.0, 0.3), it("water now", -7.0, 0.3)],
+        [it("the cat sat on the mat", 0.0, 0.99), it("the cat sat", -8.0, 0.3)],
+    ]
+
+
 # --------------------------------------------------------------------------------------------------
 # guards
 # --------------------------------------------------------------------------------------------------
@@ -291,11 +308,18 @@ def _expect(r: Any) -> dict[str, Any]:
             "n_words_committed": r.n_words_committed, "complete": r.complete}
 
 
+#: Word cap of the extra ``<name>-cap1`` vector files (prefix guards only): the first-word commit.
+CAP_WORDS = 1
+
+
 def build(n_random: int = 36) -> dict[str, dict[str, Any]]:
     from fidetype.trust.core_export import core_bundle
 
     files = {}
+    capped = []
     for gi, (name, g) in enumerate(guards()):
+        if g.commit_unit == "prefix":
+            capped.append((gi, name, g))
         rng = np.random.default_rng(1000 + gi)
         inputs = edge_cases() + [random_nbest(rng) for _ in range(n_random)]
         cases = []
@@ -306,6 +330,24 @@ def build(n_random: int = 36) -> dict[str, dict[str, Any]]:
         files[name] = {"schema": "fidetype.trust-core-vectors/0.1", "name": name,
                        "note": "synthetic data; expected values from fidetype.trust.TrustGuard.decide",
                        "core": core_bundle(g), "cases": cases, "refused": _refused(g, name)}
+    # the same prefix guards with a word cap (TrustGuard.max_commit_words; the bundle has no cap: the Rust test
+    # applies the file's "max_commit_words" with TrustCore::with_max_commit_words)
+    for gi, name, g in capped:
+        cname = f"{name}-cap{CAP_WORDS}"
+        rng = np.random.default_rng(2000 + gi)
+        inputs = edge_cases() + cap_edge_cases() + [random_nbest(rng) for _ in range(n_random)]
+        g.max_commit_words = CAP_WORDS
+        try:
+            cases = [{"id": f"{cname}-{i:03d}", "nbest": x, "expect": _expect(g.decide(x))}
+                     for i, x in enumerate(inputs)]
+            g.audit_log.clear()
+            refused = _refused(g, cname)
+        finally:
+            g.max_commit_words = None
+        files[cname] = {"schema": "fidetype.trust-core-vectors/0.1", "name": cname,
+                        "note": ("synthetic data; expected values from fidetype.trust.TrustGuard.decide with "
+                                 f"max_commit_words={CAP_WORDS}"),
+                        "max_commit_words": CAP_WORDS, "core": core_bundle(g), "cases": cases, "refused": refused}
     return files
 
 
