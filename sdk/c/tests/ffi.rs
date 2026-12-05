@@ -139,6 +139,10 @@ fn trust_core_golden_vectors_through_c() {
     for p in &paths {
         let v = parse_json(&std::fs::read_to_string(p).unwrap()).unwrap();
         let m = v.as_obj().unwrap();
+        // the word-cap files (`*-cap1.json`) need TrustCore::with_max_commit_words; the C API has no cap yet
+        if m.get("max_commit_words").as_f64().is_some() {
+            continue;
+        }
         let core = new_core(m);
         let rust_core = TrustCore::from_map(m.get("core").as_obj().unwrap()).unwrap();
         assert!(!unsafe { ft_trust_core_needs_n_frames(core) }, "{:?}: an n-best bundle", p);
