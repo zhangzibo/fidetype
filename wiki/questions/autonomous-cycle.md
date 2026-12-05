@@ -32,6 +32,8 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
 | 5. Learn | Run a records pass. Compare the estimated time with the actual time. Tune the ranking. | HANDOFF, tracker, log, roadmap, open gaps. Literature check every week (P15-57). |
 | 6. Decide | Put each key decision in the [decision queue](decision-queue.md). Continue the work that does not depend on it. | The user answers when they have time. The cycle never waits idle on one decision. |
 
+During a live continuous-work session, select and start the next unblocked, authorized task after review and records. This follows the November 30 decision and needs no new owner prompt. End a one-round request after its records pass. Honor explicit pause and stop requests when they arrive.
+
 ### Critique step
 - The reviewer is a separate agent. It gets the code, the data paths and the evidence. It does **not** get the orchestrator's conclusion.
 - It checks:
@@ -103,7 +105,7 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 | Roadmap artifact refresh | Rebuild the progress dashboard after each tracker update. Show overall progress and work added or finished in the last 24 hours. |
 
 ## Limits
-- The cycle runs only while a Claude Code session is open on this PC. Cloud agents cannot reach the GPU or the local data.
+- After a session exits, a human or a separately configured schedule starts a new session. Cloud agents cannot reach the local GPU or data.
 - Usage limits pause the cycle. They stopped all agents twice so far: 2026-11-30 22:50 and 2026-12-01 03:50 (resets at 08:50). Plan agent work so that a stop loses little: commit in small steps, and keep long jobs detached. The next session resumes from HANDOFF (`node tools/session/start.js`).
 - Long jobs run as detached processes with checkpoints, so a pause loses at most minutes of work.
 

@@ -2115,3 +2115,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-05] setup | Report recovery CI closeout (R-81 addendum)
 
 - The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) for `9b82661` passed at 21:25:14 UTC. This closed P15-100 and gap 515 after the independent review and synthetic tests recorded above.
+
+## [2026-12-05] setup | Continuous work between rounds
+
+- Clarified the November 30 decision in [AGENTS.md](../AGENTS.md) and the [cycle rules](questions/autonomous-cycle.md). A live session proceeds after review and records. A one-round request ends after records. Pause and stop requests take effect when received.
+- Gauss is implementing P15-99 restart accounting (gap 514). P15-100 closed in `fb03d90`.

@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 13:50 (R-81 pacing addendum)
+
+Gauss is implementing restart accounting for P15-99 (gap 514). P15-100 and gap 515 closed in `fb03d90`. The [cycle rules](wiki/questions/autonomous-cycle.md) clarify the November 30 decision to continue with authorized work after review and records in a live session.
+
 ## Update 2026-12-05 13:25 (R-81 addendum)
 
 P15-100 and gap 515 closed when the [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) for `9b82661` passed at 21:25:14 UTC. The [dashboard](wiki/progress/index.html) shows 490 of 835 countable tasks done and 50 externally blocked. In the last 24 hours, 16 tasks finished and 20 were added.

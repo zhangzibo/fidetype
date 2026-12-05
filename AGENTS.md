@@ -51,8 +51,8 @@ The reviewer checks:
 
 The reviewer writes its findings to a file (for example `experiments/<id>/results/notes-<date>-review.md`) or to a new open gap. The next work session fixes them.
 
-### Pacing without a built-in loop
-There is no timer inside the agent. The owner, or the OS scheduler, starts the next round.
+### Pacing between rounds and sessions
+During a live continuous-work session, finish the review and records pass, then start the next unblocked, authorized task without waiting for an owner prompt. If the owner requests one round, end after its records pass. Honor a pause or stop request when it arrives. After the session exits, the owner or a separately configured schedule starts a new session.
 
 | Way | Example |
 |---|---|
