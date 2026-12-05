@@ -2092,3 +2092,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - The [word-cap review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-word-cap-review.md) failed on a base COMMIT that bypassed the cap in Python and Rust. Fix `e335c3d` passed independent re-review. Locally, 29 Python tests, 7 Rust tests and 476 Python/Rust golden decisions passed. CI on the fix was pending at the records pass.
 - Release PR #2 has merge conflicts with `main` in the Python and TypeScript changelogs. The GitHub release environments already require reviewers. The owner still needs registry Trusted Publishing setup and the separate approvals for release and weight upload.
 - Tracker and dashboard updated: 481 of 824 countable tasks done, 303 todo, 40 in progress and 50 externally blocked. No new owner decision.
+
+## [2026-12-05] setup | Commit Guard v2 runner review (R-79)
+- Independent runner review `5a28560` failed. All 40 original CPU tests passed. Six new gaps (510–515) track the findings. D-24 covers the exposure rule and the six-session cutoff.
+- Fix `1cc5730` rejects undefined error rates and compares inclusive boundaries exactly. It passed cold re-review and 47 CPU tests. The S8-only harness `3667683` passed cold re-review and 21 synthetic tests. The real S8 run remains pending. Both code commits awaited CI at the records pass.
+- The queue is idle. Repair branch recovery next. The [dashboard](progress/index.html) shows 482 of 831 countable tasks done.

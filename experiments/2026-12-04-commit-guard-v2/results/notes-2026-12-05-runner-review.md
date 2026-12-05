@@ -43,3 +43,7 @@ Reviewed the [plan](../plan.md) and [amendment 1](../amendment-1.md) against the
 - **Late HT acceptance.** Decide whether S39 is eligible when the baseline certifies all six sessions S39–S44. Recommend the literal count of at least six, including the acceptance session when its phase C is exposed. The alternative is a separate calendar cutoff at S38. Record the choice in a dated amendment.
 
 **Re-review condition.** Verify the corrections through the queue/runner and T12 entry paths with synthetic fault inputs, interrupt each branch before its first session checkpoint, and reproduce the same terminal labels on summary rebuild. The real S8 pseudo-session check remains a separate precondition under plan section 12.
+
+## Follow-up for finding 1
+
+Independent review of `1cc5730` passed. Either empty denominator now gives an unmeasured difference and keeps the next fit at the same step count. Exact counts include both ends of the registered window. The reviewer traced the retry and selection paths and ran 11 focused CPU tests across the two changes under review. Findings 2 through 6 still block execution.

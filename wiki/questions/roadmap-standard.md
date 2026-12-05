@@ -4987,6 +4987,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the experiment README lists the four deviations; the shared runner code cites only the files of its own experiment and does not repeat log lines of finished seeds after a resume (CPU test); the next plan that uses E0 adds a C2 control for E0, or states why not.
 
 #### P15-91 Commit guard under a harmful decoder that still commits
+- **Update (R-79):** CI passed for the one-word cap. The [runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md) failed. P15-95 through P15-100 track the six findings. D-24 covers the conflicting exposure and session rules. Hold real-data runs until the review findings and preconditions are met.
 - **Gap:** 504 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81, P15-84.
 - **Update (R-78):** D-23 scope approved. Amendment 1 settles the unfinished HX0 result. An independent review found a word-cap bypass. Fix `e335c3d` passed re-review and local CPU tests. Verify its CI, review the runner and pass the S8 pseudo-session dry run before starting the GPU job.
 - **Status:** `in_progress` (R-77). Design [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765`). Pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md`: `c023f34`; cold review `44909a8` (REVISE); Revision 1 `1f6936f`; re-review `dbfdee4` (APPROVE with changes); Revision 2 `45fa2c4` (R1-R4: no-harm frozen branch HX0, budget, two disclosures). **Open before approval:** the GPU-cap rule gives HN only for HX / HT, not for an HX0 run that does not finish; settle it in the runner review or a dated amendment. **Preconditions before the GPU start:** the 1-word cap in the library (validity precondition) with Python / TS / Rust parity tests, reviewed; runner code and its CPU tests, reviewed; owner approval (D-23). The P2-83 precondition is met.
@@ -5022,6 +5023,42 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P15-81 (done); CPU.
 - **Source:** Commit-guard review `e953eb1` (L6): `verify` without `expected_head` cannot detect a cut at the end of a ledger. The runs store an `anchor` in `state.pt`. The H-id verdict does not depend on it.
 - **Done when:** the commit-guard ledgers are checked against the stored anchor (or the analysis passes `expected_head`), and the result is recorded.
+
+#### P15-95 Harm pre-check with missing reference observations
+- **Gap:** 510. Follow-up of P15-91 and P15-92.
+- **Status:** `in_progress`.
+- **Done when:** Require both rates to be defined. Verify inclusive thresholds with exact counts. A cold review and tests pass.
+- **Source:** [Runner review, finding 1](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+
+#### P15-96 Harmful-decoder exposure after acceptance
+- **Gap:** 511. Follow-up of P15-91 and P15-92.
+- **Status:** `in_progress`.
+- **Done when:** Settle D-24 before the run. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
+- **Source:** [Runner review, finding 2](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+
+#### P15-97 Recover the session 26 branch after interruption
+- **Gap:** 512. Follow-up of P15-91 and P15-92.
+- **Status:** `todo`.
+- **Done when:** Verify the branch digest before fitting. Interrupt all three branches before their first checkpoint and recover the same states and records. A cold review and tests pass.
+- **Source:** [Runner review, finding 3](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+
+#### P15-98 Validate frozen inputs before loading them
+- **Gap:** 513. Follow-up of P15-91 and P15-92.
+- **Status:** `todo`.
+- **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
+- **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+
+#### P15-99 Enforce the compute budget and fit attempts after restart
+- **Gap:** 514. Follow-up of P15-91 and P15-92.
+- **Status:** `todo`.
+- **Done when:** Verify time and attempt accounting across interruption, partial-run admission and the production device check. A cold review and tests pass.
+- **Source:** [Runner review, finding 5](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
+
+#### P15-100 Keep the original verdict on summary rebuild
+- **Gap:** 515. Follow-up of P15-91 and P15-92.
+- **Status:** `todo`.
+- **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
+- **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

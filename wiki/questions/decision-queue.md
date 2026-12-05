@@ -17,7 +17,10 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 **Last decision day:** 2026-12-04. The owner approved the scope of D-23. The queue entry still depends on the run preconditions.
 
 ## Open
-No new owner decision is open. See [Decided](#decided).
+**D-24 (open, 2026-12-05).** The [runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md) found two conflicting rules for the harmful-update test. Record both choices in a dated amendment before the experiment.
+
+- After rollback or replacement, use the frozen harmful decoder to measure its ability to produce errors, or use the evolving live decoder. Recommend measuring the frozen decoder, logging both, and counting exposure from the first item the harmful decoder actually controls.
+- If the harmful decoder first controls output in session 39, apply the six-session count through session 44, or use the separate cutoff after session 38. Recommend including session 39 if all six sessions qualify.
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.

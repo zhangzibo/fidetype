@@ -6,6 +6,14 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-05 11:46 (records R-79)
+- **GPU idle.** The queue has no v2 entry. Check with `.venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status`. Hold the real S8 test, T15 run and T12 replay until their gates pass.
+- **Runner review failed.** [Review report](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md), `5a28560`. The word-limit fix passed CI. All four original inputs match their registered hashes. The 40 original runner tests passed on CPU.
+- **First correction.** `1cc5730` rejects undefined reference error rates and checks the inclusive boundaries exactly. Independent re-review and all 47 runner tests passed on CPU. [CI](https://github.com/zhangzibo/fidetype/actions/runs/47560888612) was running at the records pass.
+- **S8 test harness.** `3667683` passed independent review and 21 generated-input CPU tests. [CI](https://github.com/zhangzibo/fidetype/actions/runs/47561490212) was queued. No real data was run. After the runner passes re-review, run `<cpu-torch-python> -I experiments/2026-12-04-commit-guard-v2/dry_s8.py` with the CPU masks and one thread. It reads S8 features and writes private output under a fresh scratch directory.
+- **Next work.** Fix branch checkpoint recovery (gap 512). Also open: input validation, compute-budget recovery and preservation of fault verdicts. D-24 asks the owner to settle the harmful-decoder comparison and session 39 eligibility. Record both decisions before observation. Gaps 510–515 correspond to the six findings. Keep D-23 scope and all existing preconditions.
+- **Dashboard:** 482 of 831 countable tasks done, 307 to do, 42 in progress and 50 externally blocked. Repo head before records: `3667683`.
+
 ## Update 2026-12-05 10:46 (records R-78)
 - **Repo head before records:** `e335c3d`.
 - **Release 0.2.0:** [PR #2](https://github.com/zhangzibo/fidetype/pull/2) has merge conflicts with `main` in the Python and TypeScript changelogs. Refresh the PR and run CI before release. The owner needs to set up npm and crates.io trusted publishing and say "release ready". The three GitHub release environments exist and require reviewers. The model-weight upload waits for separate owner approval.
