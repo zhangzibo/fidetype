@@ -5059,10 +5059,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`.
+- **Status:** `done` (2026-12-05).
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
-- **Partial completion (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. [CI run 47569842972](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) is pending.
+- **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) passed at 2026-12-05T21:25:14Z.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).

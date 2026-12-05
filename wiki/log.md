@@ -2111,3 +2111,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - T15 now checks its four frozen inputs before it loads the decoder (`dc49171`). Independent review and 15 focused tests passed. The broader local run passed all 86 tests for the runner, inputs and branch recovery.
 - Two reviews found cases where an interrupted or overlapping report could change the outcome. The final fix (`9b82661`) passed independent review and 52 focused tests. The reviewer also recovered a valid report produced by the older runner. All inputs were synthetic. No research GPU job ran.
 - The complete local check of the final code passed all 123 synthetic CPU tests, including 71 broader runner and branch-recovery tests.
+
+## [2026-12-05] setup | Report recovery CI closeout (R-81 addendum)
+
+- The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) for `9b82661` passed at 21:25:14 UTC. This closed P15-100 and gap 515 after the independent review and synthetic tests recorded above.
