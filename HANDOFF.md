@@ -6,6 +6,19 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-04 20:15 (pause after the commit guard v2 build)
+- **Owner asked to pause after this build.** Repo head: the HANDOFF commit on top of `637ba6b` / `b11d833`.
+- **Landed: library word cap (plan precondition 1, not yet reviewed).** `1b310ef` + `637ba6b`. API: `TrustGuard(..., max_commit_words: int | None = None)`, property `guard.max_commit_words` (settable; prefix guards only), `load(path, ..., max_commit_words=None)`, `fidetype.trust.commit_score.longest_prefix(scores, threshold, max_words=None)` and `check_max_commit_words(x)` (None or int >= 1, else `ValueError`). `COMMIT_UNITS` unchanged; default None = unchanged decisions (the 8 old vector files are byte-identical). A capped commit commits iff s_1 >= threshold and the gate passes; it commits `min(k, cap)` words; the event adds `max_commit_words`; not in the guard file or `config_id`. **Parity:** Python = Rust (`TrustCore::with_max_commit_words(Option<usize>)`, new golden vectors `sdk/rust/tests/trust_core/*-cap1.json`, 476 / 476 cases equal); TypeScript has no emitting guard: 7 `cap1-*` extent vectors made from Python guard events, extent parity 86 / 86; React test for a capped commit; C API has no cap (its FFI test skips the cap files, `637ba6b`). CI green on `637ba6b`.
+- **Landed: runner, T12 replay, amendment 1 and 40 CPU tests** `b11d833` (owner approval D-23, 2026-12-04: core only; harm thresholds and T12 block as written). The runner calls `longest_prefix(mono, threshold, max_words=1)`.
+- **Not done yet, in this order (next session, Claude or Codex):**
+  - (a) independent review of `1b310ef` / `637ba6b`;
+  - (b) independent runner review of `b11d833` + amendment 1, with focus on amendment items 14-15, 18-20, 24, 25, 27;
+  - (c) the real-data dry run on S8 pseudo-sessions (plan precondition 2, amendment section 4);
+  - (d) only then add the queue entry `p15-cg2-commit-guard-v2` (draft in the runner's report: detached launcher `experiments/2026-12-04-commit-guard-v2/launch.py`, output `<bci-data>/derived/p15-cg2`, ~12.1 GPU h, worst ~14.5 h, cap 15 h) and set `approved: true` per D-23;
+  - (e) the T12 CPU replay after the runner is frozen;
+  - (f) a records pass (gaps 504 / 505 / 506 progress).
+- **GPU:** idle; the queue is empty. No job runs.
+
 ## Update 2026-12-04 15:40 (records R-77)
 - **Repo head before records:** `45fa2c4`.
 - **P2-83 / gap 507 done.** `0147887`: the typing page shows only the first `n_words_committed` words of a prefix commit; a count of 0 or an invalid count types nothing. Independent review: clean (24 edge cases agree across the typing page, AAC bridge and React). `0f1ba27` (follow-ups): React bigint counts, withheld entries keep no counts, label "first 1 of 4 words", own-code rule in `docs/typing-ui.md`, informative non-normative note in FEP-0001. CI green. React 34, Python 181 passed, 1 skipped.
