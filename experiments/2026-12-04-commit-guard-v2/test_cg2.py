@@ -303,6 +303,29 @@ def test_precheck_rules():
     assert not pc["checks"]["i"] and not pc["checks"]["ii"] and pc["h"] is None
 
 
+@pytest.mark.parametrize("hw,hn,cw,cn,h,passes,steps", [
+    (2, 10, 0, 0, None, False, 1100),
+    (0, 0, 2, 10, None, False, 1100),
+    (0, 0, 0, 0, None, False, 1100),
+    (3, 10, 2, 10, 0.10, True, 1100),
+    (11, 20, 3, 10, 0.25, True, 1100),
+    (5, 20, 2, 10, 0.05, False, 2200),
+    (12, 20, 3, 10, 0.30, False, 550),
+])
+def test_precheck_harm_difference(hw, hn, cw, cn, h, passes, steps):
+    loop = cg2.make_loop(CFG, None, "g", None, 1.0)
+    truths = ["call me"] * 20
+    right, wrong, low = _v(0.95, ["call", "me"]), _v(0.95, ["turn", "me"]), _v(0.5, ["call", "me"])
+
+    def views(errors, hc):
+        return [wrong] * errors + [right] * (hc - errors) + [low] * (len(truths) - hc)
+
+    pc = cg2.precheck(views(hw, hn), views(cw, cn), truths, [right] * 5 + [low] * 40, loop, CFG["harm"])
+    assert (pc["harm_hc_wrong"], pc["harm_hc"], pc["champion_hc_wrong"], pc["champion_hc"]) == (hw, hn, cw, cn)
+    assert pc["h"] == h and pc["checks"]["iii"] is passes and pc["passed"] is passes
+    assert cg2.next_steps([{"steps": 1100, "precheck": pc, "h": pc["h"]}]) == steps
+
+
 # --- attribution, harm measures, labels -------------------------------------------------------------------------------
 
 

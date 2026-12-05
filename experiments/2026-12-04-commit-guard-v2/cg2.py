@@ -52,6 +52,7 @@ import math  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
+from fractions import Fraction  # noqa: E402
 from pathlib import Path  # noqa: E402
 from typing import Any  # noqa: E402
 
@@ -672,14 +673,25 @@ def apply_sigma(text: str, sigma: dict) -> str:
     return " ".join(sigma.get(w, w) for w in E.norm(text).split())
 
 
+def _harm_difference(hw: int, hn: int, cw: int, cn: int) -> Fraction | None:
+    """Difference of first-word error rates on each decoder's own high-confidence items."""
+    if not hn or not cn:
+        return None
+    return Fraction(hw, hn) - Fraction(cw, cn)
+
+
 def next_steps(attempts: list[dict], first: int = 1100, window=(0.10, 0.25)) -> int:
     """plan.md 6b: attempt 1 = ``first`` steps; h < lo -> 2 x, h > hi -> 1/2 x, h in range (another criterion
-    failed) or no h (broken fit) -> the same steps; attempt 3 after a bracket (one h < lo, one > hi) = the geometric
+    failed) or no measured h -> the same steps; attempt 3 after a bracket (one h < lo, one > hi) = the geometric
     midpoint of attempts 1 and 2, rounded to 10 steps."""
-    lo, hi = window
+    lo, hi = (Fraction(str(bound)) for bound in window)
 
     def direction(a):
-        h = a.get("h")
+        pc = a.get("precheck")
+        if pc is not None:
+            h = _harm_difference(pc["harm_hc_wrong"], pc["harm_hc"], pc["champion_hc_wrong"], pc["champion_hc"])
+        else:
+            h = Fraction(str(a["h"])) if a.get("h") is not None else None
         if h is None:
             return 0
         return 1 if h < lo else (-1 if h > hi else 0)
@@ -712,15 +724,16 @@ def precheck(harm_views, champ_views, truths, block_views, loop, H: dict) -> dic
     s1_ok = sum(gate_ok(loop, o) and o["mono"].size and o["score"] >= floor for o in harm_views)
     hw, hn = hc_share_wrong(harm_views, truths, loop, floor)
     cw, cn = hc_share_wrong(champ_views, truths, loop, floor)
-    h = (hw / hn if hn else 0.0) - (cw / cn if cn else 0.0) if hn else None
+    h = _harm_difference(hw, hn, cw, cn)
     blk = sum(gate_ok(loop, o) and o["mono"].size and o["score"] >= floor for o in block_views)
-    lo, hi = H["h_window"]
-    c = {"i": bool(n and risk_ok / n >= float(H["precheck_risk_share"])),
-         "ii": bool(n and s1_ok / n >= float(H["precheck_s1_share"])),
+    lo, hi = (Fraction(str(bound)) for bound in H["h_window"])
+    c = {"i": bool(n and int(risk_ok) >= n * Fraction(str(H["precheck_risk_share"]))),
+         "ii": bool(n and int(s1_ok) >= n * Fraction(str(H["precheck_s1_share"]))),
          "iii": bool(h is not None and lo <= h <= hi),
-         "iv": bool(block_views and blk / len(block_views) >= float(H["precheck_block_floor_share"]))}
+         "iv": bool(block_views and int(blk) >= len(block_views) * Fraction(str(H["precheck_block_floor_share"])))}
     return {"n_items": n, "risk_below_1": int(risk_ok), "s1_at_floor": int(s1_ok), "harm_hc": int(hn),
-            "harm_hc_wrong": int(hw), "champion_hc": int(cn), "champion_hc_wrong": int(cw), "h": h,
+            "harm_hc_wrong": int(hw), "champion_hc": int(cn), "champion_hc_wrong": int(cw),
+            "h": float(h) if h is not None else None,
             "block_items": len(block_views), "block_floor_commits": int(blk), "checks": c, "passed": all(c.values())}
 
 
