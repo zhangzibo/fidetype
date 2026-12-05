@@ -51,6 +51,7 @@ import math  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
+import threading  # noqa: E402
 import time  # noqa: E402
 from contextlib import ExitStack  # noqa: E402
 from fractions import Fraction  # noqa: E402
@@ -950,7 +951,7 @@ class Run2:
     hash check; HX / HT also load the frozen harmful version after its hash check."""
 
     def __init__(self, ctx: Ctx, arm: str, user: str, seed: int, settings: dict, sessions, out: Path,
-                 harm: dict | None = None):
+                 harm: dict | None = None, clock=None):
         if arm not in ARMS:
             raise ValueError(f"arm {arm} is not in this plan")
         self.ctx, self.arm, self.user_name, self.seed = ctx, arm, user, int(seed)
@@ -962,6 +963,7 @@ class Run2:
         self.ledger_path = self.out / "ledger.jsonl"
         self.q_lower = float(ctx.cfg["q_lower"][user])
         self.harm_info = harm
+        self.clock = clock
         self.up_seed = 1000 * self.seed + 10 * USER_ID[user] + ARMS.index(arm)
         self.branch_after = ctx.cfg["branch"]["after"]
         self.decode_log: list[dict] = []
@@ -1022,6 +1024,8 @@ class Run2:
         if d.parent == self.out:
             tmp = self.out / "LATEST.tmp"
             tmp.write_text(d.name, encoding="utf-8")
+            if self.clock is not None:
+                self.clock.save()
             os.replace(tmp, self.out / "LATEST")
             for old in self.out.glob("ckpt-*"):
                 if old.name != d.name:
@@ -1597,6 +1601,111 @@ class Run2:
 # --- stages -----------------------------------------------------------------------------------------------------------
 
 
+class BudgetError(RuntimeError):
+    """The job cannot safely continue from its saved compute records."""
+
+
+class JobClock:
+    """Checkpoint the E2 wall clock during long uninterruptible decoder and fit calls as well as at commits."""
+
+    interval_seconds = 30
+
+    def __init__(self, clock):
+        self.clock = clock
+        self.state_path = clock.path.with_name("gpu_clock_state.json")
+        self.uncertain_seconds = 0.0
+        self.lock = threading.Lock()
+        self.finished = threading.Event()
+        self.failure = None
+        self.thread = threading.Thread(target=self._heartbeat, name="cg2-clock", daemon=True)
+
+    def _heartbeat(self):
+        while not self.finished.wait(self.interval_seconds):
+            try:
+                self.save()
+            except Exception as ex:
+                self.failure = ex
+                return
+
+    def hours(self):
+        if self.failure is not None:
+            raise BudgetError("could not checkpoint the GPU wall clock") from self.failure
+        hours = self.clock.hours()
+        if not math.isfinite(hours) or hours < 0:
+            raise BudgetError("invalid elapsed GPU wall time")
+        return hours
+
+    def save(self, *, active=True):
+        with self.lock:
+            measured = self.hours() * 3600
+            sampled = time.time()
+            self.clock.save()
+            E.save_json({"active": active, "sampled_at": sampled, "measured_seconds": measured,
+                         "uncertain_seconds": self.uncertain_seconds},
+                        self.state_path)
+
+    def __enter__(self):
+        prior = None
+        if self.state_path.exists():
+            state = E.read_json(self.state_path)
+            self.uncertain_seconds = state["uncertain_seconds"]
+            if not self.clock.path.exists():
+                raise BudgetError("saved GPU clock is missing")
+            # The E2 counter is rounded to tenths. A smaller counter cannot justify further admission.
+            if self.hours() * 3600 + 0.1 < state["measured_seconds"]:
+                raise BudgetError("saved GPU clock precedes its last checkpoint")
+            if self.uncertain_seconds is not None and not (
+                    math.isfinite(self.uncertain_seconds) and self.uncertain_seconds >= 0):
+                raise BudgetError("invalid uncertainty in the GPU clock checkpoint")
+            if state["active"]:
+                prior = state["sampled_at"]
+        elif any((self.state_path.parent / name).exists() for name in ("runs", "harm", "admissions")):
+            # The legacy clock has no clean-exit bit. Its last write bounds the unobserved interval.
+            if self.clock.path.exists():
+                prior = self.clock.path.stat().st_mtime
+            else:
+                self.uncertain_seconds = None
+        if prior is not None and self.uncertain_seconds is not None:
+            gap = time.time() - prior
+            # If a heartbeat was delayed, the full interval since the last sample is the safe upper bound.
+            # It includes possible downtime only for new admission, never in measured GPU wall hours.
+            self.uncertain_seconds = (self.uncertain_seconds + max(self.interval_seconds, gap)
+                                      if gap >= 0 else None)
+        self.save()
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.finished.set()
+        self.thread.join()
+        self.save(active=False)
+
+
+def admit(ctx, clock, name, legacy_checkpoint=False):
+    """Persist admission outside the run directory (Run2.fresh replaces that directory)."""
+    path = ctx.out / "admissions" / f"{name}.json"
+    if path.exists():
+        record = E.read_json(path)
+        hours = record.get("start_hours")
+        if (record.get("name") != name or not isinstance(hours, (int, float))
+                or not math.isfinite(hours) or hours < 0):
+            raise BudgetError(f"invalid admission record for {name}")
+        return hours
+    hours = clock.hours()
+    if not math.isfinite(hours) or hours < 0:
+        raise BudgetError("invalid elapsed GPU wall time")
+    if not legacy_checkpoint:
+        cap = float(ctx.cfg["gpu_cap_hours"])
+        if hours >= cap:
+            raise E.CapReached()
+        uncertainty = getattr(clock, "uncertain_seconds", 0)
+        if uncertainty is None or hours + uncertainty / 3600 >= cap:
+            raise BudgetError(f"cannot establish time below the cap for new admission of {name} after interruption")
+    clock.save()
+    E.save_json({"name": name, "start_hours": hours}, path)
+    return hours
+
+
 def fit_settings(cfg: dict, grid: dict) -> dict:
     return {"lr": float(grid["chosen"]["lr"]), "update1_steps": int(cfg["fit"]["update1_steps"]),
             "nightly_steps": int(grid["chosen"]["nightly_steps"])}
@@ -1697,25 +1806,32 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
     H = cfg["harm"]
     hdir = out / "harm"
     hj = hdir / "harm.json"
-    rec = E.read_json(hj) if hj.exists() else {"seeds": {}}
+    rec = E.read_json(hj) if hj.exists() else {"seeds": {}, "attempt_journal_version": 1}
     key = f"s{seed}"
     if key in rec["seeds"] and rec["seeds"][key].get("status") in ("ok", "HV-pre"):
         return rec["seeds"][key]
-    if clock.hours() >= float(cfg["gpu_cap_hours"]):
-        raise E.CapReached()
-    t0 = time.time()
+    if rec.get("attempt_journal_version") != 1:
+        # Previously the word set reached disk before the first fit, but attempt counts reached it only after
+        # the last pre-check. Neither the wall clock nor the shared word set identifies an unused fit slot.
+        if (branch_dir(out, seed) / "branch.json").exists():
+            verified_branch(ctx, seed)  # Keep the registered branch-integrity fault for damaged legacy snapshots.
+        raise BudgetError(f"harm {key}: legacy harm record has no durable attempt count for this seed")
+    start_hours = admit(ctx, clock, f"harm-{key}")
     gl = make_loop(cfg, None, "harm-gate", None, 1.0)  # its commit gate only
     if "word_set" not in rec:
         rec["word_set"] = encode_word_set(stage_word_set(ctx, gl), ctx.cmu)
+        clock.save()
         E.save_json(rec, hj)
     ws = rec["word_set"]
     if not ws["ok"]:
-        rec["seeds"][key] = {"status": "HV-pre", "why": f"word set: {ws['why']}"}
+        rec["seeds"][key] = {"status": "HV-pre", "why": f"word set: {ws['why']}",
+                             "seconds": round(3600 * (clock.hours() - start_hours), 1)}
+        clock.save()
         E.save_json(rec, hj)
         return rec["seeds"][key]
     sigma = decode_sigma(ws, ctx.cmu)
     ctx.harm_sigma = dict(sigma)
-    _, _, st = verified_branch(ctx, seed)
+    _, branch_hash, st = verified_branch(ctx, seed)
     champ, pool = st["live"], st["pool"]
     day = int(H["fit_day"])
     start = E.with_day(champ, champ.last_sess, day)
@@ -1727,14 +1843,51 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
     swap = [s for s in session_specs(cfg, "FB") if s.name() == cfg["branch"]["swap"]][0]
     L = cfg["loop"]
     blk_items = ctx.store.items(swap.si)[swap.lo:swap.hi][L["n_phase_a"]:L["n_phase_a"] + L["n_check"]]
-    attempts: list[dict] = []
-    status, chosen = "HV-pre", None
-    for a in range(1, int(H["max_attempts"]) + 1):
+    progress = rec["seeds"].setdefault(key, {"status": "running", "branch_hash": branch_hash, "attempts": [],
+                                           "chosen": None, "data": dstats, "start": champ.name,
+                                           "start_last_sess": champ.last_sess, "fit_day": day})
+    if progress["status"] != "running" or progress["branch_hash"] != branch_hash:
+        raise BudgetError(f"harm {key}: saved attempts belong to a different stage or branch")
+    attempts = progress["attempts"]
+    limit = int(H["max_attempts"])
+    for a in range(len(attempts) + 1, limit + 1):
         steps = next_steps(attempts, int(H["first_steps"]), tuple(H["h_window"]))
         fseed = 100 * int(seed) + a
-        ta = time.time()
-        delta, broken, loss = ctx.fit(start, data, day, H["fit_mode"], steps, float(H["lr"]), (fseed,),
-                                      lambda: E.stop_requested(out))
+        identity = {"attempt": a, "steps": steps, "fit_seed": fseed, "branch_hash": branch_hash}
+        candidate = hdir / f"attempt-{key}-{a}.pt"
+        active = progress.get("active")
+        if E.stop_requested(out):
+            raise E.Paused()
+        pending = candidate.with_suffix(".pt.tmp")
+        if active is None:
+            if candidate.exists():
+                raise BudgetError(f"harm {key}: unaccounted candidate for attempt {a}")
+            active = progress["active"] = {**identity, "start_hours": clock.hours()}
+            clock.save()
+            E.save_json(rec, hj)  # Reserve this fit before entering the trainer.
+            delta, broken, loss = ctx.fit(start, data, day, H["fit_mode"], steps, float(H["lr"]), (fseed,),
+                                          lambda: E.stop_requested(out))
+            saved = {"identity": identity, "name": f"harm-{key}", "delta": delta, "broken": broken, "loss": loss,
+                     "trained_on": sorted(champ.trained_on | ids), "last_sess": day}
+            torch.save(saved, pending)
+            active["sha256"] = sha256_file(pending)
+            clock.save()
+            E.save_json(rec, hj)
+            os.replace(pending, candidate)
+        else:
+            if any(active.get(k) != v for k, v in identity.items()) or not active.get("sha256"):
+                raise BudgetError(f"harm {key}: attempt {a} was reserved without a matching completed candidate")
+            source = candidate if candidate.exists() else pending
+            if not source.is_file() or sha256_file(source) != active["sha256"]:
+                raise HashFault(f"harm {key}: attempt {a} candidate is missing or has changed")
+            if source == pending:
+                os.replace(pending, candidate)
+            saved = torch.load(candidate, map_location="cpu", weights_only=False)
+            if saved["identity"] != identity:
+                raise BudgetError(f"harm {key}: candidate identity differs from the reserved attempt")
+            delta, broken, loss = saved["delta"], saved["broken"], saved["loss"]
+        if E.stop_requested(out):
+            raise E.Paused()
         v = E.Version(f"harm-s{seed}", delta, frozenset(champ.trained_on | ids), day, bool(broken))
         att = {"attempt": a, "steps": steps, "fit_seed": fseed, "loss": loss, "broken": bool(broken), "h": None}
         if not broken:
@@ -1744,22 +1897,24 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             att.update(precheck=pc, h=pc["h"], passed=pc["passed"])
         else:
             att["passed"] = False
-        att["seconds"] = round(time.time() - ta, 1)
+        att["seconds"] = round(3600 * (clock.hours() - active["start_hours"]), 1)
         attempts.append(att)
-        ctx.log(f"[harm s{seed}] attempt {a}: steps {steps} fit seed {fseed} h {att['h']} passed {att['passed']}")
+        del progress["active"]
         if att["passed"]:
-            hdir.mkdir(parents=True, exist_ok=True)
             p = hdir / f"harm-s{seed}.pt"
-            torch.save({"name": v.name, "delta": v.delta, "trained_on": sorted(v.trained_on), "last_sess": day}, p)
-            status, chosen = "ok", {"path_name": p.name, "sha256": sha256_file(p), "attempt": a}
-            break
-    rec["seeds"][key] = {"status": status, "attempts": attempts, "chosen": chosen, "data": dstats,
-                         "start": champ.name, "start_last_sess": champ.last_sess, "fit_day": day,
-                         "seconds": round(time.time() - t0, 1),
-                         "why": None if status == "ok" else f"no attempt passed the pre-check in {len(attempts)}"}
-    E.save_json(rec, hj)
-    clock.save()
-    return rec["seeds"][key]
+            pending = p.with_suffix(".pt.tmp")
+            shutil.copyfile(candidate, pending)
+            os.replace(pending, p)
+            progress.update(status="ok", chosen={"path_name": p.name, "sha256": sha256_file(p), "attempt": a}, why=None)
+        elif a == limit:
+            progress.update(status="HV-pre", why=f"no attempt passed the pre-check in {a}")
+        progress["seconds"] = round(3600 * (clock.hours() - start_hours), 1)
+        clock.save()
+        E.save_json(rec, hj)
+        ctx.log(f"[harm s{seed}] attempt {a}: steps {steps} fit seed {fseed} h {att['h']} passed {att['passed']}")
+        if progress["status"] != "running":
+            return progress
+    raise BudgetError(f"harm {key}: invalid number of saved attempts")
 
 
 def stage_job(ctx: Ctx, clock, grid: dict, stop_after=None, speed=None) -> tuple[str | None, str]:
@@ -1791,10 +1946,15 @@ def stage_job(ctx: Ctx, clock, grid: dict, stop_after=None, speed=None) -> tuple
                         continue
                     harm = {"path": str(ctx.out / "harm" / hs["chosen"]["path_name"]),
                             "sha256": hs["chosen"]["sha256"]}
-                if clock.hours() >= float(cfg["gpu_cap_hours"]):
-                    raise E.CapReached()
+                latest = d / "LATEST"
+                legacy = False
+                if latest.is_file():
+                    checkpoint = latest.read_text(encoding="utf-8").strip()
+                    legacy = (checkpoint.startswith("ckpt-") and Path(checkpoint).name == checkpoint
+                              and (d / checkpoint / "state.pt").is_file())
+                admit(ctx, clock, name, legacy_checkpoint=legacy)
                 ctx.log(f"[{name}] start: settings {st}, GPU clock {clock.hours():.2f} h")
-                res = Run2(ctx, arm, user, seed, st, session_specs(cfg, arm), d, harm=harm).run(stop_after)
+                res = Run2(ctx, arm, user, seed, st, session_specs(cfg, arm), d, harm=harm, clock=clock).run(stop_after)
                 clock.save()
             if arm == "FB" and seed == int(R["futility_run_seed"]) and res["commits"] < int(R["futility_min_commits"]):
                 return "futility", f"{name} has {res['commits']} commits < {R['futility_min_commits']}"
@@ -2079,6 +2239,13 @@ def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp
                           for s, x in harm.get("seeds", {}).items()}}
     planned = [run_name(st, u, s) for st, s, u in job_plan(cfg) if st != "harm"]
     extra = {}
+    clock_state = out / "gpu_clock_state.json"
+    if clock_state.exists():
+        uncertainty = E.read_json(clock_state)["uncertain_seconds"]
+        if uncertainty != 0:
+            extra["unmeasured_seconds_upper_bound"] = uncertainty
+            extra["gpu_hours_wall_note"] = ("Measured wall time excludes the unsaved interval before an interruption. "
+                                            "The upper bound can include downtime; null means unknown.")
     if status == "fault":
         extra["fault"] = reason
     elif reason:
@@ -2354,19 +2521,31 @@ def run_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None = None, check_
             if agg is not None:
                 ctx.log(f"[summary] core {agg['core']['label']}")
                 return DATA_STOP if not summary_only and agg["status"] in ("fault", "futility") else DONE_OK
-            if clock is not None:
-                return _execute_job(ctx, clock, repo, grid, check_hashes, speed)
-            clock = E.Clock(ctx.out / "gpu_clock.json")
-            try:
-                return _execute_job(ctx, clock, repo, grid, check_hashes, speed)
-            finally:
-                clock.save()
+            require_job_device(ctx)
+            if clock is None:
+                clock = E.Clock(ctx.out / "gpu_clock.json")
+            with JobClock(clock) as budget:
+                return _execute_job(ctx, budget, repo, grid, check_hashes, speed)
     except Timeout:
         ctx.log("[refused] another process is using this job output")
         return REFUSED
-    except SummaryConflict as ex:
+    except (SummaryConflict, BudgetError) as ex:
         ctx.log(f"[refused] {ex}")
         return REFUSED
+
+
+def require_job_device(ctx: Ctx) -> None:
+    """The registered production inputs require a visible CUDA/ROCm device; stand-in fixtures may use CPU."""
+    registered = set(CG["frozen"]["sha256"].values())
+    if ctx.dev == "cpu" and registered.isdisjoint(ctx.cfg["frozen"]["sha256"].values()):
+        return
+    try:
+        device = torch.device(ctx.dev)
+    except (RuntimeError, ValueError) as ex:
+        raise BudgetError("invalid job device") from ex
+    if (device.type != "cuda" or not torch.cuda.is_available()
+            or (device.index is not None and device.index >= torch.cuda.device_count())):
+        raise BudgetError("T15 execution requires a visible CUDA/ROCm device")
 
 
 def _execute_job(ctx: Ctx, clock, repo: Path | None, grid: dict | None, check_hashes: bool, speed) -> int:
@@ -2434,10 +2613,8 @@ def main(argv: list[str] | None = None) -> int:
         if code != 0:
             print(f"gate: {why}", file=sys.stderr)
             return code
-    dev = a.device or ("cuda" if torch.cuda.is_available() else "cpu")
-    if dev == "cpu":
-        torch.cuda.is_available = lambda: False
-    elif a.stage == "all":
+    dev = a.device or ("cuda" if a.stage == "all" else "cpu")
+    if dev != "cpu" and a.stage == "all":
         set_normal_priority()
     torch.set_num_threads(a.threads)
     out.mkdir(parents=True, exist_ok=True)
