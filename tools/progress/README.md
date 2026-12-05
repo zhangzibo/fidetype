@@ -8,6 +8,19 @@
 
 When the current priority changes, update `focus` in `tracker.json` before rebuilding. Use one or two short sentences for the latest result and next step. The category bars update from task status and milestone.
 
+Rebuild the dashboard with `node tools/progress/build.js` each time you complete an item or add a task ID. Include the refreshed HTML with the tracker update.
+
+### Last 24 hours
+
+The static page shows a snapshot of the working tracker after the fragment merge. The window starts 24 elapsed hours before build time. It excludes the start instant and includes the end instant. The page shows the build machine's local date, time and timezone. The HTML `time` element stores the exact UTC instant. Opening the page later preserves that snapshot.
+
+- **Tasks finished** counts recorded finishes. A task must be `done` and its `finished_at` must fall within the window. A backfilled task uses its recorded finish time. Missing, date-only and invalid times are excluded. Timestamps marked approximate retain that precision. Explicit offsets take precedence. Legacy date-times without an offset use the tracker's documented UTC−8.
+- **Tasks added** counts current task IDs absent from the last first-parent Git snapshot at or before the cutoff, using committer time. This includes uncommitted additions and externally blocked tasks. If the tracker first entered Git during the window, all current IDs count. A never-versioned tracker or insufficient local history makes additions unavailable. A shallow clone can supply additions if it reaches the cutoff.
+
+Each category bar and the overall bar divide countable tasks into three groups. Dark blue shows other done tasks, including undated completions. Light blue shows recorded finishes in the window. Gray shows unfinished tasks. Externally blocked tasks are excluded from each bar's denominator. Hover over a bar or read its accessible value for the exact counts.
+
+For a repeatable build, set `PROGRESS_NOW` to an ISO timestamp with a UTC offset and use a working tracker from that time. A checkout whose HEAD is newer than that time shows additions as unavailable. Run `node tools/progress/test-rolling.js` for the focused checks.
+
 ## Tracker fragments: one file per agent, no edit clashes
 
 Several agents may run at the same time. If each one edits `tracker.json` by text, the edits clash. Instead, each agent writes **its own fragment file**:

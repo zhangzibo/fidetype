@@ -6,6 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = path.join(ROOT, 'wiki', 'progress');
@@ -28,7 +29,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g,
 const pad = n => String(n).padStart(2, '0');
 const DAY = 86400000;
 
-// "now" in local wall-clock terms. All tracker times carry a UTC offset; we show wall-clock as recorded.
+// The timeline shows wall-clock times as recorded.
 const nowDate = process.env.PROGRESS_NOW ? new Date(process.env.PROGRESS_NOW) : new Date();
 const localIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const NOW_WALL = process.env.PROGRESS_NOW ? process.env.PROGRESS_NOW.slice(0, 16) : localIso(nowDate);
@@ -71,6 +72,57 @@ const taskTokens = t => sum(runs(t), r => r.tokens);
 const taskTools = t => sum(runs(t), r => r.tool_uses);
 
 const tasks = data.tasks;
+
+const cutoff = nowDate.getTime() - DAY;
+function recordedFinish(value) {
+  // Legacy tracker date-times without an offset use the documented local time, UTC-8.
+  const match = /^(\d{4}-\d\d-\d\dT\d\d:\d\d)(:\d\d(?:\.\d+)?)?(Z|[+-]\d\d:\d\d)?$/.exec(value);
+  if (!match) return NaN;
+  const wall = match[1] + (match[2] || '');
+  const utc = Date.parse(wall + 'Z');
+  // Reject impossible dates that Date.parse silently rolls into the following day.
+  if (!Number.isFinite(utc) || new Date(utc).toISOString().slice(0, 16) !== match[1]) return NaN;
+  return Date.parse(wall + (match[3] || '-08:00'));
+}
+const recentFinishes = new Set(tasks.filter(task => {
+  const finish = recordedFinish(task.finished_at);
+  return task.status === 'done' && cutoff < finish && finish <= nowDate.getTime();
+}).map(task => task.id));
+
+function countAddedTasks() {
+  const trackerPath = 'wiki/progress/tracker.json';
+  const git = (...args) => execFileSync('git', args, {
+    cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024,
+    env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_CEILING_DIRECTORIES: path.dirname(ROOT) },
+  }).trim();
+  try {
+    const [head, headTime] = git('log', '-1', '--format=%H %ct', 'HEAD').split(' ');
+    if (Number(headTime) * 1000 > nowDate.getTime()) return null;
+    const base = git('rev-list', '--first-parent', '-1', `--until=@${Math.floor(cutoff / 1000)}`, head);
+    const before = new Set();
+    if (base && git('ls-tree', '--name-only', base, '--', trackerPath)) {
+      const baseline = JSON.parse(git('cat-file', 'blob', `${base}:${trackerPath}`));
+      if (!Array.isArray(baseline.tasks)) return null;
+      for (const task of baseline.tasks) {
+        if (!task.id || before.has(task.id)) return null;
+        before.add(task.id);
+      }
+    } else {
+      if (!base && git('rev-parse', '--is-shallow-repository') !== 'false') return null;
+      // An empty baseline needs evidence that this tracker was versioned within the window.
+      if (!git('log', '--first-parent', '-1', '--format=%H', base ? `${base}..${head}` : head, '--', trackerPath)) return null;
+    }
+    return tasks.filter(task => !before.has(task.id)).length;
+  } catch {
+    // The dashboard also builds in source archives and with missing Git objects.
+    return null;
+  }
+}
+const added = countAddedTasks();
+const snapshot = nowDate.toISOString();
+const localBuildTime = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+}).format(nowDate);
 const ext = t => t.status === 'externally_blocked';
 const countable = tasks.filter(t => !ext(t));
 const doneCount = countable.filter(t => t.status === 'done').length;
@@ -87,28 +139,32 @@ const roadmapGroups = new Map([
 const categoryByMilestone = new Map();
 const categoryCounts = new Map();
 for (const [name, milestones] of roadmapGroups) {
-  categoryCounts.set(name, { done: 0, total: 0 });
+  categoryCounts.set(name, { done: 0, recent: 0, total: 0 });
   for (const milestone of milestones) categoryByMilestone.set(milestone, name);
 }
 for (const task of tasks) {
   const name = categoryByMilestone.get(task.milestone) || 'Other milestones';
-  if (!categoryCounts.has(name)) categoryCounts.set(name, { done: 0, total: 0 });
+  if (!categoryCounts.has(name)) categoryCounts.set(name, { done: 0, recent: 0, total: 0 });
   if (ext(task)) continue;
   const counts = categoryCounts.get(name);
   counts.total++;
   if (task.status === 'done') counts.done++;
+  if (recentFinishes.has(task.id)) counts.recent++;
 }
 
-function completionBar(label, done, total) {
+function completionBar(label, done, recent, total) {
   const pct = total ? Math.round(100 * done / total) : 0;
   const value = total ? `${done} / ${total} · ${pct}%` : 'No countable tasks';
+  const description = `${done} of ${total} tasks done, including ${recent} recorded finishes in the last 24 hours. ${total - done} unfinished.`;
   return `<div class="completion">
     <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
-    ${total ? `<progress aria-label="${esc(label)}" aria-valuetext="${done} of ${total} tasks done" value="${done}" max="${total}"></progress>` : ''}
+    ${total ? `<div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${done - recent}fr ${recent}fr ${total - done}fr">
+      <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
+    </div>` : ''}
   </div>`;
 }
 const categoryBars = Array.from(categoryCounts, ([name, counts]) =>
-  completionBar(name, counts.done, counts.total)).join('\n');
+  completionBar(name, counts.done, counts.recent, counts.total)).join('\n');
 const allRuns = tasks.flatMap(agentRuns);
 const allJobRuns = tasks.flatMap(jobRuns);
 const totalAgentS = sum(allRuns, r => r.duration_s);
@@ -298,8 +354,22 @@ const html = `<!doctype html>
   .overall p { margin:6px 0 0; color:var(--muted); font-size:13px; }
   .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
   .bar-label { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
-  .bar-label span { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .completion progress { display:block; width:100%; height:10px; margin-top:5px; accent-color:var(--abar); }
+  .bar-label span { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .segments { display:grid; height:12px; margin-top:5px; border-radius:3px; overflow:hidden; outline:1px solid var(--muted); }
+  .overview { --prior:#11355e; --recent:#4486c3; --unfinished:#e8e9eb; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .overview { --prior:#397dad; --recent:#afdfff; --unfinished:#27292d; } }
+  :root[data-theme="dark"] .overview { --prior:#397dad; --recent:#afdfff; --unfinished:#27292d; }
+  .prior { background:var(--prior); }
+  .recent { background:var(--recent); }
+  .unfinished { background:var(--unfinished); }
+  .bar-legend { display:flex; flex-wrap:wrap; gap:2px 16px; }
+  .bar-legend i { display:inline-block; width:12px; height:10px; margin-right:4px; outline:1px solid var(--muted); }
+  @media (forced-colors:active) {
+    .segments, .bar-legend i { forced-color-adjust:none; outline-color:CanvasText; }
+    .prior { background:CanvasText; }
+    .recent { background:repeating-linear-gradient(135deg, Highlight 0 2px, Canvas 2px 4px); }
+    .unfinished { background:Canvas; }
+  }
   .focus { margin-top:18px; border-inline-start:3px solid var(--abar); padding-inline-start:12px; }
   .focus h2 { margin:0 0 2px; }
   details { margin-top:24px; }
@@ -381,8 +451,12 @@ const html = `<!doctype html>
   <div class="overview">
     <header><h1>Fidetype roadmap</h1><p>Updated ${esc(String(data.updated).slice(0, 10))}</p></header>
     <div class="overall">
-      ${completionBar('Overall completion', doneCount, countable.length)}
+      ${completionBar('Overall completion', doneCount, recentFinishes.size, countable.length)}
+      <p class="bar-legend"><span><i class="prior"></i>Other done</span><span><i class="recent"></i>Finished in last 24 hours</span><span><i class="unfinished"></i>Unfinished</span></p>
       <p>Completion counts exclude ${extCount} externally blocked tasks.</p>
+      <h2>Last 24 hours</h2>
+      <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
+      <p>Snapshot built <time datetime="${snapshot}">${esc(localBuildTime)}</time>.</p>
     </div>
     ${data.focus ? `<section class="focus"><h2>Current focus</h2><p>${esc(data.focus)}</p></section>` : ''}
     <h2>Roadmap categories</h2>
