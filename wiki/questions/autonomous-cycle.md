@@ -3,7 +3,7 @@ title: Autonomous work cycle (rules)
 type: question
 tags: [planning, process, orchestration, gpu, safety, internal]
 sources: []
-updated: 2026-12-01
+updated: 2026-12-05
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -26,7 +26,7 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
 | Step | What the orchestrator does | Inputs and outputs |
 |---|---|---|
 | 1. Sense | Read the state. | `wiki/progress/tracker.json`, [open gaps](open-gaps.md), the GPU queue (`tools/gpu_queue/queue.json`), CI (`gh run list`), job logs (for example `run.log`), free disk on C: and D:, free RAM. |
-| 2. Pick | Rank the unblocked items by north-star value. Then fit them to the free slots and the freeze constraints. | Limits: at most 2 subagents at the same time ([lean cycle](#lean-cycle-since-2026-12-01); was 4); 1 GPU job; no change to a module that a running GPU job imports (now: E2, gap 209 = P15-49). |
+| 2. Pick | Rank the unblocked items by north-star value. Then fit them to the free slots and the freeze constraints. | Up to 4 workers on independent tasks. Use one GPU job and preserve its imported files. See the [lean cycle](#lean-cycle-since-2026-12-01). |
 | 3. Do | Brief the subagents fully. Start the approved GPU queue job when its turn comes. | Code, results, docs. Each agent commits only its own files ([rules for parallel agents](#rules-for-parallel-agents)). |
 | 4. Critique | An independent reviewer agent checks each result. | See [critique step](#critique-step). A failed critique sends the work back, or logs a new gap. |
 | 5. Learn | Run a records pass. Compare the estimated time with the actual time. Tune the ranking. | HANDOFF, tracker, log, roadmap, open gaps. Literature check every week (P15-57). |
@@ -94,13 +94,13 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 
 | Rule | What it means |
 |---|---|
-| At most 2 parallel agents | Never more than 2 subagents at the same time (was 4). The 1-GPU-job limit stays. |
+| Up to 4 parallel agents | Owner update, 2026-12-05. Give workers disjoint paths. Stagger heavy CPU tests to fit available CPU and RAM. Keep one GPU job at most. |
 | Short briefs | A brief names the goal, the files, the constraints and the report format. No copied background that the agent can read itself. |
 | CI runs the full suites | Agents run only the tests near their change. CI runs the full suites after the push. |
 | No reviewer for docs-only work | The [critique step](#critique-step) is skipped for a change that touches only docs or wiki text. Code, data and safety work keep the reviewer. |
-| Batched records | One records pass covers several finished tasks. It does not run after each task. |
+| Batched records | One handoff and log pass can cover several finished tasks. Update task progress after each addition or verified completion. |
 | Long heartbeats | The orchestrator checks running jobs and agents at long intervals, not in short polling loops. |
-| Roadmap artifact refresh | After each records pass, the orchestrator refreshes the roadmap status artifact from the tracker. |
+| Roadmap artifact refresh | Rebuild the progress dashboard after each tracker update. Show overall progress and work added or finished in the last 24 hours. |
 
 ## Limits
 - The cycle runs only while a Claude Code session is open on this PC. Cloud agents cannot reach the GPU or the local data.

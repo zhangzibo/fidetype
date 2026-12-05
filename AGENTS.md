@@ -186,7 +186,7 @@ Automatic (report afterwards): all CPU work, and non-safety GPU runs that are pr
 
 ## 5. Records
 
-Only one agent at a time edits the records. Batch them: one records pass covers several finished tasks.
+Only one agent at a time edits the records. Update the tracker and rebuild the dashboard when a task is added or verified complete. Batch the other records in one pass for several tasks.
 
 | Record | File | How to update |
 |---|---|---|
