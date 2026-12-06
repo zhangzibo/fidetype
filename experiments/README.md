@@ -13,6 +13,8 @@ Each folder is one experiment run, named `YYYY-MM-DD-<task>-<short-name>`. A fol
 
 A runner that uses the GPU writes `viewer.json` once in its output folder before the training starts (`tools/live_view/register.py`). Then the local live training viewer shows the run. See [tools/live_view/README.md](../tools/live_view/README.md).
 
+For a replay that tests errors on committed text, register a minimum number of commits before the run. On calibration data, check that the starting guard can reach the minimum under the planned decision rule. Stop before replay if the count is zero or below the registered minimum. Test the stop path on CPU. In E2, the guard committed on 0 of 104 calibration items and 0 of 210 items in the dry run. The later replay could measure typing accuracy, but its zero commits gave no evidence about errors in committed text. See the [E2 results](2026-12-02-e2-analysis/results.md#vacuity-what-e2-does-not-show) and the [commit-guard replay check](2026-11-29-commit-guard-safety/amendment-2.md).
+
 Rules for runners of long jobs (new runs):
 
 - **Saves:** write to a temp file, then call `fidetype.utils.atomic.replace_retry(tmp, target)`. On Windows, a plain `os.replace` fails with "Access is denied" while any other process (an editor, an indexer, a virus scan) has the target open. The helper retries with a short back-off and logs each retry.
