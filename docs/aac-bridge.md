@@ -2,7 +2,7 @@
 
 The AAC bridge sends the text that the trust guard committed, and only that text, to an AAC (augmentative and alternative communication) app that runs as a separate program. The first supported app is [Asterics Grid](https://grid.asterics.eu/).
 
-**Status:** Development ([status levels](glossary.md#status-levels); [maturity assessment](maturity-levels.md#6-assessment-beta-checks-today)). First version. The bridge is tested against a fake AAC app in CI. It is not tested with a real AAC app by hand, and not tested with users yet.
+**Status:** Development ([status levels](glossary.md#status-levels); [maturity assessment](maturity-levels.md#6-assessment-beta-checks-today)). A live element in the published Asterics Grid app displayed synthetic commits from the replay demo in Edge. CI checks the bridge with a fake AAC app. Testing with AAC users is still pending.
 
 ```text
 decoder -> trust guard -> decision log or /decisions channel -> AAC bridge -> http://127.0.0.1:8790/text -> AAC app
@@ -94,13 +94,17 @@ After a lost connection, the bridge connects again (0.5 s, then up to 5 s betwee
 Do these steps once, in the grid editor of Asterics Grid (version of November 2026). The names of the fields can change in other versions.
 
 1. Start the bridge (see above).
-2. Open [grid.asterics.eu](https://grid.asterics.eu/) and edit a grid. Add a new element of type **Live element**.
-3. On the **Live data** tab, set **Display mode** to **Action result**.
+2. Open [grid.asterics.eu](https://grid.asterics.eu/). For local use, choose **Use Asterics AAC without registration**. Edit a grid and choose **more → New → New live element**.
+3. On the **Live data** tab, set **Display mode** to **Action result** and **Action type** to **HTTP action**.
 4. Set the HTTP request: URL `http://127.0.0.1:8790/text`, method `GET`, **HTTP Accept Header** `application/json`. Do **not** turn on **Use CORS proxy**: the proxy is on the internet, so your text would leave your computer.
 5. Set **Extract mode** to **Extract from JSON** and **Selector** to `shown`. (Use `text` if you do not want the " …" mark of a partial sentence in your message bar.)
 6. Set **Update interval** to `1` (seconds).
 7. Optional: give the element the label `{0}` (the value only), and add the action **Speak label**.
-8. Click **Test**. Before the first commit the value is empty. After a commit you see the text.
+8. Click **OK**, then **Editing off** to return to the board. Allow the page to access loopback devices if the browser asks. The live element updates when the bridge has committed text.
+
+![Asterics AAC board with a fixed Replay tile and a blue live tile reading “more water …”.](img/aac-bridge-grid.png)
+
+In this synthetic replay, the live tile displayed the full commit **how are you**, then the prefix **more water …**. Both matched the bridge’s `shown` field. The ellipsis marks a partial commit.
 
 When the user selects the element, Asterics Grid adds the shown text to its message bar. The user decides what to say; the bridge never speaks or sends a message by itself.
 
@@ -141,7 +145,7 @@ An app that reads `/segments` must show a partial text as not finished. It must 
 - If the user selects the live element two times, the text goes into the message bar two times.
 - The bridge does not take corrections back from the AAC app.
 - The bridge does not type into other programs (no keyboard emulation). Cboard, OptiKey and Dasher have no input path for text from another program, so the bridge does not support them.
-- We tested the bridge with a fake AAC app, the reference `/decisions` server and the Collector. We did not test it by hand with Asterics Grid in each browser.
+- The Grid check used headless Edge 158, a temporary offline profile and the published Grid files from November 2026. Other browsers and device setups still need checks.
 - A change in Asterics Grid can change the field names above.
 
 ## See also
