@@ -101,7 +101,8 @@ Codex has no self-paced wake-up loop. Use `codex exec` from the OS scheduler for
 |---|---|
 | Public repo | Never commit raw recordings, participant data, datasets, model weights, third-party PDFs or code (`references/papers/`, `references/repos/`), secrets, tokens, keys, large binaries or any personal e-mail address. |
 | No history rewrite | Never force-push, rebase published commits, amend pushed commits, move refs or use worktrees to get around a refusal. |
-| Refused git action | If a git action is refused or fails strangely, stop and report. Do not work around it. |
+| Standing Git permission | The owner authorizes routine Git operations for this project's work, including fetching, fast-forward pulls, scoped commits and normal pushes. The orchestrator can perform these without asking again on each task or in each session. |
+| Refused git action | A normal push can race another update. If the remote head is a verified ancestor of the local head, retry the normal fast-forward push. For a permission refusal or unexplained failure, stop and report. Do not bypass a refusal. |
 | Commit only your files | Stage by explicit path only. Never `git add -A` or `git add .`. In shared files (docs index, glossary, README tables), stage only your own lines. |
 | Private index | Commit through a private git index built right before the commit (recipe below). |
 | Nothing staged | Never leave files staged in the shared index. |
