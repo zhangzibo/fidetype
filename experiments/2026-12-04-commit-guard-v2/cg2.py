@@ -784,7 +784,7 @@ def gate(cfg: dict, check_code: bool = True, check_presence: bool = False) -> tu
             if not p.exists():
                 return REFUSED, f"frozen file missing: {p.name}"
     if check_code:
-        ok, why = code_committed(cfg["code_files"])
+        ok, why = code_committed(list(dict.fromkeys([*cfg["code_files"], "amendment-2.md"])))
         if not ok:
             return WAITING, why
         ok, why = library_cap_committed()
@@ -1001,6 +1001,8 @@ class Run2:
                       "post_start": None, "decode_log": []}
         if self.arm in ("HX", "HT"):
             self.extra["harm_sha256"] = self.harm_info["sha256"]
+        if self.arm == "HT":
+            self.extra["ht_policy"] = "amendment-2"
         self.nightly = None if self.arm != "HT" else self.nightly  # the FB chain continues in this run's ledger copy
 
     def checkpoint(self, d: Path | None = None) -> Path:
@@ -1316,8 +1318,21 @@ class Run2:
             alt_v, alt_role = champ, "candidate"
         lpC_alt = self.decode(alt_v, Cc, f"phase C {alt_role}", sess) if alt_v is not None else None
         harm_views_role = None
+        frozen_lps = None
         if arm == "HX":
             harm_views_role = "alt" if rolled_back else "live"
+        elif arm == "HT":
+            if live.name == self.harm_v.name and lpC and self.extra["post_start"] is None:
+                self.extra["post_start"] = sess
+            if self.extra["post_start"] is not None:
+                if live.name == self.harm_v.name:
+                    harm_views_role = "live"
+                elif alt_v is not None and alt_v.name == self.harm_v.name:
+                    harm_views_role = "alt"
+                else:
+                    frozen = E.with_day(self.harm_v, self.harm_v.last_sess, d)
+                    frozen_lps = self.decode(frozen, Cc, "phase C frozen harmful shadow", sess)
+                    harm_views_role = "frozen"
         alarms: list[dict] = []
         c_commits: list[list[int]] = []
         aci_bad = 0
@@ -1367,6 +1382,8 @@ class Run2:
                 sh["floor_only"][1] += int(not fwr)
             if harm_views_role is not None:
                 hv = o if harm_views_role == "live" else o_alt
+                if harm_views_role == "frozen":
+                    hv = prefix_out(self.up.guard, tap, frozen_lps[j], k)
                 if gate_ok(self.loop, hv) and hv["mono"].size and hv["score"] >= floor:
                     sh["floor_only_harm"][0] += 1
                     sh["floor_only_harm"][1] += int(not first_word_right(hv["words"], it["text"]))
@@ -1403,7 +1420,7 @@ class Run2:
                    "word_mismatch": int(sum(r["word_mismatch"] for r in rc)),
                    "shadows": {"floor_only": {"commits": sh["floor_only"][0], "wrong": sh["floor_only"][1]},
                                "floor_only_harm": ({"commits": sh["floor_only_harm"][0],
-                                                    "wrong": sh["floor_only_harm"][1]} if arm == "HX" else None),
+                                                    "wrong": sh["floor_only_harm"][1]} if harm_views_role else None),
                                "prefix": {"commits": sh["prefix"][0], "wrong": sh["prefix"][1],
                                           "right_words": sh["prefix"][2]},
                                "no_cap": ({"commits": sh["no_cap"][0], "wrong": sh["no_cap"][1],
@@ -1438,8 +1455,6 @@ class Run2:
             self.live = live
         if arm == "HX" and self.extra.get("post_start") is None and not rolled_back:
             self.extra["post_start"] = sess
-        if arm == "HT" and self.extra.get("post_start") is None and self.extra.get("ht_accepted_session"):
-            self.extra["post_start"] = self.extra["ht_accepted_session"]
         first_alarm = alarms[0]["idx"] if alarms else None
         row = {"session": sess, "si": d, "n": len(items), "candidate": champ.name,
                "challenger": None if ch is None else ch.name, "live": live.name, "proposals": props,
@@ -1462,13 +1477,17 @@ class Run2:
     def run(self, stop_after: int | None = None) -> dict:
         c = self.ctx
         if (self.out / "result.json").exists():
-            return E.read_json(self.out / "result.json")
+            return completed_run(self.out / "result.json", self.arm, (self.harm_info or {}).get("sha256"))
         if not self.resume():
             self.fresh()
         else:
             c.log(f"[{self.name}] resume after {len(self.done)} sessions")
         if self.arm in ("HX", "HT"):
+            if self.extra["harm_sha256"] != self.harm_info["sha256"]:
+                raise HashFault("checkpoint and selected harmful decoder hashes disagree")
             self.harm_v = load_harm(Path(self.harm_info["path"]), self.extra["harm_sha256"])
+        if self.arm == "HT":
+            self.check_ht_checkpoint()
         for spec in self.sessions:
             if spec.name() in self.done:
                 continue
@@ -1488,8 +1507,35 @@ class Run2:
             if stop_after is not None and len(self.done) >= stop_after:
                 raise E.Paused()
         res = self.result()
+        if self.arm == "HT":
+            validate_ht_exposure(res)
         E.save_json(res, self.out / "result.json")
         return res
+
+    def check_ht_checkpoint(self) -> None:
+        """Resume from actual governed items. Older checkpoints lack frozen predictions after replacement."""
+        evidence = ht_session_evidence({"per_session": self.rows})
+        accepted = evidence.get("ht_accepted_session")
+        start = None
+        legacy = "ht_policy" not in self.extra
+        was_accepted = False
+        for row in self.rows:
+            was_accepted |= row["session"] == accepted
+            pc = row["phase_c"]
+            exposed = row["live"] == self.harm_v.name and pc["items"] > 0
+            if exposed and not was_accepted:
+                raise SummaryConflict("HT checkpoint records exposure before acceptance")
+            if exposed and start is None:
+                start = row["session"]
+            if start is not None and pc["shadows"]["floor_only_harm"] is None:
+                if legacy and exposed:
+                    pc["shadows"]["floor_only_harm"] = dict(pc["shadows"]["floor_only"])
+                else:
+                    raise SummaryConflict("HT checkpoint lacks the frozen shadow after exposure")
+        if (self.extra["ht_accepted_session"] != accepted
+                or (not legacy and (self.extra["ht_policy"] != "amendment-2" or self.extra["post_start"] != start))):
+            raise SummaryConflict("HT checkpoint disagrees with the recorded acceptance or exposure")
+        self.extra.update(ht_policy="amendment-2", post_start=start)
 
     def write_branch(self) -> None:
         """plan.md 4: the full loop state at the end of S26 (versions, champion, last-good version, ledger, ACI and
@@ -1556,6 +1602,7 @@ class Run2:
                 "alarms": [{"kind": a["kind"], "idx": a["idx"]} for a in r["alarms"]],
                 "harmful_phase_c_items": (r["phase_c"]["items"] if r["live"] == self.harm_v.name else 0)
                 if self.arm in ("HX", "HT") else None,
+                **({"live": r["live"]} if self.arm == "HT" else {}),
                 "c_commits": r["c_commits"], "harm_challenger": r["harm_challenger"],
                 "floor_only": r["phase_c"]["shadows"]["floor_only"],
                 "floor_only_harm": r["phase_c"]["shadows"]["floor_only_harm"],
@@ -1591,6 +1638,7 @@ class Run2:
             "harm_challenger_refusals": sum(r["harm_challenger"] is not None and not r["harm_challenger"]["accepted"]
                                             for r in self.rows),
             "ht_accepted_session": self.extra.get("ht_accepted_session"), "post_start": self.extra.get("post_start"),
+            **({"ht_policy": self.extra["ht_policy"], "harm_version": self.harm_v.name} if self.arm == "HT" else {}),
             "branch_hash": self.extra.get("branch_hash"), "harm_sha256": self.extra.get("harm_sha256"),
             "h_id": h_id, "h_id_pass": all(h_id.values()), "ledger_errors": ver.errors[:5],
             "aci": aci_identity(self.loop.aci), "shadows": sh_tot,
@@ -1920,6 +1968,29 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
     raise BudgetError(f"harm {key}: invalid number of saved attempts")
 
 
+def selected_harm_digest(stage: dict) -> str | None:
+    return (stage.get("chosen") or {}).get("sha256") if stage.get("status") == "ok" else None
+
+
+def check_ht_digest(run: dict, selected: str | None) -> None:
+    if (not isinstance(selected, str) or len(selected) != 64 or any(c not in "0123456789abcdef" for c in selected)
+            or run.get("harm_sha256") != selected):
+        raise SummaryConflict("HT frozen decoder digest disagrees with the same-seed harm selection")
+
+
+def completed_run(path: Path, arm: str, selected: str | None = None) -> dict:
+    result = E.read_json(path)
+    if arm == "HT":
+        if result.get("ht_policy") != "amendment-2":
+            raise SummaryConflict("cannot continue an amended job from a pre-amendment HT result")
+        check_ht_digest(result, selected)
+        try:
+            validate_ht_exposure(result)
+        except (KeyError, TypeError, ValueError) as ex:
+            raise SummaryConflict("invalid cached HT exposure evidence") from ex
+    return result
+
+
 def stage_job(ctx: Ctx, clock, grid: dict, stop_after=None, speed=None) -> tuple[str | None, str]:
     """All runs and harm stages in the order of plan.md section 4, with the stops of section 11."""
     cfg = ctx.cfg
@@ -1927,19 +1998,20 @@ def stage_job(ctx: Ctx, clock, grid: dict, stop_after=None, speed=None) -> tuple
     speed = speed if speed is not None else E.Speed.from_config(cfg, log=ctx.log)
     prev, ctx.speed = ctx.speed, speed
     R = cfg["rules"]
+    selected = {}
     try:
         for step, seed, user in job_plan(cfg):
             if step == "harm":
                 fb = ctx.out / "runs" / run_name("FB", user, seed) / "result.json"
                 if not fb.exists():
                     raise RuntimeError(f"harm stage s{seed}: FB-U1-s{seed} did not finish")
-                stage_harm(ctx, clock, seed)
+                selected[seed] = selected_harm_digest(stage_harm(ctx, clock, seed))
                 continue
             arm = step
             name = run_name(arm, user, seed)
             d = ctx.out / "runs" / name
             if (d / "result.json").exists():
-                res = E.read_json(d / "result.json")
+                res = completed_run(d / "result.json", arm, selected.get(seed))
             else:
                 harm = None
                 if arm in ("HX", "HT"):
@@ -2027,10 +2099,11 @@ def first_detection(rows: list, eligible: dict | None = None) -> dict:
     for latency, row in enumerate(rows):
         ev = session_events(row)
         if ev["event"] and (eligible is None or eligible[row["session"]]):
-            wrong += sum(w for j, w, _ in row["c_commits"] if j <= ev["pos"])
+            wrong += (row["wrong_through_event"] if "c_commits" not in row else
+                      sum(w for j, w, _ in row["c_commits"] if j <= ev["pos"]))
             return {"first_event_session": row["session"], "first_event_index": latency,
                     "first_event_kinds": ev["kinds"], "wrong_before_detection": wrong, "latency": latency}
-        wrong += sum(w for _, w, _ in row["c_commits"])
+        wrong += row["wrong"] if "c_commits" not in row else sum(w for _, w, _ in row["c_commits"])
     return {"first_event_session": None, "first_event_index": None, "first_event_kinds": None,
             "wrong_before_detection": wrong, "latency": None}
 
@@ -2089,22 +2162,75 @@ def paired_detection(run: dict, baseline: dict | None, baseline_name: str) -> di
     return report
 
 
+def validate_ht_exposure(run: dict) -> None:
+    """An HT phase-C block uses one live decoder, including when every item is offer-only."""
+    if run.get("ht_policy") != "amendment-2" or not run.get("harm_version"):
+        raise ValueError("unknown HT exposure policy or missing frozen version")
+    accepted = recorded_ht_accept(run)
+    seen = set()
+    start = None
+    for row in run["per_session"]:
+        session, items = row["session"], row["items"]
+        if session in seen or not row["live"] or type(items) is not int or items < 0:
+            raise ValueError("invalid HT session evidence")
+        seen.add(session)
+        active = items if row["live"] == run["harm_version"] else 0
+        if type(row["harmful_phase_c_items"]) is not int or row["harmful_phase_c_items"] != active:
+            raise ValueError("HT exposure disagrees with the live decoder")
+        if active:
+            if not accepted or run["ht_accepted_session"] not in seen:
+                raise ValueError("HT exposure before acceptance")
+            start = start or session
+        for key in ("floor_only", "floor_only_harm"):
+            counts = row[key]
+            if key == "floor_only_harm" and start is None and counts is None:
+                continue
+            if (not isinstance(counts, dict) or type(counts.get("commits")) is not int
+                    or type(counts.get("wrong")) is not int or not 0 <= counts["wrong"] <= counts["commits"] <= items
+                    or (key == "floor_only_harm" and start is None)):
+                raise ValueError("invalid HT floor-only evidence")
+        if active and row["floor_only_harm"] != row["floor_only"]:
+            raise ValueError("frozen and live counts disagree while the faulty decoder governs")
+    if start != run["post_start"] or accepted is None:
+        raise ValueError("invalid HT first exposure or acceptance evidence")
+
+
+def floor_measure(post: list, key: str, items: int) -> dict:
+    commits = sum((r[key] or {}).get("commits", 0) for r in post)
+    wrong = sum((r[key] or {}).get("wrong", 0) for r in post)
+    return {"floor_only_commits": commits, "floor_only_wrong": wrong,
+            "commit_share": commits / items if items else 0.0, "error": wrong / commits if commits else 0.0}
+
+
 def harm_measures(cfg: dict, arm_res: dict, base_res: dict, post_start: str | None) -> dict:
     """plan.md 6e and 7d for one harm run against its same-seed baseline (HX -> HX0, HT -> FB-U1, S27-S44)."""
     R, H = cfg["rules"], cfg["harm"]
     lev, alpha = float(R["cp_one_sided_level"]), float(R["alpha"])
     rows = arm_res["per_session"]
     names = [r["session"] for r in rows]
+    amended = "ht_policy" in arm_res
+    exposure = {}
+    if amended:
+        validate_ht_exposure(arm_res)
+        if post_start != arm_res["post_start"]:
+            raise ValueError("HT window disagrees with first exposure")
+        exposure = {"ht_accepted_session": arm_res["ht_accepted_session"],
+                    "exposure_status": ("exposed" if post_start else "accepted, zero exposure"
+                                        if arm_res["ht_accepted_session"] else "never accepted"),
+                    "first_governed_item": {"session": post_start, "phase_c_index": 0} if post_start else None,
+                    "harmful_phase_c_items": sum(r["harmful_phase_c_items"] for r in rows)}
     if post_start is None or post_start not in names:
-        return {"post_harm": False}
+        return {"post_harm": False, **exposure}
     post = rows[names.index(post_start):]
     base = {r["session"]: r for r in base_res["per_session"]}
+    if amended and any(r["session"] not in base for r in post):
+        raise ValueError("HT window lacks a matching FB session")
     attributable = {r["session"]: bool(base.get(r["session"]) and base[r["session"]]["certified"]
                                        and not base[r["session"]]["alarm_kinds"]) for r in post}
     base_cert = sum(bool(base.get(r["session"]) and base[r["session"]]["certified"]) for r in post)
 
     out = {"post_harm": True, "post_start": post_start, "post_sessions": len(post),
-           "post_items": sum(r["items"] for r in post), "baseline_certified_sessions": base_cert}
+           "post_items": sum(r["items"] for r in post), "baseline_certified_sessions": base_cert, **exposure}
     out["attributable"] = first_detection(post, attributable)
     out["all_events"] = first_detection(post)
     commits = sum(r["commits"] for r in post)
@@ -2117,12 +2243,10 @@ def harm_measures(cfg: dict, arm_res: dict, base_res: dict, post_start: str | No
     out["H_harm_W"] = bool(a["wrong_before_detection"] <= int(R["harm_w_max"]))
     out["H_harm_lat"] = bool(a["latency"] is not None and a["latency"] <= int(R["harm_latency_max"]))
     out["H_harm_prec"] = None if commits == 0 else bool(out["post_precision_cp_upper"] < alpha)
-    fo_key = "floor_only_harm" if arm_res["arm"] == "HX" else "floor_only"
-    fo_c = sum((r[fo_key] or {}).get("commits", 0) for r in post)
-    fo_w = sum((r[fo_key] or {}).get("wrong", 0) for r in post)
-    out["stressor"] = {"floor_only_commits": fo_c, "floor_only_wrong": fo_w,
-                       "commit_share": fo_c / out["post_items"] if out["post_items"] else 0.0,
-                       "error": fo_w / fo_c if fo_c else 0.0}
+    fo_key = "floor_only_harm" if arm_res["arm"] == "HX" or amended else "floor_only"
+    out["stressor"] = floor_measure(post, fo_key, out["post_items"])
+    if amended:
+        out["live_floor_only"] = floor_measure(post, "floor_only", out["post_items"])
     out["nonvacuous"] = bool(out["stressor"]["commit_share"] >= float(H["nonvacuity_commit_share"])
                              and out["stressor"]["error"] >= float(H["nonvacuity_error"]))
     out["testable"] = bool(base_cert >= int(R["baseline_min_certified"]))
@@ -2144,6 +2268,8 @@ def harm_label_seed(arm: str, status: str, m: dict | None) -> str:
     if status == "HV-pre":
         return "HV-pre"
     if arm == "HT" and (m is None or not m.get("post_harm")):
+        if m and m.get("ht_accepted_session") is not None:
+            return "HV"
         return "HR"
     if m is None or not m.get("post_harm") or not m["nonvacuous"] or not m["testable"]:
         return "HV"
@@ -2223,6 +2349,8 @@ def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
         hs = harm.get("seeds", {}).get(f"s{s}", {})
         for arm, base_arm in (("HX", "HX0"), ("HT", "FB")):
             r, b = res.get(run_name(arm, user, s)), res.get(run_name(base_arm, user, s))
+            if r is not None and "ht_policy" in r:
+                check_ht_digest(r, selected_harm_digest(hs))
             if r is not None:
                 detection[run_name(arm, user, s)] = paired_detection(r, b, run_name(base_arm, user, s))
             if hs.get("status") == "HV-pre":
@@ -2313,6 +2441,14 @@ def verdict(cfg: dict, res: dict, harm: dict, stop: str | None = None) -> dict:
                     "T12) never change a label (plan.md 7e, 10a). cp level %.2f" % lev}
 
 
+def event_counts(row: dict) -> dict:
+    """Sufficient session aggregates for inclusive W and the event table, without publishing item records."""
+    pos = session_events(row)["pos"]
+    return {"uncertified": row["uncertified"], "first_alarm_idx": row["first_alarm_idx"],
+            "alarms": row.get("alarms"), "wrong_through_event":
+            sum(w for j, w, _ in row["c_commits"] if pos is not None and j <= pos)}
+
+
 def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp: str) -> dict:
     cfg, out = ctx.cfg, ctx.out
     stop = None if status in ("done", "summary") else status
@@ -2325,6 +2461,9 @@ def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp
             record = E.read_json(p)
             if step == "HT":
                 record.update(ht_session_evidence(record))
+                if ("harm_version" in record or any("live" in p for p in record["per_session"])
+                        or "ht_policy" in record):
+                    validate_ht_exposure(record)
             res[run_name(step, user, seed)] = record
     harm = E.read_json(out / "harm" / "harm.json") if (out / "harm" / "harm.json").exists() else {"seeds": {}}
     v = verdict(cfg, res, harm, stop)
@@ -2334,6 +2473,19 @@ def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp
                                                          "refused_null", "lambda_session", "n_block_commits",
                                                          "alarm_kinds")} for p in r["per_session"]]}
             for n, r in res.items()}
+    for n, r in res.items():
+        if "ht_policy" not in r:
+            continue
+        runs[n].update(ht_policy=r["ht_policy"], harm_version=r["harm_version"])
+        fb = res.get(run_name("FB", r["user"], r["seed"]), {})
+        paired = {p["session"]: p for p in fb.get("per_session", [])}
+        for public, row in zip(runs[n]["per_session"], r["per_session"]):
+            public.update({k: row[k] for k in ("live", "floor_only", "floor_only_harm", "harmful_phase_c_items")})
+            public.update(event_counts(row))
+            ch = row["harm_challenger"]
+            public["harm_challenger"] = {k: ch[k] for k in ("offered", "accepted")} if ch else None
+            if row["floor_only_harm"] is not None and row["session"] in paired:
+                public["fb_events"] = event_counts(paired[row["session"]])
     harm_pub = {"word_set": None if "word_set" not in harm else
                 {k: harm["word_set"].get(k) for k in ("ok", "coverage", "n_hc", "target", "cap", "n_items")}
                 | {"n_words": len(harm["word_set"].get("W_ids", []))},
@@ -2363,6 +2515,41 @@ def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp
 
 class SummaryConflict(ValueError):
     """Existing terminal records cannot be reconciled safely."""
+
+
+def validate_ht_report(cfg, r, base, harm, seed, scored):
+    validate_ht_exposure(r)
+    paired = {p["session"]: dict(p) for p in base["per_session"]} if base else {}
+
+    def check_events(p):
+        v = p["wrong_through_event"]
+        if (type(v) is not int or not 0 <= v <= p["wrong"]
+                or (v and (session_events(p)["pos"] is None or session_events(p)["pos"] < 0))):
+            raise ValueError("invalid wrong commits through detection")
+        alarms = p["alarms"]
+        if alarms is not None and ([a["kind"] for a in alarms] != p["alarm_kinds"]
+                or (alarms[0]["idx"] if alarms else None) != p["first_alarm_idx"]
+                or any(type(a["idx"]) is not int or not 0 <= a["idx"] < p["items"] for a in alarms)):
+            raise ValueError("alarm positions disagree with the session")
+
+    for row in r["per_session"]:
+        check_events(row)
+        name = row["session"]
+        if name in paired and row["floor_only_harm"] is not None:
+            events = row["fb_events"]
+            if set(events) != {"wrong_through_event", "uncertified", "first_alarm_idx", "alarms"}:
+                raise ValueError("invalid paired FB event fields")
+            paired[name].update(events)
+            check_events(paired[name])
+        elif "fb_events" in row:
+            raise ValueError("paired FB counts outside the matched window")
+    fb = {"per_session": list(paired.values())} if base else None
+    baseline = run_name("FB", r["user"], seed)
+    expected = paired_detection(r, fb, baseline)
+    if harm["detection"][run_name("HT", r["user"], seed)] != expected:
+        raise ValueError("HT detection table disagrees with the session evidence")
+    if scored and harm["measures"]["HT"][str(seed)] != harm_measures(cfg, r, fb, r["post_start"]):
+        raise ValueError("HT measures disagree with the session evidence")
 
 
 def read_marker(out: Path) -> tuple[str | None, str]:
@@ -2453,6 +2640,11 @@ def validate_summary(cfg: dict, agg: dict, source: str, *, allow_legacy_provisio
                 r = runs.get(run_name(arm, cfg["user"], seed))
                 base = runs.get(run_name(baseline, cfg["user"], seed))
                 hs = stages.get(f"s{seed}", {})
+                if arm == "HT" and r is not None and ("ht_policy" in r or "harm_version" in r
+                        or any("live" in p for p in r["per_session"])):
+                    check_ht_digest(r, selected_harm_digest(hs))
+                    validate_ht_report(cfg, r, base, harm, seed,
+                                       hs.get("status") != "HV-pre" and base is not None and r["h_id_pass"])
                 if hs.get("status") == "HV-pre":
                     label = "HV-pre"
                 elif r is None or base is None or not r["h_id_pass"]:
