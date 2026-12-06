@@ -6,6 +6,14 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 01:35 PST
+
+P14-75 (gap 314) closed on `a1b3ddd`. All 42 local tests passed. Independent headless Edge review exercised correction, Save and Cancel with generated switch and dwell input. Speech required an explicit action and a voice marked local. A synthetic provider captured only the committed text, including the committed portion of a prefix. Acoustic output and physical-device performance were untested. [Typing guide](docs/typing-ui.md)
+
+P15-87 (gap 445) closed against the published wording audit in `a02d0d3`. Simulated feedback lowered word error versus the frozen decoder. The simpler rule did about as well and self-training made smaller gains. With zero scored commits in all 24 runs, safety after updates remained untested. The hosted all-green job passed at 06:46:31 UTC on December 6. [Wording audit](experiments/2026-12-02-e2-analysis/results/notes-2026-12-05-public-wording.md), [research page](RESEARCH.md) and [CI result](https://github.com/zhangzibo/fidetype/actions/runs/47618282309/job/145986935942).
+
+P15-16 stays open for independent labelled held-out inputs. The [dashboard](wiki/progress/index.html) shows 507 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 27 finished and 14 were added.
+
 ## Update 2026-12-06 01:28 PST
 
 P14-35 (gap 111) closed after review of the live Collector subscription (`ffe50d1`) and opt-in pointer dwell and score display (`0f505c8`). Generated decisions reached the page through both exporter configurations. Reconnection resumed at the next retained sequence. The subscriber uses plain IPv4 loopback and saves feedback locally only when requested. In headless Edge, dwell selected once, cancelled on departure and preserved keyboard input. The page showed zero scores and identified missing scores. The 41 local checks included all 11 axe scan states. A headless Edge screenshot confirmed the frozen UI. P14-36 owns the human switch and eye-gaze usability study. [Typing guide](docs/typing-ui.md)

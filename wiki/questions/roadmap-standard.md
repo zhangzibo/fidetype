@@ -3598,7 +3598,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-75 Typing page: text-to-speech output and an on-screen keyboard
 - **Gap:** 314 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
-- **Status:** `in_progress`. Offline speech output and an on-screen correction keyboard for switch and dwell are in progress.
+- **Status:** `done`. `a1b3ddd` adds an on-screen correction keyboard and explicit speech for committed text using a browser voice marked local. The 42 local tests passed. Independent headless Edge checks used generated switch and dwell inputs and a synthetic voice provider. Only the committed prefix reached speech. Acoustic output and physical-device performance were untested. [Typing guide](../../docs/typing-ui.md).
 - **Priority:** medium.
 - **Serves:** AAC users.
 - **Depends on:** P14-35; CPU.
@@ -4953,7 +4953,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-87 E2 public wording: the learning result only, no claim that the gate beats the simpler rule
 - **Gap:** 445 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `in_progress`. Gauss is auditing E2 public claims against the preregistered evidence.
+- **Status:** `done`. `a02d0d3` documents the E2 wording audit. Simulated feedback reduced word error against the frozen decoder. The simpler rule performed similarly, with no registered equivalence margin, and self-training also gained a little. Zero scored commits in all 24 runs left safety after updates untested. The all-green job passed at 2026-12-06T06:46:31Z. [Wording audit](../../experiments/2026-12-02-e2-analysis/results/notes-2026-12-05-public-wording.md), [published results](../../experiments/2026-12-02-e2-analysis/results.md) and [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618282309/job/145986935942).
 - **Priority:** medium.
 - **Serves:** public credibility.
 - **Depends on:** P15-49 (done); docs, README, site and wiki overview; CPU.
