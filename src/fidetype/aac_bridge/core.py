@@ -31,6 +31,7 @@ import ipaddress
 import threading
 import time
 from dataclasses import dataclass
+from itertools import islice
 from typing import Any, Callable, Mapping
 
 from fidetype.commits import PREFIX, as_word_count, commit_extent, has_invalid_word_count
@@ -42,6 +43,7 @@ __all__ = ["SCHEMA", "DEFAULT_PARTIAL_MARKER", "Segment", "committed_segment", "
 SCHEMA = "fidetype.aac-bridge/0.1"
 #: What the bridge adds to the display form (``shown``) of a partial segment.
 DEFAULT_PARTIAL_MARKER = " …"
+_DISPLAY_SEGMENTS = 5
 
 
 def is_loopback(host: str) -> bool:
@@ -198,6 +200,13 @@ class BridgeState:
                 out.update(seg.to_dict(self.marker))
                 out["seq"] = self.seq
             return out
+
+    def recent(self) -> dict[str, Any]:
+        """Display the last five retained commits in reading order, with a boundary between segments."""
+        with self._cond:
+            newest_first = list(islice(reversed(self.segments), _DISPLAY_SEGMENTS))
+            shown = " • ".join(seg.shown(self.marker) for seg in reversed(newest_first))
+            return {"schema": SCHEMA, "seq": self.seq, "shown": shown}
 
     def since(self, after: int, wait_s: float = 0.0) -> dict[str, Any]:
         """The segments with ``seq > after``; waits up to ``wait_s`` for one if there is none yet."""

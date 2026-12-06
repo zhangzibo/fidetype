@@ -104,6 +104,8 @@ Do these steps once, in the grid editor of Asterics Grid (version of November 20
 
 When the user selects the element, Asterics Grid adds the shown text to its message bar. The user decides what to say; the bridge never speaks or sends a message by itself.
 
+To read recent commits, add a second live element with the same settings. Set its URL to `http://127.0.0.1:8790/history` and its JSON selector to `shown`. It displays up to five segments, oldest first. A bullet separates commits, and each prefix keeps its partial marker. For example, two commits can appear as **I need … • Yes please**. Selecting this element adds the whole displayed history to the message bar. Select the `/text` element to add just the newest commit.
+
 **Browsers and local addresses.** Asterics Grid runs on an `https://` page and reads `http://127.0.0.1`. Current Chrome, Edge and Firefox allow this, because `127.0.0.1` is this computer. Newer browser versions can ask you to allow access to the local network: allow it for the Asterics Grid page. If your browser blocks the request, use the plain-HTTP copy `http://grid.asterics-foundation.org/` (the bridge allows it by default), or run Asterics Grid on your own computer and start the bridge with `--allow-origin http://localhost:PORT`.
 
 ## The interface for other apps
@@ -113,6 +115,7 @@ Any app can read the bridge. It is plain HTTP and JSON on this computer, read-on
 | Request | Answer |
 |---|---|
 | `GET /text` | The newest committed text |
+| `GET /history` | `shown` contains up to the five most recent committed segments. It is empty before the first commit. `seq` is the newest commit number. |
 | `GET /segments?after=N&wait=S` | Every kept text with `seq > N` (the last 1000). Waits up to S seconds (max 20) for a new one. `missed` counts texts that are no longer kept |
 | `GET /healthz` | Status and counters. No text |
 
@@ -134,7 +137,7 @@ An app that reads `/segments` must show a partial text as not finished. It must 
 
 - The server has no login and no encryption. It listens on `127.0.0.1` and refuses any other address unless you give `--allow-remote`. With `--allow-remote`, **anyone who can reach the address can read the text**.
 - The `Host` check (against DNS rebinding) and the `Origin` check stop other web pages in your browser from reading the text. They do not stop another program on your computer.
-- Asterics Grid polls: a new text shows within the update interval (1 s or more). The live element shows only the newest text. It keeps it until the next commit.
+- Asterics Grid polls at the chosen update interval (1 s or more). If more than five commits arrive between polls, the history element shows the last five.
 - If the user selects the live element two times, the text goes into the message bar two times.
 - The bridge does not take corrections back from the AAC app.
 - The bridge does not type into other programs (no keyboard emulation). Cboard, OptiKey and Dasher have no input path for text from another program, so the bridge does not support them.

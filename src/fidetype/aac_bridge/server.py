@@ -4,6 +4,7 @@ Routes (read-only, bound to ``127.0.0.1`` by default):
 
 - ``GET /text``                    the newest committed segment as JSON (for a polling app, for example a
                                    live element of Asterics Grid with "Extract from JSON")
+- ``GET /history``                 the five most recent committed segments in one display field
 - ``GET /segments?after=N&wait=S`` every kept segment with ``seq > N``; waits up to ``S`` seconds (max 20)
                                    for a new one
 - ``GET /healthz``                 status and counters, no text
@@ -136,6 +137,8 @@ class _Handler(BaseHTTPRequestHandler):
         st = self.server.app.state
         if url.path == "/text":
             return self._send(HTTPStatus.OK, st.latest(), cors)
+        if url.path == "/history":
+            return self._send(HTTPStatus.OK, st.recent(), cors)
         if url.path == "/segments":
             q = parse_qs(url.query)
             try:

@@ -189,6 +189,32 @@ def test_nothing_is_sent_for_offers_and_abstentions(tmp_path, served):
     assert app.received == [] and request(server, "/text")[2]["text"] == ""
 
 
+def test_grid_history_from_decision_file(tmp_path):
+    state = BridgeState(refuse_research_only=True)
+    server = AACServer(state, port=0).start()
+    origin = {"Origin": "https://grid.asterics.eu"}
+    try:
+        status, _, empty = request(server, "/history", headers=origin)
+        assert status == 200 and empty["shown"] == "" and empty["seq"] == 0
+        events = [td(text="oldest", complete=True), FULL, *MIXED,
+                  td(text="this far extra", n_words_committed=2, complete=True),
+                  td(text="private", complete=True, input={"research_only": True}),
+                  td(text="withheld", n_words_committed="2")]
+        path = tmp_path / "generated.decisions.jsonl"
+        path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+        DecisionFileSource(path).run(state, threading.Event())
+        status, headers, history = request(server, "/history", headers=origin)
+        assert status == 200 and headers["Access-Control-Allow-Origin"] == origin["Origin"]
+        assert history["seq"] == 6
+        assert history["shown"] == "yes please • yes please • i need … • good morning • this far …"
+        assert request(server, "/history", headers=origin)[2] == history
+        latest = request(server, "/text")[2]
+        assert latest["text"] == "this far" and latest["shown"] == "this far …" and latest["partial"] is True
+        assert request(server, "/history", headers={"Origin": "https://example.invalid"})[0] == 403
+    finally:
+        server.stop()
+
+
 def test_follow_mode_sends_new_commits_as_they_arrive(tmp_path, served):
     state, server = served
     log = tmp_path / "live.decisions.jsonl"
