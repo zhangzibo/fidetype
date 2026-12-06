@@ -2156,3 +2156,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-06] query | Whole-runner review and GPU admission
 
 - Independent synthetic runs found recovery cases that could change the experiment verdict. See the [review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md). T15 and T12 repairs are in progress. The reviewed queue entry in `8db4b59` is disabled.
+
+## [2026-12-06] query | Close three follow-ups from the first commit-guard replay
+
+- P15-84 and P15-86 close against the [published result](../experiments/2026-11-29-commit-guard-safety/results.md) and [independent checks](../experiments/2026-11-29-commit-guard-safety/results/notes-2026-12-04-review.md). The gate flagged both sets of 36 shuffled-label proposals. The reported null offers are unsuitable as evidence of intent.
+- P15-85 closes with the calibration rule in `1c209a6` and the reviewed stop path.

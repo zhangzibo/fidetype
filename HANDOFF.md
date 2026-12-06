@@ -10,6 +10,8 @@ Another agent CLI (for example Codex CLI or an open-source agent) can continue t
 
 The [whole-runner review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md) found errors that could change the reported result. P15-96, P15-98 and P15-100 are in progress. The T15 and T12 repairs run in parallel. The [queue entry](tools/gpu_queue/queue.json) in `8db4b59` is disabled. Resume with independent review of the repairs, the real S8 CPU check and the registered launch checks. The local typing-feedback replay proceeds on CPU.
 
+The original commit-guard replay and its outcome review resolve gaps 441-443. The [runner rules](experiments/README.md) now require the pre-replay calibration stop (`1c209a6`). The newer core experiment still awaits its own review and S8 check.
+
 ## Update 2026-12-06 00:35 PST
 
 The next experiment step is the S8 CPU dry run after full runner review. Launch the approved T15 core experiment through the GPU queue only after the registered gates pass. The reviewed scoring change is `04345b3`. The owner requested sequential overnight work and background CI for ordinary tasks.

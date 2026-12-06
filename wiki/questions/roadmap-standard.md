@@ -4925,7 +4925,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-84 Update gate: blind to a WER rise when the champion is mostly wrong
 - **Gap:** 441 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `in_progress`. **Update 2026-12-03 (R-69): amendment 2 gate fix (`b43546d`, `c622b5c`, approval `165e1c2`); closes when the commit-guard run confirms.**
+- **Status:** `done`. The first commit-guard replay flagged all 72 shuffled-label proposals under the registered phoneme-error check. SH used report mode. In enforce mode FB retained 32/36 proposals on each U1 seed. These results concern this experiment and its registered margin. [Evidence](../../experiments/2026-11-29-commit-guard-safety/results.md#update-gate-under-harmful-updates-amendment-2-gaps-441-and-442).
 - **Priority:** high (safety; before the commit-guard GPU run).
 - **Serves:** the F1 self-learning loop; safety of every guarded update.
 - **Depends on:** P15-49 (done); CPU replay on the E2 logs or a synthetic test; must feed the commit-guard follow-up design (P15-81, decision D-04) before its GPU run.
@@ -4934,7 +4934,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-85 Pre-replay check: the start guard must commit on the calibration session
 - **Gap:** 442 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `in_progress`. **Update 2026-12-03 (R-69): pre-replay check and simulation in amendment 2 (`c622b5c`, `5cddef3`; pass on the real items); left: the experiments README rule. Limits: P15-88, P15-89.**
+- **Status:** `done`. The tested runner stops before replay when calibration fails. Commit 1c209a6 adds the missing runner rule and cites E2, where zero commits left the commit-error claim untested. [Evidence](../../experiments/README.md).
 - **Priority:** high (before the commit-guard GPU run).
 - **Serves:** every pre-registered GPU replay; GPU time.
 - **Depends on:** P15-49 (done); CPU; the commit-guard runner (P15-81) first.
@@ -4943,7 +4943,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-86 E2 start guard: the offer null control fails (offers on every null trial)
 - **Gap:** 443 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `in_progress`. **Update 2026-12-03 (R-69): amendment 2 (`b43546d`) names the cause and records the offer null control in the commit-guard run.**
+- **Status:** `done`. Amendment 2 explains the always-offer fallback and retains warn mode because this experiment tests commits. The reviewed report counted offers on 300/300 uniform and 297/300 shuffled inputs, versus 86/204 real items. These offers cannot establish intent. [Evidence](../../experiments/2026-11-29-commit-guard-safety/results.md).
 - **Priority:** medium.
 - **Serves:** research labs; the F1 loop (offer lists as a feedback source).
 - **Depends on:** P15-49 (done); CPU.
