@@ -2152,3 +2152,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-05] setup | Aggregate CI for the pre-replay check, ledger audit and Plan B fixes
 
 - The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z. P15-89 (gap 466) closed for the reviewed pre-replay check in `7b873d3`. P15-94 (gap 508) closed for the anchored ledger audit in `4160824`. The Plan B fixes passed CI. P15-90 (gap 467) stays open until the next E0 plan includes a C2 control or documents the rationale. Real-data launch remains on hold.
+
+## [2026-12-06] query | Whole-runner review and GPU admission
+
+- Independent synthetic runs found recovery cases that could change the experiment verdict. See the [review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md). T15 and T12 repairs are in progress. The reviewed queue entry in `8db4b59` is disabled.

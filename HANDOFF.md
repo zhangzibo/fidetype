@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 00:40 PST
+
+The [whole-runner review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md) found errors that could change the reported result. P15-96, P15-98 and P15-100 are in progress. The T15 and T12 repairs run in parallel. The [queue entry](tools/gpu_queue/queue.json) in `8db4b59` is disabled. Resume with independent review of the repairs, the real S8 CPU check and the registered launch checks. The local typing-feedback replay proceeds on CPU.
+
 ## Update 2026-12-06 00:35 PST
 
 The next experiment step is the S8 CPU dry run after full runner review. Launch the approved T15 core experiment through the GPU queue only after the registered gates pass. The reviewed scoring change is `04345b3`. The owner requested sequential overnight work and background CI for ordinary tasks.

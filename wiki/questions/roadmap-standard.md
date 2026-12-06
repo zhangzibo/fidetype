@@ -5033,7 +5033,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-96 Harmful-decoder exposure after acceptance
 - **Gap:** 511. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`.
+- **Status:** `in_progress`. A pre-amendment HT cache counted 45 harmful items after an immediate rollback; the private section 16 records also omitted challenger scores and some rollback details. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
 - **Decision:** The owner approved D-24 on 2026-12-05 22:14 PST. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) defines exposure, frozen and live scoring, and the six-session rule. The 15-hour core admission cap still applies.
 - **Done when:** Implement the approved rules. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
 - **Source:** [Runner review, finding 2](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
@@ -5046,7 +5046,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-98 Validate frozen inputs before loading them
 - **Gap:** 513. Follow-up of P15-91 and P15-92.
-- **Status:** `done` (2026-12-05).
+- **Status:** `in_progress`. A changed selected decoder could pass a cached HX check, and a replaced guard or checkpoint could enter T15 after verification. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
 - **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
 - **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `dc49171` passed cold review with 15 synthetic entry-point tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47567923346) passed at 2026-12-05T21:16:51Z.
@@ -5060,7 +5060,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
-- **Status:** `done` (2026-12-05).
+- **Status:** `in_progress`. T12 recovered a contradictory passing label from a single surviving aggregate with zero commits in both seeds. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) passed at 2026-12-05T21:25:14Z.
