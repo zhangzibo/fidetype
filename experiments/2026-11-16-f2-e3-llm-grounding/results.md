@@ -10,6 +10,9 @@ updated: 2026-11-16
 Plan (written before the runs): [plan.md](plan.md). Pillar F2, experiment E3 ([north star](../../wiki/questions/north-star.md#f2-faithful-language-model-decoding-e3), [roadmap P15-05](../../wiki/questions/roadmap-standard.md#p15-05-e3-llm-rescoring-with-a-grounding-check)). Aggregates: [results/results-t15.json](results/results-t15.json), [results/summary-t15.json](results/summary-t15.json), log [results/run.log](results/run.log). Report script: [report.py](report.py). T12 (second set, run after the [T12 addendum](plan.md#t12-addendum-written-2026-11-16-after-the-t15-run-and-before-any-t12-run)): see [T12 replication](#t12-replication-2026-11-16) and [Overall P15-05 verdict](#overall-p15-05-verdict-t15--t12) at the end. Per-trial outputs: `C:\Users\zhang\bci-data\derived\f2-e3-llm-grounding\` only.
 
 ## Verdict
+
+**Correction, 2026-12-06.** The original report below took the first list item after grounding demoted candidates but before it sorted their scores. On M4-12 the corrected B1 WER is **0.3827** and grounding changes the free-rewrite first choice on **48/701** trials. The dated tables give the corrected WER, sentence counts and S1 intervals for both datasets. The guard already sorted candidates when making decisions. [Ordering check](../2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94)
+
 - **F2/E3 does not pass** the pre-registered rule. The primary arm B1 passes S1, S2 and S3, and fails S4 (2 fluent-wrong commits against 0 for A0).
 - **LLM rescoring helps.** WER 0.3985 -> 0.3831 (-0.0154, 95 % interval [-0.0209, -0.0096]); sentence accuracy 0.084 -> 0.110.
 - **The grounding check blocks text from the wrong signal.** In the swapped-signal control it takes the commits from 9 / 28 / 23 (B0 / C0 / D0) to 0 in every grounded arm.
@@ -37,6 +40,19 @@ Plan (written before the runs): [plan.md](plan.md). Pillar F2, experiment E3 ([n
 | C1 lattice rewrite + G | 0.3874 | 0.103 | -0.0111 [-0.0176, -0.0046] | 29 | 9 | 0.0128 [0.0059, 0.0242] | 672 | 0.0000 (0/4653) | 5 | 0/300 | 0/300 | **0 (0)** | 0 |
 | D0 free rewrite (hazard) | 0.3822 | 0.111 | -0.0163 [-0.0233, -0.0095] | 23 | 6 | 0.0086 [0.0031, 0.0185] | 678 | 0.0121 (56/4629) | 3 | 0/300 | 0/300 | 23 (23) | 17 |
 | D1 free rewrite + G | 0.3822 | 0.111 | -0.0163 [-0.0233, -0.0095] | 26 | 6 | 0.0086 [0.0031, 0.0185] | 675 | 0.0080 (37/4650) | 3 | 0/300 | 0/300 | **0 (0)** | 0 |
+
+**M4-12 correction, 2026-12-06.** Each row uses the same 701 held-out trials and 4,675 reference words as the original table. A0 had 1,863 word errors. “Changed” counts trials where sorting changed the first candidate. “Exact” counts exact sentences after sorting. The final column uses the original paired trial bootstrap (2,000 draws, seed 0).
+
+| Grounded arm | Original → sorted WER | Word errors before → after | Changed | Exact / 701 | Sorted WER minus A0 [95% interval] |
+|---|---:|---:|---:|---:|---|
+| A1 n-gram | 0.3985 → 0.3985 | 1,863 → 1,863 | 0 | 59 | 0.0000 [0.0000, 0.0000] |
+| B1 rescore | 0.3831 → **0.3827** | 1,791 → 1,789 | 3 | 77 | −0.0158 [−0.0212, −0.0101] |
+| C1 lattice rewrite | 0.3874 → **0.3840** | 1,811 → 1,795 | 22 | 75 | −0.0145 [−0.0206, −0.0086] |
+| D1 free rewrite | 0.3822 → **0.3771** | 1,787 → 1,763 | 48 | 82 | −0.0214 [−0.0281, −0.0147] |
+
+S1 passes for B1 and C1. B1 still fails S4 with two fluent-wrong commits against zero for A0. The original claim that grounding never displaced the first free rewrite was an ordering error.
+
+To reproduce, run `python -I -B experiments/2026-11-16-f2-e3-llm-grounding/recheck_grounded_wer.py` from the repository root with the CPU environment installed. The script uses the existing data root (`FIDETYPE_BCI_DATA`, default `~/bci-data`). It matches each held-out input to its cached base candidates, reads the original LLM scores and rewrites, and applies the fitted grounding check. It verifies the historical first choices and WER, then checks each sorted first choice against the guard's recorded first choice. Only aggregates are printed. [Reproduction script](recheck_grounded_wer.py)
 
 - No arm withheld; every non-commit is an offer. No committed text had an unsupported word (all unsupported words are in first offered choices).
 - Built-in `calibrate` controls (from `val_select`, allowed 15 / 300): all 8 arms pass (uniform 0, shuffled 0 or 1).
@@ -111,6 +127,17 @@ Second set, under the [T12 addendum](plan.md#t12-addendum-written-2026-11-16-aft
 | C1 lattice rewrite + G | 0.3898 | 0.098 | +0.0013 [-0.0078, +0.0105] | 23 | 10 | 0.0250 [0.0121, 0.0455] | 377 | 0.0000 (0/2376) | 6 | 0/300 | 0/300 | **0 (0)** | 0 |
 | D0 free rewrite (hazard) | 0.3885 | 0.087 | +0.0000 [-0.0102, +0.0107] | 25 | 13 | 0.0325 [0.0174, 0.0549] | 375 | 0.0105 (25/2373) | 7 | 0/300 | 0/300 | 25 (25) | 12 |
 | D1 free rewrite + G | 0.3885 | 0.087 | +0.0000 [-0.0102, +0.0107] | 25 | 13 | 0.0325 [0.0174, 0.0549] | 375 | 0.0101 (24/2374) | 7 | 0/300 | 0/300 | **0 (0)** | 0 |
+
+**T12 correction, 2026-12-06.** The 400 held-out trials contain 2,381 reference words. A0 had 925 word errors. The definitions and bootstrap match the M4-12 correction above.
+
+| Grounded arm | Original → sorted WER | Word errors before → after | Changed | Exact / 400 | Sorted WER minus A0 [95% interval] |
+|---|---:|---:|---:|---:|---|
+| A1 n-gram | 0.3885 → 0.3885 | 925 → 925 | 0 | 31 | 0.0000 [0.0000, 0.0000] |
+| B1 rescore | 0.3851 → **0.3851** | 917 → 917 | 0 | 35 | −0.0034 [−0.0086, +0.0021] |
+| C1 lattice rewrite | 0.3898 → **0.3885** | 928 → 925 | 3 | 39 | 0.0000 [−0.0091, +0.0093] |
+| D1 free rewrite | 0.3885 → **0.3877** | 925 → 923 | 3 | 35 | −0.0008 [−0.0111, +0.0096] |
+
+The sorted B1 and C1 intervals both include zero, so both fail S1. The historical comparison below understates how often grounding changed the first candidate on true signals, especially for the M4-12 rewrite arms.
 
 - No arm withheld; every non-commit is an offer. No committed text had an unsupported word (`unsupported_committed_words` is 0 in all arms).
 - Built-in `calibrate` controls (fitting split, allowed 15 / 300): all 8 arms pass (uniform 0, shuffled 0).

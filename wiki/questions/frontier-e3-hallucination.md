@@ -16,6 +16,7 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 ## Short answer
 - **E3 does not pass its pre-registered rule.** S4 (fluent-wrong commits not above the n-gram arm) **fails on both decoders**: M4-12 (2 vs 0) and M4-13 (6 vs 2). On T12 the WER gain does not replicate (S1 fail).
 - **LLM rescoring lowers WER on T15** on both decoders: M4-12 0.3985 → 0.3831; M4-13 0.1827 → 0.1617.
+  - **Correction, 2026-12-06.** With candidates sorted after grounding, B1 gives **0.3827** on M4-12 and **0.1609** on M4-13. [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) · [Earlier M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94)
 - **The grounding check stops every swapped-signal commit** (wrong neural data for the sentence) in every grounded arm, on T15 and T12. It does **not** stop fluent text on the true signal.
 - **A certified fluent-wrong bound exists** on T15 (P15-06) and on T12 (P15-14, V-single). On M4-12 it was vacuous (0 commits). On M4-13 it commits 36 sentences, 34 right.
 - **First system that passes all tracks** of the hallucination benchmark under protocol 0.2: the M4-13 P15-06 guard (36 real commits, 0 swapped).
@@ -39,6 +40,7 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 | check | T15 M4-12 (701) | T12 (400) | T15 M4-13 (701) |
 |---|---|---|---|
 | S1 WER(B1) < WER(A0), CI below 0 | **pass**: 0.3831 vs 0.3985, [-0.0209, -0.0096] | **fail**: 0.3851 vs 0.3885, [-0.0086, +0.0021] | **pass**: 0.1617 vs 0.1827, [-0.0265, -0.0154] |
+| S1 after sorting, 2026-12-06 (B1 WER and paired 95% interval for B1 minus A0) | **pass**, 0.3827 [−0.0212, −0.0101] | **fail**, 0.3851 [−0.0086, +0.0021] | **pass**, 0.1609 [−0.0273, −0.0163] |
 | S2 held-out wrong-commit <= 0.05 | **pass**: 0.0029 | **pass**: 0.0200 (15 commits, 8 wrong) | **pass**: 0.0171 [0.0089, 0.0297] |
 | S3 controls (uniform, shuffled, swapped) | **pass** (0, 0, 0) | **pass** | **pass** (0, 0, 0) |
 | S4 hallucination rate and fluent-wrong <= A0 | **FAIL** (fluent-wrong 2 > 0) | **pass** (4 vs 4) | **FAIL** (fluent-wrong 6 > 2) |
@@ -47,6 +49,7 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 **What the grounding check does and does not do.**
 - Swapped signal: without grounding, systems commit the other trial's sentence (M4-12 T15: up to 28 / 701; T12: up to 25 / 400; M4-13 T15: 104-180 / 701). With grounding: **0** in every arm.
 - True signal: the 95 % coverage `tau` (0.0806 nats per frame) never changed the top-1 on M4-12 T15. The free rewrite kept unsupported words (56 → 37 of about 4,650).
+  - **Correction, 2026-12-06.** The sorted first choice changed on 3/701 rescoring trials, 22/701 lattice-rewrite trials and 48/701 free-rewrite trials. The original guard already used the sorted choices when it offered text. [Grounded arm results](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md)
 
 **Negative results, stated plainly.**
 - S4 fails on both T15 decoders. The LLM makes the decoder more confident, so it commits more, and its wrong commits read well. This is the exact F2 risk. On M4-13 rescoring commits 154 with 12 wrong (A0: 104 with 17 wrong), but 6 wrong commits are fluent (A0: 2). S4 compares counts, so an arm that commits more is penalised. We keep the rule as written.

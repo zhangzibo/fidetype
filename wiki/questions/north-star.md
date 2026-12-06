@@ -177,6 +177,8 @@ The success criteria below are **proposed**. Each experiment freezes them in its
 
 **Follow-ups:** a **public hallucination benchmark** with null / scrambled / swapped-signal tracks as standard tracks (it joins the P6 leaderboard and the P13 hub; it does not replace them).
 
+**Correction to the two WER results above, 2026-12-06.** Sorting after grounding gives B1 WER **0.3827** on T15 M4-12 and **0.1609** on T15 M4-13. S1 passes on both. T12 gives **0.3851** and its paired interval includes zero. Grounding displaced the first free rewrite on 48/701 M4-12 trials and 3/400 T12 trials. The recorded fluent-wrong counts still determine S4. [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) · [Earlier M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94)
+
 ### F3: cross-body language model (E1)
 **Goal:** one shared output space (characters, plus phonemes for speech implants) across implant and EMG first, later MEG/EEG. A new modality or a new user then needs only minutes of data.
 

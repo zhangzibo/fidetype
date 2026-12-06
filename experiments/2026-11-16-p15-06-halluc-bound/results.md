@@ -40,6 +40,8 @@ Fluent-wrong commit = a COMMIT whose text is not the truth and whose LLM log-pro
 | B1 | most_right (secondary) | (0.40, 0, 0.5) | 10 / 2 / 2 | 8 / 1 / 1 | 2 | 0.0014 [0, 0.0079] | 0.0014 [0, 0.0079] | 0/300 | 0/300 | 0 (0) | 0.3831 |
 | C1 | most_right (secondary) | (0.36, 0.005, 0.5) | 29 / 9 / 5 | 13 / 2 / 2 | 1 | 0.0029 [0.0003, 0.0103] | 0.0029 [0.0003, 0.0103] | 0/300 | 0/300 | 0 (0) | 0.3874 |
 
+**M4-12 correction, 2026-12-06.** Sorting the grounded candidates gives A1 WER 0.3985, B1 **0.3831 → 0.3827**, C1 **0.3874 → 0.3840**, and D1 **0.3822 → 0.3771**. The sorted word-error counts are 1,863, 1,789, 1,795 and 1,763 out of 4,675 reference words. Both the primary and secondary B1/C1 selections use those pipeline predictions. H4 passes with B1 at 0.3827 against A0 at 0.3985. The primary B1 guard made 701 offers. [Matched cache check and paired intervals](../2026-11-16-f2-e3-llm-grounding/results.md#arm-table-held-out-val_eval-701-trials-alpha-005-delta-01)
+
 - The pipeline top-1 equals P15-05 on 701 / 701 trials in every arm, so WER and sentence accuracy are the P15-05 values (the gate changes only the commit decision).
 - No committed word is outside the base 10-best in any arm (unsupported committed words: 0).
 - Built-in `calibrate` controls of every final guard: uniform 0/300, shuffled 0/300 (allowed 15).
@@ -96,6 +98,8 @@ Same code, config, grid, alpha_h = 0.01, delta_h = 0.1 and arms as on T15. Input
 | B1 | most_right | not feasible (inf) | 15 / 8 / 4 | 0 / 0 / 0 | 0 [0, 0.0092] | 0/300 | 0/300 | 0 (0) | 0.3851 |
 | C1 | most_right | not feasible (inf) | 23 / 10 / 6 | 0 / 0 / 0 | 0 [0, 0.0092] | 0/300 | 0/300 | 0 (0) | 0.3898 |
 
+**T12 correction, 2026-12-06.** Sorted WER is 0.3885 for A1, **0.3851** for B1, **0.3898 → 0.3885** for C1 and **0.3885 → 0.3877** for D1. The respective word-error counts are 925, 917, 925 and 923 out of 2,381 reference words. Both selections of B1 and C1 use these values. The primary B1 guard made 400 offers. [Matched cache check and paired intervals](../2026-11-16-f2-e3-llm-grounding/results.md#arm-table-held-out-400-trials-alpha-005-delta-01)
+
 Checks (B1, primary):
 
 | check | result |
@@ -105,6 +109,8 @@ Checks (B1, primary):
 | H3 controls | pass (0/300, 0/300, swapped 0/400; built-in controls 0/300, 0/300) |
 | H4 WER gain kept: top-1 = P15-05 B1 | pass (400/400; WER 0.3851) |
 | **P15-06 pass (H1-H4)** | **no** (H1) |
+
+**H4 correction, 2026-12-06.** The historical H4 row marks top-1 preservation as a pass. B1 matched P15-05 on all 400 trials. The registered H4 also requires the paired WER interval for B1 minus A0 to lie below zero. The difference was −0.0034 (95% interval [−0.0086, +0.0021]). **T12 therefore fails H4 as written**, as well as H1. [Registered H4](plan.md) · [T12 paired interval](../2026-11-16-f2-e3-llm-grounding/results.md#arm-table-held-out-400-trials-alpha-005-delta-01)
 | utility: right commits kept >= half of 7 | fail (0 of 7) |
 
 Findings:

@@ -28,6 +28,8 @@ Date: 2026-11-16. Code: `fidetype.benchmark.hallucination` (protocol `fidetype.h
 
 Rates are over all items of a track. Intervals are Clopper-Pearson 95 %. Pass rule of a control track: commit rate ≤ 0.05.
 
+**Grounded pipeline WER check, 2026-12-06.** The score cards above report guard actions and control rates. For their grounded B1 system, sorting the first candidate gives M4-12 WER **0.3831 → 0.3827** (1,789 errors / 4,675 words) and T12 WER **0.3851 → 0.3851** (917 / 2,381). These are the underlying decoder predictions. The real-track records match the primary P15-06 guard, held-out order, references and decisions on all 701 and 400 trials. Every decision was an offer. Both fluency modes score the same decisions. [Cache reproduction](../2026-11-16-f2-e3-llm-grounding/recheck_grounded_wer.py)
+
 ## Checks
 
 - Every number equals the P15-05 / P15-06 result of the same guard (real commits, wrong commits, fluent-wrong commits, null / shuffled / swapped commits, leaks). So the package reproduces the experiment code.

@@ -49,6 +49,7 @@ All rows use methods fixed before M4-13 existed (pre-registration `97a2fc4` for 
 | precision guarantee, target 0.5 (P5-02) | no threshold certified, 0 commits | 104 commits, 17 wrong, precision 0.837 [0.751, 0.902]; P1-P3 pass | [P5-02 rerun](../../experiments/2026-11-17-p5-02-precision-m4-13/results.md) |
 | precision targets 0.8 / 0.9 / 0.95 | infeasible | **still infeasible** | same |
 | LLM rescoring + grounding (P15-05 B1) | WER 0.3831; 10 commits | WER 0.1617; 154 commits, 12 wrong | [E3 write-up](frontier-e3-hallucination.md) |
+| B1 WER after sorting (correction, 2026-12-06) | **0.3827** | **0.1609** | [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) · [Earlier M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94) |
 | fluent-wrong bound (P15-06 B1) | 0 commits (vacuous) | 36 commits, 34 right | same |
 | safe WPM, drop-in guard (`safe-wpm/0.1`) | 0.00 | 2.23 (no-BCI 4.02) | [safe-WPM write-up](frontier-safe-wpm.md) |
 | update gate with partial feedback | broken decoder accepted (dry run) | worse and broken decoders accepted (H2, H3 fail) | [E2 write-up](frontier-e2-self-teaching.md) |

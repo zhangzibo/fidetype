@@ -24,6 +24,7 @@ All four reruns were pre-registered in commit `97a2fc4` before any M4-13 output 
 | Update gate: worse and broken decoders refused | broken accepted (dry run) | refused with an oracle user; **accepted** with the feedback-r0.3 user (2 / 2 seeds) | H2, H3 **fail** | same |
 | Wrong-commit bound through updates | held | 0.0055-0.0082 per run (alpha 0.05) | H4 pass | same |
 | LLM rescoring + grounding (P15-05) | WER 0.3985 -> 0.3831; 10 commits | WER 0.1827 -> 0.1617; 154 commits, 12 wrong | S1-S3 pass, S4 fail (fluent-wrong 6 > 2) | [F2 reruns](../../experiments/2026-11-17-f2-m4-13/results.md) |
+| Corrected A0 → B1 WER (2026-12-06) | 0.3985 → **0.3827** | 0.1827 → **0.1609** | S1 passes for both decoders | [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) · [Earlier M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94) |
 | Fluent-wrong bound (P15-06) | 0 commits (vacuous) | 36 commits, 34 right; fluent-wrong 1 / 701 | H1-H4 pass; safe but costly (34 of 142 right commits kept) | same |
 | Hallucination benchmark 0.2 (swapped-signal track) | "insufficient evidence" (no commits) | P15-06 guard passes all tracks: 36 real commits, 0 swapped | first pass under 0.2 | [P15-15](../../experiments/2026-11-17-p15-15-halluc-0.2/results.md#m4-13-t15) |
 
