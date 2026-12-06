@@ -6,6 +6,19 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 01:10 PST
+
+Four reviewed items closed through `5f6f20f`.
+
+- P15-28 (gap 97), `078ea12`. The sorted B1 WER was 0.3827 on M4-12 and 0.3851 on T12. T12 preserved all 400 first choices, but the paired interval crossed zero. T12 failed H4 as written and H1. [Dated correction](experiments/2026-11-16-p15-06-halluc-bound/results.md)
+- P15-18 (gap 13), `28140da`. Review covered the null-control writer and eight scorecards. File metadata confirmed eight nonempty private outputs. [Evidence](experiments/notes-2026-12-06-null-control-outputs.md)
+- P14-119 (gap 419), `f9489e0`. Eight tests passed and 12 opt-in demo corrections joined to their original scores. The default demo created no files. [Typing guide](docs/typing-ui.md)
+- P15-11, `5f6f20f`. All 25 tests passed. The simulated-user replay fit a 320-pixel Edge viewport. It shows 50 wrong commits out of 6,720 items and 50 out of 56 commits. [Demo and screenshot](docs/demo.md)
+
+P15-16 (gap 4) remains open for metadata-only eligibility checks. The [real S8 CPU dry run](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-s8-dry-run.md) passed in `d07986c`. The owner has approved the core job. Only the [preregistered runner CI](https://github.com/zhangzibo/fidetype/actions/runs/47630193738) and queue admission checks remain before launch.
+
+The [dashboard](wiki/progress/index.html) shows 504 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 24 finished and 14 were added.
+
 ## Update 2026-12-06 01:00 PST
 
 The [real S8 CPU dry run](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-s8-dry-run.md) passed in 399.4 seconds on the runner published in `b275401`. The interrupted replay reproduced the uninterrupted item records in both sessions. The [runner review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md) passed. The [required hosted tests](https://github.com/zhangzibo/fidetype/actions/runs/47630193738) are queued. On success, check the queue and resource guards, enable only the approved core job and start it through the queue. The job is still disabled.

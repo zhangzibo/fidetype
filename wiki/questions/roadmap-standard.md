@@ -3994,7 +3994,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-119 Typing page: ui --live without --out, and the demo source, keep no decoder output
 - **Gap:** 419 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. `f9489e0` warns when live feedback lacks a saved score stream and saves a synthetic score stream with opt-in demo feedback. Eight tests passed and 12 demo corrections joined to their original scores. The default demo creates no files. [Score join](../../docs/typing-ui.md#join-the-rows-to-the-decoder-output).
 - **Priority:** medium.
 - **Serves:** end users; the F1 loop.
 - **Depends on:** P14-109 (done); CPU.
@@ -4337,6 +4337,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Result (2026-11-15, done):** [novelty check 2026-11](novelty-check-2026-11.md). F1: narrow it. F2: narrow it. F3: part 1 holds; "transfer to a new modality" drop it as written (CORTEG), keep only "for text". Safe wordings are in the [north star](north-star.md#verdicts-of-the-literature-check-p15-10-2026-11-15).
 
 #### P15-11 Demo shows F1 / F2 progress
+- **Status:** `done`. `5f6f20f` adds a simulated-user session replay to the existing demo. All 25 tests passed. Headless Edge rendered the view at phone width without horizontal overflow. Wrong commits were 50 of 6,720 items (0.74%) and 50 of 56 commits (89.3%). [Demo and screenshot](../../docs/demo.md).
 - **Goal:** a person sees in 30 seconds that the decoder improves and the guarantee holds.
 - **Deliverable:** a view in the P14-06 demo: replayed sessions in time order, error rate going down, the wrong-commit line staying under α, update events (accepted / refused), and LLM suggestions held back when the signal does not support them. The page states that the input is a replay with a simulated user.
 - **Depends on:** P15-01 (pilot data) or P15-03, P15-06, P14-06.
@@ -4384,7 +4385,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-16 Hallucination benchmark baseline that commits often and checks the signal
 - **Gap:** 4 of the [open-gap list](open-gaps.md). Follow-up of P15-07.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Eligibility investigation in progress using metadata only. The baseline and its performance remain unverified.
 - **Depends on:** P15-15; M4-13 / P11 decoders; P15-06.
 - **Source:** Commit `bdefe45` (P15-07 open point).
 - **Done when:** The benchmark has at least one baseline that commits on a useful part of the real-signal items (rate stated in a plan before the run) and also passes the null, scrambled and swapped tracks under the protocol 0.2 rule. If no such baseline exists on current decoders, the result says so and names the decoder it waits for.
@@ -4399,7 +4400,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-18 Pilots store per-item null-control outputs
 - **Gap:** 13 of the [open-gap list](open-gaps.md). Follow-up of P15-12.
-- **Status:** `todo`.
+- **Status:** `done`. `28140da` adds the per-item null-output rule. Review matched the P15-26 producer to eight aggregate scorecards. File metadata confirmed eight nonempty private outputs. The review did not inspect their rows. [Review evidence](../../experiments/notes-2026-12-06-null-control-outputs.md).
 - **Depends on:** —.
 - **Source:** Commit `9cb7a81` (P5-01 replay used conservative proxies from the P15-02 counts).
 - **Done when:** Every new pilot and replay stores per-item outputs of its null controls (uniform, shuffled, swapped where used) next to the real-signal outputs, in the local derived-data folder. The pre-registration template or the P15 rules say so, and the next P15 replay (P15-03 or later) does it, so later work does not need proxies.
@@ -4472,7 +4473,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-28 Recompute the M4-12 and T12 P15-05 / P15-06 / P15-07 WER values with the sorted grounding order
 - **Gap:** 97 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P15-27). Follow-up of P15-27, P15-05.
-- **Status:** `in_progress`. Bohr is checking WER from the existing M4-12 and T12 caches. Recomputed values are pending.
+- **Status:** `done`. `078ea12` records the independently reproduced, sorted grounding WER. M4-12 B1 fell from 0.3831 to 0.3827. T12 B1 stayed at 0.3851. Top-1 was preserved on 400/400 T12 trials, but the paired interval for B1 minus A0 included zero [-0.0086, +0.0021]. T12 failed registered H4 and H1. [Paired results](../../experiments/2026-11-16-p15-06-halluc-bound/results.md).
 - **Depends on:** P15-27 (done); the local M4-12 and T12 caches of P15-05 / P15-06 / P15-07. CPU, cache-only.
 - **Source:** P15-27 ([P15-22 addendum](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94)): before the fix, `GroundingCheck.apply` left a demoted (ungrounded) candidate first in the list, and the P15-05 family computed the B1 WER from that first item. T15 M4-13 B1: 0.1617 -> 0.1609 (S1 still pass). Decisions never used the unsorted list.
 - **Done when:** the B1 (and P15-06 / P15-07 grounded) WER values on M4-12 and T12 are recomputed with the sorted order from the committed caches, each changed value gets a dated note next to the original (no silent overwrite), and the wiki pages that quote them (frontier-decoder-quality, frontier-e3-hallucination, m4-13-trust-reruns, north-star) are updated or confirmed.
@@ -5033,7 +5034,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-96 Harmful-decoder exposure after acceptance
 - **Gap:** 511. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. A pre-amendment HT cache counted 45 harmful items after an immediate rollback; the private section 16 records also omitted challenger scores and some rollback details. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md). The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU outcome and runner CI are pending.
+- **Status:** `in_progress`. A pre-amendment HT cache counted 45 harmful items after an immediate rollback; the private section 16 records also omitted challenger scores and some rollback details. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md). The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch.
 - **Decision:** The owner approved D-24 on 2026-12-05 22:14 PST. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) defines exposure, frozen and live scoring, and the six-session rule. The 15-hour core admission cap still applies.
 - **Done when:** Implement the approved rules. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
 - **Source:** [Runner review, finding 2](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
@@ -5046,7 +5047,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-98 Validate frozen inputs before loading them
 - **Gap:** 513. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU outcome and runner CI are pending. A changed selected decoder could pass a cached HX check, and a replaced guard or checkpoint could enter T15 after verification. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
+- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch. A changed selected decoder could pass a cached HX check, and a replaced guard or checkpoint could enter T15 after verification. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
 - **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
 - **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `dc49171` passed cold review with 15 synthetic entry-point tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47567923346) passed at 2026-12-05T21:16:51Z.
@@ -5060,7 +5061,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU outcome and runner CI are pending. T12 recovered a contradictory passing label from a single surviving aggregate with zero commits in both seeds. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
+- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch. T12 recovered a contradictory passing label from a single surviving aggregate with zero commits in both seeds. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) passed at 2026-12-05T21:25:14Z.
