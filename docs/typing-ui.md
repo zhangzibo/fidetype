@@ -303,7 +303,8 @@ Limits:
 
 - The decision logs of `fidetype live` carry the texts (`shown`), not the scores. Use the stream file. Run `fidetype live` with `--out`: without it the decisions have no `stream_id`, and two runs with the same hypotheses (for example the same synthetic seed) make every row ambiguous.
 - Decision logs and feedback files written before this join existed name an internal hypothesis copy (`hypothesis_id` `u1`) that no file holds. Their rows get `no_match`.
-- A collector file must hold one stream (one header). Use `{session}` in the collector's file path for one file per session.
+- You can pass a collector JSON Lines file with several streams to `--stream`. Each stream must start with a header with a distinct `meta["stream.id"]` and end before the next header. Each feedback row needs the matching `ref.input.stream_id` and the usual hypothesis or frame reference.
+- The collector writes input events without their receiver keys. The join skips a file if an input event falls outside a stream or a damaged record makes a boundary uncertain. A decision after a stream ends is allowed. In a multi-stream file, overlapping or incomplete streams and missing or repeated header IDs also prevent a join. Use `{session}` in the collector path to keep simultaneous streams in separate files.
 - The join proves that the scores belong to the decision. It does not make the labels right, and it does not remove the selection bias above.
 
 ### Check a candidate guard offline

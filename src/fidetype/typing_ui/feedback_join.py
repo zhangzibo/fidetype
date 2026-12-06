@@ -11,9 +11,10 @@ Sources
 
 :func:`stream_source`
     An NTS input stream file (JSON Lines) written by ``fidetype live --out``
-    or by the collector (one stream per file; use ``{session}`` in the
-    collector's path for one file per session). Hypothesis records give a
-    scored n-best list (``input_kind="nbest"``); the frames of a segment give
+    or by the collector. A file containing several complete, consecutive
+    streams needs a distinct header ``meta["stream.id"]`` for each stream
+    and a matching ``input.stream_id`` on the feedback row. Hypothesis records
+    give a scored n-best list (``input_kind="nbest"``); the frames of a segment give
     a ``(T, V)`` matrix of log-probabilities (``input_kind="logits"``).
 :func:`decision_log_source`
     A decision log (``fidetype live --decisions-out``). It is used only if a
@@ -186,8 +187,10 @@ def _read_jsonl(path: Path, notes: list[str]) -> list[dict[str, Any]]:
                 continue
             if isinstance(d, dict):
                 out.append(d)
+            else:
+                bad += 1
     if bad:
-        notes.append(f"{path.name}: {bad} lines were not JSON")
+        notes.append(f"{path.name}: {bad} lines were not JSON objects")
     return out
 
 
@@ -215,6 +218,7 @@ class _Hyp:
     sha: str
     nbest: list[dict[str, Any]] | None
     line: int
+    multi_stream: bool
 
 
 @dataclass
@@ -225,6 +229,37 @@ class _Seg:
     t1: float
     n: int
     rows: list[np.ndarray] = field(repr=False)
+    multi_stream: bool
+
+
+def _stream_sections(evs: list[dict[str, Any]]) -> list[tuple[int, int]]:
+    """Find input boundaries before indexing any scores. Collector output decisions have no input frames."""
+    from fidetype.collector.exporters import DECISION_TYPES
+
+    sections = []
+    start = None
+    for i, event in enumerate(evs):
+        kind = event.get("type")
+        if not isinstance(kind, str):
+            raise ValueError("missing event type")
+        if kind in DECISION_TYPES:
+            continue
+        if kind == "header":
+            if start is not None:
+                raise ValueError("overlapping or incomplete stream sections")
+            start = i
+        elif start is None:
+            raise ValueError("input event outside a stream section")
+        elif kind == "end":
+            sections.append((start, i + 1))
+            start = None
+    if start is not None:
+        if sections:
+            raise ValueError("incomplete final stream in multi-stream file")
+        sections.append((start, len(evs)))  # A single recording can still be open.
+    if not sections:
+        raise ValueError("no stream header")
+    return sections
 
 
 class _StreamSource(_Source):
@@ -238,27 +273,52 @@ class _StreamSource(_Source):
             self._load(p, final_only)
 
     def _load(self, p: Path, final_only: bool) -> None:
-        evs = _read_jsonl(p, self.notes)
-        heads = [e for e in evs if e.get("type") == "header"]
-        if len(heads) != 1:
-            self.notes.append(f"{p.name}: {len(heads)} headers; one stream per file is needed (file not used)")
+        read_notes: list[str] = []
+        try:
+            evs = _read_jsonl(p, read_notes)
+        except UnicodeDecodeError:
+            self.notes.append(f"{p.name}: invalid UTF-8 (file not used)")
             return
-        meta = heads[0].get("meta") if isinstance(heads[0].get("meta"), Mapping) else {}
-        sid = meta.get("stream.id") if isinstance(meta.get("stream.id"), str) else None
+        if read_notes:
+            self.notes.extend(f"{note} (file not used)" for note in read_notes)
+            return
+        try:
+            sections = _stream_sections(evs)
+        except ValueError as exc:
+            self.notes.append(f"{p.name}: {exc} (file not used)")
+            return
+        ids = []
+        for i, _ in sections:
+            meta = evs[i].get("meta")
+            sid = meta.get("stream.id") if isinstance(meta, Mapping) else None
+            ids.append(sid if isinstance(sid, str) else None)
+        multi = len(sections) > 1
+        if multi:
+            if any(not sid or not sid.strip() for sid in ids) or len(set(ids)) != len(ids):
+                self.notes.append(f"{p.name}: missing or repeated header stream.id (file not used)")
+                return
+            self.notes.append(f"{p.name}: {len(sections)} streams; each row needs input.stream_id")
+        for (start, end), sid in zip(sections, ids):
+            self._load_section(p, evs, start, end, sid, multi, final_only)
+
+    def _load_section(self, p: Path, evs: list[dict[str, Any]], start: int, end: int, sid: str | None,
+                      multi: bool, final_only: bool) -> None:
         cur: list[np.ndarray] = []
         times: list[float] = []
+        location = f"{p.name}:{start + 1}" if multi else p.name
 
         def close() -> None:
             if cur:
-                self.segs.append(_Seg(p.name, sid, times[0], times[-1], len(cur), list(cur)))
+                self.segs.append(_Seg(location, sid, times[0], times[-1], len(cur), list(cur), multi))
             cur.clear()
             times.clear()
 
-        for i, e in enumerate(evs):
+        for i in range(start, end):
+            e = evs[i]
             t = e.get("type")
             if t == "hypothesis" and (not final_only or e.get("is_final") is True):
                 self.hyps.append(_Hyp(p.name, sid, e.get("id") if isinstance(e.get("id"), str) else None,
-                                      hypothesis_sha256(e), _items(e.get("nbest")), i))
+                                      hypothesis_sha256(e), _items(e.get("nbest")), i, multi))
             elif t == "frame" and isinstance(e.get("log_probs"), list) and isinstance(e.get("t"), (int, float)):
                 cur.append(np.array([-math.inf if v is None else float(v) for v in e["log_probs"]], np.float64))
                 times.append(float(e["t"]))
@@ -284,7 +344,8 @@ class _StreamSource(_Source):
                 hs = [h for h in hs if h.id == hid]
             if sid:
                 hs = [h for h in hs if h.stream_id == sid]
-            return [Candidate(self.name, "nbest", h.nbest, strength, f"{h.file}:{h.line + 1}") for h in hs], None
+            return [Candidate(self.name, "nbest", h.nbest, strength, f"{h.file}:{h.line + 1}",
+                              "weak_key" if h.multi_stream and not sid else None) for h in hs], None
         if kind == "frames":
             fr, tr = inp.get("frame_range"), inp.get("t_range")
             if not (isinstance(fr, list) and len(fr) == 2 and isinstance(tr, list) and len(tr) == 2
@@ -296,7 +357,8 @@ class _StreamSource(_Source):
             if sid:
                 ss = [s for s in ss if s.stream_id == sid]
             strength = "frames+stream" if sid else "frames"
-            return [Candidate(self.name, "logits", np.stack(s.rows), strength, f"{s.file}@{s.t0:g}s")
+            return [Candidate(self.name, "logits", np.stack(s.rows), strength, f"{s.file}@{s.t0:g}s",
+                              "weak_key" if s.multi_stream and not sid else None)
                     for s in ss], None
         return [], "unsupported_input"
 

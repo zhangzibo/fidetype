@@ -209,6 +209,142 @@ def _frames_inp(t0: float = 0.1, t1: float = 0.3, sid: str | None = SID) -> dict
     return {**inp, "stream_id": sid} if sid else inp
 
 
+def _collect(path: Path, events: list[dict], *, append: bool = False, types: tuple[str, ...] = ("*",)) -> None:
+    from fidetype.collector.exporters import JsonlExporter
+
+    exporter = JsonlExporter("archive", lambda _: None, path, list(types), append=append)
+    exporter.start()
+    try:
+        exporter.deliver([("same-receiver", event) for event in events])
+    finally:
+        exporter.stop()
+
+
+def test_join_appended_collector_streams_through_cli(run: dict, tmp_path: Path) -> None:
+    from fidetype.typing_ui.feedback_replay import ReplayError, _final_stream
+
+    second, decisions, truth = _live(tmp_path, "second", "--seed", "9")
+    feedback = tmp_path / "second.feedback.jsonl"
+    _simulate(decisions, truth, feedback)
+    archive = tmp_path / "collector.jsonl"
+    rows = []
+    expected = {}
+    runs = [(run["stream"], run["feedback"], run["decisions"]), (second, feedback, decisions)]
+    for i, (stream, actions, log) in enumerate(runs):
+        events = [json.loads(line) for line in stream.read_text(encoding="utf-8").splitlines()]
+        # A passthrough guard can emit its final decision after the input end.
+        last_decision = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+        assert events[-1]["type"] == "end" and last_decision["type"] == "trust_decision"
+        _collect(archive, [*events, last_decision], append=bool(i))
+        labels = F.export_calibration(actions)
+        assert labels
+        rows.extend(labels)
+        sid = events[0]["meta"]["stream.id"]
+        for event in events:
+            if event["type"] == "hypothesis":
+                expected[sid, event["id"]] = event["nbest"]
+
+    report, output = tmp_path / "report.json", tmp_path / "joined.jsonl"
+    assert J.main([str(_jsonl(tmp_path / "labels.jsonl", rows)), "--stream", str(archive),
+                   "--report", str(report), "--out", str(output)]) == 0
+    assert json.loads(report.read_text(encoding="utf-8"))["joined_by_key"] == {"hash": len(rows)}
+    joined = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(joined) == len(rows)
+    for item, label in zip(joined, rows):
+        ref = label["ref"]["input"]
+        assert item["decoder_input"] == expected[ref["stream_id"], ref["hypothesis_id"]]
+    # The offline guard check still requires one stream for each evaluation role.
+    with pytest.raises(ReplayError, match="one header"):
+        _final_stream(archive)
+
+
+def test_multi_stream_hypothesis_needs_matching_stream_and_record(tmp_path: Path) -> None:
+    single, h = _hyp_stream(tmp_path)
+    header = {"type": "header", "meta": {"stream.id": "second"}}
+    other = dict(h, nbest=[dict(NB[0], score=-1.5), *NB[1:]])
+    first = [json.loads(line) for line in single.read_text(encoding="utf-8").splitlines()]
+    archive = _jsonl(tmp_path / "two.jsonl", [*first, header, other, {"type": "end"}])
+    ref = {"kind": "hypothesis", "hypothesis_id": "u0"}
+    hashed = dict(ref, hypothesis_sha256=J.hypothesis_sha256(h))
+    rows = [_row("first", committed=NB[0]["text"], inp=dict(ref, stream_id=SID)),
+            _row("second", committed=NB[0]["text"], inp=dict(ref, stream_id="second")),
+            _row("wrong-scope", inp=dict(hashed, stream_id="second")),
+            _row("unknown", inp=dict(hashed, stream_id="another")),
+            _row("missing", session=SID, committed=NB[0]["text"], inp=hashed)]
+    result = J.join(rows, J.stream_source(archive))
+    assert result.inputs == [h["nbest"], other["nbest"]]
+    assert result.report["refused_by_reason"] == {"no_match": 2, "weak_key": 1}
+    # A duplicate of the same record in a single-stream file cannot resolve a missing stream ID.
+    assert J.join(rows[-1:], J.stream_source(archive, single)).report["refused_by_reason"] == {"ambiguous": 1}
+
+
+def test_multi_stream_frames_with_identical_ranges(tmp_path: Path) -> None:
+    events = []
+    for sid, probs in ((SID, [0.0, None]), ("second", [None, 0.0])):
+        events.append({"type": "header", "meta": {"stream.id": sid}})
+        events.extend({"type": "frame", "t": t, "log_probs": probs} for t in (0.1, 0.2, 0.3))
+        events.append({"type": "end"})
+    lookup = J.make_lookup(J.stream_source(_jsonl(tmp_path / "frames.jsonl", events)), kind="logits")
+    assert lookup(_row(inp=_frames_inp(sid="second"))).tolist() == [[-float("inf"), 0.0]] * 3
+    assert lookup(_row(inp=_frames_inp())).tolist() == [[0.0, -float("inf")]] * 3
+    assert lookup(_row(inp=_frames_inp(sid=None))) is None
+    assert lookup.report()["refused_by_reason"] == {"ambiguous": 1}
+
+
+@pytest.mark.parametrize("bad_layout", ["missing-id", "duplicate-id", "overlap", "no-end", "trailing-event"])
+def test_unsafe_multi_stream_file_is_refused_in_full(tmp_path: Path, bad_layout: str) -> None:
+    single, h = _hyp_stream(tmp_path)
+    first = [json.loads(line) for line in single.read_text(encoding="utf-8").splitlines()]
+    second_id = {"missing-id": None, "duplicate-id": SID}.get(bad_layout, "second")
+    second = [{"type": "header", "meta": {"stream.id": second_id}}, h, {"type": "end"}]
+    if bad_layout == "overlap":
+        first.pop()
+        second.append({"type": "end"})
+    elif bad_layout == "no-end":
+        second.pop()
+    elif bad_layout == "trailing-event":
+        second.append(h)
+    source = J.stream_source(_jsonl(tmp_path / "bad.jsonl", first + second))
+    row = _row(inp={"kind": "hypothesis", "stream_id": SID, "hypothesis_sha256": J.hypothesis_sha256(h)})
+    report = J.join([row], source).report
+    assert report["refused_by_reason"] == {"no_match": 1}
+    assert any("file not used" in note for note in report["notes"])
+
+
+@pytest.mark.parametrize("layout", ["filtered", "corrupt-header", "corrupt-without-end", "extra-end", "before-header"])
+def test_missing_boundary_cannot_assign_scores_to_surviving_header(tmp_path: Path, layout: str) -> None:
+    single, h = _hyp_stream(tmp_path)
+    first = [json.loads(line) for line in single.read_text(encoding="utf-8").splitlines()]
+    other = dict(h, id="foreign")
+    second = [dict(first[0], meta={"stream.id": "second"}), other, {"type": "end"}]
+    archive = tmp_path / "collector.jsonl"
+    _collect(archive, first)
+    if layout == "filtered":
+        _collect(archive, second, append=True, types=("hypothesis", "end"))
+    elif layout.startswith("corrupt"):
+        if layout == "corrupt-without-end":
+            _collect(archive, first[:-1])
+        with archive.open("a", encoding="utf-8") as f:
+            f.write('{"type":"hea\n')
+        _collect(archive, second[1:], append=True)
+    elif layout == "extra-end":
+        _collect(archive, [{"type": "end"}], append=True)
+    else:
+        _collect(archive, [other, *first])
+    rows = [_row(inp={"kind": "hypothesis", "stream_id": SID, "hypothesis_sha256": J.hypothesis_sha256(record)})
+            for record in (h, other)]
+    report = J.join(rows, J.stream_source(archive)).report
+    assert report["refused_by_reason"] == {"no_match": 2}
+    assert any("file not used" in note for note in report["notes"])
+
+
+def test_open_single_stream_still_joins_without_stream_id(tmp_path: Path) -> None:
+    path, h = _hyp_stream(tmp_path)
+    _jsonl(path, [{"type": "header"}, h])
+    row = _row(inp={"kind": "hypothesis", "hypothesis_sha256": J.hypothesis_sha256(h)})
+    assert J.join([row], J.stream_source(path)).inputs == [h["nbest"]]
+
+
 def test_frames_key_strength_and_t_range_tolerance(tmp_path: Path) -> None:
     src = J.stream_source(_frames_stream(tmp_path))
     no_text = dict(text="the cat sat")
