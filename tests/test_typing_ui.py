@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
@@ -688,6 +689,93 @@ def test_cli(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         main(["--help"])
     assert e.value.code == 0
+
+
+def test_demo_feedback_commands_join_scores_from_each_run(tmp_path, monkeypatch, capsys, guard):
+    from fidetype.cli import main
+    from fidetype.typing_ui import feedback, feedback_join
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(S, "demo_guard", lambda: guard)
+    completed = []
+
+    def use_page(url):
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            status, body = _req(url + "api/state")
+            state = json.loads(body)
+            if state["source"]["status"] == "finished":
+                break
+            time.sleep(0.03)
+        else:
+            pytest.fail("demo did not finish")
+        for entry in state["entries"]:
+            status, _ = _req(url + "api/action", {"op": "correct", "id": entry["id"], "text": "generated correction"})
+            assert status == 200
+        completed.append(len(state["entries"]))
+
+    monkeypatch.setattr("webbrowser.open", use_page)
+    args = ["ui", "--port", "0", "--duration", "0", "--speed", "0", "--utterances", "12"]
+    assert main(args) == 0 and completed == [12]
+    assert list(tmp_path.iterdir()) == []
+    # Leave room for the feedback filename itself under the classic Windows path limit.
+    name_length = min(249, 248 - len(str(tmp_path))) if os.name == "nt" else 249
+    feedback_name = "f" * (name_length - len(".jsonl")) + ".jsonl"
+    for _ in range(2):
+        assert main([*args, "--save-feedback", feedback_name]) == 0
+    assert completed == [12, 12, 12]
+    streams = sorted(tmp_path.glob("*.demo.nts.jsonl"))
+    stderr = capsys.readouterr().err
+    assert len(streams) == 2 and all(str(p) in stderr for p in streams)
+    assert all(len(p.name) <= 32 for p in streams)
+    assert feedback.main(["export", feedback_name, "--out", "labels.jsonl"]) == 0
+    assert feedback_join.main(["labels.jsonl", "--stream", str(streams[0]), "--stream", str(streams[1]),
+                               "--out", "joined.jsonl", "--report", "report.json"]) == 0
+    report = json.loads(Path("report.json").read_text(encoding="utf-8"))
+    assert report["joined_by_key"] == {"hash": 24} and not report["refused"]
+    scores = {}
+    for path in streams:
+        events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        assert events[0]["meta"]["fidetype.synthetic"] is True and events[-1]["type"] == "end"
+        assert "generated correction" not in path.read_text(encoding="utf-8")
+        sid = events[0]["meta"]["stream.id"]
+        scores.update({(sid, e["id"]): e["nbest"] for e in events if e["type"] == "hypothesis"})
+    assert len(scores) == 24
+    assert any(len({c["score"] for c in x}) > 1 for x in scores.values())
+    for line in Path("joined.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        ref = row["ref"]["input"]
+        assert row["text"] == "generated correction"
+        assert row["decoder_input"] == scores.pop((ref["stream_id"], ref["hypothesis_id"]))
+    assert not scores
+
+
+@pytest.mark.parametrize("save,output,warn", [(True, False, True), (True, True, False), (False, False, False)])
+def test_live_feedback_warning(tmp_path, monkeypatch, capsys, save, output, warn):
+    from fidetype.cli import main
+
+    monkeypatch.chdir(tmp_path)
+    page_warnings = []
+
+    def read_warning(url):
+        status, body = _req(url + "api/state")
+        assert status == 200
+        page_warnings.append(json.loads(body)["feedback"].get("warnings", []))
+
+    monkeypatch.setattr("webbrowser.open", read_warning)
+    args = ["ui", "--port", "0", "--duration", "0.2"]
+    if save:
+        args += ["--save-feedback", "live.feedback.jsonl"]
+    args += ["--live", "--source", "synthetic", "--utterances", "1", "--speed", "0"]
+    if output:
+        args += ["--out=live.nts.jsonl"]
+    assert main(args) == 0
+    stderr = capsys.readouterr().err
+    assert ("--out my.nts.jsonl after --live" in stderr) is warn
+    assert len(page_warnings) == 1 and any("--out my.nts.jsonl after --live" in w for w in page_warnings[0]) is warn
+    assert Path("live.feedback.jsonl").exists() is save
+    assert Path("live.nts.jsonl").exists() is output
+    assert not list(tmp_path.glob("*.demo.nts.jsonl"))
 
 
 def test_docs_page_is_linked():

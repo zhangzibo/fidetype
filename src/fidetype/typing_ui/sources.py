@@ -23,6 +23,7 @@ server runs ``run`` in a thread; it adds decisions to the
 from __future__ import annotations
 
 import json
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -98,13 +99,14 @@ class DemoSource:
     reacts_to_prompts = False
 
     def __init__(self, utterances: int = 12, seed: int = 7, speed: float = 1.0, loop: bool = False,
-                 null_every: int = 5) -> None:
+                 null_every: int = 5, *, log: Callable[[str], None] | None = None) -> None:
         self.utterances = int(utterances)
         self.seed = int(seed)
         self.speed = float(speed)
         self.loop = bool(loop)
         self.null_every = int(null_every)
         self.guard: Any = None
+        self.log = log or (lambda m: None)
 
     def describe(self) -> str:
         return ("Demo: made-up sentences and made-up decoder output, no real signal. The trust guard is real "
@@ -115,6 +117,26 @@ class DemoSource:
         return _sleep(stop, seconds / self.speed if self.speed > 0 else 0.0)
 
     def run(self, session: TypingSession, stop: threading.Event) -> None:
+        from fidetype.typing_ui.feedback import FeedbackWriter
+        from fidetype.writer import StreamWriter, stream_meta
+
+        if not isinstance(session.feedback, FeedbackWriter):
+            self._run(session, stop)
+            return
+        feedback = session.feedback.path
+        meta = stream_meta(modality="emg", decoder_name="typing-ui-demo", decoder_version="1", stream_id="auto",
+                           extra={"fidetype.synthetic": True})
+        # A feedback file can span runs. Give each run its own stream even if it repeats the same seed.
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", delete=False,
+                                         dir=feedback.parent, prefix="ft-", suffix=".demo.nts.jsonl") as f:
+            with StreamWriter(f, vocab=[], blank_id=None, source="typing-ui-demo", meta=meta) as writer:
+                self.log(f"demo scores for the feedback join: {f.name}")
+                self._run(session, stop, writer, meta["stream.id"])
+
+    def _run(self, session: TypingSession, stop: threading.Event, writer=None, stream_id: str | None = None) -> None:
+        from fidetype.typing_ui.feedback_join import hypothesis_sha256
+        from fidetype.writer import hypothesis_event
+
         session.set_source(self.name, "preparing", "Calibrating the demo trust guard (a few seconds) ...")
         if self.guard is None:
             self.guard = demo_guard()
@@ -134,7 +156,15 @@ class DemoSource:
                 session.set_candidates([t for t, _ in x[:k] if t])
                 if self._wait(session, stop, 0.7):
                     return
-            r = self.guard.decide(x, utterance_id=f"demo-{i}")
+            utterance = f"demo-{i}"
+            if writer is None:
+                r = self.guard.decide(x, utterance_id=utterance)
+            else:
+                hypothesis = hypothesis_event(x, id=utterance, is_final=True)
+                writer.write_hypothesis(hypothesis)
+                ref = {"hypothesis_id": utterance, "hypothesis_sha256": hypothesis_sha256(hypothesis),
+                       "stream_id": stream_id}
+                r = self.guard.decide(x, utterance_id=utterance, input_ref=ref)
             session.add_decision(mark_complete(r.event), reason=r.reason)
             i += 1
             if self._wait(session, stop, 1.4):

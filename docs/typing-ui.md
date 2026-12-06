@@ -71,16 +71,25 @@ The page keeps a log of the actions (part, action, time; no text) at `/api/log`.
 Your corrections are labels: they tell which text the guard got wrong, and what you meant. A later recalibration step can use them. With `--save-feedback FILE`, the page writes each decision and each of your actions to `FILE`.
 
 ```sh
-fidetype ui --save-feedback my.feedback.jsonl                            # demo, with a feedback file
 fidetype ui --save-feedback my.feedback.jsonl --live --source synthetic --out my.nts.jsonl
 python -m fidetype.typing_ui.feedback export my.feedback.jsonl --out my.calibration.jsonl
 python -m fidetype.typing_ui.feedback summary my.feedback.jsonl
 python -m fidetype.typing_ui.feedback_join my.calibration.jsonl --stream my.nts.jsonl --out my.joined.jsonl
 ```
 
-With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input stream with the decoder's scored n-best lists, and the decision log goes to `--decisions-out FILE` (default with `--out S.jsonl`: `S.decisions.jsonl`, as with `fidetype live`; `--decisions-out none` turns it off). Keep the stream if you want to recalibrate: the [join](#join-the-rows-to-the-decoder-output) needs it.
+With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input stream with the decoder's scored n-best lists, and the decision log goes to `--decisions-out FILE` (default with `--out S.jsonl`: `S.decisions.jsonl`, as with `fidetype live`; `--decisions-out none` turns it off). If you save feedback without `--out`, the page warns at startup. It still saves your actions, but the [join](#join-the-rows-to-the-decoder-output) needs the scores from that same run.
 
 (Put `--save-feedback` before `--live`: every option after `--live` goes to `fidetype live`.)
+
+To try the join with the built-in demo, run the first command below, correct a sentence in the page, then stop the page. The terminal prints the path of a new `.demo.nts.jsonl` file beside the feedback file. Use that path in the last command in place of `DEMO_STREAM`.
+
+```sh
+fidetype ui --save-feedback demo.feedback.jsonl
+python -m fidetype.typing_ui.feedback export demo.feedback.jsonl --out demo.labels.jsonl
+python -m fidetype.typing_ui.feedback_join demo.labels.jsonl --stream DEMO_STREAM --out demo.joined.jsonl
+```
+
+Each demo run has its own stream, even if you repeat the same seed and append to the same feedback file. Repeat `--stream` for each run you want to join. The stream contains the demo's generated guesses and scores. Your corrections stay in the feedback file. This example exercises the score join. The demo uses a prefix guard, while the offline candidate check below requires sentence-level probability thresholds.
 
 ### Privacy
 
@@ -90,7 +99,7 @@ With `--live`, the `fidetype live` option `--out FILE` keeps the NTS input strea
 - The page says at the top if it saves: "Saving: your text and your actions go to the file ... on this computer" or "Not saving".
 - **File access.** On Linux and macOS, a new file gets read and write access for your user only (mode 0600). If you append to an old file that other users can read, the program shows a warning. On Windows, the mode has no effect: the file gets the access rights of its folder. Put the file in a folder that only you can read. The program does not follow a symbolic link at the file path, where the system allows it.
 - **Cloud folders.** If the file is in a folder that a sync tool uploads (OneDrive, Dropbox, iCloud, ...), that tool uploads the file and your text.
-- Delete the file when you do not need it.
+- Delete the feedback file when you do not need it. For a recorded demo, you can also delete its `.demo.nts.jsonl` stream.
 - Each record is one line, added at the end of the file. If the program stops during a write, the reader skips the incomplete last line, and the next run starts a new line. If a record is not saved (for example, the disk is full), the page shows how many records were lost and the last error, until the page stops.
 
 ### What a record holds

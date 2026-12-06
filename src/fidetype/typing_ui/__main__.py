@@ -59,7 +59,8 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--save-feedback", metavar="FILE",
                     help="save each decision and your action on it (accept, correct, delete, undo) to FILE, with "
                          "the text, as labelled data for a later recalibration. Off by default. The file stays on "
-                         "this computer; nothing is sent over the network. New records are added at the end")
+                         "this computer; nothing is sent over the network. New records are added at the end. "
+                         "The built-in demo also saves a separate stream of its synthetic scores beside FILE")
     ap.add_argument("--check-rate", type=float, default=0.0, metavar="P",
                     help="check items: after a decision, ask you with probability P (0 to 1) to copy-type a "
                          "sentence, so that its true text is known. Off by default (0). Use it with "
@@ -84,7 +85,7 @@ def make_source(a: argparse.Namespace, live_argv: Sequence[str] | None) -> objec
         return S.DecisionLogSource(a.decisions, interval_s=a.interval, speed=a.speed, follow=a.follow)
     if a.stream:
         return S.StreamSource(a.stream, a.guard, speed=a.speed)
-    return S.DemoSource(utterances=a.utterances, seed=a.seed, speed=a.speed, loop=a.loop)
+    return S.DemoSource(utterances=a.utterances, seed=a.seed, speed=a.speed, loop=a.loop, log=_err)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -104,11 +105,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if p and not Path(p).is_file():
             _err(f"no such file: {p}")
             return 2
+    live = None
     if live_argv is not None:
         from fidetype.live.__main__ import _run_parser
 
         try:
-            _run_parser().parse_args(live_argv)
+            live = _run_parser().parse_args(live_argv)
         except SystemExit as e:
             return int(e.code or 0)
     from fidetype.typing_ui.server import TypingServer
@@ -141,6 +143,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         except OSError as e:
             _err(f"cannot open the feedback file: {e}")
             return 2
+        if live is not None and not live.out:
+            writer.warnings.append("Feedback will be saved without decoder scores. To join these labels, start "
+                                   "the run with --out my.nts.jsonl after --live.")
     session = TypingSession(feedback=writer, check_items=checks)
     try:
         srv = TypingServer(session, source, host=a.host, port=a.port, log=_err if a.verbose else None,
