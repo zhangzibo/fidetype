@@ -27,7 +27,7 @@ Tracker item: R-59 (repeating, `in_progress`). Open key decisions: [decision que
 |---|---|---|
 | 1. Sense | Read the state. | `wiki/progress/tracker.json`, [open gaps](open-gaps.md), the GPU queue (`tools/gpu_queue/queue.json`), CI (`gh run list`), job logs (for example `run.log`), free disk on C: and D:, free RAM. |
 | 2. Pick | Rank the unblocked items by north-star value. Then fit them to the free slots and the freeze constraints. | Up to 4 workers on independent tasks. Use one GPU job and preserve its imported files. See the [lean cycle](#lean-cycle-since-2026-12-01). |
-| 3. Do | Brief the subagents fully. Start the approved GPU queue job when its turn comes. | Code, results, docs. Each agent commits only its own files ([rules for parallel agents](#rules-for-parallel-agents)). |
+| 3. Do | Brief the subagents fully. Start the approved GPU queue job when its turn comes. | Workers prepare code, results and docs. The orchestrator integrates their changes ([rules for parallel agents](#rules-for-parallel-agents)). |
 | 4. Critique | An independent reviewer agent checks each result. | See [critique step](#critique-step). A failed critique sends the work back, or logs a new gap. |
 | 5. Learn | Run a records pass. Compare the estimated time with the actual time. Tune the ranking. | HANDOFF, tracker, log, roadmap, open gaps. Literature check every week (P15-57). |
 | 6. Decide | Put each key decision in the [decision queue](decision-queue.md). Continue the work that does not depend on it. | The user answers when they have time. The cycle never waits idle on one decision. |
@@ -84,7 +84,7 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 ## Rules for parallel agents
 - Each agent works in its own scratch subfolder.
 - Each agent stages and commits only its own files, by explicit path. It never leaves files staged.
-- **Each agent commits through a private git index** (`GIT_INDEX_FILE`), so two agents cannot mix their staged files. Reason: commit `a375ed0` (trust core) also contains the spec-docs work of another agent, because both agents staged in the shared index. A helper and the briefs are open gap 322 = [P2-36](roadmap-standard.md#p2-36-process-each-parallel-agent-commits-through-a-private-git-index).
+- **The orchestrator is the sole Git publisher.** Workers leave changes unstaged. The orchestrator uses a fresh private index (`GIT_INDEX_FILE`) for each commit and serializes pushes. Previously, shared staging mixed files in `a375ed0`, and two simultaneous pushes to `main` caused a ref-lock rejection. See [P2-36](roadmap-standard.md#p2-36-process-each-parallel-agent-commits-through-a-private-git-index).
 - **Build the private index immediately before the commit** (rule since 2026-12-01): `git pull`; set `GIT_INDEX_FILE` to a fresh temp path; `git read-tree HEAD`; `git add <only your files>`; check `git diff --cached --stat HEAD` for unintended deletions or foreign paths; commit; delete the temp index. Reason: commit `65fb6ab` was made from a private index built before `c2750e0` landed, so it deleted the `fidetype.signal` package (restored in `1effcec`). A helper with a deletion check is gap 335 = [P2-49](roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check).
 - **Shared files** (docs index, glossary, README tables): stage only your own lines. Commit `c2750e0` carried another agent's docs-index line (gap 336 = P2-50).
 - Only the records agent edits HANDOFF, the tracker, the log, the roadmap and the open-gap list.

@@ -14,14 +14,9 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-04. The owner approved the scope of D-23. The queue entry still depends on the run preconditions.
+**Last decision day:** 2026-12-05. The owner approved the D-24 scoring rules. The D-23 core scope and 15-hour admission cap still apply.
 
 ## Open
-**D-24 (open, 2026-12-05).** The [runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md) found two conflicting rules for the harmful-update test. Record both choices in a dated amendment before the experiment.
-
-- After rollback or replacement, use the frozen harmful decoder to measure its ability to produce errors, or use the evolving live decoder. Recommend measuring the frozen decoder, logging both, and counting exposure from the first item the harmful decoder actually controls.
-- If the harmful decoder first controls output in session 39, apply the six-session count through session 44, or use the separate cutoff after session 38. Recommend including session 39 if all six sessions qualify.
-
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.
 - D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
@@ -60,6 +55,7 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 | D-21 | 2026-12-03 | Language-model plug-in: one provider or any provider (owner idea: optional LLM re-ranker) | Provider-neutral: Fidetype must not be limited to one model provider. Any provider (OpenAI, Claude, local models) through one interface. Off by default and opt-in, with clear privacy text. It may only re-rank or suggest offers; it never commits by itself; it sits behind the trust guard and must pass the same null controls. A design review comes first. Item: gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers). Owner decision. | 2026-12-03 |
 | D-22 | 2026-12-03 | Work cycle with other agent CLIs when Claude usage runs out | Yes: write a tool-neutral agent handbook (`AGENTS.md`), so the work cycle can run with other agent CLIs (for example OpenAI Codex CLI). Item: gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd) (done in R-73). Owner decision. | 2026-12-03 |
 | D-23 | 2026-12-04 | Scope of the next commit-guard run (P15-91 and P15-92) | Core only, 15 GPU-hour cap. The owner accepted the registered harm thresholds, T12 check block and HX0 baseline. The [runner amendment](../../experiments/2026-12-04-commit-guard-v2/amendment-1.md) records the decision and settles the unfinished HX0 label. Enable the queue entry only after the required code reviews, green CI and S8 pseudo-session dry run. | 2026-12-04 |
+| D-24 | 2026-12-05 | HT exposure, shadow scoring and session 39 | HT exposure starts at the first phase-C item governed by the faulty decoder. An accepted decoder that never governs an item gives HV for zero exposure. A completed HT run with no acceptance gives HR. Use the frozen faulty decoder to check fault strength and the live trajectory to score wrong commits and detection. Count S39 when exposure starts there and all six baseline-certified sessions through S44 qualify. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) preserves the 15-hour core admission cap. | 2026-12-05 22:14 PST |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

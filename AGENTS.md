@@ -64,6 +64,7 @@ During a live continuous-work session, finish the review and records pass, then 
 Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool. Each round must end in a clean state: work committed and pushed, nothing staged, HANDOFF updated. A usage limit or a machine sleep must lose at most minutes of work.
 
 ### How to report
+- Spend tokens on task work. Give chat updates only when the owner asks. This includes worker status, handoffs, test results and completion notices. Workers record results in the assigned files and avoid sending messages into the owner's thread, including messages labelled internal. The orchestrator checks worker results directly.
 - Write the report into the records (HANDOFF block and `wiki/log.md` entry). The owner reads HANDOFF first.
 - At the end of a session, print a short summary: commits (hashes), what is done, what failed critique, new gaps, new decision-queue items.
 - Never report a result as done before its critique passed (or before CI is green, for code).
@@ -74,9 +75,10 @@ Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI
 | Rule | Detail |
 |---|---|
 | Roles | The main session is the orchestrator: it plans, delegates, reviews and reports. Workers do the edits, code and commands. |
+| Git publisher | The orchestrator alone stages, commits and pushes. Workers leave edits unstaged and identify the files ready for integration. The orchestrator serializes publication using the private-index recipe. |
 | Load | At most 3-4 workers at once. At most 1 GPU job. Workers use more tokens than one agent. |
 | Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the private-index commit recipe ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
-| Disjoint paths | Give workers disjoint paths. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
+| Disjoint paths | Assign actionable tasks with disjoint paths to independent workers within the existing resource limits. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
 | Records | Only one records agent at a time ([Records](#5-records)). |
 | Review | Every code change goes to a separate reviewer agent. The reviewer gets the diff, not the author's conclusion. Then the findings go back to the author or to a fix agent. A docs-only change needs no reviewer. |
 | Decisions | Key decisions still go to the owner ([decision queue](wiki/questions/decision-queue.md)). |
