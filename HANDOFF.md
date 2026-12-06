@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 01:00 PST
+
+The [real S8 CPU dry run](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-s8-dry-run.md) passed in 399.4 seconds on the runner published in `b275401`. The interrupted replay reproduced the uninterrupted item records in both sessions. The [runner review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md) passed. The [required hosted tests](https://github.com/zhangzibo/fidetype/actions/runs/47630193738) are queued. On success, check the queue and resource guards, enable only the approved core job and start it through the queue. The job is still disabled.
+
 ## Update 2026-12-06 00:53 PST
 
 P14-102 (gap 390) closed with the reviewed [AAC history endpoint](docs/aac-bridge.md) in `e8f7580`. All 38 bridge tests passed. A Grid browser run remains outside this review. P14-71 and P15-83 (gaps 310 and 399) closed with the [opt-in local feedback replay](docs/typing-ui.md) in `e9215d9`. Independent review passed 12 focused tests and six generated CLI probes. These checks cover offline replay only. Hosted CI runs in the background under `03da733`.
