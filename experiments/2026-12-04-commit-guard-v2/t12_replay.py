@@ -39,6 +39,7 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 import argparse  # noqa: E402
 import hashlib  # noqa: E402
 import math  # noqa: E402
+import re  # noqa: E402
 import shutil  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
@@ -60,6 +61,8 @@ CFG = cg2.merged_config()
 FROZEN_FILES = ["cg2.py", "config.json", "t12_replay.py", "plan.md", "amendment-1.md"]
 OK, REFUSED, WAITING, FAULT = 0, 2, 4, 5
 T12_LABELS = ("T-X", "T-V", "T-F", "T-P", "T-Q")
+SHADOW_UNAVAILABLE = "optional T12 word route unavailable"
+DIGEST_FAULT = "registered digest mismatch or unreadable file"
 
 
 def normalise(text: str) -> str:
@@ -125,7 +128,7 @@ def layout(keys, texts: dict, T: dict) -> dict:
     expected_streams = 0
     if len(names) != int(T["n_sessions"]):
         return {"ok": False, "why": f"{len(names)} sessions, expected {T['n_sessions']}"}
-    sess = []
+    sess, counts = [], []
     for j, s in enumerate(names, start=1):
         parts = texts[s]
         if not isinstance(parts, dict) or any(
@@ -134,6 +137,7 @@ def layout(keys, texts: dict, T: dict) -> dict:
         ):
             return {"ok": False, "why": f"session {j}: invalid truth text layout"}
         nv, npool = len(parts["val"]), len(parts["pool"])
+        counts.append({"session": j, "val": nv, "pool": npool})
         expected_streams += nv + npool
         grp = T["counts_small"] if T["counts_small"]["sessions"][0] <= j <= T["counts_small"]["sessions"][1] \
             else T["counts_large"]
@@ -153,7 +157,7 @@ def layout(keys, texts: dict, T: dict) -> dict:
             sess.append({"index": j, "name": s, "block": block, "phase_c": phc})
     if len(keys) != expected_streams:
         return {"ok": False, "why": "unexpected log-prob stream count"}
-    return {"ok": True, "sessions": sess, "not_used": [j for j in range(1, len(names) + 1)
+    return {"ok": True, "sessions": sess, "layout_counts": counts, "not_used": [j for j in range(1, len(names) + 1)
                                                         if not T["sessions_used"][0] <= j <= T["sessions_used"][1]]}
 
 
@@ -188,6 +192,12 @@ def t12_label(per_seed: dict, code_ok: bool, T: dict, alpha: float = 0.05) -> di
            and r["cp95_per_item"] <= alpha for r in per_seed.values()):
         return {"label": "T-P", "why": "both seeds: >= 70 commits, CP95 precision < 0.05, per-item CP95 <= 0.05"}
     return {"label": "T-Q", "why": "inconclusive: the interval includes 0.05"}
+
+
+def seed_rates(wrong, commits, items):
+    return {"precision": wrong / commits if commits else None, "cp95_precision": cg2.cp_upper(wrong, commits),
+            "lb95": cg2.cp_lower(wrong, commits), "per_item": wrong / items if items else None,
+            "cp95_per_item": cg2.cp_upper(wrong, items)}
 
 
 def replay_seed(streams, texts_n: dict, lay: dict, guard, tap, cfg: dict, seed: int, user: str = "U1") -> dict:
@@ -249,9 +259,8 @@ def replay_seed(streams, texts_n: dict, lay: dict, guard, tap, cfg: dict, seed: 
     kc, w = sum(x["commits"] for x in sessions), sum(x["wrong"] for x in sessions)
     aci = cg2.aci_identity(loop.aci)
     checks["aci_identity"] = aci["holds"]
-    return {"seed": seed, "items": n, "commits": kc, "wrong": w, "precision": w / kc if kc else None,
-            "cp95_precision": cg2.cp_upper(w, kc), "lb95": cg2.cp_lower(w, kc), "per_item": w / n if n else None,
-            "cp95_per_item": cg2.cp_upper(w, n), "sessions": sessions, "certified_sessions":
+    return {"seed": seed, "items": n, "commits": kc, "wrong": w, **seed_rates(w, kc, n),
+            "sessions": sessions, "certified_sessions":
             sum(x["certified"] for x in sessions), "checks": checks, "code_ok": all(checks.values()),
             "aci": aci, "_records": recs}
 
@@ -281,7 +290,7 @@ def null_substitute(streams, lay: dict, guard, lam_by_session: dict, cfg: dict) 
     return out
 
 
-def shadow_route(streams, texts_n, lay, guard_path: Path, cfg: dict) -> dict:
+def shadow_route(streams, texts_n, lay, guard_path: Path, cfg: dict, private_log=None) -> dict:
     """The T12 v2 route (Tatoeba word trigram, beta 2.0) as a descriptive shadow: the frozen guard with that route,
     certification per session and phase-C commits (no user, no alarms). Not run if its files are missing."""
     try:
@@ -291,7 +300,10 @@ def shadow_route(streams, texts_n, lay, guard_path: Path, cfg: dict) -> dict:
         if route is None:
             raise RuntimeError("the t12-v2 guard has no decode route")
     except Exception as ex:  # noqa: BLE001
-        return {"run": False, "why": f"{type(ex).__name__}: {str(ex)[:200]}"}
+        if private_log is not None:
+            with private_log.open("a", encoding="utf-8") as log:
+                print(f"{SHADOW_UNAVAILABLE}: {type(ex).__name__}: {ex}", file=log)
+        return {"run": False, "why": SHADOW_UNAVAILABLE}
     tap = E.NBestTap(route)
     g = cg2.ft.load(guard_path, decode_fn=tap)
     loop = cg2.make_loop(cfg, None, "t12-shadow", None, 1.0)
@@ -321,7 +333,7 @@ def input_fault(T, hashes, reason):
 def validate_inputs(streams, texts, meta, T, hashes):
     """Return the layout or a terminal input fault, including for streams outside the replay sessions."""
     if hashes is not None and not all(v["ok"] for v in hashes.values()):
-        return input_fault(T, hashes, "registered digest mismatch or unreadable file")
+        return input_fault(T, hashes, DIGEST_FAULT)
     mok, mwhy = meta_ok(meta, T)
     if not mok:
         return input_fault(T, hashes, mwhy)
@@ -348,7 +360,8 @@ def run(streams, texts: dict, meta: dict | None, guard, tap, route_vocab, cfg: d
     return replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, guard_path, null, shadow)
 
 
-def replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, guard_path, null, shadow):
+def replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, guard_path, null, shadow,
+                     private_log=None):
     T = cfg["t12"]
     texts_n = {f"{s}|{p}|{i}": normalise(t) for s in texts for p in ("val", "pool")
                for i, t in enumerate(texts[s].get(p, []))}
@@ -359,7 +372,7 @@ def replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, 
         per[seed] = r
         if not r["code_ok"]:
             res = input_fault(T, hashes, f"code check failed on seed {seed}")
-            res.update(per_seed=per, _records=records)
+            res.update(per_seed=per, layout_counts=lay["layout_counts"], _records=records)
             return res
     first = per[T["seeds"][0]]
     lam = {x["session"]: x["lambda_session"] for x in first["sessions"]}
@@ -367,9 +380,10 @@ def replay_validated(streams, texts, lay, guard, tap, route_vocab, cfg, hashes, 
     oov = sum(1 for key in phc if texts_n[key] and texts_n[key].split()[0] not in route_vocab)
     out = {"label": t12_label(per, True, T), "why": [], "hashes": hashes,
            "sessions_used": [s["index"] for s in lay["sessions"]], "sessions_not_used": lay["not_used"],
-           "phase_c_items": len(phc), "oov_first_word_share": oov / len(phc) if phc else None,
+           "layout_counts": lay["layout_counts"], "phase_c_items": len(phc),
+           "oov_first_word_share": oov / len(phc) if phc else None,
            "per_seed": per, "null_substitute": (null_substitute(streams, lay, guard, lam, cfg) if null else None),
-           "shadow_t12_v2_route": (shadow_route(streams, texts_n, lay, guard_path, cfg)
+           "shadow_t12_v2_route": (shadow_route(streams, texts_n, lay, guard_path, cfg, private_log)
                                    if shadow and guard_path is not None else {"run": False, "why": "not asked"}),
            "note": "secondary pre-registered check (plan.md 9); never changes the core or harm labels; the two "
                    "seeds differ only in the user coins, so the second seed is not independent evidence"}
@@ -403,7 +417,7 @@ def word_route_and_vocab():
     return m14.make_decode_fn(wdec), set(wdec.lex.words)
 
 
-def replay_files(cfg, null, shadow, snapshot_dir):
+def replay_files(cfg, null, shadow, snapshot_dir, private_log):
     T = cfg["t12"]
     derived = cg2.resolve(T["derived"])
     gpath = cg2.resolve(cfg["frozen"]["guard_dir"]) / cfg["frozen"]["start_guard"]
@@ -411,7 +425,7 @@ def replay_files(cfg, null, shadow, snapshot_dir):
     snapshots = {p: snapshot_dir / p.name for p in (gpath, archive, truth)}
     hashes = hash_checks(cfg, derived, snapshots)
     if not all(v["ok"] for v in hashes.values()):
-        return input_fault(T, hashes, "registered digest mismatch or unreadable file")
+        return input_fault(T, hashes, DIGEST_FAULT)
 
     with ExitStack() as stack:
         try:
@@ -434,14 +448,15 @@ def replay_files(cfg, null, shadow, snapshot_dir):
             guard = cg2.ft.load(snapshots[gpath], decode_fn=tap)
         except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError):
             return input_fault(T, hashes, "unreadable frozen guard")
-        return replay_validated(streams, texts, lay, guard, tap, vocab, cfg, hashes, snapshots[gpath], null, shadow)
+        return replay_validated(streams, texts, lay, guard, tap, vocab, cfg, hashes, snapshots[gpath], null, shadow,
+                                private_log)
 
 
-def write_replay(out, null, shadow, diagnostic):
+def write_replay(out, null, shadow, diagnostic, private_log=None):
     t0 = time.time()
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".t12-inputs-", dir=out) as scratch:
-        res = replay_files(CFG, null, shadow, Path(scratch))
+        res = replay_files(CFG, null, shadow, Path(scratch), private_log or out / "run.log")
     for seed, rr in res.pop("_records", {}).items():
         E.save_items(rr, out / f"items-s{seed}.jsonl")
     res.update(seconds=round(time.time() - t0, 1), time=time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -456,15 +471,151 @@ class FrozenResultError(ValueError):
     """An existing aggregate cannot be used for publication."""
 
 
+def require(condition, field):
+    if not condition:
+        raise FrozenResultError(f"invalid frozen T12 {field}")
+
+
+def count(value, upper):
+    return type(value) is int and 0 <= value <= upper
+
+
+def same_rate(value, expected):
+    if expected is None:
+        return value is None
+    return type(value) in (float, int) and math.isclose(value, expected, rel_tol=1e-12, abs_tol=1e-15)
+
+
+def validate_seed(row, seed, used, cfg):
+    T = cfg["t12"]
+    block_size = T["block_val"] + T["block_pool"]
+    size = T["phase_c_pool"]
+    sessions = row["sessions"]
+    require(type(row["seed"]) is int and row["seed"] == seed and [s["session"] for s in sessions] == used,
+            "seed or session inventory")
+    certified = commits = wrong = 0
+    n_min_ok = floor_ok = True
+    for s in sessions:
+        require(type(s["session"]) is int and type(s["certified"]) is bool and count(s["commits"], size)
+                and count(s["wrong"], s["commits"]) and count(s["n_block_commits"], block_size), "session counts")
+        if s["certified"]:
+            certified += 1
+            n_min_ok &= s["n_block_commits"] >= cfg["guard_rule"]["n_min"]
+            threshold = float(s["lambda_session"])
+            floor_ok &= threshold >= cfg["guard_rule"]["floor"] - 1e-12
+            require(s["reason"] is None and math.isfinite(threshold) and threshold == s["walk_end"],
+                    "certified session threshold")
+        else:
+            walk = float(s["walk_end"])
+            reason = "n_min" if math.isfinite(walk) and s["n_block_commits"] < cfg["guard_rule"]["n_min"] else None
+            if walk == math.inf and s["n_block_commits"] == 0:
+                reason = "infeasible"
+            require(reason is not None and s["reason"] == reason and float(s["lambda_session"]) == math.inf
+                    and s["commits"] == 0, "uncertified session")
+        commits += s["commits"]
+        wrong += s["wrong"]
+    items = len(used) * size
+    for key, expected in (("items", items), ("commits", commits), ("wrong", wrong), ("certified_sessions", certified)):
+        require(type(row[key]) is int and row[key] == expected, "seed totals")
+    rates = seed_rates(wrong, commits, items)
+    require(all(same_rate(row[k], v) for k, v in rates.items()), "seed rates or bounds")
+    checks = row["checks"]
+    require(set(checks) == {"n_min", "floor", "one_word", "aci_threshold", "aci_identity"}
+            and all(type(v) is bool for v in checks.values()), "code checks")
+    aci = row["aci"]
+    n = aci["n_observed"]
+    require(count(n, items), "ACI observations")
+    # E.jsonable writes non-finite ACI values as strings. A failed certificate is legitimate T-X evidence.
+    holds = n == 0 or (math.isfinite(float(aci["certificate"]))
+                       and float(aci["observed_rate"]) <= float(aci["certificate"]) + 1e-12)
+    require(checks["n_min"] is n_min_ok and checks["floor"] is floor_ok
+            and aci["holds"] is holds and checks["aci_identity"] is holds
+            and row["code_ok"] is all(checks.values()), "code-check evidence")
+    return {"commits": commits, **rates}
+
+
+def validate_result(res, cfg):
+    """Check a canonical aggregate using the registration and its own evidence, without reopening replay inputs."""
+    T = cfg["t12"]
+    require(isinstance(res, dict) and "diagnostic" not in res, "aggregate")
+    expected_hashes = cfg["frozen"]["sha256"] | {f"t12/{k}": v for k, v in T["sha256"].items()}
+    require(set(res["hashes"]) == set(expected_hashes), "registered hash inventory")
+    for key, expected in expected_hashes.items():
+        h = res["hashes"][key]
+        digest = h["sha256"]
+        require((digest is None or re.fullmatch("[0-9a-f]{64}", digest)) and h["ok"] is (digest == expected),
+                "registered digest check")
+    hashes_ok = all(h["ok"] for h in res["hashes"].values())
+    if "per_seed" not in res:
+        # Input faults precede decoding and will have neither session results nor confidence bounds.
+        require(res["label"] == t12_label({}, False, T) and len(res["why"]) == 1
+                and not {"sessions_used", "phase_c_items", "layout_counts", "shadow_t12_v2_route"}.intersection(res),
+                "early fault evidence")
+        reason = res["why"][0]
+        if not hashes_ok:
+            require(reason == DIGEST_FAULT, "digest fault")
+        else:
+            require(reason in {"invalid texts.json", "missing or invalid metadata config", "unexpected frame period",
+                               "unexpected metadata parts", "unexpected log-prob stream count", "invalid log-prob stream",
+                               "unreadable log-prob stream", "invalid log-prob archive", "unreadable T12 input",
+                               "unreadable frozen guard"}
+                    or re.fullmatch(r"(\d+ sessions, expected \d+|session \d+: (invalid truth text layout|"
+                                    r"\d+ log-prob streams missing|val \d+ / pool \d+, expected \d+ / \d+))", reason),
+                    "input fault reason")
+        return
+
+    require(hashes_ok, "replay input hashes")
+    all_sessions = list(range(1, T["n_sessions"] + 1))
+    used = list(range(T["sessions_used"][0], T["sessions_used"][1] + 1))
+    counts = res["layout_counts"]
+    require(len(counts) == len(all_sessions), "layout counts")
+    for day, entry in zip(all_sessions, counts):
+        lo, hi = T["counts_small"]["sessions"]
+        group = T["counts_small"] if lo <= day <= hi else T["counts_large"]
+        require(entry == {"session": day, "val": group["val"], "pool": group["pool"]}
+                and all(type(v) is int for v in entry.values()), "layout counts")
+    seeds = T["seeds"]
+    per = res["per_seed"]
+    require(per and set(per) == {str(s) for s in seeds[:len(per)]}, "registered seeds")
+    evidence = {}
+    for seed in seeds[:len(per)]:
+        row = per[str(seed)]
+        evidence[seed] = validate_seed(row, seed, used, cfg)
+        if not row["code_ok"]:
+            require(len(evidence) == len(per) and res["label"] == t12_label({}, False, T)
+                    and res["why"] == [f"code check failed on seed {seed}"], "code fault")
+            return
+    require(len(per) == len(seeds) and res["label"] == t12_label(evidence, True, T) and res["why"] == [],
+            "section 9c label")
+    require(res["sessions_used"] == used and res["sessions_not_used"] == [i for i in all_sessions if i not in used]
+            and type(res["phase_c_items"]) is int and res["phase_c_items"] == len(used) * T["phase_c_pool"],
+            "phase-C layout")
+    require(type(res["oov_first_word_share"]) in (int, float) and 0 <= res["oov_first_word_share"] <= 1,
+            "out-of-vocabulary share")
+    null = res["null_substitute"]
+    for kind in ("uniform", "shuffled"):
+        total = len(used) * T[f"null_{kind}"]
+        require(type(null[f"n_{kind}"]) is int and null[f"n_{kind}"] == total and count(null[kind], total),
+                "null counts")
+    shadow = res["shadow_t12_v2_route"]
+    if shadow["run"] is True:
+        require(count(shadow["certified_sessions"], len(used))
+                and count(shadow["commits"], shadow["certified_sessions"] * T["phase_c_pool"])
+                and count(shadow["wrong"], shadow["commits"])
+                and same_rate(shadow["cp95_precision"], cg2.cp_upper(shadow["wrong"], shadow["commits"])),
+                "shadow counts or bound")
+    else:
+        require(shadow == {"run": False, "why": SHADOW_UNAVAILABLE}, "shadow status")
+
+
 def read_result(path):
     try:
         res = E.read_json(path)
-    except ValueError as ex:
+        validate_result(res, CFG)
+    except FrozenResultError:
+        raise
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, OverflowError) as ex:
         raise FrozenResultError("unreadable frozen T12 aggregate") from ex
-    if not isinstance(res, dict) or not isinstance(res.get("label"), dict) or (
-        res["label"].get("label") not in T12_LABELS or "diagnostic" in res
-    ):
-        raise FrozenResultError("invalid frozen T12 aggregate")
     return res
 
 
@@ -488,6 +639,8 @@ def publish_aggregate(source, dest):
                 shutil.copyfileobj(reader, writer)
                 writer.flush()
                 os.fsync(writer.fileno())
+            if read_result(staged) != res:
+                raise FrozenResultError("the frozen T12 source changed during publication")
             try:
                 move_if_absent(staged, dest)
             except FileExistsError:
@@ -505,12 +658,15 @@ def canonical_result(out):
         if not (private.exists() or public.exists() or pending.exists()):
             with tempfile.TemporaryDirectory(dir=out) as tmp:
                 bundle = Path(tmp) / "bundle"
-                write_replay(bundle, null=True, shadow=True, diagnostic=False)
+                write_replay(bundle, null=True, shadow=True, diagnostic=False, private_log=out / "run.log")
                 bundle.rename(pending)
         if pending.exists():
             aggregate = pending / private.name
-            if aggregate.exists() and private.exists() and read_result(aggregate) != read_result(private):
-                raise FrozenResultError("pending and private T12 aggregates disagree")
+            if aggregate.exists():
+                pending_result = read_result(aggregate)
+                for mirror in (private, public):
+                    if mirror.exists() and pending_result != read_result(mirror):
+                        raise FrozenResultError("pending and frozen T12 aggregates disagree")
             # Publish records first. After an interruption a link may exist under both names.
             for path in pending.glob("items-s*.jsonl"):
                 dest = out / path.name

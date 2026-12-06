@@ -15,6 +15,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t12_replay as t12  # noqa: E402
 
+REAL_REPLAY_SEED = t12.replay_seed
+
 
 def forbidden(*args, **kwargs):
     pytest.fail("reached a loader or replay stage after a terminal decision")
@@ -104,7 +106,9 @@ def test_main_emits_terminal_input_fault(inputs, monkeypatch, fault):
     assert res["label"]["label"] == "T-X" and res["why"]
     assert not list(private.parent.glob("items-*"))
     monkeypatch.setattr(t12, "replay_files", forbidden)
+    public.unlink()
     assert t12.main([]) == t12.FAULT
+    assert private.read_bytes() == public.read_bytes()
 
 
 def test_loaded_run_checks_digest_before_stream_access(inputs):
@@ -183,15 +187,164 @@ def test_main_records_registered_fault_after_valid_inputs(inputs, monkeypatch, s
         monkeypatch.setattr(t12.cg2.ft, "load", bad_guard)
     else:
         monkeypatch.setattr(t12.cg2.ft, "load", lambda *args, **kwargs: object())
-        monkeypatch.setattr(t12, "replay_seed", lambda *args: {"code_ok": False, "_records": []})
+        def failed_seed(*args):
+            row = seed_result(t12.CFG, args[-2])
+            row["checks"]["one_word"] = row["code_ok"] = False
+            return dict(row, _records=[])
+
+        monkeypatch.setattr(t12, "replay_seed", failed_seed)
     assert t12.main([]) == t12.FAULT
     public = (t12.cg2.RESULTS / "t12.json").read_bytes()
     assert json.loads(public)["label"]["label"] == "T-X" and b"synthetic private text" not in public
 
 
-def synthetic_result(cfg, null, shadow, snapshot_dir):
-    return {"label": {"label": "T-V"}, "null_substitute": null, "shadow_t12_v2_route": shadow,
+def seed_result(cfg, seed):
+    used = range(cfg["t12"]["sessions_used"][0], cfg["t12"]["sessions_used"][1] + 1)
+    sessions = [{"session": i, "certified": False, "reason": "infeasible", "walk_end": "inf",
+                 "n_block_commits": 0, "lambda_session": "inf",
+                 "commits": 0, "wrong": 0} for i in used]
+    n = cfg["t12"]["phase_c_pool"] * len(sessions)
+    return {"seed": seed, "items": n, "commits": 0, "wrong": 0, **t12.seed_rates(0, 0, n),
+            "sessions": sessions, "certified_sessions": 0, "aci": {"n_observed": 0, "holds": True},
+            "checks": dict.fromkeys(("n_min", "floor", "one_word", "aci_threshold", "aci_identity"), True),
+            "code_ok": True}
+
+
+def synthetic_result(cfg, null, shadow, snapshot_dir, private_log):
+    T = cfg["t12"]
+    per = {s: seed_result(cfg, s) for s in T["seeds"]}
+    return {"label": t12.t12_label(per, True, T), "why": [],
+            "hashes": t12.hash_checks(cfg, Path(T["derived"])), "per_seed": per,
+            "sessions_used": [2], "sessions_not_used": [1], "phase_c_items": 1, "oov_first_word_share": 0,
+            "layout_counts": [{"session": i, "val": 1, "pool": 1} for i in (1, 2)],
+            "null_substitute": {"n_uniform": 100, "uniform": 0, "n_shuffled": 100, "shuffled": 0} if null else None,
+            "shadow_t12_v2_route": {"run": False, "why": t12.SHADOW_UNAVAILABLE if shadow else "not asked"},
             "_records": {2: [{"truth": "synthetic private text"}], 3: [{"truth": "synthetic private text"}]}}
+
+
+def early_fault_bytes():
+    cfg = t12.CFG
+    hashes = t12.hash_checks(cfg, Path(cfg["t12"]["derived"]))
+    return json.dumps(t12.input_fault(cfg["t12"], hashes, "invalid log-prob archive")).encode()
+
+
+@pytest.mark.parametrize("wrong,label", [(0, "T-P"), (3, "T-Q"), (15, "T-F")])
+def test_recover_scored_bounds(inputs, monkeypatch, wrong, label):
+    T = t12.CFG["t12"]
+    T.update(block_val=40, block_pool=5, phase_c_pool=100)
+    T["counts_large"].update(val=40, pool=105)
+    res = synthetic_result(t12.CFG, True, True, None, None)
+    del res["_records"]
+    res["phase_c_items"] = 100
+    res["layout_counts"][1].update(val=40, pool=105)
+    for row in res["per_seed"].values():
+        row["sessions"][0].update(certified=True, reason=None, n_block_commits=45, walk_end=0.9,
+                                  lambda_session=0.9, commits=100, wrong=wrong)
+        row.update(commits=100, wrong=wrong, certified_sessions=1, **t12.seed_rates(wrong, 100, 100))
+    res["label"] = t12.t12_label(res["per_seed"], True, T)
+    assert res["label"]["label"] == label
+    private = Path(t12.CFG["t12_out"]) / "t12.json"
+    t12.E.save_json(res, private)
+    monkeypatch.setattr(t12, "replay_files", forbidden)
+    assert t12.main([]) == t12.OK
+    assert (t12.cg2.RESULTS / "t12.json").read_bytes() == private.read_bytes()
+
+
+def test_full_layout_publication_and_shadow_privacy(inputs, monkeypatch):
+    import fidetype.pretrained as ftp
+
+    data, _ = inputs
+    T = t12.CFG["t12"]
+    registration = t12.cg2.merged_config()["t12"]
+    for key in ("n_sessions", "counts_small", "counts_large", "sessions_used", "block_val", "block_pool", "phase_c_pool"):
+        T[key] = registration[key]
+    texts = {}
+    streams = {}
+    for day in range(1, 25):
+        n = 20 if day <= 4 else 40
+        name = f"generated-{day:02d}"
+        texts[name] = {"val": ["yes"] * n, "pool": ["yes"] * n}
+        for part in texts[name]:
+            for i in range(n):
+                streams[f"{name}|{part}|{i}"] = np.zeros((2, 41), dtype=np.float32)
+    (data / "texts.json").write_text(json.dumps(texts))
+    np.savez(data / "logprobs.npz", **streams)
+    for name in T["sha256"]:
+        T["sha256"][name] = hashlib.sha256((data / name).read_bytes()).hexdigest()
+    # Restore the production scoring function masked by the input-fault fixture.
+    monkeypatch.setattr(t12, "replay_seed", REAL_REPLAY_SEED)
+    monkeypatch.setattr(t12, "word_route_and_vocab", lambda: (object(), {"yes"}))
+    guard = SimpleNamespace(commit_score=SimpleNamespace(threshold=0.9))
+    monkeypatch.setattr(t12.cg2.ft, "load", lambda *_args, **_kwargs: guard)
+    monkeypatch.setattr(t12.cg2, "prefix_out", lambda *_: {
+        "top1": "", "risk": 1.0, "score": 0, "mono": np.array([]), "words": [], "offered": []})
+    marker = "generated-private-route-detail"
+
+    def unavailable(_):
+        raise FileNotFoundError(marker)
+
+    monkeypatch.setattr(ftp, "load", unavailable)
+    assert t12.main([]) == t12.OK
+    public = t12.cg2.RESULTS / "t12.json"
+    out = Path(t12.CFG["t12_out"])
+    aggregate = json.loads(public.read_bytes())
+    assert aggregate["label"]["label"] == "T-V"
+    assert [(s["items"], s["commits"]) for s in aggregate["per_seed"].values()] == [(700, 0), (700, 0)]
+    assert aggregate["layout_counts"] == [{"session": i, "val": 20 if i <= 4 else 40,
+                                         "pool": 20 if i <= 4 else 40} for i in range(1, 25)]
+    assert aggregate["shadow_t12_v2_route"] == {"run": False, "why": t12.SHADOW_UNAVAILABLE}
+    assert marker in (out / "run.log").read_text() and marker.encode() not in public.read_bytes()
+    assert (out / "t12.json").read_bytes() == public.read_bytes()
+    public.unlink()
+    aggregate["label"]["label"] = "T-P"
+    original = json.dumps(aggregate).encode()
+    (out / "t12.json").write_bytes(original)
+    monkeypatch.setattr(t12, "replay_files", forbidden)
+    assert t12.main([]) == t12.REFUSED and not public.exists()
+    assert (out / "t12.json").read_bytes() == original
+
+
+@pytest.mark.parametrize("change", ["seed", "session", "counts", "check", "upper", "lower", "per_item", "layout",
+                                     "missing_layout", "labels", "digest", "shadow", "null"])
+def test_contradictory_survivor_cannot_restore_mirror(inputs, monkeypatch, change):
+    public = t12.cg2.RESULTS / "t12.json"
+    private = Path(t12.CFG["t12_out"]) / "t12.json"
+    monkeypatch.setattr(t12, "replay_files", synthetic_result)
+    assert t12.main([]) == t12.OK
+    private.unlink()
+    report = json.loads(public.read_bytes())
+    seed = report["per_seed"]["2"]
+    if change == "seed":
+        del report["per_seed"]["3"]
+    elif change == "session":
+        seed["sessions"][0]["session"] = 1
+    elif change == "counts":
+        seed["commits"] = 1
+    elif change == "check":
+        seed["checks"]["one_word"] = False
+    elif change == "upper":
+        seed["cp95_precision"] = 0
+    elif change == "lower":
+        seed["lb95"] = 0
+    elif change == "per_item":
+        seed["cp95_per_item"] = 0
+    elif change == "layout":
+        report["layout_counts"][0]["val"] += 1
+    elif change == "missing_layout":
+        del report["layout_counts"]
+    elif change == "labels":
+        report["label"] = t12.t12_label({}, False, t12.CFG["t12"])
+    elif change == "digest":
+        report["hashes"]["t12/logprobs.npz"]["sha256"] = None
+    elif change == "shadow":
+        report["shadow_t12_v2_route"]["why"] = "private exception"
+    elif change == "null":
+        report["null_substitute"]["n_uniform"] -= 1
+    original = json.dumps(report).encode()
+    public.write_bytes(original)
+    monkeypatch.setattr(t12, "replay_files", forbidden)
+    assert t12.main([]) == t12.REFUSED and not private.exists()
+    assert public.read_bytes() == original
 
 
 @pytest.mark.parametrize("option", ["--no-null", "--no-shadow", "--diagnostic", "--out"])
@@ -263,7 +416,7 @@ def test_interrupted_shared_publication_exposes_only_complete_bytes(inputs, monk
     out = Path(t12.CFG["t12_out"])
     out.mkdir()
     public = t12.cg2.RESULTS / "t12.json"
-    original = b'{"label":{"label":"T-X"},"why":["synthetic fault"]}'
+    original = early_fault_bytes()
     (out / "t12.json").write_bytes(original)
     move = t12.move_if_absent
 
@@ -295,9 +448,10 @@ def test_distinct_roots_racing_to_publish_keep_the_first_complete_aggregate(inpu
     public = t12.cg2.RESULTS / "t12.json"
     roots = [tmp_path / name for name in ("private-a", "private-b")]
     originals = []
-    for root, label in zip(roots, ("T-X", "T-V")):
+    normal = synthetic_result(t12.CFG, True, True, None, None)
+    normal.pop("_records")
+    for root, content in zip(roots, (early_fault_bytes(), json.dumps(normal).encode())):
         root.mkdir()
-        content = json.dumps({"label": {"label": label}}).encode()
         (root / "t12.json").write_bytes(content)
         originals.append(content)
 
