@@ -778,6 +778,85 @@ def test_live_feedback_warning(tmp_path, monkeypatch, capsys, save, output, warn
     assert not list(tmp_path.glob("*.demo.nts.jsonl"))
 
 
+@pytest.mark.parametrize("save", [False, True])
+def test_collector_exporter_to_typing_page(tmp_path, monkeypatch, save):
+    pytest.importorskip("websockets.sync.client")
+    from fidetype.cli import main
+    from fidetype.collector.exporters import StandaloneWebSocketExporter
+    from fidetype.typing_ui.feedback import read_records
+
+    monkeypatch.chdir(tmp_path)
+    exporter = StandaloneWebSocketExporter("page", lambda message: None, port=0)
+    observed = []
+
+    def wait_state(url, ready):
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            status, body = _req(url + "api/state")
+            assert status == 200
+            state = json.loads(body)
+            if ready(state):
+                return state
+            time.sleep(0.02)
+        pytest.fail("Timed out waiting for the collector decisions on the typing page")
+
+    def use_page(url):
+        preview = wait_state(url, lambda s: s["candidates"] == ["preview"])
+        events = [
+            _ev(shown=["first"]),
+            _ev(shown=["two words withheld"], n_words_committed=2, n_words_top1=3, complete=False),
+            _ev(action="OFFER", shown=["blue", "green"], p_top1=0.55),
+            _ev(action="OFFER", shown=["skip this"]),
+            _ev(action="ABSTAIN", shown=[]),
+        ]
+        exporter.export([("generated", dict(event, session="generated", seq=i, utterance=i))
+                         for i, event in enumerate(events, 1)])
+        before = wait_state(url, lambda s: len(s["entries"]) == 5)
+        offer_id = before["entries"][2]["id"]
+        assert _req(url + "api/action", {"op": "accept", "id": offer_id, "choice": 1})[0] == 200
+        assert _req(url + "api/action", {"op": "delete", "id": before["entries"][3]["id"]})[0] == 200
+        assert _req(url + "api/action", {"op": "correct", "id": before["entries"][0]["id"],
+                                         "text": "corrected"})[0] == 200
+        observed.append((preview, before, _req(url + "api/text")[1].decode().strip()))
+
+    monkeypatch.setattr("webbrowser.open", use_page)
+    exporter.start()
+    try:
+        # Publish before subscription to exercise the collector's retained history.
+        exporter.export([("generated", _ev(is_final=False, shown=["preview"]))])
+        args = ["ui", "--collector", str(exporter.port), "--port", "0", "--duration", "0"]
+        if save:
+            args += ["--save-feedback", "feedback.jsonl"]
+        assert main(args) == 0
+    finally:
+        exporter.stop()
+
+    (preview, before, text), = observed
+    assert preview["entries"] == [] and preview["text"] == ""
+    assert before["source"]["name"] == "collector" and not before["source"]["pausable"]
+    assert [e["kind"] for e in before["entries"]] == ["full", "prefix", "offer", "offer", "abstain"]
+    assert before["entries"][2]["choices"] == ["blue", "green"] and before["entries"][2]["p_top1"] == 0.55
+    assert before["text"] == "first two words" and text == "corrected two words green"
+    assert before["feedback"]["saving"] is save
+    if save:
+        records = list(read_records(tmp_path / "feedback.jsonl", strict=True))
+        assert [r["action"] for r in records] == ["none"] * 5 + ["chose_offer", "deleted", "corrected"]
+        assert records[-1]["decision"]["session"] == "generated" and records[-1]["final_text"] == "corrected"
+    else:
+        assert list(tmp_path.iterdir()) == []
+
+
+def test_collector_cli_default_and_source_selection():
+    from fidetype.cli import main
+    from fidetype.typing_ui.__main__ import _parser, make_source
+
+    source = make_source(_parser().parse_args(["--collector"]), None)
+    assert source.url == "ws://127.0.0.1:8765/decisions"
+    assert main(["ui", "--collector", "0"]) == 2
+    assert main(["ui", "--collector", "--live"]) == 2
+    assert main(["ui", "--collector", "--stream", "generated.jsonl"]) == 2
+
+
 def test_docs_page_is_linked():
     root = Path(__file__).resolve().parents[1]
     page = root / "docs" / "typing-ui.md"

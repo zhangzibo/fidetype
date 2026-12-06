@@ -4,7 +4,7 @@ A local web page for the person who types. It shows the text that the trust guar
 
 **Status:** Alpha ([status levels](glossary.md#status-levels)). First version. It is not tested with users yet.
 
-`fidetype ui` starts a small server on your computer and opens the page in your browser. The page works offline: it loads no file from the internet. It needs no extra package (Python standard library only).
+`fidetype ui` starts a small server on your computer and opens the page in your browser. The page works offline. The Collector input uses the optional `fidetype[ws]` package extra.
 
 ![The typing page with the demo source: typed text, partial sentences and one refusal](img/typing-ui-demo.png)
 
@@ -16,6 +16,7 @@ A local web page for the person who types. It shows the text that the trust guar
 fidetype ui                                              # demo: made-up decoder output, real trust guard
 fidetype ui --decisions run.decisions.jsonl              # replay a decision log
 fidetype ui --decisions run.decisions.jsonl --follow     # replay, then wait for new lines
+fidetype ui --collector                                  # read the local Collector's decisions
 fidetype ui --stream s.nts.jsonl --guard my.guard.json   # an NTS input stream through a saved guard
 fidetype ui --live --source synthetic                    # the live decoder (every option after --live goes to fidetype live)
 ```
@@ -27,6 +28,7 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | (no source option) | **Demo.** Made-up sentences and made-up decoder output, no signal. The trust guard is real: the page calibrates a prefix guard on made-up data when it starts (about 5 s). You see all four kinds of decision |
 | `--decisions FILE` | Replay a decision log: JSON Lines of `trust_decision` events, for example from `fidetype live --decisions-out` or the [Collector](collector.md). `--follow` waits for new lines, so another program can write the log while the page shows it |
 | `--stream FILE --guard GUARD` | Replay an NTS input stream (`.jsonl` or `.npz`) through a saved trust guard. The rules are those of the Collector's `guard` processor. The decoder's hypotheses show as guesses until the guard decides |
+| `--collector [PORT]` | Subscribe to `ws://127.0.0.1:8765/decisions`. Give the Collector port if it uses a different one |
 | `--live ...` | Run [`fidetype live`](live-decode.md) inside the page: synthetic signal, LSL, BrainFlow / OpenBCI or a recording file, with its model and guard |
 | `--speed S` | Replay speed: 1 = normal, 2 = twice as fast, 0 = as fast as possible |
 | `--host`, `--port` | Address and port. The default address `127.0.0.1` lets only this computer open the page |
@@ -34,6 +36,23 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | `--no-browser` | Do not open the browser; open the printed address yourself |
 | `--save-feedback FILE` | Save each decision and your action on it to a file on this computer, **with the text**. Off by default. See [Feedback file](#feedback-file) |
 | `--check-rate P` | Now and then, ask you to copy-type a sentence (a check item), with probability `P` after each decision. Off by default (0). `--check-sentences FILE` gives your own sentences (one per line), `--check-seed N` fixes the random choice. Only with a live signal source (`--live --source lsl` or `brainflow`): the demo, a replay (`--decisions`, `--stream`) and a recording cannot react to the sentence, so the page refuses them (exit code 2). `--check-test-override` allows them for tests, but then the audit cannot use the items. See [Check items](#check-items-and-the-accept-audit) |
+
+### Connect a Collector
+
+Install the WebSocket extra with `python -m pip install "fidetype[ws]"`. In the Collector configuration, add a WebSocket exporter and include its name in the decision pipeline's `exporters` list. This TOML section selects the default loopback port for a standalone exporter.
+
+```toml
+[exporters.typing]
+type = "websocket"
+```
+
+Start the Collector with `fidetype collector --config your-config.toml`. In a second terminal, run `fidetype ui --collector`. An exporter that shares a WebSocket receiver uses that receiver's port. For the example configuration's optional standalone exporter on port 8766, run `fidetype ui --collector 8766`. For a short replay, set the standalone exporter's `linger_s` long enough for the page to connect. [Collector configuration](../examples/collector/collector.toml)
+
+This input supports plain WebSocket on IPv4 loopback (`127.0.0.1`) with no bearer credential. For a Collector that requires TLS or a bearer token, keep those protections enabled. A local decision log from that Collector can be opened with `fidetype ui --decisions FILE --follow`.
+
+The page first reads decisions still in the exporter's history, then follows new decisions. After a dropped connection it asks for the next sequence number. A preview shows guesses. A final prefix commit types only the committed words. If the Collector redacts the text before export, the page can show the decision but has no words to type.
+
+To keep your corrections locally, run `fidetype ui --collector --save-feedback my.feedback.jsonl`. Feedback is off by default. The file contains your actions and the decisions they refer to. To join those labels to decoder scores later, also keep the matching input stream at the Collector. [Feedback file](#feedback-file)
 
 ## What the page shows
 

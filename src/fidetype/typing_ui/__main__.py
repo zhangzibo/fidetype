@@ -5,6 +5,7 @@
     fidetype ui                                         # demo: made-up decoder output + a real prefix guard
     fidetype ui --decisions run.decisions.jsonl         # replay a decision log
     fidetype ui --decisions run.decisions.jsonl --follow  # ... and wait for new lines
+    fidetype ui --collector                             # the collector's loopback /decisions exporter
     fidetype ui --stream s.nts.jsonl --guard g.guard.json # an NTS input stream through a saved guard
     fidetype ui --live --source synthetic               # the fidetype live decoder (every live option after --live)
     fidetype ui --save-feedback my.feedback.jsonl       # also save decisions + your actions (with text) to a local file
@@ -30,6 +31,8 @@ def _err(msg: str) -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
+    from fidetype.adapters.ws import DEFAULT_PORT
+
     ap = argparse.ArgumentParser(
         prog="fidetype ui",
         description="The typing page: a local web page that shows committed text, partial (prefix) commits, "
@@ -39,6 +42,9 @@ def _parser() -> argparse.ArgumentParser:
     src = ap.add_mutually_exclusive_group()
     src.add_argument("--decisions", metavar="FILE", help="replay a decision log (JSON Lines of trust_decision)")
     src.add_argument("--stream", metavar="FILE", help="an NTS input stream (.jsonl or .npz); needs --guard")
+    src.add_argument("--collector", metavar="PORT", nargs="?", type=int, const=DEFAULT_PORT,
+                     help=f"read decisions from the local collector at ws://127.0.0.1:{DEFAULT_PORT}/decisions "
+                          "(supply PORT for a different collector port)")
     ap.add_argument("--guard", metavar="FILE", help="--stream: the saved trust guard (JSON)")
     ap.add_argument("--follow", action="store_true", help="--decisions: wait for new lines (like tail -f)")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed: 1 = normal, 2 = twice as fast, "
@@ -85,6 +91,8 @@ def make_source(a: argparse.Namespace, live_argv: Sequence[str] | None) -> objec
         return S.DecisionLogSource(a.decisions, interval_s=a.interval, speed=a.speed, follow=a.follow)
     if a.stream:
         return S.StreamSource(a.stream, a.guard, speed=a.speed)
+    if a.collector is not None:
+        return S.CollectorSource(a.collector)
     return S.DemoSource(utterances=a.utterances, seed=a.seed, speed=a.speed, loop=a.loop, log=_err)
 
 
@@ -95,9 +103,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         i = args.index("--live")
         args, live_argv = args[:i], args[i + 1:]
     a = _parser().parse_args(args)
-    if live_argv is not None and (a.decisions or a.stream):
-        _err("--live cannot be combined with --decisions or --stream")
+    if live_argv is not None and (a.decisions or a.stream or a.collector is not None):
+        _err("--live cannot be combined with --decisions, --stream or --collector")
         return 2
+    if a.collector is not None:
+        from fidetype.adapters.ws import WSUnavailableError, require_websockets
+
+        if not 1 <= a.collector <= 65535:
+            _err("--collector needs a port from 1 to 65535")
+            return 2
+        try:
+            require_websockets()
+        except WSUnavailableError as e:
+            _err(str(e))
+            return 2
     if a.stream and not a.guard:
         _err("--stream needs --guard (a saved trust guard JSON)")
         return 2

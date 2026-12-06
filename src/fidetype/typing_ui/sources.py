@@ -14,6 +14,7 @@ server runs ``run`` in a thread; it adds decisions to the
   ``trust_decision`` events), for example ``fidetype live
   --decisions-out``. With ``follow`` it waits for new lines, like
   ``tail -f``.
+- :class:`CollectorSource`: decisions from the collector's loopback WebSocket exporter.
 - :class:`StreamSource`: an NTS input stream file through a saved trust
   guard (the same rules as the collector's ``guard`` processor).
 - :class:`LiveSource`: the ``fidetype live`` decoder (synthetic signal,
@@ -34,7 +35,7 @@ import numpy as np
 from fidetype.commits import mark_complete
 from fidetype.typing_ui.session import TypingSession
 
-__all__ = ["DemoSource", "DecisionLogSource", "StreamSource", "LiveSource", "demo_guard", "demo_nbest"]
+__all__ = ["DemoSource", "DecisionLogSource", "CollectorSource", "StreamSource", "LiveSource", "demo_guard", "demo_nbest"]
 
 
 def _sleep(stop: threading.Event, seconds: float) -> bool:
@@ -238,6 +239,51 @@ class DecisionLogSource:
                 n += 1
         extra = f"; {self.bad_lines} lines were not JSON" if self.bad_lines else ""
         session.set_source(self.name, "finished", f"{self.describe()}: {n} decisions{extra}.")
+
+
+# ---------------------------------------------------------------------------
+# Collector WebSocket decisions
+# ---------------------------------------------------------------------------
+
+
+class _CollectorSession:
+    """Send the existing decisions subscriber's events and connection status to the typing page."""
+
+    def __init__(self, session: TypingSession) -> None:
+        self.session = session
+
+    def offer(self, event: dict[str, Any]) -> None:
+        self.session.add_decision(event)
+
+    def set_source_status(self, status: str) -> None:
+        if status == "connected":
+            self.session.set_source(status="running", detail="Connected to the collector.")
+        else:
+            self.session.set_source(status="starting", detail="Waiting for the collector to reconnect.")
+
+    def bad_input(self) -> None:
+        self.session.set_source(detail="Skipped an invalid collector message.")
+
+
+class CollectorSource:
+    name = "collector"
+    pausable = False
+    reacts_to_prompts = False  # The channel can carry a replay.
+
+    def __init__(self, port: int) -> None:
+        from fidetype.adapters.ws import PATH_DECISIONS
+
+        self.url = f"ws://127.0.0.1:{port}{PATH_DECISIONS}"
+
+    def describe(self) -> str:
+        return f"Collector decisions from {self.url}"
+
+    def run(self, session: TypingSession, stop: threading.Event) -> None:
+        from fidetype.aac_bridge.sources import DecisionsWebSocketSource
+
+        session.set_source(self.name, "starting", self.describe())
+        subscriber = DecisionsWebSocketSource(self.url, log=lambda message: session.set_source(detail=message))
+        subscriber.run(_CollectorSession(session), stop)
 
 
 # ---------------------------------------------------------------------------
