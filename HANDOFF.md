@@ -6,6 +6,18 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 01:28 PST
+
+P14-35 (gap 111) closed after review of the live Collector subscription (`ffe50d1`) and opt-in pointer dwell and score display (`0f505c8`). Generated decisions reached the page through both exporter configurations. Reconnection resumed at the next retained sequence. The subscriber uses plain IPv4 loopback and saves feedback locally only when requested. In headless Edge, dwell selected once, cancelled on departure and preserved keyboard input. The page showed zero scores and identified missing scores. The 41 local checks included all 11 axe scan states. A headless Edge screenshot confirmed the frozen UI. P14-36 owns the human switch and eye-gaze usability study. [Typing guide](docs/typing-ui.md)
+
+An earlier hosted job ran the browser replay and axe tests with two passes. At 09:28 UTC both new UI workflows were queued. [Historical job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912/job/145984062134) ? [Collector CI](https://github.com/zhangzibo/fidetype/actions/runs/47632519785) ? [Dwell CI](https://github.com/zhangzibo/fidetype/actions/runs/47632946934)
+
+P14-75 (gap 314) is in progress for offline speech and the on-screen correction keyboard. P15-16 (gap 4) remains open because the candidate lacks independent labelled held-out inputs for all three controls. [Feasibility study at 2e45105](experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md)
+
+The real S8 CPU dry run passed in `d07986c`. The required runner CI was queued at 09:28 UTC. The approved core job waits for that result and queue admission. [Runner CI](https://github.com/zhangzibo/fidetype/actions/runs/47630193738)
+
+The [dashboard](wiki/progress/index.html) shows 505 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 25 finished and 14 were added.
+
 ## Update 2026-12-06 01:10 PST
 
 Four reviewed items closed through `5f6f20f`.

@@ -3266,7 +3266,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-35 End-user typing UI
 - **Gap:** 111 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P14-06, P14-09, P8-05.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** code v1 committed (`4e38df7`): `fidetype ui`, a local stdlib-only typing page on loopback ([docs/typing-ui.md](../../docs/typing-ui.md)); 16 tests. The done criterion is not met yet: user actions are not fed back (P14-71), no automated WCAG check result. Follow-ups: P14-70 … P14-77, P8-11, P2-35, P1-17 (gaps 307-317). **Update 2026-11-30 (R-52):** another agent started the UI (with P14-66); no commit yet.
+- **Status:** `done`. `ffe50d1` and `0f505c8`. The acceptance criteria are met. The page receives live Collector decisions and shows committed text, offers and the supplied top-choice score. Opt-in feedback feeds the local update replay (`e9215d9`). Native controls support keyboard and switch navigation. Opt-in dwell selects through the OS pointer. Local verification included the 11-state axe scan and a headless Edge screenshot. The earlier hosted job ran both the browser replay and axe test. [Historical replay and axe job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912/job/145984062134). [Collector tests](https://github.com/zhangzibo/fidetype/actions/runs/47632519785) and [dwell tests](https://github.com/zhangzibo/fidetype/actions/runs/47632946934) were queued at 09:28 UTC. Human-device usability remains under P14-36. **Update 2026-11-30 (R-58):** code v1 committed (`4e38df7`): `fidetype ui`, a local stdlib-only typing page on loopback ([docs/typing-ui.md](../../docs/typing-ui.md)); 16 tests. The done criterion is not met yet: user actions are not fed back (P14-71), no automated WCAG check result. Follow-ups: P14-70 … P14-77, P8-11, P2-35, P1-17 (gaps 307-317). **Update 2026-11-30 (R-52):** another agent started the UI (with P14-66); no commit yet.
 - **Depends on:** P14-06 (done: demo page); P3 WebSocket exporter; P14-03 (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" `demo/index.html` and `fidetype demo` show a recorded stream to a viewer. No app lets a user type with Fidetype. P14-09 connects an existing AAC app and P8-05 is the project site. Neither is our own typing UI.
 - **Done when:** A local app (browser or desktop) receives decisions from the collector WebSocket exporter. It shows committed text, OFFER choices and confidence. The user accepts or rejects an offer and corrects committed text; each action goes back as feedback (for the P15 update loops). Accessibility: switch input, eye-gaze dwell selection, large targets, keyboard-only use, screen-reader labels (WCAG 2.2 AA, checked with an automated tool). A replay test runs in CI; a headless Edge screenshot shows the UI.
@@ -3598,7 +3598,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-75 Typing page: text-to-speech output and an on-screen keyboard
 - **Gap:** 314 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Offline speech output and an on-screen correction keyboard for switch and dwell are in progress.
 - **Priority:** medium.
 - **Serves:** AAC users.
 - **Depends on:** P14-35; CPU.
@@ -4385,7 +4385,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-16 Hallucination benchmark baseline that commits often and checks the signal
 - **Gap:** 4 of the [open-gap list](open-gaps.md). Follow-up of P15-07.
-- **Status:** `in_progress`. Eligibility investigation in progress using metadata only. The baseline and its performance remain unverified.
+- **Status:** `in_progress`. The metadata-only feasibility study 2e45105 found no independent labelled held-out inputs compatible with the frozen candidate and all three controls. No new performance result was measured. [Feasibility study](../../experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md).
 - **Depends on:** P15-15; M4-13 / P11 decoders; P15-06.
 - **Source:** Commit `bdefe45` (P15-07 open point).
 - **Done when:** The benchmark has at least one baseline that commits on a useful part of the real-signal items (rate stated in a plan before the run) and also passes the null, scrambled and swapped tracks under the protocol 0.2 rule. If no such baseline exists on current decoders, the result says so and names the decoder it waits for.
