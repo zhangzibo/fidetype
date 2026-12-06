@@ -19,6 +19,13 @@ $env:CUDA_VISIBLE_DEVICES="-1"; $env:HIP_VISIBLE_DEVICES="-1"; C:\venvs\fidetype
 
 Arms E and E0 use a research-only checkpoint (emg2qwerty-derived, CC BY-NC-SA 4.0). Their weights stay on the local machine and cannot ship.
 
+## Deviations and limits of the completed run
+
+- The budget estimate allowed for about seven conditional C2 pairs. The registered margin triggered nine pairs, adding 18 deranged-label runs to the 100 planned slots. The job used 8.80 of the 11 allowed GPU hours. [Run counts](results.md#4-compute)
+- The historical summary's `stability_rules._comment` cites `amendment-2.md` from the parent experiment. Plan B specifies the inherited S1–S4 rules in section 6.1. [Plan](plan.md)
+- On resume, the runner repeated the C2 trigger message for group F’s E seeds 43 and 44 and R seed 44. The saved counts show that each conditional run executed once. [Results, section 7](results.md#7-deviations-and-open-points)
+- Group F’s E0 seed 51 had test character error rate 0.367 and a paired gain of +0.334 over R. Plan B ran deranged-label controls for E and R only. This leaves the signal contribution to that E0 result unresolved. The next plan that uses E0 must include its own C2 control or explain the omission before the run. [Results, section 6](results.md#6-exploratory-notes-not-pre-registered)
+
 ## Stages
 ```
 prep (CPU, done) -> gate: results/session_roles.json committed and on origin/main (exit code 4 until then)

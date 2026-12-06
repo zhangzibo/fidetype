@@ -83,7 +83,7 @@ def test_committed_session_roles_matches_rules():
             return set(x) | set().union(*(keys(v) for v in x.values()))
         return set().union(*(keys(v) for v in x)) if isinstance(x, list) else set()
     assert not keys(rec) & {"text", "cue", "x", "edits"}  # no sentence text, no neural value
-    assert set(p.parent.iterdir()) == {p}  # nothing else in results/ before the run
+    assert {f.name for f in p.parent.iterdir()} <= {"session_roles.json", "results.json", "summary.json"}
 
 
 # --- outcome glue over the frozen rules ----------------------------------------------------------------------------
@@ -211,18 +211,54 @@ def _records(out: Path) -> dict:
             for p in sorted(out.glob("*/*/result.json"))}
 
 
-def test_end_to_end_and_pause_resume_exact(tmp_path):
+def test_conditional_c2_log_on_resume(tmp_path, monkeypatch):
+    env = _tiny_env(tmp_path / "resume", tmp_path / "unused.pt")
+    env.roles["groups"]["F"]["seeds"] = [40]
+    attempts, messages = [], []
+    env.log = messages.append
+
+    def target(env, spec, max_steps):
+        name = spec["dir"]
+        attempts.append(name)
+        if name.endswith("E-b12-s40-d2") and attempts.count(name) == 1:
+            return {"partial": True}
+        # E triggers the pair at exactly 0.75. R's first deranged CER is outside the band.
+        cer = 0.60 if spec["j"] is None else (0.75 if spec["arm"] == "E" else 0.90)
+        result = {"final_train_loss": 1.0, "prior_loss": 1.0, "test_cer_final": cer}
+        (env.out / name).mkdir(parents=True, exist_ok=True)
+        f3s.e1.save_json(result, env.out / name / "result.json")
+        return result
+
+    monkeypatch.setattr(f3s, "target_run", target)
+    assert not B.run_group(env, "F", "core")
+    assert [m.split("]")[0] for m in messages] == ["[F/E-b12-s40-d1", "[F/E-b12-s40-d2"]
+    messages.clear()
+    before = len(attempts)
+    # Resume just the unfinished extra run; the first deranged result still determines the schedule.
+    assert B.run_group(env, "F", "core")
+    assert attempts[before:] == ["F/E-b12-s40-d2", "F/R-b12-s40-d0"]
+    assert len(messages) == 1 and messages[0].startswith("[F/E-b12-s40-d2]")
+    attempts.clear()
+    messages.clear()
+    assert B.run_group(env, "F", "core") and not attempts and not messages
+
+
+def test_end_to_end_and_pause_resume_exact(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "RESULTS", tmp_path / "public")
     ck = _fake_ckpt(tmp_path)
     a = _tiny_env(tmp_path / "a", ck)
     assert B.run_all(a) == 0 and (a.out / "DONE").exists()
     s = json.loads((a.out / "summary.json").read_text(encoding="utf-8"))
     assert s["smoke"] is True and set(s["groups"]) == {"F", "O"}
+    rules = s["stability_rules"].copy()
+    assert rules.pop("_comment") == "Plan B rules S1-S4 (plan.md section 6.1)."
+    assert rules == {k: v for k, v in a.cfg["stability"].items() if k != "_comment"}
     for g in ("F", "O"):
         lab = s["groups"][g]["label"]
         assert lab in RU.E_LABELS or (lab is None and s["groups"][g]["no_label_reasons"])
     ra = _records(a.out)
     assert {"F/R-b12-s40", "F/E-b12-s40", "F/E0-b12-s40", "F/E-b12-s40-d0", "F/R-b12-s41-d0", "O/R-b12-s40-d0"} <= set(ra)
-    assert not (HERE / "results" / "summary.json").exists()  # a non-real folder never writes results/
+    assert not B.RESULTS.exists()  # a scratch run only publishes under its own output folder
     # E copies trunk + head; E0 copies the trunk only and has the head of R at the same seed
     e = torch.load(a.out / "F/E-b12-s40/final.pt", weights_only=True)
     assert e["model"]["head.weight"].shape == (98, 16)

@@ -139,13 +139,15 @@ def run_group(env: f3s.Env, g: str, part: str, max_steps: int | None = None) -> 
                     "dir": f"{g}/{f3s.run_name(r['arm'], b, r['seed'], j)}"}
             if not slot_done(env, spec["dir"]):
                 f3s.cap_check(env, part)
+                if j is not None and j > 0:
+                    env.log(f"[{spec['dir']}] conditional C2 run {j} of {rules['c2_extra']} "
+                            f"(first deranged CER within +-{rules['c2_band']} of the threshold)")
             res = f3s.slot_run(env, spec, max_steps, part)
             if res.get("partial"):
                 return False
             if j == 0:  # P15-54 amendment 2: the trigger uses the accepted normal and deranged results of the slot
                 nres = f3s.accepted_result(env, f"{g}/{f3s.run_name(r['arm'], b, r['seed'])}")
                 if nres is not None and f3s.c2_triggers_extra(nres["test_cer_final"], res["test_cer_final"], rules):
-                    env.log(f"[{spec['dir']}] C2 margin within +-{rules['c2_band']}: 2 more deranged runs")
                     js += list(range(1, 1 + int(rules["c2_extra"])))
     return True
 
@@ -398,7 +400,8 @@ def stage_summary(env: f3s.Env, status: str) -> dict:
            "status": status, "smoke": bool(env.roles.get("smoke")),
            "gpu_hours": round(env.clock.hours(), 3) if env.clock is not None else None,
            "lr": float(env.cfg["planb"]["lr"]), "caps": env.cfg["caps"], "outcome": experiment_outcome(ev),
-           "groups": ev, "stability_rules": env.cfg["stability"], "runs": rows,
+           "groups": ev, "stability_rules": dict(env.cfg["stability"], _comment="Plan B rules S1-S4 (plan.md section 6.1)."),
+           "runs": rows,
            "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
     agg = json.loads(json.dumps(agg, default=float))
     e1.save_json(agg, env.out / "summary.json")
