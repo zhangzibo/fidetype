@@ -1342,13 +1342,15 @@ def stage_guard(ctx: Ctx, clock, ckpt: Path, limit: int | None = None, items: li
     pa = pa2(cfg)
     if (gdir / "guard.json").exists():
         rec = E.read_json(gdir / "guard.json")
-        if pa["pre_replay_check"] and "pre_replay" not in rec:  # switched on after the guard stage: decode again
+        if pa["pre_replay_check"]:  # Recheck the saved guard on this launch's calibration inputs and settings.
             g = ft.load(gdir / "start_guard.json", decode_fn=ctx.tap)
             if ckpt is not None:
                 ctx.ensure_model(ckpt)
             ctx.ensure_route()
             items = items if items is not None else guard_items(ctx, limit)
             v = E.with_day(ctx.base_version(), ctx.base_last, int(cfg["start_guard"]["tuning"]))
+            if clock.hours() >= float(cfg["gpu_cap_hours"]):
+                raise E.CapReached()
             rec["pre_replay"] = pre_replay_commit_check(g, ctx.lps(v, items), cfg,
                                                         texts=[it["text"] for it in items])
             E.save_json(rec, gdir / "guard.json")
@@ -1444,6 +1446,26 @@ def after_run(cfg: dict, res: dict) -> tuple[str | None, str]:
     return None, ""
 
 
+def admit_replay_run(cfg: dict, clock, finished: dict) -> tuple[str | None, str]:
+    """Apply the registered stop rules before spending time on the next run."""
+    stop, why = after_run(cfg, finished)
+    if stop is None and clock.hours() >= float(cfg["gpu_cap_hours"]):
+        raise E.CapReached()
+    return stop, why
+
+
+def cached_replay_outcome(ctx: Ctx, clock) -> tuple[str | None, str] | None:
+    """Recover a finished or stopped prefix. Return None if the next run can start."""
+    finished = {}
+    for name in ctx.cfg["runs"]:
+        path = ctx.out / "runs" / name / "result.json"
+        if not path.exists():
+            stop, why = admit_replay_run(ctx.cfg, clock, finished)
+            return (stop, why) if stop else None
+        finished[name] = E.read_json(path)
+    return after_run(ctx.cfg, finished)
+
+
 def stage_replay(ctx: Ctx, clock, grid: dict, sessions=None, specs=None, u1_steps=None, nightly_steps=None,
                  stop_after=None, speed=None) -> tuple[str | None, str]:
     cfg = ctx.cfg
@@ -1452,7 +1474,7 @@ def stage_replay(ctx: Ctx, clock, grid: dict, sessions=None, specs=None, u1_step
     specs = specs or run_specs(cfg)
     speed = speed if speed is not None else E.Speed.from_config(cfg, log=ctx.log)
     todo = [sp for sp in specs if not (ctx.out / "runs" / sp["name"] / "result.json").exists()]
-    if not speed.off and todo:
+    if not speed.off and todo and clock.hours() < float(cfg["gpu_cap_hours"]):
         speed.log = ctx.log
         ctx.log(f"[speed] switch on for the replay fits: {speed.requested} (E2 amendment 3)")
         E.speed_preflight(ctx, speed)
@@ -1465,11 +1487,9 @@ def stage_replay(ctx: Ctx, clock, grid: dict, sessions=None, specs=None, u1_step
             if (d / "result.json").exists():
                 res[sp["name"]] = E.read_json(d / "result.json")
             else:
-                stop, why = after_run(cfg, res)
+                stop, why = admit_replay_run(cfg, clock, res)
                 if stop:
                     return stop, why
-                if clock.hours() >= float(cfg["gpu_cap_hours"]):
-                    raise E.CapReached()
                 ctx.log(f"[{sp['name']}] start: settings {st}, GPU clock {clock.hours():.2f} h")
                 res[sp["name"]] = CGRun(ctx, sp["name"], sp["arm"], sp["user"], sp["seed"], st, sessions, d).run(
                     stop_after=stop_after)
@@ -1752,19 +1772,23 @@ def main(argv: list[str] | None = None) -> int:
         if base_done.get("base_stop"):
             log("[gate] the E2 base decoder hit the E2 base stop: refused")
             return REFUSED
-        ctx.ensure_model(ck)
-        try:
-            grec = stage_guard(ctx, clock, ck)
-        except ft.NullControlError as ex:
-            log(f"[guard] the start guard calibration refused (null controls): {ex}; see guard/refused.json")
-            return REFUSED
-        stop = pre_replay_stop(cfg, grec, out)
-        if stop:
-            log(f"[pre-replay] {stop}; no replay (Amendment 2, gap 442)")
-            return DATA_STOP
-        grid = E.read_json(ROOT / cfg["e2_grid"])
-        log(f"[grid] E2 fit settings {grid['chosen']} (E2 results/grid.json, read only)")
-        stop, why = stage_replay(ctx, clock, grid)
+        saved = cached_replay_outcome(ctx, clock)
+        if saved is None:
+            ctx.ensure_model(ck)
+            try:
+                grec = stage_guard(ctx, clock, ck)
+            except ft.NullControlError as ex:
+                log(f"[guard] the start guard calibration refused (null controls): {ex}; see guard/refused.json")
+                return REFUSED
+            stop = pre_replay_stop(cfg, grec, out)
+            if stop:
+                log(f"[pre-replay] {stop}; no replay (Amendment 2, gap 442)")
+                return DATA_STOP
+            grid = E.read_json(ROOT / cfg["e2_grid"])
+            log(f"[grid] E2 fit settings {grid['chosen']} (E2 results/grid.json, read only)")
+            stop, why = stage_replay(ctx, clock, grid)
+        else:
+            stop, why = saved
         clock.save()
         if stop == "futility":
             agg = stage_summary(ctx, "futility", clock.hours(), repo, stop="futility")

@@ -920,7 +920,7 @@ def test_main_returns_exit_5_on_pre_replay_stop(tmp_path, monkeypatch):
     monkeypatch.setattr(cg, "merged_config", lambda *a, **k: cfg)
     monkeypatch.setattr(cg.E, "check_out", lambda *a, **k: True)
     monkeypatch.setattr(cg, "gate", lambda *a, **k: (0, "ok"))
-    monkeypatch.setattr(cg, "Ctx", lambda *a, **k: types.SimpleNamespace(ensure_model=lambda ck: None))
+    monkeypatch.setattr(cg, "Ctx", lambda *a, **k: types.SimpleNamespace(cfg=cfg, out=out, ensure_model=lambda ck: None))
     bad = {"n_items": 544, "lambda_1": 0.9, "n_commit": 45, "min_commits": 45, "passed": False,
            "simulation": {"rate_median": 0.03, "min_rate": 0.1, "quantile": 0.05, "commits_per_run_quantile": 90.0,
                           "floor_commits": 337.5}}
@@ -935,3 +935,147 @@ def test_main_returns_exit_5_on_pre_replay_stop(tmp_path, monkeypatch):
         torch.set_num_threads(1)
     assert code == cg.DATA_STOP == 5 and (out / "PRE_REPLAY_STOP").exists() and not replay
     assert "simulated live rule" in (out / "PRE_REPLAY_STOP").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def saved_guard_checks(tmp_path_factory):
+    root = tmp_path_factory.mktemp("guard-checks")
+    ctx = _ctx(root, root / "e2")
+    switches = ctx.cfg["amendment_2_switches"]
+    switches.update(pre_replay_check=True, pre_replay_draws=2, pre_replay_min_rate=0.0, pre_replay_floor_margin=0.0)
+    records = {}
+    for passed, minimum in ((True, 0), (False, 221)):
+        switches["pre_replay_min_commits"] = minimum
+        records[passed] = cg.stage_guard(ctx, E.Clock(ctx.out / "gpu_clock.json"), None)
+        assert records[passed]["pre_replay"]["passed"] is passed
+    return ctx.out / "guard", records
+
+
+def _cached_guard_main(tmp_path, monkeypatch, saved_guard_checks, passed):
+    from fidetype.utils import power
+
+    e2 = tmp_path / "e2"
+    ctx = _ctx(tmp_path, e2)
+    cfg = ctx.cfg
+    gdir, records = saved_guard_checks
+    shutil.copytree(gdir, ctx.out / "guard")
+    E.save_json(records[passed], ctx.out / "guard" / "guard.json")
+    cfg["amendment_2_switches"].update(pre_replay_check=True, pre_replay_draws=2, pre_replay_min_rate=0.0,
+                                       pre_replay_floor_margin=0.0, pre_replay_min_commits=0)
+    cfg["e2_inputs"] = dict(cfg["e2_inputs"], settle_minutes_choice=0)
+    for key in ("base_done", "start_guard", "base_ckpt"):
+        E.save_json({}, e2 / cfg["e2_inputs"][key])
+    (e2 / "DONE").touch()
+    cfg["e2_grid"] = str(tmp_path / "grid.json")
+    E.save_json({"chosen": {"lr": 0.0003, "nightly_steps": 150}}, Path(cfg["e2_grid"]))
+    ctx.model = object()  # _ctx supplies generated logits and base weights.
+    monkeypatch.setattr(cg, "DERIVED", tmp_path / "derived")
+    monkeypatch.setattr(cg, "OUT", tmp_path / "derived" / "p15-cg")
+    monkeypatch.setattr(cg, "merged_config", lambda: cfg)
+    monkeypatch.setattr(cg, "Ctx", lambda *args: ctx)
+    monkeypatch.setattr(cg, "code_committed", lambda *args: (True, "ok"))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(power, "set_keep_awake", lambda active: None)
+    return ctx, ["all", "--out", str(ctx.out), "--e2-out", str(e2), "--device", "cpu", "--threads", "1"]
+
+
+@pytest.mark.parametrize("change", ["items", "settings"])
+def test_main_rechecks_cached_pre_replay_result(tmp_path, monkeypatch, saved_guard_checks, change):
+    ctx, argv = _cached_guard_main(tmp_path, monkeypatch, saved_guard_checks, passed=change == "items")
+    old = E.read_json(ctx.out / "guard" / "guard.json")
+    if change == "items":
+        # Below the block size: the live simulation has no held-out items.
+        ctx.store = FakeStore({0: (5, "val_select"), 1: (5, "val_eval"), 2: (20, "train")}, seed=1)
+
+    def pause_before_replay(*args):
+        assert change == "settings", "a stale cached pass reached the replay"
+        raise E.Paused()
+
+    monkeypatch.setattr(cg, "stage_replay", pause_before_replay)
+    code = cg.main(argv)
+    saved = E.read_json(ctx.out / "guard" / "guard.json")
+    current = saved.pop("pre_replay")
+    assert saved == {k: v for k, v in old.items() if k != "pre_replay"}
+    assert current["min_commits"] == 0 and current["in_sample_passed"]
+    assert current["passed"] is (change == "settings")
+    if change == "items":
+        assert current["n_items"] == 30 and not current["simulation"]["passed"]
+        assert code == cg.DATA_STOP and (ctx.out / "PRE_REPLAY_STOP").exists()
+    else:
+        assert current["n_items"] == 220 and current["simulation"]["passed"]
+        assert code == cg.PAUSED and not (ctx.out / "PRE_REPLAY_STOP").exists()
+
+
+@pytest.mark.parametrize("passed", [True, False])
+@pytest.mark.parametrize("status,hours", [("cap", 30), ("done", 30), ("done", 0),
+                                         ("futility", 30), ("fault", 30)])
+def test_recover_replay_outcome_without_decoding(tmp_path, monkeypatch, saved_guard_checks, passed, status, hours):
+    ctx, argv = _cached_guard_main(tmp_path, monkeypatch, saved_guard_checks, passed)
+    old = (ctx.out / "guard" / "guard.json").read_bytes()
+    E.save_json({"seconds": hours * 3600}, ctx.out / "gpu_clock.json")
+    names = ctx.cfg["runs"]
+    if status == "futility":
+        names = ctx.cfg["rules"]["futility_after"]
+    elif status == "fault":
+        names = names[:1]
+    elif status == "cap":
+        names = []  # A checkpoint may exist for the first pending run but no result has been saved.
+        (ctx.out / "runs" / ctx.cfg["runs"][0]).mkdir(parents=True)
+        (ctx.out / "runs" / ctx.cfg["runs"][0] / "LATEST").write_text("ckpt", encoding="utf-8")
+    for name in names:
+        count = 224 if status == "futility" and name == ctx.cfg["rules"]["futility_run"] else 500
+        E.save_json(_r(commits=count, arm=name.split("-")[0], replica=int(status == "fault")),
+                    ctx.out / "runs" / name / "result.json")
+
+    def unexpected(*args):
+        pytest.fail("recovery tried to prepare the model, decode calibration items or start the replay")
+
+    monkeypatch.setattr(ctx, "ensure_model", unexpected)
+    monkeypatch.setattr(ctx, "lps", unexpected)
+    monkeypatch.setattr(cg, "stage_replay", unexpected)
+    assert cg.main(argv) == (cg.DATA_STOP if status in ("futility", "fault") else cg.DONE_OK)
+    summary = E.read_json(ctx.out / "summary.json")
+    assert summary["status"] == status and summary["runs_done"] == sorted(names)
+    assert summary["outcome"]["label"] == {"done": "A", "cap": "N", "futility": "N", "fault": "X"}[status]
+    marker = ctx.out / ("FAULT" if status == "fault" else "DONE")
+    assert marker.is_file()
+    if status in ("cap", "futility"):
+        assert marker.read_text(encoding="utf-8").endswith(" " + status)
+    assert not (ctx.out / "PRE_REPLAY_STOP").exists() and (ctx.out / "guard" / "guard.json").read_bytes() == old
+
+
+@pytest.mark.parametrize("boundary", ["guard_decode", "replay_preflight"])
+def test_cap_crossed_during_rerun_preparation(tmp_path, monkeypatch, saved_guard_checks, boundary):
+    ctx, argv = _cached_guard_main(tmp_path, monkeypatch, saved_guard_checks, passed=True)
+    hours = 29.99
+    monkeypatch.setattr(E.Clock, "hours", lambda self: hours)
+
+    def unexpected(*args):
+        pytest.fail("decoder or speed preflight called after the cap")
+
+    if boundary == "guard_decode":
+        route = ctx.ensure_route
+
+        def load_route():
+            nonlocal hours
+            route()
+            hours = 30
+
+        monkeypatch.setattr(ctx, "ensure_route", load_route)
+        monkeypatch.setattr(ctx, "lps", unexpected)
+    else:
+        check = cg.pre_replay_commit_check
+
+        def finish_check(*args, **kwargs):
+            nonlocal hours
+            result = check(*args, **kwargs)
+            assert result["passed"]
+            hours = 30
+            return result
+
+        monkeypatch.setattr(cg, "pre_replay_commit_check", finish_check)
+    monkeypatch.setattr(E, "speed_preflight", unexpected)
+    assert cg.main(argv) == cg.DONE_OK
+    assert E.read_json(ctx.out / "summary.json")["status"] == "cap"
+    assert (ctx.out / "DONE").read_text(encoding="utf-8").endswith(" cap")
+    assert not (ctx.out / "PRE_REPLAY_STOP").exists()
