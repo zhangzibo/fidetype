@@ -3859,7 +3859,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-104 AAC bridge: correction feedback from the AAC app
 - **Gap:** 392 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Herschel is working on correction feedback from the AAC app.
 - **Priority:** medium.
 - **Serves:** AAC users (self-teaching).
 - **Depends on:** P14-09; P5 trust feedback path.
@@ -4003,7 +4003,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-120 Feedback join: multi-stream collector files
 - **Gap:** 420 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Gauss is working on feedback joins for multi-stream collector files.
 - **Priority:** low.
 - **Serves:** collector users.
 - **Depends on:** P14-109 (done); P3 collector; CPU.
