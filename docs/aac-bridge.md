@@ -112,6 +112,18 @@ To read recent commits, add a second live element with the same settings. Set it
 
 **Browsers and local addresses.** Asterics Grid runs on an `https://` page and reads `http://127.0.0.1`. Current Chrome, Edge and Firefox allow this, because `127.0.0.1` is this computer. Newer browser versions can ask you to allow access to the local network: allow it for the Asterics Grid page. If your browser blocks the request, use the plain-HTTP copy `http://grid.asterics-foundation.org/` (the bridge allows it by default), or run Asterics Grid on your own computer and start the bridge with `--allow-origin http://localhost:PORT`.
 
+## Save a correction on this computer
+
+You can edit or clear Grid’s message bar as you compose a message. The live element above only reads the bridge with `GET`. Deleting a word in Grid changes the message bar. It sends Fidetype no decision ID, correction or deletion. Grid also supports configurable HTTP actions, but the bridge has no endpoint that accepts edits. [Grid’s guide to element actions](https://www.asterics.eu/manuals/asterics-grid/08_actions.html#collect-element-action)
+
+To tell Fidetype what you meant, open its typing page alongside Grid. Use the same decision log that the bridge follows. Choose a private local folder outside cloud sync for the feedback file, which contains the displayed text and your edits. Saving feedback is opt-in.
+
+```sh
+fidetype ui --decisions run.decisions.jsonl --follow --save-feedback my.feedback.jsonl
+```
+
+On the typing page, find the original commit, even if you added several commits to Grid at once. Choose **Correct** (or **Finish the sentence** for a prefix), enter the words you meant and select **Save**. To reject the commit without supplying replacement words, choose **Delete**. Its intended text then stays unknown. If you leave the decision alone, its correctness stays unknown too. These actions record feedback for that decision on your computer. Edit the message in Grid separately if you want to change what it says. [Typing page feedback and offline use](typing-ui.md#feedback-file)
+
 ## The interface for other apps
 
 Any app can read the bridge. It is plain HTTP and JSON on this computer, read-only.
@@ -143,7 +155,6 @@ An app that reads `/segments` must show a partial text as not finished. It must 
 - The `Host` check (against DNS rebinding) and the `Origin` check stop other web pages in your browser from reading the text. They do not stop another program on your computer.
 - Asterics Grid polls at the chosen update interval (1 s or more). If more than five commits arrive between polls, the history element shows the last five.
 - If the user selects the live element two times, the text goes into the message bar two times.
-- The bridge does not take corrections back from the AAC app.
 - The bridge does not type into other programs (no keyboard emulation). Cboard, OptiKey and Dasher have no input path for text from another program, so the bridge does not support them.
 - The Grid check used headless Edge 158, a temporary offline profile and the published Grid files from November 2026. Other browsers and device setups still need checks.
 - A change in Asterics Grid can change the field names above.
