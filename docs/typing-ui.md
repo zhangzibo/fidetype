@@ -80,12 +80,17 @@ The page never uses colour alone: each kind also has a word, a symbol and a bord
 | **Mark as right** | a typed sentence | the text does not change; with a [feedback file](#feedback-file), the sentence gets a "right" label |
 | **1, 2, 3 …** (a choice) | choices | the chosen text is typed |
 | **Correct** / **Finish the sentence** / **Type it myself** | every decision | your text replaces the part |
+| **Speak committed words** | a full or partial commit whose words are still present | read those committed words aloud once with an offline voice |
 | **Delete** / **Dismiss** | every decision | the part types nothing |
 | **Undo** | an accepted, marked, corrected or deleted part | back to the guard's decision |
 | **Pause** | replays and the demo | the replay waits (a live signal cannot wait, so live mode has no pause) |
 | **Copy the text**, **Clear the page** | the whole text | copy to the clipboard; remove all parts |
 
 The page keeps a log of the actions (part, action, time; no text) at `/api/log`. The text itself is at `/api/text`. To keep your actions as labelled data, use a [feedback file](#feedback-file).
+
+**Speech.** Select **Speak committed words** on the decision you want to hear. For a partial sentence, it reads only the committed prefix. The page speaks only on request and selects a voice the browser identifies as installed locally. If none is available, it shows a message. Speech availability depends on the browser and the voices installed on your device.
+
+**Correction keyboard.** Open a correction and select **On-screen keyboard**. The letter and punctuation keys insert at the cursor or replace the selection. **Space** inserts a space. **Backspace** deletes the selection or the character before the cursor. You can also type directly in the text box. Use **Save** to apply your change or **Cancel** to discard it. The keys support normal clicks, Tab and Space, switch controls that send those keys, and the page's optional [pointer dwell](#select-a-button-by-pointing).
 
 ## Feedback file
 
@@ -410,7 +415,7 @@ server.stop()
 - These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.
 - The live page keeps its current guard. You can save a [feedback file](#feedback-file) and [check a candidate guard offline](#check-a-candidate-guard-offline).
 - In `--live` mode the page shows no decoder guesses while a segment is still open. It shows each decision when the segment ends.
-- The page does not speak the text and has no on-screen keyboard. Use it next to your own AAC software.
+- The correction keyboard provides lowercase English letters, basic punctuation, Space and Backspace. The text box also accepts input from your device's keyboard.
 - The demo uses made-up data. Its guard shows how the page looks; its numbers say nothing about a real decoder.
 
 ## See also

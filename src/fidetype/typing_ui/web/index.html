@@ -74,7 +74,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #candidates ul { list-style: none; padding: 0; margin: .25rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 #candidates li { font-style: italic; color: var(--muted); border: 2px dotted var(--line); border-radius: .5rem;
   padding: .2rem .6rem; }
-#entries { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+#entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .card { border: 2px solid var(--line); border-left-width: .5rem; border-radius: .6rem; padding: .75rem; }
 .card:focus-within, .card:focus { border-color: var(--focus); }
 .card.full { border-left-color: var(--full); }
@@ -101,6 +101,11 @@ form.fix { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; ma
 form.fix label { flex: 1 1 100%; font-weight: 600; }
 form.fix input { flex: 1 1 14rem; font: inherit; font-size: 1.2rem; min-height: 44px; padding: .3rem .6rem;
   border: 2px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--text); }
+.correction-keys { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: .25rem; min-width: 0; max-width: 34rem; }
+.correction-keys[hidden] { display: none; }
+.correction-keys button { padding: .25rem; }
+.correction-keys .wide { grid-column: span 2; }
 #error { display: none; color: var(--error); background: var(--error-bg); border: 1px solid var(--error);
   border-radius: .5rem; padding: .5rem .75rem; margin: 0 0 1rem; }
 #error.show { display: block; }
@@ -227,7 +232,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     return post("/api/action", body).then(function () {
       var what = { accept: "Accepted", correct: "Corrected", "delete": "Deleted", restore: "Restored" }[op];
       announce(what + ".");
-    }, function () {});
+      return true;
+    }, function () { return false; });
   }
 
   function entrySpeech(e) {
@@ -274,23 +280,82 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 
   var ICON = { full: "✓", prefix: "◐", offer: "?", abstain: "∅" };
 
+  function speakCommitted(text) {
+    try {
+      var synth = window.speechSynthesis;
+      var local = synth && synth.getVoices().filter(function (v) { return v.localService === true; });
+      if (!local || !local.length || !window.SpeechSynthesisUtterance) {
+        showError("No offline voice is available in this browser. Check your device's installed voices and try again.");
+        return;
+      }
+      var voice = local.find(function (v) { return v.default; }) || local[0];
+      var utterance = new SpeechSynthesisUtterance();
+      utterance.voice = voice;
+      if (utterance.voice !== voice) throw new Error();
+      utterance.lang = voice.lang;
+      utterance.text = text;
+      utterance.onerror = function (ev) {
+        if (ev.error !== "interrupted" && ev.error !== "canceled") showError("The offline voice could not speak.");
+      };
+      showError("");
+      synth.cancel();
+      synth.speak(utterance);
+    } catch (_) {
+      showError("The offline voice could not speak.");
+    }
+  }
+
   function fixForm(e) {
     var id = "fix-" + e.id;
-    var input = el("input", { id: id, type: "text", value: editing[e.id], autocomplete: "off", autocapitalize: "off",
+    var draft = editing[e.id];
+    var input = el("input", { id: id, type: "text", value: draft.text, autocomplete: "off", autocapitalize: "off",
       spellcheck: "true", "data-focus": "fix-" + e.id });
-    input.addEventListener("input", function () { editing[e.id] = input.value; });
+    input.setSelectionRange(draft.start, draft.end);
+    function rememberSelection() {
+      draft.start = input.selectionStart;
+      draft.end = input.selectionEnd;
+    }
+    input.addEventListener("input", function () { draft.text = input.value; rememberSelection(); });
+    input.addEventListener("blur", rememberSelection);
     input.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") { ev.preventDefault(); cancel(); }
+    });
+    var keys = el("div", { class: "correction-keys", id: "keys-" + e.id, role: "group",
+      "aria-label": "Correction keyboard" });
+    keys.hidden = !draft.keyboard;
+    var toggle = btn("On-screen keyboard", "keys-toggle-" + e.id, function () {
+      draft.keyboard = !draft.keyboard;
+      keys.hidden = !draft.keyboard;
+      toggle.setAttribute("aria-expanded", String(draft.keyboard));
+    }, { "aria-expanded": String(!!draft.keyboard), "aria-controls": keys.id });
+    var punctuation = { ".": "Period", ",": "Comma", "'": "Apostrophe", "?": "Question mark" };
+    Array.from("abcdefghijklmnopqrstuvwxyz.,'?").concat(["Space", "Backspace"]).forEach(function (label, i) {
+      var key = btn(label, "key-" + e.id + "-" + i, function () {
+        var start = input.selectionStart, end = input.selectionEnd;
+        if (label === "Backspace" && start === end && start > 0) {
+          var before = input.value.slice(0, start);
+          start = typeof Intl.Segmenter === "function" ? new Intl.Segmenter().segment(before).containing(start - 1).index
+            : start - Array.from(before).pop().length;
+        }
+        input.setRangeText(label === "Backspace" ? "" : label === "Space" ? " " : label, start, end, "end");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      if (punctuation[label]) key.setAttribute("aria-label", punctuation[label]);
+      if (label.length > 1) key.className = "wide";
+      keys.appendChild(key);
     });
     function cancel() { delete editing[e.id]; render(state); focusKey("correct-" + e.id); }
     var form = el("form", { class: "fix", onsubmit: function (ev) {
       ev.preventDefault();
       var v = input.value.trim();
       if (!v) { showError("The text is empty. Use Delete to remove this part."); input.focus(); return; }
-      act("correct", e, { text: v }).then(function () { delete editing[e.id]; focusKey("card-" + e.id); });
+      act("correct", e, { text: v }).then(function (saved) {
+        if (saved) { delete editing[e.id]; render(state); focusKey("card-" + e.id); }
+      });
     } }, [
       el("label", { "for": id, text: e.kind === "prefix" ? "Finish or change this sentence" : "Your text for this part" }),
       input,
+      toggle, keys,
       el("button", { type: "submit", class: "primary", text: "Save", "data-focus": "save-" + e.id }),
       el("button", { type: "button", text: "Cancel", onclick: cancel, "data-focus": "cancel-" + e.id })
     ]);
@@ -299,7 +364,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 
   function startFix(e) {
     var base = e.text || e.committed || (e.choices && e.choices[0]) || "";
-    editing[e.id] = e.kind === "prefix" && e.partial && base ? base + " " : (e.kind === "offer" || e.kind === "abstain") && e.state === "new" ? "" : base;
+    var text = e.kind === "prefix" && e.partial && base ? base + " " : (e.kind === "offer" || e.kind === "abstain") && e.state === "new" ? "" : base;
+    editing[e.id] = { text: text, start: text.length, end: text.length, keyboard: false };
     render(state);
     focusKey("fix-" + e.id);
   }
@@ -365,6 +431,10 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       actions.appendChild(btn(fixLabel, "correct-" + e.id, function () { startFix(e); }, { "aria-keyshortcuts": "c" }));
       actions.appendChild(btn(e.kind === "abstain" || e.kind === "offer" ? "Dismiss" : "Delete", "delete-" + e.id,
         function () { act("delete", e).then(function () { focusKey("card-" + e.id); }); }, { "aria-keyshortcuts": "d" }));
+    }
+    if (!editing.hasOwnProperty(e.id) && (e.kind === "full" || e.kind === "prefix") &&
+        !e.text_hidden && e.committed && e.text === e.committed) {
+      actions.appendChild(btn("Speak committed words", "speak-" + e.id, function () { speakCommitted(e.committed); }));
     }
     body.push(actions);
     var cls = "card " + e.kind + (e.state === "deleted" ? " deleted" : "");
@@ -550,7 +620,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   document.addEventListener("keydown", function (ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var t = ev.target;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (t && (t.closest("form.fix") || t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     var k = ev.key.toLowerCase();
     if (k === "n") { ev.preventDefault(); nextWaiting(); return; }
     if (k === "p" && state && state.source && state.source.pausable) { ev.preventDefault(); $("pause").click(); return; }
