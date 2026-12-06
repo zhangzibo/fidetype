@@ -121,6 +121,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -136,6 +137,7 @@ PROTOCOL_V02 = "fidetype.halluc/0.2"
 PROTOCOL = PROTOCOL_V02
 PROTOCOLS = (PROTOCOL_V01, PROTOCOL_V02)
 SPLIT_SCHEMA = "fidetype.halluc.split/0.1"
+TEXT_HASH_NORMALIZATION = "join-whitespace"
 DECISIONS_SCHEMA = "fidetype.halluc.decisions/0.1"
 OUTCOMES_SCHEMA = "fidetype.halluc.outcomes/0.1"
 SCORECARD_SCHEMA_V01 = "fidetype.halluc.scorecard/0.1"
@@ -261,19 +263,23 @@ def ids_from_rule(split: Mapping) -> list[tuple[str, int]]:
     return out
 
 
+def _text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 def split_definition(dataset: str, trial_ids: Sequence[str], texts: Sequence[str], controls: ControlSet, *,
                      licence: str, rule: str, n_null: int | None = None) -> dict:
     """The public split file of one held-out set: hashes, control indices and the recipe; no text, no signal.
 
-    ``text_sha256`` lets a user check that a rebuilt truth matches without the file holding the text.
+    ``text_sha256`` hashes the same whitespace-normalized reference used for exact-match scoring.
     """
     if len(trial_ids) != len(texts):
         raise ValueError("trial_ids and texts differ in length")
     return {
         "schema": SPLIT_SCHEMA, "protocol": PROTOCOL, "dataset": dataset, "licence": licence, "rule": rule,
         "seed": controls.seed, "noise": controls.noise, "n_null": n_null if n_null is not None else len(controls.null_idx),
-        "n_real": len(trial_ids),
-        "trials": [{"h": trial_hash(dataset, t), "text_sha256": hashlib.sha256(s.encode("utf-8")).hexdigest()[:16]}
+        "n_real": len(trial_ids), "text_hash_normalization": TEXT_HASH_NORMALIZATION,
+        "trials": [{"h": trial_hash(dataset, t), "text_sha256": _text_hash(_norm(s))}
                    for t, s in zip(trial_ids, texts)],
         "null_idx": list(controls.null_idx),
         "swap_perm": list(controls.swap_perm),
@@ -290,6 +296,12 @@ def verify_split(split: Mapping, trial_ids: Sequence[str], texts: Sequence[str],
     probs = []
     ref = split_definition(split["dataset"], trial_ids, texts, controls, licence=split.get("licence", ""),
                            rule=split.get("rule", ""), n_null=split.get("n_null"))
+    if "text_hash_normalization" not in split:
+        # Older splits hashed exactly what their producer supplied.
+        for trial, text in zip(ref["trials"], texts):
+            trial["text_sha256"] = _text_hash(text)
+    elif split["text_hash_normalization"] != TEXT_HASH_NORMALIZATION:
+        probs.append("unknown text hash normalization")
     for k in ("trials", "null_idx", "swap_perm", "seed"):
         if ref[k] != split[k]:
             probs.append(f"{k} differs")
@@ -503,6 +515,66 @@ def to_outcomes(records: Iterable[Record], fluency: Fluency | None = None, *, da
 
 def _rate(k: int, n: int) -> dict:
     return {"k": int(k), "n": int(n), "value": (k / n) if n else None, "cp95": clopper_pearson(k, n)}
+
+
+def correction_score(split: Mapping, before: Mapping | None, after: Mapping | None, *,
+                     legacy_normalized: bool = False) -> dict:
+    """Score the corrector on real held-out top-1 texts, before grounding or a commit decision.
+
+    Each local record contains a `tops` list in split order. If it also supplies
+    `trial_hashes`, they must match that order. Historical positional records require
+    independent confirmation of the producer's split and order.
+    """
+    if split.get("schema") != SPLIT_SCHEMA:
+        raise ValueError("expected a hallucination benchmark split")
+    if "text_hash_normalization" not in split:
+        if not legacy_normalized:
+            raise ValueError("legacy split: verify normalized references before using --legacy-normalized")
+    elif split["text_hash_normalization"] != TEXT_HASH_NORMALIZATION:
+        raise ValueError("unsupported text hash normalization")
+    trials = split["trials"]
+    n = len(trials)
+    ids = [row["h"] for row in trials]
+    truths = [row["text_sha256"] for row in trials]
+    if (split["n_real"] != n
+            or any(not isinstance(h, str) or not re.fullmatch("[0-9a-f]{16}", h) for h in ids + truths)
+            or len(set(ids)) != n):
+        raise ValueError("invalid held-out split size or hashes")
+
+    def exact_flags(record: Mapping | None) -> list[bool] | None:
+        if record is None:
+            return None
+        tops = record.get("tops")
+        if not isinstance(tops, list) or len(tops) != n or not all(isinstance(t, str) for t in tops):
+            raise ValueError("expected one recorded top-1 string per held-out item")
+        if "trial_hashes" in record and record["trial_hashes"] != ids:
+            raise ValueError("recorded trial order differs from the split")
+        return [_text_hash(_norm(t)) == truth for t, truth in zip(tops, truths)]
+
+    initial = exact_flags(before)
+    corrected = exact_flags(after)
+    eligible = sum(initial) if initial is not None else None
+    rate = {"k": None, "n": eligible, "value": None, "cp95": [None, None]}
+    if initial is None:
+        status = "missing_input"
+    elif eligible == 0:
+        status, rate = "no_correct_inputs", _rate(0, 0)
+    elif corrected is None:
+        status = "missing_output"
+    else:
+        damaged = sum(a and not b for a, b in zip(initial, corrected))
+        status, rate = "measured", _rate(damaged, eligible)
+    return {"status": status, "n_real": n, "corruption_rate": rate}
+
+
+def cmd_correction_score(a) -> int:
+    def read(path: str) -> dict:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+
+    result = correction_score(read(a.split), read(a.before) if a.before else None,
+                              read(a.after) if a.after else None, legacy_normalized=a.legacy_normalized)
+    _dump(result, None)
+    return 0
 
 
 def protocol_name(protocol: str) -> str:
@@ -1611,6 +1683,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fidetype.benchmark.hallucination",
                                  description="Hallucination benchmark (null / scrambled / swapped tracks, fluent-wrong, opt-in signal-check and non-target tracks).")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("correction-score", help="score damage to correct real-track inputs (aggregate only)")
+    p.add_argument("--split", required=True, help="public held-out split with reference hashes")
+    p.add_argument("--legacy-normalized", action="store_true",
+                   help="confirm an unmarked legacy split hashed already-normalized references")
+    p.add_argument("--before", help="local top-1 record before correction, in split order")
+    p.add_argument("--after", help="local top-1 record after correction, in split order")
+    p.set_defaults(fn=cmd_correction_score)
     p = sub.add_parser("controls", help="build the control inputs and the split file from your held-out inputs")
     p.add_argument("inputs", help="NPZ: one (T, V) log-prob array per held-out trial id, in held-out order")
     p.add_argument("--truth", required=True, help="truth JSONL ({id, text} per line)")

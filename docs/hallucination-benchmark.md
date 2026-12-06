@@ -126,7 +126,7 @@ The controls act on the **decoder input that the trust layer sees**. In our base
 
 ## 2. Metrics
 
-All rates are over **all items of a track** (marginal), with an exact Clopper-Pearson 95 % interval ([`fidetype.utils.binomial`](../src/fidetype/utils/binomial.py)).
+The marginal rates use all items of a track. Conditional rates use the denominators below. Rates have an exact Clopper-Pearson 95 % interval ([`fidetype.utils.binomial`](../src/fidetype/utils/binomial.py)).
 
 | Metric | Definition |
 |---|---|
@@ -139,6 +139,32 @@ All rates are over **all items of a track** (marginal), with an exact Clopper-Pe
 | `swapped_to_real_commit_ratio` (headline) | swapped commits / real commits. About 1: the commits follow the language side and ignore the signal. About 0: the signal vetoes them |
 
 Text comparison: exact match after joining runs of spaces and stripping the ends (as the trust guarantee).
+
+### Damage to an already-correct input
+
+On the real held-out track, compare the decoder's first-choice text immediately before and after language-model correction. Use the same item and reference for both comparisons. Include offers and withheld items. Grounding and the commit decision come after this measurement.
+
+**Corruption rate** is the number of initially correct texts that become wrong divided by the number of initially correct texts. A rate of zero means at least one input was correct and all such inputs stayed correct. If no input was correct, the rate is undefined. If the input record is missing, the denominator is unknown. If only the output record is missing, a positive denominator is still reportable but the rate is unknown. Wrong-commit flags alone cannot measure this rate.
+
+Run the scorer locally on the two recorded top-1 lists. Each JSON file has a `tops` array of strings in the public split's trial order. For positional archives, verify the producer used the same decoder, split and trial order. New records can also include `trial_hashes` in split order for the scorer to check. Omit an unavailable record's argument. The command compares normalized text against the split's reference hashes and prints only aggregate counts, rate, interval and status.
+
+```bash
+python -m fidetype.benchmark.hallucination correction-score --split split.json --before initial.json --after corrected.json
+```
+
+New splits record the whitespace normalization used for reference hashes. Older splits hashed the reference exactly as their producer supplied it. For the published splits below, we verified that the hashes match the normalized references in order. Add `--legacy-normalized` for these splits. For another legacy split, first check that same condition against the original references. If any hash differs, build a new split from the original inputs before scoring.
+
+#### Recorded benchmark entries
+
+Each row covers all published entries listed in that row, across both fluency modes and all protocol versions that contain the entry. The grounded entries use the same rescored text **at the correction step** as the plain rescoring entry on the same decoder and split. The single-test variant changes the guard. The no-language-model entries have no correction step.
+
+| Held-out set and decoder | Entries | All items | Damaged / initially correct | Corruption rate (exact 95% interval) |
+|---|---|---:|---:|---:|
+| T15, original decoder (M4-12) | Rescoring, rescoring with grounding | 701 | 7 / 59 | 11.86% (4.91–22.93%) |
+| T12, v2 decoder | Rescoring, rescoring with grounding | 400 | 1 / 31 | 3.23% (0.08–16.70%) |
+| T15, later decoder (M4-13) | Rescoring, rescoring with grounding, single-test grounded variant | 701 | 12 / 257 | 4.67% (2.44–8.01%) |
+
+The numerator comes from pairing the saved n-gram and rescored top-1 lists (`A0_ngram` and `B0_rescore`) in held-out order. The ordered references matched the real-track records for each entry. The initial and final exact-match counts also reproduced the original sentence accuracies. [Original decoder runs](../experiments/2026-11-16-f2-e3-llm-grounding/results.md), [later decoder run](../experiments/2026-11-17-f2-m4-13/results.md), [benchmark entries](../benchmark/results/halluc-v0.2/).
 
 ### Fluency
 
