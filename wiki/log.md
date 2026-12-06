@@ -2144,3 +2144,11 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - P15-102 tracks `50ccbd8` under P15-96. The independent review passed 61 focused tests. Both generated cases (0 and 45 exposed items in total across 12 sessions) matched the item logs. The review verified same-seed baselines, repeated events and restoration of legacy reports. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending.
 - P15-89 (gap 466) is in progress. Herschel is implementing checks before reusing a stored pre-replay result. The work uses synthetic CPU inputs.
+
+## [2026-12-05] setup | Published amendment and runner review fixes
+
+- The sole publisher pushed D-24 and the Git rules in `d181118`, P15-89 in `7b873d3`, P15-94 in `4160824` and the P15-90 changes in `043c3c7`. The [aggregate tests](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) cover that head.
+
+## [2026-12-05] setup | Aggregate CI for the pre-replay check, ledger audit and Plan B fixes
+
+- The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z. P15-89 (gap 466) closed for the reviewed pre-replay check in `7b873d3`. P15-94 (gap 508) closed for the anchored ledger audit in `4160824`. The Plan B fixes passed CI. P15-90 (gap 467) stays open until the next E0 plan includes a C2 control or documents the rationale. Real-data launch remains on hold.

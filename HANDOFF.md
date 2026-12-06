@@ -6,6 +6,28 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 00:35 PST
+
+The next experiment step is the S8 CPU dry run after full runner review. Launch the approved T15 core experiment through the GPU queue only after the registered gates pass. The reviewed scoring change is `04345b3`. The owner requested sequential overnight work and background CI for ordinary tasks.
+
+The published [correction benchmark](docs/hallucination-benchmark.md) counts changes to initially correct text (`061279a`). The [backspace study](experiments/2026-12-05-p15-71-backspace-feedback/results.md) passed independent review and was published in `1c43972`. The [draft replay protocol](experiments/2026-12-05-p15-71-backspace-feedback/replay-preregistration-draft.md) records why the current local split cannot provide an independent test of this decoder. No feedback replay was run. P15-83 proceeds separately on CPU using opt-in typing feedback.
+
+## Update 2026-12-06 00:27 PST (D-24 implementation)
+
+Commit `04345b3` implements Amendment 2 and passed 225 synthetic CPU tests. The [aggregate tests](https://github.com/zhangzibo/fidetype/actions/runs/47627808780) were in progress at 08:27 UTC. P15-96 and gap 511 remain open. Confucius is reviewing the full runner. The separate S8 CPU dry run is pending.
+
+## Update 2026-12-05 22:51 PST (published review fixes)
+
+The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z. P15-89 (gap 466) closed for the reviewed pre-replay check in `7b873d3`. P15-94 (gap 508) closed for the anchored ledger audit in `4160824`. The Plan B fixes passed CI. P15-90 (gap 467) stays open until the next E0 plan includes a C2 control or documents the rationale. Real-data launch remains on hold. The [dashboard](wiki/progress/index.html) shows 495 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 15 tasks finished and 14 were added.
+
+## Update 2026-12-05 22:35 PST (published review fixes)
+
+The sole publisher pushed the D-24 amendment and Git publication rules (`d181118`), the pre-replay check (`7b873d3`), the ledger audit (`4160824`) and the Plan B report fixes (`043c3c7`). The [aggregate tests](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) on `043c3c7` are pending. P15-90 still requires the next E0 plan to include a C2 control or rationale. P15-96 implementation and review remain open. The 15-hour core cap and real-data launch hold still apply.
+
+## Update 2026-12-05 22:14 PST (D-24 decision)
+
+The owner approved [Amendment 2](experiments/2026-12-04-commit-guard-v2/amendment-2.md). HT exposure starts at the first phase-C item governed by the faulty decoder. An accepted decoder that never governs an item gives HV for zero exposure. A completed HT run with no acceptance gives HR. Use the frozen faulty decoder to check fault strength and the live trajectory to score wrong commits and detection. Count S39 when exposure starts there and all six baseline-certified sessions through S44 qualify. The 15-hour core admission cap still applies. P15-96 and gap 511 remain open for implementation, synthetic checks and independent review. Git publication and real-data launch remain on hold.
+
 ## Update 2026-12-05 15:11 (R-81 section 16)
 
 P15-102 tracks the section 16 report under P15-96. Independent review passed for `50ccbd8`. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending. Herschel started P15-89 (gap 466) on synthetic CPU inputs. The queue is idle.

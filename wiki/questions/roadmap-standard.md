@@ -4807,7 +4807,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-71 Backspaces and corrections as free F1 feedback
 - **Gap:** 267 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-49, P11-13.
-- **Status:** `todo`.
+- **Status:** `in_progress`. The [retrospective association study](../../experiments/2026-12-05-p15-71-backspace-feedback/results.md) passed independent review and was published in `1c43972`. The separate feedback replay remains open.
 - **Priority:** medium (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** emg2qwerty keylogs (CC BY-NC-SA 4.0, research only); the P11 EMG decoder outputs; CPU.
@@ -4816,7 +4816,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-72 Corruption rate of LLM correctors on already-correct text
 - **Gap:** 270 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-05, P15-15.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-06). `061279a` publishes the reviewed scorer and [rates for the corrected benchmark entries](../../docs/hallucination-benchmark.md#recorded-benchmark-entries). All 35 focused tests passed. The historical counts (7/59, 1/31 and 12/257) are author-reported. Independent reproduction is unconfirmed.
 - **Priority:** medium (user approved 2026-11-28).
 - **Serves:** research labs, BCI companies.
 - **Depends on:** the hallucination benchmark; CPU.
@@ -4970,7 +4970,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-89 Commit-guard runner reuses a stale guard.json with an old pre-replay result
 - **Gap:** 466 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P15-85.
-- **Status:** `in_progress`. Herschel is implementing checks before reusing a stored pre-replay result. The work uses synthetic CPU inputs.
+- **Status:** `done`. `7b873d3` recomputes the guard check before admitting a new replay. Independent review passed, including 19 focused checks and cap probes. The full synthetic CPU suite passed 54/54. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z.
 - **Priority:** high.
 - **Serves:** safety of the commit-guard run.
 - **Depends on:** CPU; before any re-run of the commit-guard job (after a stop, a FAULT or a rule change). A change to the runner of a queued job needs a dated amendment.
@@ -4979,7 +4979,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-90 Plan B deviations: record them and fix the runner log and citations
 - **Gap:** 467 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P15-70.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `043c3c7` records the four Plan B deviations and fixes the citations and resume log. Independent review and 20 focused tests passed. The next plan using E0 must include a C2 control or document why it omits one. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z.
 - **Priority:** low.
 - **Serves:** research labs (reproducibility).
 - **Depends on:** CPU; text, and runner changes for later plans only (Plan B is done).
@@ -5018,7 +5018,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-94 Ledger check without a stored anchor misses tail truncation
 - **Gap:** 508 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
-- **Status:** `todo`.
+- **Status:** `done`. The independently reviewed [ledger audit](../../experiments/2026-11-29-commit-guard-safety/results/notes-2026-12-05-ledger-anchors.md) in `4160824` verified 908 entries in all 10 completed ledgers against their saved anchors. All 10 truncated copies failed anchored verification. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z.
 - **Priority:** low.
 - **Serves:** research labs (audit depth of the H-id check).
 - **Depends on:** P15-81 (done); CPU.
@@ -5034,7 +5034,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-96 Harmful-decoder exposure after acceptance
 - **Gap:** 511. Follow-up of P15-91 and P15-92.
 - **Status:** `in_progress`.
-- **Done when:** Settle D-24 before the run. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
+- **Decision:** The owner approved D-24 on 2026-12-05 22:14 PST. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) defines exposure, frozen and live scoring, and the six-session rule. The 15-hour core admission cap still applies.
+- **Done when:** Implement the approved rules. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
 - **Source:** [Runner review, finding 2](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 
 #### P15-97 Recover the session 26 branch after interruption
