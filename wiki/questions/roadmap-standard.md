@@ -3859,7 +3859,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-104 AAC bridge: correction feedback from the AAC app
 - **Gap:** 392 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `in_progress`. Herschel is working on correction feedback from the AAC app.
+- **Status:** `done`. `c53f35c`. Grid reads the bridge. To save a correction or deletion, use the original decision on the typing page with local feedback enabled. Five focused tests passed and the normal CLI path was verified with synthetic logs. [Guide](../../docs/aac-bridge.md#save-a-correction-on-this-computer).
 - **Priority:** medium.
 - **Serves:** AAC users (self-teaching).
 - **Depends on:** P14-09; P5 trust feedback path.
@@ -4003,7 +4003,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-120 Feedback join: multi-stream collector files
 - **Gap:** 420 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `in_progress`. Gauss is working on feedback joins for multi-stream collector files.
+- **Status:** `done`. `12d8067`. Feedback joins to consecutive, complete Collector streams by distinct stream ID and the original input reference. Ambiguous input is refused. Simultaneous streams require separate files. Bohr independently passed all 30 join tests and verified generated streams from the actual Collector exporter. [Guide](../../docs/typing-ui.md#join-the-rows-to-the-decoder-output).
 - **Priority:** low.
 - **Serves:** collector users.
 - **Depends on:** P14-109 (done); P3 collector; CPU.

@@ -51,6 +51,12 @@ The [dashboard](wiki/progress/index.html) shows 510 of 837 countable tasks done,
 
 **01:56 PST records addendum.** P14-101 (gap 389) closed on `0a2f1a3`. The published AsTeRICS Grid displayed both full and prefix commits from the synthetic replay in headless Edge 158 with an offline profile. The guide shows the prefix tile. [Setup and screenshot](docs/aac-bridge.md). The rebuilt dashboard shows 511 of 837 countable tasks done, 50 externally blocked, 31 finished and 14 added in the last 24 hours.
 
+**11:55 PST records addendum.** P14-104 (gap 392) closed in `c53f35c`. Grid reads the bridge. Users record corrections on the original typing-page decision. Five focused tests passed and the normal CLI was checked with synthetic logs. [Correction guide](docs/aac-bridge.md#save-a-correction-on-this-computer)
+
+P14-120 (gap 420) closed in `12d8067`. The join matches complete, consecutive Collector streams by unique ID and refuses ambiguous input. Simultaneous streams require separate files. Bohr verified all 30 tests and generated cases using the actual exporter. [Join guide](docs/typing-ui.md#join-the-rows-to-the-decoder-output)
+
+The [dashboard](wiki/progress/index.html) shows 513 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 31 finished and 5 were added. No new owner decision.
+
 ## Update 2026-12-06 01:35 PST
 
 P14-75 (gap 314) closed on `a1b3ddd`. All 42 local tests passed. Independent headless Edge review exercised correction, Save and Cancel with generated switch and dwell input. Speech required an explicit action and a voice marked local. A synthetic provider captured only the committed text, including the committed portion of a prefix. Acoustic output and physical-device performance were untested. [Typing guide](docs/typing-ui.md)

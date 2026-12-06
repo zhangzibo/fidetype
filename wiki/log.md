@@ -2196,3 +2196,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-06] query | Published AsTeRICS Grid replay
 
 - P14-101 and gap 389 closed in `0a2f1a3`. The published AsTeRICS Grid in headless Edge 158, with an offline profile and local synthetic replay, displayed the full commit "how are you" and the prefix "more water …". Both matched the bridge output. [Setup and screenshot](../docs/aac-bridge.md).
+
+## [2026-12-06] query | AAC correction feedback and Collector stream joins
+
+- P14-104 and gap 392 closed in `c53f35c`. The Grid live element reads the bridge. Corrections and deletions are saved locally against the original decision on the typing page when recording is enabled. Five focused tests passed, and the normal CLI was checked on synthetic logs. [Correction guide](../docs/aac-bridge.md#save-a-correction-on-this-computer)
+- P14-120 and gap 420 closed in `12d8067`. Feedback joins to complete consecutive streams with distinct IDs and matching input references. Ambiguous files are refused. Simultaneous streams require separate files. Bohr independently verified all 30 join tests and generated cases from the actual Collector exporter. [Join guide](../docs/typing-ui.md#join-the-rows-to-the-decoder-output)
+- No new owner decision.
