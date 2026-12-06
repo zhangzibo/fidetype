@@ -75,7 +75,7 @@
     },
     {
       "id": "p15-cg2",
-      "approved": false,
+      "approved": true,
       "mode": "detached",
       "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-12-04-commit-guard-v2/launch.py"],
       "cwd": ".",
