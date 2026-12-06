@@ -40,6 +40,15 @@ The `fidetype` command is on the PATH only when its virtual environment is activ
 Options: `--speed 2` (twice real time), `--start K` (begin at utterance K), `--no-browser`, `--port N`, `--no-loop`, `--duration S`, `--config FILE`. Press Ctrl+C to stop. The server binds to 127.0.0.1 only. Nothing leaves your computer.
 
 ## What the page shows
+
+Select **Session replay** to explore 16 replay days with simulated feedback. Run `fidetype demo live --tracks synthetic` to open both views using only packaged data. The session view uses published aggregates independently of the sentence track.
+
+Use the slider to inspect a day, or select **Play sessions**. Phoneme error counts edits per reference phoneme in the scored phase. The second chart divides wrong commits by all items that day and marks the 5% target. Across the feedback replay, 50 of 6,720 items were typed incorrectly. Only 56 items were typed, and 50 of those commits were wrong. A separate replay supplies counts of accepted and refused proposals. A language-model test shows how often the signal check demoted the first choice and how often swapped inputs led to automatic typing. **Published aggregate sources** links each comparison to its data.
+
+![Session replay of a simulated feedback pilot, with daily phoneme errors and wrong commits](img/demo-session-replay.png)
+
+## Sentence replay
+
 The top of the page says in three lines what you are watching, with a legend of the three decisions. Then each track has the same parts:
 
 - **Latest sentence:** the decoder's guess (large), the decision (Typed / Suggested / Held back, with the engineering term), and the intended sentence with the result (correct, wrong, matches, does not match). The intended text is used only to score the decisions.
@@ -99,4 +108,4 @@ The same server also sends only the `trust_decision` events ([FEP-0001](glossary
 
 ## Code
 - [`src/fidetype/demo/live/`](../src/fidetype/demo/live/): configuration, tracks, server, key decoder, emg2qwerty preparation, page (`web/index.html`).
-- Tests: [`tests/test_demo_live.py`](../tests/test_demo_live.py) (synthetic data only).
+- [Demo tests](../tests/test_demo_live.py) use synthetic streams and published session counts.

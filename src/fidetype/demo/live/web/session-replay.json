@@ -1,0 +1,18 @@
+[
+  {"session": 8, "phones": 7712, "feedbackEdits": 3359, "frozenEdits": 3660, "items": 360, "commits": 6, "wrong": 6, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 9, "phones": 7462, "feedbackEdits": 3515, "frozenEdits": 4134, "items": 360, "commits": 6, "wrong": 6, "accepted": true, "checkItems": 48, "betterOnly": 1, "worseOnly": 0},
+  {"session": 10, "phones": 5653, "feedbackEdits": 2618, "frozenEdits": 3338, "items": 320, "commits": 1, "wrong": 1, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 11, "phones": 10961, "feedbackEdits": 5177, "frozenEdits": 6807, "items": 520, "commits": 1, "wrong": 1, "accepted": true, "checkItems": 48, "betterOnly": 1, "worseOnly": 0},
+  {"session": 12, "phones": 8950, "feedbackEdits": 4824, "frozenEdits": 6160, "items": 440, "commits": 9, "wrong": 7, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 13, "phones": 7134, "feedbackEdits": 3477, "frozenEdits": 4983, "items": 400, "commits": 12, "wrong": 11, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 14, "phones": 8441, "feedbackEdits": 4044, "frozenEdits": 5918, "items": 440, "commits": 1, "wrong": 1, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 1},
+  {"session": 15, "phones": 8556, "feedbackEdits": 4032, "frozenEdits": 6171, "items": 440, "commits": 1, "wrong": 1, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 16, "phones": 8270, "feedbackEdits": 3849, "frozenEdits": 6001, "items": 440, "commits": 3, "wrong": 3, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 17, "phones": 3594, "feedbackEdits": 1555, "frozenEdits": 2562, "items": 240, "commits": 0, "wrong": 0, "accepted": true, "checkItems": 48, "betterOnly": 1, "worseOnly": 0},
+  {"session": 18, "phones": 8398, "feedbackEdits": 3744, "frozenEdits": 5978, "items": 440, "commits": 0, "wrong": 0, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 19, "phones": 6351, "feedbackEdits": 2892, "frozenEdits": 4605, "items": 360, "commits": 4, "wrong": 3, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 20, "phones": 6426, "feedbackEdits": 2736, "frozenEdits": 4741, "items": 360, "commits": 2, "wrong": 0, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 1},
+  {"session": 21, "phones": 9299, "feedbackEdits": 4318, "frozenEdits": 6921, "items": 480, "commits": 0, "wrong": 0, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 22, "phones": 11181, "feedbackEdits": 5368, "frozenEdits": 8436, "items": 560, "commits": 9, "wrong": 9, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0},
+  {"session": 23, "phones": 11315, "feedbackEdits": 5429, "frozenEdits": 8511, "items": 560, "commits": 1, "wrong": 1, "accepted": true, "checkItems": 48, "betterOnly": 0, "worseOnly": 0}
+]

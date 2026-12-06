@@ -178,6 +178,32 @@ footer { color: var(--faint); font-size: 13px; padding: 0 0 48px; display: grid;
   .kv th { width: 40%; }
   .eng th, .eng td { padding-right: 8px; } .eng td.x, .eng th.x { padding-left: 8px; } .eng th { white-space: normal; }
 }
+.replay-nav { display: flex; gap: 20px; border-bottom: 1px solid var(--line); }
+.replay-nav a { padding: 10px 0; color: var(--muted); text-decoration: none; }
+.replay-nav a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+.session-body { padding: 16px 24px; display: grid; gap: 12px; }
+.session-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.session-controls input { flex: 1 1 120px; min-width: 80px; accent-color: var(--accent); }
+.session-charts, .session-studies { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.session-charts h3 { font-size: 16px; }
+.session-plot { position: relative; display: flex; align-items: stretch; height: 85px; margin: 14px 0 4px;
+  border-bottom: 1px solid var(--line); }
+.session-column { display: flex; flex: 1; align-items: flex-end; justify-content: center; gap: 1px; }
+.session-column.selected { background: var(--bg); outline: 1px solid var(--ink); outline-offset: -1px; }
+.session-column i { width: 30%; background: var(--accent); }
+.session-column i.frozen { background: var(--faint); }
+.session-plot.risk::after { content: ''; position: absolute; left: 0; right: 0; bottom: 83.333%; border-top: 1px dashed var(--muted); }
+.session-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.session-swatch { display: inline-block; width: 8px; height: 8px; background: var(--accent); margin-right: 4px; }
+.session-swatch.frozen { background: var(--faint); margin-left: 12px; }
+.session-check { border-left: 3px solid var(--accent); padding-left: 12px; }
+#session-status:empty { display: none; }
+.session-sources { margin-bottom: 24px; }
+@media (max-width: 720px) {
+  .session-charts, .session-studies { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .session-studies .track { margin-bottom: 8px; }
+  .session-body { padding: 16px; }
+}
 </style>
 </head>
 <body>
@@ -189,11 +215,17 @@ footer { color: var(--faint); font-size: 13px; padding: 0 0 48px; display: grid;
     <button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark theme">Dark / light</button>
   </div>
 
+  <nav class="replay-nav" aria-label="Replay views">
+    <a id="sentence-link" href="#sentences" aria-current="page">Sentence replay</a>
+    <a id="session-link" href="#sessions">Session replay</a>
+  </nav>
+  <main>
+  <div id="sentences">
   <section class="story" aria-labelledby="pageTitle">
     <h1 id="pageTitle">A decoder guesses the text. Fidetype decides what gets typed.</h1>
     <div class="lead">
       <p id="lead1">We replay signals recorded from two people: one tries to speak with a brain implant, one types while wristbands read the muscle signals (EMG).</p>
-      <p>For each sentence, Fidetype types the guess, suggests it for the user to accept, or holds it back. Its promise: it almost never types wrong text without asking.</p>
+      <p>For each sentence, Fidetype types the guess, suggests it for the user to accept, or holds it back.</p>
       <p id="lead3">Today the decoders are weak, so most guesses are only suggested. <strong id="modeText">Replay of recorded data, not live decoding.</strong></p>
     </div>
     <dl class="legend" aria-label="The three decisions">
@@ -205,7 +237,61 @@ footer { color: var(--faint); font-size: 13px; padding: 0 0 48px; display: grid;
 
   <div id="alerts"></div>
   <div id="unavailable"></div>
-  <main id="lanes"></main>
+  <div id="lanes"></div>
+  </div>
+  <section id="sessions" aria-labelledby="session-title" hidden>
+    <header class="story">
+      <h1 id="session-title">Learning across sessions</h1>
+      <p class="lead">Simulated-user replay · 16 recorded sessions. The feedback decoder learned from corrections. The frozen decoder used its original weights throughout.</p>
+    </header>
+    <article class="track" aria-labelledby="trajectory-title">
+      <header class="track-head">
+        <h2 id="trajectory-title">Feedback kept phoneme error below the frozen decoder</h2>
+        <p class="about">The frozen decoder’s error rose across sessions. With feedback, error fluctuated around 47%.</p>
+      </header>
+      <div class="session-body">
+        <div class="session-controls">
+          <label for="session-step">Replay day <output id="session-number" for="session-step">8</output></label>
+          <input id="session-step" type="range" min="8" max="23" value="8" step="1" disabled>
+          <button id="session-play" class="theme" type="button" disabled>Play sessions</button>
+        </div>
+        <div class="session-charts">
+          <div><h3>Phoneme error rate</h3><p class="small muted">Scored phase · edits per reference phoneme</p>
+            <div class="session-plot phones" id="phones-plot" aria-hidden="true"></div>
+            <p class="num"><i class="session-swatch"></i>Feedback <b id="feedback-per"></b>
+              <i class="session-swatch frozen"></i>Frozen <b id="frozen-per"></b></p>
+          </div>
+          <div><h3>Wrong commits per item</h3><p class="small muted">Feedback decoder · all items · 5% target</p>
+            <div class="session-plot risk" id="risk-plot" aria-hidden="true"></div>
+            <p class="num" id="risk-reading"></p>
+          </div>
+        </div>
+        <p id="update-reading" class="session-check"></p>
+        <p class="small muted">Across all 16 sessions, 50 of 6,720 items were typed incorrectly (0.74%). Typing was rare, and 50 of the 56 commits were wrong (89.3%).</p>
+        <p class="small" id="session-status" role="status"></p>
+      </div>
+    </article>
+    <div class="session-studies">
+      <article class="track"><header class="track-head"><h2>Which updates passed?</h2><p class="facts">Separate 36-session simulated-feedback replay · seed 0</p></header>
+        <div class="session-body"><p><strong>36 accepted · 18 refused</strong> across 54 proposals. The accepted changes included 18 decoder updates and 18 recalibrations. The comparison could not establish that the refused proposals performed at least as well as the current version within the allowed margin.</p>
+        <p class="small muted">This run typed nothing on 4,495 scored items. All 24 runs had zero scored commits, so accuracy among commits could not be measured.</p></div>
+      </article>
+      <article class="track"><header class="track-head"><h2>When language and signal disagree</h2><p class="facts">Separate test of language-model suggestions</p></header>
+        <div class="session-body"><p>On <strong>9 of 701 matched inputs</strong>, the language model’s first choice failed the signal check. The guard ranked a supported suggestion first instead.</p>
+        <p>With another trial’s signal, rescoring alone typed <strong>141 unsupported guesses in 701 trials</strong>. With grounding, <strong>0 of 701</strong> were typed.</p>
+        <p class="small muted">On matched inputs the grounded system typed 154 times, including 12 wrong commits. The swap counts measure automatic typing only.</p></div>
+      </article>
+    </div>
+    <details class="more session-sources"><summary>Published aggregate sources</summary>
+      <div class="more-body"><p>Session charts and daily update checks use the day rows in the gated pilot.
+        <a href="https://github.com/zhangzibo/fidetype/blob/688cf59f8f8e0c9ca1ae02f1192e7a48c1dd7ed2/experiments/2026-11-16-f1-e2-selfimprove-pilot/results/rerun-gated/arms/feedback-p0.9.json">Feedback days</a> · <a href="https://github.com/zhangzibo/fidetype/blob/688cf59f8f8e0c9ca1ae02f1192e7a48c1dd7ed2/experiments/2026-11-16-f1-e2-selfimprove-pilot/results/rerun-gated/arms/frozen.json">Frozen days</a></p>
+        <p>Proposal counts use the seed-0 primary feedback run, including recalibrations. <a href="https://github.com/zhangzibo/fidetype/blob/fb9a5495dd62ab52576149d290fecad05a8f15f5/experiments/2026-11-23-e2-self-teaching-t15/results/results.json">Update and commit counts</a></p>
+        <p>The swap comparison uses the rescoring arms with and without grounding. <a href="https://github.com/zhangzibo/fidetype/blob/053e32919474bd324da41eafe82fe53fe768b890/experiments/2026-11-17-f2-m4-13/results/results-t15.json">Matched and swapped counts</a></p>
+        <p>First-choice demotions use the audit of the sorted suggestions. <a href="https://github.com/zhangzibo/fidetype/blob/51ee9462e173fd3ce0cbc2f3764bf9ff82d2f3e4/experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94">Suggestion ranking audit</a></p>
+      </div>
+    </details>
+  </section>
+  </main>
 
   <footer>
     <div>Fidetype is research software (Apache-2.0). It is not a medical device. The page and its data stay on this computer (server on 127.0.0.1).</div>
@@ -590,5 +676,6 @@ footer { color: var(--faint); font-size: 13px; padding: 0 0 48px; display: grid;
   setInterval(function () { loadState(false); }, 5000);
 })();
 </script>
+<script src="session-replay.js"></script>
 </body>
 </html>

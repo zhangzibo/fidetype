@@ -1,11 +1,12 @@
 """Tests of the live replay demo (P14-06): config, key decoding, tracks, server and event flow.
 
-Synthetic data only (fidetype.demo simulator and hand-made decision logs). No dataset is read.
+Uses synthetic streams, hand-made decision logs and published session aggregates.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from pathlib import Path
 
@@ -347,8 +348,32 @@ def test_page_uses_plain_words_and_no_external_resources() -> None:
     for words in ("Typed", "Suggested", "Held back", "Typed correctly", "Typed wrong", "Details for engineers",
                   "Replay of recorded data, not live decoding", "Research use only", "Synthetic data, not a recording"):
         assert words in html, words
-    assert "<link" not in html and "<script src" not in html and "@import" not in html
+    scripts = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', html)
+    assert scripts == ["session-replay.js"]
+    assert (web_dir() / scripts[0]).is_file()
+    assert "<link" not in html and "@import" not in html
     assert 'name="viewport"' in html and 'data-theme="dark"' in html
+
+
+def test_packaged_session_replay_matches_published_days() -> None:
+    from fidetype.demo.live.server import web_dir
+
+    days = json.loads((web_dir() / "session-replay.json").read_bytes())
+    assert [d["session"] for d in days] == list(range(8, 24))
+    assert [sum(d[key] for d in days) for key in ("items", "commits", "wrong")] == [6720, 56, 50]
+    source = (Path(__file__).resolve().parents[1] / "experiments/2026-11-16-f1-e2-selfimprove-pilot"
+              / "results/rerun-gated/arms")
+    if not source.is_dir():
+        pytest.skip("The source distribution omits experiment aggregates")
+    feedback = json.loads((source / "feedback-p0.9.json").read_bytes())["days"]
+    frozen = json.loads((source / "frozen.json").read_bytes())["days"]
+    for d, fb, fr in zip(days, feedback, frozen, strict=True):
+        check = fb["updates"][0]["challenger_test"]
+        assert fb["ph_n_c"] == fr["ph_n_c"] and fb["session"] == fr["session"]
+        assert d == dict(session=fb["session"], phones=fb["ph_n_c"], feedbackEdits=fb["ph_ed_c"],
+                         frozenEdits=fr["ph_ed_c"], items=fb["n"], commits=fb["commits"],
+                         wrong=fb["wrong_commits"], accepted=fb["accepted_challenger"],
+                         checkItems=check["n"], betterOnly=check["better_only"], worseOnly=check["worse_only"])
 
 
 def test_python_dash_m_fidetype_runs_the_cli() -> None:
