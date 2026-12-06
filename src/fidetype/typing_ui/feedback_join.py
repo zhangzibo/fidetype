@@ -230,14 +230,14 @@ class _Seg:
 class _StreamSource(_Source):
     name = "stream"
 
-    def __init__(self, paths: Iterable[str | os.PathLike[str]]) -> None:
+    def __init__(self, paths: Iterable[str | os.PathLike[str]], *, final_only: bool = False) -> None:
         super().__init__()
         self.hyps: list[_Hyp] = []
         self.segs: list[_Seg] = []
         for p in dict.fromkeys(Path(x).resolve() for x in paths):  # the same file twice counts once
-            self._load(p)
+            self._load(p, final_only)
 
-    def _load(self, p: Path) -> None:
+    def _load(self, p: Path, final_only: bool) -> None:
         evs = _read_jsonl(p, self.notes)
         heads = [e for e in evs if e.get("type") == "header"]
         if len(heads) != 1:
@@ -256,7 +256,7 @@ class _StreamSource(_Source):
 
         for i, e in enumerate(evs):
             t = e.get("type")
-            if t == "hypothesis":
+            if t == "hypothesis" and (not final_only or e.get("is_final") is True):
                 self.hyps.append(_Hyp(p.name, sid, e.get("id") if isinstance(e.get("id"), str) else None,
                                       hypothesis_sha256(e), _items(e.get("nbest")), i))
             elif t == "frame" and isinstance(e.get("log_probs"), list) and isinstance(e.get("t"), (int, float)):
@@ -301,9 +301,9 @@ class _StreamSource(_Source):
         return [], "unsupported_input"
 
 
-def stream_source(*paths: str | os.PathLike[str]) -> _Source:
-    """Source (a): NTS input stream files (JSON Lines) of ``fidetype live --out`` or the collector."""
-    return _StreamSource(paths)
+def stream_source(*paths: str | os.PathLike[str], final_only: bool = False) -> _StreamSource:
+    """NTS streams from the live decoder or collector. With final_only, skip preview hypotheses."""
+    return _StreamSource(paths, final_only=final_only)
 
 
 def stream_nbests(path: str | os.PathLike[str], final_only: bool = True) -> list[list[dict[str, Any]]]:
@@ -481,6 +481,7 @@ class Lookup:
         self.kind = kind
         self.decode_fn = decode_fn
         self.seen = 0
+        self.unlabelled = 0  # unknown truths considered by decision_input, outside the calibration join
         self.joined: list[dict[str, Any]] = []
         self.refused: list[dict[str, Any]] = []
 
@@ -497,10 +498,16 @@ class Lookup:
         return texts
 
     def __call__(self, row: Mapping[str, Any]) -> Any:
-        self.seen += 1
         if row.get("text") is None:
+            self.seen += 1
             self._refuse(row, "no_label")
             return None
+        return self.decision_input(row)
+
+    def decision_input(self, row: Mapping[str, Any]) -> Any:
+        """Match scores even when the intended text is unknown (held-out update checks)."""
+        self.seen += 1
+        self.unlabelled += int(row.get("text") is None)
         cands: list[Candidate] = []
         why: list[str] = []
         for s in self.sources:
@@ -546,7 +553,7 @@ class Lookup:
 
     def report(self) -> dict[str, Any]:
         """Counts of the join: rows seen, rows with a true text, joined, join rate, refusals by reason."""
-        labelled = self.seen - sum(r["reason"] == "no_label" for r in self.refused)
+        eligible = self.seen - sum(r["reason"] == "no_label" for r in self.refused)
         by: dict[str, int] = {}
         for r in self.refused:
             by[r["reason"]] = by.get(r["reason"], 0) + 1
@@ -554,8 +561,8 @@ class Lookup:
         for j in self.joined:
             keys[j["key"]] = keys.get(j["key"], 0) + 1
         notes = [n for s in self.sources for n in s.notes]
-        return {"rows": self.seen, "labelled": labelled, "joined": len(self.joined),
-                "join_rate": (len(self.joined) / labelled) if labelled else None, "kind": self.kind,
+        return {"rows": self.seen, "labelled": eligible - self.unlabelled, "joined": len(self.joined),
+                "join_rate": (len(self.joined) / eligible) if eligible else None, "kind": self.kind,
                 "refused_by_reason": by, "joined_by_key": keys,
                 "text_check_none": sum(j["text_check"] == "none" for j in self.joined),
                 "refused": list(self.refused), "notes": notes}

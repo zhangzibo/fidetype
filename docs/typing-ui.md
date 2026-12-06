@@ -271,6 +271,20 @@ Limits:
 - A collector file must hold one stream (one header). Use `{session}` in the collector's file path for one file per session.
 - The join proves that the scores belong to the decision. It does not make the labels right, and it does not remove the selection bias above.
 
+### Check a candidate guard offline
+
+Save the page feedback and its original scored n-best stream for one complete, held-out typing session. Use a session that neither guard used for fitting or selection. Keep the guard that made the page decisions and a separately calibrated candidate for the same decoder. Supply a separate stream of that decoder's outputs on no-signal or time-shuffled input.
+
+```sh
+python -m fidetype.typing_ui.feedback_replay my.feedback.jsonl --stream my.nts.jsonl --null-stream null.nts.jsonl --champion current.guard.json --candidate candidate.guard.json
+```
+
+Both guards must use sentence-level probability thresholds, the same risk and confidence levels, and no additional offer gate. Replay matches each final hypothesis once by stream ID and hash, checks the shown text, and gives both guards the same scores. A missing or repeated match stops the check. Replay also stops if a final hypothesis record appears in both the check and null streams. The command reads the saved guards and evaluates the candidate in memory.
+
+The update loop gets the latest action for each decision. Replay checks that each saved label agrees with the action that produced it. A typed correction supplies the intended text. Choosing an offer supplies a medium-reliability label. Deleting a full commit rejects that sentence and leaves the intended text unknown. Marking a commit as right, leaving it alone or undoing a correction also leaves the intended text unknown. A check prompt supplies independent truth only when its link is sure. With an uncertain link, replay uses the user's action alone. Unknown items stay in the check block.
+
+The command prints aggregate JSON. `accepted` gives the update gate's decision after its risk, null-control and paired comparison checks. Read `block_commits` alongside it. An accepted calibration can commit zero times on this block. `known_text` counts items with intended text, and `rejection_only` counts items with only a rejected sentence. A completed check returns exit code 0 for either decision. An input error returns 2.
+
 ### NTS
 
 NTS has no feedback event for the text profile. Its `intent_feedback` event is for the intent profile, and it must not carry free text. So the page writes its own record format, and it sends no NTS event. The nearest `intent_feedback` outcome of each action is in `fidetype.typing_ui.feedback.NTS_OUTCOME` (accept: `correct`, correct and delete: `wrong`, choose: `selected`, undo: `undone`). A text feedback event is a proposal for a later NTS version.
@@ -358,7 +372,7 @@ server.stop()
 - With `--host 0.0.0.0` or a network address, **anyone on your network can open the page, read the text and change it**. The server does not stop them. Use it only on a network that you trust.
 - Protection against other web sites: the server refuses a request from a page on another site (the `Origin` header), and a request whose `Host` header is not a name of this server (DNS rebinding). The allowed names are the loopback names (`127.0.0.1`, `localhost`, `::1`), the bound address, the names that you give with `--allow-host`, and, with `--host 0.0.0.0`, the host name and addresses of this computer. If you open the page by another name (for example a name in your router or a reverse proxy), add it with `--allow-host`, or the server answers 403.
 - These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.
-- The page does not send your corrections back to the trust guard. A [feedback file](#feedback-file) keeps them as labelled data for a later recalibration; the page does not recalibrate.
+- The live page keeps its current guard. You can save a [feedback file](#feedback-file) and [check a candidate guard offline](#check-a-candidate-guard-offline).
 - In `--live` mode the page shows no decoder guesses while a segment is still open. It shows each decision when the segment ends.
 - The page does not speak the text and has no on-screen keyboard. Use it next to your own AAC software.
 - The demo uses made-up data. Its guard shows how the page looks; its numbers say nothing about a real decoder.

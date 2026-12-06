@@ -355,22 +355,27 @@ def _readable_by_others_warning(path: Path, mode: int, size: int, *, posix: bool
 # ---------------------------------------------------------------------------
 
 
-def read_records(path: str | os.PathLike[str]) -> Iterator[dict[str, Any]]:
+def read_records(path: str | os.PathLike[str], *, strict: bool = False) -> Iterator[dict[str, Any]]:
     """The records of a feedback file, in file order.
 
     Skips blank lines, a broken line (an incomplete line after a crash), other schemas, and records whose
-    ``entry`` or ``rev`` is not a whole number (``rev`` >= 0).
+    ``entry`` or ``rev`` is not a whole number (``rev`` >= 0). With ``strict=True``, an unreadable or
+    invalid nonblank record raises ValueError, so an update check cannot silently use an older revision.
     """
-    with open(path, encoding="utf-8", errors="replace") as f:
+    with open(path, encoding="utf-8", errors="strict" if strict else "replace") as f:
         for line in f:
             if not line.strip():
                 continue
             try:
                 d = json.loads(line)
             except ValueError:
+                if strict:
+                    raise ValueError("Unreadable feedback record.") from None
                 continue
             if isinstance(d, dict) and d.get("schema") == RECORD_SCHEMA and _valid_ids(d):
                 yield d
+            elif strict:
+                raise ValueError("Invalid feedback record.")
 
 
 def _is_int(x: Any) -> bool:
