@@ -307,6 +307,30 @@ Limits:
 - The collector writes input events without their receiver keys. The join skips a file if an input event falls outside a stream or a damaged record makes a boundary uncertain. A decision after a stream ends is allowed. In a multi-stream file, overlapping or incomplete streams and missing or repeated header IDs also prevent a join. Use `{session}` in the collector path to keep simultaneous streams in separate files.
 - The join proves that the scores belong to the decision. It does not make the labels right, and it does not remove the selection bias above.
 
+#### Pair a typed correction with frame scores
+
+From the repository root, run the [frame feedback example](../examples/join_frame_feedback.py) with Fidetype installed. It writes four generated CTC frames to a temporary stream. The example app shows `cat`, records a typed correction to `cap` and joins that correction to the original scores.
+
+```sh
+python examples/join_frame_feedback.py
+```
+
+For your app, pass the saved page feedback and its matching NTS JSON Lines stream to the Python join. Supply the decoder that produced the candidates on the page. Keep its vocabulary order, blank ID, beam settings and language model. In the example, `decode_frames` accepts a matrix of natural-log probabilities and returns a list of `(text, score)` pairs from the app's CTC beam search.
+
+```python
+from examples.join_frame_feedback import decode_frames  # replace with your app's decoder
+from fidetype.typing_ui.feedback import export_calibration
+from fidetype.typing_ui.feedback_join import join, stream_source
+
+result = join(export_calibration("my.feedback.jsonl"), stream_source("my.frames.jsonl"),
+              kind="logits", decode_fn=decode_frames)
+print(result.report["joined"], result.report["refused_by_reason"])
+for log_probs, intended_text in zip(result.inputs, result.texts):
+    print(log_probs.shape)  # one (frames, vocabulary) matrix per matched label
+```
+
+The callback receives only the matched matrix. It must be able to decode every stream you pass with those settings. The join checks the text shown **before** the edit against the decoded candidates. A mismatch gives `text_mismatch` and leaves the row out. The typed correction can be absent from every candidate. In the example the joined pair is the original `(4, 28)` matrix and the label `cap`.
+
 ### Check a candidate guard offline
 
 Save the page feedback and its original scored n-best stream for one complete, held-out typing session. Use a session that neither guard used for fitting or selection. Keep the guard that made the page decisions and a separately calibrated candidate for the same decoder. Supply a separate stream of that decoder's outputs on no-signal or time-shuffled input.
