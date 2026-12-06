@@ -56,6 +56,7 @@ def test_s8_only_real_decoder_on_generated_features(tmp_path):
     dry.torch.save({"model_config": model_cfg.to_dict(), "model": dry.E.build_torch_model(model_cfg).state_dict()},
                    ckpt)
     ctx = dry.cg2.Ctx(dry.cg2.merged_config(), tmp_path, "cpu", print, store=store, cmu={})
+    ctx.cfg["frozen"]["sha256"] = {str(ckpt): dry.cg2.sha256_file(ckpt)}
     ctx.ensure_model(ckpt)
     version = dry.E.with_day(ctx.base_version(), ctx.base_last, 8)
     lp, = ctx.lps(version, [item])

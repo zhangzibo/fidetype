@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_t15_inputs import cg2, inputs  # noqa: E402, F401 (masked synthetic CPU fixture)
-from test_t15_summary import cache_run, command, forbid_execution, summaries  # noqa: E402
+from test_t15_summary import cache_run, command, forbid_execution, historical_report, summaries  # noqa: E402
 
 E = cg2.E
 QUALIFIER = "accepted in 1 of 2 seeds"
@@ -15,13 +15,18 @@ QUALIFIER = "accepted in 1 of 2 seeds"
 
 def ht_run(out, seed, *, accepted, post_start=None):
     cache_run(out, seed, 10, arm="HT")
+    selected = cg2.hashlib.sha256(f"generated faulty decoder {seed}".encode()).hexdigest()
+    manifest = out / "harm/harm.json"
+    stage = E.read_json(manifest) if manifest.exists() else {"seeds": {}}
+    stage["seeds"][f"s{seed}"] = {"status": "ok", "chosen": {"sha256": selected}}
+    E.save_json(stage, manifest)
     path = out / "runs" / f"HT-U1-s{seed}" / "result.json"
     r = E.read_json(path)
     row = r["per_session"][0]
     row.update(harm_challenger={"offered": True, "accepted": accepted}, rolled_back=False, uncertified=False,
                certified=True, offer_only=False, alarm_kinds=[], c_commits=[], floor_only={"commits": 0, "wrong": 0})
     r.update(ht_accepted_session=row["session"] if accepted else None, harm_challenger_offers=1,
-             harm_challenger_refusals=int(not accepted), post_start=post_start)
+             harm_challenger_refusals=int(not accepted), post_start=post_start, harm_sha256=selected)
     E.save_json(r, path)
     return path
 
@@ -30,9 +35,9 @@ def ht_run(out, seed, *, accepted, post_start=None):
 def test_qualifier_from_cached_runs_through_summary(inputs, other):
     cfg, out = inputs
     cache_run(out, 2, 500)
-    ht_run(out, 2, accepted=False)
     stages = {"s2": {"status": "ok"}, "s3": {"status": "HV-pre" if other == "HV-pre" else "ok"}}
     E.save_json({"seeds": stages}, out / "harm" / "harm.json")
+    ht_run(out, 2, accepted=False)
     if other in ("accepted", "other_decoder", "no_evidence"):
         path = ht_run(out, 3, accepted=other == "accepted")
         r = E.read_json(path)
@@ -43,8 +48,9 @@ def test_qualifier_from_cached_runs_through_summary(inputs, other):
             del r["per_session"][0]["harm_challenger"]
         E.save_json(r, path)
     # No FB baseline for seed 3: even a documented acceptance leaves this seed HN.
-    assert command("summary", out) == cg2.DONE_OK
     private, public = summaries(out)
+    E.save_json(historical_report(cfg, out, "cap"), public)
+    assert command("summary", out) == cg2.DONE_OK
     assert private.read_bytes() == public.read_bytes()
     agg = E.read_json(private)
     label = "HV-pre" if other == "HV-pre" else "HN"
@@ -60,17 +66,14 @@ def test_qualifier_from_cached_runs_through_summary(inputs, other):
 
 
 def test_previous_frozen_false_qualifier_refused_without_republication(inputs, monkeypatch):
-    _, out = inputs
+    cfg, out = inputs
     cache_run(out, 2, 500)
-    ht_run(out, 2, accepted=False)
     E.save_json({"seeds": {"s3": {"status": "HV-pre"}}}, out / "harm" / "harm.json")
-    assert command("summary", out) == cg2.DONE_OK
+    ht_run(out, 2, accepted=False)
     private, public = summaries(out)
-    agg = E.read_json(private)
-    agg.update(status="cap", stop="cap")
+    agg = historical_report(cfg, out, "cap")
     agg["harm"]["per_arm"]["HT"]["qualifier"] = QUALIFIER
     E.save_json(agg, private)
-    public.unlink()
     original = private.read_bytes()
     forbid_execution(monkeypatch)
     for stage in ("summary", "all"):
@@ -80,7 +83,7 @@ def test_previous_frozen_false_qualifier_refused_without_republication(inputs, m
 
 
 def test_session_events_survive_aggregate_only_recovery(inputs, monkeypatch):
-    _, out = inputs
+    cfg, out = inputs
     cache_run(out, 2, 500)
     for seed in (2, 3):
         path = ht_run(out, seed, accepted=seed == 3)
@@ -88,15 +91,12 @@ def test_session_events_survive_aggregate_only_recovery(inputs, monkeypatch):
         for field in ("ht_accepted_session", "harm_challenger_offers", "harm_challenger_refusals"):
             del r[field]
         E.save_json(r, path)
-    assert command("summary", out) == cg2.DONE_OK
     private, public = summaries(out)
-    agg = E.read_json(private)
+    agg = historical_report(cfg, out, "cap")
     assert agg["runs"]["HT-U1-s3"]["ht_accepted_session"] == "S9"
     assert agg["harm"]["per_arm"]["HT"] == {"label": "HN", "qualifier": QUALIFIER}
     # Recover from the earlier public schema, which records the accept but omits the detailed offer rows.
-    agg.update(status="cap", stop="cap")
     E.save_json(agg, public)
-    private.unlink()
     for path in (out / "runs").glob("*/result.json"):
         path.write_text("unavailable", encoding="utf-8")
     forbid_execution(monkeypatch)
@@ -133,7 +133,7 @@ def legacy_provisional(cfg, out):
     cache_run(out, 2, 500)
     ht_run(out, 2, accepted=False)
     ctx = cg2.Ctx(cfg, out, "cpu", lambda message: None)
-    provisional = E.jsonable(cg2.build_summary(ctx, "summary", 0, "", "2026-12-05T12:00:00"))
+    provisional = historical_report(cfg, out)
     assert provisional["harm"]["per_seed"]["HT"] == {"2": "HR", "3": "HN"}
     # This is the 52307c3 standalone writer's only difference for these caches.
     provisional["harm"]["per_arm"]["HT"]["qualifier"] = QUALIFIER
@@ -179,7 +179,7 @@ def test_52307c3_snapshot_over_older_diagnostics(inputs, monkeypatch, stage, con
     original = {p: p.read_bytes() for p in (private, public)}
     cache_run(out, 3, 500)
     ht_run(out, 3, accepted=False)
-    terminal = E.jsonable(cg2.build_summary(ctx, "fault", 1.25, "synthetic hash fault", "2026-12-05T13:00:00"))
+    terminal = historical_report(cfg, out, "fault", "synthetic hash fault", 1.25)
     assert terminal["harm"]["per_arm"]["HT"] == {"label": "HR", "qualifier": None}
     snapshot = out / "terminal.json"
     E.save_json(terminal, snapshot)  # Writer interrupted before either mirror or FAULT was published.

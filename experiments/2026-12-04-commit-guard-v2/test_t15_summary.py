@@ -20,6 +20,14 @@ def summaries(out):
     return out / "summary.json", cg2.RESULTS / "results.json"
 
 
+def historical_report(cfg, out, status="summary", reason="", hours=0):
+    """Construct the pre-amendment aggregate for recovery tests from generated historical-format caches."""
+    ctx = cg2.Ctx(cfg, out, "cpu", lambda message: None)
+    published = {p.parent.name for p in (out / "runs").glob("*/result.json")}
+    return cg2.E.jsonable(cg2.build_summary(ctx, status, hours, reason, "2026-12-05T12:00:00",
+                                            published_runs=published))
+
+
 def cache_run(out, seed, commits, arm="FB", identity=True):
     name = cg2.run_name(arm, "U1", seed)
     row = {"session": "S9", "items": 600, "commits": commits, "wrong": 0,

@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_t15_inputs import cg2, inputs  # noqa: E402, F401 (masked CPU fixture)
-from test_t15_summary import cache_completed_runs, cache_run, command, forbid_execution, summaries  # noqa: E402
+from test_t15_summary import cache_completed_runs, cache_run, command, forbid_execution, historical_report, summaries
 
 
 def row(session, wrong=(), *, alarms=(), certified=True, uncertified=False, rollback=False, offer=False):
@@ -72,17 +72,18 @@ def save_run(out, arm, seed, rows, **extra):
 
 @pytest.mark.parametrize("tamper", [None, "old_evidence", "new_table", "frozen_legacy"])
 def test_recover_completed_provisional_with_harm_runs(inputs, monkeypatch, tamper):
-    _, out = inputs
+    cfg, out = inputs
     cache_completed_runs(out)
     # Complete seed 3 so its two arms have different baselines. Seed 2 passes the FB futility check.
     for arm in ("HX", "HT"):
-        save_run(out, arm, 3, [row("S39", (0, 1), alarms=[("precision", 0), ("e-process", 1)])], post_start="S39")
+        save_run(out, arm, 3, [row("S39", (0, 1), alarms=[("precision", 0), ("e-process", 1)])],
+                 post_start="S39", harm_sha256="a" * 64)
     save_run(out, "FB", 3, [row("S39", (0, 3), alarms=[("precision", 3)])])
     save_run(out, "HX0", 3, [row("S39", (2,))])
-    cg2.E.save_json({"seeds": {"s2": {"status": "HV-pre"}, "s3": {"status": "ok"}}}, out / "harm" / "harm.json")
-    assert command("summary", out) == cg2.DONE_OK
+    cg2.E.save_json({"seeds": {"s2": {"status": "HV-pre"}, "s3": {"status": "ok", "chosen": {"sha256": "a" * 64}}}},
+                    out / "harm" / "harm.json")
     private, public = summaries(out)
-    aggregate = cg2.E.read_json(public)
+    aggregate = historical_report(cfg, out)
     detection = aggregate["harm"]["detection"]
     for arm, base, latency in (("HX", "HX0", None), ("HT", "FB", 0)):
         d = detection[f"{arm}-U1-s3"]

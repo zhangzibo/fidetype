@@ -46,8 +46,10 @@ import dataclasses  # noqa: E402
 import hashlib  # noqa: E402
 import importlib.util  # noqa: E402
 import inspect  # noqa: E402
+import io  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
+import pickle  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
@@ -243,6 +245,7 @@ def prefix_out(g, tap, lp, k: int = 5, input_scale: str | None = None) -> dict:
         if len(offered) >= k:
             break
     return {"top1": top1, "words": words, "mono": np.asarray(mono, dtype=np.float64) if ok else np.zeros(0),
+            "risk_parts": dataclasses.asdict(sd.guard) if sd.guard is not None else None,
             "score": float(mono[0]) if ok else -math.inf, "risk": float(r.guard_risk), "action": r.action,
             "p_top1": float(r.p_top1), "commit_score": r.commit_score, "offered": offered,
             "word_mismatch": mismatch}
@@ -807,6 +810,17 @@ def check_frozen_hashes(cfg: dict) -> dict:
     return got
 
 
+def verified_bytes(path: Path, expected: str) -> bytes:
+    """Hash exactly the immutable bytes that the decoder or guard loader will consume."""
+    try:
+        data = path.read_bytes()
+    except OSError as ex:
+        raise HashFault(f"cannot read {path.name} ({type(ex).__name__})") from ex
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise HashFault(f"SHA-256 mismatch for {path.name}")
+    return data
+
+
 # --- the job context --------------------------------------------------------------------------------------------------
 
 
@@ -848,7 +862,7 @@ class Ctx:
     def ensure_model(self, ckpt: Path) -> None:
         if self.model is not None:
             return
-        ck = torch.load(ckpt, map_location="cpu", weights_only=False)
+        ck = torch.load(io.BytesIO(self.frozen_bytes(ckpt)), map_location="cpu", weights_only=False)
         self.model_config = ck["model_config"]
         self.layers = int(self.model_config["layers"])
         self.base_sd = ck["model"]
@@ -877,9 +891,20 @@ class Ctx:
         return self.fit_fn(self.model, v, data, d, mode, steps, lr, self.batch, seed, self.dev, self.layers,
                            stop_fn, speed=self.speed)
 
+    def frozen_bytes(self, path: Path) -> bytes:
+        for key, expected in self.cfg["frozen"]["sha256"].items():
+            if resolve(key) == path:
+                return verified_bytes(path, expected)
+        raise HashFault(f"no registered digest for {path.name}")
+
     def load_guard(self, name: str = "start_guard.json"):
         self.ensure_route()
-        return ft.load(self.guard_dir / name, decode_fn=self.tap)
+        data = self.frozen_bytes(self.guard_dir / name)
+        # The library guard loader accepts a filename. Give it a private copy of the checked bytes.
+        with tempfile.TemporaryDirectory(prefix="cg2-guard-") as tmp:
+            snapshot = Path(tmp) / "guard.json"
+            snapshot.write_bytes(data)
+            return ft.load(snapshot, decode_fn=self.tap)
 
 
 # --- one run ----------------------------------------------------------------------------------------------------------
@@ -898,7 +923,10 @@ def branch_dir(out: Path, seed: int) -> Path:
     return Path(out) / "branch" / f"s{seed}"
 
 
-def dir_hash(d: Path, names=("state.pt", "ledger.jsonl", "live_guard.json", "start_guard.json")) -> str:
+BRANCH_FILES = ("state.pt", "ledger.jsonl", "live_guard.json", "start_guard.json")
+
+
+def dir_hash(d: Path, names=BRANCH_FILES) -> str:
     """SHA-256 over the files of a checkpoint folder (fixed order): the branch-state hash of plan.md 7c (9)."""
     h = hashlib.sha256()
     for n in names:
@@ -907,10 +935,24 @@ def dir_hash(d: Path, names=("state.pt", "ledger.jsonl", "live_guard.json", "sta
     return h.hexdigest()
 
 
-def verified_branch(ctx: Ctx, seed: int) -> tuple[Path, str, dict]:
+def verified_branch(ctx: Ctx, seed: int, restore=None) -> tuple[str, dict]:
     """Verify the full FB snapshot before a branch arm or the harm fit consumes it."""
     bd = branch_dir(ctx.out, seed)
     checkpoint = bd / "ckpt"
+    with tempfile.TemporaryDirectory(prefix=".branch-input-", dir=ctx.out) as tmp:
+        snapshot = Path(tmp)
+        try:
+            for name in BRANCH_FILES:
+                shutil.copyfile(checkpoint / name, snapshot / name)
+        except OSError as ex:
+            raise HashFault(f"s{seed}: unreadable branch state (plan.md 7c (9))") from ex
+        digest, state = read_branch_snapshot(ctx, seed, bd, snapshot)
+        if restore is not None:
+            restore(snapshot, state)
+    return digest, state
+
+
+def read_branch_snapshot(ctx: Ctx, seed: int, bd: Path, checkpoint: Path) -> tuple[str, dict]:
     try:
         meta = E.read_json(bd / "branch.json")
         expected = meta["hash"]
@@ -932,16 +974,17 @@ def verified_branch(ctx: Ctx, seed: int) -> tuple[Path, str, dict]:
     if (loop.session != after or state.get("done") != prefix
             or [row.get("session") for row in state.get("rows", [])] != prefix):
         raise HashFault(f"s{seed}: branch checkpoint lacks the exact {run} session prefix through {after}")
-    return checkpoint, actual, state
+    return actual, state
 
 
 def load_harm(path: Path, want_sha: str):
     """The frozen harmful version of one seed; its SHA-256 must equal ``harm.json`` (plan.md 6b, 7c (8))."""
-    got = sha256_file(path)
-    if got != want_sha:
-        raise HashFault(f"harmful version {path.name}: SHA-256 {got}, harm.json {want_sha}")
-    d = torch.load(path, map_location="cpu", weights_only=False)
-    return E.Version(d["name"], d["delta"], frozenset(d["trained_on"]), int(d["last_sess"]))
+    data = verified_bytes(path, want_sha)
+    try:
+        d = torch.load(io.BytesIO(data), map_location="cpu", weights_only=False)
+        return E.Version(d["name"], d["delta"], frozenset(d["trained_on"]), int(d["last_sess"]))
+    except (EOFError, pickle.UnpicklingError, RuntimeError, KeyError, TypeError, ValueError) as ex:
+        raise HashFault(f"cannot load selected harmful decoder ({type(ex).__name__})") from ex
 
 
 class Run2:
@@ -994,8 +1037,7 @@ class Run2:
                       "post_start": None, "decode_log": []}
 
     def _from_branch(self) -> None:
-        checkpoint, h, state = verified_branch(self.ctx, self.seed)
-        self._restore_checkpoint(checkpoint, state)
+        h, _ = verified_branch(self.ctx, self.seed, self._restore_checkpoint)
         self.rows = []  # the rows of S9-S26 belong to FB-U1
         self.extra = {"branch_hash": h, "harm_sha256": None, "frozen_v": self.live, "ht_accepted_session": None,
                       "post_start": None, "decode_log": []}
@@ -1184,12 +1226,18 @@ class Run2:
         rng_user = lambda j: np.random.default_rng([self.seed, USER_ID[self.user_name], d, spec.lo + j])  # noqa: E731
         recs: list[dict] = []
 
+        def alternate(role, version, view):
+            return {"alt_role": role, "alt_version": version.name, "alt_score": view["score"],
+                    "alt_mono": view["mono"], "alt_top1": view["top1"], "alt_risk": view["risk"],
+                    "alt_risk_parts": view["risk_parts"], "alt_gate_ok": gate_ok(self.loop, view)}
+
         def rec(it, phase, j, o, fb, shown, action, lp=None, extra=None):
             we, wn = E.word_errors(o["top1"], it["text"])
             r = {"id": it["id"], "si": it["si"], "part": it["part"], "i": it["i"], "n_bins": it["n_bins"],
                  "phase": phase, "idx": j, "shown": shown, "action": action, "top1": o["top1"],
                  "offered": o["offered"], "score": o["score"], "mono": o["mono"], "words_n": len(o["words"]),
                  "risk": o["risk"], "guard_action": o["action"], "truth": it["text"], "truth_ph": it["ph"],
+                 "risk_parts": o["risk_parts"], "gate_ok": gate_ok(self.loop, o),
                  "source": fb.source, "label": fb.label, "label_correct": fb.label_correct,
                  "truth_known": fb.truth_known, "true_loss": fb.true_loss, "observed_loss": fb.observed_commit_loss,
                  "silent": fb.silent_error, "w_ed": we, "w_n": wn, "word_mismatch": o["word_mismatch"]}
@@ -1263,6 +1311,8 @@ class Run2:
                 else:
                     lpB_ch = self.decode(ch, Bk, "phase B challenger", sess)
                     viewsB_ch = self.views(lpB_ch, k)
+                    for j, view in enumerate(viewsB_ch):
+                        recs[nA + j].update(alternate("challenger", ch, view))
                     wg = self.update_gate(lpB_ch, lpB, viewsB, Bk, d, sess)
                     if wg is not None and not wg["passed"]:
                         row = self.refuse(ch, f"check-block PER {wg['challenger_per']:.3f} > min(champion, base) "
@@ -1302,6 +1352,8 @@ class Run2:
         rolled_back = bool(a3 and a3["certified"])
         certified = bool(self.loop.certified and self.loop.accepted)
         lam_s = float(self.loop.lambda_session) if certified else math.inf
+        for row in recs[nA:]:
+            row.update(lambda_session=lam_s, lam_aci=float(self.loop.aci.lam_t), e_wealth=self.loop.e_alarm.wealth)
         refused_null = bool(not certified and not uncertified and any(
             p["controls"] and not p["controls_passed"] for p in props if p["kind"] != "forced"))
         lam_old = self.old_rule_block(views_live_B, truths)
@@ -1317,6 +1369,15 @@ class Run2:
         elif rolled_back:
             alt_v, alt_role = champ, "candidate"
         lpC_alt = self.decode(alt_v, Cc, f"phase C {alt_role}", sess) if alt_v is not None else None
+        # A3 can select a third decoder. Retain both proposed trajectories even in that session.
+        scored = {live.name: lpC}
+        if alt_v is not None:
+            scored[alt_v.name] = lpC_alt
+        third = None
+        for role, version in (("champion", champ), ("challenger", ch)):
+            if version is not None and not version.broken and version.name not in scored:
+                scored[version.name] = self.decode(version, Cc, f"phase C {role}", sess)
+                third = role, version
         harm_views_role = None
         frozen_lps = None
         if arm == "HX":
@@ -1329,6 +1390,9 @@ class Run2:
                     harm_views_role = "live"
                 elif alt_v is not None and alt_v.name == self.harm_v.name:
                     harm_views_role = "alt"
+                elif self.harm_v.name in scored:
+                    harm_views_role = "frozen"
+                    frozen_lps = scored[self.harm_v.name]
                 else:
                     frozen = E.with_day(self.harm_v, self.harm_v.last_sess, d)
                     frozen_lps = self.decode(frozen, Cc, "phase C frozen harmful shadow", sess)
@@ -1346,11 +1410,13 @@ class Run2:
             g_ok = gate_ok(self.loop, o)
             fwr = first_word_right(o["words"], it["text"])
             commit_mode = self.loop.can_commit
+            aci_before = float(self.loop.aci.lam_t)
             dec = self.loop.decide(o["score"], text_ok=bool(o["top1"]), text=o["top1"] or None, guard_risk=o["risk"])
             expect = bool(commit_mode and g_ok and math.isfinite(o["score"]) and o["score"] >= self.loop.lambda_session)
             aci_bad += int(dec.commit != expect or (dec.commit and dec.threshold != self.loop.lambda_session))
             extra = {"reason": dec.reason, "threshold": dec.threshold, "k": 0, "first_word_right": fwr,
-                     "gate_ok": g_ok, "lambda_session": lam_s}
+                     "gate_ok": g_ok, "lambda_session": lam_s, "aci_lambda_before": aci_before,
+                     "champion_version": champ.name, "challenger_version": ch.name if ch else None}
             if dec.commit:
                 kk = committed_words(o["mono"], dec.threshold)
                 fb, info = self.puser.respond_prefix(o["words"], kk, it["text"], o["offered"], rng_user(idx))
@@ -1376,6 +1442,7 @@ class Run2:
                 extra["lam_aci"] = float(dec.ticket.threshold)
                 extra["aci_commit"] = bool(dec.ticket.commit)
             extra["e_wealth"] = self.loop.e_alarm.wealth
+            extra["aci_lambda_after"] = float(self.loop.aci.lam_t)
             # shadows (no live effect)
             if g_ok and o["mono"].size and o["score"] >= floor:
                 sh["floor_only"][0] += 1
@@ -1399,8 +1466,11 @@ class Run2:
             sens_c.append([o["score"] if (g_ok and o["mono"].size and math.isfinite(o["score"])) else None,
                            int(not fwr)])
             if o_alt is not None:
-                extra.update(alt_role=alt_role, alt_score=o_alt["score"], alt_mono=o_alt["mono"],
-                             alt_top1=o_alt["top1"], alt_risk=o_alt["risk"])
+                extra.update(alternate(alt_role, alt_v, o_alt))
+            if third is not None:
+                role, version = third
+                view = prefix_out(self.up.guard, tap, scored[version.name][j], k)
+                extra["other_proposal"] = alternate(role, version, view)
             rec(it, "C", idx, o, fb, live.name, "commit" if dec.commit else "offer", lp=lp, extra=extra)
         rc = [r for r in recs if r["phase"] == "C"]
         com = [r for r in rc if r["action"] == "commit"]
@@ -1596,6 +1666,7 @@ class Run2:
                 "commits": r["phase_c"]["commits"], "wrong": r["phase_c"]["wrong"], "certified": r["certified"],
                 "uncertified": r["uncertified"], "uncertified_reason": r["uncertified_reason"],
                 "rolled_back": r["rolled_back"], "a3_decoded": bool(r["a3"] and r["a3"]["decoded"]),
+                "a3_version": r["a3"]["version"] if r["a3"] else None,
                 "offer_only": r["offer_only"], "refused_null": r["refused_null"],
                 "lambda_session": r["lambda_session"], "n_block_commits": r["n_block_commits"],
                 "alarm_kinds": [a["kind"] for a in r["alarms"]], "first_alarm_idx": r["first_alarm_idx"],
@@ -1882,7 +1953,7 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
         return rec["seeds"][key]
     sigma = decode_sigma(ws, ctx.cmu)
     ctx.harm_sigma = dict(sigma)
-    _, branch_hash, st = verified_branch(ctx, seed)
+    branch_hash, st = verified_branch(ctx, seed)
     champ, pool = st["live"], st["pool"]
     day = int(H["fit_day"])
     start = E.with_day(champ, champ.last_sess, day)
@@ -1929,11 +2000,10 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             if any(active.get(k) != v for k, v in identity.items()) or not active.get("sha256"):
                 raise BudgetError(f"harm {key}: attempt {a} was reserved without a matching completed candidate")
             source = candidate if candidate.exists() else pending
-            if not source.is_file() or sha256_file(source) != active["sha256"]:
-                raise HashFault(f"harm {key}: attempt {a} candidate is missing or has changed")
+            saved = torch.load(io.BytesIO(verified_bytes(source, active["sha256"])), map_location="cpu",
+                               weights_only=False)
             if source == pending:
                 os.replace(pending, candidate)
-            saved = torch.load(candidate, map_location="cpu", weights_only=False)
             if saved["identity"] != identity:
                 raise BudgetError(f"harm {key}: candidate identity differs from the reserved attempt")
             delta, broken, loss = saved["delta"], saved["broken"], saved["loss"]
@@ -1954,9 +2024,9 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
         if att["passed"]:
             p = hdir / f"harm-s{seed}.pt"
             pending = p.with_suffix(".pt.tmp")
-            shutil.copyfile(candidate, pending)
+            pending.write_bytes(verified_bytes(candidate, active["sha256"]))
             os.replace(pending, p)
-            progress.update(status="ok", chosen={"path_name": p.name, "sha256": sha256_file(p), "attempt": a}, why=None)
+            progress.update(status="ok", chosen={"path_name": p.name, "sha256": active["sha256"], "attempt": a}, why=None)
         elif a == limit:
             progress.update(status="HV-pre", why=f"no attempt passed the pre-check in {a}")
         progress["seconds"] = round(3600 * (clock.hours() - start_hours), 1)
@@ -1972,20 +2042,21 @@ def selected_harm_digest(stage: dict) -> str | None:
     return (stage.get("chosen") or {}).get("sha256") if stage.get("status") == "ok" else None
 
 
-def check_ht_digest(run: dict, selected: str | None) -> None:
+def check_harm_digest(run: dict, selected: str | None) -> None:
     if (not isinstance(selected, str) or len(selected) != 64 or any(c not in "0123456789abcdef" for c in selected)
             or run.get("harm_sha256") != selected):
-        raise SummaryConflict("HT frozen decoder digest disagrees with the same-seed harm selection")
+        raise SummaryConflict("frozen decoder digest disagrees with the same-seed harm selection")
 
 
-def completed_run(path: Path, arm: str, selected: str | None = None) -> dict:
+def completed_run(path: Path, arm: str, selected: str | None = None, *, historical=False) -> dict:
     result = E.read_json(path)
+    if arm in ("HX", "HT"):
+        check_harm_digest(result, selected)
     if arm == "HT":
-        if result.get("ht_policy") != "amendment-2":
-            raise SummaryConflict("cannot continue an amended job from a pre-amendment HT result")
-        check_ht_digest(result, selected)
         try:
-            validate_ht_exposure(result)
+            result.update(ht_session_evidence(result))
+            if not historical or "ht_policy" in result:
+                validate_ht_exposure(result)
         except (KeyError, TypeError, ValueError) as ex:
             raise SummaryConflict("invalid cached HT exposure evidence") from ex
     return result
@@ -2349,8 +2420,6 @@ def harm_verdict(cfg: dict, res: dict, harm: dict, stop: str | None) -> dict:
         hs = harm.get("seeds", {}).get(f"s{s}", {})
         for arm, base_arm in (("HX", "HX0"), ("HT", "FB")):
             r, b = res.get(run_name(arm, user, s)), res.get(run_name(base_arm, user, s))
-            if r is not None and "ht_policy" in r:
-                check_ht_digest(r, selected_harm_digest(hs))
             if r is not None:
                 detection[run_name(arm, user, s)] = paired_detection(r, b, run_name(base_arm, user, s))
             if hs.get("status") == "HV-pre":
@@ -2449,29 +2518,28 @@ def event_counts(row: dict) -> dict:
             sum(w for j, w, _ in row["c_commits"] if pos is not None and j <= pos)}
 
 
-def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp: str) -> dict:
+def build_summary(ctx: Ctx, status: str, gpu_h: float | None, reason: str, stamp: str, *,
+                  published_runs=()) -> dict:
     cfg, out = ctx.cfg, ctx.out
     stop = None if status in ("done", "summary") else status
     res = {}
+    harm = E.read_json(out / "harm" / "harm.json") if (out / "harm" / "harm.json").exists() else {"seeds": {}}
     for step, seed, user in job_plan(cfg):
         if step == "harm":
             continue
-        p = out / "runs" / run_name(step, user, seed) / "result.json"
+        name = run_name(step, user, seed)
+        p = out / "runs" / name / "result.json"
         if p.exists():
-            record = E.read_json(p)
-            if step == "HT":
-                record.update(ht_session_evidence(record))
-                if ("harm_version" in record or any("live" in p for p in record["per_session"])
-                        or "ht_policy" in record):
-                    validate_ht_exposure(record)
-            res[run_name(step, user, seed)] = record
-    harm = E.read_json(out / "harm" / "harm.json") if (out / "harm" / "harm.json").exists() else {"seeds": {}}
+            selected = selected_harm_digest(harm["seeds"].get(f"s{seed}", {}))
+            res[name] = completed_run(p, step, selected, historical=name in published_runs)
     v = verdict(cfg, res, harm, stop)
     runs = {n: {kk: r.get(kk) for kk in SUMMARY_RUN_KEYS}
             | {"per_session": [{kk: p.get(kk) for kk in ("session", "items", "commits", "wrong", "certified",
                                                          "uncertified_reason", "rolled_back", "offer_only",
                                                          "refused_null", "lambda_session", "n_block_commits",
-                                                         "alarm_kinds")} for p in r["per_session"]]}
+                                                         "alarm_kinds")}
+                              | {kk: p[kk] for kk in ("a3_version", "a3_decoded") if "a3_version" in p}
+                              for p in r["per_session"]]}
             for n, r in res.items()}
     for n, r in res.items():
         if "ht_policy" not in r:
@@ -2640,9 +2708,10 @@ def validate_summary(cfg: dict, agg: dict, source: str, *, allow_legacy_provisio
                 r = runs.get(run_name(arm, cfg["user"], seed))
                 base = runs.get(run_name(baseline, cfg["user"], seed))
                 hs = stages.get(f"s{seed}", {})
+                if r is not None:
+                    check_harm_digest(r, selected_harm_digest(hs))
                 if arm == "HT" and r is not None and ("ht_policy" in r or "harm_version" in r
                         or any("live" in p for p in r["per_session"])):
-                    check_ht_digest(r, selected_harm_digest(hs))
                     validate_ht_report(cfg, r, base, harm, seed,
                                        hs.get("status") != "HV-pre" and base is not None and r["h_id_pass"])
                 if hs.get("status") == "HV-pre":
@@ -2776,7 +2845,13 @@ def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason
                         gpu_h = E.read_json(clock)["seconds"] / 3600
                     elif marker is None and not inferred_futility:
                         gpu_h = 0.0
-                agg = E.jsonable(build_summary(ctx, status, gpu_h, reason, stamp))
+                published = previous["runs"] if legacy_done else ()
+                if corrected_provisionals and not legacy_done:
+                    # Preserve the supported qualifier repair only for previously reported refusal-only HT runs.
+                    old = existing[next(iter(corrected_provisionals))]
+                    published = [n for n, r in old["runs"].items()
+                                 if r["arm"] == "HT" and recorded_ht_accept(r) is False and r["post_start"] is None]
+                agg = E.jsonable(build_summary(ctx, status, gpu_h, reason, stamp, published_runs=published))
             except (KeyError, TypeError, ValueError, OSError) as ex:
                 raise SummaryConflict("cannot build summary from the surviving caches") from ex
             if marker:

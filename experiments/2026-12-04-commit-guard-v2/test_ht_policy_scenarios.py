@@ -121,6 +121,7 @@ def test_published_scenarios(inputs, ht_cases, case):
         h = row(name, (0,) if s.day == first else (), uncertified=block_event, offer=block_event,
                 certified=not block_event, rollback=s.rolled_back)
         h.update(items=10, live=s.phase_c_decoder, harmful_phase_c_items=10 * int(governed),
+                 a3_version=s.phase_c_decoder if s.rolled_back else None, a3_decoded=s.rolled_back,
                  harm_challenger={"offered": True, "accepted": s.accepted} if s.day <= accepted else None)
         for key, frozen in (("floor_only", False), ("floor_only_harm", True)):
             _, commits, wrong = floor_counts([s], frozen)
@@ -142,6 +143,8 @@ def test_published_scenarios(inputs, ht_cases, case):
     assert harm["per_seed"]["HT"]["3"] == ("HD" if case in ("later replacement", "first active S39") else "HV")
     assert m["ht_accepted_session"] == f"S{accepted}"
     if first is None:
+        rollback, = (p for p in report["runs"]["HT-U1-s3"]["per_session"] if p["rolled_back"])
+        assert rollback["a3_version"] == "last-good" and rollback["a3_decoded"] is True
         assert m["exposure_status"] == "accepted, zero exposure"
         assert m["first_governed_item"] is None and m["harmful_phase_c_items"] == 0 and not m["post_harm"]
         assert d["events"] == [] and d["baseline"] is None
@@ -255,6 +258,8 @@ def test_resumed_real_ht_sessions(generated_branch, tmp_path, monkeypatch, rollb
     assert result["post_start"] == (None if rollback else "S39")
     rows = result["per_session"]
     assert rows[0]["rolled_back"] is rollback
+    if rollback:
+        assert rows[0]["a3_version"] == rows[0]["live"] and rows[0]["a3_decoded"] is False
     assert [r["harmful_phase_c_items"] for r in rows] == [0 if rollback else S.N_C, 0, 0]
     assert runner().run() == cg2.E.jsonable(result)
     stale = runner()

@@ -178,7 +178,7 @@ def harm(tmp_path, monkeypatch):
     champ = E.Version("champion", {}, frozenset(), 26)
     ctx = SimpleNamespace(cfg=cfg, out=tmp_path, log=lambda msg: None, cmu={}, lps=lambda v, items: [],
                           store=SimpleNamespace(items=lambda si: []), load_guard=lambda: None)
-    monkeypatch.setattr(cg2, "verified_branch", lambda ctx, seed: (None, "digest", {"live": champ, "pool": []}))
+    monkeypatch.setattr(cg2, "verified_branch", lambda ctx, seed: ("digest", {"live": champ, "pool": []}))
     monkeypatch.setattr(cg2, "harm_training_data", lambda *args: ([], set(), {}))
     monkeypatch.setattr(cg2, "make_loop", lambda *args: None)
     monkeypatch.setattr(E, "with_day", lambda v, *args: v)
