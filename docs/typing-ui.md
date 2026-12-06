@@ -66,6 +66,8 @@ To keep your corrections locally, run `fidetype ui --collector --save-feedback m
 
 The page never uses colour alone: each kind also has a word, a symbol and a border style.
 
+**Decoder score (top choice)** shows the decision's `p_top1` value, including zero. If the decoder omits the score, the card shows “unavailable”. The guard's decision tells you whether any words were committed.
+
 **A partial sentence.** A prefix guard ([trust guarantee, section 10b](trust-guarantee.md#10b-optional-certified-word-prefix-commits)) can commit the first words of a sentence when the whole sentence is not sure. These words carry the same guarantee as a full commit. But the sentence is not finished, and the guard did not type the rest. The page marks the part with a dashed line and "…", and the decision says, for example, "Partial: first 3 of 4 words. The rest was not sure". The page shows only the first `n_words_committed` words of `shown[0]`, never more, also when the event says `complete: true`. A count of 0 types nothing. A count that is not valid types nothing (see [Invalid word count](#full-and-prefix-commits-in-your-own-code)). The AAC bridge and `@fidetype/react` use the same rule.
 
 **Why?** Each decision has a "Why?" button. It shows the guard's reason, for example `commit 3 of 4 words: learned prefix score 0.97 >= threshold 0.89`.
@@ -326,6 +328,12 @@ The page is for users of AAC (augmentative and alternative communication) too, s
 - A screen reader hears each new decision in a polite live region, for example "Typed: yes please" or "Partial: first 2 of 3 words. The rest was not sure. Typed: more water". Errors use an alert region.
 - Partial text has a hidden label for screen readers: "partial: the rest of this sentence is not typed".
 - Buttons are at least 44 × 44 pixels. The page works at phone width (360 pixels) and in light and dark mode.
+
+### Select a button by pointing
+
+Turn on **Pointer dwell** at the top of the page. You can click it or use Tab and Space. Point at a button for one second to activate it once. An outline marks the pending selection. Move away before the second ends to cancel. Move off the button and back to select it again. If a new decision puts a different action under the pointer, move away and point at the intended action.
+
+Turn **Pointer dwell** off with a click, with the keyboard, or by dwelling on the toggle. Each new page starts with dwell off. This mode uses the operating system's mouse pointer, including pointer movement from gaze software. The automated check uses a simulated pointer in a browser. Testing with an eye tracker and with users is still pending.
 
 ### Automated accessibility scan
 

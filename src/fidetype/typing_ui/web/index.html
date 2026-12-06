@@ -60,6 +60,7 @@ section, header.top { background: var(--surface); border: 1px solid var(--line);
 button { font: inherit; min-height: 44px; min-width: 44px; padding: .4rem .9rem; border-radius: .5rem;
   border: 2px solid var(--accent); background: var(--surface); color: var(--text); cursor: pointer; }
 button.primary { background: var(--accent); color: var(--accent-text); }
+button.dwell-pending { outline: 3px solid var(--focus); outline-offset: -6px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 #text { font-size: 1.4rem; line-height: 1.8; min-height: 3.6rem; padding: .5rem .75rem; border: 2px solid var(--line);
   border-radius: .5rem; background: var(--bg); overflow-wrap: anywhere; }
@@ -128,7 +129,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     <div class="toolbar">
       <button type="button" id="pause" hidden aria-pressed="false">Pause</button>
       <button type="button" id="next" aria-keyshortcuts="n">Go to the next decision that waits for you</button>
+      <button type="button" id="dwell" aria-pressed="false" aria-describedby="dwell-help">Pointer dwell <span aria-hidden="true">off</span></button>
     </div>
+    <p id="dwell-help" class="muted">With pointer dwell on, point at a button for one second to select it. Move off it to cancel.</p>
   </header>
 
   <section id="check" aria-labelledby="check-h" hidden>
@@ -288,8 +291,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     } }, [
       el("label", { "for": id, text: e.kind === "prefix" ? "Finish or change this sentence" : "Your text for this part" }),
       input,
-      el("button", { type: "submit", class: "primary", text: "Save" }),
-      el("button", { type: "button", text: "Cancel", onclick: cancel })
+      el("button", { type: "submit", class: "primary", text: "Save", "data-focus": "save-" + e.id }),
+      el("button", { type: "button", text: "Cancel", onclick: cancel, "data-focus": "cancel-" + e.id })
     ]);
     return form;
   }
@@ -312,6 +315,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       el("span", { class: "badge", id: "lab-" + e.id }, [el("span", { "aria-hidden": "true", text: ICON[e.kind] }), e.label]),
       e.check ? el("span", { class: "tag", text: "check sentence" }) : null
     ]);
+    var score = Number.isFinite(e.p_top1) ? String(e.p_top1) : "unavailable";
+    head.appendChild(el("p", { class: "decoder-score muted", text: "Decoder score (top choice) " + score }));
     var body = [];
     if (e.text_hidden) {
       body.push(el("p", { class: "ctext muted", text: "(The log does not hold the text.)" }));
@@ -377,6 +382,10 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 
   function render(s) {
     if (!s) return;
+    var previousDwell = dwellButton;
+    var previousKey = previousDwell && dwellKey(previousDwell);
+    var previousLabel = previousDwell && previousDwell.textContent;
+    var previousBounds = previousDwell && previousDwell.getBoundingClientRect();
     var active = document.activeElement, key = active && active.getAttribute ? active.getAttribute("data-focus") : null;
     var sel = active && active.tagName === "INPUT" ? [active.selectionStart, active.selectionEnd] : null;
     var src = s.source || {};
@@ -395,6 +404,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     var ck = s.check || {};
     $("check").hidden = !ck.prompt;
     $("check-prompt").textContent = ck.prompt || "";
+    $("check-skip").value = ck.id || "";
     renderText(s);
     renderCandidates(s);
     var c = s.counts || {};
@@ -410,6 +420,16 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       if (t) {
         t.focus({ preventScroll: true });
         if (sel && t.setSelectionRange) t.setSelectionRange(sel[0], sel[1]);
+      }
+    }
+    if (previousDwell) {
+      var current = buttonAtPointer();
+      // Cards are rebuilt on updates. A toolbar button can also change meaning in place (Pause to Resume).
+      if (current && dwellKey(current) === previousKey && current.textContent === previousLabel) {
+        dwellButton = current;
+        current.classList.add("dwell-pending");
+      } else {
+        cancelDwell(previousBounds);
       }
     }
   }
@@ -441,6 +461,59 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   }
 
   // --- controls and keys ---------------------------------------------------------------------------
+
+  var dwellButton = null, dwellTimer, blockedBounds = null, pointerX, pointerY;
+  function dwellKey(button) {
+    if (button.id === "check-skip") return "skip-prompt-" + button.value;
+    return button.dataset.focus || button.id;
+  }
+  function buttonAtPointer() {
+    var hit = document.elementFromPoint(pointerX, pointerY);
+    return hit && hit.closest("button:enabled");
+  }
+  function cancelDwell(bounds) {
+    clearTimeout(dwellTimer);
+    if (dwellButton) dwellButton.classList.remove("dwell-pending");
+    dwellButton = null;
+    if (bounds) blockedBounds = bounds;
+  }
+  function interruptDwell() {
+    if (dwellButton) cancelDwell(dwellButton.getBoundingClientRect());
+  }
+  $("dwell").addEventListener("click", function () {
+    var enabled = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", String(enabled));
+    this.querySelector("span").textContent = enabled ? "on" : "off";
+    cancelDwell(this.getBoundingClientRect());
+  });
+  document.addEventListener("pointermove", function (ev) {
+    if ($("dwell").getAttribute("aria-pressed") !== "true" || ev.pointerType !== "mouse" || ev.buttons) return;
+    pointerX = ev.clientX;
+    pointerY = ev.clientY;
+    // A click or layout change may put a different action under a resting pointer.
+    if (blockedBounds && pointerX >= blockedBounds.left && pointerX < blockedBounds.right &&
+        pointerY >= blockedBounds.top && pointerY < blockedBounds.bottom) return;
+    blockedBounds = null;
+    var button = buttonAtPointer();
+    if (button === dwellButton) return;
+    cancelDwell();
+    if (!button) return;
+    dwellButton = button;
+    button.classList.add("dwell-pending");
+    dwellTimer = setTimeout(function () {
+      var target = dwellButton;
+      if (!target || target !== buttonAtPointer() || document.hidden) { interruptDwell(); return; }
+      cancelDwell(target.getBoundingClientRect());
+      target.click();
+    }, 1000);
+  });
+  document.addEventListener("pointerout", function (ev) {
+    if (!ev.relatedTarget) { cancelDwell(); blockedBounds = null; }
+  });
+  ["pointerdown", "pointercancel", "click", "keydown", "scroll", "visibilitychange"].forEach(function (name) {
+    document.addEventListener(name, interruptDwell, true);
+  });
+  window.addEventListener("blur", interruptDwell);
 
   $("pause").addEventListener("click", function () {
     post("/api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
