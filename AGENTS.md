@@ -67,7 +67,7 @@ Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool.
 - Spend tokens on task work. Give chat updates only when the owner asks. This includes worker status, handoffs, test results and completion notices. Workers record results in the assigned files and avoid sending messages into the owner's thread, including messages labelled internal. The orchestrator checks worker results directly.
 - Write the report into the records (HANDOFF block and `wiki/log.md` entry). The owner reads HANDOFF first.
 - At the end of a session, print a short summary: commits (hashes), what is done, what failed critique, new gaps, new decision-queue items.
-- Never report a result as done before its critique passed (or before CI is green, for code).
+- For ordinary roadmap work, mark the item done once its stated outcome works through the normal entry point, its focused checks and required review pass, and the change is committed. Report hosted CI separately. If CI reveals a failure that affects that outcome, reopen the item. Honor explicit experiment and release gates.
 
 ### If your CLI supports subagents (orchestrator mode)
 Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI can too (feature `multi_agent`; tools `spawn_agent`, `send_input`, `wait_agent`, `resume_agent`, `close_agent`; `/subagents` shows the threads). Codex starts workers only when the user or an instruction file asks. This section is that request. A CLI without subagents uses the single-agent cycle above.

@@ -98,7 +98,7 @@ Why C: also: Windows needs free space on C: for the page file and crash dumps (g
 |---|---|
 | Up to 4 parallel agents | Owner update, 2026-12-05. Give workers disjoint paths. Stagger heavy CPU tests to fit available CPU and RAM. Keep one GPU job at most. |
 | Short briefs | A brief names the goal, the files, the constraints and the report format. No copied background that the agent can read itself. |
-| CI runs the full suites | Agents run only the tests near their change. CI runs the full suites after the push. |
+| Background CI | Verify the roadmap outcome with focused checks. Let CI run the full suites after the push and take the next unblocked item. Spend more time on a failure when it affects the result or a registered gate. |
 | No reviewer for docs-only work | The [critique step](#critique-step) is skipped for a change that touches only docs or wiki text. Code, data and safety work keep the reviewer. |
 | Batched records | One handoff and log pass can cover several finished tasks. Update task progress after each addition or verified completion. |
 | Long heartbeats | The orchestrator checks running jobs and agents at long intervals, not in short polling loops. |
