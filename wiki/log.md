@@ -2161,3 +2161,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - P15-84 and P15-86 close against the [published result](../experiments/2026-11-29-commit-guard-safety/results.md) and [independent checks](../experiments/2026-11-29-commit-guard-safety/results/notes-2026-12-04-review.md). The gate flagged both sets of 36 shuffled-label proposals. The reported null offers are unsuitable as evidence of intent.
 - P15-85 closes with the calibration rule in `1c209a6` and the reviewed stop path.
+
+## [2026-12-06] query | AAC history and local typing feedback replay
+
+- P14-102 (gap 390) closed on `e8f7580`. The reviewed bridge serves up to five recent commits in order and preserves partial markers. All 38 bridge tests passed. The review did not exercise Grid in a browser. See the [AAC bridge guide](../docs/aac-bridge.md).
+- P14-71 and P15-83 (gaps 310 and 399) closed on `e9215d9`. The [documented replay](../docs/typing-ui.md) feeds linked feedback into the update gate offline. Twelve focused tests and six independent generated CLI probes passed. An uncertain prompt preserved 118 known texts, one rejection-only decision and 82 block commits. A sure prompt supplied truth for one more decision. The CLI refused an inflated accept label, a copied final hypothesis and a whole check stream copied into the null input. These checks used local synthetic inputs. Ordinary hosted CI proceeds separately under `03da733`.
+- Bohr started the cache-only WER checks for P15-28 (gap 97). The reviewed T12 recovery fix `e124e1e` is published. The published T15 correction `b275401` passed full-scope re-review. P15-96, P15-98 and P15-100 stay open pending the real S8 CPU outcome and runner CI. The GPU is idle. No new owner decision.

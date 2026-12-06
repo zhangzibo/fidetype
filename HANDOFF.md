@@ -6,6 +6,14 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 00:53 PST
+
+P14-102 (gap 390) closed with the reviewed [AAC history endpoint](docs/aac-bridge.md) in `e8f7580`. All 38 bridge tests passed. A Grid browser run remains outside this review. P14-71 and P15-83 (gaps 310 and 399) closed with the [opt-in local feedback replay](docs/typing-ui.md) in `e9215d9`. Independent review passed 12 focused tests and six generated CLI probes. These checks cover offline replay only. Hosted CI runs in the background under `03da733`.
+
+Bohr is checking cached WER values for P15-28 (gap 97). The T12 recovery fix `e124e1e` passed independent review and is published. P15-96, P15-98 and P15-100 remain open. The T15 correction `b275401` passed full-scope re-review and is published. The real S8 CPU outcome and runner CI are pending. The GPU is idle. This pass adds no owner decision.
+
+The [dashboard](wiki/progress/index.html) shows 500 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 20 finished and 14 were added.
+
 ## Update 2026-12-06 00:40 PST
 
 The [whole-runner review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md) found errors that could change the reported result. P15-96, P15-98 and P15-100 are in progress. The T15 and T12 repairs run in parallel. The [queue entry](tools/gpu_queue/queue.json) in `8db4b59` is disabled. Resume with independent review of the repairs, the real S8 CPU check and the registered launch checks. The local typing-feedback replay proceeds on CPU.
