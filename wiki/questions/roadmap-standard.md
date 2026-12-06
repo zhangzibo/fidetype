@@ -3832,7 +3832,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-101 AAC bridge tested by hand in a real Asterics Grid browser, with a screenshot
 - **Gap:** 389 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. Verified in `0a2f1a3`. The published AsTeRICS Grid in headless Edge 158, with an offline profile and local synthetic replay, displayed the full commit "how are you" and the prefix "more water …". Both matched the bridge output. [Setup and screenshot](../../docs/aac-bridge.md).
 - **Priority:** high (P14-09 done-when).
 - **Serves:** AAC users and app makers.
 - **Depends on:** P14-09; a person at the PC (user or agent with a browser).

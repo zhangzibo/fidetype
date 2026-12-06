@@ -2192,3 +2192,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - The independent T15/T12 re-review and all-green job on `b275401` closed P15-96/gap 511, P15-98/gap 513 and P15-100/gap 515 at 09:46:00 UTC. The real S8 dry run passed in `d07986c`. [Independent addendum](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md), [S8 receipt](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-s8-dry-run.md) and [runner CI](https://github.com/zhangzibo/fidetype/actions/runs/47630193738).
 - The queue admitted the approved 15-hour core job in `084068e`. Attempt 1 started at 01:47:20 PST (supervisor 43648, worker 41908). At 01:47:25 the worker logged stage `all` on `cuda` with PyTorch `2.9.1+rocm7.2.1`. P15-91 and P15-92 remain open for the experiment results. The tracker records the detached attempt once, under P15-91, with duration pending. [Freeze and run controls](../HANDOFF.md#update-2026-12-06-0149-pst--core-gpu-replay-running).
+
+## [2026-12-06] query | Published AsTeRICS Grid replay
+
+- P14-101 and gap 389 closed in `0a2f1a3`. The published AsTeRICS Grid in headless Edge 158, with an offline profile and local synthetic replay, displayed the full commit "how are you" and the prefix "more water …". Both matched the bridge output. [Setup and screenshot](../docs/aac-bridge.md).
