@@ -6,6 +6,49 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 01:49 PST | Core GPU replay running
+
+**`p15-cg2` is running on attempt 1.** Admission is published in `084068e` under D-23/D-24 and the 15 GPU-hour core admission cap. The queue supervisor (PID 43648) started at 01:47:20 PST. The worker PID file reported 41908. At 01:47:25 PST its run log recorded stage `all`, device `cuda`, PyTorch `2.9.1+rocm7.2.1`. P15-91 and P15-92 await results. There is no safety verdict.
+
+The worker verified all four registered input hashes and completed sessions S09 through S11 of the first run by 01:50:32 PST.
+
+P15-96/gap 511 (exposure and event reporting), P15-98/gap 513 (verified inputs) and P15-100/gap 515 (recovery of frozen verdicts) closed at 09:46:00 UTC when the all-green job passed on `b275401`, including T12 fix `e124e1e`. The independent re-review covered both normal runner paths. The real S8 CPU run reproduced both sessions across interruption (`d07986c`). [Review addendum](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md), [S8 receipt](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-s8-dry-run.md) and [runner CI](https://github.com/zhangzibo/fidetype/actions/runs/47630193738).
+
+**Freeze while the job runs.** Keep these sources and their imported dependencies fixed through the attempt:
+
+- `experiments/2026-12-04-commit-guard-v2/` and `experiments/2026-11-23-e2-self-teaching-t15/`, including both configurations and the registered inputs.
+- The loaded earlier experiment sources under `experiments/`: `2026-11-15-m4-13-long-train/{train,t15}.py`, `2026-11-28-training-speed-bench/{bench,fused_gru}.py`, `2026-11-17-trust-reruns-m4-13/common.py`, `2026-11-16-p14-03-replay-validation/run.py` and `2026-11-10-b2t25-trust/run.py`. The launcher also loads `tools/live_view/register.py`.
+- The imported model, decision and utility code under `src/fidetype/`: the B2T adapter, lookahead GRU, language/word decoder, stream and commit definitions, evaluation and simulated-user helpers, `trust/` (including commit scoring, policy, calibration, update, risk and provenance), and `utils/` imports for binomial bounds, isolation and power. Follow transitive imports before editing a shared module.
+
+**Read-only checks.** From the repository root in PowerShell, read only queue status, the job's `run.log` and `run.pid` while active. Keep checkpoints, private outputs and other live files closed.
+
+```powershell
+$cgRoot = Join-Path $env:USERPROFILE 'bci-data\derived\p15-cg2'
+$cgPause = Join-Path $cgRoot 'pause'
+.venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status
+Get-Content -LiteralPath (Join-Path $cgRoot 'run.log') -Tail 12
+Get-Content -LiteralPath (Join-Path $cgRoot 'run.pid')
+```
+
+**Intentional checkpoint pause.** To request one, create the marker below and let the worker reach its safe point. Wait for the queue to record `paused` with exit 3.
+
+```powershell
+New-Item -ItemType File -Path $cgPause -ErrorAction Stop | Out-Null
+```
+
+**Resume an intentional pause through the queue.** Use this only after resolving the pause reason. A scheduled tick applies the resource guards and starts the resumed attempt. Auto-restart is disabled. Completion, cap, futility, fault, refusal, gate wait, failure and unexpected exits require inspection and must never trigger automatic requeue.
+
+```powershell
+$cgState = .venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py status --json | ConvertFrom-Json
+$cgJob = $cgState.jobs | Where-Object { $_.id -eq 'p15-cg2' }
+if ($cgJob.status -eq 'paused' -and $cgJob.last_exit -eq 3) {
+    Remove-Item -LiteralPath $cgPause -ErrorAction Stop
+    .venv\Scripts\python.exe -I tools/gpu_queue/gpu_queue.py requeue p15-cg2 --note "Resume intentional checkpoint pause"
+}
+```
+
+The [dashboard](wiki/progress/index.html) shows 510 of 837 countable tasks done, 50 externally blocked, 30 finished and 14 added in the last 24 hours. The running attempt has one detached job row under P15-91. Its duration is pending and does not enter agent time.
+
 ## Update 2026-12-06 01:35 PST
 
 P14-75 (gap 314) closed on `a1b3ddd`. All 42 local tests passed. Independent headless Edge review exercised correction, Save and Cancel with generated switch and dwell input. Speech required an explicit action and a voice marked local. A synthetic provider captured only the committed text, including the committed portion of a prefix. Acoustic output and physical-device performance were untested. [Typing guide](docs/typing-ui.md)

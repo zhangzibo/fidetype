@@ -4988,6 +4988,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the experiment README lists the four deviations; the shared runner code cites only the files of its own experiment and does not repeat log lines of finished seeds after a resume (CPU test); the next plan that uses E0 adds a C2 control for E0, or states why not.
 
 #### P15-91 Commit guard under a harmful decoder that still commits
+- **Launch (2026-12-06):** The approved core GPU replay p15-cg2 started on attempt 1 at 01:47:20 PST after admission in 084068e. Results and the safety verdict are pending.
 - **S8 harness (2026-12-05):** `3667683` passed independent review, 21 generated-input CPU tests and [tests run 47561490212](https://github.com/zhangzibo/fidetype/actions/runs/47561490212). The real S8 dry run remains pending.
 - **Update (R-79):** CI passed for the one-word cap. The [runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md) failed. P15-95 through P15-100 track the six findings. D-24 covers the conflicting exposure and session rules. Hold real-data runs until the review findings and preconditions are met.
 - **Gap:** 504 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81, P15-84.
@@ -5000,6 +5001,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered GPU run uses a harmful decoder that keeps the start-guard risk below 1.0 and still commits (at least the pre-registered commit count); the wrong-commit bound under harm is reported with its interval.
 
 #### P15-92 Commit precision and the start-guard lambda collapse
+- **Launch (2026-12-06):** The approved core GPU replay p15-cg2 started on attempt 1 at 01:47:20 PST after admission in 084068e. Results and the safety verdict are pending.
 - **Gap:** 505 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
 - **Status:** `in_progress` (R-77). The design is written: [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765` after an independent critique). It feeds the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (Revision 2 `45fa2c4`; see P15-91). The done-when needs the GPU run under D-23.
 - **Priority:** high.
@@ -5034,7 +5036,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-96 Harmful-decoder exposure after acceptance
 - **Gap:** 511. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. A pre-amendment HT cache counted 45 harmful items after an immediate rollback; the private section 16 records also omitted challenger scores and some rollback details. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md). The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch.
+- **Status:** `done`. Independent checks verified immediate rollback, later replacement, frozen and live scoring, and the section 16 event records under Amendment 2. T12 fix e124e1e and T15 fix b275401 passed re-review. The real S8 CPU dry run passed (d07986c). The all-green job on b275401 passed at 2026-12-06T09:46:00Z. [Independent addendum](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md) and [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47630193738).
 - **Decision:** The owner approved D-24 on 2026-12-05 22:14 PST. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) defines exposure, frozen and live scoring, and the six-session rule. The 15-hour core admission cap still applies.
 - **Done when:** Implement the approved rules. Check immediate rollback, later replacement, session 39, the frozen and live comparisons and the registered event table. A cold review and tests pass.
 - **Source:** [Runner review, finding 2](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
@@ -5047,7 +5049,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-98 Validate frozen inputs before loading them
 - **Gap:** 513. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch. A changed selected decoder could pass a cached HX check, and a replaced guard or checkpoint could enter T15 after verification. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
+- **Status:** `done`. Independent checks rejected a changed same-seed decoder and a replaced guard at load. T12 rejected a digest mismatch before seed replay. T12 fix e124e1e and T15 fix b275401 passed re-review. The real S8 CPU dry run passed (d07986c). The all-green job on b275401 passed at 2026-12-06T09:46:00Z. [Independent addendum](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md) and [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47630193738).
 - **Done when:** Exercise the normal T15 and T12 entry points with damaged or missing inputs. Each must report its registered fault without using the invalid input. A cold review and tests pass.
 - **Source:** [Runner review, finding 4](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `dc49171` passed cold review with 15 synthetic entry-point tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47567923346) passed at 2026-12-05T21:16:51Z.
@@ -5061,7 +5063,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-100 Keep the original verdict on summary rebuild
 - **Gap:** 515. Follow-up of P15-91 and P15-92.
-- **Status:** `in_progress`. The T12 recovery fix e124e1e and T15 correction b275401 are published. T12 passed independent review and T15 passed full-scope re-review. The real S8 CPU dry run passed (d07986c). Only the preregistered runner CI and queue admission checks remain before the approved core job can launch. T12 recovered a contradictory passing label from a single surviving aggregate with zero commits in both seeds. [Whole-runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-whole-runner-review.md).
+- **Status:** `done`. Independent checks restored valid frozen reports byte-for-byte and rejected contradictory sole survivors on both T15 and T12. T12 fix e124e1e and T15 fix b275401 passed re-review. The real S8 CPU dry run passed (d07986c). The all-green job on b275401 passed at 2026-12-06T09:46:00Z. [Independent addendum](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-runner-review-addendum.md) and [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47630193738).
 - **Done when:** Rebuild a fault or futility summary with the original outcome. Keep diagnostic T12 repeats separate from the frozen result. A cold review and tests pass.
 - **Source:** [Runner review, finding 6](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md).
 - **Verification (2026-12-05):** T12 passed cold re-review and [tests run 47562981894](https://github.com/zhangzibo/fidetype/actions/runs/47562981894) on `5b6370a`. T15 fix `9b82661` passed independent review and 52 focused synthetic tests. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47569842972) passed at 2026-12-05T21:25:14Z.
