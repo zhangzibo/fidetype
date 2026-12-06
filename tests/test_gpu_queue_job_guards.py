@@ -24,11 +24,12 @@ CONFIG_OF = {
     "p15-70-emg-seeds": "experiments/2026-11-28-f3-emg-vs-scratch-seeds/config.json",
     "f3-same-user": "experiments/2026-11-28-f3-same-user-pretraining/config.json",
     "p15-cg-commit-guard": "experiments/2026-11-29-commit-guard-safety/config.json",
+    "p15-cg2": "experiments/2026-12-04-commit-guard-v2/config.json",
 }
 
 
 def norm(p: str) -> str:
-    return os.path.normcase(os.path.normpath(p.replace("\\", "/")))
+    return os.path.normcase(os.path.normpath(os.path.expanduser(p.replace("\\", "/"))))
 
 
 def test_every_job_is_covered():
@@ -36,13 +37,18 @@ def test_every_job_is_covered():
 
 
 @pytest.mark.parametrize("jid", sorted(CONFIG_OF))
-def test_job_declares_output_dir_pause_file_and_dry_run_prune(jid):
+def test_job_declares_output_dir_pause_file_and_dry_run_prune(jid, tmp_path, monkeypatch):
+    # Use a different home so a machine-specific queue path cannot pass for a portable one.
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     j = JOBS[jid]
     out = json.loads((ROOT / CONFIG_OF[jid]).read_text(encoding="utf-8"))["out"]
+    if out.startswith("<bci-data>/"):
+        out = str(Path.home() / "bci-data" / out.removeprefix("<bci-data>/"))
     assert norm(j["output_dir"]) == norm(out)
     assert norm(j["pause_file"]) == norm(out + "/pause")
-    for key in ("pid_file", "done_marker", "fail_marker"):
-        assert norm(str(Path(j[key]).parent)) == norm(out), key
+    for key, name in (("pid_file", "run.pid"), ("done_marker", "DONE"), ("fail_marker", "FAILED")):
+        assert norm(j[key]) == norm(out + "/" + name), key
     pr = j["prune"]
     assert gq.prune_errors(pr) == []
     assert pr["enabled"] is True and pr["dry_run"] is True
@@ -77,12 +83,13 @@ def test_f3_layout_gives_an_empty_dry_run(tmp_path):
         assert plan["error"] is None and plan["delete"] == [] and plan["deleted"] == []
 
 
-def test_cg_layout_gives_an_empty_dry_run(tmp_path):
-    # cg.py CGRun.checkpoint: ckpt-NNN folders (state.pt inside) per run folder, older ones removed by cg.py itself
+@pytest.mark.parametrize("jid", ["p15-cg-commit-guard", "p15-cg2"])
+def test_cg_layout_gives_an_empty_dry_run(tmp_path, jid):
+    # Both commit-guard runners write ckpt-NNN directories with state.pt inside.
     for i in range(5):
         d = tmp_path / f"ckpt-{i:03d}"
         d.mkdir()
         (d / "state.pt").write_bytes(b"x")
         _old(d)
-    plan = gq.prune_apply(JOBS["p15-cg-commit-guard"]["prune"], tmp_path)
+    plan = gq.prune_apply(JOBS[jid]["prune"], tmp_path)
     assert plan["error"] is None and plan["delete"] == [] and plan["deleted"] == []
