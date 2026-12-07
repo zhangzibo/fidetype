@@ -293,6 +293,20 @@ test("maxEntries keeps the text of removed entries (frozen) and shows it", () =>
   assert.equal(box.state.text, "one two three four six seven");
 });
 
+test("a retried unnumbered final types once and distinct events can type the same word", () => {
+  const { push, box, textEl } = setup();
+  const { session, ...fields } = base;
+  const commit = { ...fields, action: "COMMIT", is_final: true, shown: ["again"] };
+  const first = { ...commit, utterance: 0, seq: 0, input: { stream_id: "a", hypothesis_sha256: "a".repeat(64) } };
+  push(JSON.stringify(first), new DecisionTracker().push(structuredClone(first)));
+  assert.equal(textEl().textContent.trim(), "again");
+  push({ ...first, input: { stream_id: "b", hypothesis_sha256: "b".repeat(64) } });
+  assert.equal(textEl().textContent.trim(), "again again");
+  push({ ...commit }, { ...commit });
+  assert.equal(textEl().textContent.trim(), "again again again again");
+  assert.equal(box.state.ignored, 1);
+});
+
 test("a handled decision pushed twice is typed once", () => {
   const { push, box } = setup();
   const t = new DecisionTracker();

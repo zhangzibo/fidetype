@@ -84,7 +84,7 @@ A full example is in [examples/basic.tsx](examples/basic.tsx).
 | Controlled | `const typing = useFidetypeDecisions(opts)`, then `<FidetypeTyping state={typing} />`. Call `typing.push(decision)`, or give `opts.source`. | Your app needs the text (`typing.text`) or the entries. |
 | Uncontrolled | `<FidetypeTyping decisions={list} onFeedback={...} />`. On each change, the component reads only the items that it did not read before: objects by identity, strings by value. A sliding window and a new list both work. Items that leave the list stay in the view. | A quick view of a decision log. |
 
-`push` accepts a `trust_decision` as JSON text or as an object. It also accepts a decision that the SDK already handled (`HandledDecision`, for example from `DecisionSubscriber`). All decisions go through the hook's own `DecisionTracker`, so the order rules apply. A decision for a sentence that already has a final decision is not used, when the decision has `session` and `utterance` keys. The same object pushed twice is used once. A text COMMIT never types more words than `n_words_committed`.
+`push` accepts a `trust_decision` as JSON text or as an object. It also accepts a decision that the SDK already handled (`HandledDecision`, for example from `DecisionSubscriber`). All decisions go through the hook's own `DecisionTracker`, so the order rules apply. A decision for a sentence that already has a final decision is not used, when the decision has `session` and `utterance` keys. When either key is missing, a retried text COMMIT with the same `event_id` or input event digest is typed once. Distinct events can type the same words. The same object pushed twice is used once. A text COMMIT never types more words than `n_words_committed`.
 
 ### The hook
 

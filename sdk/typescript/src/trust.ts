@@ -87,6 +87,24 @@ export function blankCandidateWarning(d: Record<string, unknown>): string | null
 
 const KIND: Record<string, DecisionKind> = { COMMIT: "commit", OFFER: "offer", ASK: "ask", ABSTAIN: "abstain", OFFER_WORDS: "offer_words" };
 
+/** An explicit event ID, or the producer's reference to the input event (NTS 6.1.1). */
+function fallbackCommitKey(ev: Record<string, unknown>): string | null {
+  const session = get(ev, "session");
+  if (typeof session === "string" && session.length && isInt(ev, "utterance")) return null;
+  const input = get(ev, "input");
+  const stream = isObj(input) ? get(input, "stream_id") : null;
+  const scope = [session, typeof stream === "string" ? stream : null];
+  const id = get(ev, "event_id");
+  if (typeof id === "string" && id.trim()) return JSON.stringify([...scope, "event", id]);
+  if (isObj(input)) {
+    const digest = get(input, "hypothesis_sha256") ?? get(input, "sha256");
+    if (typeof digest === "string" && /^[a-f0-9]{64}$/i.test(digest)) {
+      return JSON.stringify([...scope, "input", get(ev, "utterance"), digest.toLowerCase()]);
+    }
+  }
+  return null;
+}
+
 /**
  * Track a stream of trust_decision events (one session or many) and tell
  * the consumer what to do with each one.
@@ -111,6 +129,7 @@ export class DecisionTracker {
   private lastSeq = new Map<string, number>();
   private last = new Map<string, number>();
   private finals = new Set<string>();
+  private forwardedCommitKeys = new Set<string>();
   private lastTick = new Map<string, number>();
   private lastMove = new Map<string, number>();
   private safety = new ControlSafety();
@@ -131,7 +150,10 @@ export class DecisionTracker {
     // Pass the parsed object itself: a copy would lose its float-literal marks (1.0 is not an integer).
     const strip = (x: string): string => x.replace(/^line [^:]+: /, "");
     errors.push(...tdControlFormatErrors(ev).map(strip));
-    errors.push(...this.order(ev));
+    const commitKey = !errors.length && isFinalCommit(ev) && isTextDecision(ev) ? fallbackCommitKey(ev) : null;
+    // Without a session, separate producers can reuse both sequence and utterance numbers.
+    // Use their stable commit identity when supplied. Legacy events keep the usual order checks.
+    if (commitKey === null || get(ev, "session")) errors.push(...this.order(ev));
     errors.push(...this.safety.push(ev).map(strip));
     const profile = typeof get(ev, "profile") === "string" ? (ev.profile as string) : "text";
     const action = get(ev, "action");
@@ -152,6 +174,15 @@ export class DecisionTracker {
     const warnings: string[] = [];
     const w = emptyCommitWarning(ev);
     if (w) warnings.push(w);
+    if (commitKey !== null && kind === "commit" && committed !== null && !w) {
+      if (this.forwardedCommitKeys.has(commitKey)) {
+        errors.push("a final text COMMIT with the same event identity was already forwarded");
+        kind = "invalid";
+        committed = null;
+      } else {
+        this.forwardedCommitKeys.add(commitKey);
+      }
+    }
     const bw = blankCandidateWarning(ev);
     if (bw) warnings.push(bw);
     // VER-8: no actuation on an unknown intent risk class / role / confirmation path, no motion on an unknown control state.

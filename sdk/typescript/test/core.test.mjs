@@ -210,6 +210,43 @@ test("DecisionTracker: act only on final COMMIT (rule 1)", () => {
   assert.ok(out.every((d) => !d.errors.length));
 });
 
+test("DecisionTracker forwards retried unnumbered text once per event identity", () => {
+  const { seq, session, utterance, ...commit } = td({ shown: ["again"] });
+  const hash = "ab".repeat(32);
+  const event = { ...commit, input: { stream_id: "a", hypothesis_sha256: hash } };
+  const decisions = sdk.handleDecisions([
+    { ...event, is_final: false },
+    { ...event, shown: [" "] },
+    JSON.stringify(event),
+    { ...commit, input: { stream_id: "a", sha256: hash } },
+    { ...commit, input: { stream_id: "b", hypothesis_sha256: hash } },
+    { ...event, event_id: "one" },
+    { ...event, event_id: "two" },
+    { ...event, event_id: "one" },
+    { ...event, event_id: "one", session: "other" },
+    { ...commit, input: { hypothesis_sha256: "bad" } },
+    { ...commit, input: { hypothesis_sha256: "bad" } },
+    { ...event, utterance: 0 },
+    { ...event, utterance: 1 },
+    { ...event, utterance: 1, seq: 0, event_id: "run-b" },
+    { ...event, utterance: 1, seq: 0, event_id: "run-b" },
+  ]);
+  assert.deepEqual(decisions.map(d => d.forward), [false, false, true, false, true, true, true, false, true, true, true, true, true, true, false]);
+  for (const retry of [decisions[3], decisions[7]]) {
+    assert.equal(retry.kind, "invalid");
+    assert.equal(retry.committed, null);
+    assert.equal(retry.extent, null);
+    assert.match(retry.errors.join(" "), /same event identity/);
+  }
+});
+
+test("DecisionTracker retains the one-final rule when both keys are present", () => {
+  const common = { event_id: "reused", input: { sha256: "a".repeat(64) } };
+  const out = sdk.handleDecisions([td(common), td({ ...common, seq: 1, utterance: 1 }),
+    td({ event_id: "different", seq: 2, utterance: 1 })]);
+  assert.deepEqual(out.map(d => d.forward), [true, true, false]);
+});
+
 test("DecisionTracker: FEP-0001 rule 9 warning on an empty final COMMIT", () => {
   const [d] = sdk.handleDecisions([td({ shown: ["  "] })]);
   assert.equal(d.kind, "commit");

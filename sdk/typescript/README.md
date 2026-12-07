@@ -108,6 +108,8 @@ Rules that the tracker applies (FEP-0001 section 3):
 
 #### When a commit is final
 
+For a final text COMMIT missing `session` or `utterance`, the tracker can recognize a retry by a producer's nonblank string `event_id`. If that ID is absent, it uses the input event digest in `input.hypothesis_sha256` or `input.sha256` (64 hexadecimal characters). The key includes the session and input stream ID when supplied. Reuse these fields on retry. With no stable identity, equal words can represent separate commits.
+
 A commit is **final** when the event has `type = "trust_decision"`, `action = "COMMIT"` and `is_final = true` (`isFinalCommit`). Only a final commit may change the user's text. The tracker then gives `kind = "commit"`.
 
 | Event | `kind` | `forward` | `extent` |
