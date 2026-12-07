@@ -1951,7 +1951,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-57 Offer activity gate: no offers on non-target activity
 - **Gap:** 453 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
-- **Status:** `in_progress`. Gauss is implementing the offer activity gate and Bohr is reviewing it.
+- **Status:** `in_progress`. The opt-in handwriting offer gate passed implementation review (479ef80). The evaluation plan (3db82eb) specifies per-kind offer rates and loss of real offers. Neither has been measured.
 - **Priority:** high.
 - **Serves:** users, BCI companies.
 - **Depends on:** P5-47 (done); CPU.
@@ -4021,7 +4021,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-122 Feedback labels: check label quality, not only provenance
 - **Gap:** 422 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. Closed in `f42ea75` after a passing recheck. In the generated typing session, 3 of 5 comparable feedback labels agreed with the prompt. Three more prompted commits had unknown agreement.
 - **Priority:** medium.
 - **Serves:** the F1 self-learning loop.
 - **Depends on:** P14-109 (done); P14-71; P15-83; CPU.

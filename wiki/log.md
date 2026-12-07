@@ -2225,3 +2225,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - The owner selected the private destination under D-25 and authorized its creation. A fresh remote checkout of `4276ce22dcc10666bc5d3499cb8aee8d4ab5d6e8` matched all six SHA-256 digests on the independent allowlist. Both generated-input inference probes passed.
 - The snapshot contains `toronto-semg-cnn` at its original release checksum and the `willett-hw-v2` tensors without session normalization. Both latest CG2 research models remain local pending the owner's separate decision on the output-licence entry. No public release took place.
+
+## [2026-12-06] setup | Cross-CLI resume and machine-switch audit
+
+- The audit found all seven registered weight files locally. Two inference exports are backed up. The older local folders `t15-m4-13`, `t12-v2` and `kt-semg-lda` have confirmed weight licence entries. Check each file's eligibility and test restoration before including it. Both CG2 models await the D-25 output-licence decision. [Weights audit](../docs/weights-licence-audit.md) and [decision queue](questions/decision-queue.md#d-25-follow-up-open-2026-12-06).
+- All 23 project Claude notes matched their mirror by hash. Older notes conflict on worker limits, Git publication and status reporting. The startup prompt in `d70fe9e` directs both CLIs to the authoritative shared handbook, handoff, tracker and decision queue. Claude memory is optional.
+- P14-122 and gap 422 closed in `f42ea75` following a passing recheck. The generated typing session had eight prompted commits. Three of five comparable feedback labels agreed with the prompt, and three commits had unknown agreement. [Typing guide](../docs/typing-ui.md) and [regression test](../tests/test_feedback_label_quality.py).
+- Before switching machines, reconcile the local holdout backend amendment, runner and test, and the offer-activity eligibility note. The [handoff](../HANDOFF.md#update-2026-12-06-1937-pst--backup-coverage-and-machine-switch) lists their paths.

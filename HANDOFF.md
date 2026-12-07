@@ -2,9 +2,17 @@
 
 # HANDOFF: where are we
 
-This file tells a new Claude Code session where the last session stopped. The orchestrator updates it after each finished task.
+Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
-Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
+## Update 2026-12-06 19:37 PST | Backup coverage and machine switch
+
+The audit found all seven registered weight files locally. The verified private backup contains two inference exports, `toronto-semg-cnn` and `willett-hw-v2`. Three older pretrained folders also exist locally. The weights in `t15-m4-13` and `t12-v2` have confirmed CC0-1.0 entries. The `kt-semg-lda` weights have a confirmed CC-BY-4.0 entry. Before including any files from those folders, check each file's eligibility and verify that the selected export restores and runs. Both CG2 models remain local pending the owner's output-licence decision. [Weights audit](docs/weights-licence-audit.md) and [D-25 follow-up](wiki/questions/decision-queue.md#d-25-follow-up-open-2026-12-06).
+
+All 23 project Claude notes matched their mirror by hash. Older notes conflict with the shared handbook on the worker cap, who may publish Git changes and when to report status. Use the handbook for those rules.
+
+P14-122 and gap 422 closed in `f42ea75` after a passing recheck of the feedback-label audit, guide and regression test. In the generated session, 3 of 5 comparable labels agreed with the prompt. Three more prompted commits had unknown agreement. The dashboard shows 518 of 838 countable tasks done and 50 externally blocked.
+
+Before switching machines, reconcile the local holdout backend changes in `experiments/2026-11-23-t15-calibration-holdout/` (`amendment-2.md`, `holdout.py`, `test_holdout.py`) and the offer-activity note at `experiments/2026-12-06-p5-57-offer-activity/eligibility.md`.
 
 ## Update 2026-12-06 18:54 PST | First private weights backup verified
 
