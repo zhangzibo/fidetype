@@ -51,6 +51,8 @@ cmake -S "$src/examples/cmake-consumer" -B "$(native "$work/consumer")" -DCMAKE_
 cmake --build "$(native "$work/consumer")" --config "$config"
 "$(program "$work/consumer" minimal_static)"
 "$(program "$work/consumer" minimal_shared)"
+"$(program "$work/consumer" minimal_cpp)"
+"$(program "$work/consumer" wrapper_test)"
 
 step "add_subdirectory"
 cmake -S "$src/examples/cmake-consumer" -B "$(native "$work/subdir")" -DCMAKE_BUILD_TYPE="$config" \
@@ -58,6 +60,8 @@ cmake -S "$src/examples/cmake-consumer" -B "$(native "$work/subdir")" -DCMAKE_BU
 cmake --build "$(native "$work/subdir")" --config "$config"
 "$(program "$work/subdir" minimal_static)"
 "$(program "$work/subdir" minimal_shared)"
+"$(program "$work/subdir" minimal_cpp)"
+"$(program "$work/subdir" wrapper_test)"
 
 if [ "$os" = windows ]; then
   echo "pkg-config: not checked on Windows"

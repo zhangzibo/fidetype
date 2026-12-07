@@ -198,7 +198,7 @@ if(NOT FIDETYPE_INSTALL)
 endif()
 
 # --- Install --------------------------------------------------------------------------------------------------
-install(FILES include/fidetype.h DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+install(FILES include/fidetype.h include/fidetype.hpp DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(FILES "${_fidetype_out}/${_fidetype_static}" DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 if(_fidetype_implib)
   install(PROGRAMS "${_fidetype_out}/${_fidetype_shared}" DESTINATION "${CMAKE_INSTALL_BINDIR}")

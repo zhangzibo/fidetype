@@ -7,10 +7,10 @@
 # Then:
 #   cmake --build build
 #
-# It builds examples/minimal.c twice: once with the static library and once with the shared library.
+# It builds the static and shared C examples, the C++ example and its ownership test.
 
 cmake_minimum_required(VERSION 3.16)
-project(fidetype_cmake_consumer LANGUAGES C)
+project(fidetype_cmake_consumer LANGUAGES C CXX)
 
 set(FIDETYPE_SOURCE_DIR "" CACHE PATH "Path to sdk/c: use add_subdirectory() instead of find_package()")
 if(FIDETYPE_SOURCE_DIR)
@@ -28,6 +28,13 @@ add_executable(minimal_shared ../minimal.c)
 target_link_libraries(minimal_shared PRIVATE fidetype::fidetype_c_shared)
 
 set_target_properties(minimal_static minimal_shared PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON)
+
+add_executable(minimal_cpp ../minimal.cpp)
+add_executable(wrapper_test ../../tests/wrapper.cpp)
+foreach(target minimal_cpp wrapper_test)
+  target_compile_features(${target} PRIVATE cxx_std_11)
+  target_link_libraries(${target} PRIVATE fidetype::fidetype_c)
+endforeach()
 
 # Windows has no rpath: put the DLL next to the program.
 if(WIN32)

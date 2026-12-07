@@ -82,7 +82,30 @@ copy target\release\fidetype_c.dll .
 minimal.exe
 ```
 
-C++ programs use the same header. It has `extern "C"` guards.
+### C++11
+
+Include [fidetype.hpp](include/fidetype.hpp) and link the C library. The wrapper is header-only. See the [minimal C++ consumer](examples/minimal.cpp) for a complete program.
+
+| Class | Operations |
+|---|---|
+| `fidetype::TrustCore` | Load bundle JSON in the constructor. Call `needs_n_frames()` and `decide(hypotheses, count, n_frames)`. |
+| `fidetype::Tracker` | Call `push(json)` for each trust decision. Check `result->forward` before forwarding a commit. |
+| `fidetype::Validator` | Call `push(json)` for each stream event. `last_row()` returns an independent copy of the latest frame row. |
+
+Handles and decision results own their C allocations. Move them to transfer ownership. Read decision fields through `->`. Strings and lists belong to the result and expire when its owner is destroyed or overwritten. Use a moved-from object only for destruction or reassignment.
+
+A failed C call throws `fidetype::Error`. Its `status()` holds the original `FtStatus` and `what()` holds a copy of the library message. A tracker rule violation returns a handled decision with kind `FT_DECISION_KIND_INVALID` and an error list.
+
+From this folder, build and run the example and test with CMake and a C++ compiler:
+
+```sh
+cmake -S examples/cmake-consumer -B build-consumer -DFIDETYPE_SOURCE_DIR=/path/to/sdk/c -DCMAKE_BUILD_TYPE=Release
+cmake --build build-consumer --config Release
+./build-consumer/minimal_cpp
+./build-consumer/wrapper_test
+```
+
+With a multi-configuration generator, both executables are under `build-consumer/Release/`. On Windows they have the `.exe` extension. For an installed package, pass `-DCMAKE_PREFIX_PATH=/path/to/prefix` in place of `-DFIDETYPE_SOURCE_DIR`.
 
 A static library needs the system libraries that Rust uses. To list them for your platform, run:
 
@@ -109,7 +132,7 @@ The install puts these files in the prefix.
 
 | File | Linux / macOS | Windows (MSVC) | Windows (MinGW) |
 |---|---|---|---|
-| Header | `include/fidetype.h` | `include/fidetype.h` | `include/fidetype.h` |
+| Headers | `include/fidetype.h`, `include/fidetype.hpp` | same | same |
 | Static library | `<libdir>/libfidetype_c.a` | `lib/fidetype_c.lib` | `lib/libfidetype_c.a` |
 | Shared library | `<libdir>/libfidetype_c.so` or `.dylib` | `bin/fidetype_c.dll` | `bin/fidetype_c.dll` |
 | Import library | (none) | `lib/fidetype_c.dll.lib` | `lib/libfidetype_c.dll.a` |
