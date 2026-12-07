@@ -213,6 +213,7 @@ class TypingSession:
         #: The decoder's uncommitted guesses (from ``is_final = false`` decisions or hypotheses).
         self.candidates: list[str] = []
         self.version = 0
+        self.content_version = 0  # Last change to anything other than the decoder guesses.
         self.source: dict[str, Any] = {"name": "", "status": "starting", "detail": ""}
         self.paused = False
         #: The user's actions, oldest first (entry id, op, time); no text, so it can be logged.
@@ -242,8 +243,10 @@ class TypingSession:
 
     # --- source side ------------------------------------------------------------------------
 
-    def _bump(self) -> None:
+    def _bump(self, *, candidates_only: bool = False) -> None:
         self.version += 1
+        if not candidates_only:
+            self.content_version = self.version
         self._lock.notify_all()
 
     def set_source(self, name: str | None = None, status: str | None = None, detail: str | None = None) -> None:
@@ -263,7 +266,7 @@ class TypingSession:
         with self._lock:
             if clean != self.candidates:
                 self.candidates = clean
-                self._bump()
+                self._bump(candidates_only=True)
 
     def add_decision(self, event: Mapping[str, Any], reason: str | None = None) -> Entry | None:
         """Add one ``trust_decision`` event. Returns the new entry, or None.
@@ -534,7 +537,8 @@ class TypingSession:
     def state(self) -> dict[str, Any]:
         """The full state for the page (JSON-ready)."""
         with self._lock:
-            return {"schema": STATE_SCHEMA, "version": self.version, "source": dict(self.source),
+            return {"schema": STATE_SCHEMA, "version": self.version, "content_version": self.content_version,
+                    "source": dict(self.source),
                     "paused": self.paused, "candidates": list(self.candidates),
                     "entries": [e.to_dict() for e in self.entries], "text": self.text(), "counts": self.counts(),
                     "feedback": self.feedback_status(), "check": self.check_status()}

@@ -62,9 +62,11 @@ To keep your corrections locally, run `fidetype ui --collector --save-feedback m
 | **Partial** (amber, dashed line, "…") | final `COMMIT` of the first words only (prefix commit) | the first words, yes; the rest, no |
 | **Not sure: choose one** (blue, ?) | final `OFFER`, `OFFER_WORDS` or `ASK` with choices | nothing, until you pick a choice |
 | **Not sure: nothing typed** (grey, ∅) | final `ABSTAIN` (the guard refused) | nothing |
-| **Decoder guesses (not typed)** | decisions with `is_final = false`, and the decoder's hypotheses | never |
+| **Decoder guesses (not typed)** | the running best guess in `--live`, preview decisions and decoder hypotheses | never |
 
 The page never uses colour alone: each kind also has a word, a symbol and a border style.
+
+With `--live`, the guess can change as key frames arrive. The guard decides what to type when the segment ends. The live guess clears then, or when the signal is interrupted. It stays out of saved feedback and the **Speak committed words** action. Screen readers get at most one guess update every two seconds.
 
 **Decoder score (top choice)** shows the decision's `p_top1` value, including zero. If the decoder omits the score, the card shows “unavailable”. The guard's decision tells you whether any words were committed.
 
@@ -439,7 +441,6 @@ server.stop()
 - Protection against other web sites: the server refuses a request from a page on another site (the `Origin` header), and a request whose `Host` header is not a name of this server (DNS rebinding). The allowed names are the loopback names (`127.0.0.1`, `localhost`, `::1`), the bound address, the names that you give with `--allow-host`, and, with `--host 0.0.0.0`, the host name and addresses of this computer. If you open the page by another name (for example a name in your router or a reverse proxy), add it with `--allow-host`, or the server answers 403.
 - These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.
 - The live page keeps its current guard. You can save a [feedback file](#feedback-file) and [check a candidate guard offline](#check-a-candidate-guard-offline).
-- In `--live` mode the page shows no decoder guesses while a segment is still open. It shows each decision when the segment ends.
 - The correction keyboard provides lowercase English letters, basic punctuation, Space and Backspace. The text box also accepts input from your device's keyboard.
 - The demo uses made-up data. Its guard shows how the page looks; its numbers say nothing about a real decoder.
 

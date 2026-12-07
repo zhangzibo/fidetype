@@ -201,12 +201,15 @@ class LiveDecoder:
     (collect mode: the n-best list of each segment goes to :attr:`collected`, for calibration).
     ``writer``: an optional :class:`~fidetype.writer.StreamWriter` (frames over :data:`KEY_VOCAB`).
     ``on_decision``: called with each :class:`LiveDecision`.
+    ``on_preview``: optional display callback for the open segment's current top text.
+    An empty string clears it when the segment closes, signal is lost or the run stops.
     """
 
     def __init__(self, model: KeyWindowModel, guard: Any, source: Any, *, timing: str | None = None,
                  hop_s: float | None = None, segment_s: float | None = None, writer: Any = None,
                  on_decision: Callable[[LiveDecision], None] | None = None, buffer_s: float = 10.0,
-                 clock: Callable[[], float] = time.perf_counter, detector: Any = None) -> None:
+                 clock: Callable[[], float] = time.perf_counter, detector: Any = None,
+                 on_preview: Callable[[str], None] | None = None) -> None:
         if guard is not None and getattr(guard, "input_kind", None) != "nbest":
             raise ValueError("fidetype live needs a guard calibrated on n-best input (input_kind 'nbest')")
         info = source.info
@@ -230,6 +233,9 @@ class LiveDecoder:
         self.segment_s = segment_s
         self.writer = writer
         self.on_decision = on_decision
+        self.on_preview = on_preview
+        self._preview_frame_t = -math.inf
+        self._next_preview = -math.inf
         self.clock = clock
         self.fs = model.sample_rate
         self.cap = int(buffer_s * self.fs)
@@ -319,6 +325,20 @@ class LiveDecoder:
 
     # --- segments -----------------------------------------------------------
 
+    def _update_preview(self) -> None:
+        if self.on_preview is None or not self.seg_times or self.seg_times[-1] == self._preview_frame_t:
+            return
+        if self.clock() >= self._next_preview:
+            best = nbest_of_frames(np.stack(self.seg_frames), np.asarray(self.seg_times))[0]["text"]
+            self._preview_frame_t = self.seg_times[-1]
+            self._next_preview = self.clock() + 0.25
+            self.on_preview(best)
+
+    def _clear_preview(self) -> None:
+        if self.on_preview is not None and self._preview_frame_t != -math.inf:
+            self._preview_frame_t = self._next_preview = -math.inf
+            self.on_preview("")
+
     def _due_segments(self, final: bool = False) -> None:
         now = self.t_now
         post = self.model.post_s
@@ -346,6 +366,7 @@ class LiveDecoder:
 
     def _discontinuity(self, gap: dict[str, Any] | None) -> None:
         """Drop all state that a gap cuts (module docstring). ``gap`` None: the stream is lost now."""
+        self._clear_preview()
         if self.seg_frames:
             self.stats.dropped_segments += 1
             self.stats.dropped_frames += len(self.seg_frames)
@@ -372,6 +393,7 @@ class LiveDecoder:
             self.writer.event(rec)
 
     def _decide(self, t_end: float) -> None:
+        self._clear_preview()
         if not self.seg_frames:
             self.stats.empty_segments += 1
             if self.writer is not None:
@@ -458,6 +480,7 @@ class LiveDecoder:
         self.seg_ends.sort()
         self._due_frames()
         self._due_segments()
+        self._update_preview()
 
     def run(self, duration_s: float | None = None, max_decisions: int | None = None,
             poll_timeout: float = 0.05) -> LiveStats:
@@ -480,6 +503,7 @@ class LiveDecoder:
         except KeyboardInterrupt:
             reason = "interrupted"
         finally:
+            self._clear_preview()
             self.source.close()
         why = getattr(self.source, "stop_reason", "")
         if reason == "end of source" and why:

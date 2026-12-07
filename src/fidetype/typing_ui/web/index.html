@@ -164,6 +164,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     <h2 id="cand-h">Decoder guesses (not typed)</h2>
     <p class="muted" id="cand-help">The decoder is still working. These guesses are not checked and not typed.</p>
     <ul id="cand-list" aria-describedby="cand-help"></ul>
+    <div id="live-guess" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   </section>
 
   <section id="entries-section" aria-labelledby="entries-h">
@@ -193,6 +194,10 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 (function () {
   var state = null, version = -1, editing = {}, seen = {}, firstLoad = true;
   var $ = function (id) { return document.getElementById(id); };
+
+  function setText(id, text) {
+    if ($(id).textContent !== text) $(id).textContent = text;
+  }
 
   function el(tag, attrs, children) {
     var e = document.createElement(tag);
@@ -266,7 +271,24 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     });
   }
 
+  var pendingGuess = "", guessTimer, lastGuessAt = -Infinity;
+  function announceLiveGuess(guess) {
+    if (guess === pendingGuess) return;
+    pendingGuess = guess;
+    clearTimeout(guessTimer);
+    if (!guess) {
+      setText("live-guess", "");
+      return;
+    }
+    // Keep only the latest text. A final decision or disconnect cancels a pending announcement.
+    guessTimer = setTimeout(function () {
+      setText("live-guess", "Decoder guess, not typed: " + pendingGuess);
+      lastGuessAt = performance.now();
+    }, Math.max(0, 2000 - (performance.now() - lastGuessAt)));
+  }
+
   function renderCandidates(s) {
+    announceLiveGuess(s.source && s.source.name === "live" && s.candidates[0] || "");
     var ul = $("cand-list");
     ul.textContent = "";
     if (!s.candidates.length) {
@@ -459,21 +481,21 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     var active = document.activeElement, key = active && active.getAttribute ? active.getAttribute("data-focus") : null;
     var sel = active && active.tagName === "INPUT" ? [active.selectionStart, active.selectionEnd] : null;
     var src = s.source || {};
-    $("source").textContent = (src.status ? "Source " + src.status + ". " : "") + (src.detail || "");
+    setText("source", (src.status ? "Source " + src.status + ". " : "") + (src.detail || ""));
     var fb = s.feedback || {};
-    $("feedback-note").textContent = fb.saving
+    setText("feedback-note", fb.saving
       ? "Saving: your text and your actions go to the file " + fb.file + " on this computer (" + (fb.written || 0) +
         " records). Nothing is sent over the network." +
         (fb.lost ? " Error: " + fb.lost + (fb.lost === 1 ? " record was" : " records were") + " not saved (last error: " + fb.error + ")." : "") +
         ((fb.warnings || []).length ? " Warning: " + fb.warnings.join(" ") : "")
-      : "Not saving: your text and your actions are not kept in a file.";
+      : "Not saving: your text and your actions are not kept in a file.");
     var pb = $("pause");
     pb.hidden = !src.pausable || src.status === "finished" || src.status === "error";
     pb.textContent = s.paused ? "Resume" : "Pause";
     pb.setAttribute("aria-pressed", s.paused ? "true" : "false");
     var ck = s.check || {};
     $("check").hidden = !ck.prompt;
-    $("check-prompt").textContent = ck.prompt || "";
+    setText("check-prompt", ck.prompt || "");
     $("check-skip").value = ck.id || "";
     renderText(s);
     renderCandidates(s);
@@ -505,6 +527,14 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   }
 
   function update(s) {
+    // Keep a pressed button or an active correction input in place while live guesses change.
+    if (version >= 0 && state && s.source.name === "live" && Number.isInteger(s.content_version) &&
+        s.content_version === state.content_version) {
+      state = s;
+      version = s.version;
+      renderCandidates(s);
+      return;
+    }
     var news = [];
     s.entries.forEach(function (e) { if (!seen[e.id]) { seen[e.id] = true; if (!firstLoad) news.push(e); } });
     state = s;
@@ -518,14 +548,16 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     fetch("/api/state?since=" + version, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.statusText); return r.json(); })
       .then(function (s) {
-        $("conn").textContent = "Connected";
+        setText("conn", "Connected");
         $("conn").className = "pill";
         if (s.version !== version) update(s);
         setTimeout(poll, 0);
       })
       .catch(function () {
-        $("conn").textContent = "Not connected. Trying again ...";
+        setText("conn", "Not connected. Trying again ...");
         $("conn").className = "pill bad";
+        renderCandidates({ candidates: [] });
+        version = -1;  // Refresh the current guesses on reconnect even if the source version is unchanged.
         setTimeout(poll, 2000);
       });
   }

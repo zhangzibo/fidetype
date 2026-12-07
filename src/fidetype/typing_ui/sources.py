@@ -459,6 +459,7 @@ class LiveSource:
         try:
             dec = LiveDecoder(model, guard, _StoppableSource(src, stop), timing=timing, hop_s=a.hop,
                               segment_s=a.segment_s, detector=detector, writer=writer,
+                              on_preview=lambda guess: session.set_candidates([guess]),
                               on_decision=lambda d: session.add_decision(d.event, reason=d.reason))
             session.set_source(self.name, "running", f"{self.describe()} (source {info['name']}, model "
                                                      f"{model.name}, guard {guard.config_id})")
