@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-06 20:49 PST | Windows scheduler advanced the holdout work
+
+`Fidetype-Roadmap-Followups` runs `followup.py tick` every minute under a limited interactive Windows principal. It dispatches only to Nash, the one reserved CPU worker. On an explicit stop or pause, run `followup.py pause`. A status question holds new sends while the current job continues. After checking the pending briefs, the foreground orchestrator runs `followup.py renew`. [Dispatcher commands](tools/session/followups.md)
+
+The first native delivery, `holdout-train-wrapper`, blocked before any work writes. Its claim was retired. The delivery fix is in `da014bb`. The first corrected scheduled send returned Windows result 0. The local database recorded a pass for `holdout-wrapper-entry-audit`. At 20:49 PST the scheduler sent its dependent `holdout-wrapper-implementation`, and Nash acquired the lease. The generated-input CPU check, `holdout-tune-input-smoke`, waits for the implementation to pass.
+
 ## Update 2026-12-06 19:37 PST | Backup coverage and machine switch
 
 The audit found all seven registered weight files locally. The verified private backup contains two inference exports, `toronto-semg-cnn` and `willett-hw-v2`. Three older pretrained folders also exist locally. The weights in `t15-m4-13` and `t12-v2` have confirmed CC0-1.0 entries. The `kt-semg-lda` weights have a confirmed CC-BY-4.0 entry. Before including any files from those folders, check each file's eligibility and verify that the selected export restores and runs. Both CG2 models remain local pending the owner's output-licence decision. [Weights audit](docs/weights-licence-audit.md) and [D-25 follow-up](wiki/questions/decision-queue.md#d-25-follow-up-open-2026-12-06).

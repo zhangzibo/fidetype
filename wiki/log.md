@@ -2232,3 +2232,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - All 23 project Claude notes matched their mirror by hash. Older notes conflict on worker limits, Git publication and status reporting. The startup prompt in `d70fe9e` directs both CLIs to the authoritative shared handbook, handoff, tracker and decision queue. Claude memory is optional.
 - P14-122 and gap 422 closed in `f42ea75` following a passing recheck. The generated typing session had eight prompted commits. Three of five comparable feedback labels agreed with the prompt, and three commits had unknown agreement. [Typing guide](../docs/typing-ui.md) and [regression test](../tests/test_feedback_label_quality.py).
 - Before switching machines, reconcile the local holdout backend amendment, runner and test, and the offer-activity eligibility note. The [handoff](../HANDOFF.md#update-2026-12-06-1937-pst--backup-coverage-and-machine-switch) lists their paths.
+
+## [2026-12-06] setup | Windows scheduler verified on dependent CPU work
+
+- `Fidetype-Roadmap-Followups` runs every minute under a limited interactive principal with one reserved CPU worker, Nash. Use `pause` for an explicit stop. After a status question, the active job continues and the foreground orchestrator uses `renew` once the pending briefs are checked. [Dispatcher commands](../tools/session/followups.md)
+- The first native delivery blocked before any work writes. Its claim was retired. After the fix in `da014bb`, the first scheduled send returned Windows result 0. The entry audit recorded a pass. At 20:49 PST the scheduler sent `holdout-wrapper-implementation` and Nash acquired its lease. The generated-input smoke check waits for that job to pass.
