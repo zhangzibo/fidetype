@@ -2260,3 +2260,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-07] setup | Unicode handling and device replay timestamps
 
 - P5-54 closed in `6d37584`. Six Unicode fixtures covered composed and decomposed accents, emoji, CJK and whitespace; Python and Rust agreed on all 482 decisions in the full parity suite. The sender-side replay change shipped in `16ae5e0`; P4-26 remains open while the receiver integration is reviewed. P6-16 has an implementation assignment. The goal remains active.
+
+## [2026-12-07] setup | C++ SDK and bound holdout training wrapper
+
+- The reviewed header-only C++ SDK wrapper shipped in `97d6e6e`. Local C++11 builds ran the example and ownership tests through both CMake consumer routes. The required hosted Linux, Windows and macOS gate is tests run 47882651357, so P2-71 remains open. The holdout training wrapper shipped in `a578607` after 18 focused tests and an independent three-session checkpoint recovery check. No GPU run was started. The receiver timestamp review found stale adaptive feedback after a session reset; the sender-side checks remain published.

@@ -870,7 +870,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-69 C API: frame row access only through ft_validator_last_row
 - **Gap:** 474 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Implement documented frame-row access for C stream consumers with bounded memory and explicit lifetimes.
 - **Priority:** low.
 - **Serves:** C and C++ developers (stream consumers).
 - **Depends on:** P2-02 (C API, done with caveats); CPU.
@@ -888,7 +888,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-71 C API: header-only C++ wrapper
 - **Gap:** 476 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `in_progress`.
+- **Status:** `in_progress`. The C++11 wrapper, example and tests shipped. Both Windows CMake consumer routes passed. Await the explicit three-platform CI gate on tests run 47882651357. `97d6e6e`.
 - **Priority:** low.
 - **Serves:** C++ developers (toolkit plugins, desktop apps).
 - **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
