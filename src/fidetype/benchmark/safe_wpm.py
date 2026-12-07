@@ -642,14 +642,28 @@ def from_trial_scores(scores: Sequence[Any], *, guarantee: Mapping[str, Any] | N
                       B: int = 2000, seed: int = 0, metric_version: str = DEFAULT_METRIC_VERSION) -> dict[str, Any]:
     """Safe WPM from benchmark :class:`~fidetype.benchmark.scoring.TrialScore` objects (needs ``neural_s``).
 
-    Sentence-level commits. ``metric_version``: ``"0.2"`` (default, with the adopted reading cost) or ``"0.1"``.
+    Explicit commit events contribute their trial outcome and reading fees to v0.2.
+    The v0.1 comparison for a streaming or prefix policy is an uncertified whole-sentence projection.
     """
-    return safe_wpm([s.committed for s in scores], [s.committed and not s.wrong_commit for s in scores],
+    correct = [s.committed and not s.wrong_commit for s in scores]
+    events = [getattr(s, "commit_outcome", None) for s in scores]
+    extra = {}
+    if any(events):
+        if metric_version == "0.2":
+            extra = dict(n_commits=[e["n_commits"] if e else int(s.committed) for s, e in zip(scores, events)],
+                         complete=[e["complete"] if e else True for e in events],
+                         committed_words=[e["committed_words"] if e else np.nan for e in events],
+                         penalty_chars=[e["penalty_chars"] if e else np.nan for e in events])
+        elif any(e and (not e["complete"] or e["n_commits"] > 1) for e in events):
+            # v0.1 models one complete commit. A streaming/prefix bound is for a different policy.
+            correct = [ok and (not e or e["committed_words"] == s.n_w) for ok, s, e in zip(correct, scores, events)]
+            guarantee = None
+    return safe_wpm([s.committed for s in scores], correct,
                     [s.n_w for s in scores], [s.n_c for s in scores], [s.neural_s for s in scores],
                     guarantee=guarantee, rule=rule, timing=timing,
                     clusters=[s.clusters for s in scores] if ci_unit else None, ci_unit=ci_unit,
                     controls=controls, gaze_chars_per_min=gaze_chars_per_min, B=B, seed=seed,
-                    metric_version=metric_version)
+                    metric_version=metric_version, **extra)
 
 
 def _normalizer(normalizer: Any) -> Any:

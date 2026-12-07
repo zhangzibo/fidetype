@@ -80,9 +80,16 @@ Every row names its unit with the **salted unit hash** `h` of the track split fi
 | `nbest` | `nbest[0].text` is your top-1 text (used for [CER and WER](glossary.md#cer-wer), for every action). `nbest[:offer_k]` are the choices of an OFFER. A commit or an offer needs at least one item |
 | `offer_k` | Optional. The number of shown choices (default 3) |
 | `score_semantics`, `latency_s` | Optional. `latency_s` is your decision latency; the card reports its median and p95 |
+| `commit_events` | Optional ordered list of text chunks. Each event appends at least one whole word after track normalization. Use an empty list or omit it for offers and abstentions. Once a file supplies event lists, every commit row in that file needs one. |
+| `n_commits` | Optional integer count of the events in this row. The reader checks it against the list length. The scorer derives the count when omitted. |
+| `complete` | Optional boolean on a nonempty event list. The default `true` claims the whole sentence. Use `false` if the final committed text is still a prefix. |
 | `x-...` | Optional. Your own keys |
 
 Any other key is refused. So a row cannot carry truth text by accident (NTS spec 5.3, leakage rule). The first line may be a header `{"schema": "fidetype.benchmark.units/0.2", "track": ..., "kind": "real"}`. The helper `fidetype.benchmark.scorecard.write_submission(folder, manifest, rows, controls)` writes all files.
+
+For example, `"commit_events": ["i need", "water"], "n_commits": 2, "complete": false` commits the prefix “i need water”. Give only the newly committed words in each chunk, in the track's text space. The scorer normalizes each chunk separately and appends its words. The decoded top candidate in `nbest` still determines CER and WER. For eWPM, the simulated user sees the assembled text once. Safe WPM v0.2 charges each event 0.5 seconds and each committed word 0.3 seconds, including on a wrong trial. This example costs 1.9 seconds of reading. A wrong word anywhere makes the unit wrong. Several events in a unit require a guarantee on `wrong-stream-commit` for certified safe WPM. [Safe-WPM rule (7)](safe-wpm.md#6c-several-commits-per-trial-adopted-2026-11-24-part-of-v02)
+
+Rows without event lists keep the original sentence-level scoring. For submissions that commit prefixes or emit several commits in a unit, the v0.1 column reports its whole-sentence projection as uncertified. The leaderboard uses the v0.2 block for its headline.
 
 **Text space.** Write the text as the track compares it:
 

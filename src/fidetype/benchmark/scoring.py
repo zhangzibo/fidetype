@@ -103,6 +103,8 @@ class TrialScore:
     #: Neural input time (s): measured duration if given, else the track rate model.
     neural_s: float = math.nan
     neural_measured: bool = False
+    #: Rule (7) outcome for an explicit event list. Absent on legacy unit rows.
+    commit_outcome: dict[str, Any] | None = None
 
 
 #: Submission action -> decision kind of the ``decisions`` block (the trust layer's three outcomes, as in
@@ -158,8 +160,16 @@ def score_trials(track: Track | str, outputs: dict[str, TrialOutput], truth: dic
         ref = normalize(truth[tid], t.normalizer)
         texts = [normalize(x, t.normalizer) for x in o.texts]
         top1 = texts[0] if texts else ""
+        outcome = None
         if o.action == "commit":
-            d = Decision(Action.COMMIT, (top1,))
+            committed_text = top1
+            if o.commit_events:
+                from fidetype.benchmark.safe_wpm import prefix_outcome
+
+                committed_text = o.event_text(t.normalizer)
+                outcome = prefix_outcome(committed_text, ref, o.complete)
+                outcome["n_commits"] = len(o.commit_events)
+            d = Decision(Action.COMMIT, (committed_text,))
         elif o.action == "offer":
             d = Decision(Action.OFFER, tuple(dict.fromkeys(texts[: o.offer_k])))
         else:
@@ -171,7 +181,8 @@ def score_trials(track: Track | str, outputs: dict[str, TrialOutput], truth: dic
             id=tid, truth=ref, top1=top1, action=o.action,
             edits_c=edit_distance(ref, top1), n_c=len(ref),
             edits_w=edit_distance(ref.split(), top1.split()), n_w=len(ref.split()),
-            committed=o.action == "commit", wrong_commit=bool(oc.wrong_commit), silent_error=bool(oc.silent_error),
+            committed=o.action == "commit", wrong_commit=not outcome["correct"] if outcome else bool(oc.wrong_commit),
+            silent_error=bool(oc.silent_error), commit_outcome=outcome,
             time_s=float(time_s), words=correct_words_strict(rec), clusters=dict(clusters.get(tid, {})),
             neural_s=float(durations[tid]) if durations and tid in durations else float(user.typing_time(ref)),
             neural_measured=bool(durations and tid in durations),

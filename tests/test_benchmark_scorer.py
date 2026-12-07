@@ -133,6 +133,62 @@ def test_certified_guarantee_and_failed_null_control(kt, tmp_path):
     assert res["status"] == "scored: controls failed"
 
 
+def test_append_only_events_from_submission_to_leaderboard(kt, tmp_path):
+    from fidetype.benchmark.__main__ import main
+    from fidetype.benchmark.leaderboard import row
+
+    _, split, refs = kt
+    g = {"method": "ltt", "risk": "wrong-stream-commit", "alpha": 0.2, "delta": 0.1, "n_cal": 9,
+         "scope": "any wrong commit per unit", "calibration_split": "cal"}
+    units = [SC.unit_row(r["unit"], [r["text"]], action="abstain") for r in refs]
+    two_words = [i for i, r in enumerate(refs) if len(normalize(r["text"], "keycodes").split()) == 2]
+    right, wrong, prefix = two_words[:3]
+    for i in (right, wrong, prefix):
+        first, second = refs[i]["text"].split(" Space ")
+        chunks = [first] if i == prefix else [first, second if i == right else "KeyX Space KeyQ"]
+        units[i] = SC.unit_row(refs[i]["unit"], [refs[i]["text"]], commit_events=chunks, complete=i != prefix)
+    sub = SC.write_submission(tmp_path / "events", _manifest(guarantee=g), units,
+                              {"shuffled": _null_rows(refs), "zeros": _null_rows(refs)})
+    truth_file, card_file = tmp_path / "truth.jsonl", tmp_path / "card.json"
+    SC.write_truth(truth_file, "kt-semg", refs)
+    assert main(["check", "kt-semg", str(sub)]) == 0
+    assert main(["score", "kt-semg", str(sub), "--truth", str(truth_file), "--out", str(card_file), "--B", "20"]) == 0
+    card = json.loads(card_file.read_text(encoding="utf-8"))
+    sw = card["safe_wpm_v02"]
+    assert sw["status"] == "certified" and sw["multi_commit"]["n_commit_events"] == 5
+    assert sw["n_commits"] == 3 and sw["n_wrong_commits"] == 1 and sw["n_prefix_commits"] == 1
+    assert sw["committed_correct_words"] == 3
+    assert sw["reading_cost"]["minutes_reading"] * 60 == pytest.approx(5 * 0.5 + 6 * 0.3)
+    penalty = 2 + len(normalize(refs[wrong]["text"], "keycodes")) * 120 / 152
+    seconds = sum(r["neural_s"] for r in refs) + penalty + 5 * 0.5 + 6 * 0.3
+    assert row(card)["safe_wpm"] == pytest.approx(60 * 3 / seconds)
+    assert card["metrics"]["cer"]["value"] == 0 and card["metrics"]["wrong_commit_rate"]["value"] == 1 / len(refs)
+    g["risk"] = "wrong-commit"
+    SC.write_submission(sub, _manifest(guarantee=g), units)
+    assert SC.score("kt-semg", sub, {r["unit"]: r for r in refs}, B=20, split=split)["certification"] == "not-certified"
+
+    del units[right]["commit_events"], units[right]["n_commits"], units[right]["complete"]
+    SC.write_submission(sub, _manifest(), units)
+    with pytest.raises(SubmissionError, match="each committed unit"):
+        SC.check_submission("kt-semg", sub, split)
+    units[right]["commit_events"] = ["Space"]
+    SC.write_submission(sub, _manifest(), units)
+    with pytest.raises(SubmissionError, match="after normalization"):
+        SC.check_submission("kt-semg", sub, split)
+
+
+@pytest.mark.parametrize("fields", [
+    {"commit_events": []}, {"commit_events": [" "]}, {"commit_events": [42]}, {"commit_events": ["a"], "n_commits": 2},
+    {"commit_events": ["a"], "n_commits": True}, {"n_commits": 1}, {"complete": False},
+    {"commit_events": ["a"], "complete": 0}, {"action": "offer", "commit_events": ["a"]},
+])
+def test_invalid_commit_event_rows(tmp_path, fields):
+    path = tmp_path / "units.jsonl"
+    SC.write_units(path, [dict(SC.unit_row("a" * 16, ["word"]), **fields)], track="b2t25-t15")
+    with pytest.raises(SubmissionError):
+        SC.read_units(path)
+
+
 def test_missing_controls_and_partial_coverage(kt, tmp_path):
     _, split, rows = kt
     truth = {r["unit"]: r for r in rows}

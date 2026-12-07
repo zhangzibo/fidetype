@@ -88,7 +88,8 @@ TRUTH_SCHEMA = "fidetype.benchmark.truth/0.2"
 RESULT_SCHEMA_V02 = "fidetype.benchmark.result/0.2"
 SCORER_VERSION = "0.2"
 REGIMES = ("cross-session", "session-calibrated", "cross-subject", "personalised", "other")
-ROW_KEYS = {"unit", "action", "nbest", "offer_k", "score_semantics", "latency_s", "stream"}
+ROW_KEYS = {"unit", "action", "nbest", "offer_k", "score_semantics", "latency_s", "stream",
+            "commit_events", "n_commits", "complete"}
 #: Prompts with fewer key presses are not scored units (emg2qwerty).
 E2Q_MIN_KEYS = 3
 _UNIT_RE = re.compile(r"^[0-9a-f]{16}(#\d+)?$")
@@ -268,7 +269,8 @@ def load_manifest(folder: str | PathLike[str]) -> ManifestV02:
 
 def unit_row(unit: str, texts: Sequence[str], scores: Sequence[float] | None = None, *, action: str = "commit",
              offer_k: int | None = None, score_semantics: str | None = None,
-             latency_s: float | None = None) -> dict[str, Any]:
+             latency_s: float | None = None, commit_events: Sequence[str] | None = None,
+             complete: bool | None = None) -> dict[str, Any]:
     """One ``units.jsonl`` row (see the module docstring)."""
     if action not in ACTIONS:
         raise ValueError(f"action must be one of {ACTIONS}")
@@ -280,6 +282,12 @@ def unit_row(unit: str, texts: Sequence[str], scores: Sequence[float] | None = N
             x["score"] = round(float(s), 6)
         nb.append(x)
     r: dict[str, Any] = {"unit": unit, "action": action, "nbest": nb}
+    if commit_events is not None:
+        if isinstance(commit_events, str):
+            raise ValueError("commit_events must be a sequence of word chunks")
+        r.update(commit_events=list(commit_events), n_commits=len(commit_events))
+    if complete is not None:
+        r["complete"] = complete
     if offer_k is not None:
         r["offer_k"] = int(offer_k)
     if score_semantics:
@@ -335,7 +343,18 @@ def _row_output(r: dict[str, Any], where: str) -> TrialOutput:
     if not isinstance(k, int) or k < 1:
         raise SubmissionError(f"{where}: offer_k must be an integer >= 1")
     sc = nb[0].get("score") if nb else None
-    return TrialOutput(u, [x["text"] for x in nb], a, k, score=sc, score_semantics=r.get("score_semantics"))
+    events = r.get("commit_events")
+    if "commit_events" in r:
+        if not isinstance(events, list) or any(not isinstance(text, str) or not text.strip() for text in events):
+            raise SubmissionError(f"{where}: commit_events must be a list of nonblank word chunks")
+        if bool(events) != (a == "commit"):
+            raise SubmissionError(f"{where}: only a commit row can have events and needs at least one")
+    if "n_commits" in r and (events is None or type(r["n_commits"]) is not int or r["n_commits"] != len(events)):
+        raise SubmissionError(f"{where}: n_commits must be an integer equal to the length of commit_events")
+    if "complete" in r and (not events or type(r["complete"]) is not bool):
+        raise SubmissionError(f"{where}: complete must be a boolean on a row with commit events")
+    return TrialOutput(u, [x["text"] for x in nb], a, k, score=sc, score_semantics=r.get("score_semantics"),
+                       commit_events=None if events is None else tuple(events), complete=r.get("complete", True))
 
 
 def read_units(path: str | PathLike[str]) -> tuple[dict[str, TrialOutput], dict[str, Any]]:
@@ -429,6 +448,17 @@ def check_submission(track: str, folder: str | PathLike[str], split: dict[str, A
         raise SubmissionError(f"{rep['missing_parent_units']} scored unit(s) have no output, e.g. "
                               f"{rep['missing_examples'][:3]}; cover every unit or declare coverage.subset")
     rep["coverage"] = {"partial": bool(rep["missing_parent_units"]), **man.coverage}
+    normalizer = scoring_track(track, man.target).normalizer
+    def check_events(outputs: dict[str, TrialOutput]) -> None:
+        if not any(o.commit_events is not None for o in outputs.values()):
+            return
+        for o in outputs.values():
+            if o.action == "commit":
+                if o.commit_events is None:
+                    raise SubmissionError("each committed unit needs commit_events in an event-list submission")
+                o.event_text(normalizer)
+
+    check_events(outs)
     ctl: dict[str, Any] = {}
     for kind in CONTROL_KINDS:
         c = read_outputs(folder, kind)
@@ -436,6 +466,7 @@ def check_submission(track: str, folder: str | PathLike[str], split: dict[str, A
             ctl[kind] = {"present": False}
             continue
         co, _ = c
+        check_events(co)
         check_keys(track, list(co), scored, f"controls/{kind}")
         miss = [k for k in outs if k not in co]
         ctl[kind] = {"present": True, "n_rows": len(co), "missing_units": len(miss),

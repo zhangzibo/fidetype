@@ -207,7 +207,7 @@ A streaming guard commits words while the trial goes on. For example, it commits
 
 **The commit events must be given.** A `wrong-stream-commit` guarantee scored without `n_commits` is **not an adopted headline**. The scorer cannot see the commit events. It then charges one reading fee per committed trial, which is the cheaper reading. The value and the status do not change. `adopted_headline` is False, and `not_headline_because` gives the reason. Pass `n_commits` (one per trial; 1 for a trial with one commit). The same applies to `calibration_draw_interval`.
 
-**Not covered.** Retractions (a commit that removes words) are out of scope. Latency (how early the words appear) is reported next to safe WPM, not in it. The benchmark submission format has one action per unit, so a streaming guard cannot be scored on the leaderboard yet: the rule applies to the library and the command line.
+**Submission rows.** A v0.2 benchmark unit row can supply its ordered append-only commit events and their count. The leaderboard uses the score card's v0.2 result under rule (7). Retractions remain outside this rule. Latency is reported separately. [Submission format](benchmark-submission.md#one-row-of-unitsjsonl)
 
 **Code.**
 

@@ -78,6 +78,17 @@ class TrialOutput:
     score: float | None = None
     score_semantics: str | None = None
     from_hypothesis: bool = True
+    commit_events: tuple[str, ...] | None = None
+    complete: bool = True
+
+    def event_text(self, normalizer: str) -> str:
+        """Append the words of each independently normalized commit (safe-WPM rule 7)."""
+        from fidetype.benchmark.registry import normalize
+
+        chunks = [normalize(chunk, normalizer).split() for chunk in self.commit_events or ()]
+        if any(not words for words in chunks):
+            raise SubmissionError(f"{self.trial_id}: each commit event must add a word after normalization")
+        return " ".join(word for words in chunks for word in words)
 
     @property
     def top1(self) -> str:
