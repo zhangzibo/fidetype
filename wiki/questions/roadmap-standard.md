@@ -888,7 +888,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-71 C API: header-only C++ wrapper
 - **Gap:** 476 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** C++ developers (toolkit plugins, desktop apps).
 - **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
@@ -1924,7 +1924,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-54 Unicode length parity between Python and Rust in the trust core
 - **Gap:** 302 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** non-English users.
 - **Depends on:** P5-05 (done for code); CPU.
@@ -1951,7 +1951,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-57 Offer activity gate: no offers on non-target activity
 - **Gap:** 453 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
-- **Status:** `in_progress`. The opt-in handwriting offer gate passed implementation review (479ef80). The evaluation plan (3db82eb) specifies per-kind offer rates and loss of real offers. Neither has been measured.
+- **Status:** `done`. Reviewed in `a3d207d`. Retrospective only. The gate retained 76/76 original offers on 80 exposed attempts. Each generated control kind had zero offers in 300 draws. The unused-target study is gap 517. Real non-target recordings are gap 455.
 - **Priority:** high.
 - **Serves:** users, BCI companies.
 - **Depends on:** P5-47 (done); CPU.
@@ -1987,7 +1987,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-61 Drop-in guard names every n-best null_inputs control "shuffled"
 - **Gap:** 497 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo`.
+- **Status:** `done`. Reviewed in `56364a0`. Each supplied n-best control keeps its own name, count and evidence in the guard report. Legacy unnamed input retains its historical label.
 - **Priority:** low.
 - **Serves:** research labs (correct control names in the guarantee sheet).
 - **Depends on:** CPU. **Only after the GPU job ends** (the E2 runner imports `src/fidetype/trust/dropin.py`).
@@ -2002,6 +2002,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** D-21 (decided 2026-12-03 by the owner); a written design review first; CPU.
 - **Source:** Owner decision D-21 (2026-12-03): Fidetype must not be limited to one model provider. Item text: "Provider-neutral language-model plug-in. Any provider (OpenAI, Claude, local models) through one interface. Off by default and opt-in, with clear privacy text. It may only re-rank or suggest OFFERS. It never commits by itself. It sits behind the trust guard and must pass the same null controls. A design review comes first."
 - **Done when:** (1) a design review is written and reviewed before code; (2) one interface takes any provider (hosted APIs and local models), with at least one hosted and one local adapter; (3) off by default, opt-in, with clear privacy text (what text leaves the device); (4) the plug-in may only re-rank or suggest offers and never commits; the trust guard decides after it; (5) it passes the same null controls as other offer sources; (6) tests with a mock provider.
+
+#### P5-63 Independent handwriting offer retention on 300 unused attempts
+- **Gap:** 517 of the [open-gap list](open-gaps.md).
+- **Status:** `externally_blocked`.
+- **Done when:** Needs a compatible, permitted bank of 300 previously unused intended attempts with aligned frozen scores and role metadata. Once available, run the preregistered independent-target comparison and report retention. The 80 exposed attempts in a3d207d do not qualify. [Registered study](../../experiments/2026-12-06-p5-57-offer-activity/plan.md).
 
 ## P6. Public benchmark + leaderboard
 **Goal:** one public place to compare neural text entry across modalities and datasets, with honest metrics.

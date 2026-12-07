@@ -2252,3 +2252,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - The finite overnight worker queue drained. Activated the owning thread?s continuous roadmap goal through December 13 and sent a fresh assignment from the backlog.
 - Published React corrections and feedback export in `cc6d12a`. Both independent component reviews passed, including a real Python decision-log join.
+
+## [2026-12-07] setup | Separate control evidence and report exposed-bank offer retention
+
+- Closed gaps 497 and 453 within their recorded scope. Gap 517 tracks the independent-target cohort. Review covered independent control counts and aggregate denominators. The local GPU queue has no approved pending job.

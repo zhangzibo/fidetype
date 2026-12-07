@@ -4,6 +4,10 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 09:40 PST | Named control evidence and handwriting results
+
+P5-61 and the retrospective P5-57 outcome shipped in `56364a0` and `a3d207d`. The original comparison retained all 76 offers and yielded zero offers on each set of 300 synthetic non-target inputs. Follow P5-63 for independent target data and P5-59 for actual non-target recordings. No independent-target or real-world non-target result is available. The results note discloses the quarantined early run. The holdout trainer is awaiting a session-order binding fix. The worker dispatcher needs an owner-input anchor for native goal continuation turns; a scratch change is under investigation.
+
 ## Update 2026-12-07 09:36 PST | Roadmap queue and React features
 
 The December 13 continuous-work goal is active on the owning orchestrator. After the overnight queue drained, the morning session assigned new device, SDK and trust work and verified dispatch of the holdout split fix to the reserved worker. The Windows timer handles scoped tickets. The orchestrator owns selecting successors from the roadmap, publishing reviewed changes and respecting a pause. Overnight autonomous replenishment has yet to be observed. P2-79 and P2-80 shipped together in `cc6d12a` after independent review.
