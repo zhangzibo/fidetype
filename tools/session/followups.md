@@ -32,7 +32,7 @@ Each tick claims at most one job or collects a terminal receipt. A successor nee
 
 A new or queued owner message holds new sends. The dispatched worker can finish and its receipt can be collected. After answering a status question, the owning foreground shell checks that the queued briefs still apply, then runs `& $python -I -B $script renew`. This binds pending jobs to the current owner input and preserves their freeze receipts. An explicit stop or pause requires `pause` and fresh reservation before new work. Interrupts target only the dispatcher's confirmed worker turn.
 
-The native queue starts the specific queued submission only while the child is idle. The dispatcher never starts or resumes a daemon, thread or publisher. [Codex 0.174.0 queue implementation](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/app-server/src/request_processors/thread_queue_processor.rs)
+The daemon can deliver a submission as soon as it is added. If it stays queued, the dispatcher requests an idle-only start for that specific submission. When the daemon consumes it first, the dispatcher verifies the new turn's sole user message, exact brief and native `clientId` against the durable claim. Each submission is added once. [Codex 0.174.0 queue implementation](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/app-server/src/request_processors/thread_queue_processor.rs)
 
 ## Scheduler action and recovery
 
@@ -44,4 +44,4 @@ $python = (Resolve-Path .venv/Scripts/python.exe).Path
 $action = New-ScheduledTaskAction -Execute $python -WorkingDirectory $root -Argument '-I -B "tools/session/followup.py" tick'
 ```
 
-Run `followup.py pause` to persist a stop. To authorize fresh work, reserve again, have the child accept, then arm the new plan. A lost submission acknowledgement leaves a spent claim and blocks further sends. Inspect the worker's actual turn and queue first. When the worker is idle and the reservation paused, the owning foreground shell can run `retire --job <id>` to retire an ambiguous claim. Its job ID remains spent. If the worker received a queued message without a confirmed turn, it must refuse the work when `begin` fails. The owner reconciles any remaining queue item before reserving again.
+Run `followup.py pause` to persist a stop. To authorize fresh work, reserve again, have the child accept, then arm the new plan. A lost acknowledgement leaves a spent claim and blocks further sends. If the worker's latest turn returned a matching blocked receipt after `begin` failed, the foreground owner can run `reconcile --job <id>`. This records the verified native turn and receipt, closes the job as blocked, cancels pending jobs and pauses the reservation. It preserves the spent claim. For an ambiguous delivery, inspect the actual turn and queue first. Once the worker is idle and the reservation paused, use `retire --job <id>` from the owning shell. Reconcile any remaining queue item before reserving again.

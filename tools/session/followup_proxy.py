@@ -100,6 +100,7 @@ async def snapshot(rpc, thread, repo, *, owner=False, verify_input=False):
     goal = (await rpc("thread/goal/get", threadId=thread))["goal"]
     mark = hashlib.sha256()
     inputs = []
+    client_ids = []
     if owner or verify_input:
         # Summary items can change when an active turn completes. Page the actual
         # turn items and retain only user-message fingerprints, including steering.
@@ -116,13 +117,14 @@ async def snapshot(rpc, thread, repo, *, owner=False, verify_input=False):
                     if verify_input:
                         content = item["content"]
                         inputs.append(content[0]["text"] if len(content)==1 and content[0]["type"]=="text" else None)
+                        client_ids.append(item.get("clientId"))
                     count += 1
             cursor = page["nextCursor"]
             if not cursor:
                 break
         else:
             raise ValueError("turn item list incomplete")
-        if not count:
+        if owner and not count:
             raise ValueError("missing owner input anchor")
     final = None
     if not owner and turn["status"] == "completed":
@@ -137,5 +139,5 @@ async def snapshot(rpc, thread, repo, *, owner=False, verify_input=False):
                 phase=turn["status"], status=info["status"]["type"], flags=info["status"].get("activeFlags", []),
                 parent=info.get("parentThreadId"), direct=info.get("canAcceptDirectInput"),
                 queued=bool(queued["data"]),
-                goal=goal and goal["status"], final=final, inputs=inputs)
+                goal=goal and goal["status"], final=final, inputs=inputs, client_ids=client_ids)
 

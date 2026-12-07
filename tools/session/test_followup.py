@@ -32,12 +32,20 @@ class Host:
         self.owner, self.worker = str(uuid4()), str(uuid4())
         self.main = dict(status="active",phase="inProgress",anchor="a",parent=None,queued=False,goal=None,flags=[])
         self.seat = dict(status="idle",phase="completed",turn=str(uuid4()),parent=self.owner,
-                         queued=False,goal=None,final=None,flags=[],direct=True)
+                         queued=False,goal=None,final=None,flags=[],direct=True,inputs=[],client_ids=[])
         self.starts = []
         self.lose_ack = False
         self.queue = []
         self.race = False
         self.deny_add = False
+        self.consume_at = None
+        self.native_client = None
+
+    def consume(self, item):
+        self.queue.remove(item)
+        self.seat.update(inputs=[item["input"][0]["text"]],client_ids=[self.native_client or item["clientUserMessageId"]],
+                         status="active",phase="inProgress",turn=str(uuid4()))
+        self.starts.append(item["id"])
 
     async def read(self,rpc,thread,repo,owner=False,verify_input=False):
         assert thread == (self.owner if owner else self.worker)
@@ -57,6 +65,8 @@ class Host:
                 assert set(params)=={"threadId","clientUserMessageId","input"}
                 item = dict(id=str(uuid4()),**params)
                 self.queue.append(item)
+                if self.consume_at == "add":
+                    self.consume(item)
                 return {"queuedSubmission":item}
             if method=="thread/queue/list":
                 return {"data":self.queue,"nextCursor":None}
@@ -68,14 +78,12 @@ class Host:
                 raise ValueError("thread already has an active or pending turn")
             item,=self.queue
             assert item["id"]==params["queuedSubmissionId"]
-            self.queue.clear()
-            self.seat["inputs"]=[item["input"][0]["text"]]
-            self.starts.append(params)
-            turn = str(uuid4())
-            self.seat.update(status="active",phase="inProgress",turn=turn)
+            self.consume(item)
+            if self.consume_at == "before-start":
+                raise RuntimeError("queued submission unavailable")
             if self.lose_ack:
                 raise ConnectionError("lost reply")
-            return {"turn":{"id":turn}}
+            return {"turn":{"id":self.seat["turn"],"rootTurnId":self.seat["turn"],"status":"inProgress"}}
         yield rpc
 
     def cli(self,*args,actor=None):
@@ -175,6 +183,81 @@ def test_lost_ack_is_never_replayed(tmp_path):
         h.cli("tick")
     h.cli("tick")
     assert len(h.starts)==1 and h.rows()[0][1]=="claimed"
+
+
+@pytest.mark.parametrize("when", ["add","before-start"])
+def test_native_auto_consumption(tmp_path,when):
+    h = Host(tmp_path)
+    h.arm()
+    h.ready()
+    h.consume_at=when
+    h.cli("tick")
+    h.begin("review-source")
+    h.seat.update(status="idle",phase="completed",final=dict(job="review-source",verdict="pass",summary="checked"))
+    h.cli("tick")
+    assert h.rows()==[("review-source","pass"),("review-tests","waiting")]
+    assert len(h.starts)==1
+
+
+def test_auto_consumption_requires_native_client_id(tmp_path):
+    h = Host(tmp_path)
+    h.arm()
+    h.ready()
+    h.consume_at="add"
+    h.native_client=str(uuid4())
+    with pytest.raises(ValueError,match="could not be confirmed"):
+        h.cli("tick")
+    h.cli("tick")
+    with pytest.raises(ValueError,match="no matching worker lease"):
+        h.begin("review-source")
+    assert len(h.starts)==1 and h.rows()[0][1]=="claimed"
+
+
+def test_snapshot_reads_native_user_message_client_id():
+    worker, claim, turn, message = (str(uuid4()) for _ in range(4))
+    async def rpc(method, **params):
+        replies = {
+            "thread/loaded/list": {"data":[worker],"nextCursor":None},
+            "thread/read": {"thread":{"id":worker,"cwd":str(F.ROOT),"status":{"type":"idle"},
+                                      "canAcceptDirectInput":True}},
+            "thread/turns/list": {"data":[{"id":turn,"rootTurnId":turn,"status":"completed","items":[]}]},
+            "thread/queue/list": {"data":[],"nextCursor":None},
+            "thread/goal/get": {"goal":None},
+            "thread/items/list": {"data":[{"item":{"type":"userMessage","id":message,"clientId":claim,
+                                                  "content":[{"type":"text","text":"brief"}]}}],"nextCursor":None},
+        }
+        return replies[method]
+    worker_view=asyncio.run(F.snapshot(rpc,worker,F.ROOT,verify_input=True))
+    assert worker_view["turn"]==turn and worker_view["inputs"]==["brief"]
+    assert worker_view["client_ids"]==[claim]
+
+
+def test_owner_reconciles_only_matching_terminal_block(tmp_path):
+    h = Host(tmp_path)
+    h.arm()
+    h.ready()
+    h.lose_ack=True
+    with pytest.raises(ConnectionError):
+        h.cli("tick")
+    receipt=dict(job="review-source",verdict="pass",summary="lease refused")
+    h.seat.update(status="idle",phase="completed",final=receipt)
+    with pytest.raises(ValueError,match="blocked receipt"):
+        h.cli("reconcile","--job","review-source")
+    receipt["verdict"]="blocked"
+    with pytest.raises(ValueError,match="foreground owner"):
+        h.cli("reconcile","--job","review-source",actor=h.worker)
+    h.cli("reconcile","--job","review-source")
+    h.cli("tick")
+    assert h.rows()==[("review-source","blocked"),("review-tests","cancelled")]
+    db=F.database(h.path)
+    try:
+        row=db.execute("SELECT turn,receipt_sha256,claim FROM jobs WHERE id='review-source'").fetchone()
+        assert row["turn"]==h.seat["turn"] and row["claim"]==h.seat["client_ids"][0]
+        assert row["receipt_sha256"]==hashlib.sha256(json.dumps(receipt,sort_keys=True).encode()).hexdigest()
+        assert not db.execute("SELECT * FROM leases").fetchone()
+    finally:
+        db.close()
+    assert len(h.starts)==1
 
 
 def test_pause_interrupts_only_our_turn(tmp_path):

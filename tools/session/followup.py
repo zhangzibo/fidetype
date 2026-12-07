@@ -140,7 +140,7 @@ def check_receipt(view, job):
             and receipt.get("verdict") in ("pass","fail","blocked")
             and isinstance(receipt.get("summary"),str) and receipt["summary"].strip()):
         return receipt["verdict"]
-    return "blocked"
+    return None
 
 
 def prompt(spec, fingerprints, claim):
@@ -165,6 +165,10 @@ def prompt(spec, fingerprints, claim):
 async def run_command(args, db, rpc, read):
     async def view(thread, owner=False):
         return await read(rpc,thread,ROOT,owner=owner)
+
+    def matching_input(worker, expected, claim):
+        return (worker_ok(worker,seat) and worker["inputs"] == [expected]
+                and worker["client_ids"] == [claim])
 
     cmd = args.command
     if cmd == "probe":
@@ -210,6 +214,25 @@ async def run_command(args, db, rpc, read):
     if cmd == "pause":
         invalidate(db)
         db.commit()  # the durable stop also applies if the proxy is unavailable
+    if cmd == "reconcile":
+        if caller() != seat["owner"]:
+            raise ValueError("only the foreground owner can reconcile a claim")
+        job = db.execute("SELECT * FROM jobs WHERE id=? AND state='claimed' AND turn IS NULL",
+                         (args.job,)).fetchone()
+        if not job or db.execute("SELECT 1 FROM leases WHERE claim=?", (job["claim"],)).fetchone():
+            raise ValueError("expected an unadmitted spent claim")
+        worker = await read(rpc,seat["worker"],ROOT,verify_input=True)
+        expected = prompt(json.loads(job["spec"]),json.loads(job["hashes"]),job["claim"])
+        if (not matching_input(worker,expected,job["claim"]) or not available(worker)
+                or worker["phase"] != "completed" or worker["turn"] == seat["last_turn"]
+                or check_receipt(worker,args.job) != "blocked"):
+            raise ValueError("expected the matching terminal blocked receipt")
+        digest = hashlib.sha256(json.dumps(worker["final"],sort_keys=True).encode()).hexdigest()
+        db.execute("UPDATE jobs SET state='blocked',turn=?,receipt_sha256=? WHERE id=?",
+                   (worker["turn"],digest,args.job))
+        db.execute("UPDATE seat SET last_turn=?", (worker["turn"],))
+        invalidate(db)
+        return
     if cmd == "retire":
         if caller() != seat["owner"]:
             raise ValueError("only the foreground owner can retire a claim")
@@ -315,8 +338,8 @@ async def run_command(args, db, rpc, read):
             raise ValueError("no matching worker lease")
         worker = await read(rpc,seat["worker"],ROOT,verify_input=True)
         expected = prompt(json.loads(running["spec"]),json.loads(running["hashes"]),running["claim"])
-        if (not worker_ok(worker,seat) or worker["phase"]!="inProgress" or worker["turn"]!=running["turn"]
-                or worker["inputs"] != [expected] or not available(main) or not available(worker)):
+        if (not matching_input(worker,expected,running["claim"]) or worker["phase"]!="inProgress"
+                or worker["turn"]!=running["turn"] or not available(main) or not available(worker)):
             raise ValueError("mixed or stale worker turn")
         if not evidence_matches(running):
             invalidate(db)
@@ -341,8 +364,8 @@ async def run_command(args, db, rpc, read):
         worker = await read(rpc,seat["worker"],ROOT,verify_input=True)
         expected = prompt(json.loads(running["spec"]),json.loads(running["hashes"]),running["claim"])
         admitted = db.execute("SELECT 1 FROM leases WHERE claim=?", (running["claim"],)).fetchone()
-        state = (check_receipt(worker,running["id"]) if admitted and evidence_matches(running) and worker_ok(worker,seat)
-                 and worker["turn"] == running["turn"] and worker["inputs"] == [expected] else "blocked")
+        state = (check_receipt(worker,running["id"]) or "blocked" if admitted and evidence_matches(running)
+                 and matching_input(worker,expected,running["claim"]) and worker["turn"] == running["turn"] else "blocked")
         digest = hashlib.sha256(json.dumps(worker["final"],sort_keys=True).encode()).hexdigest()
         db.execute("UPDATE jobs SET state=?,receipt_sha256=? WHERE id=?",(state,digest,running["id"]))
         db.execute("UPDATE seat SET last_turn=?",(worker["turn"],))
@@ -392,9 +415,10 @@ async def run_command(args, db, rpc, read):
             db.execute("UPDATE jobs SET state=?,claim=NULL WHERE id=?", (row["state"],row["id"]))
             record_owner_state(db, main, seat["anchor"])
             return
+        expected = prompt(spec,fp,claim)
         try:
             queued = await rpc("thread/queue/add",threadId=seat["worker"],clientUserMessageId=claim,
-                               input=[{"type":"text","text":prompt(spec,fp,claim)}])
+                               input=[{"type":"text","text":expected}])
         except DirectInputDenied:
             db.execute("UPDATE jobs SET state='blocked-direct-input' WHERE id=?", (row["id"],))
             invalidate(db)
@@ -405,17 +429,42 @@ async def run_command(args, db, rpc, read):
         try:
             current = await view(seat["owner"],True)
             pending = await rpc("thread/queue/list",threadId=seat["worker"],limit=2)
-            if (not owner_ok(current,seat["anchor"]) or not available(current) or pending["nextCursor"]
-                    or [entry["id"] for entry in pending["data"]] != [item["id"]]):
+            if (not owner_ok(current,seat["anchor"]) or not available(current) or pending.get("nextCursor")
+                    or any(entry["id"] != item["id"] or entry["clientUserMessageId"] != claim
+                           for entry in pending["data"]) or len(pending["data"]) > 1):
                 record_owner_state(db, current, seat["anchor"])
                 db.commit()  # preserve the hold even if cleanup is ambiguous
                 raise ValueError("changed input before idle-only start")
-            result = await rpc("thread/queue/start",threadId=seat["worker"],queuedSubmissionId=item["id"])
+            turn = None
+            if pending["data"]:
+                try:
+                    result = await rpc("thread/queue/start",threadId=seat["worker"],queuedSubmissionId=item["id"])
+                    turn = str(UUID(result["turn"]["id"]))
+                except DirectInputDenied:
+                    raise
+                except RuntimeError:
+                    # The daemon can consume this item between list and start.
+                    pass
+            if turn is None:
+                # queue/add can deliver directly. Never send a second input. Bind
+                # only the new native turn carrying our exact client ID and brief.
+                for attempt in range(4):
+                    worker = await read(rpc,seat["worker"],ROOT,verify_input=True)
+                    if (matching_input(worker,expected,claim) and available(worker)
+                            and worker["turn"] != seat["last_turn"]):
+                        turn = str(UUID(worker["turn"]))
+                        break
+                    if attempt < 3:
+                        await asyncio.sleep(0.1)
+                current = await view(seat["owner"],True)
+                if turn is None or not owner_ok(current,seat["anchor"]) or not available(current):
+                    record_owner_state(db,current,seat["anchor"])
+                    db.commit()
+                    raise ValueError("queued delivery could not be confirmed")
         except Exception:
             # Delete only our identified item. An ambiguous delivery cannot pass begin.
             await rpc("thread/queue/delete",threadId=seat["worker"],queuedSubmissionId=item["id"])
             raise
-        turn = str(UUID(result["turn"]["id"]))
         db.execute("UPDATE jobs SET state='sent',turn=? WHERE id=?", (turn,row["id"]))
         return
 
@@ -438,6 +487,7 @@ def parser():
     ready.add_argument("--job",required=True)
     ready.add_argument("--sha256",required=True,type=str.lower)
     sub.add_parser("retire").add_argument("--job",required=True)
+    sub.add_parser("reconcile").add_argument("--job",required=True)
     for cmd in ("tick","status","pause","accept","renew"):
         sub.add_parser(cmd)
     return p
