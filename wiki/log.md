@@ -2242,3 +2242,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Added the remaining-work split in `589f7ca`. All 370 then-open tasks appeared once, including all 50 externally blocked items. The narrow-screen check passed.
 - Closed SDK retry handling (`8319f80`) and recording-level feedback identity (`bd25db0`). The refreshed dashboard shows 520 of 838 countable tasks done. Device metadata conversion and streaming benchmark scoring are in progress.
+
+## [2026-12-06] setup | December 13 engineering target
+
+- Recorded the owner's next-weekend checkpoint with a baseline of 255 engineering-only open tasks. After the first two integrations, 253 remain, plus 54 mixed tasks.
+- Closed per-unit commit-event benchmark scoring (`92c9236`) and per-channel MEG units (`835c87f`). Updated the category dashboard and assigned the next SDK, device and trust-layer work.

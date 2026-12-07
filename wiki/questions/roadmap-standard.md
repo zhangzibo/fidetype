@@ -960,7 +960,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-79 @fidetype/react: no correction text box
 - **Gap:** 485 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** users who correct wrong text; label quality for calibration.
 - **Depends on:** P2-66 (done with caveats); CPU.
@@ -1259,7 +1259,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-26 Producer frame times from the device adapters to the trust layer
 - **Gap:** 192 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P5-36). Follow-up of P5-36.
-- **Status:** `todo`. Optional.
+- **Status:** `in_progress`. Optional.
 - **Serves:** research labs, small teams.
 - **Depends on:** P5-36 (the integrity check, opt-in `frame_times=`); adapters with per-frame producer times; CPU. Optional.
 - **Source:** P5-36 (2026-11-22, results `6f45faf`, [results](../../experiments/2026-11-22-p5-36-frame-order/results.md)): the stream-integrity check flags 240 / 240 transport faults and 0 / 160 real streams, but it is opt-in, and no device adapter passes `frame_times=` yet. The Willett data has no producer times of a live device, so I2 tested regular and jittered clocks only.
@@ -1357,7 +1357,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-37 Mixed-unit MEG: per-channel units from the stream metadata
 - **Gap:** 345 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `in_progress`.
+- **Status:** `done`. Reviewed in `835c87f`. Device readers convert MEG channels using their per-channel units. Focused tests and bounded slices of three public recordings passed.
 - **Priority:** low.
 - **Serves:** MEG labs.
 - **Depends on:** P4-28; P4-36; CPU.
@@ -2099,7 +2099,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-13 Commit events per unit in the benchmark submission format
 - **Gap:** 226 of the [open-gap list](open-gaps.md) (added 2026-11-25 by P14-63). Follow-up of P14-63.
-- **Status:** `in_progress`.
+- **Status:** `done`. Reviewed in `92c9236`. Streaming submissions can report multiple commit events per unit. The change preserved all 36 regenerated v0.2 cards against baseline and the 21 v0.1 safe-WPM backfills.
 - **Serves:** research labs.
 - **Depends on:** P14-63 (done, `fa6fee2`); CPU.
 - **Source:** P14-63 recommendation (`190662e`) and decision (`fa6fee2`): the submission format holds one action per unit (`commit`, `offer` or `abstain`, with one text), so it cannot express several commits per trial. Rule (7) (needs `n_commits`) applies to the library and the CLI only.
