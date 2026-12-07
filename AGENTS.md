@@ -54,6 +54,8 @@ The reviewer writes its findings to a file (for example `experiments/<id>/result
 ### Pacing between rounds and sessions
 During a live continuous-work session, finish the review and records pass, then start the next unblocked, authorized task without waiting for an owner prompt. If the owner requests one round, end after its records pass. Honor a pause or stop request when it arrives. After the session exits, the owner or a separately configured schedule starts a new session.
 
+In orchestrator mode, keep the next independent roadmap item ready while a worker finishes. When review passes, the orchestrator integrates the reviewed files and assigns the next item as capacity opens. A status question gets a short answer while work continues. Before yielding, check the actual worker and GPU state. If all are idle and an authorized roadmap item is ready, start it in the same turn.
+
 | Way | Example |
 |---|---|
 | Owner runs the CLI again | `<agent-cli> "Run one round of the work cycle in AGENTS.md. Stop after the records pass."` |
