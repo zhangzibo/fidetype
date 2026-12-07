@@ -12,7 +12,8 @@ const HR = '-'.repeat(60);
 try {
   console.log(HR);
   console.log('RESUME CONTEXT');
-  console.log('Read HANDOFF.md, CLAUDE.md, agent-memory/MEMORY.md');
+  console.log('All agents: read AGENTS.md, HANDOFF.md, wiki/progress/tracker.json and wiki/questions/decision-queue.md first.');
+  console.log('Claude Code: see CLAUDE.md for CLI-specific guidance. agent-memory/MEMORY.md is optional.');
   console.log(HR);
 
   const handoff = read('HANDOFF.md');
