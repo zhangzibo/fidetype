@@ -79,6 +79,7 @@ Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI
 | Roles | The main session is the orchestrator: it plans, delegates, reviews and reports. Workers do the edits, code and commands. |
 | Git publisher | The orchestrator alone stages, commits and pushes. Workers leave edits unstaged and identify the files ready for integration. The orchestrator serializes publication using the private-index recipe. |
 | Load | At most 3-4 workers at once. At most 1 GPU job. Workers use more tokens than one agent. |
+| Work priority | Fill available worker slots with independent roadmap deliverables. Use focused checks and the required cold review for each change. Run broader checks when a specific failure or release gate calls for them. |
 | Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the private-index commit recipe ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
 | Disjoint paths | Assign actionable tasks with disjoint paths to independent workers within the existing resource limits. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
 | Records | Only one records agent at a time ([Records](#5-records)). |
