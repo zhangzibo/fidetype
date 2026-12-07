@@ -6,6 +6,10 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 18:54 PST | First private weights backup verified
+
+A fresh remote checkout of `4276ce22dcc10666bc5d3499cb8aee8d4ab5d6e8` matched all six SHA-256 digests on the independent allowlist. Both generated-input inference probes passed. The Toronto archive retained its original release checksum. The Willett v2 export retained the model tensors and omitted per-session normalization. Both latest CG2 research models remain local pending the owner's separate decision on the output-licence entry. D-25 settles the private destination. Public release remains separate.
+
 ## Update 2026-12-06 16:12 PST | Typing UI, AAC delivery and guard design
 
 P14-121/gap 421 closed with the runnable frame-feedback example and two independently reviewed checks (`25fd8c0`). P14-72/gap 311 closed in `6a81ca8`: eight focused tests and an independent live CLI check in Edge verified that guesses appear before a segment ends, stay separate from typed text and have rate-limited announcements. [Frame example](examples/join_frame_feedback.py) and [typing guide](docs/typing-ui.md).
