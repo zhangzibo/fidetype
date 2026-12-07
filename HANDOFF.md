@@ -4,6 +4,10 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 09:36 PST | Roadmap queue and React features
+
+The December 13 continuous-work goal is active on the owning orchestrator. After the overnight queue drained, the morning session assigned new device, SDK and trust work and verified dispatch of the holdout split fix to the reserved worker. The Windows timer handles scoped tickets. The orchestrator owns selecting successors from the roadmap, publishing reviewed changes and respecting a pause. Overnight autonomous replenishment has yet to be observed. P2-79 and P2-80 shipped together in `cc6d12a` after independent review.
+
 ## Update 2026-12-06 22:08 PST | Engineering target through Sunday, December 13
 
 The owner wants as much finished software as possible by the end of next weekend. Use December 13, Pacific time, for the checkpoint. At the start there were 255 engineering-only tasks and 54 mixed tasks open. Prioritize usable changes in Standards & SDKs, Devices & pipelines, Benchmarks & publications, and Trust & safety. Count reviewed integrations. Keep external actions with their owners.

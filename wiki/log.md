@@ -2247,3 +2247,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Recorded the owner's next-weekend checkpoint with a baseline of 255 engineering-only open tasks. After the first two integrations, 253 remain, plus 54 mixed tasks.
 - Closed per-unit commit-event benchmark scoring (`92c9236`) and per-channel MEG units (`835c87f`). Updated the category dashboard and assigned the next SDK, device and trust-layer work.
+
+## [2026-12-07] setup | Resume continuous roadmap work
+
+- The finite overnight worker queue drained. Activated the owning thread?s continuous roadmap goal through December 13 and sent a fresh assignment from the backlog.
+- Published React corrections and feedback export in `cc6d12a`. Both independent component reviews passed, including a real Python decision-log join.

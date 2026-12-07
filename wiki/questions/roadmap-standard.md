@@ -960,7 +960,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-79 @fidetype/react: no correction text box
 - **Gap:** 485 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
-- **Status:** `in_progress`.
+- **Status:** `done`. Reviewed in `cc6d12a`. The React typing view supports accessible correction and undo.
 - **Priority:** low.
 - **Serves:** users who correct wrong text; label quality for calibration.
 - **Depends on:** P2-66 (done with caveats); CPU.
@@ -969,7 +969,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-80 @fidetype/react: feedback record is not an NTS event
 - **Gap:** 486 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
-- **Status:** `todo`.
+- **Status:** `done`. Reviewed in `cc6d12a`. Opt-in React feedback records join to the original scored decision in Python.
 - **Priority:** medium.
 - **Serves:** app developers; calibration from daily use (feedback join).
 - **Depends on:** P2-66 (done with caveats); the typing-page feedback format (P14-109); CPU.
