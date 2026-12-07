@@ -8,7 +8,7 @@ A long-term, public project exploring non-invasive brain-computer interfaces (BC
 
 ## Working mode: orchestrator + subagents
 - The main conversation is the **orchestrator**. It plans, delegates, reviews, and reports to the user.
-- **Subagents do all actual work:** writing, wiki edits, code, commands, research, and web fetches. Brief each subagent fully. Subagents do not see this conversation.
+- Subagents write, edit the wiki, implement and test code, and handle research and web fetches. They leave their changes unstaged for the orchestrator. Brief each subagent fully. Subagents do not see this conversation.
 - Run independent subagent tasks in parallel. Check subagent results before reporting them as done.
 
 ## Layout
@@ -50,8 +50,9 @@ src/ notebooks/ data/   code, experiments, local datasets (data/ is git-ignored)
 
 ## Session continuity
 - `HANDOFF.md` (repo root) tells a new session where the last one stopped. Read it first. `node tools/session/start.js` prints a short resume summary.
-- `agent-memory/` is a mirror of Claude's memory notes. `node tools/session/snapshot.js` refreshes it. The source of truth stays in `~/.claude/projects/<slug>/memory/`. Never edit the mirror by hand.
-- After each finished task, the orchestrator has a subagent update `HANDOFF.md` and `tracker.json`, run `snapshot.js`, then commit and push.
+- Older local Claude notes are historical hints. When they conflict with current work, follow [AGENTS.md](AGENTS.md) for workflow rules, the [tracker](wiki/progress/tracker.json) for task status, [HANDOFF.md](HANDOFF.md) for session state, and the [decision queue](wiki/questions/decision-queue.md) for owner decisions.
+- `node tools/session/snapshot.js` refreshes the `agent-memory/` mirror from `~/.claude/projects/<slug>/memory/`. Never edit the mirror by hand.
+- After each finished task, a records subagent updates `HANDOFF.md` and `tracker.json` and runs `snapshot.js`. The orchestrator alone stages, commits and pushes the changes using the private-index recipe in [AGENTS.md](AGENTS.md#repo-and-git).
 - **Long-running jobs** (downloads, training) run as detached processes. They checkpoint often (training: every few minutes, and resume from the latest checkpoint). They log to a file. A session end or machine sleep must lose at most minutes of work. List each job in `HANDOFF.md` with its check, stop and resume commands.
 
 ## Page conventions
