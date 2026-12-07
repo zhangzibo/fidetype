@@ -6,6 +6,18 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 16:12 PST | Typing UI, AAC delivery and guard design
+
+P14-121/gap 421 closed with the runnable frame-feedback example and two independently reviewed checks (`25fd8c0`). P14-72/gap 311 closed in `6a81ca8`: eight focused tests and an independent live CLI check in Edge verified that guesses appear before a segment ends, stay separate from typed text and have rate-limited announcements. [Frame example](examples/join_frame_feedback.py) and [typing guide](docs/typing-ui.md).
+
+P14-103/gap 391 closed in `767d2c4`. Independent review verified opt-in delivery of literal Unicode to an isolated standard Windows child edit control. Compatibility with individual AAC applications remains unverified. Gauss is implementing P5-57/gap 453, the offer activity gate, with Bohr reviewing. [Windows field setup](docs/aac-bridge.md#insert-text-into-a-windows-field).
+
+The independent result checks in `9096f81` and finished report in `d90ef61` support closing P15-92/gap 505 for the guard design. Its CPU replay removed certification on zero evidence and met the commit-precision target. The design fed the preregistration, and the feedback-updated T15 runs had upper error bounds of 3.76% and 3.75% among commits. P15-91/gap 504 stays open: seed 2 failed the precheck and seed 3 reached 4.61% against the registered 10% stress minimum. Containment remains unestablished. [Design replay](wiki/questions/next-commit-guard-design.md#4-expected-effect-exploratory-replay) and [checked report](experiments/2026-12-04-commit-guard-v2/results.md).
+
+T12 failed the registered precision criterion (14 wrong among 103 commits). The retrospective fixed-cutoff comparison could not distinguish block composition from poor score transfer. P15-103/gap 516 tracks that unresolved question separately. [Fixed-cutoff comparison](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-fixed-cutoff-comparison.md).
+
+The GPU queue is idle. The [dashboard](wiki/progress/index.html) shows 517 of 838 countable tasks done and 50 externally blocked. In the last 24 hours, 26 finished and one was added.
+
 ## Update 2026-12-06 15:39 PST | Core and transfer results reviewed
 
 Independent review reproduced the primary T15 core pass (`P`) on both seeds. The one-sided 95% upper bounds on errors among committed words were 3.76% and 3.75%, below the registered 5% limit. Both harm arms received `HV-pre` overall. Seed 2 stopped at the precheck, and seed 3 fell short of the required commit share in the stress check. Containment remains unestablished. [T15 review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t15-cold-results-review.md)

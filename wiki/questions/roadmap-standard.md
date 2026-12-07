@@ -1951,7 +1951,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-57 Offer activity gate: no offers on non-target activity
 - **Gap:** 453 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Gauss is implementing the offer activity gate and Bohr is reviewing it.
 - **Priority:** high.
 - **Serves:** users, BCI companies.
 - **Depends on:** P5-47 (done); CPU.
@@ -3571,7 +3571,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-72 Typing page live mode: preview of guesses while a segment is open
 - **Gap:** 311 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
-- **Status:** `todo`.
+- **Status:** `done`. 6a81ca8 shows the running guess while a live segment is open, separately from typed text. Screen-reader announcements are limited to one every two seconds. Eight focused tests passed, and independent review verified the normal live CLI in Edge. [Typing guide](../../docs/typing-ui.md).
 - **Priority:** low.
 - **Serves:** end users.
 - **Depends on:** P14-35; CPU.
@@ -3850,7 +3850,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-103 AAC bridge: OS keyboard backend for Cboard, OptiKey and Dasher
 - **Gap:** 391 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. 767d2c4 adds opt-in delivery of final committed text into a selected Windows edit field. Independent review verified literal Unicode in an isolated child edit control. Compatibility with individual AAC applications remains unverified. [Windows field setup](../../docs/aac-bridge.md#insert-text-into-a-windows-field).
 - **Priority:** medium.
 - **Serves:** AAC users of other apps.
 - **Depends on:** P14-09; a safe OS input method; CPU.
@@ -4012,7 +4012,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-121 Feedback join: frames route without a user decode_fn
 - **Gap:** 421 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `in_progress`. Gauss is working on the CPU feedback join from stored frames (gap 421).
+- **Status:** `done`. The runnable frame-feedback example and two focused checks in 25fd8c0 passed independent review.
 - **Priority:** low.
 - **Serves:** SDK and app builders.
 - **Depends on:** P14-109 (done); CPU.
@@ -4988,12 +4988,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the experiment README lists the four deviations; the shared runner code cites only the files of its own experiment and does not repeat log lines of finished seeds after a resume (CPU test); the next plan that uses E0 adds a C2 control for E0, or states why not.
 
 #### P15-91 Commit guard under a harmful decoder that still commits
-- **Launch (2026-12-06):** The approved core GPU replay p15-cg2 started on attempt 1 at 01:47:20 PST after admission in 084068e. Results and the safety verdict are pending.
 - **S8 harness (2026-12-05):** `3667683` passed independent review, 21 generated-input CPU tests and [tests run 47561490212](https://github.com/zhangzibo/fidetype/actions/runs/47561490212). The real S8 dry run remains pending.
 - **Update (R-79):** CI passed for the one-word cap. The [runner review](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-05-runner-review.md) failed. P15-95 through P15-100 track the six findings. D-24 covers the conflicting exposure and session rules. Hold real-data runs until the review findings and preconditions are met.
 - **Gap:** 504 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81, P15-84.
 - **Update (R-78):** D-23 scope approved. Amendment 1 settles the unfinished HX0 result. An independent review found a word-cap bypass. Fix `e335c3d` passed re-review and local CPU tests. Verify its CI, review the runner and pass the S8 pseudo-session dry run before starting the GPU job.
-- **Status:** `in_progress` (R-77). Design [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765`). Pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md`: `c023f34`; cold review `44909a8` (REVISE); Revision 1 `1f6936f`; re-review `dbfdee4` (APPROVE with changes); Revision 2 `45fa2c4` (R1-R4: no-harm frozen branch HX0, budget, two disclosures). **Open before approval:** the GPU-cap rule gives HN only for HX / HT, not for an HX0 run that does not finish; settle it in the runner review or a dated amendment. **Preconditions before the GPU start:** the 1-word cap in the library (validity precondition) with Python / TS / Rust parity tests, reviewed; runner code and its CPU tests, reviewed; owner approval (D-23). The P2-83 precondition is met.
+- **Status:** `in_progress`. The verified report (9096f81, d90ef61) gives harm-arm intervals, but seed 2 failed the precheck and seed 3 reached only 101/2,191 (4.61%) frozen faulty floor commits, below the registered 10% minimum. Both harm arms received HV-pre overall. Gap 504 remains open for an informative containment test. [Reviewed results](../../experiments/2026-12-04-commit-guard-v2/results.md).
 - **Priority:** high (the harmful-update safety claim is untested).
 - **Serves:** research labs, BCI companies; safety of every guarded update.
 - **Depends on:** P15-81 (done); a new pre-registration and the owner's approval (decision queue D-23); the local GPU; the design of P15-92.
@@ -5001,9 +5000,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered GPU run uses a harmful decoder that keeps the start-guard risk below 1.0 and still commits (at least the pre-registered commit count); the wrong-commit bound under harm is reported with its interval.
 
 #### P15-92 Commit precision and the start-guard lambda collapse
-- **Launch (2026-12-06):** The approved core GPU replay p15-cg2 started on attempt 1 at 01:47:20 PST after admission in 084068e. Results and the safety verdict are pending.
 - **Gap:** 505 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
-- **Status:** `in_progress` (R-77). The design is written: [next-commit-guard-design](next-commit-guard-design.md) (`7d4f813`, revised `8a53765` after an independent critique). It feeds the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (Revision 2 `45fa2c4`; see P15-91). The done-when needs the GPU run under D-23.
+- **Status:** `done`. The design fed the v2 preregistration. In the CPU replay the 0.90 floor and three-commit minimum left empty-evidence sessions uncertified. The feedback-arm upper bounds among commits were 2.59% and 2.80%. The registered T15 runs confirmed 3.76% and 3.75%. This closes the design criterion. T12 failed transfer; its cause remains open under P15-103/gap 516. [Design replay](next-commit-guard-design.md#4-expected-effect-exploratory-replay), [registration](../../experiments/2026-12-04-commit-guard-v2/plan.md) and [verified results](../../experiments/2026-12-04-commit-guard-v2/results.md).
 - **Priority:** high.
 - **Serves:** users (fewer wrong committed words); the next guard design.
 - **Depends on:** P15-81 (done); CPU design first; then a GPU run with P15-91 (pre-registration, D-23).
@@ -5079,6 +5077,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Status:** `in_progress`.
 - **Done when:** Event rows match the item logs, retain repeated events and include the matched baseline. Legacy report restoration, independent review and aggregate CI pass.
 - **Evidence:** `50ccbd8`. The independent review passed 61 focused tests. Both generated cases (0 and 45 exposed items in total across 12 sessions) matched the item logs. The review verified same-seed baselines, repeated events and restoration of legacy reports. All 214 tests in the experiment directory passed on synthetic CPU inputs in 423.83 seconds, with no failures or skips. The [tests workflow](https://github.com/zhangzibo/fidetype/actions/runs/47580832463) is pending.
+
+#### P15-103 Explain the T12 commit-precision transfer failure
+- **Gap:** 516. Follow-up of P15-92.
+- **Status:** `todo`. The frozen guard made 14 errors among 103 commits on the same 700 T12 items on both seeds. The fixed 0.99 cutoff comparison is descriptive: too few fixed-T15 candidates and different partitions leave the cause unresolved. [Fixed-cutoff comparison](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-fixed-cutoff-comparison.md).
+- **Done when:** An independently reviewed comparison can distinguish the proposed causes of the T12 precision failure.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
