@@ -137,12 +137,14 @@ class BridgeState:
     """The committed segments, in order, for the HTTP server and other sinks (thread-safe)."""
 
     def __init__(self, history: int = 1000, refuse_research_only: bool = False, unknown_licence: str = "pass",
-                 marker: str = DEFAULT_PARTIAL_MARKER) -> None:
+                 marker: str = DEFAULT_PARTIAL_MARKER,
+                 on_commit: Callable[[Mapping[str, Any], Segment], None] | None = None) -> None:
         if unknown_licence not in ("pass", "refuse"):
             raise ValueError("unknown_licence must be 'pass' or 'refuse'")
         self.refuse_research_only = bool(refuse_research_only)
         self.unknown_licence = unknown_licence
         self.marker = marker
+        self.on_commit = on_commit
         self.segments: collections.deque[Segment] = collections.deque(maxlen=max(1, int(history)))
         self.seq = 0
         self.counts = {"decisions": 0, "sent_full": 0, "sent_partial": 0, "not_committed": 0,
@@ -176,6 +178,8 @@ class BridgeState:
             self.last_time = time.time()
             self._cond.notify_all()
             listeners = list(self.listeners)
+        if self.on_commit is not None:
+            self.on_commit(ev, seg)
         for fn in listeners:
             fn(seg)
         return seg

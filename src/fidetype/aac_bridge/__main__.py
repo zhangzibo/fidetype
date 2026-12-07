@@ -49,6 +49,9 @@ def build_parser(prog: str = "python -m fidetype.aac_bridge") -> argparse.Argume
     ap.add_argument("--unknown-licence", choices=("pass", "refuse"), default="pass",
                     help="with --refuse-research-only: what to do with a decision without the key (default pass)")
     ap.add_argument("--echo", action="store_true", help="print each committed text that goes out (personal data)")
+    ap.add_argument("--windows-text", metavar="PID", type=int,
+                    help="also insert new commits into a selected Windows edit field in process PID "
+                         "(live input only; select by focusing the field at startup)")
     ap.add_argument("--exit-when-done", action="store_true",
                     help="stop when the source ends (a file without --follow), after --linger seconds")
     ap.add_argument("--linger", type=float, default=0.0, metavar="S",
@@ -65,18 +68,29 @@ def main(argv: Sequence[str] | None = None, prog: str = "python -m fidetype.aac_
     if a.follow and not a.decisions:
         _log("--follow needs --decisions")
         return 2
-    state = BridgeState(refuse_research_only=a.refuse_research_only, unknown_licence=a.unknown_licence,
-                        marker=a.partial_marker)
+    windows_output = None
+    selecting = a.windows_text is not None
+    if selecting and a.decisions and not a.follow:
+        _log("--windows-text needs a live source: use --follow or --ws")
+        return 2
     try:
         if a.decisions:
-            source = DecisionFileSource(a.decisions, follow=a.follow, new_only=a.new_only, log=_log)
+            source = DecisionFileSource(a.decisions, follow=a.follow, new_only=a.new_only or selecting, log=_log)
         else:
-            source = DecisionsWebSocketSource(a.ws, new_only=a.new_only, token_env=a.token_env,
+            source = DecisionsWebSocketSource(a.ws, new_only=a.new_only or selecting, token_env=a.token_env,
                                               allow_remote=a.allow_remote, log=_log)
+        if selecting:
+            from fidetype.aac_bridge.windows_text import select_target
+
+            windows_output = select_target(a.windows_text, _log)
+        state = BridgeState(refuse_research_only=a.refuse_research_only, unknown_licence=a.unknown_licence,
+                            marker=a.partial_marker, on_commit=windows_output.offer if windows_output else None)
         origins = ([] if a.no_default_origins else list(DEFAULT_ORIGINS)) + list(a.allow_origin)
         server = AACServer(state, host=a.host, port=a.port, allow_remote=a.allow_remote, origins=origins,
                            allowed_hosts=a.allow_host, log=lambda m: None)
     except (RemoteRefused, ValueError, OSError) as e:
+        if windows_output:
+            windows_output.close()
         _log(f"refused: {e}")
         return 2
     if not is_loopback(a.host):
@@ -119,6 +133,8 @@ def main(argv: Sequence[str] | None = None, prog: str = "python -m fidetype.aac_
         pass
     finally:
         stop.set()
+        if windows_output:
+            windows_output.close()
         th.join(timeout=3)
         server.stop()
         c = state.counts

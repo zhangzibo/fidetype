@@ -63,14 +63,18 @@ class DecisionFileSource:
         return f"decision log {self.path.name}" + (" (follow)" if self.follow else "")
 
     def run(self, state: BridgeState, stop: threading.Event) -> None:
-        state.set_source_status("waiting for the file" if not self.path.exists() else "reading")
+        try:
+            initial_size = self.path.stat().st_size
+        except FileNotFoundError:
+            initial_size = None
+        state.set_source_status("waiting for the file" if initial_size is None else "reading")
         while not self.path.exists():
             if not self.follow:
                 state.set_source_status("file not found")
                 raise FileNotFoundError(str(self.path))
             if stop.wait(self.poll_s):
                 return
-        pos = self.path.stat().st_size if (self.follow and self.new_only) else 0
+        pos = (initial_size or 0) if (self.follow and self.new_only) else 0
         buf = b""
         state.set_source_status("following" if self.follow else "reading")
         while not stop.is_set():

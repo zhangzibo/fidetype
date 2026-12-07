@@ -87,7 +87,24 @@ After a lost connection, the bridge connects again (0.5 s, then up to 5 s betwee
 | `--partial-marker TEXT` | What `shown` adds to a partial sentence. Default " …" |
 | `--refuse-research-only`, `--unknown-licence pass\|refuse` | The licence filter (see above) |
 | `--echo` | Print each text that goes out. The text is personal data: use it for tests only |
+| `--windows-text PID` | Also insert new committed text into a selected Windows text field. Off by default. See below |
 | `--exit-when-done`, `--linger S` | Stop when a file without `--follow` ends, after S seconds |
+
+### Insert text into a Windows field
+
+Open the intended app and find its process ID (PID) in Task Manager under **Details**. Choose an empty, writable field. Run the bridge with that PID, then focus the field within five seconds. For example, replace `1234` with the app's PID:
+
+```sh
+fidetype aac-bridge --decisions run.decisions.jsonl --follow --windows-text 1234
+```
+
+You can also use `--ws URL --windows-text PID`. Both the HTTP bridge and the Windows output start with new decisions. An existing file needs `--follow`. The bridge checks the foreground window, process and focused field at selection and before each insertion. If a check or delivery fails, Windows output stops. The HTTP bridge keeps running after a delivery failure. Restart the bridge to choose a field again. Ctrl+C stops the bridge.
+
+Each insertion replaces the current selection or inserts at the caret. The field gets literal Unicode text, with one space between successive commits. A prefix contributes only its committed words. Use the HTTP `partial` flag if the app needs to display the extent. Whitespace within a commit becomes spaces. The bridge sends no keyboard shortcuts, Enter, Tab or clipboard paste. It does not submit the field. Use a field whose application behavior you trust.
+
+During one run, the bridge inserts at most once per session and utterance number. For a decision without that pair it can use the linked hypothesis SHA-256 and stream ID, if present. It skips decisions with neither identity and never retries an uncertain delivery. The selected app can limit, change or store the text. Check the field before using the result.
+
+This option supports standard Unicode Windows Edit and Rich Edit 2.0/4.1 fields. Password and read-only fields are excluded. A browser page or a custom-drawn editor may have no supported field. Compatibility with Cboard, OptiKey and Dasher has not been verified. The bridge addresses the selected field directly with the Windows [EM_REPLACESEL message](https://learn.microsoft.com/en-us/windows/win32/controls/em-replacesel).
 
 ## Set up Asterics Grid
 
@@ -155,7 +172,7 @@ An app that reads `/segments` must show a partial text as not finished. It must 
 - The `Host` check (against DNS rebinding) and the `Origin` check stop other web pages in your browser from reading the text. They do not stop another program on your computer.
 - Asterics Grid polls at the chosen update interval (1 s or more). If more than five commits arrive between polls, the history element shows the last five.
 - If the user selects the live element two times, the text goes into the message bar two times.
-- The bridge does not type into other programs (no keyboard emulation). Cboard, OptiKey and Dasher have no input path for text from another program, so the bridge does not support them.
+- The default bridge serves HTTP only. Windows text output requires a separate opt-in each time you run it.
 - The Grid check used headless Edge 158, a temporary offline profile and the published Grid files from November 2026. Other browsers and device setups still need checks.
 - A change in Asterics Grid can change the field names above.
 

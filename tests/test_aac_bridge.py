@@ -1,6 +1,6 @@
 """AAC bridge: only committed text reaches the AAC app (fidetype.aac_bridge, docs/aac-bridge.md).
 
-CPU only, loopback only. No keyboard or OS text injection anywhere: the bridge has none.
+CPU only, loopback HTTP. These tests use the bridge's default output.
 """
 
 from __future__ import annotations
