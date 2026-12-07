@@ -35,12 +35,13 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 SALT = "fidetype-t15-calho-2026-11-23"
 Q = 0.2727  # target share of train trials held out: about 2,200 of 8,065
 N_TUNE = 250
-DEFAULT_DERIVED = Path("C:/Users/zhang/bci-data/derived/m4-01-02-lookahead")
-FORBIDDEN_OUT = ("m4-01-02-lookahead", "m4-13")  # other experiments' derived folders
+DERIVED_ROOT = Path.home() / "bci-data" / "derived"
+DEFAULT_DERIVED = DERIVED_ROOT / "m4-01-02-lookahead"
 
 
 def normalize_text(s: str) -> str:
@@ -74,29 +75,18 @@ def split_tune(holdout: set[str], n_tune: int = N_TUNE, salt: str = SALT) -> tup
 
 def load_items(derived: Path) -> tuple[list[tuple[str, str, str]], dict[str, int]]:
     """Labelled train items (key, session, text) and the labelled val_select / val_eval counts."""
-    import numpy as np  # local import: the pure rules above need no numpy
-
-    sessions = json.loads((derived / "sessions.json").read_text(encoding="utf-8"))
-    texts = json.loads((derived / "texts.json").read_text(encoding="utf-8"))
-    items: list[tuple[str, str, str]] = []
-    other = Counter()
-    for s in sessions:
-        z = np.load(derived / f"{s}.npz")
-        for part in ("train", "val_select", "val_eval"):
-            kn = z[f"{part}_known"] if f"{part}_known" in z else []
-            for i, ok in enumerate(kn):
-                if not bool(ok):
-                    continue
-                if part == "train":
-                    items.append((f"{s}|train|{i}", s, texts[s]["train"][i]))
-                else:
-                    other[part] += 1
-    return items, dict(other)
+    parts = load_parts(derived)
+    train = parts.pop("train")
+    return train, {name: len(rows) for name, rows in parts.items() if rows}
 
 
 def audit(items: list[tuple[str, str, str]], q: float = Q, n_tune: int = N_TUNE, salt: str = SALT) -> dict:
     ho = assign(items, q, salt)
     tune, cal = split_tune(ho, n_tune, salt)
+    return _split_counts(items, ho, tune, cal, q, n_tune, salt)
+
+
+def _split_counts(items, ho, tune, cal, q, n_tune, salt):
     train_texts = Counter(normalize_text(t) for k, _s, t in items if k not in ho)
     ho_texts = {normalize_text(t) for k, _s, t in items if k in ho}
     per_sess = Counter(s for k, s, _t in items if k in ho)
@@ -236,20 +226,33 @@ def crossing_audit(parts: dict[str, list[tuple[str, str, str]]], n_draws: int = 
     return rep
 
 
-def load_parts(derived: Path) -> dict[str, list[tuple[str, str, str]]]:
+def load_parts(derived: Path, names=("train", "val_select", "val_eval")) -> dict[str, list[tuple[str, str, str]]]:
     """Labelled items (key, session, text) of train, val_select and val_eval (keys ``<session>|<part>|<index>``)."""
     import numpy as np
 
     sessions = json.loads((derived / "sessions.json").read_text(encoding="utf-8"))
+    if not isinstance(sessions, list) or not all(isinstance(s, str) and s.strip() for s in sessions):
+        raise ValueError("expected a list of session names")
+    if len(sessions) != len(set(sessions)):
+        raise ValueError("duplicate session names")
     texts = json.loads((derived / "texts.json").read_text(encoding="utf-8"))
-    out: dict[str, list[tuple[str, str, str]]] = {"train": [], "val_select": [], "val_eval": []}
+    out: dict[str, list[tuple[str, str, str]]] = {part: [] for part in names}
     for s in sessions:
-        z = np.load(derived / f"{s}.npz")
-        for part in out:
-            kn = z[f"{part}_known"] if f"{part}_known" in z else []
-            for i, ok in enumerate(kn):
-                if bool(ok):
-                    out[part].append((f"{s}|{part}|{i}", s, texts[s][part][i]))
+        with np.load(derived / f"{s}.npz", allow_pickle=False) as z:
+            for part in out:
+                count = z[f"{part}_n"]
+                known = z[f"{part}_known"]
+                words = texts[s][part]
+                if count.shape != () or count.dtype.kind not in "iu":
+                    raise ValueError(f"invalid {part} count")
+                if known.dtype != np.bool_ or known.shape != (int(count),):
+                    raise ValueError(f"invalid {part} known-label mask")
+                if not isinstance(words, list) or len(words) != int(count) or not all(isinstance(w, str) for w in words):
+                    raise ValueError(f"invalid {part} texts")
+                for i in np.flatnonzero(known):
+                    if not normalize_text(words[i]):
+                        raise ValueError(f"empty normalized text for a known {part} item")
+                    out[part].append((f"{s}|{part}|{i}", s, words[i]))
     return out
 
 
@@ -267,20 +270,40 @@ def main(argv: list[str] | None = None) -> int:
             a.json.parent.mkdir(parents=True, exist_ok=True)
             a.json.write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
         return 0
-    items, other = load_items(a.derived)
-    r = audit(items)
+    if a.cmd == "write":
+        out = DERIVED_ROOT.resolve() / "t15-calho"
+        if a.out is None or a.out.resolve() != out:
+            print("refused: --out must be this task's own folder", file=sys.stderr)
+            return 2
+        try:
+            parts = load_parts(a.derived, names=("train", "val_select"))
+        except (KeyError, OSError, ValueError) as exc:
+            print(f"refused: incomplete or invalid split inputs ({type(exc).__name__})", file=sys.stderr)
+            return 2
+        items, vs = parts["train"], parts["val_select"]
+        ho = assign(items)
+        tune, cal = split_tune_groups([row for row in items if row[0] in ho],
+                                      exclude=frozenset(pool_groups(vs)))
+        r = _split_counts(items, ho, tune, cal, Q, N_TUNE, SALT)
+        r["tune_rule"] = 5
+        other = {"val_select": len(vs)}
+    else:
+        items, other = load_items(a.derived)
+        r = audit(items)
     r.update({f"{k}_labelled": v for k, v in other.items()})
     r["calibration_pool"] = r["holdout_to_calibration"] + other.get("val_select", 0)
     print(json.dumps(r, indent=1))
     if a.cmd == "write":
-        if a.out is None or any(p in a.out.parts for p in FORBIDDEN_OUT):
-            print("refused: --out must be this task's own folder", file=sys.stderr)
-            return 2
-        ho = assign(items)
-        tune, cal = split_tune(ho)
-        a.out.mkdir(parents=True, exist_ok=True)
-        (a.out / "split.json").write_text(json.dumps({"rule": r, "tune": tune, "calibration_holdout": cal,
-                                                      "holdout": sorted(ho)}, indent=0), encoding="utf-8")
+        out.mkdir(parents=True, exist_ok=True)
+        f = NamedTemporaryFile(dir=out, mode="w", encoding="utf-8", delete=False)
+        tmp = Path(f.name)
+        try:
+            with f:
+                json.dump({"rule": r, "tune": tune, "calibration_holdout": cal,
+                           "holdout": sorted(ho)}, f, indent=0)
+            tmp.replace(out / "split.json")
+        finally:
+            tmp.unlink(missing_ok=True)
     return 0
 
 

@@ -1,10 +1,14 @@
-"""CPU tests of the pre-registered hold-out rule (holdout.py). No data needed.
+r"""CPU tests of the pre-registered hold-out rule (holdout.py). No data needed.
 
 Run: C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider experiments/2026-11-23-t15-calibration-holdout/test_holdout.py
 """
 
+import json
 import sys
 from pathlib import Path
+
+import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import holdout as H  # noqa: E402
@@ -59,13 +63,9 @@ def test_audit_reports_no_sentence_overlap():
     assert r["holdout"] + r["train_kept"] == r["train_labelled"]
 
 
-def test_bad_q_and_forbidden_out(tmp_path):
-    try:
+def test_bad_q():
+    with pytest.raises(ValueError):
         H.assign(_items(), q=1.0)
-        raise AssertionError("q = 1 accepted")
-    except ValueError:
-        pass
-    assert "m4-13" in H.FORBIDDEN_OUT and "m4-01-02-lookahead" in H.FORBIDDEN_OUT
 
 
 # --- amendment 1: sentence-group-aware calibration parts -------------------------------------------------------------
@@ -96,6 +96,115 @@ def test_pool_groups_and_draw_seed():
     assert H.pool_groups(pool) == ["hello world", "hello world"]
     assert H.draw_seed("A", 1) == H.draw_seed("A", 1) != H.draw_seed("A", 2) != H.draw_seed("B", 1)
     assert 0 <= H.draw_seed("A", 1) < 16 ** 8
+
+
+@pytest.fixture
+def writer_inputs(tmp_path, monkeypatch):
+    root = tmp_path / "derived"
+    monkeypatch.setattr(H, "DERIVED_ROOT", root)
+    src = root / "m4-01-02-lookahead"
+    src.mkdir(parents=True)
+    sessions = ["generated"]
+    words = [f"fixture {_w(i)}" for i in range(900)]
+    repeated = [word for word in words for _ in range(3)]
+    held = [word for word in words if H.group_u(word) < H.Q]
+    shared = min(held, key=lambda word: H._u(H.SALT, "tune-group", word))
+    texts = {"train": repeated, "val_select": [shared.upper()]}
+    (src / "sessions.json").write_text(json.dumps(sessions))
+    (src / "texts.json").write_text(json.dumps({"generated": texts}))
+    fields = dict(train_n=len(repeated), train_known=np.ones(len(repeated), dtype=bool),
+                  val_select_n=1, val_select_known=[True])
+    np.savez(src / "generated.npz", **fields)
+    return src, root / "t15-calho", fields, repeated, shared
+
+
+def test_write_uses_amended_groups_on_normal_entry(writer_inputs):
+    src, out, _, repeated, shared = writer_inputs
+    assert H.main(["write", "--derived", str(src), "--out", str(out)]) == 0
+    split = json.loads((out / "split.json").read_text())
+    def groups(keys):
+        return {repeated[int(key.rsplit("|", 1)[1])] for key in keys}
+    tune, cal = split["tune"], split["calibration_holdout"]
+    assert set(tune).isdisjoint(cal) and set(tune + cal) == set(split["holdout"])
+    assert groups(tune).isdisjoint(groups(cal)) and shared in groups(cal)
+    assert split["rule"]["tune_rule"] == 5
+    assert len(tune) == split["rule"]["tune"] == 252
+    assert split["rule"]["calibration_pool"] == len(cal) + 1
+
+
+@pytest.mark.parametrize("field,value", [
+    ("val_select_known", None),
+    ("val_select_known", np.array([], dtype=bool)),
+    ("val_select_known", np.array([1])),
+    ("train_known", np.array([True])),
+    ("val_select_n", None),
+    ("val_select_n", np.array([1])),
+])
+def test_write_refuses_incomplete_part(writer_inputs, field, value):
+    src, out, fields, _, _ = writer_inputs
+    if value is None:
+        del fields[field]
+    else:
+        fields[field] = value
+    np.savez(src / "generated.npz", **fields)
+    assert H.main(["write", "--derived", str(src), "--out", str(out)]) == 2
+    assert not out.exists()
+
+
+def test_write_refuses_unaligned_texts_and_preserves_split(writer_inputs):
+    src, out, _, _, _ = writer_inputs
+    path = src / "texts.json"
+    texts = json.loads(path.read_text())
+    texts["generated"]["val_select"] = []
+    path.write_text(json.dumps(texts))
+    out.mkdir()
+    (out / "split.json").write_bytes(b"prior split")
+    assert H.main(["write", "--derived", str(src), "--out", str(out)]) == 2
+    assert (out / "split.json").read_bytes() == b"prior split"
+
+
+@pytest.mark.parametrize("part", ["train", "val_select"])
+@pytest.mark.parametrize("blank", ["", "   ", "123!?"])
+def test_write_requires_text_for_known_items(writer_inputs, part, blank):
+    src, out, fields, _, _ = writer_inputs
+    write = ["write", "--derived", str(src), "--out", str(out)]
+    assert H.main(write) == 0
+    before = (out / "split.json").read_bytes()
+    path = src / "texts.json"
+    texts = json.loads(path.read_text())
+    texts["generated"][part][0] = blank
+    path.write_text(json.dumps(texts))
+    assert H.main(write) == 2
+    assert (out / "split.json").read_bytes() == before
+
+    fields[f"{part}_known"][0] = False
+    np.savez(src / "generated.npz", **fields)
+    assert H.main(write) == 0
+
+
+def test_write_refuses_duplicate_sessions_and_preserves_split(writer_inputs):
+    src, out, _, _, _ = writer_inputs
+    write = ["write", "--derived", str(src), "--out", str(out)]
+    assert H.main(write) == 0
+    before = (out / "split.json").read_bytes()
+    (src / "sessions.json").write_text(json.dumps(["generated", "generated"]))
+    assert H.main(write) == 2
+    assert (out / "split.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_write_refuses_sibling(writer_inputs, existing):
+    src, out, _, _, _ = writer_inputs
+    sibling = out.parent / "other-experiment"
+    split = sibling / "split.json"
+    if existing:
+        sibling.mkdir()
+        split.write_bytes(b"other experiment")
+    assert H.main(["write", "--derived", str(src), "--out", str(sibling)]) == 2
+    if existing:
+        assert split.read_bytes() == b"other experiment"
+    else:
+        assert not sibling.exists()
 
 
 def test_part_crossing_plain_vs_group_aware():
