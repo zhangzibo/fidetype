@@ -33,3 +33,18 @@ and emits streams that follow ``spec/neuraltextstream-v0.1.md``.
   decoder (CSV ``id,text`` or JSON Lines n-best lists) -> a
   hypothesis-only stream (``vocab = []``, spec HDR-12, 4.7).
 """
+
+from collections.abc import Mapping, Sequence
+from itertools import groupby
+from typing import Any
+
+
+def check_replay_times(events: Sequence[Mapping[str, Any]]) -> None:
+    """Check each recording's frame clock in file order before replay opens a transport."""
+    from fidetype.trust.integrity import check_events
+
+    for is_header, section in groupby(events, key=lambda event: event.get("type") == "header"):
+        if not is_header:
+            report = check_events(list(section))
+            if not report.ok:
+                raise ValueError(report.reason())

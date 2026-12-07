@@ -430,6 +430,11 @@ def render_devices_md(entries: list[dict[str, Any]]) -> str:
         "Terms: [EEG, MEG, EMG, sEMG](glossary.md#eeg-meg-emg-semg), [LSL](glossary.md#lsl), "
         "[T12, T15](glossary.md#t12-t15) and others are in the [glossary](glossary.md).",
         "",
+        "For LSL and WebSocket replay, pass `--check-frame-times` to check the recorded NTS frame "
+        "times in file order before sending. Each stream header starts a new clock. When an adapter "
+        "derives its clock from the sample rate, this checks the derived times. Detecting a fault in "
+        "device acquisition requires producer timestamps recorded alongside the frames.",
+        "",
         f"**Support:** {count['real-device']} real device, {count['replay-only']} replay only, "
         f"{count['synthetic-only']} synthetic only, {count['untested']} untested (planned).",
         "",

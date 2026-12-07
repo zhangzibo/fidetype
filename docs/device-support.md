@@ -10,6 +10,8 @@ Which devices, recording files and public datasets work with Fidetype, on what d
 
 A script makes this page from the metadata in the code. The full catalogue (licences, tests, modules) is [adapters.md](adapters.md). Terms: [EEG, MEG, EMG, sEMG](glossary.md#eeg-meg-emg-semg), [LSL](glossary.md#lsl), [T12, T15](glossary.md#t12-t15) and others are in the [glossary](glossary.md).
 
+For LSL and WebSocket replay, pass `--check-frame-times` to check the recorded NTS frame times in file order before sending. Each stream header starts a new clock. When an adapter derives its clock from the sample rate, this checks the derived times. Detecting a fault in device acquisition requires producer timestamps recorded alongside the frames.
+
 **Support:** 0 real device, 16 replay only, 4 synthetic only, 12 untested (planned).
 
 **No adapter has run on a real device yet.** The project has no EEG, EMG or MEG hardware. Real-device tests are planned. They need hardware and volunteers, so they wait on outside help.

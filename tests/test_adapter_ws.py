@@ -278,13 +278,14 @@ class Live:
 
 
 @ws_only
-@pytest.mark.parametrize("batch", [1, 8])
-def test_loopback_equals_batch_replay(tmp_path, batch):
+@pytest.mark.parametrize(("batch", "check_times"), [(1, False), (8, False), (8, True)])
+def test_loopback_equals_batch_replay(tmp_path, batch, check_times):
     evs = _events(tmp_path)
     ref = replay(evs, _layer())
     live = Live()
     res = {}
-    s = live.run(lambda: res.setdefault("rs", W.replay_to_ws(evs, live.url + "/nts", "sim-1", speed=0, batch=batch)),
+    s = live.run(lambda: res.setdefault("rs", W.replay_to_ws(evs, live.url + "/nts", "sim-1", speed=0, batch=batch,
+                                                            check_frame_times=check_times)),
                  max_streams=1)
     assert s.stop_reason == "max_streams"
     _same(live.runner.kept, ref)
@@ -292,6 +293,21 @@ def test_loopback_equals_batch_replay(tmp_path, batch):
     assert res["rs"].events == len(evs) - 1
     assert all(e["session"] == "sim-1" and e["ws"]["binding"] == "nts-ws/0.1" for e in live.out)
     assert [e["ws_seq"] for e in live.out] == list(range(1, len(live.out) + 1))
+
+
+@pytest.mark.parametrize(("times", "code"), [([3, 2, 1], "frame_order_reversed"), ([1, 3, 2], "frame_order"),
+                                            ([1, 2, 2], "frame_duplicate")])
+def test_replay_rejects_faulty_file_times_before_opening_transport(tmp_path, times, code):
+    from fidetype.adapters import lsl
+
+    events = [{"type": "header", "vocab": ["a"]}]
+    events.extend({"type": "frame", "t": t, "log_probs": [0.0]} for t in times)
+    path = tmp_path / "timed.jsonl"
+    path.write_text("\n".join(json.dumps(e) for e in events), encoding="utf-8")
+    with pytest.raises(ValueError, match=code):
+        W.replay_to_ws(path, "", check_frame_times=True)
+    with pytest.raises(ValueError, match=code):
+        lsl.replay_to_lsl(path, check_frame_times=True)
 
 
 @ws_only

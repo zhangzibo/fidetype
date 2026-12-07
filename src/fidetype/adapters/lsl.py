@@ -1705,6 +1705,7 @@ def replay_to_lsl(
     ready: threading.Event | None = None,
     log: Callable[[str], None] | None = None,
     heartbeat: bool = True,
+    check_frame_times: bool = False,
 ) -> ReplaySummary:
     """Publish a NeuralTextStream (file or events) as LSL streams (module docstring).
 
@@ -1716,11 +1717,15 @@ def replay_to_lsl(
     follow the file times). ``ready`` is set when the outlets exist.
     The outlets are an :class:`NTSOutlet` (``heartbeat``: LSL-C7 heartbeats after each frame).
     """
-    pl = require_pylsl()
     log = log or (lambda m: None)
     evs = _event_list(source)
     if not evs or evs[0].get("type") != "header":
         raise ValueError("the stream must start with a header event")
+    if check_frame_times:
+        from fidetype.adapters import check_replay_times
+
+        check_replay_times(evs)
+    pl = require_pylsl()
     head = {k: v for k, v in evs[0].items() if k != "type"}
     has_frames = any(e.get("type") == "frame" for e in evs)
     others = [e for e in evs[1:] if e.get("type") != "frame"]
@@ -1964,6 +1969,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--summary", help="write the run summary JSON to this file")
 
     p = sub.add_parser("replay-to-lsl", help="publish a NeuralTextStream file as LSL streams")
+    p.add_argument("--check-frame-times", action="store_true", help="check the recorded frame clock before publishing")
     p.add_argument("file")
     p.add_argument("--name", default="fidetype.nts")
     p.add_argument("--source-id")
@@ -1997,7 +2003,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if a.cmd == "replay-to-lsl":
             for i in range(max(1, a.loop)):
                 rs = replay_to_lsl(a.file, a.name, a.source_id, a.speed, a.channel_format, a.wait_consumers,
-                                   a.linger, log=_stderr)
+                                   a.linger, log=_stderr, check_frame_times=a.check_frame_times)
                 _stderr(f"sent {rs.frames} frames and {rs.events} events in {rs.wall_s:.2f} s (pass {i + 1})")
             return 0
         return _run_cli(a)

@@ -1450,7 +1450,7 @@ def _event_list(source: str | PathLike[str] | Iterable[dict[str, Any]]) -> list[
 def replay_to_ws(source: str | PathLike[str] | Iterable[dict[str, Any]], url: str, stream_id: str | None = None,
                  speed: float = 1.0, batch: int = 1, token: str | None = None, drop_at: Iterable[int] = (),
                  lose: Iterable[int] = (), stop: threading.Event | None = None, ssl: Any = None,
-                 log: Callable[[str], None] | None = None) -> ReplaySummary:
+                 log: Callable[[str], None] | None = None, check_frame_times: bool = False) -> ReplaySummary:
     """Send a NeuralTextStream (file or events) to ``url`` (the ``/nts`` path), paced by the frame times.
 
     ``speed`` 1.0 = real time, 0 = no pacing. A non-frame event goes right after the previous frame.
@@ -1460,6 +1460,10 @@ def replay_to_ws(source: str | PathLike[str] | Iterable[dict[str, Any]], url: st
     evs = _event_list(source)
     if not evs or evs[0].get("type") != "header":
         raise ValueError("the stream must start with a header event")
+    if check_frame_times:
+        from fidetype.adapters import check_replay_times
+
+        check_replay_times(evs)
     drops = set(drop_at)
     rs = ReplaySummary()
     w0 = time.monotonic()
@@ -1633,6 +1637,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--summary", help="write the run summary JSON to this file")
 
     p = sub.add_parser("replay-to-ws", help="send a NeuralTextStream file to a server's /nts path")
+    p.add_argument("--check-frame-times", action="store_true", help="check the recorded frame clock before sending")
     p.add_argument("file")
     p.add_argument("--url", default=f"ws://127.0.0.1:{DEFAULT_PORT}{PATH_INGEST}")
     p.add_argument("--stream-id")
@@ -1653,7 +1658,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if a.cmd == "replay-to-ws":
             for i in range(max(1, a.loop)):
                 sid = f"{a.stream_id}-{i}" if (a.stream_id and a.loop > 1) else a.stream_id
-                rs = replay_to_ws(a.file, a.url, sid, a.speed, a.batch, _token_from_env(a.token_env), log=_stderr)
+                rs = replay_to_ws(a.file, a.url, sid, a.speed, a.batch, _token_from_env(a.token_env), log=_stderr,
+                                  check_frame_times=a.check_frame_times)
                 _stderr(f"sent {rs.events} events ({rs.frames} frames) in {rs.wall_s:.2f} s, "
                         f"{rs.reconnects} reconnects (pass {i + 1})")
             return 0
