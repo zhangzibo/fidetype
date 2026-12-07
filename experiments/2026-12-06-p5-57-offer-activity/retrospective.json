@@ -1,0 +1,196 @@
+{
+  "scope": "exposed target bank",
+  "eligibility_commit": "6164b38",
+  "baseline_guard_id": "tcfg-39aac48688b8bd12+ogate-3f39cc94f648400e",
+  "gated_guard_id": "tcfg-39aac48688b8bd12+ogate-f78a6a3269af26a5",
+  "generator_seed": 57,
+  "segments_sha256": "34a70f868b0ae530e777a002e0808ef06c1cfd24845eb41a117d0e40fe397cfd",
+  "target": {
+    "segments": 80,
+    "baseline_offers": 76,
+    "gated_offers": 76,
+    "retained_offers": 76,
+    "lost_offers": 0,
+    "invariance_failures": 0,
+    "loss_among_baseline_offers": 0.0,
+    "offer_rate_decrease": 0.0
+  },
+  "target_by_session": [
+    {
+      "segments": 10,
+      "baseline_offers": 9,
+      "gated_offers": 9,
+      "retained_offers": 9,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 7,
+      "baseline_offers": 7,
+      "gated_offers": 7,
+      "retained_offers": 7,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 10,
+      "baseline_offers": 10,
+      "gated_offers": 10,
+      "retained_offers": 10,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 6,
+      "baseline_offers": 6,
+      "gated_offers": 6,
+      "retained_offers": 6,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 7,
+      "baseline_offers": 7,
+      "gated_offers": 7,
+      "retained_offers": 7,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 7,
+      "baseline_offers": 7,
+      "gated_offers": 7,
+      "retained_offers": 7,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 6,
+      "baseline_offers": 6,
+      "gated_offers": 6,
+      "retained_offers": 6,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 7,
+      "baseline_offers": 7,
+      "gated_offers": 7,
+      "retained_offers": 7,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 10,
+      "baseline_offers": 10,
+      "gated_offers": 10,
+      "retained_offers": 10,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    },
+    {
+      "segments": 10,
+      "baseline_offers": 7,
+      "gated_offers": 7,
+      "retained_offers": 7,
+      "lost_offers": 0,
+      "invariance_failures": 0,
+      "loss_among_baseline_offers": 0.0,
+      "offer_rate_decrease": 0.0
+    }
+  ],
+  "controls": {
+    "rest": {
+      "segments": 300,
+      "baseline_offers": 0,
+      "gated_offers": 0,
+      "baseline_rate": 0.0,
+      "gated_rate": 0.0,
+      "baseline_cp95": [
+        0.0,
+        0.0122
+      ],
+      "gated_cp95": [
+        0.0,
+        0.0122
+      ],
+      "invariance_failures": 0,
+      "gated_rule": {
+        "upper": 0.013555106015980933,
+        "lower": 0.0,
+        "rate_max": 0.05,
+        "alpha": 0.016666666666666666,
+        "verdict": "pass"
+      }
+    },
+    "other_movement": {
+      "segments": 300,
+      "baseline_offers": 135,
+      "gated_offers": 0,
+      "baseline_rate": 0.45,
+      "gated_rate": 0.0,
+      "baseline_cp95": [
+        0.3928,
+        0.5082
+      ],
+      "gated_cp95": [
+        0.0,
+        0.0122
+      ],
+      "invariance_failures": 0,
+      "gated_rule": {
+        "upper": 0.013555106015980933,
+        "lower": 0.0,
+        "rate_max": 0.05,
+        "alpha": 0.016666666666666666,
+        "verdict": "pass"
+      }
+    },
+    "other_modality": {
+      "segments": 300,
+      "baseline_offers": 24,
+      "gated_offers": 0,
+      "baseline_rate": 0.08,
+      "gated_rate": 0.0,
+      "baseline_cp95": [
+        0.0519,
+        0.1167
+      ],
+      "gated_cp95": [
+        0.0,
+        0.0122
+      ],
+      "invariance_failures": 0,
+      "gated_rule": {
+        "upper": 0.013555106015980933,
+        "lower": 0.0,
+        "rate_max": 0.05,
+        "alpha": 0.016666666666666666,
+        "verdict": "pass"
+      }
+    }
+  },
+  "verdict_for_this_bank": "pass",
+  "software_commit": "479ef80bad3b179d7c3458a2223642bd18626077",
+  "software_archive_sha256": "28885da287aa0d538a18530d78573342863d71fb651d139cc52de3d722d64264",
+  "evaluator_sha256": "45565ebbee92ace87f2b03c3937853c37597c893923eb02a1ef8d3423f4f920b",
+  "checkpoint_identity": "34f3ffe36ca37f4851202332400a15c95c6774e3c9cd26c711bcd3c44778c92c"
+}
