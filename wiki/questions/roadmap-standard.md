@@ -1924,7 +1924,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-54 Unicode length parity between Python and Rust in the trust core
 - **Gap:** 302 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `in_progress`.
+- **Status:** `done`. The Python and Rust gates agree on Unicode code-point counts and decisions for the new edge cases. Existing vectors retained their meaning. `6d37584`.
 - **Priority:** low.
 - **Serves:** non-English users.
 - **Depends on:** P5-05 (done for code); CPU.
@@ -2129,7 +2129,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-16 Communicated-information metric next to WER on committed text
 - **Gap:** 268 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P6-02, P14-05.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Implement the optional information metric alongside committed WER with defined assumptions and a focused scorecard test.
 - **Priority:** low (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** the benchmark scorer; CPU.

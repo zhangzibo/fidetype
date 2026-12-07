@@ -2256,3 +2256,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-07] setup | Separate control evidence and report exposed-bank offer retention
 
 - Closed gaps 497 and 453 within their recorded scope. Gap 517 tracks the independent-target cohort. Review covered independent control counts and aggregate denominators. The local GPU queue has no approved pending job.
+
+## [2026-12-07] setup | Unicode handling and device replay timestamps
+
+- P5-54 closed in `6d37584`. Six Unicode fixtures covered composed and decomposed accents, emoji, CJK and whitespace; Python and Rust agreed on all 482 decisions in the full parity suite. The sender-side replay change shipped in `16ae5e0`; P4-26 remains open while the receiver integration is reviewed. P6-16 has an implementation assignment. The goal remains active.

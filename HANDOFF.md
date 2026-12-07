@@ -4,6 +4,10 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 09:43 PST | Unicode handling and device replay timestamps
+
+P5-54 closed in `6d37584`. Six Unicode fixtures covered composed and decomposed accents, emoji, CJK and whitespace; Python and Rust agreed on all 482 decisions in the full parity suite. The sender-side replay change shipped in `16ae5e0`; P4-26 remains open while the receiver integration is reviewed. P6-16 has an implementation assignment. The goal remains active.
+
 ## Update 2026-12-07 09:40 PST | Named control evidence and handwriting results
 
 P5-61 and the retrospective P5-57 outcome shipped in `56364a0` and `a3d207d`. The original comparison retained all 76 offers and yielded zero offers on each set of 300 synthetic non-target inputs. Follow P5-63 for independent target data and P5-59 for actual non-target recordings. No independent-target or real-world non-target result is available. The results note discloses the quarantined early run. The holdout trainer is awaiting a session-order binding fix. The worker dispatcher needs an owner-input anchor for native goal continuation turns; a scratch change is under investigation.
