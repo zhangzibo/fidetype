@@ -30,6 +30,8 @@ name               input   value
 ``peak``           logits  mean largest frame probability over the non-blank-argmax frames (0 if none)
 ``neg_entropy``    logits  minus the mean frame entropy over the non-blank-argmax frames (-log V if none)
 ``nb_share``       logits  share of frames whose argmax is not blank
+``handwriting_letters`` logits  distinct majority-supported lowercase letters, or zero for an off-alphabet
+                          majority token (English handwriting character frames only)
 ``time_asym``      logits  ``sum D^3 / sum |D|^3`` of the frame differences ``D = P_(t+1) - P_t`` (all
                            columns); it changes sign when the frame order is reversed (P14-57)
 ``nb_time_asym``   logits  ``time_asym`` of the non-blank columns only (P14-57)
@@ -74,7 +76,8 @@ OFFER_GATE_SCHEMA = "fidetype.offer-gate/0.1"
 OFFER_GATE_ID_PREFIX = "ogate-"
 
 LOGIT_FEATURES = ("coherence", "coherence_ratio", "nb_coherence", "peak", "neg_entropy", "nb_share", "time_asym",
-                  "nb_time_asym", "nb_decay_asym", "lm_direction", "lm_beam_direction", "p_top1", "safety")
+                  "nb_time_asym", "nb_decay_asym", "lm_direction", "lm_beam_direction", "p_top1", "safety",
+                  "handwriting_letters")
 NBEST_FEATURES = ("p_top1", "safety", "margin", "conf_mean", "char_lm", "char_lm_best")
 FEATURES = tuple(dict.fromkeys(LOGIT_FEATURES + NBEST_FEATURES))
 #: Features that need a character language model (``OfferGate(..., lm=...)``).
@@ -158,6 +161,18 @@ def frame_features(lp: np.ndarray, blank: int = 0) -> dict[str, float]:
         peak, neg_ent = 0.0, -math.log(V)
     return {"coherence": c, "coherence_ratio": cr, "nb_coherence": nbc, "peak": peak, "neg_entropy": neg_ent,
             "nb_share": float(nb.mean()), **direction}
+
+
+def handwriting_letters(lp: np.ndarray, vocab: Sequence[str], blank: int) -> float:
+    """Count distinct letters with a strict frame majority in the Willett handwriting task alphabet."""
+    from string import ascii_lowercase
+
+    from fidetype.adapters.willett_handwriting import VOCAB
+
+    supported = {vocab[i] for i in np.flatnonzero(np.any(lp > math.log(0.5), axis=0)) if i != blank}
+    if not supported.issubset(VOCAB):
+        return 0.0
+    return float(len(supported.intersection(ascii_lowercase)))
 
 
 def greedy_text(lp: np.ndarray, vocab: Sequence[str], blank: int = 0) -> str:

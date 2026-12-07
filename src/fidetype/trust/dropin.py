@@ -1001,6 +1001,10 @@ class TrustGuard:
             gates = (gate,)
         for g in gates:
             g.check_kind(self.input_kind)
+            if g.base == "handwriting_letters":
+                vocab = self._codec.vocab
+                if vocab.vocab_type != "char" or vocab.blank_id is None:
+                    raise ValueError("handwriting_letters needs character frames with a CTC blank")
         self.offer_gates = gates
 
     def _offer_features(self, sd: Any, events: Sequence[Mapping[str, Any]],
@@ -1017,6 +1021,9 @@ class TrustGuard:
             blank = int(self._codec.vocab.blank_id or 0)
             if want is None or want & set(og.FRAME_FEATURES):
                 out.update(og.frame_features(lp, blank))
+            requested_gates = want if want is not None else {g.base for g in self.offer_gates}
+            if "handwriting_letters" in requested_gates:
+                out["handwriting_letters"] = og.handwriting_letters(lp, self._codec.vocab.tokens, blank)
             lm = next((g.lm for g in self.offer_gates if g.lm is not None), self.offer_lm)
             if (want is None and lm is not None) or (want is not None and "lm_direction" in want):
                 if lm is None:

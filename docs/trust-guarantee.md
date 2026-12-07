@@ -137,6 +137,15 @@ Both `willett-hw` guards have the gate too: `coherence >= 0.00418` in `trust.off
 
 **Gate lists.** `set_offer_gate` and `ft.load(path, offer_gate=...)` also take a list of gates. All must pass, in order. A later gate is computed only when the earlier gates pass, so a costly gate runs only on offers that the cheap gates keep. In a manifest, `offer_gate` can hold one gate or a list.
 
+**Optional handwriting activity check.** For an English handwriting guard with character frames and a CTC blank, append the check after the guard's existing gates:
+
+```python
+from fidetype.trust import OfferGate
+guard.set_offer_gate([*guard.offer_gates, OfferGate("handwriting_letters", 3)])
+```
+
+The check counts distinct lowercase letters whose calibrated frame probability exceeds 0.5 at least once. It ignores blanks. A majority for a token outside a–z, space, comma, apostrophe, period and question mark sets the count to zero. An offer needs a count of at least three. Short or weak intended inputs can lose their offers, and unrelated movements can still look like handwriting. Only generated inputs have exercised this rule. [Runnable example](../experiments/2026-12-06-p5-57-offer-activity/demo.py)
+
 **Direction gate (`willett-hw`).** `coherence` is the same for a stream and for the same stream in reverse time order. So a stream whose frames were reversed by a software fault after the decoder still gets offers. Both `willett-hw` guards therefore have a second gate, `lm_beam_direction >= 0`, after the `coherence` gate:
 
 ```python
