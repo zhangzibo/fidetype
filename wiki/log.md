@@ -2202,3 +2202,14 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - P14-104 and gap 392 closed in `c53f35c`. The Grid live element reads the bridge. Corrections and deletions are saved locally against the original decision on the typing page when recording is enabled. Five focused tests passed, and the normal CLI was checked on synthetic logs. [Correction guide](../docs/aac-bridge.md#save-a-correction-on-this-computer)
 - P14-120 and gap 420 closed in `12d8067`. Feedback joins to complete consecutive streams with distinct IDs and matching input references. Ambiguous files are refused. Simultaneous streams require separate files. Bohr independently verified all 30 join tests and generated cases from the actual Collector exporter. [Join guide](../docs/typing-ui.md#join-the-rows-to-the-decoder-output)
 - No new owner decision.
+
+## [2026-12-06] query | Core GPU attempt ended and queue idle
+
+- `p15-cg2` exited 0 on attempt 1. Its terminal `run.log` timestamp was 12:14:18 PST (20:14:18 UTC). From supervisor start at 01:47:20 PST, the detached job took 37,618 seconds (10.45 hours). The queue is idle.
+- The runner's core `P` and combined `HV-pre` labels await Bohr's independent result review. Herschel owns the separate T12 CPU replay. P15-91 and P15-92 remain open.
+
+## [2026-12-06] query | Independent core and transfer result reviews
+
+- The [T15 review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t15-cold-results-review.md) reproduced the core pass on both seeds and the combined `HV-pre` label for both harm arms. Containment remains unestablished.
+- The [T12 review](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t12-cold-results-review.md) reproduced the transfer failure among committed words. The [fixed-cutoff follow-up](../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t12-error-analysis.md) asks whether block composition or poor transfer of the score could explain the errors. The cause remains open.
+- Gauss started P14-121 (gap 421) on CPU. P15-91 and P15-92 remain in progress. The GPU queue is idle.

@@ -4012,7 +4012,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-121 Feedback join: frames route without a user decode_fn
 - **Gap:** 421 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Gauss is working on the CPU feedback join from stored frames (gap 421).
 - **Priority:** low.
 - **Serves:** SDK and app builders.
 - **Depends on:** P14-109 (done); CPU.

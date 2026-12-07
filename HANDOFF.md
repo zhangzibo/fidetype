@@ -6,6 +6,22 @@ This file tells a new Claude Code session where the last session stopped. The or
 
 Another agent CLI (for example Codex CLI or an open-source agent) can continue the same work cycle: see [AGENTS.md](AGENTS.md).
 
+## Update 2026-12-06 15:39 PST | Core and transfer results reviewed
+
+Independent review reproduced the primary T15 core pass (`P`) on both seeds. The one-sided 95% upper bounds on errors among committed words were 3.76% and 3.75%, below the registered 5% limit. Both harm arms received `HV-pre` overall. Seed 2 stopped at the precheck, and seed 3 fell short of the required commit share in the stress check. Containment remains unestablished. [T15 review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t15-cold-results-review.md)
+
+The secondary T12 transfer replay failed the precision criterion (`T-F`). Each seed had 14 wrong first words among 103 commits on the same 700 items. The one-sided 95% lower bound among commits was 8.41%. The proposed comparison at a fixed 0.99 cutoff examines candidate errors before certification, comparing check blocks with scored items for T12 and fixed-decoder T15. It splits T12 check blocks by validation and pool inputs. The cause of the transfer failure remains open. [T12 review](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t12-cold-results-review.md) and [follow-up question](experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-t12-error-analysis.md).
+
+The GPU queue is idle. P15-91 and P15-92 remain open. Gauss is working on P14-121 (gap 421), the CPU feedback join from stored frames. The [dashboard](wiki/progress/index.html) shows 513 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 22 finished and 0 were added.
+
+## Update 2026-12-06 15:19 PST | Core GPU replay ended; queue idle
+
+`p15-cg2` exited 0 on its first attempt. The supervisor started at 01:47:20 PST and the terminal `run.log` entry was at 12:14:18 PST (20:14:18 UTC). Detached wall time was 10 h 26 min 58 s (10.45 h). The queue is idle. The launch freeze and pause/resume instructions below applied to that completed attempt.
+
+The runner reported core `P` and combined `HV-pre`. Both are provisional. Bohr owns independent result review and Herschel owns the T12 CPU replay. P15-91 and P15-92 remain in progress pending review.
+
+The [dashboard](wiki/progress/index.html) shows 513 of 837 countable tasks done and 50 externally blocked. In the last 24 hours, 24 finished and 0 were added. The tracker records the completed attempt once as detached job time under P15-91.
+
 ## Update 2026-12-06 01:49 PST | Core GPU replay running
 
 **`p15-cg2` is running on attempt 1.** Admission is published in `084068e` under D-23/D-24 and the 15 GPU-hour core admission cap. The queue supervisor (PID 43648) started at 01:47:20 PST. The worker PID file reported 41908. At 01:47:25 PST its run log recorded stage `all`, device `cuda`, PyTorch `2.9.1+rocm7.2.1`. P15-91 and P15-92 await results. There is no safety verdict.
