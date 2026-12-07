@@ -21,8 +21,8 @@ Gate
 :class:`CommitGate` says what a COMMIT needs:
 
 ``min_chars``
-    at least this many non-white-space characters (default 1: no empty
-    commit);
+    Minimum number of non-whitespace Unicode code points (default 1).
+    Combining marks and zero-width joiners each count as one.
 ``min_words``
     at least this many words (default 0: no limit);
 ``max_guard_risk``

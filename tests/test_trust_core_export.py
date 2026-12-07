@@ -153,7 +153,18 @@ def test_vectors_list_inputs_that_python_refuses():
     """Each vector file lists refused n-best inputs; the Rust test checks that the core refuses them too."""
     for p in sorted(mv.OUT.glob("*.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
-        assert len(d["refused"]) == len(mv.refused_inputs()) and all(r["python_error"] for r in d["refused"])
+        assert len(d["refused"]) == len(mv.refused_inputs(d["name"]))
+        assert all(r["python_error"] for r in d["refused"])
+
+
+def test_unicode_vectors_straddle_the_three_character_commit_gate():
+    vectors = json.loads((mv.OUT / "aps-marginal-mean.json").read_text(encoding="utf-8"))
+    actions = {c["id"]: c["expect"]["raw_action"] for c in vectors["cases"] if c["id"].startswith("unicode-")}
+    assert actions == {
+        "unicode-composed": "ABSTAIN", "unicode-combining": "COMMIT",
+        "unicode-emoji": "ABSTAIN", "unicode-zwj": "COMMIT",
+        "unicode-supplementary-cjk": "ABSTAIN", "unicode-cjk": "COMMIT",
+    }
 
 
 def _vector_file():

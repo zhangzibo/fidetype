@@ -255,9 +255,9 @@ def guards() -> list[tuple[str, Any]]:
 # --------------------------------------------------------------------------------------------------
 
 
-def refused_inputs() -> list[list[dict[str, Any]]]:
+def refused_inputs(name: str = "") -> list[list[dict[str, Any]]]:
     """N-best lists that the Python guard refuses (``ValueError``). Non-finite numbers as ``"nan"``, ``"inf"``."""
-    return [
+    inputs = [
         [],
         [{"text": "a", "score": "nan"}],
         [{"text": "a", "score": "inf"}],
@@ -270,6 +270,13 @@ def refused_inputs() -> list[list[dict[str, Any]]]:
         [{"text": "a", "score": 0.0, "char_confidences": ["nan"]}],
         [{"text": "ok", "score": 0.0}, {"text": "b", "score": "-inf"}],
     ]
+    if name == "aps-marginal-mean":
+        inputs.extend([
+            [{"text": "e\u0301 猫", "score": 0.0, "char_confidences": [0.99] * 3}],  # grapheme count
+            [{"text": "😀 猫", "score": 0.0, "char_confidences": [0.99] * 4}],  # UTF-16 units
+            [{"text": "漢 字", "score": 0.0, "char_confidences": [0.99] * 7}],  # UTF-8 bytes
+        ])
+    return inputs
 
 
 def _floats(x: Any) -> Any:
@@ -285,7 +292,7 @@ def _floats(x: Any) -> Any:
 
 def _refused(g: Any, name: str) -> list[dict[str, Any]]:
     out = []
-    for i, x in enumerate(refused_inputs()):
+    for i, x in enumerate(refused_inputs(name)):
         try:
             g.decide(_floats(x))
         except ValueError as e:
@@ -326,6 +333,19 @@ def build(n_random: int = 36) -> dict[str, dict[str, Any]]:
         for i, x in enumerate(inputs):
             r = g.decide(x)
             cases.append({"id": f"{name}-{i:03d}", "nbest": x, "expect": _expect(r)})
+        if name == "aps-marginal-mean":
+            # This guard requires two words and three non-whitespace code points.
+            # Character confidences cover the original text, including whitespace.
+            for label, text, count in [
+                ("composed", "é 猫", 3),
+                ("combining", "e\u0301 猫", 4),
+                ("emoji", "😀 猫", 3),
+                ("zwj", "👩\u200d🚀 星", 5),
+                ("supplementary-cjk", "𠀀 字", 3),
+                ("cjk", "漢\u3000文字", 4),
+            ]:
+                x = [{"text": text, "score": 0.0, "char_confidences": [0.99] * count}]
+                cases.append({"id": f"unicode-{label}", "nbest": x, "expect": _expect(g.decide(x))})
         g.audit_log.clear()
         files[name] = {"schema": "fidetype.trust-core-vectors/0.1", "name": name,
                        "note": "synthetic data; expected values from fidetype.trust.TrustGuard.decide",
