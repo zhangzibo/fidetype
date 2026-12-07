@@ -978,7 +978,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-81 TypeScript SDK: duplicate final COMMITs without session or utterance keys are typed twice
 - **Gap:** 487 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66, P2-04.
-- **Status:** `todo`.
+- **Status:** `done`. Reviewed in `8319f80`. Retries no longer type the same final text twice.
 - **Priority:** medium.
 - **Serves:** app developers; users (no double text).
 - **Depends on:** P2-66 (done with caveats); CPU.
@@ -1357,7 +1357,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-37 Mixed-unit MEG: per-channel units from the stream metadata
 - **Gap:** 345 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** MEG labs.
 - **Depends on:** P4-28; P4-36; CPU.
@@ -2099,7 +2099,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-13 Commit events per unit in the benchmark submission format
 - **Gap:** 226 of the [open-gap list](open-gaps.md) (added 2026-11-25 by P14-63). Follow-up of P14-63.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Serves:** research labs.
 - **Depends on:** P14-63 (done, `fa6fee2`); CPU.
 - **Source:** P14-63 recommendation (`190662e`) and decision (`fa6fee2`): the submission format holds one action per unit (`commit`, `offer` or `abstain`, with one text), so it cannot express several commits per trial. Rule (7) (needs `n_commits`) applies to the library and the CLI only.
@@ -4030,7 +4030,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-123 Feedback join: a stream id that is a strong key
 - **Gap:** 423 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. Reviewed in `bd25db0`. Recording IDs match feedback across runs with the same display name.
 - **Priority:** low.
 - **Serves:** SDK and app builders.
 - **Depends on:** P14-109 (done); CPU.

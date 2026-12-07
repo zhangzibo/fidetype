@@ -2237,3 +2237,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - `Fidetype-Roadmap-Followups` runs every minute under a limited interactive principal with one reserved CPU worker, Nash. Use `pause` for an explicit stop. After a status question, the active job continues and the foreground orchestrator uses `renew` once the pending briefs are checked. [Dispatcher commands](../tools/session/followups.md)
 - The first native delivery blocked before any work writes. Its claim was retired. After the fix in `da014bb`, the first scheduled send returned Windows result 0. The entry audit recorded a pass. At 20:49 PST the scheduler sent `holdout-wrapper-implementation` and Nash acquired its lease. The generated-input smoke check waits for that job to pass.
+
+## [2026-12-06] setup | Show engineering and outside dependencies
+
+- Added the remaining-work split in `589f7ca`. All 370 then-open tasks appeared once, including all 50 externally blocked items. The narrow-screen check passed.
+- Closed SDK retry handling (`8319f80`) and recording-level feedback identity (`bd25db0`). The refreshed dashboard shows 520 of 838 countable tasks done. Device metadata conversion and streaming benchmark scoring are in progress.

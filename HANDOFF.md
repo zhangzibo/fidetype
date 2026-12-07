@@ -4,6 +4,10 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-06 21:01 PST | Engineering and outside dependencies
+
+The dashboard groups all 368 open tasks by work type. Category completion still excludes 50 externally blocked tasks. SDK retry handling closed in `8319f80` and unique feedback recording IDs closed in `bd25db0` after independent review. The reviews caught a lost commit across anonymous streams and excess trust in unmarked recording IDs. Both findings were fixed. Hume is adding multiple commit events to benchmark scoring (P6-13). Kepler is implementing per-channel MEG units (P4-37).
+
 ## Update 2026-12-06 20:49 PST | Windows scheduler advanced the holdout work
 
 `Fidetype-Roadmap-Followups` runs `followup.py tick` every minute under a limited interactive Windows principal. It dispatches only to Nash, the one reserved CPU worker. On an explicit stop or pause, run `followup.py pause`. A status question holds new sends while the current job continues. After checking the pending briefs, the foreground orchestrator runs `followup.py renew`. [Dispatcher commands](tools/session/followups.md)
