@@ -66,9 +66,10 @@ In orchestrator mode, keep the next independent roadmap item ready while a worke
 Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool. Each round must end in a clean state: work committed and pushed, nothing staged, HANDOFF updated. A usage limit or a machine sleep must lose at most minutes of work.
 
 ### How to report
-- Spend tokens on task work. Give chat updates only when the owner asks. This includes worker status, handoffs, test results and completion notices. Workers record results in the assigned files and avoid sending messages into the owner's thread, including messages labelled internal. The orchestrator checks worker results directly.
-- Write the report into the records (HANDOFF block and `wiki/log.md` entry). The owner reads HANDOFF first.
-- At the end of a session, print a short summary: commits (hashes), what is done, what failed critique, new gaps, new decision-queue items.
+- Across sessions, use the owner's main chat only for conversational orchestration. Delegate routine execution and status checks to workers when available. Workers record results in their assigned files. The orchestrator checks those files directly.
+- Keep raw command output, agent transcripts, handoff text and detailed progress in project records. Share them in owner chat only on explicit request. Workers do not send messages to the owner's thread, even if labelled internal.
+- Give progress updates only when asked. Answer a status question in a few plain sentences with the takeaway, the next step and any decision the owner needs to make. Continue active work while answering.
+- Record the session summary in HANDOFF and `wiki/log.md`. Include commit hashes, completed work, failed reviews, new gaps and decisions awaiting the owner. The owner reads HANDOFF first.
 - For ordinary roadmap work, mark the item done once its stated outcome works through the normal entry point, its focused checks and required review pass, and the change is committed. Report hosted CI separately. If CI reveals a failure that affects that outcome, reopen the item. Honor explicit experiment and release gates.
 
 ### If your CLI supports subagents (orchestrator mode)
