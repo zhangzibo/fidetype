@@ -29,6 +29,15 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 - D-22 (R-72): gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd); in progress (another agent writes it).
 - D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
 
+### D-25 Private model-weight backup destination (open, 2026-12-06)
+
+The owner authorized private backups of eligible trained weights. The destination and a successful remote restore are unverified. Name the private account and repository to use, or confirm creation under the chosen account if a new repository is needed. D-02 covers public release assets and D-03 covers benchmark truth.
+
+1. Start with the local `willett-hw-v2` and `toronto-semg-cnn` exports. Check each model's provenance, licence and required attribution against the [weights audit](../../docs/weights-licence-audit.md). Keep local-only research models and models of unresolved eligibility local.
+2. Export only named inference tensors and the nonpersonal configuration required to load them. Inspect the serialized payload against an allowlist of tensor names, shapes, dtypes and config fields. Exclude whole training checkpoints, optimizer and RNG state, replay buffers, logs, participant identifiers, text and examples. The latest replay's `state.pt` bundles training state and needs a separate model-only export.
+3. Record the model version, source code revision, file sizes, SHA-256 digests and licence in a manifest. Check the destination's per-file limit and available storage for the retained versions before transfer. Verify private visibility and intended access on the actual remote.
+4. Record a backup as verified only after fetching the uploaded files at an immutable revision into an empty directory, matching every checksum, loading the model and reproducing a reference output on generated input. Keep the local copy and record the remote revision and restore result.
+
 ## Decided
 | # | Date asked | Item | Answer | Date decided |
 |---|---|---|---|---|
