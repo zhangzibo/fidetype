@@ -66,13 +66,15 @@ If an assumption is false, the numbers on the sheet can be wrong in either direc
 
 ## 5. Null controls (refusal rule)
 
-Every calibration runs two null controls. This follows a project rule: every re-tune of a trust configuration keeps the commit gate on and passes a uniform and a shuffled control. The rule came from an early test, where a re-tuned configuration committed 186 of 300 no-signal streams. Details: [streaming trust layer](../wiki/concepts/streaming-trust-layer.md).
+Every calibration runs a uniform control. Logits calibration also runs a shuffled control. For n-best calibration, supply your decoder’s output on at least one kind of null input. The commit gate stays on during these checks. The rule came from an early test, where a re-tuned configuration committed 186 of 300 no-signal streams. [Streaming trust layer](../wiki/concepts/streaming-trust-layer.md)
 
 | Control | Logits input | n-best input |
 |---|---|---|
 | uniform | Near-uniform frames (log 1/V + 0.05·N(0, 1)) with the lengths of calibration utterances | Calibration n-best lists with equal scores and no character confidences |
 | shuffled | Calibration frames in a random time order | **Your** decoder's n-best on null input (`null_inputs`), because Fidetype does not run your decoder |
 | user (optional, logits) | Your decoder's output on null input (`null_inputs`) | — |
+
+For n-best inputs, pass `null_inputs={"lag": lag_outputs, "sequence_shuffle": shuffled_outputs}` to check two kinds separately. Each name appears with its own counts in the guarantee sheet and in the report attached to a refusal. A plain batch uses the historical label `shuffled`. The name `uniform` identifies the automatic control.
 
 **Pass rule.** A control with n inputs passes if the guard commits on at most floor(r · n) of them. r is `null_max_commit_rate` (default α), because every commit on null input is a wrong commit. The target is 0. If any control fails, `calibrate` raises `NullControlError` (with the counts in `.report`) and returns no guard.
 

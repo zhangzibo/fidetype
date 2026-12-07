@@ -48,9 +48,9 @@ What calibration does
 2. The M2-18 commit gate is always on (``min_chars 1``,
    ``max_guard_risk 1.0``): no empty COMMIT and no COMMIT at guard risk
    1.0. A gate only removes commits, so the bound still holds.
-3. The null controls of the 2026-11-15 re-tune rule run automatically:
-   a **uniform** (no-signal) control and a **shuffled** control. If the
-   wrapper commits on more than ``null_max_commit_rate`` of the control
+3. Calibration checks a uniform (no-signal) control and each supplied
+   control. It also shuffles frames for logits input. If the
+   wrapper commits on more than ``null_max_commit_rate`` of a control's
    inputs (default: ``alpha``), :func:`calibrate` raises
    :class:`NullControlError` and returns no guard.
 4. The **offer null control** (P5-31) counts the OFFERs on the same
@@ -110,6 +110,7 @@ COMMIT_GATE: dict[str, Any] = {"min_chars": 1, "min_words": 0, "max_guard_risk":
 BUILTIN_DECODER = "builtin:ctc-prefix-beam-16"
 
 InputKind = Literal["auto", "logits", "nbest"]
+_NullInputs = Sequence[Any] | Mapping[str, Sequence[Any]]
 UserAction = Literal["commit", "offer", "withhold"]
 #: Your own text decoder for logits input: ``(T, V)`` natural-log probabilities -> n-best list.
 UserDecodeFn = Callable[[np.ndarray], Sequence[Any]]
@@ -151,7 +152,7 @@ class NullControlError(RuntimeError):
 class ControlResult:
     """The result of one null control."""
 
-    #: ``"uniform"``, ``"shuffled"`` or ``"user"`` (your own null inputs).
+    #: Automatic or caller-supplied control kind.
     name: str
     #: What the control inputs are.
     description: str
@@ -1697,7 +1698,7 @@ def calibrate(
     frame_period: float = 0.02,
     decode_fn: UserDecodeFn | None = None,
     lexicon: Iterable[str] | None = None,
-    null_inputs: Sequence[Any] | None = None,
+    null_inputs: _NullInputs | None = None,
     stream_texts: Sequence[str | Sequence[str]] | None = None,
     guard_settings: Mapping[str, Any] | None = None,
     null_trials: int = 300,
@@ -1787,7 +1788,9 @@ def calibrate(
         time-shuffled or no-signal recordings), in the same input kind.
         **Required for n-best input**: Fidetype does not run your decoder,
         so it cannot make a shuffled control for text. For logits input it
-        is an extra control on top of the automatic ones.
+        is an extra control on top of the automatic ones. For n-best input,
+        pass a mapping from control name to batch to report each kind separately,
+        e.g. ``{"lag": lag_outputs}``. An unnamed batch uses ``"shuffled"``.
     null_trials
         Number of control inputs per automatic control (drawn from the
         calibration inputs with replacement; default 300).
@@ -2011,7 +2014,7 @@ def calibrate(
         raise ValueError(
             "n-best input needs null_inputs=: your decoder's n-best output on null input, for example on "
             "time-shuffled or no-signal recordings (about 100 or more). Fidetype does not run your decoder, so it "
-            "cannot make this control itself. The rule: every calibration passes a uniform and a shuffled control.")
+            "cannot make this control itself.")
     if kind == "nbest" and (decode_fn is not None or lexicon is not None):
         raise ValueError("decode_fn and lexicon are for logits input only")
     if stream_texts is not None:
@@ -2449,7 +2452,7 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
                      order: np.ndarray, n_fit: int, n_pol: int, kind: str, decode_fn: UserDecodeFn | None,
                      audit_text: bool, target_precision: float, delta_p: float,
                      grid: Sequence[float] | None, rng_controls: np.random.Generator, null_trials: int,
-                     rate: float, null_inputs: Sequence[Any] | None) -> TrustGuard:
+                     rate: float, null_inputs: _NullInputs | None) -> TrustGuard:
     """The P5-02 step of :func:`calibrate`: LTT on the error rate among commits; a new guard."""
     from fidetype.trust import precision_bound as P
 
@@ -2537,7 +2540,7 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
                   audit_text: bool, grounding: Any, llm: Any, alpha_h: float, delta_h: float,
                   fluent_threshold: float | None, halluc_grid: Mapping[str, Sequence[float]] | None,
                   rng_controls: np.random.Generator, null_trials: int, rate: float,
-                  null_inputs: Sequence[Any] | None, select: str = "fewest_halluc", *,
+                  null_inputs: _NullInputs | None, select: str = "fewest_halluc", *,
                   target_precision: float | None = None, delta_p: float | None = None) -> TrustGuard:
     """The P15-06 step of :func:`calibrate`: joint LTT of (commit_p, tau_commit, tau_word); a new guard.
 
@@ -2760,7 +2763,7 @@ def _user_step(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any], 
                order: np.ndarray, n_fit: int, n_pol: int, kind: str, decode_fn: UserDecodeFn | None,
                audit_text: bool, users: Sequence[Hashable], check: str, bound: str, alpha: float, delta: float,
                seed: int, rng_controls: np.random.Generator, null_trials: int, rate: float,
-               null_inputs: Sequence[Any] | None) -> TrustGuard:
+               null_inputs: _NullInputs | None) -> TrustGuard:
     """The P5-42 step of :func:`calibrate`: the user-identity label null and the optional per-user bound."""
     from fidetype.trust import user_check as U
 
@@ -2883,7 +2886,7 @@ def _user_lines(u: Mapping[str, Any]) -> list[str]:
 
 
 def _run_controls(guard: TrustGuard, inputs: Sequence[Any], kind: str, rng: np.random.Generator, n_trials: int,
-                  rate: float, null_inputs: Sequence[Any] | None) -> list[ControlResult]:
+                  rate: float, null_inputs: _NullInputs | None) -> list[ControlResult]:
     idx = rng.integers(0, len(inputs), size=n_trials)
     allowed = int(math.floor(rate * n_trials + 1e-9))
     out: list[ControlResult] = []
@@ -2928,12 +2931,24 @@ def _run_controls(guard: TrustGuard, inputs: Sequence[Any], kind: str, rng: np.r
         n_u, o_u = count(flat(inputs[i]) for i in idx)
         out.append(ControlResult("uniform", "calibration n-best lists with equal scores and no character "
                                  "confidences (no evidence)", n_trials, n_u, allowed, o_u))
-    if null_inputs:
-        nl = list(null_inputs)
-        a_user = int(math.floor(rate * len(nl) + 1e-9))
-        n_n, o_n = count(nl)
-        out.append(ControlResult("shuffled" if kind == "nbest" else "user",
-                                 "your decoder output on null input (null_inputs)", len(nl), n_n, a_user, o_n))
+    if isinstance(null_inputs, Mapping):
+        if kind != "nbest":
+            raise ValueError("named null_inputs controls require n-best input")
+        batches = null_inputs
+        for name, batch in batches.items():
+            if not isinstance(name, str) or not name or name != name.strip() or name == "uniform":
+                raise ValueError("null_inputs needs a nonblank name without outer whitespace; uniform is reserved")
+            if isinstance(batch, (str, bytes, Mapping)) or not hasattr(batch, "__len__") or not len(batch):
+                raise ValueError(f"null_inputs control {name!r} needs a nonempty batch")
+    elif null_inputs:
+        batches = {"shuffled" if kind == "nbest" else "user": list(null_inputs)}
+    else:
+        batches = {}
+    for name, batch in batches.items():
+        a_user = int(math.floor(rate * len(batch) + 1e-9))
+        n_n, o_n = count(batch)
+        out.append(ControlResult(name, "your decoder output on null input (null_inputs)",
+                                 len(batch), n_n, a_user, o_n))
     return out
 
 
@@ -3018,7 +3033,7 @@ def _with_offers(offers: Mapping[str, Any] | None, warnings: list[str]) -> list[
     return out
 
 
-def recheck_offer_control(guard: TrustGuard, inputs: Sequence[Any], *, null_inputs: Sequence[Any] | None = None,
+def recheck_offer_control(guard: TrustGuard, inputs: Sequence[Any], *, null_inputs: _NullInputs | None = None,
                           null_trials: int | None = None) -> dict[str, Any]:
     """Run the P5-31 offer null control on a saved guard, without a new calibration.
 
@@ -3047,8 +3062,8 @@ def recheck_offer_control(guard: TrustGuard, inputs: Sequence[Any], *, null_inpu
     controls = _run_controls(guard, inputs, sh.input_kind, rng, n_trials, sh.null_max_commit_rate, null_inputs)
     out = offer_control(len(ltt), n_off, controls, rate=sh.null_max_commit_rate)
     out["commits_match_sheet"] = (n_com == sh.ltt_commits and
-                                  [(c.name, c.n, c.n_commit) for c in controls] ==
-                                  [(c.name, c.n, c.n_commit) for c in sh.controls])
+                                  sorted((c.name, c.n, c.n_commit) for c in controls) ==
+                                  sorted((c.name, c.n, c.n_commit) for c in sh.controls))
     out["ltt_commits"] = n_com
     out["control_commits"] = {c.name: f"{c.n_commit}/{c.n}" for c in controls}
     return out
