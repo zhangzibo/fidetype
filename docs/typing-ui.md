@@ -243,6 +243,10 @@ An abstention or an offer with a `sure` link also uses up the check item, becaus
 | `has_audit_data` | true if at least one check item with a `sure` link has your answer (accept, correct, delete) |
 | `informative`, `problem` | true if the audit says enough (the rule below); else `problem` says why |
 
+**How often does an explicit feedback label agree with the prompt?** The same audit command reports `label_agreement` from the exporter's audit-mode rows. For each full or prefix commit with a sure prompt link, it compares the latest explicit answer’s right/wrong label (`feedback_wrong`) with the prompt’s verdict on the committed words (`truth_wrong`). The fraction is `agreed / compared`. It is `null` when there are no comparable pairs. The `unknown` count covers all remaining prompted commits, including uncertain links, hidden text and missing or undone answers. Silence stays unknown for agreement even with `--silent-as-accept`. Offers, abstentions and ordinary unprompted decisions are outside this measure.
+
+In a [generated typing-session example](../tests/test_feedback_label_quality.py), **3 of 5 comparable labels agreed (60%)**. Marking a right sentence as right, correcting a wrong sentence and completing a correct prefix all agreed. Accepting a wrong sentence and deleting a right one disagreed. There were 8 prompted commits in total. Three had unknown agreement because one had no answer, one had an uncertain link and one hid the text. This measures agreement on answered check items in that example. Daily-use label accuracy can differ.
+
 The inputs are the exact inputs of `audit_corrected_bound` in [`fidetype.trust.label_sources`](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources). Which check items are used:
 
 - Only check items with a commit. An abstention or an offer has nothing to miss.

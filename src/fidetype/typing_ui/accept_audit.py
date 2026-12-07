@@ -80,7 +80,7 @@ def audit_inputs(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
     """The inputs of :func:`fidetype.trust.label_sources.audit_corrected_bound` from a feedback file or its records.
 
     Returns ``feedback_wrong`` (every decision of free use), ``audit_truth_wrong`` and ``audit_feedback_wrong``
-    (the check items used; module docstring) and ``counts``.
+    (the check items used; module docstring), ``counts``, and descriptive ``label_agreement`` on explicit answers.
     """
     rows = export_calibration(source, audit=True, silent_as_accept=silent_as_accept)
     daily = [r for r in rows if not r.get("check_item")]
@@ -88,6 +88,7 @@ def audit_inputs(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
     truth: list[int] = []
     fb: list[int | None] = []
     unanswered = uncertain = hidden = answered = answered_wrong = 0
+    compared = agreed = 0
     for r in checks:
         if not r.get("committed"):
             continue  # no commit: nothing to miss
@@ -98,6 +99,9 @@ def audit_inputs(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
             fb.append(None)  # conservative: a wrong commit that the user missed (module docstring)
             continue
         is_answer = r.get("answer") in ("accept", "correction", "delete")
+        if is_answer and r["truth_wrong"] in (0, 1) and r.get("feedback_wrong") in (0, 1):
+            compared += 1
+            agreed += int(r["feedback_wrong"] == r["truth_wrong"])
         if r.get("feedback_wrong") is None and not silent_as_accept:
             unanswered += 1
             continue
@@ -105,14 +109,17 @@ def audit_inputs(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
         answered_wrong += int(is_answer and int(r["truth_wrong"]) == 1)
         truth.append(int(r["truth_wrong"]))
         fb.append(r.get("feedback_wrong"))
+    check_commits = sum(bool(r.get("committed")) for r in checks)
     return {
         "feedback_wrong": [r.get("feedback_wrong") for r in daily],
         "audit_truth_wrong": truth,
         "audit_feedback_wrong": fb,
         "counts": {"decisions": len(daily), "check_items": len(checks),
-                   "check_commits": sum(bool(r.get("committed")) for r in checks), "used": len(truth),
+                   "check_commits": check_commits, "used": len(truth),
                    "answered": answered, "answered_wrong": answered_wrong, "unanswered": unanswered,
                    "uncertain_link": uncertain, "text_hidden": hidden},
+        "label_agreement": {"agreed": agreed, "compared": compared, "unknown": check_commits - compared,
+                            "fraction": agreed / compared if compared else None},
     }
 
 
@@ -150,7 +157,7 @@ def accept_audit(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
     miss = miss_rate_on_accepts(inp["audit_truth_wrong"], inp["audit_feedback_wrong"], delta=delta / 2.0)
     rep = {"schema": AUDIT_SCHEMA, "delta": delta, "silent_as_accept": bool(silent_as_accept), "min_wrong": mw,
            "counts": inp["counts"], "has_audit_data": inp["counts"]["answered"] > 0, "miss": miss, "bound": b,
-           "warning": PROMPTED_WARNING}
+           "label_agreement": inp["label_agreement"], "warning": PROMPTED_WARNING}
     rep["problem"] = _gate_problem(rep)
     rep["informative"] = rep["problem"] is None
     return rep
