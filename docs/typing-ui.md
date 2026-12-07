@@ -288,7 +288,8 @@ Join keys, strongest first:
 1. **Hash.** `input.hypothesis_sha256` (or `input.sha256`) equals the SHA-256 of the canonical JSON of the hypothesis record (sorted keys, compact separators, `ensure_ascii` false; not the raw line bytes). The join computes this hash from a record that it reads: a hypothesis record of a stream, the `hypothesis` of a stored n-best line, or a `hypothesis` that a decision carries. `hypothesis_id` and `stream_id`, if present, must agree too.
 2. **Frames.** `input.frame_range` and `input.t_range`: the segment with the same number of frames and the same first and last frame times. Strong only with `input.stream_id`.
 3. **Decision.** A decision of a decision log with the same `session`, `seq`, `utterance` and the same `input` as the row, when the decision carries no hypothesis record to hash. The join does not check the hash in `input`, so this key is weak.
-4. **Ids.** `stream_id` with `hypothesis_id`; or, in a stored n-best file without a record, `session`, `seq` and `utterance`. Weak: a session name such as `default` repeats over runs.
+4. **Recording and hypothesis IDs.** Each new recorded live run and feedback-enabled typing demo gets a fresh stream ID consisting of `fidetype-run-v1-` and 32 random hexadecimal digits. The stream header carries this ID in `meta["stream.id"]`. The decision and exported feedback carry it in `input.stream_id`, with `stream_id_kind` set to `recording`. When the hypothesis ID also matches, the join reports the strong key `recording+hypothesis`. Two runs can use the same display name and restart their hypothesis numbering.
+5. **Older IDs.** An unmarked stream ID with a hypothesis ID still requires a shown-text check. The same rule applies to the session, sequence and utterance numbers of a stored n-best row without a hypothesis record.
 
 The join is strict. A row is left out, and counted in the report by reason, if:
 

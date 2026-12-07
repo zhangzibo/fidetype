@@ -107,7 +107,8 @@ def record_sha256(rec: dict[str, Any]) -> str:
                           .encode("utf-8")).hexdigest()
 
 
-def _stream_input_ref(event: dict[str, Any], rec: dict[str, Any], stream_id: str | None) -> dict[str, Any]:
+def _stream_input_ref(event: dict[str, Any], rec: dict[str, Any], stream_id: str | None,
+                      stream_id_kind: str | None = None) -> dict[str, Any]:
     """``event`` with ``input`` pointing at the stream's hypothesis record ``rec`` (id, sha256, times, stream id)."""
     ev = dict(event)
     inp = dict(ev.get("input") or {})
@@ -115,6 +116,8 @@ def _stream_input_ref(event: dict[str, Any], rec: dict[str, Any], stream_id: str
                hypothesis_sha256=record_sha256(rec), t_start=rec["t_start"], t_end=rec["t_end"])
     if stream_id:
         inp["stream_id"] = str(stream_id)
+        if stream_id_kind == "recording":
+            inp["stream_id_kind"] = "recording"
     ev["input"] = inp
     return ev
 
@@ -420,7 +423,8 @@ class LiveDecoder:
         # of the raw line bytes), its times and the stream id. The writer writes this same record object. The
         # guard alone sees an internal copy with another id, so its own reference cannot be joined (P14-109).
         hrec = hypothesis_record(nb, hid, float(times[0]), float(times[-1]))
-        event = _stream_input_ref(event, hrec, getattr(self.writer, "stream_id", None))
+        event = _stream_input_ref(event, hrec, getattr(self.writer, "stream_id", None),
+                                  getattr(self.writer, "stream_id_kind", None))
         if self.writer is not None:
             self.writer.write_hypothesis(hrec)
             self.writer.event(dict(event))
@@ -532,7 +536,7 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
     """
     from fidetype import __version__
     from fidetype.live.publish import EventTee
-    from fidetype.writer import StreamWriter, stream_meta
+    from fidetype.writer import StreamWriter, new_recording_id, stream_meta
 
     extra: dict[str, Any] = {
         "device.channel_count": int(source_info["channels"]),
@@ -543,17 +547,18 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
     for k, v in (source_info.get("meta") or {}).items():
         if k.startswith(("brainflow.", "device.model", "fidetype.synthetic", "fidetype.replay", "fidetype.signal.")):
             extra[k] = v
-        elif source_kind == "file" and k not in extra and k != "device.modality":
+        elif source_kind == "file" and k not in extra and k not in ("device.modality", "stream.id"):
             extra[k] = v  # a file reader's meta passed the NTS 4.1 / 4.2 meta rules (adapters.testing; P4-17)
     meta = stream_meta(modality=str(source_info.get("modality") or model.modality),
                        decoder_name=model.name, decoder_version=model.version, causal=True,
-                       lookahead_s=model.post_s, weights_sha256=model.weights_sha256 or None, stream_id="auto",
+                       lookahead_s=model.post_s, weights_sha256=model.weights_sha256 or None, stream_id=new_recording_id(),
                        adapter_name=ADAPTER_NAME, adapter_version=__version__, extra=extra)
     kw = dict(vocab=list(KEY_VOCAB), source=f"fidetype.live/{source_kind}", vocab_type="key", blank_id=None,
               latency=model.post_s, meta=meta)
     if hasattr(target, "write"):
         w = StreamWriter(target, **kw)
         w.stream_id = meta.get("stream.id")  # the decisions name the stream (input.stream_id; P14-109)
+        w.stream_id_kind = "recording"
         return w
     tee = EventTee([], open(target, "w", encoding="utf-8", newline="\n"),
                    decisions_file=open(decisions, "w", encoding="utf-8", newline="\n") if decisions else None)
@@ -569,6 +574,7 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
 
     sw = _SplitWriter(tee, **kw)
     sw.stream_id = meta.get("stream.id")
+    sw.stream_id_kind = "recording"
     return sw
 
 

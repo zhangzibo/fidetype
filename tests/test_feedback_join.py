@@ -99,6 +99,35 @@ def test_two_runs_with_the_same_hypotheses_need_the_stream_id(run: dict) -> None
     assert rep["joined"] == 0 and rep["refused_by_reason"] == {"ambiguous": N}
 
 
+def test_two_recordings_with_the_same_session_join_by_run_and_hypothesis(tmp_path: Path) -> None:
+    from fidetype.live.__main__ import main as live
+
+    streams, rows = [], []
+    for name in ("first", "second"):
+        stream, decisions = tmp_path / f"{name}.nts.jsonl", tmp_path / f"{name}.decisions.jsonl"
+        assert live(["--source", "synthetic", "--null", "--utterances", "1", "--speed", "0",
+                     "--out", str(stream), "--decisions-out", str(decisions)]) == 0
+        streams.append(stream)
+        feedback = tmp_path / f"{name}.feedback.jsonl"
+        _simulate(decisions, ["corrected text"], feedback)
+        row, = F.export_calibration(feedback)
+        inp = row["ref"]["input"]
+        assert inp["stream_id"] == json.loads(stream.read_text(encoding="utf-8").splitlines()[0])["meta"]["stream.id"]
+        del inp["hypothesis_sha256"]  # exercise the ID-only export
+        rows.append(row)
+
+    first, second = (row["ref"] for row in rows)
+    assert first["session"] == second["session"]
+    assert first["input"]["hypothesis_id"] == second["input"]["hypothesis_id"]
+    assert first["input"]["stream_id"] != second["input"]["stream_id"]
+    source = J.stream_source(*reversed(streams))
+    joined = J.join(rows, source)
+    assert joined.report["joined_by_key"] == {"recording+hypothesis": 2}
+    assert [row["join"]["where"].split(":")[0] for row in joined.rows] == [s.name for s in streams]
+    first["input"].pop("stream_id_kind")
+    assert J.join([rows[0]], source).report["refused_by_reason"] == {"no_text_check": 1}
+
+
 def test_text_mismatch_and_bad_refs_are_refused(run: dict) -> None:
     rows = [dict(r) for r in run["rows"]]
     i = next(k for k, r in enumerate(rows) if r["committed_text"])

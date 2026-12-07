@@ -119,13 +119,13 @@ class DemoSource:
 
     def run(self, session: TypingSession, stop: threading.Event) -> None:
         from fidetype.typing_ui.feedback import FeedbackWriter
-        from fidetype.writer import StreamWriter, stream_meta
+        from fidetype.writer import StreamWriter, new_recording_id, stream_meta
 
         if not isinstance(session.feedback, FeedbackWriter):
             self._run(session, stop)
             return
         feedback = session.feedback.path
-        meta = stream_meta(modality="emg", decoder_name="typing-ui-demo", decoder_version="1", stream_id="auto",
+        meta = stream_meta(modality="emg", decoder_name="typing-ui-demo", decoder_version="1", stream_id=new_recording_id(),
                            extra={"fidetype.synthetic": True})
         # A feedback file can span runs. Give each run its own stream even if it repeats the same seed.
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", delete=False,
@@ -164,7 +164,7 @@ class DemoSource:
                 hypothesis = hypothesis_event(x, id=utterance, is_final=True)
                 writer.write_hypothesis(hypothesis)
                 ref = {"hypothesis_id": utterance, "hypothesis_sha256": hypothesis_sha256(hypothesis),
-                       "stream_id": stream_id}
+                       "stream_id": stream_id, "stream_id_kind": "recording"}
                 r = self.guard.decide(x, utterance_id=utterance, input_ref=ref)
             session.add_decision(mark_complete(r.event), reason=r.reason)
             i += 1

@@ -46,6 +46,8 @@ Join keys (strongest first)
     ``input.stream_id`` with ``input.hypothesis_id``; or, in a stored n-best
     file without a record, ``session``, ``seq`` and ``utterance``. Session
     names can repeat over runs (``default``), so this key is weak.
+``recording+hypothesis``
+    A recording's marked, random stream ID and a matching hypothesis ID identify one decoder output.
 
 Strict rules
 ------------
@@ -62,7 +64,7 @@ Strict rules
   ``decode_fn`` (else ``no_text_check``).
 - A row that showed no text (an abstention, or a decision log without text)
   has nothing to check. It is kept only with a strong key (``hash``, or
-  ``frames`` with a stream id); else it is refused (``no_text_check``).
+  ``frames`` with a stream id, or ``recording+hypothesis``); else it is refused (``no_text_check``).
 - All joined inputs have one kind (``kind``, default ``"nbest"``); a row of
   the other kind is refused (``kind_mismatch``).
 - A stored n-best line (or a decision) that carries a hypothesis record must
@@ -92,6 +94,8 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
+
+from fidetype.writer import is_recording_id
 
 __all__ = ["STORE_SCHEMA", "JOINED_SCHEMA", "REASONS", "Candidate", "stream_source", "decision_log_source",
            "nbest_store_source", "store_record", "make_lookup", "Lookup", "join", "JoinResult", "stream_nbests",
@@ -153,7 +157,7 @@ class Candidate:
     source: str
     kind: str  # "nbest" or "logits"
     value: Any  # list of n-best dicts, or a (T, V) float64 matrix
-    strength: str  # "hash", "frames", "frames+stream", "decision" or "id"
+    strength: str  # key reported for the match
     where: str  # file name and record (no text)
     problem: str | None = None  # a refusal reason found by the source (for example "record_mismatch")
 
@@ -203,6 +207,12 @@ def _input(row: Mapping[str, Any]) -> Mapping[str, Any] | None:
 def _sha_of(inp: Mapping[str, Any]) -> str | None:
     s = inp.get("hypothesis_sha256") or inp.get("sha256")
     return s if isinstance(s, str) and len(s) == 64 else None
+
+
+def _has_recording_key(inp: Mapping[str, Any]) -> bool:
+    return (inp.get("kind") == "hypothesis" and inp.get("stream_id_kind") == "recording"
+            and is_recording_id(inp.get("stream_id")) and isinstance(inp.get("hypothesis_id"), str)
+            and bool(inp["hypothesis_id"].strip()))
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +347,8 @@ class _StreamSource(_Source):
             if sha:
                 hs, strength = [h for h in self.hyps if h.sha == sha], "hash"
             elif isinstance(hid, str) and sid:
-                hs, strength = [h for h in self.hyps if h.id == hid], "id"
+                hs = [h for h in self.hyps if h.id == hid]
+                strength = "recording+hypothesis" if _has_recording_key(inp) else "id"
             else:
                 return [], "weak_key"
             if isinstance(hid, str):
@@ -421,9 +432,15 @@ class _DecisionLogSource(_Source):
                 out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), "hash", f"{f}:{i + 1}",
                                      _record_problem(e.get("nbest"), h)))
             else:
-                # input equality alone checks no hash: a weak key, refused without shown text
-                out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), "decision" if sha else "id",
-                                     f"{f}:{i + 1}"))
+                strength = "decision" if sha else "id"
+                problem = None
+                if not sha and _has_recording_key(inp):
+                    if isinstance(h, Mapping) and h.get("id") != inp["hypothesis_id"]:
+                        continue
+                    strength = "recording+hypothesis"
+                    problem = _record_problem(e.get("nbest"), h)
+                out.append(Candidate(self.name, "nbest", _items(e.get("nbest")), strength, f"{f}:{i + 1}",
+                                     problem))
         return out, None
 
 
@@ -484,12 +501,24 @@ class _StoreSource(_Source):
                                          _record_problem(r.get("nbest"), h)))
             return out, None
         key = (ref.get("session"), ref.get("seq"), ref.get("utterance"))
-        if not (isinstance(key[0], str) and all(isinstance(k, int) and not isinstance(k, bool) for k in key[1:])):
+        recording = _has_recording_key(inp)
+        has_key = isinstance(key[0], str) and all(isinstance(k, int) and not isinstance(k, bool) for k in key[1:])
+        if not (recording or has_key):
             return [], "weak_key"
         for f, i, r, rs in self.recs:
-            if (r.get("session"), r.get("seq"), r.get("utterance")) == key and (not sid or r.get("stream_id") == sid):
-                out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), "id", f"{f}:{i + 1}",
-                                     _record_problem(r.get("nbest"), r.get("hypothesis"))))
+            if sid and r.get("stream_id") != sid:
+                continue
+            h = r.get("hypothesis")
+            if recording and isinstance(h, Mapping):
+                if h.get("id") != hid:
+                    continue
+                strength = "recording+hypothesis"
+            elif has_key and (r.get("session"), r.get("seq"), r.get("utterance")) == key:
+                strength = "id"
+            else:
+                continue
+            out.append(Candidate(self.name, "nbest", _items(r.get("nbest")), strength, f"{f}:{i + 1}",
+                                 _record_problem(r.get("nbest"), h)))
         return out, None
 
 
@@ -606,7 +635,7 @@ class Lookup:
                 self._refuse(row, "text_mismatch", f"{problem} ({c.where})")
                 return None
             check = "passed"
-        elif c.strength not in ("hash", "frames+stream"):
+        elif c.strength not in ("hash", "frames+stream", "recording+hypothesis"):
             self._refuse(row, "no_text_check", f"no shown text and only a {c.strength} key ({c.where})")
             return None
         self.joined.append({"id": row.get("id"), "source": c.source, "where": c.where, "key": c.strength,

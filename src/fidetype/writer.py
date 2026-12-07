@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import json
 import math
+import re
+import secrets
 import uuid
 from os import PathLike
 from pathlib import Path
@@ -47,6 +49,15 @@ SEGMENT_UNITS = ("utterance", "word", "trial")
 #: Header keys that the writer sets itself; ``extra_header`` must not hold them.
 HEADER_KEYS = ("type", "spec_version", "vocab", "vocab_type", "blank_id", "source", "frame_period", "latency", "meta")
 _EMPTY_VOCAB_FRAME = "a stream with an empty vocab must not have frames (HDR-12)"
+
+
+def new_recording_id() -> str:
+    """Create a stream ID for one recording, independent of its display name and contents."""
+    return "fidetype-run-v1-" + secrets.token_hex(16)
+
+
+def is_recording_id(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"fidetype-run-v1-[0-9a-f]{32}", value) is not None
 
 
 def stream_meta(
