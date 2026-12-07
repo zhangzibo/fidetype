@@ -15,7 +15,7 @@ then nothing is converted. Our own code (Apache-2.0).
 from __future__ import annotations
 
 import re
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -71,11 +71,12 @@ def unit_factors(unit: str | Sequence[str], channels: int, dims: dict[str, float
     return out
 
 
-def declared_units(info: dict[str, Any], source: Any = None) -> list[str] | None:
+def declared_units(info: Mapping[str, Any], source: Any = None, *, channels: int | None = None) -> list[str] | None:
     """The channel units that a live source declares, or ``None``.
 
     Looks at ``info["channel_units"]`` (the EDF and OpenBCI GUI readers set
-    it), ``info["meta"]["unit"]``, then the LSL stream description of an
+    it), ``info["meta"]["unit"]``, an MNE file header's selected channels,
+    then the LSL stream description of an
     :class:`~fidetype.live.sources.LSLSource` (``<unit>`` of each channel,
     with the rule of ``LSLSource.info``: one unit per channel or one for all).
 
@@ -83,6 +84,18 @@ def declared_units(info: dict[str, Any], source: Any = None) -> list[str] | None
     that one unit is never applied to channels that did not declare it.
     """
     units = info.get("channel_units") or (info.get("meta") or {}).get("unit")
+    chs = info.get("chs")
+    if not units and isinstance(chs, list) and chs and all(isinstance(ch, Mapping) for ch in chs):
+        expected = info.get("channels") if channels is None else channels
+        if expected is not None and len(chs) != expected:
+            raise ValueError("FIFF metadata must describe the selected sample columns in order")
+        # MNE's get_data() returns calibrated SI samples in the order of its picks.
+        # FIFF unit codes from fiff_constants.h: volt, tesla, tesla per metre.
+        si_units = {107: "V", 112: "T", 201: "T/m"}
+        if any("unit" in ch for ch in chs):
+            if any(ch.get("unit") not in si_units for ch in chs):
+                raise ValueError("unsupported FIFF channel unit: select the signal channels in sample-column order")
+            units = [si_units[ch["unit"]] for ch in chs]
     if not units and source is not None and getattr(source, "inlet", None) is not None:
         from fidetype.live.sources import _desc_units
 

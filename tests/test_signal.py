@@ -787,3 +787,49 @@ def test_processed_output_unit_rules():
     assert processed(["V", "V"], Pipeline([], 250.0, 2)) == ["V", "V"]
     # ... and no unit when they differ
     assert processed(["V", "mV"], Pipeline([], 250.0, 2)) is None
+
+
+def test_meg_uses_ordered_units_from_fif_metadata(tmp_path):
+    mne = pytest.importorskip("mne")
+    from fidetype.live.__main__ import wrap_preset
+    from fidetype.live.sources import ArraySource
+
+    fs = 500.0
+    raw = mne.io.RawArray(np.zeros((3, 32)), mne.create_info(["M", "X", "G"], fs, ["mag", "misc", "grad"]),
+                          verbose=False)
+    path = tmp_path / "mixed_raw.fif"
+    raw.save(path, verbose=False)
+    with mne.io.read_raw_fif(path, preload=False, verbose=False) as saved:
+        picked = mne.pick_info(saved.info, [2, 0])
+        direct = S.preset("meg", fs, 2, info=picked)
+        assert direct.unit_in == ["T/m", "T"]
+        source = ArraySource(saved.get_data(picks=[2, 0]).T, fs, speed=0)
+        source.info["chs"] = picked["chs"]
+        wrapped = wrap_preset(source, "meg")
+        assert wrapped.pipeline.unit_in == direct.unit_in
+        assert wrapped.info["channel_units"] == ["z-score", "z-score"]
+        wrapped.close()
+        with pytest.raises(ValueError, match="selected sample columns"):
+            S.preset("meg", fs, 2, info=saved.info)
+        with pytest.raises(ValueError, match="unsupported FIFF channel unit"):
+            S.preset("meg", fs, 3, info=saved.info)
+    assert S.preset("meg", fs, 2, info={}).unit_in == "T"
+    assert S.preset("meg", fs, 2, info=picked, unit="fT").unit_in == "fT"
+
+
+def test_meg_lsl_uses_each_channel_scale():
+    from fidetype.adapters.lsl import LSLStreamInfo, ScriptedInlet
+    from fidetype.live.__main__ import wrap_preset
+    from fidetype.live.sources import LSLSource
+
+    units = ["T", "T/m", "fT/cm", "pT", "fT"]
+    info = LSLStreamInfo(name="mixed-meg", type="MEG", channel_count=len(units), nominal_srate=500.0,
+                         channel_units=units)
+    source = LSLSource(inlet=ScriptedInlet(info, []), clock=lambda: 0.0)
+    processed = wrap_preset(source, "meg")
+    try:
+        assert processed.pipeline.unit_in == units
+        scale = next(stage for stage in processed.pipeline.stages if stage.name == "scale")
+        np.testing.assert_allclose(scale.process(np.ones((1, 5))), [[1e15, 1e15, 100, 1000, 1]])
+    finally:
+        processed.close()

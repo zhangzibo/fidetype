@@ -34,11 +34,11 @@ Our own code (Apache-2.0).
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from fidetype.signal.stages import (ArtifactFlags, BandPass, CommonAverage, Envelope, FiniteGuard, Notch, Pipeline,
                                     Resample, RobustZScore, RunningZScore, Scale, Stage)
-from fidetype.signal.units import unit_factors
+from fidetype.signal.units import declared_units, unit_factors
 
 __all__ = ["PRESETS", "preset", "list_presets", "preset_for_profile", "PRESET_SOURCES", "PRESET_OPTIONS",
            "PRESET_UNITS"]
@@ -320,19 +320,27 @@ def eeg_research(fs: float = 1000.0, channels: int = 64, **options: Any) -> Pipe
     return _brain("eeg-research", fs, channels, options, _EEG_SRC)
 
 
-def meg(fs: float = 1000.0, channels: int = 306, **options: Any) -> Pipeline:
+def meg(fs: float = 1000.0, channels: int = 306, *, info: Mapping[str, Any] | None = None,
+        **options: Any) -> Pipeline:
     """MEG (306 channels at 1000 Hz by default). Input in tesla by default.
 
     Pass the real rate: the SpanishBCBL FIF files are 2048 Hz (49 of 58
     files checked) or 1000 Hz (9 of 58) (P4-31,
     experiments/2026-12-01-p4-31-preset-validation/results.md).
 
-    Pass ``unit`` per channel for a mix of magnetometers (``"T"``) and
-    gradiometers (``"T/m"``). No tSSS / Maxwell filter (it needs MNE and the
+    Pass source info or a picked MNE Info in sample-column order to read the
+    magnetometer and gradiometer units. An explicit ``unit`` takes precedence.
+    No tSSS / Maxwell filter (it needs MNE and the
     whole recording) and a running z-score instead of the per-block median /
     IQR scaling (the running z-score is the robust median / IQR one), so this
     is a causal approximation of the offline MEG pipeline.
     """
+    if info is not None and "unit" not in options:
+        units = declared_units(info, channels=channels)
+        if units:
+            if len(units) not in (1, channels):
+                raise ValueError("MEG metadata must describe the selected sample columns in order")
+            options["unit"] = units[0] if len(set(units)) == 1 else units
     return _brain("meg", fs, channels, options,
                   "causal approximation of src/fidetype/data/preprocess.py: no tSSS, running robust z-score")
 

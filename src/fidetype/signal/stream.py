@@ -98,7 +98,7 @@ class ProcessedSource:
         self.info["meta"]["fidetype.signal.pipeline"] = pipeline.name
         self.info["signal_pipeline"] = pipeline.describe()
         self.info["source_sample_rate"] = float(info["sample_rate"])
-        if "channel_units" in info:
+        if "channel_units" in info or (pipeline.name == "meg" and declared):
             out = _output_unit(pipeline, declared)
             if out:
                 self.info["channel_units"] = [out] * pipeline.channels_out

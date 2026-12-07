@@ -217,7 +217,8 @@ The thresholds `flat_std` and `min_std` are absolute numbers, so they need a kno
 | `meg` | femtotesla (fT); fT/m for gradiometers | T (MNE loads MEG files in tesla and tesla per metre) |
 | `intracortical` | none (binned features) | none |
 
-- Give the unit of your data with `unit`, for example `preset("eeg-consumer", 250.0, 8, unit="V")` or, for a MEG system, one unit per channel: `unit=["T", "T/m", "T/m", ...]`.
+- Raw LSL streams and file readers can declare one unit per channel. The live MEG preset uses those units in sample-column order. Magnetometers convert to fT and gradiometers to fT/m before filtering and normalization.
+- For an MNE FIF recording, select the same channels for samples and metadata. After `raw.pick("meg")`, build the pipeline with `preset("meg", raw.info["sfreq"], len(raw.ch_names), info=raw.info)` and pass it `raw.get_data().T`. This uses MNE's calibrated SI values. With no declared units the MEG preset keeps its T default. You can also pass an explicit `unit`, such as `unit=["T", "T/m", "T/m"]`.
 - Known units: V, mV, uV (also µV, microvolts), nV; T, pT, fT (also tesla, femtotesla); T/m, fT/cm.
 - A unit of the wrong kind (tesla for an EEG preset) raises `ValueError`.
 - An unknown unit (for example `"ADC counts"`) gives no conversion. The chain notes it. Then `flat_std` and `min_std` are in that unit; set them yourself.
