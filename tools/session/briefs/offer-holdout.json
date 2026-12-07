@@ -1,0 +1,34 @@
+[
+  {
+    "id": "offer-aggregate-review-v1",
+    "after": null,
+    "gate": "freeze",
+    "brief": "Cold-review the author-frozen handwriting aggregate against the registered exposed-bank comparison. Check counts, denominators, interval and invariance rules, real-offer loss and interpretation. Report discrepancies or a verified conclusion with numeric evidence in the receipt. Do not open raw trials, rescore frames or change any files.",
+    "read": [
+      "experiments/2026-12-06-p5-57-offer-activity/retrospective.json",
+      "experiments/2026-12-06-p5-57-offer-activity/plan.md",
+      "experiments/2026-12-06-p5-57-offer-activity/eligibility.md",
+      "experiments/2026-12-06-p5-57-offer-activity/retrospective.py"
+    ],
+    "write": []
+  },
+  {
+    "id": "holdout-wrapper-v1",
+    "after": "offer-aggregate-review-v1",
+    "gate": "dependency",
+    "brief": "Implement only the local T15 holdout training wrapper and its focused generated-input CPU tests against the published plan and amendments. Confirm these plan and amendment bytes are published before editing. Check the amended split, output root, seed, budget, sync hybrid GRU backend, resume, stop rules and final checkpoint. Use mocked fit steps for tests. Do not train, decode or admit a job. Stop with blocked if the files overlap another worker's edits or the amendment is unpublished. Return files and test evidence for independent review.",
+    "read": [
+      "experiments/2026-11-23-t15-calibration-holdout/plan.md",
+      "experiments/2026-11-23-t15-calibration-holdout/amendment-1.md",
+      "experiments/2026-11-23-t15-calibration-holdout/amendment-2.md",
+      "experiments/2026-11-23-t15-calibration-holdout/holdout.py",
+      "experiments/2026-11-15-m4-13-long-train/train.py",
+      "experiments/2026-11-15-m4-13-long-train/t15.py",
+      "experiments/2026-11-28-training-speed-bench/bench.py"
+    ],
+    "write": [
+      "experiments/2026-11-23-t15-calibration-holdout/train_holdout.py",
+      "experiments/2026-11-23-t15-calibration-holdout/test_train_holdout.py"
+    ]
+  }
+]

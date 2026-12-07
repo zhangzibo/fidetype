@@ -59,8 +59,7 @@ In orchestrator mode, keep the next independent roadmap item ready while a worke
 | Way | Example |
 |---|---|
 | Owner runs the CLI again | `<agent-cli> "Run one round of the work cycle in AGENTS.md. Stop after the records pass."` |
-| Windows Task Scheduler (every 2 h) | `schtasks /Create /SC HOURLY /MO 2 /TN fidetype-cycle /TR "powershell -NoProfile -Command cd <repo>; <agent-cli> <non-interactive-flag> 'Run one round of the work cycle in AGENTS.md.'"` |
-| cron (Linux / macOS, every 2 h) | `0 */2 * * * cd <repo> && <agent-cli> <non-interactive-flag> "Run one round of the work cycle in AGENTS.md." >> <log-file> 2>&1` |
+| Windows Task Scheduler | For explicitly queued CPU work, use the [reserved-worker dispatcher](tools/session/followups.md). Each tick checks one dependency or dispatches one brief. |
 | GPU queue tick (every 30 min) | `<cpu-python> -I tools/gpu_queue/gpu_queue.py tick` |
 
 Replace `<agent-cli>` and `<non-interactive-flag>` with the values of your tool. Each round must end in a clean state: work committed and pushed, nothing staged, HANDOFF updated. A usage limit or a machine sleep must lose at most minutes of work.
@@ -87,14 +86,14 @@ Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI
 | Decisions | Key decisions still go to the owner ([decision queue](wiki/questions/decision-queue.md)). |
 
 ### Switching to Codex
-Codex has no self-paced wake-up loop. Use `codex exec` from the OS scheduler for unattended rounds.
+For a follow-up after the foreground yields, the orchestrator can reserve an existing idle direct child. Run `reserve` and `arm` in the owning Codex shell with its inherited `CODEX_THREAD_ID`. The child records consent with `accept` in its own shell. All agents and clients must honor this exclusive reservation. After acceptance only the dispatcher may start, queue or steer work on that child. A reserved worker must run `begin` before work and again before writes or tests. Refuse mixed manual and dispatcher input in one turn. A routine owner question holds new sends while the current worker continues. After checking the briefs still apply, the foreground orchestrator runs `renew`. Use `pause` on an explicit stop or pause request. The orchestrator retains sole Git authority. [Commands and recovery](tools/session/followups.md)
 
 | Step | Action |
 |---|---|
 | 1 | Make sure the last records pass is pushed and [HANDOFF.md](HANDOFF.md) is current. |
 | 2 | `cd <repo>`. Run `codex login` once. |
 | 3 | Start `codex` and say: "Read AGENTS.md and HANDOFF.md, then run one round of the work cycle in orchestrator mode." |
-| 4 | Unattended rounds (Windows Task Scheduler, every 2 h): `schtasks /Create /SC HOURLY /MO 2 /TN fidetype-codex /TR "powershell -NoProfile -Command cd <repo>; codex exec 'Read AGENTS.md and HANDOFF.md, then run one round of the work cycle in orchestrator mode. Stop after the records pass.' >> <log-file> 2>&1"` |
+| 4 | Before yielding, arm the explicit dependency chain and identify who will record its freeze receipt. A separately configured scheduler can run `followup.py tick` under the same Windows user. |
 | 5 | Review its commits with `codex review` or with a fresh session (see [Independent review](#independent-review-without-subagents)). |
 
 ## 3. Hard rules
