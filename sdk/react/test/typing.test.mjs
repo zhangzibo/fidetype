@@ -8,6 +8,35 @@ import { FidetypeTyping, useFidetypeDecisions, commitExtent } from "../dist/inde
 
 afterEach(() => cleanup());
 
+test("optional correction saves only on request and undo restores the choice", () => {
+  const { push, box, textEl } = setup({ showCorrection: true });
+  push(offer(1, ["yes", "no"]));
+  fireEvent.click(screen.getByRole("button", { name: /1 yes/ }));
+  const input = screen.getByRole("textbox", { name: "Correction for decision 1" });
+  fireEvent.change(input, { target: { value: " " } });
+  fireEvent.click(screen.getByRole("button", { name: "Save correction" }));
+  fireEvent.change(input, { target: { value: "yes  please" } });
+  push(commit(2, "thanks"));
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  assert.equal(box.feedback.length, 1);
+  assert.equal(box.state.text, "yes thanks");
+  fireEvent.keyDown(input, { key: "Enter" });
+  assert.equal(textEl().textContent.trim(), "yes  please thanks");
+  assert.deepEqual([box.feedback[1].op, box.feedback[1].entry, box.feedback[1].text], ["correct", 1, "yes  please"]);
+  assert.equal(screen.getByRole("status").textContent, "Correction saved.");
+  const card = input.closest("li");
+  assert.equal(document.activeElement, card);
+  assert.equal(input.value, "");
+  fireEvent.change(input, { target: { value: "later" } });
+  fireEvent.click(within(card).getByRole("button", { name: "Save correction" }));
+  const undo = () => fireEvent.click(within(card).getByRole("button", { name: "Undo" }));
+  undo();
+  assert.equal(box.state.text, "yes  please thanks");
+  undo();
+  assert.equal(box.state.text, "yes thanks");
+  assert.equal(box.state.entries[0].chosen, 0);
+});
+
 const base = { type: "trust_decision", session: "s", score_semantics: "calibrated_prob", p_top1: 0.9 };
 let seq = 0;
 const td = (o) => ({ ...base, seq: ++seq, ...o });
@@ -32,6 +61,7 @@ function setup(props = {}) {
 test("a commit is typed at once and announced in a polite live region", () => {
   const { push, textEl, box } = setup();
   push(commit(1, "hello world"));
+  assert.equal(screen.queryByRole("textbox"), null);
   assert.match(textEl().textContent, /hello world/);
   assert.equal(box.state.text, "hello world");
   const live = screen.getByRole("status");

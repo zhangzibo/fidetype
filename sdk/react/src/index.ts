@@ -6,6 +6,7 @@
  */
 export { FidetypeTyping } from "./FidetypeTyping.js";
 export type { FidetypeTypingProps } from "./FidetypeTyping.js";
+export type { TypingFeedbackRecord } from "./typingFeedbackRecord.js";
 export { useFidetypeDecisions, entryText } from "./useFidetypeDecisions.js";
 export type {
   Announcement, DecisionInput, EntryKind, EntryState, FeedbackOp, FidetypeTypingState, TypingEntry, TypingFeedback,

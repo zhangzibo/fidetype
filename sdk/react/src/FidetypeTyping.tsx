@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
+import type { TypingFeedbackRecord } from "./typingFeedbackRecord.js";
 import {
   entryText, useFidetypeDecisions, type DecisionInput, type FidetypeTypingState, type TypingEntry, type TypingFeedback,
 } from "./useFidetypeDecisions.js";
@@ -17,6 +18,8 @@ export interface FidetypeTypingProps {
   decisions?: readonly DecisionInput[];
   /** Uncontrolled use: called for each user action. */
   onFeedback?: (f: TypingFeedback) => void;
+  /** Uncontrolled use: receive Python typing-page records. In controlled use, give this option to the hook. */
+  onFeedbackRecord?: (record: TypingFeedbackRecord) => void;
   /** The heading. Default: "Your text". */
   label?: string;
   /** Show the score mark (`p_top1`). Default: true. */
@@ -25,6 +28,8 @@ export interface FidetypeTypingProps {
   showPreview?: boolean;
   /** Show the list of decisions with their actions. Default: true. */
   showEntries?: boolean;
+  /** Let the user replace the text of an entry. Default: false. */
+  showCorrection?: boolean;
   /** Extra class on the root element. */
   className?: string;
 }
@@ -51,8 +56,29 @@ function stateNote(e: TypingEntry): string {
     case "accepted": return e.kind === "prefix" ? "You accepted it. The sentence ends here." : "You marked it as right.";
     case "vetoed": return "You removed it. Nothing typed.";
     case "dismissed": return "You dismissed it. Nothing typed.";
+    case "corrected": return `Your correction: ${entryText(e)}`;
     default: return "";
   }
+}
+
+function CorrectionInput({ id, save }: { id: number; save: (text: string) => boolean }): ReactElement {
+  const [draft, setDraft] = useState("");
+  const submit = () => { if (save(draft)) setDraft(""); };
+  return (
+    <div className="ft-actions">
+      <label>Correction for decision {id}{" "}
+        <input type="text" value={draft} onChange={(ev) => setDraft(ev.target.value)}
+          onKeyDown={(ev) => {
+            if (ev.key === "Enter" && !ev.nativeEvent.isComposing && ev.nativeEvent.keyCode !== 229) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              submit();
+            }
+          }} />
+      </label>
+      <button type="button" onClick={submit}>Save correction</button>
+    </div>
+  );
 }
 
 /**
@@ -60,7 +86,7 @@ function stateNote(e: TypingEntry): string {
  * Offered text goes into the user's text only after the user picks a choice.
  */
 export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
-  const own = useFidetypeDecisions({ onFeedback: props.onFeedback });
+  const own = useFidetypeDecisions({ onFeedback: props.onFeedback, onFeedbackRecord: props.onFeedbackRecord });
   const s = props.state ?? own;
   const uid = useId();
   const readObjects = useRef(new WeakSet<object>());
@@ -88,7 +114,11 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
     cards.current.get(focusId)?.focus();
     setFocusId(null);
   }, [focusId]);
-  const run = (id: number, f: () => boolean) => { if (f()) setFocusId(id); };
+  const run = (id: number, f: () => boolean) => {
+    const applied = f();
+    if (applied) setFocusId(id);
+    return applied;
+  };
 
   const onOfferKey = (e: TypingEntry) => (ev: KeyboardEvent<HTMLElement>) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
@@ -176,6 +206,7 @@ export function FidetypeTyping(props: FidetypeTypingProps): ReactElement {
                   <p className="ft-muted">The guard was not sure, so it typed nothing.</p>
                 ) : null}
                 {note ? <p className="ft-muted">{note}</p> : null}
+                {props.showCorrection && <CorrectionInput id={e.id} save={(text) => run(e.id, () => s.correct(e.id, text))} />}
                 <div className="ft-actions">
                   {(e.kind === "full" || e.kind === "prefix") && e.state === "new" ? (
                     <button type="button" onClick={() => run(e.id, () => s.accept(e.id))}>

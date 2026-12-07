@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { DecisionTracker, commitExtent, hasInvalidWordCount, type HandledDecision } from "@fidetype/sdk";
+import { entryRecorder, newPageSession, PY_SPACE, type TypingFeedbackRecord } from "./typingFeedbackRecord.js";
 
 /**
  * What the trust guard did with one sentence or phrase.
@@ -17,7 +18,7 @@ export type EntryKind = "full" | "prefix" | "offer" | "withheld";
  * - "vetoed": the user removed a committed text.
  * - "dismissed": the user closed an offer or a withheld entry without text.
  */
-export type EntryState = "new" | "chosen" | "accepted" | "vetoed" | "dismissed";
+export type EntryState = "new" | "chosen" | "accepted" | "vetoed" | "dismissed" | "corrected";
 
 export interface TypingEntry {
   /** A local id (1, 2, 3, ...), unique in one hook instance. */
@@ -30,6 +31,8 @@ export interface TypingEntry {
   offered: string[];
   /** The index of the chosen choice, or null. */
   chosen: number | null;
+  /** Replacement text supplied by the user. */
+  correction?: string;
   /** `p_top1` of the decision, or null. */
   score: number | null;
   /** `score_semantics` of the decision ("calibrated_prob", "uncalibrated_prob", ...), or null. */
@@ -38,13 +41,13 @@ export interface TypingEntry {
   wordsCommitted: number | null;
   wordsTotal: number | null;
   /** Earlier states of this entry, oldest first. `undo` goes back one step. */
-  history: { state: EntryState; chosen: number | null }[];
+  history: { state: EntryState; chosen: number | null; correction?: string }[];
   /** The decision as the SDK handled it. */
   decision: HandledDecision;
 }
 
 /** A user action on an entry. The app can keep it as a label for later recalibration. */
-export type FeedbackOp = "choose" | "accept" | "veto" | "dismiss" | "undo";
+export type FeedbackOp = "choose" | "accept" | "veto" | "dismiss" | "undo" | "correct";
 
 /**
  * A feedback record for one user action. This is a record of this component, not an NTS event type.
@@ -72,6 +75,8 @@ export type DecisionInput = string | Record<string, unknown> | HandledDecision;
 export interface UseFidetypeDecisionsOptions {
   /** Called once for each user action. */
   onFeedback?: (f: TypingFeedback) => void;
+  /** Opt in to Python typing-page records for new decisions and their subsequent actions. */
+  onFeedbackRecord?: (record: TypingFeedbackRecord) => void;
   /** Called once for each input, with what the hook made of it (also for previews and invalid decisions). */
   onDecision?: (d: HandledDecision) => void;
   /**
@@ -112,6 +117,7 @@ export interface FidetypeTypingState {
   accept: (id: number) => boolean;
   veto: (id: number) => boolean;
   dismiss: (id: number) => boolean;
+  correct: (id: number, text: string) => boolean;
   undo: (id: number) => boolean;
   /** Remove all entries and the frozen text (the tracker keeps its order checks). */
   clear: () => void;
@@ -119,6 +125,7 @@ export interface FidetypeTypingState {
 
 /** The text that one entry adds to the user's text now ("" = nothing). */
 export function entryText(e: TypingEntry): string {
+  if (e.state === "corrected") return e.correction ?? "";
   if (e.kind === "full" || e.kind === "prefix") return e.state === "vetoed" ? "" : e.committed ?? "";
   if (e.kind === "offer" && e.state === "chosen" && e.chosen !== null) return e.offered[e.chosen] ?? "";
   return "";
@@ -129,9 +136,6 @@ function isHandled(x: unknown): x is HandledDecision {
   const o = x as Record<string, unknown>;
   return !("type" in o) && typeof o.kind === "string" && typeof o.forward === "boolean" && typeof o.event === "object";
 }
-
-/** Python `str.split()` white space: the same set as the SDK's blank-text check. */
-const PY_SPACE = /[\t\n\v\f\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
 
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const int = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) ? x : null);
@@ -213,6 +217,8 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
   if (tracker.current === null) tracker.current = new DecisionTracker();
   const seen = useRef(new WeakSet<object>());
   const nextId = useRef(1);
+  const pageSession = useRef<string | null>(null);
+  const recorders = useRef(new WeakMap<HandledDecision, ReturnType<typeof entryRecorder>>());
   const opts = useRef(options);
   opts.current = options;
   const model = useRef<Model>(EMPTY);
@@ -254,6 +260,9 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
     const e = toEntry(d, nextId.current);
     if (!e) return;
     nextId.current++;
+    const emit = opts.current.onFeedbackRecord;
+    const recorder = emit ? entryRecorder(pageSession.current ??= newPageSession(), e, model.current.preview) : undefined;
+    if (recorder) recorders.current.set(d, recorder);
     update((m) => {
       let entries = [...m.entries, e];
       let frozen = m.frozen;
@@ -265,6 +274,7 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
       }
       return { ...m, entries, frozen, preview: [], announcement: said(m, describe(e)) };
     });
+    if (recorder && emit) emit(recorder(e, entryText(e)));
   }, [update]);
 
   /** Apply a state change to one entry if `allowed`; emit feedback and an announcement. */
@@ -283,12 +293,14 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
     };
     if (choice !== undefined) f.choice = choice;
     if (text) f.text = text;
+    const recorder = recorders.current.get(e.decision);
+    if (recorder) opts.current.onFeedbackRecord?.(recorder(after, entryText(after), op === "undo"));
     opts.current.onFeedback?.(f);
     return true;
   }, [update]);
 
   const step = (e: TypingEntry, state: EntryState, chosen: number | null = e.chosen): Partial<TypingEntry> =>
-    ({ state, chosen, history: [...e.history, { state: e.state, chosen: e.chosen }] });
+    ({ state, chosen, history: [...e.history, { state: e.state, chosen: e.chosen, correction: e.correction }] });
 
   const choose = useCallback((id: number, index: number) => act(id, "choose",
     (e) => e.kind === "offer" && e.state === "new" && Number.isInteger(index) && index >= 0 && index < e.offered.length,
@@ -302,8 +314,11 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
   const dismiss = useCallback((id: number) => act(id, "dismiss",
     (e) => (e.kind === "offer" || e.kind === "withheld") && e.state === "new",
     (e) => step(e, "dismissed"), () => "Dismissed. Nothing typed."), [act]);
+  const correct = useCallback((id: number, text: string) => act(id, "correct",
+    () => text.split(PY_SPACE).some(Boolean),
+    (e) => ({ ...step(e, "corrected", null), correction: text }), () => "Correction saved."), [act]);
   const undo = useCallback((id: number) => act(id, "undo", (e) => e.history.length > 0,
-    (e) => { const p = e.history[e.history.length - 1]; return { state: p.state, chosen: p.chosen, history: e.history.slice(0, -1) }; },
+    (e) => { const p = e.history[e.history.length - 1]; return { ...p, history: e.history.slice(0, -1) }; },
     (_b, a) => (a.state === "new" ? `Undone. ${describe(a)}` : `Undone. Back to: ${a.state}.`)), [act]);
   const clear = useCallback(() => update((m) => ({ ...m, entries: [], frozen: [], preview: [], announcement: said(m, "Cleared.") })), [update]);
 
@@ -321,6 +336,6 @@ export function useFidetypeDecisions(options: UseFidetypeDecisionsOptions = {}):
   const frozenText = useMemo(() => m.frozen.join(" "), [m.frozen]);
   return {
     entries: m.entries, text, frozenText, preview: m.preview, announcement: m.announcement, ignored: m.ignored,
-    push, choose, accept, veto, dismiss, undo, clear,
+    push, choose, accept, veto, dismiss, correct, undo, clear,
   };
 }

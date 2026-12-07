@@ -49,7 +49,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.examples.json && node scripts/copy-css.mjs",
-    "test": "npm run build && node --test test/typing.test.mjs test/browser.test.mjs",
+    "test": "npm run build && node --test test/typing.test.mjs test/feedback-record.test.mjs test/browser.test.mjs",
     "test:browser": "npm run build && node --test test/browser.test.mjs",
     "demo:browser": "npm run build && node examples/browser/serve.mjs"
   },

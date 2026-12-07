@@ -28,6 +28,7 @@ Each kind has a word, a symbol and a border style. The component never uses colo
 | **Accept as it is** | a partial sentence | the sentence ends after the typed words |
 | **Mark as right** | a typed sentence | no change to the text; a "right" label |
 | **Remove** | a typed or partial sentence | the text is removed |
+| **Save correction** | any decision when `showCorrection` is enabled | replace its contribution with the text the user entered |
 | **Undo** | any action | back one step (for example, from removed to accepted), then to the guard's decision |
 
 Each action calls `onFeedback` with one record (see [Feedback](#feedback)).
@@ -75,6 +76,8 @@ The hook reads `source` once, when the component mounts, and calls its stop func
 
 With `state`, `<FidetypeTyping>` ignores its own `onFeedback` and `decisions` props. Give `onFeedback` to the hook.
 
+To enable corrections, use `<FidetypeTyping showCorrection ... />`. Tab to the labelled text box on a decision. Type a replacement and press Enter or choose **Save correction**. The live region announces the save and focus returns to that decision. Drafts stay local. Saving emits one feedback record with `op: "correct"` and the entered text. **Undo** restores the previous text.
+
 A full example is in [examples/basic.tsx](examples/basic.tsx).
 
 ### Two ways to give decisions
@@ -92,13 +95,13 @@ A full example is in [examples/basic.tsx](examples/basic.tsx).
 
 | Field | Meaning |
 |---|---|
-| `entries` | one entry for each final text decision, oldest first: `kind` (`full`, `prefix`, `offer`, `withheld`), `state` (`new`, `chosen`, `accepted`, `vetoed`, `dismissed`), `committed`, `offered`, `chosen`, `score`, `scoreSemantics` |
+| `entries` | one entry for each final text decision, oldest first: `kind` (`full`, `prefix`, `offer`, `withheld`), `state` (`new`, `chosen`, `accepted`, `vetoed`, `dismissed`, `corrected`), `committed`, `offered`, `chosen`, `score`, `scoreSemantics` |
 | `text` | the user's text now (`frozenText` first, then the entries) |
 | `frozenText` | the text of old entries that `maxEntries` removed. It does not change any more |
 | `preview` | the newest guesses of the decoder (never typed) |
 | `announcement` | the last message for screen readers |
 | `ignored` | number of decisions that were not used (invalid, or of an unknown newer version) |
-| `push`, `choose(id, i)`, `accept(id)`, `veto(id)`, `dismiss(id)`, `undo(id)`, `clear()` | input and actions. An action returns `false` if it does not apply |
+| `push`, `choose(id, i)`, `accept(id)`, `veto(id)`, `dismiss(id)`, `correct(id, text)`, `undo(id)`, `clear()` | input and actions. An action returns `false` if it does not apply |
 
 Options: `onFeedback`, `onDecision` (each decision as the hook handled it), `source` (read once), `maxEntries`.
 
@@ -115,16 +118,37 @@ Each user action gives one record:
  "session": "s", "utterance": 2, "seq": 7, "choice": 1, "text": "I need a walk", "t": 1764720000000}
 ```
 
-`op` is `choose`, `accept`, `veto`, `dismiss` or `undo`. This record is part of this component. It is not an NTS event type.
+`op` is `choose`, `accept`, `veto`, `dismiss`, `correct` or `undo`. This record is part of this component. It is not an NTS event type.
 
 **Privacy:** `text` holds the user's text. The component sends nothing over the network. Your app decides where the records go.
+
+### Export feedback for the Python typing tools
+
+Set `onFeedbackRecord` on `<FidetypeTyping>` or, for controlled use, on `useFidetypeDecisions`. Configure it before the decisions arrive. It receives a `TypingFeedbackRecord` for each new entry at revision 0, then one revision per action on that entry. Each hook instance has its own `page_session`. The record captures the decision reference and the words shown when it arrived. Keep these records private. To save them locally, append `JSON.stringify(record) + "\n"` for each callback.
+
+| User action | Typing-page action | Label |
+|---|---|---|
+| Choose | `chose_offer` | Chosen text, medium reliability |
+| Mark as right or accept a prefix | `accepted` | Low reliability, excluded from calibration |
+| Save correction | `corrected` for a commit, `typed_myself` for an offer or abstention | User text, high reliability. A prefix is right if its words start the corrected sentence |
+| Remove or dismiss | `deleted` | A removed commit is wrong. Dismissing an offer or abstention gives no label |
+| Undo | Action of the restored state, or `undone` at the original decision | Restores the previous label or clears it |
+
+The Python exporter reads the latest revision per entry. The join needs the matching scored decoder output. For a local decision log carrying the scored n-best list, run:
+
+```sh
+python -m fidetype.typing_ui.feedback export feedback.jsonl --out labels.jsonl
+python -m fidetype.typing_ui.feedback_join labels.jsonl --decisions decisions.jsonl --out joined.jsonl
+```
+
+The [typing-page feedback guide](../../docs/typing-ui.md) covers stream joins and refused rows. To run the generated-input interoperability test, set `FIDETYPE_PYTHON` to a Python executable with Fidetype installed. From this package, run `npm run build` followed by `node --test test/feedback-record.test.mjs`.
 
 ## Accessibility
 
 The component aims at WCAG 2.2 level AA.
 
 - A polite live region (`role="status"`, `aria-live="polite"`) announces each new decision and each action, for example "Typed: hello world" or "Not sure. 2 choices to choose from. Nothing typed."
-- All controls are native buttons. Use <kbd>Tab</kbd> to move, and <kbd>Enter</kbd> or <kbd>Space</kbd> to press.
+- Actions use native buttons. Use <kbd>Tab</kbd> to move, and <kbd>Enter</kbd> or <kbd>Space</kbd> to press.
 - In a group of choices, the keys <kbd>1</kbd> … <kbd>9</kbd> pick a choice, and <kbd>Escape</kbd> dismisses the offer.
 - After an action, the focus moves to the decision, so keyboard users keep their place.
 - Buttons are at least 44 × 44 CSS pixels. Focus has a visible outline.
@@ -138,7 +162,7 @@ The component aims at WCAG 2.2 level AA.
 
 - The automatic tests use Chromium browsers only (Edge, Chrome). An automated scan finds only part of the WCAG failures: tests with screen readers and switch access are still to do.
 - If a new decision moves a choice between mouse press and release, the click can miss. Click the choice again if it was not selected.
-- The component has no text box for corrections. Use **Remove** and let the user type the text in your own input.
+
 
 ## Licence
 
