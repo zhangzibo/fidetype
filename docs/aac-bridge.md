@@ -83,12 +83,26 @@ After a lost connection, the bridge connects again (0.5 s, then up to 5 s betwee
 | `--allow-origin ORIGIN` | One more browser origin that may read the text, for example `http://localhost:9095` for a local copy of Asterics Grid (repeat for more) |
 | `--no-default-origins` | Do not allow the hosted Asterics Grid addresses |
 | `--allow-host NAME` | One more `Host` name that the server answers to |
-| `--allow-remote` | Allow a listen address or a `--ws` host beyond this computer. See [limits](#limits) |
+| `--allow-remote` | Allow a listen address or a `--ws` host beyond this computer. The AAC listener then requires HTTPS and a reader token, including on loopback. |
+| `--serve-token-env NAME` | Read the incoming AAC bearer token from this environment variable. |
+| `--tls-cert FILE`, `--tls-key FILE` | PEM certificate chain and matching unencrypted private key for the AAC listener. |
 | `--partial-marker TEXT` | What `shown` adds to a partial sentence. Default " …" |
 | `--refuse-research-only`, `--unknown-licence pass\|refuse` | The licence filter (see above) |
 | `--echo` | Print each text that goes out. The text is personal data: use it for tests only |
 | `--windows-text PID` | Also insert new committed text into a selected Windows text field. Off by default. See below |
 | `--exit-when-done`, `--linger S` | Stop when a file without `--follow` ends, after S seconds |
+
+### Read committed text on a second device
+
+Use an AAC client that can set an HTTP request header. Give the bridge a TLS certificate for its network name and a matching key readable only by the bridge account. The second device must trust the issuing CA. Set `AAC_READER_TOKEN` privately on the bridge host to a high-entropy bearer token and give the authorized reader that value over a private channel.
+
+```sh
+fidetype aac-bridge --decisions run.decisions.jsonl --follow --host 0.0.0.0 --allow-remote --allow-host bridge.example --serve-token-env AAC_READER_TOKEN --tls-cert bridge-chain.pem --tls-key bridge-key.pem
+```
+
+Replace `bridge.example` with the certificate's network name. On the second device, configure `https://bridge.example:8790/text` and set the request header `Authorization: Bearer <reader-token>`. Keep the token out of URLs, command lines and logs. The reader verifies the certificate and hostname. Missing or incorrect credentials return HTTP 401 before the bridge reads text, history or counters. To revoke the token, replace its environment value and restart the bridge.
+
+For a browser client, use an HTTPS page. Add its exact origin with `--allow-origin` if required. A browser may send a preflight without a token. The preflight returns permissions only. The Grid live-element setup below covers local polling. For a second device, the client must support the Authorization header. When using a remote WebSocket as the decision source, use `wss://` and configure its separate credential with `--token-env`.
 
 ### Insert text into a Windows field
 
@@ -143,7 +157,7 @@ On the typing page, find the original commit, even if you added several commits 
 
 ## The interface for other apps
 
-Any app can read the bridge. It is plain HTTP and JSON on this computer, read-only.
+The read-only JSON interface uses HTTP on loopback by default. Remote readers use HTTPS and authenticate each request.
 
 | Request | Answer |
 |---|---|
@@ -168,7 +182,7 @@ An app that reads `/segments` must show a partial text as not finished. It must 
 
 ## Limits
 
-- The server has no login and no encryption. It listens on `127.0.0.1` and refuses any other address unless you give `--allow-remote`. With `--allow-remote`, **anyone who can reach the address can read the text**.
+- The default loopback listener permits programs on the same computer to read committed text without a token. In remote mode, possession of the reader token grants access to all read endpoints.
 - The `Host` check (against DNS rebinding) and the `Origin` check stop other web pages in your browser from reading the text. They do not stop another program on your computer.
 - Asterics Grid polls at the chosen update interval (1 s or more). If more than five commits arrive between polls, the history element shows the last five.
 - If the user selects the live element two times, the text goes into the message bar two times.

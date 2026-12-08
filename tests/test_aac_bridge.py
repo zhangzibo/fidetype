@@ -8,6 +8,10 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
+import secrets
+import shutil
+import ssl
 import subprocess
 import sys
 import threading
@@ -401,6 +405,77 @@ def test_cli_refuses_non_loopback(tmp_path, capsys):
     assert bridge_main(["--decisions", str(log), "--host", "0.0.0.0", "--port", "0"]) == 2
     assert bridge_main(["--ws", "ws://10.1.2.3:8766/decisions", "--port", "0"]) == 2
     assert "refused" in capsys.readouterr().err
+
+
+def test_remote_configuration_requires_both_token_and_tls(tmp_path, monkeypatch):
+    args = ["--decisions", str(tmp_path / "generated.jsonl"), "--allow-remote", "--port", "0"]
+    assert bridge_main(args) == 2
+    name = "FIDETYPE_TEST_AAC_READER"
+    monkeypatch.delenv(name, raising=False)
+    assert bridge_main([*args, "--serve-token-env", name]) == 2
+    monkeypatch.setenv(name, secrets.token_urlsafe())
+    assert bridge_main([*args, "--serve-token-env", name]) == 2
+    with pytest.raises(ValueError, match="bearer token"):
+        AACServer(BridgeState(), host="0.0.0.0", allow_remote=True)
+
+
+def test_authenticated_second_device_cli_on_loopback(tmp_path):
+    openssl = shutil.which("openssl")
+    if not openssl:
+        pytest.skip("OpenSSL CLI required to make a temporary loopback test certificate")
+    cert, key = tmp_path / "test-cert.pem", tmp_path / "test-key.pem"
+    subprocess.run([openssl, "req", "-new", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                    "-subj", "/CN=localhost", "-addext", "subjectAltName=IP:127.0.0.1",
+                    "-keyout", str(key), "-out", str(cert)], check=True, capture_output=True)
+    ctx = ssl.create_default_context(cafile=str(cert))
+    decisions = tmp_path / "generated.jsonl"
+    decisions.write_text("\n".join(json.dumps(ev) for ev in MIXED) + "\n", encoding="utf-8")
+    token, wrong = secrets.token_urlsafe(), secrets.token_urlsafe()
+    auth = {"Authorization": "Bearer " + token}
+    log = tmp_path / "cli.log"
+    with log.open("wb") as output:
+        proc = subprocess.Popen([sys.executable, "-I", "-B", "-m", "fidetype", "aac-bridge",
+                                 "--decisions", str(decisions), "--allow-remote", "--port", "0",
+                                 "--serve-token-env", "FIDETYPE_TEST_AAC_READER", "--tls-cert", str(cert),
+                                 "--tls-key", str(key)], env={**os.environ, "FIDETYPE_TEST_AAC_READER": token},
+                                stdout=output, stderr=output)
+        try:
+            def started():
+                return proc.poll() is not None or b"still serving" in log.read_bytes()
+
+            assert wait_for(started) and proc.poll() is None
+            match = re.search(rb"serving https://127\.0\.0\.1:(\d+)/text", log.read_bytes())
+            assert match
+            port = int(match[1])
+
+            def read(path, headers=None, method="GET"):
+                conn = http.client.HTTPSConnection("127.0.0.1", port, context=ctx, timeout=3)
+                try:
+                    conn.request(method, path, headers=headers or {})
+                    response = conn.getresponse()
+                    return response.status, dict(response.getheaders()), response.read()
+                finally:
+                    conn.close()
+
+            for path in ("/text", "/history", "/segments", "/healthz"):
+                for headers in ({}, {"Authorization": "Bearer " + wrong}):
+                    status, reply, body = read(path, headers)
+                    assert status == 401 and reply["WWW-Authenticate"] == "Bearer"
+                    assert json.loads(body) == {"error": "bearer token required"}
+            assert read("/text", method="HEAD")[0] == 401
+            assert read("/text", {**auth, "Host": "unlisted.invalid"})[0] == 403
+            assert read("/text", {**auth, "Origin": "https://unlisted.invalid"})[0] == 403
+            origin = {"Origin": "https://grid.asterics.eu"}
+            status, reply, body = read("/text", {**origin, "Access-Control-Request-Method": "GET",
+                                                "Access-Control-Request-Headers": "Authorization"}, "OPTIONS")
+            assert status == 204 and not body and "Authorization" in reply["Access-Control-Allow-Headers"]
+            status, reply, body = read("/segments", {**auth, **origin})
+            assert status == 200 and reply["Access-Control-Allow-Origin"] == origin["Origin"]
+            assert [(s["text"], s["partial"]) for s in json.loads(body)["segments"]] == EXPECTED
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+    assert token.encode() not in log.read_bytes() and wrong.encode() not in log.read_bytes()
 
 
 def test_host_and_origin_checks(served):

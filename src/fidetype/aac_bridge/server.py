@@ -13,8 +13,7 @@ Routes (read-only, bound to ``127.0.0.1`` by default):
 
 Protection:
 
-- The server refuses to bind beyond this computer unless ``allow_remote``
-  is true (:class:`~fidetype.aac_bridge.sources.RemoteRefused`).
+- Remote serving requires TLS and a bearer token. Preflight has no text.
 - ``Host`` header check against DNS rebinding: the loopback names, the bound
   address and ``allowed_hosts``.
 - ``Origin`` check: a request without ``Origin`` (a native app, ``curl``)
@@ -25,7 +24,10 @@ Protection:
 
 from __future__ import annotations
 
+import hmac
 import json
+import re
+import ssl
 import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -52,8 +54,9 @@ def _host_name(name: str) -> str:
 def _norm_origin(origin: str) -> str:
     o = origin.strip().rstrip("/").lower()
     parts = urlsplit(o)
-    if parts.scheme not in ("http", "https") or not parts.netloc:
-        raise ValueError(f"not an origin (scheme://host[:port]): {origin!r}")
+    if (parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None
+            or parts.path or parts.query or parts.fragment):
+        raise ValueError("expected an origin (scheme://host[:port])")
     return f"{parts.scheme}://{parts.netloc}"
 
 
@@ -62,29 +65,41 @@ class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
-        self.server.app.log(f"http {format % args}")
+        # The stdlib includes raw request lines in access logs and parse errors.
+        pass
+
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        self.server.app.log(f"http status {code}")
 
     def _host_ok(self) -> bool:
-        host = self.headers.get("Host", "")
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1:
+            return False
         try:
-            name = urlsplit(f"//{host}").hostname
+            authority = urlsplit(f"//{hosts[0]}")
+            name = authority.hostname
         except ValueError:
             return False
-        return bool(name) and _host_name(name) in self.server.app.allowed_hosts
+        return (authority.username is None and not (authority.path or authority.query or authority.fragment)
+                and bool(name) and _host_name(name) in self.server.app.allowed_hosts)
 
     def _origin(self) -> tuple[bool, str | None]:
         """(allowed, origin to echo in Access-Control-Allow-Origin)."""
-        origin = self.headers.get("Origin")
-        if origin is None:
+        origins = self.headers.get_all("Origin", [])
+        if not origins:
             return True, None
+        if len(origins) != 1:
+            return False, None
         try:
-            o = _norm_origin(origin)
+            o = _norm_origin(origins[0])
         except ValueError:
+            return False, None
+        if self.server.app.scheme == "https" and not o.startswith("https://"):
             return False, None
         if o in self.server.app.origins:
             return True, o
         host = self.headers.get("Host", "")
-        if urlsplit(o).netloc == host.lower():
+        if o == f"{self.server.app.scheme}://{host.lower()}":
             return True, None  # same origin
         return False, None
 
@@ -113,6 +128,14 @@ class _Handler(BaseHTTPRequestHandler):
         if not ok:
             self._send(HTTPStatus.FORBIDDEN, {"error": "origin not allowed"}, None)
             return False, None
+        token = self.server.app._token
+        if token is not None and self.command != "OPTIONS":
+            headers = self.headers.get_all("Authorization", [])
+            scheme, _, value = headers[0].partition(" ") if len(headers) == 1 else ("", "", "")
+            if scheme.lower() != "bearer" or not value.isascii() or not hmac.compare_digest(value, token):
+                self._send(HTTPStatus.UNAUTHORIZED, {"error": "bearer token required"}, cors,
+                           {"WWW-Authenticate": "Bearer"})
+                return False, None
         return True, cors
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - stdlib name
@@ -122,6 +145,8 @@ class _Handler(BaseHTTPRequestHandler):
         extra = {"Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
                  "Access-Control-Allow-Headers": "Accept, Content-Type",
                  "Access-Control-Max-Age": "600"}
+        if self.server.app._token is not None:
+            extra["Access-Control-Allow-Headers"] += ", Authorization"
         if self.headers.get("Access-Control-Request-Private-Network", "").lower() == "true":
             extra["Access-Control-Allow-Private-Network"] = "true"
         self._send(HTTPStatus.NO_CONTENT, None, cors, extra)
@@ -176,16 +201,36 @@ class AACServer:
 
     def __init__(self, state: BridgeState, host: str = "127.0.0.1", port: int = DEFAULT_PORT,
                  allow_remote: bool = False, origins: Iterable[str] = DEFAULT_ORIGINS,
-                 allowed_hosts: Iterable[str] = (), log: Callable[[str], None] | None = None) -> None:
+                 allowed_hosts: Iterable[str] = (), log: Callable[[str], None] | None = None, *,
+                 token: str | None = None, certfile: str | None = None, keyfile: str | None = None) -> None:
         if not is_loopback(host) and not allow_remote:
             raise RemoteRefused(f"{host!r} is not a loopback address; the bridge serves this computer only "
                                 "unless you give --allow-remote")
+        context = None
+        if allow_remote or any(v is not None for v in (token, certfile, keyfile)):
+            if not token or not re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", token):
+                raise ValueError("authenticated serving requires a bearer token from --serve-token-env")
+            if not certfile or not keyfile:
+                raise ValueError("authenticated serving requires --tls-cert and --tls-key")
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            context.load_cert_chain(certfile, keyfile, password=b"")
+        self._token = token
+        self.scheme = "https" if context else "http"
         self.state = state
         self.host = host
         self.origins = frozenset(_norm_origin(o) for o in origins)
         self.allowed_hosts = frozenset({*_LOOPBACK_NAMES, _host_name(host), *(_host_name(h) for h in allowed_hosts)})
         self.log = log or (lambda m: None)
         self._httpd = _HTTPServer((host, int(port)), self)
+        if context:
+            try:
+                # The worker handling each connection performs its TLS handshake.
+                self._httpd.socket = context.wrap_socket(self._httpd.socket, server_side=True,
+                                                         do_handshake_on_connect=False)
+            except BaseException:
+                self._httpd.server_close()
+                raise
         self._thread: threading.Thread | None = None
 
     @property
@@ -195,7 +240,7 @@ class AACServer:
     @property
     def url(self) -> str:
         h = f"[{self.host}]" if ":" in self.host else self.host
-        return f"http://{h}:{self.port}"
+        return f"{self.scheme}://{h}:{self.port}"
 
     def start(self) -> "AACServer":
         self._thread = threading.Thread(target=self._httpd.serve_forever, kwargs={"poll_interval": 0.2},

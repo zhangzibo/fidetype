@@ -463,11 +463,11 @@ class LSLExporter(Exporter):
 
 
 # ---------------------------------------------------------------------------
-# os_text (P3-03): OS text input. v0: the "stub" backend only.
+# os_text: default stub and an application-owned Windows TSF destination.
 # ---------------------------------------------------------------------------
 
-#: Backends of the ``os_text`` exporter. Only ``stub`` exists (P3-03: Windows TSF, Android IME, macOS, IBus open).
-OS_TEXT_BACKENDS = ("stub",)
+# The TSF consumer supplies an insertion callback bound to its own document.
+OS_TEXT_BACKENDS = ("stub", "windows-tsf")
 
 
 def committed_text(ev: dict[str, Any]) -> str | None:
@@ -477,18 +477,18 @@ def committed_text(ev: dict[str, Any]) -> str | None:
     exporter to an OS input method sends only committed decisions"; TD-1: no action on a
     provisional decision; TD-9: no blank COMMIT).
     """
-    if ev.get("type") != "trust_decision" or ev.get("is_final") is not True or ev.get("action") != "COMMIT":
+    from fidetype.aac_bridge.core import committed_segment
+
+    segment = committed_segment(ev)
+    if segment is None:
         return None
-    if ev.get("profile", "text") != "text":
-        return None
-    sh = ev.get("shown")
-    if not isinstance(sh, list) or not sh or not isinstance(sh[0], str) or not sh[0].strip():
-        return None
-    return sh[0]
+    shown = ev["shown"][0]
+    # Keep producer whitespace when no clipping is needed.
+    return shown if len(shown.split()) == segment.n_words else segment.text
 
 
 class OsTextExporter(Exporter):
-    """Type committed text into the operating system's text input (P3-03). v0: ``backend = "stub"``.
+    """Publish committed text to the stub or an explicitly attached Windows TSF document.
 
     The ``stub`` backend types into memory (:attr:`typed`) and, with ``path``, appends one JSON line
     per typed text: ``{"typed": text, "decision": <the full trust_decision>}`` (the roadmap rule
@@ -505,6 +505,8 @@ class OsTextExporter(Exporter):
         if backend not in OS_TEXT_BACKENDS:
             raise ValueError(f"exporters.{name}: backend {backend!r} is not implemented (known: "
                              f"{', '.join(OS_TEXT_BACKENDS)})")
+        if backend == "windows-tsf" and on_type is None:
+            raise ValueError("windows-tsf is not implemented as a standalone sink; attach the document consumer")
         self.backend = backend
         self.path = path
         self.separator = separator
@@ -512,6 +514,7 @@ class OsTextExporter(Exporter):
         self.typed: list[str] = []
         self.fh: TextIO | None = None
         self.counts.update(typed=0, not_committed=0)
+        self._order: dict[str, tuple[int, int, bool]] = {}
 
     def start(self) -> None:
         if self.path is not None:
@@ -519,6 +522,9 @@ class OsTextExporter(Exporter):
             self.fh = open(self.path, "w", encoding="utf-8", newline="\n")
 
     def export(self, items: list[Item]) -> None:
+        if self.backend == "windows-tsf":
+            self._export_tsf(items)
+            return
         n = 0
         for _, ev in items:
             if ev.get("type") != "trust_decision":
@@ -539,6 +545,40 @@ class OsTextExporter(Exporter):
                 self.fh.flush()
             self.counts["typed"] += n
             self.counts["exported"] += n
+
+    def _export_tsf(self, items: list[Item]) -> None:
+        for _, ev in items:
+            if ev.get("type") != "trust_decision":
+                continue
+            session, seq, unit = ev.get("session", ""), ev.get("seq"), ev.get("utterance")
+            if not isinstance(session, str) or type(seq) is not int or seq < 0:
+                self.counts["not_committed"] += 1
+                continue
+            last_seq, last_unit, final = self._order.get(session, (-1, -1, False))
+            if seq <= last_seq:
+                self.counts["duplicates"] = self.counts.get("duplicates", 0) + 1
+                continue
+            self._order[session] = (seq, last_unit, final)
+            if ev.get("profile", "text") != "text" or type(unit) is not int or unit < 0:
+                self.counts["not_committed"] += 1
+                continue
+            if unit < last_unit or (unit == last_unit and final):
+                self.counts["duplicates"] = self.counts.get("duplicates", 0) + 1
+                continue
+            text = committed_text(ev)
+            self._order[session] = (seq, unit, ev.get("is_final") is True)
+            if text is None:
+                self.counts["not_committed"] += 1
+                continue
+            out = (self.separator if self.counts["typed"] else "") + text
+            # Consume the event before crossing into the document. If a host fails
+            # after insertion, replaying an ambiguous event must not type twice.
+            self.on_type(out, ev)
+            self.counts["typed"] += 1
+            self.counts["exported"] += 1
+            if self.fh is not None:
+                self.fh.write(dumps({"typed": out, "decision": ev}) + "\n")
+                self.fh.flush()
 
     def stop(self) -> None:
         if self.fh is not None:

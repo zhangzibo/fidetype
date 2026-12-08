@@ -1,0 +1,95 @@
+"""Generated Collector decisions, with a windowless process-owned TSF target on Windows."""
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+import pytest
+
+from fidetype.collector import Collector, parse
+from fidetype.collector.exporters import OsTextExporter
+
+
+SDK = Path(__file__).resolve().parents[1] / "sdk/windows-tsf"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def event(unit, seq, **changes):
+    return dict({"type": "trust_decision", "seq": seq, "utterance": unit, "session": "fixture",
+                 "action": "COMMIT", "is_final": True, "shown": ["generated"]}, **changes)
+
+
+def test_tsf_filter_and_error_retry():
+    calls = []
+    def insert(text, ev):
+        calls.append(text)
+        if text == " try":
+            raise RuntimeError("ambiguous result")
+    sink = OsTextExporter("document", lambda _: None, backend="windows-tsf", on_type=insert)
+    rows = [event(0, 0, is_final=False), event(0, 1, action="ABSTAIN"), event(0, 2),
+            event(1, 3, shown=["a hidden tail"], n_words_committed=1, complete=False),
+            event(1, 4), event(2, 5, n_words_committed=False), event(3, 6, shown=[" "]),
+            event(4, 7, profile="control"), event(5, 8, shown=["try"])]
+    with pytest.raises(RuntimeError, match="ambiguous"):
+        sink.deliver([("test", row) for row in rows])
+    sink.deliver([("test", row) for row in rows])
+    assert calls == ["a", " try"]
+    assert sink.stats()["typed"] == 1
+    sink.deliver([("test", event(0, 0, session="other", shown=["two  spaces"]))])
+    assert calls[-1] == " two  spaces"
+
+
+@pytest.mark.skipif(sys.platform != "win32" or struct.calcsize("P") != 8,
+                    reason="requires Windows x64 TSF and the windowless x64 test store")
+def test_collector_log_to_system_tsf(tmp_path):
+    # Other application tests may have chosen a different COM apartment.
+    subprocess.run([sys.executable, "-B", "-I", __file__, str(tmp_path)], check=True, timeout=30)
+
+
+def run_document(tmp_path):
+    host = load("owned_store", SDK / "tests/owned_store.py")
+    consumer = load("document_consumer", SDK / "document.py")
+    source, output = tmp_path / "source.jsonl", tmp_path / "decisions.jsonl"
+    prefix = event(2, 2, shown=["seed private-tail"], n_words_committed=1, complete=False)
+    rows = [event(0, 0, action="OFFER"), event(1, 1, is_final=False), prefix, prefix,
+            event(3, 3, n_words_committed="invalid"), event(4, 10, action="ABSTAIN"),
+            event(4, 9, shown=["stale"]), event(5, 11, shown=["tree \U0001f333"])]
+    source.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    config = {"receivers": {"input": {"type": "file", "paths": [str(source)]}},
+              "exporters": {"typing": {"type": "jsonl", "types": ["trust_decision"], "path": str(output)}},
+              "pipelines": {"main": {"receivers": ["input"], "exporters": ["typing"]}}}
+    Collector(parse(config, base_dir=tmp_path), log=lambda _: None).run()
+    assert output.stat().st_size > 0
+    assert [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()] == rows
+    with host.document() as (direct_store, edit), consumer.DocumentConsumer() as direct:
+        edit(lambda ctx, cookie: direct.deliver([("input", row) for row in rows], ctx, cookie))
+        direct_text = direct_store.data.decode("utf-16-le")
+    audit = tmp_path / "delivered.jsonl"
+    with host.document() as (store, edit), consumer.DocumentConsumer(audit_path=audit) as sink:
+        def invalid_cookie(context, cookie):
+            with pytest.raises(OSError, match="HRESULT"):
+                consumer.insert_at_selection(context, 0, "unlocked")
+        edit(invalid_cookie)
+        assert store.data == b""
+        for _ in range(2):
+            with output.open(encoding="utf-8") as lines:
+                edit(lambda context, cookie: sink.replay(lines, context, cookie))
+        assert store.data.decode("utf-16-le") == direct_text == "seed tree \U0001f333"
+        assert sink.exporter.stats()["typed"] == 2
+        with pytest.raises(ValueError, match="ordered"):
+            edit(lambda ctx, cookie: sink.replay([json.dumps({"typed": "old", "decision": prefix})], ctx, cookie))
+    records = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines()]
+    assert [r["typed"] for r in records] == ["seed", " tree \U0001f333"]
+    assert records[0]["decision"] == prefix
+
+
+if __name__ == "__main__":
+    run_document(Path(sys.argv[1]))

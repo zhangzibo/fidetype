@@ -11,12 +11,13 @@ Then point the AAC app at ``http://127.0.0.1:8790/text`` (docs/aac-bridge.md).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import threading
 import time
 from typing import Sequence
 
-from fidetype.aac_bridge.core import DEFAULT_PARTIAL_MARKER, BridgeState, Segment, is_loopback
+from fidetype.aac_bridge.core import DEFAULT_PARTIAL_MARKER, BridgeState, Segment
 from fidetype.aac_bridge.server import DEFAULT_ORIGINS, DEFAULT_PORT, AACServer
 from fidetype.aac_bridge.sources import DecisionFileSource, DecisionsWebSocketSource, RemoteRefused
 
@@ -35,7 +36,10 @@ def build_parser(prog: str = "python -m fidetype.aac_bridge") -> argparse.Argume
     ap.add_argument("--host", default="127.0.0.1", help="listen address (default 127.0.0.1)")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"listen port (default {DEFAULT_PORT}; 0 = free)")
     ap.add_argument("--allow-remote", action="store_true",
-                    help="allow a listen address or a --ws host beyond this computer (no login, no encryption)")
+                    help="allow a remote address and require HTTPS and bearer authentication for the AAC endpoint")
+    ap.add_argument("--serve-token-env", metavar="NAME", help="environment variable holding the AAC reader token")
+    ap.add_argument("--tls-cert", metavar="FILE", help="PEM certificate chain for the AAC HTTPS server")
+    ap.add_argument("--tls-key", metavar="FILE", help="PEM private key matching --tls-cert")
     ap.add_argument("--allow-origin", action="append", default=[], metavar="ORIGIN",
                     help="one more browser origin that may read the text, e.g. http://localhost:9095 (repeat)")
     ap.add_argument("--no-default-origins", action="store_true",
@@ -74,6 +78,9 @@ def main(argv: Sequence[str] | None = None, prog: str = "python -m fidetype.aac_
         _log("--windows-text needs a live source: use --follow or --ws")
         return 2
     try:
+        token = os.environ.get(a.serve_token_env) if a.serve_token_env else None
+        if a.serve_token_env is not None and not token:
+            raise ValueError("--serve-token-env must name a nonempty environment variable")
         if a.decisions:
             source = DecisionFileSource(a.decisions, follow=a.follow, new_only=a.new_only or selecting, log=_log)
         else:
@@ -87,15 +94,12 @@ def main(argv: Sequence[str] | None = None, prog: str = "python -m fidetype.aac_
                             marker=a.partial_marker, on_commit=windows_output.offer if windows_output else None)
         origins = ([] if a.no_default_origins else list(DEFAULT_ORIGINS)) + list(a.allow_origin)
         server = AACServer(state, host=a.host, port=a.port, allow_remote=a.allow_remote, origins=origins,
-                           allowed_hosts=a.allow_host, log=lambda m: None)
+                           allowed_hosts=a.allow_host, token=token, certfile=a.tls_cert, keyfile=a.tls_key)
     except (RemoteRefused, ValueError, OSError) as e:
         if windows_output:
             windows_output.close()
         _log(f"refused: {e}")
         return 2
-    if not is_loopback(a.host):
-        _log("WARNING: --allow-remote: anyone on your network who can reach this address can read the text")
-
     if a.echo:
         def echo(seg: Segment) -> None:
             kind = "partial" if seg.partial else "full"
