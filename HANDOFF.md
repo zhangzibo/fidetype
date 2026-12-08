@@ -4,6 +4,16 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 12:00 PST | SDK compatibility checks, offline site links and language rates
+
+- **P2-73**. 3d79dac added Windows MinGW GCC and Linux ARM64/QEMU CI for both static and shared CMake consumers. Local Windows GNU ABI examples passed using Zig Clang. Run 48147086260 was queued at the check. Closure requires successful execution on both configured targets.
+- **P2-74**. b2815df added the Linux Release install and consumer examples step inside c-api-cmake (ubuntu-latest, Debug). That job in run 48134864413 was queued at the check. Close after this exact hosted step passes.
+- **P2-78**. 35ec498d updated the React SDK peer range to ^18.0.0 || ^19.0.0, tests the paired React/DOM 18.3.1 and 19.2.4 installations, and removed three browser shims. Each local test run passed all 40 cases. The tests workflow at this commit, run 48147643863, was queued at the check. Both hosted React matrix executions must pass.
+- **P8-11**. e98c54fb added fidetype.commits and fidetype.typing_ui to the SDK guide and API reference. Generated inputs exercised an authorized prefix, an offer and its explicit choice through the documented interfaces.
+- **P14-39**. The proposed paired-exact-cpm/0.1 reports NFC Unicode scalar values per minute on exactly completed prompts. Both conditions include the full elapsed session. The generated Mandarin example yielded 20 CPM with BCI and 30 CPM with the matched ordinary input method, or 4 and 6 five-character units/min. The new opt-in code passed independent review. Adoption is open under D-29.
+- **Offline site**. 07270238 included the engineering queue in the offline site. A clean build generated 129 files and checked local links successfully. Hosted deployment remains separate.
+- Gap 316 closed. Dashboard totals are 576/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 11:51 PST | Benchmark guarantee and control reporting
 
 - **P13-02**. 94f34a7 completed guarantee reporting on the normal score command, offline benchmark hub and track pages. Independent review matched the 36 v0.2 hub rows to their cards and preserved 57 leaderboard entries. Each row reports the declared bound, calibration scope and count, measured marginal wrong-commit interval and control status or missing evidence. These displays do not verify calibration membership or confer certification. A missing progress/engineering-queue.html link still affects the whole-site build.

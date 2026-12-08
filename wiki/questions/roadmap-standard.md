@@ -910,7 +910,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-73 C API CMake: MinGW path and cross builds untested
 - **Gap:** 479 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `in_progress`. The Windows MinGW and Linux ARM64 CMake consumer workflow is under independent review. Both static and shared examples passed a local Windows GNU ABI smoke using Zig Clang. The criterion requires hosted MinGW GCC and cross-build execution.
+- **Status:** `in_progress`. 3d79dac added Windows MinGW GCC and Linux ARM64/QEMU CI for both static and shared CMake consumers. Local Windows GNU ABI examples passed using Zig Clang. Run 48147086260 was queued at the check. Closure requires successful execution on both configured targets.
 - **Priority:** low.
 - **Serves:** C and C++ developers on MinGW or cross toolchains.
 - **Depends on:** P2-68 (done); CI; CPU.
@@ -919,7 +919,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-74 C API CMake: Linux Release profile untested in CI
 - **Gap:** 480 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `in_progress`. b2815df adds a Linux Release build, install and relocated CMake consumer after Linux Debug. Independent source review passed. Hosted tests run 48134864413 was queued at this check. Closure requires the Ubuntu c-api-cmake Release step to pass.
+- **Status:** `in_progress`. b2815df added the Linux Release install and consumer examples step inside c-api-cmake (ubuntu-latest, Debug). That job in run 48134864413 was queued at the check. Close after this exact hosted step passes.
 - **Priority:** low.
 - **Serves:** C and C++ developers on Linux.
 - **Depends on:** P2-68 (done); CI.
@@ -955,7 +955,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-78 @fidetype/react: React 19 untested
 - **Gap:** 484 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-66.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 35ec498d updated the React SDK peer range to ^18.0.0 || ^19.0.0, tests the paired React/DOM 18.3.1 and 19.2.4 installations, and removed three browser shims. Each local test run passed all 40 cases. The tests workflow at this commit, run 48147643863, was queued at the check. Both hosted React matrix executions must pass.
 - **Priority:** low.
 - **Serves:** app developers on React 19.
 - **Depends on:** P2-66 (done with caveats); CI.
@@ -2262,7 +2262,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-11 docs/sdks.md lists fidetype.commits and fidetype.typing_ui
 - **Gap:** 316 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35, P14-66.
-- **Status:** `todo`.
+- **Status:** `done`. e98c54fb added fidetype.commits and fidetype.typing_ui to the SDK guide and API reference. Generated inputs exercised an authorized prefix, an offer and its explicit choice through the documented interfaces.
 - **Priority:** low.
 - **Serves:** SDK users.
 - **Depends on:** CPU.
@@ -2685,7 +2685,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - Outside datasets or outside tracks: **externally blocked**.
 
 **Effort:** 10–20 agent-days; about 6 h user review. **Depends on:** P6, P4 replay adapters; P12 for intent tracks.
-**P13-02 done (2026-12-08).** 94f34a7 completed guarantee reporting on the normal score command, offline benchmark hub and track pages. Independent review matched the 36 v0.2 hub rows to their cards and preserved 57 leaderboard entries. Each row reports the declared bound, calibration scope and count, measured marginal wrong-commit interval and control status or missing evidence. These displays do not verify calibration membership or confer certification. A missing progress/engineering-queue.html link still affects the whole-site build.
+**P13-02 done (2026-12-08).** 94f34a7 completed guarantee reporting on the normal score command, offline benchmark hub and track pages. Independent review matched the 36 v0.2 hub rows to their cards and preserved 57 leaderboard entries. Each row reports the declared bound, calibration scope and count, measured marginal wrong-commit interval and control status or missing evidence. These displays do not verify calibration membership or confer certification. 07270238 resolved the offline build link to the engineering queue.
 
 **Status (2026-11-18): P13-01 done** (design). [docs/hub-design.md](../../docs/hub-design.md), [summary and open questions](hub-design.md), [diagram 18](../diagrams/index.html). Versioned dataset registry `src/fidetype/benchmark/hub/datasets-0.1.json` (schema `fidetype.hub.dataset/0.1`) with entries for SpanishBCBL (MEG, research only), Brain-to-Text '25 (implant, CC0) and Toronto sEMG (EMG, CC BY 4.0; EMG choice decided: Q1); stdlib checker `python -m fidetype.benchmark.hub` + `tests/test_hub_registry.py`. Replay contract RA-1 … RA-10 over file / LSL / WebSocket (reuses the existing adapters), rerun recipe and levels (`rescore`, `replay`, `full`), versioning table, dataset governance, outlines for P13-02 and P13-03, seven questions for the user. **Decisions (2026-11-18, [design](../../docs/hub-design.md#decisions-2026-11-18)):** Q1 Toronto sEMG; Q2 private truth store for CC0 / CC BY tracks, maintainer scores research-only tracks (implementation P13-03); Q3 decoded text outside git (PR holds a pointer + SHA-256); Q4 research-only tracks in a separate marked section; Q5 `rescore`-only entries may rank, level shown; Q6 (user) yes, a project site from this repo (`tools/site/build.js`, manual-only `pages.yml`): built locally as P13-08, not published; Q7 founder signs now, second reviewer later.
 - **P13-01 done when:** a design doc defines the registry schema (id, version, licence + research-only flag, citation, checksum / verify, download; no re-hosting), the replay contract for the three hub datasets, the rerun recipe, the versioning rules, the PR flow and guarantee reporting outlines and dataset governance; a registry file with the three hub datasets passes a checker test; a diagram is linked. Met 2026-11-18.
@@ -3314,7 +3314,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-39 Words per minute for scripts without spaces
 - **Gap:** 118 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34.
-- **Status:** `todo`.
+- **Status:** `in_progress`. The proposed paired-exact-cpm/0.1 reports NFC Unicode scalar values per minute on exactly completed prompts. Both conditions include the full elapsed session. The generated Mandarin example yielded 20 CPM with BCI and 30 CPM with the matched ordinary input method, or 4 and 6 five-character units/min. The new opt-in code passed independent review. Adoption is open under D-29.
 - **Depends on:** P14-34 (done).
 - **Source:** [Language audit](../../docs/language-support.md), section 4.3. Mandarin (also Japanese, Thai) has no spaces between words. `len(text.split())` gives about one word per sentence. `fidetype.lang` now refuses (`WordsNotDefinedError`), but no definition exists.
 - **Done when:** a written proposal (docs page) defines the rate for such scripts: a fixed, versioned word segmenter (licence-clean, its version in the score card) or a characters-per-minute metric with a stated cross-language conversion. It gives the no-BCI reference for the unit, implements it for `zh` in `fidetype.lang` with tests, and the user decides adoption (like safe WPM v0.2).

@@ -18,6 +18,8 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+**D-29. Paired character rate for unspaced text (open, 2026-12-08).** The [proposal](../../docs/language-support.md#proposed-paired-character-rate) measures exact final prompt delivery against the same prompts typed without BCI. A five-character unit gives a common text-length scale. The evidence is generated. Choose whether to adopt it as a separately named supplementary benchmark measure, retain it as an opt-in SDK proposal pending matched user evidence (recommended), or decline it. Mandarin safe WPM remains undefined. Record the decision before changing score cards or defaults.
+
 **D-28. Local text-correction proposal (open, 2026-12-08).** Draft FEP-0011 describes sharing a correction locally for a delivered full final text commit after explicit permission. Option A is to accept the convention at Development stability so that SDK implementation and conformance work may proceed. Option B is to reject a shared event and keep text corrections in application-specific local files. Option A is recommended for SDK interoperability. Both keep the RC4 prohibition on free text in intent feedback and preserve existing decoder and decision formats. The owner decides the disposition. [Draft and privacy rules](../../spec/feps/0011-local-text-corrections.md)
 
 **D-27. P15-48 private split preparation (open, 2026-12-08).** The CPU smoke requires a trusted private rule-5 split and a source-bound tune-only label projection. Both files were absent. Choose one route.
