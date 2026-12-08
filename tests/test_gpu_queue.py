@@ -421,9 +421,13 @@ def test_validate_rejects_bad_queues():
     assert "approved" in text and "command" in text and "duplicate" in text and "unknown keys" in text
 
 
-def test_repo_queue_file_is_valid():
+@pytest.mark.parametrize("windows", [True, False])
+def test_repo_queue_file_has_expected_host_support(monkeypatch, windows):
     q = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encoding="utf-8"))
-    assert gq.validate_queue(q) == []
+    monkeypatch.setattr(gq, "IS_WIN", windows)
+    resume_job = next(i for i, job in enumerate(q["jobs"]) if job["id"] == "p2-67-plan-b-resume-01")
+    expected = [] if windows else [f"jobs[{resume_job}]: 'timeout_s' requires Windows Job supervision"]
+    assert gq.validate_queue(q) == expected
 
 
 def test_start_writes_viewer_json_once_for_the_live_viewer(env):

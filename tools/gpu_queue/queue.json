@@ -100,6 +100,33 @@
       "prune": {"enabled": true, "dir": ".", "pattern": "ckpt-*", "keep_last": 3,
                 "dry_run": true, "min_age_s": 600, "interval_s": 900},
       "note": "D-23/D-24 core only, 15 GPU-hour admission cap. Parent enables after full runner review, green CI and the S8 dry-run pass. The queue and launcher must use the same data root (~/bci-data here). The worker inherits the queue process's device visibility. The monitor follows the printed worker PID. Normal completion and cap write DONE (exit 0). Futility writes DONE and a hash fault writes FAULT (both exit 5, data_stop). An unhandled worker exception writes FAILED. Inspect the terminal evidence before any restart. The watchdog uses the shared disk and RAM floors and writes the runner's pause file. Checkpoints live in per-run directories. Queue pruning stays dry-run only."
+    },
+    {
+      "id": "p2-67-plan-b-resume-01",
+      "approved": true,
+      "mode": "foreground",
+      "timeout_s": 600,
+      "auto_restart": false,
+      "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-IB", "experiments/2026-12-07-plan-b-resume/launch_gpu.py", "--out", "~/bci-data/derived/p2-67-plan-b-resume-01"],
+      "cwd": ".",
+      "log": "~/bci-data/derived/gpu-queue/logs/p2-67-plan-b-resume-01.log",
+      "output_dir": "~/bci-data/derived/p2-67-plan-b-resume-01",
+      "pause_file": "~/bci-data/derived/gpu-queue/logs/p2-67-plan-b-resume-01.cancel",
+      "gate_files": ["tools/gpu_queue/queue.json", "tools/gpu_queue/gpu_queue.py", "tools/gpu_queue/windows_job.py",
+                     "experiments/2026-12-07-plan-b-resume/plan.md", "experiments/2026-12-07-plan-b-resume/check_resume.py",
+                     "experiments/2026-12-07-plan-b-resume/launch_gpu.py",
+                     "experiments/2026-11-28-f3-emg-vs-scratch-seeds/test_emgseeds.py",
+                     "experiments/2026-11-28-f3-emg-vs-scratch-seeds/emgseeds.py",
+                     "experiments/2026-11-28-f3-emg-vs-scratch-seeds/config.json",
+                     "experiments/2026-11-25-f3-small-data-falcon/config.json",
+                     "experiments/2026-11-25-f3-small-data-falcon/f3s.py",
+                     "experiments/2026-11-28-f3-emg-vs-scratch-seeds/launch.py",
+                     "experiments/2026-11-28-f3-emg-vs-scratch-seeds/emg_seeds_rules.py",
+                     "experiments/2026-11-23-f3-full-data-controls/f3.py",
+                     "experiments/2026-11-19-p15-08-e1-cross-body/e1.py",
+                     "experiments/2026-11-19-p15-08-e1-cross-body/run.py",
+                     "experiments/2026-11-16-p11-01-emg-decoder/emgdec.py", "src/fidetype/utils/atomic.py"],
+      "note": "One generated checkpoint comparison per 0ae9b56. Queue cancellation is separate from the probe's intentional training pause. Inspect the private log for the revision and comparison before reporting. Any authorized replacement needs a fresh output directory."
     }
   ]
 }

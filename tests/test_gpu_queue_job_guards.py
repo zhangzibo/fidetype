@@ -1,7 +1,4 @@
-"""Per-job guard settings in the repo GPU queue file (P2-38, gap 324): every job declares output_dir, pause_file and a
-prune block; output_dir is the job's own output folder (its config.json "out"); the pause file is the one the job's
-runner watches; pruning stays a dry run and finds nothing to delete in the checkpoint layout that each runner writes.
-CPU only; no job runs."""
+"""Check the production queue's checkpoint guards and bounded comparison settings without running jobs."""
 
 from __future__ import annotations
 
@@ -20,6 +17,7 @@ _spec.loader.exec_module(gq)
 
 QUEUE = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encoding="utf-8"))
 JOBS = {j["id"]: j for j in QUEUE["jobs"]}
+RESUME_COMPARISON = "p2-67-plan-b-resume-01"
 CONFIG_OF = {
     "p15-70-emg-seeds": "experiments/2026-11-28-f3-emg-vs-scratch-seeds/config.json",
     "f3-same-user": "experiments/2026-11-28-f3-same-user-pretraining/config.json",
@@ -33,7 +31,20 @@ def norm(p: str) -> str:
 
 
 def test_every_job_is_covered():
-    assert set(JOBS) == set(CONFIG_OF)
+    assert set(JOBS) == set(CONFIG_OF) | {RESUME_COMPARISON}
+
+
+def test_resume_comparison_has_one_bounded_attempt():
+    j = JOBS[RESUME_COMPARISON]
+    assert j["mode"] == "foreground" and j["timeout_s"] == 600
+    assert j["auto_restart"] is False
+    assert not j.get("prune", {}).get("enabled")
+    assert {"done_marker", "fail_marker", "pid_file"}.isdisjoint(j)
+    output = f"~/bci-data/derived/{RESUME_COMPARISON}"
+    assert j["output_dir"] == output
+    assert j["command"][-2:] == ["--out", output]
+    assert j["pause_file"] == f"~/bci-data/derived/gpu-queue/logs/{RESUME_COMPARISON}.cancel"
+    assert "tools/gpu_queue/queue.json" in j["gate_files"]
 
 
 @pytest.mark.parametrize("jid", sorted(CONFIG_OF))
