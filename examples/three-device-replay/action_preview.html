@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Three-device replay</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #eef2f0; color: #18392e; font: 1rem system-ui, sans-serif }
+  main { width: min(60rem, 100%); margin: 5vh auto; padding: 1rem }
+  canvas { display: block; width: 100%; height: auto; border-radius: .6rem }
+  section { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 0 }
+  button, a { font: inherit; font-weight: 600 }
+  button { background: #164738; color: white; border: 0; padding: .75rem 1rem; border-radius: .35rem }
+  a { color: #164738 }
+</style>
+<main>
+  <canvas width="960" height="540" role="img" aria-label="Three-device replay"></canvas>
+  <section aria-label="Video controls">
+    <button type="button">Record video</button>
+    <a hidden download="three-device-actions.webm">Save video</a>
+    <span role="status"></span>
+  </section>
+</main>
+<script>
+"use strict";
+const actions = __REPLAY_ACTIONS__;
+const source = "__REPLAY_SOURCE__";
+const labels = {implant: "Speech implant", wrist: "Forearm EMG", meg: "Typing MEG"};
+const origins = {recorded: "Recorded dataset inputs", generated: "Generated inputs"};
+const colors = {COMMIT: "#126347", OFFER: "#785317", ABSTAIN: "#535c70"};
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const button = document.querySelector("button");
+const link = document.querySelector("a");
+const status = document.querySelector("[role=status]");
+canvas.setAttribute("aria-label", origins[source] + ". " + Object.keys(labels).map(
+  key => labels[key] + ", " + actions[key]).join(". "));
+
+function draw(visible) {
+  ctx.fillStyle = "#f8faf7";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#456558";
+  ctx.font = "22px system-ui";
+  ctx.fillText(origins[source] + "  /  Actions only", 48, 58);
+  ctx.fillStyle = "#173a2e";
+  ctx.font = "600 44px system-ui";
+  ctx.fillText("Three-device replay", 46, 123);
+  Object.keys(labels).forEach((key, i) => {
+    const y = 178 + 91 * i;
+    ctx.fillStyle = "#d7dfd9";
+    ctx.fillRect(48, y, 864, 1);
+    ctx.fillStyle = "#223a31";
+    ctx.font = "26px system-ui";
+    ctx.fillText(labels[key], 52, y + 55);
+    if (i < visible) {
+      ctx.fillStyle = colors[actions[key]];
+      ctx.font = "600 24px system-ui";
+      ctx.fillText(actions[key], 708, y + 55);
+    }
+  });
+  ctx.fillStyle = "#41584e";
+  ctx.font = "19px system-ui";
+  ctx.fillText("Fixed playback intervals  ·  Calibration unverified", 48, 500);
+}
+draw(3);
+
+const mime = window.MediaRecorder && ["video/webm;codecs=vp8", "video/webm"].find(
+  type => MediaRecorder.isTypeSupported(type));
+if (!mime || !canvas.captureStream) {
+  button.disabled = true;
+  status.textContent = "Recording requires a browser with canvas and WebM capture.";
+}
+button.onclick = async () => {
+  button.disabled = true;
+  link.hidden = true;
+  if (link.href) URL.revokeObjectURL(link.href);
+  status.textContent = "Recording…";
+  let stream;
+  try {
+    draw(0);
+    stream = canvas.captureStream(10);
+    const recorder = new MediaRecorder(stream, {mimeType: mime});
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const finished = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = reject;
+    });
+    recorder.start();
+    const started = performance.now();
+    // Canvas capture emits frames when the image is drawn.
+    while (performance.now() - started < 6000 && recorder.state === "recording") {
+      draw(Math.min(3, Math.floor((performance.now() - started) / 1100)));
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    if (recorder.state === "recording") recorder.stop();
+    await finished;
+    const blob = new Blob(chunks, {type: mime});
+    if (!blob.size) throw new Error("empty recording");
+    link.href = URL.createObjectURL(blob);
+    link.hidden = false;
+    status.textContent = "Video ready.";
+  } catch {
+    status.textContent = "Recording failed. Use a browser with WebM recording enabled.";
+  } finally {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    draw(3);
+    button.disabled = false;
+  }
+};
+</script>
+</html>
