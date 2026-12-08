@@ -1,0 +1,34 @@
+{
+  "protocol_revision": "0ae9b56",
+  "revision": "7050b75a97aad048ec89412af057784c1ea65841",
+  "queue_job": "p2-67-plan-b-resume-01",
+  "queue_attempt": 1,
+  "queue_status": "done",
+  "exit_code": 0,
+  "queue_timeout_s": 600,
+  "generated_inputs": true,
+  "arm": "E",
+  "budget": 12,
+  "seed": 45,
+  "verdict": "pass",
+  "device": "cuda",
+  "gpu": "AMD Radeon RX 7800 XT",
+  "torch": "2.9.1+rocm7.2.1",
+  "hip_version": "7.2.53211-158bd99533",
+  "cuda_version": null,
+  "wall_seconds": 28.187000000005355,
+  "steps": 4,
+  "pause_step": 1,
+  "model_tensors": 24,
+  "optimizer_slots": 24,
+  "losses": [
+    30.38739013671875,
+    28.783309936523438,
+    30.43837547302246,
+    26.585798263549805
+  ],
+  "max_abs_difference": {
+    "controls": 0.0,
+    "resumed": 0.0
+  }
+}
