@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 13:53 PST | Windows typing feedback destinations
+
+- **P14-113 / gap 403 closed.** 0bd1a873 protects the final Windows feedback filename for both JSON Lines and SQLite. The writer checks a native handle before appending or opening the database. The CLI and typing page remind users to choose a private folder. Windows ACLs are not inspected.
+- The independent Windows review verified ordered appends across two sessions and refusal of directory junctions for both formats. The focused suite passed 27 tests and skipped four. File-symlink creation required a privilege unavailable to the reviewer. The other three skips were POSIX-specific. Windows CI collects the tests on Python 3.12 and 3.13. Hosted execution remains unverified.
+- Dashboard totals are 600/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 13:48 PST | Component assessments and admission for two registered comparisons
 
 - **P14-82**. 45fc36e5 assesses all applicable RC and Stable criteria. Of 98 RC entries, 4 are met, 59 unmet and 35 unknown. Of 94 Stable entries, 0 are met, 61 unmet and 33 unknown. All 13 focused checks passed. The assessment completes gap 363. Component levels and external release gates remain as declared.

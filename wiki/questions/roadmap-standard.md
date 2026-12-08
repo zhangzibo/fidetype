@@ -3963,7 +3963,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-113 Typing-page feedback writer: symlink and file-mode checks on Windows
 - **Gap:** 403 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `done`. 0bd1a873 protects the final Windows feedback filename for both JSON Lines and SQLite. The writer checks a native handle before appending or opening the database. The CLI and typing page remind users to choose a private folder. Windows ACLs are not inspected. The independent Windows review verified ordered appends across two sessions and refusal of directory junctions for both formats. The focused suite passed 27 tests and skipped four. File-symlink creation required a privilege unavailable to the reviewer. The other three skips were POSIX-specific. Windows CI collects the tests on Python 3.12 and 3.13. Hosted execution remains unverified.
 - **Priority:** low.
 - **Serves:** end users on Windows (privacy).
 - **Depends on:** P14-71; CPU; a Windows runner.
