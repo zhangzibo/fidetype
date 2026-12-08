@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>251 engineering or unassessed items among 291 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>250 engineering or unassessed items among 290 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-54-nosync2-stress-test-and-conv-bench-run-under-the-queue-guards">P2-54</a> <strong>both jobs are queue jobs with output_dir, pause_file and prune, or the RUNBOOK names a manual guard for each.</strong><br>P2-34 (done for code); CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (14)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
+<details><summary>Ready for scoping (13)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
 <p>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</p>
 
 </details></td><td>CPU.</td><td>todo<br>engineering</td></tr>
@@ -40,10 +40,6 @@
 <p>every test file has a weight, and a check warns in CI when a file has none.</p>
 
 </details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-82-release-candidate-and-stable-assessment-of-each-component">P14-82</a><br>low</td><td><details><summary>Release Candidate and Stable assessment of each component (open gap 363)</summary>
-<p>Test release-candidate and Stable assessments in the maturity JSON.</p><p>Completion criterion &middot; the maturity JSON holds an RC and a Stable assessment per component with evidence; the test checks them.</p>
-
-</details></td><td>P14-68; CPU.</td><td>todo<br>other</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-83-unknown-quick-start-states-in-the-maturity-assessment">P14-83</a><br>low</td><td><details><summary>Unknown quick-start states in the maturity assessment (open gap 364)</summary>
 <p>Replace unknown quick-start assessments with executable evidence.</p><p>Completion criterion &middot; every component&#39;s quick-start check is met or failed with evidence (a test or CI step that runs it); no unknown state remains.</p>
 
@@ -423,7 +419,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p4-12-onset-detector-false-alarms-on-forearm-activity-without-typing">P4-12</a><br>unspecified</td><td><details><summary>Onset detector: false alarms on forearm activity without typing (open gap 21)</summary>
 <p>a pre-registered rerun on the same test runs reaches pooled F1 &gt;= 0.70 at ±50 ms with no run below precision 0.3 (for example with a typing-activity gate, or idle-period negatives in training), and the end-to-end CER with detected onsets is reported next to the oracle CER.</p>
 
-</details></td><td>Registered split and CPU budget for real fit and held-out scoring.</td><td>in_progress<br>engineering</td></tr>
+</details></td><td>Wait for the registered collector timing epoch to release its slot. Recheck resources and stage state before the four-hour CPU fit. Test requires a successful fit and verified gate digest.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p4-19-openbci-gui-reader-on-a-real-recording-with-non-zero-marker-channel-values">P4-19</a><br>unspecified</td><td><details><summary>OpenBCI GUI reader on a real recording with non-zero Marker Channel values (open gap 167)</summary>
 <p>Replay a GUI v5 recording with a nonzero marker.</p><p>Completion criterion &middot; an openly licensed real OpenBCI GUI v5.1+ file with non-zero Marker Channel values is read, its marker times match a csv parse, the licence is recorded, and the file is not committed.</p>
 <p>Completion gate &middot; Openly licensed recording with the required marker.</p>
@@ -451,7 +447,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p5-25-online-re-calibration-for-a-guard-with-a-learned-commit-score">P5-25</a><br>unspecified</td><td><details><summary>Online re-calibration for a guard with a learned commit score (gap 73)</summary>
 <p>the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.</p>
 
-</details></td><td>Authorized T15/T12 replay with the registered frozen score and feedback.</td><td>in_progress<br>engineering</td></tr>
+</details></td><td>Independently attested text-free chronological projections and digests for 701 T15 and 400 T12 trials. Neither cohort passed admission.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds">P5-26</a><br>unspecified</td><td><details><summary>Learned commit score with the precision and hallucination bounds (gap 74)</summary>
 <p>the precision LTT and the joint test can run on the learned score (same three-way split: score fit on the fit + policy-grid items, ordering and test on the LTT part as now), with unit tests of the bounds and one T15 replay that states the bounds with the learned score.</p>
 

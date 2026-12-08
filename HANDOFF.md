@@ -4,6 +4,13 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 13:48 PST | Component assessments and admission for two registered comparisons
+
+- **P14-82**. 45fc36e5 assesses all applicable RC and Stable criteria. Of 98 RC entries, 4 are met, 59 unmet and 35 unknown. Of 94 Stable entries, 0 are met, 61 unmet and 33 unknown. All 13 focused checks passed. The assessment completes gap 363. Component levels and external release gates remain as declared.
+- **P4-12**. The registered KT-sEMG fit is queued for the next available local CPU timing slot after the collector epoch. Preflight matched the nine development fingerprints and verified registered file presence, the frozen detector and key-window weights. No held-out recording or key payload was opened. Fourteen generated checks passed. At actual slot release, recheck CPU availability, the 2 GiB peak working-set guard, the four-hour cumulative cap and prior stage state before fit. Held-out scoring requires a successful fit and its verified gate digest. F1, per-run precision and detected-versus-oracle CER remain open.
+- **P5-25**. At the 43c88bac admission check neither real cohort qualified. Zero real trials were scored. T12 needs an authorized, independently attested text-free projection and digest for its 400 chronological trials. T15 needs the equivalent for its 701 validation-evaluation trials. Both require frozen decision, correctness, eligibility, fallback, count and timing bindings. Historical offline counts cannot establish the paired comparison. No real guarantee or safe WPM result is available.
+- Dashboard totals are 599/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 13:38 PST | C cross-platform consumers and native OpenViBE replay
 
 - **P2-73.** Run 48147086260 passed at 3d79dac. Windows job 147763873323 built and ran the static and shared CMake consumers with MinGW GCC. Linux job 147763872529 cross-built both examples for AArch64, checked their ELF machine and executed both under QEMU. Both target steps succeeded. This completes gap 479. [MinGW job](https://github.com/zhangzibo/fidetype/actions/runs/48147086260/job/147763873323) and [Linux ARM64 job](https://github.com/zhangzibo/fidetype/actions/runs/48147086260/job/147763872529).

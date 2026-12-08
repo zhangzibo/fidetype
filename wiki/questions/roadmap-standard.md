@@ -1162,7 +1162,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-12 Onset detector: false alarms on forearm activity without typing
 - **Gap:** 21 of the [open-gap list](open-gaps.md) (added 2026-11-17 by P4-10). Follow-up of P4-10.
-- **Status:** `in_progress`. `d6d1429`. The registered runner and generated recovery tests landed. Real held-out F1, per-run precision and end-to-end CER remain open.
+- **Status:** `in_progress`. d6d1429 registered the runner. The registered KT-sEMG fit is queued for the next available local CPU timing slot after the collector epoch. Preflight matched the nine development fingerprints and verified registered file presence, the frozen detector and key-window weights. No held-out recording or key payload was opened. Fourteen generated checks passed. At actual slot release, recheck CPU availability, the 2 GiB peak working-set guard, the four-hour cumulative cap and prior stage state before fit. Held-out scoring requires a successful fit and its verified gate digest. F1, per-run precision and detected-versus-oracle CER remain open.
 - **Depends on:** P4-10 (done); KT-sEMG or emg2qwerty data; P11-01 (a stronger EMG decoder can share features).
 - **Source:** P4-10 ([results](../../experiments/2026-11-17-p4-10-onset/results.md)): on the KT-sEMG test runs with little typing (run26: 107 keys, run27: 230 keys) the linear detector keeps recall 0.90-0.94 but has precision 0.02-0.04; pooled F1 0.588 < 0.70 (H1).
 - **Done when:** a pre-registered rerun on the same test runs reaches pooled F1 >= 0.70 at ±50 ms with no run below precision 0.3 (for example with a typing-activity gate, or idle-period negatives in training), and the end-to-end CER with detected onsets is reported next to the oracle CER.
@@ -1696,7 +1696,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-25 Online re-calibration for a guard with a learned commit score
 - **Gap:** 73 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02.
-- **Status:** `in_progress`. 3ee68a3 added online threshold updates. 43c88bac publishes the prospective matched T15/T12 replay and scorer for offline and online thresholds on the same frozen learned score. Generated checks exercised the scorer. Admission of eligible private cohorts remains open, along with the measured online guarantee and safe WPM comparison.
+- **Status:** `in_progress`. 3ee68a3 added the frozen-score online threshold update and 43c88bac registered the paired protocol and scorer. At the 43c88bac admission check neither real cohort qualified. Zero real trials were scored. T12 needs an authorized, independently attested text-free projection and digest for its 400 chronological trials. T15 needs the equivalent for its 701 validation-evaluation trials. Both require frozen decision, correctness, eligibility, fallback, count and timing bindings. Historical offline counts cannot establish the paired comparison. No real guarantee or safe WPM result is available.
 - **Depends on:** P5-23 (done). CPU.
 - **Source:** P5-23 ([results](../../experiments/2026-11-18-p5-23-learned-confidence/results.md)): `TrustGuard.online(...)` (ACI, window, bandit) moves a threshold on `p_top1`; for a guard with `confidence="learned"` it raises a ValueError.
 - **Done when:** the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.
@@ -3684,7 +3684,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-82 Release Candidate and Stable assessment of each component
 - **Gap:** 363 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `done`. 45fc36e5 assesses all applicable RC and Stable criteria. Of 98 RC entries, 4 are met, 59 unmet and 35 unknown. Of 94 Stable entries, 0 are met, 61 unmet and 33 unknown. All 13 focused checks passed. The assessment completes gap 363. Component levels and external release gates remain as declared.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-68; CPU.
