@@ -124,7 +124,23 @@ const localBuildTime = new Intl.DateTimeFormat('en-US', {
   year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
 }).format(nowDate);
 const ext = t => t.status === 'externally_blocked';
+const sizePoints = new Map([['S', 1], ['M', 2], ['L', 3]]);
+function taskWeight(task) {
+  if (task.size == null) return 1;
+  if (!sizePoints.has(task.size)) throw new Error(`Unknown size on ${task.id}: ${task.size}`);
+  return sizePoints.get(task.size);
+}
+const resultLabels = new Map([['negative', 'Negative result'], ['null', 'Null result']]);
+for (const task of tasks) {
+  if (task.outcome != null && !resultLabels.has(task.outcome)) throw new Error(`Unknown outcome on ${task.id}`);
+}
 const countable = tasks.filter(t => !ext(t));
+const totalWeight = sum(countable, taskWeight);
+const doneWeight = sum(countable.filter(t => t.status === 'done'), taskWeight);
+const resultCounts = Array.from(resultLabels.keys(), kind => {
+  const count = countable.filter(t => t.status === 'done' && t.outcome === kind).length;
+  return count ? `${count} ${kind}` : '';
+}).filter(Boolean).join(', ');
 const doneCount = countable.filter(t => t.status === 'done').length;
 const extCount = tasks.length - countable.length;
 // Group by the assigned milestone. A task can keep its original ID after it moves.
@@ -143,7 +159,7 @@ const workLabels = new Map([
   ['other', 'Other project work'], ['unclassified', 'Unclassified'],
 ]);
 function categoryCount() {
-  return { done: 0, recent: 0, total: 0, open: [] };
+  return { done: 0, recent: 0, total: 0, doneWeight: 0, totalWeight: 0, open: [] };
 }
 for (const [name, milestones] of roadmapGroups) {
   categoryCounts.set(name, categoryCount());
@@ -156,16 +172,22 @@ for (const task of tasks) {
   if (task.status !== 'done') counts.open.push(task);
   if (ext(task)) continue;
   counts.total++;
-  if (task.status === 'done') counts.done++;
+  const weight = taskWeight(task);
+  counts.totalWeight += weight;
+  if (task.status === 'done') {
+    counts.done++;
+    counts.doneWeight += weight;
+  }
   if (recentFinishes.has(task.id)) counts.recent++;
 }
 
-function completionBar(label, done, recent, total) {
+function completionBar(label, done, recent, total, finishedPoints, points) {
   const pct = total ? Math.round(100 * done / total) : 0;
   const value = total ? `${done} / ${total} · ${pct}%` : 'No countable tasks';
+  const effort = points ? ` <span class="effort" title="${finishedPoints} of ${points} size points complete">Effort ${Math.round(100 * finishedPoints / points)}%</span>` : '';
   const description = `${done} of ${total} tasks done, including ${recent} recorded finishes in the last 24 hours. ${total - done} unfinished.`;
   return `<div class="completion">
-    <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
+    <div class="bar-label"><strong>${esc(label)}</strong><span>${value}${effort}</span></div>
     ${total ? `<div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${done - recent}fr ${recent}fr ${total - done}fr">
       <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
     </div>` : ''}
@@ -191,7 +213,7 @@ function workMix(open, showTasks = true) {
     <div class="mix-labels">${labels}</div>${showTasks ? `<details><summary>View ${open.length} open tasks</summary>${lists}</details>` : ''}</div>`;
 }
 const categoryBars = Array.from(categoryCounts, ([name, c]) =>
-  `<div>${completionBar(name, c.done, c.recent, c.total)}${workMix(c.open)}</div>`).join('\n');
+  `<div>${completionBar(name, c.done, c.recent, c.total, c.doneWeight, c.totalWeight)}${workMix(c.open)}</div>`).join('\n');
 const allRuns = tasks.flatMap(agentRuns);
 const allJobRuns = tasks.flatMap(jobRuns);
 const totalAgentS = sum(allRuns, r => r.duration_s);
@@ -330,7 +352,7 @@ const taskRows = msInfo.map(i => {
     const notes = [t.notes, runLabels ? `Runs: ${runLabels}` : ''].filter(Boolean).join(' ');
     return `<tr class="${ext(t) ? 'is-ext' : ''}">
       <td data-l="ID"><span><code>${esc(t.id)}</code></span></td>
-      <td data-l="Task" class="title"><span>${esc(t.title)}</span></td>
+      <td data-l="Task" class="title"><span>${esc(t.title)}${resultLabels.has(t.outcome) ? ` <strong class="result-mark">${resultLabels.get(t.outcome)}</strong>` : ''}</span></td>
       <td data-l="Status"><span>${chip(t.status)}</span></td>
       <td data-l="Start" class="num"><span>${fmtWhen(t.started_at)}${t.started_at ? approx : ''}</span></td>
       <td data-l="Finish" class="num"><span>${fmtWhen(t.finished_at)}${t.finished_at ? approx : ''}</span></td>
@@ -377,6 +399,7 @@ const html = `<!doctype html>
   .overview header p, .focus p { margin:0; color:var(--muted); }
   .overall, .categories { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
   .overall { margin-top:18px; }
+  .effort, .result-mark { font-size:0.8em; color:var(--muted); white-space:nowrap; }
   .overall .bar-label { font-size:19px; }
   .overall p { margin:6px 0 0; color:var(--muted); font-size:13px; }
   .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
@@ -490,9 +513,9 @@ const html = `<!doctype html>
   <div class="overview">
     <header><h1>Fidetype roadmap</h1><p>Updated ${esc(String(data.updated).slice(0, 10))}</p></header>
     <div class="overall">
-      ${completionBar('Overall completion', doneCount, recentFinishes.size, countable.length)}
+      ${completionBar('Overall completion', doneCount, recentFinishes.size, countable.length, doneWeight, totalWeight)}
       <p class="bar-legend"><span><i class="prior"></i>Other done</span><span><i class="recent"></i>Finished in last 24 hours</span><span><i class="unfinished"></i>Unfinished</span></p>
-      <p>Completion counts exclude ${extCount} externally blocked tasks.</p>
+      <p>Excludes ${extCount} externally blocked tasks. Effort points: S = 1, M = 2, L = 3; unsized = 1.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
       <h2>Remaining work &middot; ${tasks.length - doneCount} open tasks</h2>
       ${workMix(tasks.filter(t => t.status !== 'done'), false)}
       <h2>Last 24 hours</h2>
