@@ -58,6 +58,29 @@ def test_preset_auto_with_a_device_profile(tmp_path, capsys):
     assert "chosen for device profile brainflow-synthetic" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("opts, requested, used", [
+    ([], 450, 112.5),
+    (["--preset-opt", "high_hz=80"], 80, 80),
+])
+def test_live_band_edge_in_chain_and_nts_header(tmp_path, capsys, opts, requested, used):
+    from fidetype.conformance import check_file
+
+    out = tmp_path / "band.nts.jsonl"
+    assert cli_main(["live", *FAST, "--preset", "wrist-semg", *opts, "--out", str(out)]) == 0
+    chain, = (line for line in capsys.readouterr().err.splitlines() if "signal pipeline wrist-semg:" in line)
+    if used < requested:
+        assert f"bandpass (upper edge {used:g} Hz, requested {requested:g} Hz)" in chain
+    else:
+        assert " -> bandpass -> " in chain
+    with out.open(encoding="utf-8") as stream:
+        header = json.loads(stream.readline())
+    assert header["type"] == "header"
+    assert header["meta"]["fidetype.signal.bandpasses"] == [
+        {"low_hz": 20, "high_hz": requested, "high_hz_used": used}
+    ]
+    assert not check_file(out).failures("trust-ready")
+
+
 def test_preset_auto_without_a_profile_is_refused(capsys):
     assert live_main([*FAST, "--preset", "auto"]) == 2
     assert "--preset auto needs a device profile" in capsys.readouterr().err

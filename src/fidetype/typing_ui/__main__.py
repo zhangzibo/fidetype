@@ -18,6 +18,7 @@ Read docs/typing-ui.md first.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 import webbrowser
@@ -61,12 +62,26 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--port", type=int, default=8780, help="port (default 8780; a free port if it is taken)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the page in the browser")
     ap.add_argument("--duration", type=float, help="stop the server after this many seconds (default: Ctrl+C)")
+    providers = ap.add_mutually_exclusive_group()
+    providers.add_argument("--offer-local", metavar="MODEL", help="local character language model for offer ranking")
+    providers.add_argument("--offer-endpoint", metavar="HTTPS_URL", help="chat-completions endpoint for offer ranking")
+    ap.add_argument("--offer-model", metavar="REVISION", help="hosted model revision")
+    ap.add_argument("--offer-controls", metavar="JSON", help="measurements for this guard and provider revision")
+    ap.add_argument("--rank-offers", action="store_true", help="enable ranking for this live typing session")
+    ap.add_argument("--send-offer-text", action="store_true",
+                    help="allow sending the candidate phrases from each eligible offer to the named HTTPS "
+                         "endpoint and model for this session. Phrases can contain private or incorrect text. "
+                         "The service sees its fixed instruction, model name and your IP. Its retention policy "
+                         "applies. Turning ranking off cancels unsent requests. Sent text cannot be recalled.")
     ap.add_argument("--verbose", action="store_true", help="log each HTTP request")
     ap.add_argument("--save-feedback", metavar="FILE",
                     help="save each decision and your action on it (accept, correct, delete, undo) to FILE, with "
                          "the text, as labelled data for a later recalibration. Off by default. The file stays on "
                          "this computer; nothing is sent over the network. New records are added at the end. "
                          "The built-in demo also saves a separate stream of its synthetic scores beside FILE")
+    ap.add_argument("--feedback-key-file", metavar="KEY", help="encrypt a .ftfeedback file with this local Fernet key")
+    ap.add_argument("--feedback-retain-days", type=int, metavar="DAYS",
+                    help="expire a decision and all revisions after this many days in a .ftfeedback file")
     ap.add_argument("--check-rate", type=float, default=0.0, metavar="P",
                     help="check items: after a decision, ask you with probability P (0 to 1) to copy-type a "
                          "sentence, so that its true text is known. Off by default (0). Use it with "
@@ -153,19 +168,52 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not a.save_feedback:
             _err("note: check items without --save-feedback are not kept (nothing is written)")
 
+    ranking = None
+    if a.rank_offers:
+        from fidetype.trust.offer_provider import HostedRanker, LocalRanker, OfferRanking
+
+        if (live is None or live.source == "file" or a.check_rate or not a.offer_controls
+                or not (a.offer_endpoint or a.offer_local)):
+            _err("--rank-offers needs --live, a provider and --offer-controls, with check items off")
+            return 2
+        if a.offer_endpoint and not (a.offer_model and a.send_offer_text):
+            _err("hosted ranking needs --offer-model and explicit --send-offer-text session consent")
+            return 2
+        try:
+            evidence = json.loads(Path(a.offer_controls).read_text(encoding="utf-8"))
+            if not isinstance(evidence, dict):
+                raise ValueError("expected a JSON controls object")
+            provider = HostedRanker(a.offer_endpoint, a.offer_model) if a.offer_endpoint else LocalRanker(a.offer_local)
+            ranking = OfferRanking(provider, evidence)
+            ranking.grant(provider_identity=provider.identity, check_free=checks is None,
+                          allow_disclosure=a.send_offer_text)
+        except (OSError, ValueError, KeyError) as err:
+            _err(f"offer ranking setup failed: {err}")
+            return 2
     writer = None
+    if (a.feedback_key_file is not None or a.feedback_retain_days is not None) and not a.save_feedback:
+        _err("feedback encryption and retention require --save-feedback FILE.ftfeedback")
+        return 2
     if a.save_feedback:
         from fidetype.typing_ui.feedback import FeedbackWriter
+        from fidetype.typing_ui.feedback_store import KEY_ENV, protect_feedback_paths
+        import os
+        import sqlite3
 
         try:
-            writer = FeedbackWriter(a.save_feedback)
-        except OSError as e:
+            if live is not None and live.out:
+                from fidetype.live.__main__ import decisions_path
+
+                protect_feedback_paths(a.save_feedback, a.feedback_key_file or os.environ.get(KEY_ENV),
+                                       [live.out, decisions_path(live.out, live.decisions_out)])
+            writer = FeedbackWriter(a.save_feedback, key_file=a.feedback_key_file, retention_days=a.feedback_retain_days)
+        except (OSError, ValueError, sqlite3.Error) as e:
             _err(f"cannot open the feedback file: {e}")
             return 2
         if live is not None and not live.out:
             writer.warnings.append("Feedback will be saved without decoder scores. To join these labels, start "
                                    "the run with --out my.nts.jsonl after --live.")
-    session = TypingSession(feedback=writer, check_items=checks)
+    session = TypingSession(feedback=writer, check_items=checks, offer_ranking=ranking)
     try:
         srv = TypingServer(session, source, host=a.host, port=a.port, log=_err if a.verbose else None,
                            allowed_hosts=a.allow_host, check_test_override=a.check_test_override)
@@ -177,7 +225,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     srv.start()
     _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
     if writer is not None:
-        _err(f"saving your text and actions to {writer.path} (this computer only; nothing is sent)")
+        _err(f"saving your text and actions to {writer.path} on this computer")
         for w in writer.warnings:
             _err(f"warning: {w}")
     if a.host not in ("127.0.0.1", "localhost", "::1"):

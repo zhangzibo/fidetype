@@ -128,11 +128,26 @@ Each demo run has its own stream, even if you repeat the same seed and append to
 - **File access.** On Linux and macOS, a new file gets read and write access for your user only (mode 0600). If you append to an old file that other users can read, the program shows a warning. On Windows, the mode has no effect: the file gets the access rights of its folder. Put the file in a folder that only you can read. The program does not follow a symbolic link at the file path, where the system allows it.
 - **Cloud folders.** If the file is in a folder that a sync tool uploads (OneDrive, Dropbox, iCloud, ...), that tool uploads the file and your text.
 - Delete the feedback file when you do not need it. For a recorded demo, you can also delete its `.demo.nts.jsonl` stream.
-- Each record is one line, added at the end of the file. If the program stops during a write, the reader skips the incomplete last line, and the next run starts a new line. If a record is not saved (for example, the disk is full), the page shows how many records were lost and the last error, until the page stops.
+- In the default JSON Lines format, each record is one line added at the end. After an interrupted write, the reader skips the incomplete last line. If a write fails, the page shows the number of lost records and the last error.
+
+#### Encrypt feedback or set an expiry
+
+Choose a new local file ending in `.ftfeedback`. Set either option or both before `--live`. For encryption, install the optional `fidetype[sign]` extra. Create a Fernet key once in a private, unsynced folder. This example creates a new file and refuses to overwrite an existing key. On Windows, restrict access to the folder first.
+
+```shell
+python -c "import os; from cryptography.fernet import Fernet; f = os.fdopen(os.open('feedback.key', os.O_CREAT|os.O_EXCL|os.O_WRONLY, 0o600), 'wb'); f.write(Fernet.generate_key()); f.close()"
+fidetype ui --save-feedback run.ftfeedback --feedback-key-file feedback.key --feedback-retain-days 7
+python -m fidetype.typing_ui.feedback summary run.ftfeedback --key-file feedback.key
+python -m fidetype.typing_ui.feedback export run.ftfeedback --key-file feedback.key --out labels.jsonl
+```
+
+Each record, including shown text and corrections, is encrypted and authenticated before SQLite writes it. File size, record times and the retention period remain visible. Keep the key separate and safe. Anyone with both files can read the records. Losing the key prevents recovery. For later reads or appends to the encrypted file, you can set `FIDETYPE_FEEDBACK_KEY_FILE` to the key's path. Give live streams, decision logs and plaintext exports their own filenames. Existing JSON Lines files keep their original format and permissions.
+
+The store remembers the retention period. Opening it for reading or writing, and each append, deletes decisions older than that many 24-hour periods along with all their revisions. A later correction cannot extend the decision's lifetime. An idle, closed file keeps its records until the next open. Readers therefore need write access. To change the period, supply a new positive number of days on the next run. Retention alone stores plaintext. Exports, backups, demo streams and live decoder logs have their own lifetimes and may contain plaintext.
 
 ### What a record holds
 
-Each decision gets one line when it arrives, and one more line for each of your actions. The newest line of a decision is its label. The old lines stay, so the file is append only.
+Each decision gets one record when it arrives and one more for each of your actions. The newest record supplies its label. In JSON Lines files, earlier lines stay in the file.
 
 | Key | Meaning |
 |---|---|

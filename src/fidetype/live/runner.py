@@ -212,7 +212,8 @@ class LiveDecoder:
                  hop_s: float | None = None, segment_s: float | None = None, writer: Any = None,
                  on_decision: Callable[[LiveDecision], None] | None = None, buffer_s: float = 10.0,
                  clock: Callable[[], float] = time.perf_counter, detector: Any = None,
-                 on_preview: Callable[[str], None] | None = None) -> None:
+                 on_preview: Callable[[str], None] | None = None, offer_ranking: Any = None,
+                 segment_pause: float | None = None) -> None:
         if guard is not None and getattr(guard, "input_kind", None) != "nbest":
             raise ValueError("fidetype live needs a guard calibrated on n-best input (input_kind 'nbest')")
         info = source.info
@@ -222,6 +223,10 @@ class LiveDecoder:
             raise ValueError(f"the model needs {model.sample_rate:g} Hz; the source has {info['sample_rate']:g} Hz")
         self.model = model
         self.guard = guard
+        self.offer_ranking = offer_ranking
+        self._pending_offer = None
+        if offer_ranking is not None:
+            offer_ranking.bind(guard)
         self.source = source
         self.timing = timing or model.timing
         if self.timing not in ("markers", "fixed", "detect"):
@@ -234,6 +239,14 @@ class LiveDecoder:
         self.detect_wait_s = 0.15
         self.hop_s = float(hop_s or model.hop_s)
         self.segment_s = segment_s
+        if segment_pause is not None:
+            if self.timing != "detect" or segment_s is not None:
+                raise ValueError("segment_pause requires detect timing and excludes segment_s")
+            if not math.isfinite(segment_pause) or segment_pause <= 0:
+                raise ValueError("segment_pause must be finite and positive")
+        self.segment_pause = segment_pause
+        self._pause_end: float | None = None
+        self._pause_limit: int | None = None
         self.writer = writer
         self.on_decision = on_decision
         self.on_preview = on_preview
@@ -301,6 +314,7 @@ class LiveDecoder:
         lp = self.model.log_proba(z)[0]
         ms = (time.perf_counter() - c0) * 1e3
         t = max(float(tk), self.last_frame_t + 1e-6)
+        self._release_offer(force=True)
         self.last_frame_t = t
         if self.writer is not None:
             self.writer.frame(t, lp)
@@ -327,6 +341,51 @@ class LiveDecoder:
                 self.next_fixed += self.hop_s
 
     # --- segments -----------------------------------------------------------
+
+    def _pause_limit_reached(self) -> bool:
+        return (self._pause_limit is not None
+                and self.stats.decisions + int(self._pending_offer is not None) >= self._pause_limit)
+
+    def _pause_frames(self, final: bool = False) -> None:
+        """Process detected onsets and their silence deadlines in source-time order."""
+        now = self.t_now
+        while self.keys:
+            onset = self.keys[0]
+            if final and onset > now:
+                self.keys.clear()
+                break
+            if onset > now:
+                return
+            if self._pause_end is not None and onset > self._pause_end:
+                if self.seg_frames:
+                    self._decide(self._pause_end)
+                    if self._pause_limit_reached():
+                        return
+                self._skip = False
+                self._pause_end = None
+            if onset + self.model.post_s > now and not final:
+                return
+            self.keys.pop(0)
+            if onset + self.model.post_s <= now:
+                self._frame(onset)
+            self._pause_end = onset + self.segment_pause
+        if self._pause_end is None:
+            return
+        # The linear detector confirms a peak one step later and backdates it.
+        # Keep enough actual sample times for that step (also under clock jitter).
+        step = getattr(self.detector, "step_blocks", 0)
+        if step:
+            step *= self.detector.fe.block
+        if step < len(self.buf_t):
+            confirmed = self.buf_t[-1 - step] - getattr(self.detector, "delay", 0.0)
+            confirmed += getattr(self.detector, "lag", -self.detect_wait_s)
+        else:
+            confirmed = -math.inf
+        if final or min(confirmed, now) > self._pause_end:
+            if self.seg_frames:
+                self._decide(min(self._pause_end, now))
+            self._skip = False
+            self._pause_end = None
 
     def _update_preview(self) -> None:
         if self.on_preview is None or not self.seg_times or self.seg_times[-1] == self._preview_frame_t:
@@ -369,6 +428,7 @@ class LiveDecoder:
 
     def _discontinuity(self, gap: dict[str, Any] | None) -> None:
         """Drop all state that a gap cuts (module docstring). ``gap`` None: the stream is lost now."""
+        self._release_offer(force=True)
         self._clear_preview()
         if self.seg_frames:
             self.stats.dropped_segments += 1
@@ -379,6 +439,7 @@ class LiveDecoder:
         self.buf_t = np.zeros(0)
         self.next_fixed = None
         self.next_seg = None
+        self._pause_end = None
         self._skip = not self.segment_s
         if self.detector is not None:
             self.detector.reset()
@@ -396,6 +457,7 @@ class LiveDecoder:
             self.writer.event(rec)
 
     def _decide(self, t_end: float) -> None:
+        self._release_offer(force=True)
         self._clear_preview()
         if not self.seg_frames:
             self.stats.empty_segments += 1
@@ -425,25 +487,45 @@ class LiveDecoder:
         hrec = hypothesis_record(nb, hid, float(times[0]), float(times[-1]))
         event = _stream_input_ref(event, hrec, getattr(self.writer, "stream_id", None),
                                   getattr(self.writer, "stream_id_kind", None))
-        if self.writer is not None:
-            self.writer.write_hypothesis(hrec)
-            self.writer.event(dict(event))
-            self.writer.segment_end(max(t_end, float(times[-1]), self._last_frame_t))  # SEG rule 5 after rounding
         d = LiveDecision(k, float(times[0]), float(t_end), len(times), r.action, r.text, tuple(r.choices),
                          float(r.p_top1), r.reason, dms, (self.clock() - self._poll_end) * 1e3, nb, event,
                          float(t_end) - (self.t_first if self.t_first is not None else float(t_end)), complete)
+        end = max(t_end, float(times[-1]), self._last_frame_t)
+        self.seg_frames, self.seg_times, self.seg_t0 = [], [], None
+        if self.offer_ranking is not None:
+            req = self.offer_ranking.begin(event, self.guard, seq=r.seq)
+            if req is not None:
+                self._pending_offer = (req, d, hrec, end)
+                return
+        self._publish(d, hrec, end)
+
+    def _release_offer(self, *, force: bool) -> None:
+        if self._pending_offer is None:
+            return
+        req, d, hrec, end = self._pending_offer
+        event = self.offer_ranking.finish(req, d.event, force=force)
+        if event is not None:
+            self._pending_offer = None
+            d.event = event
+            d.added_ms += max(0.0, self.offer_ranking.clock() - req.started) * 1e3
+            self._publish(d, hrec, end)
+
+    def _publish(self, d: LiveDecision, hrec: dict, end: float) -> None:
+        if self.writer is not None:
+            self.writer.write_hypothesis(hrec)
+            self.writer.event(dict(d.event))
+            self.writer.segment_end(end)
         self.stats.decisions += 1
-        self.stats.decision_ms.append(dms)
+        self.stats.decision_ms.append(d.decision_ms)
         self.stats.decision_added_ms.append(d.added_ms)
-        if r.action == "commit":
+        if d.action == "commit":
             self.stats.commits += 1
-            self.stats.prefix_commits += complete is False
-        elif r.action == "offer":
+            self.stats.prefix_commits += d.complete is False
+        elif d.action == "offer":
             self.stats.offers += 1
         else:
             self.stats.withholds += 1
         self.decisions.append(d)
-        self.seg_frames, self.seg_times, self.seg_t0 = [], [], None
         if self.on_decision is not None:
             self.on_decision(d)
 
@@ -457,6 +539,22 @@ class LiveDecoder:
         gap = getattr(chunk, "gap", None)
         if gap is not None:
             self._discontinuity(gap)
+        if self.segment_pause is not None:
+            # Drain oversized polls before the ring buffer can evict a pending window.
+            block = max(1, self.cap // 2)
+            for i in range(0, len(chunk.times), block):
+                if self._pause_limit_reached():
+                    break
+                samples, times = chunk.samples[i:i + block], chunk.times[i:i + block]
+                self._append(samples, times)
+                if self._skip and self._pause_end is None:
+                    self._pause_end = float(times[0]) + self.segment_pause
+                onsets = [float(t) for t in self.detector.process(samples, times) if t >= self._floor]
+                self.keys.extend(onsets)
+                self.stats.onsets += len(onsets)
+                self._pause_frames()
+            self._update_preview()
+            return
         self._append(chunk.samples, chunk.times)
         if self.timing == "detect" and len(chunk.times):
             for t in self.detector.process(chunk.samples, chunk.times):
@@ -490,23 +588,31 @@ class LiveDecoder:
             poll_timeout: float = 0.05) -> LiveStats:
         """Run until the source ends, ``duration_s`` passes, ``max_decisions`` is reached, or Ctrl+C."""
         t0 = self.clock()
+        self._pause_limit = max_decisions
         self.source.start()
         reason = "end of source"
         try:
             while True:
+                self._release_offer(force=False)
                 if duration_s is not None and self.clock() - t0 >= duration_s:
                     reason = "duration"
                     break
-                if max_decisions is not None and self.stats.decisions >= max_decisions:
+                sealed = self.stats.decisions + int(self._pending_offer is not None)
+                if max_decisions is not None and sealed >= max_decisions:
                     reason = "max decisions"
                     break
-                ch = self.source.poll(poll_timeout)
+                timeout = poll_timeout
+                if self._pending_offer is not None:
+                    remaining = self._pending_offer[0].deadline - self.offer_ranking.clock()
+                    timeout = min(timeout, max(0, remaining))
+                ch = self.source.poll(timeout)
                 if ch is None:
                     break
                 self.feed(ch)
         except KeyboardInterrupt:
             reason = "interrupted"
         finally:
+            self._release_offer(force=True)
             self._clear_preview()
             self.source.close()
         why = getattr(self.source, "stop_reason", "")
@@ -517,15 +623,21 @@ class LiveDecoder:
                                "stream": str(getattr(self.source, "stream_name", "")), "detail": why or "lost"})
         if reason == "end of source" or why:
             # decode the windows the last samples allow, then the open segment
-            self._due_frames()
-            self._due_segments(final=True)
+            if self.segment_pause is None:
+                self._due_frames()
+                self._due_segments(final=True)
+            elif not self._pause_limit_reached():
+                self._pause_frames(final=True)
+            self._release_offer(force=True)
         self.stats.wall_s = self.clock() - t0
         self.stats.stop_reason = reason
+        self._pause_limit = None
         return self.stats
 
 
 def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[str, Any], guard: Any,
-                source_kind: str, timing: str | None = None, decisions: str | None = None) -> Any:
+                source_kind: str, timing: str | None = None, decisions: str | None = None, *,
+                segment_pause: float | None = None) -> Any:
     """A :class:`~fidetype.writer.StreamWriter` with the header and ``meta`` of a live stream.
 
     ``target`` a path: the file gets the NTS input stream only. The ``trust_decision`` events go to
@@ -549,6 +661,8 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
             extra[k] = v
         elif source_kind == "file" and k not in extra and k not in ("device.modality", "stream.id"):
             extra[k] = v  # a file reader's meta passed the NTS 4.1 / 4.2 meta rules (adapters.testing; P4-17)
+    if segment_pause is not None:
+        extra["fidetype.live"]["segment_pause_s"] = segment_pause
     meta = stream_meta(modality=str(source_info.get("modality") or model.modality),
                        decoder_name=model.name, decoder_version=model.version, causal=True,
                        lookahead_s=model.post_s, weights_sha256=model.weights_sha256 or None, stream_id=new_recording_id(),

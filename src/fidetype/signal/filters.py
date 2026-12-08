@@ -148,3 +148,20 @@ def sos_response(sos: np.ndarray, f_hz: np.ndarray | float, fs: float) -> np.nda
     for b0, b1, b2, a0, a1, a2 in sos:
         h *= (b0 + b1 / z + b2 / z ** 2) / (a0 + a1 / z + a2 / z ** 2)
     return h
+
+
+def sos_group_delay_s(sos: np.ndarray, f_hz: float, fs: float) -> float | None:
+    """Group delay in seconds, or None when the phase at this frequency is undefined."""
+    z = np.exp(-2j * np.pi * f_hz / fs)
+    b0, b1, b2, a0, a1, a2 = sos.T
+    # -d(arg H)/d(omega) in samples. Log derivatives add across sections.
+    b = b0 + z * (b1 + z * b2)
+    a = a0 + z * (a1 + z * a2)
+    # Compare each polynomial with the rounding error of its own coefficients.
+    tol = 4 * np.finfo(float).eps
+    if (np.any(np.abs(b) <= tol * np.abs(sos[:, :3]).sum(axis=1))
+            or np.any(np.abs(a) <= tol * np.abs(sos[:, 3:]).sum(axis=1))):
+        return None
+    numerator = z * (b1 + 2 * b2 * z) / b
+    denominator = z * (a1 + 2 * a2 * z) / a
+    return float(np.sum((numerator - denominator).real) / fs)

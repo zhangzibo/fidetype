@@ -31,12 +31,17 @@ _WORD = re.compile(r"^(milli|micro|nano|pico|femto)?(volt|volts|tesla|teslas)$")
 def parse_unit(unit: Any) -> tuple[str, float] | None:
     """``(dimension, factor to SI)`` for a unit string, or ``None`` when it is not known.
 
-    The dimension is ``"V"``, ``"T"`` or ``"T/m"``. Example: ``"uV"`` gives
+    The dimension is ``"V"``, ``"T"``, ``"T/m"`` or ``"mol/L"``. Example: ``"uV"`` gives
     ``("V", 1e-6)``, ``"fT/cm"`` gives ``("T/m", 1e-13)``.
     """
     if not isinstance(unit, str):
         return None
-    s = unit.strip().lower().replace(" ", "")
+    # Molarity uses a capital M. A lower-case m alone denotes a metre.
+    symbol = unit.strip()
+    concentration = re.fullmatch(r"(m|u|µ|μ|n)?(?:M|mol/[Ll])", symbol)
+    if concentration:
+        return "mol/L", _PREFIX[concentration.group(1) or ""]
+    s = symbol.lower().replace(" ", "")
     m = _SYMBOL.match(s)
     if m:
         dim, f = _BASE[m.group(2)]
@@ -71,7 +76,8 @@ def unit_factors(unit: str | Sequence[str], channels: int, dims: dict[str, float
     return out
 
 
-def declared_units(info: Mapping[str, Any], source: Any = None, *, channels: int | None = None) -> list[str] | None:
+def declared_units(info: Mapping[str, Any], source: Any = None, *, channels: int | None = None,
+                   strict: bool = False) -> list[str] | None:
     """The channel units that a live source declares, or ``None``.
 
     Looks at ``info["channel_units"]`` (the EDF and OpenBCI GUI readers set
@@ -100,12 +106,15 @@ def declared_units(info: Mapping[str, Any], source: Any = None, *, channels: int
         from fidetype.live.sources import _desc_units
 
         try:
-            units = _desc_units(source.inlet.info())
+            stream_info = source.inlet.info()
+            units = getattr(stream_info, "channel_units", None) if strict else _desc_units(stream_info)
         except Exception:  # noqa: BLE001 - a closed or odd inlet has no description
             units = None
     if isinstance(units, str):
         units = [units]
     units = [str(u).strip() for u in (units or [])]
+    if strict and any(units) and (not all(units) or len(units) not in (1, channels)):
+        raise ValueError("partially declared channel units: supply complete physical dimensions at the source")
     if not units or not all(units):
         return None
     return units

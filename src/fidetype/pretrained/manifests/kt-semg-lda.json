@@ -38,6 +38,7 @@
   "attribution": "KT-sEMG dataset, copyright 2021 Nokia, CC BY 4.0 (KT-sEMG v1.1, doi:10.7910/DVN/AV6XIR)"
  },
  "training": {
+  "signal_preset": "raw",
   "data": "KT-sEMG v1.1 (Nokia), one typist",
   "doi": "10.7910/DVN/AV6XIR",
   "split": "model: runs 1-11, 13 (benchmark track kt-semg v0.2 train); guard: runs 14, 15, 16, 19, 22, 23; test runs not used",

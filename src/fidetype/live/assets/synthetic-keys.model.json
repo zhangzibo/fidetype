@@ -9,7 +9,8 @@
   "timing": "markers",
   "training": {
     "data": "fidetype synthetic typist (fidetype.live.synthetic), seed 1, no real data",
-    "licence": "Apache-2.0 (our own synthetic signal)"
+    "licence": "Apache-2.0 (our own synthetic signal)",
+    "signal_preset": "raw"
   },
   "version": "1",
   "vocab": [

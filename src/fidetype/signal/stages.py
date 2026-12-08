@@ -41,7 +41,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from fidetype.signal.filters import butter_sos, notch_sos, sos_steady_state, sosfilt
+from fidetype.signal.filters import butter_sos, notch_sos, sos_group_delay_s, sos_steady_state, sosfilt
 
 __all__ = ["Stage", "Scale", "FiniteGuard", "SosFilter", "BandPass", "HighPass", "LowPass", "Notch", "CommonAverage",
            "Bipolar", "Rectify", "Envelope", "RunningZScore", "RobustZScore", "ArtifactFlags", "FlagReport", "Resample", "Pipeline"]
@@ -1029,12 +1029,47 @@ class Pipeline:
         return out
 
     @property
-    def delay_s(self) -> float:
-        """Delay of the resampling filters (the IIR filters add a frequency-dependent group delay on top)."""
-        return float(sum(getattr(s, "delay_s", 0.0) for s in self.stages))
+    def delay_frequency_hz(self) -> float | None:
+        """Common reference frequency for the in-line IIR stages, in Hz."""
+        filters = [stage for stage in self.stages if isinstance(stage, SosFilter) and len(stage.sos)]
+        if not filters:
+            return None
+        nyquist = min([self.fs] + [s.fs_out for s in self.stages]) / 2
+        low, high = 0.0, nyquist
+        notches = set()
+        for stage in filters:
+            if isinstance(stage, HighPass):
+                low = max(low, stage.cut_hz)
+            elif isinstance(stage, LowPass):
+                high = min(high, stage.cut_hz)
+            elif isinstance(stage, BandPass):
+                low = max(low, stage.low_hz or 0.0)
+                high = min(high, stage.high_used or nyquist)
+            elif isinstance(stage, Notch):
+                notches.update(stage.freqs)
+        if low >= high:  # A custom cascade can have disjoint pass bands.
+            low, high = 0.0, nyquist
+        edges = [low, *sorted(f for f in notches if low < f < high), high]
+        left, right = max(zip(edges, edges[1:]), key=lambda pair: pair[1] - pair[0])
+        return (left + right) / 2
+
+    @property
+    def delay_s(self) -> float | None:
+        """Resampler and IIR group delay in seconds, or None at an undefined filter phase."""
+        delay = sum(getattr(s, "delay_s", 0.0) for s in self.stages)
+        freq = self.delay_frequency_hz
+        if freq is not None:
+            for stage in self.stages:
+                if isinstance(stage, SosFilter):
+                    stage_delay = sos_group_delay_s(stage.sos, freq, stage.fs)
+                    if stage_delay is None:
+                        return None
+                    delay += stage_delay
+        return float(delay)
 
     def describe(self) -> dict[str, Any]:
         return {"pipeline": self.name, "fs_in": self.fs, "channels_in": self.channels, "fs_out": self.fs_out,
                 "channels_out": self.channels_out, "unit_in": self.unit_in, "unit": self.unit, "causal": True,
+                "delay_s": self.delay_s, "delay_frequency_hz": self.delay_frequency_hz,
                 "stages": [s.describe() for s in self.stages],
                 "notes": list(self.notes)}

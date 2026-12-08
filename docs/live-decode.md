@@ -141,7 +141,7 @@ fidetype live --source lsl --stream-name fidetype.replay.kt-semg \
 
 ## 5a. Key onsets from the signal: `--timing detect`
 
-A real EMG board sends no key markers. `--timing detect` finds the key onsets in the signal with a causal detector ([`fidetype.live.onset`](../src/fidetype/live/onset.py), numpy only) and cuts one key window per onset. `keypress` markers are then ignored; `segment_end` markers (or `--segment-s`) still end the segments.
+A real EMG board sends no key markers. `--timing detect` finds key onsets in the signal with a causal detector and cuts one key window per onset. By default, a `segment_end` marker ends the segment. Use `--segment-s` for fixed intervals or `--segment-pause` for detected pauses. [Detector implementation](../src/fidetype/live/onset.py)
 
 ```bash
 fidetype live --source lsl --stream-name fidetype.replay.kt-semg --timing detect --onset envelope \
@@ -156,6 +156,10 @@ fidetype live --source lsl --stream-name fidetype.replay.kt-semg --timing detect
 - The detector adds about 10 ms (envelope: none) to the window wait, because the key window already needs `post_s` = 50 ms after the onset.
 - A guard calibrated with `markers` timing is not calibrated for `detect` timing (other frames). Re-calibrate the guard with `detect` timing.
 - Results on the 6 KT-sEMG test runs at ±50 ms ([results](../experiments/2026-11-17-p4-10-onset/results.md)): linear detector recall 0.829, precision 0.456, F1 0.588 (0.73 on the two runs with dense typing; many false alarms on runs with little typing); envelope F1 0.461. Matched onsets: median error about 20 ms.
+
+For a marker-free replay, add `--segment-pause 2` to the command above. This selects detect timing and disables the LSL marker inlet. A gap greater than two seconds between detected onsets starts a new segment. The boundary timestamp is the last onset plus the requested pause. Publication waits for enough signal to confirm the pause and decode its windows. Idle input produces no empty segments. At EOF, the decoder closes a trailing segment at the earlier of its deadline and the last sample, using only complete windows. After a signal discontinuity it discards the cut segment and waits for a fresh pause before accepting a new burst.
+
+On one KT-sEMG training recording, the marker-free decoder produced one offer across three reference bursts. It made zero commits. Its boundary fell 7.23 seconds from the nearest reference end, outside the two-second matching tolerance. These development counts do not establish accuracy on unseen recordings. The reference uses the benchmark burst rule and end padding. [Development replay](../experiments/2026-12-07-marker-free-bursts/replay_dev.py)
 
 ## 5b. CI: replay of a public recording
 
@@ -245,7 +249,7 @@ nts-conform capture --lsl fidetype.live --out live.capture.json                 
 
 ## 9. Limits
 
-- Onset detection (`--timing detect`): tested on one typist (KT-sEMG); see the section 5a results for its recall and false alarms. Segment ends still come from markers or `--segment-s`.
+- Onset detection was tested on one KT-sEMG typist. Section 5a reports its recall and false alarms. False onsets can also bridge a pause and merge separate bursts.
 - BrainFlow boards have no reconnect in `fidetype live` (only `--source lsl`).
 - `--publish`: one NTS stream per run; a WebSocket target has no token or TLS option in `fidetype live` yet.
 - Real OpenBCI boards: untested (no hardware).

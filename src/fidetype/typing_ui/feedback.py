@@ -3,7 +3,8 @@
 The typing page (``fidetype ui``) lets the user accept, correct, delete and
 undo each decision of the trust guard. With ``fidetype ui --save-feedback
 FILE`` the page also writes each decision and each user action to ``FILE``
-as one JSON line. A later recalibration or self-teaching step can use the
+as one JSON line by default. A .ftfeedback store supports authenticated
+encryption and retention. A later recalibration or self-teaching step can use the
 file as labelled data. Without the option, nothing is written.
 
 **Privacy.** A feedback file holds the user's text (what the guard showed and
@@ -17,7 +18,7 @@ file gets the access rights of its folder.
 Records (schema :data:`RECORD_SCHEMA`)
 --------------------------------------
 
-The file is append only. Each decision gets one record when it arrives
+The JSON Lines file is append only. Each decision gets one record when it arrives
 (``rev`` 0, ``action`` ``"none"``) and one more record for each user action
 (``rev`` 1, 2, ...). The record with the highest ``rev`` of a decision is its
 current label. So an undo writes a record whose label is empty: the label is
@@ -102,11 +103,14 @@ import argparse
 import json
 import os
 import secrets
+import sqlite3
 import sys
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
+
+from fidetype.typing_ui.feedback_store import FeedbackStore, KEY_ENV, SUFFIX, protect_feedback_paths, sqlite_header
 
 __all__ = [
     "RECORD_SCHEMA", "CALIBRATION_SCHEMA", "ACTIONS", "LABEL_MAP", "RELIABILITY", "NTS_OUTCOME",
@@ -223,7 +227,7 @@ def label_for(kind: str, action: str, *, committed: str | None = None, choices: 
 
 
 class FeedbackWriter:
-    """Append feedback records to a local JSON Lines file (opt-in; module docstring).
+    """Append feedback to local JSON Lines or a managed .ftfeedback store.
 
     Each record is one full line, appended to a file opened with ``O_APPEND`` (short writes are continued), then
     ``fsync``: a crash leaves at most one incomplete last line, which :func:`read_records` skips. If the file
@@ -234,7 +238,8 @@ class FeedbackWriter:
     :attr:`warnings`. Values that JSON cannot hold are written as text. The writer is thread safe.
     """
 
-    def __init__(self, path: str | os.PathLike[str], *, fsync: bool = True) -> None:
+    def __init__(self, path: str | os.PathLike[str], *, fsync: bool = True,
+                 key_file: str | os.PathLike[str] | None = None, retention_days: int | None = None) -> None:
         self.path = Path(path)
         self.fsync = bool(fsync)
         self.page_session = secrets.token_hex(6)
@@ -244,6 +249,20 @@ class FeedbackWriter:
         self._dec: dict[int, dict[str, Any]] = {}
         #: Messages for the user about the file (for example: others can read it).
         self.warnings: list[str] = []
+        self._store = None
+        self._fd = None
+        if self.path.suffix.lower() == SUFFIX:
+            self._store = FeedbackStore(self.path, create=True, key_file=key_file, retention_days=retention_days)
+            if self._store.cipher is None:
+                st = self.path.stat()
+                w = _readable_by_others_warning(self.path, st.st_mode, st.st_size, posix=os.name == "posix")
+                if w:
+                    self.warnings.append(w)
+            return
+        if key_file is not None or retention_days is not None:
+            raise ValueError("Choose a new .ftfeedback file for encryption or retention. Your JSON Lines file stays separate.")
+        if not self.path.is_symlink() and sqlite_header(self.path):
+            raise ValueError("A feedback database needs its .ftfeedback suffix for writing.")
         flags = (os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
                  | getattr(os, "O_NOFOLLOW", 0))
         self._fd = os.open(self.path, flags, 0o600)
@@ -255,6 +274,9 @@ class FeedbackWriter:
 
     def close(self) -> None:
         with self._lock:
+            if self._store is not None:
+                self._store.close()
+                self._store = None
             if self._fd is not None:
                 os.close(self._fd)
                 self._fd = None
@@ -263,6 +285,9 @@ class FeedbackWriter:
         line = (json.dumps(rec, ensure_ascii=False, separators=(",", ":"), default=_json_default)
                 + "\n").encode("utf-8")
         with self._lock:
+            if self._store is not None:
+                self.written += self._store.append(line, self._dec[rec["entry"]]["created"])
+                return
             if self._fd is None:
                 raise ValueError("the feedback file is closed")
             data = line if self._ends_nl else b"\n" + line
@@ -301,7 +326,7 @@ class FeedbackWriter:
                     "n_words_committed": entry.n_words_committed, "n_words_top1": entry.n_words_top1,
                     "text_hidden": entry.text_hidden, "input": dict(inp) if isinstance(inp, Mapping) else None}
         shown = {"committed": entry.committed, "choices": list(entry.choices), "guesses": list(guesses)}
-        self._dec[entry.id] = {"decision": decision, "shown": shown}
+        self._dec[entry.id] = {"decision": decision, "shown": shown, "created": time.time()}
         chk = getattr(entry, "check", None)
         if isinstance(chk, Mapping) and isinstance(chk.get("prompt"), str):
             truth = _norm(chk["prompt"])
@@ -355,13 +380,27 @@ def _readable_by_others_warning(path: Path, mode: int, size: int, *, posix: bool
 # ---------------------------------------------------------------------------
 
 
-def read_records(path: str | os.PathLike[str], *, strict: bool = False) -> Iterator[dict[str, Any]]:
+def read_records(path: str | os.PathLike[str], *, strict: bool = False,
+                 key_file: str | os.PathLike[str] | None = None) -> Iterator[dict[str, Any]]:
     """The records of a feedback file, in file order.
 
     Skips blank lines, a broken line (an incomplete line after a crash), other schemas, and records whose
     ``entry`` or ``rev`` is not a whole number (``rev`` >= 0). With ``strict=True``, an unreadable or
     invalid nonblank record raises ValueError, so an update check cannot silently use an older revision.
     """
+    if Path(path).suffix.lower() == SUFFIX or sqlite_header(path):
+        store = FeedbackStore(Path(path), create=False, key_file=key_file)
+        try:
+            for body in store.records():
+                rec = json.loads(body)
+                if not isinstance(rec, dict) or rec.get("schema") != RECORD_SCHEMA or not _valid_ids(rec):
+                    raise ValueError("Invalid stored feedback record.")
+                yield rec
+        finally:
+            store.close()
+        return
+    if key_file is not None:
+        raise ValueError("A key file applies only to an encrypted .ftfeedback file.")
     with open(path, encoding="utf-8", errors="strict" if strict else "replace") as f:
         for line in f:
             if not line.strip():
@@ -640,10 +679,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("feedback")
     p.add_argument("--min-reliability", default="medium", choices=RELIABILITY[:3])
     p.add_argument("--include-unknown", action="store_true")
+    for cmd in sub.choices.values():
+        cmd.add_argument("--key-file", help="local Fernet key file for encrypted feedback")
     a = ap.parse_args(argv)
+    try:
+        if a.cmd == "export" and a.out:
+            protect_feedback_paths(a.feedback, a.key_file or os.environ.get(KEY_ENV), [a.out])
+            dest = Path(a.out)
+            if dest.suffix.lower() == SUFFIX or sqlite_header(dest):
+                raise ValueError("Choose a JSON Lines file for the plaintext export.")
+        return _run_command(a)
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        sys.stderr.write(f"feedback: {exc}\n")
+        return 2
+
+
+def _run_command(a) -> int:
+    source = read_records(a.feedback, key_file=a.key_file)
     if a.cmd == "export":
         try:
-            rows = export_calibration(a.feedback, min_reliability=a.min_reliability,
+            rows = export_calibration(source, min_reliability=a.min_reliability,
                                       include_unknown=a.include_unknown, silent_as_accept=a.silent_as_accept,
                                       audit=a.audit, check_items=a.check_items)
         except AcceptAuditError as e:
@@ -661,9 +716,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write(f"warning: {SELECTION_WARNING}\n")
     else:
         # counts only: accept rows are not marked unaudited_accepts, so no calibration takes them
-        rows = _export_rows(a.feedback, min_reliability=a.min_reliability, include_unknown=a.include_unknown,
+        latest = current_records(source)
+        rows = _export_rows(latest, min_reliability=a.min_reliability, include_unknown=a.include_unknown,
                             silent_as_accept=False, audit=False, check_items="include", mark_unaudited=False)
-        sys.stdout.write(json.dumps(summary(rows, export_calibration(a.feedback, audit=True)), indent=1) + "\n")
+        sys.stdout.write(json.dumps(summary(rows, export_calibration(latest, audit=True)), indent=1) + "\n")
     return 0
 
 

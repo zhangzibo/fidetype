@@ -155,6 +155,7 @@ class Entry:
     #: The check item of this decision (``id``, ``prompt``, ``t``, ``link``: ``sure`` or ``uncertain``,
     #: ``lead_s``: mapped segment start - prompt time, or None), or None for a decision of free use.
     check: dict[str, Any] | None = None
+    display_order: list[int] | None = None
 
     @property
     def partial(self) -> bool:
@@ -186,6 +187,8 @@ class Entry:
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
+        if self.display_order is None:
+            del d["display_order"]
         d.update(partial=self.partial, needs_user=self.needs_user, label=self.label())
         return d
 
@@ -206,8 +209,11 @@ class TypingSession:
     """The decisions of one session and the user's edits (module docstring)."""
 
     def __init__(self, max_entries: int = 2000, feedback: Any = None,
-                 check_items: CheckItems | None = None, clock: Any = time.time) -> None:
+                 check_items: CheckItems | None = None, clock: Any = time.time, offer_ranking: Any = None) -> None:
         self._lock = threading.Condition()
+        self.offer_ranking = offer_ranking
+        if offer_ranking is not None and check_items is not None and check_items.on:
+            offer_ranking.revoke()
         self.entries: list[Entry] = []
         self.max_entries = int(max_entries)
         #: The decoder's uncommitted guesses (from ``is_final = false`` decisions or hypotheses).
@@ -332,6 +338,10 @@ class TypingSession:
             if shown:
                 e.kind = "offer"
                 e.choices = shown
+                if "offer_display_order" in event:
+                    from fidetype.trust.offer_provider import display_order
+
+                    e.display_order = display_order(event, event["offer_display_order"])
             elif "shown" not in event:
                 e.kind, e.text_hidden = "offer", True
         with self._lock:
@@ -409,9 +419,16 @@ class TypingSession:
         if prompt is not None and (not isinstance(prompt, str) or not prompt.strip()):
             raise ActionError("the check sentence is empty")
         with self._lock:
+            self.disable_offer_ranking()
             c = self._new_check(prompt)
             self._bump()
             return c
+
+    def disable_offer_ranking(self) -> None:
+        with self._lock:
+            if self.offer_ranking is not None:
+                self.offer_ranking.revoke()
+                self._bump()
 
     def skip_check(self) -> bool:
         """Drop the waiting check item (the user did not type it). Returns True if there was one."""
@@ -539,6 +556,8 @@ class TypingSession:
         with self._lock:
             return {"schema": STATE_SCHEMA, "version": self.version, "content_version": self.content_version,
                     "source": dict(self.source),
+                    **({"offer_provider": self.offer_ranking.provider.identity}
+                       if self.offer_ranking is not None and self.offer_ranking.active else {}),
                     "paused": self.paused, "candidates": list(self.candidates),
                     "entries": [e.to_dict() for e in self.entries], "text": self.text(), "counts": self.counts(),
                     "feedback": self.feedback_status(), "check": self.check_status()}

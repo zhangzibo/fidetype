@@ -77,7 +77,7 @@ def make_synthetic(out: str | PathLike[str], n_train: int = 400, n_cal: int = 60
     card = {"name": SYNTHETIC_NAME, "version": "1", "sample_rate": fs, "channels": C, "modality": "other",
             "window": {"pre_s": 0.15, "post_s": 0.05, "n_sub": 2}, "timing": "markers", "hop_s": 0.25,
             "training": {"data": "fidetype synthetic typist (fidetype.live.synthetic), seed 1, no real data",
-                         "licence": "Apache-2.0 (our own synthetic signal)"},
+                         "licence": "Apache-2.0 (our own synthetic signal)", "signal_preset": "raw"},
             "warning": "Decodes only the fidetype synthetic typist signal. It is a plumbing and trust test."}
     typ = SyntheticTypist(sample_rate=fs, channels=C, seed=1)  # default noise: about 0.97 key accuracy
     utts = list(typ.utterances(n_train))
@@ -208,7 +208,7 @@ def train_kt(data: str | PathLike[str], out: str | PathLike[str], model_train_ru
             "modality": "emg", "window": {"pre_s": K.WINDOW_PRE_S, "post_s": K.WINDOW_POST_S, "n_sub": 2},
             "timing": "markers",
             "training": {"data": f"KT-sEMG v{K.DATAVERSE_VERSION} doi:{K.DATAVERSE_DOI}", "licence": K.LICENCE,
-                         "attribution": K.ATTRIBUTION, "split": "benchmark track kt-semg (tracks v0.2)",
+                         "attribution": K.ATTRIBUTION, "split": "benchmark track kt-semg (tracks v0.2)", "signal_preset": "raw",
                          "model_runs": [r["id"] for r in fit_runs], "guard_runs": [r["id"] for r in guard_runs]},
             "warning": "One typist. Session-to-session transfer only; no transfer to other people or devices."}
     if in_sample:

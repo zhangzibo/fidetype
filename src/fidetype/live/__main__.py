@@ -37,13 +37,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Sequence
 
 SOURCES = ("synthetic", "brainflow", "lsl", "file")
 #: Names of the fidetype.signal presets (same order as fidetype.signal.PRESETS; a test checks it).
-PRESET_NAMES = ("wrist-semg", "hd-emg", "eeg-consumer", "eeg-research", "meg", "intracortical")
+PRESET_NAMES = ("wrist-semg", "hd-emg", "eeg-consumer", "eeg-research", "meg", "intracortical", "ecog", "fnirs")
 
 
 def _err(msg: str) -> None:
@@ -88,12 +89,15 @@ def _run_parser() -> argparse.ArgumentParser:
                     "(default: the model card's onset file, else envelope)")
     ap.add_argument("--hop", type=float, help="fixed timing: seconds between windows (default: the model's)")
     ap.add_argument("--segment-s", type=float, help="end a segment every S seconds (instead of segment_end markers)")
+    ap.add_argument("--segment-pause", type=float, metavar="S",
+                    help="end a segment after S seconds without a detected onset; implies detect timing "
+                         "and ignores markers")
     sp = ap.add_argument_group(
         "signal preset (off by default; docs/signal-processing.md)",
         "Put a causal fidetype.signal chain (filters, notch, z-score, ...) between the source and the model. The "
         "model then gets the processed signal, so use a model trained on the same preset.")
-    sp.add_argument("--preset", metavar="NAME",
-                    help="signal preset: " + ", ".join(PRESET_NAMES) + ", or auto (the preset that fits "
+    sp.add_argument("--preset", metavar="NAME", type=lambda name: None if name == "raw" else name,
+                    help="signal preset: raw (no preset, the default), " + ", ".join(PRESET_NAMES) + ", or auto (the preset that fits "
                          "--device-profile, or the profile of a source that names one)")
     sp.add_argument("--preset-opt", action="append", default=[], metavar="KEY=VALUE",
                     help="one preset option, e.g. line_hz=60 or car=false (JSON value, else text; repeat)")
@@ -206,7 +210,14 @@ def wrap_preset(src: Any, name: str, options: dict[str, Any] | None = None, devi
 
 def describe_pipeline(desc: dict[str, Any]) -> str:
     """One line for the log: name, stages, rates and channels, input unit."""
-    stages = " -> ".join(str(s.get("stage")) for s in desc.get("stages", [])) or "(no stages)"
+    labels = []
+    for stage in desc.get("stages", []):
+        label = str(stage.get("stage"))
+        used, requested = stage.get("high_hz_used"), stage.get("high_hz")
+        if label == "bandpass" and used is not None and requested is not None and used < requested:
+            label += f" (upper edge {used:g} Hz, requested {requested:g} Hz)"
+        labels.append(label)
+    stages = " -> ".join(labels) or "(no stages)"
     return (f"signal pipeline {desc.get('pipeline')}: {stages}; {desc['fs_in']:g} Hz x {desc['channels_in']} -> "
             f"{desc['fs_out']:g} Hz x {desc['channels_out']}; input unit {desc.get('unit_in')}")
 
@@ -237,6 +248,15 @@ def _open_source(a: Any) -> Any:
 
 def run_main(argv: Sequence[str]) -> int:
     a = _run_parser().parse_args(list(argv))
+    if a.segment_pause is not None:
+        if not math.isfinite(a.segment_pause) or a.segment_pause <= 0:
+            _err("--segment-pause must be finite and positive")
+            return 2
+        if (a.timing not in (None, "detect") or a.segment_s is not None or a.hop is not None
+                or a.markers not in ("auto", "none")):
+            _err("--segment-pause requires detect timing and excludes --segment-s, --hop and named markers")
+            return 2
+        a.timing, a.markers = "detect", "none"
     import fidetype.trust as ft
     from fidetype.live.model import load_model, resolve_asset
     from fidetype.live.runner import LiveDecoder, make_writer, print_decision
@@ -299,6 +319,9 @@ def run_main(argv: Sequence[str]) -> int:
         for note in pipeline_desc["notes"]:
             if note not in PRESET_SOURCES.get(pipeline_desc["pipeline"], []):
                 _err(f"signal note: {note}")
+    warning = model.preprocessing_warning(pipeline_desc)
+    if warning:
+        _err(warning)
     info = src.info
     timing = a.timing or ("fixed" if a.source == "brainflow" else model.timing)
     file_mk = getattr(src, "markers", None) or []
@@ -347,7 +370,8 @@ def run_main(argv: Sequence[str]) -> int:
         tee = EventTee(pubs, open(a.out, "w", encoding="utf-8", newline="\n") if a.out else None, log=_err,
                        decisions_file=open(dec_out, "w", encoding="utf-8", newline="\n") if dec_out else None)
     try:
-        writer = make_writer(tee, model, info, guard, a.source, timing) if tee is not None else None
+        writer = make_writer(tee, model, info, guard, a.source, timing,
+                             segment_pause=a.segment_pause) if tee is not None else None
     except Exception as e:  # noqa: BLE001 - e.g. a WebSocket server that does not answer
         src.close()
         if tee is not None:
@@ -363,7 +387,7 @@ def run_main(argv: Sequence[str]) -> int:
                     _err(f"publish: no consumer on {t} after {a.publish_wait:g} s; sending anyway")
     try:
         dec = LiveDecoder(model, guard, src, timing=timing, hop_s=a.hop, segment_s=a.segment_s, writer=writer,
-                          detector=detector,
+                          detector=detector, segment_pause=a.segment_pause,
                           on_decision=lambda d: print_decision(d, as_json=a.json, include_text=not a.no_text))
     except ValueError as e:
         src.close()
@@ -405,6 +429,8 @@ def run_main(argv: Sequence[str]) -> int:
         _err(f"published: {json.dumps(published)}")
     if a.summary:
         s.update(source=a.source, model=model.name, config_id=guard.config_id, timing=timing)
+        if a.segment_pause is not None:
+            s["segment_pause_s"] = a.segment_pause
         if pipeline_desc is not None:
             s["signal_pipeline"] = pipeline_desc
         Path(a.summary).write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")

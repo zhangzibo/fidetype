@@ -22,6 +22,8 @@ Preset             Stages (default)
 ``meg``            scale -> flags -> guard -> notch 50 + 100 Hz -> band-pass 0.5-45 Hz
                    -> resample 100 Hz -> robust (median / IQR) z-score (clamp 5)
 ``intracortical``  guard -> z-score (clamp 10)
+``ecog``           guard -> voltage band-pass 70-150 Hz
+``fnirs``          guard -> haemoglobin concentration band-pass 0.05-0.7 Hz
 =================  =====================================================================
 
 "scale" converts the input unit (option ``unit``) to the working unit of the
@@ -34,6 +36,7 @@ Our own code (Apache-2.0).
 
 from __future__ import annotations
 
+from math import isfinite
 from typing import Any, Callable, Mapping
 
 from fidetype.signal.stages import (ArtifactFlags, BandPass, CommonAverage, Envelope, FiniteGuard, Notch, Pipeline,
@@ -133,6 +136,8 @@ PRESET_UNITS: dict[str, dict[str, Any]] = {
     "eeg-consumer": {"working": "uV", "default_input": "uV", "dims": {"V": 1e6}},
     "eeg-research": {"working": "uV", "default_input": "uV", "dims": {"V": 1e6}},
     "meg": {"working": "fT (fT/m for gradiometers)", "default_input": "T", "dims": {"T": 1e15, "T/m": 1e15}},
+    "ecog": {"working": "input voltage unit", "default_input": "uV", "dims": {"V": 1.0}},
+    "fnirs": {"working": "input concentration unit", "default_input": None, "dims": {"mol/L": 1.0}},
     "intracortical": {"working": None, "default_input": None, "dims": {}},
 }
 
@@ -157,6 +162,9 @@ PRESET_SOURCES: dict[str, list[str]] = {
             "form; on by default after the P4-31 follow-up",
             "z-score 60 s forgetting time: src/fidetype/live/onset.py BlockScaler (10 ms step: our choice)",
             "input in tesla (MNE convention), working unit femtotesla: our choice"],
+    "ecog": ["70-150 Hz at 1000 Hz: https://pmc.ncbi.nlm.nih.gov/articles/PMC4854871/"],
+    "fnirs": ["0.05-0.7 Hz on haemoglobin concentrations: "
+              "https://mne.tools/1.3/auto_tutorials/preprocessing/70_fnirs_processing.html"],
     "intracortical": ["clamp 10: src/fidetype/pretrained/readers.py b2t24_normalise",
                       "no filter (binned features): src/fidetype/adapters/b2t25.py, src/fidetype/pretrained/_xbody.py"],
 }
@@ -180,6 +188,8 @@ PRESET_OPTIONS: dict[str, dict[str, Any]] = {
     "eeg-consumer": dict(_BRAIN, car=False, z_robust=True),
     "eeg-research": dict(_BRAIN, car=True),
     "meg": dict(_BRAIN, car=False, fs_out=MEG_FS_OUT, unit="T", z_robust=True),
+    "ecog": {"unit": "uV", "nonfinite": "hold"},
+    "fnirs": {"unit": None, "nonfinite": "hold"},
     "intracortical": {"warmup_s": Z_WARMUP_S, "forget_s": Z_FORGET_S, "z_step_s": Z_STEP_S, "z_clip": ICORT_CLIP,
                       "min_std": Z_MIN_STD, "z_robust": False, "nonfinite": "hold"},
 }
@@ -345,6 +355,32 @@ def meg(fs: float = 1000.0, channels: int = 306, *, info: Mapping[str, Any] | No
                   "causal approximation of src/fidetype/data/preprocess.py: no tSSS, running robust z-score")
 
 
+def _native_band(name: str, fs: float, channels: int, low: float, high: float, options: dict[str, Any]) -> Pipeline:
+    """Filter each column in its original physical unit without changing reference or scale."""
+    o = _options(name, options)
+    if not isfinite(fs) or high > 0.45 * fs:
+        raise ValueError(f"{name}: the {high:g} Hz band edge requires a finite sample rate of at least {high / .45:g} Hz")
+    unit = o["unit"]
+    dims = PRESET_UNITS[name]["dims"]
+    factors = unit_factors(unit, channels, dims) if unit is not None else None
+    if factors is None or not len(factors) or (factors != factors[0]).any():
+        raise ValueError(f"{name}: declare one common physical unit ({', '.join(dims)} or an SI multiple)")
+    label = unit if isinstance(unit, str) else unit[0]
+    stages = [FiniteGuard(o["nonfinite"]), BandPass(low, high, order_low=4, order_high=4)]
+    return Pipeline(stages, fs, channels, name=name, unit_in=label, unit=label,
+                    notes=["Causal fourth-order Butterworth on each edge; voltage or concentration unit retained."])
+
+
+def ecog(fs: float = 1000.0, channels: int = 1, **options: Any) -> Pipeline:
+    """High-gamma voltage from referenced ECoG electrodes."""
+    return _native_band("ecog", fs, channels, 70.0, 150.0, options)
+
+
+def fnirs(fs: float = 7.8125, channels: int = 2, **options: Any) -> Pipeline:
+    """Slow changes in haemoglobin concentration; requires a declared concentration unit."""
+    return _native_band("fnirs", fs, channels, 0.05, 0.7, options)
+
+
 def intracortical(fs: float = 50.0, channels: int = 512, **options: Any) -> Pipeline:
     """Binned intracortical features (threshold crossings, spike-band power): pass-through plus z-score.
 
@@ -364,6 +400,8 @@ PRESETS: dict[str, Callable[..., Pipeline]] = {
     "eeg-research": eeg_research,
     "meg": meg,
     "intracortical": intracortical,
+    "ecog": ecog,
+    "fnirs": fnirs,
 }
 
 

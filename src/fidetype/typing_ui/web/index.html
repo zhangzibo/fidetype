@@ -133,6 +133,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     <p id="feedback-note" class="muted"></p>
     <div class="toolbar">
       <button type="button" id="pause" hidden aria-pressed="false">Pause</button>
+      <button type="button" id="disable-ranking" hidden>Turn off offer ranking</button>
       <button type="button" id="next" aria-keyshortcuts="n">Go to the next decision that waits for you</button>
       <button type="button" id="dwell" aria-pressed="false" aria-describedby="dwell-help">Pointer dwell <span aria-hidden="true">off</span></button>
     </div>
@@ -244,7 +245,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   function entrySpeech(e) {
     if (e.kind === "full") return "Typed: " + (e.committed || "text not logged");
     if (e.kind === "prefix") return e.label + ". Typed: " + (e.committed || "text not logged");
-    if (e.kind === "offer") return "Not sure. Choose one of " + e.choices.length + ": " + e.choices.join(", ");
+    if (e.kind === "offer") return "Not sure. Choose one of " + e.choices.length + ": " + displayed(e).join(", ");
     return "Not sure. Nothing typed.";
   }
 
@@ -385,7 +386,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   }
 
   function startFix(e) {
-    var base = e.text || e.committed || (e.choices && e.choices[0]) || "";
+    var base = e.text || e.committed || (e.choices && displayed(e)[0]) || "";
     var text = e.kind === "prefix" && e.partial && base ? base + " " : (e.kind === "offer" || e.kind === "abstain") && e.state === "new" ? "" : base;
     editing[e.id] = { text: text, start: text.length, end: text.length, keyboard: false };
     render(state);
@@ -398,13 +399,17 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     return el("button", a);
   }
 
+  function displayed(e) {
+    return e.display_order ? e.display_order.map(function (i) { return e.choices[i]; }) : e.choices;
+  }
+
   function renderCard(e) {
     var head = el("div", {}, [
       el("span", { class: "badge", id: "lab-" + e.id }, [el("span", { "aria-hidden": "true", text: ICON[e.kind] }), e.label]),
       e.check ? el("span", { class: "tag", text: "check sentence" }) : null
     ]);
     var score = Number.isFinite(e.p_top1) ? String(e.p_top1) : "unavailable";
-    head.appendChild(el("p", { class: "decoder-score muted", text: "Decoder score (top choice) " + score }));
+    if (!e.display_order) head.appendChild(el("p", { class: "decoder-score muted", text: "Decoder score (top choice) " + score }));
     var body = [];
     if (e.text_hidden) {
       body.push(el("p", { class: "ctext muted", text: "(The log does not hold the text.)" }));
@@ -422,9 +427,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     } else if (e.kind === "offer") {
       if (e.state === "new") {
         var ul = el("ul", { class: "choices", "aria-label": "Choices" });
-        e.choices.forEach(function (c, i) {
+        displayed(e).forEach(function (c, i) {
           ul.appendChild(el("li", {}, [btn((i + 1) + ". " + c, "choice-" + e.id + "-" + i, function () {
-            act("accept", e, { choice: i }).then(function () { focusKey("card-" + e.id); });
+            act("accept", e, { choice: e.display_order ? e.display_order[i] : i }).then(function () { focusKey("card-" + e.id); });
           }, { "aria-keyshortcuts": i < 9 ? String(i + 1) : null })]));
         });
         body.push(ul);
@@ -485,11 +490,13 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     var fb = s.feedback || {};
     setText("feedback-note", fb.saving
       ? "Saving: your text and your actions go to the file " + fb.file + " on this computer (" + (fb.written || 0) +
-        " records). Nothing is sent over the network." +
+        " records). Feedback stays on this computer." +
         (fb.lost ? " Error: " + fb.lost + (fb.lost === 1 ? " record was" : " records were") + " not saved (last error: " + fb.error + ")." : "") +
         ((fb.warnings || []).length ? " Warning: " + fb.warnings.join(" ") : "")
       : "Not saving: your text and your actions are not kept in a file.");
     var pb = $("pause");
+    $("disable-ranking").hidden = !s.offer_provider;
+    if (s.offer_provider) $("disable-ranking").textContent = "Turn off offer ranking (" + s.offer_provider + ")";
     pb.hidden = !src.pausable || src.status === "finished" || src.status === "error";
     pb.textContent = s.paused ? "Resume" : "Pause";
     pb.setAttribute("aria-pressed", s.paused ? "true" : "false");
@@ -617,6 +624,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   });
   window.addEventListener("blur", interruptDwell);
 
+  $("disable-ranking").addEventListener("click", function () {
+    post("/api/control", { op: "disable_offer_ranking" }).catch(function () {});
+  });
   $("pause").addEventListener("click", function () {
     post("/api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
   });

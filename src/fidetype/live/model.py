@@ -131,6 +131,17 @@ class KeyWindowModel:
     def timing(self) -> str:
         return str(self.card.get("timing", "markers"))
 
+    def preprocessing_warning(self, pipeline: Mapping[str, Any] | None) -> str | None:
+        """Compare the resolved live preset with the signal input used for training."""
+        actual = pipeline["pipeline"] if pipeline is not None else "raw"
+        training = self.card.get("training")
+        expected = training.get("signal_preset") if isinstance(training, Mapping) else None
+        if not isinstance(expected, str) or not expected:
+            return f"Model {self.name} does not declare its training signal preset. Live input uses {actual}."
+        if expected != actual:
+            return f"Signal preset mismatch for {self.name}: training used {expected}, live input uses {actual}."
+        return None
+
     @property
     def hop_s(self) -> float:
         return float(self.card.get("hop_s", self.pre_s + self.post_s))
@@ -184,7 +195,8 @@ class KeyWindowModel:
 def load_model(spec: str | PathLike[str]) -> KeyWindowModel:
     """Load ``builtin:<name>`` or a ``*.model.json`` path (the weights file sits next to it)."""
     js = resolve_asset(spec, ".model.json")
-    card = json.loads(js.read_text(encoding="utf-8"))
+    card_bytes = js.read_bytes()
+    card = json.loads(card_bytes.decode("utf-8"))
     if card.get("schema") != MODEL_SCHEMA:
         raise ValueError(f"not a live model card (schema {card.get('schema')!r}, expected {MODEL_SCHEMA!r})")
     if card.get("timing", "markers") not in TIMING_MODES:
@@ -202,6 +214,16 @@ def load_model(spec: str | PathLike[str]) -> KeyWindowModel:
     a = {k: np.asarray(z[k], dtype=np.float64) for k in ("means", "precision", "log_prior", "mu", "scale")}
     lda = LdaKeyDecoder(a["means"], a["precision"], a["log_prior"], a["mu"], a["scale"])
     prior = (np.asarray(z["scaler_mu"]), np.asarray(z["scaler_sd"])) if "scaler_mu" in z else None
+    # The archived KT card predates signal_preset. Its packaged manifest binds
+    # both files; a user model sharing only its name has unknown provenance.
+    if card.get("name") == "kt-semg-lda":
+        from fidetype.pretrained.manifest import load_manifest
+
+        manifest = load_manifest("kt-semg-lda")
+        preset = manifest.raw.get("training", {}).get("signal_preset")
+        if (preset and hashlib.sha256(card_bytes).hexdigest() == manifest.file("card").sha256
+                and sha == manifest.weights_sha256):
+            card["training"] = {**card["training"], "signal_preset": preset}
     return KeyWindowModel(lda, card, sha, prior)
 
 

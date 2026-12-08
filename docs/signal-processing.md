@@ -1,10 +1,12 @@
 # Signal processing for each sensor type
 
-Built-in, causal filters and normalisation for EMG, EEG, MEG and intracortical signals. Use them when you connect a new sensor and do not want to build your own processing chain.
+Built-in, causal filters and normalisation for EMG, EEG, MEG, intracortical signals, ECoG and fNIRS. Use them when you connect a new sensor and do not want to build your own processing chain.
 
 **Status:** Experimental ([status levels](glossary.md#status-levels))
 
 The package is `fidetype.signal`. It is opt-in. The pretrained decoders keep their own processing, and their results do not change. Use the presets to train **new** decoders, and use the same preset when the decoder runs live.
+
+For high-gamma voltage and haemoglobin concentration inputs, see [ECoG and fNIRS presets](ecog-fnirs-presets.md).
 
 ## What it gives you
 
@@ -176,7 +178,7 @@ The filters need only numpy. If scipy is installed, they use it for speed. The r
 | `meg` | MEG systems (input in tesla by default) | scale to femtotesla, flags, notch at mains and 2nd harmonic, band-pass 0.5-45 Hz, resample to 100 Hz, **robust** z-score clamped at 5 | The SpanishBCBL MEG pipeline. That pipeline also uses tSSS and per-block median / IQR scaling. The preset has no tSSS and uses the running robust z-score, so it is an approximation. The femtotesla working unit is our choice. |
 | `intracortical` | Binned features from implants (threshold crossings, spike-band power) | z-score clamped at 10, no filters | Clamp 10: the T12 decoder recipe. The bins are already features (10 ms or 20 ms bins). |
 
-Every preset except `intracortical` starts with a unit conversion (when the input is not in the working unit), the artifact flags and the NaN / inf guard. `intracortical` starts with the guard.
+The EMG, EEG and MEG presets start with a unit conversion (when the input is not in the working unit), the artifact flags and the NaN / inf guard. The intracortical, ECoG and fNIRS presets start with the guard.
 
 Shared values in every preset:
 
@@ -189,7 +191,7 @@ A common average reference needs 3 or more channels. With 1 channel it makes eve
 
 ### Options
 
-Every value of a preset is an option of `preset(name, fs, channels, **options)`. An unknown option raises `TypeError`. `PRESET_OPTIONS[name]` lists the options of each preset with their defaults.
+The ECoG and fNIRS presets accept `unit` and `nonfinite`. The table below lists the options for the other presets. Pass them to `preset(name, fs, channels, **options)`. An unknown option raises `TypeError`. `PRESET_OPTIONS[name]` lists the options of each preset with their defaults.
 
 | Option | What it sets | Presets |
 |---|---|---|
@@ -209,7 +211,7 @@ Example: `preset("meg", 1000.0, 306, fs_out=50.0, line_hz=60.0, low_hz=1.0, flat
 
 ### Units
 
-The thresholds `flat_std` and `min_std` are absolute numbers, so they need a known unit. Each preset works in one unit and converts the input to it with a `Scale` stage.
+The thresholds `flat_std` and `min_std` are absolute numbers, so they need a known unit. The EMG, EEG and MEG presets convert inputs to a common working unit with a `Scale` stage. ECoG and fNIRS keep the declared input unit.
 
 | Preset | Working unit | Default input unit |
 |---|---|---|
@@ -254,7 +256,7 @@ What to know:
 ## Limits
 
 - **Causal filters are not zero-phase filters.** A causal filter delays the signal, and the delay changes with frequency. Decoders trained on zero-phase (offline) features see different numbers. Train a new decoder on the preset output, and use the same preset live.
-- `Pipeline.delay_s` gives only the delay of the resampling filter. The IIR filters add their own delay on top.
+- `Pipeline.delay_s` adds resampler delay and the group delay of each IIR filter in the signal path, using each stage's sample rate. Read `delay_frequency_hz` in `pipeline.describe()` for the frequency used. The pipeline takes the shared pass band below all Nyquist limits, splits it at the notch frequencies, and uses the centre of the widest interval (the lower one in a tie). When custom filters have disjoint pass bands, it applies the same rule between zero and the lowest Nyquist limit. A pipeline without an active IIR filter reports a null reference frequency. A custom filter can have a zero at the reference frequency. Its phase is then undefined, and the pipeline reports a null delay. The estimate describes a narrowband signal at the reference frequency. It excludes windowing, adaptive normalization, buffering and processing time.
 - A gap resets the filters. After the gap, the filters show a short start transient again.
 - The presets have not run live on real devices. The project has no EEG or EMG hardware. The tests use synthetic signals, the BrainFlow fake board and scripted LSL streams. The presets ran offline on public recordings (see [Checked on real recordings](#checked-on-real-recordings)).
 - The thresholds of the artifact flags are checked on a few public recordings, not tuned on labelled artifacts.

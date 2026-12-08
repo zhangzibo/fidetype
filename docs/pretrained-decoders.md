@@ -38,6 +38,12 @@ Each model card (`fidetype decoders info <name>`) gives the input spec, the arch
 
 All runtimes are NumPy only. They need no PyTorch and no GPU. The readers need `h5py` (`pip install fidetype[hdf5]`; the old extra name `emg2qwerty` also works) for HDF5 files and `scipy` (`pip install fidetype[data]`) for the T12 and Willett `.mat` files and the Toronto filters.
 
+### Signal preprocessing for live key models
+
+The live model card can declare the signal preset used during training in `training.signal_preset`. The bundled synthetic key model and the KT-sEMG LDA model use `raw`, which means their window features receive the source samples directly. To use this input, omit `--preset` or pass `--preset raw`. The model still applies its own feature extraction and scaling.
+
+`fidetype live` warns once when the selected preset differs from the training preset. With `--preset auto`, it checks the preset selected for the device profile. A matching name still requires the same channel order, units and filter options. For an older card without a training preset, the command reports that the preset is unknown and continues. The packaged KT manifest supplies the training preset for its exact archived card and weights.
+
 ## Where the weights come from
 
 `load()` looks for the release files in this order:

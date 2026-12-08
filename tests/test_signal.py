@@ -267,11 +267,53 @@ def test_pipeline_describe_and_src_index():
     assert pipe.delay_s > 0
 
 
+@pytest.mark.parametrize("stages,frequency", [
+    ([S.LowPass(80)], 40),
+    ([S.HighPass(40)], 270),
+    ([S.BandPass(10, 90), S.Notch(50)], 30),
+    ([S.LowPass(90), S.Resample(250), S.BandPass(10, 200), S.Notch(50)], 30),
+])
+def test_pipeline_delay_matches_measured_wave_packet(stages, frequency):
+    # Two quadrature channels preserve the packet envelope at every sample.
+    pipe = S.Pipeline(stages, fs=1000, channels=2)
+    t = np.arange(3000) / pipe.fs
+    envelope = np.exp(-0.5 * ((t - 1.5) / 0.15) ** 2)
+    phase = 2 * np.pi * frequency * t
+    x = envelope[:, None] * np.column_stack((np.cos(phase), np.sin(phase)))
+    y = pipe.run(x)
+    in_centre = np.average(t, weights=np.sum(x*x, axis=1))
+    out_centre = np.average(np.arange(len(y)) / pipe.fs_out, weights=np.sum(y*y, axis=1))
+    assert pipe.describe()["delay_frequency_hz"] == frequency
+    assert pipe.describe()["delay_s"] == pytest.approx(out_centre - in_centre, abs=3e-5)
+
+
+def test_bypassed_iir_retains_fir_delay():
+    resample = S.Resample(100)
+    pipe = S.Pipeline([S.Notch(600), S.BandPass(None, None), resample], fs=1000, channels=1)
+    assert pipe.delay_frequency_hz is None
+    assert pipe.delay_s == resample.delay_s
+
+
+def test_custom_filter_zero_has_no_group_delay_at_reference():
+    import json
+
+    class CustomNotch(S.SosFilter):
+        def design(self):
+            return F.notch_sos(self.fs / 4, 30, self.fs)
+
+    pipe = S.Pipeline([CustomNotch()], fs=1000, channels=1)
+    with np.errstate(all="raise"):
+        description = json.loads(json.dumps(pipe.describe(), allow_nan=False))
+    assert description["delay_frequency_hz"] == 250
+    assert description["delay_s"] is None
+
+
 def test_preset_registry_and_sources():
-    assert S.list_presets() == ["wrist-semg", "hd-emg", "eeg-consumer", "eeg-research", "meg", "intracortical"]
+    assert S.list_presets() == ["wrist-semg", "hd-emg", "eeg-consumer", "eeg-research", "meg", "intracortical",
+                                "ecog", "fnirs"]
     assert set(S.PRESET_SOURCES) == set(S.PRESETS)
     with pytest.raises(KeyError, match="unknown preset"):
-        S.preset("ecog", 1000.0, 4)
+        S.preset("unknown", 1000.0, 4)
     ic = S.preset("intracortical", 50.0, 512)
     assert [s.name for s in ic.stages] == ["finite", "zscore"] and ic.stages[-1].clip == 10.0
     hd = S.preset("hd-emg", 2000.0, 64)
@@ -549,6 +591,8 @@ def test_every_preset_option_can_be_changed():
     assert (d["zscore"]["step_s"], d["zscore"]["clip"], d["zscore"]["min_std"]) == (0.05, 3.0, 1e-4)
     assert d["finite"]["mode"] == "zero" and d["envelope"]["window_s"] == 0.05
     for name, opts in S.PRESET_OPTIONS.items():  # every listed option is accepted with its default
+        if name == "fnirs":  # optical intensity has no implicit concentration unit
+            opts = dict(opts, unit="uM")
         S.preset(name, 1000.0 if name != "intracortical" else 50.0, 4, **opts)
     with pytest.raises(TypeError, match="unknown option"):
         S.preset("meg", 1000.0, 4, bandwidth=3)

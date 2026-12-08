@@ -186,6 +186,8 @@ class _Handler(BaseHTTPRequestHandler):
                 app.session.clear()
             elif op == "skip_check":
                 app.session.skip_check()
+            elif op == "disable_offer_ranking":
+                app.session.disable_offer_ranking()
             else:
                 return self._json(HTTPStatus.BAD_REQUEST, {"error": "op must be pause, resume, clear or skip_check"})
             return self._json(HTTPStatus.OK, {"ok": True, "version": app.session.version})
@@ -284,6 +286,7 @@ class TypingServer:
         return self
 
     def stop(self) -> None:
+        self.session.disable_offer_ranking()
         self.stop_event.set()
         self.session.set_paused(False)
         self.httpd.shutdown()

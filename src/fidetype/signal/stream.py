@@ -35,7 +35,7 @@ from typing import Any, Callable
 import numpy as np
 
 from fidetype.signal.presets import preset, preset_for_profile
-from fidetype.signal.stages import ArtifactFlags, FlagReport, Pipeline, RunningZScore
+from fidetype.signal.stages import ArtifactFlags, BandPass, FlagReport, Pipeline, RunningZScore
 from fidetype.signal.units import declared_units, same_unit
 
 __all__ = ["ProcessedSource", "open_processed"]
@@ -81,10 +81,12 @@ class ProcessedSource:
         if int(info["channels"]) != pipeline.channels or abs(float(info["sample_rate"]) - pipeline.fs) > 1e-6:
             raise ValueError(f"pipeline is for {pipeline.channels} channels at {pipeline.fs:g} Hz; the source sends "
                              f"{info['channels']} channels at {info['sample_rate']:g} Hz")
-        declared = declared_units(info, source)
+        strict_units = pipeline.name in {"ecog", "fnirs"}
+        declared = declared_units(info, source, channels=pipeline.channels, strict=strict_units)
         if declared and len(declared) not in (1, pipeline.channels):
             declared = None  # a stream description that does not match the channels: not used
-        if same_unit(declared, pipeline.unit_in) is False:
+        same = same_unit(declared, pipeline.unit_in)
+        if same is False or (strict_units and declared and same is None):
             raise ValueError(f"pipeline expects input in {pipeline.unit_in!r}; the source declares {declared}. "
                              f"Make the pipeline with unit=... (for example preset(..., unit={declared[0]!r}))")
         self.source, self.pipeline = source, pipeline
@@ -96,6 +98,10 @@ class ProcessedSource:
         self.info["channels"] = pipeline.channels_out
         self.info["meta"] = dict(info.get("meta") or {})
         self.info["meta"]["fidetype.signal.pipeline"] = pipeline.name
+        self.info["meta"]["fidetype.signal.bandpasses"] = [
+            {"low_hz": stage.low_hz, "high_hz": stage.high_hz, "high_hz_used": stage.high_used}
+            for stage in pipeline.stages if isinstance(stage, BandPass)
+        ]
         self.info["signal_pipeline"] = pipeline.describe()
         self.info["source_sample_rate"] = float(info["sample_rate"])
         if "channel_units" in info or (pipeline.name == "meg" and declared):
@@ -214,7 +220,7 @@ def open_processed(profile: Any, preset_name: str | None = None, *, fs: float | 
     try:
         pipe = (preset(preset_name, rate, n, **opts) if preset_name
                 else preset_for_profile(profile, fs=rate, channels=n, **opts))
+        return ProcessedSource(src, pipe, reset_on_gap=reset_on_gap)
     except Exception:
         src.close()
         raise
-    return ProcessedSource(src, pipe, reset_on_gap=reset_on_gap)
