@@ -8,6 +8,7 @@ m4-01-02-lookahead supplies sessions.json and texts.json. Under ROOT, supply
 lexicon/cmudict/cmudict.dict, lm/eng_tatoeba_word_counts.json and lm/eng_tatoeba_6gram_mkn.npz.
 The historical speech replay's results.md documents the original decoder and calibration.
 The measurement reads these files locally. Only its aggregate report goes to stdout.
+For paired null-window false activation, see docs/paired-null-replay.md.
 """
 import argparse
 import hashlib
@@ -184,12 +185,31 @@ def main(argv=None):
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--generated", action="store_true")
     group.add_argument("--speech-profile", type=Path, help="original local speech replay calibration profile")
+    group.add_argument("--generated-null", action="store_true", help="paired false activation on generated idle windows")
+    group.add_argument("--null-bank", type=Path, help="local annotated null windows and frozen n-best lists")
+    p.add_argument("--null-profile", type=Path, help="matching local calibration profile for --null-bank")
     p.add_argument("--data-root", type=Path, default=Path(os.environ.get("FIDETYPE_BCI_DATA", Path.home() / "bci-data")))
     p.add_argument("--expect-input-sha256", help="verify the entire ordered replay inventory before measurement")
     args = p.parse_args(argv)
     for var, expected in (("HIP_VISIBLE_DEVICES", "-1"), ("CUDA_VISIBLE_DEVICES", "-1"), ("OMP_NUM_THREADS", "1")):
         if os.environ.get(var) != expected:
             p.error(f"set {var}={expected} before the CPU replay")
+    if args.null_profile and not args.null_bank:
+        p.error("--null-profile requires --null-bank")
+    if args.generated_null or args.null_bank:
+        from fidetype.benchmark import paired_null
+        if args.generated_null:
+            if args.expect_input_sha256:
+                p.error("--generated-null uses a built-in fixture")
+            bank, guard = paired_null.generated_bank()
+            digest = hashlib.sha256(json.dumps(bank, sort_keys=True).encode()).hexdigest()
+        else:
+            if not args.null_profile or not args.expect_input_sha256:
+                p.error("--null-bank requires --null-profile and --expect-input-sha256")
+            bank, guard, digest = paired_null.read_bank(args.null_bank, args.null_profile, args.expect_input_sha256)
+        report = paired_null.measure(bank, guard, deliver)
+        print(json.dumps(dict(report, input_sha256=digest), allow_nan=False))
+        return
     inputs = generated_inputs() if args.generated else t15_inputs(args.speech_profile, args.data_root)
     if args.expect_input_sha256 and inventory_digest(inputs[0]) != args.expect_input_sha256:
         p.error("ordered replay inputs differ from the requested inventory")
