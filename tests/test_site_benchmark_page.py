@@ -83,6 +83,30 @@ def test_submission_note_matches_the_submission_folders(page):
         assert "No external submissions yet." in page
 
 
+def test_guard_comparison_uses_matched_cards_and_separate_timing(page):
+    comparison = page.split('id="guard-comparison"', 1)[1].split('id="flow"', 1)[0]
+    for prefix, guard in (("b2t24-t12__t12v2", "guard"), ("b2t25-t15__published", "ltt"),
+                          ("willett-hw__rnn-published", "guard")):
+        for policy in ("always-commit", guard):
+            path = ROOT / f"benchmark/results/v0.2/{prefix}__{policy}.json"
+            card = json.loads(path.read_bytes())
+            row, = [r for r in re.findall(r"<tr>(.*?)</tr>", comparison, re.S) if path.name in r]
+            assert _pct(card["metrics"]["wrong_commit_rate"]["value"]) in row
+            assert _pct(card["controls"]["null_commit"]["commit_rate_zeros"]) in row
+            assert f'<td>{card["n_trials"]}</td>' in row
+    exp = ROOT / "experiments/2026-11-17-p3-08-b2t25-collector-replay"
+    stages = json.loads((exp / "results/m4-13-summary.json").read_bytes())["latency_ms"]
+    for name in ("e2e", "processor.guard"):
+        assert all(str(stages[name][q]) in comparison for q in ("p50", "p95"))
+    assert "no unguarded latency" in comparison and "includes that decoder change" in comparison
+    paired = json.loads((ROOT / "benchmark/site/paired-speech-replay.json").read_bytes())
+    for key, m in paired["metrics"].items():
+        scale = 1 if key.endswith("_ms") else 100
+        values = [_fix(x * scale, 2) for x in (m["value"], *m["ci"])]
+        assert f"{values[0]} [{values[1]}, {values[2]}]" in comparison
+    assert paired["input_sha256"] in comparison
+
+
 def test_licences_come_from_the_split_files(page):
     for f in sorted(SPLITS.glob("*.json")):
         j = json.loads(f.read_text(encoding="utf-8"))

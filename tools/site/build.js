@@ -726,6 +726,62 @@ const pct = x => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(1)
 const dec = (card, k) => (card.decisions && card.decisions[k] != null ? card.decisions[k] : null);
 const pctCi = m => (m && m.ci ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
 
+function guardComparison(splits) {
+  const pairs = [
+    ['b2t24-t12__t12v2', 'guard', 'Speech, earlier release'],
+    ['b2t25-t15__published', 'ltt', 'Speech, published sentences'],
+    ['willett-hw__rnn-published', 'guard', 'Handwriting, closed-loop subset'],
+  ];
+  const rows = pairs.map(([prefix, guard, label]) => {
+    const files = ['always-commit', guard].map(s => `${RESULTS_V02}/${prefix}__${s}.json`);
+    const [a, b] = files.map(readJson);
+    if (a.track !== b.track || a.n_trials !== b.n_trials || a.rerun.track.digest !== b.rerun.track.digest ||
+        a.ci.unit_name !== b.ci.unit_name || a.ci.level !== b.ci.level) {
+      throw new Error(`Incompatible guard comparison for ${label}`);
+    }
+    const licence = splits.find(s => s.track === a.track).licence;
+    return [a, b].map((c, i) => {
+      const wrong = c.metrics.wrong_commit_rate;
+      const nullRate = c.controls.null_commit.commit_rate_zeros;
+      return `<tr><td>${esc(label)}</td><td>${i ? 'Guarded' : 'Always commit'}</td><td>${c.n_trials}</td>
+<td>${pct(wrong.value)}${pctCi(wrong)}</td><td>${pct(nullRate)}</td><td>${esc(licence)}</td>
+<td><a href="${BLOB}${files[i]}">Card and rerun command</a></td></tr>`;
+    }).join('');
+  }).join('');
+  const replayPath = 'experiments/2026-11-17-p3-08-b2t25-collector-replay';
+  const timed = readJson(`${replayPath}/results/m4-13-summary.json`);
+  const timing = timed.latency_ms.e2e;
+  const stage = timed.latency_ms['processor.guard'];
+  const pairedFile = 'benchmark/site/paired-speech-replay.json';
+  const paired = readJson(pairedFile);
+  const cell = (name, scale = 1) => {
+    const {value, ci} = paired.metrics[name];
+    const format = x => (scale*x).toFixed(2);
+    return `${format(value)} [${format(ci[0])}, ${format(ci[1])}]`;
+  };
+  const pairedRows = [['unguarded', 'Top choice'], ['guarded', 'Guarded']].map(([a, name]) =>
+    `<tr><td>${name}</td><td>${cell(a+'_replay_p50_ms')}</td><td>${cell(a+'_replay_p95_ms')}</td>
+<td>${cell(a+'_wrong_per_trial', 100)}</td><td>${cell(a+'_commits_per_uniform_trial', 100)}</td></tr>`).join('');
+  const feedbackPath = 'experiments/2026-12-04-commit-guard-v2';
+  const feedback = readJson(`${feedbackPath}/results/results.json`).runs;
+  const seeds = [2, 3].map(s => {
+    const r = feedback[`FB-U1-s${s}`];
+    return `seed ${s} had ${r.wrong}/${r.commits} wrong commits among ${r.items.toLocaleString('en-US')} items (one-sided 95% upper bound among commits ${(100*r.err_among_commits_cp_upper).toFixed(2)}%)`;
+  }).join('; ');
+  return `<div class="table-wrap"><table><thead><tr><th>Recording</th><th>Policy</th><th>Test trials</th>
+<th>Wrong commits / all trials [95% interval]</th><th>Commits / uniform-output trials</th><th>Data licence</th><th>Reproduce</th></tr></thead>
+<tbody>${rows}</tbody></table></div>
+<p>Each pair uses the same test inventory. The wrong-commit intervals resample recording days or sessions. The null column uses one control per test trial. The cards give a point estimate for that column. In earlier speech and handwriting, the decoder sees uniform output frames. In published speech, the sentence stays fixed while the gate sees near-uniform scores. The handwriting baseline commits the published text, while the guarded system also uses a word-list beam. Its comparison includes that decoder change.</p>
+<p>In a separate speech study with simulated feedback, ${seeds}. The two seeds reuse the same recordings from one participant. The study has no matched unguarded arm. Data licence: CC0. <a href="${BLOB}${feedbackPath}/plan.md">Protocol and replay instructions</a> · <a href="${BLOB}${feedbackPath}/results/results.json">Aggregate counts</a></p>
+<h3>Replay latency</h3>
+<p>A guarded loopback replay of ${timed.replay.trials} public speech trials measured ${timing.p50} ms at p50 and ${timing.p95} ms at p95 from the WebSocket send timestamp to collector completion. The guard processor itself took ${stage.p50} and ${stage.p95} ms. The decoder had already produced its output. This run provides no unguarded latency, paired overhead or confidence interval. Data licence: CC0. <a href="${BLOB}${replayPath}/results.md">Reproduction commands and timing boundaries</a>.</p>
+<h3>Matched speech replay on one CPU thread</h3>
+<p>Both policies received the same ${paired.trials} ordered speech trials from ${paired.sessions} recording sessions of one participant. Each timed call starts at frozen phoneme scores in memory and ends when the local application text sink returns. It includes word decoding and policy execution. Sensor acquisition, the neural decoder and network transport are outside this interval. The fitted guard stayed fixed. Each arm reproduced the archived candidate list on every trial, and the order of the two arms alternated.</p>
+<div class="table-wrap"><table><thead><tr><th>Policy</th><th>Replay p50 (ms)</th><th>Replay p95 (ms)</th><th>Wrong / all trials (%)</th><th>Commits / uniform trials (%)</th></tr></thead><tbody>${pairedRows}</tbody></table></div>
+<p>Paired guard overhead, timed after word decoding through delivery, was ${cell('paired_overhead_p50_ms')} ms at p50 and ${cell('paired_overhead_p95_ms')} ms at p95. These are quantiles of within-trial policy-time differences. Brackets show 95% paired session-bootstrap intervals. Each null trial used uniform phoneme scores of the same shape. A point-width interval occurs when every resampled session has the same rate. Timings depend on the machine and its load. Data licence: CC0.</p>
+<p>Set <code>HIP_VISIBLE_DEVICES=-1</code>, <code>CUDA_VISIBLE_DEVICES=-1</code> and <code>OMP_NUM_THREADS=1</code>. With the matching local data and calibration profile, run <code>python -IB tools/benchmark/paired_guard_replay.py --data-root ROOT --speech-profile PROFILE --expect-input-sha256 ${esc(paired.input_sha256)}</code>. <a href="${BLOB}tools/benchmark/paired_guard_replay.py">Input files and measurement source</a> · <a href="${BLOB}${pairedFile}">Aggregate results and environment</a>.</p>`;
+}
+
 function benchmarkPage(map) {
   const lb = readJson('benchmark/site/leaderboard.json');
   const splits = trackSplits();
@@ -825,6 +881,7 @@ ${legacy}
   if (stray.length) throw new Error(`site numbers check failed (${stray.length}):\n  ${stray.join('\n  ')}`);
   const slots = {
     external_note: externalNote,
+    guard_comparison: guardComparison(splits),
     tracks_scored: clean.map(trackTable).join('\n'),
     tracks_research: ro.map(trackTable).join('\n'),
     licence_table: licenceTable,
