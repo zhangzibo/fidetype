@@ -51,6 +51,23 @@ python -m fidetype.adapters.text_nbest submission.csv --modality intracortical \
 
 > **Our take:** text-only output is the weakest input for a trust layer. It has no per-frame evidence, so the layer can only use the n-best scores. The adapter still matters: it lets text-only decoders join the stream, the collector and the [open benchmark](open-benchmark.md) without a rewrite. Decoders that can give frames should use the CTC-logits adapter.
 
+## Independent CSV writer check
+
+The adapter read a published OCR export from the *Heritage Made Digital Digitised Newspapers* dataset (version 1, CC BY 4.0). The upstream `alto2txt2csv` writer exported one recognized article per row. `plain_text_file` identifies the item, `text` is its one-best OCR output, and `ocr_quality_mean` is its mean word-level OCR quality. The check retained that number with score semantics `none`. It does not estimate the probability that the whole article is correct. [Dataset and column definitions](https://zenodo.org/records/15056046) · [Upstream CSV writer](https://github.com/Living-with-machines/alto2txt2csv)
+
+The input was the header and first 32 complete records of `hmd-csv/0002194.csv` in `hmd-csv.zip`. The first 182,882 uncompressed bytes are the exact excerpt, with SHA-256 `b0bde57ae55e0c11796d8e71c620525b71496a1771e92e66887b8665db58def5`. Save those bytes locally as `sample.csv` to repeat the check.
+
+```sh
+python -m fidetype.adapters.text_nbest sample.csv --id-col plain_text_file \
+    --text-col text --score-col ocr_quality_mean --score-semantics none \
+    --modality other --non-causal --decoder-name heritage-ocr --decoder-version 1 \
+    --out sample.nts.jsonl --level trust-ready
+```
+
+All 32 output hypotheses matched the CSV IDs, order, complete strings and numeric scores. All 32 texts contained commas and newlines, and 22 contained literal double quotes. The written stream had zero Trust-ready conformance failures. Only aggregate results are recorded here.
+
+The first 2,753 records checked in this member had no hypothesis beginning or ending with an ASCII space. Their terminal newlines are a different character. The generated regression covers edge spaces and multiple alternatives per item. A licensed independent CSV with an actual leading or trailing space in its hypothesis text is still needed for real-data coverage of that case.
+
 ## Limits and open points
 - The hypothesis-only stream is not registered as an `adapter:` conformance target. The suite targets hold `NeuralTextStream` objects (the frame core), not event lists. The unit tests and `check_stream_file` check the written files instead.
 - No provisional (`is_final = false`) revision chains from files yet. The Python API can set `is_final`.
