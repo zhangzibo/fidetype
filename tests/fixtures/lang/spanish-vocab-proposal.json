@@ -1,0 +1,21 @@
+{
+  "status": "draft",
+  "checks": ["NTS-VOCAB-ID", "NTS-VT-CHAR"],
+  "tables": {
+    "english": ["<blank>", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", " "],
+    "spanish": ["<blank>", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "á", "é", "í", "ó", "ú", "ü", "ñ", "¿", "¡", " "]
+  },
+  "cases": [
+    {"name":"english-id","table":"english","id":"char.b2q-28","current":["pass","pass"],"proposed":["pass","pass"]},
+    {"name":"spanish-explicit","table":"spanish","peak":33,"decoded":"ñ","current":["skip","pass"],"proposed":["skip","pass"]},
+    {"name":"spanish-id","table":"spanish","id":"char.es-37","current":["skip","pass"],"proposed":["pass","pass"]},
+    {"name":"spanish-swapped","table":"spanish","swap":[32,33],"id":"char.es-37","current":["skip","pass"],"proposed":["fail","pass"]},
+    {"name":"spanish-wrong-blank","table":"spanish","blank_id":1,"id":"char.es-37","current":["skip","fail"],"proposed":["fail","fail"]},
+    {"name":"supplementary-scalar","vocab":["<blank>","𠀀"],"current":["skip","pass"],"proposed":["skip","pass"]},
+    {"name":"combining-mark","vocab":["<blank>","ñ"],"current":["skip","fail"],"proposed":["skip","fail"]},
+    {"name":"indic-conjunct","vocab":["<blank>","क्ष"],"current":["skip","fail"],"proposed":["skip","fail"]},
+    {"name":"emoji-zwj","vocab":["<blank>","👩‍💻"],"current":["skip","fail"],"proposed":["skip","fail"]},
+    {"name":"unpaired-high","vocab":["<blank>","\ud800"],"current":["skip","pass"],"proposed":["skip","fail"]},
+    {"name":"unpaired-low","vocab":["<blank>","\udfff"],"current":["skip","pass"],"proposed":["skip","fail"]}
+  ]
+}

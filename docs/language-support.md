@@ -100,6 +100,27 @@ All Fidetype results so far are English: [T15, T12](glossary.md#t12-t15), [Wille
 | `correction_chars_per_min` | 152.0 | 152.0 (provisional: copied from `en`) | none |
 | `gaze_chars_per_min` | 20.0 | 20.0 (provisional: copied from `en`) | none |
 | `status` | `reference` | `provisional` | `stub` |
+| `lexicon` | `cmudict` | none | none |
+| `g2p` | none | none | none |
+| `llm_prompt_name` | English | Spanish | Mandarin Chinese |
+| `letter_freq` | `lewand-en` | none | none |
+| `keyboard` | `ansi-us-qwerty` | `iso-es-qwerty` (layout identifier only) | none |
+
+`lang.get(tag).to_dict()` exposes these resource keys. The English phoneme-to-word decoder reads a caller-supplied CMUdict-format dictionary. That lookup does not supply a general grapheme-to-phoneme converter. The simulator implements the English frequencies and US key positions. Selecting Spanish in the registry supplies neither a Spanish frequency distribution nor Spanish simulator geometry. [Pronunciation reader](../src/fidetype/lm/phoneme_words.py) · [Simulator](../src/fidetype/streams/simulator.py) · [Key positions](../src/fidetype/streams/vocab.py)
+
+For a local sentence scorer that accepts `score_prefix`, a caller can select the instruction language from the registry:
+
+```python
+from fidetype import lang
+from fidetype.lm.llm import LlamaCppLLM
+
+target = lang.get("es-419").llm_prompt_name
+prefix = f"<|im_start|>user\nWrite one {target} sentence.<|im_end|>\n<|im_start|>assistant\n"
+# model_path is a compatible local GGUF. This prefix configures score() only.
+scorer = LlamaCppLLM(model_path, score_prefix=prefix)
+```
+
+The default score prefix and both rewrite prompts still request English. Rewriting also uses the English B2T output normalizer. A localized score instruction alone gives no evidence of Spanish rewriting or scoring accuracy. [Local scorer and rewriter](../src/fidetype/lm/llm.py)
 
 `fidetype.lang.get(tag)` resolves a BCP 47 tag: exact match first, then the primary subtag (`en-US` → `en`, `es-419` → `es`, `zh-Hans-CN` → `zh`). An unknown tag raises `KeyError`. `fidetype.lang.register()` adds a language.
 

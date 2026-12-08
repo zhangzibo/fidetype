@@ -18,9 +18,11 @@ The example tests local training and inference. A recognition benchmark needs an
 
 ## Draft vocabulary and grapheme proposal
 
+The formal draft gives the proposed table, producer and reader rules, compatibility behavior and decision options. Its generated review cases record current and proposed results separately. [Spanish character vocabulary proposal](../spec/feps/0012-spanish-character-vocabulary.md) · [Candidate cases](../tests/fixtures/lang/spanish-vocab-proposal.json)
+
 **Status: proposal for review.** Keep the existing English `char.b2q-28` entry. Propose `char.es-37` with blank at zero, ASCII lowercase a–z at 1–26, then `á é í ó ú ü ñ ¿ ¡` at 27–35 and space at 36. The Spanish wire ID remains unassigned pending specification review. Until adoption, send the explicit vocabulary.
 
-Keep the current `char` rule at one Unicode scalar value per nonblank token. Count Unicode scalars even when a UTF-16 implementation uses a surrogate pair. Keep emitted token strings exact. A future extended-grapheme token type would require a versioned segmentation algorithm, normalization policy, Unicode version, collision handling and an explicitly negotiated format. Hindi clusters and emoji sequences need that work before a grapheme vocabulary can interoperate.
+The proposal requires one Unicode scalar value per nonblank token, including scalars written as a valid UTF-16 surrogate pair. The current Python, Rust and TypeScript checks also admit an escaped unpaired surrogate. The draft would reject it. Keep emitted token strings exact. A future extended-grapheme token type would require a versioned segmentation algorithm, normalization policy, Unicode version, collision handling and an explicitly negotiated format. Hindi clusters and emoji sequences need that work before a grapheme vocabulary can interoperate.
 
 Proposed shared cases for the Python, Rust and TypeScript batch and stream validators follow. Each SDK should agree on admission, token index, decoded text and the rule that rejected a header.
 
