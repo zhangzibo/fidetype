@@ -247,7 +247,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-22 NTS proposal for a text-feedback event
 - **Gap:** 398 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 6d59c80 publishes draft FEP-0011 for explicit-grant local correction of a delivered full final text commit. D-28 asks the owner to accept it at Development stability or reject the shared convention. Existing RC4 INT-F2 and decision formats remain in force. Draft publication does not resolve gap 398.
 - **Priority:** medium.
 - **Serves:** SDK and app builders; the F1 loop.
 - **Depends on:** CPU; a FEP.
@@ -1435,7 +1435,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-45 Robust z-score: justify the 1 s start window and the quartile gains
 - **Gap:** 430 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `in_progress`. The two-dataset CPU sensitivity check is in progress. Compare the start window and quartile gains on fixed slices and publish aggregate preprocessing diagnostics.
 - **Priority:** low.
 - **Serves:** all preset users.
 - **Depends on:** P4-31 (done); CPU.

@@ -52,6 +52,7 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
+  ['P1-22', 'Record the disposition of draft FEP-0011 before SDK work.', 'Owner acceptance or rejection under D-28.'],
   ['P14-92', 'Verify deselect and reselect on reinstall through the production Windows PATH edge-case test.', 'A disposable hosted Windows setup run must exercise the production installer.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
