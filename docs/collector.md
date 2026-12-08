@@ -30,7 +30,7 @@ fidetype collector --config examples/collector/collector.toml           # run it
 | Kind | Types | Job |
 |---|---|---|
 | Receiver | `file` (JSON Lines, also tail mode; NPZ), `websocket` (FEP-0004 `/nts`), `lsl` (FEP-0002) | Read a source. Turn every loss into a `gap` or `lost` status |
-| Processor | `validate`, `segment`, `trust`, `guard`, `thin`, `redact`, `privacy` | Check events, add segment ends, make trust decisions, drop previews, remove or hash decoded text, filter `meta` keys per a privacy policy |
+| Processor | `validate`, `segment`, `trust`, `guard`, `thin`, `rate_limit`, `redact`, `privacy` | Check events, add segment ends, make trust decisions, limit display previews, remove or hash decoded text, filter `meta` keys per a privacy policy |
 | Exporter | `jsonl`, `stdout`, `websocket` (`/decisions`), `lsl`, `os_text` (`stub` backend only) | Write items out. Never change them |
 | Pipeline | any number | Connect named receivers, processors and exporters |
 | Service | `[service]` | Log level, metrics file, health endpoint (`/healthz`, `/metrics`, localhost by default), `latency = true` (per-stage latency) |
@@ -38,6 +38,16 @@ fidetype collector --config examples/collector/collector.toml           # run it
 Examples: [`collector.toml`](../examples/collector/collector.toml) (file input) and [`collector-lsl.toml`](../examples/collector/collector-lsl.toml) (LSL input; needs the `lsl` extra). Each key is explained in comments in the files.
 
 ### Component options
+
+To limit text preview updates on a display, add this processor to its pipeline after the trust step. The first provisional text decision passes immediately. All streams in that pipeline share the interval, measured on the collector's monotonic clock. At 100 ms the display receives at most ten previews per second. The processor counts discarded previews in `dropped_provisional` and keeps one timestamp. Every final decision, input event, boundary, gap, control and feedback event passes through immediately.
+
+```toml
+[processors.display]
+type = "rate_limit"
+interval_ms = 100
+```
+
+For example, set `processors = ["trust", "display"]` in the pipeline that feeds the display. The interval must be a positive whole number of milliseconds.
 
 | Component | Keys | What it does |
 |---|---|---|
@@ -223,7 +233,7 @@ These limits are true today. Each item says where the evidence is.
 | Process model | One process. One thread runs all pipelines; the WebSocket server and the health endpoint have their own threads (`fidetype/collector/service.py`). There is no hot reload: to change the configuration, restart the collector. |
 | No fan-out | A receiver, processor or exporter belongs to one pipeline only. `--check` refuses a second use ("is already used by pipeline ..."), because each component keeps state. To send one source to two pipelines, define two receivers. |
 | Configuration format | TOML or JSON only. A YAML file is refused, because YAML needs a new dependency. |
-| Components | No language-model rescoring processor and no rate limiter. The `trust` and `guard` processors make text decisions only. The `validate` processor checks intent and control events and decisions, but no processor makes them. |
+| Components | No language-model rescoring processor. The `trust` and `guard` processors make text decisions only. The `validate` processor checks intent and control events and decisions, but no processor makes them. |
 | OS text input | The `os_text` exporter has only the `stub` backend. It types into memory and a log file. No backend types into a real operating system (Windows, Android, macOS, IBus). |
 | Time budget | All three generated profiles enter the latency gate. Times depend on the receiver, host and load. See [results and measurement boundaries](#results). |
 | CI time gate | In CI, the tail rule passes when 1 of 3 runs passes, and macOS uses a tolerance of 4 (200 ms). A rare slow path that hits fewer than about 1 in 12 steps can pass CI ([Gate modes](#gate-modes)). |

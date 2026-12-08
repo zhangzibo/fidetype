@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import json
 import math
+from time import monotonic_ns
 from typing import Any, Callable
 
 import numpy as np
@@ -661,6 +662,32 @@ class PrivacyProcessor(Processor):
 # ---------------------------------------------------------------------------
 # thin
 # ---------------------------------------------------------------------------
+
+
+class RateLimitProcessor(Processor):
+    """Forward at most one provisional text decision per interval across this pipeline."""
+
+    type = "rate_limit"
+
+    def __init__(self, name: str, log: Callable[[str], None], interval_ms: int) -> None:
+        super().__init__(name, log)
+        self.interval_ns = interval_ms * 1_000_000
+        self.next_preview_ns: int | None = None
+        self.counts["dropped_provisional"] = 0
+
+    def _process(self, items: list[Item]) -> list[Item]:
+        out = []
+        for item in items:
+            ev = item[1]
+            if (ev.get("type") == "trust_decision" and ev.get("profile", "text") == "text"
+                    and ev.get("is_final") is False):
+                now = monotonic_ns()
+                if self.next_preview_ns is not None and now < self.next_preview_ns:
+                    self.counts["dropped_provisional"] += 1
+                    continue
+                self.next_preview_ns = now + self.interval_ns
+            out.append(item)
+        return out
 
 
 class ThinProcessor(Processor):

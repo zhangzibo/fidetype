@@ -48,6 +48,7 @@ SCHEMA: dict[str, dict[str, tuple[set[str], set[str]]]] = {
         # P5-04 privacy filter: header meta keys (keep / drop / hash) and decoded text, per a policy file.
         "privacy": ({"policy", "key_env", "key_id", "subject_index"}, set()),
         "thin": ({"keep_provisional"}, set()),
+        "rate_limit": ({"interval_ms"}, {"interval_ms"}),
         # P3-02 segmenter: add segment_end events (pause, blank run, length).
         "segment": ({"pause_s", "blank_frames", "max_frames", "unit"}, set()),
         # The drop-in trust guard (P14-03) with an optional per-user profile (P5-01) and online control (P5-02).
@@ -375,6 +376,10 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
                               "never the raw id)")
     elif kind == "processors" and typ == "thin":
         _opt_enum(where, opts, "keep_provisional", ("changes", "none", "all"))
+    elif kind == "processors" and typ == "rate_limit":
+        _opt_type(where, opts, "interval_ms", (int,), "a positive integer in milliseconds")
+        if opts["interval_ms"] < 1:
+            raise ConfigError(f"{where}.interval_ms: must be >= 1")
     elif kind == "processors" and typ == "segment":
         _opt_type(where, opts, "pause_s", num, "a number")
         for k in ("blank_frames", "max_frames"):

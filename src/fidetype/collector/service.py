@@ -300,6 +300,8 @@ class Collector:
                     audit_keep=o.get("audit_keep", 1024), check_frame_times=o.get("check_frame_times", False))
             except (ValueError, KeyError, OSError) as e:
                 raise ConfigError(f"processors.{c.name}: cannot load the guard: {e}") from None
+        if c.type == "rate_limit":
+            return P.RateLimitProcessor(c.name, self.log, interval_ms=o["interval_ms"])
         return P.ThinProcessor(c.name, self.log, keep_provisional=o.get("keep_provisional", "changes"))
 
     def _exporter(self, c: ComponentConfig) -> E.Exporter:
