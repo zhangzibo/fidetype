@@ -1,0 +1,19 @@
+{
+  "people": 13,
+  "paired_accuracy_gain_pp": -3.296703296703297,
+  "improved": 1,
+  "tied": 8,
+  "worsened": 4,
+  "arms": {
+    "raw": {
+      "correct": 61,
+      "known": 91,
+      "macro_nll_nats": 1.3412338633579208
+    },
+    "eeg-research": {
+      "correct": 58,
+      "known": 91,
+      "macro_nll_nats": 1.7080506004602136
+    }
+  }
+}
