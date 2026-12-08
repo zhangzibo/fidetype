@@ -17,11 +17,14 @@ def debian(build, version):
         control = (f"Package: fidetype\nVersion: {version}\nArchitecture: amd64\nSection: science\n"
                    "Priority: optional\nMaintainer: Fidetype contributors\nDepends: libc6 (>= 2.28), libgcc-s1, libstdc++6\n"
                    "Description: Local synthetic typing demo and browser interface\n").encode()
-        with tarfile.open(root / "control.tar.gz", "w:gz") as ctl:
+        # dpkg accepts GNU long path and link records but rejects PAX headers.
+        with tarfile.open(root / "control.tar.gz", "w:gz", format=tarfile.GNU_FORMAT) as ctl:
             info = tarfile.TarInfo("./control")
             info.size = len(control)
             ctl.addfile(info, io.BytesIO(control))
-        with tarfile.open(build / "payload.tar") as src, tarfile.open(root / "data.tar.gz", "w:gz", compresslevel=6) as dst:
+        with tarfile.open(build / "payload.tar") as src, tarfile.open(
+            root / "data.tar.gz", "w:gz", format=tarfile.GNU_FORMAT, compresslevel=6
+        ) as dst:
             directories = set()
             for m in src:
                 if not m.name.startswith(("opt/fidetype/", "usr/share/applications/")):
