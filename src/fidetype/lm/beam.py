@@ -150,14 +150,17 @@ def _lse(a: float, b: float) -> float:
     return b + math.log1p(math.exp(a - b))
 
 
-def _unpack(stream_or_logprobs, blank_id):
+def _unpack(stream_or_logprobs, blank_id, lm=None):
     if isinstance(stream_or_logprobs, NeuralTextStream):
         s = stream_or_logprobs
         return s.log_probs, list(s.vocab), s.blank_id if blank_id is None else blank_id
     lp = np.asarray(stream_or_logprobs)
     if lp.ndim != 2:
         raise ValueError(f"log_probs must be 2-D (T, V), got shape {lp.shape}")
-    vocab = list(VOCAB) if lp.shape[1] == len(VOCAB) else [str(i) for i in range(lp.shape[1])]
+    expected = getattr(lm, "vocab", VOCAB)
+    if lm is not None and lp.shape[1] != len(expected):
+        raise ValueError("log_probs width differs from the LM vocabulary")
+    vocab = list(expected) if lp.shape[1] == len(expected) else [str(i) for i in range(lp.shape[1])]
     return lp, vocab, BLANK_ID if blank_id is None else blank_id
 
 
@@ -188,7 +191,7 @@ def ctc_prefix_beam_search(
 
     ``stream_or_logprobs`` is a :class:`NeuralTextStream` or a (T, V)
     array of natural-log probabilities. With an LM, the vocabulary must
-    be :data:`fidetype.streams.vocab.VOCAB`. ``lm_weight`` and
+    match the LM token order. ``lm_weight`` and
     ``insertion_bonus`` are used only in the rank score (see the module
     docstring). ``insertion_bonus=None`` means 2.0 with an LM and 0.0
     without one. The defaults (``lm_weight=1.0``, bonus 2.0, beam 16)
@@ -238,7 +241,7 @@ def ctc_prefix_beam_search(
     of each frame depends only on the earlier frames, so a chunked push
     gives exactly the same hypotheses (M4-08).
     """
-    lp_arr, vocab, blank = _unpack(stream_or_logprobs, blank_id)
+    lp_arr, vocab, blank = _unpack(stream_or_logprobs, blank_id, lm)
     dec = IncrementalPrefixBeam(
         vocab, blank, lm=lm, lm_weight=lm_weight, insertion_bonus=insertion_bonus, beam=beam, n_best=n_best,
         prune_logp=prune_logp, prune_topk=prune_topk, align=align, confidence_temperature=confidence_temperature,
@@ -351,8 +354,8 @@ class IncrementalPrefixBeam:
             raise ValueError("beam and n_best must be at least 1")
         if confidence_temperature <= 0:
             raise ValueError("confidence_temperature must be positive")
-        if lm is not None and tuple(vocab) != VOCAB:
-            raise ValueError("an LM needs the default VOCAB (blank, a-z, space)")
+        if lm is not None and (tuple(vocab) != tuple(getattr(lm, "vocab", VOCAB)) or blank_id != 0):
+            raise ValueError("an LM needs its matching ordered vocabulary and blank ID zero")
         if lm_candidates < 0 or stem_drop < 0 or (max_per_stem is not None and max_per_stem < 1):
             raise ValueError("lm_candidates and stem_drop must be >= 0; max_per_stem must be >= 1")
         if beam_logp is not None and beam_logp <= 0:
@@ -914,16 +917,17 @@ class _VectorState:
             new_last = np.where(is_ext, tok, last[par])
             new_L = L[par]
             new_LT = LT[par]
-            new_nosp = nosp[par].copy()
+            new_nosp = nosp[par]
             new_texts = [texts[p] for p in par.tolist()]
             for q in np.nonzero(is_ext)[0].tolist():
                 x = new_texts[q] + vocab[int(tok[q])]
                 new_texts[q] = x
                 if x not in lm_score:
                     lm_score[x] = float(new_lms[q])
-                rr, mm = self.lrow(x)
-                new_L[q] = rr
-                new_LT[q] = mm
+                # Without an LM, every prefix has the same zero row and empty
+                # candidate mask. The parent's rows already have those values.
+                if self.lm is not None:
+                    new_L[q], new_LT[q] = self.lrow(x)
                 new_nosp[q] = x[-1] == " "
             texts = new_texts
             pb, pnb, lms, ln, last, L, LT, nosp = new_pb, new_pnb, new_lms, new_ln, new_last, new_L, new_LT, new_nosp

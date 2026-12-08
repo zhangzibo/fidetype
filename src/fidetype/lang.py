@@ -84,6 +84,11 @@ class Language:
     status: Literal["reference", "provisional", "stub"] = "provisional"
     words_not_defined_reason: str | None = None
     vocab_override: tuple[str, ...] | None = field(default=None, repr=False, compare=False)
+    lexicon: str | None = None
+    g2p: str | None = None
+    llm_prompt_name: str | None = None
+    letter_freq: str | None = None
+    keyboard: str | None = None
 
     def __post_init__(self) -> None:
         if not is_bcp47(self.tag):
@@ -163,7 +168,9 @@ class Language:
                 "vocab_size": None if self.letters is None and self.vocab_override is None else len(self.vocab),
                 "correction_chars_per_min": self.correction_chars_per_min,
                 "gaze_chars_per_min": self.gaze_chars_per_min, "rates_source": self.rates_source,
-                "words_not_defined_reason": self.words_not_defined_reason}
+                "words_not_defined_reason": self.words_not_defined_reason,
+                "lexicon": self.lexicon, "g2p": self.g2p, "llm_prompt_name": self.llm_prompt_name,
+                "letter_freq": self.letter_freq, "keyboard": self.keyboard}
 
 
 # ---------------------------------------------------------------------------
@@ -290,15 +297,18 @@ register(Language(
     tag="en", name="English", script="Latn", letters="abcdefghijklmnopqrstuvwxyz", normalizer=_en_normalize,
     word_segmentation="spaces", vocab_id="char.b2q-28", correction_chars_per_min=152.0, gaze_chars_per_min=20.0,
     rates_source=_RATES_EN, status="reference", vocab_override=_en_vocab(),
+    lexicon="cmudict", llm_prompt_name="English", letter_freq="lewand-en", keyboard="ansi-us-qwerty",
 ))
 register(Language(
     tag="es", name="Spanish", script="Latn", letters=ES_LETTERS, normalizer=_make_latin_normalizer(ES_LETTERS),
     word_segmentation="spaces", vocab_id=None, correction_chars_per_min=152.0, gaze_chars_per_min=20.0,
     rates_source="provisional: the en values copied (no Spanish gaze-typing rate yet; P15-30)", status="provisional",
+    llm_prompt_name="Spanish", keyboard="iso-es-qwerty",
 ))
 register(Language(
     tag="zh", name="Mandarin Chinese", script="Hani", letters=None, normalizer=_nfkc_normalize,
     word_segmentation="none", status="stub", words_not_defined_reason=_ZH_REASON,
+    llm_prompt_name="Mandarin Chinese",
 ))
 
 

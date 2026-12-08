@@ -5,19 +5,10 @@ pure Python and numpy, so it runs in CI and on every platform.
 
 Symbols
 -------
-The model uses the token ids of :data:`fidetype.streams.vocab.VOCAB`:
-
-- id 0: end of sentence (``</s>``). The CTC blank never reaches the
-  model, so the model uses id 0 for the end marker.
-- ids 1-26: the letters ``a`` to ``z``.
-- id 27: the space.
-- id 28: begin of sentence (``<s>``). It occurs only in contexts. The
-  model never predicts it.
-
-Thus a predicted distribution has 28 entries. Entry ``i`` (for
-``i >= 1``) is the probability of vocab token ``i``. Entry 0 is the
-probability of the end of the sentence. The beam search uses this
-layout directly.
+The model follows its language's ordered CTC vocabulary. ID 0 represents
+the end of a sentence (EOS). The begin marker (BOS) has ID len(vocab)
+and occurs only in contexts. IDs between EOS and BOS are the language's
+characters. Legacy files use the English character table.
 
 Each training sentence is padded with ``order - 1`` begin markers and
 one end marker. A context at the start of a sentence is padded in the
@@ -42,7 +33,7 @@ The model stores, for each order k and each seen context h:
 
 Then ``p_k(w | h) = alpha(h, w) + gamma(h) * p_{k-1}(w | h')``. Here
 ``h'`` is ``h`` without its first symbol. ``p_0`` is uniform over the
-28 outcomes. If h is not seen, ``p_k = p_{k-1}``. Each distribution
+vocabulary outcomes. If h is not seen, ``p_k = p_{k-1}``. Each distribution
 sums to 1.
 
 All log-probabilities are natural logs.
@@ -58,29 +49,21 @@ from __future__ import annotations
 
 import json
 import math
+from array import array
 from os import PathLike
 from typing import Any, Iterable
 
 import numpy as np
 
+from fidetype import lang
 from fidetype.lm.cache import LRUCache
 from fidetype.streams.vocab import VOCAB, normalize_text
 
 EOS_ID = 0
 BOS_ID = 28
 N_OUT = 28  # Predicted outcomes: EOS + 27 characters.
-_BASE = 29  # Symbols: 0..27 outcomes + BOS.
 EOS = "</s>"
 BOS = "<s>"
-
-# Byte -> symbol table for normalised text. "^" = BOS, "$" = EOS.
-_LUT = np.full(256, -1, dtype=np.int64)
-for _i, _c in enumerate(VOCAB):
-    if _i > 0:
-        _LUT[ord(_c)] = _i
-_LUT[ord("^")] = BOS_ID
-_LUT[ord("$")] = EOS_ID
-_CHAR_ID = {c: i for i, c in enumerate(VOCAB) if i > 0}
 
 FORMAT_VERSION = 1
 
@@ -111,18 +94,30 @@ def _unique_counts(codes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 class CharNgramLM:
-    """Character n-gram LM over the 27 characters plus ``<s>``/``</s>``.
+    """Character n-gram LM over a language vocabulary plus ``<s>``/``</s>``.
 
     Use :meth:`train` or :meth:`load` before you query the model. See the
     module docstring for the symbols and the smoothing.
     """
 
-    def __init__(self, order: int = 6, smoothing: str = "mkn", cache_size: int | None = 200_000) -> None:
+    def __init__(self, order: int = 6, smoothing: str = "mkn", cache_size: int | None = 200_000,
+                 *, language: str | lang.Language | None = None) -> None:
         if order < 1:
             raise ValueError("order must be at least 1")
         if smoothing not in ("mkn", "kn", "mle"):
             raise ValueError("smoothing must be 'mkn', 'kn' or 'mle'")
         self.order = int(order)
+        self.language = lang.resolve(language)
+        self.vocab = tuple(self.language.vocab)
+        if (len(self.vocab) < 2 or self.vocab[0] != lang.BLANK_TOKEN or
+                len(set(self.vocab)) != len(self.vocab) or any(len(c) != 1 for c in self.vocab[1:])):
+            raise ValueError("char n-grams require a blank followed by unique single code points")
+        self._ids = {c: i for i, c in enumerate(self.vocab) if i}
+        self._bos = len(self.vocab)
+        self._base = self._bos + 1
+        if self.order > 63 or self._base**self.order - 1 > np.iinfo(np.int64).max:
+            raise ValueError("order and vocabulary exceed the int64 n-gram representation")
+        self._out_dtype = np.int8 if self._bos <= 128 else np.int32
         self.smoothing = smoothing
         # LRU bound of the next-symbol memo (M4-10; before: cleared when full). None: no bound.
         self.cache_size = None if cache_size is None else int(cache_size)
@@ -143,28 +138,30 @@ class CharNgramLM:
     def train(self, texts: Iterable[str], normalize: bool = True) -> "CharNgramLM":
         """Train the model on ``texts`` (one sentence per item).
 
-        Each text is normalised with :func:`normalize_text` (unless
+        Each text is normalised with its language (unless
         ``normalize`` is False; then it must already be in the character
         set). Empty texts are skipped. Returns ``self``.
         """
         n = self.order
-        pad = "^" * (n - 1)
-        parts: list[str] = []
+        pad = [self._bos] * (n - 1)
+        symbols = array("q")
         n_sent = n_chars = 0
-        for t in texts:
-            s = normalize_text(t) if normalize else t
-            if not s:
+        for text in texts:
+            sentence = self.language.normalize(text) if normalize else text
+            if not sentence:
                 continue
-            parts.append(pad + s + "$")
+            symbols.extend(pad)
+            try:
+                symbols.extend(map(self._ids.__getitem__, sentence))
+            except KeyError as exc:
+                raise ValueError("text contains characters outside the vocabulary") from exc
+            symbols.append(EOS_ID)
             n_sent += 1
-            n_chars += len(s)
+            n_chars += len(sentence)
         if n_sent == 0:
             raise ValueError("no training text")
-        buf = "".join(parts).encode("ascii")
-        sym = _LUT[np.frombuffer(buf, dtype=np.uint8)]
-        if np.any(sym < 0):
-            raise ValueError("text contains characters outside the vocabulary")
-        del buf, parts
+        sym = np.frombuffer(symbols, dtype=np.int64)
+        del symbols
 
         # Raw counts of the k-grams that end at a non-BOS position.
         # A window that ends at a predicted symbol never crosses a
@@ -174,8 +171,8 @@ class CharNgramLM:
         L = sym.shape[0]
         for k in range(1, n + 1):
             if k > 1:
-                code = code[: L - k + 1] * _BASE + sym[k - 1 :]
-            keep = sym[k - 1 :] != BOS_ID
+                code = code[: L - k + 1] * self._base + sym[k - 1 :]
+            keep = sym[k - 1 :] != self._bos
             raw.append(_unique_counts(code[keep]))
         del code, sym
 
@@ -186,19 +183,19 @@ class CharNgramLM:
             if k < n and self.smoothing != "mle":
                 # Continuation counts: distinct left extensions.
                 hi_grams = raw[k][0]
-                suffix = hi_grams % (_BASE**k)
+                suffix = hi_grams % (self._base**k)
                 su, sc = _unique_counts(suffix)
                 idx = np.searchsorted(su, grams)
                 idx = np.minimum(idx, su.shape[0] - 1)
                 cont = np.where(su[idx] == grams, sc[idx], 0.0)
-                starts_bos = (grams // (_BASE ** (k - 1))) == BOS_ID
+                starts_bos = (grams // (self._base ** (k - 1))) == self._bos
                 counts = np.where(starts_bos | (cont == 0), counts, cont)
             d = _discounts(counts, self.smoothing)
             self.discounts.append(d)
             dvec = np.where(counts >= 3, d[2], np.where(counts >= 2, d[1], d[0]))
             dvec = np.minimum(dvec, counts)
-            ctx = grams // _BASE
-            out = (grams % _BASE).astype(np.int8)
+            ctx = grams // self._base
+            out = (grams % self._base).astype(self._out_dtype)
             uctx, start, n_per = np.unique(ctx, return_index=True, return_counts=True)
             total = np.add.reduceat(counts, start)
             disc = np.add.reduceat(dvec, start)
@@ -229,16 +226,16 @@ class CharNgramLM:
             return []
         tail = context[-m:] if context else ""
         try:
-            ids = [_CHAR_ID[c] for c in tail]
+            ids = [self._ids[c] for c in tail]
         except KeyError as e:
             raise ValueError(f"context character {e.args[0]!r} is not in the vocabulary") from None
         if len(ids) < m and bos:
-            ids = [BOS_ID] * (m - len(ids)) + ids
+            ids = [self._bos] * (m - len(ids)) + ids
         return ids
 
     def _dist(self, syms: list[int]) -> np.ndarray:
-        """Return the probability vector (28,) for a context of symbols."""
-        p = np.full(N_OUT, 1.0 / N_OUT)
+        """Return the probability vector for a context of symbols."""
+        p = np.full(len(self.vocab), 1.0 / len(self.vocab))
         code = 0
         mult = 1
         for k in range(1, self.order + 1):
@@ -246,7 +243,7 @@ class CharNgramLM:
                 if k - 1 > len(syms):
                     break  # Context shorter than this order (bos=False).
                 code += syms[-(k - 1)] * mult
-                mult *= _BASE
+                mult *= self._base
             ctx = self._ctx[k - 1]
             i = int(np.searchsorted(ctx, code))
             if i >= ctx.shape[0] or ctx[i] != code:
@@ -259,7 +256,7 @@ class CharNgramLM:
     def logprobs_vocab(self, context: str, bos: bool = True) -> np.ndarray:
         """Return the natural-log distribution of the next symbol.
 
-        The result has shape (28,). Entry ``i >= 1`` is vocab token ``i``.
+        The result has one entry per vocabulary token. Entry ``i >= 1`` is vocab token ``i``.
         Entry 0 is the end of the sentence. ``context`` is the sentence
         text so far (only the last ``order - 1`` characters matter). With
         ``bos=True`` a short context is padded with ``<s>``.
@@ -284,13 +281,13 @@ class CharNgramLM:
     def logprob(self, next_char: str, context: str = "", bos: bool = True) -> float:
         """Return ``log p(next_char | context)`` (natural log).
 
-        ``next_char`` is one character (``a``-``z`` or space) or
+        ``next_char`` is one vocabulary character or
         :data:`EOS` (``"</s>"``).
         """
         if next_char == EOS:
             i = EOS_ID
         else:
-            i = _CHAR_ID.get(next_char, -1)
+            i = self._ids.get(next_char, -1)
             if i < 0:
                 raise ValueError(f"next_char {next_char!r} is not in the vocabulary")
         return float(self.logprobs_vocab(context, bos)[i])
@@ -300,10 +297,10 @@ class CharNgramLM:
 
         The sum includes the end marker if ``eos`` is True.
         """
-        s = normalize_text(text) if normalize else text
+        s = self.language.normalize(text) if normalize else text
         total = 0.0
         for j, c in enumerate(s):
-            total += self.logprobs_vocab(s[:j])[_CHAR_ID[c]]
+            total += self.logprobs_vocab(s[:j])[self._ids[c]]
         if eos:
             total += self.logprobs_vocab(s)[EOS_ID]
         return float(total)
@@ -318,7 +315,7 @@ class CharNgramLM:
         tot = 0.0
         n = 0
         for t in texts:
-            s = normalize_text(t) if normalize else t
+            s = self.language.normalize(t) if normalize else t
             if not s:
                 continue
             tot += self.score_sentence(s, eos=True, normalize=False)
@@ -347,6 +344,10 @@ class CharNgramLM:
             "discounts": [list(d) for d in self.discounts],
             "meta": self.meta,
         }
+        if self.language.tag != "en" or self.vocab != VOCAB:
+            # English-only readers check the format string but ignore its version.
+            header.update(format="fidetype-char-ngram-language", format_version=2,
+                          language=self.language.tag, vocab=list(self.vocab))
         np.savez_compressed(path, header_json=np.array(json.dumps(header)), **arrays)
 
     @classmethod
@@ -354,16 +355,22 @@ class CharNgramLM:
         """Load a model that :meth:`save` wrote."""
         with np.load(path, allow_pickle=False) as z:
             header = json.loads(str(z["header_json"]))
-            if header.get("format") != "fidetype-char-ngram":
-                raise ValueError("not a fidetype char n-gram file")
-            lm = cls(order=int(header["order"]), smoothing=str(header["smoothing"]))
+            version = header.get("format_version")
+            if (header.get("format"), version) not in (
+                ("fidetype-char-ngram", 1), ("fidetype-char-ngram-language", 2)
+            ):
+                raise ValueError("unsupported fidetype char n-gram file format")
+            tag = header["language"] if version == 2 else "en"
+            lm = cls(order=int(header["order"]), smoothing=str(header["smoothing"]), language=tag)
+            if version == 2 and (tag != lm.language.tag or header.get("vocab") != list(lm.vocab)):
+                raise ValueError("stored language or vocabulary differs from registered language")
             lm.discounts = [tuple(d) for d in header["discounts"]]
             lm.meta = dict(header.get("meta", {}))
             for k in range(lm.order):
                 lm._ctx.append(z[f"ctx{k}"].astype(np.int64))
                 lm._gamma.append(z[f"gamma{k}"].astype(np.float64))
                 lm._off.append(z[f"off{k}"].astype(np.int64))
-                lm._out.append(z[f"out{k}"].astype(np.int8))
+                lm._out.append(z[f"out{k}"].astype(lm._out_dtype))
                 lm._alpha.append(z[f"alpha{k}"].astype(np.float64))
         lm._trained = True
         return lm
