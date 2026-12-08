@@ -67,6 +67,8 @@ const isDir = f => exists(f) && fs.statSync(path.join(ROOT, f)).isDirectory();
 // Publishing decision D6 (docs/publishing-checklist.md): false leaves the progress dashboard
 // (task times, agent token counts) off the site.
 const INCLUDE_PROGRESS = true;
+const QUEUE_SOURCE = 'wiki/progress/engineering-queue.html';
+const QUEUE_PAGE = 'progress/engineering-queue.html';
 
 // The logo links the home page (index.html).
 const NAV = [
@@ -162,6 +164,7 @@ function siteMap() {
   const m = new Map([['README.md', 'index.html'], ['tools/site/templates/how-it-works.html', 'how-it-works.html']]);
   for (const p of mdPages()) m.set(p.src, p.out);
   for (const c of COPIED) m.set(c.src, c.out);
+  if (INCLUDE_PROGRESS) m.set(QUEUE_SOURCE, QUEUE_PAGE);
   for (const [from, to] of assetList()) m.set(from, to);
   return m;
 }
@@ -194,6 +197,28 @@ function makeLinker(map, fromRepo, fromSite) {
 function siteRel(fromSite, toSite) {
   const r = P.relative(P.dirname(fromSite), toSite);
   return r || P.basename(toSite);
+}
+
+// The checkout queue includes worker instructions and evidence notes. The site
+// uses the same selection, with links to the full criteria on the repository.
+function engineeringQueuePage(map) {
+  const queue = require('../progress/engineering-queue');
+  const rows = queue.loadQueue(ROOT, readJson('wiki/progress/tracker.json'));
+  const link = makeLinker(map, QUEUE_SOURCE, QUEUE_PAGE);
+  const next = queue.nextReady(rows, 4).map(row => {
+    const title = publicName(row.title.replace(/\s*\(open gap \d+\)/gi, ''))
+      .replace(/\b(?:[DGR]-\d+[a-z]?|gaps? \d+|tcfg-[a-f0-9]{6,})\b/gi, '').trim();
+    return `<li><a href="${esc(link(row.roadmap))}">${esc(title || 'Roadmap item')}</a></li>`;
+  });
+  const labels = { ready: 'Ready for scoping', active: 'In progress', waiting: 'Waiting or under review', outside: 'Outside the engineering queue' };
+  const counts = Object.entries(labels).map(([state, label]) =>
+    `<tr><th scope="row">${label}</th><td>${rows.filter(row => row.state === state).length}</td></tr>`).join('\n');
+  return page({ sitePath: QUEUE_PAGE, title: 'Engineering work queue', active: 'progress/index.html',
+    sources: ['wiki/progress/tracker.json'], body: `<p><a href="index.html">Progress dashboard</a></p>
+<h1>Engineering work queue</h1><p>${rows.length} unfinished items in the project tracker.</p>
+<table><thead><tr><th>Status</th><th>Items</th></tr></thead><tbody>${counts}</tbody></table>
+<h2>Next ready steps</h2>${next.length ? '<ol>' + next.join('\n') + '</ol>' : '<p>No ready steps.</p>'}
+<p><a href="${link('../questions/roadmap-standard.md')}">Full project roadmap on GitHub</a></p>` });
 }
 
 function rewriteWikiLinks(html, wikiDir) {
@@ -1033,6 +1058,7 @@ function build(out) {
   write(out, 'index.html', home);
   write(out, 'how-it-works.html', how);
   write(out, 'benchmark/index.html', benchmarkPage(map));
+  if (INCLUDE_PROGRESS) write(out, QUEUE_PAGE, engineeringQueuePage(map));
   write(out, 'hub/index.html', hubPage(map));
   write(out, 'conformance/index.html', conformancePage(map));
   // GitHub Pages: serve files as they are (no Jekyll processing).
