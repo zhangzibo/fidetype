@@ -11,7 +11,7 @@ except for float noise of the GPU forward pass.
 
 Usage (repo root)::
 
-    python -m fidetype.decoders.restamp_meg --run-dir C:/Users/zhang/bci-data/runs/<run_name>
+    python -m fidetype.decoders.restamp_meg --run-dir <bci-data>/runs/<run_name>
 
 Input: ``<streams_root>/<run_name>/<split>/*.npz``. Output:
 ``<streams_root>/<run_name><suffix>/<split>/*.npz`` (default suffix
@@ -34,11 +34,12 @@ from typing import Any
 
 import numpy as np
 
+from fidetype.decoders._paths import data_directory
 from fidetype.adapters.spanishbcbl_meg import opaque_stream_id, segment_stream
 from fidetype.streams.spec import NeuralTextStream
 from fidetype.trust.provenance import file_sha256
 
-DEFAULT_STREAMS_ROOT = "C:/Users/zhang/bci-data/streams"
+DEFAULT_STREAMS_ROOT = data_directory("streams")
 
 
 def restamp_stream(old: NeuralTextStream, *, run_name: str, checkpoint: str, split: str, name: str,

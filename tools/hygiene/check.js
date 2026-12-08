@@ -88,7 +88,8 @@ function main() {
   const top = ti >= 0 ? parseInt(args[ti + 1], 10) || 15 : 15;
 
   const files = gitFiles();
-  const errors = [];
+  const { homePathErrors } = require('./home-paths');
+  const errors = homePathErrors(ROOT, process.env.FIDETYPE_HYGIENE_BASE || 'HEAD');
   const warnings = [];
   const sizes = [];
   const perTop = new Map();

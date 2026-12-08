@@ -1,7 +1,7 @@
 # LM training corpora: provenance
 
 This note records the source, licence, size and date of each text corpus that trains a `CharNgramLM`.
-The raw files and the trained models are **outside the repo** (`C:\Users\zhang\bci-data\`). They are not committed.
+The raw files and the trained models are **outside the repo** (`<bci-data>\`). They are not committed.
 The script `experiments/2026-11-08-lm-beam/build_lms.py` rebuilds everything from the raw files.
 
 ## Corpora
@@ -30,13 +30,13 @@ The script `experiments/2026-11-08-lm-beam/build_lms.py` rebuilds everything fro
 | English | the 2 000 sentences of `fidetype.streams.corpus.sentences(2000)` | exact match after normalisation | 10 |
 | Spanish | the 226 SpanishBCBL target sentences | exact match, and any corpus sentence that contains a target (or is contained in one), for strings of 15+ characters | 2 |
 
-- The SpanishBCBL targets come from the 84 experiment logs `SpanishBCBL/MEG/logs/*.mat`: fields `pr_trials.sequence` (all trials, with the training trials) and `pr_trials.sequences`. All 84 files loaded. The list is in `C:\Users\zhang\bci-data\lm\spanishbcbl_blocklist.txt` (normalised, 226 lines).
-- The sidecar JSONs in `C:\Users\zhang\bci-data\cache\spanishbcbl\v1\` did not exist on 2026-11-08. `build_lms.py` also reads them if they exist. Re-run it after the cache is built, and check that the blocklist does not grow.
+- The SpanishBCBL targets come from the 84 experiment logs `SpanishBCBL/MEG/logs/*.mat`: fields `pr_trials.sequence` (all trials, with the training trials) and `pr_trials.sequences`. All 84 files loaded. The list is in `<bci-data>\lm\spanishbcbl_blocklist.txt` (normalised, 226 lines).
+- The sidecar JSONs in `<bci-data>\cache\spanishbcbl\v1\` did not exist on 2026-11-08. `build_lms.py` also reads them if they exist. Re-run it after the cache is built, and check that the blocklist does not grow.
 - Exact and substring matching does not catch paraphrases. The SpanishBCBL perplexity (3.78) is above the Tatoeba held-out perplexity (3.45), so there is no sign of a leak.
 
 ## Models
 
-| File (`C:\Users\zhang\bci-data\lm\`) | Order | Smoothing | Size | Held-out perplexity (per symbol, 2 000 sentences) |
+| File (`<bci-data>\lm\`) | Order | Smoothing | Size | Held-out perplexity (per symbol, 2 000 sentences) |
 |---|---|---|---|---|
 | `eng_tatoeba_6gram_mkn.npz` | 6 | interpolated modified KN | 3.4 MB | 3.16 (unigram: 18.1) |
 | `spa_tatoeba_6gram_mkn.npz` | 6 | interpolated modified KN | 2.6 MB | 3.45 (unigram: 16.9); SpanishBCBL targets: 3.78 |

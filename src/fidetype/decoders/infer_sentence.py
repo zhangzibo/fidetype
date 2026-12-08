@@ -2,8 +2,8 @@
 
 Usage (GPU env, after training)::
 
-    python -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/<run_name> \
-        --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz
+    python -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/<run_name> \
+        --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz
 
 For each split the script writes one CTC-form keystroke stream per sentence
 (:func:`fidetype.decoders.sentence_context.sentence_streams`) to
@@ -42,6 +42,7 @@ os.environ.setdefault("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL", "1")
 
 import torch  # noqa: E402
 
+from fidetype.decoders._paths import data_directory
 from fidetype.decoders.infer import bootstrap_mean_ci, summarize  # noqa: E402
 from fidetype.decoders.sentence_context import (  # noqa: E402
     KeySentences,
@@ -54,7 +55,7 @@ from fidetype.decoders.sentence_context import (  # noqa: E402
 )
 from fidetype.eval.metrics import cer, wer  # noqa: E402
 
-DEFAULT_OUT_ROOT = "C:/Users/zhang/bci-data/streams"
+DEFAULT_OUT_ROOT = data_directory("streams")
 CONDITIONS = ("real", "shuffled", "zeros")
 HEADS = ("final", "conv")
 HEAD_KEYS = {"final": "logits", "conv": "key_logits"}

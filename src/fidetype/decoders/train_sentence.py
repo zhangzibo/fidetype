@@ -37,6 +37,7 @@ os.environ.setdefault("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL", "1")
 import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
+from fidetype.decoders._paths import data_directory
 from fidetype.decoders.dataset import BucketBatchSampler  # noqa: E402
 from fidetype.decoders.sentence_context import (  # noqa: E402
     KeyAugmentConfig,
@@ -66,7 +67,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "run_name": "debug-sentence",
     "runs_dir": DEFAULT_RUNS_DIR,
     "data": {
-        "root": "C:/Users/zhang/bci-data/cache/spanishbcbl/v1",
+        "root": data_directory("cache", "spanishbcbl", "v1"),
         "subjects": None,
         "blocks": None,
         "mmap_dir": None,

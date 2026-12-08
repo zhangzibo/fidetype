@@ -2,7 +2,7 @@
 
 Usage (GPU env)::
 
-    python -m fidetype.decoders.infer --run-dir C:/Users/zhang/bci-data/runs/<run_name>
+    python -m fidetype.decoders.infer --run-dir <bci-data>/runs/<run_name>
 
 For each segment of each split, the script writes one stream to
 ``<out_root>/<run_name>/<split>/<subject>_<session>_<block>_<trial>.npz``.
@@ -43,13 +43,14 @@ os.environ.setdefault("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL", "1")
 
 import torch  # noqa: E402
 
+from fidetype.decoders._paths import data_directory
 from fidetype.decoders.conv_ctc import ConvCTC, ModelConfig
 from fidetype.decoders.dataset import MEGSegments
 from fidetype.eval.metrics import cer, ctc_greedy_decode, wer
 from fidetype.adapters.spanishbcbl_meg import SOURCE, opaque_stream_id, segment_stream
 from fidetype.trust.provenance import file_sha256
 
-DEFAULT_OUT_ROOT = "C:/Users/zhang/bci-data/streams"
+DEFAULT_OUT_ROOT = data_directory("streams")
 
 
 def load_checkpoint(path: str | Path, device: torch.device) -> tuple[ConvCTC, dict[str, Any]]:

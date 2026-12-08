@@ -2,6 +2,8 @@
 
 import json
 import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -64,3 +66,15 @@ def test_restamp_refuses_newer_checkpoint(tmp_path):
     run, _ = _setup(tmp_path, np.random.default_rng(1), ck_newer=True)
     with pytest.raises(RuntimeError):
         restamp_run(run, splits=("test",), streams_root=tmp_path / "streams")
+
+
+def test_restamp_cli_uses_configured_data_directory(tmp_path):
+    run, old = _setup(tmp_path, np.random.default_rng(2))
+    subprocess.run(
+        [sys.executable, "-I", "-m", "fidetype.decoders.restamp_meg",
+         "--run-dir", str(run), "--splits", "test"],
+        cwd=tmp_path, env={**os.environ, "FIDETYPE_BCI_DATA": str(tmp_path)}, check=True,
+    )
+    out = tmp_path / "streams" / "r_provenance" / "test" / "S1_ses1_block2_3.npz"
+    assert check_file(out).passes("provenance")
+    np.testing.assert_array_equal(NeuralTextStream.from_npz(out).log_probs, old.log_probs)

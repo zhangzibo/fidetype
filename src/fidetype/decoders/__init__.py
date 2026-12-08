@@ -14,6 +14,12 @@
   (per-key conv encoder + Transformer over the keys of a sentence; M1-15), with
   :mod:`~fidetype.decoders.train_sentence` and :mod:`~fidetype.decoders.infer_sentence`.
 
+The MEG training, inference and restamping commands use ``~/bci-data`` by
+default. Set ``FIDETYPE_BCI_DATA`` before starting Python to use another
+directory. Training stores runs under ``runs/`` and reads its default cache
+from ``cache/spanishbcbl/v1/``. Inference and restamping use ``streams/``.
+Explicit configuration and command-line paths take precedence.
+
 Only ``synthetic`` and ``keystroke`` work without torch. This file does not import torch.
 
 Pretrained decoders (P14-01): :func:`load` (same as :func:`fidetype.pretrained.load`) and

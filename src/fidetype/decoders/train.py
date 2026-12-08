@@ -61,20 +61,21 @@ os.environ.setdefault("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL", "1")
 import torch  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
+from fidetype.decoders._paths import data_directory
 from fidetype.decoders.conv_ctc import ConvCTC, ModelConfig, format_param_report, greedy_decode_batch
 from fidetype.decoders.dataset import BucketBatchSampler, MEGSegments, augment_from_dict, collate
 from fidetype.eval.metrics import cer, wer
 from fidetype.utils.atomic import replace_retry
 from fidetype.utils.power import ActiveTimer, keep_awake
 
-DEFAULT_RUNS_DIR = "C:/Users/zhang/bci-data/runs"
+DEFAULT_RUNS_DIR = data_directory("runs")
 SUSPEND_GAP_S = 300.0  # a gap between steps longer than this is a suspend: not counted in max_minutes
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "run_name": "debug",
     "runs_dir": DEFAULT_RUNS_DIR,
     "data": {
-        "root": "C:/Users/zhang/bci-data/cache/spanishbcbl/v1",
+        "root": data_directory("cache", "spanishbcbl", "v1"),
         "subjects": None,
         "blocks": None,
         "mmap_dir": None,
