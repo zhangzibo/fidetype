@@ -66,7 +66,7 @@ git commit -m "Truth files of the v0.2 tracks"
 git push origin main
 ```
 
-The workflow reads the branch `main` and the path `v0.2/<track>/truth.jsonl`. Keep this layout.
+Both the deploy-key step and its token fallback (`python -m fidetype.benchmark.pr fetch-truth`) read `v0.2/<track>/truth.jsonl` from the private repository's `main` branch.
 
 ### Step 3: make a read-only token
 

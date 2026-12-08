@@ -241,21 +241,26 @@ def test_gate_research_only_track(case, tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def test_fetch_truth_reads_one_file(case, tmp_path):
+def test_fetch_truth_reads_one_file(tmp_path, monkeypatch):
     seen = []
 
-    class Resp(io.BytesIO):
-        pass
-
-    def opener(req):
+    def opener(req, timeout):
         seen.append((req.full_url, req.get_header("Authorization")))
-        return Resp(b"truth bytes")
+        return io.BytesIO(b"truth bytes")
 
-    gh = PR.GitHub("tok", opener=opener)
-    PR.fetch_truth("kt-semg", tmp_path / "t" / "truth.jsonl", repo="owner/private", token="tok", gh=gh)
-    assert (tmp_path / "t" / "truth.jsonl").read_bytes() == b"truth bytes"
-    assert seen == [("https://api.github.com/repos/owner/private/contents/v0.2/kt-semg/truth.jsonl?ref=main",
-                     "Bearer tok")]
+    monkeypatch.setattr(PR.urllib.request, "urlopen", opener)
+    monkeypatch.setenv("FIDETYPE_TRUTH_TOKEN", "dummy")
+    monkeypatch.setenv("FIDETYPE_TRUTH_REPO", "example/store")
+    monkeypatch.setenv("FIDETYPE_TRUTH_REF", "stale-branch")
+    dest = tmp_path / "t" / "truth.jsonl"
+    assert PR.main(["fetch-truth", "--track", "kt-semg", "--out", str(dest)]) == 0
+    assert dest.read_bytes() == b"truth bytes"
+    url = "https://api.github.com/repos/example/store/contents/v0.2/kt-semg/truth.jsonl"
+    assert seen == [(url + "?ref=main", "Bearer dummy")]
+
+    # Direct Python callers can still request a specific historical ref explicitly.
+    PR.fetch_truth("kt-semg", dest, repo="example/store", token="dummy", ref="archived")
+    assert seen[-1] == (url + "?ref=archived", "Bearer dummy")
 
 
 def test_fetch_truth_cli_skips_without_secret(monkeypatch, tmp_path):

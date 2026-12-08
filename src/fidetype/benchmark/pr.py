@@ -926,8 +926,7 @@ def main(argv: list[str] | None = None) -> int:
             print("::notice::the truth store is not set up (no FIDETYPE_TRUTH_TOKEN or FIDETYPE_TRUTH_REPO secret)")
             return 3
         try:
-            fetch_truth(a.track, Path(a.out), repo=repo, token=tok,
-                        ref=os.environ.get("FIDETYPE_TRUTH_REF") or "main")
+            fetch_truth(a.track, Path(a.out), repo=repo, token=tok)
         except PRError as e:
             print(f"::error::{e}")
             return 2
