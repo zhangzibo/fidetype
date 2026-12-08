@@ -4,6 +4,13 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 13:31 PST | Maturity evidence map and Spanish vocabulary proposal
+
+- **P14-68 / gap 304.** db519e56 links all 54 published checks to evidence or open work. The map accounts for 144 component-level Beta entries: 102 met, 29 unmet, 5 unknown and 8 not applicable. Eight components are Alpha and three are Development. This completes the mapping criterion. P14-82 separately owns the RC and Stable assessments. No component level changed.
+- **P14-40 / gap 119.** 1c9faec preserved the English LM and trained a Spanish four-gram on 4,096 attributable Tatoeba sentences. c3bc40aa publishes draft FEP-0012 and candidate vectors for an ordered 37-class Spanish table and Unicode scalar validation. The Spanish runtime still emits an explicit vocabulary without a registered ID. Maintainer approval, registry adoption and normative Python, TypeScript and Rust conformance vectors remain open. D-31 records the decision options.
+- **P3-11.** At 13:30 PST the registered status command reported 151 completed pairs in epoch 1. The original launcher was present with the recorded start time. One source resume and one client resume had been recorded. The 24-hour outcome and lifetime peak remain pending.
+- Dashboard totals are 597/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 13:23 PST | Native installer and SDK closures, disk-backed MNE replay and two open evidence gates
 
 - **P14-94**. Hosted Desktop packages run 47983497083 passed at 0af14b87 on Ubuntu 24.04 x64 and macOS 15 arm64. Each runner built and installed its native package, then exercised the installed typing page and demo using the bundled Python. The result covers native installation and both launchers. Signing and public distribution have separate gates.
