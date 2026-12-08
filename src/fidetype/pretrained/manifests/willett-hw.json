@@ -12,7 +12,7 @@
   "kind": "threshold crossings of two 96-electrode Utah arrays (participant T5, hand knob area)",
   "channels": 192,
   "bin_s": 0.01,
-  "features": "raw threshold-crossing counts per 10 ms bin; the runtime z-scores them with fixed per-session statistics (non-test sentences of the session)",
+  "features": "Use 192 threshold-crossing counts per 10 ms bin. Supply the session for array input. The decoder applies fixed per-session z-scores estimated from non-test sentences.",
   "file_format": "willett-hw-mat",
   "file_note": "one session folder Datasets/t5.YYYY.MM.DD (its sentences.mat; needs scipy); one stream per sentence, from the go cue to the sentence end plus up to 1 s of tail. Only the 10 sessions below have a z-score; a new session needs its own statistics (not in this model)"
  },
@@ -49,6 +49,7 @@
   "text_files": {"eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz": "CC-BY-2.0-FR (6-gram character LM built from Tatoeba English sentences (every emg2qwerty prompt and every Willett text was blocked; no Willett text in its train or held-out text); attribution: Sentences from Tatoeba (https://tatoeba.org), by the Tatoeba contributors, CC BY 2.0 FR). Used only by the opt-in LM readout. Local file only, never in the wheel or the git repository: its build blocklist holds research-only emg2qwerty texts (CC BY-NC-SA 4.0), so the file is not released before a licence review. The LM text itself is CC BY 2.0 FR"}
  },
  "training": {
+  "signal_preset": "raw",
   "data": "Willett handwriting 2021 (T5), sentences.mat of 10 sessions: all 781 pool sentences (506.0 min of writing time)",
   "doi": "10.5061/dryad.wh70rxwmv",
   "split": "make_splits, salt fidetype-p15-08-2026-11-19: test = last block of each session (80 sentences, 3,448 characters); val = one other block per session (106 sentences); pool = the rest",

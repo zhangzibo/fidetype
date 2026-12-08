@@ -11,7 +11,7 @@
   "kind": "binned implant features",
   "channels": 512,
   "bin_s": 0.02,
-  "features": "threshold crossings + spike band power of 256 electrodes, as input_features in the dataset files (already z-scored by the dataset)",
+  "features": "Use the dataset's input_features directly: 512 already z-scored threshold-crossing and spike band power features from 256 electrodes in 20 ms bins. The decoder applies causal half-Gaussian smoothing.",
   "file_format": "b2t25-hdf5",
   "file_note": "data_train.hdf5 / data_val.hdf5 / data_test.hdf5 of one session folder t15.YYYY.MM.DD (t15_copyTask_neuralData.zip)",
   "session": "required: the session name (folder name) selects the per-session day layer"
@@ -52,6 +52,7 @@
   }
  },
  "training": {
+  "signal_preset": "raw",
   "data": "Brain-to-Text '25, participant T15, t15_copyTask_neuralData.zip (Card et al. 2024)",
   "doi": "10.5061/dryad.dncjsxm85",
   "split": "dataset 'train' trials of all 45 sessions; checkpoint chosen on val_select (even 'val' trials); reported on val_eval (odd 'val' trials, 701)",

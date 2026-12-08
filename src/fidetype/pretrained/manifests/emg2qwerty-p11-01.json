@@ -11,7 +11,7 @@
   "kind": "raw sEMG of two wristbands",
   "channels": 32,
   "sample_rate_hz": 2000.0,
-  "features": "log band power: 64-sample Hann windows every 20 samples (100 frames/s), 12 bands, fixed normalisation",
+  "features": "Use 32 native-scale wrist EMG channels at 2 kHz, left then right. The decoder computes 12 log-power bands from 64-sample Hann windows every 20 samples and applies fixed training-set normalization.",
   "file_format": "emg2qwerty-hdf5",
   "file_note": "one emg2qwerty session *.hdf5; one stream per text prompt (needs h5py)"
  },
@@ -43,6 +43,7 @@
   "share_alike": true
  },
  "training": {
+  "signal_preset": "raw",
   "data": "emg2qwerty, generic-train sessions (users other than the 8 test users)",
   "doi": null,
   "split": "prep.py make_splits, salt fidetype-p11-01-2026-11-16 (8 test users; generic train on the other users)",

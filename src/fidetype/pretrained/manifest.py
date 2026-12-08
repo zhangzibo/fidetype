@@ -13,7 +13,9 @@ Manifest keys (schema ``fidetype.pretrained-manifest/0.1``)::
     files        [{role, name, sha256, size, url}]      role: weights | card | guard | text
     licence      {"data.licence": SPDX, "data.research_only": bool,     (FEP-0010 keys)
                   weights, weights_status, attribution, share_alike, notes}
-    training     {data, doi, split, run, checkpoint_sha256}
+    training     {data, doi, split, run, checkpoint_sha256, signal_preset?}
+                 signal_preset names the external training preset; raw means native input,
+                 and a missing value means unknown. Reader and decoder transforms are in input.
     metrics      [{name, split, value, source}]
     limits       [str]
     trust        {config (packaged file or file role), decode, alpha, ..., offer_control} | null
@@ -210,6 +212,11 @@ class Manifest:
                  f"  data:     {(r.get('training') or {}).get('data', '-')}",
                  f"  licence:  data {self.data_licence}; research_only {str(self.research_only).lower()}; "
                  f"weights {lic.get('weights') or '-'} ({_card_prose(lic.get('weights_status') or '-')})"]
+        preset = (r.get("training") or {}).get("signal_preset")
+        lines.append(f"  training signal preset: {preset or 'unknown'}")
+        features = self.input.get("features") or self.input.get("window")
+        if features:
+            lines.append(f"  preprocessing: {features}")
         if lic.get("attribution"):
             lines.append(f"  attribution: {lic['attribution']}")
         for f in self.files:

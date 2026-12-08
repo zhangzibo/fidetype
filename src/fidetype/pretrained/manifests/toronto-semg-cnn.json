@@ -35,7 +35,7 @@
   "channels": 16,
   "sample_rate_hz": 1000.0,
   "raw_sample_rate_hz": 2000.0,
-  "features": "high-pass 20 Hz, notch 60 Hz, low-pass 450 Hz (zero phase), decimate to 1 kHz; each channel divided by its median std over the session's recordings; window -0.35 .. +0.35 s around the aligned key time (float16 grid); the model reads the centre 0.5 s",
+  "features": "The file reader takes 16 amplifier channels in microvolts at 2 kHz. It applies zero-phase 20 Hz high-pass, 60 Hz notch and 450 Hz low-pass filters, decimates to 1 kHz and divides each channel by its median recording standard deviation in the session. Array input takes these scaled key-aligned windows (training used +/-0.35 s on a float16 grid). The CNN reads the center 0.5 s.",
   "file_format": "toronto-semg-rhd",
   "file_note": "one session folder CleanData/P<n>/T<m> (Data/*.rhd, Keylogs.txt, LAG_TIMINGS.csv) or one .rhd file in it"
  },
@@ -70,6 +70,7 @@
   "code": "experiments/2026-11-11-emg-toronto/train.py ConvNet (training); fidetype.pretrained._cnn (this runtime, NumPy)"
  },
  "training": {
+  "signal_preset": "raw",
   "data": "Toronto sEMG typing (Achituve et al. 2025), day 1 (T1) of all 19 participants",
   "doi": "10.5683/SP3/KV65VI",
   "split": "xsession: train T1 (val = 10 % of the T1 files by hash); test = all T2 key presses",

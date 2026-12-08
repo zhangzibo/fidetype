@@ -11,7 +11,7 @@
   "kind": "raw sEMG + key onset times",
   "channels": 32,
   "sample_rate_hz": 2000.0,
-  "window": "log-RMS of 2 sub-windows of [t - 0.15 s, t + 0.05 s] per channel, running z-score over the run",
+  "window": "Use 32 channels at 2 kHz in the original CSV amplitude scale and supply key onset times in seconds. The decoder computes log-RMS over two sub-windows from 0.15 s before to 0.05 s after each onset and applies a running z-score.",
   "file_format": "kt-semg-run",
   "file_note": "runN.csv + runN_keys.txt + runN_ts.txt of KT-sEMG v1.1; key onsets come from the key log (oracle timing)"
  },

@@ -38,6 +38,19 @@ Each model card (`fidetype decoders info <name>`) gives the input spec, the arch
 
 All runtimes are NumPy only. They need no PyTorch and no GPU. The readers need `h5py` (`pip install fidetype[hdf5]`; the old extra name `emg2qwerty` also works) for HDF5 files and `scipy` (`pip install fidetype[data]`) for the T12 and Willett `.mat` files and the Toronto filters.
 
+### Which input should I supply?
+
+Run `fidetype decoders info <name>` to see the training signal preset and the preprocessing for that decoder. Add `--json` to read `training.signal_preset` and the `input` fields. The seven packaged manifests declare `raw` for the external preset. This means to use the training recipe's native input and leave additional Fidetype signal filters off. An older manifest with no declaration displays `unknown`.
+
+| Decoder | Input to the decoder |
+|---|---|
+| `t15-m4-13` | Give the dataset's already z-scored 512 features in 20 ms bins. The decoder smooths them internally. |
+| `t12-v2` | The file reader combines threshold crossings and spike band power, applies the session's 20-trial normalization and clips to ±10. For array input, supply the resulting z-scores in 20 ms bins. |
+| `willett-hw`, `willett-hw-v2` | Supply 192 threshold-crossing counts per 10 ms bin and the matching session. The decoder applies its stored session normalization. |
+| `emg2qwerty-p11-01` | Give 32 native-scale wrist channels at 2 kHz, left band first. The decoder computes log band power and uses its stored normalization. |
+| `kt-semg-lda` | Give 32 channels at 2 kHz in the CSV's original amplitude scale and key onset times in seconds. The decoder extracts log-RMS windows and applies a running z-score. The training recipe does not establish a physical voltage unit. |
+| `toronto-semg-cnn` | The file reader filters 16 channels of 2 kHz amplifier data in microvolts, decimates to 1 kHz and scales each channel across the session's recordings. For array input, supply the resulting key-aligned windows. The decoder takes the center 0.5 s. |
+
 ### Signal preprocessing for live key models
 
 The live model card can declare the signal preset used during training in `training.signal_preset`. The bundled synthetic key model and the KT-sEMG LDA model use `raw`, which means their window features receive the source samples directly. To use this input, omit `--preset` or pass `--preset raw`. The model still applies its own feature extraction and scaling.

@@ -11,7 +11,7 @@
   "kind": "binned implant features",
   "channels": 512,
   "bin_s": 0.02,
-  "features": "tx1 (threshold crossings) + spikePow of 256 electrodes, z-scored per trial with the 20 previous trials of the session (clip |z| <= 10)",
+  "features": "Use 20 ms bins of tx1 and spikePow from 256 electrodes (512 features). The file reader z-scores each channel using the previous 20 trials and clips to +/-10. For the first 20 trials it uses statistics from the first window. Array input requires these z-scores. The decoder applies causal half-Gaussian smoothing.",
   "file_format": "b2t24-mat",
   "file_note": "competitionData/test/t12.YYYY.MM.DD.mat (the train file of the same session must be in ../train/ for the rolling normalisation)",
   "normalisation": {
@@ -114,6 +114,7 @@
   }
  },
  "training": {
+  "signal_preset": "raw",
   "data": "Brain-to-Text '24 competitionData, participant T12 (Willett et al. 2023)",
   "doi": "10.5061/dryad.x69p8czpq",
   "split": "train blocks of all 24 sessions except the last train block of each session (validation); the test blocks ('pool') never trained the decoder",
