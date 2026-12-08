@@ -26,7 +26,7 @@ With the public dataset (about 30 seconds for 13 participants):
 python -m fidetype.demo.p300_speller --data <folder>/bigP3BCI-data --out p300-out
 ```
 
-Options: `--sequences N` (use only the first N flash sequences of each character; fewer sequences give a faster but weaker speller), `--subjects A_01 A_02` (only these participants), `--paradigm RC|CB|RD`, `--study A`, `--alpha 0.05`, `--delta 0.1`, `--seed 0`, `--out DIR`. Without `--data`, the command looks in `$FIDETYPE_DATA/raw/bigp3bci/bigP3BCI-data` (default `~/bci-data`).
+Options: `--sequences N` (use only the first N flash sequences of each character; fewer sequences give a faster but weaker speller), `--subjects FOLDER1 FOLDER2` (only these participants), `--paradigm RC|CB|RD`, `--study A`, `--alpha 0.05`, `--delta 0.1`, `--seed 0`, `--out DIR`. Without `--data`, the command looks in `$FIDETYPE_DATA/raw/bigp3bci/bigP3BCI-data` (default `~/bci-data`).
 
 With `--out`, the command writes:
 
@@ -34,12 +34,7 @@ With `--out`, the command writes:
 - `trust-config.json`, `audit.jsonl`, `sheet.txt`: the frozen trust configuration, one record per decision, and the guarantee sheet. Only if the guard is not refused.
 - `results.json`: the numbers below, the null controls (all shuffle seeds), the sheet warnings and the counts per participant.
 
-Each test word prints as one line. Committed characters show as they are, offered characters in parentheses, withheld characters as `_`:
-
-```
-  A_03  intended 'TOWARDS'      shown 'TOW__D_'
-  A_17  intended '5149736'      shown '5_____6'
-```
+Each private replay prints the intended text and the output. Committed characters appear directly, offered characters appear in parentheses, and withheld characters appear as underscores. The console also prints the participant calibration checks and test counts.
 
 If the gate rule fails (see [Null controls](#null-controls)), the command prints `guard refused: <reason>` and types nothing.
 
@@ -139,7 +134,29 @@ What the numbers say:
 
 ### Each participant gets a different result
 
-The guard is pooled over 13 participants. The bound is on the pool, not on each participant. The sheet warns: "labels permuted inside each user certify more commits on the real users than on random groups of the same sizes: part of the certificate is which user." With all 7 sequences, the 4 participants with the weakest responses (held-out accuracy 0.36 to 0.61 on their calibration runs) get 18 commits on 144 characters (3, 5, 1 and 9). 126 of the 180 withheld characters are theirs. The other 9 participants get 270 commits on 324 characters. `results.json` lists the counts per participant.
+The pooled guard made 288 commits on 468 test characters, including two wrong commits. **None of the 13 participants had enough held-out calibration items for an individual certificate.** Each supplied 36 calibration and 36 test characters. With the original seed and all seven flash sequences, only 6 to 16 calibration characters per participant fell into the Learn then Test (LTT) partition. The table shows one row per participant, ordered by commit count. All rows have calibration status **insufficient LTT items**.
+
+| Held-out calibration characters | Test characters | Commits | Wrong commits |
+|---:|---:|---:|---:|
+| 13 | 36 | 1 | 1 |
+| 16 | 36 | 3 | 0 |
+| 6 | 36 | 5 | 0 |
+| 14 | 36 | 9 | 0 |
+| 15 | 36 | 25 | 0 |
+| 16 | 36 | 25 | 0 |
+| 14 | 36 | 26 | 0 |
+| 16 | 36 | 26 | 0 |
+| 14 | 36 | 30 | 1 |
+| 10 | 36 | 32 | 0 |
+| 15 | 36 | 34 | 0 |
+| 12 | 36 | 36 | 0 |
+| 15 | 36 | 36 | 0 |
+
+The target is at most 5% wrong commits **per character presented**. At 90% confidence for a single participant, the exact binomial test needs at least **45 independent held-out items** even with zero errors. For simultaneous coverage of all 13 participants, it uses a Bonferroni level of 0.10/13 per participant. The minimum becomes **95 held-out items per participant** because 0.95 raised to that sample size must be at most 0.10/13. The threshold grid uses a fixed-sequence test that stops at the first failure. The grid therefore needs no extra Bonferroni factor. An observed error can increase the required sample size.
+
+Only the held-out LTT partition counts toward that minimum. The pooled split assigns about 37.5% of calibration items to LTT. To plan collection, 95 held-out items would require about 254 total calibration characters per participant at that fraction. The actual count varies by participant in the pooled split. Repeated characters in a run may be dependent. More observations help only when the assumptions of the test hold.
+
+The report checks the deployed threshold with calibration data only. It can report that the threshold passes or is uncertified, that too few items were available, or that the pooled guard was refused. Counts on the five test runs show what the guard actually typed. They supply no calibration evidence. The table uses the licensed Study A recordings. The synthetic command exercises the same reporting code.
 
 ### Why the test number is not the guarantee
 
@@ -147,7 +164,7 @@ The guarantee of the sheet holds if the calibration characters and the new chara
 
 1. The calibration runs had no feedback. The test runs were recorded in online sessions with feedback.
 2. 13 participants are pooled; the characters of one participant (and of one word) are not independent.
-3. The test spells the same 5 words (DRIVING, QUICKLY, TOWARDS, DAYLIGHT, 5149736) as the calibration, at the same grid positions. Other text and other positions are not tested. The decoder has no language model, but it sees each target position in calibration.
+3. The test spells the same five prompts as the calibration, at the same grid positions. Other text and other positions are not tested. The decoder has no language model, but it sees each target position in calibration.
 4. Calibration and test use the same 5 models per participant, but each test run is decoded by one of them (test run `i` by model `i`), not by a model fitted on all calibration data.
 5. The "no selection" class, its prior and the choice of controls were changed after test results were seen (see above).
 

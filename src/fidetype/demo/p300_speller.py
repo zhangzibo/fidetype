@@ -189,6 +189,39 @@ CONTROLS = {"sequence-shuffle": "gate: must pass for at least min_pass of n_shuf
 N_SHUFFLE_SEEDS, MIN_PASS = 10, 9
 
 
+def _participant_calibration(guard, inputs, truths, users, seed, alpha, delta):
+    """Check the deployed threshold on each participant's original held-out LTT rows."""
+    from fidetype.trust.dropin import _split, _user_view
+    from fidetype.trust.session_risk import min_ltt_items
+    from fidetype.trust.user_check import certified
+
+    names = list(dict.fromkeys(users))
+    level = delta / len(names)
+    minimum = min_ltt_items(alpha, level)
+    n_fit, n_policy, _ = _split(len(inputs))
+    held = np.random.default_rng(seed).permutation(len(inputs))[n_fit + n_policy:]
+    if guard is not None and len(held) != guard.sheet.n_ltt:
+        raise RuntimeError("participant report does not reproduce the calibration split")
+    membership = np.asarray(users)
+    rows = {}
+    for name in names:
+        indices = held[membership[held] == name]
+        if guard is None:
+            status = "pooled guard refused"
+        elif len(indices) < minimum:
+            status = "insufficient LTT items"
+        else:
+            scores, wrong, offers = _user_view(guard, inputs, truths, indices, None)
+            threshold, _ = certified(scores, wrong, offers, alpha, level)
+            status = ("deployed threshold passes" if math.isfinite(threshold)
+                      and math.isfinite(guard.sheet.commit_threshold) and guard.sheet.commit_threshold >= threshold
+                      else "deployed threshold uncertified")
+        rows[name] = {"calibration_characters": int(np.count_nonzero(membership == name)),
+                      "ltt_items": len(indices), "calibration_status": status}
+    return rows, {"target_wrong_per_character": alpha, "family_delta": delta, "per_participant_delta": level,
+                  "minimum_ltt_zero_errors": minimum, "minimum_ltt_one_participant_alone": min_ltt_items(alpha, delta)}
+
+
 def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: float = ALPHA, delta: float = DELTA,
         n_best: int = 5, out: Path | None = None, seed: int = 0, null_trials: int = 300,
         n_shuffle_seeds: int = N_SHUFFLE_SEEDS, min_pass: int = MIN_PASS, print_fn: Any = print) -> dict[str, Any]:
@@ -326,9 +359,11 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
     commits = [x for x in rows if x["action"] == "commit"]
     offers = [x for x in rows if x["action"] == "offer"]
     wrong = sum(x["text"] != x["truth"] for x in commits)
-    per_user: dict[str, dict[str, int]] = {}
+    calibration, requirements = _participant_calibration(guard, cal_nbest, cal_texts, users, seed, alpha, delta)
+    per_user = {name: dict(characters=0, commits=0, offers=0, wrong_commits=0, **fields)
+                for name, fields in calibration.items()}
     for x in rows:
-        u = per_user.setdefault(x["user"], {"characters": 0, "commits": 0, "offers": 0, "wrong_commits": 0})
+        u = per_user[x["user"]]
         u["characters"] += 1
         u["commits"] += x["action"] == "commit"
         u["offers"] += x["action"] == "offer"
@@ -346,6 +381,7 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
         "wrong_among_commits": wrong / len(commits) if commits else None,
         "offer_first_choice_right": float(np.mean([x["shown"] == x["truth"] for x in offers])) if offers else None,
         "per_user": per_user,
+        "participant_check": requirements,
         "config_id": guard.config_id if guard is not None else None,
         "commit_threshold": float(guard.sheet.commit_threshold) if guard is not None else None,
         "offer_null_control_passed": (bool(guard.sheet.offers.get("passed"))
@@ -354,6 +390,12 @@ def run(subjects: Sequence[Subject], *, sequences: int | None = None, alpha: flo
     })
     for user, target, shown in lines:
         print_fn(f"  {user:>6}  intended {target!r:<14} shown {shown!r}")
+    for index, participant in enumerate(per_user.values(), 1):
+        print_fn(f"Participant {index}: {participant['calibration_status']}; "
+                 f"{participant['ltt_items']} held-out calibration items "
+                 f"(minimum at zero errors: {requirements['minimum_ltt_zero_errors']}); "
+                 f"{participant['commits']} commits, {participant['wrong_commits']} wrong "
+                 f"of {participant['characters']} test characters")
     if guard is None:
         print_fn(f"guard refused: {summary['guard_refused']}")
         print_fn(f"{n} test characters: decoder best-item accuracy {summary['test_item_accuracy']:.3f}; "

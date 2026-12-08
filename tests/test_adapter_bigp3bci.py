@@ -172,6 +172,8 @@ def test_refused_guard_types_nothing(tmp_path, monkeypatch):
     lines = []
     s = D.run(D.synthetic_subjects(n_subjects=2, n_cal=3, n_test=1), out=tmp_path, print_fn=lines.append)
     assert s["guard_refused"] == "calibration refused: test" and s["commit_rate"] == 0 and s["offer_rate"] == 0
+    assert all(u["calibration_status"] == "pooled guard refused" and u["commits"] == 0
+               for u in s["per_user"].values())
     assert any(x.startswith("guard refused: ") for x in lines)
     assert (tmp_path / "results.json").is_file() and not (tmp_path / "trust-config.json").exists()
 
@@ -188,3 +190,28 @@ def test_rule_refuses_when_too_few_seeds_pass(tmp_path):
     s = D.run(subjects, n_shuffle_seeds=2, min_pass=3, null_trials=50, print_fn=lambda *a: None)
     assert s["guard_refused"].startswith("calibration refused: the sequence-shuffle control")
     assert s["commit_rate"] == 0 and s["controls"]["sequence-shuffle"]["seeds"] == 2
+
+
+def test_participant_report_uses_only_original_ltt_items():
+    from fidetype.trust.dropin import _split
+
+    subjects = D.synthetic_subjects(n_subjects=2, n_cal=6, n_test=2, seed=11)
+    s = D.run(subjects, n_shuffle_seeds=2, min_pass=1, null_trials=40, seed=11, print_fn=lambda _: None)
+    check = s["participant_check"]
+    assert check["minimum_ltt_zero_errors"] == 59 and check["minimum_ltt_one_participant_alone"] == 45
+    sizes = [sum(len(r.trial_target) for r in u.train) for u in subjects]
+    order = np.random.default_rng(11).permutation(sum(sizes))
+    held = order[-_split(sum(sizes))[-1]:]
+    assert [u["ltt_items"] for u in s["per_user"].values()] == [sum(held < sizes[0]), sum(held >= sizes[0])]
+    assert sum(u["characters"] for u in s["per_user"].values()) == s["test_characters"]
+    assert all(u["calibration_status"] in {"insufficient LTT items", "pooled guard refused"}
+               for u in s["per_user"].values())
+
+
+def test_synthetic_participants_can_pass_at_a_looser_target():
+    subjects = D.synthetic_subjects(n_subjects=2, n_cal=10, n_test=2, seed=11)
+    s = D.run(subjects, alpha=.3, delta=.2, n_shuffle_seeds=2, min_pass=1, null_trials=40,
+              seed=11, print_fn=lambda _: None)
+    assert s["guard_refused"] is None
+    assert s["participant_check"]["minimum_ltt_zero_errors"] == 7
+    assert all(u["calibration_status"] == "deployed threshold passes" for u in s["per_user"].values())
