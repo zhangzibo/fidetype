@@ -98,6 +98,112 @@ def actions(tmp):
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
 
 
+def test_timeout_s_validation(env, monkeypatch):
+    monkeypatch.setattr(gq, "IS_WIN", True)
+    for value in [0, -1, True, None, "600", float("nan"), float("inf")]:
+        assert gq.validate_queue({"jobs": [job(env, "a", timeout_s=value)]})
+    assert not gq.validate_queue({"jobs": [job(env, "a", timeout_s=600)]})
+    assert gq.validate_queue({"jobs": [job(env, "a", timeout_s=600, mode="detached")]})
+
+
+def test_timeout_rejected_on_unsupported_host(env, monkeypatch):
+    monkeypatch.setattr(gq, "IS_WIN", False)
+    item = job(env, "a")
+    assert not gq.validate_queue({"jobs": [item]})
+    item.update(timeout_s=600)
+    assert any("requires Windows" in error for error in gq.validate_queue({"jobs": [item]}))
+    # A saved run spec can reach _supervise directly, bypassing queue validation.
+    run = env / "saved"
+    gq.write_json(run / "job.json", dict(item, mode="foreground", pause_file=str(env / "cancel")))
+    assert gq.main(["_supervise", str(run)]) == 0
+    assert gq.read_json(run / "exit.json")["source"] == "bounded-error"
+    assert "requires Windows" in Path(item["log"]).read_text()
+    assert not Path(item["done_marker"]).exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Job supervision")
+@pytest.mark.parametrize("end", ["timed_out", "cancelled", "watchdog", "done", "supervisor_lost"])
+def test_bounded_job_tree(env, end, monkeypatch):
+    # Every level writes its own PID. The grandchild acknowledges real execution before cancellation.
+    script = env / "generated tree.py"
+    script.write_text("""
+import os, pathlib, subprocess, sys, time
+depth = int(sys.argv[1])
+pending = pathlib.Path(f"pid-{depth}.tmp")
+pending.write_text(str(os.getpid()))
+pending.replace(f"level-{depth}")
+if depth:
+    child = subprocess.Popen([sys.executable, "-IB", __file__, str(depth - 1), sys.argv[2]])
+    raise SystemExit(child.wait())
+print("generated grandchild", flush=True)
+time.sleep(0 if sys.argv[2] == "done" else 15)
+""", encoding="utf-8")
+    cancel = env / "queue-cancel"
+    item = job(env, "tree", timeout_s=2 if end == "timed_out" else 10,
+               pause_file=str(cancel), done=False)
+    item["command"] = [PY, "-IB", str(script), "2", end]
+    resources = {"watch_out_disk_floor_gb": 1001} if end == "watchdog" else {}
+    new = make(env, [item], resources=resources)
+    if end == "supervisor_lost":
+        # Keep the native handle for this generated supervisor, so the simulated crash cannot target a reused PID.
+        supervisors = []
+        popen = gq.hidden_popen
+
+        def observe(*args, **kwargs):
+            proc = popen(*args, **kwargs)
+            supervisors.append(proc)
+            return proc
+
+        monkeypatch.setattr(gq, "hidden_popen", observe)
+    r = new()
+    r.tick()
+    deadline = time.monotonic() + 5
+    while not (env / "level-0").exists() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert (env / "level-0").is_file(), (env / "tree.log").read_text()
+    if end == "cancelled":
+        cancel.touch()
+    elif end == "watchdog":
+        r.tick()  # The real backup watchdog writes the cancel marker from the fake low disk reading.
+        assert cancel.is_file()
+        end = "cancelled"
+    run = Path(r.state["current"]["run_dir"])
+    assert gq.read_json(run / "job.json")["timeout_s"] == item["timeout_s"]
+    pids = [int((env / f"level-{level}").read_text()) for level in range(3)]
+    if end == "supervisor_lost":
+        supervisor, = supervisors
+        supervisor.terminate()
+        supervisor.wait(timeout=5)
+        deadline = time.monotonic() + 5
+        while any(gq.is_alive(pid) for pid in pids) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert not (run / "exit.json").exists()
+        end = "failed"
+    else:
+        wait_end(r)
+        assert gq.read_json(run / "exit.json")["source"] == ("process" if end == "done" else end)
+    assert all(not gq.is_alive(pid) for pid in pids)
+    r = new()
+    r.tick()
+    r.tick()
+    assert status(r, "tree") == end
+    assert r.jstate("tree")["attempts"] == 1
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows Job supervision")
+def test_timeout_with_existing_pause_file_does_not_start(env):
+    cancel = env / "cancel"
+    cancel.touch()
+    new = make(env, [job(env, "a", timeout_s=600, pause_file=str(cancel))])
+    r = new()
+    r.tick()
+    wait_end(r)
+    r = new()
+    r.tick()
+    assert status(r, "a") == "cancelled"
+    assert not (env / "a.DONE").exists()
+
+
 def test_exit0_done_then_next_starts(env):
     new = make(env, [job(env, "a", 0), job(env, "b", 0)])
     r = new()

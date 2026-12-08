@@ -49,6 +49,7 @@ import fnmatch
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -64,9 +65,9 @@ LOCK_STALE_S = 600
 PENDING, RUNNING, DONE = "pending", "running", "done"
 EXIT_STATUS = {2: "refused", 3: "paused", 4: "waiting_at_gate", 5: "data_stop"}
 STOP_STATES = {"waiting_at_gate", "refused", "paused", "data_stop", "failed", "killed", "ended_without_done",
-               "launch_error"}
+               "launch_error", "timed_out", "cancelled"}
 JOB_KEYS = {"id", "approved", "command", "cwd", "log", "mode", "done_marker", "fail_marker", "pid_file",
-            "gate_files", "note", "output_dir", "pause_file", "prune", "auto_restart"}
+            "gate_files", "note", "output_dir", "pause_file", "prune", "auto_restart", "timeout_s"}
 
 GIB = 1 << 30  # "GB" in this file = 2^30 bytes, as Windows Explorer shows it
 #: Resource guard defaults. The queue file can override each key in its "resources" object.
@@ -498,8 +499,9 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
             return low
         wst["pause_requested"] = now()
         append_action(state_dir, cfg, "watchdog_pause", job=jid, why=why, pause_file=str(pf))
-        status_line(state_dir, cfg, "PAUSE_REQUEST", jid, f"{why}; wrote {pf} (the job stops at its next "
-                                                          f"checkpoint, exit 3 = paused)")
+        action = ("the supervisor cancels this bounded run" if "timeout_s" in spec else
+                  "the job stops at its next checkpoint, exit 3 = paused")
+        status_line(state_dir, cfg, "PAUSE_REQUEST", jid, f"{why}; wrote {pf} ({action})")
     return low
 
 
@@ -723,6 +725,14 @@ def validate_queue(q: dict) -> list[str]:
         extra = set(j) - JOB_KEYS
         if extra:
             errs.append(f"{where}: unknown keys {sorted(extra)}")
+        if "timeout_s" in j:
+            if not IS_WIN:
+                errs.append(f"{where}: 'timeout_s' requires Windows Job supervision")
+            timeout = j["timeout_s"]
+            if type(timeout) not in (int, float) or not 0 < timeout <= sys.float_info.max:
+                errs.append(f"{where}: 'timeout_s' must be a finite positive number")
+            if j.get("mode", "foreground") != "foreground":
+                errs.append(f"{where}: 'timeout_s' requires foreground mode")
         if not isinstance(j.get("auto_restart", True), bool):
             errs.append(f"{where}: 'auto_restart' must be true or false")
         for k in ("output_dir", "pause_file"):
@@ -856,7 +866,13 @@ class Runner:
         code = ex.get("code")
         done_m = self.path(j.get("done_marker"), j)
         fail_m = self.path(j.get("fail_marker"), j)
-        if code == 0 or (code is None and done_m is not None and done_m.exists()):
+        if ex.get("source") in ("timed_out", "cancelled"):
+            new = ex["source"]
+        elif ex.get("source") == "bounded-error":
+            new = "launch_error"
+        elif ex.get("source") == "none" and "timeout_s" in read_json(run / "job.json", {}):
+            new = "failed"  # An interrupted bounded comparison has no verified exit.
+        elif code == 0 or (code is None and done_m is not None and done_m.exists()):
             new = DONE if (done_m is None or done_m.exists()) else "ended_without_done"
         elif code in EXIT_STATUS:
             new = EXIT_STATUS[code]
@@ -956,6 +972,8 @@ class Runner:
                 "mode": j.get("mode", "foreground"), "state_dir": str(self.state_dir),
                 "output_dir": str(self.output_dir(j)), "pause_file": str(self.pause_file(j)),
                 "resources": self.res, "prune": j.get("prune")}
+        if "timeout_s" in j:
+            spec["timeout_s"] = j["timeout_s"]
         write_json(run / "job.json", spec)
         rotate(Path(spec["log"]), int(float(self.res["log_max_mb"]) * 1024 * 1024), int(self.res["log_backups"]))
         sup_out = open(run / "supervisor.out", "ab")
@@ -1135,6 +1153,44 @@ def take_lock(lock: Path) -> bool:
 # Supervisor (runs hidden and detached; one per job run)
 # ---------------------------------------------------------------------------------------------------------------
 
+def supervise_bounded(run: Path, spec: dict, out):
+    """timeout_s bounds a foreground command. Creating its queue pause_file cancels the whole run.
+
+    Keep that file separate from payload-internal checkpoint markers. Windows owns all descendants
+    in a kill-on-close Job. Bounded jobs require Windows.
+    Both outcomes halt the queue for a human. Jobs without timeout_s retain cooperative pauses.
+    """
+    if not IS_WIN:
+        out.write(b"[gpu-queue] timeout_s requires Windows Job supervision\n")
+        return None, "bounded-error"
+    deadline = time.monotonic() + spec["timeout_s"]
+    cancel = Path(spec["pause_file"])
+    if cancel.exists():
+        return None, "cancelled"
+    # -I omits the script directory. Load only this trusted sibling by absolute path.
+    launch = runpy.run_path(str(Path(__file__).with_name("windows_job.py")))["launch"]
+    try:
+        with launch(spec["command"], spec["cwd"], out) as proc:
+            write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": proc.pid, "job_ident": proc_identity(proc.pid)})
+            stop = start_watchdog(run, spec)
+            try:
+                while True:
+                    if cancel.exists():
+                        return None, "cancelled"
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        return None, "timed_out"
+                    code = proc.poll()
+                    if code is not None:
+                        return code, "process"
+                    time.sleep(min(left, 0.05))
+            finally:
+                stop.set()
+    except OSError as ex:
+        out.write(f"[gpu-queue {now()}] bounded supervision error: {ex!r}\n".encode())
+        return None, "bounded-error"
+
+
 def supervise(run: Path) -> int:
     spec = read_json(run / "job.json")
     log = Path(spec["log"])
@@ -1143,6 +1199,12 @@ def supervise(run: Path) -> int:
     with open(log, "ab") as out:
         out.write(f"\n[gpu-queue {now()}] start {spec['id']} mode={spec['mode']}: {spec['command']}\n".encode())
         out.flush()
+        if "timeout_s" in spec:
+            code, src = supervise_bounded(run, spec, out)
+            out.write(f"[gpu-queue {now()}] end {spec['id']} exit={code} source={src}\n".encode())
+            out.flush()
+            write_json(run / "exit.json", {"code": code, "source": src, "ended": now()})
+            return 0
         try:
             p = hidden_popen(spec["command"], spec["cwd"], out, detach=False)
         except OSError as ex:
