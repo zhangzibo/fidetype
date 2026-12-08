@@ -4,6 +4,11 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 10:39 PST | Registered drift comparison passed
+
+- P5-12 and gap 19 closed on `a18a82c` under plan `985037a` and runner `64455a6`. Positive registered result on generated scalar scores (a18a82c). The fixed 90/10 split passed all nine gates across 2,800 paired replicates. Null alarms were 10/1,000 and 36/1,000 at levels 0.01 and 0.05 (limits 19 and 70). Widening produced 196/200 post-change detections and four early alarms. At -0.25 SD the split gained one detection over the mean baseline (126 vs 125/200); both had 126/200 under historical early credit. At -0.5 and -1.0 SD, primary median delays were 115.5 vs 110 and 46.5 vs 46 items; historical medians were 115 vs 110 and 46 vs 46. All four delay ratios met the 1.25 limit. Participant and field performance remain unmeasured. The default is spread=False. D-26 leaves adoption to the owner. [Results](experiments/spread-aware-drift/results.md)
+- Dashboard: 563/838 countable tasks done, 51 externally blocked. P15-63 remains open.
+
 ## Update 2026-12-08 10:32 PST | Registered drift comparison and paired signal scorer
 
 - **P5-12**. The registered CPU comparison started on 64455a6 under plan 985037a. Its six cells test the paired sensitivity, delay and false-alarm criteria. The reviewed runner consumed the full streams in a generated smoke check. Await the aggregate and independent review before recording a verdict or considering a default change.

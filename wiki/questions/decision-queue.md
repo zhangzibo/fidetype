@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -17,6 +17,9 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 **Last decision day:** 2026-12-05. The owner approved the D-24 scoring rules. The D-23 core scope and 15-hour admission cap still apply.
 
 ## Open
+
+**D-26 ? Score-drift detector default (open, 2026-12-08).** The fixed split allocates 90% of the false-alarm budget to the mean detector and 10% to the spread-aware detector. It passed P5-12 on generated scores. The owner can retain the mean-only default (`spread=False`) or authorize integration of the fixed split as the default with a changelog entry. The existing `spread=True` option uses equal weights. Recommendation: retain the current default for field users while considering the generated comparison and its scope. [Registered results](../../experiments/spread-aware-drift/results.md)
+
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.
 - D-02 (weights upload): the files are ready (`410af7a`, `95994e0`). The upload waits for the owner's "upload".
