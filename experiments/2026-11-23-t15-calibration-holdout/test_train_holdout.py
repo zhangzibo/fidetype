@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sqlite3
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -230,6 +231,43 @@ def test_trainer_resume(setup, monkeypatch, substitute):
     with pytest.raises(ValueError, match="not bound"):
         W.main(["--resume"])
     assert events == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="requires Windows file sharing")
+def test_resume_publishes_both_checkpoints_after_readers_release(setup, monkeypatch, capsys):
+    from fidetype.utils import atomic
+
+    out, rows, _ = setup
+    run = out / "runs" / W.RUN
+    events = []
+    trainer_entry(out, rows, monkeypatch, events, pause=True)
+    assert W.main([]) == 0
+    (run / "pause").unlink()
+    events.clear()
+    trainer_entry(out, rows, monkeypatch, events)
+    trainer, _ = W.load_backend()
+    trainer.evaluate = lambda *args: {"loss": 0, "per": 0.05}  # replaces best as well as latest
+
+    with ExitStack() as stack:
+        readers = {p: stack.enter_context(p.open("rb")) for p in (run / "latest.pt", run / "best.pt")}
+        old = {p: p.read_bytes() for p in readers}
+
+        def release_reader(delay):
+            # The actual Windows rename failed. Release just the target now being retried.
+            target, = [p for p, reader in readers.items() if not reader.closed and p.with_suffix(".tmp").exists()]
+            assert delay > 0 and readers[target].read() == old[target]
+            readers[target].close()
+
+        monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=atomic.time.monotonic, sleep=release_reader))
+        assert W.main(["--resume"]) == 0
+        assert all(reader.closed for reader in readers.values())
+
+    assert events == [{"fixture": "model"}, {"fixture": "opt"}, "step"]
+    assert json.loads((run / "latest.pt").read_bytes())["state"]["step"] == 2
+    assert json.loads((run / "best.pt").read_bytes())["val_per"] == {"0": 0.05}
+    retries = capsys.readouterr().err.splitlines()
+    for p in readers:
+        assert any(str(p) + ": retry 1 " in line for line in retries)
 
 
 def test_resume_binds_day_layer_order(tmp_path, monkeypatch):

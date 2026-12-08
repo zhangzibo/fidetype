@@ -77,7 +77,7 @@ class CheckpointTorch:
         return getattr(self.torch, name)
 
     def save(self, payload, path):
-        if path not in (self.run / "latest.tmp", self.run / "best.pt") or payload["which"] != "holdout":
+        if path not in (self.run / "latest.tmp", self.run / "best.tmp") or payload["which"] != "holdout":
             raise ValueError("unexpected checkpoint destination or recipe")
         if payload.get("sessions") != self.sessions:
             raise ValueError("checkpoint session order differs from the training loader")

@@ -42,6 +42,7 @@ import torch.nn as nn  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
 from fidetype.decoders.lookahead_gru import build_torch_model  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 
 torch.set_num_threads(4)
 torch.backends.cudnn.enabled = False  # MIOpen GRU backward fails on this ROCm build (M3-28 results.md)
@@ -393,10 +394,14 @@ def main() -> None:
         (run / "status.json").write_text(json.dumps({**state, "status": s, "total_steps": total, "eval_every": eval_every,
                                                      "time": time.strftime("%Y-%m-%dT%H:%M:%S")}))
 
+    def save_checkpoint(payload, target):
+        tmp = target.with_suffix(".tmp")
+        torch.save(payload, tmp)
+        replace_retry(tmp, target)
+
     def save_latest():
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
-                    "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.tmp")
-        os.replace(run / "latest.tmp", run / "latest.pt")
+        save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
+                         "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.pt")
 
     for f in ("pause", "stop"):
         if (run / f).exists():
@@ -433,9 +438,9 @@ def main() -> None:
                 fh.write(json.dumps(rec) + "\n")
             if ev["per"] < state["best_per"]:
                 state.update(best_per=ev["per"], best_step=state["step"])
-                torch.save({"model": model.state_dict(), "sessions": sessions, "model_config": cfg.to_dict(),
-                            "train_config": TC, "which": args.which, "step": state["step"], "epoch": None,
-                            "val_per": rec["val_per"]}, run / "best.pt")
+                save_checkpoint({"model": model.state_dict(), "sessions": sessions, "model_config": cfg.to_dict(),
+                                 "train_config": TC, "which": args.which, "step": state["step"], "epoch": None,
+                                 "val_per": rec["val_per"]}, run / "best.pt")
             save_latest()
             last_ck = time.time()
             log(json.dumps(rec), f"best {state['best_per']:.4f}@{state['best_step']}")
