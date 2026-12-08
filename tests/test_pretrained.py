@@ -83,7 +83,8 @@ def test_packaged_manifests_parse_and_flags():
         assert ms[n].weights_sha256 and all(f.url is None for f in ms[n].files)  # nothing hosted yet (P14-02)
     assert ms["willett-hw"].status == "available" and ms["willett-hw"].research_only is False
     assert ms["willett-hw"].language == "en" and ms["willett-hw"].runtime == "xbody-ctc"
-    assert ms["willett-hw"].licence["weights"] == "CC0-1.0" and "D11" in ms["willett-hw"].licence["weights_status"]
+    assert ms["willett-hw"].licence["weights"] == "CC0-1.0"
+    assert "2026-11-22" in ms["willett-hw"].licence["weights_status"]
     assert all(f.url is None for f in ms["willett-hw"].files)
     card = ms["willett-hw"].card()
     for must in ("0.305", "0.92", "seed 1", "No language model", "Descriptive only"):
@@ -568,7 +569,7 @@ def test_willett_hw_v2_manifest_equals_the_run_results():
     t, tl = v2.trust, v2.raw["readouts"]["lm"]["trust"]
     for blk, k, fname in ((t, "builtin", "willett-hw-v2.guard.json"), (tl, "lm", "willett-hw-v2.lm.guard.json")):
         old_id, new_id = V2_IDS[k]
-        assert res[k]["config_id"] == rel["guards"][fname]["old_config_id"] == old_id
+        assert blk["source_config_id"] == res[k]["config_id"] == rel["guards"][fname]["old_config_id"] == old_id
         assert blk["config_id"] == rel["guards"][fname]["new_config_id"] == new_id
         assert [g["feature"] for g in blk["offer_gate"]] == ["coherence", "lm_beam_direction"]
         assert blk["offer_gate"][0]["threshold"] == res[k]["tau"] and blk["offer_gate"][1]["threshold"] == 0.0

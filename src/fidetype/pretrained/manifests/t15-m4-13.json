@@ -2,7 +2,7 @@
  "schema": "fidetype.pretrained-manifest/0.1",
  "name": "t15-m4-13",
  "version": "1",
- "title": "Implant attempted speech (T15): causal GRU-CTC phoneme decoder (M4-13)",
+ "title": "Implant attempted speech (T15): causal GRU-CTC phoneme decoder",
  "status": "available",
  "task": "attempted-speech phoneme decoding, CTC over 39 ARPAbet phonemes + word boundary",
  "modality": "intracortical",
@@ -43,7 +43,7 @@
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
-  "weights_status": "CC0 1.0 (user decision D11, 2026-11-22). Not released yet: the upload as a GitHub release asset (D10) waits for a final user yes (P14-02, gap 98). Never in the wheel or the git repository",
+  "weights_status": "CC0 1.0 (licence decision dated 2026-11-22). Not released yet: the upload as a GitHub release asset waits for final release approval. Never in the wheel or the git repository",
   "attribution": "Data: Card et al., NEJM 2024, Brain-to-Text '25, Dryad doi:10.5061/dryad.dncjsxm85 (CC0 1.0)",
   "text_files": {
    "cmudict.dict": "BSD-2-Clause style (CMU Pronouncing Dictionary)",
@@ -60,7 +60,7 @@
  },
  "metrics": [
   {"name": "greedy PER", "split": "val_eval (701 trials)", "value": 0.1210, "source": "experiments/2026-11-15-m4-13-long-train/results.md"},
-  {"name": "safe WPM v0.1 (with LLM rescoring, P15-22)", "split": "val_eval", "value": 4.91, "source": "experiments/2026-11-19-p15-22-llm-learned (not this release: this release has no LLM step)"}
+  {"name": "safe WPM v0.1 (with LLM rescoring)", "split": "val_eval", "value": 4.91, "source": "experiments/2026-11-19-p15-22-llm-learned (not this release: this release has no LLM step)"}
  ],
  "limits": [
   "One participant (T15). The day layer exists only for the 45 sessions of the dataset; a new person or session needs calibration.",
@@ -71,8 +71,8 @@
   "config": "guards/t15-m4-13.guard.json",
   "config_source": "experiments/2026-11-16-p14-05-safe-wpm/results/guard-t15-m4-13.json",
   "config_id": "tcfg-1016759f08a3f9a1",
-  "offer_gate": {"schema": "fidetype.offer-gate/0.1", "feature": "coherence", "threshold": 0.1869751254594959, "note": "P5-33 (plan a7abc11): fitted on the non-LTT val_select items only; withholds an OFFER when the frame-order coherence is below the threshold; never changes a COMMIT", "source": "experiments/2026-11-21-p5-33-withhold/results/selection.json"},
-  "offer_control": {"verdict": "pass", "mode": "warn", "checked": "2026-11-21", "rule": "P5-31, docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items", "real": {"n": 271, "n_offer": 212}, "controls": [{"name": "uniform", "label": "uniform score matrices", "n": 300, "n_offer": 0, "p_value": 2.10836e-102, "passed": true}, {"name": "shuffled", "label": "frame-shuffled decoder frames", "n": 300, "n_offer": 0, "p_value": 2.10836e-102, "passed": true}], "ltt_commits": 54, "commits_match_sheet": true, "effect": "with the P5-33 offer gate (trust.offer_gate, on by default): the guard withholds offers on no-evidence input; commits, config_id and the certified status do not change (54 LTT commits). Without the gate (offer_gate=False): FAIL, uniform 300/300, frame-shuffled 300/300, real 217/271", "before_gate": {"verdict": "fail", "real": {"n": 271, "n_offer": 217}, "controls": [{"name": "uniform", "n": 300, "n_offer": 300}, {"name": "shuffled", "n": 300, "n_offer": 300}], "source": "experiments/2026-11-21-p5-31-offer-control/results/recheck-t15.json"}, "source": "experiments/2026-11-21-p5-33-withhold/results/recheck-t15-gated.json"},
+  "offer_gate": {"schema": "fidetype.offer-gate/0.1", "feature": "coherence", "threshold": 0.1869751254594959, "note": "Coherence gate (plan a7abc11): fitted on the non-LTT val_select items only; withholds an OFFER when the frame-order coherence is below the threshold; never changes a COMMIT", "source": "experiments/2026-11-21-p5-33-withhold/results/selection.json"},
+  "offer_control": {"verdict": "pass", "mode": "warn", "checked": "2026-11-21", "rule": "Offer-control rule in docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items", "real": {"n": 271, "n_offer": 212}, "controls": [{"name": "uniform", "label": "uniform score matrices", "n": 300, "n_offer": 0, "p_value": 2.10836e-102, "passed": true}, {"name": "shuffled", "label": "frame-shuffled decoder frames", "n": 300, "n_offer": 0, "p_value": 2.10836e-102, "passed": true}], "ltt_commits": 54, "commits_match_sheet": true, "effect": "with the coherence offer gate (trust.offer_gate, on by default): the guard withholds offers on no-evidence input; commits, config_id and the certified status do not change (54 LTT commits). Without the gate (offer_gate=False): FAIL, uniform 300/300, frame-shuffled 300/300, real 217/271", "before_gate": {"verdict": "fail", "real": {"n": 271, "n_offer": 217}, "controls": [{"name": "uniform", "n": 300, "n_offer": 300}, {"name": "shuffled", "n": 300, "n_offer": 300}], "source": "experiments/2026-11-21-p5-31-offer-control/results/recheck-t15.json"}, "source": "experiments/2026-11-21-p5-33-withhold/results/recheck-t15-gated.json"},
   "alpha": 0.05,
   "delta": 0.1,
   "input": "the log_probs (T, 41) of a decode() stream: guard.decide(stream.log_probs)",
@@ -85,5 +85,5 @@
   }
  },
  "results": "docs/pretrained-results.md#t15-m4-13",
- "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
+ "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting awaits release approval (docs/publishing-checklist.md)"}
 }

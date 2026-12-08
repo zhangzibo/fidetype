@@ -2,7 +2,7 @@
  "schema": "fidetype.pretrained-manifest/0.1",
  "name": "t12-v2",
  "version": "1",
- "title": "Implant attempted speech (T12): causal GRU-CTC phoneme decoder v2 (M3-28)",
+ "title": "Implant attempted speech (T12): causal GRU-CTC phoneme decoder v2",
  "status": "available",
  "task": "attempted-speech phoneme decoding, CTC over 39 ARPAbet phonemes + word boundary",
  "modality": "intracortical",
@@ -104,7 +104,7 @@
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
-  "weights_status": "CC0 1.0 (user decision D11, 2026-11-22). Not released yet: the upload as a GitHub release asset (D10) waits for a final user yes (P14-02, gap 98). Never in the wheel or the git repository",
+  "weights_status": "CC0 1.0 (licence decision dated 2026-11-22). Not released yet: the upload as a GitHub release asset waits for final release approval. Never in the wheel or the git repository",
   "attribution": "Data: Willett et al., Nature 2023, Brain-to-Text '24 competitionData, Dryad doi:10.5061/dryad.x69p8czpq (CC0 1.0)",
   "text_files": {
    "cmudict.dict": "BSD-2-Clause style (CMU Pronouncing Dictionary)",
@@ -179,13 +179,13 @@
     "beta": 2.0
    }
   },
-  "calibration": "Calibration run (config tcfg-ca5af419ca3738f1): trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 [0.0211, 0.0611]: the upper bound is above alpha; by-session drift)",
+  "calibration": "Calibration of the packaged guard: trust pool of the 14 fit_a + calibration sessions (480 trials); held out: the 10 later test sessions (400 trials): 25 commits, 15 wrong, wrong-commit rate 0.0375 (CP95 [0.0211, 0.0611]: the upper bound is above alpha; by-session drift)",
   "check": "experiments/2026-11-29-p14-31-t12-guard (decisions equal to the calibration run on the 400 test trials)"
  },
  "results": "docs/pretrained-results.md#t12-v2",
  "hosting": {
   "host": null,
   "release": null,
-  "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"
+  "notes": "no download URL yet; hosting awaits release approval (docs/publishing-checklist.md)"
  }
 }

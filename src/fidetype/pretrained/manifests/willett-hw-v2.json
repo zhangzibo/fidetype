@@ -86,7 +86,7 @@
   "data.licence": "CC0-1.0",
   "data.research_only": false,
   "weights": "CC0-1.0",
-  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). The owner approved the release on 2026-12-03 (decision D-02). Not uploaded yet: the upload waits for the owner's look at the exact file list. Never in the wheel or the git repository",
+  "weights_status": "CC0 1.0 (the terms of willett-hw v1: CC0 data, our own code and training). The owner approved the release on 2026-12-03. Not uploaded yet: the upload waits for the owner's look at the exact file list. Never in the wheel or the git repository",
   "attribution": "Data: Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593, 249-254 (2021), handwriting BCI dataset (CC0 1.0, Dryad doi:10.5061/dryad.wh70rxwmv)",
   "notes": "clean track: random init, trained on Willett CC0 data only (run licence record: research_only false). No emg2qwerty-derived trunk or text is used. The two guard files are our own calibration output on the CC0 data (CC0 1.0). The released guard files are release copies of the run's guards: only metadata names changed (new config_id), with byte-equal decisions on the 80 test inputs (experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json).",
   "text_files": {
@@ -146,7 +146,8 @@
  ],
  "trust": {
   "config": "file:willett-hw-v2.guard.json",
-  "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.guard.json); release copy of the run guard tcfg-f7eac22b0037598d (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
+  "source_config_id": "tcfg-f7eac22b0037598d",
+  "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.guard.json); release copy of the source guard (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
   "config_id": "tcfg-c1064e56428da12e",
   "offer_gate": [
    {
@@ -289,7 +290,8 @@
    "trust": {
     "config": "file:willett-hw-v2.lm.guard.json",
     "config_id": "tcfg-42b527a6b5b076d5",
-    "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.lm.guard.json); calibrate() on the 106 validation sentences with the gated LM readout as decode_fn; release copy of the run guard tcfg-e0818705c699b421 (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
+    "source_config_id": "tcfg-e0818705c699b421",
+    "config_source": "experiments/2026-11-29-p14-65-willett-hw-v2 (<bci-data>/derived/p14-65/release/willett-hw-v2.lm.guard.json); calibrate() on the 106 validation sentences with the gated LM readout as decode_fn; release copy of the source guard (only the metadata names changed; decisions byte-equal on the 80 test inputs: experiments/2026-11-29-p14-65-willett-hw-v2/results/release-guards.json)",
     "offer_gate": [
      {
       "schema": "fidetype.offer-gate/0.1",
@@ -367,6 +369,6 @@
  "hosting": {
   "host": null,
   "release": null,
-  "notes": "no download URL yet; release approved by the owner (D-02, 2026-12-03); the upload waits for the owner's look at the exact file list (release/weights/SHA256SUMS, docs/publishing-checklist.md)"
+  "notes": "no download URL yet; release approved by the owner on 2026-12-03; the upload waits for the owner's look at the exact file list (release/weights/SHA256SUMS, docs/publishing-checklist.md)"
  }
 }

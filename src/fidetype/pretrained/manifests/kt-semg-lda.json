@@ -2,7 +2,7 @@
  "schema": "fidetype.pretrained-manifest/0.1",
  "name": "kt-semg-lda",
  "version": "1",
- "title": "Forearm sEMG typing (KT-sEMG): key-window LDA with a causal z-score (P14-04 live model)",
+ "title": "Forearm sEMG typing (KT-sEMG): key-window LDA with a causal z-score (live model)",
  "status": "available",
  "task": "key-press classification, one window per key onset, 32 keys (W3C KeyboardEvent.code)",
  "modality": "emg",
@@ -34,7 +34,7 @@
   "data.licence": "CC-BY-4.0",
   "data.research_only": false,
   "weights": "CC-BY-4.0",
-  "weights_status": "CC BY 4.0 (user decision D11, 2026-11-22); the model card must keep the attribution. Not released yet: the upload as a GitHub release asset (D10) waits for a final user yes (P14-02, gap 98). Never in the wheel or the git repository",
+  "weights_status": "CC BY 4.0 (licence decision dated 2026-11-22); the model card must keep the attribution. Not released yet: the upload as a GitHub release asset waits for final release approval. Never in the wheel or the git repository",
   "attribution": "KT-sEMG dataset, copyright 2021 Nokia, CC BY 4.0 (KT-sEMG v1.1, doi:10.7910/DVN/AV6XIR)"
  },
  "training": {
@@ -57,12 +57,12 @@
  "trust": {
   "config": "file:kt-semg-lda.guard.json",
   "config_id": "tcfg-d8a73194fe539e72",
-  "offer_control": {"verdict": "fail", "mode": "warn", "checked": "2026-11-21", "rule": "P5-31, docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items", "real": {"n": 65, "n_offer": 65}, "controls": [{"name": "uniform", "label": "uniform n-best lists", "n": 300, "n_offer": 300, "p_value": 1.0, "passed": false}, {"name": "shuffled", "label": "user nulls: key windows drawn at random", "n": 173, "n_offer": 173, "p_value": 1.0, "passed": false}], "ltt_commits": 0, "commits_match_sheet": true, "effect": "warn mode: no change to the guard, its config_id or its status. The offer list is not evidence that the signal was read", "source": "experiments/2026-11-21-p5-31-offer-control/results/recheck-kt.json"},
+  "offer_control": {"verdict": "fail", "mode": "warn", "checked": "2026-11-21", "rule": "Offer-control rule in docs/trust-guarantee.md section 5a: a control passes if null offer rate <= 0.5 x real offer rate, and (null offers <= floor(0.05 n) or one-sided Fisher exact p <= 0.05); real = the LTT items", "real": {"n": 65, "n_offer": 65}, "controls": [{"name": "uniform", "label": "uniform n-best lists", "n": 300, "n_offer": 300, "p_value": 1.0, "passed": false}, {"name": "shuffled", "label": "user nulls: key windows drawn at random", "n": 173, "n_offer": 173, "p_value": 1.0, "passed": false}], "ltt_commits": 0, "commits_match_sheet": true, "effect": "warn mode: no change to the guard, its config_id or its status. The offer list is not evidence that the signal was read", "source": "experiments/2026-11-21-p5-31-offer-control/results/recheck-kt.json"},
   "alpha": 0.05,
   "delta": 0.1,
   "input": "the key n-best list of a stream: guard.decide(model.nbest(stream))",
   "decode": "nbest-keys"
  },
  "results": "docs/pretrained-results.md#kt-semg-lda",
- "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting is the user step P14-02 (docs/publishing-checklist.md)"}
+ "hosting": {"host": null, "release": null, "notes": "no download URL yet; hosting awaits release approval (docs/publishing-checklist.md)"}
 }
