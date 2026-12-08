@@ -6,8 +6,8 @@
 // Paths bound the proposed step. The orchestrator checks live claims and freezes before assignment.
 const localSteps = {
   'P2-24': {
-    action: 'Check the remaining trainer save call sites against the shared retry helper. Reproduce an open-target Windows save with generated inputs.',
-    paths: ['src/fidetype/utils/atomic.py', 'tests/test_atomic_save.py'], resources: 'Windows CPU. Check current training imports before edits.',
+    action: 'Route the shared P15-48 JSON receipt writer through logged replacement retries. Check a held target and verify the generated split and receipt digests.',
+    paths: ['experiments/2026-11-23-t15-calibration-holdout/holdout.py', 'experiments/2026-11-23-t15-calibration-holdout/test_holdout.py'], resources: 'Windows CPU, disposable JSON files. Check training imports and freezes first.',
   },
   'P2-28': {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
@@ -18,8 +18,8 @@ const localSteps = {
     paths: ['src/fidetype/benchmark/pr.py', 'docs/benchmark-truth-store.md'], resources: 'CPU, dummy inputs only. Check current import freezes at claim.',
   },
   'P8-12': {
-    action: 'Audit the tracked path checker on generated Windows and Unix examples, then inventory affected source files before any edits.',
-    paths: ['tools/hygiene/check.js'], resources: 'CPU. Check current path ownership and import freezes before touching reported files.',
+    action: 'Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.',
+    paths: [], resources: 'Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.',
   },
   'P2-53': {
     action: 'Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.',
@@ -33,10 +33,6 @@ const localSteps = {
   'P3-02': {
     action: 'Scope the missing language-model rescoring processor against the collector configuration and trust pipeline. The provisional rate limiter shipped in 61f277c.',
     paths: ['src/fidetype/collector'], resources: 'CPU and generated n-best streams. Check the existing processor contract before implementation.',
-  },
-  'P2-47': {
-    action: 'Inspect the TypeScript SDK suite and identify a real headless-browser entry and CI job. Completion requires the hosted run and a maturity evidence link.',
-    paths: [], resources: 'Read-only checkout scoping, then a browser-capable CI runner.',
   },
   'P1-19': {
     action: 'Plant a per-message field type or requiredness mismatch in a fixture. Check the existing specdocs failure and close any coverage gap.',
@@ -64,6 +60,7 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
+  ['P2-47', 'Verify the hosted TypeScript SDK browser test and cite its passing run in the maturity evidence.', 'A successful real-browser CI run on the published workflow is required.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
   ['M6-04', 'Measure effective WPM on the real user path.', 'Consented users and approved study.'],

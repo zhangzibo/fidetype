@@ -468,7 +468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. **Note 2026-12-02 (R-67):** deferred until the commit-guard run (P15-81, decision D-04): the save changes in the E2 runner and the queued Plan A / B runners were deferred in `ec96c30` (frozen or undecided runs). **Update 2026-11-30 (R-52):** partly met by `b127fec` (`fidetype.utils.atomic.replace_retry`, CPU test, used by `fidetype.decoders.train` and the p15-08 save helpers; experiments README rule). Left: the other runners for new runs.
+- **Status:** `in_progress`. `8b49c6b`. The P15-48 trainer now uses logged replacement retries for latest.pt and best.pt. A generated Windows resume test held and released both targets. The active holdout JSON helper still replaces its target once for split, fit, archive, draw and summary files. Cover held receipt targets and verify the remaining save helpers for new runs.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -675,7 +675,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-47 Real-browser test of the TypeScript SDK
 - **Gap:** 333 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `0f5aec2`. The public TypeScript SDK passed a local headless-browser test for a fetched generated stream and typed rejection of a frame before its header. The dedicated CI workflow and maturity entry landed. Confirm a passing hosted browser job and cite its run in the maturity evidence before closure.
 - **Priority:** medium.
 - **Serves:** app builders.
 - **Depends on:** CI; CPU.
@@ -2271,7 +2271,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-12 Remove local absolute paths from tracked files
 - **Gap:** 457 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of the repo hygiene rule.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `c9ca0d5`. Five MEG commands resolve their data roots from the environment or home directory and honor explicit overrides. The tracked-path check catches new home paths and checks distributed files. Historical matches outside those packages still require per-file classification and cleanup. A match count alone cannot establish full coverage. Preserve archived result values.
 - **Priority:** low.
 - **Serves:** outside readers, contributors.
 - **Depends on:** CPU. Files of a running or queued job change only after the job ends.

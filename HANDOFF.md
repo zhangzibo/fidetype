@@ -4,6 +4,13 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 10:45 PST | Portable MEG paths, Windows saves and browser SDK test
+
+- **P8-12** (`c9ca0d5`). Five MEG commands resolve their data roots from the environment or home directory and honor explicit overrides. The tracked-path check catches new home paths and checks distributed files. Historical matches outside those packages still require per-file classification and cleanup. A match count alone cannot establish full coverage. Preserve archived result values.
+- **P2-24** (`8b49c6b`). The P15-48 trainer now uses logged replacement retries for latest.pt and best.pt. A generated Windows resume test held and released both targets. The active holdout JSON helper still replaces its target once for split, fit, archive, draw and summary files. Cover held receipt targets and verify the remaining save helpers for new runs.
+- **P2-47** (`0f5aec2`). The public TypeScript SDK passed a local headless-browser test for a fetched generated stream and typed rejection of a frame before its header. The dedicated CI workflow and maturity entry landed. Confirm a passing hosted browser job and cite its run in the maturity evidence before closure.
+- All three tasks and gaps 457, 281 and 333 remain open. Dashboard totals are 563/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 10:39 PST | Registered drift comparison passed
 
 - P5-12 and gap 19 closed on `a18a82c` under plan `985037a` and runner `64455a6`. Positive registered result on generated scalar scores (a18a82c). The fixed 90/10 split passed all nine gates across 2,800 paired replicates. Null alarms were 10/1,000 and 36/1,000 at levels 0.01 and 0.05 (limits 19 and 70). Widening produced 196/200 post-change detections and four early alarms. At -0.25 SD the split gained one detection over the mean baseline (126 vs 125/200); both had 126/200 under historical early credit. At -0.5 and -1.0 SD, primary median delays were 115.5 vs 110 and 46.5 vs 46 items; historical medians were 115 vs 110 and 46 vs 46. All four delay ratios met the 1.25 limit. Participant and field performance remain unmeasured. The default is spread=False. D-26 leaves adoption to the owner. [Results](experiments/spread-aware-drift/results.md)
