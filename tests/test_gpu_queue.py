@@ -77,6 +77,120 @@ def make(tmp, jobs, repo=None, guard=(), resources=None):
     return lambda: gq.Runner(q, tmp / "state", repo or tmp, PY, out=io.StringIO(), probe=PlentyProbe())
 
 
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows sharing semantics")
+def test_json_retry_on_held_watchdog(tmp_path, capsys):
+    import threading
+
+    path = tmp_path / "watchdog.json"
+    path.write_bytes(b"{}")
+    data = {"low": ["generated"], "count": 2}
+    with path.open("rb") as reader:
+        release = threading.Timer(0.25, reader.close)
+        release.start()
+        try:
+            gq.write_json(path, data)
+        finally:
+            release.join()
+    expected = (json.dumps(data, indent=2, sort_keys=True) + "\n").replace("\n", os.linesep)
+    assert path.read_bytes() == expected.encode("utf-8")
+    assert ": retry 1 " in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_terminal_save_recovers_state_and_exit_on_next_tick(env, monkeypatch):
+    new = make(env, [job(env, "a", approved=False)])
+    runner = new()
+    runner.save()
+    stale = new()
+    state_path = runner.state_dir / "state.json"
+    prior = state_path.read_bytes()
+    run = runner.state_dir / "runs" / "generated"
+    exit_path = run / "exit.json"
+    gq.write_json(exit_path, {"code": 0})
+    runner.state["current"] = {"id": "a", "run_dir": str(run)}
+    runner.jstate("a").update(status=gq.RUNNING, attempts=1)
+    error = PermissionError("generated sharing failure")
+    original = os.replace
+
+    def held(src, dst):
+        if dst in (state_path, exit_path):
+            raise error
+        original(src, dst)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", held)
+        for path, payload in ((state_path, runner.state), (exit_path, {"code": 5, "source": "process"})):
+            with pytest.raises(PermissionError) as caught:
+                gq.write_json(path, payload, timeout_s=0)
+            assert caught.value is error and gq.read_run_json(path) == payload
+    assert state_path.read_bytes() == prior and gq.read_json(exit_path) == {"code": 0}
+    # This runner was opened before the failed saves. Refresh while locked.
+    assert stale.tick() == 0
+    restored = new()
+    assert restored.status_of("a") == "data_stop"
+    assert restored.jstate("a")["attempts"] == 1 and restored.state["current"] is None
+    assert not state_path.with_name("state.json.pending").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows sharing semantics")
+def test_pause_precedes_held_telemetry(env, monkeypatch):
+    class LowDisk(PlentyProbe):
+        def disk_free_gb(self, path):
+            return 0
+
+    pause = env / "pause"
+    receipt = env / "watchdog.json"
+    receipt.write_bytes(b"{}")
+    publish = gq.replace_retry
+
+    def observe(src, dest, **kwargs):
+        if dest == receipt:
+            assert pause.is_file()  # While the independent reader still holds telemetry.
+        return publish(src, dest, **kwargs)
+
+    monkeypatch.setattr(gq, "replace_retry", observe)
+    with receipt.open("rb") as reader:
+        assert gq.watch_once(env, {"pause_file": str(pause)}, LowDisk(), {}, state_dir=env)
+        assert pause.is_file() and reader.read() == b"{}"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows sharing semantics and non-child exit code")
+@pytest.mark.parametrize("mode", ["foreground", "detached"])
+def test_held_supervisor_pid_keeps_watchdog_and_exit(env, monkeypatch, mode):
+    from contextlib import ExitStack
+
+    run = env / "run"
+    spec = job(env, "generated", code=5, sleep=0.4, done=False, mode=mode, pause_file=str(env / "pause"))
+    if mode == "detached":
+        spec["command"] = [PY, str(env / "fake_launcher.py"), *spec["command"][1:]]
+    gq.write_json(run / "job.json", spec)
+    pid_file = run / "sup.json"
+    spawn, publish, watch = gq.hidden_popen, gq.replace_retry, gq.start_watchdog
+    observers = []
+    with ExitStack() as stack:
+        def held_launch(*args, **kwargs):
+            stack.enter_context(pid_file.open("rb"))
+            return spawn(*args, **kwargs)
+
+        def observed_watch(*args):
+            stop = watch(*args)
+            observers.append(stop)
+            return stop
+
+        def observed_replace(src, dest, **kwargs):
+            if dest == pid_file and pid_file.exists():
+                assert len(observers) == 1 and not observers[0].is_set()
+            return publish(src, dest, **kwargs)
+
+        monkeypatch.setattr(gq, "hidden_popen", held_launch)
+        monkeypatch.setattr(gq, "start_watchdog", observed_watch)
+        monkeypatch.setattr(gq, "replace_retry", observed_replace)
+        assert gq.supervise(run) == 0
+        assert observers[0].is_set() and "job_pid" in gq.read_run_json(pid_file)
+        assert "job_pid" not in gq.read_json(pid_file)
+        assert gq.read_run_json(run / "exit.json")["code"] == 5
+
+
 def wait_end(r: "gq.Runner", timeout=20.0):
     cur = r.state["current"]
     assert cur, "no current job"

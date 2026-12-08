@@ -54,11 +54,14 @@ import runpy
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The isolated supervisor also works without an installed fidetype package.
+replace_retry = runpy.run_path(str(ROOT / "src/fidetype/utils/atomic.py"))["replace_retry"]
 DEFAULT_QUEUE = Path(__file__).resolve().with_name("queue.json")
 DEFAULT_STATE = Path.home() / "bci-data" / "derived" / "gpu-queue"
 LOCK_STALE_S = 600
@@ -239,7 +242,7 @@ def _windows_external_process(pid_file: Path) -> tuple[int, int] | None:
     return (pid, ident) if started_ns < written_ns else None
 
 
-def wait_pid(pid: int) -> tuple[int | None, int | None]:
+def wait_pid(pid: int, on_open: Callable[[int | None], None]) -> tuple[int | None, int | None]:
     """Wait for a process that is not our child. Returns (exit code or None, identity or None)."""
     if IS_WIN:
         h = _open(pid, SYNCHRONIZE | QUERY_LIMITED)
@@ -247,6 +250,7 @@ def wait_pid(pid: int) -> tuple[int | None, int | None]:
             return None, None
         try:
             ident = _ctime(h)
+            on_open(ident)
             _k32.WaitForSingleObject(h, INFINITE)
             code = wintypes.DWORD()
             if not _k32.GetExitCodeProcess(h, ctypes.byref(code)):
@@ -254,6 +258,7 @@ def wait_pid(pid: int) -> tuple[int | None, int | None]:
             return int(code.value), ident
         finally:
             _k32.CloseHandle(h)
+    on_open(proc_identity(pid))
     while is_alive(pid):  # no exit code for a non-child on POSIX
         time.sleep(0.5)
     return None, None
@@ -285,12 +290,34 @@ def read_json(p: Path, default=None):
         return default
 
 
-def write_json(p: Path, obj) -> None:
+def read_run_json(p: Path, default=None):
+    """A fully written pending record survives a sharing timeout on its destination."""
+    try:
+        return json.loads(p.with_name(p.name + ".pending").read_bytes())
+    except FileNotFoundError:
+        return read_json(p, default)
+
+
+def write_json(p: Path, obj, *, timeout_s: float = 60.0) -> None:
     p = Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    os.replace(tmp, p)
+    f = tempfile.NamedTemporaryFile(dir=p.parent, mode="w", encoding="utf-8", delete=False)
+    tmp = Path(f.name)
+    try:
+        with f:
+            f.write(json.dumps(obj, indent=2, sort_keys=True) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        if p.name in ("state.json", "sup.json", "exit.json"):
+            # One writer per record (queue lock or supervisor). A failed final
+            # rename must not hide an already launched job or its terminal outcome.
+            pending = p.with_name(p.name + ".pending")
+            replace_retry(tmp, pending, timeout_s=timeout_s)
+            replace_retry(pending, p, timeout_s=timeout_s)
+        else:
+            replace_retry(tmp, p, timeout_s=timeout_s)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def write_once_json(p: Path, obj) -> bool:
@@ -495,12 +522,16 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
     for code, path in (("out_disk_free_gb", out_dir), ("system_disk_free_gb", system_drive(cfg))):
         v = probe.disk_free_gb(path)
         reading[code] = None if v is None else round(v, 2)
+    if low:
+        request_resource_pause(low, spec, cfg, wst, state_dir, still_current)
     try:
-        write_json(Path(run) / "watchdog.json", {**reading, "low": [m for _, m in low]})
+        write_json(Path(run) / "watchdog.json", {**reading, "low": [m for _, m in low]}, timeout_s=0.1)
     except OSError:
-        pass
-    if not low:
-        return low
+        pass  # This diagnostic must never prevent a pause or stall the next resource check.
+    return low
+
+
+def request_resource_pause(low, spec, cfg, wst, state_dir, still_current):
     jid = spec.get("id")
     why = "; ".join(m for _, m in low)
     pf = Path(spec["pause_file"]) if spec.get("pause_file") else None
@@ -509,23 +540,22 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
             wst["low_noted"] = True
             append_action(state_dir, cfg, "watchdog_low", job=jid, why=why, pause_file=None)
             status_line(state_dir, cfg, "LOW", jid, f"{why}; the job has no pause file: a human must act")
-        return low
+        return
     if not pf.exists() and (still_current is None or still_current()):
         try:
             with pf.open("x", encoding="utf-8") as f:
                 f.write(f"{now()} gpu-queue watchdog: {why}\n")
         except FileExistsError:
-            return low  # Another observer or the operator already requested the pause.
+            return  # Another observer or the operator already requested the pause.
         except OSError as ex:
             append_action(state_dir, cfg, "watchdog_error", job=jid, why=f"cannot write {pf}: {ex!r}")
             status_line(state_dir, cfg, "ERROR", jid, f"{why}; cannot write the pause file {pf}: {ex!r}")
-            return low
+            return
         wst["pause_requested"] = now()
         append_action(state_dir, cfg, "watchdog_pause", job=jid, why=why, pause_file=str(pf))
         action = ("the supervisor cancels this bounded run" if "timeout_s" in spec else
                   "the job stops at its next checkpoint, exit 3 = paused")
         status_line(state_dir, cfg, "PAUSE_REQUEST", jid, f"{why}; wrote {pf} ({action})")
-    return low
 
 
 # -- checkpoint pruning (only for jobs whose config opts in) -------------------------------------------------------
@@ -823,7 +853,7 @@ class Runner:
         errs = validate_queue(self.queue)
         if errs:
             raise SystemExit("queue file errors:\n  " + "\n  ".join(errs))
-        self.state = read_json(self.state_dir / "state.json", None) or {"version": 1, "jobs": {}, "current": None}
+        self.state = self.load_state()
         self.res = resources_cfg(self.queue)
 
     # -- helpers -------------------------------------------------------------------------------------------------
@@ -854,6 +884,9 @@ class Runner:
     def save(self) -> None:
         write_json(self.state_dir / "state.json", self.state)
 
+    def load_state(self) -> dict:
+        return read_run_json(self.state_dir / "state.json", {"version": 1, "jobs": {}, "current": None})
+
     def jobs(self) -> list[dict]:
         return self.queue["jobs"]
 
@@ -877,8 +910,8 @@ class Runner:
         if not cur:
             return None
         run = Path(cur["run_dir"])
-        ex = read_json(run / "exit.json")
-        sup = read_json(run / "sup.json", {})
+        ex = read_run_json(run / "exit.json")
+        sup = read_run_json(run / "sup.json", {})
         if ex is None:
             if is_alive(cur.get("supervisor_pid"), cur.get("supervisor_ident")):
                 return RUNNING
@@ -1096,6 +1129,8 @@ class Runner:
             self.say(f"another tick holds {lock}: nothing done")
             return 1
         try:
+            if not dry_run:
+                self.state = self.load_state()
             ended = self.check_current(act=not dry_run)
             if ended == RUNNING:
                 self.say(f"running: {self.state['current']['id']}")
@@ -1184,6 +1219,18 @@ class Runner:
         return 0
 
     def requeue(self, jid: str, note: str) -> int:
+        self.state_dir.mkdir(parents=True, exist_ok=True)
+        lock = self.state_dir / "tick.lock"
+        if not take_lock(lock):
+            self.say(f"another writer holds {lock}: nothing done")
+            return 1
+        try:
+            self.state = self.load_state()
+            return self._requeue(jid, note)
+        finally:
+            lock.unlink(missing_ok=True)
+
+    def _requeue(self, jid: str, note: str) -> int:
         st = self.status_of(jid)
         if self.job(jid) is None:
             self.say(f"no job {jid!r} in the queue")
@@ -1237,7 +1284,10 @@ def supervise_bounded(run: Path, spec: dict, out):
     launch = runpy.run_path(str(Path(__file__).with_name("windows_job.py")))["launch"]
     try:
         with launch(spec["command"], spec["cwd"], out) as proc:
-            write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": proc.pid, "job_ident": proc_identity(proc.pid)})
+            # A live bounded process may never wait out a file-sharing retry.
+            # Fail closed through the kill-on-close Job if its receipt cannot be published.
+            write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": proc.pid,
+                                          "job_ident": proc_identity(proc.pid)}, timeout_s=0)
             stop = start_watchdog(run, spec)
             try:
                 while True:
@@ -1276,12 +1326,8 @@ def supervise(run: Path) -> int:
         except OSError as ex:
             write_json(run / "exit.json", {"code": None, "source": "launcher-no-pid", "why": repr(ex), "ended": now()})
             return 0
-        if spec["mode"] == "foreground":
-            write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": p.pid, "job_ident": proc_identity(p.pid)})
-            stop = start_watchdog(run, spec) if spec.get("pause_file") else threading.Event()
-            code, src = p.wait(), "process"
-            stop.set()
-        else:
+        pid = p.pid
+        if spec["mode"] != "foreground":
             out.flush()
             lcode = p.wait()
             out.flush()
@@ -1293,11 +1339,26 @@ def supervise(run: Path) -> int:
                 write_json(run / "exit.json", ex)
                 return 0
             pid = int(m[-1].group(1))
-            write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": pid, "job_ident": proc_identity(pid)})
-            stop = start_watchdog(run, spec) if spec.get("pause_file") else threading.Event()
-            code, _ = wait_pid(pid)
+
+        def publish_pid(ident):
+            try:
+                write_json(run / "sup.json", {"pid": os.getpid(), "job_pid": pid, "job_ident": ident},
+                           timeout_s=0.1)
+            except OSError as ex:
+                # The worker is already running. Keep its watchdog and collect its true exit.
+                print(f"[gpu-queue {now()}] PID receipt publication failed: {ex!r}", file=sys.stderr, flush=True)
+
+        stop = start_watchdog(run, spec) if spec.get("pause_file") else threading.Event()
+        try:
+            if spec["mode"] == "foreground":
+                publish_pid(proc_identity(pid))
+                code, src = p.wait(), "process"
+            else:
+                # On Windows retain the process handle before publishing the PID: the child can exit during a retry.
+                code, _ = wait_pid(pid, publish_pid)
+                src = "process" if code is not None else "none"
+        finally:
             stop.set()
-            src = "process" if code is not None else "none"
         out.write(f"[gpu-queue {now()}] end {spec['id']} exit={code}\n".encode())
     write_json(run / "exit.json", {"code": code, "source": src, "ended": now()})
     return 0
