@@ -1,6 +1,4 @@
-// A small static server for the browser demo (index.html, app.js, shims/), the built package (dist/), the
-// React UMD files and the @fidetype/sdk build, all from local files. Module scripts do not load from file://,
-// so the demo needs http. Run `npm run build` first.
+// Serve the browser demo and its installed dependencies on loopback. Run `npm run build` first.
 //
 //   node examples/browser/serve.mjs          prints the URL; stop with Ctrl+C
 //   import { startDemoServer } from "...";   const s = await startDemoServer(); s.url; await s.close();
@@ -8,6 +6,7 @@ import { createServer } from "node:http";
 import { readFile, realpath } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 
 const here = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const pkg = resolve(here, "..", "..");
@@ -17,15 +16,15 @@ async function roots() {
   return [
     ["/dist/", join(pkg, "dist")],
     ["/sdk/", join(await realpath(join(pkg, "node_modules", "@fidetype", "sdk")), "dist")],
-    ["/vendor/react.", join(pkg, "node_modules", "react", "umd"), "react."],
-    ["/vendor/react-dom.", join(pkg, "node_modules", "react-dom", "umd"), "react-dom."],
     ["/", here],
   ];
 }
 
 export async function startDemoServer({ port = 0 } = {}) {
-  const map = await Promise.all((await roots()).map(async ([prefix, dir, keep = ""]) => [
-    prefix, await realpath(dir), keep,
+  const bundle = await build({ entryPoints: [join(here, "app.js")], bundle: true, write: false,
+    format: "esm", platform: "browser", define: { "process.env.NODE_ENV": '"development"' } });
+  const map = await Promise.all((await roots()).map(async ([prefix, dir]) => [
+    prefix, await realpath(dir),
   ]));
   const server = createServer(async (req, res) => {
     const host = `127.0.0.1:${server.address().port}`;
@@ -37,9 +36,14 @@ export async function startDemoServer({ port = 0 } = {}) {
     try {
       let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
       if (path === "/") path = "/index.html";
+      if (path === "/app.js") {
+        res.writeHead(200, { "content-type": TYPES[".js"], "cache-control": "no-store" });
+        res.end(bundle.outputFiles[0].contents);
+        return;
+      }
       const hit = map.find(([prefix]) => path.startsWith(prefix));
-      const [prefix, dir, keep = ""] = hit;
-      const file = resolve(dir, keep + path.slice(prefix.length));
+      const [prefix, dir] = hit;
+      const file = resolve(dir, path.slice(prefix.length));
       if (!file.startsWith(dir + sep) || !TYPES[extname(file)]) throw Object.assign(new Error("not served"), { code: "ENOENT" });
       const canonical = await realpath(file);
       if (!canonical.startsWith(dir + sep)) throw Object.assign(new Error("not served"), { code: "ENOENT" });

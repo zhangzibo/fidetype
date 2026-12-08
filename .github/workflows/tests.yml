@@ -375,6 +375,10 @@ jobs:
     if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        react: ["18.3.1", "19.2.4"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -390,6 +394,10 @@ jobs:
           FIDETYPE_BROWSER="$(command -v google-chrome)"
           export FIDETYPE_BROWSER
           npm ci --no-audit --no-fund
+          if [ "${{ matrix.react }}" = "19.2.4" ]; then
+            npm install --no-save --package-lock=false --no-audit --no-fund react@19.2.4 react-dom@19.2.4 @types/react@19.2.9 @types/react-dom@19.2.3
+          fi
+          node -e "for (const p of ['react','react-dom']) require('node:assert/strict').equal(require(p + '/package.json').version, '${{ matrix.react }}')"
           npm test
 
   # Rust SDK (sdk/rust, M7-07): unit + integration tests and the golden vectors, the no_std core

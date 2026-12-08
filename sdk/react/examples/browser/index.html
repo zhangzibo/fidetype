@@ -22,20 +22,6 @@
     console[k] = function () { window.__ftErrors.push(k + ": " + Array.prototype.join.call(arguments, " ")); f.apply(console, arguments); };
   });
 </script>
-<!-- Local files only (served by serve.mjs from node_modules and dist/); no CDN. -->
-<script src="/vendor/react.development.js"></script>
-<script src="/vendor/react-dom.development.js"></script>
-<script type="importmap">
-{
-  "imports": {
-    "react": "/shims/react.js",
-    "react/jsx-runtime": "/shims/jsx-runtime.js",
-    "react-dom/client": "/shims/react-dom-client.js",
-    "@fidetype/sdk": "/sdk/index.js",
-    "@fidetype/react": "/dist/index.js"
-  }
-}
-</script>
 <script type="module" src="/app.js"></script>
 </head>
 <body>

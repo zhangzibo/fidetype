@@ -46,7 +46,7 @@ npm run demo:browser   # a demo page on a local URL; add ?play to the URL to pla
 
 The browser tests (`test/browser.test.mjs`) open the demo page in headless Edge or Chrome. They use real mouse clicks and key presses and scan representative states with axe-core for WCAG 2.2 level AA. Use Node 22 or newer and install axe-core once with `npm ci --ignore-scripts --prefix ../../tests/js/axe` from `sdk/react`. If a requirement is missing, the browser tests skip with a message. Set `FIDETYPE_REQUIRE_BROWSER=1` to require the browser tests and `FIDETYPE_BROWSER=<path>` to pick the browser.
 
-Peer dependencies: `react` 18 or newer, and `@fidetype/sdk` 0.2 (the first SDK version with `commitExtent`; until 0.2.0 is on npm, build the SDK from `sdk/typescript`).
+Peer dependencies: `react` 18 or 19, and `@fidetype/sdk` 0.2 (the first SDK version with `commitExtent`; until 0.2.0 is on npm, build the SDK from `sdk/typescript`).
 
 ## Use
 
