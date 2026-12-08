@@ -441,6 +441,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # Compare each changed SDK snapshot to the PR base or pre-push revision.
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           python-version: "3.12"
@@ -476,6 +478,17 @@ jobs:
           node scripts/cross-check.mjs
           node scripts/cross-check.mjs --vectors ../../spec/conformance/kit  # P7-01 conformance kit
           for s in 1 2 3; do node scripts/fuzz-parity.mjs --n 30 --seed $s || exit 1; done
+      - name: Public SDK snapshots and package changelogs
+        env:
+          API_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HIP_VISIBLE_DEVICES: "-1"
+          CUDA_VISIBLE_DEVICES: "-1"
+          OMP_NUM_THREADS: "1"
+        run: |
+          base="${API_BASE:-HEAD^}"
+          if [[ "$base" =~ ^0+$ ]]; then base=HEAD^; fi
+          .venv/bin/python -I tools/api_snapshot/check.py --base "$base"
+          .venv/bin/python -I -m pytest -q tools/api_snapshot/test_check.py
       # P7-02: the TypeScript and Rust consumers reach NTS Trust-ready on the kit (verdicts + stream levels via {level}).
       - working-directory: sdk/typescript
         run: |
