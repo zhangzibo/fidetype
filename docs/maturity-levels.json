@@ -112,7 +112,7 @@
     },
     {
       "id": "typescript-sdk", "name": "TypeScript SDK", "level": "Alpha", "readme_row": "TypeScript SDK", "doc": "sdk/typescript/README.md",
-      "blockers": "no test in a real browser; security basics; no outside use",
+      "blockers": "hosted browser result pending; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "typescript job (npm run ci: build, tests, conformance, kit)"],
         "beta.platforms": ["met", "Node 18 and 24 on Linux; Node 24 on Windows and macOS (conformance-os job). Browsers: see beta.ts.browser"],
@@ -127,7 +127,7 @@
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.sdk.conformance": ["met", "conformance and kit in npm run ci; parity and fuzz-parity jobs"],
         "beta.sdk.registry": ["met", "@fidetype/sdk 0.1.0 on npm"],
-        "beta.ts.browser": ["unmet", "only a static check (scripts/check-browser-safe.mjs); no test runs in a browser engine"]
+        "beta.ts.browser": ["unmet", "The typescript-browser job (.github/workflows/typescript-browser.yml) runs test/browser.test.mjs against the public SDK entry in headless Chromium. The local browser test passed. The first hosted result is pending."]
       }
     },
     {
