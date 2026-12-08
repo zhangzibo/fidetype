@@ -2216,7 +2216,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 **Effort:** 15–25 agent-days; user: video voice-over or review (about 10 h). **Depends on:** P2, P3, P4.
 
 #### P8-02 SDK quickstarts and adapter examples
-- **Status:** `in_progress`. `189871f`. Python, C and TypeScript first-stream commands and adapter examples landed. The calibrated speller replay shipped in `7be21ee`. A fresh reviewer reproduced the same 48 generated actions across Python, C and TypeScript (17 commits, 8 offers, 23 withholds). Bohr owns the missing adapter routes, then an independent newcomer replay on eligible public inputs. Both criteria remain open.
+- **Status:** `done`. `7be21ee` and `6e35277`. A fresh reviewer exercised the three SDK quickstarts and checked examples for all 24 implemented adapters. Independent replay of licensed public recordings reproduced the pooled results through the documented input path. See the [quickstart](../../docs/getting-started.md#5-replay-a-calibrated-speller) and [adapter examples](../../docs/adapter-examples.md).
 - **Done when:** A newcomer can follow the quickstarts for Python, C and TypeScript, add calibrated confidence and abstention, and replay a public dataset. Each adapter has an example. A fresh agent checks usability.
 
 #### P8-03 Three-device replay demo

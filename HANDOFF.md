@@ -4,6 +4,11 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 00:31 PST | Public replay quickstart complete
+
+- **P8-02**. `7be21ee` shipped calibrated replay and `6e35277` completed the adapter examples. A fresh newcomer review checked all 24 implemented adapter routes and the three SDK commands. Independent replay on licensed public recordings reproduced 288 commits and 180 withholds across 468 test characters, with 2 wrong commits. Python and C agreed on the displayed scores and actions. TypeScript consumed the Python decision log.
+- Tracker: 558/838 countable tasks done, 51 externally blocked. Dashboard regeneration is assigned separately.
+
 ## Update 2026-12-07 22:23 PST | Calibrated replay quickstart published
 
 - **P8-02**. `7be21ee` extends the first-stream guides in `189871f`. On generated EEG, Python fit the decoder and guard, C evaluated the exported guard and TypeScript consumed the decision stream. All three produced the same 48 ordered actions and scores, with 17 commits, 8 offers and 23 withholds. The guide cites historical Study A results. Independent replay on eligible public recordings remains open.

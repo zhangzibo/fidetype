@@ -2441,3 +2441,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - P8-02 commit `7be21ee` adds a reviewed Python, C and TypeScript walkthrough. All three agreed on the actions and scores for 48 generated decisions (17 commits, 8 offers, 23 withholds). The public Study A counts cited in the guide come from the earlier published analysis.
 - Bohr owns the remaining adapter routes, followed by independent newcomer replay on eligible public inputs. P8-02 remains in progress.
 - Hume owns the P2-67 queue deadline and process-tree cancellation. After review and publication, the checkpoint entry needs its own review before guarded dispatch. The registered GPU comparison is outstanding.
+
+## [2026-12-08] setup | Newcomer replay and adapter examples complete
+
+- Closed P8-02 on `7be21ee` and `6e35277` after fresh usability review and independent licensed public replay. All 24 implemented adapters have examples. The Python, C and TypeScript commands agreed on the displayed scores and actions for 468 test characters: 288 commits, 180 withholds and 2 wrong commits.
+- The tracker now records 558/838 done and 51 externally blocked.
