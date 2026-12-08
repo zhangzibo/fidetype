@@ -159,6 +159,8 @@ Why the residual, and not the mains power relative to the pass band? On raw Open
 
 `RobustZScore` is causal, and its chunked output equals its offline output.
 
+A six-second startup comparison used two public EEG recordings and eight surface EMG recordings. With a one-second start, doubling the three quartile gains reduced both the center and scale departures in both measured intervals. The original gains remain the default pending replication on separate recordings. [Startup comparison and reproduction command](../experiments/2026-12-08-robust-z-startup/results.md)
+
 1. **Start** (the first `init_s` = 1 s): the output uses the mean and standard deviation of all samples so far. At the end of this window, the quartiles are the exact quartiles of its samples.
 2. **Then**, once per step (`step_s`, 10 ms), each quartile moves by `gain x scale x (tau - F)`. `F` is the share of the samples of the last step below the quartile. The gain gives a time constant of `forget_s` on Gaussian data. During the warm-up the gain is larger, as in a cumulative estimate.
 3. Within a step the statistics are fixed. So an output sample uses only the samples before it.
