@@ -1,21 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>268 engineering or unassessed items among 309 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>266 engineering or unassessed items among 307 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-61-ci-split-test_trust_user_checkpy">P2-61</a> <strong>Collect the test inventory, partition the slow trust-user checks, and compare the collected cases and shard durations.</strong><br>CPU test timings, one thread &middot; <code>tests/test_trust_user_check.py</code>, <code>tests/test_trust_user_check_slow.py</code></li>
 <li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
-<li><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a> <strong>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</strong><br>CPU tests. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
-<li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
+<li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
+<li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (18)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
+<details><summary>Ready for scoping (15)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
 <p>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</p>
 
 </details></td><td>CPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a><br>medium</td><td><details><summary>Dry-run resume tests must resume in a new process</summary>
-<p>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</p>
-
-</details></td><td>CPU tests.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a><br>medium</td><td><details><summary>Type checker in CI (open gap 370)</summary>
 <p>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</p>
 
@@ -44,10 +40,6 @@
 <p>Collect the test inventory, partition the slow trust-user checks, and compare the collected cases and shard durations.</p><p>Completion criterion &middot; the file is split (or its slow cases are marked and moved) so no single file takes more than a stated share of a shard; no test lost.</p>
 
 </details></td><td>CPU test timings, one thread</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-41-ram-reading-on-macos-in-the-gpu-queue-guards">P2-41</a><br>low</td><td><details><summary>RAM reading on macOS in the GPU queue guards (open gap 327)</summary>
-<p>the RAM check reads available RAM on macOS (or refuses to start with a clear message); a test covers the macOS path.</p>
-
-</details></td><td>P2-34 (done for code); CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-52-devices-live-patch-apply-file-names-the-current-path">P2-52</a><br>low</td><td><details><summary>Devices live-patch APPLY file names the current path (open gap 372)</summary>
 <p>the devices APPLY file names the current path; a dry apply of all 5 patches follows the RUNBOOK text exactly.</p>
 
@@ -72,15 +64,11 @@
 <p>the build verifies the Inno Setup download with its .issig signature (or the page says why the hash is enough).</p>
 
 </details></td><td>CPU; CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-93-installer-leaves-no-empty-path-value-in-the-rare-uninstall-case">P14-93</a><br>low</td><td><details><summary>Installer leaves no empty PATH value in the rare uninstall case (open gap 381)</summary>
-<p>the uninstall deletes the user PATH value when it becomes empty; test.</p>
-
-</details></td><td>CPU; Windows test.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-113-typing-page-feedback-writer-symlink-and-file-mode-checks-on-windows">P14-113</a><br>low</td><td><details><summary>Typing-page feedback writer: symlink and file-mode checks on Windows (open gap 403)</summary>
 <p>the writer refuses a link (or reparse point) on Windows and warns about wide file access, or the docs state the limit; a Windows CI test.</p>
 
 </details></td><td>P14-71; CPU; a Windows runner.</td><td>todo<br>engineering</td></tr></tbody></table></details>
-<details><summary>Active in tracker (24)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+<details><summary>Active in tracker (25)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
 </details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
@@ -104,6 +92,10 @@
 <p>Check component evidence and machine-readable maturity assessments.</p><p>Completion criterion &middot; one page defines the levels (for example Alpha, Beta, production-ready) as a checklist of measurable checks (for example CI green on three OSs, clean-VM install test, API stability rule, docs coverage, security review, hosted weights, a typing UI usable with a screen reader, on-device time, a known-issues list); each check maps to tracker items; the page states the current level. A plain public version carries no internal codes.</p>
 
 <p>Tracker note &middot; UPDATE 2026-12-01 (R-60): IN PROGRESS. 65fb6ab: docs/maturity-levels.md + .json: 54 checks for Beta, Release Candidate and Stable (OTel maturity levels, Kubernetes stages, SemVer, PEP 387, WCAG 2.2 AA, OpenSSF Scorecard / OSPS Baseline); Beta assessment of 10 components: none meets Beta; no declared level changed; tests/test_maturity_levels.py. Review fixes d105312: the test checks every component page status line and the blockers column; tests/test_getting_started.py; packaging job runs the trust demo from the installed wheel (passed in tests run 46696373257; gap 332 = P2-46 closed); citations fixed; SECURITY.md says 0.1.x. Shared Beta block</p></details></td><td>CPU (writing); the current tracker state.</td><td>in_progress<br>other</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a><br>medium</td><td><details><summary>Dry-run resume tests must resume in a new process</summary>
+<p>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</p>
+
+<p>Tracker note &middot; cf9a1d0b The holdout test starts separate interpreters for the uninterrupted control, pause and resume. The normal trainer restores generated model and optimizer state from disk and matches the control checkpoint and metric steps. The experiments README and runner template specify this test. Other runners with stop/resume still need coverage; Bohr is working on the next runner.</p></details></td><td>CPU tests.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-94-macos-and-linux-installers">P14-94</a><br>medium</td><td><details><summary>macOS and Linux installers (open gap 382)</summary>
 <p>a macOS package and a Linux package (for example AppImage or .deb) install the typing page and demo with no Python setup; install tests in CI.</p>
 

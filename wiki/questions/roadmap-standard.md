@@ -495,7 +495,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-27 Dry-run resume tests in a new process
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `in_progress`. cf9a1d0b The holdout test starts separate interpreters for the uninterrupted control, pause and resume. The normal trainer restores generated model and optimizer state from disk and matches the control checkpoint and metric steps. The experiments README and runner template specify this test. Other runners with stop/resume still need coverage; Bohr is working on the next runner.
 - **Priority:** medium.
 - **Serves:** every GPU runner with stop / resume.
 - **Depends on:** CPU tests.
@@ -621,7 +621,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-41 RAM reading on macOS in the GPU queue guards
 - **Gap:** 327 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `done`. a4d42119 The macOS queue guard estimates available RAM from free and inactive pages and refuses admission when the reading is unavailable. Independent review passed 17 focused Windows-hosted generated CPU tests, including dry-run admission at the floors and refusal below them. Native macOS execution remains unverified.
 - **Priority:** low.
 - **Serves:** contributors who run the queue on macOS.
 - **Depends on:** P2-34 (done for code); CPU.
@@ -3781,7 +3781,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-93 Installer leaves no empty PATH value in the rare uninstall case
 - **Gap:** 381 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. 0e07ffbd Uninstall removes the empty user PATH value when the last remaining entry belongs to setup. Originally empty values, manual entries and later additions are preserved. Independent comparison ran 11 cases on each revision in a compiled disposable fixture. Hosted installer verification is separate.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; Windows test.
