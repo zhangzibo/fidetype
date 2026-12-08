@@ -95,7 +95,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a><br>medium</td><td><details><summary>Dry-run resume tests must resume in a new process</summary>
 <p>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</p>
 
-<p>Tracker note &middot; cf9a1d0b The holdout test starts separate interpreters for the uninterrupted control, pause and resume. The normal trainer restores generated model and optimizer state from disk and matches the control checkpoint and metric steps. The experiments README and runner template specify this test. Other runners with stop/resume still need coverage; Bohr is working on the next runner.</p></details></td><td>CPU tests.</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; bfdf4fc9 adds fresh-process coverage for F3 arm I. Separate generated CPU control, pause and resume processes reached the selection boundary after four updates on two trials. The real trainer restored from step 1 and matched final model tensors and AdamW state. The holdout runner and template shipped at cf9a1d0b. F3 stage-1 and stage-2 training and standalone M4-13 remain outside this coverage.</p></details></td><td>CPU tests.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-94-macos-and-linux-installers">P14-94</a><br>medium</td><td><details><summary>macOS and Linux installers (open gap 382)</summary>
 <p>a macOS package and a Linux package (for example AppImage or .deb) install the typing page and demo with no Python setup; install tests in CI.</p>
 
@@ -271,7 +271,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p4-52-p300-demo-why-2-sequences-pass-and-3-sequences-fail-the-shuffle-control">P4-52</a><br>medium</td><td><details><summary>P300 demo: why 2 sequences pass and 3 sequences fail the shuffle control (open gap 493)</summary>
 <p>an analysis explains the difference with numbers (for example the score distributions on real and null inputs per sequence count); the pre-set gate rule does not change.</p>
 
-</details></td><td>Eligible Study A calibration data and a prespecified comparison across sequences.</td><td>todo<br>engineering</td></tr>
+</details></td><td>Eligible Study A calibration data and a prespecified comparison across sequences.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p4-53-p300-demo-lag-control-at-22-of-23-at-7-sequences-thin-margin">P4-53</a><br>medium</td><td><details><summary>P300 demo: lag control at 22 of 23 at 7 sequences (thin margin) (open gap 494)</summary>
 <p>the lag control is reported over several lags or seeds with an interval; if the interval crosses the limit, docs/p300-speller.md says that the 7-sequence guard is not robust.</p>
 

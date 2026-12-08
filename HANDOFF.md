@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 12:29 PST | F3 resume coverage and the registered P300 calibration comparison
+
+- **P2-27**. bfdf4fc9 adds fresh-process coverage for F3 arm I. Separate generated CPU control, pause and resume processes reached the selection boundary after four updates on two trials. The real trainer restored from step 1 and matched final model tensors and AdamW state. The holdout runner and template shipped at cf9a1d0b. F3 stage-1 and stage-2 training and standalone M4-13 remain outside this coverage.
+- **P4-52**. 794d559b registered the paired two- versus three-sequence P300 shuffle diagnostic. Independent pre-outcome review passed. The protocol fixes 65 Study A calibration runs, 468 character selections, ten paired shuffles and the original limit of 23 commits. Only pooled calibration measurements enter the comparison. The explanation and results review remain open.
+- Both gaps remain open. Dashboard totals are 582/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 12:21 PST | Windows uninstall, macOS memory admission and fresh-process holdout resume
 
 - **P14-93**. 0e07ffbd Uninstall removes the empty user PATH value when the last remaining entry belongs to setup. Originally empty values, manual entries and later additions are preserved. Independent comparison ran 11 cases on each revision in a compiled disposable fixture. Hosted installer verification is separate.

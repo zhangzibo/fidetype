@@ -2579,3 +2579,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - **P2-41**. a4d42119 The macOS queue guard estimates available RAM from free and inactive pages and refuses admission when the reading is unavailable. Independent review passed 17 focused Windows-hosted generated CPU tests, including dry-run admission at the floors and refusal below them. Native macOS execution remains unverified.
 - **P2-27**. cf9a1d0b The holdout test starts separate interpreters for the uninterrupted control, pause and resume. The normal trainer restores generated model and optimizer state from disk and matches the control checkpoint and metric steps. The experiments README and runner template specify this test. Other runners with stop/resume still need coverage; Bohr is working on the next runner.
 - Gaps 381 and 327 closed. Gap 284 remains open. Dashboard totals are 582/838 countable tasks done and 51 externally blocked.
+
+## [2026-12-08] setup | F3 resume coverage and the registered P300 calibration comparison
+
+- **P2-27**. bfdf4fc9 adds fresh-process coverage for F3 arm I. Separate generated CPU control, pause and resume processes reached the selection boundary after four updates on two trials. The real trainer restored from step 1 and matched final model tensors and AdamW state. The holdout runner and template shipped at cf9a1d0b. F3 stage-1 and stage-2 training and standalone M4-13 remain outside this coverage.
+- **P4-52**. 794d559b registered the paired two- versus three-sequence P300 shuffle diagnostic. Independent pre-outcome review passed. The protocol fixes 65 Study A calibration runs, 468 character selections, ten paired shuffles and the original limit of 23 commits. Only pooled calibration measurements enter the comparison. The explanation and results review remain open.
+- Both gaps remain open. Dashboard totals are 582/838 countable tasks done and 51 externally blocked.

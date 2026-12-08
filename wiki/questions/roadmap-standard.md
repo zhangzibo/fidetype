@@ -495,7 +495,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-27 Dry-run resume tests in a new process
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
-- **Status:** `in_progress`. cf9a1d0b The holdout test starts separate interpreters for the uninterrupted control, pause and resume. The normal trainer restores generated model and optimizer state from disk and matches the control checkpoint and metric steps. The experiments README and runner template specify this test. Other runners with stop/resume still need coverage; Bohr is working on the next runner.
+- **Status:** `in_progress`. bfdf4fc9 adds fresh-process coverage for F3 arm I. Separate generated CPU control, pause and resume processes reached the selection boundary after four updates on two trials. The real trainer restored from step 1 and matched final model tensors and AdamW state. The holdout runner and template shipped at cf9a1d0b. F3 stage-1 and stage-2 training and standalone M4-13 remain outside this coverage.
 - **Priority:** medium.
 - **Serves:** every GPU runner with stop / resume.
 - **Depends on:** CPU tests.
@@ -1498,7 +1498,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-52 P300 demo: why 2 sequences pass and 3 sequences fail the shuffle control
 - **Gap:** 493 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 794d559b registered the paired two- versus three-sequence P300 shuffle diagnostic. Independent pre-outcome review passed. The protocol fixes 65 Study A calibration runs, 468 character selections, ten paired shuffles and the original limit of 23 commits. Only pooled calibration measurements enter the comparison. The explanation and results review remain open.
 - **Priority:** medium.
 - **Serves:** research labs (trust in the null control).
 - **Depends on:** P4-49 (done with caveats); CPU.
