@@ -234,14 +234,21 @@ end;
 procedure AddBinToUserPath();
 var
   Path, State: String;
+  Previous: AnsiString;
   Exists: Boolean;
 begin
   if not ReadUserPath(Path, Exists) then
     exit;
   if PathHasEntry(Path, BinDir()) then
+  begin
+    { Setup did not add this entry. Preserve an existing ownership record on upgrade. }
+    if not FileExists(PathStateFile()) then
+      if not SaveStringToFile(PathStateFile(), 'off', False) then
+        RaiseException('Cannot record that the existing PATH entry is unmanaged.');
     exit;
+  end;
   { Record the state before the first change, for the uninstaller. An install over an earlier install keeps it. }
-  if not FileExists(PathStateFile()) then
+  if (not LoadStringFromFile(PathStateFile(), Previous)) or (Previous = 'off') then
   begin
     if not Exists then
       State := 'missing'
@@ -249,7 +256,8 @@ begin
       State := 'empty'
     else
       State := 'set';
-    SaveStringToFile(PathStateFile(), State, False);
+    if not SaveStringToFile(PathStateFile(), State, False) then
+      RaiseException('Cannot record the original user PATH state.');
   end;
   if not Exists then
   begin
@@ -335,9 +343,35 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  State: AnsiString;
+  Path: String;
+  Exists: Boolean;
 begin
-  if (CurStep = ssPostInstall) and WizardIsTaskSelected('addtopath') then
+  if CurStep <> ssPostInstall then
+    exit;
+  if WizardIsTaskSelected('addtopath') then
+  begin
     AddBinToUserPath();
+    exit;
+  end;
+  { Only the setup that added this entry knows the original PATH state. }
+  if LoadStringFromFile(PathStateFile(), State) then
+  begin
+    if State = 'off' then
+      exit;
+    if (State = 'set') or (State = 'empty') or (State = 'missing') then
+    begin
+      RemoveDirFromUserPath(BinDir(), State = 'missing');
+      if not ReadUserPath(Path, Exists) then
+        exit;
+      if Exists and PathHasEntry(Path, BinDir()) then
+        RaiseException('Cannot remove the Fidetype entry from the user PATH.');
+    end;
+  end;
+  { A later uninstall must preserve entries the user adds while the task is off. }
+  if not SaveStringToFile(PathStateFile(), 'off', False) then
+    RaiseException('Cannot record that the PATH task is off.');
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -349,6 +383,7 @@ begin
     { Delete the value only if the installer created it. A value that was empty before the install stays, empty. }
     if not LoadStringFromFile(PathStateFile(), State) then
       State := '';
-    RemoveDirFromUserPath(BinDir(), Trim(String(State)) = 'missing');
+    if State <> 'off' then
+      RemoveDirFromUserPath(BinDir(), Trim(String(State)) = 'missing');
   end;
 end;

@@ -83,6 +83,8 @@ If the values are different, do not run the installer. Download it again.
 4. Keep the default folder (`%LOCALAPPDATA%\Programs\Fidetype`) or select another one. The folder must be new or empty (or an earlier Fidetype install). The installer refuses a folder that contains other files, so that it never replaces or deletes files that are not its own.
 5. Select **WebSocket device connection** to connect a decoder that sends NeuralTextStream over WebSocket. Select **Accelerated EEG and EMG signal filters** to use SciPy with [signal processing presets](signal-processing.md). Setup includes both components for offline use. The base installation leaves both unchecked.
 6. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
+   To remove the entry added by Setup, run the installer again and clear this option. Open a new terminal after Setup finishes.
+   Some older installs have no record of who added the entry. Setup preserves it in that case. To remove it yourself, open **Edit environment variables for your account** and remove only the Fidetype install's `bin` directory from your user **Path**.
 7. Select **Install**, then **Finish**.
 
 **Why the warning?** Windows trusts an installer when a known publisher signs it. A signing certificate costs money. This beta is not signed. The project plans to apply to SignPath Foundation (see the [code signing policy](code-signing-policy.md)). Until then, the SHA-256 check in step 2 is your check. The policy also states who approves releases and what the installer does with your data.
@@ -92,7 +94,7 @@ If the values are different, do not run the installer. Download it again.
 ```powershell
 .\fidetype-0.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 # other folder:      /DIR="D:\Apps\Fidetype"   (a new or empty folder)
-# no PATH change:    /MERGETASKS="!addtopath"
+# deselect PATH:     /MERGETASKS="!addtopath"
 # include both optional components: /COMPONENTS="base,websocket,signal"
 ```
 

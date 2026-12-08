@@ -162,6 +162,7 @@ if ($PathEdgeCases) {
         @{ Name = 'REG_EXPAND_SZ, empty';       S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = '' } },
         @{ Name = 'REG_SZ, empty';              S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = '' } },
         @{ Name = 'no value';                   S = [pscustomobject]@{ Exists = $false; Kind = '';             Value = '' } },
+        @{ Name = 'manual bin before install';  S = [pscustomobject]@{ Exists = $true; Kind = 'String'; Value = $Bin } },
         @{ Name = 'only a %VAR% entry';         S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = '%SystemRoot%\ft-x' } },
         @{ Name = 'REG_MULTI_SZ (not changed)'; S = [pscustomobject]@{ Exists = $true;  Kind = 'MultiString';  Value = "C:\ft-a`0C:\ft-b" } }
     )
@@ -177,9 +178,24 @@ if ($PathEdgeCases) {
                 Assert-True (Test-SamePathState $after $s) "a PATH that is not a string is not changed: $(Format-PathState $after)"
             } else {
                 $expKind = if ($s.Exists) { $s.Kind } else { 'ExpandString' }
-                $expValue = if ($s.Value -eq '') { $Bin } elseif ($s.Value.EndsWith(';')) { $s.Value + $Bin + ';' } else { $s.Value + ';' + $Bin }
+                $expValue = if ($s.Value -eq $Bin -or $s.Value -eq '') { $Bin } elseif ($s.Value.EndsWith(';')) { $s.Value + $Bin + ';' } else { $s.Value + ';' + $Bin }
                 $exp = [pscustomobject]@{ Exists = $true; Kind = $expKind; Value = $expValue }
                 Assert-True (Test-SamePathState $after $exp) "after install: $(Format-PathState $after) (expected $(Format-PathState $exp))"
+            }
+            if ($c.Name -in @('REG_EXPAND_SZ, trailing ;', 'no value')) {
+                Assert-True ((Invoke-Setup $Dir 'deselect-path' @('/MERGETASKS=!addtopath')) -eq 0) 'reinstall without PATH succeeded'
+                Assert-True (Test-SamePathState (Get-UserPathState) $s) 'deselecting PATH restored the original value and type'
+                if ($s.Exists) {
+                    # The user adds the same directory independently while the task is off.
+                    $s = [pscustomobject]@{ Exists = $true; Kind = 'ExpandString'; Value = "$($s.Value)$Bin;" }
+                    Set-UserPathState $s
+                } else {
+                    # Re-enabling the task must save the baseline at this point.
+                    $s = [pscustomobject]@{ Exists = $true; Kind = 'String'; Value = '' }
+                    Set-UserPathState $s
+                    Assert-True ((Invoke-Setup $Dir 'reselect-path' @('/MERGETASKS=addtopath')) -eq 0) 'reinstall with PATH succeeded'
+                    Assert-True (Test-SamePathState (Get-UserPathState) ([pscustomobject]@{ Exists = $true; Kind = 'String'; Value = $Bin })) 'reselected task added one entry'
+                }
             }
             $code = Invoke-Uninstall $Dir
             Assert-True ($code -eq 0) "uninstall exit code 0 (got $code)"
