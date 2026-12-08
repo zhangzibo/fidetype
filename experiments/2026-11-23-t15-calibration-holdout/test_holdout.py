@@ -3,15 +3,61 @@ r"""CPU tests of the pre-registered hold-out rule (holdout.py). No data needed.
 Run: C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider experiments/2026-11-23-t15-calibration-holdout/test_holdout.py
 """
 
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import holdout as H  # noqa: E402
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="requires Windows file sharing")
+def test_write_json_retries_held_target(tmp_path, monkeypatch, capsys):
+    from fidetype.utils import atomic
+
+    target = tmp_path / "fit.json"
+    target.write_bytes(b"{}")
+    value = {"generated": ["\u00e9", 2]}
+    with target.open("rb") as reader:
+        def release_reader(delay):
+            assert delay > 0 and reader.read() == b"{}"
+            reader.close()
+
+        monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=atomic.time.monotonic, sleep=release_reader))
+        digest = H._write_json(target, value)
+    expected = json.dumps(value, indent=0).replace("\n", os.linesep).encode("utf-8")
+    assert target.read_bytes() == expected
+    assert digest == hashlib.sha256(expected).hexdigest()
+    assert ": retry 1 " in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_write_json_propagates_terminal_replace_error(tmp_path, monkeypatch):
+    from fidetype.utils import atomic
+
+    target = tmp_path / "summary.json"
+    target.write_bytes(b"{}")
+    error = PermissionError("generated held destination")
+
+    def held(source, destination):
+        assert destination == target and source.parent == target.parent
+        assert json.loads(source.read_bytes()) == {"new": True}
+        raise error
+
+    ticks = iter([0, atomic.DEFAULT_TIMEOUT_S])
+    monkeypatch.setattr(atomic.os, "replace", held)
+    monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    with pytest.raises(PermissionError) as caught:
+        H._write_json(target, {"new": True})
+    assert caught.value is error
+    assert target.read_bytes() == b"{}"
+    assert list(tmp_path.iterdir()) == [target]
 
 
 def _w(i):

@@ -283,13 +283,15 @@ def tune_label_digest(version, signature, labels):
 
 
 def _write_json(path, value):
+    from fidetype.utils.atomic import replace_retry
+
     f = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
     tmp = Path(f.name)
     try:
         with f:
             json.dump(value, f, indent=0)
         digest = hashlib.sha256(tmp.read_bytes()).hexdigest()
-        tmp.replace(path)
+        replace_retry(tmp, path)
         return digest
     finally:
         tmp.unlink(missing_ok=True)
