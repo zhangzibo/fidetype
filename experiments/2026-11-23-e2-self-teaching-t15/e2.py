@@ -44,6 +44,9 @@ import shutil  # noqa: E402
 import subprocess  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
+import uuid  # noqa: E402
+from contextlib import contextmanager  # noqa: E402
+from contextvars import ContextVar  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -432,6 +435,26 @@ def _frames_cfg(model):
     return model.cfg  # LookaheadGRUConfig: .patch, .stride (bench.n_frames_host)
 
 
+_fit_output = ContextVar("fit_output", default=None)
+FIT_WINDOW = 25  # Amendment 3 speed bench: median of windows after the first, or the sole window.
+
+
+@contextmanager
+def record_fit_timings(out: Path, run: str):
+    """Write one diagnostic per backend attempt outside the run's replaceable checkpoint directory."""
+    token = _fit_output.set(out / "fit-timing" / run)
+    try:
+        yield
+    finally:
+        _fit_output.reset(token)
+
+
+def _fit_clock(dev):
+    if torch.device(dev).type == "cuda":
+        torch.cuda.synchronize(dev)  # Include completed device work at each window boundary.
+    return time.perf_counter()
+
+
 def fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr: float, batch: int,
         seed: tuple, dev: str, layers: int, stop_fn=None, speed: Speed | None = None) -> tuple[dict, bool, float]:
     """Fine-tune version ``v`` on ``data`` = [(session, X, phoneme ids)] with the M4-13 CTC step (collate with
@@ -482,6 +505,9 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
     pre = None
     ring = None
     gctx = gru_backend(model, backend)
+    timing_dir = _fit_output.get()
+    windows = []
+    status = "error"
     try:
         gctx.__enter__()
         if feed in ("nosync", "nosync2"):
@@ -498,6 +524,8 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
             else:  # "nosync2": no pinning in the thread; the pinned ring lives on this (main) thread
                 pre = sb.Prefetch(batch_fn, 0, int(steps), _frames_cfg(model), pin=False)
                 ring = sb.PinnedRing(int(sb.CFG.get("nosync2_ring_slots", 8)), dev)
+        if timing_dir is not None and steps > 0:
+            window_start = _fit_clock(dev)
         for step in range(int(steps)):
             if stop_fn is not None and step % 25 == 0 and stop_fn():
                 raise Paused()
@@ -544,12 +572,22 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
             torch.nn.utils.clip_grad_norm_(tp, M.TC["grad_clip"])
             opt.step()
             losses.append(lv)
+            completed = step + 1
+            if timing_dir is not None and (completed % FIT_WINDOW == 0 or completed == steps):
+                end = _fit_clock(dev)
+                count = step % FIT_WINDOW + 1
+                windows.append({"end_step": completed, "steps": count, "s_per_step": (end - window_start) / count})
+                window_start = end
         with torch.no_grad():
             model.day_W[~mask] = keep_W[~mask]
             model.day_b[~mask] = keep_b[~mask]
         new = {k: t.detach().cpu().clone() for k, t in model.named_parameters() if k in v.delta}
         if not all(bool(torch.isfinite(t).all()) for t in new.values()):
             broken = True
+        status = "broken" if broken else "done"
+    except Paused:
+        status = "paused"
+        raise
     finally:
         if pre is not None:
             pre.close()
@@ -559,6 +597,18 @@ def _fit(model, v: Version, data: list[tuple], d: int, mode: str, steps: int, lr
         for p in model.parameters():
             p.requires_grad_(True)
         model.eval()
+        if timing_dir is not None:
+            # An abandoned, unfinished window has no synchronized end; retain completed-step counts separately.
+            rates = [window["s_per_step"] for window in windows]
+            record = {"mode": mode, "day_index": d, "seed": list(seed), "device": str(dev),
+                      "gru_backend": backend, "feed": feed, "status": status, "requested_steps": int(steps),
+                      "completed_steps": len(losses), "timed_steps": sum(window["steps"] for window in windows),
+                      "window_steps": FIT_WINDOW, "windows": windows,
+                      "s_per_step_median": float(np.median(rates[1:] or rates)) if rates else None}
+            try:
+                save_json(record, timing_dir / f"{time.time_ns()}-{uuid.uuid4().hex}.json")
+            except OSError as ex:
+                print(f"could not save fit timing ({type(ex).__name__})", file=sys.stderr, flush=True)
     return new, broken, (float(np.mean(losses)) if losses else float("nan"))
 
 
@@ -1244,7 +1294,8 @@ class Run:
                 continue
             if stop_requested(c.out):
                 raise Paused()
-            row = self.session(spec)
+            with record_fit_timings(c.out, self.name):
+                row = self.session(spec)
             self.rows.append(row)
             self.done.append(spec.name())
             self.checkpoint()

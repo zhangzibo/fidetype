@@ -306,6 +306,25 @@ def test_harm_resume_keeps_seed_schedule_and_first_passing_candidate(harm, monke
         cg2.stage_harm(ctx, clock, 3)
 
 
+def test_harm_fit_timing_is_kept_on_cached_reentry(harm, monkeypatch):
+    monkeypatch.syspath_prepend(str(cg2.E2_DIR))
+    from test_e2 import MC, _data, _tiny
+
+    ctx, clock, _ = harm
+    ctx.cfg["harm"] = dict(ctx.cfg["harm"], first_steps=2, max_attempts=1)
+    model, _, version = _tiny()
+    data = _data(1)
+    ctx.fit = lambda start, rows, day, mode, steps, lr, seed, stop: E.fit(
+        model, version, data, 1, mode, steps, lr, 1, seed, "cpu", MC["layers"], stop)
+    monkeypatch.setattr(cg2, "precheck", lambda *args: {"h": 0.15, "passed": True})
+    result = cg2.stage_harm(ctx, clock, 2)
+    assert result["status"] == "ok" and cg2.stage_harm(ctx, clock, 2) == result
+    path, = (ctx.out / "fit-timing" / "harm").glob("*.json")
+    rec = E.read_json(path)
+    assert rec["seed"] == [201] and rec["requested_steps"] == rec["timed_steps"] == 2
+    assert rec["s_per_step_median"] > 0 and rec["status"] == "done"
+
+
 def test_interruption_inside_fit_keeps_reservation_without_inventing_outcome(harm):
     ctx, clock, calls = harm
 

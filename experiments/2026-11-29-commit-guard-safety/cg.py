@@ -1231,7 +1231,8 @@ class CGRun:
                 continue
             if E.stop_requested(c.out):
                 raise E.Paused()
-            row = self.session(spec)
+            with E.record_fit_timings(c.out, self.name):
+                row = self.session(spec)
             self.rows.append(row)
             self.done.append(spec.name())
             self.checkpoint()

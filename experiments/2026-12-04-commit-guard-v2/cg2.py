@@ -1564,7 +1564,8 @@ class Run2:
                 continue
             if E.stop_requested(c.out):
                 raise E.Paused()
-            row = self.session(spec)
+            with E.record_fit_timings(c.out, self.name):
+                row = self.session(spec)
             self.rows.append(row)
             self.done.append(spec.name())
             self.extra["decode_log"] = self.extra.get("decode_log", []) + row["decodes"]
@@ -1988,8 +1989,9 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             active = progress["active"] = {**identity, "start_hours": clock.hours()}
             clock.save()
             E.save_json(rec, hj)  # Reserve this fit before entering the trainer.
-            delta, broken, loss = ctx.fit(start, data, day, H["fit_mode"], steps, float(H["lr"]), (fseed,),
-                                          lambda: E.stop_requested(out))
+            with E.record_fit_timings(out, "harm"):
+                delta, broken, loss = ctx.fit(start, data, day, H["fit_mode"], steps, float(H["lr"]), (fseed,),
+                                              lambda: E.stop_requested(out))
             saved = {"identity": identity, "name": f"harm-{key}", "delta": delta, "broken": broken, "loss": loss,
                      "trained_on": sorted(champ.trained_on | ids), "last_sess": day}
             torch.save(saved, pending)
