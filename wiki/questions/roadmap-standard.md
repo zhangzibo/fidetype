@@ -1077,7 +1077,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P3-11 Collector soak test: 24 h run, reconnects, memory
 - **Gap:** 114 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P3-04, M6-13, M6-15.
-- **Status:** `in_progress`. `3ee68a3`. The native reconnect smoke matched 12/12 file and WebSocket decisions, with zero repeated finals after the fix. Process-lifetime peaks were recorded separately for each epoch. The final short-run p95 was 294.459 ms. The 24-hour registered run has no verdict.
+- **Status:** `in_progress`. The registered 24-hour CPU soak started at 2026-12-08T13:05:26 PST on e95577e8. Estimated finish 2026-12-09T13:05:26 PST, plus startup and shutdown. Epoch 1 checkpoint confirmed 15 of 8,640 pairs. Start-up evidence only. The 17,280 expected decisions, zero losses/duplicates, RSS gates and p95 below 50 ms need terminal evidence.
 - **Depends on:** P3-04 (done); the M6-15 soak harness (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" M6-13 (1 h+) and M6-15 (7 h) soak-tested the live path (BrainFlow -> LSL -> trust). No soak test covers the collector (receivers, guard processor, exporters, WebSocket clients that connect and drop).
 - **Done when:** A pre-registered 24 h collector run (replay input over WebSocket and LSL, guard on, file and WebSocket exporters, forced client and source reconnects) meets written criteria: no crash, bounded memory growth, no lost or duplicate decisions, p95 added latency inside the 50 ms budget. A results page gives the check, stop and resume commands.
@@ -1282,7 +1282,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-28 Built-in signal processing per sensor type
 - **Gap:** 303 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P4-05, M6-02, P14-01.
-- **Status:** `in_progress`. 7baefb57 supplied real matched EEG preprocessing evidence for the P300 reference decoder. The 26 private fitted cards declare raw or eeg-research for those models. Remaining pretrained decoder declarations are separate work, assigned to Chandra. The prior unit-boundary and five-of-six preset validation evidence stands. Independently labelled HD-EMG clean-channel false-positive rates remain unavailable.
+- **Status:** `done`. The live adapter/preset chain records resolved processing metadata. Public calibration and replay checks cover the required sensor types: consumer and research EEG, wrist sEMG, MEG and intracortical features. The original five-of-six-preset study used eight public datasets; later HD-EMG checks measured common referencing, and ECoG/fNIRS excerpts checked chunked filter execution. e95577e8 completed the per-decoder declarations. All seven packaged cards specify raw external preprocessing and describe their native inputs and internal transforms. Fourteen normal CLI lookups and eight focused checks passed. Earlier cards with no declaration remain unknown. Independent clean-channel false-positive evidence is still outstanding under P4-46; that rate is a separate criterion.
 - **Priority:** high.
 - **Serves:** small teams, research labs, device makers.
 - **Depends on:** P4-05 (done for code); P4-27 (registry); CPU; public data per sensor type.
@@ -2103,7 +2103,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-12 Training data of the published Card et al. 2024 decoder for the overlap check
 - **Gap:** 175 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P6-10). Follow-up of P6-10.
-- **Status:** `todo`. May be externally limited (needs the paper's block lists).
+- **Status:** `done`. fe026e0d documents why training overlap cannot be mapped for eight published-decoder comparison entries. The public block catalogue and per-trial predictions omit the training/validation trial membership and decoder state for each online fit. The manifest producer records the upstream provenance limitation. The documentation alternative satisfies gap 175. Training disjointness remains unverified.
 - **Depends on:** P6-10 (done); the block lists of Card et al. 2024.
 - **Source:** P6-10 (commit `ddb0be3`, [results](../../experiments/2026-11-21-p6-10-overlap-check/results.md)): the 8 b2t25-t15 ours / published entries read `overlap_check` "not checked", because the training data of the published Card et al. 2024 online decoder are not mapped. The mapping needs the paper's block lists.
 - **Done when:** the training data of the published decoder are mapped to b2t25-t15 units (hash-only) or declared in the 8 manifests, and these entries get `overlap_check` pass or overlap; or the docs say with reasons why no mapping is possible.
@@ -3540,7 +3540,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-66 Show prefix commits as partial
 - **Gap:** 246 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
-- **Status:** `in_progress`. **Update 2026-11-30 (R-58):** code committed (`4e38df7`): module `fidetype.commits` and the key `complete` on every COMMIT in live, Collector and JSON outputs. Not met yet: the drop-in `TrustResult` change is a post-E2 patch (P14-70); the TypeScript / Rust SDKs have no field (P2-35); the keys are not registered in NTS (P1-17). **Update 2026-11-30 (R-52):** another agent started it with the typing UI (P14-35); no commit yet.
+- **Status:** `done`. Independent review confirmed the existing product behavior. The generated typing page showed three explicit partial entries in 12 decisions and typed only the two confirmed words of each three-word candidate. Live decisions, Python SDK results, TypeScript extent and the React display distinguish full and partial commits. Accept, correction and undo preserve confirmed text. P2-35 retains the separate Rust event-tracker parity requirement; D-18 retains the RC5 registration decision.
 - **Serves:** app builders, end users.
 - **Depends on:** P15-56 (done, `ce15bfa`); CPU.
 - **Source:** P15-56 results (`ce15bfa`), post hoc: `A0_ngram` commits more on truncated inputs (152, 192) than on real inputs (104), mostly short proper prefixes. The rule allows prefixes, but a user who reads a prefix as a full sentence gets wrong text.

@@ -4,6 +4,27 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 13:08 PST | Registered collector soak start, sensor presets, partial commits and decoder provenance
+
+- **P3-11**. The registered 24-hour CPU soak started at 2026-12-08T13:05:26 PST on e95577e8. Estimated finish 2026-12-09T13:05:26 PST, plus startup and shutdown. Epoch 1 checkpoint confirmed 15 of 8,640 pairs. Start-up evidence only. The 17,280 expected decisions, zero losses/duplicates, RSS gates and p95 below 50 ms need terminal evidence.
+- **P4-28**. The live adapter/preset chain records resolved processing metadata. Public calibration and replay checks cover the required sensor types: consumer and research EEG, wrist sEMG, MEG and intracortical features. The original five-of-six-preset study used eight public datasets; later HD-EMG checks measured common referencing, and ECoG/fNIRS excerpts checked chunked filter execution. e95577e8 completed the per-decoder declarations. All seven packaged cards specify raw external preprocessing and describe their native inputs and internal transforms. Fourteen normal CLI lookups and eight focused checks passed. Earlier cards with no declaration remain unknown. Independent clean-channel false-positive evidence is still outstanding under P4-46; that rate is a separate criterion.
+- **P14-66**. Independent review confirmed the existing product behavior. The generated typing page showed three explicit partial entries in 12 decisions and typed only the two confirmed words of each three-word candidate. Live decisions, Python SDK results, TypeScript extent and the React display distinguish full and partial commits. Accept, correction and undo preserve confirmed text. P2-35 retains the separate Rust event-tracker parity requirement; D-18 retains the RC5 registration decision.
+- **P6-12**. fe026e0d documents why training overlap cannot be mapped for eight published-decoder comparison entries. The public block catalogue and per-trial predictions omit the training/validation trial membership and decoder state for each online fit. The manifest producer records the upstream provenance limitation. The documentation alternative satisfies gap 175. Training disjointness remains unverified.
+- Gaps 303, 246 and 175 closed. Gap 114 remains open. Dashboard totals are 593/838 countable tasks done and 51 externally blocked.
+
+**Collector operations.** The run has a private launch record in `$env:TEMP/fidetype-p3-11-active.json` and evidence in `$env:TEMP/fidetype-collector-soak-registered-057ff9fc-2a7c-47c2-9a69-48fc85e96aa6/run`. At admission the Windows process tree was launcher 26592, controller 46048, collector 46508. Check creation time and the registration revision before relying on a PID. The previous short run's p95 was 294.459 ms; the day-long verdict is pending. Reserve the local timing slot. Leave the collector and its imports undisturbed.
+
+From the repository root in PowerShell:
+
+```powershell
+$r = Get-Content -Raw -LiteralPath (Join-Path $env:TEMP 'fidetype-p3-11-active.json') | ConvertFrom-Json
+$py = '.venv/Scripts/python.exe'
+$soak = 'experiments/2026-12-07-collector-soak/soak.py'
+& $py -IB $soak status $r.root
+```
+
+An operator can request an orderly stop with `& $py -IB $soak pause $r.root`. It takes effect at the next pair boundary. For diagnostic resume, use the exact recorded revision in a checkout with the reviewed dependencies, set HIP_VISIBLE_DEVICES and CUDA_VISIBLE_DEVICES to -1 and OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS to 1, then run `& $py -IB $soak resume $r.root` with private log redirection. Resume starts another epoch and cannot earn an uninterrupted pass. Retain all epochs, including any failed one. The launch record names the detached stdout and stderr logs.
+
 ## Update 2026-12-08 12:55 PST | Matched EEG preprocessing, fit timings, local patch bundle and Windows build pin
 
 - **P4-30**. 7baefb57 reports the registered 81e9aa6b comparison after nominal-clock amendment 45462c4b. Each arm fitted 13 private decoders with cards declaring its preprocessing. Mean paired held-out accuracy changed by -3.30 percentage points with the EEG research preset. Native had 61/91 correct and the preset 58/91; one person improved, eight tied and four worsened. Run 05 supplied held-out calibration items. The original feedback Test partition remained reserved. Independent review matched the registered endpoints to the aggregate.
