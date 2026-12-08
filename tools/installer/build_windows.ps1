@@ -22,8 +22,8 @@
   Build folder. Default: %TEMP%\fidetype-installer. The installer goes to <OutDir>\dist.
 
 .PARAMETER HostPython
-  The python.exe of a throwaway venv (Python 3.12 or later, with pip). The script installs the pinned build tools
-  into this venv. It refuses a Python that is not in a venv. Default: python.
+  The python.exe of a throwaway venv (Python 3.12 or later). The script installs pip from its verified wheel
+  and installs the pinned build tools into this venv. It refuses a Python that is not in a venv. Default: python.
 
 .PARAMETER Iscc
   Path to an existing ISCC.exe (Inno Setup 6). Default: the pinned Inno Setup in <OutDir>\cache.
@@ -87,8 +87,34 @@ function Get-FolderMB {
     return [math]::Round($bytes / 1MB, 1)
 }
 
+function Install-BuildPip {
+    param([string]$Python, [string]$CacheDir, [string]$Requirements)
+    $pins = @(Select-String -LiteralPath $Requirements -Pattern '^pip==')
+    if ($pins.Count -ne 1 -or $pins[0].Line -cnotmatch '^pip==(\d+\.\d+(?:\.\d+)?) --hash=sha256:([a-f0-9]{64})$') {
+        throw 'Expected one pip version and wheel SHA-256 in the build requirements'
+    }
+    $version, $sha = $Matches[1], $Matches[2]
+    $name = "pip-$version-py3-none-any.whl"
+    $wheel = Join-Path $CacheDir $name
+    if (!(Test-Path -LiteralPath $wheel) -and [IO.Directory]::Exists($env:PIP_FIND_LINKS)) {
+        $local = Join-Path $env:PIP_FIND_LINKS $name
+        if (Test-Path -LiteralPath $local -PathType Leaf) { Copy-Item -LiteralPath $local -Destination $wheel }
+    }
+    if (!(Test-Path -LiteralPath $wheel) -and $env:PIP_NO_INDEX -match '^(1|true|yes|on|y|t)$') {
+        throw "Offline build needs $name in the build cache or a local PIP_FIND_LINKS directory"
+    }
+    Get-Pinned -Url "https://files.pythonhosted.org/packages/py3/p/pip/$name" -Path $wheel -Sha256 $sha
+    # Run the verified wheel as a module, including in an unseeded venv.
+    $bootstrap = 'import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module(''pip'', run_name=''__main__'', alter_sys=True)'
+    & $Python -I -c $bootstrap $wheel --isolated --disable-pip-version-check install --no-index --no-deps --force-reinstall $wheel | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Could not install the verified build pip wheel' }
+    $observed = & $Python -I -c 'import pathlib, pip, sys; assert pathlib.Path(pip.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(pip.__version__)'
+    if ($LASTEXITCODE -ne 0 -or $observed -cne $version) { throw "Host venv did not load the pinned pip $version" }
+    return "pip==$observed --hash=sha256:$sha"
+}
+
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$inVenv = & $HostPython -c 'import sys; print(int(sys.prefix != sys.base_prefix))'
+$inVenv = & $HostPython -I -c 'import sys; print(int(sys.prefix != sys.base_prefix))'
 if ($LASTEXITCODE -ne 0 -or "$inVenv" -ne '1') { throw "-HostPython must be the python.exe of a throwaway venv (got: $HostPython)" }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -145,15 +171,17 @@ if (-not (Test-Path $Pth)) { throw "missing $Pth (embeddable layout changed?)" }
 Set-Content -Path $Pth -Encoding ascii -Value @("python$PyTag.zip", '.', 'Lib\site-packages')
 
 # ---- 2. Fidetype wheel from the clean export, with the hash-pinned build tools ----
-Invoke-Checked $HostPython @('-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location',
-    '--only-binary=:all:', '--require-hashes', '-r', (Join-Path $PSScriptRoot 'build-requirements.txt'))
-Invoke-Checked $HostPython @('-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation', '--disable-pip-version-check',
+$BuildRequirements = Join-Path $PSScriptRoot 'build-requirements.txt'
+$BuildPip = Install-BuildPip $HostPython $Cache $BuildRequirements
+Invoke-Checked $HostPython @('-I', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-warn-script-location',
+    '--only-binary=:all:', '--require-hashes', '-r', $BuildRequirements)
+Invoke-Checked $HostPython @('-I', '-m', 'pip', 'wheel', '--no-deps', '--no-build-isolation', '--disable-pip-version-check',
     '--wheel-dir', $WheelDir, $Src)
 $Wheel = Get-ChildItem $WheelDir -Filter 'fidetype-*.whl' | Select-Object -First 1
 if (-not $Wheel) { throw 'pip wheel made no fidetype wheel' }
 
 # ---- 3. Packages into the embeddable Python ----
-$PipCommon = @('-m', 'pip', 'install', '--disable-pip-version-check', '--no-compile', '--no-warn-script-location',
+$PipCommon = @('-I', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-compile', '--no-warn-script-location',
                '--target', $Site)
 Invoke-Checked $HostPython ($PipCommon + @('--no-deps', '--only-binary=:all:', '--platform', 'win_amd64',
     '--python-version', $PyVersion.Substring(0, 4), '--implementation', 'cp', '--abi', "cp$PyTag",
@@ -188,6 +216,7 @@ Set-Content -Path (Join-Path $Payload $MarkerName) -Encoding ascii -Value @(
     'This folder is a Fidetype install. The Fidetype installer and uninstaller look for this file:',
     'they replace or delete the runtime and bin folders only in a folder that has it. Do not delete it.',
     "version=$Version",
+    "build_tool=$BuildPip",
     "commit=$Commit")
 $NumpyLic = Get-ChildItem $Site -Directory -Filter 'numpy-*.dist-info' | Select-Object -First 1
 Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 -Value @(

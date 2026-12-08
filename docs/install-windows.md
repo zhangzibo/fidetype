@@ -147,9 +147,9 @@ The uninstaller removes the files that the installer added, the `runtime\` folde
 The build is one script. It needs 64-bit Windows with the .NET Framework C# compiler, PowerShell, git and a throwaway venv with Python 3.12 or later (only to build the wheel). The script installs the pinned build tools into that venv. It builds the wheel from the last commit (`git archive HEAD`), so uncommitted changes are not in the installer. It needs no admin rights and no paid tool.
 
 ```powershell
-python -m venv C:\temp\hostvenv
+python -m venv --without-pip C:\temp\hostvenv
 powershell -ExecutionPolicy Bypass -File tools\installer\build_windows.ps1 -OutDir C:\temp\fidetype-installer -HostPython C:\temp\hostvenv\Scripts\python.exe
-powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps1 -Installer C:\temp\fidetype-installer\dist\fidetype-0.1.0-windows-x64-setup.exe
+powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps1 -Installer C:\temp\fidetype-installer\dist\fidetype-0.1.0-windows-x64-setup.exe -HostPython C:\temp\hostvenv\Scripts\python.exe
 ```
 
 | File | Purpose |
@@ -157,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools\installer\test_windows_install.ps
 | [`tools/installer/build_windows.ps1`](../tools/installer/build_windows.ps1) | Downloads the pinned embeddable Python and Inno Setup (SHA-256 checked), builds the payload and the installer, writes the `.sha256` file |
 | [`tools/installer/fidetype.iss`](../tools/installer/fidetype.iss) | The Inno Setup script: per-user install, Start menu entries, PATH entry, uninstaller |
 | [`tools/installer/requirements-windows.txt`](../tools/installer/requirements-windows.txt) | The bundled third-party packages, pinned with hashes |
-| [`tools/installer/build-requirements.txt`](../tools/installer/build-requirements.txt) | The build tools for the wheel (hatchling and its dependencies, pip), pinned with hashes |
+| [`tools/installer/build-requirements.txt`](../tools/installer/build-requirements.txt) | Wheel versions and hashes for pip, hatchling and its dependencies. The build verifies the pip wheel before running it in the throwaway venv. For an offline build, keep that wheel in the build folder's `cache` directory alongside the other cached inputs. |
 | [`tools/installer/test_windows_install.ps1`](../tools/installer/test_windows_install.ps1) | Refused install into a foreign folder, silent install, isolation check, smoke test (all launchers, `fidetype` through PATH, the typing page with the demo source, `fidetype demo`), install over the same folder, silent uninstall, exact PATH check (value and type). With `-PathEdgeCases` (CI runners only): PATH edge cases |
 | [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) | The same build and test on a clean Windows runner. Only pushes to main and manual runs on main upload the workflow download |
 | [`.github/workflows/release-installer.yml`](../.github/workflows/release-installer.yml) | On a release tag `py-vX.Y.Z`: runs the same build and test on the tag, checks the installer version against the tag, and attaches the installer and its `.sha256` file to a draft release |

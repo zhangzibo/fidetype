@@ -62,9 +62,9 @@ jobs:
           python-version: "3.12"
           enable-cache: false
 
-      - name: Host venv with pip
+      - name: Empty host build venv
         shell: pwsh
-        run: uv venv --seed "$env:RUNNER_TEMP\hostvenv"
+        run: uv venv "$env:RUNNER_TEMP\hostvenv"
 
       - name: Build the installer
         shell: pwsh
@@ -77,7 +77,7 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem "$env:RUNNER_TEMP\installer\dist" -Filter '*-setup.exe' | Select-Object -First 1
-          ./tools/installer/test_windows_install.ps1 -Installer $setup.FullName -InstallDir "$env:RUNNER_TEMP\inst\Fidetype"
+          ./tools/installer/test_windows_install.ps1 -Installer $setup.FullName -InstallDir "$env:RUNNER_TEMP\inst\Fidetype" -HostPython "$env:RUNNER_TEMP\hostvenv\Scripts\python.exe"
 
       # Changes the user PATH of the runner many times and restores it at the end. Never run this on your own computer.
       - name: User PATH edge cases (runner only)

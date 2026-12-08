@@ -38,6 +38,9 @@
 .PARAMETER Version
   Expected version. Default: from the installer file name.
 
+.PARAMETER HostPython
+  Optional build venv interpreter. Also check its installed pip against the build marker.
+
 .PARAMETER PathEdgeCases
   Run the PATH edge cases instead of the default checks. Only on a CI runner (GITHUB_ACTIONS=true).
 #>
@@ -46,7 +49,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Installer,
     [string]$InstallDir = (Join-Path $env:TEMP ("fidetype-install-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))),
     [string]$Version = '',
-    [switch]$PathEdgeCases
+    [switch]$PathEdgeCases,
+    [string]$HostPython = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,6 +66,17 @@ if (-not $Version) {
 }
 
 function Assert-True { param([bool]$Cond, [string]$What) if (-not $Cond) { throw "FAIL: $What" } ; Write-Host "ok: $What" }
+
+function Assert-BuildPip {
+    param([string]$Marker, [string]$Requirements, [string]$Python)
+    $pipPin = @(Get-Content -LiteralPath $Requirements | Where-Object { $_ -clike 'pip==*' })
+    $buildPip = @(Get-Content -LiteralPath $Marker | Where-Object { $_ -clike 'build_tool=pip==*' })
+    Assert-True ($pipPin.Count -eq 1 -and $buildPip.Count -eq 1 -and $buildPip[0] -ceq "build_tool=$($pipPin[0])") 'installed marker records the pinned build pip version and wheel hash'
+    if ($Python) {
+        $actual = & $Python -I -c 'import pathlib, pip, sys; assert sys.prefix != sys.base_prefix and pathlib.Path(pip.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(pip.__version__)'
+        Assert-True ($LASTEXITCODE -eq 0 -and $pipPin[0].StartsWith("pip==$actual --hash=")) 'installed build-host pip matches the marker'
+    }
+}
 
 function Test-CollectorShortcut {
     param([string]$Link, [string]$Python, [string]$Scratch)
@@ -268,6 +283,7 @@ try {
     & $Py -I -c "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('websockets', 'scipy'))"
     Assert-True ($LASTEXITCODE -eq 0) 'fresh base install omits optional components'
     Assert-True (Test-Path (Join-Path $InstallDir $MarkerName)) "$MarkerName exists"
+    Assert-BuildPip (Join-Path $InstallDir $MarkerName) (Join-Path $PSScriptRoot 'build-requirements.txt') $HostPython
     Assert-True (Test-Path $UninstKey) 'uninstaller entry in HKCU'
     Assert-True (Test-Path (Join-Path $StartMenu 'Fidetype typing page (demo).lnk')) 'Start-menu entry: typing page (demo)'
     Assert-True (Test-Path (Join-Path $StartMenu 'Fidetype command prompt.lnk')) 'Start-menu entry: command prompt'
