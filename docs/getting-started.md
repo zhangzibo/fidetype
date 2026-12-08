@@ -9,7 +9,7 @@ Fidetype turns decoder output from brain or muscle signals into text that you ca
 - **NTS** ([NeuralTextStream](glossary.md#nts-neuraltextstream)) is the open file and stream format for decoder output.
 - The **trust layer** ([glossary](glossary.md#trust-layer)) decides for each utterance whether to type the text (commit), show a short list (offer) or type nothing (withhold).
 
-Choose Python, C or TypeScript to write your first NTS stream from this checkout. Each example uses generated decoder scores. You need no hardware or dataset. The offline demo and trust walkthrough use Python.
+Choose Python, C or TypeScript to write your first NTS stream from this checkout. You need no hardware or dataset. The [calibrated speller replay](#5-replay-a-calibrated-speller) then uses one Python calibration with all three SDKs.
 
 **Want the shortest path?** If you already have a decoder, go to the [trust quickstart](trust-quickstart.md). If you want a pretrained decoder for a public dataset, go to [pretrained decoders](pretrained-decoders.md).
 
@@ -134,11 +134,42 @@ fidetype trust --config demo-streams/trust-config-demo.json --decoder demo utt.j
 fidetype.calibrate(streams, texts, decode_fn).save("trust.json")
 ```
 
-## 5. Next steps
+## 5. Replay a calibrated speller
+
+Start in the repository root with the Python package installed. Choose **one** command. The first uses generated EEG flashes. The second reads an existing local copy of bigP3BCI v1.0.0, Study A, with both `Train/RC` and `Test/RC` runs. Replace `local/bigP3BCI-data` with the directory containing `StudyA`. Use a fresh private output directory outside the checkout. The two output files contain decoder candidates or decisions. The example prints only actions and scores. [Dataset layout and attribution](p300-speller.md#data)
+
+```sh
+python examples/quickstart-calibrated-replay/replay.py --synthetic ../speller-output
+```
+
+```sh
+python examples/quickstart-calibrated-replay/replay.py --data local/bigP3BCI-data ../speller-output
+```
+
+**Python** fits the flash decoder and calibrates the guard on training runs, then reads the final NTS hypotheses from the test runs. Each line gives an action and `p_top1`, the calibrated score for the decoder's first choice. Read the action before typing anything. A commit permits output, an offer waits for a choice, and a withhold leaves the field alone. A failed calibration control stops the example before it produces SDK inputs.
+
+**C** runs the native guard on the same ranked characters and scores. Use the C toolchain from section 3. From the repository root, run these commands in PowerShell or a POSIX shell:
+
+```sh
+cmake -S examples/quickstart-calibrated-replay -B build/speller-c "-DREPLAY_INPUT=$PWD/../speller-output/native.txt"
+cmake --build build/speller-c --config Release --target run_replay
+```
+
+**TypeScript** reads the Python decision log with the SDK's decision tracker. It uses the score recorded by the guard and checks whether each final decision can forward text. Use Node.js 22.18 or later to run the TypeScript file directly. If you already built the SDK in section 3, run only the last command:
+
+```sh
+npm --prefix sdk/typescript ci
+npm --prefix sdk/typescript run build
+node examples/quickstart-calibrated-replay/replay.mts ../speller-output/decisions.jsonl
+```
+
+On the generated replay, expect the same 48 action and score lines in all three programs, with 17 commits, 8 offers and 23 withholds. On the published seven-sequence Study A replay, the pooled guard committed 288 of 468 characters and withheld 180. Two commits were wrong. Each participant supplied too few held-out calibration characters for an individual certificate. [Published results and limits](p300-speller.md)
+
+## 6. Next steps
 
 Pick the row that fits your role.
 
-The three first-stream examples exercise decoder output. For adapter-specific commands, start with [live sources and recording files](live-decode.md), [public-file decoder examples](pretrained-decoders.md), the [LSL bridge](../examples/lsl_bridge.py) and the [WebSocket example](../examples/ws-browser/). This walkthrough still needs standalone first-stream examples for the SpanishBCBL reader and MEG replay, Toronto sEMG and the consumer-device presets. Some replay examples also require separately obtained public recordings and model files. The [adapter catalogue](adapters.md) lists each adapter's requirements and distinguishes implemented adapters from planned ones.
+For replay commands covering handwriting, SpanishBCBL, Toronto sEMG and consumer-device presets, see the [adapter examples](adapter-examples.md). Some routes require separately obtained recordings or model files. The [adapter catalogue](adapters.md) gives the requirements for each source.
 
 | You are | Goal | Read |
 |---|---|---|
