@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -135,11 +136,11 @@ def test_typed_section_rows(base_ps, spec_text, section, column, message):
     # The proto's json_required option is unconditional. These cells describe
     # narrower obligations on the JSON producer in the applicable RC4 section.
     conditions = {
-        ("IntentCandidate", "score"): "Unless the semantics is `none`",
+        ("IntentCandidate", "score"): "For `calibrated_prob`, `uncalibrated_prob`, `power` or `strength`",
         ("IntentFeedback", "intent"): "For `selected`",
         ("Control", "std"): "For decoder input with `uncertainty = std`",
         ("TrustDecision", "intent"): "For COMMIT",
-        ("TrustDecision", "risk_class"): "For COMMIT",
+        ("TrustDecision", "risk_class"): "For COMMIT (non-null)",
         ("TrustDecision", "offered"): "For OFFER",
         ("TrustDecision", "confirmation_of"): "For an irreversible COMMIT",
         ("TrustDecision", "undo_of"): "For an undo COMMIT",
@@ -176,6 +177,56 @@ def test_type_disagreement_fails(base_ps, spec_text):
     bad = spec_text.replace("| `source` | non-empty string | No |", "| `source` | integer | No |", 1)
     assert bad != spec_text
     assert has(sd.check_prose(base_ps, make_spec(bad)), "Header.source", "spec type")
+
+
+@pytest.mark.parametrize(("old", "new", "diagnostic"), [
+    ("| Span field |", "| Item field |", "Span.char_start: missing field row"),
+    ("| For `calibrated_prob`, `uncalibrated_prob`, `power` or `strength` |",
+     "| Unless the semantics is `none` |", "IntentCandidate.score: expected conditional"),
+    ("| For COMMIT (non-null) |", "| For COMMIT |", "TrustDecision.risk_class: expected conditional"),
+    ("| For COMMIT | Intent id", "| Yes | Intent id", "TrustDecision.intent: expected conditional"),
+    ("An absent axis MAY have a null value", "Every axis has a numeric value", "Control.values: expected nullable"),
+    ("Required on an LSL-G3 gap record", "Required", "Gap.stream: expected required on an lsl-g3 gap record"),
+    ("| `ws_t_sent` | number | Optional", "| `ws_t_sent` | string | Optional", "Binding.ws_t_sent: spec type"),
+    ("| `lsl_t` | number | On marker output", "| `lsl_t` | number | Optional", "Binding.lsl_t: expected producer"),
+    ("| `ws_seq` | integer ≥ 1 | After", "| `ws_seq` | integer ≥ 0 | After", "Binding.ws_seq: expected"),
+    ("| `adapter.name`, `adapter.version` | string", "| `adapter.name` | string", "record member 'adapter.version'"),
+    ("| `resume` | boolean | Optional header", "| `resume` | integer | Optional header", "record member 'resume'"),
+    ("| `trigger_seq` | integer ≥ 1", "| `trigger_seq` | number", "record member 'trigger_seq'"),
+    ("| `ws_subscribe.from_seq` | integer ≥ 1 | Optional", "| `ws_subscribe.from_seq` | integer ≥ 1 | Yes",
+     "ws_subscribe.from_seq in 8.3.3"),
+    ("| `ws_batch.events` | list of objects", "| `ws_batch.events` | object", "ws_batch.events in 8.3.3"),
+])
+def test_section_scoped_producer_and_event_tables(base_ps, spec_text, old, new, diagnostic):
+    assert spec_text.count(old) == 1
+    assert has(sd.check_prose(base_ps, make_spec(spec_text.replace(old, new))), diagnostic)
+
+
+def test_standalone_check_rejects_feedback_type_change(tmp_path, spec_text):
+    # Run the published command against a disposable checkout of its inputs.
+    tool = Path("tools/spec/specdocs.py")
+    doc = sd.current_spec().relative_to(ROOT)
+    files = [tool, doc, Path("tools/proto/protoparse.py"), Path("tools/semconv/semconv.py")]
+    files.extend(p.relative_to(ROOT) for p in sd.PROSE_DOCS)
+    for path in files:
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, tmp_path / path)
+    for directory in ("spec/proto", "spec/reference", "spec/semconv"):
+        shutil.copytree(ROOT / directory, tmp_path / directory)
+    cmd = [sys.executable, "-IB", str(tool), "--check"]
+    clean = subprocess.run(cmd, cwd=tmp_path, capture_output=True)
+    assert clean.returncode == 0, clean.stderr
+    old = "| `ref_unit` | integer ≥ 0 | Yes |"
+    assert spec_text.count(old) == 1
+    (tmp_path / doc).write_text(spec_text.replace(old, "| `ref_unit` | boolean | Yes |"), encoding="utf-8")
+    changed = subprocess.run(cmd, cwd=tmp_path, capture_output=True)
+    assert changed.returncode == 1
+    assert b"IntentFeedback.ref_unit: spec type 'boolean'" in changed.stderr
+    ack = next(line for line in spec_text.splitlines() if line.startswith("| `ws_ack.seq` |"))
+    (tmp_path / doc).write_text(spec_text.replace(ack + "\n", ""), encoding="utf-8")
+    missing = subprocess.run(cmd, cwd=tmp_path, capture_output=True)
+    assert missing.returncode == 1
+    assert b"ws_ack.seq in 8.3.3 needs type" in missing.stderr
 
 
 @pytest.mark.parametrize(("old", "new", "field"), [

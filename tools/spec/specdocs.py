@@ -105,14 +105,73 @@ MESSAGES: dict[str, Where] = {
 #: Proto fields that have no JSON key of their own (documented by the mapping, not by a spec table).
 PROTO_ONLY = {("UnknownEvent", "body"): "the other keys of the JSON object"}
 
-# Each of these messages owns a Field table in its first mapped section. Other
-# sections describe fields in prose. IntentSpec shares the declaration table.
-FIELD_TABLES = {
-    "Header", "Frame", "SegmentEnd", "SignalQuality", "Decision", "Gap", "Timing",
-    "Hypothesis", "NBestItem", "DecodeDeclaration", "IntentDeclaration", "IntentSpec",
-    "Intent", "ControlDeclaration", "Pointer", "TrustDecision",
+# Binding maps the flat JSON extension keys only. Its Struct fields have open contents.
+BINDING_SCOPES = {
+    "ws_t_sent": ("5.4", "Optional"), "ws_t_recv": ("5.4", "Optional"),
+    "lsl_t": ("8.2.5", "On marker output"), "t_source": ("8.2.5", "On JSON frame output from the events stream"),
+    "lsl_clamped": ("8.2.5", "Optional"), "lsl_dropped_before": ("8.2.5", "Optional"),
+    "lsl": ("8.2.7", "Optional"), "ws": ("8.3.4", "Optional"),
+    "ws_seq": ("8.3.4", "After the ingest header and on decision-channel output"),
 }
-TABLE_WITH_TYPE_ROW = {"Header", "Frame", "SegmentEnd", "TrustDecision"}
+# Struct does not constrain member types. These inventories describe documented
+# producer output in the named context, never the set of accepted input keys.
+RECORD_MEMBERS = {
+    "8.2.7": {
+        "object": ("stream", "events_stream", "adapter", "utterance"),
+        "string": ("lsl.stream.name", "lsl.stream.type", "lsl.stream.source_id", "lsl.stream.uid", "lsl.stream.channel_format",
+                   "clock", "values", "binding", "event_clock", "adapter.name", "adapter.version"),
+        "integer": ("lsl.stream.channel_count",),
+        "number": ("lsl.stream.nominal_srate", "t_trigger", "e2e_latency_s"),
+        "list of objects": ("streams",),
+        "number or null": ("time_correction_s", "spread_s"),
+        "integer ≥ 0": ("updates", "failures", "reconnects", "utterance.frames", "utterance.gaps",
+                        "utterance.clamped", "utterance.dropped_out_of_order"),
+    },
+    "8.3.4": {"string": ("binding", "stream_id"), "boolean": ("resume",)},
+    "8.3.8": {
+        "string": ("stream_id", "binding"), "integer ≥ 1": ("trigger_seq",),
+        "number": ("server_latency_s", "e2e_latency_s", "t_emit"), "object": ("utterance",),
+        "integer ≥ 0": ("utterance.frames", "utterance.gaps"),
+    },
+}
+TABLE_WITH_TYPE_ROW = {"Header", "Frame", "SegmentEnd", "End", "TrustDecision"}
+
+# Control messages belong to the WebSocket binding, outside the Event oneof.
+# The second element scopes presence to the sender and the applicable role.
+WS_CONTROL_ROWS = {
+    ("string", "Every control message"): ("type",),
+    ("string", "Every welcome"): ("ws_welcome.binding", "ws_welcome.role"),
+    ("integer ≥ 0", "Ingest or decisions"): ("ws_welcome.seq",),
+    ("string", "Ingest"): ("ws_welcome.stream_id",),
+    ("boolean", "Ingest"): ("ws_welcome.resumed",),
+    ("integer", "Ingest"): ("ws_welcome.ack_every", "ws_welcome.window"),
+    ("string", "Decisions service"): ("ws_welcome.spec", "ws_welcome.config_id"),
+    ("integer ≥ 1", "Decisions"): ("ws_welcome.first_available",),
+    ("integer ≥ 0", "Decisions replay request"): ("ws_welcome.replayed",),
+    ("integer ≥ 0", "Requested history lost"): ("ws_welcome.missed",),
+    ("string", "Acknowledgement"): ("ws_ack.stream_id",),
+    ("integer ≥ 0", "Acknowledgement"): ("ws_ack.seq",),
+    ("string", "Error"): ("ws_error.code", "ws_error.detail"),
+    ("list of objects", "Batch"): ("ws_batch.events",),
+    ("string", "Authentication message"): ("ws_auth.token",),
+    ("string", "Optional"): ("ws_subscribe.binding", "ws_subscribe.stream_id"),
+    ("integer ≥ 1", "Optional"): ("ws_subscribe.from_seq",),
+    ("list of strings", "Optional"): ("ws_subscribe.types",),
+}
+
+
+def _scope(message: str, field: Field) -> tuple[str, str]:
+    if message == "Binding":
+        return BINDING_SCOPES[field.name][0], "producer field"
+    if message == "Span":
+        return "4.7", "span field"
+    if message == "NBestItem" and field.name in {"text", "score", "spans"}:
+        return "4.7", "item field"
+    if message == "IntentCandidate":
+        return "7.3.3", "candidate field"
+    if message == "TrustDecision" and field.options.get("json_profile"):
+        return {"intent": "7.3.5", "control": "7.4.5"}[field.options["json_profile"]], "field"
+    return MESSAGES[message].sections[0], "field"
 
 # Enumeration -> (spec section, label of its row in spec 12.3 (12.2 for Profile), part of a "a / b / c" row).
 ENUMS: dict[str, tuple[str, str, int]] = {
@@ -707,14 +766,14 @@ def check_docs(ps: ProtoSet) -> list[str]:
     return errs
 
 
-def _field_rows(spec: Spec, section: str, errs: list[str]) -> dict[str, dict[str, str]]:
-    """Index direct Field rows by their full JSON paths, keeping child sections separate."""
+def _field_rows(spec: Spec, section: str, errs: list[str], column: str = "field") -> dict[str, dict[str, str]]:
+    """Index a section's direct rows under one column, expanding grouped names."""
     rows: dict[str, dict[str, str]] = {}
     for table in spec.tables(section, subsections=False):
         for row in table:
-            if "field" not in row:
+            if column not in row:
                 continue
-            names = [cell.strip().strip("`") for cell in row["field"].split(",")]
+            names = [cell.strip().strip("`") for cell in row[column].split(",")]
             types = _split_top(row.get("type", ""))
             for i, name in enumerate(names):
                 if name in rows:
@@ -727,48 +786,73 @@ def _field_rows(spec: Spec, section: str, errs: list[str]) -> dict[str, dict[str
 
 def _check_field_tables(ps: ProtoSet, spec: Spec) -> list[str]:
     errs = []
-    sections = {MESSAGES[name].sections[0] for name in FIELD_TABLES}
-    rows = {sec: _field_rows(spec, sec, errs) for sec in sorted(sections)}
-    expected = {sec: set() for sec in sections}
-    for name in sorted(FIELD_TABLES & ps.messages.keys()):
+    # Scope by direct heading and column: e.g. a candidate's score is not an event field.
+    groups = {}
+    for name in sorted((MESSAGES.keys() & ps.messages.keys()) - {"Event", "UnknownEvent"}):
         msg = ps.messages[name]
-        where = MESSAGES[name]
-        sec = where.sections[0]
-        fields = json_fields(msg)
-        if name == "TrustDecision":
-            # The profile extensions are defined in prose in 7.3.5 and 7.4.5.
-            fields = [f for f in fields if not f.options.get("json_profile")]
-        if name == "NBestItem":
-            # 4.7.2 tabulates evidence only. The other three keys are in 4.7 prose.
-            fields = [f for f in fields if f.name not in {"text", "score", "spans"}]
-        if name == "Header":
-            # The header table also documents the inline WebSocket binding.
-            for f in msg.fields:
-                if f.options.get("json_inline") and f.type == "Binding" and f.type in ps.messages:
-                    fields.extend(b for b in json_fields(ps.messages[f.type]) if b.name == "ws")
         if name in TABLE_WITH_TYPE_ROW:
-            expected[sec].add("type")
-            row = rows[sec].get("type", {})
-            literal = msg.options.get("json_type")
-            if row.get("type") != f'`"{literal}"`' or required_of(row.get("required", "")) is not True:
-                errs.append(f"prose: {name}.type: spec table {sec} must require the JSON event type {literal!r}")
+            groups.setdefault((MESSAGES[name].sections[0], "field"), {})["type"] = (
+                name, None, f'`"{msg.options["json_type"]}"`')
+        fields = json_fields(msg)
+        if name == "Header" and "Binding" in ps.messages and any(
+                f.type == "Binding" and f.options.get("json_inline") for f in msg.fields):
+            fields += [f for f in json_fields(ps.messages["Binding"]) if f.name == "ws"]
         for f in fields:
-            key = where.prefix + f.name
-            expected[sec].add(key)
-            row = rows[sec].get(key)
-            if row is None:
-                errs.append(f"prose: {name}.{f.name}: missing field row {key!r} in spec table {sec}")
+            try:
+                scope = _scope(name, f)
+            except KeyError:
+                errs.append(f"prose: no table scope for {name}.{f.name}")
                 continue
-            if name != "Timing" and not row.get("type"):
+            key = MESSAGES[name].prefix + f.name
+            groups.setdefault(scope, {})[key] = (name, f, None)
+    groups[("4.1", "field")] = {"type": ("Event", None, "string")}
+    for (sec, column), expected in groups.items():
+        rows = _field_rows(spec, sec, errs, column)
+        for key, (name, f, literal) in expected.items():
+            row = rows.get(key)
+            if row is None:
+                errs.append(f"prose: {name}.{f.name if f else key}: missing field row {key!r} in spec table {sec}")
+                continue
+            if literal:
+                if row.get("type") != literal or required_of(row.get("required", "")) is not True:
+                    errs.append(f"prose: {name}.type: spec table {sec} must require {literal}")
+                continue
+            if not row.get("type"):
                 errs.append(f"prose: {name}.{f.name}: missing type in spec table {sec}")
-            if name not in {"Timing", "Gap", "NBestItem"} and not row.get("required"):
-                errs.append(f"prose: {name}.{f.name}: missing required cell in spec table {sec}")
             if name == "Pointer" and row.get("type") == "as 4.6":
-                row = {**row, "type": rows["4.6"].get(key, {}).get("type", "")}
+                decision = _field_rows(spec, "4.6", errs).get(key, {})
+                row = {**row, "type": decision.get("type", "")}
+            if name in ("Gap", "Binding"):
+                header, presence = (("required on an lsl-g3 gap record", "Yes") if name == "Gap"
+                                    else ("producer presence", BINDING_SCOPES[f.name][1]))
+                if row.get(header) != presence:
+                    errs.append(f"prose: {name}.{f.name}: expected {header} {presence!r} in {sec}")
+                if name == "Binding" and f.type in UINT_TYPES:
+                    bounded_type = f"integer ≥ {f.options.get('minimum', 0)}"
+                    if row.get("type") != bounded_type:
+                        errs.append(f"prose: Binding.{f.name}: expected {bounded_type!r} in {sec}")
+            elif not row.get("required"):
+                errs.append(f"prose: {name}.{f.name}: missing required cell in spec table {sec}")
             errs.extend(_compare_row(name, f, row, ps))
-    for sec in sorted(sections):
-        for key in sorted(rows[sec].keys() - expected[sec]):
+        for key in sorted(rows.keys() - expected.keys()):
             errs.append(f"prose: field {key!r} in spec table {sec} has no matching proto field")
+    for sec, types in RECORD_MEMBERS.items():
+        rows = _field_rows(spec, sec, errs, "record member")
+        for kind, members in types.items():
+            for member in members:
+                row = rows.pop(member, {})
+                if row.get("type") != kind or not row.get("producer context"):
+                    errs.append(f"prose: record member {member!r} in {sec} needs type {kind!r} and producer context")
+        for key in sorted(rows):
+            errs.append(f"prose: unexpected producer record member {key!r} in {sec}")
+    rows = _field_rows(spec, "8.3.3", errs, "control member")
+    for (kind, presence), members in WS_CONTROL_ROWS.items():
+        for member in members:
+            row = rows.pop(member, {})
+            if row.get("type") != kind or row.get("producer presence") != presence:
+                errs.append(f"prose: {member} in 8.3.3 needs type {kind!r} and producer presence {presence!r}")
+    for key in sorted(rows):
+        errs.append(f"prose: unexpected control member {key!r} in 8.3.3")
     return errs
 
 
@@ -855,27 +939,46 @@ def _compare_row(msg: str, f: Field, row: dict[str, str], ps: ProtoSet) -> list[
                     vals = enum_values(ps.enums[f.type])
                     if sorted(listed) != sorted(vals):
                         errs.append(f"{where}: spec values {listed} != proto {f.type} values {vals}")
-        proto_null = bool(f.options.get("json_nullable") or f.options.get("json_null_list"))
+        if (msg, f.name) == ("Control", "values"):
+            if not (f.label == "repeated" and f.options.get("json_nullable") and
+                    cell == "list of `dims` numbers" and
+                    "absent axis MAY have a null value" in row.get("description", "")):
+                errs.append(f"{where}: expected nullable axis elements in the control values list")
+            proto_null = bool(f.options.get("json_null_list"))
+        else:
+            proto_null = bool(f.options.get("json_nullable") or f.options.get("json_null_list"))
         if parsed and parsed.nullable != proto_null:
             errs.append(f"{where}: spec type {cell!r} {'allows' if parsed.nullable else 'does not allow'} null, "
                         f"the proto field {'does not' if parsed.nullable else 'does'}")
     if "required" in row:
         req = required_of(row["required"])
         # Conditional requirements are not unconditional json_required fields.
-        if req is None:
-            conditional = {
+        conditional = {
                 ("Frame", "log_probs"): "Dense form",
                 ("Frame", "top_ids"): "Sparse form",
                 ("Frame", "top_log_probs"): "Sparse form",
                 ("Frame", "rest_log_prob"): "Sparse form",
                 ("Decision", "score_range"): "If `power` or `strength`",
                 ("TrustDecision", "spec_version"): "Yes for 1.0 producers",
-            }
-            if row["required"].strip("*") == conditional.get((msg, f.name)):
-                req = False
-            else:
-                errs.append(f"{where}: unknown required value {row['required']!r}")
-        if req is not None and req != bool(f.options.get("json_required")):
+                ("IntentCandidate", "score"): "For `calibrated_prob`, `uncalibrated_prob`, `power` or `strength`",
+                ("IntentFeedback", "intent"): "For `selected`",
+                ("Control", "std"): "For decoder input with `uncertainty = std`",
+                ("TrustDecision", "intent"): "For COMMIT",
+                ("TrustDecision", "risk_class"): "For COMMIT (non-null)",
+                ("TrustDecision", "offered"): "For OFFER",
+                ("TrustDecision", "confirmation_of"): "For an irreversible COMMIT",
+                ("TrustDecision", "undo_of"): "For an undo COMMIT",
+                ("TrustDecision", "level"): "If `radius` is present",
+        }.get((msg, f.name))
+        if conditional is not None:
+            if row["required"].strip("*") != conditional or f.options.get("json_required"):
+                errs.append(f"{where}: expected conditional requirement {conditional!r}")
+            return errs
+        if req is None:
+            errs.append(f"{where}: unknown required value {row['required']!r}")
+        profile_required = msg == "TrustDecision" and f.name in {
+            "unit", "tick", "state", "velocity", "gain", "units", "v_max", "ttl_s", "engagement"}
+        if req is not None and req != bool(f.options.get("json_required") or profile_required):
             errs.append(f"{where}: spec says required={row['required']!r}, proto json_required="
                         f"{bool(f.options.get('json_required'))}")
     return errs

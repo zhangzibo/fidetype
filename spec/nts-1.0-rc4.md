@@ -552,6 +552,14 @@ The optional evidence fields on the same item are in 4.7.2. Each object in `span
 | WebSocket | the producer's clock, unchanged | WS-K1 … WS-K4 (8.3.8) |
 
 - **[TIM-5]** Transport stamps (`ws_t_sent`, `ws_t_recv`, `lsl_t`) are not event times. A consumer MAY subtract two stamps only when both come from the same clock.
+
+*Informative producer inventory (5.4, 8.2.5, 8.2.7, 8.3.4 and 8.3.8).* The producer columns describe output of the named binding. “Producer” includes a receiver that emits mapped NTS events. Presence is scoped to that output. These inventories do not define optional event fields for GEN-11 or introduce a receiver check. The existing header table, GEN-4 and the numbered binding rules still govern input, including required sequence numbers and unknown keys.
+
+| Producer field | Type | Producer presence | Meaning |
+|---|---|---|---|
+| `ws_t_sent` | number | Optional | Sender transport time in seconds (WS-K3) |
+| `ws_t_recv` | number | Optional | Receiver transport time in seconds (WS-K3) |
+
 - *Informative.* NTS 1.0 does not define a mapping between two clock domains across devices (Appendix A, v0.1 question 8: deferred).
 
 ---
@@ -701,12 +709,12 @@ The text profile is sections 4.7 and 6 with no `profile` key (or `profile = "tex
 | `is_final` | boolean | Yes | |
 | `revision_of` | string or null | No | |
 | `score_semantics` | enum (4.6) | Yes | |
-| `candidates` | list, at least one | Yes | `intent` (a declared id), `score` (number, or null/absent with `none`) |
+| `candidates` | list, at least one | Yes | Candidate objects, as listed below |
 
 | Candidate field | Type | Required | Description |
 |---|---|---|---|
 | `intent` | string | Yes | Declared intent id (INT-E2) |
-| `score` | number or null | Unless the semantics is `none` | With `none`, absent or null (INT-E3) |
+| `score` | number or null | For `calibrated_prob`, `uncalibrated_prob`, `power` or `strength` | A number for these four semantics. With `none`, absent or null. An unknown newer-minor semantics does not require a score (INT-E3, VER-8). |
 
 - **[INT-E1]** An `intent` event MUST come after a header with an `intent_declaration`.
 - **[INT-E2]** Every candidate intent MUST be declared. An intent MUST NOT appear twice.
@@ -734,7 +742,7 @@ The fields of 6.1 apply with `profile = "intent"` (required) and `action` in `CO
 | `unit` | integer ≥ 0 | Yes | Decision unit |
 | `intent` | string | For COMMIT | Intent id |
 | `offered` | list of strings | For OFFER | Offered intent ids (INT-T3) |
-| `risk_class` | enum or null | For COMMIT | Risk class (7.3.2) |
+| `risk_class` | enum or null | For COMMIT (non-null) | Risk class (7.3.2, INT-T3). VER-8 applies to an unknown string. |
 | `threshold` | number in [0, 1] or null | No | Class threshold |
 | `role` | enum or null | No | Intent role (7.3.2) |
 | `confirm_required` | boolean | No | True only on an OFFER (INT-T7) |
@@ -959,6 +967,15 @@ A hypothesis-only producer has no frames stream; its events stream is primary. A
 - *Intent and control events* are marker JSON on the events stream. `intent_declaration` and `control_declaration` travel inside `nts_header`. No binding change.
 
 #### 8.2.5 Timestamps and clock
+*Informative mapping output; see 5.4.*
+
+| Producer field | Type | Producer presence | Meaning |
+|---|---|---|---|
+| `lsl_t` | number | On marker output | LSL sample time in the selected clock mode (LSL-C5) |
+| `t_source` | number | On JSON frame output from the events stream | JSON frame time immediately before the reference adapter replaces `t` with the ordered LSL sample timestamp. With `event_clock = source` (or absent), this is the original JSON `t`. With `event_clock = lsl` in receiver mode, it is the JSON `t` plus the clock correction. Sender mode uses zero correction (LSL-C2, LSL-C3, LSL-C5). |
+| `lsl_clamped` | integer ≥ 0 | Optional | Count of moved frame timestamps since the previous emitted frame (LSL-C4) |
+| `lsl_dropped_before` | integer ≥ 0 | Optional | Count of out-of-order frames dropped before this frame (LSL-C4) |
+
 - **[LSL-C1]** The LSL timestamp of a sample is the time of its event in the sender clock. A producer MUST stamp each sample when the event time is known.
 - **[LSL-C2]** The consumer gives NTS events with `clock_domain = "lsl"`. The `t` of a frame is the corrected timestamp. For a JSON frame on the events stream it keeps the producer's value in `t_source`.
 - **[LSL-C3]** Receiver mode (default): t = timestamp + time_correction, one offset for all streams of one sender host, refreshed (reference 5 s). Sender mode: raw timestamps. The mode and offset go into the provenance. **A consumer MUST NOT write the host name into any output.**
@@ -989,6 +1006,30 @@ A hypothesis-only producer has no frames stream; its events stream is primary. A
 
 Extension keys: `lsl` (header and decision records; never the host name), `lsl_t`, `t_source`, `lsl_clamped`, `lsl_dropped_before`, the gap fields of LSL-G3, event types `gap` and `lsl_status`. A consumer that does not know them ignores them (GEN-4).
 
+| Producer field | Type | Producer presence | Meaning |
+|---|---|---|---|
+| `lsl` | object | Optional | Header or decision provenance. LSL-C3 specifies clock provenance and prohibits the host name. |
+
+The following inventory describes the open provenance record in the reference adapter. Its members have no separate receiver requiredness. The `lsl.stream.*` rows describe one stream object, including a header's partner stream or an entry in a decision's list of inlets.
+
+| Record member | Type | Producer context |
+|---|---|---|
+| `stream` | object | Header stream description |
+| `events_stream` | object | Header with a second inlet |
+| `lsl.stream.name`, `lsl.stream.type`, `lsl.stream.source_id`, `lsl.stream.uid`, `lsl.stream.channel_format` | string | Stream description |
+| `lsl.stream.channel_count` | integer | Number of channels |
+| `lsl.stream.nominal_srate` | number | Nominal sample rate in Hz |
+| `clock` | string | Clock mode |
+| `values`, `binding`, `event_clock` | string | Header mapping |
+| `adapter` | object | Header adapter name and version |
+| `adapter.name`, `adapter.version` | string | Header adapter identity |
+| `streams` | list of objects | Decision inlet descriptions |
+| `time_correction_s`, `spread_s` | number or null | Clock correction and observed spread in seconds |
+| `updates`, `failures`, `reconnects` | integer ≥ 0 | Clock and connection counters |
+| `utterance` | object | Decision counts for frames, gaps, clamped and dropped frames |
+| `utterance.frames`, `utterance.gaps`, `utterance.clamped`, `utterance.dropped_out_of_order` | integer ≥ 0 | Counts for this decision |
+| `t_trigger`, `e2e_latency_s` | number | Decision with a timed trigger in the receiver clock |
+
 ### 8.3 WebSocket binding `nts-ws/0.1` (proposed Stable)
 From FEP-0004, [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455).
 
@@ -1011,18 +1052,47 @@ From FEP-0004, [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455).
 - **[WS-F4]** A receiver MUST ignore unknown keys. `ws`, `ws_seq`, `ws_t_sent`, `ws_t_recv` are binding keys.
 
 #### 8.3.3 Control messages
-| Type | From | Fields |
-|---|---|---|
-| `ws_welcome` | server | `binding`, `role`, `seq`; ingest: `stream_id`, `resumed`, `ack_every`, `window`; decisions: `spec`, `config_id`, `first_available`, `replayed`, `missed` |
-| `ws_ack` | server | `stream_id`, `seq` |
-| `ws_error` | server | `code`, `detail` |
-| `ws_batch` | producer | `events` |
-| `ws_auth` | client | `token` |
-| `ws_subscribe` | subscriber | `binding`, `from_seq`, `types`, `stream_id` (optional) |
+*Informative binding-message inventory.* Each row names a control message and its JSON member. The server emits welcomes, acknowledgements and errors. The producer sends batches, the client sends authentication, and the subscriber sends subscriptions. The presence column describes output for that message or role. WS-F2, WS-F4 and the numbered binding rules govern receiving these messages. Control messages are separate from NTS event fields (GEN-11).
+
+| Control member | Type | Producer presence | Meaning |
+|---|---|---|---|
+| `type` | string | Every control message | The message name shown before the dot below (WS-F2, WS-M1) |
+| `ws_welcome.binding`, `ws_welcome.role` | string | Every welcome | Binding version and role (`ingest`, `decisions` or `events`) |
+| `ws_welcome.seq` | integer ≥ 0 | Ingest or decisions | Last released input or decision sequence; zero for a new stream. The events tap has no channel sequence. |
+| `ws_welcome.stream_id` | string | Ingest | Assigned or resumed stream |
+| `ws_welcome.resumed` | boolean | Ingest | Whether earlier stream state was recovered |
+| `ws_welcome.ack_every`, `ws_welcome.window` | integer | Ingest | Acknowledgement interval in events and maximum unacknowledged count (WS-A1, WS-A2) |
+| `ws_welcome.spec`, `ws_welcome.config_id` | string | Decisions service | Decision specification and trust configuration |
+| `ws_welcome.first_available` | integer ≥ 1 | Decisions | First available replay sequence |
+| `ws_welcome.replayed` | integer ≥ 0 | Decisions replay request | Number of decisions replayed |
+| `ws_welcome.missed` | integer ≥ 0 | Requested history lost | Number of requested decisions before the retained history (WS-D2) |
+| `ws_ack.stream_id` | string | Acknowledgement | Input stream |
+| `ws_ack.seq` | integer ≥ 0 | Acknowledgement | Last released input sequence (WS-A1) |
+| `ws_error.code`, `ws_error.detail` | string | Error | Refusal or disconnect reason and description (8.3.7) |
+| `ws_batch.events` | list of objects | Batch | One to `max_batch` NTS events with consecutive sequence numbers (WS-Q4) |
+| `ws_auth.token` | string | Authentication message | Credential used by the client (WS-T1 to WS-T3) |
+| `ws_subscribe.binding`, `ws_subscribe.stream_id` | string | Optional | Binding version and stream filter |
+| `ws_subscribe.from_seq` | integer ≥ 1 | Optional | First requested decision sequence (WS-D2) |
+| `ws_subscribe.types` | list of strings | Optional | Event type filter |
+
+FEP-0004 lists `seq` among the common welcome fields. The reference events tap omits it because that channel has no sequence of its own. The FEP lists `spec` and `config_id` for a decisions welcome. The configured trust service supplies both; the reference decisions hub used on its own emits them only when configured with those fields.
 
 - **[WS-M1]** NTS event types never start with `ws_`. A producer MUST NOT send an unlisted `ws_` type. **[WS-M2]** A server MUST NOT forward `ws_auth` or a token. **[WS-M3]** A receiver MUST ignore (and count) an unknown `ws_` message.
 
 #### 8.3.4 Input stream, sequence numbers and gaps
+*Informative binding inventory; see 5.4.* WS-S2 governs the header record and WS-K4 the decision record. WS-Q1 and WS-D1 specify where a receiver checks `ws_seq`.
+
+| Producer field | Type | Producer presence | Meaning |
+|---|---|---|---|
+| `ws` | object | Optional | Header connection settings or decision provenance, according to the event |
+| `ws_seq` | integer ≥ 1 | After the ingest header and on decision-channel output | Input sequence (WS-Q1) or channel sequence (WS-D1) |
+
+| Record member | Type | Producer context |
+|---|---|---|
+| `binding` | string | Optional header binding version; see WS-V1 |
+| `stream_id` | string | Recommended stable id (WS-S2) |
+| `resume` | boolean | Optional header request to resume the stream (WS-R1) |
+
 - **[WS-S1]** The first message on `/nts` (after an optional `ws_auth`) MUST be the header. A server MUST refuse another first message, an unsupported `spec_version`, and a header that breaks HDR-8 (`meta` not a JSON object) (close 1007).
 - **[WS-S2]** The header MAY carry `ws`: `binding`, `stream_id` (1–128 characters), `resume`. A producer SHOULD set a stable `stream_id`. One connection carries one stream; the `session` of each decision is the stream id. The server answers with `ws_welcome`.
 - **[WS-Q1]** Every event after the header MUST have `ws_seq`: integer ≥ 1, 1 first, +1 each. A server MUST refuse a missing or non-integer `ws_seq` (close 1007).
@@ -1069,6 +1139,19 @@ From FEP-0004, [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455).
 - **[WS-K2]** Frame times MUST increase strictly; the binding does not clamp or reorder times.
 - **[WS-K3]** `ws_t_sent` / `ws_t_recv` are transport stamps (TIM-5). Across hosts, a consumer SHOULD NOT use their difference.
 - **[WS-K4]** A server MAY add a `ws` record to each decision (`stream_id`, `binding`, `trigger_seq`, `server_latency_s`, `e2e_latency_s`).
+
+These are members of the optional server provenance record (informative; see 5.4). WS-K4 imposes no separate requirement to receive these members.
+
+| Record member | Type | Producer context |
+|---|---|---|
+| `stream_id`, `binding` | string | Identity and version of the triggering stream and binding |
+| `trigger_seq` | integer ≥ 1 | Sequence of the triggering input event, when available |
+| `server_latency_s` | number | Emission time minus the trigger's receiver stamp |
+| `e2e_latency_s` | number | Emission time minus the trigger's sender stamp; compare only on a shared clock (TIM-5) |
+| `t_emit` | number | Reference server emission time, in seconds |
+| `utterance` | object | Reference server counts for this decision |
+| `utterance.frames`, `utterance.gaps` | integer ≥ 0 | Frame and gap counts in the reference server |
+
 - **[WS-V1]** The binding version is `nts-ws/0.1` (token `nts-ws.0.1`). A missing binding means `nts-ws/0.1`. A receiver MUST refuse an unknown binding version (server: close 4000). Control events over WebSocket: a gap is a no-signal condition; the control layer SHOULD HOLD until the next tick after the gap.
 
 ### 8.4 Bindings not in 1.0
