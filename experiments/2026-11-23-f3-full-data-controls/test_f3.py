@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -181,3 +183,104 @@ def test_i_trunk_transfer_keeps_head_new():
 def test_selection_gate_fails_without_files(tmp_path):
     ok, why = f3.selection_committed(tmp_path)
     assert ok is False and why
+
+
+def _pretrain_child(out, config, pause):
+    """Observe the real optimizer; issue the normal file request after the first update."""
+    from torch.optim.optimizer import register_optimizer_step_post_hook
+
+    sys.path.insert(0, str(f3.ROOT / "src"))
+
+    def observe(opt, args, kwargs):
+        steps = {int(state["step"].item()) for state in opt.state.values()}
+        assert len(steps) == 1
+        step = steps.pop()
+        with (out / "updates.txt").open("a", encoding="utf-8") as trace:
+            print(step, file=trace)
+        if step == 4:  # Production final.pt retains only the model.
+            torch.save(opt.state_dict(), out / "observed-optimizer.pt")
+        if pause:
+            (out / "pause").touch()
+
+    torch.set_num_threads(1)
+    # main normally selects two CPU threads. Keep this generated test on one.
+    with patch.object(torch, "set_num_threads"), register_optimizer_step_post_hook(observe):
+        # Confine even an unexpected terminal publication to the test directory.
+        with patch.object(f3, "HERE", out):
+            raise SystemExit(f3.main(["all", "--device", "cpu", "--out", str(out), "--config", str(config)]))
+
+
+def test_pretrain_i_fresh_process_resume(tmp_path, monkeypatch):
+    for name in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
+        monkeypatch.setenv(name, "-1")
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+    cfg = f3.read_json(HERE / "config.json")
+    recipe = f3.read_json(f3.ROOT / cfg["recipe_config"])
+    recipe["trunk"].update(d=16, dilations=[1, 2])
+    recipe["e_checkpoint"] = str(tmp_path / "unused.pt")
+    config = tmp_path / "config.json"
+    recipe_path = tmp_path / "recipe.json"
+    recipe_path.write_text(json.dumps(recipe))
+    cfg["recipe_config"] = str(recipe_path)
+    cfg["stage1"].update(arms=["E"], lrs=[0.0005], steps=[1], seeds=[10])
+    cfg["pretrain_I"].update(steps=4, max_frames=48)
+    cfg["sources"] = {key: str(tmp_path / key) for key in cfg["sources"]}
+    config.write_text(json.dumps(cfg))
+
+    cache = Path(cfg["sources"]["willett_cache"])
+    cache.mkdir()
+    (cache / "meta.json").write_text("[]")
+    (cache / "splits.json").write_text("{}")
+    np.savez(cache / "norm.npz", mean=np.zeros((1, 192)), std=np.ones((1, 192)))
+    source = Path(cfg["sources"]["t15_derived"])
+    source.mkdir()
+    (source / "sessions.json").write_text('["generated"]')
+    rng = np.random.default_rng(19)
+    np.savez(source / "generated.npz", train_n=2, train_known=[True, True],
+             train_X0=rng.normal(size=(24, 512)).astype(np.float16), train_ph0=[2, 3],
+             train_X1=rng.normal(size=(26, 512)).astype(np.float16), train_ph1=[4, 5, 2])
+
+    def launch(out, pause, expected_exit):
+        child = multiprocessing.get_context("spawn").Process(target=_pretrain_child, args=(out, config, pause))
+        child.start()
+        child.join(90)
+        if child.is_alive():
+            child.kill()
+            child.join()
+            raise AssertionError("F3 training child timed out")
+        assert child.exitcode == expected_exit
+
+    control, interrupted = tmp_path / "control", tmp_path / "interrupted"
+    for out in (control, interrupted):
+        # Supply completed stage-1 inputs. Each comparison starts arm I from scratch.
+        prior = out / "s1" / f3.cell_name("E", 0.0005, 1) / "runs" / f3.R8.run_name("E", "all", 10)
+        prior.mkdir(parents=True)
+        (prior / "DONE.json").write_text("{}")
+        (prior / "metrics.jsonl").write_text('{"val_cer": 0.5}\n')
+    launch(control, False, f3.WAITING)
+    launch(interrupted, True, f3.PAUSED)
+    part = interrupted / "pretrain-I"
+    assert not (part / "DONE.json").exists() and not (part / "final.pt").exists()
+    latest = torch.load(part / "latest.pt", weights_only=True, map_location="cpu")
+    assert latest["step"] == 1 and latest["model"] and latest["opt"]["state"]
+    assert (interrupted / "updates.txt").read_text().splitlines() == ["1"]
+    (interrupted / "pause").unlink()
+    launch(interrupted, False, f3.WAITING)
+
+    for out in (control, interrupted):
+        assert (out / "updates.txt").read_text().splitlines() == ["1", "2", "3", "4"]
+        done = f3.read_json(out / "pretrain-I" / "DONE.json")
+        assert (done["steps"], done["skipped"], done["n_trials"]) == (4, 0, 2)
+        assert not (out / "pretrain-I" / "latest.pt").exists()
+    assert "[pretrain-I] resume at step 1" in (interrupted / "run.log").read_text()
+    full, resumed = [torch.load(out / "pretrain-I" / "final.pt", weights_only=True, map_location="cpu")
+                     for out in (control, interrupted)]
+    assert full["step"] == resumed["step"] == 4
+    assert full["model"].keys() == resumed["model"].keys()
+    for key, tensor in full["model"].items():
+        assert torch.isfinite(tensor).all()
+        torch.testing.assert_close(tensor, resumed["model"][key], rtol=0, atol=0)
+    assert any(not torch.equal(t, latest["model"][k]) for k, t in resumed["model"].items())
+    optimizers = [torch.load(out / "observed-optimizer.pt", weights_only=True, map_location="cpu")
+                  for out in (control, interrupted)]
+    torch.testing.assert_close(*optimizers, rtol=0, atol=0)
