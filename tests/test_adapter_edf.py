@@ -14,8 +14,9 @@ from fidetype.adapters import edf as A
 from fidetype.adapters.testing import assert_source_conforms
 
 
-def _write_edf(path, sig, fs=256.0, rec_s=1.0, bdf=False, ann=(), reserved="EDF+C", phys=1000.0, ann_n=None):
-    """Write (N, C) microvolts in [-phys, phys] as EDF+ (16 bit) or BDF (24 bit), plus an annotation signal."""
+def _write_edf(path, sig, fs=256.0, rec_s=1.0, bdf=False, ann=(), reserved="EDF+C", phys=1000.0, ann_n=None,
+               units=None):
+    """Write (N, C) samples in [-phys, phys] as EDF+ or BDF plus annotations. The default unit is uV."""
     n_rec, spr, ch = sig.shape[0] // int(fs * rec_s), int(fs * rec_s), sig.shape[1]
     dmax = 2 ** 23 - 1 if bdf else 32767
     ann_n = ann_n or (30 if bdf else 60)  # samples per record of the annotation signal (90 / 120 bytes)
@@ -24,7 +25,7 @@ def _write_edf(path, sig, fs=256.0, rec_s=1.0, bdf=False, ann=(), reserved="EDF+
     head = (b"\xffBIOSEMI" if bdf else f("0", 8)) + f("X X X X", 80) + f("Startdate X X X X", 80)
     head += f("01.01.00", 8) + f("00.00.00", 8) + f(256 * (ch + 2), 8) + f("24BIT" if bdf else reserved, 44)
     head += f(n_rec, 8) + f(rec_s, 8) + f(ch + 1, 4)
-    cols = [(16, labels), (80, [""] * (ch + 1)), (8, ["uV"] * ch + [""]), (8, [-phys] * ch + [-1]),
+    cols = [(16, labels), (80, [""] * (ch + 1)), (8, (units or ["uV"] * ch) + [""]), (8, [-phys] * ch + [-1]),
             (8, [phys] * ch + [1]), (8, [-dmax - 1] * (ch + 1)), (8, [dmax] * (ch + 1)), (80, [""] * (ch + 1)),
             (8, [spr] * ch + [ann_n]), (32, [""] * (ch + 1))]
     for w, vals in cols:

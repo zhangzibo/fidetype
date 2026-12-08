@@ -53,25 +53,33 @@ def parse_unit(unit: Any) -> tuple[str, float] | None:
     return None
 
 
+def _parse_channels(units: Sequence[str]) -> list[tuple[str, float] | None]:
+    parsed = [parse_unit(u) for u in units]
+    if any(p is None for p in parsed) and any(p is not None for p in parsed):
+        raise ValueError("mixed physical and unknown channel units: calibrate the unknown channels "
+                         "or select channels with known units before applying a preset")
+    return parsed
+
+
 def unit_factors(unit: str | Sequence[str], channels: int, dims: dict[str, float]) -> np.ndarray | None:
     """Per-channel factors that convert ``unit`` to the working unit, or ``None`` when a unit is not known.
 
     ``unit``: one unit for all channels, or one per channel. ``dims``: the
     allowed dimensions and the working-unit factor of each (for example
     ``{"V": 1e6}`` for microvolts). A known unit of another dimension raises
-    :class:`ValueError`.
+    :class:`ValueError`. Mixing known and unknown units also raises: skipping
+    conversion would leave the known channels on different scales.
     """
     units = [unit] * channels if isinstance(unit, str) else list(unit)
     if len(units) != channels:
         raise ValueError(f"unit: give 1 or {channels} units, not {len(units)}")
     out = np.empty(channels)
-    for i, u in enumerate(units):
-        p = parse_unit(u)
+    for i, p in enumerate(_parse_channels(units)):
         if p is None:
             return None
         dim, f = p
         if dim not in dims:
-            raise ValueError(f"unit {u!r} ({dim}) does not fit this preset (expects {', '.join(dims)})")
+            raise ValueError(f"unit {units[i]!r} ({dim}) does not fit this preset (expects {', '.join(dims)})")
         out[i] = f * dims[dim]
     return out
 
@@ -133,8 +141,7 @@ def same_unit(a: str | Sequence[str] | None, b: str | Sequence[str] | None) -> b
         lb = lb * n
     if len(la) != len(lb):
         return False
-    for x, y in zip(la, lb):
-        px, py = parse_unit(x), parse_unit(y)
+    for px, py in zip(_parse_channels(la), _parse_channels(lb)):
         if px is None or py is None:
             return None
         if px[0] != py[0] or abs(px[1] - py[1]) > 1e-9 * max(px[1], py[1]):

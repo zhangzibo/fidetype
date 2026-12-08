@@ -34,9 +34,9 @@ from typing import Any, Callable
 
 import numpy as np
 
-from fidetype.signal.presets import preset, preset_for_profile
+from fidetype.signal.presets import PRESET_UNITS, preset, preset_for_profile
 from fidetype.signal.stages import ArtifactFlags, BandPass, FlagReport, Pipeline, RunningZScore
-from fidetype.signal.units import declared_units, same_unit
+from fidetype.signal.units import declared_units, parse_unit, same_unit
 
 __all__ = ["ProcessedSource", "open_processed"]
 
@@ -81,12 +81,16 @@ class ProcessedSource:
         if int(info["channels"]) != pipeline.channels or abs(float(info["sample_rate"]) - pipeline.fs) > 1e-6:
             raise ValueError(f"pipeline is for {pipeline.channels} channels at {pipeline.fs:g} Hz; the source sends "
                              f"{info['channels']} channels at {info['sample_rate']:g} Hz")
-        strict_units = pipeline.name in {"ecog", "fnirs"}
-        declared = declared_units(info, source, channels=pipeline.channels, strict=strict_units)
+        physical_preset = bool(PRESET_UNITS.get(pipeline.name, {}).get("dims"))
+        declared = declared_units(info, source, channels=pipeline.channels, strict=physical_preset)
         if declared and len(declared) not in (1, pipeline.channels):
             declared = None  # a stream description that does not match the channels: not used
         same = same_unit(declared, pipeline.unit_in)
-        if same is False or (strict_units and declared and same is None):
+        # Once the source declares physical units, an unrecognised override cannot establish a match.
+        require_match = physical_preset and declared and (
+            pipeline.name in {"ecog", "fnirs"} or any(parse_unit(u) is not None for u in declared)
+        )
+        if same is False or (require_match and same is None):
             raise ValueError(f"pipeline expects input in {pipeline.unit_in!r}; the source declares {declared}. "
                              f"Make the pipeline with unit=... (for example preset(..., unit={declared[0]!r}))")
         self.source, self.pipeline = source, pipeline

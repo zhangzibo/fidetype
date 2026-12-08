@@ -58,6 +58,48 @@ def test_preset_auto_with_a_device_profile(tmp_path, capsys):
     assert "chosen for device profile brainflow-synthetic" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("pair, override, error", [
+    (("V", "mV"), None, None),
+    (("V", "counts"), None, "mixed physical and unknown"),
+    (("counts", "mV"), None, "mixed physical and unknown"),
+    (("counts", "mV"), "mV", "mixed physical and unknown"),
+    (("V", "mV"), "counts", "source declares"),
+    (("V", "T"), "counts", "source declares"),
+    (("V", ""), None, "partially declared"),
+    (("", "V"), "uV", "partially declared"),
+    (("", ""), None, None),
+    (("counts", "counts"), None, None),
+])
+def test_live_edf_channel_units(tmp_path, capsys, pair, override, error):
+    import numpy as np
+    from test_adapter_edf import _write_edf
+
+    units = list(pair) * 8
+    path, out = tmp_path / "generated.edf", tmp_path / "filtered.jsonl"
+    summary = tmp_path / "summary.json"
+    _write_edf(path, np.zeros((500, 16)), fs=250, units=units, ann=[(0.5, "keypress"), (1.5, "segment_end")])
+    args = ["live", "--source", "file", "--path", str(path), "--preset", "eeg-consumer", "--speed", "0",
+            "--no-text", "--out", str(out), "--summary", str(summary)]
+    if override:
+        args.extend(["--unit", override])
+    rc = cli_main(args)
+    if error:
+        assert rc == 2
+        assert error in capsys.readouterr().err
+        assert not out.exists() and not summary.exists()
+    else:
+        assert rc == 0
+        pipeline = json.loads(summary.read_bytes())["signal_pipeline"]
+        scales = [s["factor"] for s in pipeline["stages"] if s["stage"] == "scale"]
+        if pair == ("V", "mV"):
+            assert pipeline["unit_in"] == units and scales == [[1e6, 1e3] * 8]
+        else:
+            assert pipeline["unit_in"] == (pair[0] or "uV") and not scales
+        header, *events = map(json.loads, out.read_bytes().splitlines())
+        assert header["meta"]["fidetype.signal.pipeline"] == "eeg-consumer"
+        assert any(ev["type"] == "frame" for ev in events)
+
+
 @pytest.mark.parametrize("opts, requested, used", [
     ([], 450, 112.5),
     (["--preset-opt", "high_hz=80"], 80, 80),

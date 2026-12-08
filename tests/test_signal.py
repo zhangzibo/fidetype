@@ -809,10 +809,8 @@ def test_partial_unit_description_is_not_applied_to_all_channels():
     raw.close()
     assert declared_units({"channel_units": partial}) is None
     assert declared_units({"channel_units": ["V", "V"]}) == ["V", "V"]
-    src = S.open_processed("muse-lsl", inlet=ScriptedInlet(_lsl_info(partial), []), clock=lambda: 0.0)
-    assert src.pipeline.unit_in != "V"
-    assert not any(s.name == "scale" and 1e6 in np.atleast_1d(s.factor).tolist() for s in src.pipeline.stages)
-    src.close()
+    with pytest.raises(ValueError, match="partially declared channel units"):
+        S.open_processed("muse-lsl", inlet=ScriptedInlet(_lsl_info(partial), []), clock=lambda: 0.0)
 
 
 def test_processed_output_unit_rules():

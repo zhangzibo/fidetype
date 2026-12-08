@@ -224,6 +224,7 @@ The thresholds `flat_std` and `min_std` are absolute numbers, so they need a kno
 - Known units: V, mV, uV (also µV, microvolts), nV; T, pT, fT (also tesla, femtotesla); T/m, fT/cm.
 - A unit of the wrong kind (tesla for an EEG preset) raises `ValueError`.
 - An unknown unit (for example `"ADC counts"`) gives no conversion. The chain notes it. Then `flat_std` and `min_std` are in that unit; set them yourself.
+- Voltage presets convert each recognized unit separately. EEG columns labelled V and mV scale by 1,000,000 and 1,000 respectively to reach microvolts. If some channels declare a physical unit and others have blank labels or uncalibrated counts, the live preset stops before decoding. A command-line override must agree with the declared physical units. Select calibrated channels or convert the counts with the device calibration before replay. An EEG source with no unit labels retains its default or explicit input unit.
 - `unit=None` means "not declared": no conversion and no check.
 - `open_processed` takes the unit that the stream declares (EDF and OpenBCI GUI files, the `<unit>` of each channel in an LSL stream description), else the unit of the device profile. `ProcessedSource` refuses a chain whose input unit is different from the unit that the source declares.
 
