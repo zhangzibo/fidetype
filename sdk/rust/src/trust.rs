@@ -60,6 +60,58 @@ impl DecisionKind {
     }
 }
 
+/// How much of the top text candidate the guard committed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommitExtent {
+    Full,
+    Prefix,
+}
+
+fn word_count(value: &Value) -> Option<f64> {
+    value.as_f64().filter(|n| n.is_finite() && *n >= 0.0 && libm::trunc(*n) == *n)
+}
+
+/// A supplied word count is malformed. A text output should withhold this commit.
+pub fn has_invalid_word_count(event: &Map) -> bool {
+    ["n_words_committed", "n_words_top1"].iter().any(|key| {
+        let value = event.get(key);
+        !value.is_null() && word_count(value).is_none()
+    })
+}
+
+/// Read the producer's extent markers from a decision or a streaming commit.
+/// For validated consumer decisions use [`HandledDecision::extent`].
+pub fn commit_extent(event: &Map) -> Option<CommitExtent> {
+    use CommitExtent::{Full, Prefix};
+    let complete = event.get("complete");
+    if event.get("schema").as_str() == Some("fidetype.stream-commit-event/0.1") {
+        return Some(if complete.as_bool() == Some(true) { Full } else { Prefix });
+    }
+    if (event.has("type") && event.get("type").as_str() != Some("trust_decision"))
+        || (event.has("profile") && event.get("profile").as_str() != Some("text"))
+        || event.get("action").as_str() != Some("COMMIT")
+        || event.get("is_final").as_bool() == Some(false)
+    {
+        return None;
+    }
+    if !complete.is_null() {
+        return Some(if complete.as_bool() == Some(true) { Full } else { Prefix });
+    }
+    if has_invalid_word_count(event) {
+        return Some(Prefix);
+    }
+    let committed = event.get("n_words_committed");
+    let top = event.get("n_words_top1");
+    if let (Some(k), Some(n)) = (word_count(committed), word_count(top)) {
+        // Float literals match Python's f64. A large integer literal can have
+        // rounded to the same f64 as its neighbour during JSON parsing.
+        let exact = |v: &Value| v.is_int() || matches!(v, Value::Num(_, true));
+        return Some(if exact(committed) && exact(top) && k >= n { Full } else { Prefix });
+    }
+    let unit = event.get("commit_unit");
+    Some(if unit.is_null() || unit.as_str() == Some("sentence") { Full } else { Prefix })
+}
+
 /// The result of [`DecisionTracker::push`].
 #[derive(Debug, Clone)]
 pub struct HandledDecision {
@@ -70,6 +122,8 @@ pub struct HandledDecision {
     pub profile: String,
     /// Final COMMIT: the committed text (`shown[0]`) or the committed intent. `None` if omitted (privacy logs), and for control decisions.
     pub committed: Option<String>,
+    /// Extent of a valid final text commit, including a redacted commit.
+    pub extent: Option<CommitExtent>,
     /// Control decisions: the input `tick` (an integer), else `None`. A control `Commit` is a moving tick (the "acted" list, NTS 1.0 6.4).
     pub tick: Option<f64>,
     /// Texts or intents offered to the user (OFFER, ASK, OFFER_WORDS). Blank texts are dropped (TD-12).
@@ -176,6 +230,7 @@ impl DecisionTracker {
             kind: DecisionKind::Invalid,
             profile: "text".to_string(),
             committed: None,
+            extent: None,
             tick: None,
             offered: Vec::new(),
             forward: false,
@@ -249,11 +304,13 @@ impl DecisionTracker {
         if let Some(w) = blank_candidate_warning(ev) {
             warnings.push(w);
         }
+        let extent = if kind == DecisionKind::Commit && profile == "text" { commit_extent(ev) } else { None };
         HandledDecision {
             event: ev.clone(),
             kind,
             profile,
             committed,
+            extent,
             tick,
             offered: if kind == DecisionKind::Commit { Vec::new() } else { offered },
             forward,

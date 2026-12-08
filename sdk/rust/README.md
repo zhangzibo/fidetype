@@ -89,17 +89,23 @@ r.finish()?;
 ### Act on trust decisions
 
 ```rust
-use fidetype::trust::{DecisionKind, DecisionTracker};
+use fidetype::trust::{has_invalid_word_count, CommitExtent, DecisionKind, DecisionTracker};
 
 let mut tracker = DecisionTracker::new();
 for line in decision_lines {
     let d = tracker.push_text(line);
-    if d.forward { output.type_text(d.committed.as_deref().unwrap()); }   // final COMMIT with a non-empty text only
+    if d.forward && d.extent == Some(CommitExtent::Full) && !has_invalid_word_count(&d.event) {
+        output.type_text(d.committed.as_deref().unwrap());
+    }
     else if d.kind == DecisionKind::Offer { ui.show_choices(&d.offered); }
     for w in &d.warnings { eprintln!("{w}"); }                             // for example FEP-0001 rule 9
     for e in &d.errors { eprintln!("{e}"); }                               // rules 5-8: order, one final per utterance
 }
 ```
+
+`HandledDecision::extent` describes a valid final text commit, including one with redacted text. Every other decision has `None`. The example types only full commits. For a prefix, display or send only the confirmed words. Withhold text if a supplied word count is malformed.
+
+A boolean `complete` mark takes precedence. A malformed mark or word count gives `Prefix`. With both counts present, fewer committed words than top-choice words gives `Prefix`. A comparison involving an integer literal outside the exact JSON integer range also gives `Prefix`; whole finite float literals retain Python's comparison. Otherwise, a supplied non-null `commit_unit` other than `"sentence"` gives `Prefix`. An unmarked legacy commit is `Full`. Use `trust::commit_extent` to read these fields from an event directly. Streaming commit events require an explicit `complete: true` for `Full`.
 
 Rules that the tracker applies (FEP-0001 section 3):
 
