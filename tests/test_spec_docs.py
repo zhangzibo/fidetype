@@ -107,6 +107,71 @@ def test_field_missing_from_spec_fails(ps, spec_text):
     assert has(sd.check_prose(ps, make_spec(spec_text)), "Header.new_key", "not named")
 
 
+@pytest.mark.parametrize("section,column,message", [
+    ("4.7", "item field", "NBestItem"),
+    ("4.7.2", "field", "NBestItem"),
+    ("4.7", "span field", "Span"),
+    ("5.2", "field", "Timing"),
+    ("7.3.3", "candidate field", "IntentCandidate"),
+    ("7.3.4", "field", "IntentFeedback"),
+    ("7.3.5", "field", "TrustDecision"),
+    ("7.4.3", "field", "Control"),
+    ("7.4.4", "field", "ControlEnable"),
+    ("7.4.5", "field", "TrustDecision"),
+    ("8.2.6", "field", "Gap"),
+])
+def test_typed_section_rows(base_ps, spec_text, section, column, message):
+    fields = sd.json_fields(base_ps.messages[message])
+    if message == "NBestItem":
+        fields = [f for f in fields if (f.name in {"text", "score", "spans"}) == (section == "4.7")]
+    if message == "TrustDecision":
+        profile = "intent" if section == "7.3.5" else "control"
+        fields = [f for f in fields if f.options.get("json_profile") == profile]
+    tables = make_spec(spec_text).tables(section, subsections=False)
+    rows = [row for table in tables for row in table if column in row]
+    assert sorted(row[column] for row in rows) == sorted(f"`{f.name}`" for f in fields)
+    by_key = {row[column]: row for row in rows}
+
+    # The proto's json_required option is unconditional. These cells describe
+    # narrower obligations on the JSON producer in the applicable RC4 section.
+    conditions = {
+        ("IntentCandidate", "score"): "Unless the semantics is `none`",
+        ("IntentFeedback", "intent"): "For `selected`",
+        ("Control", "std"): "For decoder input with `uncertainty = std`",
+        ("TrustDecision", "intent"): "For COMMIT",
+        ("TrustDecision", "risk_class"): "For COMMIT",
+        ("TrustDecision", "offered"): "For OFFER",
+        ("TrustDecision", "confirmation_of"): "For an irreversible COMMIT",
+        ("TrustDecision", "undo_of"): "For an undo COMMIT",
+        ("TrustDecision", "level"): "If `radius` is present",
+    }
+    required_on_profile = {"unit", "tick", "state", "velocity", "gain", "units", "v_max", "ttl_s", "engagement"}
+    for f in fields:
+        row = by_key[f"`{f.name}`"]
+        if (message, f.name) == ("Control", "values"):
+            # json_nullable on a repeated axis value permits a null element.
+            # json_null_list on Control.absent permits the whole list to be null.
+            assert f.label == "repeated" and f.type == "double" and f.options["json_nullable"]
+            assert row["type"] == "list of `dims` numbers"
+            assert "absent axis MAY have a null value" in row["description"]
+        else:
+            assert sd._compare_row(message, f, {"type": row["type"]}, base_ps) == []
+        if message == "Gap":
+            assert row["required on an lsl-g3 gap record"] == "Yes"
+        else:
+            required = f.options.get("json_required") or (message == "TrustDecision" and f.name in required_on_profile)
+            assert row["required"] == conditions.get((message, f.name), "Yes" if required else "No")
+
+
+def test_json_event_and_end_discriminators(base_ps, spec_text):
+    spec = make_spec(spec_text)
+    end = base_ps.messages["End"]
+    assert sd.json_fields(end) == []
+    for section, expected in [("4.1", "string"), ("4.4", f'`"{end.options["json_type"]}"`')]:
+        rows, = spec.tables(section, subsections=False)
+        assert [(row["field"], row["type"], row["required"]) for row in rows] == [("`type`", expected, "Yes")]
+
+
 def test_type_disagreement_fails(base_ps, spec_text):
     bad = spec_text.replace("| `source` | non-empty string | No |", "| `source` | integer | No |", 1)
     assert bad != spec_text

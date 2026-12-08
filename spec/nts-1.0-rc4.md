@@ -357,6 +357,10 @@ Rules:
 ## 4. Events
 
 ### 4.1 JSON encoding (all JSON forms)
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | Yes | Event type, including for extension events (11.4) |
+
 - **[GEN-2]** A line or message MUST be one UTF-8 JSON object with a string `type`. The tokens `NaN`, `Infinity` and `-Infinity` are not JSON and MUST NOT appear.
 - **[GEN-3]** In a log-probability field, `null` MUST mean `-inf`.
 - **[GEN-4]** A consumer MUST ignore unknown keys and unknown event `type` values.
@@ -400,6 +404,10 @@ Array form (NPZ, and the `NeuralTextStream` class): T frames are stored together
 - **[SEG-6]** **(New in RC3.)** `reason`, if present, MUST be a string. It MUST NOT carry personal text (SEC-5). A consumer MUST NOT change its segment rules because of `reason`: every `segment_end` is a boundary (SEG-2). *(Resolution of Q-2: the LSL binding already writes `reason = "gap"`, LSL-G1. RC4: the validators check the type, GEN-11.)*
 
 ### 4.4 `end` and stream boundaries
+| Field | Type | Required |
+|---|---|---|
+| `type` | `"end"` | Yes |
+
 - `{"type": "end"}` marks the end of the stream. **[GEN-8]** A stream MAY end without an `end` event (for example when a connection drops). A consumer MUST NOT emit a final decision on a segment that a transport loss cut (8.2, 8.3).
 - A `header` event after the first header starts a new stream with its own clock and vocabulary.
 
@@ -449,7 +457,21 @@ A decision is one discrete decoder output ("the user selected X").
 | `t_start`, `t_end` | number | No | Signal time covered |
 | `decode_declaration` | object | No | Replaces the header declaration for this event (4.7.3) |
 
-`spans` items: `{"char_start", "char_end" (exclusive), "t_start", "t_end", "score"}`: integers ≥ 0 (code points), numbers (seconds), number. Each key is optional.
+| Item field | Type | Required | Description |
+|---|---|---|---|
+| `text` | string | Yes | Decoded text |
+| `score` | number | Yes | See EVD-3 for trust-layer input |
+| `spans` | list of objects | No | Alignment of the text to the signal |
+
+The optional evidence fields on the same item are in 4.7.2. Each object in `spans` has the following optional keys.
+
+| Span field | Type | Required | Description |
+|---|---|---|---|
+| `char_start` | integer ≥ 0 | No | Start offset in Unicode code points |
+| `char_end` | integer ≥ 0 | No | Exclusive end offset in Unicode code points |
+| `t_start` | number | No | Start time in seconds |
+| `t_end` | number | No | End time in seconds |
+| `score` | number | No | Score of the span |
 
 #### 4.7.1 Rules
 - **[HYP-1]** The required fields MUST be present with these types.
@@ -458,11 +480,11 @@ A decision is one discrete decoder output ("the user selected X").
 - **[HYP-5]** **(New in RC4.)** The optional fields MUST have their types when present: `t_start` and `t_end` numbers; `revision_of` a string or null; `spans` a list of objects whose keys have the types above. *(Gap G-12.)*
 
 #### 4.7.2 Evidence fields on n-best items
-| Field | Type | Description |
-|---|---|---|
-| `char_confidences` | list of numbers in [0, 1] | Per character of `text`: the posterior under the neural evidence only (no LM) |
-| `logp_acoustic` | number ≤ 0 | Log-probability of `text` under the neural evidence only |
-| `logp_lm` | number ≤ 0 | Log-probability of `text` under the LM only |
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `char_confidences` | list of numbers in [0, 1] | No | Per character of `text`: the posterior under the neural evidence only (no LM) |
+| `logp_acoustic` | number ≤ 0 | No | Log-probability of `text` under the neural evidence only |
+| `logp_lm` | number ≤ 0 | No | Log-probability of `text` under the LM only |
 
 - **[EVD-1]** `char_confidences` MUST have exactly `len(text)` values, counted in Unicode code points. Each value MUST be a number in [0, 1].
 - **[EVD-2]** A producer MUST NOT put an LM-fused value in `char_confidences`.
@@ -510,12 +532,12 @@ A decision is one discrete decoder output ("the user selected X").
 ### 5.2 Latency fields
 `latency` (header) is the algorithmic lookahead: how much signal after `frame_times[t]` the decoder used for frame t. `0` is a causal decoder (MET-5). An event MAY carry the fields below.
 
-| Field | Meaning |
-|---|---|
-| `t_signal_start` | Start of the signal window that the decoder used |
-| `t_signal_end` | End of that window |
-| `t_decoded` | When the decoder finished |
-| `t_emitted` | When the producer sent the event |
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `t_signal_start` | number | No | Start of the signal window that the decoder used |
+| `t_signal_end` | number | No | End of that window |
+| `t_decoded` | number | No | When the decoder finished |
+| `t_emitted` | number | No | When the producer sent the event |
 
 - **[TIM-4]** When present, each of these fields MUST be a number, and `t_signal_start ≤ t_signal_end ≤ t_decoded ≤ t_emitted` MUST hold. End-to-end latency = `t_emitted − t_signal_end`. *(RC4: the validators check this on every event of 12.1 that a stream carries, frames included; before, only on `decision`, `hypothesis`, `pointer`, `signal_quality` and the control events.)*
 
@@ -681,6 +703,11 @@ The text profile is sections 4.7 and 6 with no `profile` key (or `profile = "tex
 | `score_semantics` | enum (4.6) | Yes | |
 | `candidates` | list, at least one | Yes | `intent` (a declared id), `score` (number, or null/absent with `none`) |
 
+| Candidate field | Type | Required | Description |
+|---|---|---|---|
+| `intent` | string | Yes | Declared intent id (INT-E2) |
+| `score` | number or null | Unless the semantics is `none` | With `none`, absent or null (INT-E3) |
+
 - **[INT-E1]** An `intent` event MUST come after a header with an `intent_declaration`.
 - **[INT-E2]** Every candidate intent MUST be declared. An intent MUST NOT appear twice.
 - **[INT-E3]** With a probability semantics, every score MUST be in [0, 1] and the scores MUST sum to at most 1 (tolerance 1e-6); a consumer spreads the missing mass uniformly over the unlisted intents. With `none`, no candidate has a score. With `power` or `strength`, scores are finite numbers.
@@ -689,11 +716,33 @@ The text profile is sections 4.7 and 6 with no `profile` key (or `profile = "tex
 - **[INT-E7]** The required fields MUST be present with these types.
 
 #### 7.3.4 `intent_feedback` event
-Fields: `ref_unit` (integer ≥ 0, required), `outcome` (`confirmed`, `cancelled`, `selected`, `undone`, `correct`, `wrong`; required; unknown values: VER-8), `intent` (string, or null; a string is required for `selected`), `t`, `source` (a channel such as `switch`, `touch`, `caregiver`, `eye-tracker`).
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `ref_unit` | integer ≥ 0 | Yes | Decision unit that the feedback answers |
+| `outcome` | `confirmed`, `cancelled`, `selected`, `undone`, `correct`, `wrong` | Yes | VER-8 applies to unknown values |
+| `intent` | string or null | For `selected` | A string for a selection |
+| `t` | number | No | Time of the feedback |
+| `source` | string | No | Channel such as `switch`, `touch`, `caregiver` or `eye-tracker` |
+
 - **[INT-F1]** The fields MUST have this form. **[INT-F2]** Feedback MUST NOT carry free text of the user. `source` names a channel, never a person.
 
 #### 7.3.5 Intent `trust_decision`
-Fields of 6.1, plus: `profile = "intent"` (required), `unit` (required), `action` in `COMMIT`, `OFFER`, `ABSTAIN`; `intent` (string; for COMMIT), `offered` (list of strings; for OFFER), `risk_class` (risk class, or null; required for COMMIT), `threshold` (number in [0, 1], or null), `role` (intent role, or null), `confirm_required` (boolean), `confirmation_of` (integer ≥ 0; for an irreversible COMMIT), `confirmed_via` (`intent` or `feedback`), `undo_of` (integer ≥ 0), `pending_cleared` (string), `vocab_id` (string). `p_top1` is null for a COMMIT that an explicit feedback caused.
+The fields of 6.1 apply with `profile = "intent"` (required) and `action` in `COMMIT`, `OFFER`, `ABSTAIN`. `p_top1` is null for a COMMIT that an explicit feedback caused.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `unit` | integer ≥ 0 | Yes | Decision unit |
+| `intent` | string | For COMMIT | Intent id |
+| `offered` | list of strings | For OFFER | Offered intent ids (INT-T3) |
+| `risk_class` | enum or null | For COMMIT | Risk class (7.3.2) |
+| `threshold` | number in [0, 1] or null | No | Class threshold |
+| `role` | enum or null | No | Intent role (7.3.2) |
+| `confirm_required` | boolean | No | True only on an OFFER (INT-T7) |
+| `confirmation_of` | integer ≥ 0 | For an irreversible COMMIT | Unit of the armed OFFER |
+| `confirmed_via` | `intent` or `feedback` | No | Confirmation channel |
+| `undo_of` | integer ≥ 0 | For an undo COMMIT | Unit of the earlier COMMIT (INT-S5) |
+| `pending_cleared` | string | No | Why an armed intent was dropped |
+| `vocab_id` | string | No | Id from the declaration (see INT-S10) |
 
 - **[INT-T1]** An intent decision MUST carry `profile = "intent"` and `unit`, and MUST NOT carry `utterance`.
 - **[INT-T2]** It MUST NOT carry `shown` (so a text bridge can never type an intent id).
@@ -744,7 +793,17 @@ Fields of 6.1, plus: `profile = "intent"` (required), `unit` (required), `action
 - **[CTL-D4]** A control-only stream has no frames; its `vocab` is a placeholder (reference: `["control"]`, `command`, `blank_id = null`).
 
 #### 7.4.3 `control` event
-Fields: `t` (required), `tick` (integer ≥ 0, required), `values` (list of `dims` numbers; an absent axis MAY be null), `absent` (list of `dims` booleans, or null = absent, GEN-9), `std` (list of `dims` numbers > 0), `source` (`decoder` default, or `human`), `id` (string), timing fields of 5.2.
+The optional timing fields of 5.2 also apply.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `t` | number | Yes | Signal time in seconds |
+| `tick` | integer ≥ 0 | Yes | Input tick |
+| `values` | list of `dims` numbers | Yes | An absent axis MAY have a null value (CTL-4) |
+| `absent` | list of `dims` booleans or null | No | A null list counts as absent (GEN-9) |
+| `std` | list of `dims` numbers | For decoder input with `uncertainty = std` | Each value is positive. With `none`, omit the field (CTL-3) |
+| `source` | `decoder` (default) or `human` | No | Source of the event |
+| `id` | string | No | Optional label as described below |
 
 - **[CTL-1]** A `control` event MUST come after a header with a `control_declaration`.
 - **[CTL-2]** For decoder events, `tick` and `t` MUST increase strictly.
@@ -759,11 +818,34 @@ Fields: `t` (required), `tick` (integer ≥ 0, required), `values` (list of `dim
   - `control_enable` (7.4.4) has no `id`. `id` has no relation to engage or stop.
 
 #### 7.4.4 `control_enable` event
-Fields: `enabled` (boolean, required), `t`, `source` (`switch`, `caregiver`, `ui`, `voice`, `eye-tracker`, `watchdog`, `other`), `reason`.
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `enabled` | boolean | Yes | True to engage, false for a latched stop |
+| `t` | number | No | Time on the stream clock |
+| `source` | `switch`, `caregiver`, `ui`, `voice`, `eye-tracker`, `watchdog`, `other` | No | Channel |
+| `reason` | string | No | Reason for the event (CTL-E3) |
+
 - **[CTL-E1]** The fields MUST have this form. **[CTL-E2]** The decoder MUST NOT send `control_enable`. **[CTL-E3]** It MUST NOT carry personal text; `source` names a channel, never a person.
 
 #### 7.4.5 Control `trust_decision`
-Required: `profile = "control"`, `tick`, `is_final = true`, `action` (`COMMIT` = move, `ABSTAIN` = no motion), `state` (`act`, `attenuate`, `hold`, `stop`), `velocity`, `gain` (in [0, 1]), `units`, `v_max` (> 0), `ttl_s` (> 0), `engagement` (integer ≥ 0). Optional: `raw`, `radius`, `level`, `authority`, `t` (number: the time of the decision, seconds; listed in RC4, the SDKs already checked it), `reasons` (an open list of codes, CTL-T9; registered: `ok`, `shrunk`, `uncertain`, `no_signal`, `no_signal_reference`, `unscored`, `disengaged`, `not_engaged`, `stale_input`, `absent`, `handoff`, `clamp_speed`, `clamp_accel`), and the fields of 6.1. `p_top1` is null. `score_semantics` is `calibrated_prob` when a calibrated radius was used, else `none`.
+The fields of 6.1 apply. This profile requires `profile = "control"`, `is_final = true` and `action` (`COMMIT` = move, `ABSTAIN` = no motion). `p_top1` is null. `score_semantics` is `calibrated_prob` when a calibrated radius was used, else `none`.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `tick` | integer ≥ 0 | Yes | Input tick |
+| `state` | `act`, `attenuate`, `hold`, `stop` | Yes | See CTL-T3 |
+| `velocity` | list of numbers | Yes | Commanded velocity |
+| `gain` | number in [0, 1] | Yes | Velocity gain |
+| `units` | string | Yes | Units of velocity |
+| `v_max` | number > 0 | Yes | Speed bound |
+| `ttl_s` | number > 0 | Yes | Time to live in seconds |
+| `engagement` | integer ≥ 0 | Yes | Engage counter |
+| `raw` | list of numbers | No | Decoder output |
+| `radius` | number ≥ 0 | No | Velocity interval radius |
+| `level` | number | If `radius` is present | Strictly between zero and one, including when supplied alone (CTL-T8) |
+| `authority` | number in [0, 1] | No | Decoder share of the command |
+| `t` | number | No | Time of the decision in seconds |
+| `reasons` | list of strings | No | Open list of codes (CTL-T9). Registered values are in 12.3 |
 
 - **[CTL-T1]** A control decision MUST carry `profile = "control"` and `tick`. It MUST NOT carry `shown`, `utterance` or `unit`.
 - **[CTL-T2]** `is_final` MUST be `true`. **[CTL-T3]** `state` MUST fit `action` (`act`/`attenuate` ↔ COMMIT; `hold`/`stop` ↔ ABSTAIN). **[CTL-T4]** `v_max` and `ttl_s` MUST be present; the required fields MUST have these types.
@@ -890,12 +972,13 @@ A hypothesis-only producer has no frames stream; its events stream is primary. A
 - **[LSL-G1]** A frame step larger than 2.5 (reference) nominal periods is a gap. Modes: `mark` (default: extension event `gap`), `segment` (`segment_end` with `reason = "gap"`), `abort` (drop the open utterance; the reference consumer emits the extension event `lsl_status` with `status = "gap_abort"`).
 - **[LSL-G3]** **(New in RC3.)** A gap record carries these fields: on the `gap` event, on a `segment_end` with `reason = "gap"`, and on an `lsl_status` event with `status = "gap_abort"`. They are an exception to EXT-3 (written down from the 1.0 reference; a later binding version MAY prefix them). A consumer that does not know them ignores them (GEN-4). *(Resolution of Q-2.)*
 
-| Field | Type | Meaning |
-|---|---|---|
-| `t_start` | number | Time of the last frame before the gap, seconds |
-| `t_end` | number | Time of the first frame after the gap, seconds |
-| `missing_frames` | integer ≥ 0, or null | Missing frames; null if the stream has no nominal rate |
-| `stream` | string | Name of the LSL stream (never a host name, LSL-C3) |
+| Field | Type | Required on an LSL-G3 gap record | Meaning |
+|---|---|---|---|
+| `t_start` | number | Yes | Time of the last frame before the gap, seconds |
+| `t_end` | number | Yes | Time of the first frame after the gap, seconds |
+| `missing_frames` | integer ≥ 0, or null | Yes | Missing frames; null if the stream has no nominal rate |
+| `stream` | string | Yes | Name of the LSL stream (never a host name, LSL-C3) |
+
 - **[LSL-G2]** When a stream is lost inside an utterance, the consumer MUST NOT emit a final decision on that utterance. It MAY re-resolve the stream by `source_id` (reference 30 s). After a reconnect it MUST emit the header again.
 - **[LSL-X1]** The decisions stream MUST have type `Markers`, 1 channel, `string`, irregular rate, and desc keys `role = trust_decisions` and `event_type = trust_decision`. It SHOULD have `spec = FEP-0001`, `binding`, `config_id` and (with several profiles) `profiles`.
 - **[LSL-X2]** One sample is one `trust_decision` as JSON. It MUST meet section 6. The sample timestamp is the emission time.
