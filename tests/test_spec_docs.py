@@ -113,6 +113,79 @@ def test_type_disagreement_fails(base_ps, spec_text):
     assert has(sd.check_prose(base_ps, make_spec(bad)), "Header.source", "spec type")
 
 
+@pytest.mark.parametrize(("old", "new", "field"), [
+    ("non-empty string | No |", "non-empty string or integer | No |", "Header.source"),
+    ("[min, max] | If", "[string, string] | If", "Decision.score_range"),
+    ("list of k integers, list of k numbers", "list of k integers or strings, list of k numbers",
+     "Frame.top_ids"),
+    ("| `score` | number or null |", "| `score` | number or null or boolean |", "Pointer.score"),
+    ("`relative` or `absolute` |", "`relative` or `absolute` or integer |", "Pointer.mode"),
+])
+def test_check_rejects_partial_type_matches(spec_text, tmp_path, monkeypatch, capsys, old, new, field):
+    assert old in spec_text
+    path = tmp_path / sd.current_spec().name
+    path.write_text(spec_text.replace(old, new, 1), encoding="utf-8")
+    monkeypatch.setattr(sd, "current_spec", lambda: path)
+    assert sd.main(["--check"]) == 1
+    assert has(capsys.readouterr().err.splitlines(), field, "spec type")
+
+
+@pytest.mark.parametrize(("attribute", "value"), [("type", "string"), ("max_items", 3)])
+def test_range_pair_checks_proto_element_type_and_length(ps, spec_text, attribute, value):
+    f = next(f for f in ps.messages["Decision"].fields if f.name == "score_range")
+    if attribute == "type":
+        f.type = value
+    else:
+        f.options[attribute] = value
+    assert has(sd.check_prose(ps, make_spec(spec_text)), "Decision.score_range", "spec type")
+
+
+def test_check_rejects_row_in_wrong_message_even_when_prose_names_it(spec_text, tmp_path, monkeypatch, capsys):
+    row = next(line for line in spec_text.splitlines() if line.startswith("| `source` | non-empty string"))
+    other = "| `decoder_version` |"
+    bad = spec_text.replace(row, "The header may carry `source`.").replace(other, row + "\n" + other, 1)
+    path = tmp_path / sd.current_spec().name
+    path.write_text(bad, encoding="utf-8")
+    monkeypatch.setattr(sd, "current_spec", lambda: path)
+    assert sd.main(["--check"]) == 1
+    errors = capsys.readouterr().err
+    assert "Header.source: missing field row" in errors
+    assert "field 'source' in spec table 4.7.3 has no matching proto field" in errors
+
+
+@pytest.mark.parametrize(("old", "new", "diagnostic"), [
+    ("| `intents[].label`", "| `other[].label`", "IntentSpec.label: missing field row"),
+    ("| `vocab` | list of V strings", "| `vocab` | list of V integers", "Header.vocab: spec type"),
+    ("| `ws` | object | No |", "| `ws` | object | Yes |", "Header.ws: spec says required"),
+    ('| `type` | `"frame"`', '| `type` | `"header"`', "Frame.type: spec table"),
+    ("| `decoder_version` | string | No |", "| `decoder_version` | string | Maybe |",
+     "DecodeDeclaration.decoder_version: unknown required"),
+])
+def test_table_field_agreement(base_ps, spec_text, old, new, diagnostic):
+    assert old in spec_text
+    assert has(sd.check_prose(base_ps, make_spec(spec_text.replace(old, new, 1))), diagnostic)
+
+
+def test_child_section_cannot_supply_missing_parent_row(base_ps, spec_text):
+    row = next(line for line in make_spec(spec_text).section("4.7", subsections=False)
+               if line.startswith("| `decode_declaration` |"))
+    parent, child = spec_text.split("### 4.7 `hypothesis`", 1)
+    child = child.replace(row, "", 1).replace("| `decoder_version`", row + "\n| `decoder_version`", 1)
+    errs = sd.check_prose(base_ps, make_spec(parent + "### 4.7 `hypothesis`" + child))
+    assert has(errs, "Hypothesis.decode_declaration", "missing field row")
+    assert has(errs, "'decode_declaration' in spec table 4.7.3", "no matching proto field")
+
+
+def test_duplicate_grouped_field_and_referenced_type(ps, spec_text):
+    row = "| `vocab_id`, `vocab_version` | string, or null | No |"
+    assert row in spec_text
+    bad = spec_text.replace(row, row + "\n| `vocab_version` | number | No |", 1)
+    next(f for f in ps.messages["Pointer"].fields if f.name == "score").type = "string"
+    errs = sd.check_prose(ps, make_spec(bad))
+    assert has(errs, "duplicate field 'vocab_version' in spec table 3.1")
+    assert has(errs, "Pointer.score:", "spec type")
+
+
 def test_required_disagreement_fails(base_ps, spec_text):
     bad = spec_text.replace("| `is_final` | boolean | Yes | `false`: a provisional preview |",
                             "| `is_final` | boolean | No | `false`: a provisional preview |", 1)

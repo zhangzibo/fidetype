@@ -24,7 +24,8 @@ The check fails when:
  1. docs     a message, field or enumeration of the proto files has no doc comment (the comment is the
              description column of the reference tables);
  2. prose    a proto field (JSON name) or an enumeration value is not in the spec section that defines
-             it; a field table of the spec gives another type, "required" or "null" than the proto file;
+             it; a message field table has missing, unknown or duplicate rows, or disagrees on type,
+             "required" or "null" with the proto file;
              an enumeration row of spec 12.3 or an event-type row of 12.1 lists other values;
  3. semconv  a key of a reserved namespace in the prose is not in the registry; a registry key is not in
              the spec text; the spec key tables disagree with the registry (tools/semconv/semconv.py);
@@ -41,7 +42,7 @@ import argparse
 import importlib.util
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,15 @@ MESSAGES: dict[str, Where] = {
 
 #: Proto fields that have no JSON key of their own (documented by the mapping, not by a spec table).
 PROTO_ONLY = {("UnknownEvent", "body"): "the other keys of the JSON object"}
+
+# Each of these messages owns a Field table in its first mapped section. Other
+# sections describe fields in prose. IntentSpec shares the declaration table.
+FIELD_TABLES = {
+    "Header", "Frame", "SegmentEnd", "SignalQuality", "Decision", "Gap", "Timing",
+    "Hypothesis", "NBestItem", "DecodeDeclaration", "IntentDeclaration", "IntentSpec",
+    "Intent", "ControlDeclaration", "Pointer", "TrustDecision",
+}
+TABLE_WITH_TYPE_ROW = {"Header", "Frame", "SegmentEnd", "TrustDecision"}
 
 # Enumeration -> (spec section, label of its row in spec 12.3 (12.2 for Profile), part of a "a / b / c" row).
 ENUMS: dict[str, tuple[str, str, int]] = {
@@ -189,15 +199,15 @@ class Spec:
             if m and m.group(2) not in self.heads:
                 self.heads[m.group(2)] = (i, len(m.group(1)), line.lstrip("#").strip())
 
-    def section(self, number: str) -> list[str]:
-        """Lines of a section and its subsections."""
+    def section(self, number: str, *, subsections: bool = True) -> list[str]:
+        """Lines of a section, optionally including its subsections."""
         if number not in self.heads:
             return []
         i, level, _ = self.heads[number]
         out = []
         for nxt in self.lines[i + 1:]:
             m = re.match(r"^(#{1,6})\s", nxt)
-            if m and len(m.group(1)) <= level:
+            if m and (not subsections or len(m.group(1)) <= level):
                 break
             out.append(nxt)
         return out
@@ -205,10 +215,10 @@ class Spec:
     def anchor(self, number: str) -> str:
         return slug(self.heads[number][2]) if number in self.heads else ""
 
-    def tables(self, number: str) -> list[list[dict[str, str]]]:
+    def tables(self, number: str, *, subsections: bool = True) -> list[list[dict[str, str]]]:
         """Markdown tables of a section (with subsections), each row as {column header (lower case): cell}."""
         out, cur = [], []
-        for line in self.section(number) + [""]:
+        for line in self.section(number, subsections=subsections) + [""]:
             if line.startswith("|"):
                 cur.append(_cells(line))
                 continue
@@ -301,28 +311,39 @@ def enum_values(e: Enum) -> list[str]:
     return [v.options["json_value"] for v in e.values if "json_value" in v.options]
 
 
-def spec_kind(cell: str) -> str | None:
-    """The kind of a spec type cell: list, integer, number, string, boolean, object, enum, const; None = unknown."""
-    c = cell.replace("**", "").strip()
-    low = c.lower()
-    if low.startswith("as ") or not c:
-        return None
-    if low.startswith('`"'):
-        return "const"
-    if low.startswith(("list", "[")):
-        return "list"
-    if low.startswith("integer"):
-        return "integer"
-    if low.startswith("number"):
-        return "number"
-    if low.startswith(("string", "non-empty string")):
-        return "string"
-    if low.startswith("boolean"):
-        return "boolean"
-    if low.startswith(("object", "json object")):
-        return "object"
-    if low.startswith("enum") or c.startswith("`"):
-        return "enum"
+@dataclass(frozen=True)
+class TableType:
+    kind: str
+    nullable: bool
+    item_kind: str | None = None
+    length: int | None = None
+
+
+def _table_type(cell: str) -> TableType | None:
+    """Parse an entire RC4 table type. A bare 'or null' suffix differs from the enum value `null`."""
+    raw = cell.strip()
+    expr = re.sub(r",? or null$", "", raw)
+    nullable = raw != expr
+    if expr in ("string", "non-empty string"):
+        return TableType("string", nullable)
+    if expr in ("object", "JSON object"):
+        return TableType("object", nullable)
+    if expr == "boolean":
+        return TableType("boolean", nullable)
+    scalar = re.fullmatch(r"(integer|number)(?: [≥≤>] \d+| \d+–\d+| in \[\d+, \d+\])?", expr)
+    if scalar:
+        return TableType(scalar[1], nullable)
+    if expr == "[min, max]":
+        return TableType("list", nullable, "number", 2)
+    if expr in ("list", "list, at least one"):
+        return TableType("list", nullable)
+    items = re.fullmatch(r"list of (?:(?:V|k|`dims`) )?(number|string|boolean|integer|object)s"
+                         r"(?: in \[\d+, \d+\])?", expr)
+    if items:
+        return TableType("list", nullable, items[1])
+    value = r"`[\w-]+`(?: \(default\))?"
+    if re.fullmatch(r"enum(?: \(\d+\.\d+\))?", expr) or re.fullmatch(rf"{value}(?:(?:, | or ){value})*", expr):
+        return TableType("enum", nullable)
     return None
 
 
@@ -686,36 +707,74 @@ def check_docs(ps: ProtoSet) -> list[str]:
     return errs
 
 
-def _rows_for(spec: Spec, where: Where) -> dict[str, dict[str, str]]:
-    """field name -> first table row (in section order) that names it in its first column."""
+def _field_rows(spec: Spec, section: str, errs: list[str]) -> dict[str, dict[str, str]]:
+    """Index direct Field rows by their full JSON paths, keeping child sections separate."""
     rows: dict[str, dict[str, str]] = {}
-    for sec in where.sections:
-        for table in spec.tables(sec):
-            for r in table:
-                first = r.get("field") or r.get("key")
-                if first is None:
-                    continue
-                names = re.findall(r"`([^`]+)`", first)
-                types = _split_top(r.get("type", "")) if "type" in r else []
-                for k, n in enumerate(names):
-                    if where.prefix:
-                        if not n.startswith(where.prefix):
-                            continue
-                        n = n[len(where.prefix):]
-                    elif "[]" in n or "." in n:
-                        continue
-                    if n in rows:
-                        continue
-                    one = dict(r)
-                    if "type" in r:
-                        one["type"] = types[k] if len(types) == len(names) else r["type"]
-                    rows[n] = one
+    for table in spec.tables(section, subsections=False):
+        for row in table:
+            if "field" not in row:
+                continue
+            names = [cell.strip().strip("`") for cell in row["field"].split(",")]
+            types = _split_top(row.get("type", ""))
+            for i, name in enumerate(names):
+                if name in rows:
+                    errs.append(f"prose: duplicate field {name!r} in spec table {section}")
+                rows[name] = dict(row)
+                if "type" in row and len(types) == len(names):
+                    rows[name]["type"] = types[i]
     return rows
+
+
+def _check_field_tables(ps: ProtoSet, spec: Spec) -> list[str]:
+    errs = []
+    sections = {MESSAGES[name].sections[0] for name in FIELD_TABLES}
+    rows = {sec: _field_rows(spec, sec, errs) for sec in sorted(sections)}
+    expected = {sec: set() for sec in sections}
+    for name in sorted(FIELD_TABLES & ps.messages.keys()):
+        msg = ps.messages[name]
+        where = MESSAGES[name]
+        sec = where.sections[0]
+        fields = json_fields(msg)
+        if name == "TrustDecision":
+            # The profile extensions are defined in prose in 7.3.5 and 7.4.5.
+            fields = [f for f in fields if not f.options.get("json_profile")]
+        if name == "NBestItem":
+            # 4.7.2 tabulates evidence only. The other three keys are in 4.7 prose.
+            fields = [f for f in fields if f.name not in {"text", "score", "spans"}]
+        if name == "Header":
+            # The header table also documents the inline WebSocket binding.
+            for f in msg.fields:
+                if f.options.get("json_inline") and f.type == "Binding" and f.type in ps.messages:
+                    fields.extend(b for b in json_fields(ps.messages[f.type]) if b.name == "ws")
+        if name in TABLE_WITH_TYPE_ROW:
+            expected[sec].add("type")
+            row = rows[sec].get("type", {})
+            literal = msg.options.get("json_type")
+            if row.get("type") != f'`"{literal}"`' or required_of(row.get("required", "")) is not True:
+                errs.append(f"prose: {name}.type: spec table {sec} must require the JSON event type {literal!r}")
+        for f in fields:
+            key = where.prefix + f.name
+            expected[sec].add(key)
+            row = rows[sec].get(key)
+            if row is None:
+                errs.append(f"prose: {name}.{f.name}: missing field row {key!r} in spec table {sec}")
+                continue
+            if name != "Timing" and not row.get("type"):
+                errs.append(f"prose: {name}.{f.name}: missing type in spec table {sec}")
+            if name not in {"Timing", "Gap", "NBestItem"} and not row.get("required"):
+                errs.append(f"prose: {name}.{f.name}: missing required cell in spec table {sec}")
+            if name == "Pointer" and row.get("type") == "as 4.6":
+                row = {**row, "type": rows["4.6"].get(key, {}).get("type", "")}
+            errs.extend(_compare_row(name, f, row, ps))
+    for sec in sorted(sections):
+        for key in sorted(rows[sec].keys() - expected[sec]):
+            errs.append(f"prose: field {key!r} in spec table {sec} has no matching proto field")
+    return errs
 
 
 def check_prose(ps: ProtoSet, spec: Spec) -> list[str]:
     """2. Fields and enumeration values are in the spec text; table types agree with the proto files."""
-    errs = []
+    errs = _check_field_tables(ps, spec)
     for name in ps.messages:
         if name not in MESSAGES:
             errs.append(f"prose: message {name} has no spec section in {TOOL} (MESSAGES)")
@@ -740,17 +799,12 @@ def check_prose(ps: ProtoSet, spec: Spec) -> list[str]:
                 if jt and jt not in known:
                     errs.append(f"prose: event type {jt!r} ({f.type}) is not in spec 12.1")
             continue
-        rows = _rows_for(spec, where)
         for f in json_fields(m):
             if (name, f.name) in PROTO_ONLY:
                 continue
             if f.name not in known and (where.prefix + f.name) not in known:
                 errs.append(f"prose: field {name}.{f.name} is not named in spec section(s) {', '.join(where.sections)}")
                 continue
-            row = rows.get(f.name)
-            if row is None:
-                continue
-            errs += _compare_row(name, f, row, ps)
     # enumeration values
     reg_rows = {r["registry"]: r.get("values", "") for table in spec.tables("12.3") for r in table if r.get("registry")}
     for name, (sec, label, part) in ENUMS.items():
@@ -783,11 +837,16 @@ def _compare_row(msg: str, f: Field, row: dict[str, str], ps: ProtoSet) -> list[
     pk = proto_kind(f, ps)
     if "type" in row:
         cell = row["type"]
-        sk = spec_kind(cell)
-        if sk is not None:
-            ok = sk == pk or (pk == "enum" and sk == "string") or (sk == "const")
-            if pk == "list" and sk == "list":
-                ok = True
+        parsed = _table_type(cell)
+        if parsed is None:
+            errs.append(f"{where}: unknown spec type {cell!r}")
+        else:
+            sk = parsed.kind
+            ok = sk == pk or (pk == "enum" and sk == "string")
+            if ok and parsed.item_kind:
+                ok = parsed.item_kind == proto_kind(replace(f, label=""), ps)
+            if ok and parsed.length is not None:
+                ok = f.options.get("min_items") == f.options.get("max_items") == parsed.length
             if not ok:
                 errs.append(f"{where}: spec type {cell!r} ({sk}) != proto {f.label + ' ' if f.label else ''}{f.type} ({pk})")
             if pk == "enum" and sk == "enum":
@@ -796,13 +855,26 @@ def _compare_row(msg: str, f: Field, row: dict[str, str], ps: ProtoSet) -> list[
                     vals = enum_values(ps.enums[f.type])
                     if sorted(listed) != sorted(vals):
                         errs.append(f"{where}: spec values {listed} != proto {f.type} values {vals}")
-        spec_null = bool(re.search(r"\bnull\b", re.sub(r"`[^`]*`", "", cell)))  # `null` in backticks is a value
         proto_null = bool(f.options.get("json_nullable") or f.options.get("json_null_list"))
-        if sk is not None and spec_null != proto_null:
-            errs.append(f"{where}: spec type {cell!r} {'allows' if spec_null else 'does not allow'} null, "
-                        f"the proto field {'does not' if spec_null else 'does'}")
+        if parsed and parsed.nullable != proto_null:
+            errs.append(f"{where}: spec type {cell!r} {'allows' if parsed.nullable else 'does not allow'} null, "
+                        f"the proto field {'does not' if parsed.nullable else 'does'}")
     if "required" in row:
         req = required_of(row["required"])
+        # Conditional requirements are not unconditional json_required fields.
+        if req is None:
+            conditional = {
+                ("Frame", "log_probs"): "Dense form",
+                ("Frame", "top_ids"): "Sparse form",
+                ("Frame", "top_log_probs"): "Sparse form",
+                ("Frame", "rest_log_prob"): "Sparse form",
+                ("Decision", "score_range"): "If `power` or `strength`",
+                ("TrustDecision", "spec_version"): "Yes for 1.0 producers",
+            }
+            if row["required"].strip("*") == conditional.get((msg, f.name)):
+                req = False
+            else:
+                errs.append(f"{where}: unknown required value {row['required']!r}")
         if req is not None and req != bool(f.options.get("json_required")):
             errs.append(f"{where}: spec says required={row['required']!r}, proto json_required="
                         f"{bool(f.options.get('json_required'))}")
