@@ -4,6 +4,13 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 12:07 PST | Windows console launchers, AAC bridge status and the proposed character rate
+
+- **P14-96**. 81253fcd replaced three batch launchers with native Windows console programs. The normal builder and disposable console tests verified arguments, streams, child status and cleanup after Ctrl+C, followed by a usable prompt. Full hosted installer and upgrade verification is separate.
+- **P14-115**. 2e0de488 added the AAC bridge to the README status table at Development and bound its row to the maturity registry. The existing README-to-registry test passes.
+- **P14-39**. 16000d3e published the proposed paired-exact-cpm/0.1 API. The generated Mandarin comparison yielded 20 and 30 characters/min with BCI and the matched ordinary input method. Both rates include the full session and credit only exactly delivered prompts. 8530d9f2 rejected the trailing-linefeed case at the common Python tag validator. The valid script and region tags retained their spelling and rates. D-29 remains open for benchmark adoption.
+- Gaps 384 and 406 closed. Dashboard totals are 578/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 12:00 PST | SDK compatibility checks, offline site links and language rates
 
 - **P2-73**. 3d79dac added Windows MinGW GCC and Linux ARM64/QEMU CI for both static and shared CMake consumers. Local Windows GNU ABI examples passed using Zig Clang. Run 48147086260 was queued at the check. Closure requires successful execution on both configured targets.

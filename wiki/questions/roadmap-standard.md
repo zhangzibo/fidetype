@@ -3314,7 +3314,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-39 Words per minute for scripts without spaces
 - **Gap:** 118 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34.
-- **Status:** `in_progress`. The proposed paired-exact-cpm/0.1 reports NFC Unicode scalar values per minute on exactly completed prompts. Both conditions include the full elapsed session. The generated Mandarin example yielded 20 CPM with BCI and 30 CPM with the matched ordinary input method, or 4 and 6 five-character units/min. The new opt-in code passed independent review. Adoption is open under D-29.
+- **Status:** `in_progress`. 16000d3e published the proposed paired-exact-cpm/0.1 API. The generated Mandarin comparison yielded 20 and 30 characters/min with BCI and the matched ordinary input method. Both rates include the full session and credit only exactly delivered prompts. 8530d9f2 rejected the trailing-linefeed case at the common Python tag validator. The valid script and region tags retained their spelling and rates. D-29 remains open for benchmark adoption.
 - **Depends on:** P14-34 (done).
 - **Source:** [Language audit](../../docs/language-support.md), section 4.3. Mandarin (also Japanese, Thai) has no spaces between words. `len(text.split())` gives about one word per sentence. `fidetype.lang` now refuses (`WordsNotDefinedError`), but no definition exists.
 - **Done when:** a written proposal (docs page) defines the rate for such scripts: a fixed, versioned word segmenter (licence-clean, its version in the score card) or a characters-per-minute metric with a stated cross-language conversion. It gives the no-BCI reference for the unit, implements it for `zh` in `fidetype.lang` with tests, and the user decides adoption (like safe WPM v0.2).
@@ -3808,7 +3808,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-96 Installer launchers without the .cmd Ctrl+C prompt
 - **Gap:** 384 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. 81253fcd replaced three batch launchers with native Windows console programs. The normal builder and disposable console tests verified arguments, streams, child status and cleanup after Ctrl+C, followed by a usable prompt. Full hosted installer and upgrade verification is separate.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; Windows test.
@@ -3979,7 +3979,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-115 AAC bridge: status row in the README
 - **Gap:** 406 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. 2e0de488 added the AAC bridge to the README status table at Development and bound its row to the maturity registry. The existing README-to-registry test passes.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-106 (done); CPU.
