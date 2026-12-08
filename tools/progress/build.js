@@ -517,6 +517,7 @@ const html = `<!doctype html>
       <p class="bar-legend"><span><i class="prior"></i>Other done</span><span><i class="recent"></i>Finished in last 24 hours</span><span><i class="unfinished"></i>Unfinished</span></p>
       <p>Excludes ${extCount} externally blocked tasks. Effort points: S = 1, M = 2, L = 3; unsized = 1.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
       <h2>Remaining work &middot; ${tasks.length - doneCount} open tasks</h2>
+      <p><a href="engineering-queue.html">Engineering work queue and next ready steps</a></p>
       ${workMix(tasks.filter(t => t.status !== 'done'), false)}
       <h2>Last 24 hours</h2>
       <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
@@ -562,5 +563,7 @@ ${taskRows}
 </html>
 `;
 
+const queue = require('./engineering-queue');
+fs.writeFileSync(path.join(DIR, 'engineering-queue.html'), queue.render(queue.loadQueue(ROOT, data)));
 fs.writeFileSync(path.join(DIR, 'index.html'), html);
 console.log(`Built wiki/progress/index.html: ${doneCount}/${countable.length} tasks done, ${extCount} externally blocked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);

@@ -11,7 +11,9 @@ const tool = path.join(root, 'tools/progress/build.js');
 const dir = path.join(root, 'wiki/progress');
 fs.mkdirSync(path.dirname(tool), { recursive: true });
 fs.mkdirSync(dir, { recursive: true });
-fs.copyFileSync(path.join(__dirname, 'build.js'), tool);
+fs.cpSync(__dirname, path.dirname(tool), { recursive: true });
+fs.mkdirSync(path.join(root, 'wiki/questions'), { recursive: true });
+fs.writeFileSync(path.join(root, 'wiki/questions/roadmap-standard.md'), '');
 const milestones = [{ id: 'R', name: 'Research' }, { id: 'P2', name: 'SDKs' }];
 const env = { ...process.env, PROGRESS_NO_MERGE: '1', PROGRESS_NOW: '2026-12-07T12:00:00-08:00' };
 

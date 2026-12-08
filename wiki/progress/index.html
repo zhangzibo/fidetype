@@ -142,22 +142,23 @@
 <body>
 <main class="wrap">
   <div class="overview">
-    <header><h1>Fidetype roadmap</h1><p>Updated 2026-12-07</p></header>
+    <header><h1>Fidetype roadmap</h1><p>Updated 2026-12-08</p></header>
     <div class="overall">
       <div class="completion">
-    <div class="bar-label"><strong>Overall completion</strong><span>557 / 838 · 66% <span class="effort" title="557 of 838 size points complete">Effort 66%</span></span></div>
-    <div class="segments" role="progressbar" aria-label="Overall completion" aria-valuemin="0" aria-valuemax="838" aria-valuenow="557" aria-valuetext="557 of 838 tasks done, including 34 recorded finishes in the last 24 hours. 281 unfinished." title="557 of 838 tasks done, including 34 recorded finishes in the last 24 hours. 281 unfinished." style="grid-template-columns:523fr 34fr 281fr">
+    <div class="bar-label"><strong>Overall completion</strong><span>559 / 838 · 67% <span class="effort" title="559 of 838 size points complete">Effort 67%</span></span></div>
+    <div class="segments" role="progressbar" aria-label="Overall completion" aria-valuemin="0" aria-valuemax="838" aria-valuenow="559" aria-valuetext="559 of 838 tasks done, including 36 recorded finishes in the last 24 hours. 279 unfinished." title="559 of 838 tasks done, including 36 recorded finishes in the last 24 hours. 279 unfinished." style="grid-template-columns:523fr 36fr 279fr">
       <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
     </div>
   </div>
       <p class="bar-legend"><span><i class="prior"></i>Other done</span><span><i class="recent"></i>Finished in last 24 hours</span><span><i class="unfinished"></i>Unfinished</span></p>
       <p>Excludes 51 externally blocked tasks. Effort points: S = 1, M = 2, L = 3; unsized = 1. Completed results: 3 negative.</p>
-      <h2>Remaining work &middot; 332 open tasks</h2>
-      <div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:220"></i><i class="mix-outside" style="flex:31"></i><i class="mix-mixed" style="flex:54"></i><i class="mix-other" style="flex:27"></i></div>
+      <h2>Remaining work &middot; 330 open tasks</h2>
+      <p><a href="engineering-queue.html">Engineering work queue and next ready steps</a></p>
+      <div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:218"></i><i class="mix-outside" style="flex:31"></i><i class="mix-mixed" style="flex:54"></i><i class="mix-other" style="flex:27"></i></div>
     <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>66%</b></span><span><i class="mix-outside"></i>Outside action <b>9%</b></span><span><i class="mix-mixed"></i>Both <b>16%</b></span><span><i class="mix-other"></i>Other project work <b>8%</b></span></div></div>
       <h2>Last 24 hours</h2>
-      <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>34</strong> tasks finished</span> &middot; <span title="Task IDs present now and absent at the cutoff"><strong>1</strong> tasks added</span></div>
-      <p>Snapshot built <time datetime="2026-12-08T06:23:49.000Z">Dec 7, 2026, 10:23 PM PST</time>.</p>
+      <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>36</strong> tasks finished</span> &middot; Tasks added unavailable (local tracker history)</div>
+      <p>Snapshot built <time datetime="2026-12-08T08:43:06.000Z">Dec 8, 2026, 12:43 AM PST</time>.</p>
     </div>
     <section class="focus"><h2>Current focus</h2><p>Parent integration of reviewed changes. Private-index publication is authorized. Open items retain their study, hardware and release gates.</p></section>
     <h2>Roadmap categories</h2>
@@ -179,12 +180,12 @@
   </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:12"></i><i class="mix-outside" style="flex:1"></i><i class="mix-mixed" style="flex:4"></i></div>
     <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>71%</b></span><span><i class="mix-outside"></i>Outside action <b>6%</b></span><span><i class="mix-mixed"></i>Both <b>24%</b></span></div><details><summary>View 17 open tasks</summary><strong>Engineering (12)</strong><ul><li>M2-12 &middot; Re-tune guard for retuned beam (inconsistency + p_top1)</li><li>P5-12 &middot; Spread-aware drift test without the small-shift cost</li><li>P5-20 &middot; Certified precision at a useful target (0.8 or more)</li><li>P5-25 &middot; Online re-calibration for a guard with a learned commit score (gap 73)</li><li>P5-26 &middot; Learned commit score with the precision and hallucination bounds (gap 74)</li><li>P5-29 &middot; T12 replication of the streaming and hybrid prefix guards (gap 95)</li><li>P5-34 &middot; Offer gate for kt-semg-lda (gap 155)</li><li>P5-40 &middot; Test the built-in-guard direction gate on clean held-out data (low priority) (open gap 201)</li><li>P5-45 &middot; Optional: a useful per-user bound with about 57 LTT items per user (offsets or shrinkage)</li><li>P5-55 &middot; use_guard false still allows a commit at guard risk 1 (open gap 346)</li><li>P5-60 &middot; Score the gated shipped guards on the non-target track (open gap 456)</li><li>P5-62 &middot; Provider-neutral language-model plug-in for offers (open gap 498)</li></ul><strong>Outside action (1)</strong><ul><li>P5-06 &middot; Legal review of neural-data laws, licences and patents</li></ul><strong>Both (4)</strong><ul><li>P5-43 &middot; Optional: a compiled (numba) loop for the lm_beam_direction gate (user's choice; adds a dependency) (open gap 235)</li><li>P5-49 &middot; On-device trust core: f32 or fixed-point compute path and a speed test on an embedded target (open gap 296)</li><li>P5-59 &middot; Non-target track amendment: real labelled rest windows (open gap 455)</li><li>P5-63 &middot; Independent handwriting offer retention on 300 unused attempts</li></ul></details></div></div>
 <div><div class="completion">
-    <div class="bar-label"><strong>Standards &amp; SDKs</strong><span>52 / 112 · 46% <span class="effort" title="52 of 112 size points complete">Effort 46%</span></span></div>
-    <div class="segments" role="progressbar" aria-label="Standards &amp; SDKs" aria-valuemin="0" aria-valuemax="112" aria-valuenow="52" aria-valuetext="52 of 112 tasks done, including 4 recorded finishes in the last 24 hours. 60 unfinished." title="52 of 112 tasks done, including 4 recorded finishes in the last 24 hours. 60 unfinished." style="grid-template-columns:48fr 4fr 60fr">
+    <div class="bar-label"><strong>Standards &amp; SDKs</strong><span>53 / 112 · 47% <span class="effort" title="53 of 112 size points complete">Effort 47%</span></span></div>
+    <div class="segments" role="progressbar" aria-label="Standards &amp; SDKs" aria-valuemin="0" aria-valuemax="112" aria-valuenow="53" aria-valuetext="53 of 112 tasks done, including 5 recorded finishes in the last 24 hours. 59 unfinished." title="53 of 112 tasks done, including 5 recorded finishes in the last 24 hours. 59 unfinished." style="grid-template-columns:48fr 5fr 59fr">
       <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
     </div>
-  </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:50"></i><i class="mix-outside" style="flex:2"></i><i class="mix-mixed" style="flex:9"></i><i class="mix-other" style="flex:4"></i></div>
-    <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>77%</b></span><span><i class="mix-outside"></i>Outside action <b>3%</b></span><span><i class="mix-mixed"></i>Both <b>14%</b></span><span><i class="mix-other"></i>Other project work <b>6%</b></span></div><details><summary>View 65 open tasks</summary><strong>Engineering (50)</strong><ul><li>P1-01 &middot; Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</li><li>P1-05 &middot; Transport bindings: in-process, files, LSL, WebSocket, gRPC</li><li>P1-17 &middot; Register the trust decision keys complete, n_words_committed and n_words_top1 (open gap 308)</li><li>P1-21 &middot; Decide whether the proto files become normative before 1.0 Stable (open gap 321)</li><li>P1-22 &middot; NTS proposal for a text-feedback event (open gap 398)</li><li>P1-23 &middot; Golden conformance vector for Control.id (open gap 408)</li><li>P1-26 &middot; Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1) (open gap 434)</li><li>P1-27 &middot; FEP-0001 conformance acted_texts ignores the commit-extent keys (open gap 509)</li><li>P2-01 &middot; Python SDK 1.0 (fidetype): full event model, writer/reader, generated semconv constants</li><li>P2-03 &middot; Rust SDK (crate nts), WASM build</li><li>P2-04 &middot; TypeScript/JS SDK (@fidetype/nts) with WebSocket client</li><li>P2-05 &middot; C# and Kotlin bindings (Windows TSF, Android IME use)</li><li>P2-18 &middot; Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101)</li><li>P2-19 &middot; No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</li><li>P2-20 &middot; Probe HIP graphs for the GRU training step on Windows ROCm</li><li>P2-21 &middot; MIOpen GRU still fails on Windows ROCm (stable and nightly builds)</li><li>P2-22 &middot; bf16 autocast: diagnose the out-of-memory error in the speed bench</li><li>P2-24 &middot; Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</li><li>P2-27 &middot; Dry-run resume tests must resume in a new process</li><li>P2-28 &middot; Checkpoint interval of 10 min instead of 4 for new runs (fewer SSD writes)</li><li>P2-32 &middot; PC stability: make crash dumps work and test the crash suspects (crashes 2026-11-08 and 2026-11-29)</li><li>P2-35 &middot; Full or prefix field in HandledDecision of the TypeScript and Rust SDKs (open gap 309)</li><li>P2-37 &middot; GPU queue guards also cover a GPU job that the queue did not start (open gap 323)</li><li>P2-38 &middot; Each GPU queue job declares output_dir, pause_file and its prune settings (open gap 324)</li><li>P2-39 &middot; Automatic resume after a watchdog pause (open gap 325)</li><li>P2-40 &middot; Rotation of the files that GPU jobs write themselves (open gap 326)</li><li>P2-41 &middot; RAM reading on macOS in the GPU queue guards (open gap 327)</li><li>P2-42 &middot; Free-disk checks for more than one output disk per job (open gap 328)</li><li>P2-43 &middot; Headless-browser typing-page test confirmed on Ubuntu CI (open gap 329)</li><li>P2-45 &middot; test_gpu_queue PermissionError on Windows CI (open gap 331)</li><li>P2-47 &middot; Real-browser test of the TypeScript SDK (open gap 333)</li><li>P2-49 &middot; Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</li><li>P2-50 &middot; Shared index files: one agent's commit carried another agent's line (open gap 336)</li><li>P2-51 &middot; Type checker in CI (open gap 370)</li><li>P2-52 &middot; Devices live-patch APPLY file names the current path (open gap 372)</li><li>P2-53 &middot; Full test suite on the combined live patches (open gap 373)</li><li>P2-54 &middot; nosync2 stress test and conv bench run under the queue guards (open gap 374)</li><li>P2-55 &middot; Leftover .git/worktrees admin folders removed (open gap 375)</li><li>P2-56 &middot; Other workflows pin GitHub Actions by commit SHA (open gap 378)</li><li>P2-57 &middot; CI: shorten the Ubuntu jobs, the next critical path (open gap 412)</li><li>P2-58 &middot; CI: macOS shard weights from a macOS run (open gap 413)</li><li>P2-59 &middot; CI: weights for the 6 test files without them (open gap 414)</li><li>P2-61 &middot; CI: split test_trust_user_check.py (open gap 416)</li><li>P2-62 &middot; Training runners record s/step (open gap 444)</li><li>P2-63 &middot; Learned commit score: config_id can differ by platform on other data (open gap 446)</li><li>P2-67 &middot; Bit-exact resume check for paused GPU runs (open gap 468)</li><li>P2-70 &middot; C API in the release workflow: prebuilt libraries (open gap 475)</li><li>P2-73 &middot; C API CMake: MinGW path and cross builds untested (open gap 479)</li><li>P2-74 &middot; C API CMake: Linux Release profile untested in CI (open gap 480)</li><li>P2-78 &middot; @fidetype/react: React 19 untested (open gap 484)</li></ul><strong>Outside action (2)</strong><ul><li>P7-03 &middot; Register the Fidetype trademark</li><li>P7-04 &middot; First self-certified implementation outside the repo</li></ul><strong>Both (9)</strong><ul><li>P1-07 &middot; Spec 1.0 Stable with outside review (2+ decoder groups)</li><li>P1-15 &middot; SC-9: eeg.* and fnirs.* semconv keys from a real producer</li><li>P2-06 &middot; Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</li><li>P2-10 &middot; Python 3.15 in the CI matrix (gap 64)</li><li>P2-12 &middot; iOS (Swift) binding and a mobile build check (gap 113)</li><li>P2-29 &middot; torch.compile for the trainers, once triton exists for ROCm on Windows</li><li>P2-48 &middot; Tighten main-branch protection (remove admin bypass, block force-push and deletion) (open gap 334)</li><li>P2-60 &middot; CI: macOS runner shortage cancels jobs at random (open gap 415)</li><li>P2-75 &middot; CI: macOS runner capacity can cancel the c-api-cmake job (open gap 481)</li></ul><strong>Other project work (4)</strong><ul><li>P1-19 &middot; Spec docs check: field tables per message (open gap 319)</li><li>P1-20 &middot; Typed field tables for the prose-only RC4 sections (open gap 320)</li><li>P1-24 &middot; FEP-0005 field table: description of id (open gap 409)</li><li>P2-36 &middot; Process: each parallel agent commits through a private git index (open gap 322)</li></ul></details></div></div>
+  </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:49"></i><i class="mix-outside" style="flex:2"></i><i class="mix-mixed" style="flex:9"></i><i class="mix-other" style="flex:4"></i></div>
+    <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>77%</b></span><span><i class="mix-outside"></i>Outside action <b>3%</b></span><span><i class="mix-mixed"></i>Both <b>14%</b></span><span><i class="mix-other"></i>Other project work <b>6%</b></span></div><details><summary>View 64 open tasks</summary><strong>Engineering (49)</strong><ul><li>P1-01 &middot; Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</li><li>P1-05 &middot; Transport bindings: in-process, files, LSL, WebSocket, gRPC</li><li>P1-17 &middot; Register the trust decision keys complete, n_words_committed and n_words_top1 (open gap 308)</li><li>P1-21 &middot; Decide whether the proto files become normative before 1.0 Stable (open gap 321)</li><li>P1-22 &middot; NTS proposal for a text-feedback event (open gap 398)</li><li>P1-23 &middot; Golden conformance vector for Control.id (open gap 408)</li><li>P1-26 &middot; Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1) (open gap 434)</li><li>P1-27 &middot; FEP-0001 conformance acted_texts ignores the commit-extent keys (open gap 509)</li><li>P2-01 &middot; Python SDK 1.0 (fidetype): full event model, writer/reader, generated semconv constants</li><li>P2-03 &middot; Rust SDK (crate nts), WASM build</li><li>P2-04 &middot; TypeScript/JS SDK (@fidetype/nts) with WebSocket client</li><li>P2-05 &middot; C# and Kotlin bindings (Windows TSF, Android IME use)</li><li>P2-18 &middot; Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101)</li><li>P2-19 &middot; No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</li><li>P2-20 &middot; Probe HIP graphs for the GRU training step on Windows ROCm</li><li>P2-21 &middot; MIOpen GRU still fails on Windows ROCm (stable and nightly builds)</li><li>P2-22 &middot; bf16 autocast: diagnose the out-of-memory error in the speed bench</li><li>P2-24 &middot; Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</li><li>P2-27 &middot; Dry-run resume tests must resume in a new process</li><li>P2-28 &middot; Checkpoint interval of 10 min instead of 4 for new runs (fewer SSD writes)</li><li>P2-32 &middot; PC stability: make crash dumps work and test the crash suspects (crashes 2026-11-08 and 2026-11-29)</li><li>P2-35 &middot; Full or prefix field in HandledDecision of the TypeScript and Rust SDKs (open gap 309)</li><li>P2-37 &middot; GPU queue guards also cover a GPU job that the queue did not start (open gap 323)</li><li>P2-38 &middot; Each GPU queue job declares output_dir, pause_file and its prune settings (open gap 324)</li><li>P2-39 &middot; Automatic resume after a watchdog pause (open gap 325)</li><li>P2-40 &middot; Rotation of the files that GPU jobs write themselves (open gap 326)</li><li>P2-41 &middot; RAM reading on macOS in the GPU queue guards (open gap 327)</li><li>P2-42 &middot; Free-disk checks for more than one output disk per job (open gap 328)</li><li>P2-43 &middot; Headless-browser typing-page test confirmed on Ubuntu CI (open gap 329)</li><li>P2-45 &middot; test_gpu_queue PermissionError on Windows CI (open gap 331)</li><li>P2-47 &middot; Real-browser test of the TypeScript SDK (open gap 333)</li><li>P2-49 &middot; Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</li><li>P2-50 &middot; Shared index files: one agent's commit carried another agent's line (open gap 336)</li><li>P2-51 &middot; Type checker in CI (open gap 370)</li><li>P2-52 &middot; Devices live-patch APPLY file names the current path (open gap 372)</li><li>P2-53 &middot; Full test suite on the combined live patches (open gap 373)</li><li>P2-54 &middot; nosync2 stress test and conv bench run under the queue guards (open gap 374)</li><li>P2-55 &middot; Leftover .git/worktrees admin folders removed (open gap 375)</li><li>P2-56 &middot; Other workflows pin GitHub Actions by commit SHA (open gap 378)</li><li>P2-57 &middot; CI: shorten the Ubuntu jobs, the next critical path (open gap 412)</li><li>P2-58 &middot; CI: macOS shard weights from a macOS run (open gap 413)</li><li>P2-59 &middot; CI: weights for the 6 test files without them (open gap 414)</li><li>P2-61 &middot; CI: split test_trust_user_check.py (open gap 416)</li><li>P2-62 &middot; Training runners record s/step (open gap 444)</li><li>P2-63 &middot; Learned commit score: config_id can differ by platform on other data (open gap 446)</li><li>P2-70 &middot; C API in the release workflow: prebuilt libraries (open gap 475)</li><li>P2-73 &middot; C API CMake: MinGW path and cross builds untested (open gap 479)</li><li>P2-74 &middot; C API CMake: Linux Release profile untested in CI (open gap 480)</li><li>P2-78 &middot; @fidetype/react: React 19 untested (open gap 484)</li></ul><strong>Outside action (2)</strong><ul><li>P7-03 &middot; Register the Fidetype trademark</li><li>P7-04 &middot; First self-certified implementation outside the repo</li></ul><strong>Both (9)</strong><ul><li>P1-07 &middot; Spec 1.0 Stable with outside review (2+ decoder groups)</li><li>P1-15 &middot; SC-9: eeg.* and fnirs.* semconv keys from a real producer</li><li>P2-06 &middot; Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</li><li>P2-10 &middot; Python 3.15 in the CI matrix (gap 64)</li><li>P2-12 &middot; iOS (Swift) binding and a mobile build check (gap 113)</li><li>P2-29 &middot; torch.compile for the trainers, once triton exists for ROCm on Windows</li><li>P2-48 &middot; Tighten main-branch protection (remove admin bypass, block force-push and deletion) (open gap 334)</li><li>P2-60 &middot; CI: macOS runner shortage cancels jobs at random (open gap 415)</li><li>P2-75 &middot; CI: macOS runner capacity can cancel the c-api-cmake job (open gap 481)</li></ul><strong>Other project work (4)</strong><ul><li>P1-19 &middot; Spec docs check: field tables per message (open gap 319)</li><li>P1-20 &middot; Typed field tables for the prose-only RC4 sections (open gap 320)</li><li>P1-24 &middot; FEP-0005 field table: description of id (open gap 409)</li><li>P2-36 &middot; Process: each parallel agent commits through a private git index (open gap 322)</li></ul></details></div></div>
 <div><div class="completion">
     <div class="bar-label"><strong>Devices &amp; pipelines</strong><span>58 / 93 · 62% <span class="effort" title="58 of 93 size points complete">Effort 62%</span></span></div>
     <div class="segments" role="progressbar" aria-label="Devices &amp; pipelines" aria-valuemin="0" aria-valuemax="93" aria-valuenow="58" aria-valuetext="58 of 93 tasks done, including 11 recorded finishes in the last 24 hours. 35 unfinished." title="58 of 93 tasks done, including 11 recorded finishes in the last 24 hours. 35 unfinished." style="grid-template-columns:47fr 11fr 35fr">
@@ -200,20 +201,20 @@
   </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:23"></i><i class="mix-outside" style="flex:11"></i><i class="mix-mixed" style="flex:2"></i><i class="mix-other" style="flex:3"></i></div>
     <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>59%</b></span><span><i class="mix-outside"></i>Outside action <b>28%</b></span><span><i class="mix-mixed"></i>Both <b>5%</b></span><span><i class="mix-other"></i>Other project work <b>8%</b></span></div><details><summary>View 39 open tasks</summary><strong>Engineering (23)</strong><ul><li>P6-03 &middot; Static leaderboard site with our baselines on 3+ tracks</li><li>P6-05 &middot; KT-sEMG calibration large enough for a certified guard</li><li>P6-06 &middot; Input-level controls for the T12 and Willett entries</li><li>P6-07 &middot; Rule: can partial-coverage entries rank against full ones?</li><li>P6-09 &middot; Full-coverage M4-x entry on b2t25-t15 without train / test overlap</li><li>P6-11 &middot; Text-overlap rule for tracks whose sentences repeat by design (open gap 174)</li><li>P6-15 &middot; &quot;No brain information&quot; null: a structure-preserving timing-only null control for every event-locked non-invasive baseline (synchronous MEG keystrokes, oracle-timed EMG)</li><li>P6-17 &middot; Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard (open gap 451)</li><li>P13-02 &middot; Guarantee reporting: CRC/LTT bound (alpha, delta, method, calibration items and scope) + measured wrong-commit rate; shuffled and zeros controls next to each score</li><li>P13-03 &middot; Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site</li><li>P13-04 &middot; Intent tracks (discrete intent, cursor) after P12; define metrics</li><li>P13-10 &middot; Hub replay command, RA-4 unit key, RA-7 3-way transport test, replay-level rerun, tracks.py dataset fields from the registry (gap 82)</li><li>P13-22 &middot; Run the benchmark-score path once against a real PR with the truth-store secrets set</li><li>P13-23 &middot; Design decision: per-user p-value for small users in the label-null control (open gap 349)</li><li>P13-24 &middot; Full rank test for E-S and E-SL (open gap 350)</li><li>P13-26 &middot; Toronto label nulls after a grid refit (open gap 352)</li><li>P13-27 &middot; S-T15 grid commit_p recovered (open gap 353)</li><li>P13-29 &middot; Per-file checksums for the emg2qwerty extracted files (open gap 355)</li><li>P13-30 &middot; Compare the B2T '25 zip with the Dryad checksum (open gap 356)</li><li>P13-31 &middot; B2T '25 fallback loss under the label nulls (open gap 357)</li><li>P13-32 &middot; Commit the per-item calibration scores (open gap 358)</li><li>P13-34 &middot; Remove the leftover truth-ref variable in the benchmark PR code (open gap 471)</li><li>P13-35 &middot; Repeatable live test of the benchmark scoring path (open gap 472)</li></ul><strong>Outside action (11)</strong><ul><li>M3-05 &middot; Release the arXiv preprint and the code</li><li>M3-06 &middot; Choose a venue</li><li>M3-07 &middot; Get arXiv endorsement (if arXiv requires it)</li><li>M3-08 &middot; Peer review of Paper 1</li><li>M3-23 &middot; Paper 1 submission (author decisions, venue)</li><li>M3-26 &middot; arXiv endorsement requests (wave 1 sent 2026-11-12, 3 researchers)</li><li>M4-05 &middot; Peer review of Paper 2</li><li>P6-04 &middot; First outside leaderboard submission</li><li>P11-05 &middot; Peer review of the papers</li><li>P13-05 &middot; Outside datasets or tracks contributed to the hub</li><li>P13-33 &middot; Rotate the truth-store deploy key every 90 days (open gap 469)</li></ul><strong>Both (2)</strong><ul><li>M4-04 &middot; Write and release the preprint</li><li>P6-12 &middot; Map or declare the training data of the published Card et al. 2024 decoder for the overlap check (open gap 175)</li></ul><strong>Other project work (3)</strong><ul><li>M3-03 &middot; Position the paper against the closest work</li><li>P11-04 &middot; Spec / benchmark paper draft</li><li>P13-25 &middot; Standing rule: pre-registered group tests compare against random groupings of the same sizes (open gap 351)</li></ul></details></div></div>
 <div><div class="completion">
-    <div class="bar-label"><strong>Products &amp; community</strong><span>95 / 171 · 56% <span class="effort" title="95 of 171 size points complete">Effort 56%</span></span></div>
-    <div class="segments" role="progressbar" aria-label="Products &amp; community" aria-valuemin="0" aria-valuemax="171" aria-valuenow="95" aria-valuetext="95 of 171 tasks done, including 6 recorded finishes in the last 24 hours. 76 unfinished." title="95 of 171 tasks done, including 6 recorded finishes in the last 24 hours. 76 unfinished." style="grid-template-columns:89fr 6fr 76fr">
+    <div class="bar-label"><strong>Products &amp; community</strong><span>96 / 171 · 56% <span class="effort" title="96 of 171 size points complete">Effort 56%</span></span></div>
+    <div class="segments" role="progressbar" aria-label="Products &amp; community" aria-valuemin="0" aria-valuemax="171" aria-valuenow="96" aria-valuetext="96 of 171 tasks done, including 7 recorded finishes in the last 24 hours. 75 unfinished." title="96 of 171 tasks done, including 7 recorded finishes in the last 24 hours. 75 unfinished." style="grid-template-columns:89fr 7fr 75fr">
       <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
     </div>
-  </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:51"></i><i class="mix-outside" style="flex:14"></i><i class="mix-mixed" style="flex:20"></i><i class="mix-other" style="flex:12"></i></div>
-    <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>53%</b></span><span><i class="mix-outside"></i>Outside action <b>14%</b></span><span><i class="mix-mixed"></i>Both <b>21%</b></span><span><i class="mix-other"></i>Other project work <b>12%</b></span></div><details><summary>View 97 open tasks</summary><strong>Engineering (51)</strong><ul><li>P8-01 &middot; Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</li><li>P8-02 &middot; Quickstarts (Python, C, TS) + one example per adapter; fresh-agent usability test</li><li>P8-03 &middot; Three-device demo: implant + wrist EMG + MEG replay -&gt; one collector -&gt; one trust layer -&gt; browser UI</li><li>P8-05 &middot; GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</li><li>P8-12 &middot; Remove local absolute paths from tracked files (open gap 457)</li><li>P8-13 &middot; Older pretrained manifests: no internal codes (open gap 458)</li><li>P8-14 &middot; card() output still prints internal codes (open gap 464)</li><li>P8-19 &middot; Benchmark leaderboard identifiers keep internal codes (open gap 503)</li><li>P14-09 &middot; Example AAC integration: NTS committed text into an open-source AAC or text-entry app (process-separated bridge)</li><li>P14-12 &middot; Willett-hw: word LM for exact-sentence commits and full test coverage</li><li>P14-13 &middot; Conformant EMG baselines without oracle key timing (kt-semg, emg2qwerty)</li><li>P14-14 &middot; T12 safe WPM above the no-BCI reference</li><li>P14-22 &middot; R3-level analyses on the re-split tables with per-fit word settings</li><li>P14-24 &middot; F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8</li><li>P14-25 &middot; P3-08 collector replays with edit penalty 8 and a keep-awake</li><li>P14-27 &middot; Cost of causal smoothing on T15 and the decoder accuracy target (gap 70)</li><li>P14-39 &middot; Words per minute for scripts without spaces (gap 118)</li><li>P14-40 &middot; Per-language models and vocabulary registry (gap 119)</li><li>P14-47 &middot; Certified, non-vacuous trust guard for willett-hw (commits &gt; 0) (gap 138)</li><li>P14-66 &middot; Show prefix commits as partial in the product and the SDK</li><li>P14-74 &middot; Typing page: more than one user and a login (open gap 313)</li><li>P14-76 &middot; Typing page: bundled real-data demo source (open gap 315)</li><li>P14-84 &middot; Maturity states generated from evidence, not kept by hand (open gap 365)</li><li>P14-100 &middot; Byte-reproducible installer build (open gap 388)</li><li>P14-112 &middot; Typing-page labels: case and punctuation changes count as wrong (open gap 402)</li><li>P14-113 &middot; Typing-page feedback writer: symlink and file-mode checks on Windows (open gap 403)</li><li>P14-117 &middot; Typing-page WCAG checks beyond the axe scan (open gap 411)</li><li>P14-118 &middot; Feedback join: old decision logs and feedback files cannot be joined (open gap 418)</li><li>P14-127 &middot; Accept audit: tell a live LSL stream from an LSL replay (open gap 436)</li><li>P14-130 &middot; Accept audit: uncertain links widen the bound (open gap 439)</li><li>P14-131 &middot; Accept audit: server test with a real live source (open gap 440)</li><li>P14-133 &middot; New pre-registration for P14-47 with 120 or more val sentences (open gap 460)</li><li>P14-134 &middot; LM readout gate is blind to frame-shuffled input (open gap 461)</li><li>P14-135 &middot; willett-hw v2 guards commit 0, so their commit-side safety rules are vacuous (open gap 462)</li><li>P14-136 &middot; Typing feedback: chose_offer counts as medium reliability, but its truth is the decoder's own offer (open gap 463)</li><li>P14-85 &middot; Collector beta.docs state confirmed from the example-config test (open gap 366)</li><li>P14-86 &middot; Maturity test checks the evidence text (open gap 367)</li><li>P14-88 &middot; Public API snapshot test (open gap 369)</li><li>P14-89 &middot; Installer PR-build upload skip seen in a real pull request (open gap 376)</li><li>P14-90 &middot; Installer: pin the uv-seeded pip (open gap 377)</li><li>P14-91 &middot; Installer build checks the Inno Setup .issig signature (open gap 379)</li><li>P14-92 &middot; Installer removes its PATH entry when the PATH task is unticked on reinstall (open gap 380)</li><li>P14-93 &middot; Installer leaves no empty PATH value in the rare uninstall case (open gap 381)</li><li>P14-94 &middot; macOS and Linux installers (open gap 382)</li><li>P14-96 &middot; Installer launchers without the .cmd Ctrl+C prompt (open gap 384)</li><li>P14-98 &middot; Installer auto-update or update check (open gap 386)</li><li>P14-99 &middot; Installer for Windows on arm64 (open gap 387)</li><li>P17-01 &middot; Daily-use AAC app on the trust guard: installable, end-to-end UX (live decode, guard, AAC screen, correction, settings)</li><li>P17-06 &middot; On-device learning: the F1 self-improving loop on the user device, raw data never leaves it, update gate decides</li><li>P17-07 &middot; Federated and self-supervised adaptation from daily use (simulated users on public data first)</li><li>P17-08 &middot; Hosted hub and leaderboard service: deployable build, staging dry run, run book, cost estimate (not published)</li></ul><strong>Outside action (14)</strong><ul><li>M7-02 &middot; Contact partners: EMG band makers, Apple BCI HID path, EEG makers</li><li>M7-03 &middot; Create a private repo for the closed parts</li><li>M7-04 &middot; Sign at least one pilot agreement</li><li>M7-05 &middot; User sends outreach (M7-02 drafts)</li><li>P9-02 &middot; Second maintainer from another employer; steering group</li><li>P9-03 &middot; Neutral home application (LF AI &amp; Data, NumFOCUS or similar)</li><li>P10-02 &middot; arXiv endorsement and Paper 1 submission</li><li>P10-03 &middot; Community posts: NeurotechX, OpenBCI forum, BCI Society, Show HN, subreddits, Discords</li><li>P10-04 &middot; Direct contact with 5-10 groups (dataset labs, LSL maintainers, OpenBCI, AAC developers)</li><li>P10-05 &middot; Pilot with a device maker or AAC developer; user studies with ethics approval</li><li>P14-02 &middot; Weight release decision and hosting (DATA.md rule 1 change, accounts, upload)</li><li>P14-77 &middot; Product decision: labelled endings for the prefix remainder (open gap 317)</li><li>P17-04 &middot; Ethics approval for our own data collection</li><li>P17-09 &middot; Hosted hub launch (user-owned: accounts, domain, publish)</li></ul><strong>Both (20)</strong><ul><li>P8-04 &middot; Demo video (voice-over / review)</li><li>P9-01 &middot; Licence decision for spec text and patents; DCO check; CODEOWNERS; maintainer guide</li><li>P9-04 &middot; Align GOVERNANCE.md with the 6-level maturity ladder (open gap 348)</li><li>P14-01 &middot; Pretrained decoders + one-line load and decode, NTS out (T15 + Willett CC0, Toronto/KT-sEMG CC BY; emg2qwerty research-only opt-in weights)</li><li>P14-07 &middot; Live demo with a real EMG wristband</li><li>P14-29 &middot; Measured checking time per commit for AAC and BCI users (gap 77)</li><li>P14-30 &middot; Clean-machine README test of the pretrained decoders (P14-01 done criterion) (gap 98)</li><li>P14-36 &middot; Usability study of the typing UI (gap 112)</li><li>P14-37 &middot; Packaged installer for end users (gap 115)</li><li>P14-69 &middot; First real user path (open gap 305)</li><li>P14-73 &middot; Typing page: tests with users, AAC users and a real screen reader (open gap 312)</li><li>P14-108 &middot; Upstream contribution of the bridge to Asterics Grid (open gap 396)</li><li>P14-126 &middot; Accept audit: measure the copy effect on real users (open gap 435)</li><li>P14-128 &middot; Accept audit: measure the 0.5 s link margin on hardware (open gap 437)</li><li>P14-129 &middot; Accept audit: no mode weights or limits accepts by the bound (open gap 438)</li><li>P14-137 &middot; SignPath prerequisites and the code-signing application (open gap 470)</li><li>P14-139 &middot; Public speech-BCI live demo needs published speech decoder weights (open gap 492)</li><li>P17-02 &middot; Multi-week home use of the app with real users (ethics approval, volunteers)</li><li>P17-05 &middot; Volunteer recordings under our protocol; consented de-identified dataset (user publishes)</li><li>P17-11 &middot; Clinical study or regulatory filing (partners, legal review)</li></ul><strong>Other project work (12)</strong><ul><li>P8-10 &middot; Some cleaned leaderboard labels read generic (for example &quot;(arm SL)&quot;); give them plain names from card-level wording</li><li>P8-11 &middot; docs/sdks.md lists fidetype.commits and fidetype.typing_ui (open gap 316)</li><li>P8-18 &middot; Internal codes in public docs outside the benchmark (open gap 502)</li><li>P10-01 &middot; Draft launch posts and contact notes (agents draft, user sends)</li><li>P14-08 &middot; Results write-ups for P14 models and safe-WPM numbers, linked to the paper track (no paper deadlines)</li><li>P14-68 &middot; Written Beta and production-ready levels for the toolkit (open gap 304)</li><li>P14-82 &middot; Release Candidate and Stable assessment of each component (open gap 363)</li><li>P14-83 &middot; Unknown quick-start states in the maturity assessment (open gap 364)</li><li>P14-115 &middot; AAC bridge: status row in the README (open gap 406)</li><li>P14-87 &middot; TypeScript and Rust SDK READMEs link the versioning rule (open gap 368)</li><li>P17-03 &middot; Own data-collection protocol, consent form and data management plan (ready for an ethics board)</li><li>P17-10 &middot; Regulatory map for a daily-use AAC BCI (medical-device rules, neural-data laws, allowed claims)</li></ul></details></div></div></div>
+  </div><div class="work-mix"><div class="mix-strip" aria-hidden="true"><i class="mix-engineering" style="flex:50"></i><i class="mix-outside" style="flex:14"></i><i class="mix-mixed" style="flex:20"></i><i class="mix-other" style="flex:12"></i></div>
+    <div class="mix-labels"><span><i class="mix-engineering"></i>Engineering <b>52%</b></span><span><i class="mix-outside"></i>Outside action <b>15%</b></span><span><i class="mix-mixed"></i>Both <b>21%</b></span><span><i class="mix-other"></i>Other project work <b>13%</b></span></div><details><summary>View 96 open tasks</summary><strong>Engineering (50)</strong><ul><li>P8-01 &middot; Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</li><li>P8-03 &middot; Three-device demo: implant + wrist EMG + MEG replay -&gt; one collector -&gt; one trust layer -&gt; browser UI</li><li>P8-05 &middot; GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</li><li>P8-12 &middot; Remove local absolute paths from tracked files (open gap 457)</li><li>P8-13 &middot; Older pretrained manifests: no internal codes (open gap 458)</li><li>P8-14 &middot; card() output still prints internal codes (open gap 464)</li><li>P8-19 &middot; Benchmark leaderboard identifiers keep internal codes (open gap 503)</li><li>P14-09 &middot; Example AAC integration: NTS committed text into an open-source AAC or text-entry app (process-separated bridge)</li><li>P14-12 &middot; Willett-hw: word LM for exact-sentence commits and full test coverage</li><li>P14-13 &middot; Conformant EMG baselines without oracle key timing (kt-semg, emg2qwerty)</li><li>P14-14 &middot; T12 safe WPM above the no-BCI reference</li><li>P14-22 &middot; R3-level analyses on the re-split tables with per-fit word settings</li><li>P14-24 &middot; F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8</li><li>P14-25 &middot; P3-08 collector replays with edit penalty 8 and a keep-awake</li><li>P14-27 &middot; Cost of causal smoothing on T15 and the decoder accuracy target (gap 70)</li><li>P14-39 &middot; Words per minute for scripts without spaces (gap 118)</li><li>P14-40 &middot; Per-language models and vocabulary registry (gap 119)</li><li>P14-47 &middot; Certified, non-vacuous trust guard for willett-hw (commits &gt; 0) (gap 138)</li><li>P14-66 &middot; Show prefix commits as partial in the product and the SDK</li><li>P14-74 &middot; Typing page: more than one user and a login (open gap 313)</li><li>P14-76 &middot; Typing page: bundled real-data demo source (open gap 315)</li><li>P14-84 &middot; Maturity states generated from evidence, not kept by hand (open gap 365)</li><li>P14-100 &middot; Byte-reproducible installer build (open gap 388)</li><li>P14-112 &middot; Typing-page labels: case and punctuation changes count as wrong (open gap 402)</li><li>P14-113 &middot; Typing-page feedback writer: symlink and file-mode checks on Windows (open gap 403)</li><li>P14-117 &middot; Typing-page WCAG checks beyond the axe scan (open gap 411)</li><li>P14-118 &middot; Feedback join: old decision logs and feedback files cannot be joined (open gap 418)</li><li>P14-127 &middot; Accept audit: tell a live LSL stream from an LSL replay (open gap 436)</li><li>P14-130 &middot; Accept audit: uncertain links widen the bound (open gap 439)</li><li>P14-131 &middot; Accept audit: server test with a real live source (open gap 440)</li><li>P14-133 &middot; New pre-registration for P14-47 with 120 or more val sentences (open gap 460)</li><li>P14-134 &middot; LM readout gate is blind to frame-shuffled input (open gap 461)</li><li>P14-135 &middot; willett-hw v2 guards commit 0, so their commit-side safety rules are vacuous (open gap 462)</li><li>P14-136 &middot; Typing feedback: chose_offer counts as medium reliability, but its truth is the decoder's own offer (open gap 463)</li><li>P14-85 &middot; Collector beta.docs state confirmed from the example-config test (open gap 366)</li><li>P14-86 &middot; Maturity test checks the evidence text (open gap 367)</li><li>P14-88 &middot; Public API snapshot test (open gap 369)</li><li>P14-89 &middot; Installer PR-build upload skip seen in a real pull request (open gap 376)</li><li>P14-90 &middot; Installer: pin the uv-seeded pip (open gap 377)</li><li>P14-91 &middot; Installer build checks the Inno Setup .issig signature (open gap 379)</li><li>P14-92 &middot; Installer removes its PATH entry when the PATH task is unticked on reinstall (open gap 380)</li><li>P14-93 &middot; Installer leaves no empty PATH value in the rare uninstall case (open gap 381)</li><li>P14-94 &middot; macOS and Linux installers (open gap 382)</li><li>P14-96 &middot; Installer launchers without the .cmd Ctrl+C prompt (open gap 384)</li><li>P14-98 &middot; Installer auto-update or update check (open gap 386)</li><li>P14-99 &middot; Installer for Windows on arm64 (open gap 387)</li><li>P17-01 &middot; Daily-use AAC app on the trust guard: installable, end-to-end UX (live decode, guard, AAC screen, correction, settings)</li><li>P17-06 &middot; On-device learning: the F1 self-improving loop on the user device, raw data never leaves it, update gate decides</li><li>P17-07 &middot; Federated and self-supervised adaptation from daily use (simulated users on public data first)</li><li>P17-08 &middot; Hosted hub and leaderboard service: deployable build, staging dry run, run book, cost estimate (not published)</li></ul><strong>Outside action (14)</strong><ul><li>M7-02 &middot; Contact partners: EMG band makers, Apple BCI HID path, EEG makers</li><li>M7-03 &middot; Create a private repo for the closed parts</li><li>M7-04 &middot; Sign at least one pilot agreement</li><li>M7-05 &middot; User sends outreach (M7-02 drafts)</li><li>P9-02 &middot; Second maintainer from another employer; steering group</li><li>P9-03 &middot; Neutral home application (LF AI &amp; Data, NumFOCUS or similar)</li><li>P10-02 &middot; arXiv endorsement and Paper 1 submission</li><li>P10-03 &middot; Community posts: NeurotechX, OpenBCI forum, BCI Society, Show HN, subreddits, Discords</li><li>P10-04 &middot; Direct contact with 5-10 groups (dataset labs, LSL maintainers, OpenBCI, AAC developers)</li><li>P10-05 &middot; Pilot with a device maker or AAC developer; user studies with ethics approval</li><li>P14-02 &middot; Weight release decision and hosting (DATA.md rule 1 change, accounts, upload)</li><li>P14-77 &middot; Product decision: labelled endings for the prefix remainder (open gap 317)</li><li>P17-04 &middot; Ethics approval for our own data collection</li><li>P17-09 &middot; Hosted hub launch (user-owned: accounts, domain, publish)</li></ul><strong>Both (20)</strong><ul><li>P8-04 &middot; Demo video (voice-over / review)</li><li>P9-01 &middot; Licence decision for spec text and patents; DCO check; CODEOWNERS; maintainer guide</li><li>P9-04 &middot; Align GOVERNANCE.md with the 6-level maturity ladder (open gap 348)</li><li>P14-01 &middot; Pretrained decoders + one-line load and decode, NTS out (T15 + Willett CC0, Toronto/KT-sEMG CC BY; emg2qwerty research-only opt-in weights)</li><li>P14-07 &middot; Live demo with a real EMG wristband</li><li>P14-29 &middot; Measured checking time per commit for AAC and BCI users (gap 77)</li><li>P14-30 &middot; Clean-machine README test of the pretrained decoders (P14-01 done criterion) (gap 98)</li><li>P14-36 &middot; Usability study of the typing UI (gap 112)</li><li>P14-37 &middot; Packaged installer for end users (gap 115)</li><li>P14-69 &middot; First real user path (open gap 305)</li><li>P14-73 &middot; Typing page: tests with users, AAC users and a real screen reader (open gap 312)</li><li>P14-108 &middot; Upstream contribution of the bridge to Asterics Grid (open gap 396)</li><li>P14-126 &middot; Accept audit: measure the copy effect on real users (open gap 435)</li><li>P14-128 &middot; Accept audit: measure the 0.5 s link margin on hardware (open gap 437)</li><li>P14-129 &middot; Accept audit: no mode weights or limits accepts by the bound (open gap 438)</li><li>P14-137 &middot; SignPath prerequisites and the code-signing application (open gap 470)</li><li>P14-139 &middot; Public speech-BCI live demo needs published speech decoder weights (open gap 492)</li><li>P17-02 &middot; Multi-week home use of the app with real users (ethics approval, volunteers)</li><li>P17-05 &middot; Volunteer recordings under our protocol; consented de-identified dataset (user publishes)</li><li>P17-11 &middot; Clinical study or regulatory filing (partners, legal review)</li></ul><strong>Other project work (12)</strong><ul><li>P8-10 &middot; Some cleaned leaderboard labels read generic (for example &quot;(arm SL)&quot;); give them plain names from card-level wording</li><li>P8-11 &middot; docs/sdks.md lists fidetype.commits and fidetype.typing_ui (open gap 316)</li><li>P8-18 &middot; Internal codes in public docs outside the benchmark (open gap 502)</li><li>P10-01 &middot; Draft launch posts and contact notes (agents draft, user sends)</li><li>P14-08 &middot; Results write-ups for P14 models and safe-WPM numbers, linked to the paper track (no paper deadlines)</li><li>P14-68 &middot; Written Beta and production-ready levels for the toolkit (open gap 304)</li><li>P14-82 &middot; Release Candidate and Stable assessment of each component (open gap 363)</li><li>P14-83 &middot; Unknown quick-start states in the maturity assessment (open gap 364)</li><li>P14-115 &middot; AAC bridge: status row in the README (open gap 406)</li><li>P14-87 &middot; TypeScript and Rust SDK READMEs link the versioning rule (open gap 368)</li><li>P17-03 &middot; Own data-collection protocol, consent form and data management plan (ready for an ethics board)</li><li>P17-10 &middot; Regulatory map for a daily-use AAC BCI (medical-device rules, neural-data laws, allowed claims)</li></ul></details></div></div></div>
   </div>
 
   <details>
   <summary>Milestones, timeline and task details</summary>
-  <p class="sub">Actual effort and dates against the targets. Built 12-07 22:23 (2026-12-07). Tracker updated 2026-12-07 22:23.</p>
+  <p class="sub">Actual effort and dates against the targets. Built 12-08 00:43 (2026-12-08). Tracker updated 2026-12-08 00:43.</p>
   <p class="note">Targets set by the user on 2026-11-08: M0 done by 2026-11-09; M1-M7 done by 2026-11-15. Items that depend on outside people are externally_blocked. They are tracked, but they never count as late. Times are local (UTC-8). 2026-11-13 (user decision): paper writing and publishing are decoupled from the research project. They form the PUB track, which has no deadline, never counts as late and is not part of the M1-M7 target. M3 and M4 are research milestones; the roadmap never waits on a paper.</p>
 
-  <div class="cards"><div class="card"><div class="k">Days since start</div><div class="v">30</div><div class="s">Start: 2026-11-07</div></div><div class="card"><div class="k">Days left to target</div><div class="v">-22</div><div class="s">Target: 2026-11-15 (M1–M7)</div></div><div class="card"><div class="k">Tasks done</div><div class="v">557 / 838</div><div class="s">51 externally blocked (not counted)</div></div><div class="card"><div class="k">Agent time</div><div class="v">339:55:08</div><div class="s">Sum of subagent run durations. Detached job wall time (19 rows, 69:07:16) is not added</div></div><div class="card"><div class="k">Tokens</div><div class="v">82,177,834</div><div class="s">Sum of subagent tokens</div></div><div class="card"><div class="k">Agent runs</div><div class="v">433</div><div class="s">27,871 tool uses</div></div></div>
+  <div class="cards"><div class="card"><div class="k">Days since start</div><div class="v">31</div><div class="s">Start: 2026-11-07</div></div><div class="card"><div class="k">Days left to target</div><div class="v">-23</div><div class="s">Target: 2026-11-15 (M1–M7)</div></div><div class="card"><div class="k">Tasks done</div><div class="v">559 / 838</div><div class="s">51 externally blocked (not counted)</div></div><div class="card"><div class="k">Agent time</div><div class="v">339:55:08</div><div class="s">Sum of subagent run durations. Detached job wall time (19 rows, 69:07:16) is not added</div></div><div class="card"><div class="k">Tokens</div><div class="v">82,177,834</div><div class="s">Sum of subagent tokens</div></div><div class="card"><div class="k">Agent runs</div><div class="v">433</div><div class="s">27,871 tool uses</div></div></div>
 
   <h2>Milestones</h2>
   <div class="mss">
@@ -376,9 +377,9 @@
       <div class="ms-name"><b>P2</b> Reference SDKs</div>
       <span class="badge b-ontrack">On track</span>
     </div>
-    <div class="bar" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" title="33 of 82 done"><span style="width:40%"></span></div>
+    <div class="bar" role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" title="34 of 82 done"><span style="width:41%"></span></div>
     <div class="ms-grid">
-      <div><span class="lbl">Done</span>33 / 82 <span class="muted">+1 ext. blocked</span></div>
+      <div><span class="lbl">Done</span>34 / 82 <span class="muted">+1 ext. blocked</span></div>
       <div><span class="lbl">Target</span>12-01 → 05-31</div>
       <div><span class="lbl">Actual</span>11-14 12:00 → <em>open</em></div>
       <div><span class="lbl">Agent time</span>5:21:44</div>
@@ -460,9 +461,9 @@
       <div class="ms-name"><b>P8</b> Docs, website, demo</div>
       <span class="badge b-ontrack">On track</span>
     </div>
-    <div class="bar" role="progressbar" aria-valuenow="39" aria-valuemin="0" aria-valuemax="100" title="7 of 18 done"><span style="width:39%"></span></div>
+    <div class="bar" role="progressbar" aria-valuenow="44" aria-valuemin="0" aria-valuemax="100" title="8 of 18 done"><span style="width:44%"></span></div>
     <div class="ms-grid">
-      <div><span class="lbl">Done</span>7 / 18 <span class="muted">+1 ext. blocked</span></div>
+      <div><span class="lbl">Done</span>8 / 18 <span class="muted">+1 ext. blocked</span></div>
       <div><span class="lbl">Target</span>12-15 → 04-30</div>
       <div><span class="lbl">Actual</span>11-14 10:55 → <em>open</em></div>
       <div><span class="lbl">Agent time</span>0:23:24</div>
@@ -612,7 +613,7 @@
   </div>
 
   <h2>Timeline</h2>
-  <div class="tl-box"><svg class="tl" viewBox="0 0 800 896" width="800" height="896" role="img" aria-label="Timeline: target window and actual window per milestone"><line x1="150" y1="30" x2="150" y2="874" class="grid"/><text x="182" y="14" class="ax" text-anchor="middle">11-07</text><text x="182" y="27" class="ax2" text-anchor="middle">Sat</text><line x1="214" y1="30" x2="214" y2="874" class="grid"/><text x="246" y="14" class="ax" text-anchor="middle">11-08</text><text x="246" y="27" class="ax2" text-anchor="middle">Sun</text><line x1="278" y1="30" x2="278" y2="874" class="grid"/><text x="310" y="14" class="ax" text-anchor="middle">11-09</text><text x="310" y="27" class="ax2" text-anchor="middle">Mon</text><line x1="342" y1="30" x2="342" y2="874" class="grid"/><text x="374" y="14" class="ax" text-anchor="middle">11-10</text><text x="374" y="27" class="ax2" text-anchor="middle">Tue</text><line x1="406" y1="30" x2="406" y2="874" class="grid"/><text x="438" y="14" class="ax" text-anchor="middle">11-11</text><text x="438" y="27" class="ax2" text-anchor="middle">Wed</text><line x1="470" y1="30" x2="470" y2="874" class="grid"/><text x="502" y="14" class="ax" text-anchor="middle">11-12</text><text x="502" y="27" class="ax2" text-anchor="middle">Thu</text><line x1="534" y1="30" x2="534" y2="874" class="grid"/><text x="566" y="14" class="ax" text-anchor="middle">11-13</text><text x="566" y="27" class="ax2" text-anchor="middle">Fri</text><line x1="598" y1="30" x2="598" y2="874" class="grid"/><text x="630" y="14" class="ax" text-anchor="middle">11-14</text><text x="630" y="27" class="ax2" text-anchor="middle">Sat</text><line x1="662" y1="30" x2="662" y2="874" class="grid"/><text x="694" y="14" class="ax ax-t" text-anchor="middle">11-15</text><text x="694" y="27" class="ax2" text-anchor="middle">Sun</text><line x1="726" y1="30" x2="726" y2="874" class="grid"/><text x="758" y="14" class="ax" text-anchor="middle">11-16</text><text x="758" y="27" class="ax2" text-anchor="middle">Mon</text><line x1="790" y1="30" x2="790" y2="874" class="grid"/><line x1="726" y1="30" x2="726" y2="874" class="tgtline"/><rect x="0" y="34" width="800" height="30" class="zebra"/><text x="6" y="53" class="rl"><tspan font-weight="700">R</tspan> Research &amp; setup</text><rect x="151" y="39" width="62" height="20" rx="4" class="tbar"><title>R target: 2026-11-07 → 2026-11-07</title></rect><rect x="209.11111111100763" y="44" width="580.8888888889924" height="10" rx="3" class="abar abar-open"><title>R actual: 11-07 22:10 → open (now 12-07 22:23)</title></rect><text x="6" y="83" class="rl"><tspan font-weight="700">M0</tspan> Setup</text><rect x="215" y="69" width="126" height="20" rx="4" class="tbar"><title>M0 target: 2026-11-08 → 2026-11-09</title></rect><rect x="214.2222222222481" y="74" width="575.7777777777519" height="10" rx="3" class="abar"><title>M0 actual: 11-08 00:05 → 12-05 13:09</title></rect><rect x="0" y="94" width="800" height="30" class="zebra"/><text x="6" y="113" class="rl"><tspan font-weight="700">M1</tspan> Baseline decoder</text><rect x="279" y="99" width="190" height="20" rx="4" class="tbar"><title>M1 target: 2026-11-09 → 2026-11-11</title></rect><rect x="244.2222222222481" y="104" width="545.7777777777519" height="10" rx="3" class="abar abar-open"><title>M1 actual: 11-08 11:20 → open (now 12-07 22:23)</title></rect><text x="6" y="143" class="rl"><tspan font-weight="700">M2</tspan> Trust core v0</text><rect x="279" y="129" width="190" height="20" rx="4" class="tbar"><title>M2 target: 2026-11-09 → 2026-11-11</title></rect><rect x="244.2222222222481" y="134" width="545.7777777777519" height="10" rx="3" class="abar abar-open"><title>M2 actual: 11-08 11:20 → open (now 12-07 22:23)</title></rect><rect x="0" y="154" width="800" height="30" class="zebra"/><text x="6" y="173" class="rl"><tspan font-weight="700">M3</tspan> Trust-layer val…</text><rect x="407" y="159" width="190" height="20" rx="4" class="tbar"><title>M3 target: 2026-11-11 → 2026-11-13</title></rect><rect x="461.6444444444496" y="164" width="130.80000000004657" height="10" rx="3" class="abar"><title>M3 actual: 11-11 20:52 → 11-13 21:55</title></rect><text x="6" y="203" class="rl"><tspan font-weight="700">M4</tspan> Causal / stream…</text><rect x="407" y="189" width="190" height="20" rx="4" class="tbar"><title>M4 target: 2026-11-11 → 2026-11-13</title></rect><rect x="525.155555555597" y="194" width="264.84444444440305" height="10" rx="3" class="abar"><title>M4 actual: 11-12 20:41 → 11-17 21:55</title></rect><rect x="0" y="214" width="800" height="30" class="zebra"/><text x="6" y="233" class="rl"><tspan font-weight="700">M5</tspan> Open benchmark …</text><rect x="535" y="219" width="126" height="20" rx="4" class="tbar"><title>M5 target: 2026-11-13 → 2026-11-14</title></rect><rect x="250.66666666674428" y="224" width="284.2222222222481" height="10" rx="3" class="abar"><title>M5 actual: 11-08 13:45 → 11-13 00:20</title></rect><text x="6" y="263" class="rl"><tspan font-weight="700">M6</tspan> Device adapters</text><rect x="599" y="249" width="126" height="20" rx="4" class="tbar"><title>M6 target: 2026-11-14 → 2026-11-15</title></rect><rect x="394.6666666667443" y="254" width="395.3333333332557" height="10" rx="3" class="abar abar-open"><title>M6 actual: 11-10 19:45 → open (now 12-07 22:23)</title></rect><rect x="0" y="274" width="800" height="30" class="zebra"/><text x="6" y="293" class="rl"><tspan font-weight="700">M7</tspan> Product pilots</text><rect x="599" y="279" width="126" height="20" rx="4" class="tbar"><title>M7 target: 2026-11-14 → 2026-11-15</title></rect><rect x="468.6666666667443" y="284" width="321.3333333332557" height="10" rx="3" class="abar abar-open"><title>M7 actual: 11-11 23:30 → open (now 12-07 22:23)</title></rect><text x="6" y="323" class="rl"><tspan font-weight="700">PUB</tspan> Publications (n…</text><text x="156" y="323" class="ax2">No deadline (outside timelines)</text><rect x="460.4444444444962" y="314" width="329.5555555555038" height="10" rx="3" class="abar abar-open"><title>PUB actual: 11-11 20:25 → open (now 12-07 22:23)</title></rect><rect x="0" y="334" width="800" height="30" class="zebra"/><text x="6" y="353" class="rl"><tspan font-weight="700">P1</tspan> Spec to 1.0 (RC)</text><rect x="727" y="339" width="62" height="20" rx="4" class="tbar"><title>P1 target: 2026-11-16 → 2027-02-28</title></rect><rect x="600" y="344" width="190" height="10" rx="3" class="abar abar-open"><title>P1 actual: 11-14 00:45 → open (now 12-07 22:23)</title></rect><text x="6" y="383" class="rl"><tspan font-weight="700">P2</tspan> Reference SDKs</text><rect x="791" y="369" width="2" height="20" rx="4" class="tbar"><title>P2 target: 2026-12-01 → 2027-05-31</title></rect><rect x="630" y="374" width="160" height="10" rx="3" class="abar abar-open"><title>P2 actual: 11-14 12:00 → open (now 12-07 22:23)</title></rect><rect x="0" y="394" width="800" height="30" class="zebra"/><text x="6" y="413" class="rl"><tspan font-weight="700">P3</tspan> Collector (pipe…</text><rect x="791" y="399" width="2" height="20" rx="4" class="tbar"><title>P3 target: 2027-01-04 → 2027-06-30</title></rect><rect x="626.8888888889924" y="404" width="163.11111111100763" height="10" rx="3" class="abar abar-open"><title>P3 actual: 11-14 10:50 → open (now 12-07 22:23)</title></rect><text x="6" y="443" class="rl"><tspan font-weight="700">P4</tspan> Device + toolki…</text><rect x="727" y="429" width="62" height="20" rx="4" class="tbar"><title>P4 target: 2026-11-16 → 2027-06-30</title></rect><rect x="641.5555555555038" y="434" width="148.44444444449618" height="10" rx="3" class="abar abar-open"><title>P4 actual: 11-14 16:20 → open (now 12-07 22:23)</title></rect><rect x="0" y="454" width="800" height="30" class="zebra"/><text x="6" y="473" class="rl"><tspan font-weight="700">P5</tspan> Trust layer, pr…</text><rect x="791" y="459" width="2" height="20" rx="4" class="tbar"><title>P5 target: 2026-12-01 → 2027-09-30</title></rect><rect x="594" y="464" width="196" height="10" rx="3" class="abar abar-open"><title>P5 actual: 11-13 22:30 → open (now 12-07 22:23)</title></rect><text x="6" y="503" class="rl"><tspan font-weight="700">P6</tspan> Public benchmar…</text><rect x="727" y="489" width="62" height="20" rx="4" class="tbar"><title>P6 target: 2026-11-16 → 2027-01-31</title></rect><rect x="785.7777777777519" y="494" width="6" height="10" rx="3" class="abar abar-open"><title>P6 actual: 11-16 22:25 → open (now 12-07 22:23)</title></rect><rect x="0" y="514" width="800" height="30" class="zebra"/><text x="6" y="533" class="rl"><tspan font-weight="700">P7</tspan> Conformance + c…</text><rect x="791" y="519" width="2" height="20" rx="4" class="tbar"><title>P7 target: 2027-02-01 → 2027-07-31</title></rect><rect x="788" y="524" width="6" height="10" rx="3" class="abar"><title>P7 actual: 11-16 23:15 → 11-17 03:40</title></rect><text x="6" y="563" class="rl"><tspan font-weight="700">P8</tspan> Docs, website, …</text><rect x="791" y="549" width="2" height="20" rx="4" class="tbar"><title>P8 target: 2026-12-15 → 2027-04-30</title></rect><rect x="627.1111111110076" y="554" width="162.88888888899237" height="10" rx="3" class="abar abar-open"><title>P8 actual: 11-14 10:55 → open (now 12-07 22:23)</title></rect><rect x="0" y="574" width="800" height="30" class="zebra"/><text x="6" y="593" class="rl"><tspan font-weight="700">P9</tspan> Governance + co…</text><rect x="727" y="579" width="62" height="20" rx="4" class="tbar"><title>P9 target: 2026-11-16 → 2027-03-31</title></rect><rect x="790" y="584" width="6" height="10" rx="3" class="abar abar-open"><title>P9 actual: 12-03 00:00 → open (now 12-07 22:23)</title></rect><text x="6" y="623" class="rl"><tspan font-weight="700">P10</tspan> Adoption</text><rect x="791" y="609" width="2" height="20" rx="4" class="tbar"><title>P10 target: 2027-01-15 → 2027-12-31</title></rect><rect x="0" y="634" width="800" height="30" class="zebra"/><text x="6" y="653" class="rl"><tspan font-weight="700">P11</tspan> Research track</text><rect x="727" y="639" width="62" height="20" rx="4" class="tbar"><title>P11 target: 2026-11-16 → 2027-12-31</title></rect><rect x="713.5555555555038" y="644" width="76.44444444449618" height="10" rx="3" class="abar abar-open"><title>P11 actual: 11-15 19:20 → open (now 12-07 22:23)</title></rect><text x="6" y="683" class="rl"><tspan font-weight="700">P12</tspan> Beyond text: in…</text><rect x="791" y="669" width="2" height="20" rx="4" class="tbar"><title>P12 target: 2027-07-01 → 2027-12-31</title></rect><rect x="457.11111111100763" y="674" width="332.88888888899237" height="10" rx="3" class="abar abar-open"><title>P12 actual: 11-11 19:10 → open (now 12-07 22:23)</title></rect><rect x="0" y="694" width="800" height="30" class="zebra"/><text x="6" y="713" class="rl"><tspan font-weight="700">P13</tspan> Public benchmar…</text><rect x="791" y="699" width="2" height="20" rx="4" class="tbar"><title>P13 target: 2027-07-01 → 2027-12-31</title></rect><rect x="790" y="704" width="6" height="10" rx="3" class="abar abar-open"><title>P13 actual: 11-18 14:05 → open (now 12-07 22:23)</title></rect><text x="6" y="743" class="rl"><tspan font-weight="700">P14</tspan> Value first: us…</text><rect x="727" y="729" width="62" height="20" rx="4" class="tbar"><title>P14 target: 2026-11-16 → 2027-03-31</title></rect><rect x="714.7111111111008" y="734" width="75.28888888889924" height="10" rx="3" class="abar abar-open"><title>P14 actual: 11-15 19:46 → open (now 12-07 22:23)</title></rect><rect x="0" y="754" width="800" height="30" class="zebra"/><text x="6" y="773" class="rl"><tspan font-weight="700">P15</tspan> Frontier (leads)</text><rect x="727" y="759" width="62" height="20" rx="4" class="tbar"><title>P15 target: 2026-11-16 → 2027-06-30</title></rect><rect x="719.3333333332557" y="764" width="70.66666666674428" height="10" rx="3" class="abar abar-open"><title>P15 actual: 11-15 21:30 → open (now 12-07 22:23)</title></rect><text x="6" y="803" class="rl"><tspan font-weight="700">P16</tspan> Write side: emo…</text><rect x="791" y="789" width="2" height="20" rx="4" class="tbar"><title>P16 target: 2027-07-01 → 2027-12-31</title></rect><rect x="790" y="794" width="6" height="10" rx="3" class="abar abar-open"><title>P16 actual: 11-23 21:00 → open (now 12-07 22:23)</title></rect><rect x="0" y="814" width="800" height="30" class="zebra"/><text x="6" y="833" class="rl"><tspan font-weight="700">P17</tspan> Daily use: prod…</text><rect x="791" y="819" width="2" height="20" rx="4" class="tbar"><title>P17 target: 2028-01-01 → 2028-12-31</title></rect><rect x="790" y="824" width="6" height="10" rx="3" class="abar abar-open"><title>P17 actual: 11-20 02:20 → open (now 12-07 22:23)</title></rect><text x="6" y="863" class="rl"><tspan font-weight="700">P18</tspan> Reach: hardware…</text><rect x="791" y="849" width="2" height="20" rx="4" class="tbar"><title>P18 target: 2028-01-01 → 2029-06-30</title></rect><line x1="790" y1="30" x2="790" y2="878" class="today"/><text x="793" y="890" class="today-t">Today 12-07 22:23</text><text x="723" y="890" class="tgt-t" text-anchor="end">Target end</text></svg></div>
+  <div class="tl-box"><svg class="tl" viewBox="0 0 800 896" width="800" height="896" role="img" aria-label="Timeline: target window and actual window per milestone"><line x1="150" y1="30" x2="150" y2="874" class="grid"/><text x="182" y="14" class="ax" text-anchor="middle">11-07</text><text x="182" y="27" class="ax2" text-anchor="middle">Sat</text><line x1="214" y1="30" x2="214" y2="874" class="grid"/><text x="246" y="14" class="ax" text-anchor="middle">11-08</text><text x="246" y="27" class="ax2" text-anchor="middle">Sun</text><line x1="278" y1="30" x2="278" y2="874" class="grid"/><text x="310" y="14" class="ax" text-anchor="middle">11-09</text><text x="310" y="27" class="ax2" text-anchor="middle">Mon</text><line x1="342" y1="30" x2="342" y2="874" class="grid"/><text x="374" y="14" class="ax" text-anchor="middle">11-10</text><text x="374" y="27" class="ax2" text-anchor="middle">Tue</text><line x1="406" y1="30" x2="406" y2="874" class="grid"/><text x="438" y="14" class="ax" text-anchor="middle">11-11</text><text x="438" y="27" class="ax2" text-anchor="middle">Wed</text><line x1="470" y1="30" x2="470" y2="874" class="grid"/><text x="502" y="14" class="ax" text-anchor="middle">11-12</text><text x="502" y="27" class="ax2" text-anchor="middle">Thu</text><line x1="534" y1="30" x2="534" y2="874" class="grid"/><text x="566" y="14" class="ax" text-anchor="middle">11-13</text><text x="566" y="27" class="ax2" text-anchor="middle">Fri</text><line x1="598" y1="30" x2="598" y2="874" class="grid"/><text x="630" y="14" class="ax" text-anchor="middle">11-14</text><text x="630" y="27" class="ax2" text-anchor="middle">Sat</text><line x1="662" y1="30" x2="662" y2="874" class="grid"/><text x="694" y="14" class="ax ax-t" text-anchor="middle">11-15</text><text x="694" y="27" class="ax2" text-anchor="middle">Sun</text><line x1="726" y1="30" x2="726" y2="874" class="grid"/><text x="758" y="14" class="ax" text-anchor="middle">11-16</text><text x="758" y="27" class="ax2" text-anchor="middle">Mon</text><line x1="790" y1="30" x2="790" y2="874" class="grid"/><line x1="726" y1="30" x2="726" y2="874" class="tgtline"/><rect x="0" y="34" width="800" height="30" class="zebra"/><text x="6" y="53" class="rl"><tspan font-weight="700">R</tspan> Research &amp; setup</text><rect x="151" y="39" width="62" height="20" rx="4" class="tbar"><title>R target: 2026-11-07 → 2026-11-07</title></rect><rect x="209.11111111100763" y="44" width="580.8888888889924" height="10" rx="3" class="abar abar-open"><title>R actual: 11-07 22:10 → open (now 12-08 00:43)</title></rect><text x="6" y="83" class="rl"><tspan font-weight="700">M0</tspan> Setup</text><rect x="215" y="69" width="126" height="20" rx="4" class="tbar"><title>M0 target: 2026-11-08 → 2026-11-09</title></rect><rect x="214.2222222222481" y="74" width="575.7777777777519" height="10" rx="3" class="abar"><title>M0 actual: 11-08 00:05 → 12-05 13:09</title></rect><rect x="0" y="94" width="800" height="30" class="zebra"/><text x="6" y="113" class="rl"><tspan font-weight="700">M1</tspan> Baseline decoder</text><rect x="279" y="99" width="190" height="20" rx="4" class="tbar"><title>M1 target: 2026-11-09 → 2026-11-11</title></rect><rect x="244.2222222222481" y="104" width="545.7777777777519" height="10" rx="3" class="abar abar-open"><title>M1 actual: 11-08 11:20 → open (now 12-08 00:43)</title></rect><text x="6" y="143" class="rl"><tspan font-weight="700">M2</tspan> Trust core v0</text><rect x="279" y="129" width="190" height="20" rx="4" class="tbar"><title>M2 target: 2026-11-09 → 2026-11-11</title></rect><rect x="244.2222222222481" y="134" width="545.7777777777519" height="10" rx="3" class="abar abar-open"><title>M2 actual: 11-08 11:20 → open (now 12-08 00:43)</title></rect><rect x="0" y="154" width="800" height="30" class="zebra"/><text x="6" y="173" class="rl"><tspan font-weight="700">M3</tspan> Trust-layer val…</text><rect x="407" y="159" width="190" height="20" rx="4" class="tbar"><title>M3 target: 2026-11-11 → 2026-11-13</title></rect><rect x="461.6444444444496" y="164" width="130.80000000004657" height="10" rx="3" class="abar"><title>M3 actual: 11-11 20:52 → 11-13 21:55</title></rect><text x="6" y="203" class="rl"><tspan font-weight="700">M4</tspan> Causal / stream…</text><rect x="407" y="189" width="190" height="20" rx="4" class="tbar"><title>M4 target: 2026-11-11 → 2026-11-13</title></rect><rect x="525.155555555597" y="194" width="264.84444444440305" height="10" rx="3" class="abar"><title>M4 actual: 11-12 20:41 → 11-17 21:55</title></rect><rect x="0" y="214" width="800" height="30" class="zebra"/><text x="6" y="233" class="rl"><tspan font-weight="700">M5</tspan> Open benchmark …</text><rect x="535" y="219" width="126" height="20" rx="4" class="tbar"><title>M5 target: 2026-11-13 → 2026-11-14</title></rect><rect x="250.66666666674428" y="224" width="284.2222222222481" height="10" rx="3" class="abar"><title>M5 actual: 11-08 13:45 → 11-13 00:20</title></rect><text x="6" y="263" class="rl"><tspan font-weight="700">M6</tspan> Device adapters</text><rect x="599" y="249" width="126" height="20" rx="4" class="tbar"><title>M6 target: 2026-11-14 → 2026-11-15</title></rect><rect x="394.6666666667443" y="254" width="395.3333333332557" height="10" rx="3" class="abar abar-open"><title>M6 actual: 11-10 19:45 → open (now 12-08 00:43)</title></rect><rect x="0" y="274" width="800" height="30" class="zebra"/><text x="6" y="293" class="rl"><tspan font-weight="700">M7</tspan> Product pilots</text><rect x="599" y="279" width="126" height="20" rx="4" class="tbar"><title>M7 target: 2026-11-14 → 2026-11-15</title></rect><rect x="468.6666666667443" y="284" width="321.3333333332557" height="10" rx="3" class="abar abar-open"><title>M7 actual: 11-11 23:30 → open (now 12-08 00:43)</title></rect><text x="6" y="323" class="rl"><tspan font-weight="700">PUB</tspan> Publications (n…</text><text x="156" y="323" class="ax2">No deadline (outside timelines)</text><rect x="460.4444444444962" y="314" width="329.5555555555038" height="10" rx="3" class="abar abar-open"><title>PUB actual: 11-11 20:25 → open (now 12-08 00:43)</title></rect><rect x="0" y="334" width="800" height="30" class="zebra"/><text x="6" y="353" class="rl"><tspan font-weight="700">P1</tspan> Spec to 1.0 (RC)</text><rect x="727" y="339" width="62" height="20" rx="4" class="tbar"><title>P1 target: 2026-11-16 → 2027-02-28</title></rect><rect x="600" y="344" width="190" height="10" rx="3" class="abar abar-open"><title>P1 actual: 11-14 00:45 → open (now 12-08 00:43)</title></rect><text x="6" y="383" class="rl"><tspan font-weight="700">P2</tspan> Reference SDKs</text><rect x="791" y="369" width="2" height="20" rx="4" class="tbar"><title>P2 target: 2026-12-01 → 2027-05-31</title></rect><rect x="630" y="374" width="160" height="10" rx="3" class="abar abar-open"><title>P2 actual: 11-14 12:00 → open (now 12-08 00:43)</title></rect><rect x="0" y="394" width="800" height="30" class="zebra"/><text x="6" y="413" class="rl"><tspan font-weight="700">P3</tspan> Collector (pipe…</text><rect x="791" y="399" width="2" height="20" rx="4" class="tbar"><title>P3 target: 2027-01-04 → 2027-06-30</title></rect><rect x="626.8888888889924" y="404" width="163.11111111100763" height="10" rx="3" class="abar abar-open"><title>P3 actual: 11-14 10:50 → open (now 12-08 00:43)</title></rect><text x="6" y="443" class="rl"><tspan font-weight="700">P4</tspan> Device + toolki…</text><rect x="727" y="429" width="62" height="20" rx="4" class="tbar"><title>P4 target: 2026-11-16 → 2027-06-30</title></rect><rect x="641.5555555555038" y="434" width="148.44444444449618" height="10" rx="3" class="abar abar-open"><title>P4 actual: 11-14 16:20 → open (now 12-08 00:43)</title></rect><rect x="0" y="454" width="800" height="30" class="zebra"/><text x="6" y="473" class="rl"><tspan font-weight="700">P5</tspan> Trust layer, pr…</text><rect x="791" y="459" width="2" height="20" rx="4" class="tbar"><title>P5 target: 2026-12-01 → 2027-09-30</title></rect><rect x="594" y="464" width="196" height="10" rx="3" class="abar abar-open"><title>P5 actual: 11-13 22:30 → open (now 12-08 00:43)</title></rect><text x="6" y="503" class="rl"><tspan font-weight="700">P6</tspan> Public benchmar…</text><rect x="727" y="489" width="62" height="20" rx="4" class="tbar"><title>P6 target: 2026-11-16 → 2027-01-31</title></rect><rect x="785.7777777777519" y="494" width="6" height="10" rx="3" class="abar abar-open"><title>P6 actual: 11-16 22:25 → open (now 12-08 00:43)</title></rect><rect x="0" y="514" width="800" height="30" class="zebra"/><text x="6" y="533" class="rl"><tspan font-weight="700">P7</tspan> Conformance + c…</text><rect x="791" y="519" width="2" height="20" rx="4" class="tbar"><title>P7 target: 2027-02-01 → 2027-07-31</title></rect><rect x="788" y="524" width="6" height="10" rx="3" class="abar"><title>P7 actual: 11-16 23:15 → 11-17 03:40</title></rect><text x="6" y="563" class="rl"><tspan font-weight="700">P8</tspan> Docs, website, …</text><rect x="791" y="549" width="2" height="20" rx="4" class="tbar"><title>P8 target: 2026-12-15 → 2027-04-30</title></rect><rect x="627.1111111110076" y="554" width="162.88888888899237" height="10" rx="3" class="abar abar-open"><title>P8 actual: 11-14 10:55 → open (now 12-08 00:43)</title></rect><rect x="0" y="574" width="800" height="30" class="zebra"/><text x="6" y="593" class="rl"><tspan font-weight="700">P9</tspan> Governance + co…</text><rect x="727" y="579" width="62" height="20" rx="4" class="tbar"><title>P9 target: 2026-11-16 → 2027-03-31</title></rect><rect x="790" y="584" width="6" height="10" rx="3" class="abar abar-open"><title>P9 actual: 12-03 00:00 → open (now 12-08 00:43)</title></rect><text x="6" y="623" class="rl"><tspan font-weight="700">P10</tspan> Adoption</text><rect x="791" y="609" width="2" height="20" rx="4" class="tbar"><title>P10 target: 2027-01-15 → 2027-12-31</title></rect><rect x="0" y="634" width="800" height="30" class="zebra"/><text x="6" y="653" class="rl"><tspan font-weight="700">P11</tspan> Research track</text><rect x="727" y="639" width="62" height="20" rx="4" class="tbar"><title>P11 target: 2026-11-16 → 2027-12-31</title></rect><rect x="713.5555555555038" y="644" width="76.44444444449618" height="10" rx="3" class="abar abar-open"><title>P11 actual: 11-15 19:20 → open (now 12-08 00:43)</title></rect><text x="6" y="683" class="rl"><tspan font-weight="700">P12</tspan> Beyond text: in…</text><rect x="791" y="669" width="2" height="20" rx="4" class="tbar"><title>P12 target: 2027-07-01 → 2027-12-31</title></rect><rect x="457.11111111100763" y="674" width="332.88888888899237" height="10" rx="3" class="abar abar-open"><title>P12 actual: 11-11 19:10 → open (now 12-08 00:43)</title></rect><rect x="0" y="694" width="800" height="30" class="zebra"/><text x="6" y="713" class="rl"><tspan font-weight="700">P13</tspan> Public benchmar…</text><rect x="791" y="699" width="2" height="20" rx="4" class="tbar"><title>P13 target: 2027-07-01 → 2027-12-31</title></rect><rect x="790" y="704" width="6" height="10" rx="3" class="abar abar-open"><title>P13 actual: 11-18 14:05 → open (now 12-08 00:43)</title></rect><text x="6" y="743" class="rl"><tspan font-weight="700">P14</tspan> Value first: us…</text><rect x="727" y="729" width="62" height="20" rx="4" class="tbar"><title>P14 target: 2026-11-16 → 2027-03-31</title></rect><rect x="714.7111111111008" y="734" width="75.28888888889924" height="10" rx="3" class="abar abar-open"><title>P14 actual: 11-15 19:46 → open (now 12-08 00:43)</title></rect><rect x="0" y="754" width="800" height="30" class="zebra"/><text x="6" y="773" class="rl"><tspan font-weight="700">P15</tspan> Frontier (leads)</text><rect x="727" y="759" width="62" height="20" rx="4" class="tbar"><title>P15 target: 2026-11-16 → 2027-06-30</title></rect><rect x="719.3333333332557" y="764" width="70.66666666674428" height="10" rx="3" class="abar abar-open"><title>P15 actual: 11-15 21:30 → open (now 12-08 00:43)</title></rect><text x="6" y="803" class="rl"><tspan font-weight="700">P16</tspan> Write side: emo…</text><rect x="791" y="789" width="2" height="20" rx="4" class="tbar"><title>P16 target: 2027-07-01 → 2027-12-31</title></rect><rect x="790" y="794" width="6" height="10" rx="3" class="abar abar-open"><title>P16 actual: 11-23 21:00 → open (now 12-08 00:43)</title></rect><rect x="0" y="814" width="800" height="30" class="zebra"/><text x="6" y="833" class="rl"><tspan font-weight="700">P17</tspan> Daily use: prod…</text><rect x="791" y="819" width="2" height="20" rx="4" class="tbar"><title>P17 target: 2028-01-01 → 2028-12-31</title></rect><rect x="790" y="824" width="6" height="10" rx="3" class="abar abar-open"><title>P17 actual: 11-20 02:20 → open (now 12-08 00:43)</title></rect><text x="6" y="863" class="rl"><tspan font-weight="700">P18</tspan> Reach: hardware…</text><rect x="791" y="849" width="2" height="20" rx="4" class="tbar"><title>P18 target: 2028-01-01 → 2029-06-30</title></rect><line x1="790" y1="30" x2="790" y2="878" class="today"/><text x="793" y="890" class="today-t">Today 12-08 00:43</text><text x="723" y="890" class="tgt-t" text-anchor="end">Target end</text></svg></div>
   <div class="legend"><span><i class="lg-t"></i>Target window</span><span><i class="lg-a"></i>Actual window (lighter = still open)</span><span><i class="lg-n"></i>Today</span><span><i class="lg-g"></i>Target end (2026-11-15)</span></div>
 
   <h2>Tasks</h2>
@@ -2878,7 +2879,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-11 23:30 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>25.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>26.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:08:45</span></td>
       <td data-l="Tokens" class="num"><span>155,979</span></td>
       <td data-l="Tools" class="num"><span>63</span></td>
@@ -3000,7 +3001,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-11 20:25</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>26.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>26.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3033,7 +3034,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-11 20:25</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>26.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>26.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3209,7 +3210,7 @@
       <td data-l="Status"><span><span class="chip s-ext">Ext. blocked</span></span></td>
       <td data-l="Start" class="num"><span>11-12 21:40 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>25.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>25.1 d (open)</span></td>
       <td data-l="Agent time" class="num"><span><span class="muted">Orchestrator only</span></span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3276,7 +3277,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-14 00:45 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>23.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>24.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3320,7 +3321,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-14 00:45 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>23.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>24.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3471,14 +3472,14 @@
     </tr><tr class="">
       <td data-l="ID"><span><code>P1-19</code></span></td>
       <td data-l="Task" class="title"><span>Spec docs check: field tables per message (open gap 319)</span></td>
-      <td data-l="Status"><span><span class="chip s-todo">To do</span></span></td>
-      <td data-l="Start" class="num"><span>—</span></td>
+      <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
+      <td data-l="Start" class="num"><span>12-08 00:43</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>—</span></td>
+      <td data-l="Elapsed" class="num"><span>0 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>Open gap 319 (registered 2026-11-30 by records R-58). Follow-up of P1-06. Priority: medium. Serves: spec maintainers. Depends on: CPU. Source: P1-06 (in a375ed0): the field-name presence check in tools/spec/specdocs.py --check is weak. Done when: the check compares a field table per message (name, type, required) between prose and proto; a test with a planted mismatch fails as expected. Roadmap: wiki/questions/roadmap-standard.md#p1-19-spec-docs-check-field-tables-per-message; list: wiki/questions/open-gaps.md</span></td>
+      <td data-l="Notes" class="notes"><span>Bohr is checking message-specific field types and requiredness through the spec documentation checker. Open gap 319 (registered 2026-11-30 by records R-58). Follow-up of P1-06. Priority: medium. Serves: spec maintainers. Depends on: CPU. Source: P1-06 (in a375ed0): the field-name presence check in tools/spec/specdocs.py --check is weak. Done when: the check compares a field table per message (name, type, required) between prose and proto; a test with a planted mismatch fails as expected. Roadmap: wiki/questions/roadmap-standard.md#p1-19-spec-docs-check-field-tables-per-message; list: wiki/questions/open-gaps.md</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P1-20</code></span></td>
       <td data-l="Task" class="title"><span>Typed field tables for the prose-only RC4 sections (open gap 320)</span></td>
@@ -3568,7 +3569,7 @@
       <td data-l="Tools" class="num"><span>—</span></td>
       <td data-l="Notes" class="notes"><span>Open gap 509 (registered 2026-12-04 by records R-77). Follow-up of P1-26, P2-83. Priority: low/medium; owner/spec decision. FEP-0001 does not define n_words_committed / n_words_top1 / complete; conformance acted_texts (Python src/fidetype/conformance/profiles/fep0001.py and the Rust copy) reports the whole shown[0], correct by the current spec. If option (A) in spec/release-1.0-rc-checklist.md section 4 is carried out (D-18 chose A on 2026-12-03, RC5), acted_texts in Python and Rust must cut to the count and withhold on an invalid count, with new vectors (normative change). Done when: that is done with vectors passing in both, or a dated spec decision says why not. Roadmap: wiki/questions/roadmap-standard.md#p1-27-fep-0001-conformance-acted_texts-ignores-the-commit-extent-keys; list: wiki/questions/open-gaps.md</span></td>
     </tr>
-<tr class="grp"><th colspan="10">P2 · Reference SDKs <span class="muted">(33/82 done, 1 ext. blocked)</span></th></tr><tr class="">
+<tr class="grp"><th colspan="10">P2 · Reference SDKs <span class="muted">(34/82 done, 1 ext. blocked)</span></th></tr><tr class="">
       <td data-l="ID"><span><code>P2-01</code></span></td>
       <td data-l="Task" class="title"><span>Python SDK 1.0 (fidetype): full event model, writer/reader, generated semconv constants</span></td>
       <td data-l="Status"><span><span class="chip s-todo">To do</span></span></td>
@@ -3618,7 +3619,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:29</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>11 h 54 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 14 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3629,7 +3630,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-14 12:00 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>23.4 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>23.5 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:16:00</span></td>
       <td data-l="Tokens" class="num"><span>174,696</span></td>
       <td data-l="Tools" class="num"><span>85</span></td>
@@ -3695,7 +3696,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:59</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 25 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 44 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3772,7 +3773,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-29 00:40 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>8.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>9.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:08:32</span></td>
       <td data-l="Tokens" class="num"><span>136,315</span></td>
       <td data-l="Tools" class="num"><span>34</span></td>
@@ -3827,7 +3828,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-29 18:25 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>8.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>8.3 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3871,7 +3872,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-29 18:25 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>8.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>8.3 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3959,7 +3960,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-01 00:00 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>6.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>7.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -3967,21 +3968,21 @@
     </tr><tr class="">
       <td data-l="ID"><span><code>P2-37</code></span></td>
       <td data-l="Task" class="title"><span>GPU queue guards also cover a GPU job that the queue did not start (open gap 323)</span></td>
-      <td data-l="Status"><span><span class="chip s-todo">To do</span></span></td>
-      <td data-l="Start" class="num"><span>—</span></td>
+      <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
+      <td data-l="Start" class="num"><span>12-08 00:43</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>—</span></td>
+      <td data-l="Elapsed" class="num"><span>0 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>Open gap 323 (registered 2026-12-01 by records R-60). Follow-up of P2-34. Priority: medium. Serves: every long GPU job on this machine. Depends on: P2-34 (done for code); CPU; no change while E2 runs. Source: `666df76` (P2-34): E2 (P15-49) was started before the guards and outside the queue, so no start check and no watchdog covers it. New guard code takes effect at the next queue tick only for queue-started jobs. Done when: every GPU job starts through the queue, or the watchdog can attach to a running job (pid and pause file) and apply the same pause rules; documented in `tools/gpu_queue/README.md`; CPU test with fakes. Roadmap: wiki/questions/roadmap-standard.md#p2-37-gpu-queue-guards-also-cover-a-gpu-job-that-the-queue-did-not-start; list: wiki/questions/open-gaps.md</span></td>
+      <td data-l="Notes" class="notes"><span>Hume is checking how the resource guards handle a GPU job started outside the queue. Open gap 323 (registered 2026-12-01 by records R-60). Follow-up of P2-34. Priority: medium. Serves: every long GPU job on this machine. Depends on: P2-34 (done for code); CPU; no change while E2 runs. Source: `666df76` (P2-34): E2 (P15-49) was started before the guards and outside the queue, so no start check and no watchdog covers it. New guard code takes effect at the next queue tick only for queue-started jobs. Done when: every GPU job starts through the queue, or the watchdog can attach to a running job (pid and pause file) and apply the same pause rules; documented in `tools/gpu_queue/README.md`; CPU test with fakes. Roadmap: wiki/questions/roadmap-standard.md#p2-37-gpu-queue-guards-also-cover-a-gpu-job-that-the-queue-did-not-start; list: wiki/questions/open-gaps.md</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P2-38</code></span></td>
       <td data-l="Task" class="title"><span>Each GPU queue job declares output_dir, pause_file and its prune settings (open gap 324)</span></td>
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-01 09:00 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>6.5 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>6.6 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4297,14 +4298,14 @@
     </tr><tr class="">
       <td data-l="ID"><span><code>P2-67</code></span></td>
       <td data-l="Task" class="title"><span>Bit-exact resume check for paused GPU runs (open gap 468)</span></td>
-      <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
+      <td data-l="Status"><span><span class="chip s-done">Done</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:40</span></td>
-      <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 43 min (open)</span></td>
+      <td data-l="Finish" class="num"><span>12-08 00:34</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 54 min</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>Integrated 0ae9b56. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. Hume owns the queue deadline and process-tree cancellation. After that change passes review and lands, Hume prepares the single checkpoint queue entry for separate review and publication. Run only when the queue admits it under its idle-GPU and resource guards. The registered GPU comparison and its evidence remain open. Earlier record: The generated CPU checkpoint/resume comparison and prospective GPU protocol passed independent review. Hosted CPU CI, plan registration and the GPU measurement remain open. A generated comparison now exercises the Plan B checkpoint path. CPU equality, independent review and a short registered GPU comparison still need evidence. Open gap 468 (registered 2026-12-03 by records R-69). Follow-up of P2-38. Priority: medium. Serves: research labs (trust in paused runs). Depends on: CPU for the test; one short GPU run on the local GPU when no other GPU job runs. Source: Plan B results (`c724b8c`, section 5): one run (F/E-b12-s45) was paused at step 372 and resumed. The resume is exact by design (model, optimizer, step and loss window in `latest.pt`; batch, augmentation and torch seeds keyed by the step), but nobody checked it bit for bit. No runner has such a check. Done when: a test pauses a tiny run at a step, resumes it and compares weights, optimizer state and losses with an unpaused run: equal bit for bit on CPU (in CI); one short GPU run gives the same comparison, equal or within the difference between two unpaused GPU runs, and the result is recorded. Roadmap: wiki/questions/roadmap-standard.md#p2-67-bit-exact-resume-check-for-paused-gpu-runs; list: wiki/questions/open-gaps.md</span></td>
+      <td data-l="Notes" class="notes"><span>Closed 2026-12-08 on result e28c154. Plan B CPU checkpoint resume workflow 48020023611 passed on 7050b75. The generated GPU comparison paused after update 1 and completed update 4 in a fresh process. Both control and resume maximum differences were zero on the RX 7800 XT. Queue attempt 1 exited 0; independent result review passed. Open gap 468 (registered 2026-12-03 by records R-69). Follow-up of P2-38. Priority: medium. Serves: research labs (trust in paused runs). Depends on: CPU for the test; one short GPU run on the local GPU when no other GPU job runs. Source: Plan B results (`c724b8c`, section 5): one run (F/E-b12-s45) was paused at step 372 and resumed. The resume is exact by design (model, optimizer, step and loss window in `latest.pt`; batch, augmentation and torch seeds keyed by the step), but nobody checked it bit for bit. No runner has such a check. Done when: a test pauses a tiny run at a step, resumes it and compares weights, optimizer state and losses with an unpaused run: equal bit for bit on CPU (in CI); one short GPU run gives the same comparison, equal or within the difference between two unpaused GPU runs, and the result is recorded. Roadmap: wiki/questions/roadmap-standard.md#p2-67-bit-exact-resume-check-for-paused-gpu-runs; list: wiki/questions/open-gaps.md</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P2-68</code></span></td>
       <td data-l="Task" class="title"><span>C API: CMake package and pkg-config files (open gap 473)</span></td>
@@ -4503,7 +4504,7 @@
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>v0 (2026-11-14, with P3-01): processors validate (conformance checks; invalid event -&gt; gap), trust (StreamingTrustLayer + WSTrustRunner loss rules; optional provenance ledger), redact (drop or HMAC shown, SEC-7), thin (drop provisional decisions without news). v0.1 (2026-11-14, with P3-01): trust processor stamps spec_version &quot;1.0&quot; on every decision and adds the commit gate min_chars = 1 when the trust config has none (no blank final COMMIT, TD-9; new config_id logged; gated_commits counter; always_commit refused); logs pass fep-0001 in Python, TS and Rust consumers. Not yet: per-user calibration, LM rescoring, segmenter, rate limiter. P3-04 inventory (2026-11-17): EXISTS: validate (now also levels trust-ready / provenance), trust (StreamingTrustLayer; optional provenance ledger = partial provenance stamper), guard (NEW: drop-in TrustGuard from a saved guard or a per-user profile = PersonalTrust drift tests, online control guard.online aci / aci_window / window / bandit, feedback() API, passthrough of input events without ws_* keys, key frames via fidetype.live.runner.nbest_of_frames), segment (NEW segmenter: pause_s, blank_frames, max_frames; causal), redact (privacy filter for decoded text: drop or HMAC shown), thin. MISSING for done-when: LM rescoring processor (fidetype.lm not wired), rate limiter, privacy filter for meta keys (drop / hash meta keys, spec 5.4), per-user recalibration inside the collector (maybe_recalibrate is not called; feedback only by API, no feedback input channel), standalone provenance stamper. Not done.</span></td>
+      <td data-l="Notes" class="notes"><span>61f277c adds an optional rate limit for provisional display updates. Final decisions and control events pass through. Other processor work remains open. v0 (2026-11-14, with P3-01): processors validate (conformance checks; invalid event -&gt; gap), trust (StreamingTrustLayer + WSTrustRunner loss rules; optional provenance ledger), redact (drop or HMAC shown, SEC-7), thin (drop provisional decisions without news). v0.1 (2026-11-14, with P3-01): trust processor stamps spec_version &quot;1.0&quot; on every decision and adds the commit gate min_chars = 1 when the trust config has none (no blank final COMMIT, TD-9; new config_id logged; gated_commits counter; always_commit refused); logs pass fep-0001 in Python, TS and Rust consumers. Not yet: per-user calibration, LM rescoring, segmenter, rate limiter. P3-04 inventory (2026-11-17): EXISTS: validate (now also levels trust-ready / provenance), trust (StreamingTrustLayer; optional provenance ledger = partial provenance stamper), guard (NEW: drop-in TrustGuard from a saved guard or a per-user profile = PersonalTrust drift tests, online control guard.online aci / aci_window / window / bandit, feedback() API, passthrough of input events without ws_* keys, key frames via fidetype.live.runner.nbest_of_frames), segment (NEW segmenter: pause_s, blank_frames, max_frames; causal), redact (privacy filter for decoded text: drop or HMAC shown), thin. MISSING for done-when: LM rescoring processor (fidetype.lm not wired), rate limiter, privacy filter for meta keys (drop / hash meta keys, spec 5.4), per-user recalibration inside the collector (maybe_recalibrate is not called; feedback only by API, no feedback input channel), standalone provenance stamper. Not done.</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P3-03</code></span></td>
       <td data-l="Task" class="title"><span>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</span></td>
@@ -4598,7 +4599,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 12:03</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 20 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 40 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4665,7 +4666,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:30</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 53 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 13 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4676,7 +4677,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:31</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 52 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 12 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4764,7 +4765,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:00</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>12 h 23 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 42 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4904,21 +4905,21 @@
     </tr><tr class="">
       <td data-l="ID"><span><code>P4-25</code></span></td>
       <td data-l="Task" class="title"><span>text-nbest CSV reader on a real third-party file and real CSV quoting cases (open gap 188)</span></td>
-      <td data-l="Status"><span><span class="chip s-todo">To do</span></span></td>
-      <td data-l="Start" class="num"><span>—</span></td>
+      <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
+      <td data-l="Start" class="num"><span>12-08 00:43</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>—</span></td>
+      <td data-l="Elapsed" class="num"><span>0 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>Open gap 188 (registered 2026-11-22 by P4-22). Low priority. Follow-up of P4-22. Depends on: P4-22 (done); a third-party decoder output file (for example a Kaggle submission writer); CPU. Low priority. Source: P4-22 (2026-11-22, results bd597d7, [results](../../experiments/2026-11-22-p4-22-nbest-readers/results.md)): our converter made the CSV and JSON Lines files, and the real texts have 0 commas, 0 double quotes and 0 edge spaces, so the real files do not exercise CSV quoting. Done when: read_csv parses a file that a third-party tool writes (its own column names through id_col, text_col, score_col) and real texts with commas, quotes and edge spaces, with an exact round trip and 0 conformance failures. Roadmap: wiki/questions/roadmap-standard.md#p4-25-text-nbest-csv-reader-on-a-third-party-file-and-real-quoting-cases; list: wiki/questions/open-gaps.md</span></td>
+      <td data-l="Notes" class="notes"><span>3f3e845 verifies custom columns and quoted fields through the public CSV reader using generated input. The remaining check needs an eligible independent third-party CSV. Open gap 188 (registered 2026-11-22 by P4-22). Low priority. Follow-up of P4-22. Depends on: P4-22 (done); a third-party decoder output file (for example a Kaggle submission writer); CPU. Low priority. Source: P4-22 (2026-11-22, results bd597d7, [results](../../experiments/2026-11-22-p4-22-nbest-readers/results.md)): our converter made the CSV and JSON Lines files, and the real texts have 0 commas, 0 double quotes and 0 edge spaces, so the real files do not exercise CSV quoting. Done when: read_csv parses a file that a third-party tool writes (its own column names through id_col, text_col, score_col) and real texts with commas, quotes and edge spaces, with an exact round trip and 0 conformance failures. Roadmap: wiki/questions/roadmap-standard.md#p4-25-text-nbest-csv-reader-on-a-third-party-file-and-real-quoting-cases; list: wiki/questions/open-gaps.md</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P4-26</code></span></td>
       <td data-l="Task" class="title"><span>Optional: pass producer frame times (frame_times=) from the device adapters to the trust layer (route (c) of gap 181) (open gap 192)</span></td>
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-06 22:07</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>24 h 17 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>26 h 36 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -4962,7 +4963,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:49</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 34 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 53 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5138,7 +5139,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:39</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 45 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 04 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5513,7 +5514,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 12:03</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 20 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 40 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5524,7 +5525,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 12:19</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 04 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 23 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5777,7 +5778,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:35</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 48 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 07 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5898,7 +5899,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:41</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>11 h 42 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 01 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -5931,7 +5932,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 09:55</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>12 h 28 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 47 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -6097,7 +6098,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:52</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>11 h 31 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 51 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -6119,7 +6120,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-03 12:40 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>4.4 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>4.5 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -6214,7 +6215,7 @@
       <td data-l="Tools" class="num"><span>69</span></td>
       <td data-l="Notes" class="notes"><span>DONE 2026-11-17, commit 2984990. Open gap 41 closed. validate (src/fidetype/collector/processors.py) runs the FEP-0003 / FEP-0005 rule functions of fidetype.conformance.profiles (decl, vocab, intent, feedback, control, enable; intent / control decision format, order and safety) on bounded windows (512 profile events per stream, 512 decisions per session); no copied rules. fidetype-collector consume (src/fidetype/collector/consume.py): all six suite profiles; LSL inlet captures replay into the lsl receiver on capture.lsl_source (no network), WebSocket ingest captures into the websocket receiver's ingest core via capture.play_ws_steps (server not started), decision captures via capture.received; each capture also goes through the reference consumer of its binding profile (get_profile(p).consume). Kit 36/36, consumer level NTS Trust-ready for text + intent + control with nts-lsl/0.1 + nts-ws/0.1 (before: 28/36, text only). certified.json fidetype-collector entry + evidence regenerated (collector entry only; certify.py updated). CI job collector: kit with --binding x2 plus a check of all entries and bindings. Tests: test_consume_whole_kit_all_profiles_and_bindings, test_validate_runs_intent_and_control_rules. Runs: P7-07 + P3-07 + P3-08 agent (resumed run; stats = resumed part only, the earlier part is unknown)</span></td>
     </tr>
-<tr class="grp"><th colspan="10">P8 · Docs, website, demo <span class="muted">(7/18 done, 1 ext. blocked)</span></th></tr><tr class="">
+<tr class="grp"><th colspan="10">P8 · Docs, website, demo <span class="muted">(8/18 done, 1 ext. blocked)</span></th></tr><tr class="">
       <td data-l="ID"><span><code>P8-01</code></span></td>
       <td data-l="Task" class="title"><span>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</span></td>
       <td data-l="Status"><span><span class="chip s-todo">To do</span></span></td>
@@ -6228,21 +6229,21 @@
     </tr><tr class="">
       <td data-l="ID"><span><code>P8-02</code></span></td>
       <td data-l="Task" class="title"><span>Quickstarts (Python, C, TS) + one example per adapter; fresh-agent usability test</span></td>
-      <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
+      <td data-l="Status"><span><span class="chip s-done">Done</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:18</span></td>
-      <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>12 h 06 min (open)</span></td>
+      <td data-l="Finish" class="num"><span>12-08 00:31</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 14 min</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
-      <td data-l="Notes" class="notes"><span>Integrated 189871f. Python, C and TypeScript first-stream commands and adapter examples landed. The calibrated speller replay shipped in 7be21ee. A fresh reviewer reproduced the same 48 generated actions across Python, C and TypeScript (17 commits, 8 offers, 23 withholds). Bohr owns the missing adapter routes, then an independent newcomer replay on eligible public inputs. Both criteria remain open. Earlier record: The Python, C and TypeScript first-stream guide and runnable examples are assigned. Newcomer usability and adapter coverage remain open. Note 2026-12-02 (R-66): outside adoption advice (shared by the user 2026-12-02) asks for a short quickstart demo: about 10 lines of setup on a public dataset (Willett handwriting or B2T '25 replay) that shows the guard hold back a wrong LLM completion. P8-02 covers it (quickstarts &quot;replay a public dataset&quot; and &quot;add calibrated confidence and abstention&quot;), so no new item: P8-02 adds this demo as one quickstart. It needs a guard that commits on real data, so it follows the commit-guard run (P15-81, decision D-04).</span></td>
+      <td data-l="Notes" class="notes"><span>First-stream commands landed in 189871f. Calibrated replay (7be21ee) and examples for all 24 implemented adapters (6e35277) passed fresh newcomer review. On the licensed public Study A replay, Python and C agreed on every displayed action and score; TypeScript consumed the same decisions. Of 468 test characters, 288 were committed, 180 withheld and 2 commits were wrong. The pooled result gives no individual certificate. Native ROS 2 delivery and hardware commissioning remain separate.</span></td>
     </tr><tr class="">
       <td data-l="ID"><span><code>P8-03</code></span></td>
       <td data-l="Task" class="title"><span>Three-device demo: implant + wrist EMG + MEG replay -&gt; one collector -&gt; one trust layer -&gt; browser UI</span></td>
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 10:10</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>12 h 13 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14 h 33 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -6463,7 +6464,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-03 00:00</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>4.9 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>5.0 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -6962,7 +6963,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-29 20:47 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>8.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>8.1 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -7204,7 +7205,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-01 04:43 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>6.7 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>6.8 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -7326,7 +7327,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-19 14:20</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>18.3 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>18.4 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>1:37:02</span></td>
       <td data-l="Tokens" class="num"><span>391,171</span></td>
       <td data-l="Tools" class="num"><span>164</span></td>
@@ -7403,7 +7404,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-29 20:18 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>8.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>8.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -7414,7 +7415,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-01 12:00 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>6.4 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>6.5 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -7733,7 +7734,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-01 09:03 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>6.5 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>6.6 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -7766,7 +7767,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 12:19</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 04 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 23 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -8052,7 +8053,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-30 19:30 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>7.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>7.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -8668,7 +8669,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-03 09:45 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>4.5 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>4.6 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -8800,7 +8801,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:13</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>11 h 10 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13 h 29 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -8900,7 +8901,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-16 18:50 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>21.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>21.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>1:06:36 <span class="muted">(2 runs)</span></span></td>
       <td data-l="Tokens" class="num"><span>599,338</span></td>
       <td data-l="Tools" class="num"><span>242</span></td>
@@ -8955,7 +8956,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-19 10:00 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>18.5 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>18.6 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:58:48 <span class="muted">(2 runs)</span></span></td>
       <td data-l="Tokens" class="num"><span>513,682</span></td>
       <td data-l="Tools" class="num"><span>99</span></td>
@@ -8999,7 +9000,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-18 13:20 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>19.4 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>19.5 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:00:00</span></td>
       <td data-l="Tokens" class="num"><span>0</span></td>
       <td data-l="Tools" class="num"><span>0</span></td>
@@ -9043,7 +9044,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-06 01:10</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>45 h 13 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>47 h 33 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9076,7 +9077,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-17 20:21</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>20.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>20.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9098,7 +9099,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:54</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 30 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 49 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9230,7 +9231,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-19 22:39</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>18.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>18.1 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>1:59:42 <span class="muted">(2 runs)</span></span></td>
       <td data-l="Tokens" class="num"><span>426,964</span></td>
       <td data-l="Tools" class="num"><span>89</span></td>
@@ -9395,7 +9396,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-23 20:21 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>14.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>14.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9494,7 +9495,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>11-24 21:30 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>13.0 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>13.1 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>0:56:41 <span class="muted">(4 runs)</span></span></td>
       <td data-l="Tokens" class="num"><span>752,638</span></td>
       <td data-l="Tools" class="num"><span>234</span></td>
@@ -9648,7 +9649,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-05 20:17 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>2.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>2.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9857,7 +9858,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-05 18:53 <span class="approx" title="Approximate time">≈</span></span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>2.1 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>2.2 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -9868,7 +9869,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-04 15:09</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>3.3 d (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>3.4 d (open)</span></td>
       <td data-l="Agent time" class="num"><span>— <span class="muted" title="Detached job wall time; not in the agent-time sum">+ job 10:26:58</span></span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>
@@ -10000,7 +10001,7 @@
       <td data-l="Status"><span><span class="chip s-prog">In progress</span></span></td>
       <td data-l="Start" class="num"><span>12-07 11:54</span></td>
       <td data-l="Finish" class="num"><span>—</span></td>
-      <td data-l="Elapsed" class="num"><span>10 h 30 min (open)</span></td>
+      <td data-l="Elapsed" class="num"><span>12 h 49 min (open)</span></td>
       <td data-l="Agent time" class="num"><span>—</span></td>
       <td data-l="Tokens" class="num"><span>—</span></td>
       <td data-l="Tools" class="num"><span>—</span></td>

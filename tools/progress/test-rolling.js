@@ -49,7 +49,9 @@ function render(gitDir, tasks, now = end) {
 try {
   fs.mkdirSync(path.dirname(builder), { recursive: true });
   fs.mkdirSync(dir, { recursive: true });
-  fs.copyFileSync(path.join(__dirname, 'build.js'), builder);
+  fs.cpSync(__dirname, path.dirname(builder), { recursive: true });
+  fs.mkdirSync(path.join(temp, 'wiki/questions'), { recursive: true });
+  fs.writeFileSync(path.join(temp, 'wiki/questions/roadmap-standard.md'), '');
 
   const before = [row('old', 'done'), row('to-close', 'todo'), row('removed', 'todo'), row('reopen', 'done')];
   const committed = [...before, row('new-open', 'todo')];

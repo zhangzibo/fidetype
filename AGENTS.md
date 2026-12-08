@@ -56,6 +56,8 @@ During a live continuous-work session, finish the review and records pass, then 
 
 In orchestrator mode, keep the next independent roadmap item ready while a worker finishes. When review passes, the orchestrator integrates the reviewed files and assigns the next item as capacity opens. A status question gets a short answer while work continues. Before yielding, check the actual worker and GPU state. If all are idle and an authorized roadmap item is ready, start it in the same turn.
 
+Use the [engineering queue](wiki/progress/engineering-queue.html) or `node tools/progress/engineering-queue.js --next 4` to pick the next independent steps. Pass `--exclude-id ID` or `--exclude-path PATH` for active worker assignments. Check resource limits and current evidence. Give the worker its scope and name its successor in the handoff. The Windows follow-up dispatcher accepts bounded CPU briefs when its reservation and session gates pass.
+
 | Way | Example |
 |---|---|
 | Owner runs the CLI again | `<agent-cli> "Run one round of the work cycle in AGENTS.md. Stop after the records pass."` |
