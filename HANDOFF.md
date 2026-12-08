@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 00:37 PST | Plan B checkpoint comparison complete
+
+- P2-67 and gap 468 closed on `e28c154`. [Plan B CPU checkpoint resume](https://github.com/zhangzibo/fidetype/actions/runs/48020023611) passed on `7050b75`. On the generated GPU fixture, both uninterrupted controls and the resumed run reached update 4 with zero maximum absolute difference.
+- GPU queue job `p2-67-plan-b-resume-01` started at 00:30:09 PST and ended at 00:30:42 PST on December 8. Attempt 1 exited 0. All five queue entries are done. The queue reports idle, with no current job to stop or resume and no next job to start.
+- Tracker: 559/838 countable tasks done, 51 externally blocked. The queue author owns the dashboard rebuild.
+
 ## Update 2026-12-08 00:31 PST | Public replay quickstart complete
 
 - **P8-02**. `7be21ee` shipped calibrated replay and `6e35277` completed the adapter examples. A fresh newcomer review checked all 24 implemented adapter routes and the three SDK commands. Independent replay on licensed public recordings reproduced 288 commits and 180 withholds across 468 test characters, with 2 wrong commits. Python and C agreed on the displayed scores and actions. TypeScript consumed the Python decision log.

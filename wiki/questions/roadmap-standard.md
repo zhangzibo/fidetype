@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -856,7 +856,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-67 Bit-exact resume check for paused GPU runs
 - **Gap:** 468 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P2-38.
-- **Status:** `in_progress`. `0ae9b56`. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. Hume owns the queue deadline and process-tree cancellation. After that change passes review and lands, Hume prepares the single checkpoint queue entry for separate review and publication. Run only when the queue admits it under its idle-GPU and resource guards. The registered GPU comparison and its evidence remain open.
+- **Status:** `done` (2026-12-08). [Plan B CPU checkpoint resume](https://github.com/zhangzibo/fidetype/actions/runs/48020023611) passed the bit-exact CPU check on `7050b75`. The generated [GPU comparison](../../experiments/2026-12-07-plan-b-resume/results/gpu-receipt.md) passed the per-field rule on one RX 7800 XT. After a pause at update 1 and reload through update 4, both maximum differences were zero. Result published in `e28c154`.
 - **Priority:** medium.
 - **Serves:** research labs (trust in paused runs).
 - **Depends on:** CPU for the test; one short GPU run on the local GPU when no other GPU job runs.

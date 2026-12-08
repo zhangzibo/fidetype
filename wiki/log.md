@@ -2446,3 +2446,8 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Closed P8-02 on `7be21ee` and `6e35277` after fresh usability review and independent licensed public replay. All 24 implemented adapters have examples. The Python, C and TypeScript commands agreed on the displayed scores and actions for 468 test characters: 288 commits, 180 withholds and 2 wrong commits.
 - The tracker now records 558/838 done and 51 externally blocked.
+
+## [2026-12-08] setup | Plan B checkpoint recovery verified
+
+- Closed P2-67 and gap 468. [Plan B CPU checkpoint resume](https://github.com/zhangzibo/fidetype/actions/runs/48020023611) passed on `7050b75`. The generated GPU run started at 00:30:09 PST, ended at 00:30:42 PST and exited 0 on attempt 1. Resumed-to-control and control-to-control maximum differences were both zero. Published result `e28c154`.
+- All five queue jobs are done and the GPU queue is idle. Tracker totals are 559/838 done and 51 externally blocked.
