@@ -26,7 +26,7 @@ const localSteps = {
     paths: [], resources: 'CPU, checkout and patch inventory. Full suite and CI evidence remain.',
   },
   'P15-63': {
-    action: 'Implement the registered signal-check comparison and validate it with generated inputs. Verify historical signal digests, split order and real-track flags before producing any new card.',
+    action: 'Connect the paired scorer from f5cb34a to the registered input checks. Verify split order, historical signal digests and real-track flags before scoring eligible systems or issuing cards.',
     paths: ['experiments/weaker-noise-controls'], resources: 'CPU. Use the published 1bd42fa protocol and eligible inputs; preserve all source cards.',
     requires: ['P15-56'],
   },
@@ -64,7 +64,7 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
-  ['P5-12', 'Implement the registered paired synthetic comparison and report its detection and delay gates.', 'The plan shipped in 985037a. Separate authorization for implementation and the run is required.'],
+  ['P5-12', 'Review the aggregate from the registered CPU comparison against all six cells, both delay conventions and the prespecified gates.', 'The run started on 64455a6. Wait for the terminal aggregate and independent review; keep the detector default unchanged.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
   ['M6-04', 'Measure effective WPM on the real user path.', 'Consented users and approved study.'],

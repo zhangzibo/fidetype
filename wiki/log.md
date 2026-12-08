@@ -2468,3 +2468,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - P1-19 / gap 319 closed on `c3e7a1e`. The documentation check catches planted field type and requiredness mismatches. Missing tables and columns remain under P1-20 / gap 320.
 - P1-23 / gap 408 closed on `7131e38`. All three SDKs accepted repeated and absent control IDs and rejected numeric IDs. Each passed 56/56 vectors on the affected profile.
 - Dashboard: 562/838 countable tasks done, 51 externally blocked.
+
+## [2026-12-08] setup | Drift comparison, paired signal scorer and scheduler recovery
+
+- **P5-12**. The registered CPU comparison started on 64455a6 under plan 985037a. Its six cells test the paired sensitivity, delay and false-alarm criteria. The reviewed runner consumed the full streams in a generated smoke check. Await the aggregate and independent review before recording a verdict or considering a default change.
+- **P15-63**. The scorer in f5cb34a computes paired counts, bounds and commit transitions at noise levels 0.05 and 0.10 for already aligned flags from one system. Generated fixtures passed. Verify split order, historical signal digests and real-track flags before scoring eligible systems and issuing the cards registered in 1bd42fa.
+- **Scheduler recovery**. 6cf6d6c preserves pending tickets and consent during a temporary owner usage limit. A scheduled tick stays held until an active, anchored foreground owner renews. The independent fake-transport review covered an automatic turn without a user message and a spent claim.
+- Both studies remain in progress. The dashboard shows 562/838 countable tasks done and 51 externally blocked.
