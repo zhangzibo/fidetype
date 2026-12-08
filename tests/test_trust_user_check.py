@@ -1,4 +1,4 @@
-"""Tests of the opt-in multi-user check and per-user bound (``calibrate(users=...)``, P5-42)."""
+"""Multi-user compatibility, label nulls and diagnostics."""
 
 from __future__ import annotations
 
@@ -13,6 +13,17 @@ import fidetype.trust as ft
 from fidetype.trust import dropin as D
 from fidetype.trust import user_check as U
 from test_trust_dropin import LEXICON, PHRASES, VOCAB, fake_logits, nbest_data, noise_nbest
+from trust_user_data import _cal, _users_data
+
+
+@pytest.fixture(scope="module")
+def leak():
+    return _cal("leak")
+
+
+@pytest.fixture(scope="module")
+def signal():
+    return _cal("signal")
 
 
 def _digest(g, tmp_path) -> str:
@@ -28,57 +39,6 @@ def _nb_guard(**kw):
     rng = np.random.default_rng(9)
     nulls = [noise_nbest(rng) for _ in range(100)]
     return D.calibrate(xs, ts, null_inputs=nulls, seed=5, null_trials=50, **kw), xs, ts
-
-
-# --- synthetic multi-user data (the generator of experiments/2026-11-25-p5-42-per-user-null/synth.py) -----------
-
-
-def _item(rng, right: bool, conf: float):
-    truth = str(rng.choice(PHRASES))
-    others = [str(p) for p in rng.choice([p for p in PHRASES if p != truth], size=3, replace=False)]
-    top = truth if right else others[0]
-    rest = [others[0] if right else truth, others[1], others[2]]
-    gap = 0.5 + 6.0 * float(np.clip(conf, 0.0, 1.0))
-    return [(top, 0.0)] + [(t, float(-gap * rng.uniform(0.8, 1.2))) for t in rest], truth
-
-
-def _users_data(case: str, seed: int, m: int, k: int = 4):
-    rng = np.random.default_rng(seed)
-    xs, ts, us = [], [], []
-    for u in range(k):
-        for _ in range(m):
-            if case == "leak":  # B1 type: the margin and the base rate depend on the user only
-                b = np.linspace(0.2, 0.95, k)[u]
-                conf, right = b + rng.normal(0.0, 0.05), rng.random() < b
-            else:  # within-user signal, no user effect ("bad": the last user is overconfident)
-                z = rng.uniform(0.2, 1.0)
-                conf, right = z, rng.random() < (0.6 * z if (case == "bad" and u == k - 1) else z)
-            x, t = _item(rng, bool(right), float(conf))
-            xs.append(x)
-            ts.append(t)
-            us.append(f"user-{u}")
-    perm = rng.permutation(len(xs))
-    nulls = [[(str(p), float(-rng.uniform(0.0, 0.5))) for p in rng.choice(PHRASES, size=4, replace=False)]
-             for _ in range(100)]
-    return [xs[i] for i in perm], [ts[i] for i in perm], [us[i] for i in perm], nulls
-
-
-def _cal(case: str, seed: int = 11, m: int = 200, **kw):
-    xs, ts, us, nulls = _users_data(case, seed, m)
-    return ft.calibrate(xs, ts, users=us, null_inputs=nulls, null_trials=60, seed=seed, **kw), xs, ts, us
-
-
-@pytest.fixture(scope="module")
-def leak():
-    return _cal("leak")
-
-
-@pytest.fixture(scope="module")
-def signal():
-    return _cal("signal")
-
-
-# --- opt-in: old calls do not change -------------------------------------------------------------------------
 
 
 def test_config_ids_pinned_to_the_parent_commit(tmp_path):
@@ -131,9 +91,6 @@ def test_users_and_groups_are_separate_options():
     g0, xs, ts = _nb_guard(groups=nbest_data(200, 3)[1])
     g, _, _ = _nb_guard(groups=ts, users=[i % 3 for i in range(len(xs))])
     assert g.config_id == g0.config_id and g.config.recipe["split"] == g0.config.recipe["split"]
-
-
-# --- (a) the user-identity label null --------------------------------------------------------------------------
 
 
 def test_b1_type_leak_is_flagged(leak):
@@ -235,84 +192,6 @@ def test_label_blind_and_mixed_user_signal():
     assert mixed["p_within_association"] <= U.P_USER_MAX and not mixed["refusal_recommended"]
 
 
-def test_calibrate_full_recipe_relearns_confidence_on_null_labels():
-    xs, truth, users, nulls = _users_data("bad", 3, 75)
-    top = [row[0][0] for row in xs]
-    kw = dict(confidence="learned", alpha=.05, delta=.1, seed=3, null_inputs=nulls, null_trials=40)
-    fitted = []
-
-    def refit(wrong):
-        texts = [t if (first != t) == w else (row[1][0] if w else first)
-                 for row, first, t, w in zip(xs, top, truth, wrong)]
-        assert [first != t for first, t in zip(top, texts)] == wrong.tolist()
-        guard = ft.calibrate(xs, texts, **kw)
-        fitted.append(guard.config_id)
-        return guard
-
-    guard = ft.calibrate(xs, truth, users=users, user_refit=refit, user_refit_runs=2, **kw)
-    report = guard.sheet.users["full_recipe"]
-    assert fitted[0] == guard.config_id and len(fitted) == 5 and len(set(fitted)) > 1
-    assert report["real_commits"] == guard.sheet.ltt_commits and report["n_runs"] == 2
-    assert "full-recipe refits" in str(guard.sheet)
-
-
-@pytest.mark.parametrize("bound", ["each", "all"])
-def test_full_recipe_matches_final_per_user_guard(bound):
-    xs, truth, users, nulls = _users_data("bad", 11, 200 if bound == "each" else 280)
-    kw = dict(seed=11, users=users, null_inputs=nulls, null_trials=60)
-
-    def refit(wrong, user_bound=bound):
-        texts = [row[int(w)][0] for row, w in zip(xs, wrong)]
-        return ft.calibrate(xs, texts, user_check="off", user_bound=user_bound, **kw)
-
-    guard = ft.calibrate(xs, truth, user_bound=bound, user_refit=refit, user_refit_runs=1, **kw)
-    block = guard.sheet.users
-    assert block["full_recipe"]["real_commits"] == block["per_user"]["ltt_commits"]
-    with pytest.raises(ValueError, match="unchanged labels"):
-        ft.calibrate(xs, truth, user_bound=bound, user_refit=lambda w: refit(w, "pooled"), user_refit_runs=1, **kw)
-
-
-@pytest.mark.parametrize("change_on_call", [1, 2])
-def test_full_recipe_rejects_changed_control_design(change_on_call):
-    xs, truth, users, nulls = _users_data("bad", 3, 50)
-    kw = dict(seed=3, null_trials=30, null_max_commit_rate=.05, null_inputs={"lag": nulls})
-    calls = 0
-
-    def refit(wrong):
-        nonlocal calls
-        calls += 1
-        controls = kw if calls != change_on_call else dict(kw, null_trials=1, null_max_commit_rate=.9,
-                                                            null_inputs={"lag": nulls[:2]})
-        return ft.calibrate(xs, [row[int(w)][0] for row, w in zip(xs, wrong)], **controls)
-
-    with pytest.raises(ValueError, match="unchanged labels|changed the split, user bound or controls"):
-        ft.calibrate(xs, truth, users=users, user_refit=refit, user_refit_runs=1, **kw)
-
-
-@pytest.mark.parametrize("outer_mode", ["refuse", "warn"])
-def test_full_recipe_checks_actual_offer_refusal_policy(outer_mode):
-    xs, truth, users, flat = _users_data("bad", 3, 50)
-    # Row 28 commits on the original fit and is offered on both permuted fits.
-    controls = [xs[28]] * 60 + flat[:40]
-    kw = dict(seed=3, null_trials=30, null_max_commit_rate=.8, null_inputs=controls)
-    calls = 0
-
-    def refit(wrong):
-        nonlocal calls
-        calls += 1
-        mode = outer_mode if calls == 1 else "refuse"
-        return ft.calibrate(xs, [row[int(w)][0] for row, w in zip(xs, wrong)], offer_control=mode, **kw)
-
-    options = dict(users=users, user_refit=refit, user_refit_runs=1, offer_control=outer_mode, **kw)
-    if outer_mode == "warn":
-        with pytest.raises(ValueError, match="refused full-recipe refit changed its null controls"):
-            ft.calibrate(xs, truth, **options)
-    else:
-        report = ft.calibrate(xs, truth, **options).sheet.users["full_recipe"]
-        for arm in ("within", "pooled"):
-            assert report[arm]["refused_runs"] == 1 and report[arm]["max_commits"] == 0
-
-
 def test_mwu_matches_scipy():
     sp = pytest.importorskip("scipy.stats")
     rng = np.random.default_rng(4)
@@ -322,47 +201,6 @@ def test_mwu_matches_scipy():
         ref = sp.mannwhitneyu(a, b, alternative="greater", method="asymptotic", use_continuity=True).pvalue
         assert U.mwu_greater_p(a, b) == pytest.approx(ref, rel=1e-9, abs=1e-12)
     assert U.mwu_greater_p([1.0, 1.0], [1.0]) == 1.0
-
-
-# --- (b) per-user bound -----------------------------------------------------------------------------------------
-
-
-def test_per_user_bound_each(tmp_path):
-    g0, xs, ts, us = _cal("bad")
-    g, _, _, _ = _cal("bad", user_bound="each")
-    p = g.sheet.users["per_user"]
-    assert p["mode"] == "each" and p["level_per_user"] == 0.1 and p["n_users"] == 4
-    assert g.sheet.commit_threshold >= g0.sheet.commit_threshold and g.config_id != g0.config_id
-    assert g.config.recipe["user_bound"]["mode"] == "each" and "user_bound" not in g0.config.recipe
-    assert g.sheet.ltt_commits <= g0.sheet.ltt_commits and p["ltt_commits"] == g.sheet.ltt_commits
-    assert g.sheet.controls and all(c.passed for c in g.sheet.controls)
-    # each user meets its own LTT bound at the final threshold (in-sample check of the construction)
-    order = np.random.default_rng(11).permutation(len(xs))
-    n_fit, n_pol, _ = D._split(len(xs))
-    s, w, o = D._user_view(g, xs, ts, order[n_fit + n_pol:], None)
-    uu = np.array([us[i] for i in order[n_fit + n_pol:]])
-    for u in set(us):
-        m = uu == u
-        lam, _ = U.certified(s[m], w[m], o[m], 0.05, 0.1)
-        assert g.sheet.commit_threshold >= lam
-    q = tmp_path / "g.json"
-    g.save(q)
-    h = ft.load(q)
-    assert h.config_id == g.config_id and [h._decide_quiet(x).action for x in xs[:50]] == \
-        [g._decide_quiet(x).action for x in xs[:50]]
-    assert any("Per-user bound" in a for a in g.sheet.assumptions)
-
-
-def test_per_user_bound_learned_score():
-    g0, _, _, _ = _cal("bad", confidence="learned")
-    g, _, _, _ = _cal("bad", confidence="learned", user_bound="each")
-    assert g.commit_score.threshold == g.sheet.commit_threshold >= g0.commit_score.threshold
-    assert g.config.recipe["commit_score"]["certification"]["user_bound"]["mode"] == "each"
-
-
-def test_per_user_bound_needs_enough_items():
-    with pytest.raises(ValueError, match="LTT items per user"):
-        _cal("signal", m=100, user_bound="all")  # about 37 LTT items per user; 'all' needs 72
 
 
 def test_input_checks():
