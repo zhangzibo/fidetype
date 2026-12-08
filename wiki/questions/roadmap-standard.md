@@ -220,7 +220,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-19 Spec docs check: field tables per message
 - **Gap:** 319 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `in_progress`. Bohr is checking message-specific field types and requiredness through the spec documentation checker.
+- **Status:** `done`. Published c3e7a1e. The checker compares field names, types and requiredness in existing message tables against the proto. Planted mismatches fail. P1-20 covers missing tables and columns.
 - **Priority:** medium.
 - **Serves:** spec maintainers.
 - **Depends on:** CPU.
@@ -256,7 +256,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-23 Golden conformance vector for Control.id
 - **Gap:** 408 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P1-18.
-- **Status:** `todo`.
+- **Status:** `done`. Published 7131e38. The shared Control.id vectors accept repeated and absent IDs and reject a numeric ID. Python, TypeScript and Rust each passed all 56 affected-profile vectors.
 - **Priority:** low.
 - **Serves:** SDK builders.
 - **Depends on:** P1-18 (done); CPU; the three SDKs.

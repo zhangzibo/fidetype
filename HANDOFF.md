@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 10:26 PST | Spec field tables and Control.id conformance
+
+- P1-19 / gap 319 closed on `c3e7a1e`. The documentation check catches planted field type and requiredness mismatches. Missing tables and columns remain under P1-20 / gap 320.
+- P1-23 / gap 408 closed on `7131e38`. All three SDKs accepted repeated and absent control IDs and rejected numeric IDs. Each passed 56/56 vectors on the affected profile.
+- Dashboard: 562/838 countable tasks done, 51 externally blocked.
+
 ## Update 2026-12-08 10:20 PST | External watchdog and two registered comparisons
 
 - **P2-37** (`a4f3506`). The documented Windows attach command applies the queue watchdog disk and consecutive low-RAM rules to an identified external process. The reviewed generated CPU worker honored the pause marker. Unsupported hosts refuse attachment.
