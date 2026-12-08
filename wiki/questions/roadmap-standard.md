@@ -495,7 +495,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-27 Dry-run resume tests in a new process
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
-- **Status:** `in_progress`. bfdf4fc9 adds fresh-process coverage for F3 arm I. Separate generated CPU control, pause and resume processes reached the selection boundary after four updates on two trials. The real trainer restored from step 1 and matched final model tensors and AdamW state. The holdout runner and template shipped at cf9a1d0b. F3 stage-1 and stage-2 training and standalone M4-13 remain outside this coverage.
+- **Status:** `in_progress`. 2693837c adds fresh-process pause and resume tests for the F3 stage-1 selection fit and stage-2 deranged fit. Both restored the real trainer and AdamW state after update two and matched the uninterrupted four-update control on generated trials. This extends F3 arm I (bfdf4fc9) and the holdout test (cf9a1d0b). Standalone M4-13 and remaining uncovered stop/resume paths keep gap 284 open.
 - **Priority:** medium.
 - **Serves:** every GPU runner with stop / resume.
 - **Depends on:** CPU tests.
@@ -801,7 +801,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-61 CI: split test_trust_user_check.py
 - **Gap:** 416 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `todo`.
+- **Status:** `done`. c91b282a split the slow trust-user tests across four files. Independent collection retained all 25 cases once in each two-, three- and four-way configuration. Maximum estimated file shares on Linux, macOS and Windows were 16.45%, 24.67% and 32.89%, below the stated 40% limit. Estimates use the recorded single-thread Windows timings and the CI shard weights. Hosted wall times remain unmeasured.
 - **Priority:** low.
 - **Serves:** the project (CI speed).
 - **Depends on:** P2-31 (done); CPU.
