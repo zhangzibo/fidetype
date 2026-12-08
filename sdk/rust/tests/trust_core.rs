@@ -31,6 +31,19 @@ struct Case {
     expect: Map,
 }
 
+fn items(nbest: &Value) -> Vec<Item> {
+    nbest.as_arr().unwrap().iter().map(|row| {
+        let row = row.as_obj().unwrap();
+        Item {
+            text: row.get("text").as_str().unwrap().to_string(),
+            score: row.get("score").as_f64().unwrap(),
+            la: row.get("logp_acoustic").as_f64(),
+            ll: row.get("logp_lm").as_f64(),
+            cc: row.get("char_confidences").as_arr().map(|a| a.iter().map(|x| x.as_f64().unwrap()).collect()),
+        }
+    }).collect()
+}
+
 fn load() -> Vec<(String, TrustCore, Vec<Case>)> {
     let mut paths: Vec<_> = std::fs::read_dir(dir()).unwrap().map(|e| e.unwrap().path()).collect();
     paths.retain(|p| p.extension().is_some_and(|x| x == "json"));
@@ -54,22 +67,7 @@ fn load() -> Vec<(String, TrustCore, Vec<Case>)> {
                 .iter()
                 .map(|c| {
                     let c = c.as_obj().unwrap();
-                    let items = c
-                        .get("nbest")
-                        .as_arr()
-                        .unwrap()
-                        .iter()
-                        .map(|it| {
-                            let it = it.as_obj().unwrap();
-                            Item {
-                                text: it.get("text").as_str().unwrap().to_string(),
-                                score: it.get("score").as_f64().unwrap(),
-                                la: it.get("logp_acoustic").as_f64(),
-                                ll: it.get("logp_lm").as_f64(),
-                                cc: it.get("char_confidences").as_arr().map(|a| a.iter().map(|x| x.as_f64().unwrap()).collect()),
-                            }
-                        })
-                        .collect();
+                    let items = items(c.get("nbest"));
                     Case { id: c.get("id").as_str().unwrap().to_string(), items, expect: c.get("expect").as_obj().unwrap().clone() }
                 })
                 .collect();
@@ -155,6 +153,27 @@ fn golden_vectors_match_python() {
               n, equal, exact, worst);
     assert!(errs.is_empty(), "{} differences:\n{}", errs.len(), errs.join("\n"));
     assert!(n >= 300, "vector count dropped to {}", n);
+}
+
+#[test]
+fn calibrated_logits_match_python_with_frame_count() {
+    let data = include_str!("trust_core/logits/calibrated.json");
+    let fixture = parse_json(data).unwrap();
+    let fixture = fixture.as_obj().unwrap();
+    let core = TrustCore::from_map(fixture.get("core").as_obj().unwrap()).unwrap();
+    let items = items(fixture.get("nbest"));
+    let hypotheses = hyps(&items);
+    assert!(core.needs_n_frames());
+    assert!(core.decide(&hypotheses, None).is_err());
+
+    let mut errors = Vec::new();
+    for case in fixture.get("cases").as_arr().unwrap() {
+        let case = case.as_obj().unwrap();
+        let frames = case.get("n_frames").as_f64().unwrap() as usize;
+        let decision = core.decide(&hypotheses, Some(frames)).unwrap();
+        check(&format!("{frames} frames"), &decision, case.get("expect").as_obj().unwrap(), &mut errors);
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
 
 fn same(a: &Decision, b: &Decision) -> bool {
@@ -397,5 +416,63 @@ fn word_cap_requires_positive_infinite_base_threshold() {
         assert_eq!(decision.text.as_deref(), expected_text);
         assert_eq!(decision.commit_score, offered.commit_score);
         assert!(uncapped.with_max_commit_words(Some(1)).is_err(), "commit_p={threshold}");
+    }
+}
+
+#[test]
+fn word_offers_match_python() {
+    let vectors = parse_json(include_str!("trust_core/words/aligned.json")).unwrap();
+    for case in vectors.as_arr().unwrap() {
+        let name = case.get("name").as_str().unwrap();
+        let core = TrustCore::from_map(case.get("core").as_obj().unwrap()).unwrap();
+        assert!(core.fixed(8).is_err(), "{name}");
+        let input = items(case.get("nbest"));
+        let d = core.decide(&hyps(&input), None).unwrap();
+        assert_eq!(Some(d.action.name()), case.get("action").as_str(), "{name}");
+        assert_eq!(Some(d.raw_action.name()), case.get("raw_action").as_str(), "{name}");
+        assert_eq!(d.text.as_deref(), case.get("text").as_str(), "{name}");
+        let strings = |list: &Value| -> Vec<String> {
+            list.as_arr().unwrap().iter().map(|s| s.as_str().unwrap().to_owned()).collect()
+        };
+        assert_eq!(d.choices, strings(case.get("choices")), "{name}");
+        let slots = case.get("slots").as_arr().unwrap();
+        assert_eq!(d.word_choices.len(), slots.len(), "{name}");
+        for (got, want) in d.word_choices.iter().zip(slots) {
+            assert_eq!(got.index, want.get("index").as_f64().unwrap() as usize, "{name}");
+            assert_eq!(got.word, want.get("word").as_str().unwrap(), "{name}");
+            assert_eq!(got.alternatives, strings(want.get("alternatives")), "{name}");
+            assert!((got.confidence - want.get("confidence").as_f64().unwrap()).abs() <= TOL, "{name}");
+        }
+    }
+}
+
+#[test]
+fn word_cutoff_boundary_refuses_and_resolves_on_either_side() {
+    let fixture = parse_json(include_str!("trust_core/words/boundary.json")).unwrap();
+    let input = items(fixture.get("nbest"));
+    let templates = parse_json(include_str!("trust_core/words/aligned.json")).unwrap();
+    let base = templates.as_arr().unwrap()[0].get("core").as_obj().unwrap();
+    for case in fixture.get("cases").as_arr().unwrap() {
+        let key = case.get("key").as_str().unwrap();
+        let cutoff = case.get("cutoff").as_f64().unwrap();
+        for shift in [-1e-8, -f64::EPSILON, 0.0, f64::EPSILON, 1e-8] {
+            let mut bundle = base.clone();
+            bundle.get_mut("policy").unwrap().as_obj_mut().unwrap().insert(key, Value::Num(cutoff + shift, true));
+            let core = TrustCore::from_map(&bundle).unwrap();
+            let decision = core.decide(&hyps(&input), None);
+            if shift.abs() <= f64::EPSILON {
+                assert!(decision.unwrap_err().0.contains(key));
+            } else {
+                let d = decision.unwrap();
+                if key == "offer_words_min_conf" && shift > 0.0 {
+                    assert_eq!(d.raw_action.name(), "ABSTAIN");
+                } else {
+                    assert_eq!(d.raw_action.name(), "OFFER_WORDS");
+                    let slots = if key == "offer_words_min_conf" { 3 } else { usize::from(shift > 0.0) };
+                    assert_eq!(d.word_choices.len(), slots);
+                }
+                assert!(d.text.is_none());
+            }
+        }
     }
 }

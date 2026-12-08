@@ -4,7 +4,9 @@
 //! The Python toolkit calibrates the guard (`fidetype.trust.calibrate`) and
 //! exports it as a small JSON bundle (`fidetype.trust-core/0.1`, written by
 //! `python -m fidetype.trust.core_export`). This module loads that bundle and
-//! makes the same decision as `TrustGuard.decide` on n-best input. It needs
+//! makes the same decision as `TrustGuard.decide` on n-best input.
+//! [`TrustCore::decide_frames`] also accepts calibrated-guard inputs for the
+//! built-in CTC character prefix beam (see [`ctc`]). It needs
 //! only `alloc` and `libm`: no operating system, no file system.
 //!
 //! The steps are those of the Python reference, in the same order:
@@ -41,6 +43,11 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::json::{parse_json, py_space, py_split, Map, Value};
+
+pub mod ctc;
+pub mod fixed;
+mod words;
+use words::WordPolicy;
 
 /// Schema tag of a trust-core bundle.
 pub const CORE_SCHEMA: &str = "fidetype.trust-core/0.1";
@@ -120,7 +127,7 @@ pub enum Reason {
     Confident,
     /// The conformal set is small enough to offer.
     ConformalSet,
-    /// Last attempt: offer the top candidates.
+    /// Offer the word choices or final fallback candidates.
     FinalOffer,
     /// Last attempt: withhold.
     FinalWithhold,
@@ -158,6 +165,15 @@ impl<'a> Hypothesis<'a> {
     }
 }
 
+/// A highlighted slot of the offered top sentence. An empty alternative deletes a word.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WordChoice {
+    pub index: usize,
+    pub word: String,
+    pub alternatives: Vec<String>,
+    pub confidence: f64,
+}
+
 /// The decision for one utterance (the fields of the Python `TrustResult`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Decision {
@@ -167,6 +183,8 @@ pub struct Decision {
     pub text: Option<String>,
     /// The texts shown: the committed text, the offered texts, or none.
     pub choices: Vec<String>,
+    /// Editable slots of `choices[0]`, present only for `RawAction::OfferWords`.
+    pub word_choices: Vec<WordChoice>,
     /// Calibrated posterior of the top-1 text (0 without a candidate).
     pub p_top1: f64,
     /// Hallucination-guard risk in [0, 1].
@@ -207,6 +225,7 @@ struct GuardCfg {
 
 #[derive(Debug, Clone)]
 struct PolicyCfg {
+    words: Option<WordPolicy>,
     commit_p: f64,
     commit_max_risk: f64,
     commit_max_set: Option<usize>,
@@ -264,6 +283,7 @@ pub struct TrustCore {
     pub guard_id: String,
     /// `"nbest"` or `"logits"` (a logits guard: your decoder must give the n-best list that the guard was calibrated with).
     pub input_kind: String,
+    builtin_frame_temperature: Option<f64>,
     sentence_t: f64,
     char_t: f64,
     conf_q: f64,
@@ -391,8 +411,8 @@ impl TrustCore {
     ///
     /// Missing optional fields take the defaults of the Python classes. The
     /// loader is strict: an unknown key at any level, a value of the wrong type,
-    /// or a field that this version cannot apply (for example word-level
-    /// offers) gives an error, so a device never applies a guard in a different
+    /// or a field that this version cannot apply (for example an external
+    /// prefix scorer) gives an error, so a device never applies a guard in a different
     /// way than it was calibrated.
     ///
     /// The bundle must have a `commit_gate` with `min_chars >= 1` and a
@@ -428,10 +448,16 @@ impl TrustCore {
             return err(format!("unknown input_kind {:?}", input_kind));
         }
         str_or(m, "note", "")?;
+        let mut builtin_frame_temperature = None;
         if let Some(d) = obj(m, "decoder")? {
             known_keys(d, &["name", "frame_temperature"], "decoder")?;
-            str_or(d, "name", "")?;
-            num_or(d, "frame_temperature", 1.0)?;
+            let name = str_or(d, "name", "")?;
+            let temperature = num_or(d, "frame_temperature", 1.0)?;
+            if input_kind == "logits" && name == "builtin:ctc-prefix-beam-16"
+                && matches!(d.get("frame_temperature"), Value::Num(..))
+                && temperature.is_finite() && temperature > 0.0 {
+                builtin_frame_temperature = Some(temperature);
+            }
         }
         let sentence_t = num_or(m, "sentence_temperature", 1.0)?;
         let char_t = num_or(m, "char_temperature", 1.0)?;
@@ -473,13 +499,29 @@ impl TrustCore {
         let p = obj(m, "policy")?.unwrap_or(&empty);
         known_keys(
             p,
-            &["commit_p", "commit_max_risk", "commit_max_set", "offer_max_k", "abstain_risk", "final_fallback", "offer_words"],
+            &["commit_p", "commit_max_risk", "commit_max_set", "offer_max_k", "abstain_risk", "final_fallback",
+              "offer_words", "word_conf_threshold", "offer_words_min_conf", "offer_words_k",
+              "offer_words_max_slots", "word_max_alternatives"],
             "policy",
         )?;
-        if bool_or(p, "offer_words", false)? {
-            return err("word-level offers (offer_words) are not supported by the trust core");
-        }
+        let words = if bool_or(p, "offer_words", false)? {
+            let threshold = num_or(p, "word_conf_threshold", 0.9)?;
+            let min_conf = num_or(p, "offer_words_min_conf", 0.0)?;
+            if !threshold.is_finite() || !min_conf.is_finite() { return err("word confidence thresholds must be finite"); }
+            Some(WordPolicy { threshold, min_conf, shown: uint_or(p, "offer_words_k", 3)?,
+                retained: uint_or(p, "word_max_alternatives", 5)?,
+                max_slots: match p.get_opt("offer_words_max_slots") {
+                    None | Some(Value::Null) => None,
+                    Some(v) => Some(uint(v, "offer_words_max_slots")?),
+                },
+            })
+        } else {
+            if ["word_conf_threshold", "offer_words_min_conf", "offer_words_k", "offer_words_max_slots", "word_max_alternatives"]
+                .iter().any(|k| p.get_opt(k).is_some()) { return err("word choice settings require offer_words"); }
+            None
+        };
         let policy = PolicyCfg {
+            words,
             commit_p: num_or(p, "commit_p", 0.8)?,
             commit_max_risk: num_or(p, "commit_max_risk", 1.0)?,
             commit_max_set: match p.get_opt("commit_max_set") {
@@ -601,6 +643,7 @@ impl TrustCore {
             config_id,
             guard_id,
             input_kind,
+            builtin_frame_temperature,
             sentence_t,
             char_t,
             conf_q,
@@ -677,10 +720,10 @@ impl TrustCore {
             }
         }
         let nb = nbest(hyps)?;
-        Ok(self.decide_nbest(&nb, n_frames))
+        self.decide_nbest(&nb, n_frames)
     }
 
-    fn decide_nbest(&self, raw: &[Cand], n_frames: Option<usize>) -> Decision {
+    fn decide_nbest(&self, raw: &[Cand], n_frames: Option<usize>) -> Result<Decision, CoreError> {
         // 2. calibration
         let scores: Vec<f64> = raw.iter().map(|c| c.score).collect();
         let post = posteriors(&scores, self.sentence_t);
@@ -699,16 +742,28 @@ impl TrustCore {
         let texts: Vec<&str> = cal.iter().map(|c| c.text.as_str()).collect();
         // 5. policy + gate
         let mut d = self.policy_decide(&texts, p_top1, &set, includes_other, risk, self.policy.commit_p);
+        let mut gate_blocked = false;
         if d.0 == RawAction::Commit {
             if let Some(g) = &self.gate {
                 let t = d.1.first().map(|s| s.as_str()).unwrap_or("");
                 if g.violation(t, if self.use_guard { Some(risk) } else { None }) {
                     d = self.policy_decide(&texts, p_top1, &set, includes_other, risk, f64::INFINITY);
-                    d.2 = Reason::CommitGate;
+                    gate_blocked = true;
                 }
             }
         }
         let (mut raw_action, mut shown, mut reason) = d;
+        let mut word_choices = Vec::new();
+        if matches!(reason, Reason::FinalOffer | Reason::FinalWithhold | Reason::Retry) {
+            if let Some(choices) = self.policy.words.as_ref()
+                .map(|w| w.choices(&texts, &post, &scores, self.sentence_t)).transpose()?.flatten() {
+                raw_action = RawAction::OfferWords;
+                shown = vec![texts[0].to_string()];
+                word_choices = choices;
+                reason = Reason::FinalOffer;
+            }
+        }
+        if gate_blocked { reason = Reason::CommitGate; }
         // 6. learned commit score
         let mut commit_score = None;
         let mut prefix: Option<(usize, usize)> = None;
@@ -810,18 +865,19 @@ impl TrustCore {
             (Some(_), Some((k, m))) => Some(k == m),
             (Some(_), None) => Some(true),
         };
-        Decision {
+        Ok(Decision {
             action,
             raw_action,
             text,
             choices: shown,
+            word_choices: if raw_action == RawAction::OfferWords { word_choices } else { Vec::new() },
             p_top1,
             guard_risk: risk,
             commit_score,
             n_words_committed: n_words,
             complete,
             reason,
-        }
+        })
     }
 
     fn predict_set(&self, post: &[f64]) -> (Vec<usize>, bool) {
@@ -942,7 +998,6 @@ fn nbest(hyps: &[Hypothesis<'_>]) -> Result<Vec<Cand>, CoreError> {
     if hyps.is_empty() {
         return err("an n-best list needs at least one item");
     }
-    let mut best: Vec<Cand> = Vec::with_capacity(hyps.len());
     for h in hyps {
         if !h.score.is_finite() {
             return err("each n-best item needs a finite numeric score");
@@ -957,42 +1012,38 @@ fn nbest(hyps: &[Hypothesis<'_>]) -> Result<Vec<Cand>, CoreError> {
                 }
             }
         }
-        let n = cp_len(h.text);
-        let mut conf: Vec<f64> = match h.char_confidences {
-            None => Vec::new(),
-            Some(cc) => {
-                if cc.len() != n || cc.iter().any(|c| !c.is_finite() || !(0.0..=1.0).contains(c)) {
-                    return err("char_confidences needs one value in [0, 1] per character (EVD-1)");
-                }
-                cc.to_vec()
-            }
-        };
-        let words = py_split(h.text);
-        let norm = words.join(" ");
-        if norm != h.text {
-            if !conf.is_empty() && conf.len() == n {
-                let mut keep = Vec::with_capacity(n);
-                let mut prev_space = true;
-                for (ch, &c) in h.text.chars().zip(conf.iter()) {
-                    if ch == ' ' {
-                        if prev_space {
-                            continue;
-                        }
-                        prev_space = true;
-                    } else {
-                        prev_space = false;
-                    }
-                    keep.push(c);
-                }
-                keep.truncate(cp_len(&norm));
-                conf = keep;
-            } else {
-                conf = Vec::new();
+        if let Some(cc) = h.char_confidences {
+            if cc.len() != cp_len(h.text) || cc.iter().any(|c| !c.is_finite() || !(0.0..=1.0).contains(c)) {
+                return err("char_confidences needs one value in [0, 1] per character (EVD-1)");
             }
         }
-        if !conf.is_empty() && conf.len() != cp_len(&norm) {
-            conf = Vec::new();
-        }
+    }
+    Ok(canonical_nbest(hyps))
+}
+
+fn normalized_candidate<T: Copy>(text: &str, confidence: Option<&[T]>) -> (String, Vec<T>) {
+    let norm = py_split(text).join(" ");
+    let mut conf = confidence.unwrap_or_default().to_vec();
+    if norm != text && conf.len() != cp_len(text) {
+        conf.clear();
+    } else if norm != text && !conf.is_empty() {
+        let mut prev_space = true;
+        conf = text.chars().zip(&conf).filter_map(|(ch, &c)| {
+            let keep = ch != ' ' || !prev_space;
+            prev_space = ch == ' ';
+            keep.then_some(c)
+        }).take(cp_len(&norm)).collect();
+    }
+    if conf.len() != cp_len(&norm) {
+        conf.clear();
+    }
+    (norm, conf)
+}
+
+fn canonical_nbest(hyps: &[Hypothesis<'_>]) -> Vec<Cand> {
+    let mut best: Vec<Cand> = Vec::with_capacity(hyps.len());
+    for h in hyps {
+        let (norm, conf) = normalized_candidate(h.text, h.char_confidences);
         let cand = Cand {
             text: norm,
             score: h.score,
@@ -1011,7 +1062,7 @@ fn nbest(hyps: &[Hypothesis<'_>]) -> Result<Vec<Cand>, CoreError> {
     }
     // sorted(key=-score): stable, best first
     best.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(core::cmp::Ordering::Equal));
-    Ok(best)
+    best
 }
 
 // ---------------------------------------------------------------------------
@@ -1475,7 +1526,7 @@ mod tests {
 
     #[test]
     fn unsupported_bundles_are_refused() {
-        assert!(TrustCore::from_json(&bundle(r#","policy":{"offer_words":true}"#)).is_err());
+        assert!(TrustCore::from_json(&bundle(r#","policy":{"offer_words":true}"#)).is_ok());
         assert!(TrustCore::from_json(&bundle(r#","offer_gates":[{"feature":"char_lm","threshold":0}]"#)).is_err());
         assert!(TrustCore::from_json(&bundle("").replace("0.1", "0.2")).is_err());
         assert!(TrustCore::from_json(&bundle(r#","extra":1"#)).is_err());

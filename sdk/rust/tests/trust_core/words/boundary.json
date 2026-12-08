@@ -1,0 +1,38 @@
+{
+  "nbest": [
+    {
+      "text": "north red red",
+      "score": 0.533525741593348
+    },
+    {
+      "text": "north blue red",
+      "score": 0.17043490385627977
+    },
+    {
+      "text": "north red",
+      "score": -0.6756374922633007
+    },
+    {
+      "text": "late north red red",
+      "score": -0.7047517862673846
+    },
+    {
+      "text": "north green green",
+      "score": -0.7838357879444421
+    }
+  ],
+  "cases": [
+    {
+      "key": "word_conf_threshold",
+      "cutoff": 0.6224609256125445,
+      "python_raw_action": "OFFER_WORDS",
+      "python_slot_count": 0
+    },
+    {
+      "key": "offer_words_min_conf",
+      "cutoff": 0.7623101681542684,
+      "python_raw_action": "OFFER_WORDS",
+      "python_slot_count": 3
+    }
+  ]
+}

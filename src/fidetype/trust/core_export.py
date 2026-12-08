@@ -19,15 +19,22 @@ calibrated configuration.
 
 What the trust core does not apply (the export raises ``ValueError``):
 
-- the commit grounding gate (it reads the frames);
-- a frozen external prefix score (a function, not numbers);
-- word-level offers (``offer_words``);
+- the commit grounding gate (needs the calibrated grounding model and frame evidence);
+- a frozen external prefix score (needs the original callable and its inputs);
+- a streaming prefix score or repeated attempts (need partial decisions and per-item state);
 - offer gates on frame or language-model features (only ``p_top1``,
   ``safety``, ``margin`` and ``conf_mean``);
 - a policy other than the threshold policy;
 - a commit gate that allows a blank commit (``min_chars < 1``) or has no
   ``max_guard_risk`` (the Rust loader refuses such a bundle: no blank
   commit, no commit at guard risk 1).
+
+A float bundle can offer aligned word choices. The final policy uses the
+calibrated n-best posteriors and the frozen slot settings. The Rust integer
+engine refuses word-offer bundles at preparation time.
+The float engine returns a decision error for multi-hypothesis word comparisons
+inside its numerical exclusion band. A device must type nothing on this error.
+It leaves the fitted thresholds and the Python policy unchanged.
 
 A guard calibrated on logits can be exported: then the device's own
 decoder must give the n-best list, with the frame temperature applied
@@ -83,20 +90,22 @@ def core_bundle(guard: Any) -> dict[str, Any]:
     from fidetype.trust.guard import GuardConfig
     from fidetype.trust.policy import PolicyConfig
 
+    streaming = getattr(guard, "streaming", None) or getattr(getattr(guard, "_layer", None), "streaming", None)
+    if streaming is not None and (streaming.max_attempts != 1 or streaming.provisional):
+        raise ValueError("the trust core needs one final attempt; streaming prefixes and retries need per-item state")
     cfg = guard.config
     if getattr(guard, "halluc_gate", None) is not None:
         raise ValueError("the trust core cannot apply a commit grounding gate (it reads the frames)")
     if cfg.policy_class != "trust":
         raise ValueError(f"the trust core applies the threshold policy only (policy_class {cfg.policy_class!r})")
     pol = PolicyConfig(**cfg.policy)
-    if pol.offer_words:
-        raise ValueError("the trust core does not apply word-level offers (offer_words)")
     gcfg = GuardConfig(**cfg.guard)
     score: dict[str, Any] | None = None
     cs = guard.commit_score
     if cs is not None:
         if not isinstance(cs, LearnedCommitScore) or cs.unit not in ("sentence", "prefix"):
             raise ValueError("the trust core applies a learned sentence or prefix score only "
+                             "(external functions and streaming state are unavailable); "
                              f"(got {type(cs).__name__}, unit {getattr(cs, 'unit', '?')!r})")
         score = {"unit": cs.unit, "features": list(cs.features), "mean": [float(v) for v in cs.mean],
                  "scale": [float(v) for v in cs.scale], "coef": [float(v) for v in cs.coef],
@@ -106,6 +115,7 @@ def core_bundle(guard: Any) -> dict[str, Any]:
     for g in guard.offer_gates:
         if g.base not in OFFER_FEATURES:
             raise ValueError(f"the trust core cannot compute the offer-gate feature {g.feature!r} "
+                             "from its final hypotheses (frame statistics or a language model required); "
                              f"(supported: {', '.join(OFFER_FEATURES)})")
         gates.append({"feature": g.feature, "threshold": float(g.threshold)})
     gate = cfg.gate
@@ -132,6 +142,18 @@ def core_bundle(guard: Any) -> dict[str, Any]:
         "offer_gates": gates,
         "final_attempt": True,
     }
+    if pol.offer_words:
+        sizes = {"offer_words_k": pol.offer_words_k, "word_max_alternatives": cfg.word_max_alternatives}
+        if pol.offer_words_max_slots is not None:
+            sizes["offer_words_max_slots"] = pol.offer_words_max_slots
+        for key, value in sizes.items():
+            if type(value) is not int or not 0 <= value < 10**15:
+                raise ValueError(f"{key} needs a non-negative portable integer")
+        for threshold in (pol.word_conf_threshold, pol.offer_words_min_conf):
+            if not math.isfinite(threshold):
+                raise ValueError("word confidence thresholds must be finite")
+        out["policy"].update(offer_words=True, word_conf_threshold=float(pol.word_conf_threshold),
+                             offer_words_min_conf=float(pol.offer_words_min_conf), **sizes)
     if guard.input_kind == "logits":
         from fidetype.trust.dropin import _decoder_name
 

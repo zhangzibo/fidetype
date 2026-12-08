@@ -45,11 +45,12 @@ def test_non_finite_numbers_are_strings():
     assert core_bundle(TrustGuard(FrozenTrustConfig(commit_gate=dict(COMMIT_GATE)), codec))["conformal"]["q"] == "nan"
 
 
-def test_word_offers_are_refused():
+def test_word_offers_export_slot_settings():
     g = TrustGuard(FrozenTrustConfig(commit_gate=dict(COMMIT_GATE), policy={"offer_words": True}),
                    _Codec("nbest", {"name": "x", "version": "0", "modality": "other"}))
-    with pytest.raises(ValueError, match="offer_words"):
-        core_bundle(g)
+    policy = core_bundle(g)["policy"]
+    assert policy["offer_words"] is True
+    assert (policy["word_conf_threshold"], policy["offer_words_k"], policy["word_max_alternatives"]) == (0.9, 3, 5)
 
 
 def test_export_from_saved_guard_and_cli(tmp_path):

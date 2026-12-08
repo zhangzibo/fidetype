@@ -1,0 +1,1210 @@
+[
+  {
+    "name": "inserts-deletes",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-b22be6faa7392393",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-b22be6faa7392393",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "we go home"
+    ],
+    "slots": [
+      {
+        "index": 0,
+        "word": "we",
+        "alternatives": [
+          "we",
+          "now we"
+        ],
+        "confidence": 0.8051877889090574
+      },
+      {
+        "index": 1,
+        "word": "go",
+        "alternatives": [
+          "go",
+          "",
+          "go far"
+        ],
+        "confidence": 0.6103755778181148
+      },
+      {
+        "index": 2,
+        "word": "home",
+        "alternatives": [
+          "home",
+          ""
+        ],
+        "confidence": 0.8051877889090574
+      }
+    ]
+  },
+  {
+    "name": "unicode-ties",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-2787ed9bbac32920",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-2787ed9bbac32920",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "go café now",
+        "score": 0
+      },
+      {
+        "text": "go 猫 now",
+        "score": -0.125
+      },
+      {
+        "text": "go β now",
+        "score": -0.125
+      },
+      {
+        "text": "go now",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "go café now"
+    ],
+    "slots": [
+      {
+        "index": 0,
+        "word": "go",
+        "alternatives": [
+          "go"
+        ],
+        "confidence": 0.9999999999999998
+      },
+      {
+        "index": 1,
+        "word": "café",
+        "alternatives": [
+          "café",
+          "",
+          "β",
+          "猫"
+        ],
+        "confidence": 0.27416108226793107
+      },
+      {
+        "index": 2,
+        "word": "now",
+        "alternatives": [
+          "now"
+        ],
+        "confidence": 0.9999999999999998
+      }
+    ]
+  },
+  {
+    "name": "repeated-words",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-b35368f28f0d7c15",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-b35368f28f0d7c15",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "a b a b",
+        "score": 0
+      },
+      {
+        "text": "b a b a",
+        "score": -0.125
+      },
+      {
+        "text": "b a",
+        "score": -0.125
+      },
+      {
+        "text": "b a a b a",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "a b a b"
+    ],
+    "slots": [
+      {
+        "index": 0,
+        "word": "a",
+        "alternatives": [
+          "a",
+          "",
+          "b a",
+          "b a a"
+        ],
+        "confidence": 0.27416108226793107
+      },
+      {
+        "index": 1,
+        "word": "b",
+        "alternatives": [
+          "b"
+        ],
+        "confidence": 0.9999999999999998
+      },
+      {
+        "index": 2,
+        "word": "a",
+        "alternatives": [
+          "a"
+        ],
+        "confidence": 0.9999999999999998
+      },
+      {
+        "index": 3,
+        "word": "b",
+        "alternatives": [
+          "",
+          "b"
+        ],
+        "confidence": 0.27416108226793107
+      }
+    ]
+  },
+  {
+    "name": "truncated-posterior",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-34b1149be649e07c",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-34b1149be649e07c",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 1,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 1
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "say zero",
+        "score": 0
+      },
+      {
+        "text": "say one",
+        "score": -0.125
+      },
+      {
+        "text": "call one",
+        "score": -0.125
+      },
+      {
+        "text": "ask one",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "say zero"
+    ],
+    "slots": [
+      {
+        "index": 0,
+        "word": "say",
+        "alternatives": [
+          "say"
+        ],
+        "confidence": 0.5161073881786207
+      },
+      {
+        "index": 1,
+        "word": "zero",
+        "alternatives": [
+          "one"
+        ],
+        "confidence": 0.0
+      }
+    ]
+  },
+  {
+    "name": "none-highlighted",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-a7adc19e86964268",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-a7adc19e86964268",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 0.0,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "we go home"
+    ],
+    "slots": []
+  },
+  {
+    "name": "threshold-equality",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-d37621f8671b3ab8",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-d37621f8671b3ab8",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 1.0,
+        "word_conf_threshold": 1.0,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "one word",
+        "score": 0
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "one word"
+    ],
+    "slots": []
+  },
+  {
+    "name": "sentence-fallback",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-86fb9098d2cf76b3",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-86fb9098d2cf76b3",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "offer",
+        "offer_max_k": 2,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_max_slots": 0,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER",
+    "text": null,
+    "choices": [
+      "we go home",
+      "now we go home"
+    ],
+    "slots": []
+  },
+  {
+    "name": "commit-gate-downgrade",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 100,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-2327515ccc7d92bc",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-2327515ccc7d92bc",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 0.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER_WORDS",
+    "text": null,
+    "choices": [
+      "we go home"
+    ],
+    "slots": [
+      {
+        "index": 0,
+        "word": "we",
+        "alternatives": [
+          "we",
+          "now we"
+        ],
+        "confidence": 0.8051877889090574
+      },
+      {
+        "index": 1,
+        "word": "go",
+        "alternatives": [
+          "go",
+          "",
+          "go far"
+        ],
+        "confidence": 0.6103755778181148
+      },
+      {
+        "index": 2,
+        "word": "home",
+        "alternatives": [
+          "home",
+          ""
+        ],
+        "confidence": 0.8051877889090574
+      }
+    ]
+  },
+  {
+    "name": "mean-too-low",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-d8e72ded5802f536",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-d8e72ded5802f536",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 1.01,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "withhold",
+    "raw_action": "ABSTAIN",
+    "text": null,
+    "choices": [],
+    "slots": []
+  },
+  {
+    "name": "too-many-slots",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-84b2b2b6f4a322b9",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-84b2b2b6f4a322b9",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_max_slots": 0,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "withhold",
+    "raw_action": "ABSTAIN",
+    "text": null,
+    "choices": [],
+    "slots": []
+  },
+  {
+    "name": "offer-precedes-words",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-b1426b489db4a831",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-b1426b489db4a831",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 8,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "offer",
+    "raw_action": "OFFER",
+    "text": null,
+    "choices": [
+      "we go home",
+      "now we go home",
+      "we go far home",
+      "we home",
+      "we go"
+    ],
+    "slots": []
+  },
+  {
+    "name": "commit-precedes-words",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-f94589eb9ac2c7e7",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-f94589eb9ac2c7e7",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 0.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "commit",
+    "raw_action": "COMMIT",
+    "text": "we go home",
+    "choices": [
+      "we go home"
+    ],
+    "slots": []
+  },
+  {
+    "name": "guard-precedes-words",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-a349b2bf27f14318",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-a349b2bf27f14318",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 0.0,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "withhold",
+    "raw_action": "ABSTAIN",
+    "text": null,
+    "choices": [],
+    "slots": []
+  },
+  {
+    "name": "blank",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-ae4c6a2ebbefbc35",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-ae4c6a2ebbefbc35",
+      "input_kind": "nbest",
+      "offer_gates": [],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "",
+        "score": 0
+      }
+    ],
+    "action": "withhold",
+    "raw_action": "ABSTAIN",
+    "text": null,
+    "choices": [],
+    "slots": []
+  },
+  {
+    "name": "gate-withholds",
+    "core": {
+      "char_temperature": 1.0,
+      "commit_gate": {
+        "max_guard_risk": 1.0,
+        "min_chars": 1,
+        "min_words": 0
+      },
+      "commit_score": null,
+      "config_id": "tcfg-ac631d3fde82e726",
+      "conformal": {
+        "mode": "conditional",
+        "q": "nan",
+        "score": "lac"
+      },
+      "final_attempt": true,
+      "guard": {
+        "combine": "max",
+        "consistency_k": 5,
+        "low_conf_threshold": 0.5,
+        "w_consistency": 1.0,
+        "w_evidence": 1.0
+      },
+      "guard_id": "tcfg-ac631d3fde82e726+ogate-f0b0d4199a58a33c",
+      "input_kind": "nbest",
+      "offer_gates": [
+        {
+          "feature": "p_top1",
+          "threshold": 1.01
+        }
+      ],
+      "policy": {
+        "abstain_risk": 1.01,
+        "commit_max_risk": 1.0,
+        "commit_max_set": null,
+        "commit_p": 2.0,
+        "final_fallback": "abstain",
+        "offer_max_k": 0,
+        "offer_words": true,
+        "offer_words_k": 5,
+        "offer_words_min_conf": 0.0,
+        "word_conf_threshold": 1.01,
+        "word_max_alternatives": 5
+      },
+      "schema": "fidetype.trust-core/0.1",
+      "sentence_temperature": 1.0,
+      "use_guard": true
+    },
+    "nbest": [
+      {
+        "text": "we go home",
+        "score": 0
+      },
+      {
+        "text": "now we go home",
+        "score": -0.125
+      },
+      {
+        "text": "we go far home",
+        "score": -0.125
+      },
+      {
+        "text": "we home",
+        "score": -0.125
+      },
+      {
+        "text": "we go",
+        "score": -0.125
+      }
+    ],
+    "action": "withhold",
+    "raw_action": "ABSTAIN",
+    "text": null,
+    "choices": [],
+    "slots": []
+  }
+]
