@@ -2254,7 +2254,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-10 Plain names for the cleaned leaderboard labels
 - **Gap:** 258 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P8-09.
-- **Status:** `todo`.
+- **Status:** `done`. 7a8b74d6 supplied plain decoder and policy names on the leaderboard, track pages and offline benchmark hub. Across ten tracks, 53 of 57 label pairs changed. Independent comparison preserved every other ordered board field, including ranks, IDs, measurements, intervals, controls and links. The normal leaderboard freshness check and offline rendering passed.
 - **Serves:** outside readers (public wording).
 - **Depends on:** P8-09 (done, `25a1bf7`); CPU, text only. Low priority.
 - **Source:** P8-09 fix (`25a1bf7`, 2026-11-28): about 100 internal ids per page were removed from the public leaderboard and track pages. Some cleaned labels now read generic (for example "(arm SL)"). Better names need wording at the score-card level, not in the generator only.
@@ -2280,7 +2280,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-13 Older pretrained manifests: no internal codes
 - **Gap:** 458 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P8-09, P14-01.
-- **Status:** `todo`.
+- **Status:** `done`. e5fe62c6 revised the raw pretrained manifest descriptions and the normal decoder information output. The source lookup keys for the fitted logistic no-signal gate and tuned beam settings remain available separately from the prose. Independent review verified unchanged typed numeric values, file digests, model and configuration identities and default and language-model guard IDs. A regression detects internal labels in descriptive text.
 - **Priority:** low.
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU; text only.
