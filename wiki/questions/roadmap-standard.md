@@ -3610,7 +3610,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-74 Typing page: more than one user and a login
 - **Gap:** 313 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
-- **Status:** `todo`.
+- **Status:** `done`. 82c45730 binds a selected typing profile to the current OS account and scopes its replay streams and saved feedback. Eight paired launch checks in four fresh Windows processes kept each synthetic profile's text, actions and feedback separate. The revised denial path returned HTTP 403. Tests used disposable account directories. Native cross-login ACL enforcement and Unix execution remain unverified.
 - **Priority:** low.
 - **Serves:** end users, carers.
 - **Depends on:** P14-35; P5-01 user profiles; CPU.
@@ -3727,7 +3727,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-87 TypeScript and Rust SDK READMEs link the versioning rule
 - **Gap:** 368 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
-- **Status:** `todo`.
+- **Status:** `done`. 99c40527 added a Versions and deprecation link to both the Rust and TypeScript SDK guides. Each targets the existing docs/versioning.md on main.
 - **Priority:** low.
 - **Serves:** TypeScript and Rust SDK users.
 - **Depends on:** CPU (writing).

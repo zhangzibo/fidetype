@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>265 engineering or unassessed items among 306 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>264 engineering or unassessed items among 304 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-54-nosync2-stress-test-and-conv-bench-run-under-the-queue-guards">P2-54</a> <strong>both jobs are queue jobs with output_dir, pause_file and prune, or the RUNBOOK names a manual guard for each.</strong><br>P2-34 (done for code); CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (14)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
+<details><summary>Ready for scoping (13)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
 <p>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</p>
 
 </details></td><td>CPU.</td><td>todo<br>engineering</td></tr>
@@ -48,10 +48,6 @@
 <p>the E2-style replay runner and the commit-guard runner write s/step per fit (median and per window) into their outputs, with a CPU test.</p>
 
 </details></td><td>CPU; new runs only (a running job is not changed).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-74-typing-page-more-than-one-user-and-a-login">P14-74</a><br>low</td><td><details><summary>Typing page: more than one user and a login (open gap 313)</summary>
-<p>the page selects a user profile at start, binds it to a local login or the OS user, and a test shows that no data mixes between users.</p>
-
-</details></td><td>P14-35; P5-01 user profiles; CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-90-installer-pin-the-uv-seeded-pip">P14-90</a><br>low</td><td><details><summary>Installer: pin the uv-seeded pip (open gap 377)</summary>
 <p>the pip version is pinned (with hash where possible) in tools/installer/build_windows.ps1, and the install test checks it.</p>
 
@@ -1068,7 +1064,7 @@
 <p>the experiment README lists the four deviations; the shared runner code cites only the files of its own experiment and does not repeat log lines of finished seeds after a resume (CPU test); the next plan that uses E0 adds a C2 control for E0, or states why not.</p>
 
 </details></td><td>Next applicable E0 plan needs a control or a preregistered rationale.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Reviewed outside this queue (41)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-03</a><br>unspecified</td><td><details><summary>Position the paper against the closest work</summary>
+<details><summary>Reviewed outside this queue (40)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-03</a><br>unspecified</td><td><details><summary>Position the paper against the closest work</summary>
 <p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; Position the paper against the closest work</p>
 
 <p>Tracker note &middot; Huang et al. 2025; conformal ASR; RAS metric. 2026-11-11: related-work map in papers/paper1/outline.md section 6. To do: source pages for Huang 2025, Kim 2025, Cai 2024, Ernez 2023, Damri 2026, RAS (check the formula). 2026-11-13: moved to PUB (user decision: papers are decoupled from the research roadmap; no deadline).</p></details></td><td>Literature, results or paper writing from existing evidence.</td><td>in_progress<br>other</td></tr>
@@ -1227,8 +1223,4 @@
 <tr><td><a href="../questions/roadmap-standard.md#p1-24-fep-0005-field-table-description-of-id">P1-24</a><br>low</td><td><details><summary>FEP-0005 field table: description of id (open gap 409)</summary>
 <p>Editorial cross-reference or profile notes.</p><p>Completion criterion &middot; the row points to RC4 7.4.3, or a note says that accepted FEPs stay unchanged as the record.</p>
 
-</details></td><td>P1-18 (done); CPU.</td><td>todo<br>other</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-87-typescript-and-rust-sdk-readmes-link-the-versioning-rule">P14-87</a><br>low</td><td><details><summary>TypeScript and Rust SDK READMEs link the versioning rule (open gap 368)</summary>
-<p>Editorial cross-reference or profile notes.</p><p>Completion criterion &middot; both SDK READMEs link docs/versioning.md in a short &quot;Versions and deprecation&quot; line.</p>
-
-</details></td><td>CPU (writing).</td><td>todo<br>other</td></tr></tbody></table></details></main></html>
+</details></td><td>P1-18 (done); CPU.</td><td>todo<br>other</td></tr></tbody></table></details></main></html>
