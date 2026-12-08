@@ -239,6 +239,8 @@ python -m fidetype.typing_ui.accept_audit my.feedback.jsonl                     
 
 **Link rule.** A check item must go to the decision that answers it, not to a sentence that you started before the box appeared. Each live decision has the start and end time of its signal segment (`input.t_start`, `input.t_end`, on the source clock). The page maps the source clock to its own clock with the smallest delay between a segment end and the arrival of its decision. This mapping can only put a segment start too late, never too early.
 
+For local acquisition in Python, use the same monotonic clock for the session and the actual start and end of the input segment. For example, configure `TypingSession(clock=time.monotonic)` and pass `input_clock=time.monotonic` to `add_decision` for segments stamped with that clock. The page compares the acquisition start directly with the full-precision prompt time. This option requires timestamps taken at acquisition. Buffered arrival times, reconstructed timestamps and replay files cannot establish that timing. With ordinary arrival-based mapping, a link must clear both the original rounded cutoff and the full-precision cutoff to count as sure. LSL check links remain uncertain.
+
 | Mapped segment start | Result |
 |---|---|
 | before the box appeared | The decision is free use. The check item waits for the next decision |
@@ -254,6 +256,7 @@ An abstention or an offer with a `sure` link also uses up the check item, becaus
 | miss rate `m` | wrong commits that you accepted / all wrong commits, on the check items that are used (see below) |
 | `miss.upper` | exact one-sided Clopper-Pearson upper bound of `m` at confidence 1 − δ/2 |
 | `bound.upper` | the audit-corrected bound of the wrong-commit rate of daily use: `min(1, U / (1 − m_upper))`, where `U` is the bound from your feedback alone at confidence 1 − δ/2. Together, it holds with confidence 1 − δ (default δ = 0.1) |
+| `check_links` | Fraction of attached check items with an uncertain link (`uncertain_share`) and the fraction among committed check items (`uncertain_committed_share`). The report includes both numerators and denominators. An empty denominator gives `null`. Historical reports recomputed from feedback use the recorded links. |
 | `bound.vacuous` | true if the bound is 1: the audit says nothing yet |
 | `has_audit_data` | true if at least one check item with a `sure` link has your answer (accept, correct, delete) |
 | `informative`, `problem` | true if the audit says enough (the rule below); else `problem` says why |

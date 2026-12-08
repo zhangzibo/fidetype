@@ -141,6 +141,91 @@ def test_uncertain_links_count_as_missed_wrong_commits(tmp_path):
     assert [r["check_link"] for r in rows] == ["uncertain"] * 3
 
 
+def test_audit_link_shares_and_bound_at_the_lead_cutoff(tmp_path, capsys):
+    from fidetype.trust.label_sources import audit_corrected_bound
+
+    path = tmp_path / "generated.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    clock = Clock()
+    session = TypingSession(feedback=writer, clock=clock)
+    # A shared generated clock and zero transport delay make the mapped lead exact.
+    # Rounding the prompt to milliseconds used to misclassify both sides of the cutoff.
+    for seq, (fraction, lead, expected) in enumerate([
+        (0.0006, 0.5001, "sure"), (0.0007, 0.5001, "sure"),
+        (0.0004, 0.49999, "uncertain"),
+    ]):
+        clock.t = 1000 + 10 * seq + fraction
+        session.start_check("generated prompt")
+        start = clock() + lead
+        clock.t = start + 2
+        entry = session.add_decision(_commit("other generated words", seq, start, clock()), input_clock=clock)
+        assert entry.check["link"] == expected
+        session.act("correct", entry.id, text="generated prompt")
+
+    session.start_check("another generated prompt")
+    event = _commit("", 3, action="ABSTAIN")
+    session.add_decision(event)
+    for seq in range(4, 100):
+        session.add_decision(_commit("", seq, action="ABSTAIN"))
+    writer.close()
+    assert A.main([str(path)]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["check_links"] == {
+        "total": 4, "uncertain": 2, "uncertain_share": 0.5,
+        "committed": 3, "uncertain_committed": 1, "uncertain_committed_share": 1 / 3,
+    }
+    assert report["miss"]["missed"] == 1 and report["miss"]["wrong_in_audit"] == 3
+    assert report["bound"]["n"] == 96 and not report["bound"]["vacuous"]
+    # Even if the ambiguous correction hid a missed error, its assignment covers that case.
+    for truth, answer in [(0, 0), (1, 1), (1, 0)]:
+        oracle = audit_corrected_bound([0] * 96, [1, 1, truth], [1, 1, answer], delta=report["delta"])
+        assert report["miss"]["upper"] >= oracle["miss"]["upper"]
+        assert report["bound"]["upper"] >= oracle["upper"]
+
+
+def test_audit_preserves_recorded_link_when_reloading_old_feedback(tmp_path):
+    path = tmp_path / "old.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    clock = Clock()
+    session = TypingSession(feedback=writer, clock=clock)
+    session.start_check("generated prompt")
+    _decide(session, clock, "other words", 0)
+    writer.close()
+    row = json.loads(path.read_text(encoding="utf-8"))
+    row["check"]["lead_s"] = 0.75
+    for recorded in ("uncertain", None):
+        row["check"].pop("link", None)
+        if recorded:
+            row["check"]["link"] = recorded
+        assert A.accept_audit([row])["check_links"]["uncertain_committed_share"] == 1
+    empty = A.accept_audit([])["check_links"]
+    assert empty["uncertain_share"] is None and empty["uncertain_committed_share"] is None
+
+
+def test_first_delayed_decision_cannot_promote_a_borderline_link(tmp_path):
+    path = tmp_path / "generated.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    clock = Clock(1000.0006)
+    session = TypingSession(clock=clock, feedback=writer)
+    session.start_check("generated prompt")
+    start = clock() - 0.001
+    entry = _decide(session, clock, "prior intent", 0, start=start, dur=1, latency=0.5012)
+    assert entry.check["link"] == "uncertain"
+    session.act("correct", entry.id, text="prior intent corrected")
+    for seq in range(1, 10):
+        session.start_check("generated prompt")
+        entry = _decide(session, clock, "other generated words", seq)
+        assert entry.check["link"] == "sure"
+        session.act("correct", entry.id, text="generated prompt")
+    for seq in range(10, 130):
+        session.act("accept", _decide(session, clock, "ordinary generated words", seq).id)
+    writer.close()
+    audit = A.accept_audit(path)
+    assert audit["miss"]["missed"] == 1 and audit["miss"]["wrong_in_audit"] == 10
+    assert audit["label_agreement"]["compared"] == 9
+    assert audit["bound"]["upper"] == pytest.approx(0.04069645, abs=1e-8)
+
+
 def test_clear_and_pause_drop_the_waiting_check():
     c = Clock()
     s = TypingSession(check_items=CheckItems(rate=0.0001, seed=1), clock=c)
@@ -407,7 +492,7 @@ def test_app_and_cli_cannot_set_unaudited_accepts(tmp_path, capsys):
                    if f.name != "feedback.py" and sets.search(f.read_text(encoding="utf-8")))
     assert users == [], users
     # (2) the command lines have no option for it
-    src = inspect.getsource(F.main)
+    src = inspect.getsource(F.main) + inspect.getsource(F._run_command)
     assert not sets.search(src) and "mark_unaudited=False" in src and "mark_unaudited=True" not in src
     opts = [o for a in _parser()._actions for o in a.option_strings]  # fidetype ui
     assert not any("unaudited" in o or "accept-audit" in o for o in opts)
@@ -441,8 +526,7 @@ def test_app_and_cli_cannot_set_unaudited_accepts(tmp_path, capsys):
                      and re.search(r"\bJ\.join\(|feedback_join\.join\(|feedback_join import[^\n]*\bjoin\b",
                                    f.read_text(encoding="utf-8")))
     assert joiners == [], joiners
-    fsrc = inspect.getsource(F.main)
-    assert not gate.search(fsrc) and "feedback_join" not in fsrc and not re.search(r"(?<![.\w])join\(", fsrc)
+    assert not gate.search(src) and "feedback_join" not in src and not re.search(r"(?<![.\w])join\(", src)
     jsrc = inspect.getsource(J.main)
     assert "unaudited_accepts=" not in jsrc
     assert 0 <= jsrc.index("_cli_refused_rows(rows)") < jsrc.index("join(rows")

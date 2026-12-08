@@ -110,7 +110,12 @@ def audit_inputs(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
         truth.append(int(r["truth_wrong"]))
         fb.append(r.get("feedback_wrong"))
     check_commits = sum(bool(r.get("committed")) for r in checks)
+    uncertain_checks = sum(r.get("check_link") != "sure" for r in checks)
     return {
+        "check_links": {"total": len(checks), "uncertain": uncertain_checks,
+                        "uncertain_share": uncertain_checks / len(checks) if checks else None,
+                        "committed": check_commits, "uncertain_committed": uncertain,
+                        "uncertain_committed_share": uncertain / check_commits if check_commits else None},
         "feedback_wrong": [r.get("feedback_wrong") for r in daily],
         "audit_truth_wrong": truth,
         "audit_feedback_wrong": fb,
@@ -157,7 +162,7 @@ def accept_audit(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
     miss = miss_rate_on_accepts(inp["audit_truth_wrong"], inp["audit_feedback_wrong"], delta=delta / 2.0)
     rep = {"schema": AUDIT_SCHEMA, "delta": delta, "silent_as_accept": bool(silent_as_accept), "min_wrong": mw,
            "counts": inp["counts"], "has_audit_data": inp["counts"]["answered"] > 0, "miss": miss, "bound": b,
-           "label_agreement": inp["label_agreement"], "warning": PROMPTED_WARNING}
+           "label_agreement": inp["label_agreement"], "check_links": inp["check_links"], "warning": PROMPTED_WARNING}
     rep["problem"] = _gate_problem(rep)
     rep["informative"] = rep["problem"] is None
     return rep

@@ -63,7 +63,7 @@ import math
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 from fidetype.commits import PREFIX, as_word_count, commit_extent, has_invalid_word_count
 
@@ -274,14 +274,18 @@ class TypingSession:
                 self.candidates = clean
                 self._bump(candidates_only=True)
 
-    def add_decision(self, event: Mapping[str, Any], reason: str | None = None) -> Entry | None:
+    def add_decision(self, event: Mapping[str, Any], reason: str | None = None, *,
+                     input_clock: Callable[[], float] | None = None) -> Entry | None:
         """Add one ``trust_decision`` event. Returns the new entry, or None.
 
         A preview (``is_final = false``) only updates :attr:`candidates`.
         Intent and control decisions are skipped (counted in
         :attr:`skipped`). ``reason`` replaces the decision's ``reason``
         (for example the plain-words reason of a
-        :class:`~fidetype.trust.TrustResult`).
+        :class:`~fidetype.trust.TrustResult`). A local acquisition client may pass the actual
+        monotonic clock callable that stamped the input segment. Only the same callable
+        configured as the session clock permits a direct comparison with the prompt time.
+        Leave it unset for replay, reconstructed times or external clock domains.
         """
         if not isinstance(event, Mapping) or event.get("type", "trust_decision") != "trust_decision":
             return None
@@ -347,7 +351,7 @@ class TypingSession:
         with self._lock:
             e.id = self._next_id
             self._next_id += 1
-            link, lead = self._link_check(e, event)
+            link, lead = self._link_check(e, event, input_clock)
             if link is not None:
                 e.check, self.check = {**self.check, "link": link, "lead_s": lead}, None
                 self.checks_done += 1
@@ -364,7 +368,8 @@ class TypingSession:
             self._bump()
         return e
 
-    def _link_check(self, e: Entry, event: Mapping[str, Any]) -> tuple[str | None, float | None]:
+    def _link_check(self, e: Entry, event: Mapping[str, Any],
+                    input_clock: Callable[[], float] | None) -> tuple[str | None, float | None]:
         """The link of the waiting check item to the decision ``e`` (lock held; module docstring, link rule).
 
         Returns ``(link, lead_s)``: link ``sure``, ``uncertain``, or None (no check item waits, or the decision's
@@ -374,21 +379,35 @@ class TypingSession:
         t0 = _float_or_none(inp.get("t_start")) if isinstance(inp, Mapping) else None
         t1 = _float_or_none(inp.get("t_end")) if isinstance(inp, Mapping) else None
         if t0 is not None and t1 is not None and math.isfinite(t0) and math.isfinite(t1) and t0 <= t1:
-            off = e.t - t1
-            self._offset = off if self._offset is None else min(self._offset, off)
+            if input_clock is None:
+                off = e.t - t1
+                self._offset = off if self._offset is None else min(self._offset, off)
         else:
             t0 = None
         if self.check is None:
             return None, None
-        if t0 is None or self._offset is None:
+        if t0 is None:
             return "uncertain", None
-        lead = round(t0 + self._offset - float(self.check["t"]), 4)
-        if lead < 0:
-            return None, None
-        if self._untrusted is not None:
-            return "uncertain", lead
         lead_min = self.check_items.min_lead_s if self.check_items is not None else CheckItems.min_lead_s
-        return ("sure" if lead >= lead_min else "uncertain"), lead
+        prompt = self.check["t"]
+        if input_clock is not None:
+            if input_clock is not self.clock or input_clock is time.time or t1 > e.t:
+                return "uncertain", None
+            lead = t0 - prompt
+            if lead < 0:
+                return None, None
+            clears_cutoff = lead >= lead_min
+        else:
+            mapped = t0 + self._offset
+            lead = mapped - prompt
+            # Delivery delay is unknown. Greater precision alone cannot upgrade a link.
+            legacy_lead = round(mapped - round(prompt, 3), 4)
+            if legacy_lead < 0:
+                return None, None
+            clears_cutoff = min(lead, legacy_lead) >= lead_min
+        if self._untrusted is not None:
+            return "uncertain", round(lead, 4)
+        return ("sure" if clears_cutoff else "uncertain"), round(lead, 4)
 
     def untrusted_checks(self, why: str) -> None:
         """Mark every later check-item link ``uncertain`` (for example: the source cannot react to a prompt)."""
@@ -410,7 +429,7 @@ class TypingSession:
             prompt = self._check_rng.choice(list(sentences))
         self._check_n += 1
         self.check = {"id": f"{self._check_prefix}-{self._check_n}", "prompt": " ".join(prompt.split()),
-                      "t": round(self.clock(), 3)}
+                      "t": self.clock()}
         return dict(self.check)
 
     def start_check(self, prompt: str | None = None) -> dict[str, Any]:
