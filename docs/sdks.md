@@ -42,6 +42,7 @@ The Python package is the reference implementation. Install it with `pip install
 | Read and check a stream | `open_stream(path)` (iterator of events), `read_stream(path)`, `validate(path_or_stream, level=None)`, `StreamRejected` |
 | Run the trust layer | `TrustLayer` (= `StreamingTrustLayer`), `FrozenTrustConfig`, `calibrate(streams, texts, decode_fn)`, `replay`, `greedy_decoder()`, `Action` |
 | Tell a full commit from a prefix commit | `commit_extent(x)` (`"full"`, `"prefix"` or `None`), `is_prefix_commit(x)`, `mark_complete(event)` (from `fidetype.commits`; [typing-ui.md](typing-ui.md#full-and-prefix-commits-in-your-own-code)) |
+| Build a local typing view | Import `TypingSession` from `fidetype.typing_ui`. Pass each text decision to `session.add_decision(event)`. Read `session.text()` for the current text or `session.state()` for the whole view, including pending choices. |
 
 A worked example is in [getting-started.md](getting-started.md#3-emit-a-stream-from-your-decoder). More detail, with the design notes: [wiki/concepts/python-sdk.md](../wiki/concepts/python-sdk.md).
 
@@ -51,6 +52,8 @@ A worked example is in [getting-started.md](getting-started.md#3-emit-a-stream-f
 |---|---|
 | `fidetype.streams` | NTS data classes, vocabulary, noisy-decoder simulator, test corpus |
 | `fidetype.trust` | Trust core, frozen configuration, streaming trust layer, intent and control trust layers, provenance ledger |
+| `fidetype.commits` | Distinguish full and partial commits. The helpers also read word-count fields on older decisions. See [full and prefix commits](typing-ui.md#full-and-prefix-commits-in-your-own-code). |
+| `fidetype.typing_ui` | Keep the text and choices for a typing session. For a ready-made local page, run `fidetype ui`. See the [typing page guide](typing-ui.md). |
 | `fidetype.conformance` | Producer checks, reference consumer, golden vectors |
 | `fidetype.collector` | The Collector (FEP-0006) |
 | `fidetype.adapters` | LSL, BrainFlow bridge, WebSocket, dataset replay, text n-best |

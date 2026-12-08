@@ -3,7 +3,7 @@ title: Python SDK and offline demo
 type: concept
 tags: [sdk, api, cli, demo, neuraltextstream, trust, m7]
 sources: []
-updated: 2026-11-14
+updated: 2026-12-08
 ---
 
 # Python SDK and offline demo
@@ -18,6 +18,13 @@ All names import lazily. `import fidetype` loads no trust or conformance module 
 | Produce a stream | `make_stream(log_probs, ...)` ((T, V) matrix → `NeuralTextStream`), `write_stream(stream, path)` (`.jsonl` / `.npz`), `StreamWriter` (one event at a time, each event checked), `open_stream(path, "w", ...)`, `stream_meta(...)` (spec section 4 keys), `VOCAB`, `BLANK_ID`, `SPEC_VERSION` |
 | Read and check a stream | `open_stream(path)` (iterator of events), `read_stream(path)` (reference consumer), `validate(path_or_stream, level=None)` (= `fidetype.conformance.check`), `StreamRejected` |
 | Run the trust layer | `StreamingTrustLayer` (alias `TrustLayer`), `StreamingConfig`, `StreamDecision`, `Action`, `FrozenTrustConfig` (`.load`, `.save`), `replay`, `greedy_decoder()`, `calibrate(streams, texts, decode_fn)`, `NBest`, `Candidate` |
+
+For a typing view, import the helpers from their modules:
+
+| Module | Public API |
+|---|---|
+| [`fidetype.commits`](../../src/fidetype/commits.py) | `commit_extent(decision)` returns `"full"`, `"prefix"` or `None`. Use it to decide whether the committed text is a complete segment. |
+| [`fidetype.typing_ui`](../../src/fidetype/typing_ui/__init__.py) | Create a `TypingSession()` and call `add_decision(event)` for each decision. An offer adds choices. Calling `act("accept", entry.id, choice=0)` selects the first choice. `text()` returns the current text. See the [typing page guide](../../docs/typing-ui.md). |
 
 New small additions under the hood:
 - `TargetReport.passes(level)` and `TargetReport.failures(level)`.
