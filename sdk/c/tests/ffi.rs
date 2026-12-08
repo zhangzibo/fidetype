@@ -325,6 +325,41 @@ fn validator_reads_a_conformance_stream() {
     }
 }
 
+#[test]
+fn caller_owned_frame_rows_match_rust_and_outlive_the_validator() {
+    let header = r#"{"type":"header","spec_version":"0.1","vocab":["a","b","c"],"vocab_type":"char","blank_id":null,"source":"test","frame_period":0.04,"latency":0,"clock_domain":"trial"}"#;
+    let dense = r#"{"type":"frame","t":0,"log_probs":[null,0,null]}"#;
+    let sparse = r#"{"type":"frame","t":0.04,"top_ids":[2],"top_log_probs":[-0.6931471805599453],"rest_log_prob":-0.6931471805599453}"#;
+    let mut first = [42.0; 4];
+    let mut second = [42.0; 3];
+    let mut reference = fidetype::StreamValidator::new();
+    unsafe {
+        let mut v = ptr::null_mut();
+        assert_eq!(ft_validator_new(&mut v), FtStatus::Ok);
+        let push = |s: &str| ft_validator_push(v, CString::new(s).unwrap().as_ptr(), ptr::null_mut());
+        assert_eq!(ft_validator_copy_last_row(ptr::null(), first.as_mut_ptr(), 4), FtStatus::NullPointer);
+        assert_eq!(push(header), FtStatus::Ok);
+        reference.push_text(header).unwrap();
+        assert_eq!(ft_validator_copy_last_row(v, first.as_mut_ptr(), 4), FtStatus::Invalid);
+        assert_eq!(push(dense), FtStatus::Ok);
+        assert_eq!(ft_validator_copy_last_row(v, ptr::null_mut(), 3), FtStatus::NullPointer);
+        assert_eq!(ft_validator_copy_last_row(v, first.as_mut_ptr(), 2), FtStatus::Invalid);
+        assert_eq!(first, [42.0; 4]);
+        assert_eq!(ft_validator_copy_last_row(v, first.as_mut_ptr(), 4), FtStatus::Ok);
+        let fidetype::PushResult::Frame { row, .. } = reference.push_text(dense).unwrap() else { panic!("expected frame") };
+        assert_eq!(&first[..3], row.as_slice());
+        assert_eq!(first[3], 42.0);
+        assert_eq!(push(sparse), FtStatus::Ok);
+        assert_eq!(push("{"), FtStatus::Invalid);
+        assert_eq!(push(r#"{"type":"end"}"#), FtStatus::Ok);
+        assert_eq!(ft_validator_copy_last_row(v, second.as_mut_ptr(), 3), FtStatus::Ok);
+        ft_validator_free(v);
+    }
+    let fidetype::PushResult::Frame { row, .. } = reference.push_text(sparse).unwrap() else { panic!("expected frame") };
+    assert_eq!(&second, row.as_slice());
+    assert_eq!(first, [f64::NEG_INFINITY, 0.0, f64::NEG_INFINITY, 42.0]);
+}
+
 /// The bundle in examples/minimal.c loads and gives the actions the example expects
 /// (a check of the example where no C compiler is available).
 #[test]

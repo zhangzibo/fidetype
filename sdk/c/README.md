@@ -13,7 +13,7 @@ Status: first version. The API can change before 1.0.
 | Get the SDK version | `ft_version` |
 | Decide commit, offer or withhold for an n-best list | `ft_trust_core_new`, `ft_trust_core_needs_n_frames`, `ft_trust_core_decide`, `ft_decision_free`, `ft_trust_core_free` |
 | Read `trust_decision` events and find what a consumer may act on | `ft_tracker_new`, `ft_tracker_push`, `ft_handled_decision_free`, `ft_tracker_free` |
-| Check a NeuralTextStream event by event | `ft_validator_new`, `ft_validator_push`, `ft_validator_last_row`, `ft_validator_free` |
+| Check a NeuralTextStream event by event | `ft_validator_new`, `ft_validator_push`, `ft_validator_last_row`, `ft_validator_copy_last_row`, `ft_validator_free` |
 | Read the last error message | `ft_last_error` |
 
 The header [`include/fidetype.h`](include/fidetype.h) documents each function and struct.
@@ -35,6 +35,15 @@ The header [`include/fidetype.h`](include/fidetype.h) documents each function an
 - Call `ft_trust_core_needs_n_frames` once after loading a bundle. If it returns true, `ft_trust_core_decide` needs `n_frames` >= 0.
 - A Rust panic never crosses into C. The function returns `FT_STATUS_PANIC`. Please report it as a bug.
 - A handle is not thread-safe. Use one handle on one thread at a time.
+
+## Reading frame rows in C
+
+After a successful push with `event.kind == FT_EVENT_KIND_FRAME`, `event.t` is the timestamp and `event.n_row` is the number of doubles in the row. Both dense and sparse frames give one log probability per vocabulary entry, in vocabulary order.
+
+- To process the frame immediately, borrow the read-only pointer from `ft_validator_last_row(v, &n)`. Use it before the next push or freeing the validator. The validator owns it.
+- To keep a row or hand it to another thread, call `ft_validator_copy_last_row(v, buffer, capacity)` before the next frame. Supply your own buffer, with capacity in doubles. You can allocate it once using the header's `vocab_size`. On success the first `event.n_row` entries hold the copy. Its lifetime is the buffer's lifetime.
+
+The validator stores only the most recent valid row. A non-frame or rejected push leaves that row available through a fresh accessor call. Copying before the first valid frame or into a short buffer returns `FT_STATUS_INVALID` and writes nothing. Applications that need several frames choose which rows to copy and how much history to keep. The C++ wrapper's `Validator::last_row()` already returns an owned vector.
 
 ## Build the library
 

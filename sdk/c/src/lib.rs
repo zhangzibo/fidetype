@@ -836,7 +836,7 @@ pub unsafe extern "C" fn ft_validator_push(v: *mut FtValidator, json: *const c_c
     })
 }
 
-/// The row of the last valid frame event (one probability per vocabulary entry), or NULL if none.
+/// The row of the last valid frame event (one log probability per vocabulary entry), or NULL if none.
 ///
 /// The memory belongs to the validator. It stays valid until the next push or until the
 /// validator is freed. `n` (if not NULL) receives the number of values.
@@ -862,4 +862,33 @@ pub unsafe extern "C" fn ft_validator_last_row(v: *const FtValidator, n: *mut us
         unsafe { *n = len };
     }
     result
+}
+
+/// Copy the last valid frame's dense log probabilities into caller-owned memory.
+///
+/// Pass a capacity in doubles, at least the frame event's `n_row`. Only the first `n_row`
+/// doubles are written. With no valid frame yet or insufficient capacity, returns FT_STATUS_INVALID
+/// and leaves the destination untouched. The copy survives later pushes and freeing the validator.
+///
+/// # Safety
+/// `v` must be NULL or a live validator handle. `dst` must be NULL or an aligned writable buffer of
+/// `capacity` doubles, separate from the validator's memory. Both pointers are required for success.
+#[no_mangle]
+pub unsafe extern "C" fn ft_validator_copy_last_row(v: *const FtValidator, dst: *mut f64, capacity: usize) -> FtStatus {
+    guard(|| {
+        // SAFETY: the caller guarantees a live handle for non-NULL v.
+        let v = unsafe { v.as_ref() }.ok_or_else(|| Fail::null("v"))?;
+        if dst.is_null() {
+            return Err(Fail::null("dst"));
+        }
+        if v.last_row.is_empty() {
+            return Err(Fail::invalid("no frame row available"));
+        }
+        if capacity < v.last_row.len() {
+            return Err(Fail::invalid("frame row exceeds destination capacity"));
+        }
+        // SAFETY: the caller supplied a disjoint buffer, and we checked its capacity.
+        unsafe { ptr::copy_nonoverlapping(v.last_row.as_ptr(), dst, v.last_row.len()) };
+        Ok(())
+    })
 }

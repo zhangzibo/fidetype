@@ -1,0 +1,64 @@
+name: Mobile stream conformance
+on:
+  pull_request:
+    paths: &inputs
+      - 'sdk/kotlin/**'
+      - 'sdk/swift/**'
+      - 'sdk/c/**'
+      - 'sdk/rust/**'
+      - 'spec/conformance/**'
+      - '.github/workflows/mobile-conformance.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Kotlin consumer and the Rust Android library
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup target add x86_64-linux-android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-34' 'build-tools;36.0.0' 'ndk;27.1.12297006'
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/JetBrains/kotlin/releases/download/v2.1.20/kotlin-compiler-2.1.20.zip
+          unzip -q kotlin-compiler-2.1.20.zip
+          curl -fsSLO https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.aar
+          python3 "$GITHUB_WORKSPACE/sdk/kotlin/android/build.py" --work "$RUNNER_TEMP/build" \
+            --jna jna-5.17.0.aar --kotlinc kotlinc/bin/kotlinc --stdlib kotlinc/lib/kotlin-stdlib.jar
+      - name: Enable KVM on the disposable runner
+        run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2.35.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 1536M
+          avd-name: fidetype-${{ github.run_id }}-${{ github.run_attempt }}
+          disable-animations: false
+          script: bash sdk/kotlin/android/test-emulator.sh "$RUNNER_TEMP/build/mobile-check.apk" "fidetype-${{ github.run_id }}-${{ github.run_attempt }}" emulator-5554
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the package and run XCTest in a fresh simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ $(uname -m) == arm64 ]]; then sim=aarch64-apple-ios-sim; else sim=x86_64-apple-ios; fi
+          rustup target add aarch64-apple-ios "$sim"
+          bash sdk/swift/prepare.sh "$RUNNER_TEMP/mobile"
+          bash sdk/swift/test-simulator.sh "$RUNNER_TEMP/mobile/Fidetype"

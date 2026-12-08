@@ -307,14 +307,26 @@ enum FtStatus ft_validator_push(struct FtValidator *v,
                                 const char *json,
                                 struct FtStreamEvent *out);
 
-// The row of the last valid frame event (one probability per vocabulary entry), or NULL if none.
+// The row of the last valid frame event (one log probability per vocabulary entry), or NULL if none.
 //
 // The memory belongs to the validator. It stays valid until the next push or until the
 // validator is freed. `n` (if not NULL) receives the number of values.
 //
 // # Safety
 // `v` must be NULL or a live validator handle. `n` must be NULL or writable memory.
-const double *ft_validator_last_row(const struct FtValidator *v, size_t *n);
+const double *ft_validator_last_row(const struct FtValidator *v,
+                                    size_t *n);
+
+// Copy the last valid frame's dense log probabilities into caller-owned memory.
+//
+// Pass a capacity in doubles, at least the frame event's `n_row`. Only the first `n_row`
+// doubles are written. With no valid frame yet or insufficient capacity, returns FT_STATUS_INVALID
+// and leaves the destination untouched. The copy survives later pushes and freeing the validator.
+//
+// # Safety
+// `v` must be NULL or a live validator handle. `dst` must be NULL or an aligned writable buffer of
+// `capacity` doubles, separate from the validator's memory. Both pointers are required for success.
+enum FtStatus ft_validator_copy_last_row(const struct FtValidator *v, double *dst, size_t capacity);
 
 #ifdef __cplusplus
 }  // extern "C"
