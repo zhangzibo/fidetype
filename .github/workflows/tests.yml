@@ -793,6 +793,9 @@ jobs:
           cargo rustc --locked --release --lib --crate-type staticlib -- --print native-static-libs 2>&1 | grep -i 'native-static-libs'
       - name: CMake package and pkg-config
         run: bash scripts/cmake-check.sh ${{ matrix.config }}
+      - name: Linux Release install and consumer examples
+        if: runner.os == 'Linux'
+        run: bash scripts/cmake-check.sh Release
 
   # P2-09: one check that is green only when every job above is green (D-17: or skipped on a docs-only push). Make this the required status check
   # (branch rule on main) so that a red platform blocks the merge.
