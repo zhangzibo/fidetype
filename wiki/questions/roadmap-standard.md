@@ -567,7 +567,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-35 Full or prefix field in HandledDecision of the TypeScript and Rust SDKs
 - **Gap:** 309 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
-- **Status:** `todo`.
+- **Status:** `done`. 52402002 adds Rust HandledDecision.extent to the tracker and file consumer. TypeScript already exposed extent in 20d9b3ae. Both agree with Python on 86 shared cases. The Rust consumer distinguishes full and prefix commits, including redacted text. External Rust struct literals need the added field and exhaustive patterns need the field or '..'. The changelog records this source compatibility cost. Crate release and RC5 wire registration remain separate.
 - **Priority:** medium.
 - **Serves:** app builders.
 - **Depends on:** P1-17 (key names); CPU.
@@ -1125,6 +1125,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - Each adapter has a replay test that runs in CI with no hardware.
 - **Value-first link (2026-11-15):** [P14-04](#p14-04-live-decode-from-lab-tools) builds a one-command live path on the LSL and BrainFlow / OpenBCI adapters of deliverables 2–3 (task P4-02). P4 scope does not change.
 - **P4-02 done (2026-11-16):** LSL in/out (M6-01, `fidetype lsl`), BrainFlow → LSL bridge (M6-08) and an in-process BrainFlow source in `fidetype live` (OpenBCI Cyton / Ganglion through their BrainFlow board ids; untested on a real board: P4-06). Synthetic-board test: CI job `live` runs `fidetype live --source brainflow --board-id -1` and a real pylsl loopback end to end ([docs](../../docs/live-decode.md), `tests/test_live.py`). New gaps: P4-10 (live key-onset detector), P4-11 (reconnect in `fidetype live --source lsl`).
+- **P4-03 done (2026-12-08).** c1fb7ca4 adds disk-backed MNE Raw replay to the decoder and collector example. All 20 focused tests passed locally, including one licensed PhysioNet resting EEG file. All 9,760 sample times and 64 voltage channels matched the independent EDF reader within float32 tolerance. Two selected channels produced 244 frames and 61 hypotheses with a generated model. The dedicated workflow installs MNE and runs the hardware-free generated replay. Hosted execution is tracked separately. Hardware, typing accuracy and guard calibration were outside the check.
 - Licence rule: before any code, an agent records the licence or terms in the adapter README. Copyleft toolkits get **process-separated** adapters only. We copy no third-party code.
 
 ### Exit criteria
@@ -1258,7 +1259,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-25 `text-nbest` CSV reader on a third-party file and real quoting cases
 - **Gap:** 188 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-22). Follow-up of P4-22.
-- **Status:** `in_progress`. 3f3e845 verifies custom columns and quoted fields through the public CSV reader using generated input. The remaining check needs an eligible independent third-party CSV.
+- **Status:** `in_progress`. 49d3d7bb verifies 32 real third-party OCR CSV rows through the public reader. IDs, order, texts and numeric scores round-tripped with zero Trust-ready failures. All 32 texts had commas and newlines and 22 had literal quotes. The first 2,753 rows contained no leading or trailing ASCII space. A licensed external example with an actual edge space remains outstanding.
 - **Depends on:** P4-22 (done); a third-party decoder output file (for example a Kaggle submission writer); CPU. Low priority.
 - **Source:** P4-22 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-22-nbest-readers/results.md)): our converter made the CSV and JSON Lines files, and the real texts have 0 commas, 0 double quotes and 0 edge spaces, so the real files do not exercise CSV quoting.
 - **Done when:** `read_csv` parses a file that a third-party tool writes (its own column names through `id_col`, `text_col`, `score_col`) and real texts with commas, quotes and edge spaces, with an exact round trip and 0 conformance failures.
@@ -3790,7 +3791,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-94 macOS and Linux installers
 - **Gap:** 382 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress`. 53669a4 added native package builds and install smoke tests. Hosted macOS passed on 3ee68a3. Ubuntu rejected a PAX header. 0af14b8 fixes the Debian tar format and preserves long names and symlinks. At the 20:03 PST check, Ubuntu was building the package in run 47983497083. Native installation and both launcher checks were pending.
+- **Status:** `done`. Hosted Desktop packages run 47983497083 passed at 0af14b87 on Ubuntu 24.04 x64 and macOS 15 arm64. Each runner built and installed its native package, then exercised the installed typing page and demo using the bundled Python. The result covers native installation and both launchers. Signing and public distribution have separate gates.
 - **Priority:** medium.
 - **Serves:** end users on macOS and Linux.
 - **Depends on:** P14-37; CI runners for macOS and Linux.
@@ -4758,7 +4759,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-62 Stable new-head training, then E+ vs a random init that trains
 - **Gap:** 239 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-50, P15-54.
-- **Status:** `in_progress`. 3961e68d registered the stable-head comparison and provided a generated CPU smoke. The smoke exercised the attempt and training rules and supplies no real training result. H1 and H4 remain open. The real-data wrapper, bound inputs, admission checks and decision on the proposed 45 GPU-hour limit remain outstanding (D-30).
+- **Status:** `in_progress`. 3961e68d registered the stable-head comparison. 75a00f57 adds the reviewed real-data runner, state and tests, plus a disabled queue entry. Generated checks cover the runner and queue guard. The private source still needs admission and D-30 still requires the owner's compute allocation decision. Real training, H1 and H4 remain open.
 - **Serves:** research labs.
 - **Depends on:** P15-50 results (`5069baf`); the P15-54 amendment-2 rules (`cfbd128`, `0f1562c`) as a start; a new pre-registration first; more seeds; the local GPU after the current queue.
 - **Source:** P15-50 results (`5069baf`, [results](../../experiments/2026-11-23-f3-full-data-controls/results.md)): 3 of 5 R+ seeds and 4 of 5 I seeds did not train (loss plateau from about step 200 to 6,000; no non-finite loss). This is the main reason why H1 fails (post hoc). Where R+ trained (seeds 0 and 3), d = -0.004 and +0.044.
