@@ -121,7 +121,7 @@ State on 2026-12-01. Only evidence in the repository and its CI configuration co
 |---|---|---|---|---|---|---|
 | Trust layer | Alpha | 11 | 2 | 0 | 0 | security basics; no outside use |
 | Python SDK | Alpha | 10 | 2 | 0 | 1 | security basics; no outside use |
-| TypeScript SDK | Alpha | 9 | 3 | 1 | 1 | hosted browser result pending; security basics; no outside use |
+| TypeScript SDK | Alpha | 10 | 2 | 1 | 1 | security basics; no outside use |
 | Rust SDK | Alpha | 10 | 2 | 1 | 1 | security basics; no outside use |
 | Collector | Alpha | 9 | 2 | 1 | 0 | security basics; no outside use |
 | Benchmark | Alpha | 9 | 3 | 0 | 1 | private truth store not working yet; security basics; no outside entry |
