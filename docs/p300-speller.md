@@ -130,7 +130,7 @@ What the numbers say:
 - With all 7 sequences, the guard types 61.5 % of the characters, and 2 of 288 typed characters are wrong. The sequence shuffle passes for all 10 seeds (at most 19 commits). The lag control passes with 22 commits, one below the limit 23. It has no randomness, but a small change of the decoder can move it across the limit.
 - With 3 sequences, the guard commits on 27 to 36 of the 468 sequence-shuffled null inputs, for every seed. The trust layer refuses the configuration, so the speller types nothing. With the decoder alone, a third of the characters would be wrong.
 - With 2 sequences, the gates pass for all 10 seeds. But the guard offers on 80.6 % of the characters, and the offer null control of the sheet fails: the guard offers on null input about as often as on real input. So these offers do not depend on the signal. An app must not show them as the user's intent. Only 26 % of the offers have the right first choice.
-- That 3 sequences fail and 2 pass is not a seed effect: it holds for all 10 seeds. We have not found the cause yet. We did not change anything to make a setting pass.
+- A paired check on the 468 calibration characters separated two changes. With the guard fitted at 2 sequences, all 10 shuffle seeds passed with either 2 or 3 sequences of shuffled input. With the guard fitted at 3 sequences, only 7 seeds passed on the same 2-sequence inputs, and none passed on 3-sequence inputs. The third sequence sharpened the shuffled decoder scores, and the fitted guard also committed more often on identical inputs. The shuffle rule still requires 9 passing seeds. [Paired counts and limits](../experiments/2026-12-08-p300-sequence-shuffle/results.md)
 
 ### Each participant gets a different result
 
