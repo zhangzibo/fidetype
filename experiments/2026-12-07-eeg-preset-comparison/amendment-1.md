@@ -1,0 +1,16 @@
+# Admission of nominal 256 Hz EEG from EDF record durations
+
+December 8, 2026. The original fit stopped on the first calibration recording. Its checksum, 32 EEG channels and microvolt units agreed with the registration. Dividing the sample count by the encoded record duration produced a value slightly above 256 Hz. The fit wrote no model and the evaluation stage did not start. This amendment precedes any new fit or outcome for this comparison. The [original plan](plan.md) remains the record of the initial rule.
+
+PhysioNet documents an acquisition clock of 256 Hz for this release. EDF stores record duration in seconds in an eight-character ASCII field and stores a separate integer sample count per signal per record. These fields can produce a quotient different from the nominal acquisition clock even when the sample count is correct. EDF specifies the field width. The rounding and ambiguity rules below are decisions for this study. [Release acquisition methods](https://physionet.org/content/bigp3bci/1.0.0/) · [EDF header specification](https://www.edfplus.info/specs/edf.html) · [EDF numerical notation guidelines](https://www.edfplus.info/specs/guidelines.html)
+
+## Prospective rule
+
+Apply the same check to every EEG channel in every admitted recording.
+
+1. Require the pinned file digest, 32 EEG channels in microvolts, positive integer samples per record and a positive ASCII decimal record duration. A decimal exponent is permitted. For sample count N, compute the expected duration T = N / 256 in decimal arithmetic. Accept an exact match to the field D.
+2. For an inexact match, calculate the finest last-place increment q that the field could have carried using its written mantissa and exponent. Start with the place of the last written digit, preserving trailing zeros. For each unused position in the eight-character field, allow one additional fractional digit. Reserve one position for a decimal point if the mantissa has none. For example, a padded short field such as `1` gives no allowance of half a second.
+3. Admit only when −q/2 ≤ T − D < q. This covers rounding to nearest (including either tie) and truncating a positive duration at the available decimal place. Require the entire admissible interval, of width 1.5q, to be narrower than one sample period. Reject ambiguous and incompatible fields. The rule uses no fixed error band in hertz or parts per million.
+4. Use **256 Hz** for both arms from sample-index event construction through feature extraction, preprocessing and saved-card comparison. Keep the sample values and indices intact. Each EDF still gets a fresh pipeline. Both arms keep the registered channel order, units, run split, estimator, calibration and endpoints. For this comparison use a new private model directory containing only models fitted under this amendment.
+
+Use generated EDFs to check shorter and full-width fields, round-up and truncation cases, genuinely off-rate and ambiguous records, and files with different duration encodings in a single fit/evaluate run. Require cold review and publication before running real fit again. A further admission failure stops the experiment before any adjustment. The original feedback Test files stay reserved.

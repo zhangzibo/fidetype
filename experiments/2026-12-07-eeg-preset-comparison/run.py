@@ -2,9 +2,11 @@
 
 import argparse
 from dataclasses import replace
+from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 
 import numpy as np
@@ -18,6 +20,7 @@ MANIFEST = (Path(__file__).resolve().parents[2] / "src/fidetype/benchmark/hub/ma
             / "bigp3bci-physionet-1.0.0-study-a-rc.json")
 PIN = "495ebdfa92b3b7d770a0d80487fcac15b942ac28e9c5d1fe074bf349d3d09b29"
 ARMS = ("raw", "eeg-research")
+NOMINAL_HZ = 256
 
 
 def digest(path):
@@ -40,15 +43,53 @@ def registered_groups():
     return groups
 
 
+def nominal_record_duration(field, samples):
+    """Compare an integer sample count to the precision of an 8-byte EDF duration."""
+    token = field.rstrip(b" ")
+    if (len(field) != 8 or samples <= 0 or
+            not re.fullmatch(rb"[+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?", token)):
+        return False
+    literal = token.decode("ascii")
+    duration = Decimal(literal)
+    expected = Decimal(samples) / NOMINAL_HZ
+    if duration == expected:
+        return True
+    if not expected / 2 < duration < expected * 2:
+        return False
+    # Extra field positions could carry more fractional digits. An integer
+    # mantissa first needs a decimal point. Decimal retains written trailing zeros.
+    mantissa = literal.lower().split("e")[0]
+    extra = max(0, 8 - len(token) - int("." not in mantissa))
+    quantum = Decimal(1).scaleb(duration.as_tuple().exponent - extra)
+    difference = expected - duration
+    # Round to nearest (including either tie), or truncate a positive duration.
+    # The entire admissible interval must distinguish neighboring sample counts.
+    return (3 * quantum * NOMINAL_HZ < 2 and
+            -quantum / 2 <= difference < quantum)
+
+
+def check_clock(path):
+    with path.open("rb") as stream:
+        stream.seek(244)
+        field = stream.read(8)
+        channels = int(stream.read(4))
+        eeg = [i for i in range(channels) if stream.read(16).startswith(b"EEG_")]
+        stream.seek(256 + channels * 216)  # samples per record, in signal order
+        counts = [int(stream.read(8)) for _ in range(channels)]
+    if len(eeg) != 32 or not all(nominal_record_duration(field, counts[i]) for i in eeg):
+        raise ValueError("EEG record duration and sample count do not establish nominal 256 Hz")
+
+
 def read(root, entry):
     path = root / entry["name"]
     if digest(path) != entry["sha256"]:
         raise ValueError("input SHA-256 mismatch")
+    check_clock(path)
     edf = read_edf(path)
     units = [u for label, u in zip(edf["labels"], edf["units"]) if label.startswith("EEG_")]
-    if len(units) != 32 or edf["sample_rate"] != 256 or any(u not in ("uV", "µV") for u in units):
+    if len(units) != 32 or any(u not in ("uV", "µV") for u in units):
         raise ValueError("expected 32 EEG channels in microvolts at 256 Hz")
-    return p300.run_from_signals(edf["signal"], edf["labels"], edf["sample_rate"])
+    return p300.run_from_signals(edf["signal"], edf["labels"], NOMINAL_HZ)
 
 
 def features(run, arm):
