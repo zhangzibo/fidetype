@@ -910,7 +910,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-73 C API CMake: MinGW path and cross builds untested
 - **Gap:** 479 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `in_progress`. 3d79dac added Windows MinGW GCC and Linux ARM64/QEMU CI for both static and shared CMake consumers. Local Windows GNU ABI examples passed using Zig Clang. Run 48147086260 was queued at the check. Closure requires successful execution on both configured targets.
+- **Status:** `done`. Run 48147086260 passed at 3d79dac. Windows job 147763873323 built and ran the static and shared CMake consumers with MinGW GCC. Linux job 147763872529 cross-built both examples for AArch64, checked their ELF machine and executed both under QEMU. Both target steps succeeded. This completes gap 479.
 - **Priority:** low.
 - **Serves:** C and C++ developers on MinGW or cross toolchains.
 - **Depends on:** P2-68 (done); CI; CPU.
@@ -1126,6 +1126,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Value-first link (2026-11-15):** [P14-04](#p14-04-live-decode-from-lab-tools) builds a one-command live path on the LSL and BrainFlow / OpenBCI adapters of deliverables 2–3 (task P4-02). P4 scope does not change.
 - **P4-02 done (2026-11-16):** LSL in/out (M6-01, `fidetype lsl`), BrainFlow → LSL bridge (M6-08) and an in-process BrainFlow source in `fidetype live` (OpenBCI Cyton / Ganglion through their BrainFlow board ids; untested on a real board: P4-06). Synthetic-board test: CI job `live` runs `fidetype live --source brainflow --board-id -1` and a real pylsl loopback end to end ([docs](../../docs/live-decode.md), `tests/test_live.py`). New gaps: P4-10 (live key-onset detector), P4-11 (reconnect in `fidetype live --source lsl`).
 - **P4-03 done (2026-12-08).** c1fb7ca4 adds disk-backed MNE Raw replay to the decoder and collector example. All 20 focused tests passed locally, including one licensed PhysioNet resting EEG file. All 9,760 sample times and 64 voltage channels matched the independent EDF reader within float32 tolerance. Two selected channels produced 244 frames and 61 hypotheses with a generated model. The dedicated workflow installs MNE and runs the hardware-free generated replay. Hosted execution is tracked separately. Hardware, typing accuracy and guard calibration were outside the check.
+- **P4-04 (in progress, 2026-12-08).** 38a18d9 added process-separated BCI2000 UDP and OpenViBE LSL inputs. At 5ec3eed3 the native OpenViBE 3.5.0 headless player exported one generated 256 Hz Time signal through Send LSL. The receiver produced four ordered frames, one final hypothesis and a stream end in a Trust-ready file. BCI2000 has passed generated P3SpellerTask datagram replay. A native P3SpellerTask selection export remains unverified. The OpenViBE check covers neither the Designer acquisition GUI nor hardware.
 - Licence rule: before any code, an agent records the licence or terms in the adapter README. Copyleft toolkits get **process-separated** adapters only. We copy no third-party code.
 
 ### Exit criteria
@@ -1695,7 +1696,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-25 Online re-calibration for a guard with a learned commit score
 - **Gap:** 73 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02.
-- **Status:** `in_progress`. `3ee68a3`. Online methods now use the frozen learned score and update its threshold. The comparative T15/T12 replay, online guarantee and safe WPM remain open.
+- **Status:** `in_progress`. 3ee68a3 added online threshold updates. 43c88bac publishes the prospective matched T15/T12 replay and scorer for offline and online thresholds on the same frozen learned score. Generated checks exercised the scorer. Admission of eligible private cohorts remains open, along with the measured online guarantee and safe WPM comparison.
 - **Depends on:** P5-23 (done). CPU.
 - **Source:** P5-23 ([results](../../experiments/2026-11-18-p5-23-learned-confidence/results.md)): `TrustGuard.online(...)` (ACI, window, bandit) moves a threshold on `p_top1`; for a guard with `confidence="learned"` it raises a ValueError.
 - **Done when:** the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.
