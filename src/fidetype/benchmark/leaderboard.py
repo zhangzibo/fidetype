@@ -38,6 +38,7 @@ from fidetype.benchmark import tracks as TR2
 from fidetype.benchmark.entry_history import build_history, git_runner, repo_root, site_base, track_events
 from fidetype.benchmark.hub.recipe import rerun_level
 from fidetype.benchmark.registry import BENCHMARK_VERSION, DATASETS, TRACKS
+from fidetype.benchmark.reporting import controls_text, guarantee_text, wrong_commit_text
 from fidetype.benchmark.scoring import RESULT_SCHEMA
 
 RESULT_SCHEMAS = (RESULT_SCHEMA, "fidetype.benchmark.result/0.2")
@@ -80,7 +81,7 @@ def track_info(slug: str) -> dict[str, Any] | None:
     return None
 
 COLUMNS = ("Decoder", "Policy", "CER", "eWPM [95% CI]", "Safe WPM v0.2 @ alpha", "Safe WPM v0.1 @ alpha",
-           "Wrong-commit", "Error among commits", "Commit rate", "Offered", "Withheld",
+           "Wrong-commit [95% CI]", "Error among commits", "Commit rate", "Offered", "Withheld",
            "Controls", "Guarantee", "Conformance", "Weights licence", "Scored from", "Rerun")
 #: The dated note on the safe-WPM columns (the switch to v0.2, docs/safe-wpm.md section 6a).
 SAFE_WPM_NOTE = ("Safe WPM v0.2 is the headline column since 2026-11-22 (ADOPTED on that date): prefix credit and a "
@@ -260,32 +261,6 @@ def fmt(x: float | None, nd: int = 3) -> str:
 
 def fmt_pct(x: float | None) -> str:
     return "n/a" if x is None else f"{100 * x:.1f}%"
-
-
-def controls_text(c: dict[str, Any]) -> str:
-    if not c:
-        return "n/a"
-    parts = []
-    for k, label in (("shuffled", "shuf"), ("zeros", "zeros"), ("null_commit", "null")):
-        st = (c.get(k) or {}).get("status", "missing")
-        parts.append(f"{label} {st}")
-    head = "yes" if c.get("passed") else "no"
-    return f"{head} ({', '.join(parts)})"
-
-
-def guarantee_text(g: dict[str, Any]) -> str:
-    if not g or g.get("method", "none") == "none":
-        return "none"
-    s = f"{g['method'].upper()} a={g.get('alpha')}"
-    if g.get("delta") is not None and g["method"] == "ltt":
-        s += f" d={g['delta']}"
-    if g.get("n_cal") is not None:
-        s += f", n_cal={g['n_cal']}"
-    if g.get("measured_wrong_commit") is not None:
-        s += f"; test {fmt(g['measured_wrong_commit'])}"
-        if g.get("met_on_test") is not None:
-            s += " (met)" if g["met_on_test"] else " (NOT met)"
-    return s
 
 
 def safety_marks(d: dict[str, Any]) -> list[str]:
@@ -483,13 +458,15 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         "policy": public_text(d.get("policy", {}).get("name", "")),
         "cer": _v(m, "cer"), "wer": _v(m, "wer"), "ewpm": ew, "ewpm_ci": ci, "gaze_ewpm": _v(m, "gaze_ewpm"),
         "wrong_commit_rate": _v(m, "wrong_commit_rate"), "error_among_commits": _v(m, "error_among_commits"),
+        "wrong_commit_ci": _ci(m, "wrong_commit_rate"),
         "commit_rate": _v(m, "commit_rate"),
         # P6-18: offer and withhold shares (optional card block "decisions"; None when the card has none).
         "offer_rate": _dec(d, "offer_rate"), "withhold_rate": _dec(d, "withhold_rate"),
         "n_offer": _dec(d, "offer"), "n_withhold": _dec(d, "withhold"),
         "controls_passed": (d.get("controls") or {}).get("passed"),
         "controls": public_text(controls_text(d.get("controls") or {})),
-        "guarantee": public_text(guarantee_text(d.get("guarantee") or {}) + "".join(f" [{m}]" for m in safety_marks(d))),
+        "guarantee": public_text(guarantee_text(d.get("guarantee") or {}, _v(m, "wrong_commit_rate"))
+                                 + "".join(f" [{mark}]" for mark in safety_marks(d))),
         "safety_findings": list(d.get("safety_findings") or []),
         **({"per_group": d["per_group"]} if d.get("per_group") else {}),
         "conformance": (d.get("conformance") or {}).get("level", "unknown"),
@@ -514,7 +491,7 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
 
 def cells(r: dict[str, Any]) -> list[str]:
     return [r["decoder"], r["policy"], fmt(r["cer"]), r["ewpm_s"], r["safe_wpm_s"], r["safe_wpm_v01_s"],
-            fmt(r["wrong_commit_rate"]),
+            wrong_commit_text({"value": r["wrong_commit_rate"], "ci": r["wrong_commit_ci"]}),
             fmt(r["error_among_commits"]), fmt(r["commit_rate"]), fmt(r["offer_rate"]), fmt(r["withhold_rate"]),
             r["controls"], r["guarantee"], r["conformance"],
             r["weights_licence"], r["scored_from"], r["rerun_level"]]

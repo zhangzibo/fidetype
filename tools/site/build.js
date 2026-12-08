@@ -724,7 +724,7 @@ function submissionFolders() {
 const pct = x => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(1)} %`);
 // A share from the optional "decisions" block of a card; null (shown as a dash) when the card has none.
 const dec = (card, k) => (card.decisions && card.decisions[k] != null ? card.decisions[k] : null);
-const pctCi = m => (m && m.ci ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
+const pctCi = m => (m && Array.isArray(m.ci) && m.ci.length === 2 && m.ci.every(Number.isFinite) ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
 
 function guardComparison(splits) {
   const pairs = [
@@ -810,6 +810,7 @@ function benchmarkPage(map) {
   const controlsCell = card => {
     if (card.controls && card.controls.passed) return '<span class="badge ok">pass</span>';
     if (textOnly(card)) return '<span class="badge warn">text-only: controls cannot run</span>';
+    if (!Object.values(card.controls || {}).some(c => c && c.status === 'fail')) return '<span class="badge muted">incomplete</span>';
     return '<span class="badge ro">fail</span>';
   };
   const rank = r => [
@@ -831,11 +832,11 @@ function benchmarkPage(map) {
       const [lp, la] = (e.link || '').split('#');
       const href = lp && trackLink(s.track) ? `tracks/${P.basename(lp)}#${la || ''}` : null;
       const name = esc(displayName(e.decoder));
-      return `<tr id="${esc(slug)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}${partBadge}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}</td><td class="num">${pct(m.wrong_commit_rate && m.wrong_commit_rate.value)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(m.commit_rate && m.commit_rate.value)}</td><td class="num">${pct(dec(card, 'offer_rate'))}</td><td class="num">${pct(dec(card, 'withhold_rate'))}</td><td class="num">${pct(m.cer && m.cer.value)}</td><td>${controlsCell(card)}</td><td>${swpm(card)}</td></tr>`;
+      return `<tr id="${esc(slug)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}${partBadge}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}<br>${esc(e.guarantee || 'guarantee not reported')}</td><td class="num">${pct(m.wrong_commit_rate && m.wrong_commit_rate.value)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(m.commit_rate && m.commit_rate.value)}</td><td class="num">${pct(dec(card, 'offer_rate'))}</td><td class="num">${pct(dec(card, 'withhold_rate'))}</td><td class="num">${pct(m.cer && m.cer.value)}</td><td>${controlsCell(card)}<br>${esc(e.controls || 'control evidence not reported')}</td><td>${swpm(card)}</td></tr>`;
     }).join('\n');
     return `<h4 id="lb-${esc(s.track)}">${trackCell(s.track)} <span class="muted">${title}</span></h4>
 <p class="muted">Licence ${esc(s.licence)}. Test set: ${esc(testN(s))}. Entries: ${rows.length}.</p>
-<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>Offered</th><th>Withheld</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
+<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard and declared guarantee</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>Offered</th><th>Withheld</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
 ${body || '<tr><td colspan="9" class="muted">no entries yet</td></tr>'}
 </tbody></table></div>`;
   };

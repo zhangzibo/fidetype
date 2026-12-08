@@ -5,6 +5,7 @@ No torch, no data: it runs `node tools/site/build.js` and reads committed JSON f
 from __future__ import annotations
 
 import json
+import html
 import re
 import shutil
 import subprocess
@@ -53,6 +54,16 @@ def test_every_v02_card_is_a_row_with_the_card_numbers(page):
         m = re.search(rf'<tr id="{re.escape(rid)}">(.*?)</tr>', page, re.S)
         assert m, (f.name, rid)
         row = m.group(1)
+        entry = next(e for e in lb["tracks"][track] if e["file"] == f.name)
+        visible = html.unescape(re.sub(r"<[^>]+>", "", row))
+        assert entry["guarantee"] in visible and entry["controls"] in visible, f.name
+        for kind in ("shuffled", "zeros", "null_commit"):
+            ctl = card["controls"].get(kind, {})
+            assert f"{kind.replace('_', '-')} {ctl.get('status', 'missing')}" in visible, f.name
+            if ctl.get("status") in ("pass", "fail") and not ctl.get("basis") and not (
+                card["controls"].get("basis", {}).get("zeros" if kind == "null_commit" else kind)
+            ):
+                assert "basis not reported" in visible, f.name
         for key in ("wrong_commit_rate", "commit_rate", "cer"):
             assert _pct(card["metrics"][key]["value"]) in row, (f.name, key)
         dc = card.get("decisions") or {}
@@ -66,7 +77,8 @@ def test_every_v02_card_is_a_row_with_the_card_numbers(page):
         if w["status"] == "certified" and w["value"] is not None:
             assert _fix(w["value"], 2) in row, f.name
         else:
-            assert "badge muted" in row and w["status"] not in row, f.name  # plain words, not the status code
+            safe_wpm_cell = row.rsplit("<td>", 1)[-1]
+            assert "badge muted" in safe_wpm_cell and w["status"] not in safe_wpm_cell, f.name
         if card["controls"]["passed"]:
             assert ">pass<" in row, f.name
         else:

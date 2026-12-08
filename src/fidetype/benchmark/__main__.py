@@ -48,6 +48,7 @@ import sys
 from pathlib import Path
 
 from fidetype.benchmark.registry import DATASETS, TRACKS, get_track
+from fidetype.benchmark.reporting import controls_text, guarantee_text, wrong_commit_text
 
 
 def _dump(obj, out: str | None) -> None:
@@ -199,8 +200,11 @@ def cmd_score(a) -> int:
         return "not-defined" if value is None else f"{value:.2f}"
 
     print(f"{res['track']}: CER {m['cer']['value']:.3f}  eWPM {rate('ewpm')} "
-          f"(no-BCI {rate('gaze_ewpm')})  wrong-commit {m['wrong_commit_rate']['value']:.3f}  "
+          f"(no-BCI {rate('gaze_ewpm')})  wrong-commit [95% CI] {wrong_commit_text(m['wrong_commit_rate'])}  "
           f"controls {'passed' if res['controls']['passed'] else 'NOT passed'}  status {res['status']}", file=sys.stderr)
+    print("  declared guarantee: " + guarantee_text(res.get("guarantee") or {}, m["wrong_commit_rate"].get("value")),
+          file=sys.stderr)
+    print("  controls: " + controls_text(res["controls"]), file=sys.stderr)
     return 0 if res["status"] == "scored" else 1
 
 

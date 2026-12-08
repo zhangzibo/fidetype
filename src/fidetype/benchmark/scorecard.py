@@ -69,6 +69,7 @@ from typing import Any, Sequence
 from fidetype.benchmark import overlap as OV
 from fidetype.benchmark import tracks as TR
 from fidetype.benchmark.registry import Track, UserModel
+from fidetype.benchmark.reporting import controls_text, guarantee_text, wrong_commit_text
 from fidetype.benchmark.scoring import DEFAULT_B, build_result, score_trials
 from fidetype.benchmark.submission import (
     ACTIONS,
@@ -827,7 +828,8 @@ def score_card_text(res: dict[str, Any]) -> str:
     ti = res.get("track_info", {})
     sw = res.get("safe_wpm_v02") or {}
     sw1 = res.get("safe_wpm") or {}
-    c = res["controls"]
+    c = res.get("controls") or {}
+    wrong_commit = m.get("wrong_commit_rate") or {}
     keys = ti.get("key_track") and "key_error_rate" in m
     err = "key error" if keys else "CER"
     tg = res.get("target")
@@ -839,12 +841,11 @@ def score_card_text(res: dict[str, Any]) -> str:
         (f"  safe WPM v0.2 @ {sw.get('alpha')}: " if sw.get("alpha") is not None else "  safe WPM v0.2: ")
         + f"{('n/a' if sw.get('value') is None else format(sw['value'], '.2f'))} ({sw.get('status')})"
         + f"   v0.1: {('n/a' if sw1.get('value') is None else format(sw1['value'], '.2f'))}",
-        f"  wrong-commit {v('wrong_commit_rate')}   error among commits {v('error_among_commits')}   "
+        f"  wrong-commit [95% CI] {wrong_commit_text(wrong_commit)}   error among commits {v('error_among_commits')}   "
         f"commit rate {v('commit_rate')}",
         _decisions_text(res.get("decisions")),
-        f"  controls: shuffled {c['shuffled']['status']}, zeros {c['zeros']['status']}, "
-        f"null-commit {c['null_commit']['status']}"
-        + (f" ({c['null_commit'].get('commit_rate_zeros'):.3f})" if c['null_commit'].get('commit_rate_zeros') is not None else ""),
+        "  declared guarantee: " + guarantee_text(res.get("guarantee") or {}, wrong_commit.get("value")),
+        "  controls: " + controls_text(c),
         f"  coverage {res['coverage']['n_covered']}/{res['coverage']['n_scored_units']}"
         + (" (partial)" if res["coverage"]["partial"] else "") + f"   status: {res['status']}",
         f"  {OV.overlap_text(res.get('overlap_check'))}",
