@@ -2451,3 +2451,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 
 - Closed P2-67 and gap 468. [Plan B CPU checkpoint resume](https://github.com/zhangzibo/fidetype/actions/runs/48020023611) passed on `7050b75`. The generated GPU run started at 00:30:09 PST, ended at 00:30:42 PST and exited 0 on attempt 1. Resumed-to-control and control-to-control maximum differences were both zero. Published result `e28c154`.
 - All five queue jobs are done and the GPU queue is idle. Tracker totals are 559/838 done and 51 externally blocked.
+
+## [2026-12-08] setup | Collector and CSV adapter
+
+- The collector can limit provisional display updates (`61f277c`). The public CSV adapter passed configurable-column and quoting checks on generated input (`3f3e845`). An independent third-party CSV remains open. The next CPU assignments are P1-19 (message-specific spec checks) and P2-37 (GPU use outside the queue).

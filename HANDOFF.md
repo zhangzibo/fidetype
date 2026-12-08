@@ -4,6 +4,10 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 00:43 PST | Collector and CSV adapter
+
+The collector can limit provisional display updates (`61f277c`). The public CSV adapter passed configurable-column and quoting checks on generated input (`3f3e845`). An independent third-party CSV remains open. The next CPU assignments are P1-19 (message-specific spec checks) and P2-37 (GPU use outside the queue).
+
 ## Update 2026-12-08 00:37 PST | Plan B checkpoint comparison complete
 
 - P2-67 and gap 468 closed on `e28c154`. [Plan B CPU checkpoint resume](https://github.com/zhangzibo/fidetype/actions/runs/48020023611) passed on `7050b75`. On the generated GPU fixture, both uninterrupted controls and the resumed run reached update 4 with zero maximum absolute difference.

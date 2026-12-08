@@ -220,7 +220,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-19 Spec docs check: field tables per message
 - **Gap:** 319 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Bohr is checking message-specific field types and requiredness through the spec documentation checker.
 - **Priority:** medium.
 - **Serves:** spec maintainers.
 - **Depends on:** CPU.
@@ -585,7 +585,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-37 GPU queue guards also cover a GPU job that the queue did not start
 - **Gap:** 323 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `in_progress`. Hume is checking how the resource guards handle a GPU job started outside the queue.
 - **Priority:** medium.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); CPU; no change while E2 runs.
@@ -1258,7 +1258,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-25 `text-nbest` CSV reader on a third-party file and real quoting cases
 - **Gap:** 188 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-22). Follow-up of P4-22.
-- **Status:** `todo`. Low priority.
+- **Status:** `in_progress`. 3f3e845 verifies custom columns and quoted fields through the public CSV reader using generated input. The remaining check needs an eligible independent third-party CSV.
 - **Depends on:** P4-22 (done); a third-party decoder output file (for example a Kaggle submission writer); CPU. Low priority.
 - **Source:** P4-22 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-22-nbest-readers/results.md)): our converter made the CSV and JSON Lines files, and the real texts have 0 commas, 0 double quotes and 0 edge spaces, so the real files do not exercise CSV quoting.
 - **Done when:** `read_csv` parses a file that a third-party tool writes (its own column names through `id_col`, `text_col`, `score_col`) and real texts with commas, quotes and edge spaces, with an exact round trip and 0 conformance failures.
