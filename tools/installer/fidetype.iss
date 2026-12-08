@@ -380,10 +380,11 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
-    { Delete the value only if the installer created it. A value that was empty before the install stays, empty. }
+    { An originally empty value keeps its type. If the user removed the other entries after installation,
+      removing the last setup-owned entry should leave no user PATH value. }
     if not LoadStringFromFile(PathStateFile(), State) then
       State := '';
     if State <> 'off' then
-      RemoveDirFromUserPath(BinDir(), Trim(String(State)) = 'missing');
+      RemoveDirFromUserPath(BinDir(), (Trim(String(State)) = 'missing') or (Trim(String(State)) = 'set'));
   end;
 end;

@@ -158,6 +158,7 @@ if ($PathEdgeCases) {
     $cases = @(
         @{ Name = 'REG_EXPAND_SZ, trailing ;';  S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = 'C:\ft-a;%USERPROFILE%\ft-b;' } },
         @{ Name = 'REG_SZ';                     S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = 'C:\ft-a;C:\ft-b' } },
+        @{ Name = 'only setup-owned bin remains'; S = [pscustomobject]@{ Exists = $true; Kind = 'String'; Value = 'C:\ft-other' } },
         @{ Name = 'REG_SZ, trailing ;;';        S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = 'C:\ft-a;;' } },
         @{ Name = 'REG_EXPAND_SZ, empty';       S = [pscustomobject]@{ Exists = $true;  Kind = 'ExpandString'; Value = '' } },
         @{ Name = 'REG_SZ, empty';              S = [pscustomobject]@{ Exists = $true;  Kind = 'String';       Value = '' } },
@@ -196,6 +197,10 @@ if ($PathEdgeCases) {
                     Assert-True ((Invoke-Setup $Dir 'reselect-path' @('/MERGETASKS=addtopath')) -eq 0) 'reinstall with PATH succeeded'
                     Assert-True (Test-SamePathState (Get-UserPathState) ([pscustomobject]@{ Exists = $true; Kind = 'String'; Value = $Bin })) 'reselected task added one entry'
                 }
+            }
+            if ($c.Name -eq 'only setup-owned bin remains') {
+                Set-UserPathState ([pscustomobject]@{ Exists = $true; Kind = 'String'; Value = $Bin })
+                $s = [pscustomobject]@{ Exists = $false; Kind = ''; Value = '' }
             }
             $code = Invoke-Uninstall $Dir
             Assert-True ($code -eq 0) "uninstall exit code 0 (got $code)"

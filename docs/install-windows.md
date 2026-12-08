@@ -127,7 +127,7 @@ Use one of these:
 - Start menu: **Uninstall Fidetype**.
 - Silent: `"%LOCALAPPDATA%\Programs\Fidetype\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
 
-The uninstaller removes the files that the installer added, the `runtime\` folder, the Start menu entries, the uninstall entry and the PATH entry. It removes the install folder if it is then empty. It keeps all other PATH entries, their order and the type of the PATH value. If your user PATH was empty before the install, it stays as an empty value. It does not remove files that you saved in other folders (for example decision logs in your Documents folder).
+The uninstaller removes the files that the installer added, the `runtime\` folder, the Start menu entries, the uninstall entry and the PATH entry. It removes the install folder if it is then empty. It keeps all other PATH entries, their order and the type of the PATH value. If you remove the other entries after installation and only the setup-added entry remains, uninstall deletes the user PATH value. If your user PATH was empty before the install, it stays as an empty value. It does not remove files that you saved in other folders (for example decision logs in your Documents folder).
 
 ## Files and folders
 
