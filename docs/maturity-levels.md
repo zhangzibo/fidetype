@@ -140,17 +140,35 @@ What this shows:
 - `beta.ci` asks that CI runs the tests and that the combined job is required. It does not ask that the last run is green. On 2026-12-01 the last four CI runs on `main` failed on one job (the macOS conformance job). Fix such a failure before a level changes.
 - The NTS format and conformance suite are not in this table. The spec has its own [release-candidate checklist](../spec/release-1.0-rc-checklist.md).
 
+### 6.1 Release Candidate and Stable assessments
+
+Assessment date: 2026-12-08. Each column counts applicable criteria. The three SDKs each passed all 36 entries of the RC4 draft conformance kit. For the Python SDK, both published distribution hashes match the PyPI release attestations. The final specification, independent use reports and live-user studies have separate requirements. The JSON gives the evidence or missing measurement for every cell.
+
+| Component | RC met | RC unmet | RC unknown | RC n/a | Stable met | Stable unmet | Stable unknown | Stable n/a |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Trust layer | 0 | 6 | 3 | 0 | 0 | 6 | 3 | 0 |
+| Python SDK | 2 | 5 | 2 | 0 | 0 | 6 | 3 | 0 |
+| TypeScript SDK | 1 | 5 | 3 | 0 | 0 | 6 | 3 | 0 |
+| Rust SDK | 1 | 5 | 3 | 0 | 0 | 6 | 3 | 0 |
+| Collector | 0 | 7 | 3 | 0 | 0 | 5 | 3 | 0 |
+| Benchmark | 0 | 5 | 3 | 0 | 0 | 5 | 3 | 0 |
+| Pretrained decoders | 0 | 5 | 3 | 0 | 0 | 6 | 3 | 0 |
+| Typing page | 0 | 5 | 5 | 0 | 0 | 6 | 3 | 0 |
+| Devices | 0 | 5 | 4 | 0 | 0 | 5 | 3 | 0 |
+| On-device trust core | 0 | 6 | 3 | 0 | 0 | 5 | 3 | 0 |
+| AAC bridge | 0 | 5 | 3 | 0 | 0 | 5 | 3 | 0 |
+
 ## 7. How to change a level
 
 1. Update the states and the evidence in [maturity-levels.json](maturity-levels.json).
-2. Update the table in section 6.
+2. Update the applicable counts in section 6.
 3. Change the level in the [README status table](../README.md#status) or on the component's page, in the same pull request.
 4. Run `pytest tests/test_maturity_levels.py`. It fails when one of these is false:
-   - Every criterion id, level and state in the JSON file is valid, and each component has exactly the Beta checks that apply to it.
+   - Every criterion id, level and state in the JSON file is valid, and each component has exactly the Beta, Release Candidate and Stable checks that apply to it.
    - Every criterion id is in sections 3 to 5 of this page, the page has no other ids, and the **Outside** marks on this page agree with the JSON file.
    - The README status table gives the same level as the JSON file for every component that has a README row, and each assessed README row has a component.
    - The status line (`**Status:** <level>`) of the page of **every** component gives the level of the JSON file.
-   - A component at Beta or higher has every Beta check met or n/a, and a component at Release Candidate or Stable has an assessment for that level.
+   - A component meets every applicable check through its declared level. An unknown or unmet check prevents promotion.
    - The table in section 6 gives, for each component, the level, the four counts and the "Main blockers" text of the JSON file (`blockers`). A component with an unmet or unknown Beta check has a non-empty blockers text.
 
    The test does not check that the evidence text is true. A person must check the evidence.

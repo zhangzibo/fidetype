@@ -2,6 +2,7 @@
   "schema": "fidetype.maturity/1",
   "page": "docs/maturity-levels.md",
   "assessed_on": "2026-12-01",
+  "rc_stable_assessed_on": "2026-12-08",
   "levels": ["Development", "Alpha", "Beta", "Release Candidate", "Stable", "Deprecated"],
   "states": ["met", "unmet", "unknown", "n/a"],
   "not_assessed": {
@@ -89,6 +90,28 @@
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.trust.bound-tests": ["met", "tests/test_trust_conformal.py, tests/test_trust_halluc_bound.py and others test the bounds on simulated data"],
         "beta.trust.datasets": ["met", "docs/trust-guarantee.md section 8 'Validated on'"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/trust-guarantee.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/trust-guarantee.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/trust-guarantee.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.perf-gate": ["unmet", "docs/collector.md and .github/workflows/tests.yml describe the generated collector latency gate. The full transport and profile budget job runs on Ubuntu only."],
+        "rc.wider-use": ["unmet", "docs/trust-guarantee.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/trust-guarantee.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.trust.online": ["unmet", "docs/trust-guarantee.md gives offline and simulation evidence. The ethics-approved live-user study of the wrong-commit bound remains outstanding."]
       }
     },
     {
@@ -108,6 +131,28 @@
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.sdk.conformance": ["met", "nts-conform kit --require-level trust-ready; typescript-parity and rust-parity jobs"],
         "beta.sdk.registry": ["met", "0.1.0 on PyPI (docs/RELEASING.md section 3.1)"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/sdks.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. tools/api_snapshot/check.py tracks SDK export changes and changelog entries."],
+        "rc.reference-docs": ["unmet", "docs/sdks.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/sdks.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["met", "py-v0.1.0 is the only PyPI release. The tagged release.yml built the wheel and sdist in CI. Both published PyPI Integrity attestations name the project publisher and match the SHA-256 in https://pypi.org/pypi/fidetype/0.1.0/json for their respective files."],
+        "rc.wider-use": ["unmet", "docs/sdks.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."],
+        "rc.sdk.spec": ["met", "spec/conformance/certified/fidetype-python.kit-report.json records 36/36 kit 0.2.0 entries and Trust-ready for NTS 1.0 RC4 (draft)."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/sdks.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.sdk.spec-final": ["unmet", "spec/release-1.0-rc-checklist.md identifies a draft candidate. Final NTS 1.0 has not been issued."]
       }
     },
     {
@@ -128,6 +173,28 @@
         "beta.sdk.conformance": ["met", "conformance and kit in npm run ci; parity and fuzz-parity jobs"],
         "beta.sdk.registry": ["met", "@fidetype/sdk 0.1.0 on npm"],
         "beta.ts.browser": ["met", "The typescript-browser job passed on 0f5aec2. Headless Chromium imported the public SDK, validated a fetched stream and rejected a frame before its header. https://github.com/zhangzibo/fidetype/actions/runs/48133801896/job/147716748114"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "sdk/typescript/README.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. tools/api_snapshot/check.py tracks SDK export changes and changelog entries."],
+        "rc.reference-docs": ["unmet", "sdk/typescript/README.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "sdk/typescript/README.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "At ts-v0.1.0 release.yml published from CI. The npm SLSA provenance subject matches the tarball SHA-512 at https://registry.npmjs.org/@fidetype%2fsdk/0.1.0. The registry also lists 0.0.0-stage as a temporary placeholder with integrity and a registry signature. Its metadata supplies no build provenance. Coverage across all published versions is unverified."],
+        "rc.wider-use": ["unmet", "sdk/typescript/README.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."],
+        "rc.sdk.spec": ["met", "spec/conformance/certified/fidetype-typescript.kit-report.json records 36/36 kit 0.2.0 entries and Trust-ready for NTS 1.0 RC4 (draft)."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "sdk/typescript/README.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.sdk.spec-final": ["unmet", "spec/release-1.0-rc-checklist.md identifies a draft candidate. Final NTS 1.0 has not been issued."]
       }
     },
     {
@@ -148,6 +215,28 @@
         "beta.sdk.conformance": ["met", "rust job conformance and kit; rust-parity job"],
         "beta.sdk.registry": ["met", "fidetype 0.1.0 on crates.io"],
         "beta.rust.no-std": ["met", "cargo build --no-default-features --lib --target thumbv7em-none-eabihf"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "sdk/rust/README.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. tools/api_snapshot/check.py tracks SDK export changes and changelog entries."],
+        "rc.reference-docs": ["unmet", "sdk/rust/README.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "sdk/rust/README.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "The 0.1.0 crate was published by release.yml from tag rs-v0.1.0. The registry publishes its checksum at https://crates.io/api/v1/crates/fidetype/0.1.0. The CI upload and checksum are documented. No independently verifiable build attestation for this artifact is recorded."],
+        "rc.wider-use": ["unmet", "sdk/rust/README.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."],
+        "rc.sdk.spec": ["met", "spec/conformance/certified/fidetype-rust.kit-report.json records 36/36 kit 0.2.0 entries and Trust-ready for NTS 1.0 RC4 (draft)."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "sdk/rust/README.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.sdk.spec-final": ["unmet", "spec/release-1.0-rc-checklist.md identifies a draft candidate. Final NTS 1.0 has not been issued."]
       }
     },
     {
@@ -166,6 +255,28 @@
         "beta.perf": ["met", "p95 budget 50 ms; test_pipeline_websocket_at_50_hz_within_budget and the bench step"],
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.collector.ops": ["met", "tests/test_collector.py tests /healthz and the localhost default"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/collector.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/collector.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/collector.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.perf-gate": ["unmet", "docs/collector.md and .github/workflows/tests.yml describe the generated collector latency gate. The full transport and profile budget job runs on Ubuntu only."],
+        "rc.soak": ["unmet", "docs/collector.md lists the completed replay evidence. The 24-hour collector soak has no terminal result at this assessment date."],
+        "rc.wider-use": ["unmet", "docs/collector.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/collector.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."]
       }
     },
     {
@@ -185,6 +296,26 @@
         "beta.outside-use": ["unmet", "see project_wide (no outside score card)"],
         "beta.bench.frozen": ["met", "hash-only splits per track version; scorer and metric versions; rerun recipe; leaderboard --check in CI"],
         "beta.bench.truth-store": ["unmet", "docs/benchmark-truth-store.md describes the setup; the private store does not work yet, so pull requests are not scored"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "benchmark/README.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "benchmark/README.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "benchmark/README.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.wider-use": ["unmet", "benchmark/README.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "benchmark/README.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."]
       }
     },
     {
@@ -205,6 +336,27 @@
         "beta.pretrained.weights": ["unmet", "weights are not hosted (docs/pretrained-decoders.md status line)"],
         "beta.pretrained.cards": ["met", "manifests and guards in the package; the packaging job checks one manifest"],
         "beta.pretrained.licence": ["met", "docs/weights-licence-audit.md"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/pretrained-decoders.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/pretrained-decoders.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/pretrained-decoders.md declares Development. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.wider-use": ["unmet", "docs/pretrained-decoders.md declares Development. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/pretrained-decoders.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.pretrained.reproduce": ["unmet", "docs/pretrained-decoders.md records that weights are not hosted. There is no independent reproduction from hosted weights for each model."]
       }
     },
     {
@@ -225,6 +377,29 @@
         "beta.ui.keyboard": ["met", "tests/js/typing_page_cdp.mjs (keyboard choice, delete, correction and undo) via tests/test_typing_ui.py::test_page_javascript_in_a_headless_browser in the typing-wcag CI job, which fails on a skip (FIDETYPE_REQUIRE_BROWSER=1)"],
         "beta.ui.wcag-auto": ["met", "tests/js/typing_page_axe.mjs (axe-core 4.14.1, WCAG 2.2 A and AA tags; 11 page states) via tests/test_typing_ui.py::test_page_wcag_scan in the typing-wcag CI job, which fails on a skip"],
         "beta.ui.local-security": ["met", "tests/test_typing_ui.py::test_host_header_is_checked_on_every_bind_address and Origin tests"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/typing-ui.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/typing-ui.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/typing-ui.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.soak": ["unknown", "docs/typing-ui.md covers interaction tests. It gives no 24-hour page replay with memory and lost-event measurements."],
+        "rc.wider-use": ["unmet", "docs/typing-ui.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."],
+        "rc.ui.wcag-manual": ["unknown", "docs/typing-ui.md documents keyboard and automated browser checks. There is no manual WCAG 2.2 AA result covering two screen readers and switch access."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/typing-ui.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."],
+        "stable.ui.usability": ["unmet", "docs/typing-ui.md documents generated interaction checks and the outstanding target-user evaluation. No published study includes AAC users."]
       }
     },
     {
@@ -244,6 +419,27 @@
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.devices.real-device": ["unmet", "0 real devices (docs/device-support.md); needs hardware and volunteers"],
         "beta.devices.matrix": ["met", "generated page; tests/test_adapter_registry.py"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/device-support.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/device-support.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/device-support.md declares Alpha. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.soak": ["unknown", "docs/device-support.md records adapter evidence. It gives no 24-hour replay with event accounting and memory measurements."],
+        "rc.wider-use": ["unmet", "docs/device-support.md declares Alpha. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/device-support.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."]
       }
     },
     {
@@ -263,6 +459,27 @@
         "beta.outside-use": ["unmet", "see project_wide"],
         "beta.core.parity": ["met", "rust-parity job (the vector check failed in the last macOS runs; see ci_note)"],
         "beta.core.embedded-time": ["unmet", "built for thumbv7em but never run on a microcontroller; needs hardware"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/on-device-trust.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/on-device-trust.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/on-device-trust.md declares Development. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.perf-gate": ["unmet", "docs/on-device-trust.md gives host benchmarks. Cross-compilation does not enforce the budget on embedded targets."],
+        "rc.wider-use": ["unmet", "docs/on-device-trust.md declares Development. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/on-device-trust.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."]
       }
     },
     {
@@ -280,6 +497,26 @@
         "beta.security": ["unmet", "see project_wide"],
         "beta.perf": ["n/a", "no budget is claimed; the AAC app polls (1 s or more)"],
         "beta.outside-use": ["unmet", "see project_wide"]
+      },
+      "rc": {
+        "rc.scope": ["unknown", "docs/aac-bridge.md describes the component. There is no candidate scope review establishing that every open public API change is resolved."],
+        "rc.freeze": ["unmet", "GOVERNANCE.md permits API changes at the declared level. The three SDK export snapshots do not freeze this component."],
+        "rc.reference-docs": ["unmet", "docs/aac-bridge.md documents usage. The workflows in .github/workflows lack a zero-missing public-name documentation gate for this component."],
+        "rc.migration": ["unmet", "docs/aac-bridge.md declares Development. The release history provides no component Beta release with a corresponding migration guide."],
+        "rc.security-review": ["unknown", "SECURITY.md documents reporting. No component threat model with an identifiable independent reviewer is cited in the public assessment."],
+        "rc.scorecard": ["unmet", "The workflows in .github/workflows do not run OpenSSF Scorecard. CI hygiene alone cannot satisfy the three-part check."],
+        "rc.signed": ["unknown", "docs/RELEASING.md describes CI publication. A per-release inventory tying this component to published provenance and hashes or signatures is missing."],
+        "rc.wider-use": ["unmet", "docs/aac-bridge.md declares Development. There are no two public reports of outside groups using a release candidate for this component."]
+      },
+      "stable": {
+        "stable.semver": ["unmet", "SECURITY.md and docs/RELEASING.md document the pre-1.0 release line. No component package release at 1.0 or later is recorded."],
+        "stable.deprecation-window": ["unmet", "docs/versioning.md requires one minor release of warning under the current 0.x policy. The 12-month and two-minor window is a future commitment."],
+        "stable.support-window": ["unmet", "SECURITY.md supports main and the latest 0.1.x release. Older versions are unsupported. No 12-month previous-major support window is in effect."],
+        "stable.osps": ["unknown", "SECURITY.md and the CI workflows document individual controls. A complete OSPS Baseline level 2 assessment is missing."],
+        "stable.maintainers": ["unmet", "GOVERNANCE.md section 1 records one maintainer. The second active maintainer with review and release authority is outstanding."],
+        "stable.response": ["unknown", "SECURITY.md sets targets of 7 and 30 days. The public evidence has no six-month accounting of compliance for all reports."],
+        "stable.independent-review": ["unknown", "docs/aac-bridge.md and SECURITY.md provide no public independent security audit of this component."],
+        "stable.real-users": ["unmet", "The outside-use evidence in project_wide and the component guide contain no public use reports from three outside groups."]
       }
     }
   ]

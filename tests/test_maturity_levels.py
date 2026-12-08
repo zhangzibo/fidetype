@@ -25,6 +25,7 @@ PAGE = PAGE_PATH.read_text(encoding="utf-8")
 LEVELS = DATA["levels"]
 COMPONENTS = DATA["components"]
 CRITERIA = {c["id"]: c for c in DATA["criteria"]}
+ASSESSMENTS = {"beta": "Beta", "rc": "Release Candidate", "stable": "Stable"}
 
 
 def _applies(crit: dict, comp_id: str) -> bool:
@@ -63,15 +64,17 @@ def test_ids_levels_and_states_are_valid():
             assert set(c["applies_to"]) <= comp_ids, c["id"]
     for comp in COMPONENTS:
         assert comp["level"] in LEVELS, comp["id"]
-        for cid, (state, evidence) in comp["beta"].items():
-            assert state in DATA["states"], (comp["id"], cid)
-            assert evidence.strip(), (comp["id"], cid)
+        for key in ASSESSMENTS:
+            for cid, (state, evidence) in comp[key].items():
+                assert state in DATA["states"], (comp["id"], cid)
+                assert evidence.strip(), (comp["id"], cid)
 
 
-def test_each_component_has_exactly_its_beta_checks():
+@pytest.mark.parametrize(("key", "level"), ASSESSMENTS.items())
+def test_each_component_has_exactly_its_applicable_checks(key, level):
     for comp in COMPONENTS:
-        want = {cid for cid, c in CRITERIA.items() if c["level"] == "Beta" and _applies(c, comp["id"])}
-        assert set(comp["beta"]) == want, comp["id"]
+        want = {cid for cid, c in CRITERIA.items() if c["level"] == level and _applies(c, comp["id"])}
+        assert set(comp[key]) == want, comp["id"]
 
 
 def test_every_criterion_id_is_on_the_page_and_the_page_has_no_extra_ids():
@@ -131,17 +134,15 @@ def test_page_level_reads_every_level_name():
 
 
 def test_declared_level_is_backed_by_the_checks():
-    """Beta or higher needs every applicable Beta check met (or n/a); higher levels need their own assessment."""
+    """A declaration needs passing checks for that level and the levels below it."""
     for comp in COMPONENTS:
         rank = LEVELS.index(comp["level"])
         if comp["level"] == "Deprecated" or rank < LEVELS.index("Beta"):
             continue
-        open_checks = [cid for cid, (state, _) in comp["beta"].items() if state not in ("met", "n/a")]
-        assert not open_checks, f"{comp['id']} is {comp['level']} but has open Beta checks {open_checks}"
-        if rank >= LEVELS.index("Release Candidate"):
-            assert "rc" in comp, f"{comp['id']} is {comp['level']} but has no Release Candidate assessment"
-        if rank >= LEVELS.index("Stable"):
-            assert "stable" in comp, f"{comp['id']} is {comp['level']} but has no Stable assessment"
+        for key, level in ASSESSMENTS.items():
+            if rank >= LEVELS.index(level):
+                for cid, (state, _) in comp[key].items():
+                    assert state in ("met", "n/a"), (comp["id"], comp["level"], cid)
 
 
 def test_assessment_table_on_the_page_matches_the_json():
@@ -158,6 +159,19 @@ def test_assessment_table_on_the_page_matches_the_json():
         assert r[6] == comp["blockers"], f"{comp['name']}: page blockers {r[6]!r}, JSON {comp['blockers']!r}"
         if counts["unmet"] or counts["unknown"]:
             assert comp["blockers"].strip(), f"{comp['name']} has open Beta checks but no blockers text"
+
+
+def test_rc_and_stable_table_matches_the_assessments():
+    rows = _table_rows(PAGE, "### 6.1 Release Candidate and Stable assessments")
+    expected = []
+    for comp in COMPONENTS:
+        row = [comp["name"]]
+        for key in ("rc", "stable"):
+            counts = Counter(state for state, _ in comp[key].values())
+            row.extend(str(counts[state]) for state in DATA["states"])
+        expected.append(row)
+    assert rows == expected
+    assert DATA["rc_stable_assessed_on"] in PAGE.split("### 6.1", 1)[1]
 
 
 def test_governance_uses_the_same_ladder():
