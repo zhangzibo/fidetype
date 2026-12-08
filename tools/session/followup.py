@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BRIEFS = HERE / "briefs"
 sys.path.insert(0, str(HERE))
-from followup_proxy import DirectInputDenied, proxy, snapshot
+from followup_proxy import DirectInputDenied, MissingOwnerInput, proxy, snapshot
 
 def caller():
     """The foreground host supplies this. Scheduled ticks use the stored binding."""
@@ -33,11 +33,13 @@ def database(path):
         CREATE TABLE IF NOT EXISTS leases(claim TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS input_hold(id INTEGER PRIMARY KEY CHECK(id=1));
     """)
-    if "receipt_sha256" not in {r["name"] for r in db.execute("PRAGMA table_info(jobs)")}:
-        with db:
-            db.execute("BEGIN IMMEDIATE")
-            if "receipt_sha256" not in {r["name"] for r in db.execute("PRAGMA table_info(jobs)")}:
-                db.execute("ALTER TABLE jobs ADD COLUMN receipt_sha256 TEXT")
+    for table, column, definition in (("jobs", "receipt_sha256", "TEXT"),
+                                      ("input_hold", "usage_limited", "INTEGER DEFAULT 0")):
+        if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if column not in {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}:
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
     return db
 
 
@@ -108,14 +110,21 @@ def owner_ok(view, anchor):
             and view["goal"] not in ("paused","blocked","usageLimited","budgetLimited"))
 
 
+def record_owner_control(db, parent, phase, goal):
+    if parent is not None or phase in ("interrupted", "failed") or goal in ("paused", "blocked", "budgetLimited"):
+        invalidate(db)
+    elif goal == "usageLimited":
+        db.execute("INSERT OR REPLACE INTO input_hold(id,usage_limited) VALUES(1,1)")
+    else:
+        return False
+    return True
+
+
 def record_owner_state(db, view, anchor):
     if view is None:
         return
-    if view["parent"] is not None or view["phase"] in ("interrupted", "failed") or view["goal"] in (
-            "paused", "blocked", "usageLimited", "budgetLimited"):
-        invalidate(db)
-    elif not owner_ok(view, anchor):
-        db.execute("INSERT OR IGNORE INTO input_hold VALUES(1)")
+    if not record_owner_control(db, view["parent"], view["phase"], view["goal"]) and not owner_ok(view, anchor):
+        db.execute("INSERT OR IGNORE INTO input_hold(id) VALUES(1)")
 
 
 def evidence_matches(job):
@@ -164,7 +173,12 @@ def prompt(spec, fingerprints, claim):
 
 async def run_command(args, db, rpc, read):
     async def view(thread, owner=False):
-        return await read(rpc,thread,ROOT,owner=owner)
+        try:
+            return await read(rpc,thread,ROOT,owner=owner)
+        except MissingOwnerInput as exc:
+            if owner and seat and exc.thread == seat["owner"]:
+                record_owner_control(db, exc.parent, exc.phase, exc.goal)
+            raise
 
     def matching_input(worker, expected, claim):
         return (worker_ok(worker,seat) and worker["inputs"] == [expected]
@@ -277,6 +291,10 @@ async def run_command(args, db, rpc, read):
         if cmd not in ("tick","pause"):
             raise ValueError("stale or paused reservation")
         return
+    held = db.execute("SELECT usage_limited FROM input_hold").fetchone()
+    if held and held["usage_limited"] and cmd != "tick" and main["goal"] != "active":
+        db.commit()  # retain the observed limit even if this foreground command refuses
+        raise ValueError("usage hold requires an active owner goal and foreground renewal")
     if cmd == "renew":
         worker = await view(seat["worker"])
         expected = running["turn"] if running else seat["last_turn"]
@@ -288,8 +306,7 @@ async def run_command(args, db, rpc, read):
         db.execute("UPDATE jobs SET anchor=? WHERE state IN ('waiting','ready')", (main["anchor"],))
         db.execute("DELETE FROM input_hold")
         return
-    held = db.execute("SELECT 1 FROM input_hold").fetchone()
-    if held and cmd not in ("begin","tick"):
+    if held and (cmd not in ("begin","tick") or (cmd == "begin" and held["usage_limited"])):
         db.commit()
         raise ValueError("foreground renewal required")
     if cmd == "arm":
@@ -405,7 +422,13 @@ async def run_command(args, db, rpc, read):
             db.execute("UPDATE jobs SET state='cancelled' WHERE id=?", (row["id"],))
             return
         worker = await view(seat["worker"])
-        main = await view(seat["owner"],True)
+        try:
+            main = await view(seat["owner"],True)
+        except MissingOwnerInput:
+            # This dispatcher still holds the write lock and has not submitted this claim.
+            db.execute("UPDATE jobs SET state=CASE WHEN (SELECT paused FROM seat) THEN 'cancelled' ELSE ? END,"
+                       "claim=NULL WHERE id=?", (row["state"],row["id"]))
+            raise
         if not worker_ok(worker,seat) or worker["status"] != "idle" or worker["turn"] != seat["last_turn"]:
             db.execute("UPDATE jobs SET state='cancelled' WHERE id=?", (row["id"],))
             invalidate(db)
@@ -461,8 +484,10 @@ async def run_command(args, db, rpc, read):
                     record_owner_state(db,current,seat["anchor"])
                     db.commit()
                     raise ValueError("queued delivery could not be confirmed")
-        except Exception:
+        except Exception as exc:
             # Delete only our identified item. An ambiguous delivery cannot pass begin.
+            if isinstance(exc, MissingOwnerInput):
+                db.commit()  # retain the native control even if queue cleanup fails
             await rpc("thread/queue/delete",threadId=seat["worker"],queuedSubmissionId=item["id"])
             raise
         db.execute("UPDATE jobs SET state='sent',turn=? WHERE id=?", (turn,row["id"]))
@@ -520,7 +545,11 @@ async def dispatch(args, db, connect=proxy, read=snapshot):
             await run_command(args,db,None,read)
             return
         async with asyncio.timeout(30), connect() as rpc:
-            await run_command(args,db,rpc,read)
+            try:
+                await run_command(args,db,rpc,read)
+            except MissingOwnerInput:
+                db.commit()  # the failed snapshot can still carry a verified native stop or usage limit
+                raise
 
 
 if __name__ == "__main__":

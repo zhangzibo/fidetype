@@ -17,6 +17,14 @@ class DirectInputDenied(RuntimeError):
     """The daemon refused delivery under the worker's input policy."""
 
 
+class MissingOwnerInput(ValueError):
+    """A verified native control observation without an owner authorization anchor."""
+
+    def __init__(self, thread, parent, phase, goal):
+        super().__init__("missing owner input anchor")
+        self.thread, self.parent, self.phase, self.goal = thread, parent, phase, goal
+
+
 @asynccontextmanager
 async def proxy():
     # The managed binary proxies exactly one local socket. Never bootstrap or resume.
@@ -125,7 +133,7 @@ async def snapshot(rpc, thread, repo, *, owner=False, verify_input=False):
         else:
             raise ValueError("turn item list incomplete")
         if owner and not count:
-            raise ValueError("missing owner input anchor")
+            raise MissingOwnerInput(thread, info.get("parentThreadId"), turn["status"], goal and goal["status"])
     final = None
     if not owner and turn["status"] == "completed":
         for item in reversed(turn["items"]):
