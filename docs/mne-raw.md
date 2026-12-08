@@ -30,3 +30,17 @@ python examples/mne-raw/replay.py generated.nts.jsonl
 ```
 
 The example creates an annotated RawArray with 16 arbitrary-unit channels at 250 Hz. The packaged synthetic key decoder and guard produce frames and final hypotheses. The example writes a normal NTS stream, checks its trust-ready conformance and reads it back through the collector file receiver. This exercises generated signal only. Replaying another recording with a decoder requires matching the decoder's channel order, physical scale, sampling rate and timing.
+
+## Replay a continuous EEG recording
+
+For a local EDF file, supply a live model card and its n-best guard. The weights file belongs beside the model card. Choose a new output path. Replace the example channel names with the names in your recording, in the order the model expects.
+
+```sh
+python examples/mne-raw/replay.py recording.nts.jsonl --edf recording.edf --channel C3 --channel C4 --model eeg.model.json --guard eeg.guard.json
+```
+
+MNE opens the recording on disk. The adapter reads the selected channels in volts. Omitting `--channel` selects every channel in file order. This example uses fixed one-second segments. The summary counts frames, hypotheses and the end record that the collector read back.
+
+The real-file check used one public resting recording from the EEG Motor Movement/Imagery Dataset v1.0.0 (Schalk et al., PhysioNet, ODC-By 1.0). It compared all 9,760 samples on each of 64 channels at 160 Hz against a separate EDF reader and checked every sample timestamp. The example then decoded two channels with weights fitted on generated features and a synthetic guard. This establishes file interoperability. Typing accuracy, guard calibration on EEG and hardware acquisition remain unmeasured. [Dataset and licence](https://physionet.org/content/eegmmidb/1.0.0/)
+
+To repeat the check, set `FIDETYPE_P4_16_DATA` to the local directory containing the registered `physionet-eegmmidb` fixture. The test verifies its checksum before reading samples. Install the `data` extra and pytest, then run `python -m pytest -q tests/test_adapter_mne_raw_edf.py`. The generated replay runs separately with `python -m pytest -q tests/test_adapter_mne_raw.py`.

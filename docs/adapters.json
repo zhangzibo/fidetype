@@ -389,21 +389,24 @@
       "kind": "dataset-reader",
       "target": "An in-process MNE Raw recording, replayed in sample order",
       "signal": "any",
-      "status": "experimental",
+      "status": "tested",
       "licence": "Adapter Apache-2.0. MNE-Python BSD-3-Clause. Each recording has its own terms.",
       "tests": [
-        "tests/test_adapter_mne_raw.py"
+        "tests/test_adapter_mne_raw.py",
+        "tests/test_adapter_mne_raw_edf.py"
       ],
       "docs": "docs/mne-raw.md",
-      "support": "synthetic-only",
+      "support": "replay-only",
       "hardware_tested": [],
-      "real_data_evidence": [],
+      "real_data_evidence": [
+        "tests/test_adapter_mne_raw_edf.py"
+      ],
       "transport": [
         "in-process"
       ],
-      "test_covers": "Generated MNE RawArray, channel selection, sample clocks and decoder-to-NTS replay.",
+      "test_covers": "Generated RawArray replay and one public PhysioNet resting EEG recording. The disk-backed check compares samples and times and reads back the decoder's NTS output.",
       "frame_clock": "Raw sample times use first_samp, sample index and recording rate. The live guard receives n-best text.",
-      "limits": "Continuous offline recordings. Hardware and participant recordings have not been tested.",
+      "limits": "Continuous offline recordings. Real-file evidence covers EEG only. The fixture decoder checks interoperability. Hardware and typing performance have not been tested.",
       "extra": "data",
       "roadmap": null,
       "module": "fidetype.adapters.mne_raw"

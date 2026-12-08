@@ -18,15 +18,19 @@ if TYPE_CHECKING:
 
 
 ADAPTER_INFO = {
-    "id": "mne-raw", "kind": "dataset-reader", "signal": "any", "status": "experimental",
+    "id": "mne-raw", "kind": "dataset-reader", "signal": "any", "status": "tested",
     "target": "An in-process MNE Raw recording, replayed in sample order",
     "licence": "Adapter Apache-2.0. MNE-Python BSD-3-Clause. Each recording has its own terms.",
-    "extra": "data", "docs": "docs/mne-raw.md", "tests": ["tests/test_adapter_mne_raw.py"],
-    "support": "synthetic-only", "transport": ["in-process"], "real_data_evidence": [],
-    "test_covers": "Generated MNE RawArray, channel selection, sample clocks and decoder-to-NTS replay.",
+    "extra": "data", "docs": "docs/mne-raw.md",
+    "tests": ["tests/test_adapter_mne_raw.py", "tests/test_adapter_mne_raw_edf.py"],
+    "support": "replay-only", "transport": ["in-process"],
+    "real_data_evidence": ["tests/test_adapter_mne_raw_edf.py"],
+    "test_covers": "Generated RawArray replay and one public PhysioNet resting EEG recording. "
+                   "The disk-backed check compares samples and times and reads back the decoder's NTS output.",
     "frame_clock": "Raw sample times use first_samp, sample index and recording rate. The live guard "
                    "receives n-best text.",
-    "limits": "Continuous offline recordings. Hardware and participant recordings have not been tested.",
+    "limits": "Continuous offline recordings. Real-file evidence covers EEG only. The fixture decoder "
+              "checks interoperability. Hardware and typing performance have not been tested.",
 }
 
 # MNE get_data() supplies calibrated samples in these internal units.
