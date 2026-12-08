@@ -19,6 +19,7 @@ QUEUE = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encod
 JOBS = {j["id"]: j for j in QUEUE["jobs"]}
 RESUME_COMPARISON = "p2-67-plan-b-resume-01"
 CONFIG_OF = {
+    "p15-62": "experiments/2026-12-08-willett-stable-head/config.json",
     "p15-70-emg-seeds": "experiments/2026-11-28-f3-emg-vs-scratch-seeds/config.json",
     "f3-same-user": "experiments/2026-11-28-f3-same-user-pretraining/config.json",
     "p15-cg-commit-guard": "experiments/2026-11-29-commit-guard-safety/config.json",
