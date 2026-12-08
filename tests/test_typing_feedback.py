@@ -403,6 +403,7 @@ def test_non_json_values_do_not_stop_the_session(fb):
     assert s2.state()["feedback"]["lost"] == 1
 
 
+@pytest.mark.skipif(F.os.name == "nt", reason="POSIX open flags")
 def test_file_safety_flags(tmp_path, monkeypatch):
     seen = {}
     real = F.os.open
@@ -419,6 +420,46 @@ def test_file_safety_flags(tmp_path, monkeypatch):
     assert F._readable_by_others_warning(Path("f.jsonl"), 0o100600, 10, posix=True) is None
     assert F._readable_by_others_warning(Path("f.jsonl"), 0o100666, 10, posix=False) is None
     assert F._readable_by_others_warning(Path("f.jsonl"), 0o100644, 0, posix=True) is None
+
+
+@pytest.mark.skipif(F.os.name != "nt", reason="Windows native file handles and directory junctions")
+@pytest.mark.parametrize("name", ["feedback.jsonl", "feedback.ftfeedback"])
+def test_windows_feedback_destination(tmp_path, name):
+    import _winapi
+
+    path = tmp_path / name
+    options = {"retention_days": 7} if name.endswith(".ftfeedback") else {}
+    writer = F.FeedbackWriter(path, **options)
+    try:
+        assert any("only your account" in warning for warning in writer.warnings)
+        TypingSession(feedback=writer).add_decision(_commit("generated", 0))
+    finally:
+        writer.close()
+    assert [row["shown"]["committed"] for row in F.read_records(path)] == ["generated"]
+
+    target = tmp_path / "directory"
+    target.mkdir()
+    junction = tmp_path / ("junction-" + name)
+    _winapi.CreateJunction(str(target), str(junction))
+    with pytest.raises((OSError, ValueError)):
+        F.FeedbackWriter(junction, **options)
+    assert list(target.iterdir()) == []
+
+
+@pytest.mark.skipif(F.os.name != "nt", reason="Windows file symbolic links")
+def test_windows_feedback_file_link(tmp_path):
+    target = tmp_path / "original.jsonl"
+    target.write_bytes(b"generated\n")
+    link = tmp_path / "feedback.jsonl"
+    try:
+        link.symlink_to(target)
+    except OSError as exc:
+        if exc.winerror == 1314:
+            pytest.skip("Windows account lacks the file symlink privilege")
+        raise
+    with pytest.raises((OSError, ValueError)):
+        F.FeedbackWriter(link, fsync=False)
+    assert target.read_bytes() == b"generated\n"
 
 
 @pytest.mark.skipif(F.os.name != "posix", reason="POSIX file modes and symbolic links")

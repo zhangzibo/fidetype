@@ -75,7 +75,16 @@ class FeedbackStore:
                 os.close(os.open(path, flags, 0o600))
             except FileExistsError:
                 pass
-        self.db = sqlite3.connect(path.absolute().as_uri() + "?mode=rw", uri=True, check_same_thread=False)
+        pin = None
+        if os.name == "nt":
+            from fidetype.typing_ui._windows_feedback import open_regular_feedback
+
+            pin = open_regular_feedback(path, append=False)
+        try:
+            self.db = sqlite3.connect(path.absolute().as_uri() + "?mode=rw", uri=True, check_same_thread=False)
+        finally:
+            if pin is not None:
+                os.close(pin)
         try:
             self.db.execute("PRAGMA trusted_schema=OFF")
             self.db.execute("PRAGMA secure_delete=ON")

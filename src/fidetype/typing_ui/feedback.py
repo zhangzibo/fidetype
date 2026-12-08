@@ -233,8 +233,8 @@ class FeedbackWriter:
     ``fsync``: a crash leaves at most one incomplete last line, which :func:`read_records` skips. If the file
     does not end in a newline (an earlier crash, or an earlier failed write), the next record starts with one, so
     an incomplete line never joins a new record. A new file gets mode 0600 on POSIX systems; on Windows the mode
-    has no effect and the file gets the access rights of its folder. A symbolic link at ``path`` is refused where
-    the system supports ``O_NOFOLLOW``. On POSIX, appending to a file that others can read adds a message to
+    has no effect and the file gets the access rights of its folder. Windows refuses a reparse point at the
+    final file, and POSIX uses ``O_NOFOLLOW`` where available. On POSIX, appending to a file that others can read adds a message to
     :attr:`warnings`. Values that JSON cannot hold are written as text. The writer is thread safe.
     """
 
@@ -249,6 +249,9 @@ class FeedbackWriter:
         self._dec: dict[int, dict[str, Any]] = {}
         #: Messages for the user about the file (for example: others can read it).
         self.warnings: list[str] = []
+        if os.name == "nt":
+            self.warnings.append("Windows file access has not been checked. Save feedback in a folder "
+                                 "that only your account can read.")
         self._store = None
         self._fd = None
         if self.path.suffix.lower() == SUFFIX:
@@ -261,16 +264,24 @@ class FeedbackWriter:
             return
         if key_file is not None or retention_days is not None:
             raise ValueError("Choose a new .ftfeedback file for encryption or retention. Your JSON Lines file stays separate.")
-        if not self.path.is_symlink() and sqlite_header(self.path):
-            raise ValueError("A feedback database needs its .ftfeedback suffix for writing.")
-        flags = (os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
-                 | getattr(os, "O_NOFOLLOW", 0))
-        self._fd = os.open(self.path, flags, 0o600)
-        st = os.fstat(self._fd)
-        self._ends_nl = st.st_size == 0 or _last_byte_is_newline(self.path)
-        w = _readable_by_others_warning(self.path, st.st_mode, st.st_size, posix=os.name == "posix")
-        if w:
-            self.warnings.append(w)
+        if os.name == "nt":
+            from fidetype.typing_ui._windows_feedback import open_regular_feedback
+
+            self._fd = open_regular_feedback(self.path, append=True)
+        else:
+            flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+            self._fd = os.open(self.path, flags, 0o600)
+        try:
+            st = os.fstat(self._fd)
+            if st.st_size and sqlite_header(self.path):
+                raise ValueError("A feedback database needs its .ftfeedback suffix for writing.")
+            self._ends_nl = st.st_size == 0 or _last_byte_is_newline(self.path)
+            w = _readable_by_others_warning(self.path, st.st_mode, st.st_size, posix=os.name == "posix")
+            if w:
+                self.warnings.append(w)
+        except BaseException:
+            self.close()
+            raise
 
     def close(self) -> None:
         with self._lock:
