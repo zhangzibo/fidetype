@@ -266,7 +266,7 @@
       }
     },
     {
-      "id": "aac-bridge", "name": "AAC bridge", "level": "Development", "readme_row": null, "doc": "docs/aac-bridge.md",
+      "id": "aac-bridge", "name": "AAC bridge", "level": "Development", "readme_row": "AAC bridge", "doc": "docs/aac-bridge.md",
       "blockers": "not tested with a real AAC app or with users; security basics; no outside use",
       "beta": {
         "beta.ci": ["met", "tests/test_aac_bridge.py and tests/test_live_preset.py (fidetype aac-bridge) in the pytest job"],

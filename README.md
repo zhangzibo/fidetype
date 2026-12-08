@@ -56,6 +56,7 @@ print(r.action, r.text)                                 # commit i need help
 | **TypeScript SDK** | Alpha | The same for Node and browsers; passes the full conformance suite |
 | **Rust SDK** | Alpha | The same for embedded and native code; passes the full conformance suite |
 | **Collector** | Alpha | One service that connects inputs, processing and outputs from one config file |
+| **AAC bridge** | Development | `fidetype aac-bridge` sends committed text to a local AAC app and marks partial sentences. See the [replay demo and AsTeRICS Grid setup](docs/aac-bridge.md). |
 | **Benchmark** | Alpha | Scores neural text entry from NTS files on public datasets, with a leaderboard |
 | **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC4 draft, open for comment, with test vectors |
 | **Pretrained decoders** | Development | The loader and model cards work; the weights are not downloadable yet |
