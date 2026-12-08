@@ -4,6 +4,14 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 10:53 PST | Paired null replay, Windows JSON saves and Linux Release CI
+
+- **P6-17**. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
+- **P2-24**. ad7b65d extends the Windows retry used for the 8b49c6b trainer checkpoints to the shared holdout JSON writer. A held target released during backoff produced the original bytes and digest. Timeout preserved the prior target. Other new-run saves still need coverage, including the onset-gate runner and GPU supervisor in this published revision.
+- **P2-74**. b2815df adds a Linux Release build, install and relocated CMake consumer after Linux Debug. Independent source review passed. Hosted tests run 48134864413 was queued at this check. Closure requires the Ubuntu c-api-cmake Release step to pass.
+- The three gaps remain open. Dashboard totals are 563/838 countable tasks done and 51 externally blocked.
+- P15-48 admission found the pinned reference checkpoint. The private split.json and source-bound tune-labels.json were absent at admission. The normal CPU validator refused before decode. Supply the trusted pair or assign an isolated preparer with explicit authority to parse the mixed source. The protocol registers the split procedure but assigns no operator that access. The smoke worker remains tune-only. [Registered split and smoke order](experiments/2026-11-23-t15-calibration-holdout/plan.md#order-and-outputs), [rule 5](experiments/2026-11-23-t15-calibration-holdout/amendment-1.md#the-change), [local admission](experiments/2026-11-23-t15-calibration-holdout/amendment-2.md).
+
 ## Update 2026-12-08 10:45 PST | Portable MEG paths, Windows saves and browser SDK test
 
 - **P8-12** (`c9ca0d5`). Five MEG commands resolve their data roots from the environment or home directory and honor explicit overrides. The tracked-path check catches new home paths and checks distributed files. Historical matches outside those packages still require per-file classification and cleanup. A match count alone cannot establish full coverage. Preserve archived result values.

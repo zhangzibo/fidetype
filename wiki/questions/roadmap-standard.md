@@ -468,7 +468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. `8b49c6b`. The P15-48 trainer now uses logged replacement retries for latest.pt and best.pt. A generated Windows resume test held and released both targets. The active holdout JSON helper still replaces its target once for split, fit, archive, draw and summary files. Cover held receipt targets and verify the remaining save helpers for new runs.
+- **Status:** `in_progress`. ad7b65d extends the Windows retry used for the 8b49c6b trainer checkpoints to the shared holdout JSON writer. A held target released during backoff produced the original bytes and digest. Timeout preserved the prior target. Other new-run saves still need coverage, including the onset-gate runner and GPU supervisor in this published revision.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -919,7 +919,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-74 C API CMake: Linux Release profile untested in CI
 - **Gap:** 480 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `todo`.
+- **Status:** `in_progress`. b2815df adds a Linux Release build, install and relocated CMake consumer after Linux Debug. Independent source review passed. Hosted tests run 48134864413 was queued at this check. Closure requires the Ubuntu c-api-cmake Release step to pass.
 - **Priority:** low.
 - **Serves:** C and C++ developers on Linux.
 - **Depends on:** P2-68 (done); CI.
@@ -2144,7 +2144,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
-- **Status:** `in_progress`. `9e3fc79`. The same 120 ordered speech trials yielded 80 unguarded and three guarded wrong commits. The paired policy-and-delivery overhead was 0.80 ms at p50 and 1.36 ms at p95. End-to-end latency and the other required matched measurements remain open.
+- **Status:** `in_progress`. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
 - **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
@@ -4645,7 +4645,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-48 T15 calibration hold-out retrain
 - **Gap:** 208 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-39, P15-37.
-- **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open.
+- **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open. The private split.json and source-bound tune-labels.json were absent at admission. The normal CPU validator refused before decode. Supply the trusted pair or assign an isolated preparer with explicit authority to parse the mixed source. The protocol registers the split procedure but assigns no operator that access. The smoke worker remains tune-only.
 - **Split audit (2026-11-25).** Amendment 1 (`98db2e2`) and `calibrate(groups=)` (`d0a6a29`) apply rules 5 and 6 with the existing `config_id`. The former split crossed about 110 sentence groups per draw in arm A. The amended split crossed zero. Follow-up gap 237 is [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; a free GPU (local, or rented once the user approves); CPU for the hold-out rule.

@@ -6,8 +6,8 @@
 // Paths bound the proposed step. The orchestrator checks live claims and freezes before assignment.
 const localSteps = {
   'P2-24': {
-    action: 'Route the shared P15-48 JSON receipt writer through logged replacement retries. Check a held target and verify the generated split and receipt digests.',
-    paths: ['experiments/2026-11-23-t15-calibration-holdout/holdout.py', 'experiments/2026-11-23-t15-calibration-holdout/test_holdout.py'], resources: 'Windows CPU, disposable JSON files. Check training imports and freezes first.',
+    action: 'Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.',
+    paths: [], resources: 'Read-only inventory of new-run save helpers, including the onset-gate runner and GPU supervisor. Check active imports before editing.',
   },
   'P2-28': {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
@@ -74,6 +74,7 @@ const residuals = new Map([
   ['P2-29', 'Benchmark compiled trainers on the target Windows backend.', 'Upstream Triton support for Windows ROCm.'],
   ['P2-48', 'Verify branch protection against the D-11 settings.', 'Authorized repository administrator.'],
   ['P2-60', 'Evaluate CI mitigation against actual macOS queue cancellations.', 'Hosted runner availability and run evidence.'],
+  ['P2-74', 'Verify the Ubuntu CMake Release install and relocated consumer step in the published tests workflow.', 'A successful hosted Linux Release step is required.'],
   ['P2-75', 'Verify the C API build under the macOS capacity policy.', 'Hosted macOS runner capacity.'],
   ['P4-06', 'Run adapter conformance on real devices.', 'Hardware, permission and operator.'],
   ['P4-19', 'Replay a GUI v5 recording with a nonzero marker.', 'Openly licensed recording with the required marker.'],
@@ -83,6 +84,7 @@ const residuals = new Map([
   ['P4-40', 'Estimate residual flag sensitivity and false flags.', 'Independently labelled mains faults and clean blocks.'],
   ['P5-43', 'Benchmark a compiled direction gate if the dependency is accepted.', 'Owner deferred numba.'],
   ['P5-49', 'Measure fixed-point p50 and p99 on board.', 'Eligible embedded target. Desktop measurements already exist.'],
+  ['P6-17', 'Measure paired false activations on independently annotated recorded null windows and report matched end-to-end latency.', 'Licensed null recordings, decoder and annotation provenance, matched timing endpoints and review are required.'],
   ['P5-59', 'Amend and validate the rest-window null track.', 'Permitted data with actual rest labels and prior registration.'],
   ['P5-63', 'Compare frozen offer retention on 300 unused intended attempts.', 'Independent eligible bank with aligned scores and role metadata.'],
   ['P6-12', 'Verify training overlap or declare the unresolved coverage.', 'Published decoder training block lists or equivalent evidence.'],
@@ -150,7 +152,7 @@ const holds = {
   'P5-60': 'Eligible matched real observations for the preregistered comparison.',
   'P6-15': 'Comparable real observations for the timing-only control on each eligible track.',
   'P8-03': 'Three eligible real replays and authorized evidence capture.',
-  'P15-48': 'Reviewed tune-only smoke, split admission and guarded GPU capacity.',
+  'P15-48': 'Provide the trusted rule-5 split and tune-only projection, or assign a separately authorized mixed-label preparer. A real tune-only CPU smoke precedes guarded GPU admission.',
   'P15-90': 'Next applicable E0 plan needs a control or a preregistered rationale.',
   'P15-93': 'The monitor-only decision needs execution under the approved comparison.',
   'P15-65': 'Reserve adequate free RAM for a full single-thread CPU smoke on the registered runner revision.',
