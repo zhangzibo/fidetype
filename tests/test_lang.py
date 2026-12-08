@@ -18,6 +18,36 @@ from fidetype.streams import vocab as V
 FIX = Path(__file__).parent / "fixtures" / "lang"
 
 
+def test_paired_character_rate_uses_all_time_and_only_exact_final_text():
+    prompts = ["你好", "谢谢", "茶，水", "𠀀 é"]
+    report = lang.paired_character_rate(
+        prompts, ["你好", None, "茶", "𠀀 e\u0301"], prompts,
+        elapsed_s=60, no_bci_elapsed_s=30, language="zh-Hant",
+    )
+    assert report["metric"] == "paired-exact-cpm/0.1"
+    assert report["status"] == "proposed" and report["language"] == "zh-Hant"
+    assert report["unicode_version"] and report["prompts"] == 4
+    assert report["bci"] == dict(exact_prompts=2, credited_characters=5, elapsed_s=60,
+                                 characters_per_minute=5, five_character_units_per_minute=1)
+    assert report["no_bci"] == dict(exact_prompts=4, credited_characters=10, elapsed_s=30,
+                                    characters_per_minute=20, five_character_units_per_minute=4)
+    assert lang.wpm_counts(prompts, "zh", on_undefined="report")["defined"] is False
+    assert "你好" not in json.dumps(report, ensure_ascii=False, allow_nan=False)
+
+
+@pytest.mark.parametrize(("field", "invalid"), [
+    ("references", "中文"), ("references", [""]), ("delivered", []),
+    ("delivered", ["\ud800"]), ("no_bci_delivered", [1]),
+    ("elapsed_s", 0), ("elapsed_s", float("inf")), ("no_bci_elapsed_s", float("nan")),
+])
+def test_paired_character_rate_rejects_invalid_comparisons(field, invalid):
+    kwargs = dict(references=["文"], delivered=[None], no_bci_delivered=["文"],
+                  elapsed_s=1, no_bci_elapsed_s=1, language="zh")
+    kwargs[field] = invalid
+    with pytest.raises(ValueError):
+        lang.paired_character_rate(**kwargs)
+
+
 # --- English: pinned current behaviour ---------------------------------------------------------------------
 
 

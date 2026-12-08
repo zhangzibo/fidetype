@@ -27,6 +27,7 @@ Example::
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -34,7 +35,7 @@ from typing import Any, Callable, Iterable, Literal, Mapping, Sequence
 
 __all__ = [
     "DEFAULT_TAG", "BCP47_RE", "Language", "WordsNotDefinedError", "available", "get", "is_bcp47", "register",
-    "check_tag", "describe", "resolve", "wpm_counts",
+    "check_tag", "describe", "resolve", "wpm_counts", "paired_character_rate",
 ]
 
 #: The default language. Code that has no language setting behaves as ``en``.
@@ -283,6 +284,53 @@ def wpm_counts(texts: Sequence[str], language: "str | Language | None" = None, *
     return {"defined": True, "language": L.tag, "n_words": nw, "n_chars": nc,
             "correction_chars_per_min": L.correction_chars_per_min, "gaze_chars_per_min": L.gaze_chars_per_min,
             "rates_source": L.rates_source}
+
+
+def paired_character_rate(
+    references: Sequence[str], delivered: Sequence[str | None], no_bci_delivered: Sequence[str | None],
+    *, elapsed_s: float, no_bci_elapsed_s: float, language: str,
+) -> dict[str, Any]:
+    """Proposed paired rate in NFC Unicode scalar values per minute.
+
+    The three sequences must use the same ordered prompts. Each duration covers
+    the entire corresponding session, including missed prompts and corrections.
+    Only an exact final delivery credits the prompt. None records no delivery.
+    See docs/language-support.md for the unit and the no-BCI reference.
+    """
+    check_tag(language)
+    for batch in (references, delivered, no_bci_delivered):
+        if isinstance(batch, (str, bytes)) or not isinstance(batch, Sequence):
+            raise ValueError("supply a sequence of prompts or final deliveries")
+    if not len(references) or len(delivered) != len(references) or len(no_bci_delivered) != len(references):
+        raise ValueError("the paired batches must have the same nonzero length")
+
+    def nfc(text: str) -> str:
+        if not isinstance(text, str) or any(0xD800 <= ord(c) <= 0xDFFF for c in text):
+            raise ValueError("prompt and delivery text must consist of Unicode scalar values")
+        return unicodedata.normalize("NFC", text)
+
+    prompts = [nfc(text) for text in references]
+    if any(not text for text in prompts):
+        raise ValueError("each reference prompt must contain at least one character")
+
+    def rate(outputs: Sequence[str | None], seconds: float) -> dict[str, Any]:
+        if (isinstance(seconds, bool) or not isinstance(seconds, (int, float))
+                or not math.isfinite(seconds) or seconds <= 0):
+            raise ValueError("elapsed seconds must be finite and positive")
+        exact_prompts = credited = 0
+        for prompt, out in zip(prompts, outputs):
+            if out is not None and nfc(out) == prompt:
+                exact_prompts += 1
+                credited += len(prompt)
+        cpm = 60 * credited / seconds
+        if not math.isfinite(cpm):
+            raise ValueError("elapsed seconds produce a nonfinite rate")
+        return {"exact_prompts": exact_prompts, "credited_characters": credited, "elapsed_s": seconds,
+                "characters_per_minute": cpm, "five_character_units_per_minute": cpm / 5}
+
+    return {"metric": "paired-exact-cpm/0.1", "status": "proposed", "language": language,
+            "unicode_version": unicodedata.unidata_version, "prompts": len(prompts),
+            "bci": rate(delivered, elapsed_s), "no_bci": rate(no_bci_delivered, no_bci_elapsed_s)}
 
 
 def _en_vocab() -> tuple[str, ...]:

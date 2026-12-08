@@ -120,7 +120,26 @@ The `en` entry does not copy the English rules. It calls the existing objects (`
 - `words()` and `wpm_counts(..., on_undefined="raise")` raise `WordsNotDefinedError` with the reason;
 - `wpm_counts(..., on_undefined="report")` returns `{"defined": False, "reason": ...}` and no counts.
 
-The reason: a Mandarin sentence has no spaces between words. Splitting at spaces gives about one "word" per sentence. A proper definition needs either a fixed word segmenter (and its version in the score card) or a characters-per-minute metric with a cross-language conversion. This is the follow-up "WPM without spaces" (section 6).
+Mandarin typically has no spaces between words. A sentence can count as one whitespace-delimited token.
+
+#### Proposed paired character rate
+
+`fidetype.lang.paired_character_rate` reports how many characters a user delivers in exactly completed prompts per minute. The metric ID is `paired-exact-cpm/0.1`. It is available for opt-in comparisons and awaits a decision on benchmark adoption. Published safe-WPM scores continue to use their registered word counts.
+
+Run the BCI and the user's ordinary input method (the no-BCI reference) on the same ordered prompts in the same language. Start each timer at the first prompt and stop it when the final prompt closes. Include reading, selection, correction, waiting and time spent on skipped prompts. Record one final delivery per prompt in each condition. Use `None` for an omission. Pair by prompt identity before calling the function. If the no-BCI session is unavailable, the paired comparison is unavailable.
+
+Both conditions use NFC Unicode text. An exact match credits one unit per Unicode scalar value in the reference, including spaces, punctuation and combining marks that remain after NFC. A wrong or missing delivery credits zero. Divide the sum of credited units by total elapsed minutes. Compare the two rates in characters per minute. For cross-language reports, divide **both rates by five** to get five-character units per minute. Use the same counting rule in every language. This conversion measures text length. It does not estimate spoken words, information content or a safety bound. Keep the metric ID, Unicode version, language tag, prompt counts, credited characters and durations in the report.
+
+```python
+from fidetype.lang import paired_character_rate
+
+report = paired_character_rate(
+    ["你好", "谢谢"], ["你好", None], ["你好", "谢谢"],
+    elapsed_s=6, no_bci_elapsed_s=8, language="zh-Hans",
+)
+print(report["bci"]["characters_per_minute"], report["no_bci"]["characters_per_minute"])
+# 20.0 30.0 on these generated prompts, or 4.0 and 6.0 five-character units/min.
+```
 
 ### 4.4 Where the config is threaded now (low risk)
 
@@ -150,7 +169,7 @@ The internal records track these items. Details: [open issues record](../wiki/qu
 | Follow-up | What |
 |---|---|
 | Language hook | Language hook in safe WPM, the benchmark scorer, the eWPM simulator and the hallucination fluency unit (section 5). English bit-identical |
-| WPM without spaces | A words-per-minute definition for scripts without spaces (Mandarin, Japanese, Thai): word segmenter or characters per minute |
+| WPM without spaces | Benchmark adoption of the proposed [paired character rate](#proposed-paired-character-rate) |
 | Per-language models | Per-language models and registries: char LM symbol tables beyond bytes, lexicons and grapheme-to-phoneme, LLM prompts, simulator letter frequencies and layouts, registered `vocab_id`s per language and the `NTS-VT-CHAR` grapheme rule (FEP) |
 | Spanish trust result | Spanish trust result on SpanishBCBL with the `es` config |
 
