@@ -9,8 +9,45 @@ import numpy as np
 import pytest
 
 import run_gate as R
+from fidetype.utils import atomic
 from fidetype.live.model import KeyWindowModel
 from fidetype.live.onset import LinearOnsetDetector, save_onset
+
+
+@pytest.mark.skipif(R.os.name != "nt", reason="Windows destination sharing semantics")
+def test_state_write_retries_reader(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "fit-state.json"
+    target.write_bytes(b"{}")
+    data = {"results": {"generated": ["\u00e9", 1.5]}}
+    with target.open("rb") as reader:
+        def release(delay):
+            assert delay > 0 and reader.read() == b"{}"
+            reader.close()
+
+        monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=atomic.time.monotonic, sleep=release))
+        R.write(target, data)
+    assert ": retry 1 " in capsys.readouterr().err
+    assert target.read_bytes() == json.dumps(data, allow_nan=False).encode("utf-8")
+    assert list(tmp_path.iterdir()) == [target]
+
+
+def test_results_write_propagates_timeout(tmp_path, monkeypatch):
+    target = tmp_path / "results.json"
+    target.write_bytes(b"{}")
+    failure = PermissionError("target still held")
+
+    def held(tmp, dest):
+        assert dest == target and tmp.read_bytes() == b'{"complete": true}'
+        raise failure
+
+    ticks = iter([0, atomic.DEFAULT_TIMEOUT_S])
+    monkeypatch.setattr(atomic.os, "replace", held)
+    monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    with pytest.raises(PermissionError) as caught:
+        R.write(target, {"complete": True})
+    assert caught.value is failure
+    assert target.read_bytes() == b"{}"
+    assert list(tmp_path.iterdir()) == [target]
 
 
 @pytest.fixture

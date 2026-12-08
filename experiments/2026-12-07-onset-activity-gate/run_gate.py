@@ -25,6 +25,7 @@ from fidetype.live.onset import load_onset, match_onsets
 from fidetype.live.runner import LiveDecoder
 from fidetype.live.sources import Chunk
 from fidetype.live.synthetic import SEGMENT_END
+from fidetype.utils.atomic import replace_retry
 from fidetype.utils.isolation import TimingLock
 
 FIT = (1, 2, 3, 4, 8, 10)
@@ -55,11 +56,18 @@ def sha(path):
 
 def write(path, data):
     tmp = path.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        json.dump(data, f, allow_nan=False)
-        f.flush()
-        os.fsync(f.fileno())
-    tmp.replace(path)
+    try:
+        with tmp.open("w", encoding="utf-8") as f:
+            json.dump(data, f, allow_nan=False)
+            f.flush()
+            os.fsync(f.fileno())
+        replace_retry(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def load_manifest():
