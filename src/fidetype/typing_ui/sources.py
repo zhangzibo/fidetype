@@ -406,7 +406,7 @@ class LiveSource:
 
     name = "live"
     pausable = False
-    #: Signal sources with a person behind them. ``synthetic`` and ``file`` (a recording) cannot react to a prompt.
+    #: These transports can carry live input. An LSL outlet can also carry a recording.
     REACTIVE = ("lsl", "brainflow")
 
     def __init__(self, argv: Sequence[str] = (), log: Callable[[str], None] | None = None) -> None:
@@ -434,6 +434,8 @@ class LiveSource:
         from fidetype.live.synthetic import KEYPRESS
 
         a = _run_parser().parse_args(self.argv)
+        if a.source == "lsl":
+            session.untrusted_checks("LSL can carry a recording replayed with current timestamps")
         session.set_source(self.name, "preparing", f"Opening the {a.source} source ...")
         model = load_model(a.model)
         gspec = a.guard or (a.model if str(a.model).startswith("builtin:") else None)

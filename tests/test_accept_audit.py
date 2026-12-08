@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import threading
 from pathlib import Path
 
 import pytest
@@ -72,6 +73,27 @@ def test_rate_mode_attaches_the_prompt_to_the_next_decision_after_it():
     assert s.skip_check() is False
     _decide(s, c, "x", 2)
     assert s.skip_check() is True and s.checks_skipped == 1 and s.check is None
+
+
+@pytest.mark.parametrize("checks", [None, CheckItems(rate=1, seed=7)], ids=["manual", "rate-enabled"])
+def test_lsl_replay_with_timely_decision_has_uncertain_check_link(monkeypatch, checks):
+    from fidetype.live.sources import SyntheticSource
+    from fidetype.typing_ui.sources import LiveSource
+
+    clock = Clock()
+    session = TypingSession(check_items=checks, clock=clock)
+
+    def open_inlet(args):
+        # A prompt may arrive after source setup, even with random prompts off.
+        session.start_check("open the door")
+        clock.t += 60
+        return SyntheticSource(1, seed=7, speed=0)
+
+    monkeypatch.setattr("fidetype.live.__main__._open_source", open_inlet)
+    LiveSource(["--source", "lsl", "--stream-name", "local-amplifier"]).run(session, threading.Event())
+    entry, = session.entries
+    assert entry.check["lead_s"] >= CheckItems.min_lead_s
+    assert entry.check["link"] == "uncertain"
 
 
 def test_wrong_links_are_refused_or_marked_uncertain():
