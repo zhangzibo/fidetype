@@ -720,7 +720,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-52 Devices live-patch APPLY file names the current path
 - **Gap:** 372 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
-- **Status:** `todo`.
+- **Status:** `done`. The external post-E2 APPLY now names the rebased devices patch. On baseline 9a6b660, all five original-baseline prechecks, five consecutive application checks and five scratch applications passed in RUNBOOK order. Reverse application restored eight base blobs, and a second forward pass reproduced the combined tree. The external documents and patches are identified by SHA-256 in the December 8 log. The deliverable is the local bundle. Reconstructed sources stayed outside the checkout.
 - **Priority:** low.
 - **Serves:** the post-E2 RUNBOOK.
 - **Depends on:** CPU.
@@ -810,7 +810,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-62 Training runners record s/step
 - **Gap:** 444 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `done`. 39456604 added per-window and median seconds per training step to replay and commit-guard fit outputs. Nine independently reviewed generated CPU tests covered completed and paused fits, separate fallback attempts, cache reuse and checkpoint recovery. Historical output remained readable. No GPU throughput was measured.
 - **Priority:** low.
 - **Serves:** speed reports; amendment checks of GPU runs.
 - **Depends on:** CPU; new runs only (a running job is not changed).
@@ -1282,7 +1282,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-28 Built-in signal processing per sensor type
 - **Gap:** 303 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P4-05, M6-02, P14-01.
-- **Status:** `in_progress`. 7758334 makes the live preset refuse mixed physical/counts units and partially labelled physical channels before writing output. Eleven independent generated EDF replays confirmed correct V/mV scaling, refusal with an incompatible override, and all-blank/counts-only compatibility. The live CLI and stream metadata already shipped. Earlier public data tested five of six original presets on eight datasets. HD-EMG common-reference studies do not supply independently labelled clean-channel false-positive rates. The registered matched preprocessing/decoder study is still open under P4-30. Decoder cards may still identify legacy training preprocessing as unknown. This generated boundary check supplies no new field or decoder outcome.
+- **Status:** `in_progress`. 7baefb57 supplied real matched EEG preprocessing evidence for the P300 reference decoder. The 26 private fitted cards declare raw or eeg-research for those models. Remaining pretrained decoder declarations are separate work, assigned to Chandra. The prior unit-boundary and five-of-six preset validation evidence stands. Independently labelled HD-EMG clean-channel false-positive rates remain unavailable.
 - **Priority:** high.
 - **Serves:** small teams, research labs, device makers.
 - **Depends on:** P4-05 (done for code); P4-27 (registry); CPU; public data per sensor type.
@@ -1300,7 +1300,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-30 A decoder trained on preset output
 - **Gap:** 338 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `in_progress`. The registered EEG comparison (81e9aa6b) stopped on its first calibration fit input before producing any model or score. The manifest digest and 32 microvolt channels matched. The EDF duration field gave a quotient slightly above the nominal 256 Hz, while admission required exact equality. A prospective duration-precision amendment and generated fixtures need independent review and publication before fitting again. The feedback Test partition remains reserved.
+- **Status:** `done`. 7baefb57 reports the registered 81e9aa6b comparison after nominal-clock amendment 45462c4b. Each arm fitted 13 private decoders with cards declaring its preprocessing. Mean paired held-out accuracy changed by -3.30 percentage points with the EEG research preset. Native had 61/91 correct and the preset 58/91; one person improved, eight tied and four worsened. Run 05 supplied held-out calibration items. The original feedback Test partition remained reserved. Independent review matched the registered endpoints to the aggregate.
 - **Priority:** medium.
 - **Serves:** small teams, research labs.
 - **Depends on:** P4-28; public data; GPU queue (after E2).
@@ -3754,7 +3754,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-90 Installer: pin the uv-seeded pip
 - **Gap:** 377 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. 84a214d6 pinned the Windows installer build's pip 26.3 wheel and verifies its recorded version and SHA-256 in the install test. An independent disposable Windows PowerShell 5.1/CPython 3.12.16 fixture exercised installation from an offline cache, a missing or corrupt wheel and a stale marker. Full hosted installer execution is separate.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; CI.
@@ -4758,7 +4758,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-62 Stable new-head training, then E+ vs a random init that trains
 - **Gap:** 239 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-50, P15-54.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 3961e68d registered the stable-head comparison and provided a generated CPU smoke. The smoke exercised the attempt and training rules and supplies no real training result. H1 and H4 remain open. The real-data wrapper, bound inputs, admission checks and decision on the proposed 45 GPU-hour limit remain outstanding (D-30).
 - **Serves:** research labs.
 - **Depends on:** P15-50 results (`5069baf`); the P15-54 amendment-2 rules (`cfbd128`, `0f1562c`) as a start; a new pre-registration first; more seeds; the local GPU after the current queue.
 - **Source:** P15-50 results (`5069baf`, [results](../../experiments/2026-11-23-f3-full-data-controls/results.md)): 3 of 5 R+ seeds and 4 of 5 I seeds did not train (loss plateau from about step 200 to 6,000; no non-finite loss). This is the main reason why H1 fails (post hoc). Where R+ trained (seeds 0 and 3), d = -0.004 and +0.044.

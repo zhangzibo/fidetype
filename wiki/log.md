@@ -2603,3 +2603,25 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - **P4-52**. 3eb9dd26 published the paired comparison registered at 794d559b. On the same 468 calibration characters, the two-sequence guard fit passed all ten shuffle seeds with either input. The three-sequence fit passed seven seeds with two-sequence input and none with three. Changing the fit alone therefore crossed the nine-seed gate. Adding the third shuffled sequence raised candidate commits at both fixed fits. Both historical diagonal summaries reproduced. Independent review passed on the aggregate and generated checks. The production rule stayed fixed.
 - **P4-30**. The registered EEG comparison (81e9aa6b) stopped on its first calibration fit input before producing any model or score. The manifest digest and 32 microvolt channels matched. The EDF duration field gave a quotient slightly above the nominal 256 Hz, while admission required exact equality. A prospective duration-precision amendment and generated fixtures need independent review and publication before fitting again. The feedback Test partition remains reserved.
 - Gap 493 closed. Gap 338 remains open. Dashboard totals are 586/838 countable tasks done and 51 externally blocked.
+
+## [2026-12-08] setup | Matched EEG preprocessing, fit timings, local patch bundle and Windows build pin
+
+- **P4-30**. 7baefb57 reports the registered 81e9aa6b comparison after nominal-clock amendment 45462c4b. Each arm fitted 13 private decoders with cards declaring its preprocessing. Mean paired held-out accuracy changed by -3.30 percentage points with the EEG research preset. Native had 61/91 correct and the preset 58/91; one person improved, eight tied and four worsened. Run 05 supplied held-out calibration items. The original feedback Test partition remained reserved. Independent review matched the registered endpoints to the aggregate.
+- **P4-28**. 7baefb57 supplied real matched EEG preprocessing evidence for the P300 reference decoder. The 26 private fitted cards declare raw or eeg-research for those models. Remaining pretrained decoder declarations are separate work, assigned to Chandra. The prior unit-boundary and five-of-six preset validation evidence stands. Independently labelled HD-EMG clean-channel false-positive rates remain unavailable.
+- **P2-62**. 39456604 added per-window and median seconds per training step to replay and commit-guard fit outputs. Nine independently reviewed generated CPU tests covered completed and paused fits, separate fallback attempts, cache reuse and checkpoint recovery. Historical output remained readable. No GPU throughput was measured.
+- **P2-52**. The external post-E2 APPLY now names the rebased devices patch. On baseline 9a6b660, all five original-baseline prechecks, five consecutive application checks and five scratch applications passed in RUNBOOK order. Reverse application restored eight base blobs, and a second forward pass reproduced the combined tree. The external documents and patches are identified by SHA-256 in the December 8 log. The deliverable is the local bundle. Reconstructed sources stayed outside the checkout.
+- **P14-90**. 84a214d6 pinned the Windows installer build's pip 26.3 wheel and verifies its recorded version and SHA-256 in the install test. An independent disposable Windows PowerShell 5.1/CPython 3.12.16 fixture exercised installation from an offline cache, a missing or corrupt wheel and a stale marker. Full hosted installer execution is separate.
+- **P15-62**. 3961e68d registered the stable-head comparison and provided a generated CPU smoke. The smoke exercised the attempt and training rules and supplies no real training result. H1 and H4 remain open. The real-data wrapper, bound inputs, admission checks and decision on the proposed 45 GPU-hour limit remain outstanding (D-30).
+- Gaps 338, 444, 372 and 377 closed. Gaps 303 and 239 remain open. Dashboard totals are 590/838 countable tasks done and 51 externally blocked.
+
+External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch rows follow application order.
+
+| File in external bundle | SHA-256 |
+|---|---|
+| RUNBOOK.md | `0af4fa529f1592f784ac04a19bfca630ab1a2f703fb27c886ca7c6b888910d96` |
+| devices/APPLY-AFTER-E2.txt | `c512e8a9d92ca97c309efbf5dc847d58c9c5ab2cc56fecb0b74e597c7fedb116` |
+| ci-fix/commit_score-clip-bounds.patch | `ca814991ca0a4cbdc393e9bf65f21a0601106f8602e0d9d367bc1ad809a74582` |
+| ci-fix/test-pin-after-fix.patch | `200012a846ae5cbb3acc294b70aec1e9bca4eb731a96e7b59d01076c31949624` |
+| label-null-control/post-e2.patch | `7b6b1ad781505cf6b966a6a201f813a3f0c45d6c251edbf062de7b09da9a1c80` |
+| typing-ui/post-e2.patch | `54cafbed83e2fa26082c9f0337b3e2cfce2080b937f8d02c8c4c4e207e2925fa` |
+| devices/post-e2-registry-and-cli.rebased.patch | `de73d97a4f8c82be99259ba493cfc8a0eaa5eb8261118f2def46fdec191db1de` |
