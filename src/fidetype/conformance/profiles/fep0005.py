@@ -656,6 +656,18 @@ def build_vectors() -> list[Any]:
         "A control event with absent null (no value: the same as an absent key)",
         {"kind": "input", "controls": 2},
         writer=_input(_en(), _ctl(0, absent=None), _ctl(1)))
+    id_clause = "1.0 RC4 7.4.3 (CTL-4, GEN-11)"
+    add("C27", "c27-control-id-repeated.jsonl", "accept", id_clause,
+        "Two distinct ticks carry the same producer label",
+        {"kind": "input", "controls": 2},
+        writer=_input(_ctl(0, id="sample"), _ctl(1, id="sample"), header=_ch(**v10)))
+    add("C28", "c28-control-id-omitted.jsonl", "accept", id_clause,
+        "The producer omits the optional id on the second tick",
+        {"kind": "input", "controls": 2},
+        writer=_input(_ctl(0, id="sample"), _ctl(1), header=_ch(**v10)))
+    add("C29", "c29-control-id-number.jsonl", "reject", id_clause,
+        "The second tick has a numeric id instead of a string", failing="FEP5-CONTROL",
+        writer=_input(_ctl(0, id="sample"), _ctl(1, id=7), header=_ch(**v10)))
     vs.sort(key=lambda v: v.vid)
     return vs
 

@@ -293,6 +293,42 @@
    }
   },
   {
+   "id": "C27",
+   "file": "c27-control-id-repeated.jsonl",
+   "format": "jsonl",
+   "expect": "accept",
+   "spec_case": null,
+   "clause": "FEP-0005 1.0 RC4 7.4.3 (CTL-4, GEN-11)",
+   "description": "Two distinct ticks carry the same producer label",
+   "expected": {
+    "kind": "input",
+    "controls": 2
+   }
+  },
+  {
+   "id": "C28",
+   "file": "c28-control-id-omitted.jsonl",
+   "format": "jsonl",
+   "expect": "accept",
+   "spec_case": null,
+   "clause": "FEP-0005 1.0 RC4 7.4.3 (CTL-4, GEN-11)",
+   "description": "The producer omits the optional id on the second tick",
+   "expected": {
+    "kind": "input",
+    "controls": 2
+   }
+  },
+  {
+   "id": "C29",
+   "file": "c29-control-id-number.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0005 1.0 RC4 7.4.3 (CTL-4, GEN-11)",
+   "description": "The second tick has a numeric id instead of a string",
+   "failing_check": "FEP5-CONTROL"
+  },
+  {
    "id": "E01",
    "file": "e01-log-states.jsonl",
    "format": "jsonl",
