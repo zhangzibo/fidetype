@@ -4,6 +4,206 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 19:56 PST | Published criteria reconciled through 3ee68a3
+
+25 parent integrations since `804ca00`. 24 additional tasks and 24 gaps closed. The dashboard now shows 557/838 countable tasks done, with 51 externally blocked. The roadmap and closed-gap table give the evidence and limits for each item.
+
+| Commit | Additional completed items |
+|---|---|
+| `71f83fd` | P2-69 |
+| `3ee68a3` | P3-06, P3-14, P4-48, P4-51, P5-44 |
+| `81e9aa6` | P4-13, P4-34, P4-35, P4-38, P4-39, P14-111 |
+| `d6d1429` | P4-54 |
+| `2b3e254` | P5-46 |
+| `4f54056` | P5-50, P5-51, P5-52, P5-53, P5-56 |
+| `bead881` | P6-16, P14-38 |
+| `53669a4` | P14-95, P14-97 |
+| `6166ae8` | P14-105 |
+
+- `1c9faec` Add Spanish character language modeling and preserve English decoding.
+- `3ee68a3` Connect timed device streams, collector recovery and learned trust decisions.
+
+Windows component selection and collector shortcut behavior passed disposable tests. Production setup, upgrade and uninstall CI remain separate. Mobile conformance still needs Android instrumentation and iOS simulator CI. The 24-hour collector run, physical-board latency and adoption of the Spanish vocabulary remain open. The short reconnect smoke exceeded the 50 ms latency target. The Android IME was outside this publication snapshot. A numeric commit-extent mismatch is pending re-review.
+
+## Update 2026-12-07 19:45 PST | Parent publication resumed
+
+The owner lifted the Git hold for the parent publisher. The parent uses a fresh private index for each integration. 23 commits after `804ca00` through `4f54056`. Four tasks and four gaps closed. The tracker now shows 533/838 countable tasks done and 51 external blockers.
+
+- P4-55 `ad47cae`. The Study A report gives calibration status and commit, wrong and item counts for each of 13 participants. Across 468 items the pooled guard committed 288 times, with two errors. No participant had the 95 held-out calibration items needed for the simultaneous target.
+- P5-58 `e95513b`. Ten committing feedback replays report both 90% bounds, their differences and the paired 2-by-2 table. Each run covers the same 4,495 phase-C items. The analysis keeps runs separate and uses the observed joint counts.
+- P6-17 `9e3fc79`. The same 120 ordered speech trials yielded 80 unguarded and three guarded wrong commits. The paired policy-and-delivery overhead was 0.80 ms at p50 and 1.36 ms at p95. End-to-end latency and the other required matched measurements remain open.
+- P15-59 `6fe8620`. The committed design compared 48 generated power conditions. The smallest tested eligible block contained 720 check items and needed at least 745 eligible items in total. Availability of that many items in a real session is unverified.
+- P15-103 `a767f1b`. The historical finite-roster analysis and matched comparison distinguish a selection change only within a common partition. Existing aggregates leave the cause of the frozen guard's precision shortfall unresolved.
+- P15-71 `5943beb`. The forward replay locks predictions before scoring and compares paired correction-marker feedback with seed-matched sham controls. Generated tests passed. The prospective data comparison remains open.
+- P2-67 `0ae9b56`. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. The registered GPU comparison and its evidence remain open.
+- P4-46 `1d72e5c` `261e431`. The two high-density EMG reports measure common referencing, including a separate post-warm-up excerpt. Independent clean-channel labels needed for a false-positive estimate remain unavailable.
+- P8-07 `2b43a85`. The dashboard shows weighted effort and task counts, excludes external blockers from both denominators, and preserves the 24-hour view and recorded research outcomes. Legacy items receive a default size.
+- P15-21 `5b3dec5`. The scorer verifies chronological source and reciprocal donor assignments before applying the prospective absolute and ratio bounds. The protocol and generated checks supply no new real-cohort verdict.
+- P5-60 `867b9e2`. The non-target plan and scorer register the gated and matched ungated comparisons. Outcomes from the shipped guards are still pending.
+- `71f83fd` Add C# and Kotlin stream validation bindings with mobile conformance coverage.
+- `189871f` Add local replay quickstarts and adapter examples.
+- `38a18d9` Add generated transport checks for external device toolkits.
+- `d6d1429` Registered onset prediction and measured spelling on two prompts excluded from calibration in the same participants.
+- `6166ae8` Add authenticated remote AAC and a Windows editor bridge.
+- `53669a4` Build and exercise desktop installers.
+- `2b3e254` Support smaller temperatures in calibration and document trust provider requirements.
+- `bead881` integrated the timing controls, language-aware benchmark scoring and card checks.
+- `fd93727` integrated the three-stream replay, offline wrist preparation and local action-only preview.
+- `81e9aa6` Connect signal presets, model declarations and private feedback to live inference.
+- `4f54056` Support frame, fixed-point and word-offer decisions in the Rust trust core.
+
+## Update 2026-12-07 19:17 PST | Workers resumed after usage-limit interruption
+
+The four worker threads reported usage-limit failures. The last recorded worker output before the interruption was at 12:22 PST. At 19:16 PST the orchestrator verified the failed threads and the empty GPU queue, then resumed the same assignments. The revised collector reconnect and peak-memory instrumentation passed its local review. The 24-hour run and its latency target remain open.
+
+## Update 2026-12-07 12:19 PST | Learned-score corrections and collector reconnect behavior
+
+A short native LSL smoke reproduced reuse of three final utterance IDs during reconnect. The revised processor emitted distinct IDs for all twelve decisions. Its combined p95 added latency was about 295 ms, above the 50 ms target; it has no 24-hour verdict. The swapped-commit scorer now binds donor assignments to actual input records and passed its second review. The transfer analyzer now rejects comparisons that change both selection and source partition. The historical aggregates still cannot identify the cause of the T12 failure.
+
+## Update 2026-12-07 12:13 PST | Compact dashboard updated with effort and research outcomes
+
+Applied the two reviewed dashboard files in the local checkout and rebuilt the progress page. It shows weighted effort beside counts, keeps the 24-hour highlights and excludes outside blockers from the denominator. Three completed studies carry their documented negative outcome. Current tasks use the default size unless a size is recorded, so overall effort and count both round to 63%. The mobile package and collector soak harness are in review; the short soak exposed duplicate final decisions after LSL reconnect.
+
+## Update 2026-12-07 12:03 PST | EEG preprocessing comparison ready for registration
+
+The prospective EEG comparison passed a cold review of its training split, matched preprocessing arms and generated execution. It uses the study's original training recordings on CPU and keeps final-test recordings reserved. The real comparison must wait for a committed plan. A second high-density EMG excerpt supplied post-warm-up measurements but no independent clean labels. The new transfer analyzer and swapped-commit scorer received specific review findings.
+
+## Update 2026-12-07 11:59 PST | Marker-free decision cap fixed and transfer study design in review
+
+The marker-free segmenter now respects a one-decision limit even when one poll contains several pauses. The original development recording still missed all three reference boundaries. The CPU study of calibration check-block power passed independent review on generated sessions. The collector guide now presents a dated table of the measured transport latencies. Assigned native mobile conformance, beginning with Android, and the compact weighted dashboard.
+
+## Update 2026-12-07 11:54 PST | Collector latency, preset compatibility and CPU resume verified
+
+The strict 50 ms collector gate passed on generated implant logits with p95 added latency of 13.071 ms for file, 13.443 ms for WebSocket and 8.930 ms for LSL in an independent run. The new preset compatibility checks and the CPU training resume comparison passed local review. The preliminary marker-free KT-sEMG development replay made one offer and no commits; none of three reference boundaries matched within two seconds. The GPU comparison, hosted gates and Git integration remain open.
+
+## Update 2026-12-07 11:49 PST | MNE catalogue reviewed and calibration study assigned
+
+The MNE adapter and combined catalogue passed cold review, including optical density units and terminal annotations. The high-density EMG check measured the effect of common-average referencing on a public recording. The recording was entirely in warm-up and had no independent quality labels. A longer recording and false-flag evidence remain open. Assigned a simulated power comparison for the self-teaching check block and a prospective matched decoder-training comparison.
+
+## Update 2026-12-07 11:46 PST | P300 participant results and toolkit input routes reviewed
+
+The original P300 study replay yielded 288 pooled commits and two wrong commits in 468 test characters. None of the 13 participants had the 95 held-out calibration items needed even with zero errors for the stated simultaneous target. The reviewer checked the anonymous aggregates. The BCI2000 and OpenViBE input routes passed generated process-boundary tests. Native application capture remains unverified. The MNE terminal-marker fix is back in review.
+
+## Update 2026-12-07 11:43 PST | Paired benchmark and installer component reviews
+
+The benchmark reviewer verified the paired aggregate and rendered table on 120 trials in 40 sessions from one participant. In the measured replay, the guard reduced wrong commits from 80 to 3 out of 120 trials. The reviewer checked the output archive and reproduction logic without rerunning real timing. Optional Windows components passed the disposable-target review. Setup-driven install, upgrade and uninstall remain open. Assigned marker-free pause segmentation and the collector logits latency target.
+
+## Update 2026-12-07 11:40 PST | Training resume comparison and participant-level spelling report
+
+The resume comparison and P300 participant report have implementation changes. The public adapter catalogue also needs metadata for the earlier ROS source. Saved its prior candidate and assigned its metadata to the same worker as the MNE and toolkit rows.
+
+## Update 2026-12-07 11:39 PST | Feedback storage protection and toolkit replay
+
+The revised feedback store passed the independent check for conflicts with decision output and for plaintext permission warnings. The MNE adapter now runs generated RawArray data through the decoder, writes NTS and reads it through the collector. Its catalogue and cold review continue. The optional Windows components and second paired speech measurement are in review. Assigned validation of the high-density EMG preset.
+
+## Update 2026-12-07 11:35 PST | Fixed-point decisions and temperature fitting passed local review
+
+Independent tests covered the temperature limit and the fixed-point decision path. Five of ten model bundles support fixed-point execution. On the supported golden cases, decisions agreed in 236 of 236 comparisons using the same quantized inputs, and in 235 of 236 against the original float inputs. Embedded timing is still missing. The next assignments cover participant reporting in the P300 demo and a pause/resume check of the actual training code.
+
+## Update 2026-12-07 11:34 PST | Paired replay measured across 40 speech sessions
+
+The single-thread CPU command completed on 120 speech trials from 40 sessions. The timing covers precomputed decoder output through word decoding, policy and a local application sink. The paired timing and scoring figures still need review against the final code and input recipe. Two reviewers passed the prospective correction scorer on generated data. The split user-check fix passed an independent runtime recheck.
+
+## Update 2026-12-07 11:32 PST | LSL interoperability status and catalogue link
+
+The published LSL guide already discloses the native LabRecorder and OpenViBE checks as untested, which meets the documentation option for gap 490. This closes the documentation task only. Assigned the stale LSL catalogue link to the MNE adapter author so one worker can regenerate the shared table.
+
+## Update 2026-12-07 11:31 PST | Toolkits, calibration bounds and trust diagnostics
+
+Assigned the BCI2000 and OpenViBE process-separated adapters. The public temperature-fitting change reached cold review. The third trust-diagnostic revision passed independent source review after fixing how refused permutation fits are counted. The original public benchmark draft needs corrected prefix scoring and portable input instructions.
+
+## Update 2026-12-07 11:30 PST | MNE replay adapter and on-device trust review
+
+Assigned the MNE Raw replay adapter and the Raw-to-decoder-to-NTS example. The integer trust path is ready for independent review on its supported model bundles. The correction replay passed the generated-input recheck; actual cohort measurement remains open.
+
+## Update 2026-12-07 11:28 PST | C++ SDK verified on Linux, macOS and Windows
+
+Closed P2-71 (gap 476). The published wrapper at 97d6e6e passed all three platform jobs on descendant a578607 in hosted run 47882794306. Each ran the C++ example and the handle-ownership test using both the installed package and the source-directory route. The same three jobs passed again at 804ca00. P4-35 revision 2 and P6-15 scorecard integration passed local cold review. Real timing-only measurements and Git integration remain open.
+
+## Update 2026-12-07 11:26 PST | Optional device support in the Windows installer
+
+Assigned the optional device installer work after the feedback-storage review. Preserved all five reviewed collector-installer files before the next edits. The feedback-storage and correction-replay authors have the latest findings.
+
+## Update 2026-12-07 11:20 PST | Installer artifacts reviewed and feedback replay prepared
+
+The macOS and Linux packaging work passed checks on available build inputs, archives and launcher dispatch. Native install and startup still require target runners. P15-71 has a prospective replay plan and runnable generated-data checks. The timing-control card review found that held-out references could change without changing counts. The ECoG and fNIRS review found that the live input could label samples with the wrong units. Both findings are with the authors.
+
+## Update 2026-12-07 11:13 PST | Platform packaging and follow-up replay work
+
+P14-94 now has local platform packaging work. The native macOS and Linux package gates require matching runners. P15-71 continues from published retrospective correction evidence into a prospective feedback replay. P6-17 can now use the completed P15-81 evidence where populations and outcomes match. The GPU queue is empty. The C++ wrapper passed its Windows and Linux CMake jobs; the macOS result was still queued at the latest check.
+
+## Update 2026-12-07 11:09 PST | Holdout tracker reconciled with the registered study
+
+The tracker still listed P15-48 as todo after the training-wrapper commit and local archive, fitting, draw and report reviews. Its start is anchored to the first recorded preregistration on November 23. The study remains in progress. It needs the reviewed tune-key validator, real tune-only smoke and registered run admission before training. P3-03 Windows text output and P5-44 returned to their authors with scoped review findings.
+
+## Update 2026-12-07 11:07 PST | Timing-control input checks and text-output handoffs
+
+The P6-15 timing-control runner passed revised checks for study selection and complete participant arms. Card integration will build on the reviewed multilingual scorer. P3-03 has a Windows text-output implementation for review in a process-owned text field. P4-35 sensor presets and P5-44 user checks reached independent review. P14-111 is assigned for optional typing-feedback protection and retention; tests use generated files only. Preserve the reviewed P5-62 typing paths when integrating those changes.
+
+## Update 2026-12-07 11:00 PST | Local integration checkpoint
+
+At base 804ca00, 114 path/hash entries across 23 local review receipts matched their reviewed files. The counts include work that still needs real data, hardware or CI. Use the matching fidetype-<item>-review.txt receipt in temporary storage for each scoped change. Integrate the multilingual scorer and communicated-information option as the combined P14-38/P6-16 stack. P6-15 needs a recheck of study identity and missing arms. The P8-03 wrist exporter passed its revised review. The publication approval is still pending.
+
+## Update 2026-12-07 10:57 PST | Preview and two-label comparison passed local review
+
+Independent review reproduced ten per-run P5-58 comparisons on public aggregate counts, with 4,495 items per run. The runs were kept separate. The private P8-03 action-only preview passed review; it carries no participant text or efficacy claim. The wrist preparation fix has a revised freeze for review. P14-38 fluency scoring passed its nonfinite-threshold recheck. P4-35 is assigned for ECoG and fNIRS presets. P5-44 is assigned for within-user guard diagnostics. Changes await authorized integration.
+
+## Update 2026-12-07 10:52 PST | Private three-device replay and AAC access review
+
+A private replay using local implant, wrist and MEG exports produced three browser cards under the same uncalibrated example configuration. This is a software wiring observation. Independent review found an output-file handling issue in the wrist preparation command; the author is fixing it. The authenticated AAC bridge passed local review. The P5-60 protocol and scorer passed before any new real-data outcome. P5-58 and P6-15 have separate assignments. The published C++ wrapper passed Windows and Linux CMake jobs; macOS was queued.
+
+## Update 2026-12-07 10:45 PST | Archive reader passed recheck and remote AAC access started
+
+The P15-48 archive reader passed after it began hashing and parsing the same split bytes. The registered real tune-only smoke and other GPU admission gates remain open. The adapter examples are ready for review. P14-105 is implementing authenticated remote access for a second AAC device. The full P14-38 benchmark integration builds on the locally reviewed P6-16 scorer. The four original reviewed files have a checked copy in the temporary fidetype-language-scoring-base directory; re-review the combined behavior before integration.
+
+## Update 2026-12-07 10:41 PST | Managed SDK validators and holdout reporting passed review
+
+The C# and Kotlin validators passed independent review against the C ABI. The Kotlin test used a local JVM. Android device, IME and Windows TSF coverage remain open. P15-48 terminal reporting passed revised generated tests at the inclusive 5% safety boundary. The archive consumer returned to the author after review found that it could reopen a different split after verification. The P5-60 gated versus ungated non-target comparison is assigned.
+
+## Update 2026-12-07 10:34 PST | C# validator and holdout report ready for review
+
+The C# validation consumer is frozen for review against the published C header. Its author compared 66 public conformance files against the C library. Kotlin work is assigned separately. The holdout terminal report is ready for independent review using generated summaries. P14-38 started on multilingual safe-WPM and effective-WPM entry points. A newcomer is checking the three-language first-stream instructions. The C++ workflow has queued jobs on all three platforms.
+
+## Update 2026-12-07 10:29 PST | Offer consent and onset-runner recovery passed rechecks
+
+P5-62 revision 3 passed its independent consent recheck using generated offers and a fake hosted endpoint. P4-12 passed after making resource-limit stops durable and preserving the fitted model across interruptions. The held-out study still requires a committed plan. A fresh reviewer is following the three-language guide from the checkout. C# validation through the C ABI has started under P2-05. No packages or GPU studies were launched.
+
+## Update 2026-12-07 10:25 PST | Three-device replay and collector installer reviewed
+
+P8-03 passed on generated inputs through all three adapter routes, one collector and the browser UI. Real replay and a rights-cleared video remain open. P14-95 passed its local installer review; the setup-driven install, upgrade and uninstall gate remains on Windows CI. The revised P15-48 draw stage passed the resume and fit-binding recheck. The archive producer and terminal report have separate assignments. P4-12 and P5-62 have revised implementations awaiting rechecks. Reviewed changes remain local while the Git approval is pending.
+
+## Update 2026-12-07 10:18 PST | Live cutoff review passed and collector installer work started
+
+P4-39 passed the installed CLI check. A wrist preset at 250 Hz reported the same 112.5 Hz cutoff in the capture and at the console. P5-62 now has a frozen implementation for independent review. P4-12 has a frozen study runner with generated-input checks. The P15-48 draw review found a stale-cache risk when the fitter or guard implementation changes; the author is fixing it. The collector installer and the SDK quickstarts have active assignments.
+
+## Update 2026-12-07 10:10 PST | Rust frame decoding and ROS 2 review results
+
+P5-51 passed an independent comparison of the Python and Rust built-in decoders on 36 generated cases. P4-48 passed both directions locally; the two DDS tests skipped because the middleware is unavailable. Both remain local. P4-39 now records the low-rate cutoff through the live CLI and waits for review. P4-12 preregistration and synthetic plumbing passed review; real outcomes wait for the committed plan. P15-48 tune fitting passed its isolated review. The three-device replay is assigned.
+
+## Update 2026-12-07 10:05 PST | Offer design and tune-input binding passed re-review
+
+P5-62 cleared independent design review. Implementation now uses the normal typing and live paths. P15-48 decode preparation passed 63 generated CPU tests and a recheck with swapped same-session texts. The tune-key validator remains a separate dependency. The fit stage and P5-51 frame decoder are frozen for review. P4-12 has a plan and generated-input code awaiting review. No held-out outcome or GPU run is reported.
+
+## Update 2026-12-07 10:00 PST | Onset detector follow-up and ROS 2 implementation
+
+P4-48 has a local bridge implementation for independent review. P4-12 starts with a plan to measure false detections on low-activity forearm signals. The proposed P5-62 design needs changes to preserve selection indices and ordered decisions. An independent generated example found mismatched source texts in P15-48 decode preparation. Both findings went back to the authors.
+
+## Update 2026-12-07 09:55 PST | Signal delay and C frame copying passed review
+
+P4-34 passed on the revised signal pipeline. A custom filter with a transmission zero now produces valid JSON metadata. P2-69 passed with an external C99 consumer that retained both copied rows after the validator was destroyed. Both await integration. The P5-62 provider design is assigned under D-21. Independent design review precedes implementation.
+
+## Update 2026-12-07 09:55 PST | On-device frame decoding started
+
+P5-51 moved from six generated Python reference cases to implementation of the Rust frame-to-decision path. P4-34 revision 2 returned for independent review. The hosted C++ build was still queued.
+
+## Update 2026-12-07 09:54 PST | Device bridge assigned and calibrated decision parity reviewed
+
+P4-48 is assigned for a bidirectional ROS 2 data bridge. P5-53 and P5-56 passed a local Python and Rust comparison using a published calibrated guard and generated candidates. Their files await integration. P4-34 returned to the author because a custom filter can produce infinite delay in JSON metadata. The revised follow-up dispatcher passed independent mock review, including mid-scan approval changes. Live deployment remains pending.
+
+## Update 2026-12-07 09:51 PST | Receiver timestamps and benchmark metric passed review
+
+The revised P4-26 collector path passed its synthetic transport and adaptive-feedback recheck. Automatic approval review rejected publication of its eight files to main, citing a Git hold. That publication hold was lifted for the parent publisher on 2026-12-07. P6-16 passed independent normal-entry scoring review, including 86 focused tests. A separate mock found an approval-state race in the scratch scheduler change; the live dispatcher was left unchanged.
+
 ## Update 2026-12-07 09:47 PST | C++ SDK and bound holdout training wrapper
 
 The reviewed header-only C++ SDK wrapper shipped in `97d6e6e`. Local C++11 builds ran the example and ownership tests through both CMake consumer routes. The required hosted Linux, Windows and macOS gate is tests run 47882651357, so P2-71 remains open. The holdout training wrapper shipped in `a578607` after 18 focused tests and an independent three-session checkpoint recovery check. No GPU run was started. The receiver timestamp review found stale adaptive feedback after a session reset; the sender-side checks remain published.

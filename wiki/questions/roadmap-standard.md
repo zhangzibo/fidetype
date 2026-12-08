@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -361,9 +361,13 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** P2-09: the `all-green` job of `tests.yml` fails when any job fails, but `main` has no branch rule (`gh api .../branches/main/protection`: 404), so a red platform does not block a merge.
 - **Done when:** a ruleset on `main` requires the `all-green` check for pull requests, and the decision for direct pushes (agents push to `main`) is written down.
 
+#### P2-05 C# and Kotlin bindings
+- **Status:** `in_progress`. `71f83fd`. C# and Kotlin stream validation bindings landed. Remaining binding surfaces and platform runs are tracked separately.
+- **Scope:** C# and Kotlin bindings for Windows and Android consumers. The SDK deliverables above call for a small proposal choosing the binding boundary and shared conformance coverage.
+
 #### P2-12 iOS (Swift) binding and a mobile build check
 - **Gap:** 113 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-05.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `71f83fd`. The built Android test APK and Swift package landed. Desktop vector parity passed. Independent successful Android instrumentation and iOS simulator CI runs are still required.
 - **Depends on:** P2-02 (C core) or a C ABI on the Rust SDK (choose by a small FEP, as P2 says for C# and Kotlin); P2-05 (Kotlin, Android).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" The Python, TypeScript and Rust SDKs exist and give the same verdicts (not published). P2-05 plans Kotlin (Android IME) and C# (Windows TSF). No item plans iOS. Per-language API reference docs are already planned (P8-05, [docs site plan](docs-site-plan.md) task T11: autodoc, TypeDoc, rustdoc); this item does not repeat them.
 - **Done when:** A Swift package reads and validates NTS on iOS through the chosen core and passes the conformance vectors in CI (macOS runner, iOS simulator). An Android build of the same core runs the vectors in CI (with P2-05). The compatibility matrix lists both.
@@ -852,7 +856,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-67 Bit-exact resume check for paused GPU runs
 - **Gap:** 468 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P2-38.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `0ae9b56`. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. The registered GPU comparison and its evidence remain open.
 - **Priority:** medium.
 - **Serves:** research labs (trust in paused runs).
 - **Depends on:** CPU for the test; one short GPU run on the local GPU when no other GPU job runs.
@@ -870,7 +874,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-69 C API: frame row access only through ft_validator_last_row
 - **Gap:** 474 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `in_progress`. Implement documented frame-row access for C stream consumers with bounded memory and explicit lifetimes.
+- **Status:** `done`. `71f83fd`. The C header and README define borrowed and caller-owned rows. The external C caller kept two distinct rows after validator destruction. The FFI test matched Rust sparse-to-dense values and checked a short buffer.
 - **Priority:** low.
 - **Serves:** C and C++ developers (stream consumers).
 - **Depends on:** P2-02 (C API, done with caveats); CPU.
@@ -888,7 +892,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-71 C API: header-only C++ wrapper
 - **Gap:** 476 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02.
-- **Status:** `in_progress`. The C++11 wrapper, example and tests shipped. Both Windows CMake consumer routes passed. Await the explicit three-platform CI gate on tests run 47882651357. `97d6e6e`.
+- **Status:** `done`. Header-only C++ wrapper owns native handles and maps errors. Linux Debug, Windows Release and macOS Release built and ran the example and wrapper test by both CMake routes in hosted run 47882794306 on a578607. `97d6e6e`.
 - **Priority:** low.
 - **Serves:** C++ developers (toolkit plugins, desktop apps).
 - **Depends on:** P2-02 (C API, done with caveats); CPU; CI.
@@ -1033,7 +1037,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P3-06 Logits guard inside the latency budget (incremental decoding)
 - **Gap:** 37 of the [open-gap list](open-gaps.md). Follow-up of P3-04, P14-03.
-- **Status:** `todo`.
+- **Status:** `done`. `3ee68a3`. The normal implant-logits benchmark is in the CI gate. Reviewed local p95 added latency was 13.071 ms for file, 13.443 ms for WebSocket and 8.930 ms for LSL. These figures apply to that generated profile.
 - **Depends on:** P3-04 (done); the incremental CTC beam of `fidetype.lm.beam` (precomputes the n-best pairs during frames).
 - **Source:** P3-04 (2026-11-17): profile `implant-logits` (the drop-in guard with input kind `logits` decodes with its built-in CTC prefix beam search, beam 64, lexicon, n-best marginal confidences, at each segment end): p95 added latency 104.1 ms (WebSocket), 108.0 ms (file), 107.3 ms (LSL); the search is about 95 % of it (`_nbest_marginal` / `align_pairs`).
 - **Done when:** a logits guard in the collector decides within the 50 ms budget at p95 on the `implant-logits` bench profile (for example: decode incrementally while frames arrive, with the same decisions as the offline search on the same input, checked by a test), and the profile joins the CI gate.
@@ -1071,7 +1075,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P3-11 Collector soak test: 24 h run, reconnects, memory
 - **Gap:** 114 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P3-04, M6-13, M6-15.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `3ee68a3`. The native reconnect smoke matched 12/12 file and WebSocket decisions, with zero repeated finals after the fix. Process-lifetime peaks were recorded separately for each epoch. The final short-run p95 was 294.459 ms. The 24-hour registered run has no verdict.
 - **Depends on:** P3-04 (done); the M6-15 soak harness (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" M6-13 (1 h+) and M6-15 (7 h) soak-tested the live path (BrainFlow -> LSL -> trust). No soak test covers the collector (receivers, guard processor, exporters, WebSocket clients that connect and drop).
 - **Done when:** A pre-registered 24 h collector run (replay input over WebSocket and LSL, guard on, file and WebSocket exporters, forced client and source reconnects) meets written criteria: no crash, bounded memory growth, no lost or duplicate decisions, p95 added latency inside the 50 ms budget. A results page gives the check, stop and resume commands.
@@ -1092,7 +1096,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P3-14 Re-measure the implant-logits latency after P2-15
 - **Gap:** 163 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P2-15). Follow-up of P3-04, P2-15.
-- **Status:** `todo`. Low priority.
+- **Status:** `done`. `3ee68a3`. The collector guide now gives the dated file, WebSocket and LSL measurements. The remeasured implant-logits profile passed the existing local 50 ms limit and joined the CI gate.
 - **Depends on:** P2-15 (done; faster CTC beam finalize); CPU.
 - **Source:** P2-15 (2026-11-21, commit `ee590af`): after the faster finalize, `implant-logits` takes about 13.3-17.6 ms. The latency tables in docs/collector.md still show about 104-124 ms p95 and "over (not gated)".
 - **Done when:** `implant-logits` is re-measured locally, the tables in docs/collector.md are updated, and `implant-logits` is gated if it meets the 50 ms budget.
@@ -1154,14 +1158,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-12 Onset detector: false alarms on forearm activity without typing
 - **Gap:** 21 of the [open-gap list](open-gaps.md) (added 2026-11-17 by P4-10). Follow-up of P4-10.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `d6d1429`. The registered runner and generated recovery tests landed. Real held-out F1, per-run precision and end-to-end CER remain open.
 - **Depends on:** P4-10 (done); KT-sEMG or emg2qwerty data; P11-01 (a stronger EMG decoder can share features).
 - **Source:** P4-10 ([results](../../experiments/2026-11-17-p4-10-onset/results.md)): on the KT-sEMG test runs with little typing (run26: 107 keys, run27: 230 keys) the linear detector keeps recall 0.90-0.94 but has precision 0.02-0.04; pooled F1 0.588 < 0.70 (H1).
 - **Done when:** a pre-registered rerun on the same test runs reaches pooled F1 >= 0.70 at ±50 ms with no run below precision 0.3 (for example with a typing-activity gate, or idle-period negatives in training), and the end-to-end CER with detected onsets is reported next to the oracle CER.
 
 #### P4-13 Segment ends from the signal (no `segment_end` markers)
 - **Gap:** 22 of the [open-gap list](open-gaps.md) (added 2026-11-17 by P4-10). Follow-up of P4-10.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. The CLI ends segments after pauses without markers. On one KT-sEMG development recording it produced one offer, zero commits and zero wrong commits. The nearest boundary was 7.23 s from the reference, outside the 2 s tolerance for all three bursts. This meets the reporting criterion only. Held-out onset accuracy remains open under P4-12.
 - **Depends on:** P4-10 (done), P4-12.
 - **Source:** P4-10: with `--timing detect` the segment ends still come from markers (oracle bursts in the evaluation) or a fixed `--segment-s`.
 - **Done when:** `fidetype live` can end a segment after a pause in the detected onsets (for example `--segment-pause S`), and a KT-sEMG replay with no markers at all reports decisions, wrong commits and segment boundary error against the benchmark bursts.
@@ -1259,7 +1263,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-26 Producer frame times from the device adapters to the trust layer
 - **Gap:** 192 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P5-36). Follow-up of P5-36.
-- **Status:** `in_progress`. Optional.
+- **Status:** `in_progress`. `3ee68a3`. The collector validates producer frame times through the guard on file, WS and LSL inputs. Reversed, repeated and out-of-order frames have focused checks. The device-support matrix still needs an explicit per-adapter account of producer timestamps.
 - **Serves:** research labs, small teams.
 - **Depends on:** P5-36 (the integrity check, opt-in `frame_times=`); adapters with per-frame producer times; CPU. Optional.
 - **Source:** P5-36 (2026-11-22, results `6f45faf`, [results](../../experiments/2026-11-22-p5-36-frame-order/results.md)): the stream-integrity check flags 240 / 240 transport faults and 0 / 160 real streams, but it is opt-in, and no device adapter passes `frame_times=` yet. The Willett data has no producer times of a live device, so I2 tested regular and jittered clocks only.
@@ -1294,7 +1298,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-30 A decoder trained on preset output
 - **Gap:** 338 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `81e9aa6`. The EEG preprocessing comparison is registered. The required real matched training and evaluation remain open.
 - **Priority:** medium.
 - **Serves:** small teams, research labs.
 - **Depends on:** P4-28; public data; GPU queue (after E2).
@@ -1330,7 +1334,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-34 delay_s includes the IIR group delay
 - **Gap:** 342 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. Pipeline.delay_s includes each IIR stage at a documented reference frequency. The cascade reported 0.00573633424570 s at 85 Hz, matching the measured phase slope. A transmission zero yields JSON null.
 - **Priority:** low.
 - **Serves:** small teams (latency budgets).
 - **Depends on:** P4-28; CPU.
@@ -1339,7 +1343,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-35 ECoG and fNIRS presets
 - **Gap:** 343 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. The documented ECoG and fNIRS presets matched whole-array output across chunks on two licensed public excerpts. The fNIRS excerpt was short and marked poor quality. The evidence covers preprocessing only.
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** P4-28; public ECoG and fNIRS data; CPU.
@@ -1357,7 +1361,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-37 Mixed-unit MEG: per-channel units from the stream metadata
 - **Gap:** 345 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `done`. Reviewed in `835c87f`. Device readers convert MEG channels using their per-channel units. Focused tests and bounded slices of three public recordings passed.
+- **Status:** `done`. `81e9aa6`. MEG channel units propagate from metadata through normal conversion, with legacy fallback.
 - **Priority:** low.
 - **Serves:** MEG labs.
 - **Depends on:** P4-28; P4-36; CPU.
@@ -1366,7 +1370,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-38 Signal presets: models trained without a preset decode worse with one
 - **Gap:** 404 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P4-29.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. Model cards declare the training preset. The normal live CLI warns on a mismatch after resolving auto. Explicit raw and default output matched the baseline. Undeclared legacy training remains unknown except for the exact verified KT card and weight pair.
 - **Priority:** medium.
 - **Serves:** small teams, device makers.
 - **Depends on:** P4-29 (done); CPU.
@@ -1375,7 +1379,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-39 Check the band-edge lowering to 0.45 fs from the live CLI
 - **Gap:** 407 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P4-29.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. At 250 Hz the live CLI and emitted NTS metadata both reported 112.5 Hz for the requested 450 Hz upper edge. An 80 Hz request remained unchanged. The reference consumer read both streams.
 - **Priority:** low.
 - **Serves:** device makers.
 - **Depends on:** P4-29 (done); CPU.
@@ -1438,7 +1442,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-46 hd-emg preset: validate on public high-density EMG data
 - **Gap:** 431 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `1d72e5c` `261e431`. The two high-density EMG reports measure common referencing, including a separate post-warm-up excerpt. Independent clean-channel labels needed for a false-positive estimate remain unavailable.
 - **Priority:** medium.
 - **Serves:** EMG device makers, research labs.
 - **Depends on:** P4-31 (done); a public high-density EMG dataset (download, disk); CPU.
@@ -1456,7 +1460,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-48 ROS 2 bridge for NTS streams and trust decisions
 - **Gap:** 449 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P4-02, P4-21.
-- **Status:** `todo`.
+- **Status:** `done`. `3ee68a3`. The ROS 2 bridge and guide cover both directions for NTS and trust decisions. Generated round-trip checks passed. The recorded native DDS skip satisfies the explicit skip option. Native ROS interoperability remains unverified.
 - **Priority:** medium.
 - **Serves:** robotics and assistive-robot developers (ROS 2 users).
 - **Depends on:** P4-02 (done), P4-21 (done); a ROS 2 install (for example `rclpy` on Linux or in a container) for the tests; CPU.
@@ -1474,7 +1478,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-50 LSL: no LabRecorder or OpenViBE test
 - **Gap:** 490 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-02, P4-21.
-- **Status:** `todo`.
+- **Status:** `done`. Met the explicit documentation option. Sections 5 and 9 of docs/lsl.md disclose the untested LabRecorder and OpenViBE routes. The recorded checks cover pylsl loopback only. `7ec64a7`.
 - **Priority:** medium.
 - **Serves:** EEG labs that record with LabRecorder or use OpenViBE.
 - **Depends on:** P4-02 (done); LabRecorder and OpenViBE installs; CPU.
@@ -1483,7 +1487,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-51 Adapters table links lsl to the wiki page, not docs/lsl.md
 - **Gap:** 491 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-02.
-- **Status:** `todo`.
+- **Status:** `done`. `3ee68a3`. The generated LSL registry row links to docs/lsl.md. The catalogue regeneration and target-link checks passed.
 - **Priority:** low.
 - **Serves:** outside readers (docs navigation).
 - **Depends on:** CPU; text only.
@@ -1510,7 +1514,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-54 P300 demo: same 5 words in calibration and test
 - **Gap:** 495 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo`.
+- **Status:** `done`. `d6d1429`. The two test prompts were absent from all calibration prompts. On 195 eligible characters the guard committed 93 times with one wrong commit (0.51% of eligible items). The participant-cluster 95% interval was 0% to 38.18%. The same 13 people contributed calibration and test data.
 - **Priority:** medium.
 - **Serves:** research labs (a fair held-out test).
 - **Depends on:** P4-49 (done with caveats); bigP3BCI data with other words (other studies or sessions); CPU.
@@ -1519,7 +1523,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-55 P300 demo: per-user bound not certified
 - **Gap:** 496 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo`.
+- **Status:** `done`. `ad47cae`. The Study A report gives calibration status and commit, wrong and item counts for each of 13 participants. Across 468 items the pooled guard committed 288 times, with two errors. No participant had the 95 held-out calibration items needed for the simultaneous target.
 - **Priority:** medium.
 - **Serves:** users (a bound that holds for each person).
 - **Depends on:** P4-49 (done with caveats); CPU.
@@ -1688,14 +1692,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-25 Online re-calibration for a guard with a learned commit score
 - **Gap:** 73 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `3ee68a3`. Online methods now use the frozen learned score and update its threshold. The comparative T15/T12 replay, online guarantee and safe WPM remain open.
 - **Depends on:** P5-23 (done). CPU.
 - **Source:** P5-23 ([results](../../experiments/2026-11-18-p5-23-learned-confidence/results.md)): `TrustGuard.online(...)` (ACI, window, bandit) moves a threshold on `p_top1`; for a guard with `confidence="learned"` it raises a ValueError.
 - **Done when:** the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.
 
 #### P5-26 Learned commit score with the precision and hallucination bounds
 - **Gap:** 74 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02, P15-06.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `3ee68a3`. The learned-score precision and joint bound paths and generated tests landed. A real T15 replay reporting the learned-score bounds remains open.
 - **Depends on:** P5-23 (done). CPU (LLM arm about 3 GB RAM).
 - **Source:** P5-23: `calibrate(confidence="learned")` refuses `target_precision=`, `grounding=` and `llm=` (ValueError). The precision bound and the joint fluent-wrong test choose `commit_p` on `p_top1`.
 - **Done when:** the precision LTT and the joint test can run on the learned score (same three-way split: score fit on the fit + policy-grid items, ordering and test on the LTT part as now), with unit tests of the bounds and one T15 replay that states the bounds with the learned score.
@@ -1837,7 +1841,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-44 Split the user-check fail verdict and add a within-user association test
 - **Gap:** 241 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P5-42.
-- **Status:** `todo`.
+- **Status:** `done`. `3ee68a3`. The normal user check distinguishes user-specific and label-blind effects, checks within-user association before advising refusal, and offers the full-recipe null. Generated cases A-D and refused-permutation controls passed. Section 10d describes the interpretation.
 - **Serves:** research labs.
 - **Depends on:** P5-42 (done, `be13835`); CPU.
 - **Source:** P5-42 results (`be13835`, [results](../../experiments/2026-11-25-p5-42-per-user-null/results.md)): synthetic case C fails (verdict `fail` in 8 / 20 runs with signal plus a base-rate gap). In cases B and D, NW and NP both certify about the real count: the certificate is label-blind, not user-driven, but the verdict `fail` does not separate the two. E-LFL: the score-level null gives `partial`; the full-recipe null of the pooled-guard check refits the learned score on permuted labels and disagrees.
@@ -1853,7 +1857,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-46 Lower temperature search bound for cosine-similarity logits
 - **Gap:** 252 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
-- **Status:** `todo`.
+- **Status:** `done`. `2b3e254`. The public fitters accept a lower temperature bound. A generated optimum near 0.021 was recovered at a 0.004 floor. The default fit remained at about 0.05. The public guide documents the search, and existing cards were preserved.
 - **Serves:** research labs, BCI companies.
 - **Depends on:** A1 (done, `d58ccb1`); CPU.
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 1 and follow-up 2): `TemperatureScaler` searches T in [0.05, 20]. The fitted T is 0.0500 (at the bound) on both subjects. An unconstrained search on the val units gives T = 0.031 and 0.033, with a lower val NLL (3.56 vs 3.76; 3.69 vs 3.85). Post-hoc note 2: the bound did not cause outcome B. This is a library issue, not an A1 rule change.
@@ -1879,7 +1883,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-49 On-device trust core: f32 or fixed-point compute path and a speed test on an embedded target
 - **Gap:** 296 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `4f54056`. The supported fixed-point engine and desktop benchmark landed. The required p50/p99 measurements below budget on an embedded board remain open.
 - **Priority:** medium.
 - **Serves:** BCI companies, device makers.
 - **Depends on:** P5-05 (done for code, `a375ed0`); CPU; an embedded board (Cortex-M4F / M7 class) or a Raspberry-Pi-class board for the timing. Buying a board is a spending decision for the user.
@@ -1888,7 +1892,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-50 On-device trust core: integer arithmetic in the quantised path
 - **Gap:** 297 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done`. `4f54056`. The admitted fixed-point sentence-policy hot path uses integer arithmetic. Decisions agreed on 236/236 golden and 10,000/10,000 generated lists given the same quantized inputs. Original-float agreement was 235/236 and 9,988/10,000. The physical-device latency criterion belongs to P5-49.
 - **Priority:** low.
 - **Serves:** device makers.
 - **Depends on:** P5-05 (done for code); P5-49 (shares the compute-path work); CPU.
@@ -1897,7 +1901,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-51 On-device CTC decoding and parity vectors for logits guards
 - **Gap:** 298 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done`. `4f54056`. The Rust frame entry reproduces the supported built-in CTC decoder and accepts calibrated logits. Python and Rust agreed on decisions for seven golden inputs and a separate generated bank. The guide identifies supported decoders.
 - **Priority:** medium.
 - **Serves:** BCI companies, device makers.
 - **Depends on:** P5-05 (done for code); CPU.
@@ -1906,7 +1910,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-52 Trust core: guard features the core does not support yet
 - **Gap:** 299 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done`. `4f54056`. The core exports final word offers for its documented input range. Accepted vectors agree with Python. Numerical-boundary inputs, unsupported features and word offers in the integer engine receive explicit refusals. The guide documents the reasons.
 - **Priority:** low.
 - **Serves:** device makers.
 - **Depends on:** P5-05 (done for code); P5-51 for the features that read frames; CPU.
@@ -1915,7 +1919,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-53 Trust-core parity vectors from calibrated guards of real decoders
 - **Gap:** 301 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done`. `4f54056`. The golden vectors include a learned guard fitted to held-out calibration data from the real speech decoder. Re-export reproduced the public guard configuration. Python and Rust matched on generated inputs.
 - **Priority:** medium.
 - **Serves:** BCI companies, research labs.
 - **Depends on:** P5-05 (done for code); a shipped guard (for example the T15 or `willett-hw` guards); CPU.
@@ -1942,7 +1946,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-56 Parity vectors for the n_frames path of a learned commit score
 - **Gap:** 347 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P5-51.
-- **Status:** `todo`.
+- **Status:** `done`. `4f54056`. The learned-score vectors exercise n_frames. Python and Rust agreed on varying frame counts and rejected invalid or missing required inputs.
 - **Priority:** medium.
 - **Serves:** BCI companies, device makers.
 - **Depends on:** P5-05 (done for code); P5-51 (logits-guard vectors); CPU.
@@ -1960,7 +1964,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-58 Two-label-source bounds on a replay that commits
 - **Gap:** 454 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-48.
-- **Status:** `todo`.
+- **Status:** `done`. `e95513b`. Ten committing feedback replays report both 90% bounds, their differences and the paired 2-by-2 table. Each run covers the same 4,495 phase-C items. The analysis keeps runs separate and uses the observed joint counts.
 - **Priority:** high.
 - **Serves:** research labs, BCI companies.
 - **Depends on:** P15-81 (the commit-guard run, decision D-04) or another replay with commits > 0; CPU.
@@ -1978,7 +1982,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-60 Score the gated shipped guards on the non-target track
 - **Gap:** 456 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P5-47.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `867b9e2`. The non-target plan and scorer register the gated and matched ungated comparisons. Outcomes from the shipped guards are still pending.
 - **Priority:** high.
 - **Serves:** users, BCI companies.
 - **Depends on:** P5-47 (done); the shipped offer gates; CPU.
@@ -1996,7 +2000,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-62 Provider-neutral language-model plug-in for offers
 - **Gap:** 498 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P5-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `81e9aa6`. The reviewed local and hosted adapters operate on authorized offers, are off by default, and passed generated null and consent checks. The implementation binds display order to an existing guard decision. The accepted design makes the guard decision before ranking and checks its binding afterward. The roadmap still specifies a guard decision after ranking.
 - **Priority:** medium.
 - **Serves:** users and app developers (better offers with any model provider, including local models).
 - **Depends on:** D-21 (decided 2026-12-03 by the owner); a written design review first; CPU.
@@ -2120,7 +2124,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-15 Structure-preserving timing-only null in every event-locked baseline
 - **Gap:** 264 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-15, P6-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `bead881`. The timing-only control producers and card integration landed. Cards still require comparable real observations for all eligible shipped tracks.
 - **Priority:** high (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** CPU; the shipped non-invasive baselines (MEG, EEG, EMG tracks).
@@ -2129,7 +2133,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-16 Communicated-information metric next to WER on committed text
 - **Gap:** 268 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P6-02, P14-05.
-- **Status:** `in_progress`. Implement the optional information metric alongside committed WER with defined assumptions and a focused scorecard test.
+- **Status:** `done`. `bead881`. The scorer reports optional committed-word information in bits per scored reference word alongside existing metrics. The guide defines the denominator and sparse-sample limits. Default legacy card bytes were preserved.
 - **Priority:** low (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** the benchmark scorer; CPU.
@@ -2138,7 +2142,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
-- **Status:** `in_progress`. **Page done 2026-12-03 (R-72): `36053b7`, review fixes `6acd706`.** `benchmark/index.html` (from `templates/benchmark.html`) explains commit, offer and withhold, the metrics and the scoring flow (inline SVG), how to submit, the rules and a licence table per track. The v0.2 track tables read the numbers from the committed score cards; the build fails on a mismatch with `benchmark/site/leaderboard.json` or a number outside a claim slot; a banner says "No external submissions yet"; test `tests/test_site_benchmark_page.py`. **Not done yet:** latency p50 / p95, guard overhead and false-activation rate, with and without the guard (every v0.2 card has latency null); the with-guard part still waits for the commit-guard run (P15-81). New gaps 488 (offer and withhold counts) and 489 (internal model codes on the track pages and the full leaderboard).
+- **Status:** `in_progress`. `9e3fc79`. The same 120 ordered speech trials yielded 80 unguarded and three guarded wrong commits. The paired policy-and-delivery overhead was 0.80 ms at p50 and 1.36 ms at p95. End-to-end latency and the other required matched measurements remain open.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
 - **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
@@ -2209,6 +2213,14 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 **Effort:** 15–25 agent-days; user: video voice-over or review (about 10 h). **Depends on:** P2, P3, P4.
 
+#### P8-02 SDK quickstarts and adapter examples
+- **Status:** `in_progress`. `189871f`. Python, C and TypeScript first-stream commands and adapter examples landed. The full calibration and abstention walkthrough, public replay and examples for every adapter remain open.
+- **Done when:** A newcomer can follow the quickstarts for Python, C and TypeScript, add calibrated confidence and abstention, and replay a public dataset. Each adapter has an example. A fresh agent checks usability.
+
+#### P8-03 Three-device replay demo
+- **Status:** `in_progress`. `fd93727`. The reviewed three-stream collector and browser entry, private input preparation and action-only preview landed. A recording of the three eligible dataset replays under the common trust configuration remains unverified.
+- **Done when:** The three documented adapters replay through one collector and trust configuration into the browser UI, and the demo is recorded.
+
 **Value-first link (2026-11-15):** [P14-06](#p14-06-visible-demo-recorded-emg-to-text) is a smaller single-modality demo (recorded EMG → text). The three-device demo (P8-03) can reuse it. [P14-03](#p14-03-trust-layer-as-a-drop-in-wrapper) adds one quickstart to P8-02.
 
 **Adoption note on P8-02 (2026-12-02, R-66):** outside adoption advice (shared by the user 2026-12-02) asks for a short quickstart demo: about 10 lines of setup on a public dataset (Willett handwriting or B2T '25 replay) that shows the guard hold back a wrong LLM completion. P8-02 already covers it ("replay a public dataset" and "add calibrated confidence and abstention"), so no new item. P8-02 adds this demo as one of its quickstarts. It needs a guard that commits on real data, so it follows the commit-guard run (P15-81, decision D-04).
@@ -2217,7 +2229,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-07 Effort-weighted progress view on the dashboard
 - **Gap:** 116 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P8-05 (dashboard: `tools/progress/build.js`).
-- **Status:** `todo`.
+- **Status:** `done`. `2b43a85`. The dashboard shows weighted effort and task counts, excludes external blockers from both denominators, and preserves the 24-hour view and recorded research outcomes. Legacy items receive a default size.
 - **Depends on:** —.
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" The progress dashboard counts items. A small fix and a large research item count the same. Negative results look like normal `done` items. `externally_blocked` items mix with the others in the totals.
 - **Done when:** Each tracker item can carry a size (S / M / L or agent-days; old items get a default). The dashboard shows progress weighted by size next to the item count. Items with a negative or null result carry a flag in tracker.json and a visible mark. `externally_blocked` items have a separate total. The build stays offline and the compact tracker layout stays.
@@ -3291,7 +3303,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A Windows installer (first; macOS and Linux later) installs the collector, the typing UI and a pretrained model with no Python setup and adds a start-menu entry. An install test on a clean virtual machine passes. If code signing needs certificates, the page names that user step.
 #### P14-38 Language hook in safe WPM, the benchmark scorer and the hallucination protocol
 - **Gap:** 117 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34.
-- **Status:** `todo`.
+- **Status:** `done`. `bead881`. The prefix, benchmark, safe/effective WPM and fluency paths use the language profile. Undefined word units are reported explicitly. The six English fixtures retained their legacy card bytes with adapter provenance held fixed; regional Spanish and Chinese paths passed. Spanish rate metadata remains provisional.
 - **Depends on:** P14-34 (done: `fidetype.lang`).
 - **Source:** [Language audit](../../docs/language-support.md), rows A3, A5, B1-B8 and section 5. These files were in edits by P15-29 and P11-13 during P14-34, so P14-34 added only `load_trials_jsonl(language=)`.
 - **Done when:** `prefix_outcome`, the safe-WPM CLI, the benchmark scorer (track normaliser `lang:<tag>`, WER and `n_w`, user-model rates), the eWPM simulator and the hallucination fluency unit (per word with spaces, per character otherwise) take the language from `fidetype.lang`. A score card states `language` and `rates_source`. A language without word boundaries gives `not-defined`, not a number. All English cards and the `tests/fixtures/lang` pins stay bit-identical; `docs/safe-wpm.md` says where `words(y)` is defined.
@@ -3305,7 +3317,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-40 Per-language models and vocabulary registry
 - **Gap:** 119 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34, P15-31, P15-32.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `1c9faec`. The Spanish four-gram model trained on 4,096 attributable Tatoeba sentences and decoded a generated word after restore. Legacy English LM bytes and both beam paths passed review. Vocabulary registration and normative three-SDK grapheme vectors remain open.
 - **Depends on:** P14-34 (done); a FEP for spec 12.4 vocabulary ids and the `NTS-VT-CHAR` grapheme rule (all three SDKs).
 - **Source:** [Language audit](../../docs/language-support.md), rows A4, A6-A8, C1-C5, D7, D8. The char n-gram LM indexes 28 byte symbols; lexicons are CMUdict; LLM prompts say "English"; the simulator uses English letter frequencies and a US layout; the only registered `vocab_id` is `char.b2q-28`; `NTS-VT-CHAR` counts code points, so a Hindi grapheme vocabulary fails.
 - **Done when:** the char LM takes its symbol table from `Language.vocab` (English LM files unchanged), a Spanish char LM trains from Tatoeba `spa` (CC BY 2.0 FR) with tests, `Language` holds the lexicon / grapheme-to-phoneme, LLM prompt language, letter frequencies and keyboard layout keys, and a FEP registers per-language `vocab_id`s (for example `char.es-37`) and states the code-point vs. grapheme rule, with validator vectors in all three SDKs.
@@ -3774,7 +3786,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-94 macOS and Linux installers
 - **Gap:** 382 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `53669a4`. The macOS and Debian package builders and smoke tests landed. Native installation in CI remains an explicit gate.
 - **Priority:** medium.
 - **Serves:** end users on macOS and Linux.
 - **Depends on:** P14-37; CI runners for macOS and Linux.
@@ -3783,7 +3795,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-95 Installer includes the collector with a start entry
 - **Gap:** 383 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. `53669a4`. The installer declares a collector Start entry and bundles its example. The install-test function started the shortcut twice against a disposable payload and verified stopped metrics and final decisions. Actual setup-created links, upgrade and uninstall remain Windows CI checks.
 - **Priority:** medium.
 - **Serves:** installer users.
 - **Depends on:** P14-37; CPU.
@@ -3801,7 +3813,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-97 Installer optional extras
 - **Gap:** 385 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. `53669a4`. The installer offers separate WebSocket and signal components with pinned wheel hashes and licence notices. The install test exercises both. Disposable component installs verified base, single-component and full selections. Production install, upgrade and uninstall CI remain separate.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** P14-37; licence check per extra.
@@ -3873,7 +3885,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-105 AAC bridge: authentication and TLS with --allow-remote
 - **Gap:** 393 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-09.
-- **Status:** `todo`.
+- **Status:** `done`. `6166ae8`. The public remote AAC CLI requires a token, certificate and matching key. Verified TLS loopback returned 401 for absent and incorrect tokens and delivered only permitted commits to an authenticated reader. Outside AAC application testing remains separate.
 - **Priority:** medium.
 - **Serves:** AAC users with a second device.
 - **Depends on:** P14-09; CPU.
@@ -3927,7 +3939,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-111 Typing-page feedback file: encryption and a retention setting
 - **Gap:** 401 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `done`. `81e9aa6`. The managed typing feedback store supports encrypted storage and retention. Generated normal-entry tests exercised readback, expiry and collisions that could overwrite the store or key. POSIX mode behavior had platform-specific skips.
 - **Priority:** medium.
 - **Serves:** end users (privacy).
 - **Depends on:** P14-71; CPU.
@@ -4427,7 +4439,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-21 Hallucination benchmark: absolute bound on unsupported swapped commits next to the ratio rule
 - **Gap:** 52 of the [open-gap list](open-gaps.md) (added 2026-11-17 from P15-15). Follow-up of P15-15.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `5b3dec5`. The scorer verifies chronological source and reciprocal donor assignments before applying the prospective absolute and ratio bounds. The protocol and generated checks supply no new real-cohort verdict.
 - **Depends on:** P15-15 (done); P15-16 (the hole matters only for a system that commits often).
 - **Source:** P15-15 results, 2026-11-17 ([results](../../experiments/2026-11-17-p15-15-halluc-0.2/results.md)).
 - **Gap detail:** the 0.2 swapped rule bounds P(swapped commit) / P(real commit) <= 0.5. A system that commits on most real items can pass it with a high absolute rate of unsupported swapped commits. The test also treats the pairs as independent, but the language trial of swapped item j is real item perm[j].
@@ -4631,7 +4643,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-48 T15 calibration hold-out retrain
 - **Gap:** 208 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-39, P15-37.
-- **Status:** `todo`. Ready (2026-11-25): pre-run amendment 1 `98db2e2` (sentence-group-aware calibration parts) and code `d0a6a29` (opt-in `calibrate(groups=)`, amendment-1 rules 5 and 6, crossing audit; `config_id` unchanged). The old split had about 110 crossing sentence groups per draw in arm A; the new rules give 0. GPU run pending, after the current queue. Follow-up: gap 237 = [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
+- **Status:** `in_progress`. Started by the recorded preregistration 29c1dc9. The training wrapper includes a578607. Preparation, fitting, draw and terminal report received local reviews. The tune validator, real smoke, run admission and outcomes remain open.
+- **Split audit (2026-11-25).** Amendment 1 (`98db2e2`) and `calibrate(groups=)` (`d0a6a29`) apply rules 5 and 6 with the existing `config_id`. The former split crossed about 110 sentence groups per draw in arm A. The amended split crossed zero. Follow-up gap 237 is [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; a free GPU (local, or rented once the user approves); CPU for the hold-out rule.
 - **Source:** frontier plan (user "go", 2026-11-23), direction 2. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-t15-calibration-holdout/plan.md); `holdout.py` + 7 CPU tests): 2,216 trials held out by sentence group; calibration pool 2,688; safe-WPM v0.2 with K = 120; pass = lower end > 4.0153. It is the route for gap 160 = P15-39 with our own hold-out (no new outside data).
@@ -4717,7 +4730,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-59 Power of the E2 check block
 - **Gap:** 236 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the E2 amendment 2 agent (P15-49)). Follow-up of P15-49.
-- **Status:** `todo`.
+- **Status:** `done`. `6fe8620`. The committed design compared 48 generated power conditions. The smallest tested eligible block contained 720 check items and needed at least 745 eligible items in total. Availability of that many items in a real session is unverified.
 - **Serves:** research labs.
 - **Depends on:** P15-49 amendment 2 (`3979330`); its own plan; CPU simulation first.
 - **Source:** E2 amendment 2 (`3979330`, arm FBX): the randomised-exposure gate uses inverse-propensity weighting with the G3 audit bound. With 45 check items per session it has almost no power.
@@ -4813,7 +4826,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-71 Backspaces and corrections as free F1 feedback
 - **Gap:** 267 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-49, P11-13.
-- **Status:** `in_progress`. The [retrospective association study](../../experiments/2026-12-05-p15-71-backspace-feedback/results.md) passed independent review and was published in `1c43972`. The separate feedback replay remains open.
+- **Status:** `in_progress`. `5943beb`. The forward replay locks predictions before scoring and compares paired correction-marker feedback with seed-matched sham controls. Generated tests passed. The prospective data comparison remains open.
 - **Priority:** medium (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** emg2qwerty keylogs (CC BY-NC-SA 4.0, research only); the P11 EMG decoder outputs; CPU.
@@ -5085,7 +5098,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-103 Explain the T12 commit-precision transfer failure
 - **Gap:** 516. Follow-up of P15-92.
-- **Status:** `todo`. The frozen guard made 14 errors among 103 commits on the same 700 T12 items on both seeds. The fixed 0.99 cutoff comparison is descriptive: too few fixed-T15 candidates and different partitions leave the cause unresolved. [Fixed-cutoff comparison](../../experiments/2026-12-04-commit-guard-v2/results/notes-2026-12-06-fixed-cutoff-comparison.md).
+- **Status:** `in_progress`. `a767f1b`. The historical finite-roster analysis and matched comparison distinguish a selection change only within a common partition. Existing aggregates leave the cause of the frozen guard's precision shortfall unresolved.
 - **Done when:** An independently reviewed comparison can distinguish the proposed causes of the T12 precision failure.
 
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
