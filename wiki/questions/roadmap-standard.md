@@ -229,7 +229,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-20 Typed field tables for the prose-only RC4 sections
 - **Gap:** 320 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `in_progress`. 4c478d9 adds typed field tables for RC4 sections 4.1, 4.4, 4.7/4.7.2, 5.2, 7.3.3-5, 7.4.3-5 and 8.2.6. CI caught a generated ref_unit type change that the standalone checker missed. Extend its section mappings and resolve the remaining 5.4/8.2/8.3 transport fields. Keep producer provenance distinct from optional receiver handling; any new receiver requirement needs a normative decision.
+- **Status:** `done`. 4c478d9 and e1efd33 completed the typed field tables and standalone checks for RC4 sections 4.1, 4.4, 4.7/4.7.2, 5.2, 5.4, 7.3.3-5, 7.4.3-5, 8.2.5-7, 8.3.3-4 and 8.3.8. The checker covered 25 messages and 19 enumerations. It rejected generated changes to ref_unit and ws_ack.seq. Independent clock checks confirmed the documented t_source values in source and LSL event clocks under receiver and sender correction. The tables describe producer fields and existing receiver obligations. This editorial change introduces no new conformance level.
 - **Priority:** medium.
 - **Serves:** spec maintainers, implementers.
 - **Depends on:** P1-19; CPU; editorial change or RC5 (see the RC checklist).
@@ -910,7 +910,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-73 C API CMake: MinGW path and cross builds untested
 - **Gap:** 479 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `todo`.
+- **Status:** `in_progress`. The Windows MinGW and Linux ARM64 CMake consumer workflow is under independent review. Both static and shared examples passed a local Windows GNU ABI smoke using Zig Clang. The criterion requires hosted MinGW GCC and cross-build execution.
 - **Priority:** low.
 - **Serves:** C and C++ developers on MinGW or cross toolchains.
 - **Depends on:** P2-68 (done); CI; CPU.
