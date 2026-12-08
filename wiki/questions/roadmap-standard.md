@@ -1033,6 +1033,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Effort:** 30–50 agent-days; about 8 h user testing on the PC. **Depends on:** P2 (Python and Rust), P5 trust API.
 
+**Exporter status (2026-12-07).** P3-03 remains `in_progress`. 6166ae8 exercised Windows TSF in a process-owned editor. 7644dde adds the scoped Android IME. All 58 generated commit-extent cases matched the Collector and the simulated API 34 editor received the intended text. Native Android instrumentation, system IME selection and focus routing remain open, along with the macOS and IBus backends, Apple BCI HID bridge and remaining file and analytics exporters.
+
 **Status (2026-11-17):** P3-04 `done` (commit `2298e3e`): a pipeline integration test and the latency budget. One TOML file runs receiver (WebSocket, file, LSL) → `validate` → `segment` (new) → `guard` (new: drop-in guard, per-user profile, online ACI) → `jsonl` NTS stream + decision log + `os_text` stub (new) + WebSocket `/decisions`. Outputs reach producer level NTS Trust-ready; p95 added latency 1.1–2.3 ms at 50 Hz for the gated profiles (budget 50 ms); CI job `collector` fails above the budget. The logits guard with its built-in CTC beam search in the collector takes 104–108 ms at p95 (gap 37 = P3-06). [Docs](../../docs/collector.md#integration-test-and-latency-budget). P3-01, P3-02, P3-03 stay `in_progress` (inventory in the tracker notes). P3 exit criteria still open: an OS input exporter that types on Windows (P3-03). Config format: TOML/JSON (FEP-0006), decided 2026-11-17 (gap 40 = P3-09 closed). The B2T '25 replay through the collector is done (P3-08, 2026-11-17: p95 added 2.43 ms). P3-07 (LSL receive stamps) and P7-07 (collector consumer, all kit profiles) are done; new gap 43 = P3-10.
 
 #### P3-06 Logits guard inside the latency budget (incremental decoding)
@@ -3786,7 +3788,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-94 macOS and Linux installers
 - **Gap:** 382 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress`. `53669a4`. The macOS and Debian package builders and smoke tests landed. Native installation in CI remains an explicit gate.
+- **Status:** `in_progress`. 53669a4 added native package builds and install smoke tests. Hosted macOS passed on 3ee68a3. Ubuntu rejected a PAX header. 0af14b8 fixes the Debian tar format and preserves long names and symlinks. At the 20:03 PST check, Ubuntu was building the package in run 47983497083. Native installation and both launcher checks were pending.
 - **Priority:** medium.
 - **Serves:** end users on macOS and Linux.
 - **Depends on:** P14-37; CI runners for macOS and Linux.
@@ -4643,7 +4645,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-48 T15 calibration hold-out retrain
 - **Gap:** 208 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-39, P15-37.
-- **Status:** `in_progress`. Started by the recorded preregistration 29c1dc9. The training wrapper includes a578607. Preparation, fitting, draw and terminal report received local reviews. The tune validator, real smoke, run admission and outcomes remain open.
+- **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open.
 - **Split audit (2026-11-25).** Amendment 1 (`98db2e2`) and `calibrate(groups=)` (`d0a6a29`) apply rules 5 and 6 with the existing `config_id`. The former split crossed about 110 sentence groups per draw in arm A. The amended split crossed zero. Follow-up gap 237 is [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; a free GPU (local, or rented once the user approves); CPU for the hold-out rule.

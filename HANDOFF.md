@@ -4,6 +4,14 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 20:04 PST | Publication through 0af14b8
+
+The earlier records commit `99c393b` closed 28 items across two passes. All three items below remain in progress. The dashboard counts stay at 557/838 done and 51 externally blocked.
+
+- **P15-48**. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open.
+- **P3-03**. 6166ae8 exercised Windows TSF in a process-owned editor. 7644dde adds the scoped Android IME. All 58 generated commit-extent cases matched the Collector and the simulated API 34 editor received the intended text. Native Android instrumentation, system IME selection and focus routing remain open, along with the macOS and IBus backends, Apple BCI HID bridge and remaining file and analytics exporters.
+- **P14-94**. 53669a4 added native package builds and install smoke tests. Hosted macOS passed on 3ee68a3. Ubuntu rejected a PAX header. 0af14b8 fixes the Debian tar format and preserves long names and symlinks. At the 20:03 PST check, Ubuntu was building the package in run 47983497083. Native installation and both launcher checks were pending. [Hosted desktop package run](https://github.com/zhangzibo/fidetype/actions/runs/47983497083)
+
 ## Update 2026-12-07 19:56 PST | Published criteria reconciled through 3ee68a3
 
 25 parent integrations since `804ca00`. 24 additional tasks and 24 gaps closed. The dashboard now shows 557/838 countable tasks done, with 51 externally blocked. The roadmap and closed-gap table give the evidence and limits for each item.

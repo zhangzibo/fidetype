@@ -2428,3 +2428,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - 24 additional tasks and 24 gaps closed. The dashboard now shows 557/838 countable tasks done, with 51 externally blocked.
 - P2-69 (474), P3-06 (37), P3-14 (163), P4-13 (22), P4-34 (342), P4-35 (343), P4-38 (404), P4-39 (407), P4-48 (449), P4-51 (491), P4-54 (495), P5-44 (241), P5-46 (252), P5-50 (297), P5-51 (298), P5-52 (299), P5-53 (301), P5-56 (347), P6-16 (268), P14-38 (117), P14-95 (383), P14-97 (385), P14-105 (393), P14-111 (401).
 - The records distinguish device and hosted gates from locally verified engineering. Each closure links to its integration commit in the roadmap and closed-gap table.
+
+## [2026-12-07] setup | Hold-out runners, Android IME and Debian package repair
+
+- **P15-48**. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open.
+- **P3-03**. 6166ae8 exercised Windows TSF in a process-owned editor. 7644dde adds the scoped Android IME. All 58 generated commit-extent cases matched the Collector and the simulated API 34 editor received the intended text. Native Android instrumentation, system IME selection and focus routing remain open, along with the macOS and IBus backends, Apple BCI HID bridge and remaining file and analytics exporters.
+- **P14-94**. 53669a4 added native package builds and install smoke tests. Hosted macOS passed on 3ee68a3. Ubuntu rejected a PAX header. 0af14b8 fixes the Debian tar format and preserves long names and symlinks. At the 20:03 PST check, Ubuntu was building the package in run 47983497083. Native installation and both launcher checks were pending. [Hosted desktop package run](https://github.com/zhangzibo/fidetype/actions/runs/47983497083)
+- No additional tasks or gaps closed.
