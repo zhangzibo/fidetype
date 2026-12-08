@@ -173,6 +173,19 @@ print(out.accepted, out.reasons, guard.config_id)
 
 For an `OnlineTrustPolicy`, `OnlinePolicyUpdater(online_policy, loop, {version: policy})` swaps the policy and sets `commit_floor` to the session threshold, only on an accepted update. The ACI (adaptive conformal inference) controller keeps its state. Limits: the check block must be like the live data; the null controls are a refusal rule, not a bound; silent errors are not covered. Source: [`src/fidetype/trust/update_hooks.py`](../src/fidetype/trust/update_hooks.py).
 
+## Fit a temperature to cosine scores
+
+The Python temperature fitter searches from 0.05 to 20 by default. Small differences between cosine scores can give a best-fit temperature below 0.05. To allow that value, choose a smaller positive lower bound when you fit on labelled calibration data.
+
+```python
+from fidetype.trust.calibration import TemperatureScaler
+
+scaler = TemperatureScaler(t_min=0.005).fit(cosine_scores, correct_column_indices)
+log_probs = scaler.transform_logits(new_cosine_scores)
+```
+
+Each row contains the candidate scores for one item. Each label indexes the correct column. For greedy CTC peak frames, use `fit_frame_temperature(streams, truths, t_min=0.005)`. To reproduce the original search, use `t_min=0.05, t_max=20` and the same fitting data. Record the bounds with the fit recipe and version any newly fitted card. Loading a saved configuration uses its stored temperature.
+
 ## Reference
 
 | Function or class | Signature (short) |

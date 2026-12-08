@@ -37,6 +37,43 @@ def test_multiclass_fit_recovers_known_temperature():
     assert sc.nll_after < sc.nll_before
 
 
+def test_cosine_scores_below_old_floor_and_saved_config(tmp_path):
+    from fidetype.streams.spec import NeuralTextStream
+    from fidetype.trust.frozen import FrozenTrustConfig
+
+    # Four of five labels select the higher cosine score. The NLL minimum
+    # solves exp(score_gap / T) = 4.
+    scores = np.tile([0.25, 0.25 + 0.03 * math.log(4)], (5, 1))
+    labels = [1, 1, 1, 1, 0]
+    previous = TemperatureScaler().fit(scores, labels)
+    explicit = TemperatureScaler(t_min=0.05, t_max=20).fit(scores, labels)
+    assert explicit == previous
+    assert previous.temperature == pytest.approx(0.05, abs=1e-6)
+    fitted = TemperatureScaler(t_min=0.005).fit(scores, labels)
+    assert fitted.temperature == pytest.approx(0.03, abs=1e-6)
+    assert fitted.nll_after < previous.nll_after
+
+    peak = NeuralTextStream(np.log(softmax(scores[0]))[None, :], np.array([0.]), ["_", "a"], 0)
+    frame = fit_frame_temperature([peak] * 5, ["a"] * 4 + [""], t_min=0.005)
+    assert frame.temperature == pytest.approx(fitted.temperature, abs=1e-6)
+    config = FrozenTrustConfig(frame_temperature=frame.temperature)
+    path = tmp_path / "generated.json"
+    config.save(path)
+    restored = FrozenTrustConfig.load(path)
+    assert restored.config_id == config.config_id
+    np.testing.assert_array_equal(restored.build().frame_scaler.transform_logits(scores),
+                                  frame.transform_logits(scores))
+
+
+@pytest.mark.parametrize("lo,hi", [(0, 20), (-1, 20), (math.nan, 20), (.05, math.inf),
+                                    (.05, 0), (2, 1), (True, 20), ("0.01", 20)])
+def test_invalid_temperature_bounds(lo, hi):
+    with pytest.raises(ValueError, match="bounds|t_min"):
+        TemperatureScaler(t_min=lo, t_max=hi).fit(np.array([[0., 1.]]), [1])
+    with pytest.raises(ValueError, match="bounds|t_min"):
+        fit_frame_temperature([], [], t_min=lo, t_max=hi)
+
+
 def test_binary_fit_recovers_known_temperature():
     rng = np.random.default_rng(1)
     logit = rng.normal(0, 1.5, 5000)

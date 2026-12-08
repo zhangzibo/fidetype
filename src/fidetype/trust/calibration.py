@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
+from numbers import Real
 from typing import Callable, Sequence
 
 import numpy as np
@@ -121,6 +122,8 @@ class TemperatureScaler:
 
     ``temperature`` is 1.0 (no change) until a fit method runs. Use the
     transform that matches the fit mode (see the module docstring).
+    The default search interval is [0.05, 20]. For small cosine-logit
+    differences, pass a smaller positive ``t_min`` before fitting.
     """
 
     temperature: float = 1.0
@@ -130,7 +133,15 @@ class TemperatureScaler:
     nll_before: float = math.nan
     nll_after: float = math.nan
 
+    def _check_bounds(self) -> None:
+        for bound in (self.t_min, self.t_max):
+            if isinstance(bound, bool) or not isinstance(bound, Real) or not math.isfinite(bound) or bound <= 0:
+                raise ValueError("temperature bounds must be positive, finite numbers")
+        if self.t_min > self.t_max:
+            raise ValueError("t_min must not exceed t_max")
+
     def _search(self, nll: Callable[[float], float]) -> "TemperatureScaler":
+        self._check_bounds()
         self.nll_before = nll(1.0)
         log_t = golden_section_min(lambda lt: nll(math.exp(lt)), math.log(self.t_min), math.log(self.t_max))
         t = math.exp(log_t)
@@ -272,13 +283,15 @@ def greedy_peaks(stream: NeuralTextStream, truth: str | None = None) -> dict[str
     return out
 
 
-def fit_frame_temperature(streams: Sequence[NeuralTextStream], truths: Sequence[str]) -> TemperatureScaler:
+def fit_frame_temperature(streams: Sequence[NeuralTextStream], truths: Sequence[str], *,
+                          t_min: float = T_MIN, t_max: float = T_MAX) -> TemperatureScaler:
     """Fit a :class:`TemperatureScaler` on the greedy peak frames of streams.
 
     The targets come from :func:`greedy_peaks`. Only peak centres are used:
     blank frames carry almost no information about the character
     distribution. Use :meth:`TemperatureScaler.transform_stream` on new
     streams *before* LM fusion (architecture: calibrate, then fuse).
+    Set ``t_min`` and ``t_max`` to choose the search interval.
     """
     rows, ys = [], []
     for s, t in zip(streams, truths):
@@ -286,9 +299,11 @@ def fit_frame_temperature(streams: Sequence[NeuralTextStream], truths: Sequence[
         if pk["centres"].size:
             rows.append(s.log_probs[pk["centres"]].astype(np.float64))
             ys.append(pk["targets"])
+    scaler = TemperatureScaler(t_min=t_min, t_max=t_max)
     if not rows:
-        return TemperatureScaler()
-    return TemperatureScaler().fit(np.concatenate(rows), np.concatenate(ys))
+        scaler._check_bounds()
+        return scaler
+    return scaler.fit(np.concatenate(rows), np.concatenate(ys))
 
 
 # --- n-best helpers -------------------------------------------------------
