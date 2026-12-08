@@ -25,6 +25,8 @@ python -c "import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); 
 
 The receiver closes the stream on Ctrl+C, after `--duration SECONDS`, or after the requested number of accepted selections. Each selection has one candidate with `score_semantics: none` and its own segment boundary. The speller exports neither a confidence value nor a trust decision.
 
+To check a native BCI2000 installation without electrodes, start SignalGenerator and P3SpellerTask with **TestMode** enabled. Set **DestinationAddress** as above, enable **DisplayResults**, and use plain-text matrix entries. Start the receiver with `--max-selections 3` and use the mouse to select a letter twice and a space once. Check the three final NTS hypotheses in order, including the literal space. This native check requires an authorized BCI2000 distribution with P3SpellerTask. [TestMode](https://www.bci2000.org/mediawiki/index.php/User_Reference%3AP3SpellerTask#TestMode) · [BCI2000 binary access](https://www.bci2000.org/mediawiki/index.php/BCI2000_Binaries)
+
 ## OpenViBE
 
 In Designer, connect the signal output of **Acquisition Client** or **Channel Selector** to **LSL Export**. Set **Signal stream** to a unique name such as `example-signal`. Start the scenario. This wiring and setting are documented for Designer 3.5.0. [Designer setup, figures 17–20](https://manuals.plus/m/72a831b0de6715f333baac533eb0aeee31e8bafb2561ef31f74e64695ef47258)
@@ -46,6 +48,14 @@ python -m fidetype.toolkit_inputs.openvibe --stream-name example-signal --model 
 
 ## Verification and licences
 
-The Windows checks used generated datagrams matching the P3SpellerTask manual (revision 11541) and a real loopback LSL outlet with generated signal samples (pylsl 1.18.6, liblsl 1.18, protocol 1.10). Both receivers produced NTS files that passed the trust-ready format checks. Native BCI2000 and Designer exports, real devices and decoding accuracy remain unverified.
+On Windows, the native OpenViBE 3.5.0 scenario player exported one **Time signal** channel at 256 Hz through the **Send LSL** box. Fidetype decoded it in a separate process using a model fitted on generated features. One segment produced four ordered frames, one final hypothesis, a segment end and a stream end. The file passed trust-ready conformance. This check exercises the headless player with generated samples. Designer's graphical Acquisition Client and LSL Export box, hardware and decoding accuracy remain unverified. [Windows 3.5.0 distribution](https://openvibe.inria.fr/pub/bin/win64/openvibe-3.5.0-64bit-setup.exe)
+
+To reproduce it, set `FIDETYPE_OPENVIBE_350_ROOT` to the distribution directory containing `bin` and `share`. From a development checkout with the LSL extra, run the command below. The test checks the player and tutorial hashes, builds a temporary two-box scenario from the installed LSL tutorial, and uses machine-only discovery.
+
+```sh
+python -m pytest -q tests/test_toolkit_openvibe_native.py
+```
+
+The separate BCI2000 receiver check used generated datagrams matching P3SpellerTask manual revision 11541 and passed trust-ready conformance. A native P3SpellerTask export remains unverified.
 
 Fidetype ships the receivers under Apache-2.0. BCI2000 offers its software under the GPL. The OpenViBE project lists AGPL v3. Each toolkit runs independently and supplies only its network output. [BCI2000 licensing](https://www.bci2000.org/mediawiki/index.php/BCI2000_Licensing) · [OpenViBE licence](https://www.nitrc.org/projects/openvibe/)
