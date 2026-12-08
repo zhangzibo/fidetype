@@ -4,6 +4,8 @@ The Rust SDK reads, writes, checks and decides on NeuralTextStream (NTS), with a
 
 **Status:** Alpha ([status levels](https://github.com/zhangzibo/fidetype/blob/main/docs/glossary.md#status-levels))
 
+[Versions and deprecation](https://github.com/zhangzibo/fidetype/blob/main/docs/versioning.md)
+
 > Part of [Fidetype](https://github.com/zhangzibo/fidetype/blob/main/README.md). Status: NTS 1.0 is a draft RC ([RC4](https://github.com/zhangzibo/fidetype/blob/main/spec/nts-1.0-rc4.md)); this SDK is at version 0.1.0 (from 0.1.0: `cargo add fidetype`). All three SDKs side by side: [docs/sdks.md](https://github.com/zhangzibo/fidetype/blob/main/docs/sdks.md).
 
 Rust SDK for **NeuralTextStream (NTS) v0.1** and the draft FEP profiles. The core is **`no_std` + `alloc`**: it parses, checks, writes and decides without an operating system. So it can run in device firmware, for example on a Cortex-M microcontroller. The `std` feature (on by default) adds file helpers, the CLI `fidetype-rs` and the example program.
