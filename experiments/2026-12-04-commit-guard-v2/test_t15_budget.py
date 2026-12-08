@@ -156,6 +156,64 @@ def test_checkpointed_run_finishes_across_cap_then_next_run_is_denied(tmp_path, 
     assert not (tmp_path / "admissions" / "FB-U1-s2.json").exists()
 
 
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_latest_reader_contention_and_resume(tmp_path, monkeypatch, interrupt):
+    ctx = S.make_ctx(tmp_path)
+    out = tmp_path / "run"
+    latest = out / "LATEST"
+    settings = cg2.fit_settings(ctx.cfg, S.GRID)
+
+    def new_run():
+        return cg2.Run2(ctx, "F", "U1", 2, settings, [E.SessionSpec(9), E.SessionSpec(10)], out)
+
+    with pytest.raises(E.Paused):
+        new_run().run(stop_after=1)
+    previous = latest.read_bytes()
+    assert previous == b"ckpt-001"
+    retries = []
+    with latest.open("rb") as reader, monkeypatch.context() as patch:
+        if os.name != "nt":
+            # POSIX permits replacing an open file. Inject the same sharing failure there.
+            replace = os.replace
+
+            def replace_while_open(src, dst):
+                if Path(dst) == latest and not reader.closed:
+                    raise PermissionError("target is open")
+                return replace(src, dst)
+
+            patch.setattr(os, "replace", replace_while_open)
+
+        log = ctx.log
+
+        def release_on_retry(message):
+            log(message)
+            if "LATEST: retry " in message:
+                retries.append(message)
+                assert reader.read() == previous
+                assert (out / "ckpt-001" / "state.pt").is_file()
+                reader.close()
+                if interrupt:
+                    raise KeyboardInterrupt
+
+        patch.setattr(ctx, "log", release_on_retry)
+        if interrupt:
+            with pytest.raises(KeyboardInterrupt):
+                new_run().run()
+        else:
+            new_run().run()
+
+    assert len(retries) == 1
+    if interrupt:
+        assert latest.read_bytes() == previous
+        prior = new_run()
+        assert prior.resume() and prior.done == ["S09"]
+        new_run().run()
+    assert latest.read_bytes() == b"ckpt-002"
+    restored = new_run()
+    assert restored.resume() and restored.done == ["S09", "S10"]
+    assert not (out / "ckpt-001").exists()
+
+
 def test_admission_before_first_checkpoint(tmp_path):
     ctx = SimpleNamespace(out=tmp_path, cfg={"gpu_cap_hours": 1})
     clock = ScratchClock(tmp_path)
