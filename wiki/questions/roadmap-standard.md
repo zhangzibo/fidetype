@@ -3770,7 +3770,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-92 Installer removes its PATH entry when the PATH task is unticked on reinstall
 - **Gap:** 380 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress`. 610774a restores the setup-owned PATH state when the task is deselected on reinstall and preserves manual entries. A legacy entry without ownership evidence is left in place with manual removal documented. The production installer compiled. Five independent native Inno fixture cases passed with an in-memory registry. The ordinary Windows setup/reinstall/uninstall test on a disposable hosted runner remains open; installer run 48140335839 was queued at the check.
+- **Status:** `done`. 610774a passed the production Windows installer gate. Hosted installer run 48140335839, job 147739898031, passed both the silent install/smoke/uninstall step and the user PATH edge-case step. The latter exercises deselection and reselection on reinstall, exact PATH ownership and uninstall on a disposable runner. Earlier Inno fixtures used an in-memory registry. Legacy entries without ownership evidence still require manual removal.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; Windows test.
@@ -4004,7 +4004,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-118 Feedback join: old decision logs and feedback files cannot be joined
 - **Gap:** 418 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P14-109.
-- **Status:** `todo`.
+- **Status:** `done`. f8ae48e documents the 2026-12-08 decision to exclude broken legacy references from score-based recalibration. An old internal u1 absent from the saved stream has no record hash. In the generated CLI check two hypotheses shared text but had different scores. The broken reference yielded weak_key without a stream ID and no_match with one. A valid stream/ID/hash joined the second hypothesis exactly. A decision-only record with no scores yielded no_nbest. Existing joins for valid older keys remain available.
 - **Priority:** low.
 - **Serves:** early typing-page users.
 - **Depends on:** P14-109 (done); CPU.
