@@ -108,6 +108,25 @@ def test_read_jsonl_both_forms(tmp_path: Path):
         X.read_jsonl(bad)
 
 
+def test_cli_csv_mapped_columns_preserve_quoted_hypotheses(tmp_path: Path):
+    source = tmp_path / "generated.csv"
+    source.write_bytes((
+        'confidence,candidate,trial\r\n'
+        '0.9,"  tile, ""blue""  ",007\r\n'
+        '0.6,"two\r\nlines",008\r\n'
+        '0.1," alternate ",007\r\n'
+    ).encode("utf-8-sig"))
+    stream = tmp_path / "stream.jsonl"
+    assert X.main([str(source), "--id-col", "trial", "--text-col", "candidate", "--score-col", "confidence",
+                   "--score-semantics", "uncalibrated_prob", "--modality", "emg", "--decoder-name", "fixture",
+                   "--decoder-version", "1", "--out", str(stream), "--level", "trust-ready"]) == 0
+    hypotheses = [(event["id"], event["nbest"]) for event in _lines(stream) if event["type"] == "hypothesis"]
+    assert hypotheses == [
+        ("007", [{"text": '  tile, "blue"  ', "score": 0.9}, {"text": " alternate ", "score": 0.1}]),
+        ("008", [{"text": "two\r\nlines", "score": 0.6}]),
+    ]
+
+
 def test_utterances_from_texts():
     utts = X.utterances_from_texts(["a", "b"], ids=["1", "2"])
     assert [(u.id, u.nbest[0]["text"]) for u in utts] == [("1", "a"), ("2", "b")]
