@@ -18,6 +18,13 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+**D-27. P15-48 private split preparation (open, 2026-12-08).** The CPU smoke requires a trusted private rule-5 split and a source-bound tune-only label projection. Both files were absent. Choose one route.
+
+1. Supply an existing trusted pair from the registered source revision in the canonical private study folder. The smoke operator validates both files and reports only tune trial and frame counts. Prefer this route if the pair is available.
+2. Explicitly designate a separate isolated CPU preparer to run the registered split writer. Permit read-only access to the canonical source session roster, archive file stamps, train and val_select counts and known-label masks, and programmatic parsing of the mixed text metadata required by that writer. Only known train text and val_select group membership may contribute to rule 5. Forbid use or disclosure of val_eval/test values, neural features, phoneme targets, checkpoint inference, fit or scoring in this role. Permit only private `derived/t15-calho/split.json` (rule, tune/calibration/held key lists) and `tune-labels.json` (tune references and source/split bindings). The smoke operator receives only this pair. Keep split-writer output private and withhold validation/calibration labels, performance, diagnostics and feedback from the smoke operator.
+
+Pending the decision, leave the mixed file unopened. The registered procedure and the earlier label-only crossing audit assign no new access to the smoke operator. [Plan, split and output order](../../experiments/2026-11-23-t15-calibration-holdout/plan.md#order-and-outputs) / [amended split, rule 5](../../experiments/2026-11-23-t15-calibration-holdout/amendment-1.md#the-change) / [local admission](../../experiments/2026-11-23-t15-calibration-holdout/amendment-2.md).
+
 **D-26 ? Score-drift detector default (open, 2026-12-08).** The fixed split allocates 90% of the false-alarm budget to the mean detector and 10% to the spread-aware detector. It passed P5-12 on generated scores. The owner can retain the mean-only default (`spread=False`) or authorize integration of the fixed split as the default with a changelog entry. The existing `spread=True` option uses equal weights. Recommendation: retain the current default for field users while considering the generated comparison and its scope. [Registered results](../../experiments/spread-aware-drift/results.md)
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**

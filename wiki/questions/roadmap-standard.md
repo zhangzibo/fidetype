@@ -468,7 +468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. ad7b65d extends the Windows retry used for the 8b49c6b trainer checkpoints to the shared holdout JSON writer. A held target released during backoff produced the original bytes and digest. Timeout preserved the prior target. Other new-run saves still need coverage, including the onset-gate runner and GPU supervisor in this published revision.
+- **Status:** `in_progress`. ad7b65d extends the Windows retry used for the 8b49c6b trainer checkpoints to the shared holdout JSON writer. A held target released during backoff produced the original bytes and digest. Timeout preserved the prior target. f1235e0 covers onset-study state and result saves through the same retry. Audit remaining new-run helpers, including the supervisor state writer.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -1265,7 +1265,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-26 Producer frame times from the device adapters to the trust layer
 - **Gap:** 192 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P5-36). Follow-up of P5-36.
-- **Status:** `in_progress`. `3ee68a3`. The collector validates producer frame times through the guard on file, WS and LSL inputs. Reversed, repeated and out-of-order frames have focused checks. The device-support matrix still needs an explicit per-adapter account of producer timestamps.
+- **Status:** `done`. 4aa8535 completes the device matrix for all 24 implemented adapters after the sender and receiver paths landed in 16ae5e0 and 3ee68a3. With check_frame_times enabled, Collector passes one timestamp per logit row to the trust guard. Generated file, WebSocket and LSL replays flagged reversed, reordered and duplicate frames and preserved decisions on valid segments. Raw sample clocks and n-best hypotheses have no per-logit clock at the live guard. Derived grids cannot detect earlier acquisition faults. Physical hardware was outside this check.
 - **Serves:** research labs, small teams.
 - **Depends on:** P5-36 (the integrity check, opt-in `frame_times=`); adapters with per-frame producer times; CPU. Optional.
 - **Source:** P5-36 (2026-11-22, results `6f45faf`, [results](../../experiments/2026-11-22-p5-36-frame-order/results.md)): the stream-integrity check flags 240 / 240 transport faults and 0 / 160 real streams, but it is opt-in, and no device adapter passes `frame_times=` yet. The Willett data has no producer times of a live device, so I2 tested regular and jittered clocks only.
@@ -4085,7 +4085,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-127 Accept audit: tell a live LSL stream from an LSL replay
 - **Gap:** 436 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `todo`.
+- **Status:** `done`. 77a079c marks manually prompted and automatic accept-check links uncertain for replayable LSL inputs. Independent generated replay preserved all decisions. Gap 436 closed on the uncertainty option; physical stream origin remains unverified.
 - **Priority:** medium.
 - **Serves:** end users; safety.
 - **Depends on:** P14-110; CPU.
@@ -4645,7 +4645,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-48 T15 calibration hold-out retrain
 - **Gap:** 208 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-39, P15-37.
-- **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open. The private split.json and source-bound tune-labels.json were absent at admission. The normal CPU validator refused before decode. Supply the trusted pair or assign an isolated preparer with explicit authority to parse the mixed source. The protocol registers the split procedure but assigns no operator that access. The smoke worker remains tune-only.
+- **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open. The private split.json and source-bound tune-labels.json were absent at admission. The normal CPU validator refused before decode. Supply the trusted pair or assign an isolated preparer with explicit authority to parse the mixed source. D-27 records the choice. The protocol prescribes the split procedure and names no preparer. The smoke worker remains tune-only.
 - **Split audit (2026-11-25).** Amendment 1 (`98db2e2`) and `calibrate(groups=)` (`d0a6a29`) apply rules 5 and 6 with the existing `config_id`. The former split crossed about 110 sentence groups per draw in arm A. The amended split crossed zero. Follow-up gap 237 is [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; a free GPU (local, or rented once the user approves); CPU for the hold-out rule.

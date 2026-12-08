@@ -7,7 +7,7 @@
 const localSteps = {
   'P2-24': {
     action: 'Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.',
-    paths: [], resources: 'Read-only inventory of new-run save helpers, including the onset-gate runner and GPU supervisor. Check active imports before editing.',
+    paths: [], resources: 'Read-only inventory of new-run save helpers, including the GPU supervisor. Check active imports before editing.',
   },
   'P2-28': {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
@@ -152,7 +152,7 @@ const holds = {
   'P5-60': 'Eligible matched real observations for the preregistered comparison.',
   'P6-15': 'Comparable real observations for the timing-only control on each eligible track.',
   'P8-03': 'Three eligible real replays and authorized evidence capture.',
-  'P15-48': 'Provide the trusted rule-5 split and tune-only projection, or assign a separately authorized mixed-label preparer. A real tune-only CPU smoke precedes guarded GPU admission.',
+  'P15-48': 'Provide the trusted rule-5 split and tune-only projection, or resolve D-27 to assign an isolated mixed-label preparer. A real tune-only CPU smoke precedes guarded GPU admission.',
   'P15-90': 'Next applicable E0 plan needs a control or a preregistered rationale.',
   'P15-93': 'The monitor-only decision needs execution under the approved comparison.',
   'P15-65': 'Reserve adequate free RAM for a full single-thread CPU smoke on the registered runner revision.',

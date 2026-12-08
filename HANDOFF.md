@@ -4,6 +4,14 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 10:59 PST | Adapter frame clocks and LSL feedback attribution
+
+- **P4-26**. 4aa8535 completes the device matrix for all 24 implemented adapters after the sender and receiver paths landed in 16ae5e0 and 3ee68a3. With check_frame_times enabled, Collector passes one timestamp per logit row to the trust guard. Generated file, WebSocket and LSL replays flagged reversed, reordered and duplicate frames and preserved decisions on valid segments. Raw sample clocks and n-best hypotheses have no per-logit clock at the live guard. Derived grids cannot detect earlier acquisition faults. Physical hardware was outside this check.
+- **P14-127**. 77a079c marks both manual and scheduled accept-check links uncertain for replayable LSL inputs. The independent replay preserved decisions in prompted and unprompted runs. Gap 436 explicitly permits uncertainty. Positive live/replay identification and hardware testing remain unverified.
+- **P2-24**. f1235e0 extends logged Windows replacement retries to onset-study state and final results. The generated held-target and interrupted-selection checks passed. P2-24 stays open. The GPU supervisor still publishes its watchdog, state and exit JSON through one-shot os.replace; check remaining new-run helpers.
+- **P15-48**. D-27 is open. Supply the precomputed private rule-5 split and source-bound tune references, or authorize a separate isolated preparer with the listed inputs and outputs. Keep mixed labels unopened pending resolution. Give the smoke operator no validation or calibration feedback.
+- Closed gaps 192 and 436. Dashboard totals are 565/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 10:53 PST | Paired null replay, Windows JSON saves and Linux Release CI
 
 - **P6-17**. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
