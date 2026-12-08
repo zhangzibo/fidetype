@@ -327,10 +327,15 @@ python -m fidetype.typing_ui.feedback_join my.calibration.jsonl --stream my.nts.
 Limits:
 
 - The decision logs of `fidetype live` carry the texts (`shown`), not the scores. Use the stream file. Run `fidetype live` with `--out`: without it the decisions have no `stream_id`, and two runs with the same hypotheses (for example the same synthetic seed) make every row ambiguous.
-- Decision logs and feedback files written before this join existed name an internal hypothesis copy (`hypothesis_id` `u1`) that no file holds. Their rows get `no_match`.
 - You can pass a collector JSON Lines file with several streams to `--stream`. Each stream must start with a header with a distinct `meta["stream.id"]` and end before the next header. Each feedback row needs the matching `ref.input.stream_id` and the usual hypothesis or frame reference.
 - The collector writes input events without their receiver keys. The join skips a file if an input event falls outside a stream or a damaged record makes a boundary uncertain. A decision after a stream ends is allowed. In a multi-stream file, overlapping or incomplete streams and missing or repeated header IDs also prevent a join. Use `{session}` in the collector path to keep simultaneous streams in separate files.
 - The join proves that the scores belong to the decision. It does not make the labels right, and it does not remove the selection bias above.
+
+#### Older feedback with a missing hypothesis reference
+
+Some early live decision logs and their feedback exports refer to the guard's internal hypothesis (for example, `u1`). If that ID names no hypothesis in the saved stream and the row has no hash of the saved hypothesis, those files cannot link the row to its original scores. With a stream ID, the stream join reports `no_match` for the missing hypothesis. Without a stream ID or hash, it reports `weak_key`. A decision log that saved only the text shown on the page cannot supply the missing scores.
+
+**Compatibility decision (2026-12-08).** No best-effort join will be built for these broken references. Two hypotheses can show the same text with different scores, and sequence numbers can restart on each run. Choosing by text, time proximity or row order could assign another decision's scores to a correction. Leave these rows out of score-based recalibration. Older rows with a valid join key can still use the methods above.
 
 #### Pair a typed correction with frame scores
 
