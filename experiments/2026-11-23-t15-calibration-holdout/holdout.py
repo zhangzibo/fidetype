@@ -256,13 +256,55 @@ def load_parts(derived: Path, names=("train", "val_select", "val_eval")) -> dict
     return out
 
 
+def tune_source_version(source):
+    """Identify canonical split metadata and session archives without reading trial arrays."""
+    if source.resolve() != DERIVED_ROOT.resolve() / "m4-01-02-lookahead":
+        raise ValueError("tune labels require the canonical decoder source")
+    source = source.resolve()
+
+    def stamp(name):
+        path = source / name
+        if path.resolve() != path or path.parent != source:
+            raise ValueError("redirected tune source file")
+        st = path.stat()
+        return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
+
+    session_stamp = stamp("sessions.json")
+    sessions = json.loads((source / "sessions.json").read_text(encoding="utf-8"))
+    if not isinstance(sessions, list) or not all(isinstance(s, str) and
+            re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", s) for s in sessions):
+        raise ValueError("invalid tune session names")
+    return [session_stamp, stamp("texts.json"), [[s, stamp(s + ".npz")] for s in sessions]]
+
+
+def tune_label_digest(version, signature, labels):
+    record = json.dumps([version, signature, labels], sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(record.encode()).hexdigest()
+
+
+def _write_json(path, value):
+    f = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
+    tmp = Path(f.name)
+    try:
+        with f:
+            json.dump(value, f, indent=0)
+        digest = hashlib.sha256(tmp.read_bytes()).hexdigest()
+        tmp.replace(path)
+        return digest
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["audit", "write", "crossing"])
     ap.add_argument("--derived", type=Path, default=DEFAULT_DERIVED)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--tune-labels", action="store_true", help="write: also prepare the private tune-only text file")
     ap.add_argument("--json", type=Path, default=None, help="crossing: also write the counts to this file")
     a = ap.parse_args(argv)
+    if a.tune_labels and a.cmd != "write":
+        ap.error("--tune-labels requires write")
     if a.cmd == "crossing":
         rep = crossing_audit(load_parts(a.derived))
         print(json.dumps(rep, indent=1))
@@ -276,7 +318,10 @@ def main(argv: list[str] | None = None) -> int:
             print("refused: --out must be this task's own folder", file=sys.stderr)
             return 2
         try:
+            version = tune_source_version(a.derived) if a.tune_labels else None
             parts = load_parts(a.derived, names=("train", "val_select"))
+            if a.tune_labels and tune_source_version(a.derived) != version:
+                raise ValueError("tune source changed during split preparation")
         except (KeyError, OSError, ValueError) as exc:
             print(f"refused: incomplete or invalid split inputs ({type(exc).__name__})", file=sys.stderr)
             return 2
@@ -295,15 +340,14 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(r, indent=1))
     if a.cmd == "write":
         out.mkdir(parents=True, exist_ok=True)
-        f = NamedTemporaryFile(dir=out, mode="w", encoding="utf-8", delete=False)
-        tmp = Path(f.name)
-        try:
-            with f:
-                json.dump({"rule": r, "tune": tune, "calibration_holdout": cal,
-                           "holdout": sorted(ho)}, f, indent=0)
-            tmp.replace(out / "split.json")
-        finally:
-            tmp.unlink(missing_ok=True)
+        signature = _write_json(out / "split.json", {"rule": r, "tune": tune, "calibration_holdout": cal,
+                                                    "holdout": sorted(ho)})
+        if a.tune_labels:
+            # The decoder reads only this projection of the already verified split metadata.
+            allowed = set(tune)
+            labels = {key: text for key, _, text in items if key in allowed}
+            _write_json(out / "tune-labels.json", {"split_sha256": signature, "texts": labels,
+                        "source_labels_sha256": tune_label_digest(version, signature, labels)})
     return 0
 
 
