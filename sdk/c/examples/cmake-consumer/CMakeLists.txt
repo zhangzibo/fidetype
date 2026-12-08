@@ -29,6 +29,13 @@ target_link_libraries(minimal_shared PRIVATE fidetype::fidetype_c_shared)
 
 set_target_properties(minimal_static minimal_shared PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON)
 
+add_executable(first_stream ../first_stream.c)
+target_compile_features(first_stream PRIVATE c_std_99)
+target_link_libraries(first_stream PRIVATE fidetype::fidetype_c_shared)
+add_custom_target(run_first_stream
+  COMMAND first_stream "${CMAKE_CURRENT_BINARY_DIR}/first-c.jsonl"
+  DEPENDS first_stream VERBATIM)
+
 add_executable(minimal_cpp ../minimal.cpp)
 add_executable(wrapper_test ../../tests/wrapper.cpp)
 foreach(target minimal_cpp wrapper_test)
@@ -38,8 +45,10 @@ endforeach()
 
 # Windows has no rpath: put the DLL next to the program.
 if(WIN32)
-  add_custom_command(TARGET minimal_shared POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "$<TARGET_FILE:fidetype::fidetype_c_shared>" "$<TARGET_FILE_DIR:minimal_shared>"
-    VERBATIM)
+  foreach(target minimal_shared first_stream)
+    add_custom_command(TARGET ${target} POST_BUILD
+      COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+              "$<TARGET_FILE:fidetype::fidetype_c_shared>" "$<TARGET_FILE_DIR:${target}>"
+      VERBATIM)
+  endforeach()
 endif()

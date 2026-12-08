@@ -9,7 +9,7 @@ Fidetype turns decoder output from brain or muscle signals into text that you ca
 - **NTS** ([NeuralTextStream](glossary.md#nts-neuraltextstream)) is the open file and stream format for decoder output.
 - The **trust layer** ([glossary](glossary.md#trust-layer)) decides for each utterance whether to type the text (commit), show a short list (offer) or type nothing (withhold).
 
-This page uses the Python SDK, because the trust layer and the [Collector](glossary.md#collector) are in Python. For TypeScript and Rust, see [sdks.md](sdks.md). You need no hardware and no dataset: every step uses synthetic data.
+Choose Python, C or TypeScript to write your first NTS stream from this checkout. Each example uses generated decoder scores. You need no hardware or dataset. The offline demo and trust walkthrough use Python.
 
 **Want the shortest path?** If you already have a decoder, go to the [trust quickstart](trust-quickstart.md). If you want a pretrained decoder for a public dataset, go to [pretrained decoders](pretrained-decoders.md).
 
@@ -17,12 +17,12 @@ This page uses the Python SDK, because the trust layer and the [Collector](gloss
 
 **Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. The steps on this page that use a clone of the repository need the Python install below.
 
-You need Python 3.12 or later. From 0.1.0: `pip install fidetype`. This page uses the example files of the repository, so install it from a clone:
+Start in the repository root. The Python examples need Python 3.12 or later. Use an activated virtual environment, then install the checkout. For a C-only or TypeScript-only run, skip the Python installation and use the matching first-stream commands below.
 
 ```sh
 git clone https://github.com/zhangzibo/fidetype.git
 cd fidetype
-pip install .                 # or: uv sync --extra dev   (adds pytest; then: uv run pytest -q)
+python -m pip install .
 fidetype version              # prints the package version and the spec version
 ```
 
@@ -48,6 +48,45 @@ fidetype demo --fast --html demo.html         # also write a static demo page
 The demo needs no data and no network. It runs synthetic decoder streams through the trust layer and prints COMMIT, OFFER and ABSTAIN phrase by phrase. On a flat (no-signal) stream, the decoder's language model still writes fluent text. "Always commit" types it. The trust layer abstains. A prebuilt page is in [demo/index.html](../demo/index.html).
 
 ## 3. Emit a stream from your decoder
+
+### Python
+
+Run the complete [Python writer example](../examples/emit_ctc_stream.py) from the repository root:
+
+```sh
+python examples/emit_ctc_stream.py first-python
+fidetype validate first-python/live.jsonl --level trust-ready
+```
+
+It writes `batch.jsonl` and `live.jsonl` under `first-python`. Both reach `trust-ready`. The command ends with `requested level trust-ready: OK`. It also reports the missing optional provenance fields for this generated decoder.
+
+### C
+
+Install a C99 compiler, a C++ compiler for configuring the example project, CMake 3.16 or later, and Rust with Cargo (1.81 or later). Use a Rust toolchain compatible with your C compiler. In PowerShell or a POSIX shell, run these commands from the repository root:
+
+```sh
+cmake -S sdk/c/examples/cmake-consumer -B build/first-stream "-DFIDETYPE_SOURCE_DIR=$PWD/sdk/c"
+cmake --build build/first-stream --config Release --target run_first_stream
+```
+
+The [C example](../sdk/c/examples/first_stream.c) serializes two generated probability rows as natural log probabilities in JSON Lines. It passes each event to `ft_validator_push` before writing the file. The C API provides the validator. The example supplies the JSON serialization. Expect `first-c.jsonl: 2 frames, 5 events accepted` after the build path. The file is `build/first-stream/first-c.jsonl`. If Python is installed, run `fidetype validate build/first-stream/first-c.jsonl --level trust-ready` for the full conformance report. For an example that also makes commit and offer decisions, see the [C SDK](../sdk/c/README.md).
+
+### TypeScript
+
+Use Node.js 18 or later and npm. From the repository root, enter the SDK folder. Install its locked development dependencies, build the local package, then compile and run the [TypeScript writer example](../sdk/typescript/examples/first-stream.ts):
+
+```sh
+cd sdk/typescript
+npm ci
+npm run build
+node node_modules/typescript/bin/tsc --strict --target ES2020 --module NodeNext --rootDir examples --outDir dist/examples examples/first-stream.ts
+node dist/examples/first-stream.js
+cd ../..
+```
+
+Expect `first-ts.jsonl: 2 frames, trust-ready`. The file is `sdk/typescript/first-ts.jsonl`. The example imports the checkout's `@fidetype/sdk`, serializes the events with `toJsonl`, and runs `checkStream` on those bytes. The C and TypeScript examples use the same two probabilities at each timestamp.
+
+### Use your own Python decoder
 
 A [CTC](glossary.md#ctc) decoder gives one row of log-probabilities per frame over `fidetype.VOCAB` (blank first). Write the rows as an NTS file and check it:
 
@@ -98,6 +137,8 @@ fidetype.calibrate(streams, texts, decode_fn).save("trust.json")
 ## 5. Next steps
 
 Pick the row that fits your role.
+
+The three first-stream examples exercise decoder output. For adapter-specific commands, start with [live sources and recording files](live-decode.md), [public-file decoder examples](pretrained-decoders.md), the [LSL bridge](../examples/lsl_bridge.py) and the [WebSocket example](../examples/ws-browser/). This walkthrough still needs standalone first-stream examples for the SpanishBCBL reader and MEG replay, Toronto sEMG and the consumer-device presets. Some replay examples also require separately obtained public recordings and model files. The [adapter catalogue](adapters.md) lists each adapter's requirements and distinguishes implemented adapters from planned ones.
 
 | You are | Goal | Read |
 |---|---|---|
