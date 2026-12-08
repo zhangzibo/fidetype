@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import multiprocessing
 import sqlite3
 import sys
 from contextlib import ExitStack
@@ -141,7 +142,7 @@ def test_loss_streak_survives_checkpoint_resume(setup, monkeypatch):
 
 
 def trainer_entry(out, rows, monkeypatch, events, pause=False):
-    """Load the original main with a generated loader, inert model and optimizer, and JSON checkpoint I/O."""
+    """Load the original main with generated data, scalar model/optimizer state and JSON checkpoint I/O."""
     from types import ModuleType
 
     torch = ModuleType("torch")
@@ -160,15 +161,23 @@ def trainer_entry(out, rows, monkeypatch, events, pause=False):
     torch.save = lambda obj, path: path.write_text(json.dumps(obj))
     torch.load = lambda stream, **kwargs: json.load(stream)
     run = out / "runs" / W.RUN
+    weights, optimizer = {"weight": 0}, {"momentum": 0}
+
+    def restore(target, saved):
+        events.append(saved)
+        target.update(saved)
+
     def step():
+        optimizer["momentum"] += 1
+        weights["weight"] += optimizer["momentum"]
         events.append("step")
         if pause:
             (run / "pause").touch()
     opt = SimpleNamespace(param_groups=[], zero_grad=lambda: None, step=step,
-                          state_dict=lambda: {"fixture": "opt"}, load_state_dict=events.append)
+                          state_dict=optimizer.copy, load_state_dict=lambda saved: restore(optimizer, saved))
     torch.optim = SimpleNamespace(AdamW=lambda *a, **kw: opt)
-    model = SimpleNamespace(parameters=lambda: [], state_dict=lambda: {"fixture": "model"},
-                            load_state_dict=events.append)
+    model = SimpleNamespace(parameters=lambda: [], state_dict=weights.copy,
+                            load_state_dict=lambda saved: restore(weights, saved))
     model.to = lambda device: model
     config = {"runs": {}, "train": dict(total_steps=2, batch=64, seed=0, sampler="bucket", eval_fraction=0.5,
               random_cut_bins=0, lr_max=0.005, adam_eps=1e-8, grad_clip=1, log_every=10, warmup_steps=5,
@@ -219,7 +228,7 @@ def test_trainer_resume(setup, monkeypatch, substitute):
         with sqlite3.connect(out / "training-clock.sqlite") as db:
             db.execute("UPDATE launches SET start=1 WHERE outcome='paused'")
         assert W.main(["--resume"]) == 0
-        assert events == [{"fixture": "model"}, {"fixture": "opt"}, "step"]
+        assert events == [{"weight": 1}, {"momentum": 1}, "step"]
         assert json.loads(latest.read_bytes())["state"]["step"] == 2
         return
     if substitute == "best":
@@ -231,6 +240,65 @@ def test_trainer_resume(setup, monkeypatch, substitute):
     with pytest.raises(ValueError, match="not bound"):
         W.main(["--resume"])
     assert events == []
+
+
+def _holdout_leg(out, registered, leg):
+    # Only fixture paths and population counts cross the process boundary.
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(W.H, "DERIVED_ROOT", out.parent)
+        mp.setattr(W, "REGISTERED", registered)
+        parts = W.H.load_parts(out.parent / "m4-01-02-lookahead", names=("train",))
+        rows = [(key,) for key, _, _ in parts["train"]]
+        events = []
+        trainer_entry(out, rows, mp, events, pause=leg == "pause")
+        if leg == "resume":
+            sys.argv.append("--resume")
+        assert W.main() == 0
+        expected = {"pause": ["step"], "resume": [{"weight": 1}, {"momentum": 1}, "step"],
+                    "control": ["step", "step"]}
+        assert events == expected[leg]
+
+
+def test_holdout_resumes_in_a_fresh_process(tmp_path, monkeypatch):
+    for name, value in (("HIP_VISIBLE_DEVICES", "-1"), ("CUDA_VISIBLE_DEVICES", "-1"), ("OMP_NUM_THREADS", "1")):
+        monkeypatch.setenv(name, value)
+
+    def launch(out, leg):
+        child = multiprocessing.get_context("spawn").Process(target=_holdout_leg, args=(out, W.REGISTERED, leg))
+        child.start()
+        child.join(60)
+        if child.is_alive():
+            child.kill()
+            child.join()
+            pytest.fail(f"{leg} child timed out")
+        assert child.exitcode == 0, leg
+
+    control, _, _ = generated_setup(tmp_path / "control", monkeypatch, "fixture")
+    launch(control, "control")
+    out, _, _ = generated_setup(tmp_path / "interrupted", monkeypatch, "fixture")
+    launch(out, "pause")
+    run = out / "runs" / W.RUN
+    paused = json.loads((run / "status.json").read_bytes())
+    assert (paused["status"], paused["step"]) == ("paused", 1)
+    partial = json.loads((run / "latest.pt").read_bytes())
+    assert (partial["state"]["step"], partial["model"], partial["opt"]) == (1, {"weight": 1}, {"momentum": 1})
+    (run / "pause").unlink()
+    launch(out, "resume")
+
+    def result(directory):
+        run = directory / "runs" / W.RUN
+        status = json.loads((run / "status.json").read_bytes())
+        assert (status["status"], status["step"]) == ("done", 2)
+        steps = [json.loads(line)["step"] for line in (run / "metrics.jsonl").read_text().splitlines()]
+        assert steps == [1, 2]
+        latest = json.loads((run / "latest.pt").read_bytes())
+        del latest["state"]["train_sec"]  # Wall time differs between runs.
+        assert (latest["model"], latest["opt"]) == ({"weight": 3}, {"momentum": 2})
+        return latest
+
+    assert result(out) == result(control)
+    with sqlite3.connect(out / "training-clock.sqlite") as db:
+        assert db.execute("SELECT outcome FROM launches ORDER BY rowid").fetchall() == [("paused",), ("done",)]
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="requires Windows file sharing")
@@ -262,7 +330,7 @@ def test_resume_publishes_both_checkpoints_after_readers_release(setup, monkeypa
         assert W.main(["--resume"]) == 0
         assert all(reader.closed for reader in readers.values())
 
-    assert events == [{"fixture": "model"}, {"fixture": "opt"}, "step"]
+    assert events == [{"weight": 1}, {"momentum": 1}, "step"]
     assert json.loads((run / "latest.pt").read_bytes())["state"]["step"] == 2
     assert json.loads((run / "best.pt").read_bytes())["val_per"] == {"0": 0.05}
     retries = capsys.readouterr().err.splitlines()
@@ -291,7 +359,7 @@ def test_resume_binds_day_layer_order(tmp_path, monkeypatch):
     source.write_text(json.dumps(order))
     trainer_entry(out, rows, monkeypatch, events)
     assert W.main(["--resume"]) == 0
-    assert events == [{"fixture": "model"}, {"fixture": "opt"}, "step"]
+    assert events == [{"weight": 1}, {"momentum": 1}, "step"]
     assert json.loads(latest.read_bytes())["sessions"] == order
 
 
