@@ -1300,7 +1300,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-30 A decoder trained on preset output
 - **Gap:** 338 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `in_progress`. `81e9aa6`. The EEG preprocessing comparison is registered. The required real matched training and evaluation remain open.
+- **Status:** `in_progress`. The registered EEG comparison (81e9aa6b) stopped on its first calibration fit input before producing any model or score. The manifest digest and 32 microvolt channels matched. The EDF duration field gave a quotient slightly above the nominal 256 Hz, while admission required exact equality. A prospective duration-precision amendment and generated fixtures need independent review and publication before fitting again. The feedback Test partition remains reserved.
 - **Priority:** medium.
 - **Serves:** small teams, research labs.
 - **Depends on:** P4-28; public data; GPU queue (after E2).
@@ -1498,7 +1498,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-52 P300 demo: why 2 sequences pass and 3 sequences fail the shuffle control
 - **Gap:** 493 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `in_progress`. 794d559b registered the paired two- versus three-sequence P300 shuffle diagnostic. Independent pre-outcome review passed. The protocol fixes 65 Study A calibration runs, 468 character selections, ten paired shuffles and the original limit of 23 commits. Only pooled calibration measurements enter the comparison. The explanation and results review remain open.
+- **Status:** `done`. 3eb9dd26 published the paired comparison registered at 794d559b. On the same 468 calibration characters, the two-sequence guard fit passed all ten shuffle seeds with either input. The three-sequence fit passed seven seeds with two-sequence input and none with three. Changing the fit alone therefore crossed the nine-seed gate. Adding the third shuffled sequence raised candidate commits at both fixed fits. Both historical diagonal summaries reproduced. Independent review passed on the aggregate and generated checks. The production rule stayed fixed.
 - **Priority:** medium.
 - **Serves:** research labs (trust in the null control).
 - **Depends on:** P4-49 (done with caveats); CPU.
