@@ -86,6 +86,8 @@ ADAPTER_INFO = {
     "real_data_evidence": [],
     "test_covers": "CI: the BrainFlow Synthetic board (sine waves and noise, no text) and a fake "
                    "board; the bridge into a real pylsl loopback.",
+    "frame_clock": "Board sample timestamps map to the local clock, with a sample-rate fallback. The live "
+                   "guard receives n-best text.",
     "limits": "No real board is tested (externally blocked: needs hardware). Fixed timing "
               "only: a board gives no key-onset markers. No reconnect in fidetype live.",
 }

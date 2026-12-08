@@ -97,6 +97,9 @@ ADAPTER_INFO = {
     "test_covers": "CI: a synthetic P300 speller run written as an EDF file in the bigP3BCI layout, read back, "
                    "decoded and written as NTS. Real: Study A (13 participants, row-column paradigm) in a local "
                    "run; the numbers are in docs/p300-speller.md.",
+    "frame_clock": "One NTS frame per selection, timed at the last included flash sample divided by sample "
+                   "rate plus the response window end. A single frame cannot establish order within a "
+                   "selection.",
     "limits": "Reads the EDF+ files of bigP3BCI. Row-column paradigm tested (Study A); checkerboard and random "
               "paradigms and other grids untested. The LDA decoder is a baseline. Replay only, no live speller.",
 }

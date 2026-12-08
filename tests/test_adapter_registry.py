@@ -122,7 +122,7 @@ def _impl(**kw):
     base = {"id": "demo-dev", "kind": "device-source", "target": "Demo board", "signal": "eeg", "status": "tested",
             "licence": "x", "tests": ["tests/test_adapter_registry.py"], "docs": "docs/adapters.md",
             "support": "replay-only", "transport": ["lsl"], "real_data_evidence": ["tests/test_adapter_registry.py"],
-            "test_covers": "x", "limits": "x", "hardware_tested": [], "module": None}
+            "test_covers": "x", "limits": "x", "frame_clock": "Raw samples only.", "hardware_tested": [], "module": None}
     return {**base, **kw}
 
 
@@ -137,6 +137,7 @@ def _impl(**kw):
     ({"support": "supported"}, "support 'supported'"),
     ({"transport": ["carrier-pigeon"]}, "transport must be"),
     ({"limits": " "}, "limits must be"),
+    ({"frame_clock": " "}, "frame_clock must be"),
     ({"real_data_evidence": ["tests/no_such_evidence.py"]}, "no_such_evidence.py"),
 ])
 def test_support_rules_refuse_unbacked_claims(kw, frag):

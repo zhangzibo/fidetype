@@ -61,6 +61,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic log-probs (conformance helper and restamp tests). Real: the ConvCTC output "
                    "on the SpanishBCBL MEG segments of 5 full-dataset runs (1,074 streams each), rebuilt with "
                    "this adapter's header by restamp_meg, reach conformance level provenance (local).",
+    "frame_clock": "Decoder output uses frame index times the configured period. Checked replay sees this "
+                   "derived grid.",
     "limits": "Data CC BY-NC 4.0: research only. Recorded MEG only: MEG needs a lab system, so no "
               "live MEG source exists.",
 }

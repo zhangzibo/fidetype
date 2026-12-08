@@ -87,6 +87,8 @@ ADAPTER_INFO = {
     "real_data_evidence": ["tests/test_adapter_b2t25.py"],
     "test_covers": "CI: synthetic phoneme logits. Real: the T15 copy-task file of the public dataset,"
                    " in a local test (skipped in CI without the file).",
+    "frame_clock": "NTS frames use decoder patch end times from the bin period and stride. Checked replay "
+                   "sees this derived grid.",
     "limits": "Replays recorded decoder output of one participant (T15). No live intracortical "
               "source. The published decoder weights have no hash (conformance check PV-WEIGHTS "
               "fails).",

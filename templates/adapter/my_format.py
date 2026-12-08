@@ -40,6 +40,7 @@ ADAPTER_INFO = {
     "tests": ["tests/test_adapter_my_format.py"], "docs": "docs/adapters.md",
     "support": "synthetic-only", "transport": ["file"], "real_data_evidence": [],
     "test_covers": "CI: synthetic files made by the test.",
+    "frame_clock": "Raw sample times use the sample index and rate. The live guard receives n-best text.",
     "limits": "TODO: what does not work yet (no real file read, missing format variants, ...).",
 }
 

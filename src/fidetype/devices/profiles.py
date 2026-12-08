@@ -52,6 +52,8 @@ ADAPTER_INFO = [
      "support": "synthetic-only", "transport": ["brainflow"], "real_data_evidence": [],
      "test_covers": "CI: every profile against BrainFlow's own board description (rate, channel count, names); "
                     "the BrainFlow Synthetic board (EEG and EMG rows) and a fake board through fidetype live.",
+     "frame_clock": "The profile uses the BrainFlow raw sample clock and its sample-rate fallback. The live "
+                    "guard receives n-best text.",
      "limits": "No real board is tested (externally blocked: needs hardware). Fixed timing only."},
     {"id": "consumer-devices-lsl", "kind": "device-source", "signal": "any", "status": "experimental", "extra": "lsl",
      "target": "Consumer EEG / EMG devices through LSL bridge apps (muse-lsl, BlueMuse, OpenBCI GUI, UnicornLSL, "
@@ -61,6 +63,7 @@ ADAPTER_INFO = [
      "support": "synthetic-only", "transport": ["lsl"], "real_data_evidence": [],
      "test_covers": "CI: stream matching on stream infos, scripted inlets, and a real pylsl loopback with a "
                     "synthetic stream shaped like the muse-lsl stream.",
+     "frame_clock": "LSL timestamps from the bridge locate raw samples. The live guard receives n-best text.",
      "limits": "No real bridge app or device is tested (needs hardware). The bridges send no Fidetype "
                "markers: fixed or detect timing only."},
 ]

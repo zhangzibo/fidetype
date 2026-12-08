@@ -161,6 +161,8 @@ ADAPTER_INFO = {
                    "816 B2T '25 test trials over a real pylsl loopback; hypothesis route decisions "
                    "equal the in-process replay and the batch harness (816 / 816); 161,503 double64 "
                    "frames bit-equal.",
+    "frame_clock": "Checked Collector input uses sender inlet timestamps for numeric logit rows or the "
+                   "embedded NTS frame time for JSON events. Invalid inlet order stops reception.",
     "limits": "One machine only (localhost). The real replay is local (not in CI), unpaced, and does "
               "not run the frames-route trust decisions. No live device.",
 }

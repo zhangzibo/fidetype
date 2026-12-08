@@ -75,6 +75,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: sans-IO cores (order, gaps, resume, auth) and a real server and client on "
                    "localhost with synthetic streams. Real: the 816 Brain-to-Text '25 test trials "
                    "over WebSocket, same decisions as the in-process replay (local).",
+    "frame_clock": "Checked Collector input passes the embedded NTS frame time through in delivery order, "
+                   "including batched frames.",
     "limits": "Localhost only; no test across a real network.",
 }
 

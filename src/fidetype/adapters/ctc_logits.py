@@ -92,6 +92,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic logits, probabilities and padded batches. Real: the output of our "
                    "emg2qwerty decoder (2,445 streams, all trust-ready, local run); the "
                    "pretrained decoders call it on each decode.",
+    "frame_clock": "The Python adapter preserves supplied frame_times for retained rows. The CLI and the "
+                   "Python default use the frame period. Checked replay receives the resulting NTS times.",
     "limits": "The input must be CTC scores (T, V) with a known vocabulary. It cannot check that the "
               "scores come from the decoder that the header names.",
 }

@@ -98,6 +98,8 @@ ADAPTER_INFO = {
     "real_data_evidence": ["experiments/2026-11-16-p6-02-scorer/results.md"],
     "test_covers": "CI: synthetic sessions. Real: sentences.mat of the public archive (SHA-256 "
                    "pinned) in the benchmark baselines (local).",
+    "frame_clock": "Character frames use recorded decoder emission bins relative to the go cue. CTC "
+                   "conversion adds timed blank frames. Checked replay sees those exported times.",
     "limits": "Replays recorded real-time RNN output of one participant (T5). The RNN weights have no"
               " hash (PV-WEIGHTS fails).",
 }

@@ -53,6 +53,8 @@ ADAPTER_INFO = [
      "test_covers": "CI: the synthetic typist over fake inlets and a real pylsl loopback (loss and "
                     "reconnect). The CI job replays the real KT-sEMG run3 over LSL into fidetype live"
                     " --source lsl.",
+     "frame_clock": "LSL clock correction maps raw sample times to the receiver clock. The live guard "
+                    "receives n-best text.",
      "limits": "No real amplifier has sent its LSL stream to it (needs hardware). Clock correction is tested "
                "on one machine only."},
     {"id": "synthetic-typist", "kind": "synthetic-source", "signal": "other", "status": "tested",
@@ -62,6 +64,8 @@ ADAPTER_INFO = [
      "support": "synthetic-only", "transport": ["generated"],
      "real_data_evidence": [],
      "test_covers": "CI: the synthetic typist signal through fidetype live and the adapter conformance helper.",
+     "frame_clock": "Generated sample and marker times locate the decoder windows. The live guard receives "
+                    "n-best text.",
      "limits": "Synthetic signal only. It carries no brain or muscle data. Use it to test the plumbing."},
 ]
 

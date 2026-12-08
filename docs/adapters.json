@@ -54,6 +54,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic phoneme logits. Real: the T15 copy-task file of the public dataset, in a local test (skipped in CI without the file).",
+      "frame_clock": "NTS frames use decoder patch end times from the bin period and stride. Checked replay sees this derived grid.",
       "limits": "Replays recorded decoder output of one participant (T15). No live intracortical source. The published decoder weights have no hash (conformance check PV-WEIGHTS fails).",
       "extra": null,
       "roadmap": null,
@@ -77,6 +78,7 @@
         "udp"
       ],
       "test_covers": "Generated P3Speller_Output datagrams over IPv4 loopback.",
+      "frame_clock": "UDP selections produce hypotheses and segment ends. There are no logit frames to check.",
       "limits": "Plain text selections only. No native BCI2000 or device validation. UDP can lose or reorder selections.",
       "extra": null,
       "roadmap": null,
@@ -103,6 +105,7 @@
         "file"
       ],
       "test_covers": "CI: a synthetic P300 speller run written as an EDF file in the bigP3BCI layout, read back, decoded and written as NTS. Real: Study A (13 participants, row-column paradigm) in a local run; the numbers are in docs/p300-speller.md.",
+      "frame_clock": "One NTS frame per selection, timed at the last included flash sample divided by sample rate plus the response window end. A single frame cannot establish order within a selection.",
       "limits": "Reads the EDF+ files of bigP3BCI. Row-column paradigm tested (Study A); checkerboard and random paradigms and other grids untested. The LDA decoder is a baseline. Replay only, no live speller.",
       "extra": null,
       "roadmap": null,
@@ -129,6 +132,7 @@
         "lsl"
       ],
       "test_covers": "CI: the BrainFlow Synthetic board (sine waves and noise, no text) and a fake board; the bridge into a real pylsl loopback.",
+      "frame_clock": "Board sample timestamps map to the local clock, with a sample-rate fallback. The live guard receives n-best text.",
       "limits": "No real board is tested (externally blocked: needs hardware). Fixed timing only: a board gives no key-onset markers. No reconnect in fidetype live.",
       "extra": "brainflow",
       "roadmap": null,
@@ -152,6 +156,7 @@
         "brainflow"
       ],
       "test_covers": "CI: every profile against BrainFlow's own board description (rate, channel count, names); the BrainFlow Synthetic board (EEG and EMG rows) and a fake board through fidetype live.",
+      "frame_clock": "The profile uses the BrainFlow raw sample clock and its sample-rate fallback. The live guard receives n-best text.",
       "limits": "No real board is tested (externally blocked: needs hardware). Fixed timing only.",
       "extra": "brainflow",
       "roadmap": null,
@@ -175,6 +180,7 @@
         "lsl"
       ],
       "test_covers": "CI: stream matching on stream infos, scripted inlets, and a real pylsl loopback with a synthetic stream shaped like the muse-lsl stream.",
+      "frame_clock": "LSL timestamps from the bridge locate raw samples. The live guard receives n-best text.",
       "limits": "No real bridge app or device is tested (needs hardware). The bridges send no Fidetype markers: fixed or detect timing only.",
       "extra": "lsl",
       "roadmap": null,
@@ -203,6 +209,7 @@
         "in-process"
       ],
       "test_covers": "CI: synthetic logits, probabilities and padded batches. Real: the output of our emg2qwerty decoder (2,445 streams, all trust-ready, local run); the pretrained decoders call it on each decode.",
+      "frame_clock": "The Python adapter preserves supplied frame_times for retained rows. The CLI and the Python default use the frame period. Checked replay receives the resulting NTS times.",
       "limits": "The input must be CTC scores (T, V) with a known vocabulary. It cannot check that the scores come from the decoder that the header names.",
       "extra": null,
       "roadmap": null,
@@ -229,6 +236,7 @@
         "file"
       ],
       "test_covers": "CI: synthetic EDF, EDF+ and BDF files made by the test. Real: PhysioNet EEGMMIDB EDF+ and the MNE test EDF+ / BDF files, in a local test (values equal MNE within one digital step; skipped in CI without the files).",
+      "frame_clock": "Raw EDF/BDF samples use sample index and recording rate. The live guard receives n-best text.",
       "limits": "Continuous files only: EDF+D (discontinuous) raises an error. A file, not a live device.",
       "extra": null,
       "roadmap": null,
@@ -260,6 +268,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic HDF5 sessions made by the test. Real: the emg2qwerty sessions in the decoder training (2,445 streams) and the benchmark baselines, local runs.",
+      "frame_clock": "The key decoder writes a frame for each supplied keypress time. Checked replay sees key event times, not individual EMG sample times.",
       "limits": "Data CC BY-NC-SA 4.0: research use only. Recorded sessions only; the wristband that recorded them is not a supported device.",
       "extra": "emg2qwerty",
       "roadmap": null,
@@ -286,6 +295,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic key logs and signal files. The CI job tools/ci/kt_lsl_replay.py downloads the real KT-sEMG run3 (SHA-256 pinned) and trains the reference decoder on it.",
+      "frame_clock": "The key decoder writes the supplied keypress times into NTS frames. Checked replay sees the key event clock.",
       "limits": "One public dataset. In the CI job the LDA reference decoder is in-sample (a plumbing check, no accuracy claim).",
       "extra": null,
       "roadmap": null,
@@ -313,6 +323,7 @@
         "lsl"
       ],
       "test_covers": "CI: the real KT-sEMG run3 (77 s, 32 channels, 2000 Hz) replayed over a real LSL loopback into fidetype live; the NTS output is checked.",
+      "frame_clock": "The outlet stamps raw EMG samples from replay start, sample index and rate. The live guard receives n-best text.",
       "limits": "A replay of a recording, not a live device. The guard never commits on 77 s (in-sample plumbing model).",
       "extra": "lsl",
       "roadmap": null,
@@ -340,6 +351,7 @@
         "lsl"
       ],
       "test_covers": "CI: fake inlets (header mapping, clock correction, gaps, loss, reconnect) and a real pylsl outlet -> inlet loopback with synthetic streams. Real (local): the 816 B2T '25 test trials over a real pylsl loopback; hypothesis route decisions equal the in-process replay and the batch harness (816 / 816); 161,503 double64 frames bit-equal.",
+      "frame_clock": "Checked Collector input uses sender inlet timestamps for numeric logit rows or the embedded NTS frame time for JSON events. Invalid inlet order stops reception.",
       "limits": "One machine only (localhost). The real replay is local (not in CI), unpaced, and does not run the frames-route trust decisions. No live device.",
       "extra": "lsl",
       "roadmap": null,
@@ -366,6 +378,7 @@
         "lsl"
       ],
       "test_covers": "CI: the synthetic typist over fake inlets and a real pylsl loopback (loss and reconnect). The CI job replays the real KT-sEMG run3 over LSL into fidetype live --source lsl.",
+      "frame_clock": "LSL clock correction maps raw sample times to the receiver clock. The live guard receives n-best text.",
       "limits": "No real amplifier has sent its LSL stream to it (needs hardware). Clock correction is tested on one machine only.",
       "extra": "lsl",
       "roadmap": null,
@@ -389,6 +402,7 @@
         "in-process"
       ],
       "test_covers": "Generated MNE RawArray, channel selection, sample clocks and decoder-to-NTS replay.",
+      "frame_clock": "Raw sample times use first_samp, sample index and recording rate. The live guard receives n-best text.",
       "limits": "Continuous offline recordings. Hardware and participant recordings have not been tested.",
       "extra": "data",
       "roadmap": null,
@@ -417,6 +431,7 @@
         "file"
       ],
       "test_covers": "CI: synthetic GUI files and packet drops (Sample Index jumps). Real: the OpenBCI GUI v6 sample file (Cyton, millisecond time stamps) and two GUI v5 recordings (Cyton 8 ch; Cyton + Daisy 16 ch), local tests.",
+      "frame_clock": "The reader reconstructs a raw sample grid from the start time and rate, accounting for detected dropped samples. The live guard receives n-best text.",
       "limits": "No real recording with non-zero markers. The Ganglion Sample Index rule is not checked. GUI v4 files are refused. A file, not a live board.",
       "extra": null,
       "roadmap": null,
@@ -444,6 +459,7 @@
         "lsl"
       ],
       "test_covers": "Generated numeric LSL signal decoded to NTS.",
+      "frame_clock": "LSL timestamps locate raw signal samples used for fixed windows. The live guard receives n-best text.",
       "limits": "Regularly sampled signals and fixed windows only. Native Designer and devices untested.",
       "extra": "lsl",
       "roadmap": null,
@@ -467,6 +483,7 @@
         "ros2"
       ],
       "test_covers": "Generated NTS and decision records through mocked ROS publishers and subscribers.",
+      "frame_clock": "The NTS topic carries the original frame time through the bridge to the output file. Checked file replay can use it. The decisions topic carries no logit frames.",
       "limits": "Native DDS delivery still needs a run with rclpy and std_msgs.",
       "extra": null,
       "roadmap": null,
@@ -494,6 +511,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic log-probs (conformance helper and restamp tests). Real: the ConvCTC output on the SpanishBCBL MEG segments of 5 full-dataset runs (1,074 streams each), rebuilt with this adapter's header by restamp_meg, reach conformance level provenance (local).",
+      "frame_clock": "Decoder output uses frame index times the configured period. Checked replay sees this derived grid.",
       "limits": "Data CC BY-NC 4.0: research only. Recorded MEG only: MEG needs a lab system, so no live MEG source exists.",
       "extra": null,
       "roadmap": null,
@@ -519,6 +537,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic file names, logs and clocks. Real: one finished S25 block of the local cache (integration test, skipped in CI).",
+      "frame_clock": "The reader exposes MEG data and event alignment. It produces no NTS logit frames for a guard.",
       "limits": "Data CC BY-NC 4.0: research only. Needs MNE for the raw MEG files.",
       "extra": "data",
       "roadmap": null,
@@ -543,6 +562,7 @@
         "generated"
       ],
       "test_covers": "CI: the synthetic typist signal through fidetype live and the adapter conformance helper.",
+      "frame_clock": "Generated sample and marker times locate the decoder windows. The live guard receives n-best text.",
       "limits": "Synthetic signal only. It carries no brain or muscle data. Use it to test the plumbing.",
       "extra": null,
       "roadmap": null,
@@ -570,6 +590,7 @@
         "in-process"
       ],
       "test_covers": "CI: synthetic CSV and JSON Lines n-best files. Real: the item check (normalise_item) on the KT-sEMG LDA n-best lists through the trust drop-in (local); read_csv and read_jsonl on real B2T '25 decoder output (1,718 online 1-best texts, 816 10-best lists with evidence): exact round trip, 0 conformance failures (local).",
+      "frame_clock": "Hypotheses can carry utterance bounds. There are no logit frames to check.",
       "limits": "The real CSV / JSON Lines files come from our converter (no local tool writes these forms); the real texts have no CSV quoting cases. One dataset family.",
       "extra": null,
       "roadmap": null,
@@ -596,6 +617,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic Intan RHD files made by a test writer. Real: the Toronto CleanData files, in a local test (skipped in CI without the data).",
+      "frame_clock": "Key frames carry supplied keypress times. Composed replay can use a generated grid, and CTC conversion adds timed blanks. Checked replay sees the exported times.",
       "limits": "Recorded sessions only; no live Intan source.",
       "extra": null,
       "roadmap": null,
@@ -622,6 +644,7 @@
         "dataset"
       ],
       "test_covers": "CI: synthetic sessions. Real: sentences.mat of the public archive (SHA-256 pinned) in the benchmark baselines (local).",
+      "frame_clock": "Character frames use recorded decoder emission bins relative to the go cue. CTC conversion adds timed blank frames. Checked replay sees those exported times.",
       "limits": "Replays recorded real-time RNN output of one participant (T5). The RNN weights have no hash (PV-WEIGHTS fails).",
       "extra": "data",
       "roadmap": null,
@@ -648,6 +671,7 @@
         "websocket"
       ],
       "test_covers": "CI: sans-IO cores (order, gaps, resume, auth) and a real server and client on localhost with synthetic streams. Real: the 816 Brain-to-Text '25 test trials over WebSocket, same decisions as the in-process replay (local).",
+      "frame_clock": "Checked Collector input passes the embedded NTS frame time through in delivery order, including batched frames.",
       "limits": "Localhost only; no test across a real network.",
       "extra": "ws",
       "roadmap": null,

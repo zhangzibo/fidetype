@@ -17,6 +17,7 @@ ADAPTER_INFO = {
     "licence": "Adapter Apache-2.0. BCI2000 runs separately under its GPL licence.",
     "docs": "docs/toolkit-inputs.md#bci2000", "tests": ["tests/test_toolkit_inputs.py"],
     "real_data_evidence": [], "test_covers": "Generated P3Speller_Output datagrams over IPv4 loopback.",
+    "frame_clock": "UDP selections produce hypotheses and segment ends. There are no logit frames to check.",
     "limits": "Plain text selections only. No native BCI2000 or device validation. UDP can lose or reorder selections.",
 }
 

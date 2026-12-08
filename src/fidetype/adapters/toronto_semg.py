@@ -103,6 +103,8 @@ ADAPTER_INFO = {
     "real_data_evidence": ["tests/test_adapter_toronto_semg.py"],
     "test_covers": "CI: synthetic Intan RHD files made by a test writer. Real: the Toronto CleanData "
                    "files, in a local test (skipped in CI without the data).",
+    "frame_clock": "Key frames carry supplied keypress times. Composed replay can use a generated grid, and "
+                   "CTC conversion adds timed blanks. Checked replay sees the exported times.",
     "limits": "Recorded sessions only; no live Intan source.",
 }
 

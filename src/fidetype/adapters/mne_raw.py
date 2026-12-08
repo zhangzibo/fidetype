@@ -24,6 +24,8 @@ ADAPTER_INFO = {
     "extra": "data", "docs": "docs/mne-raw.md", "tests": ["tests/test_adapter_mne_raw.py"],
     "support": "synthetic-only", "transport": ["in-process"], "real_data_evidence": [],
     "test_covers": "Generated MNE RawArray, channel selection, sample clocks and decoder-to-NTS replay.",
+    "frame_clock": "Raw sample times use first_samp, sample index and recording rate. The live guard "
+                   "receives n-best text.",
     "limits": "Continuous offline recordings. Hardware and participant recordings have not been tested.",
 }
 

@@ -29,6 +29,7 @@ Fields of one entry:
 ``real_data_evidence`` repository paths (tests, CI scripts, experiment
             results) where it ran on real data or a real device
 ``test_covers`` implemented rows: what the tests cover (CI and real data)
+``frame_clock`` implemented rows: source of frame times and their path to the guard
 ``limits``  implemented rows: the known limits
 ========== ==============================================================
 
@@ -107,7 +108,7 @@ SYNTHETIC_TESTED_KINDS = ("transport", "synthetic-source")
 SIGNALS = ("emg", "eeg", "meg", "opm-meg", "ecog", "intracortical", "fnirs", "other", "any")
 REQUIRED = ("id", "kind", "target", "signal", "status", "licence", "tests", "docs")
 #: Extra fields of an implemented (not planned) entry (P4-15).
-IMPL_REQUIRED = ("support", "transport", "test_covers", "limits", "real_data_evidence")
+IMPL_REQUIRED = ("support", "transport", "test_covers", "frame_clock", "limits", "real_data_evidence")
 #: Modules outside fidetype.adapters that hold readers or signal sources.
 EXTRA_MODULES = (
     "fidetype.live.sources", "fidetype.live.replay", "fidetype.data.spanishbcbl", "fidetype.devices.profiles",
@@ -149,7 +150,7 @@ def collect() -> list[dict[str, Any]]:
 def _ordered(e: dict[str, Any]) -> dict[str, Any]:
     """Fixed key order (the JSON stays diff-friendly); defaults for the optional fields; unknown keys last."""
     base = {"extra": None, "hardware_tested": [], "roadmap": None, **e}
-    keys = (*REQUIRED, "support", "hardware_tested", "real_data_evidence", "transport", "test_covers", "limits",
+    keys = (*REQUIRED, "support", "hardware_tested", "real_data_evidence", "transport", "test_covers", "frame_clock", "limits",
             "extra", "roadmap", "file_patterns", "module")
     return {**{k: base[k] for k in keys if k in base}, **{k: v for k, v in base.items() if k not in keys}}
 
@@ -203,7 +204,7 @@ def _support_errors(e: dict[str, Any]) -> list[str]:
         tr = e.get("transport")
         if "transport" in e and (not isinstance(tr, list) or not tr or any(t not in TRANSPORTS for t in tr)):
             errs.append(f"{tag}: transport must be a non-empty list of {list(TRANSPORTS)}")
-        for k in ("test_covers", "limits"):
+        for k in ("test_covers", "frame_clock", "limits"):
             if k in e and not (isinstance(e[k], str) and e[k].strip()):
                 errs.append(f"{tag}: {k} must be a non-empty text")
     if sup not in SUPPORT_TEXT:
@@ -440,6 +441,17 @@ def render_devices_md(entries: list[dict[str, Any]]) -> str:
         "derives its clock from the sample rate, this checks the derived times. Detecting a fault in "
         "device acquisition requires producer timestamps recorded alongside the frames.",
         "",
+        "At the receiver, set `check_frame_times: true` on a Collector logits guard to check each segment "
+        "in delivery order. This option defaults to off. The guard receives one `frame_times` value per logit row. "
+        "File input reads the NTS frame times from JSONL or NPZ. "
+        "WebSocket reads each frame's embedded time. Checked LSL requires the sender clock and rejects "
+        "out-of-order inlet samples. See [Collector configuration](collector.md).",
+        "",
+        "Raw signal adapters supply samples to `fidetype live`. Its decoder can write NTS frames timed from "
+        "markers, detected onsets or fixed windows. Its live guard receives an n-best list without frame times. "
+        "A compatible Collector logits guard can check the exported frames on replay. A clock reconstructed "
+        "after acquisition can expose later reordering but cannot establish the original sample order.",
+        "",
         f"**Support:** {count['real-device']} real device, {count['replay-only']} replay only, "
         f"{count['synthetic-only']} synthetic only, {count['untested']} untested (planned).",
         "",
@@ -462,7 +474,7 @@ def render_devices_md(entries: list[dict[str, Any]]) -> str:
         "Transports: " + "; ".join(f"`{k}` = {v}" for k, v in TRANSPORTS.items()) + ".",
     ]
     hdr = ["| Device or format | Reader id | Modality | Transport | Status | Support | Tests cover | Known limits "
-           "| Docs |", "|---|---|---|---|---|---|---|---|---|"]
+           "| Frame clock at the guard | Docs |", "|---|---|---|---|---|---|---|---|---|---|"]
     for title, kinds in DEVICE_GROUPS:
         rows = [e for e in impl if e["kind"] in kinds]
         if not rows:
@@ -476,16 +488,16 @@ def render_devices_md(entries: list[dict[str, Any]]) -> str:
             extra = f" (extra `[{e['extra']}]`)" if e.get("extra") else ""
             L.append(f"| {_cell(e['target'])}{extra} | `{e['id']}` | {e['signal']} | "
                      f"{', '.join(e['transport'])} | `{e['status']}` | `{e['support']}` | {covers}{hw} | "
-                     f"{_cell(e['limits'])} | [docs]({_link(e['docs'], page)}) |")
+                     f"{_cell(e['limits'])} | {_cell(e['frame_clock'])} | [docs]({_link(e['docs'], page)}) |")
     L += ["", "## Planned (no code, not supported)", "",
-          "These rows have no code. Their support is `untested`. The \"plan\" link of each row goes to the "
+          "These rows have no code and produce no frames. Their support is `untested`. The \"plan\" link of each row goes to the "
           "internal plan record.", "",
           "| Device, dataset or format | Id | Kind | Modality | Support | Plan |", "|---|---|---|---|---|---|"]
     L += [f"| {_cell(e['target'])} | `{e['id']}` | {e['kind']} | {e['signal']} | `{e['support']}` | "
           f"[plan]({_link(e['docs'], page)}) |" for e in planned]
     L += ["", "## Add or change a row", "",
           "Edit the `ADAPTER_INFO` of the adapter module (fields `status`, `support`, `hardware_tested`, "
-          "`real_data_evidence`, `transport`, `test_covers`, `limits`), then run "
+          "`real_data_evidence`, `transport`, `test_covers`, `frame_clock`, `limits`), then run "
           "`python -m fidetype.adapters.registry`. Do not edit this page. See "
           "[CONTRIBUTING.md, section 7](../CONTRIBUTING.md#7-adapters-add-a-decoder-or-a-device)."]
     return "\n".join(L) + "\n"

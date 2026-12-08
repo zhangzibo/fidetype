@@ -82,6 +82,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic key logs and signal files. The CI job tools/ci/kt_lsl_replay.py "
                    "downloads the real KT-sEMG run3 (SHA-256 pinned) and trains the reference decoder"
                    " on it.",
+    "frame_clock": "The key decoder writes the supplied keypress times into NTS frames. Checked replay sees "
+                   "the key event clock.",
     "limits": "One public dataset. In the CI job the LDA reference decoder is in-sample (a plumbing "
               "check, no accuracy claim).",
 }

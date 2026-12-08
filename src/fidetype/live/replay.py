@@ -40,6 +40,8 @@ ADAPTER_INFO = {
     "real_data_evidence": ["tools/ci/kt_lsl_replay.py"],
     "test_covers": "CI: the real KT-sEMG run3 (77 s, 32 channels, 2000 Hz) replayed over a real LSL "
                    "loopback into fidetype live; the NTS output is checked.",
+    "frame_clock": "The outlet stamps raw EMG samples from replay start, sample index and rate. The live "
+                   "guard receives n-best text.",
     "limits": "A replay of a recording, not a live device. The guard never commits on 77 s (in-sample"
               " plumbing model).",
 }

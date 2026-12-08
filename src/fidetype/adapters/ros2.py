@@ -20,6 +20,8 @@ ADAPTER_INFO = {
     "tests": ["tests/test_ros2.py"], "docs": "docs/ros2.md",
     "support": "synthetic-only", "transport": ["ros2"], "real_data_evidence": [],
     "test_covers": "Generated NTS and decision records through mocked ROS publishers and subscribers.",
+    "frame_clock": "The NTS topic carries the original frame time through the bridge to the output file. "
+                   "Checked file replay can use it. The decisions topic carries no logit frames.",
     "limits": "Native DDS delivery still needs a run with rclpy and std_msgs.",
 }
 

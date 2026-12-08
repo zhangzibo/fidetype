@@ -84,6 +84,7 @@ ADAPTER_INFO = {
                    "(local); read_csv and read_jsonl on real B2T '25 decoder output (1,718 "
                    "online 1-best texts, 816 10-best lists with evidence): exact round trip, "
                    "0 conformance failures (local).",
+    "frame_clock": "Hypotheses can carry utterance bounds. There are no logit frames to check.",
     "limits": "The real CSV / JSON Lines files come from our converter (no local tool writes these "
               "forms); the real texts have no CSV quoting cases. One dataset family.",
 }

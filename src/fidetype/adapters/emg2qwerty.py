@@ -114,6 +114,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic HDF5 sessions made by the test. Real: the emg2qwerty sessions in "
                    "the decoder training (2,445 streams) and the benchmark baselines, local "
                    "runs.",
+    "frame_clock": "The key decoder writes a frame for each supplied keypress time. Checked replay sees key "
+                   "event times, not individual EMG sample times.",
     "limits": "Data CC BY-NC-SA 4.0: research use only. Recorded sessions only; the wristband that "
               "recorded them is not a supported device.",
 }

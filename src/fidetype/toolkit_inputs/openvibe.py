@@ -9,6 +9,8 @@ ADAPTER_INFO = {
     "licence": "Adapter Apache-2.0. pylsl MIT. OpenViBE runs separately under its AGPL licence.",
     "docs": "docs/toolkit-inputs.md#openvibe", "tests": ["tests/test_toolkit_inputs.py"],
     "extra": "lsl", "real_data_evidence": [], "test_covers": "Generated numeric LSL signal decoded to NTS.",
+    "frame_clock": "LSL timestamps locate raw signal samples used for fixed windows. The live guard receives "
+                   "n-best text.",
     "limits": "Regularly sampled signals and fixed windows only. Native Designer and devices untested.",
 }
 

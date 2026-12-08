@@ -57,6 +57,8 @@ ADAPTER_INFO = {
     "real_data_evidence": ["tests/test_data_spanishbcbl.py"],
     "test_covers": "CI: synthetic file names, logs and clocks. Real: one finished S25 block of the "
                    "local cache (integration test, skipped in CI).",
+    "frame_clock": "The reader exposes MEG data and event alignment. It produces no NTS logit frames for a "
+                   "guard.",
     "limits": "Data CC BY-NC 4.0: research only. Needs MNE for the raw MEG files.",
 }
 

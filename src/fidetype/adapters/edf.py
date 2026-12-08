@@ -38,6 +38,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic EDF, EDF+ and BDF files made by the test. Real: PhysioNet EEGMMIDB "
                    "EDF+ and the MNE test EDF+ / BDF files, in a local test (values equal MNE within "
                    "one digital step; skipped in CI without the files).",
+    "frame_clock": "Raw EDF/BDF samples use sample index and recording rate. The live guard receives n-best "
+                   "text.",
     "limits": "Continuous files only: EDF+D (discontinuous) raises an error. A file, not a live device.",
 }
 

@@ -50,6 +50,30 @@ def assert_reports(records):
     assert all(d["action"] == "ABSTAIN" for d, code in zip(records, expected) if code)
 
 
+@pytest.mark.parametrize("stamps", [None, [2.125, 2.137, 2.193, 2.201]])
+def test_ctc_adapter_npz_clock_reaches_guard(tmp_path, models, monkeypatch, stamps):
+    from fidetype.adapters.ctc_logits import CTCVocab, DecoderInfo, from_array
+    from fidetype.trust.dropin import TrustGuard
+
+    header, *rows = events()[:5]
+    stream = from_array([row["log_probs"] for row in rows], CTCVocab(tuple(header["vocab"]), 0),
+                        DecoderInfo("intracortical", "generated", "1"), frame_period=0.02, frame_times=stamps)
+    stream.to_npz(tmp_path / "input.npz")
+    calls = []
+    decide = TrustGuard.decide
+
+    def observed(guard, x, **kwargs):
+        calls.append(list(kwargs["frame_times"]))
+        return decide(guard, x, **kwargs)
+
+    monkeypatch.setattr(TrustGuard, "decide", observed)
+    receiver = {"type": "file", "paths": ["input.npz"], "batch": 2}
+    Collector(config(tmp_path, receiver, {"guard": str(models / "guard.json"), "check_frame_times": True})).run()
+    expected = [0.02, 0.04, 0.06, 0.08] if stamps is None else stamps
+    assert len(calls) == 1 and calls[0] == pytest.approx(expected)
+    assert decisions(tmp_path)[0]["integrity"]["ok"]
+
+
 @pytest.mark.parametrize("model,online", [("guard", None), ("profile", None), ("profile", "bandit")])
 def test_file_guard_checks_delivered_rows(tmp_path, models, model, online):
     receiver = {"type": "file", "paths": ["input.jsonl"], "batch": 2}

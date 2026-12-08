@@ -59,6 +59,8 @@ ADAPTER_INFO = {
     "test_covers": "CI: synthetic GUI files and packet drops (Sample Index jumps). Real: the OpenBCI "
                    "GUI v6 sample file (Cyton, millisecond time stamps) and two GUI v5 recordings "
                    "(Cyton 8 ch; Cyton + Daisy 16 ch), local tests.",
+    "frame_clock": "The reader reconstructs a raw sample grid from the start time and rate, accounting for "
+                   "detected dropped samples. The live guard receives n-best text.",
     "limits": "No real recording with non-zero markers. The Ganglion Sample Index rule is not"
               " checked. GUI v4 files are refused. A file, not a live board.",
 }
