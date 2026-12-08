@@ -1,0 +1,24 @@
+{
+  "decoder": {
+    "fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer": "Personalized temporal convolutional network for key codes (CTC, no language model)",
+    "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate": "Temporal convolutional network for intended text with 64-path key search, character six-gram rescoring and a vocabulary check",
+    "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-07 in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + P11-11 OOV gate + P11-12 no-signal gate": "Temporal convolutional network for intended text with character six-gram and lexicon scores during key search",
+    "t12-v2 GRU + word LM (ours)": "T12 speech decoder, second version (GRU with a word language model)",
+    "M4-12 causal T15 GRU-CTC + phoneme-to-word decoder (ours)": "Retrained causal T15 speech decoder (GRU-CTC with phoneme-to-word decoding)",
+    "M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours)": "Long-trained causal T15 speech decoder (GRU-CTC with phoneme-to-word decoding)",
+    "ConvCTC-M async + es char 6-gram beam (Fidetype)": "Asynchronous convolutional CTC decoder with a Spanish character six-gram language model",
+    "Key-press CNN + en char 6-gram beam (Fidetype)": "Key-press convolutional network with an English character six-gram language model",
+    "Phoneme beam -> CMUdict word decoder (Fidetype)": "Phoneme beam search with the CMU pronunciation dictionary for word decoding"
+  },
+  "policy": {
+    "drop-in guard (P14-03 recipe)": "Calibrated drop-in guard for ranked decoder candidates",
+    "always-commit": "Always commit the first candidate",
+    "always commit top-1": "Always commit the first candidate",
+    "trust gate + CRC": "Guard calibrated with conformal risk control (CRC)",
+    "trust gate + LTT": "Guard calibrated with learn-then-test (LTT)",
+    "trust gate (plug-in fit)": "Guard with a plug-in threshold fitted on calibration data",
+    "intended-text guard, sentence commits, p_top1 (adopted sentence guard) (P11-12 arm S)": "Sentence guard using the top candidate probability and a no-signal check",
+    "intended-text guard, sentence commits, learned score (P11-12 arm SL)": "Sentence guard using a learned score and a no-signal check",
+    "intended-text guard, sentence commits, learned confidence L (P11-14 arm L-FL)": "Sentence guard using confidence learned from beam, language-model and acoustic features, with a no-signal check"
+  }
+}

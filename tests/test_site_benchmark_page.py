@@ -56,6 +56,7 @@ def test_every_v02_card_is_a_row_with_the_card_numbers(page):
         row = m.group(1)
         entry = next(e for e in lb["tracks"][track] if e["file"] == f.name)
         visible = html.unescape(re.sub(r"<[^>]+>", "", row))
+        assert entry["policy"] in visible, f.name
         assert entry["guarantee"] in visible and entry["controls"] in visible, f.name
         for kind in ("shuffled", "zeros", "null_commit"):
             ctl = card["controls"].get(kind, {})

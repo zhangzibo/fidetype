@@ -693,6 +693,8 @@ function decisionsErrors(card, f) {
 
 // The v0.2 board entries with their score cards. Throws with every mismatch at once.
 function benchmarkNumbers(lb, splits) {
+  const names = readJson('src/fidetype/benchmark/display_names.json');
+  const cardName = (kind, name) => publicName(Object.hasOwn(names[kind], name) ? names[kind][name] : name);
   const errors = [];
   const out = new Map();
   const named = new Set();
@@ -711,9 +713,9 @@ function benchmarkNumbers(lb, splits) {
         const b = get(card) == null ? null : get(card);
         if (a !== b) errors.push(`${f}: ${k} is ${JSON.stringify(b)} in the card but ${JSON.stringify(a)} in benchmark/site/leaderboard.json`);
       }
-      if (!publicName(e.decoder).startsWith(publicName(card.decoder.name)))
+      if (!publicName(e.decoder).startsWith(cardName('decoder', card.decoder.name)))
         errors.push(`${f}: decoder "${card.decoder.name}" in the card but "${e.decoder}" in benchmark/site/leaderboard.json`);
-      if (publicName(e.policy) !== publicName(card.policy.name))
+      if (publicName(e.policy) !== cardName('policy', card.policy.name))
         errors.push(`${f}: policy "${card.policy.name}" in the card but "${e.policy}" in benchmark/site/leaderboard.json`);
       const slug = rowSlug(s.track, (lb.tracks[s.track] || []).map(x => x.file), e.file);
       if (slugs.has(slug)) errors.push(`${f}: row id ${slug} is not unique`);

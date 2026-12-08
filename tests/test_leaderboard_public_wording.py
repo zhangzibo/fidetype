@@ -17,6 +17,7 @@ import pytest
 
 from fidetype.benchmark import leaderboard as LB
 
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "benchmark/site"
 RESULTS = [ROOT / "benchmark/results/v0.1", ROOT / "benchmark/results/v0.2"]
@@ -27,6 +28,23 @@ OTHER = re.compile(r"\bgaps? \d+|\btcfg-[0-9a-f]{6,}|\buser decisions?\b", re.I)
 
 def _ids(text: str) -> list[str]:
     return CODE.findall(text) + OTHER.findall(text)
+
+
+@pytest.mark.parametrize("arm,decoder,policy", [
+    ("p11-12-intended-s", "character six-gram rescoring", "top candidate probability"),
+    ("p11-12-intended-sl", "character six-gram rescoring", "using a learned score"),
+    ("p11-14-intended-lfl", "lexicon scores during key search", "beam, language-model and acoustic features"),
+])
+def test_sentence_system_labels_identify_decoder_and_guard(arm, decoder, policy):
+    file = f"emg2qwerty__{arm}-subset8__guard.json"
+    card = json.loads((RESULTS[1] / file).read_text(encoding="utf-8"))
+    labels = LB.row(dict(card, _file=file))
+    assert decoder in labels["decoder"] and policy in labels["policy"]
+    assert "no-signal check" in labels["policy"]
+    assert labels["entry_id"] == card["entry_id"]
+    assert "[RESEARCH ONLY]" in labels["decoder"] and "[partial:" in labels["decoder"]
+    card["policy"]["name"] = "Custom threshold for generated trials"
+    assert LB.row(card)["policy"] == card["policy"]["name"]
 
 
 @pytest.mark.parametrize("raw,want", [

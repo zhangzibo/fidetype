@@ -430,12 +430,17 @@ def _dec(d: dict[str, Any], key: str) -> Any:
     return (d.get("decisions") or {}).get(key)
 
 
+_DISPLAY_NAMES = json.loads(Path(__file__).with_name("display_names.json").read_text(encoding="utf-8"))
+
+
 def row(d: dict[str, Any]) -> dict[str, Any]:
     m = d.get("metrics", {})
     ew, ci = _v(m, "ewpm"), _ci(m, "ewpm")
     ew_s = fmt(ew, 2) + (f" [{ci[0]:.2f}, {ci[1]:.2f}]" if ci else "")
     dec = d.get("decoder", {})
     name = dec.get("name", "?")
+    name = _DISPLAY_NAMES["decoder"].get(name, name)
+    policy = d.get("policy", {}).get("name", "")
     if dec.get("training_regime"):
         name += f" ({dec['training_regime']})"
     cov = d.get("coverage") or {}
@@ -455,7 +460,7 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
     sw2, sw1 = safe_wpm_blocks(d)
     return {
         "entry_id": d.get("entry_id"), "track": d.get("track"), "decoder": public_text(name), "target": tgt,
-        "policy": public_text(d.get("policy", {}).get("name", "")),
+        "policy": public_text(_DISPLAY_NAMES["policy"].get(policy, policy)),
         "cer": _v(m, "cer"), "wer": _v(m, "wer"), "ewpm": ew, "ewpm_ci": ci, "gaze_ewpm": _v(m, "gaze_ewpm"),
         "wrong_commit_rate": _v(m, "wrong_commit_rate"), "error_among_commits": _v(m, "error_among_commits"),
         "wrong_commit_ci": _ci(m, "wrong_commit_rate"),
