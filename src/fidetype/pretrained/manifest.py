@@ -64,6 +64,23 @@ _SHA = re.compile(r"^[0-9a-f]{64}$")
 _FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
+def _card_prose(value: Any) -> str:
+    """Render research references in older manifest descriptions for readers of the short card."""
+    text = str(value)
+    for original, public in (
+        (" (P11-01)", ""), ("personalised models of P11-01", "personalised models"),
+        ("P14-04 live model", "live model"), (" (M3-28)", ""), (" (M4-13)", ""),
+        ("P15-08 run R-all-s0", "seed 0"), ("R-all-s1, not released", "not released"),
+        ("P11-01 key tokens", "key tokens"), (", P15-22)", ")"),
+        ("user decision D11, ", "licence decision dated "), ("user decision D12, ", "licence decision dated "),
+        (" (decision D-02)", ""), (" (D10)", ""), ("a final user yes (P14-02, gap 98)", "final approval"),
+        ("readouts.lm, P14-48 / P14-49 / P14-50", "readouts.lm"),
+        ("P14-59 threshold lo", "threshold lo"), (" (P14-54, P14-59)", ""),
+    ):
+        text = text.replace(original, public)
+    return text
+
+
 class ManifestError(ValueError):
     """A manifest is not valid."""
 
@@ -188,19 +205,19 @@ class Manifest:
         """A short, human-readable model card."""
         r = self.raw
         lic = self.licence
-        lines = [f"{self.name} v{self.version}: {self.title}", f"  status:   {self.status}",
-                 f"  task:     {self.task}", f"  modality: {self.modality}",
+        lines = [f"{self.name} v{self.version}: {_card_prose(self.title)}", f"  status:   {self.status}",
+                 f"  task:     {_card_prose(self.task)}", f"  modality: {self.modality}",
                  f"  data:     {(r.get('training') or {}).get('data', '-')}",
                  f"  licence:  data {self.data_licence}; research_only {str(self.research_only).lower()}; "
-                 f"weights {lic.get('weights') or '-'} ({lic.get('weights_status') or '-'})"]
+                 f"weights {lic.get('weights') or '-'} ({_card_prose(lic.get('weights_status') or '-')})"]
         if lic.get("attribution"):
             lines.append(f"  attribution: {lic['attribution']}")
         for f in self.files:
             lines.append(f"  file:     {f.role:<7} {f.name}  {f.size} bytes  sha256 {f.sha256[:16]}...")
         for m in self.metrics:
-            lines.append(f"  metric:   {m.get('name')} = {m.get('value')} ({m.get('split')})")
+            lines.append(f"  metric:   {_card_prose(m.get('name'))} = {m.get('value')} ({m.get('split')})")
         for lim in self.limits:
-            lines.append(f"  limit:    {lim}")
+            lines.append(f"  limit:    {_card_prose(lim)}")
         if r.get("results"):
             lines.append(f"  results:  {r['results']} (metrics, controls, limits and the rerun command)")
         if self.trust:
@@ -217,7 +234,7 @@ class Manifest:
                 if not isinstance(g, Mapping):
                     continue
                 lines.append(f"  offer gate{where}: withhold an offer if {g.get('feature')} < "
-                             f"{g.get('threshold'):.6g} (P5-33; on by default, guard(offer_gate=False) switches it "
+                             f"{g.get('threshold'):.6g} (on by default, guard(offer_gate=False) switches it "
                              "off; commits unchanged)")
                 if g.get("card"):
                     lines.append(f"  offer gate{where}: {g['card']}")
@@ -227,7 +244,7 @@ class Manifest:
                      for c in oc.get("controls", [])]
             real = oc.get("real") or {}
             lines.append(f"  offer control{where}: {str(oc.get('verdict')).upper()} ({oc.get('mode')} mode, "
-                         f"P5-31, checked {oc.get('checked')}): real {real.get('n_offer')}/{real.get('n')}; "
+                         f"checked {oc.get('checked')}): real {real.get('n_offer')}/{real.get('n')}; "
                          + ", ".join(parts))
         if r.get("status_note"):
             lines.append(f"  note:     {r['status_note']}")
