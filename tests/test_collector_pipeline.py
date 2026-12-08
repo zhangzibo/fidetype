@@ -13,7 +13,6 @@ P2-13: the gate mode (``strict`` locally, ``ci`` on CI runners: median strict, p
 from __future__ import annotations
 
 import json
-import math
 import os
 import string
 from pathlib import Path
@@ -459,8 +458,28 @@ def test_pipeline_lsl_input(tmp_path, profile):
     _check_run(r, gated=True)
 
 
-def test_pipeline_logits_guard_is_reported(tmp_path):
-    """implant-logits: the guard's own CTC beam search runs in the collector. Checked, reported, not gated."""
-    r = B.run("implant-logits", "file", tmp_path, n_utterances=4).report
-    _check_run(r, gated=False)
-    assert math.isfinite(r["latency_ms"]["stages"]["processor.guard"]["p95"])
+def test_pipeline_logits_matches_offline_guard(tmp_path):
+    """Replay exactly the segments that the configured collector recorded, including its trailing segment."""
+    from fidetype.trust.personal import UserProfile
+
+    result, _ = B.run_gated("implant-logits", "file", tmp_path, tolerance=TOLERANCE)
+    _check_run(result.report, gated=True)
+    online = UserProfile.load(result.workdir / "profile.json").load_guard().online("aci")
+    stream, = B.stream_files(result.workdir)
+    decisions = [json.loads(line) for line in (result.workdir / "out/decisions.jsonl").read_bytes().splitlines()]
+    rows = []
+    count = 0
+    for line in stream.read_bytes().splitlines():
+        event = json.loads(line)
+        if event["type"] == "frame":
+            rows.append(event["log_probs"])
+        elif event["type"] in ("segment_end", "end") and rows:
+            reference, _ = online.decide(np.asarray(rows))
+            actual = decisions[count]
+            assert actual["utterance"] == count
+            for field in ("action", "reason", "shown", "complete", "n_words_committed", "set_size",
+                          "guard_risk", "p_top1", "input", "config_id", "t_signal_end"):
+                assert actual.get(field) == reference.event.get(field), field
+            rows.clear()
+            count += 1
+    assert count == len(decisions) and {d["action"] for d in decisions} == {"COMMIT", "ABSTAIN"}

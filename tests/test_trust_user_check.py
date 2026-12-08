@@ -139,7 +139,7 @@ def test_users_and_groups_are_separate_options():
 def test_b1_type_leak_is_flagged(leak):
     g = leak[0]
     c = g.sheet.users["check"]
-    assert c["real_commits"] >= 1 and c["verdict"] == "fail" and c["p_user"] > U.P_USER_MAX
+    assert c["real_commits"] >= 1 and c["verdict"] == "user" and c["p_user"] > U.P_USER_MAX
     assert c["nw_commits_median"] > c["np_commits_median"]
     assert any(w.startswith("user check FAILED") for w in g.sheet.warnings)
 
@@ -163,7 +163,7 @@ def test_label_null_on_arrays():
     w = rng.random(users.size) > base  # wrong top-1 at 1 - base rate
     s = base + rng.normal(0.0, 0.01, users.size)  # the score is the user only
     r = U.user_label_null(s, w, None, users.tolist(), 0.05, 0.1, seed=1, n_runs=100)
-    assert r["verdict"] == "fail" and r["p_leak"] < U.P_LEAK_MAX
+    assert r["verdict"] == "user" and r["p_leak"] < U.P_LEAK_MAX
     z = rng.uniform(0.0, 1.0, users.size)
     r2 = U.user_label_null(z, rng.random(users.size) > z, None, users.tolist(), 0.05, 0.1, seed=1, n_runs=100)
     assert r2["verdict"] == "pass"
@@ -202,7 +202,7 @@ def test_three_item_users_are_small_and_the_fail_message_says_so():
     c = g.sheet.users["check"]
     assert c["small_users"] is True and c["nw_fixed_share"] > U.FIXED_SHARE_WARN
     assert c["partial_rule"] == "random-groups"
-    assert c["verdict"] == "fail"
+    assert c["verdict"] == "user"
     fail = [w for w in g.sheet.warnings if w.startswith("user check FAILED")]
     assert len(fail) == 1 and "the users are small" in fail[0] and "this test is weak" in fail[0]
     text = str(g.sheet)
@@ -216,6 +216,101 @@ def test_sheet_lines_of_an_old_users_block():
                      "np_commits_median": 3.0, "p_leak": 0.001, "n_runs": 200}}
     lines = D._user_lines(old)
     assert "old rule" in lines[1] and "random groups" not in " ".join(lines)
+
+
+def test_label_blind_and_mixed_user_signal():
+    users = np.repeat(np.arange(4), 120)
+    # The small fixed set of eligible commits passes even when every label there is wrong.
+    scores = np.full(len(users), -np.inf)
+    scores[::80] = .95
+    wrong = np.arange(len(users)) % 2 == 0
+    blind = U.user_label_null(scores, wrong, None, users, .05, .1)
+    assert blind["verdict"] == "label-blind" and not blind["refusal_recommended"]
+    assert blind["p_pool"] == 1 and blind["p_within_association"] > U.P_USER_MAX
+
+    rng = np.random.default_rng(7)
+    base = np.array([.35, .55, .75, .9])[users]
+    z = rng.beta(base * 6, (1 - base) * 6)
+    mixed = U.user_label_null(z, rng.random(len(z)) > z, None, users, .05, .1)
+    assert mixed["p_within_association"] <= U.P_USER_MAX and not mixed["refusal_recommended"]
+
+
+def test_calibrate_full_recipe_relearns_confidence_on_null_labels():
+    xs, truth, users, nulls = _users_data("bad", 3, 75)
+    top = [row[0][0] for row in xs]
+    kw = dict(confidence="learned", alpha=.05, delta=.1, seed=3, null_inputs=nulls, null_trials=40)
+    fitted = []
+
+    def refit(wrong):
+        texts = [t if (first != t) == w else (row[1][0] if w else first)
+                 for row, first, t, w in zip(xs, top, truth, wrong)]
+        assert [first != t for first, t in zip(top, texts)] == wrong.tolist()
+        guard = ft.calibrate(xs, texts, **kw)
+        fitted.append(guard.config_id)
+        return guard
+
+    guard = ft.calibrate(xs, truth, users=users, user_refit=refit, user_refit_runs=2, **kw)
+    report = guard.sheet.users["full_recipe"]
+    assert fitted[0] == guard.config_id and len(fitted) == 5 and len(set(fitted)) > 1
+    assert report["real_commits"] == guard.sheet.ltt_commits and report["n_runs"] == 2
+    assert "full-recipe refits" in str(guard.sheet)
+
+
+@pytest.mark.parametrize("bound", ["each", "all"])
+def test_full_recipe_matches_final_per_user_guard(bound):
+    xs, truth, users, nulls = _users_data("bad", 11, 200 if bound == "each" else 280)
+    kw = dict(seed=11, users=users, null_inputs=nulls, null_trials=60)
+
+    def refit(wrong, user_bound=bound):
+        texts = [row[int(w)][0] for row, w in zip(xs, wrong)]
+        return ft.calibrate(xs, texts, user_check="off", user_bound=user_bound, **kw)
+
+    guard = ft.calibrate(xs, truth, user_bound=bound, user_refit=refit, user_refit_runs=1, **kw)
+    block = guard.sheet.users
+    assert block["full_recipe"]["real_commits"] == block["per_user"]["ltt_commits"]
+    with pytest.raises(ValueError, match="unchanged labels"):
+        ft.calibrate(xs, truth, user_bound=bound, user_refit=lambda w: refit(w, "pooled"), user_refit_runs=1, **kw)
+
+
+@pytest.mark.parametrize("change_on_call", [1, 2])
+def test_full_recipe_rejects_changed_control_design(change_on_call):
+    xs, truth, users, nulls = _users_data("bad", 3, 50)
+    kw = dict(seed=3, null_trials=30, null_max_commit_rate=.05, null_inputs={"lag": nulls})
+    calls = 0
+
+    def refit(wrong):
+        nonlocal calls
+        calls += 1
+        controls = kw if calls != change_on_call else dict(kw, null_trials=1, null_max_commit_rate=.9,
+                                                            null_inputs={"lag": nulls[:2]})
+        return ft.calibrate(xs, [row[int(w)][0] for row, w in zip(xs, wrong)], **controls)
+
+    with pytest.raises(ValueError, match="unchanged labels|changed the split, user bound or controls"):
+        ft.calibrate(xs, truth, users=users, user_refit=refit, user_refit_runs=1, **kw)
+
+
+@pytest.mark.parametrize("outer_mode", ["refuse", "warn"])
+def test_full_recipe_checks_actual_offer_refusal_policy(outer_mode):
+    xs, truth, users, flat = _users_data("bad", 3, 50)
+    # Row 28 commits on the original fit and is offered on both permuted fits.
+    controls = [xs[28]] * 60 + flat[:40]
+    kw = dict(seed=3, null_trials=30, null_max_commit_rate=.8, null_inputs=controls)
+    calls = 0
+
+    def refit(wrong):
+        nonlocal calls
+        calls += 1
+        mode = outer_mode if calls == 1 else "refuse"
+        return ft.calibrate(xs, [row[int(w)][0] for row, w in zip(xs, wrong)], offer_control=mode, **kw)
+
+    options = dict(users=users, user_refit=refit, user_refit_runs=1, offer_control=outer_mode, **kw)
+    if outer_mode == "warn":
+        with pytest.raises(ValueError, match="refused full-recipe refit changed its null controls"):
+            ft.calibrate(xs, truth, **options)
+    else:
+        report = ft.calibrate(xs, truth, **options).sheet.users["full_recipe"]
+        for arm in ("within", "pooled"):
+            assert report[arm]["refused_runs"] == 1 and report[arm]["max_commits"] == 0
 
 
 def test_mwu_matches_scipy():

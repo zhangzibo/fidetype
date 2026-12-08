@@ -54,6 +54,16 @@ Examples: [`collector.toml`](../examples/collector/collector.toml) (file input) 
 
 The `guard` processor uses the same parts as `fidetype live` ([live decode](live-decode.md)): `TrustGuard.decide`, and the key beam search `nbest_of_frames` for key frames. For an n-best guard the segment input is the last final `hypothesis`; for a logits guard it is the frames of the segment.
 
+Set `check_frame_times = true` in a logits guard processor to check the clock at the receiver. The guard pairs each logit row with its producer time in delivery order, within the current segment. Saved guards, personal profiles and online controllers support the option. The default is off.
+
+| Receiver | Time passed to the guard |
+|---|---|
+| File | The NTS frame's `t` in JSONL, or the corresponding `frame_times` entry in NPZ. |
+| WebSocket | The NTS frame's `t` inside the message, independent of batch size and arrival time. |
+| LSL | The sender's inlet timestamp for numeric frames, or the embedded NTS `t` for JSON frames. Checked LSL receivers require `clock = "sender"` and `out_of_order = "error"`; omitting these settings selects them automatically. A nonincreasing inlet frame stamp stops collection before the binding can clamp or discard that frame. |
+
+The decision's `integrity` report gives the frame count and the reason for a timing failure. A missing time, duplicate, or backward step yields ABSTAIN with no feedback ticket. An earlier receiver or validator can also cut a corrupt segment before it reaches the guard. The check covers the timestamps the producer supplies. A replay with a clock derived from sample rate can establish order only from the point where those times were assigned.
+
 ## Safety and privacy rules
 
 | Rule | What the Collector does |
@@ -93,7 +103,7 @@ Each run checks:
 |---|---|---|---|
 | `implant-speech` | CTC character frames at 50 Hz (20 ms) and the decoder's final n-best `hypothesis` after each utterance (the decoder and its language model run before the collector, as in a B2T '25 replay). No source boundaries: the segmenter cuts after 6 blank frames | n-best guard, calibrated on synthetic n-best lists | yes |
 | `emg-key` | One key-posterior frame per key over the 32-key KT-sEMG vocabulary, sent at 50 Hz (faster than any typist), and a `segment_end` per phrase | `builtin:synthetic-keys` (the guard of `fidetype live`) on the key beam search | yes |
-| `implant-logits` | The implant frames without the hypothesis | logits guard: its built-in CTC prefix beam search (beam 64, lexicon, n-best confidences) runs **inside** the collector | no (reported) |
+| `implant-logits` | The implant frames without the hypothesis | The guard runs CTC prefix beam search inside the collector with beam 64, a lexicon and frame posterior confidences | yes |
 
 All input is synthetic and our own. It contains no participant data.
 
@@ -111,6 +121,16 @@ The trigger event of a step is the last boundary (`segment_end`, `end`) of the b
 
 ### Results
 
+On 2026-12-07, the generated `implant-logits` profile ran on one Windows CPU thread. The segmenter produced 13 decisions from 12 phrases per receiver.
+
+| Receiver | Added through last exporter, p95 (ms) | Entry to guard decision, p95 (ms) | Local strict gate (added < 50 ms) |
+| --- | ---: | ---: | --- |
+| File | 13.40 | 11.20 | Pass |
+| WebSocket | 12.42 | 9.34 | Pass |
+| LSL | 11.13 | 10.53 | Pass |
+
+The added-time column uses the receiver start points defined above. The decision column comes from a separate probe that started before the file polled the trigger line or before the WebSocket or LSL producer sent the triggering event. It includes queued input on both live transports. The CI benchmark gates this profile. A hosted result for its admission is pending.
+
 Measured on 2026-11-17 on a Windows 11 laptop (CPU, 12 segments per run), with the default settings:
 
 | Profile | Input | `added` p95 | Budget (p95 < 50 ms) |
@@ -120,7 +140,7 @@ Measured on 2026-11-17 on a Windows 11 laptop (CPU, 12 segments per run), with t
 | implant-logits | WebSocket, file, LSL | about 100 to 125 ms | over (not gated) |
 
 - Almost all of the added time is the `guard` stage (the trust decision; for `emg-key` also the key beam search). `validate`, `segment` and the exporters take less than 0.3 ms per step at p95. The WebSocket `e2e` time (with the loopback transport) is 0.2 to 0.3 ms above `added`.
-- `implant-logits` does not meet the budget: the guard's built-in CTC beam search (n-best confidences over 64 texts) takes 60 to 110 ms per segment. This is decoding work, not collector overhead. It is an open item: decode during the frames, not at the boundary.
+- In the November run, the guard's built-in CTC beam search took 60 to 110 ms per segment.
 - A replay of real [B2T '25](glossary.md#b2t-25-brain-to-text-25) data (participant [T15](glossary.md#t12-t15)) at real time over WebSocket, 120 trials: p95 `added` 2.43 ms, producer level NTS Trust-ready. Details: [replay record](../experiments/2026-11-17-p3-08-b2t25-collector-replay/results.md).
 
 The tables of each measurement step are in [Evidence and history](#evidence-and-history) at the end of this page.
@@ -148,8 +168,8 @@ The bench now runs LSL input at the **receiver default** window (0.05 s; `LSL_ME
 
 ### The CI gate and its tolerance
 
-- The test `test_pipeline_websocket_at_50_hz_within_budget` (both gated profiles, WebSocket input, 8 segments), the file and LSL tests, and the bench step of the `collector` job check the gated profiles against the **limit = 50 ms x `FIDETYPE_LATENCY_TOLERANCE`**.
-- The default tolerance is **1.0** (the budget itself). CI sets it to 4 on macOS only (job `conformance-os`; larger scheduler jitter). Our local p95 is 1 to 3 ms for WebSocket and file input. For LSL input the p95 is about 1 to 3 ms at the receiver default window (0.05 s), because the producer sends heartbeats. The LSL test runs both gated profiles. Set `FIDETYPE_LATENCY_TOLERANCE=2` only on a machine that is known to be slow, and say so in the report.
+- The test `test_pipeline_websocket_at_50_hz_within_budget` runs all three profiles with eight input phrases each. The bench step of the `collector` job runs all three profiles over WebSocket, file and LSL. Its limit is **50 ms × `FIDETYPE_LATENCY_TOLERANCE`**.
+- The default tolerance is **1.0**. CI sets it to 4 on macOS only (job `conformance-os`, which allows for greater scheduler jitter). Set `FIDETYPE_LATENCY_TOLERANCE=2` only on a machine that is known to be slow, and say so in the report.
 - The guard imports its parts when it starts, so the first decision has no import cost.
 
 #### Gate modes
@@ -205,7 +225,7 @@ These limits are true today. Each item says where the evidence is.
 | Configuration format | TOML or JSON only. A YAML file is refused, because YAML needs a new dependency. |
 | Components | No language-model rescoring processor and no rate limiter. The `trust` and `guard` processors make text decisions only. The `validate` processor checks intent and control events and decisions, but no processor makes them. |
 | OS text input | The `os_text` exporter has only the `stub` backend. It types into memory and a log file. No backend types into a real operating system (Windows, Android, macOS, IBus). |
-| Time budget | The `implant-logits` profile misses the 50 ms p95 budget (about 100 to 125 ms): the guard's built-in CTC beam search runs at the segment end ([Results](#results)). Only `implant-speech` and `emg-key` are gated in CI. |
+| Time budget | All three generated profiles enter the latency gate. Times depend on the receiver, host and load. See [results and measurement boundaries](#results). |
 | CI time gate | In CI, the tail rule passes when 1 of 3 runs passes, and macOS uses a tolerance of 4 (200 ms). A rare slow path that hits fewer than about 1 in 12 steps can pass CI ([Gate modes](#gate-modes)). |
 | LSL without heartbeats | A producer that sends no LSL-C7 heartbeat adds up to `merge_window_s` (default 0.05 s) to each frame. A window shorter than the clock skew between the two LSL streams can release events out of order (counted as `late_releases`). |
 | Bounded rule window | For the intent and control rules, `validate` keeps the newest 512 profile events of a stream and the newest 512 decisions of a session. It cannot check a rule against an older event. |

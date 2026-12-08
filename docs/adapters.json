@@ -18,6 +18,8 @@
     "lsl": "Lab Streaming Layer (live, network)",
     "brainflow": "BrainFlow board API (live, in the same process)",
     "websocket": "WebSocket (live, network)",
+    "udp": "UDP datagrams from a separate process",
+    "ros2": "ROS 2 topics",
     "in-process": "a Python call in the same process",
     "generated": "makes its own synthetic signal"
   },
@@ -56,6 +58,29 @@
       "extra": null,
       "roadmap": null,
       "module": "fidetype.adapters.b2t25"
+    },
+    {
+      "id": "bci2000-speller",
+      "kind": "decoder-output",
+      "target": "BCI2000 P3SpellerTask DestinationAddress",
+      "signal": "eeg",
+      "status": "experimental",
+      "licence": "Adapter Apache-2.0. BCI2000 runs separately under its GPL licence.",
+      "tests": [
+        "tests/test_toolkit_inputs.py"
+      ],
+      "docs": "docs/toolkit-inputs.md#bci2000",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "udp"
+      ],
+      "test_covers": "Generated P3Speller_Output datagrams over IPv4 loopback.",
+      "limits": "Plain text selections only. No native BCI2000 or device validation. UDP can lose or reorder selections.",
+      "extra": null,
+      "roadmap": null,
+      "module": "fidetype.toolkit_inputs.bci2000"
     },
     {
       "id": "bigp3bci",
@@ -305,7 +330,7 @@
         "tests/test_lsl_reconnect.py",
         "tests/test_lsl_open_timeout.py"
       ],
-      "docs": "wiki/concepts/lsl-input.md",
+      "docs": "docs/lsl.md",
       "support": "replay-only",
       "hardware_tested": [],
       "real_data_evidence": [
@@ -347,6 +372,29 @@
       "module": "fidetype.live.sources"
     },
     {
+      "id": "mne-raw",
+      "kind": "dataset-reader",
+      "target": "An in-process MNE Raw recording, replayed in sample order",
+      "signal": "any",
+      "status": "experimental",
+      "licence": "Adapter Apache-2.0. MNE-Python BSD-3-Clause. Each recording has its own terms.",
+      "tests": [
+        "tests/test_adapter_mne_raw.py"
+      ],
+      "docs": "docs/mne-raw.md",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "in-process"
+      ],
+      "test_covers": "Generated MNE RawArray, channel selection, sample clocks and decoder-to-NTS replay.",
+      "limits": "Continuous offline recordings. Hardware and participant recordings have not been tested.",
+      "extra": "data",
+      "roadmap": null,
+      "module": "fidetype.adapters.mne_raw"
+    },
+    {
       "id": "openbci-gui",
       "kind": "file-reader",
       "target": "OpenBCI GUI v5+ raw recordings (Cyton, Cyton + Daisy, Ganglion)",
@@ -377,6 +425,52 @@
         "OpenBCI_GUI-*.txt"
       ],
       "module": "fidetype.adapters.openbci_gui"
+    },
+    {
+      "id": "openvibe-lsl",
+      "kind": "device-source",
+      "target": "OpenViBE Designer LSL Export signal outlet",
+      "signal": "any",
+      "status": "experimental",
+      "licence": "Adapter Apache-2.0. pylsl MIT. OpenViBE runs separately under its AGPL licence.",
+      "tests": [
+        "tests/test_toolkit_inputs.py"
+      ],
+      "docs": "docs/toolkit-inputs.md#openvibe",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "lsl"
+      ],
+      "test_covers": "Generated numeric LSL signal decoded to NTS.",
+      "limits": "Regularly sampled signals and fixed windows only. Native Designer and devices untested.",
+      "extra": "lsl",
+      "roadmap": null,
+      "module": "fidetype.toolkit_inputs.openvibe"
+    },
+    {
+      "id": "ros2",
+      "kind": "transport",
+      "target": "NTS or trust decision JSON Lines on separate ROS 2 std_msgs/String topics",
+      "signal": "any",
+      "status": "experimental",
+      "licence": "Adapter Apache-2.0. Requires a separately installed ROS 2 environment.",
+      "tests": [
+        "tests/test_ros2.py"
+      ],
+      "docs": "docs/ros2.md",
+      "support": "synthetic-only",
+      "hardware_tested": [],
+      "real_data_evidence": [],
+      "transport": [
+        "ros2"
+      ],
+      "test_covers": "Generated NTS and decision records through mocked ROS publishers and subscribers.",
+      "limits": "Native DDS delivery still needs a run with rclpy and std_msgs.",
+      "extra": null,
+      "roadmap": null,
+      "module": "fidetype.adapters.ros2"
     },
     {
       "id": "spanishbcbl-meg",

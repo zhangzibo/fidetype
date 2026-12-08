@@ -51,7 +51,7 @@ SCHEMA: dict[str, dict[str, tuple[set[str], set[str]]]] = {
         # P3-02 segmenter: add segment_end events (pause, blank run, length).
         "segment": ({"pause_s", "blank_frames", "max_frames", "unit"}, set()),
         # The drop-in trust guard (P14-03) with an optional per-user profile (P5-01) and online control (P5-02).
-        "guard": ({"guard", "profile", "online", "online_options", "passthrough", "save_profile", "audit_keep"},
+        "guard": ({"guard", "profile", "online", "online_options", "passthrough", "save_profile", "audit_keep", "check_frame_times"},
                   set()),
     },
     "exporters": {
@@ -94,6 +94,7 @@ class ComponentConfig:
     name: str
     type: str
     options: dict[str, Any]
+    producer_frame_times: bool = False  # LSL receiver feeding a guard with check_frame_times
 
 
 @dataclass
@@ -396,7 +397,7 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
             raise ConfigError(f"{where}.online_options: must be a table of keyword arguments")
         if "online_options" in opts and "online" not in opts:
             raise ConfigError(f"{where}.online_options: needs online")
-        for k in ("passthrough", "save_profile"):
+        for k in ("passthrough", "save_profile", "check_frame_times"):
             _opt_type(where, opts, k, (bool,), "true or false")
         if "save_profile" in opts and "profile" not in opts:
             raise ConfigError(f"{where}.save_profile: needs profile")
@@ -572,6 +573,15 @@ def parse(d: dict[str, Any], base_dir: str | PathLike[str] | None = None) -> Col
                               "the text, so put redact after trust / guard")
         for i, n in enumerate(lists["processors"]):
             c = comps["processors"][n]
+            if c.type == "guard" and c.options.get("check_frame_times"):
+                for receiver in lists["receivers"]:
+                    rec = comps["receivers"][receiver]
+                    if rec.type == "lsl":
+                        rec.producer_frame_times = True
+                        for key, value in (("clock", "sender"), ("out_of_order", "error")):
+                            if rec.options.setdefault(key, value) != value:
+                                raise ConfigError(f"receivers.{receiver}.{key}: check_frame_times "
+                                                  f"requires {value!r}")
             if c.type != "privacy":
                 continue
             pol = _privacy_policy(f"processors.{n}", c.options, base_dir)

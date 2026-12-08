@@ -887,7 +887,7 @@ class GuardProcessor(Processor):
     def __init__(self, name: str, log: Callable[[str], None], guard_path: Any = None, profile_path: Any = None,
                  online: str | None = None, online_options: dict[str, Any] | None = None,
                  passthrough: bool = False, save_profile: bool = False, audit_keep: int = 1024,
-                 guard: Any = None) -> None:
+                 guard: Any = None, check_frame_times: bool = False) -> None:
         super().__init__(name, log)
         import fidetype.trust as ft
 
@@ -907,6 +907,9 @@ class GuardProcessor(Processor):
         if online:
             self.online = self.guard.online(online, **dict(online_options or {}))
         self.kind = self.guard.input_kind
+        self.check_frame_times = check_frame_times
+        if check_frame_times and self.kind != "logits":
+            raise ValueError(f"processors.{name}: check_frame_times requires a logits guard")
         if self.kind == "nbest":  # import the key beam search now, not inside the first decision (latency)
             import fidetype.live.runner  # noqa: F401
         vocab = getattr(self.guard._codec, "vocab", None)
@@ -914,7 +917,9 @@ class GuardProcessor(Processor):
         self.passthrough = passthrough
         self.audit_keep = int(audit_keep)
         self.streams: dict[str, _GState] = {}
-        self.seq: dict[str, int] = {}
+        # One cursor per session that emitted a decision (previously just seq).
+        self.cursors: dict[str, tuple[int, int]] = {}
+        self._cut_before_first: dict[str, int] = {}
         self.tickets: dict[tuple[str, int], Any] = {}
         self.results: dict[tuple[str, int], Any] = {}
         self.counts.update(decisions=0, commits=0, prefix_commits=0, offers=0, withholds=0, aborted_segments=0,
@@ -930,6 +935,16 @@ class GuardProcessor(Processor):
         if key not in self._logged:
             self._logged.add(key)
             self.log(f"processors.{self.name}: {msg}")
+
+    def _retire(self, sid: str, st: _GState) -> None:
+        if sid in self.cursors:
+            self.cursors[sid] = (self.cursors[sid][0], st.utterance)
+        elif st.utterance:
+            # No final or feedback key exists yet for these discarded segments.
+            self._cut_before_first[sid] = st.utterance
+            if len(self._cut_before_first) > 4096:
+                self._cut_before_first.pop(next(iter(self._cut_before_first)))
+        self.streams.pop(sid, None)
 
     def _input(self, sid: str, st: _GState) -> Any:
         """The guard input of the open segment, or None (logged once) when the segment cannot be used."""
@@ -958,6 +973,7 @@ class GuardProcessor(Processor):
             self.counts["empty_segments"] += 1
             return
         x = self._input(sid, st)
+        timing = {"frame_times": st.times} if self.check_frame_times else {}
         st.rows, st.times, st.nbest = [], [], None
         utt = st.utterance
         st.utterance += 1
@@ -966,23 +982,25 @@ class GuardProcessor(Processor):
             return
         uid = f"{sid}#{utt}"
         if self.online is not None:
-            r, tk = self.online.decide(x, utterance_id=uid)
-            self.tickets[(sid, utt)] = tk
-            if self.personal is not None:  # the profile's score drift test still sees each decision
+            r, tk = self.online.decide(x, utterance_id=uid, **timing)
+            if tk is not None:
+                self.tickets[(sid, utt)] = tk
+            if self.personal is not None and tk is not None:
                 self.personal.monitor.update_score(float(r.p_top1) if math.isfinite(r.p_top1) else -math.inf)
         elif self.personal is not None:
-            r = self.personal.decide(x, utterance_id=uid)
+            r = self.personal.decide(x, utterance_id=uid, **timing)
         else:
-            r = self.guard.decide(x, utterance_id=uid)
-        self.results[(sid, utt)] = r
+            r = self.guard.decide(x, utterance_id=uid, **timing)
+        if r.event.get("integrity", {}).get("ok", True):
+            self.results[(sid, utt)] = r
         for d in (self.tickets, self.results):
             while len(d) > 4096:
                 d.pop(next(iter(d)))
         alog = self.guard.audit_log
         if len(alog) > self.audit_keep:
             del alog[: len(alog) - self.audit_keep]
-        seq = self.seq.get(sid, 0)
-        self.seq[sid] = seq + 1
+        seq = self.cursors.get(sid, (0, 0))[0]
+        self.cursors[sid] = (seq + 1, st.utterance)
         ev = {"type": "trust_decision", "spec_version": DECISION_SPEC_VERSION, **dict(r.event)}
         ev.update(session=sid, seq=seq, utterance=utt, is_final=True, final_attempt=True, config_id=r.config_id)
         ev = mark_complete(ev)  # a COMMIT says if it is full (complete = true) or a prefix (fidetype.commits)
@@ -1027,11 +1045,11 @@ class GuardProcessor(Processor):
                     st.rows, st.times, st.nbest = [], [], None
                     st.skip = s == "gap"
                     if s != "gap":
-                        self.streams.pop(sid, None)
+                        self._retire(sid, st)
                 elif st is not None and s == "closed":
                     if (st.rows or st.nbest) and not st.skip:
                         self._decide(sid, st, out)
-                    self.streams.pop(sid, None)
+                    self._retire(sid, st)
                 continue
             if typ == "trust_decision":
                 continue  # TD-4: decisions are output; an input decision is not passed on
@@ -1044,6 +1062,10 @@ class GuardProcessor(Processor):
                 st = _GState(ev)
                 if old is not None:
                     st.utterance = old.utterance
+                else:
+                    # A final is keyed by (session, utterance) for every guard.
+                    st.utterance = (self.cursors[sid][1] if sid in self.cursors
+                                    else self._cut_before_first.pop(sid, 0))
                 self.streams[sid] = st
                 continue
             st = self.streams.get(sid)
@@ -1055,7 +1077,11 @@ class GuardProcessor(Processor):
                     continue
                 try:
                     st.rows.append(frame_row(ev, len(st.vocab)))
-                    st.times.append(float(ev["t"]) if _num(ev.get("t")) else float(len(st.times)))
+                    if self.check_frame_times:
+                        timestamp = ev.get("t")
+                        st.times.append(float(timestamp) if _num(timestamp) else math.nan)
+                    else:
+                        st.times.append(float(ev["t"]) if _num(ev.get("t")) else float(len(st.times)))
                 except (StreamEventError, ValueError, TypeError):
                     self.counts["aborted_segments"] += 1
                     st.rows, st.times, st.nbest, st.skip = [], [], None, True
@@ -1082,7 +1108,7 @@ class GuardProcessor(Processor):
     def stats(self) -> dict[str, Any]:
         s = {**super().stats(), "config_id": self.config_id, "input_kind": self.kind,
              "online": None if self.online is None else self.online.method,
-             "profile": self.personal is not None, "sessions": len(self.seq)}
+             "profile": self.personal is not None, "sessions": len(self.cursors)}
         if self.online is not None:
             thr = self.online.threshold
             s["online_threshold"] = thr if math.isfinite(thr) else None

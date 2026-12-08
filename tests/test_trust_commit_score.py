@@ -178,11 +178,10 @@ def test_learned_option_checks(nbest_cal, learned_guard):
     with pytest.raises(ValueError, match="confidence must be"):
         ft.calibrate(xs, ts, null_inputs=nulls, confidence="bogus")
     with pytest.raises(ValueError, match="cannot be combined"):
-        ft.calibrate(xs, ts, null_inputs=nulls, confidence="learned", target_precision=0.9)
+        ft.calibrate(xs, ts, null_inputs=nulls, confidence="learned", commit_unit="prefix", target_precision=0.9)
     with pytest.raises(ValueError, match="confidence_l2"):
         ft.calibrate(xs, ts, null_inputs=nulls, confidence="learned", confidence_l2=0.0)
-    with pytest.raises(ValueError, match="online"):
-        learned_guard.online()
+    assert learned_guard.online().floor == learned_guard.commit_score.threshold
     bad = learned_guard.config.with_policy(commit_p=0.5)
     with pytest.raises(ValueError, match="commit_p = inf"):
         D.TrustGuard(bad, learned_guard._codec)

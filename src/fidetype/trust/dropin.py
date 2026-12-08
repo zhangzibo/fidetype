@@ -143,9 +143,13 @@ class NullControlError(RuntimeError):
     not depend on the signal.
     """
 
-    def __init__(self, message: str, report: Sequence["ControlResult"]) -> None:
+    def __init__(self, message: str, report: Sequence["ControlResult"], *,
+                 sheet: "GuaranteeSheet | None" = None, user_bound: str = "pooled", cause: str = "") -> None:
         super().__init__(message)
         self.report = list(report)
+        self.sheet = sheet
+        self.user_bound = user_bound
+        self.cause = cause
 
 
 @dataclass(frozen=True)
@@ -321,13 +325,14 @@ class GuaranteeSheet:
         if self.halluc:
             h = self.halluc
             sel = h.get("selected") or {}
+            cutoff_name = "learned sentence score" if h.get("score") == "learned" else "commit_p"
             lines += [
                 f"hallucination bound  P( fluent-wrong rate <= {h['alpha_h']:g} and wrong-commit rate <= "
                 f"{self.alpha:g} ) >= {1 - h['delta_h']:g}",
                 f"                     fluent-wrong rate = COMMITs that are wrong and {h['fluent_rule']} / all "
                 "utterances",
                 f"  method             {h['method']}",
-                f"  selected           commit_p {sel.get('commit_p')}, tau_commit {sel.get('tau_commit')}, "
+                f"  selected           {cutoff_name} {sel.get('commit_p')}, tau_commit {sel.get('tau_commit')}, "
                 f"tau_word {sel.get('tau_word')} (feasible: {h['feasible']})",
                 f"  chain              {h['n_tested']} of {h['chain_length']} grid points tested, "
                 f"{h['n_certified']} certified ({h['n_order']} ordering + {h['n_test']} test items)",
@@ -335,6 +340,8 @@ class GuaranteeSheet:
             ]
         if self.precision:
             q = self.precision
+            cutoff_name = "learned sentence score" if q.get("score") == "learned" else "commit_p"
+            base_name = "base LTT cutoff" if q.get("score") == "learned" else "P14-03 commit_p"
             tc = q.get("test_counts") or {}
             lo = q.get("test_precision_lower")
             lines += [
@@ -342,7 +349,7 @@ class GuaranteeSheet:
                 f"  (precision >= {q['target_precision']:g})",
                 "                     error rate among commits = wrong COMMITs / all COMMITs",
                 f"  method             {q['method']}",
-                f"  selected           commit_p {q.get('selected')} (feasible: {q['feasible']}; P14-03 commit_p "
+                f"  selected           {cutoff_name} {q.get('selected')} (feasible: {q['feasible']}; {base_name} "
                 f"{q.get('base_commit_p')})",
                 f"  chain              {q['n_tested']} of {q['chain_length']} thresholds tested, {q['n_certified']} "
                 f"certified ({q['n_order']} ordering + {q['n_test']} test items)",
@@ -720,8 +727,6 @@ class TrustGuard:
 
             if math.isfinite(float(config.policy.get("commit_p", math.inf))):
                 raise ValueError("a configuration with a learned commit score must have commit_p = inf")
-            if self.halluc_gate is not None:
-                raise ValueError("a learned commit score cannot be combined with a commit grounding gate (yet)")
             if cs.get("schema") == EXTERNAL_PREFIX_SCHEMA:
                 # P5-35: a frozen external prefix score; the file holds its digest, the caller gives the function
                 self.commit_score = ExternalPrefixCommit.from_dict(cs, prefix_score)
@@ -731,6 +736,8 @@ class TrustGuard:
             raise ValueError("prefix_score= is only for a guard calibrated with an external prefix score (P5-35)")
         #: ``"sentence"`` or ``"prefix"`` (P5-24: commit the longest certified word prefix of the top-1 text).
         self.commit_unit = self.commit_score.unit if self.commit_score is not None else "sentence"
+        if self.halluc_gate is not None and self.commit_unit == "prefix":
+            raise ValueError("a prefix commit score cannot be combined with a commit grounding gate")
         self._max_commit_words: int | None = None
         self._last_nb: NBest | None = None
         #: P5-33 offer gates (:class:`~fidetype.trust.offer_gate.OfferGate`, all must pass), or ``()`` (off).
@@ -768,7 +775,7 @@ class TrustGuard:
         self._layer = StreamingTrustLayer(config, decode_fn=capture if frames else None, streaming=sc)
         self.max_commit_words = max_commit_words
         self._nocommit_layer = None
-        if self.halluc_gate is not None:
+        if self.halluc_gate is not None and self.commit_score is None:
             self._nocommit_layer = StreamingTrustLayer(config.with_policy(commit_p=math.inf), decode_fn=capture,
                                                        streaming=sc)
 
@@ -963,14 +970,15 @@ class TrustGuard:
         d = Decision(Action.COMMIT, (text,), f"{kind} prefix score {s:.2f} >= {thr:.2f} ({k} of {m} words{capped})")
         return replace(sd, decision=d, provenance=prov), s
 
-    def _learned_commit(self, sd: Any, events: Sequence[Mapping[str, Any]]) -> tuple[Any, float]:
+    def _learned_commit(self, sd: Any, events: Sequence[Mapping[str, Any]], *,
+                        threshold: float | None = None) -> tuple[Any, float]:
         """Apply the learned commit score to a no-commit decision (P5-23). Returns (decision, score)."""
         from fidetype.trust.content import REASON_PREFIX
         from fidetype.trust.policy import Decision
 
         cs = self.commit_score
         s = cs.score(self._features(sd, events))
-        thr = cs.threshold
+        thr = cs.threshold if threshold is None else threshold
         if not (s >= thr) or not sd.inputs.texts:
             return sd, s
         text = sd.inputs.texts[0]
@@ -1069,21 +1077,26 @@ class TrustGuard:
     def _gate_final_commit(self, sd: Any, events: Sequence[Mapping[str, Any]]) -> tuple[Any, str | None]:
         self._last_score = None
         self._last_prefix = None
+        fallback = sd
         if self.commit_score is not None:
             if self.commit_unit == "prefix":
                 sd, self._last_score = self._prefix_commit(sd, events)
             else:
                 sd, self._last_score = self._learned_commit(sd, events)
+        why = self._grounding_violation(sd)
+        if why is None:
             return sd, None
+        if self.commit_score is None:
+            fallback = self._run_layer(self._nocommit_layer, events)
+        return fallback, why
+
+    def _grounding_violation(self, sd: Any) -> str | None:
         if self.halluc_gate is None or sd.decision.action != Action.COMMIT:
-            return sd, None
+            return None
         text = sd.decision.shown_candidates[0] if sd.decision.shown_candidates else ""
         lp = self._last_lp
         st = self.grounding.stats(lp, text) if lp is not None else None
-        why = "no frames" if st is None else self.halluc_gate.violation(st)
-        if why is None:
-            return sd, None
-        return self._run_layer(self._nocommit_layer, events), why
+        return "no frames" if st is None else self.halluc_gate.violation(st)
 
     def _check_times(self, frame_times: Any, n_frames: int) -> Any:
         """The P5-36 report for the producer's frame times (None if no times are given)."""
@@ -1259,15 +1272,12 @@ class TrustGuard:
     # --- P5-02: online use and the per-policy guarantee sheets ------------
 
     def online(self, method: str = "aci", **kwargs: Any) -> Any:
-        """An online guard that re-calibrates ``commit_p`` from feedback during use (P5-02).
+        """Adapt the threshold on p_top1 or the frozen learned sentence score from feedback.
 
         ``method``: ``"aci"`` (default), ``"aci_window"``, ``"window"`` or ``"bandit"``. See
         :func:`fidetype.trust.online_guard.online` for the arguments and the guarantee of each method.
         This guard is not changed.
         """
-        if self.commit_score is not None:
-            raise ValueError("online re-calibration works on p_top1; it is not available for a guard with a learned "
-                             "commit score (P5-23) or prefix commits (P5-24)")
         from fidetype.trust.online_guard import online
 
         return online(self, method, **kwargs)
@@ -1730,6 +1740,8 @@ def calibrate(
     users: Sequence[Hashable] | None = None,
     user_check: str = "warn",
     user_bound: str = "pooled",
+    user_refit: Callable[[np.ndarray], TrustGuard] | None = None,
+    user_refit_runs: int = 200,
 ) -> TrustGuard:
     """Calibrate the trust layer on your labelled data. Return a :class:`TrustGuard`.
 
@@ -1840,14 +1852,13 @@ def calibrate(
         change the split. Default ``None``: nothing changes. With
         ``users``, ``user_check`` runs a label null on the LTT items:
         labels permuted inside each user (keeps each user's rate of right
-        top-1 texts) and over the pool, 200 runs each. Verdict ``"fail"``:
-        the certificate is not larger than what each user's base rate
-        alone gives (it can come from who the user is, not from the
-        utterance); ``"partial"``: within-user permutation certifies more
-        commits than pooled permutation. ``"warn"`` (default): the result
-        is in ``sheet.users`` and a fail or partial adds a sheet warning;
-        ``"refuse"``: a fail raises :class:`NullControlError`; ``"off"``:
-        not run. The check changes no decision and not ``config_id``.
+        top-1 texts) and over the pool, 200 runs each. The report separates
+        user effects, label-blind certification and within-user score
+        association. Only the ``"user"`` verdict triggers ``"refuse"``.
+        Pass ``user_refit(wrong)`` to refit the whole recipe on permuted
+        correctness labels, in original input order, ``user_refit_runs``
+        times per null. The callback returns a fresh guard and omits this
+        diagnostic on its recursive fit. See the trust guarantee, section 10d.
         ``user_bound``: ``"pooled"`` (default, the bound on the pool);
         ``"each"``: raise the commit threshold so that the bound also holds
         for each calibration user (each with probability ``1 - delta``);
@@ -1888,7 +1899,7 @@ def calibrate(
         Optional precision-type bound (P5-02,
         :mod:`fidetype.trust.precision_bound`): "when it types, it is
         right". Off by default (``None``: nothing changes). With
-        ``target_precision=0.95``, ``commit_p`` is raised (never lowered)
+        ``target_precision=0.95``, the active commit-score cutoff is raised (never lowered)
         so that with probability at least ``1 - precision_delta`` (default
         ``delta``) the error rate **among commits** (wrong COMMITs / all
         COMMITs) is at most ``1 - target_precision``. Learn then Test over
@@ -1916,9 +1927,9 @@ def calibrate(
         only (disjoint from the fit items). Same guarantee, same commit
         gate, same null controls (they run on the final guard). The score
         is part of the configuration (``config_id``) and of the guard
-        file. Not combined with ``grounding``, ``llm`` or
-        ``target_precision`` in this version, and :meth:`TrustGuard.online`
-        is not available for it.
+        file. For sentence commits, optional precision and joint grounding
+        bounds select a threshold on this same frozen score. A live controller
+        can use it through :meth:`TrustGuard.online`.
 
     commit_unit
         What a COMMIT holds (P5-24, :mod:`fidetype.trust.commit_score`).
@@ -2001,6 +2012,9 @@ def calibrate(
         raise ValueError(f"user_check must be one of {USER_CHECKS}, not {user_check!r}")
     if user_bound not in USER_BOUNDS:
         raise ValueError(f"user_bound must be one of {USER_BOUNDS}, not {user_bound!r}")
+    if user_refit is not None and (not callable(user_refit) or users is None or user_check == "off"
+                                   or type(user_refit_runs) is not int or user_refit_runs < 1):
+        raise ValueError("user_refit needs a callable, users, an enabled user check and positive user_refit_runs")
     if users is None and (user_check != "warn" or user_bound != "pooled"):
         raise ValueError("user_check and user_bound need users= (one user or session id per input)")
     if users is not None:
@@ -2036,6 +2050,9 @@ def calibrate(
             bad = sorted(set(halluc_grid) - {"commit_p", "tau_commit", "tau_word"})
             if bad:
                 raise ValueError(f"unknown halluc_grid keys {bad}")
+            for axis, values in halluc_grid.items():
+                if any(not float(v) > -math.inf for v in values):
+                    raise ValueError(f"halluc_grid {axis} needs finite cutoffs or positive infinity")
         from fidetype.trust.halluc_bound import SELECT_RULES
 
         if halluc_select not in SELECT_RULES:
@@ -2075,9 +2092,8 @@ def calibrate(
             raise ValueError("prefix_score= cannot be combined with grounding=, llm= or target_precision= in this "
                              "version")
     learned = confidence == "learned" or ext_score is not None
-    if learned and (halluc_on or prec_on):
-        raise ValueError('confidence="learned" cannot be combined with grounding=, llm= or target_precision= '
-                         "in this version")
+    if learned and commit_unit == "prefix" and (halluc_on or prec_on):
+        raise ValueError("prefix loss cannot be combined with sentence grounding, fluency or target precision")
     if learned and not (float(confidence_l2) > 0.0 and math.isfinite(float(confidence_l2))):
         raise ValueError("confidence_l2 must be a positive number")
     from fidetype.trust.commit_score import COMMIT_UNITS
@@ -2255,10 +2271,11 @@ def calibrate(
             f"calibration refused: the guard commits on null input ({detail}). A guard that commits without "
             "signal does not depend on your decoder's evidence." + hint + " Other checks: the inputs are per-frame "
             "scores (logits) or real n-best scores; the decoder's confidence drops on noise. "
-            "No configuration was produced.", controls)
+            "No configuration was produced.", controls, sheet=sheet, user_bound=user_bound, cause="commit")
     if offers is not None and offer_control == "refuse" and not offers["passed"]:
         raise NullControlError("calibration refused (offer_control='refuse'): " + _offer_warning(offers)
-                               + " No configuration was produced.", controls)
+                               + " No configuration was produced.", controls, sheet=sheet, user_bound=user_bound,
+                               cause="offer")
     guard.sheet = sheet
     if users is not None:
         guard = _user_step(guard, sheet, inputs, texts, order, n_fit, n_pol, kind, decode_fn, audit_text, users,
@@ -2275,6 +2292,17 @@ def calibrate(
                                  float(target_precision), p_delta, precision_grid, rng_controls, null_trials, rate,
                                  null_inputs)
     guard.language = language
+    if user_refit is not None:
+        from fidetype.trust.user_check import full_recipe_user_null
+
+        all_s, all_w, _ = _user_view(guard, inputs, texts, range(len(inputs)), decode_fn if kind == "logits" else None)
+        partitions = np.empty(len(inputs), dtype=int)
+        partitions[order[:n_fit]] = 0
+        partitions[order[n_fit:n_fit + n_pol]] = 1
+        partitions[order[n_fit + n_pol:]] = 2
+        report = full_recipe_user_null(all_w, users, partitions=partitions, eligible=np.isfinite(all_s),
+                                       refit=user_refit, n_runs=user_refit_runs, seed=seed, reference_guard=guard)
+        guard.sheet = replace(guard.sheet, users={**guard.sheet.users, "full_recipe": report})
     return guard
 
 
@@ -2448,6 +2476,23 @@ def _certify_external_prefix(frozen: FrozenTrustConfig, base: FrozenTrustConfig,
     return out, info
 
 
+def _bound_config(guard: TrustGuard, cutoff: float, recipe: dict[str, Any] | None = None) -> FrozenTrustConfig:
+    """Change only the decision cutoff and its bound record. Keep fitted score parameters."""
+    frozen = guard.config
+    recipe = dict(frozen.recipe) if recipe is None else dict(recipe)
+    score = guard.commit_score
+    if score is None:
+        return replace(frozen.with_policy(commit_p=cutoff), recipe=recipe)
+    cert = {**score.certification, "base_threshold": _json_float(score.threshold)}
+    recipe["commit_score"] = score.with_threshold(cutoff, cert).to_dict()
+    return replace(frozen, recipe=recipe)
+
+
+def _bound_wrong(guard: TrustGuard, text: str, truth: str) -> bool:
+    """Use the learned head's sentence label. Preserve the historical posterior-bound comparison."""
+    return (_norm_text(text) if guard.commit_score is not None else text) != truth
+
+
 def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any], texts: Sequence[str],
                      order: np.ndarray, n_fit: int, n_pol: int, kind: str, decode_fn: UserDecodeFn | None,
                      audit_text: bool, target_precision: float, delta_p: float,
@@ -2459,27 +2504,30 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
     frozen = guard.config
     codec = guard._codec
     user_fn = decode_fn if kind == "logits" else None
-    g0 = TrustGuard(frozen.with_policy(commit_p=0.0), codec, None, user_fn, audit_text)
+    g0 = TrustGuard(_bound_config(guard, 0.0), codec, None, user_fn, audit_text)
 
     def item(i: int) -> P.PrecisionItem:
         r0 = g0._decide_quiet(inputs[i])
         can = r0.action == "commit"
         top = r0.text if can else (r0.choices[0] if r0.choices else "")
-        return P.PrecisionItem(can, float(r0.p_top1), top != texts[i])
+        score = r0.p_top1 if r0.commit_score is None else r0.commit_score
+        return P.PrecisionItem(can, float(score), _bound_wrong(g0, top, texts[i]))
 
     o_items = [item(int(i)) for i in order[n_fit:n_fit + n_pol]]
     t_items = [item(int(i)) for i in order[n_fit + n_pol:]]
     thr = tuple(grid) if grid is not None else P.DEFAULT_COMMIT_P_GRID
-    c0 = float(frozen.policy.get("commit_p", math.inf))
+    c0 = sheet.commit_threshold
     res = P.precision_ltt(o_items, t_items, thr, target_precision=target_precision, delta=delta_p, min_commit_p=c0)
     sel = res.selected if res.selected is not None else math.inf
+    axis = "learned sentence score" if guard.commit_score is not None else "commit_p"
+    base_name = "base LTT cutoff" if guard.commit_score is not None else "P14-03 value"
     info = {
         "target_precision": target_precision,
         "beta": 1.0 - target_precision,
         "delta_p": delta_p,
-        "method": "Learn then Test over commit_p; exact binomial p-value P(Bin(commits, beta) <= wrong) per "
+        "method": f"Learn then Test over {axis}; exact binomial p-value P(Bin(commits, beta) <= wrong) per "
                   "threshold; order from the policy-grid items, fixed-sequence test on the LTT items; select the "
-                  f"most commits with commit_p >= {_fmt(c0)} (P14-03 value)",
+                  f"most commits with {axis} >= {_fmt(c0)} ({base_name})",
         "grid": len({float(c) for c in thr if math.isfinite(float(c))}),
         "base_commit_p": _json_float(c0),
         "base_config_id": frozen.config_id,
@@ -2488,8 +2536,10 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
         "selected": _json_float(sel),
     }
     recipe = dict(frozen.recipe)
+    if guard.commit_score is not None:
+        info["score"] = "learned"
     recipe["precision_bound"] = {k: info[k] for k in ("target_precision", "delta_p", "method", "selected")}
-    final = replace(frozen.with_policy(commit_p=sel), recipe=recipe)
+    final = _bound_config(guard, sel, recipe)
     new = TrustGuard(final, codec, None, user_fn, audit_text)
     # in-sample LTT check and null controls of the final guard (same control inputs as before)
     n_com = n_wrong = n_blocked = n_off = 0
@@ -2501,7 +2551,7 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
         n_off += r.action == "offer"
         if r.action == "commit":
             n_com += 1
-            n_wrong += int(r.text != texts[int(i)])
+            n_wrong += int(_bound_wrong(new, r.text, texts[int(i)]))
     controls = _run_controls(new, inputs, kind, rng_controls, null_trials, rate, null_inputs)
     controls, offers = _final_offers(sheet, controls, len(order) - n_fit - n_pol, n_off, rate)
     info["controls_final"] = [c.to_dict() for c in controls]
@@ -2513,9 +2563,13 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
         warnings.append(f"precision bound: only {n_com} in-sample commits (fewer than {info['min_commits']}).")
     if res.selected is not None and (n_com, n_wrong) != (res.test_counts.get("commits", 0),
                                                          res.test_counts.get("wrong", 0)):
+        if guard.commit_score is not None:
+            raise ValueError("calibration refused: deployed learned precision counts differ from the LTT counts")
         warnings.append("precision bound: the final guard's in-sample commits differ from the LTT count; the commit "
                         "rule is not monotone in commit_p for this policy, so check the held-out precision.")
     new.sheet = replace(sheet, config_id=final.config_id, commit_threshold=float(sel), ltt_commits=n_com,
+                        confidence=({**sheet.confidence, "threshold": _json_float(sel), "feasible": res.feasible}
+                                    if guard.commit_score is not None else sheet.confidence),
                         ltt_wrong_commits=n_wrong, ltt_gate_blocked=int(n_blocked),
                         ltt_median_guard_risk=float(np.median(risks)) if risks else math.nan,
                         controls=tuple(controls), warnings=tuple(warnings), precision=info, offers=offers,
@@ -2527,7 +2581,8 @@ def _precision_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[
 
 
 _PRECISION_ASSUMPTIONS = (
-    "Precision bound: the same exchangeability as above, for the utterances on which the guard commits.",
+    "Conditional on the fixed scoring rule, test utterances are independent draws from the deployment "
+    "distribution. The exact precision test uses independent errors among the utterances the rule commits.",
 )
 _PRECISION_NOT_GUARANTEED = (
     "Precision bound: the error rate among commits of one session or one user; any single commit; precision when "
@@ -2563,22 +2618,29 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
     else:
         thr = math.nan
         fluent_rule = "any text (no LLM: every wrong commit counts)"
-    g0 = TrustGuard(frozen.with_policy(commit_p=0.0), codec, None, user_fn, audit_text)
-    g_inf = TrustGuard(frozen.with_policy(commit_p=math.inf), codec, None, user_fn, audit_text)
+    g0 = TrustGuard(_bound_config(guard, 0.0), codec, None, user_fn, audit_text)
+    g_inf = TrustGuard(_bound_config(guard, math.inf), codec, None, user_fn, audit_text)
 
     def item(i: int) -> H.ItemStats:
         x, t = inputs[i], texts[i]
         r0 = g0._decide_quiet(x)
+        score = r0.p_top1 if r0.commit_score is None else r0.commit_score
         top = r0.choices[0] if r0.choices else ""
         if r0.action != "commit":
-            return H.ItemStats(False, r0.p_top1, top != t, False, r0.raw_action == "OFFER_WORDS" and top != t)
+            wrong = _bound_wrong(g0, top, t)
+            return H.ItemStats(False, score, wrong, False, r0.raw_action == "OFFER_WORDS" and wrong)
         lp = g0._last_lp
-        st = grounding.stats(lp, r0.text) if (grounding is not None and lp is not None) else H.GroundingStats(0.0, ())
-        wrong = r0.text != t
+        st = H.GroundingStats(0.0, ())
+        if grounding is not None:
+            st = grounding.stats(lp, r0.text) if lp is not None else None
+            if st is None:
+                st = H.UNGROUNDED
+        wrong = _bound_wrong(g0, r0.text, t)
         fluent = H.is_fluent(r0.text, llm, thr) if wrong else False
         fb = g_inf._decide_quiet(x)
         fb_top = fb.choices[0] if fb.choices else ""
-        return H.ItemStats(True, r0.p_top1, wrong, fluent, fb.raw_action == "OFFER_WORDS" and fb_top != t, st)
+        fb_wrong = fb.raw_action == "OFFER_WORDS" and _bound_wrong(g_inf, fb_top, t)
+        return H.ItemStats(True, score, wrong, fluent, fb_wrong, st)
 
     o_items = [item(int(i)) for i in order[n_fit:n_fit + n_pol]]
     t_items = [item(int(i)) for i in order[n_fit + n_pol:]]
@@ -2587,20 +2649,22 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         hg["tau_commit"], hg["tau_word"] = [math.inf], [math.inf]
     configs = H.grid(hg.get("commit_p", H.DEFAULT_COMMIT_P_GRID), hg.get("tau_commit", H.DEFAULT_TAU_COMMIT_GRID),
                      hg.get("tau_word", H.DEFAULT_TAU_WORD_GRID))
-    c0 = float(frozen.policy.get("commit_p", math.inf))
+    c0 = sheet.commit_threshold
     res = H.joint_ltt(o_items, t_items, configs, alpha=float(guard.alpha), alpha_h=alpha_h, delta=delta_h,
                       min_commit_p=c0, select=select, target_precision=target_precision)
     sel = res.selected if res.selected is not None else H.Config(math.inf, H.HallucGate())
+    axis = "learned sentence score" if guard.commit_score is not None else "commit_p"
+    base_name = "base LTT cutoff" if guard.commit_score is not None else "P14-03 value"
     info = {
         "loss": "fluent_wrong" if llm is not None else "wrong",
         "fluent_rule": fluent_rule,
         "fluent_threshold": _json_float(thr),
         "alpha_h": alpha_h,
         "delta_h": delta_h,
-        "method": "Learn then Test over the joint grid (commit_p, tau_commit, tau_word); p-value "
+        "method": f"Learn then Test over the joint grid ({axis}, tau_commit, tau_word); p-value "
                   + ("max(p_wc, p_h, p_precision)" if joint_p else "max(p_wc, p_h)") + ", "
                   "exact binomial; order from the policy-grid items, fixed-sequence test on the LTT items; "
-                  f"select commit_p >= {_fmt(c0)} (P14-03 value), rule {select!r}",
+                  f"select {axis} >= {_fmt(c0)} ({base_name}), rule {select!r}",
         "grid": {"commit_p": len(set(c.commit_p for c in configs)),
                  "tau_commit": len(set(c.gate.tau_commit for c in configs)),
                  "tau_word": len(set(c.gate.tau_word for c in configs))},
@@ -2612,15 +2676,20 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
     }
     recipe = dict(frozen.recipe)
     info["select"] = select
+    if guard.commit_score is not None:
+        info["score"] = "learned"
     recipe["halluc_bound"] = {k: info[k] for k in ("loss", "fluent_threshold", "alpha_h", "delta_h", "method",
                                                    "grounding", "selected", "select")}
     prec_info = None
     if joint_p:
         prec_info = _joint_precision_info(res, float(target_precision), float(delta_h), c0, frozen.config_id,
                                           len({c.commit_p for c in configs if math.isfinite(c.commit_p)}))
+        if guard.commit_score is not None:
+            prec_info["score"] = "learned"
+            prec_info["method"] += "; threshold on the frozen learned sentence score"
         info["target_precision"] = float(target_precision)
         recipe["precision_bound"] = {k: prec_info[k] for k in ("target_precision", "delta_p", "method", "selected")}
-    final = replace(frozen.with_policy(commit_p=sel.commit_p), recipe=recipe)
+    final = _bound_config(guard, sel.commit_p, recipe)
     gate = None if sel.gate.is_off or grounding is None else sel.gate
     new = TrustGuard(final, codec, None, user_fn, audit_text, halluc_gate=gate,
                      grounding=grounding if gate is not None else None)
@@ -2628,14 +2697,23 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
     ltt_idx = order[n_fit + n_pol:]
     n_com = n_wrong = n_blocked = n_off = 0
     risks = []
-    for i in ltt_idx:
+    wc_loss = h_loss = 0
+    for i, item_stats in zip(ltt_idx, t_items):
         r = new._decide_quiet(inputs[int(i)])
         risks.append(r.guard_risk)
         n_blocked += r.reason.startswith(_GATE_RISK_REASON)
         n_off += r.action == "offer"
         if r.action == "commit":
             n_com += 1
-            n_wrong += int(r.text != texts[int(i)])
+            wrong = _bound_wrong(new, r.text, texts[int(i)])
+            n_wrong += wrong
+            wc_loss += wrong or item_stats.fallback_wrong
+            h_loss += wrong and H.is_fluent(r.text, llm, thr)
+        elif r.raw_action == "OFFER_WORDS":
+            wc_loss += _bound_wrong(new, r.choices[0], texts[int(i)])
+    counts = dict(n=len(ltt_idx), commits=n_com, right=n_com - n_wrong, wc_loss=wc_loss, h_loss=h_loss)
+    if res.selected is not None and counts != res.test_counts:
+        raise ValueError("calibration refused: deployed joint policy counts differ from the LTT counts")
     controls = _run_controls(new, inputs, kind, rng_controls, null_trials, rate, null_inputs)
     controls, offers = _final_offers(sheet, controls, len(ltt_idx), n_off, rate)
     info["controls_final"] = [c.to_dict() for c in controls]
@@ -2650,6 +2728,8 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         assumptions += _PRECISION_ASSUMPTIONS
         not_guaranteed = tuple(a for a in not_guaranteed if not a.startswith("The error rate among commits"))             + _PRECISION_NOT_GUARANTEED
     new.sheet = replace(sheet, config_id=final.config_id, commit_threshold=float(sel.commit_p),
+                        confidence=({**sheet.confidence, "threshold": _json_float(sel.commit_p), "feasible": res.feasible}
+                                    if guard.commit_score is not None else sheet.confidence),
                         ltt_commits=n_com, ltt_wrong_commits=n_wrong, ltt_gate_blocked=int(n_blocked),
                         ltt_median_guard_risk=float(np.median(risks)) if risks else math.nan,
                         controls=tuple(controls), warnings=tuple(warnings), halluc=info, precision=prec_info,
@@ -2700,6 +2780,8 @@ def _joint_precision_info(res: Any, target_precision: float, delta_j: float, c0:
 
 
 _HALLUC_ASSUMPTIONS = (
+    "Conditional on each fixed candidate policy, test utterances are independent draws from the deployment "
+    "distribution. The binomial tests count one loss per independent sampling unit.",
     "Hallucination bound: the LLM, its fluent threshold and the grounding statistics do not change after "
     "calibration (they define the loss and the gate).",
 )
@@ -2710,14 +2792,15 @@ _HALLUC_NOT_GUARANTEED = (
 
 
 def _final_offers(sheet: GuaranteeSheet, controls: list[ControlResult], n_real: int, n_real_offer: int,
-                  rate: float) -> tuple[list[ControlResult], dict[str, Any] | None]:
+                  rate: float, user_bound: str = "pooled") -> tuple[list[ControlResult], dict[str, Any] | None]:
     """The offer null control of a final (P5-02 / P15-06) guard, in the mode of the base sheet."""
     if sheet.offers is None:
         return [replace(c, n_offer=None) for c in controls], None
     offers = offer_control(n_real, n_real_offer, controls, rate=rate, mode=sheet.offers["mode"])
     if offers["mode"] == "refuse" and not offers["passed"]:
         raise NullControlError("calibration refused (offer_control='refuse'): " + _offer_warning(offers)
-                               + " No configuration was produced.", controls)
+                               + " No configuration was produced.", controls, sheet=sheet, user_bound=user_bound,
+                               cause="offer")
     return controls, offers
 
 
@@ -2777,18 +2860,23 @@ def _user_step(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any], 
     if check != "off":
         res = U.user_label_null(s, w, o, u_ltt, alpha, delta, seed=seed)
         block["check"] = res
-        if res["verdict"] == "fail":
-            msg = (f"user check FAILED: the certificate ({res['real_commits']} LTT commits) is not above the "
+        if res["refusal_recommended"]:
+            msg = (f"user check FAILED (user): the certificate ({res['real_commits']} LTT commits) is not above the "
                    f"within-user label null (p_user {res['p_user']:.3g} > {U.P_USER_MAX:g}; median "
                    f"{res['nw_commits_median']:g} commits with labels permuted inside each user). The commits can "
-                   "come from who the user is (each user's rate of right texts), not from the utterance.")
+                   f"reflect user base rates. The within-user rank test has p={res['p_within_association']:.3g}.")
             if res.get("small_users"):
                 msg += (f" Note: the users are small (about {res['nw_fixed_share']:.0%} of the labels stay in place "
                         "under the within-user null), so this test is weak; give more labelled items per user.")
             if check == "refuse":
                 raise NullControlError("calibration refused (user_check='refuse'): " + msg
-                                       + " No configuration was produced.", list(sheet.controls))
+                                       + " No configuration was produced.", list(sheet.controls), sheet=sheet,
+                                       user_bound=bound, cause="user")
             warnings.append(msg)
+        elif res["verdict"] == "label-blind":
+            warnings.append("user check: pooled label permutations also reach the real commit count.")
+        elif res["verdict"] == "unresolved":
+            warnings.append("user check: within-user permutations reach the real count; user attribution is unresolved.")
         elif res["verdict"] == "partial":
             warnings.append(
                 f"user check: labels permuted inside each user certify more commits on the real users than on "
@@ -2830,11 +2918,11 @@ def _user_step(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any], 
             n_com += 1
             n_wrong += int(not new.is_right(r, texts[i]))
     controls = _run_controls(new, inputs, kind, rng_controls, null_trials, rate, null_inputs)
-    controls, offers = _final_offers(sheet, controls, len(ltt_idx), n_off, rate)
+    controls, offers = _final_offers(sheet, controls, len(ltt_idx), n_off, rate, bound)
     failed = [c for c in controls if not c.passed]
     if failed:  # a higher threshold only removes commits, so this should not happen; checked all the same
         raise NullControlError("calibration refused: the per-user guard commits on null input. No configuration "
-                               "was produced.", controls)
+                               "was produced.", controls, sheet=sheet, user_bound=bound, cause="commit")
     pu["ltt_commits"], pu["ltt_wrong_commits"] = n_com, n_wrong
     block["per_user"] = pu
     warnings = _with_offers(offers, warnings)
@@ -2877,6 +2965,14 @@ def _user_lines(u: Mapping[str, Any]) -> list[str]:
         else:  # a sheet saved before the shuffled-group control: p_leak was within-user vs pooled
             lines.append(head + f"over all users median {c['np_commits_median']:g} (p_leak {c['p_leak']:.3g}, "
                          f"old rule); {c['n_runs']} runs")
+        if "p_within_association" in c:
+            association = c["p_within_association"]
+            level = "unavailable" if association is None else f"{association:.3g}"
+            lines.append(f"  within-user ranks  p = {level}; pooled reach p = {c['p_pool']:.3g}")
+    full = u.get("full_recipe")
+    if full:
+        lines.append(f"  full-recipe refits {full['n_runs']} per null; median commits "
+                     f"within users {full['within']['median_commits']:g}, pooled {full['pooled']['median_commits']:g}")
     p = u.get("per_user")
     if p:
         lines.append(f"  per-user bound     {p['mode']}: level {p['level_per_user']:.4g} per user, threshold "

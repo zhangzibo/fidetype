@@ -96,6 +96,8 @@ TRANSPORTS = {
     "lsl": "Lab Streaming Layer (live, network)",
     "brainflow": "BrainFlow board API (live, in the same process)",
     "websocket": "WebSocket (live, network)",
+    "udp": "UDP datagrams from a separate process",
+    "ros2": "ROS 2 topics",
     "in-process": "a Python call in the same process",
     "generated": "makes its own synthetic signal",
 }
@@ -107,7 +109,10 @@ REQUIRED = ("id", "kind", "target", "signal", "status", "licence", "tests", "doc
 #: Extra fields of an implemented (not planned) entry (P4-15).
 IMPL_REQUIRED = ("support", "transport", "test_covers", "limits", "real_data_evidence")
 #: Modules outside fidetype.adapters that hold readers or signal sources.
-EXTRA_MODULES = ("fidetype.live.sources", "fidetype.live.replay", "fidetype.data.spanishbcbl", "fidetype.devices.profiles")
+EXTRA_MODULES = (
+    "fidetype.live.sources", "fidetype.live.replay", "fidetype.data.spanishbcbl", "fidetype.devices.profiles",
+    "fidetype.toolkit_inputs.bci2000", "fidetype.toolkit_inputs.openvibe",
+)
 #: Modules of fidetype.adapters that are tools, not adapters.
 NOT_ADAPTERS = {"registry", "testing", "planned"}
 ROOT = Path(__file__).resolve().parents[3]

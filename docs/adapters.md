@@ -9,7 +9,7 @@ Every adapter that connects a device, a recording file, a public dataset or a de
 
 An **adapter** connects a device, a recording file, a public dataset or a decoder to Fidetype. This page lists every adapter in the repository and the adapters that we plan. The machine-readable registry is [adapters.json](adapters.json) (schema `fidetype.adapter-registry/0.2`).
 
-**Counts:** 17 tested, 3 experimental, 12 planned. **No adapter is tested on a real device yet** (column "Real device"). Real-device tests need hardware and volunteers, so they wait on outside help.
+**Counts:** 17 tested, 7 experimental, 12 planned. **No adapter is tested on a real device yet** (column "Real device"). Real-device tests need hardware and volunteers, so they wait on outside help.
 
 Which device, file format or dataset works, on what data each one ran and its known limits: [device support matrix](device-support.md) (generated from the same metadata).
 
@@ -40,6 +40,7 @@ To add an adapter, read [CONTRIBUTING.md, section 7](../CONTRIBUTING.md#7-adapte
 | Id | Kind | Device, dataset or format | Signal | Status | Support | Real device | Licence notes | Tests | Docs |
 |---|---|---|---|---|---|---|---|---|---|
 | `b2t25` | dataset-replay | Brain-to-Text '25 (Card et al. 2024, participant T15, attempted speech): phoneme CTC logits | intracortical | `tested` | `replay-only` | none | Code Apache-2.0. Data CC0 (Dryad). | [test_adapter_b2t25.py](../tests/test_adapter_b2t25.py), [test_conformance.py](../tests/test_conformance.py) | [docs](../wiki/entities/brain-to-text-25.md) |
+| `bci2000-speller` | decoder-output | BCI2000 P3SpellerTask DestinationAddress | eeg | `experimental` | `synthetic-only` | none | Adapter Apache-2.0. BCI2000 runs separately under its GPL licence. | [test_toolkit_inputs.py](../tests/test_toolkit_inputs.py) | [docs](toolkit-inputs.md#bci2000) |
 | `bigp3bci` | dataset-replay | bigP3BCI (PhysioNet, P300 speller EEG): flashes as stimulus events, speller choices as hypotheses, LDA reference decoder | eeg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY 4.0 (PhysioNet bigP3BCI v1.0.0). | [test_adapter_bigp3bci.py](../tests/test_adapter_bigp3bci.py) | [docs](p300-speller.md) |
 | `brainflow` | device-source | BrainFlow boards (OpenBCI Cyton, Ganglion and others) -> LSL, and in-process in fidetype live (BrainFlowSource). CI uses the BrainFlow Synthetic board and a fake board only (extra `[brainflow]`) | any | `experimental` | `synthetic-only` | none | Code Apache-2.0. brainflow is MIT. Real boards untested (needs hardware). | [test_brainflow_bridge.py](../tests/test_brainflow_bridge.py), [test_live.py](../tests/test_live.py), [test_adapter_conformance.py](../tests/test_adapter_conformance.py) | [docs](../wiki/entities/brainflow.md) |
 | `consumer-devices-brainflow` | device-source | Consumer EEG / EMG boards through BrainFlow device profiles (Muse 2 / S / S Athena / 2016, OpenBCI Cyton / Ganglion, Neurosity Crown / Notion, g.tec Unicorn, OYMotion gForce, BrainBit, Enophone, FreeEEG32, PiEEG) (extra `[brainflow]`) | any | `experimental` | `synthetic-only` | none | Code Apache-2.0. brainflow is MIT. Some boards load a closed vendor library (listed per profile). | [test_devices.py](../tests/test_devices.py) | [docs](consumer-devices.md) |
@@ -49,9 +50,12 @@ To add an adapter, read [CONTRIBUTING.md, section 7](../CONTRIBUTING.md#7-adapte
 | `emg2qwerty` | dataset-replay | emg2qwerty (Meta, wrist sEMG during touch typing, 108 users): key presses per prompt (extra `[emg2qwerty]`) | emg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY-NC-SA 4.0: research only, streams carry data.research_only = true. | [test_adapter_emg2qwerty.py](../tests/test_adapter_emg2qwerty.py), [test_conformance.py](../tests/test_conformance.py) | [docs](../wiki/entities/emg2qwerty.md) |
 | `kt-semg` | dataset-replay | KT-sEMG (Nokia, forearm sEMG during natural typing): key presses, LDA reference decoder | emg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY 4.0 (copyright 2021 Nokia). | [test_adapter_kt_semg.py](../tests/test_adapter_kt_semg.py), [test_conformance.py](../tests/test_conformance.py) | [docs](../wiki/entities/kt-semg-dataset.md) |
 | `kt-semg-lsl-replay` | dataset-replay | KT-sEMG recording replayed as live raw-signal LSL streams (fidetype live replay-kt) (extra `[lsl]`) | emg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY 4.0 (copyright 2021 Nokia). pylsl is MIT. | [test_live.py](../tests/test_live.py), [kt_lsl_replay.py](../tools/ci/kt_lsl_replay.py) | [docs](live-decode.md) |
-| `lsl` | transport | Lab Streaming Layer: NTS in (LSL inlets -> trust layer) and out (NTS files -> LSL outlets) (extra `[lsl]`) | any | `tested` | `replay-only` | none | Code Apache-2.0. pylsl and liblsl are MIT. No LSL code copied. | [test_adapter_lsl.py](../tests/test_adapter_lsl.py), [test_lsl_reconnect.py](../tests/test_lsl_reconnect.py), [test_lsl_open_timeout.py](../tests/test_lsl_open_timeout.py) | [docs](../wiki/concepts/lsl-input.md) |
+| `lsl` | transport | Lab Streaming Layer: NTS in (LSL inlets -> trust layer) and out (NTS files -> LSL outlets) (extra `[lsl]`) | any | `tested` | `replay-only` | none | Code Apache-2.0. pylsl and liblsl are MIT. No LSL code copied. | [test_adapter_lsl.py](../tests/test_adapter_lsl.py), [test_lsl_reconnect.py](../tests/test_lsl_reconnect.py), [test_lsl_open_timeout.py](../tests/test_lsl_open_timeout.py) | [docs](lsl.md) |
 | `lsl-signal-source` | device-source | Any raw-signal LSL stream and its marker stream (LSLSource of fidetype live; with reconnect) (extra `[lsl]`) | any | `tested` | `replay-only` | none | Code Apache-2.0. pylsl is MIT. | [test_live_reconnect.py](../tests/test_live_reconnect.py), [test_live.py](../tests/test_live.py) | [docs](live-decode.md) |
+| `mne-raw` | dataset-reader | An in-process MNE Raw recording, replayed in sample order (extra `[data]`) | any | `experimental` | `synthetic-only` | none | Adapter Apache-2.0. MNE-Python BSD-3-Clause. Each recording has its own terms. | [test_adapter_mne_raw.py](../tests/test_adapter_mne_raw.py) | [docs](mne-raw.md) |
 | `openbci-gui` | file-reader | OpenBCI GUI v5+ raw recordings (Cyton, Cyton + Daisy, Ganglion) | eeg | `tested` | `replay-only` | none | Code Apache-2.0; no OpenBCI code used. Data: the licence of each recording. | [test_adapter_openbci_gui.py](../tests/test_adapter_openbci_gui.py), [test_adapter_files_real.py](../tests/test_adapter_files_real.py), [test_adapter_openbci_gui_real.py](../tests/test_adapter_openbci_gui_real.py) | [docs](#openbci-gui) |
+| `openvibe-lsl` | device-source | OpenViBE Designer LSL Export signal outlet (extra `[lsl]`) | any | `experimental` | `synthetic-only` | none | Adapter Apache-2.0. pylsl MIT. OpenViBE runs separately under its AGPL licence. | [test_toolkit_inputs.py](../tests/test_toolkit_inputs.py) | [docs](toolkit-inputs.md#openvibe) |
+| `ros2` | transport | NTS or trust decision JSON Lines on separate ROS 2 std_msgs/String topics | any | `experimental` | `synthetic-only` | none | Adapter Apache-2.0. Requires a separately installed ROS 2 environment. | [test_ros2.py](../tests/test_ros2.py) | [docs](ros2.md) |
 | `spanishbcbl-meg` | dataset-replay | SpanishBCBL typing MEG (Brain2Qwerty data): ConvCTC output per typing segment | meg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY-NC 4.0: research only, streams carry data.research_only = true. | [test_conformance.py](../tests/test_conformance.py), [test_restamp_meg.py](../tests/test_restamp_meg.py) | [docs](../wiki/entities/spanishbcbl-dataset.md) |
 | `spanishbcbl-reader` | dataset-reader | SpanishBCBL typing MEG: file discovery, behavioural logs, clock alignment, typed text (extra `[data]`) | meg | `tested` | `replay-only` | none | Code Apache-2.0. Data CC BY-NC 4.0 (research only). Brain2Qwerty loader (CC BY-NC): not copied. | [test_data_spanishbcbl.py](../tests/test_data_spanishbcbl.py) | [docs](../wiki/entities/spanishbcbl-dataset.md) |
 | `synthetic-typist` | synthetic-source | Synthetic typist signal with key-press markers (SyntheticSource; no real data) | other | `tested` | `synthetic-only` | none | Code Apache-2.0. Synthetic data, no licence needed. | [test_live.py](../tests/test_live.py), [test_adapter_conformance.py](../tests/test_adapter_conformance.py) | [docs](live-decode.md) |
@@ -63,6 +67,7 @@ To add an adapter, read [CONTRIBUTING.md, section 7](../CONTRIBUTING.md#7-adapte
 Module of each adapter:
 
 - `b2t25`: `fidetype.adapters.b2t25`
+- `bci2000-speller`: `fidetype.toolkit_inputs.bci2000`
 - `bigp3bci`: `fidetype.adapters.bigp3bci`
 - `brainflow`: `fidetype.adapters.brainflow_bridge`
 - `consumer-devices-brainflow`: `fidetype.devices.profiles`
@@ -74,7 +79,10 @@ Module of each adapter:
 - `kt-semg-lsl-replay`: `fidetype.live.replay`
 - `lsl`: `fidetype.adapters.lsl`
 - `lsl-signal-source`: `fidetype.live.sources`
+- `mne-raw`: `fidetype.adapters.mne_raw`
 - `openbci-gui`: `fidetype.adapters.openbci_gui`
+- `openvibe-lsl`: `fidetype.toolkit_inputs.openvibe`
+- `ros2`: `fidetype.adapters.ros2`
 - `spanishbcbl-meg`: `fidetype.adapters.spanishbcbl_meg`
 - `spanishbcbl-reader`: `fidetype.data.spanishbcbl`
 - `synthetic-typist`: `fidetype.live.sources`

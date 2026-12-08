@@ -464,9 +464,12 @@ class PersonalTrust:
 
     # --- live -------------------------------------------------------------------
 
-    def decide(self, x: Any, *, utterance_id: str | None = None) -> Any:
+    def decide(self, x: Any, *, utterance_id: str | None = None, frame_times: Any = None) -> Any:
         """:meth:`TrustGuard.decide <fidetype.trust.dropin.TrustGuard.decide>` plus the score drift test."""
-        r = self.guard.decide(x, utterance_id=utterance_id)
+        timing = {"frame_times": frame_times} if frame_times is not None else {}
+        r = self.guard.decide(x, utterance_id=utterance_id, **timing)
+        if frame_times is not None and not r.event["integrity"]["ok"]:
+            return r
         self._pending[r.seq] = _Pending(x, r.action, r.text)
         if len(self._pending) > self.max_buffer:
             self._pending.pop(next(iter(self._pending)))
@@ -491,6 +494,8 @@ class PersonalTrust:
         correct it, loss 0 -- a silent error if it was wrong). OFFER / withhold: loss 0. A given ``truth``
         becomes a re-calibration label (kept in memory only, never in the profile).
         """
+        if not result.event.get("integrity", {}).get("ok", True):
+            return 0.0
         pend = self._pending.pop(result.seq, None)
         loss = 0.0
         if result.action == "commit" and truth is not None:

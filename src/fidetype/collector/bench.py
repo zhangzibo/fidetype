@@ -4,7 +4,7 @@ One configuration file, one real collector, synthetic input at a realistic
 rate. The run checks the outputs with ``nts-conform`` and reports the added
 latency per stage against the budget (:data:`fidetype.collector.latency.BUDGET_MS`)::
 
-    python -m fidetype.collector.bench --out bench-out                 # both profiles, WebSocket + file
+    python -m fidetype.collector.bench --out bench-out                 # all profiles, WebSocket + file
     python -m fidetype.collector.bench --profile emg-key --receiver lsl --json report.json
 
 Pipeline (TOML, written to ``<out>/<profile>-<receiver>/collector.toml``)::
@@ -30,9 +30,7 @@ Profiles (synthetic, our own; no participant data):
                     **Budget-gated.**
 ``implant-logits``  the implant-speech frames without the hypothesis: the guard (input kind
                     ``logits``) runs its built-in CTC prefix beam search (beam 64, lexicon,
-                    n-best marginal confidences) **inside the collector** at each boundary.
-                    Reported, not gated: this search is decoding work, and it is slower than
-                    the budget (an open gap; see ``docs/collector.md``).
+                    frame posterior confidences) inside the collector at each boundary. **Budget-gated.**
 
 Each guard is wrapped in a per-user profile (:class:`fidetype.trust.personal.UserProfile`),
 so the guard processor runs :class:`~fidetype.trust.personal.PersonalTrust` drift tests and the
@@ -61,7 +59,7 @@ from fidetype.collector.latency import BUDGET_MS, gate_attempts, gate_check, gat
 
 PROFILES = ("implant-speech", "emg-key", "implant-logits")
 #: Profiles whose p95 added latency must stay below the budget (the CI gate).
-GATED_PROFILES = ("implant-speech", "emg-key")
+GATED_PROFILES = ("implant-speech", "emg-key", "implant-logits")
 #: The LSL inlet merge window of the bench. None = the receiver default (0.05 s). P3-07 used 0.02 s: without a
 #: heartbeat the idle events stream held every frame for the whole window (p95 added about 60 ms at 0.05 s).
 #: P3-10: the producer (``NTSOutlet``) sends a heartbeat after each frame (LSL-C7) and stamps markers with the

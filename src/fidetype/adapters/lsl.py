@@ -153,7 +153,7 @@ ADAPTER_INFO = {
     "target": "Lab Streaming Layer: NTS in (LSL inlets -> trust layer) and out (NTS files -> LSL outlets)",
     "licence": "Code Apache-2.0. pylsl and liblsl are MIT. No LSL code copied.",
     "tests": ["tests/test_adapter_lsl.py", "tests/test_lsl_reconnect.py", "tests/test_lsl_open_timeout.py"],
-    "docs": "wiki/concepts/lsl-input.md",
+    "docs": "docs/lsl.md",
     "support": "replay-only", "transport": ["lsl"],
     "real_data_evidence": ["experiments/2026-11-22-p4-21-lsl-replay/results.md"],
     "test_covers": "CI: fake inlets (header mapping, clock correction, gaps, loss, reconnect) and a "

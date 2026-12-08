@@ -356,11 +356,12 @@ class LSLReceiver(Receiver):
     type = "lsl"
 
     def __init__(self, name: str, log: Callable[[str], None], open_source: Callable[[], Any],
-                 stream_id: str | None = None, stop_at_end: bool = True) -> None:
+                 stream_id: str | None = None, stop_at_end: bool = True, producer_frame_times: bool = False) -> None:
         super().__init__(name, log)
         self._open_source = open_source
         self.sid = stream_id or f"{name}-0"
         self.stop_at_end = stop_at_end
+        self.producer_frame_times = producer_frame_times
         self.src: Any = None
         self.ended = False
         self._frames_open = 0  # frames since the last boundary (0: no utterance is open)
@@ -419,6 +420,9 @@ class LSLReceiver(Receiver):
                 self.counts["gaps_marked" if self._frames_open else "gaps_between_utterances"] += 1
                 continue
             if typ == "frame":
+                if self.producer_frame_times and "t_source" in ev:
+                    # A JSON frame has its own NTS time. Its LSL envelope orders delivery only.
+                    ev = {**ev, "t": ev["t_source"]}
                 self.counts["frames"] += 1
                 self._frames_open += 1
             elif typ in BOUNDARY_TYPES:
@@ -447,6 +451,12 @@ class LSLReceiver(Receiver):
                      "the receiver stops")
             self.done = self.ended = True  # the loss already sent ``lost``
             out = []
+        except ValueError:
+            if self.producer_frame_times:
+                # In strict mode a bad LSL timestamp can leave a partial segment in the merge queue.
+                # finish() must discard it and send lost, including during exception unwinding.
+                self.done = True
+            raise
         self.counts["items"] += len(out)
         return out
 

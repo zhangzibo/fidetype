@@ -714,7 +714,7 @@ jobs:
           enable-cache: true
       - run: uv sync --extra dev --extra lsl
       - run: uv run pytest -q tests/test_collector_pipeline.py tests/test_collector.py tests/test_collector_lsl.py -rs
-      - name: Bench report (all profiles; implant-logits is reported, not gated)
+      - name: Collector latency gate on all three profiles
         run: uv run python -m fidetype.collector.bench --out "$RUNNER_TEMP/bench" --receiver websocket --receiver file --receiver lsl
       - name: Conformance kit against the collector consumer (P7-05, P7-07)
         run: |

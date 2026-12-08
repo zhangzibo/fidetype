@@ -32,7 +32,7 @@ Our own implementation (numpy only).
 from __future__ import annotations
 
 import math
-from typing import Any, Hashable, Sequence
+from typing import Any, Callable, Hashable, Sequence
 
 import numpy as np
 
@@ -42,7 +42,7 @@ USER_CHECKS = ("off", "warn", "refuse")
 USER_BOUNDS = ("pooled", "each", "all")
 #: Permutation runs per null (NW and NP).
 N_RUNS = 200
-#: ``fail`` if the real certificate is not above the within-user null: ``p_user > P_USER_MAX``.
+#: Cutoff for a null reaching the real count and for positive within-user association.
 P_USER_MAX = 0.05
 #: ``partial`` if the real users are special: rank p-value ``p_leak < P_LEAK_MAX`` (see :func:`user_label_null`).
 P_LEAK_MAX = 0.01
@@ -50,7 +50,7 @@ P_LEAK_MAX = 0.01
 N_GROUPINGS = 200
 N_GROUP_RUNS = 10
 #: Above this expected share of labels that NW leaves in place (users / items), the within-user null is weak:
-#: ``p_user`` can say "fail" because the users are small, not because the score carries the user.
+#: a large ``p_user`` can reflect the small user sizes.
 FIXED_SHARE_WARN = 0.25
 #: Tag of the permutation generator (with the calibration seed): the split and the controls do not change.
 _RNG_TAG = 5042
@@ -113,11 +113,39 @@ def _random_groups(rng: np.random.Generator, uv: np.ndarray) -> np.ndarray:
     return uv[rng.permutation(uv.size)]
 
 
+def _within_association(scores, wrong, users, rng, runs):
+    """One-sided permutation test for higher scores on correct items within a user.
+
+    Use centered midranks (twice their value, to compare integer statistics).
+    A gated-out item has the lowest score (-inf). Constant scores give tied
+    pairs. When all users have constant labels there are no comparable pairs.
+    """
+    ranks, labels = [], []
+    comparable = False
+    for user in np.unique(users):
+        selected = users == user
+        values = scores[selected]
+        correct = ~wrong[selected]
+        if not correct.any() or correct.all():
+            continue
+        comparable = True
+        _, inverse, counts = np.unique(values, return_inverse=True, return_counts=True)
+        if len(counts) > 1:
+            ranks.append((2 * counts.cumsum() - counts - len(values))[inverse])
+            labels.append(correct)
+    if not ranks:
+        return 1.0 if comparable else None
+    observed = sum(r @ c for r, c in zip(ranks, labels))
+    extreme = sum(sum(r @ rng.permutation(c) for r, c in zip(ranks, labels)) >= observed
+                  for _ in range(runs))
+    return float((extreme + 1) / (runs + 1))
+
+
 def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | None, users: Sequence[Hashable],
                     alpha: float, delta: float, *, seed: int = 0, n_runs: int = N_RUNS,
                     n_groupings: int = N_GROUPINGS, group_runs: int = N_GROUP_RUNS) -> dict[str, Any]:
     """The user-identity label null on the LTT items (module docstring). Returns a JSON-ready dict with the
-    verdict ``"no commits"``, ``"fail"``, ``"partial"`` or ``"pass"``."""
+    diagnostic verdict and the evidence used for refusal."""
     sv, wv, ov, uv = _arrays(s, w, o, users)
     if n_runs < 1 or n_groupings < 1 or group_runs < 1:
         raise ValueError("n_runs, n_groupings and group_runs must be >= 1")
@@ -141,10 +169,18 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
                                      for _ in range(int(group_runs))])))
     a_rand = np.array(m_rand)
     p_leak = float((1 + np.sum(a_rand >= m_real)) / (n_groupings + 1))
+    p_pool = float((1 + np.sum(a_np >= k_real)) / (n_runs + 1))
+    p_assoc = _within_association(sv, wv, uv, np.random.default_rng([int(seed), _RNG_TAG, 2]), n_runs)
+    user_effect = p_leak < P_LEAK_MAX and a_nw.mean() > a_np.mean()
     if k_real == 0:
         verdict = "no commits"
     elif p_user > P_USER_MAX:
-        verdict = "fail"
+        if p_pool > P_USER_MAX:
+            verdict = "label-blind"
+        elif user_effect:
+            verdict = "user" if p_assoc is not None and p_assoc > P_USER_MAX else "partial"
+        else:
+            verdict = "unresolved"
     elif p_leak < P_LEAK_MAX:
         verdict = "partial"
     else:
@@ -156,9 +192,11 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
                    f"all LTT items (NP), {n_runs} runs each; user identity: mean NW commits on the real users vs "
                    f"on {n_groupings} random groupings of the same sizes ({group_runs} NW runs each); the same LTT "
                    "step as the guard"),
-        "rule": (f"fail if the guard certifies commits and p_user > {P_USER_MAX:g} (the certificate is not above "
-                 f"the within-user null); partial if p_leak < {P_LEAK_MAX:g} (the mean NW commits on the real "
-                 "users is above that on random groups of the same sizes, rank p-value); else pass"),
+        "rule": ("When NW reaches the real count, distinguish a pooled null that also reaches it "
+                 "from a user effect supported by matched random groups. Refusal additionally needs an "
+                 "estimable within-user rank test without significant positive association."),
+        "user_effect": bool(user_effect), "p_pool": p_pool, "p_within_association": p_assoc,
+        "refusal_recommended": verdict == "user",
         # "random-groups": p_leak compares the real users with random groups of the same sizes; sheets saved
         # before this rule have no key and a p_leak that compares within-user with pooled permutations
         "partial_rule": "random-groups",
@@ -173,6 +211,83 @@ def user_label_null(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | N
         "nw_real_users_mean": m_real, "nw_random_groups_mean": float(a_rand.mean()),
         "p_user": p_user, "p_leak": p_leak, "p_leak_np": p_leak_np, "verdict": verdict,
     }
+
+
+def full_recipe_user_null(wrong: Sequence[bool], users: Sequence[Hashable], *,
+                          partitions: Sequence[Hashable], eligible: Sequence[bool],
+                          refit: Callable[[np.ndarray], Any], seed: int = 0, n_runs: int = N_RUNS,
+                          reference_guard: Any = None) -> dict:
+    """Refit a caller's complete calibration recipe on each new set of correctness labels.
+
+    Give one row per calibration item, including every tuning and LTT partition.
+    `refit(wrong)` must start a fresh fit and return its TrustGuard. Keep inputs, partition
+    membership, controls and fit seed fixed. Permutations leave ineligible rows alone.
+    A refused null fit contributes zero usable commits; other fit errors propagate.
+    """
+    from fidetype.trust.dropin import NullControlError
+
+    n = len(wrong)
+    labels = np.asarray(wrong)
+    mask = np.asarray(eligible)
+    if (not n or type(n_runs) is not int or n_runs < 1 or labels.shape != (n,) or mask.shape != (n,)
+            or labels.dtype != bool or mask.dtype != bool or len(users) != n or len(partitions) != n):
+        raise ValueError("supply aligned boolean labels and eligibility, users and calibration partitions")
+    real_guard = refit(labels.copy())
+    real = real_guard.sheet
+
+    def control_design(controls):
+        return sorted((c.name, c.n, c.allowed) for c in controls)
+
+    def recipe(sheet, bound=None):
+        return (sheet.seed, sheet.alpha, sheet.delta, sheet.n_fit, sheet.n_policy, sheet.n_ltt,
+                bound if bound is not None else (sheet.users or {}).get("bound", "pooled"),
+                (sheet.offers or {}).get("mode", "off"),
+                sheet.null_max_commit_rate, control_design(sheet.controls))
+
+    if reference_guard is not None and (
+        real_guard.config_id != reference_guard.config_id or real.ltt_commits != reference_guard.sheet.ltt_commits
+        or real.ltt_wrong_commits != reference_guard.sheet.ltt_wrong_commits
+        or recipe(real) != recipe(reference_guard.sheet)
+    ):
+        raise ValueError("full-recipe callback did not reproduce the original guard on unchanged labels")
+    within = {}
+    pooled = {}
+    for i in np.flatnonzero(mask):
+        within.setdefault((partitions[i], users[i]), []).append(i)
+        pooled.setdefault(partitions[i], []).append(i)
+    rng = np.random.default_rng([int(seed), _RNG_TAG, 3])
+    report = {"method": "full-recipe refit", "n_runs": n_runs, "n_eligible": int(mask.sum()),
+              "n_ltt": real.n_ltt, "real_commits": real.ltt_commits}
+    for name, groups in (("within", within), ("pooled", pooled)):
+        counts = []
+        refused = 0
+        for _ in range(n_runs):
+            permuted = labels.copy()
+            for indices in groups.values():
+                permuted[indices] = rng.permutation(labels[indices])
+            try:
+                sheet = refit(permuted).sheet
+            except NullControlError as error:
+                if (error.sheet is None or recipe(error.sheet, error.user_bound) != recipe(real)
+                        or control_design(error.report) != control_design(real.controls)):
+                    raise ValueError("refused full-recipe refit changed its null controls") from error
+                if error.cause == "user":
+                    # A user diagnostic refusal is not a failed signal null.
+                    raise
+                allowed_offer = error.cause == "offer" and (real.offers or {}).get("mode") == "refuse"
+                failed_commit = error.cause == "commit" and any(not c.passed for c in error.report)
+                if not (allowed_offer or failed_commit):
+                    raise ValueError("full-recipe refusal does not match the reference policy") from error
+                refused += 1
+                counts.append(0)
+            else:
+                if recipe(sheet) != recipe(real):
+                    raise ValueError("full-recipe refit changed the split, user bound or controls")
+                counts.append(sheet.ltt_commits)
+        report[name] = {"refused_runs": refused, "median_commits": float(np.median(counts)),
+                        "max_commits": int(max(counts)),
+                        "p_reach_real": (1 + sum(c >= real.ltt_commits for c in counts)) / (1 + n_runs)}
+    return report
 
 
 def per_user_thresholds(s: Sequence[float], w: Sequence[bool], o: Sequence[bool] | None,

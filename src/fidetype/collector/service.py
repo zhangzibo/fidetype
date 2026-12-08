@@ -218,7 +218,7 @@ class Collector:
                                  log=lambda m: log(f"receivers.{name}: {m}"))
 
         return R.LSLReceiver(c.name, self.log, open_source, stream_id=o.get("stream_id"),
-                             stop_at_end=o.get("stop_at_end", True))
+                             stop_at_end=o.get("stop_at_end", True), producer_frame_times=c.producer_frame_times)
 
     def _processor(self, c: ComponentConfig) -> P.Processor:
         o = c.options
@@ -297,7 +297,7 @@ class Collector:
                     profile_path=self.config.path(o["profile"]) if "profile" in o else None,
                     online=o.get("online"), online_options=o.get("online_options"),
                     passthrough=o.get("passthrough", False), save_profile=o.get("save_profile", False),
-                    audit_keep=o.get("audit_keep", 1024))
+                    audit_keep=o.get("audit_keep", 1024), check_frame_times=o.get("check_frame_times", False))
             except (ValueError, KeyError, OSError) as e:
                 raise ConfigError(f"processors.{c.name}: cannot load the guard: {e}") from None
         return P.ThinProcessor(c.name, self.log, keep_provisional=o.get("keep_provisional", "changes"))

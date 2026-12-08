@@ -35,21 +35,20 @@ method             guarantee                                                   f
                    ``explore > 0`` also the (G3) anytime IPW audit
 =================  ==========================================================  ======================
 
-How a decision is made. The guard runs once with ``commit_p = 0`` (all
-other rules, the commit gate and the P15-06 grounding gate unchanged).
-If it would COMMIT, the commit score is its calibrated ``p_top1``; else
+How a decision is made. On a posterior guard the score is calibrated
+``p_top1``. On a learned sentence guard it is the frozen sentence score.
+The ordinary commit eligibility checks run at cutoff zero. If a gate blocks a commit,
 the score is ``-inf``. The controller commits iff ``score >= threshold``.
 Otherwise the decision is the policy's own no-commit decision (OFFER,
 OFFER_WORDS, ASK or ABSTAIN) on the same inputs; with ``"bandit"`` a
 withheld item can be shown as an OFFER for exploration (never a commit).
 
 Floor (``floor=True``, default). The online threshold never goes below
-the offline ``commit_p`` of the guard: the online policy then commits a
-subset of the offline commits, so the offline bound (under
-exchangeability) still holds, and the online bound holds for any
-sequence on top. The cost: if the offline guard never commits
-(``commit_p = inf``), the online guard never commits either. With
-``floor=False`` only the online bound holds.
+the offline threshold for the chosen score. The online policy then commits a
+subset of the offline commits. The marginal wrong-commit bound retains its
+original exchangeability assumptions. The method's own feedback requirements
+and validity are in its online sheet. An infinite offline floor disables commits.
+With ``floor=False`` only the online method's guarantee applies.
 
 Audit rows below the floor (``"bandit"``). A commit score below the floor
 becomes ``-inf`` before the controller sees it. So the (G3) audit row of a
@@ -99,8 +98,11 @@ class OnlineGuard:
         self.method = method
         #: The lowest threshold (the offline ``commit_p`` with ``floor=True``, else -inf).
         self.floor = float(floor)
-        self._g0 = TrustGuard(guard.config.with_policy(commit_p=0.0), guard._codec, None, guard._user_decode,
-                              guard.audit_text, halluc_gate=guard.halluc_gate, grounding=guard.grounding)
+        self.learned = guard.commit_score is not None
+        self._config = guard.config
+        self._g0 = None if self.learned else TrustGuard(
+            guard.config.with_policy(commit_p=0.0), guard._codec, None, guard._user_decode,
+            guard.audit_text, halluc_gate=guard.halluc_gate, grounding=guard.grounding)
         self._hi = guard.config.with_policy(commit_p=math.inf).build().policy
         self._offer_k = int(guard.config.policy.get("offer_max_k", 3))
         self.n_decisions = 0
@@ -110,23 +112,54 @@ class OnlineGuard:
         """The current COMMIT threshold (commit iff the commit score >= threshold)."""
         return float(self.controller.threshold)
 
-    def decide(self, x: Any, *, utterance_id: str | None = None) -> tuple[Any, Any]:
-        """Decide one input. Returns ``(TrustResult, ticket)``; give the ticket back to :meth:`feedback`."""
-        from fidetype.trust.dropin import _user_reason
+    def _check_learned_config(self) -> None:
+        if self.learned and self.guard.config is not self._config:
+            raise ValueError("the frozen guard changed; start a new online controller for the new guard")
 
-        events, _ = self.guard._codec.events(x)
-        sd0, why = self._g0._final_gated(events)
+    def decide(self, x: Any, *, utterance_id: str | None = None, frame_times: Any = None) -> tuple[Any, Any]:
+        """Return a decision and feedback ticket. A rejected frame clock gets no controller ticket."""
+        from fidetype.trust.dropin import _learned_reason, _norm_text, _user_reason
+
+        self._check_learned_config()
+        if self.learned and self.method == "bandit" and self.controller.explore and self.guard.offer_gates:
+            raise ValueError("bandit exploration with an offer gate cannot guarantee the declared show probability")
+        events, stream = self.guard._codec.events(x)
+        integrity = self.guard._check_times(frame_times, 0 if stream is None else len(stream.log_probs))
+        if integrity is not None and not integrity.ok:
+            # A corrupt input must never be selected for bandit exploration or adaptation.
+            result = self.guard.decide(x, utterance_id=utterance_id, frame_times=frame_times)
+            return result, None
+        if self.learned:
+            # The native layer of this guard always returns its no-commit fallback.
+            # Use its captured decoder output for the same features as offline.
+            fallback = self.guard._run_layer(self.guard._layer, events)
+            sd0, raw_score = self.guard._learned_commit(fallback, events, threshold=0.0)
+            self.guard._last_score = raw_score
+            self.guard._offer_gate_why = None
+            self.guard.last_offer_features = None
+            why = self.guard._grounding_violation(sd0)
+            if why is not None:
+                sd0 = fallback
+        else:
+            sd0, why = self._g0._final_gated(events)
+            raw_score = float(sd0.inputs.p_top1)
         inputs = sd0.inputs
         can = sd0.decision.action == Action.COMMIT
-        score = float(inputs.p_top1) if can else -math.inf
+        score = raw_score if can else -math.inf
         if score < self.floor:
             score = -math.inf
         top1 = inputs.texts[0] if inputs.texts else None
+        if self.learned and top1 is not None:
+            top1 = _norm_text(top1)
         thr = self.threshold
         bandit = self.method == "bandit"
         d_hi = None
-        if not can or score < thr:
-            d_hi = self._hi.decide(inputs, final_attempt=True) if can else sd0.decision
+        # Window updates need the loss of the fallback even when this item commits.
+        if not can or score < thr or (self.learned and self.method in ("window", "aci_window")):
+            if self.learned:
+                d_hi = self.guard._apply_offer_gate(fallback if can else sd0, events).decision
+            else:
+                d_hi = self._hi.decide(inputs, final_attempt=True) if can else sd0.decision
         if bandit:
             offered = (d_hi.action in (Action.OFFER, Action.OFFER_WORDS)) if d_hi is not None else True
             tk = self.controller.decide(score, offered, top1)
@@ -135,21 +168,35 @@ class OnlineGuard:
             tk = self.controller.decide(score, top1, ow)
         if tk.commit:
             d = sd0.decision
+            if self.learned:
+                self.guard._offer_gate_why = None
+                d = replace(d, reason=f"learned commit score {raw_score:.2f} >= {thr:.2f}")
+                if self.guard.collect_offer_features:
+                    self.guard.last_offer_features = self.guard._offer_features(sd0, events)
         elif bandit and tk.explore:
             d = Decision(Action.OFFER, tuple(inputs.texts[:self._offer_k]), "exploration: offer (bandit audit)")
         else:
             if d_hi is None:  # the controller moved between the check and decide (not expected)
                 d_hi = self._hi.decide(inputs, final_attempt=True)
             d = d_hi
+        effective = max(thr, self.floor) if self.learned else thr
         sd = replace(sd0, decision=d, provenance={**sd0.provenance, "config_id": self.guard.config_id,
-                                                  "commit_threshold": thr if math.isfinite(thr) else None})
-        r = self.guard._result(sd, why if (why is not None and not tk.commit) else None)
-        r = replace(r, reason=(r.reason if why is not None and not tk.commit else
-                               _user_reason(d.reason, float(inputs.p_top1), float(inputs.guard_risk), thr)),
-                    config_id=self.guard.config_id, seq=self.guard._seq)
-        self.guard._log(r, events, utterance_id, {"online": {"method": self.method, "threshold": _jf(thr),
-                                                             "ticket": tk.id, "score": _jf(score),
-                                                             "explore": bool(getattr(tk, "explore", False))}})
+                                                  "commit_threshold": effective if math.isfinite(effective) else None})
+        r = self.guard._result(sd, why if (why is not None and not tk.commit) else None, integrity=integrity)
+        if self.learned:
+            reason = r.reason if why or self.guard._offer_gate_why else _learned_reason(
+                d.reason, raw_score, effective, float(inputs.p_top1), float(inputs.guard_risk))
+        else:
+            reason = r.reason if why is not None and not tk.commit else _user_reason(
+                d.reason, float(inputs.p_top1), float(inputs.guard_risk), thr)
+        r = replace(r, reason=reason, config_id=self.guard.config_id, seq=self.guard._seq)
+        record = {"method": self.method, "threshold": _jf(thr), "ticket": tk.id,
+                  "score": _jf(score), "explore": bool(getattr(tk, "explore", False))}
+        extra = {"online": record}
+        if self.learned:
+            record["score_kind"] = "learned"
+            extra["commit_score"] = raw_score
+        self.guard._log(r, events, utterance_id, extra)
         self.n_decisions += 1
         return r, tk
 
@@ -157,6 +204,10 @@ class OnlineGuard:
         """Feed back the user's final text for a ticket (None: unknown / not shown). Returns the loss used."""
         from fidetype.trust.dropin import _norm_text
 
+        if ticket is None:
+            return None
+        if self.controller._pending.get(ticket.id) is not ticket:
+            raise KeyError("feedback requires the pending ticket issued by this online controller")
         t = None if truth is None else _norm_text(truth)
         if self.method == "bandit":
             if not ticket.shown or t is None:
@@ -172,7 +223,8 @@ class OnlineGuard:
     def report(self) -> dict[str, Any]:
         """The controller report (realised rate, certificate, threshold), plus the floor and the method."""
         rep = dict(self.controller.report())
-        if self.method == "bandit" and math.isfinite(self.floor) and "audit" in rep:
+        mask_floor = math.isfinite(self.floor) or (self.learned and self.floor == math.inf)
+        if self.method == "bandit" and mask_floor and "audit" in rep:
             a = dict(rep["audit"])
             fl = [g < self.floor for g in a["grid"]]
             for k, v in a.items():
@@ -184,13 +236,16 @@ class OnlineGuard:
             rep["audit"] = a
         rep["floor"] = self.floor
         rep["online_method"] = self.method
-        rep["base_config_id"] = self.guard.config_id
+        rep["base_config_id"] = self._config.config_id if self.learned else self.guard.config_id
+        if self.learned:
+            rep["commit_score"] = "learned"
         return rep
 
     def policy_sheets(self) -> list[Any]:
         """The sheets of the wrapped guard (offline bounds) plus the online sheet (P5-02)."""
         from fidetype.trust import guarantee_sheet as G
 
+        self._check_learned_config()
         base = G.policy_sheets(self.guard) if self.guard.sheet is not None else []
         scope = f"live decisions of guard {self.guard.config_id} ({self.n_decisions} so far)"
         fl = self.floor if math.isfinite(self.floor) else None
@@ -198,7 +253,24 @@ class OnlineGuard:
             s = G.sheet_from_bandit(self.controller, scope=scope, config_id=self.guard.config_id, floor=fl)
         else:
             s = G.sheet_from_online(self.controller, scope=scope, config_id=self.guard.config_id, floor=fl)
-        if fl is not None:
+        if self.learned:
+            s = replace(s, method=s.method + " on the frozen learned sentence commit score",
+                        status={**s.status, "commit_score": "learned", "floor": _jf(self.floor)})
+            if self.guard.sheet is not None and self.guard.sheet.precision:
+                s = replace(s, not_guaranteed=s.not_guaranteed + (
+                    "Offline precision applies to the fixed policy. Adaptive selection changes the population "
+                    "of committed items, even when the online controller uses the offline floor.",))
+            if self.floor != -math.inf:
+                s = replace(s, assumptions=s.assumptions + (
+                    "The offline learned-score floor retains a subset of the offline commits. Its marginal "
+                    "wrong-commit bound requires the original exchangeability assumptions.",))
+                if self.floor == math.inf and self.method == "bandit":
+                    s = replace(s, not_guaranteed=s.not_guaranteed + (
+                        "Every finite audit grid row is below the infinite offline floor.",))
+            else:
+                s = replace(s, not_guaranteed=s.not_guaranteed + (
+                    "The offline LTT bound does not extend to decisions below its learned-score threshold.",))
+        elif fl is not None:
             s = replace(s, assumptions=s.assumptions + (
                 f"The online threshold never goes below the offline commit_p {fl:g}, so the offline sheet(s) "
                 "still hold under their own assumptions.",))
@@ -246,10 +318,17 @@ def online(guard: Any, method: OnlineGuardMethod = "aci", *, alpha: float | None
 
     if method not in ONLINE_METHODS:
         raise ValueError(f"method must be one of {ONLINE_METHODS}, not {method!r}")
+    if guard.commit_unit != "sentence":
+        raise ValueError("online feedback requires a sentence commit score; prefix commits need a prefix loss")
+    if guard.commit_score is not None and guard.offer_gates and method == "bandit" and explore > 0:
+        raise ValueError("bandit exploration with an offer gate cannot guarantee the declared show probability")
+    if guard.commit_score is not None and method == "bandit" and explore > 0 and guard.config.policy.get("offer_max_k", 3) < 1:
+        raise ValueError("bandit exploration needs offer_max_k >= 1 to show the ticket's candidate")
     if method != "bandit" and (target != "marginal" or rule != "aci" or explore != 0.0):
         raise ValueError("target, rule and explore are for method='bandit' only")
     a = float(guard.alpha if alpha is None else alpha)
-    c0 = float(guard.config.policy.get("commit_p", math.inf))
+    c0 = float(guard.commit_score.threshold if guard.commit_score is not None
+               else guard.config.policy.get("commit_p", math.inf))
     fl = c0 if floor else -math.inf
     start = lam_init if lam_init is not None else (c0 if math.isfinite(c0) else None)
     lam_min = max(0.0, fl) if math.isfinite(fl) else 0.0
