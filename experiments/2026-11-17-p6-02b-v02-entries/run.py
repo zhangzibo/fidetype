@@ -177,9 +177,9 @@ def guarantee_v01(card: dict, calibration_split: str) -> dict:
 
 
 def write_entry(name: str, track: str, decoder: dict, policy: dict, guarantee: dict, regime: str, controls_basis: dict,
-                rows, shuf, zer, notes: str = "", coverage: dict | None = None) -> None:
+                rows, shuf, zer, notes: str = "", coverage: dict | None = None, training_data: dict | None = None) -> None:
     man = SC.manifest_dict(track, decoder, policy=policy, guarantee=guarantee, regime=regime, controls=controls_basis,
-                           coverage=coverage, notes=notes)
+                           coverage=coverage, notes=notes, training_data=training_data)
     man["entry_id"] = f"{track}/{name.split('__', 1)[1].replace('__', '/')}"
     SC.write_submission(SUBS / name, man, rows, {"shuffled": shuf, "zeros": zer})
     commits = sum(r["action"] == "commit" for r in rows)
@@ -203,6 +203,21 @@ def commit_check(name: str, keys, outs, lam: float, items_test: dict | None) -> 
 # ---------------------------------------------------------------------------
 # b2t25-t15: ours (m6-06) and published decoder
 # ---------------------------------------------------------------------------
+
+
+def b2t_training_data() -> dict:
+    # Without a verified partition, the scorer must leave training on the track's own dataset unchecked.
+    return {"sources": [
+        {"dataset": TR.get_track("b2t25-t15").dataset, "use": "train",
+         "note": "Online RNN trained across sessions and updated during use. The public release "
+                 "does not identify the training trials for the model state behind each output."},
+        {"dataset": "tatoeba-en", "use": "train", "note": "Local character language model and word counts."},
+        {"dataset": "b2t25-t15", "partitions": ["cal"], "use": "tune",
+         "note": "Local word-decoder settings selected on 400 cal trials. Published-word entries "
+                 "also use this decoder for alternative candidates and confidence scores."},
+        {"dataset": "b2t25-t15", "partitions": ["cal"], "use": "calibration",
+         "note": "Fidetype fits the scoring pipeline on cal. The always-commit rule has no threshold."},
+    ]}
 
 
 def stage_b2t() -> dict:
@@ -282,7 +297,7 @@ def stage_b2t() -> dict:
         for p, (policy, lam, g) in pol.items():
             write_entry(f"b2t25-t15__{tag}__{p}", track, decoder, policy, g, "other" if tag == "ours" else
                         "personalised", basis, rows_at(keys, outs["real"], lam), rows_at(keys, outs["shuffled"], lam),
-                        rows_at(keys, outs["zeros"], lam), notes)
+                        rows_at(keys, outs["zeros"], lam), notes, training_data=b2t_training_data())
         info[tag] = {"temperature": pipe.frame_scaler.temperature, "checks": chk,
                      "seconds": round(time.time() - ts, 1)}
     info["seconds"] = round(time.time() - t0, 1)
