@@ -2435,3 +2435,9 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - **P3-03**. 6166ae8 exercised Windows TSF in a process-owned editor. 7644dde adds the scoped Android IME. All 58 generated commit-extent cases matched the Collector and the simulated API 34 editor received the intended text. Native Android instrumentation, system IME selection and focus routing remain open, along with the macOS and IBus backends, Apple BCI HID bridge and remaining file and analytics exporters.
 - **P14-94**. 53669a4 added native package builds and install smoke tests. Hosted macOS passed on 3ee68a3. Ubuntu rejected a PAX header. 0af14b8 fixes the Debian tar format and preserves long names and symlinks. At the 20:03 PST check, Ubuntu was building the package in run 47983497083. Native installation and both launcher checks were pending. [Hosted desktop package run](https://github.com/zhangzibo/fidetype/actions/runs/47983497083)
 - No additional tasks or gaps closed.
+
+## [2026-12-07] setup | Calibrated replay quickstart published
+
+- P8-02 commit `7be21ee` adds a reviewed Python, C and TypeScript walkthrough. All three agreed on the actions and scores for 48 generated decisions (17 commits, 8 offers, 23 withholds). The public Study A counts cited in the guide come from the earlier published analysis.
+- Bohr owns the remaining adapter routes, followed by independent newcomer replay on eligible public inputs. P8-02 remains in progress.
+- Hume owns the P2-67 queue deadline and process-tree cancellation. After review and publication, the checkpoint entry needs its own review before guarded dispatch. The registered GPU comparison is outstanding.

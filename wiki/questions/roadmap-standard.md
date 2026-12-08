@@ -856,7 +856,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-67 Bit-exact resume check for paused GPU runs
 - **Gap:** 468 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P2-38.
-- **Status:** `in_progress`. `0ae9b56`. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. The registered GPU comparison and its evidence remain open.
+- **Status:** `in_progress`. `0ae9b56`. The normal Plan B checkpoint path has a generated CPU recovery comparison against uninterrupted controls. Hume owns the queue deadline and process-tree cancellation. After that change passes review and lands, Hume prepares the single checkpoint queue entry for separate review and publication. Run only when the queue admits it under its idle-GPU and resource guards. The registered GPU comparison and its evidence remain open.
 - **Priority:** medium.
 - **Serves:** research labs (trust in paused runs).
 - **Depends on:** CPU for the test; one short GPU run on the local GPU when no other GPU job runs.
@@ -2216,7 +2216,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 **Effort:** 15–25 agent-days; user: video voice-over or review (about 10 h). **Depends on:** P2, P3, P4.
 
 #### P8-02 SDK quickstarts and adapter examples
-- **Status:** `in_progress`. `189871f`. Python, C and TypeScript first-stream commands and adapter examples landed. The full calibration and abstention walkthrough, public replay and examples for every adapter remain open.
+- **Status:** `in_progress`. `189871f`. Python, C and TypeScript first-stream commands and adapter examples landed. The calibrated speller replay shipped in `7be21ee`. A fresh reviewer reproduced the same 48 generated actions across Python, C and TypeScript (17 commits, 8 offers, 23 withholds). Bohr owns the missing adapter routes, then an independent newcomer replay on eligible public inputs. Both criteria remain open.
 - **Done when:** A newcomer can follow the quickstarts for Python, C and TypeScript, add calibrated confidence and abstention, and replay a public dataset. Each adapter has an example. A fresh agent checks usability.
 
 #### P8-03 Three-device replay demo

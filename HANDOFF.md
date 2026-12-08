@@ -4,6 +4,12 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-07 22:23 PST | Calibrated replay quickstart published
+
+- **P8-02**. `7be21ee` extends the first-stream guides in `189871f`. On generated EEG, Python fit the decoder and guard, C evaluated the exported guard and TypeScript consumed the decision stream. All three produced the same 48 ordered actions and scores, with 17 commits, 8 offers and 23 withholds. The guide cites historical Study A results. Independent replay on eligible public recordings remains open.
+- **Assignments**. Bohr owns the missing adapter routes, then independent newcomer replay on eligible public inputs. Hume owns the P2-67 foreground queue deadline and tree cancellation. Once that change passes review and lands, Hume prepares the checkpoint queue entry for separate review and publication. Dispatch requires an idle GPU and passing capacity guards. The registered comparison in `0ae9b56` still awaits measurement.
+- Both items remain in progress. The dashboard counts stay at 557/838 done and 51 externally blocked.
+
 ## Update 2026-12-07 20:04 PST | Publication through 0af14b8
 
 The earlier records commit `99c393b` closed 28 items across two passes. All three items below remain in progress. The dashboard counts stay at 557/838 done and 51 externally blocked.
