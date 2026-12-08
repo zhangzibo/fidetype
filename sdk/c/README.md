@@ -166,6 +166,8 @@ The Rust target sets the file names and the system libraries, not the C compiler
 With MSVC (or clang-cl), the Rust target must be a `*-windows-msvc` target. That is the default on Windows.
 With a MinGW compiler, CMake uses the `*-windows-gnu` target of the same CPU. Install it first, for example `rustup target add x86_64-pc-windows-gnu`.
 
+The [cross-toolchain CI workflow](../../.github/workflows/c-cross-consumers.yml) gives the build and run commands for the CMake consumer on Windows x64 with MinGW GCC and on Linux x64 targeting ARM64 GNU. Each job builds the static and shared versions of `examples/minimal.c`. Each executable checks the expected decisions and prints `OK` on success. The Linux job executes both ARM64 binaries under QEMU with the target sysroot.
+
 ### CMake
 
 The CMake package gives two targets:

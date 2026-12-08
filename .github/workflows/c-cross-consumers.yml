@@ -1,0 +1,60 @@
+name: C SDK MinGW and Linux ARM64 consumers
+on:
+  push:
+    paths: ['sdk/c/**', 'sdk/rust/**', '.github/workflows/c-cross-consumers.yml']
+  pull_request:
+    paths: ['sdk/c/**', 'sdk/rust/**', '.github/workflows/c-cross-consumers.yml']
+permissions:
+  contents: read
+jobs:
+  mingw:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Prepare x64 MinGW and Rust
+        shell: pwsh
+        run: |
+          if (!(Test-Path C:\msys64\mingw64\bin\g++.exe)) {
+            C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --needed --noconfirm mingw-w64-x86_64-gcc"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+          rustup target add x86_64-pc-windows-gnu
+      - name: Build and run static and shared examples with MinGW
+        shell: bash
+        env:
+          CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: gcc
+        run: |
+          test "$(gcc -dumpmachine)" = x86_64-w64-mingw32
+          cmake -S sdk/c/examples/cmake-consumer -B build -G Ninja \
+            -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_BUILD_TYPE=Release \
+            -DFIDETYPE_SOURCE_DIR="$GITHUB_WORKSPACE/sdk/c"
+          cmake --build build --target minimal_static minimal_shared
+          ./build/minimal_static.exe
+          ./build/minimal_shared.exe
+
+  linux-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Prepare ARM64 cross compilers and user-mode emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y g++-aarch64-linux-gnu qemu-user
+          rustup target add aarch64-unknown-linux-gnu
+      - name: Cross-build and run static and shared examples
+        run: |
+          cmake -S sdk/c/examples/cmake-consumer -B build -G Ninja \
+            -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
+            -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++ \
+            -DCMAKE_BUILD_TYPE=Release -DFIDETYPE_SOURCE_DIR="$GITHUB_WORKSPACE/sdk/c" \
+            -DFIDETYPE_RUST_TARGET=aarch64-unknown-linux-gnu
+          cmake --build build --target minimal_static minimal_shared
+          for example in build/minimal_static build/minimal_shared; do
+            aarch64-linux-gnu-readelf -h "$example" | grep -q 'Machine:.*AArch64'
+            qemu-aarch64 -L /usr/aarch64-linux-gnu "$example"
+          done
