@@ -468,7 +468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. 3658bbb adds logged replacement retries for the GPU supervisor receipts. Native Windows reader contention tests kept the watchdog active across foreground and detached PID publication. A low-resource pause preceded telemetry and the exit receipt survived. No real job ran. Coverage across new-run save helpers remains open; the commit-guard LATEST pointer still uses a single os.replace.
+- **Status:** `in_progress`. 195fe6a adds logged bounded replacement retries to publication of the CG2 LATEST checkpoint pointer. Three native Windows CPU checks covered a held target, interruption, restoration and budget accounting. CG2 still publishes its fitted harm model, marker and terminal artifacts with direct os.replace calls. The onset tuning-feature cache also uses a direct replacement. Gap 281 remains open for new-run save helpers.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -1435,7 +1435,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-45 Robust z-score: justify the 1 s start window and the quartile gains
 - **Gap:** 430 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `in_progress`. The two-dataset CPU sensitivity check is in progress. Compare the start window and quartile gains on fixed slices and publish aggregate preprocessing diagnostics.
+- **Status:** `done`. 96ab9dc completed the comparison registered at 3656b2d. Across two EEG and eight EMG recordings, the one-second start with doubled gains was the only cell to reduce both median paired departures in both intervals on both datasets. The production one-second start and original gains remain in use. This six-second diagnostic warrants separate replication. The original Toronto archive verified the eight-recording roster, and the public signal-processing guide cites the results.
 - **Priority:** low.
 - **Serves:** all preset users.
 - **Depends on:** P4-31 (done); CPU.
@@ -3734,7 +3734,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-88 Public API snapshot test
 - **Gap:** 369 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
-- **Status:** `todo`.
+- **Status:** `done`. d1eca30 added committed Python signatures and TypeScript and Rust export inventories. The required rust-parity CI job compares each SDK with its snapshot and requires a new note in the affected package changelog on change. All three matched locally and ten focused tests passed independent review. Hosted tests run 48144450346 was queued at the records check. Reviewers still judge deprecation and the content of each note.
 - **Priority:** medium.
 - **Serves:** every user.
 - **Depends on:** P14-78 (done); CPU.

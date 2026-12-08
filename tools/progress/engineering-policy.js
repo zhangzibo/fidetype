@@ -7,7 +7,7 @@
 const localSteps = {
   'P2-24': {
     action: 'Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.',
-    paths: [], resources: 'Read-only inventory of remaining new-run save helpers, including the commit-guard LATEST pointer. Check active imports before editing.',
+    paths: [], resources: 'Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.',
   },
   'P2-28': {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',

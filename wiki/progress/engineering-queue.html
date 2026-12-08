@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>277 engineering or unassessed items among 318 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>275 engineering or unassessed items among 316 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-61-ci-split-test_trust_user_checkpy">P2-61</a> <strong>Collect the test inventory, partition the slow trust-user checks, and compare the collected cases and shard durations.</strong><br>CPU test timings, one thread &middot; <code>tests/test_trust_user_check.py</code>, <code>tests/test_trust_user_check_slow.py</code></li>
 <li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a> <strong>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</strong><br>CPU tests. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (28)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
+<details><summary>Ready for scoping (27)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
 <p>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</p>
 
 </details></td><td>CPU.</td><td>todo<br>engineering</td></tr>
@@ -32,10 +32,6 @@
 <p>every workflow under .github/workflows/ pins third-party actions by full commit SHA with the tag as a comment; CI green.</p>
 
 </details></td><td>CPU; CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-88-public-api-snapshot-test">P14-88</a><br>medium</td><td><details><summary>Public API snapshot test (open gap 369)</summary>
-<p>a CI test compares the public API (Python __all__ plus signatures; TS and Rust exports) with a committed snapshot; a change needs a snapshot update plus a changelog entry.</p>
-
-</details></td><td>P14-78 (done); CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-01</a><br>unspecified</td><td><details><summary>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</summary>
 <p>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</p>
 
@@ -120,10 +116,10 @@
 <p>Check the AAC bridge README row against the maturity JSON.</p><p>Completion criterion &middot; the README status table has an AAC bridge row that agrees with docs/maturity-levels.json; the maturity test checks it.</p>
 
 </details></td><td>P14-106 (done); CPU.</td><td>todo<br>other</td></tr></tbody></table></details>
-<details><summary>Active in tracker (26)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+<details><summary>Active in tracker (25)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
-</details></td><td>Read-only inventory of remaining new-run save helpers, including the commit-guard LATEST pointer. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
+</details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-36-process-each-parallel-agent-commits-through-a-private-git-index">P2-36</a><br>high</td><td><details><summary>Process: each parallel agent commits through a private git index (open gap 322)</summary>
 <p>Verify the private-index workflow with the required parallel evidence.</p><p>Completion criterion &middot; a helper (or documented commands) commits with a private GIT_INDEX_FILE; every agent brief uses it; one run with two parallel committing agents shows clean, separate commits.</p>
 
@@ -216,10 +212,6 @@
 <p>Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.</p><p>Completion criterion &middot; new trainers default to checkpoint_minutes 10 (or a recorded reason keeps 4), and the resume tests pass.</p>
 
 </details></td><td>CPU, new-run configurations only. Check live imports before changing defaults.</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p4-45-robust-z-score-justify-the-1-s-start-window-and-the-quartile-gains">P4-45</a><br>low</td><td><details><summary>Robust z-score: justify the 1 s start window and the quartile gains (open gap 430)</summary>
-<p>a sensitivity check over the start window and the gains on 2 or more datasets is recorded; the values are kept or tuned; the docs cite it.</p>
-
-<p>Tracker note &middot; The two-dataset CPU sensitivity check is in progress. Compare the start window and quartile gains on fixed slices and publish aggregate preprocessing diagnostics.</p></details></td><td>P4-31 (done); CPU.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p8-12-remove-local-absolute-paths-from-tracked-files">P8-12</a><br>low</td><td><details><summary>Remove local absolute paths from tracked files (open gap 457)</summary>
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
