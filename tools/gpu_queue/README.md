@@ -63,6 +63,8 @@ The runner logs a wait or a stop once. It does not log it again on each tick, un
 
 The guards stop an automatic job from filling a disk or using up the RAM. They are strict on purpose. Set them in the `"resources"` object of the queue file. A key that is not in the file takes its default. "GB" means 2^30 bytes, as Windows Explorer shows it.
 
+On macOS the guard estimates available RAM from the free and inactive page counts and the page size reported by `vm_stat`. It reads total physical RAM with `sysctl -n hw.memsize`. If either reading fails, the start check blocks the job and reports that it cannot read available RAM. [Apple's vm_stat output format](https://github.com/apple-oss-distributions/system_cmds/blob/main/vm_stat/vm_stat.c)
+
 | Key | Default | Meaning |
 |---|---|---|
 | `start_out_disk_floor_gb` | 150 | Start check: free space on the job's output disk. |

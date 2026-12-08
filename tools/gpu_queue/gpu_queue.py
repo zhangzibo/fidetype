@@ -376,6 +376,28 @@ def existing_anchor(path: Path) -> Path | None:
     return None
 
 
+def _macos_ram_gb() -> tuple[float, float] | None:
+    """Estimate available physical RAM from a single vm_stat snapshot."""
+    try:
+        snapshot = subprocess.check_output(["/usr/bin/vm_stat"], timeout=3, stderr=subprocess.DEVNULL)
+        memsize = subprocess.check_output(["/usr/sbin/sysctl", "-n", "hw.memsize"], timeout=3,
+                                          stderr=subprocess.DEVNULL).strip()
+        page = re.match(rb"Mach Virtual Memory Statistics: \(page size of ([0-9]+) bytes\)\r?\n", snapshot)
+        if page is None or not memsize.isdigit():
+            return None
+        page_size, total = int(page[1]), int(memsize)
+        counts = re.findall(rb"^Pages (free|inactive):[ \t]+([0-9]+)\.\r?$", snapshot, re.MULTILINE)
+        pages = dict(counts)
+        if len(counts) != 2 or len(pages) != 2:
+            return None
+        available = (int(pages[b"free"]) + int(pages[b"inactive"])) * page_size
+        if page_size <= 0 or total <= 0 or available > total:
+            return None
+        return available / GIB, total / GIB
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+
+
 class Probe:
     """Real disk and RAM readings. Tests replace it with a fake that returns fixed values."""
 
@@ -390,6 +412,8 @@ class Probe:
 
     def ram_gb(self) -> tuple[float, float] | None:
         """(available, total) RAM in GB, or None if it cannot be read."""
+        if sys.platform == "darwin":
+            return _macos_ram_gb()
         if IS_WIN:
             class MEMORYSTATUSEX(ctypes.Structure):
                 _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD),
@@ -409,7 +433,7 @@ class Probe:
                 info[k.strip()] = float(v.split()[0]) * 1024
             return info["MemAvailable"] / GIB, info["MemTotal"] / GIB
         except (OSError, KeyError, ValueError, IndexError):
-            return None  # macOS and others: unknown (a start is then blocked)
+            return None
 
 
 PROBE = Probe()

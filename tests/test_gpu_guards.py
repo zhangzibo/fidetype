@@ -160,6 +160,55 @@ def test_start_checks_pass_at_the_floors(env):
     assert "would start a" in r.out.getvalue()
 
 
+@pytest.fixture
+def macos_probe(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    probe = gq.Probe()
+    monkeypatch.setattr(probe, "disk_free_gb", lambda path: 1000.0)
+
+    def install(snapshot, memsize):
+        def read(argv, *, timeout, stderr):
+            assert timeout > 0
+            if argv == ["/usr/bin/vm_stat"]:
+                return snapshot
+            assert argv == ["/usr/sbin/sysctl", "-n", "hw.memsize"]
+            if isinstance(memsize, Exception):
+                raise memsize
+            return memsize
+        monkeypatch.setattr(subprocess, "check_output", read)
+        return probe
+    return install
+
+
+@pytest.mark.parametrize("page_size,total_gib,available_gib,admit", [
+    (4096, 16, 8, True), (4096, 16, 7, False),
+    (16384, 64, 16, True), (16384, 64, 15, False),
+])
+def test_macos_ram_admission(env, macos_probe, page_size, total_gib, available_gib, admit):
+    pages = available_gib * gq.GIB // page_size
+    snapshot = (f"Mach Virtual Memory Statistics: (page size of {page_size} bytes)\n"
+                f"Pages free:       1.\nPages active: 1000000.\nPages inactive: {pages - 1}.\n"
+                "Pages speculative: 40000.\nPages purgeable: 30000.\n").encode()
+    probe = macos_probe(snapshot, f"{total_gib * gq.GIB}\n".encode())
+    assert probe.ram_gb() == (available_gib, total_gib)
+    runner = make(env, [job(env, "a")], probe)()
+    assert runner.tick(dry_run=True) == 0
+    assert ("would start a" if admit else "available RAM is") in runner.out.getvalue()
+
+
+@pytest.mark.parametrize("counts,memsize", [
+    (b"Pages inactive: 0.\n", b"4096"),
+    (b"Pages free: 1.\nPages inactive: 2.\n", b"4096"),
+    (b"Pages free: 0.\nPages inactive: 0.\n", b"unknown"),
+    (b"Pages free: 0.\nPages inactive: 0.\n", subprocess.TimeoutExpired("sysctl", 3)),
+])
+def test_unreadable_macos_ram_blocks_start(env, macos_probe, counts, memsize):
+    probe = macos_probe(b"Mach Virtual Memory Statistics: (page size of 4096 bytes)\n" + counts, memsize)
+    runner = make(env, [job(env, "a")], probe)()
+    assert runner.tick(dry_run=True) == 0
+    assert "cannot read the available RAM" in runner.out.getvalue()
+
+
 def test_blocked_reason_logged_once_although_numbers_change(env):
     probe = FakeProbe(out=120.0)
     new = make(env, [job(env, "a")], probe)
@@ -188,6 +237,8 @@ def test_real_probe_reads_this_machine():
     ram = p.ram_gb()
     if sys.platform in ("win32", "linux"):
         assert ram is not None and 0 < ram[0] <= ram[1]
+    elif sys.platform == "darwin":
+        assert ram is not None and 0 <= ram[0] <= ram[1] and ram[1] > 0
 
 
 # ---------------------------------------------------------------------------------------------------------------
