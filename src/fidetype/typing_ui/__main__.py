@@ -47,6 +47,8 @@ def _parser() -> argparse.ArgumentParser:
                      help=f"read decisions from the local collector at ws://127.0.0.1:{DEFAULT_PORT}/decisions "
                           "(supply PORT for a different collector port)")
     ap.add_argument("--guard", metavar="FILE", help="--stream: the saved trust guard (JSON)")
+    ap.add_argument("--profile", metavar="PROFILE.json", help="start an account-local typing page for a saved "
+                    "trust UserProfile; stream and feedback filenames are scoped to that profile")
     ap.add_argument("--follow", action="store_true", help="--decisions: wait for new lines (like tail -f)")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed: 1 = normal, 2 = twice as fast, "
                     "0 = as fast as possible (default 1)")
@@ -118,6 +120,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         i = args.index("--live")
         args, live_argv = args[:i], args[i + 1:]
     a = _parser().parse_args(args)
+    if a.profile is None:
+        return _run(a, live_argv)
+    if a.host != "127.0.0.1" or a.allow_host:
+        _err("--profile requires the default loopback address without --allow-host")
+        return 2
+    from fidetype.typing_ui.profile import select_profile
+
+    try:
+        with select_profile(a.profile) as profile:
+            return _run(a, live_argv, profile)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        _err(f"cannot start profile page: {exc}")
+        return 2
+
+
+def _run(a, live_argv, profile=None) -> int:
     if live_argv is not None and (a.decisions or a.stream or a.collector is not None):
         _err("--live cannot be combined with --decisions, --stream or --collector")
         return 2
@@ -132,6 +150,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         except WSUnavailableError as e:
             _err(str(e))
             return 2
+    if profile is not None:
+        if a.guard:
+            raise ValueError("use the guard saved in the selected profile")
+        if a.stream:
+            a.stream = profile.data_file("streams", a.stream)
+            a.guard = profile.guard_file()
+        if a.decisions:
+            a.decisions = profile.data_file("streams", a.decisions)
+        if a.save_feedback:
+            a.save_feedback = profile.data_file("feedback", a.save_feedback)
     if a.stream and not a.guard:
         _err("--stream needs --guard (a saved trust guard JSON)")
         return 2
@@ -147,6 +175,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             live = _run_parser().parse_args(live_argv)
         except SystemExit as e:
             return int(e.code or 0)
+        if profile is not None:
+            from fidetype.live.__main__ import decisions_path
+
+            if live.guard:
+                raise ValueError("use the guard saved in the selected profile")
+            live_argv = [*live_argv, "--guard", profile.guard_file()]
+            if live.out:
+                live.decisions_out = decisions_path(live.out, live.decisions_out) or "none"
+            for field in ("path", "out", "decisions_out", "summary"):
+                value = getattr(live, field)
+                if value and not (field == "decisions_out" and value == "none"):
+                    resolved = profile.data_file("streams", str(value))
+                    setattr(live, field, resolved)
+                    live_argv.extend(["--" + field.replace("_", "-"), resolved])
     from fidetype.typing_ui.server import TypingServer
     from fidetype.typing_ui.session import CheckItems, TypingSession
 
@@ -216,14 +258,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     session = TypingSession(feedback=writer, check_items=checks, offer_ranking=ranking)
     try:
         srv = TypingServer(session, source, host=a.host, port=a.port, log=_err if a.verbose else None,
-                           allowed_hosts=a.allow_host, check_test_override=a.check_test_override)
-    except ValueError as e:
+                           allowed_hosts=a.allow_host, check_test_override=a.check_test_override, profile=profile)
+    except (OSError, ValueError) as e:
         _err(str(e))
         if writer is not None:
             writer.close()
         return 2
+    try:
+        launch_url = profile.open_file(srv.url) if profile is not None else srv.url
+    except OSError:
+        srv.httpd.server_close()
+        if writer is not None:
+            writer.close()
+        raise
     srv.start()
-    _err(f"typing page: {srv.url}  (Ctrl+C to stop)")
+    _err(f"typing page: {launch_url}  (Ctrl+C to stop)")
+    if profile is not None:
+        _err(f"profile data folder: {profile.directory}")
     if writer is not None:
         _err(f"saving your text and actions to {writer.path} on this computer")
         for w in writer.warnings:
@@ -232,7 +283,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _err("warning: the page is open to other computers on your network; it has no login")
     if not a.no_browser:
         try:
-            webbrowser.open(srv.url)
+            webbrowser.open(launch_url)
         except Exception:  # noqa: BLE001 - no browser: the URL is printed above
             pass
     try:

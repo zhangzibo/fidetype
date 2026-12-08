@@ -37,6 +37,38 @@ The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken).
 | `--save-feedback FILE` | Save each decision and your action on it to a file on this computer, **with the text**. Off by default. See [Feedback file](#feedback-file) |
 | `--check-rate P` | Now and then, ask you to copy-type a sentence (a check item), with probability `P` after each decision. Off by default (0). `--check-sentences FILE` gives your own sentences (one per line), `--check-seed N` fixes the random choice. Only with a live signal source (`--live --source lsl` or `brainflow`): the demo, a replay (`--decisions`, `--stream`) and a recording cannot react to the sentence, so the page refuses them (exit code 2). `--check-test-override` allows them for tests, but then the audit cannot use the items. See [Check items](#check-items-and-the-accept-audit) |
 
+### Start with a user profile
+
+Select a saved trust profile when starting the page from your own OS login.
+The profile filename appears on the page. For example:
+
+```console
+fidetype ui --profile blue.json
+fidetype ui --profile blue.json --decisions replay.jsonl --save-feedback actions.jsonl
+fidetype ui --profile blue.json --stream input.jsonl
+```
+
+Use a JSON file saved by `fidetype.trust.personal.UserProfile.save`. A new
+profile for the synthetic demo can be made with
+`UserProfile.new("blue").save("blue.json")`. Stream and live decoding use the
+selected profile's saved guard. The demo uses its synthetic guard. A collector
+or a decision log already supplies decisions, so choose the feed for the
+intended person.
+
+On first start, the command creates a data folder under the current OS account's
+local application data on Windows, or its home directory on Unix. The terminal
+shows the folder. Put replay files in its `streams` subfolder. Use plain filenames
+for streams, live recordings and feedback. Feedback is saved in `feedback` only
+when requested. Profiles with different user hashes have separate folders.
+Calibration revisions with the same user hash use the same folder.
+
+The browser opens a private local launcher file. With `--no-browser`, open the
+file shown in the terminal. Its link admits one session and expires when the
+server stops. Keep the launcher, browser link, profile JSON and account files
+private. Each running page has its own text, decisions and actions. To change
+person, start the command with their profile. People sharing an OS login can
+open that account's profiles. Use separate OS logins for access control.
+
 ### Connect a Collector
 
 Install the WebSocket extra with `python -m pip install "fidetype[ws]"`. In the Collector configuration, add a WebSocket exporter and include its name in the decision pipeline's `exporters` list. This TOML section selects the default loopback port for a standalone exporter.
@@ -464,7 +496,7 @@ server.stop()
 
 ## Limits
 
-- One user, one page. The page has no login and no encryption (plain HTTP). Keep the default address `127.0.0.1`.
+- Without `--profile`, the page runs a single session without a login. Profile mode requires the default loopback address and the account-local launcher. Both modes use plain HTTP.
 - With `--host 0.0.0.0` or a network address, **anyone on your network can open the page, read the text and change it**. The server does not stop them. Use it only on a network that you trust.
 - Protection against other web sites: the server refuses a request from a page on another site (the `Origin` header), and a request whose `Host` header is not a name of this server (DNS rebinding). The allowed names are the loopback names (`127.0.0.1`, `localhost`, `::1`), the bound address, the names that you give with `--allow-host`, and, with `--host 0.0.0.0`, the host name and addresses of this computer. If you open the page by another name (for example a name in your router or a reverse proxy), add it with `--allow-host`, or the server answers 403.
 - These checks do not protect against a person or a program on your network that sends requests directly. They only stop a web page in your browser from using the server.

@@ -27,14 +27,18 @@ from __future__ import annotations
 import json
 import socket
 import threading
+import time
 import traceback
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
-from typing import Any, Callable, Iterable
+from typing import TYPE_CHECKING, Any, Callable, Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from fidetype.typing_ui.session import ActionError, TypingSession
+
+if TYPE_CHECKING:
+    from fidetype.typing_ui.profile import ProfilePage
 
 __all__ = ["TypingServer", "page_html"]
 
@@ -73,7 +77,8 @@ class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
-        self.server.app.log(f"{self.address_string()} {format % args}")
+        if self.server.app.profile is None:
+            self.server.app.log(f"{self.address_string()} {format % args}")
 
     # --- helpers --------------------------------------------------------------------------
 
@@ -113,6 +118,41 @@ class _Handler(BaseHTTPRequestHandler):
 
     # --- routes ---------------------------------------------------------------------------
 
+    def _finish_denied_post(self) -> None:
+        # Leave the receive side open briefly after the 403. On Windows closing
+        # while the client is still sending a normal POST can reset its connection.
+        try:
+            remaining = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            return
+        if self.headers.get("Transfer-Encoding") or not 0 < remaining <= MAX_BODY:
+            return
+        deadline = time.monotonic() + 1
+        try:
+            while remaining:
+                timeout = deadline - time.monotonic()
+                if timeout <= 0:
+                    break
+                self.connection.settimeout(timeout)
+                chunk = self.rfile.read1(remaining)
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+        except OSError:
+            pass  # The peer closed or the deadline expired. This connection ends here.
+
+    def _route(self) -> str | None:
+        path = urlsplit(self.path).path
+        profile = self.server.app.profile
+        if profile is None:
+            return path
+        if not path.startswith(profile.route + "/"):
+            self._json(HTTPStatus.FORBIDDEN, {"error": "open the page from this profile's launcher"}, close=True)
+            if self.command == "POST":
+                self._finish_denied_post()
+            return None
+        return path[len(profile.route):]
+
     def do_HEAD(self) -> None:  # noqa: N802 - stdlib name
         self.do_GET()
 
@@ -121,9 +161,12 @@ class _Handler(BaseHTTPRequestHandler):
         app = self.server.app
         if not self._origin_ok():
             return self._json(HTTPStatus.FORBIDDEN, {"error": "cross-site request refused"})
-        if url.path in ("/", "/index.html"):
+        path = self._route()
+        if path is None:
+            return
+        if path in ("/", "/index.html"):
             return self._send(HTTPStatus.OK, page_html(), "text/html; charset=utf-8")
-        if url.path == "/api/state":
+        if path == "/api/state":
             q = parse_qs(url.query)
             try:
                 since = int(q.get("since", ["-1"])[0])
@@ -131,13 +174,15 @@ class _Handler(BaseHTTPRequestHandler):
                 since = -1
             st = app.session.wait_state(since, app.long_poll_s if since >= 0 else 0.0)
             st["source"]["pausable"] = app.pausable
+            if app.profile is not None:
+                st["profile_label"] = app.profile.label
             return self._json(HTTPStatus.OK, st)
-        if url.path == "/api/text":
+        if path == "/api/text":
             return self._send(HTTPStatus.OK, (app.session.text() + "\n").encode("utf-8"),
                               "text/plain; charset=utf-8")
-        if url.path == "/api/log":
+        if path == "/api/log":
             return self._json(HTTPStatus.OK, {"actions": list(app.session.actions)})
-        if url.path == "/favicon.ico":
+        if path == "/favicon.ico":
             return self._send(HTTPStatus.NO_CONTENT, b"", "image/x-icon")
         return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
@@ -167,17 +212,19 @@ class _Handler(BaseHTTPRequestHandler):
         return body
 
     def do_POST(self) -> None:  # noqa: N802 - stdlib name
-        url = urlsplit(self.path)
         app = self.server.app
         if not self._origin_ok():
             return self._json(HTTPStatus.FORBIDDEN, {"error": "cross-site request refused"}, close=True)
-        if url.path not in ("/api/action", "/api/control"):
+        path = self._route()
+        if path is None:
+            return
+        if path not in ("/api/action", "/api/control"):
             return self._json(HTTPStatus.NOT_FOUND, {"error": "not found"}, close=True)
         body = self._body()
         if body is None:
             return None
         op = body.get("op")
-        if url.path == "/api/control":
+        if path == "/api/control":
             if op in ("pause", "resume"):
                 if not app.pausable:
                     return self._json(HTTPStatus.CONFLICT, {"error": "a live source cannot be paused"})
@@ -228,7 +275,11 @@ class TypingServer:
 
     def __init__(self, session: TypingSession, source: Any = None, host: str = "127.0.0.1", port: int = 8780,
                  log: Callable[[str], None] | None = None, long_poll_s: float = LONG_POLL_S,
-                 allowed_hosts: Iterable[str] = (), check_test_override: bool = False) -> None:
+                 allowed_hosts: Iterable[str] = (), check_test_override: bool = False,
+                 profile: ProfilePage | None = None) -> None:
+        if profile is not None and (host != "127.0.0.1" or allowed_hosts):
+            raise ValueError("profile pages require 127.0.0.1 without additional host names")
+        self.profile = profile
         if session.check_items is not None and source is not None and not getattr(source, "reacts_to_prompts", False):
             if not check_test_override:
                 raise ValueError(f"check items need a source that can react to a prompt (a live signal); the "
@@ -261,7 +312,8 @@ class TypingServer:
     @property
     def url(self) -> str:
         host, port = self.httpd.server_address[:2]
-        return f"http://{host}:{port}/"
+        prefix = self.profile.route if self.profile is not None else ""
+        return f"http://{host}:{port}{prefix}/"
 
     def _run_source(self) -> None:
         try:

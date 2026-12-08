@@ -125,6 +125,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
 <div class="wrap">
   <header class="top">
     <h1>Typing page</h1>
+    <p id="active-profile" hidden></p>
     <p class="muted">The trust guard types a word only when it is sure. You check and fix the result.</p>
     <div class="status-line" role="status" aria-live="polite" aria-atomic="true">
       <span class="pill" id="conn">Connecting ...</span>
@@ -235,7 +236,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   function act(op, entry, extra) {
     var body = { op: op, id: entry.id };
     for (var k in (extra || {})) body[k] = extra[k];
-    return post("/api/action", body).then(function () {
+    return post("api/action", body).then(function () {
       var what = { accept: "Accepted", correct: "Corrected", "delete": "Deleted", restore: "Restored" }[op];
       announce(what + ".");
       return true;
@@ -478,6 +479,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   }
 
   function render(s) {
+    $("active-profile").hidden = !s.profile_label;
+    setText("active-profile", s.profile_label ? "Profile: " + s.profile_label : "");
     if (!s) return;
     var previousDwell = dwellButton;
     var previousKey = previousDwell && dwellKey(previousDwell);
@@ -552,7 +555,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   }
 
   function poll() {
-    fetch("/api/state?since=" + version, { cache: "no-store" })
+    fetch("api/state?since=" + version, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.statusText); return r.json(); })
       .then(function (s) {
         setText("conn", "Connected");
@@ -625,16 +628,16 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
   window.addEventListener("blur", interruptDwell);
 
   $("disable-ranking").addEventListener("click", function () {
-    post("/api/control", { op: "disable_offer_ranking" }).catch(function () {});
+    post("api/control", { op: "disable_offer_ranking" }).catch(function () {});
   });
   $("pause").addEventListener("click", function () {
-    post("/api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
+    post("api/control", { op: state && state.paused ? "resume" : "pause" }).catch(function () {});
   });
   $("check-skip").addEventListener("click", function () {
-    post("/api/control", { op: "skip_check" }).catch(function () {});
+    post("api/control", { op: "skip_check" }).catch(function () {});
   });
   $("clear").addEventListener("click", function () {
-    if (window.confirm("Remove all decisions and text from the page?")) post("/api/control", { op: "clear" }).catch(function () {});
+    if (window.confirm("Remove all decisions and text from the page?")) post("api/control", { op: "clear" }).catch(function () {});
   });
   $("copy").addEventListener("click", function () {
     var t = state ? state.text : "";
