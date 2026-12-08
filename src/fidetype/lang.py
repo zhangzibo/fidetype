@@ -56,7 +56,7 @@ class WordsNotDefinedError(ValueError):
 
 def is_bcp47(tag: Any) -> bool:
     """True if ``tag`` is a string with BCP 47 syntax (the NTS check; not a registry check)."""
-    return isinstance(tag, str) and bool(BCP47_RE.match(tag))
+    return isinstance(tag, str) and BCP47_RE.fullmatch(tag) is not None
 
 
 @dataclass(frozen=True)

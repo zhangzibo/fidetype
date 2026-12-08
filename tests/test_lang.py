@@ -103,6 +103,16 @@ def test_en_safe_wpm_is_bit_identical_on_the_committed_fixture():
 # --- registry -------------------------------------------------------------------------------------------------
 
 
+def test_language_tag_uses_the_entire_input():
+    assert lang.is_bcp47("zh-Hans")
+    assert not lang.is_bcp47("zh-Hans\n")
+    with pytest.raises(ValueError, match="BCP 47"):
+        lang.get("zh-Hans\n")
+    with pytest.raises(ValueError, match="BCP 47"):
+        lang.paired_character_rate(["文"], ["文"], ["文"], elapsed_s=1,
+                                   no_bci_elapsed_s=1, language="zh-Hans\n")
+
+
 def test_registry_resolves_bcp47_tags():
     assert set(lang.available()) >= {"en", "es", "zh"}
     assert lang.get("en-US") is lang.get("EN") is lang.get(None) is lang.resolve(None)
