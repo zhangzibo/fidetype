@@ -47,6 +47,13 @@ $PyTag      = '314'
 $PyZip      = "python-$PyVersion-embed-amd64.zip"
 $PyUrl      = "https://www.python.org/ftp/python/$PyVersion/$PyZip"
 $PySha256   = '90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159'   # python.org SPDX file of the release
+# Windows x64 wheel from uv.lock. This wheel has no runtime dependencies.
+$WsWheel = 'websockets-17.4-cp314-cp314-win_amd64.whl'
+$WsUrl = "https://files.pythonhosted.org/packages/6d/85/2496a24de80c215b55a15f037bc368a2ed0ce7ecb1e909039ff4e76395de/$WsWheel"
+$WsSha256 = '70293c25d79d1f084fdd665894481547575e429d2a75e8d72caec2f6b6b07af8'
+$ScipyWheel = 'scipy-1.18.1-cp314-cp314-win_amd64.whl'
+$ScipyUrl = "https://files.pythonhosted.org/packages/52/94/d73da0d28f16c45bb9b0a5691b91610b0275c5ef0eb5e43c87cf2dc1bf31/$ScipyWheel"
+$ScipySha256 = '78a0d7c918e74a232394117160e7e3db503377572a45bcef8826e4ab8a35feba'
 $IsVersion  = '6.7.4'
 $IsExe      = "innosetup-$IsVersion.exe"
 $IsUrl      = "https://github.com/jrsoftware/issrc/releases/download/is-$($IsVersion -replace '\.', '_')/$IsExe"
@@ -98,7 +105,8 @@ foreach ($d in @($Cache, $Payload, $WheelDir, $Src, $Dist)) { New-Item -ItemType
 $Commit = (& git -C $Repo rev-parse HEAD)
 if ($LASTEXITCODE -ne 0) { throw 'git rev-parse HEAD failed (the build needs a git checkout)' }
 $ExportPaths = @('pyproject.toml', 'README.md', 'LICENSE', 'src/fidetype', 'spec/conformance',
-                 'benchmark/results/v0.1', 'benchmark/results/v0.2')
+                 'benchmark/results/v0.1', 'benchmark/results/v0.2', 'tools/installer/collector_demo.py',
+                 'examples/collector/collector.toml', 'examples/collector/trust-example.json')
 $ExportZip = Join-Path $OutDir 'src-export.zip'
 Invoke-Checked git (@('-C', $Repo, 'archive', '--format=zip', '-o', $ExportZip, 'HEAD', '--') + $ExportPaths)
 Expand-Archive -Path $ExportZip -DestinationPath $Src
@@ -206,11 +214,23 @@ Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 
     'Fidetype            Apache-2.0                      LICENSE.txt',
     "Python $PyVersion       PSF License (embeddable package from python.org)   runtime\LICENSE.txt",
     "numpy               BSD-3-Clause and bundled libraries   runtime\Lib\site-packages\$($NumpyLic.Name)\",
+    'WebSocket component (optional): websockets 17.4, BSD-3-Clause. See runtime\Lib\site-packages\websockets-17.4.dist-info\licenses\LICENSE.',
+    'Signal filters (optional): SciPy 1.18.1 and bundled libraries. See runtime\Lib\site-packages\scipy-1.18.1.dist-info\LICENSE.txt.',
     '',
     'The installer contains code and a synthetic demo only. It contains no model weights and no recordings.',
     'Source code: https://github.com/zhangzibo/fidetype')
 
 # ---- 5. Inno Setup ----
+# Stage pinned wheels outside the base payload. Setup selects the requested package trees
+# and their unmodified licence notices. SciPy uses the numpy already in the base install.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function Expand-ComponentWheel($Name, $Url, $Sha256, $Component) {
+    $wheelPath = Join-Path $Cache $Name
+    Get-Pinned -Url $Url -Path $wheelPath -Sha256 $Sha256
+    [IO.Compression.ZipFile]::ExtractToDirectory($wheelPath, (Join-Path $WheelDir $Component))
+}
+Expand-ComponentWheel $WsWheel $WsUrl $WsSha256 'websocket'
+Expand-ComponentWheel $ScipyWheel $ScipyUrl $ScipySha256 'signal'
 if (-not $Iscc) {
     # The SHA-256 of the cached setup .exe is checked on every build, and the extracted tree is made new on
     # every build, so a changed file in the cache folder never gets into the installer.
@@ -232,7 +252,7 @@ if (-not $Iscc) {
     }
 }
 Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DFileVersion=$FileVersion", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
-                       "/DMarkerName=$MarkerName", (Join-Path $PSScriptRoot 'fidetype.iss'))
+                       "/DMarkerName=$MarkerName", "/DWheelDir=$WheelDir", (Join-Path $PSScriptRoot 'fidetype.iss'))
 
 # ---- 6. Checksum and sizes ----
 $Setup = Get-ChildItem $Dist -Filter '*-setup.exe' | Select-Object -First 1

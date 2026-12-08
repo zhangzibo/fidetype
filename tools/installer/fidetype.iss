@@ -69,6 +69,15 @@ TimeStampsInUTC=yes
 TouchDate=2026-01-01
 TouchTime=00:00:00
 
+[Types]
+Name: "base"; Description: "Base installation"
+Name: "custom"; Description: "Custom installation"; Flags: iscustom
+
+[Components]
+Name: "base"; Description: "Fidetype runtime and demos"; Types: base custom; Flags: fixed
+Name: "websocket"; Description: "WebSocket device connection (NeuralTextStream)"
+Name: "signal"; Description: "Accelerated EEG and EMG signal filters (SciPy)"
+
 [Tasks]
 Name: "addtopath"; Description: "Add the fidetype command to PATH (for your user account only)"
 
@@ -83,12 +92,23 @@ Type: files; Name: "{app}\bin\nts-conform.cmd"; Check: IsEarlierFidetypeInstall
 Type: files; Name: "{app}\bin\fidetype-prompt.cmd"; Check: IsEarlierFidetypeInstall
 
 [Files]
+Source: "{#WheelDir}\websocket\websockets\*"; DestDir: "{app}\runtime\Lib\site-packages\websockets"; Components: websocket; Flags: recursesubdirs ignoreversion touch
+Source: "{#WheelDir}\websocket\websockets-17.4.dist-info\*"; DestDir: "{app}\runtime\Lib\site-packages\websockets-17.4.dist-info"; Components: websocket; Flags: recursesubdirs ignoreversion touch
+Source: "{#WheelDir}\signal\scipy\*"; DestDir: "{app}\runtime\Lib\site-packages\scipy"; Components: signal; Flags: recursesubdirs ignoreversion touch
+Source: "{#WheelDir}\signal\scipy.libs\*"; DestDir: "{app}\runtime\Lib\site-packages\scipy.libs"; Components: signal; Flags: recursesubdirs ignoreversion touch
+Source: "{#WheelDir}\signal\scipy-1.18.1.dist-info\*"; DestDir: "{app}\runtime\Lib\site-packages\scipy-1.18.1.dist-info"; Components: signal; Flags: recursesubdirs ignoreversion touch
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion touch
+Source: "{#RepoDir}\tools\installer\collector_demo.py"; DestDir: "{app}\collector-demo"; Flags: ignoreversion touch
+Source: "{#RepoDir}\examples\collector\collector.toml"; DestDir: "{app}\collector-demo\examples\collector"; Flags: ignoreversion touch
+Source: "{#RepoDir}\examples\collector\trust-example.json"; DestDir: "{app}\collector-demo\examples\collector"; Flags: ignoreversion touch
+Source: "{#RepoDir}\spec\conformance\fep-0001\f01-segments.jsonl"; DestDir: "{app}\collector-demo\spec\conformance\fep-0001"; Flags: ignoreversion touch
 
 [Icons]
 ; -I (isolated mode): Python ignores PYTHONPATH, PYTHONHOME and the user site folder.
 Name: "{group}\Fidetype typing page (demo)"; Filename: "{app}\runtime\python.exe"; Parameters: "-I -m fidetype ui"; \
   WorkingDir: "{userdocs}"; Comment: "Opens the Fidetype typing page in your browser with made-up decoder output. Close this window to stop it."
+Name: "{group}\Fidetype collector (demo)"; Filename: "{app}\runtime\python.exe"; Parameters: "-I ""{app}\collector-demo\collector_demo.py"""; \
+  WorkingDir: "{userdocs}"; Comment: "Reads one synthetic stream, saves its decisions and stops."
 Name: "{group}\Fidetype command prompt"; Filename: "{cmd}"; Parameters: "/k ""{app}\bin\fidetype-prompt.cmd"""; \
   WorkingDir: "{userdocs}"; Comment: "A command prompt where the fidetype command works."
 Name: "{group}\Fidetype on Windows (help)"; Filename: "https://github.com/zhangzibo/fidetype/blob/main/docs/install-windows.md"

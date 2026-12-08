@@ -13,7 +13,8 @@
     4. `fidetype --version`, `fidetype ui --help`, `fidetype-collector --help`, `nts-conform --help`,
        `fidetype-prompt.cmd`, and `fidetype --version` found through the user PATH;
     5. headless: `fidetype ui --no-browser` with the demo source serves the page and at least one
-       final trust decision (GET / and GET /api/state);
+       final trust decision (GET / and GET /api/state); the collector shortcut replays its example, stops
+       and writes a final decision and metrics;
     6. `fidetype demo --fast` runs;
     7. an install into a different folder while Fidetype is installed is refused;
     8. an install over the same folder removes stale runtime files, keeps foreign files in bin\ and in the
@@ -62,6 +63,32 @@ if (-not $Version) {
 
 function Assert-True { param([bool]$Cond, [string]$What) if (-not $Cond) { throw "FAIL: $What" } ; Write-Host "ok: $What" }
 
+function Test-CollectorShortcut {
+    param([string]$Link, [string]$Python, [string]$Scratch)
+    Assert-True (Test-Path -LiteralPath $Link) 'collector Start-menu entry exists'
+    $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($Link)
+    Assert-True ($shortcut.TargetPath -ieq $Python) 'collector shortcut uses the bundled Python'
+    $savedLocal = $env:LOCALAPPDATA
+    try {
+        $env:LOCALAPPDATA = $Scratch
+        $proc = Start-Process -FilePath $Link -PassThru -WindowStyle Hidden
+        if (-not $proc.WaitForExit(30000)) {
+            $proc.Kill()
+            throw 'Collector demo did not stop after the replay'
+        }
+        Assert-True ($proc.ExitCode -eq 0) 'collector shortcut ran and stopped successfully'
+    } finally {
+        $env:LOCALAPPDATA = $savedLocal
+    }
+    $runs = @(Get-ChildItem -LiteralPath (Join-Path $Scratch 'Fidetype\collector-demo') -Filter 'run-*' -Directory)
+    Assert-True ($runs.Count -eq 1) 'collector created one new output folder'
+    $metrics = Get-Content -Raw -LiteralPath (Join-Path $runs[0].FullName 'metrics.json') | ConvertFrom-Json
+    Assert-True ($metrics.state -eq 'stopped' -and $metrics.pipelines.main.receivers.replay.ended_streams -eq 1) 'collector finished one stream'
+    $decisions = @(Get-Content -LiteralPath (Join-Path $runs[0].FullName 'decisions.jsonl') | ForEach-Object { $_ | ConvertFrom-Json })
+    $finals = @($decisions | Where-Object { $_.type -eq 'trust_decision' -and $_.is_final -and $_.redaction.mode -eq 'drop' })
+    Assert-True ($finals.Count -gt 0) 'collector saved a final redacted trust decision'
+}
+
 # ---- User PATH: value, value type, and missing or not ----
 function Get-UserPathState {
     $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
@@ -94,9 +121,10 @@ function Get-UserPathEntries { $s = Get-UserPathState ; if ($s.Exists) { @($s.Va
 
 # ---- Install and uninstall ----
 function Invoke-Setup {
-    param([string]$Dir, [string]$LogName)
-    $p = Start-Process -FilePath $Installer -Wait -PassThru -ArgumentList @(
+    param([string]$Dir, [string]$LogName, [string[]]$Options = @())
+    $arguments = @(
         '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$Dir`"", "/LOG=`"$Dir.$LogName.log`"")
+    $p = Start-Process -FilePath $Installer -Wait -PassThru -ArgumentList ($arguments + $Options)
     return $p.ExitCode
 }
 function Invoke-Uninstall {
@@ -216,6 +244,8 @@ try {
     Assert-True ($code -eq 0) "silent install exit code 0 (got $code)"
     foreach ($l in $Launchers) { Assert-True (Test-Path (Join-Path $Bin $l)) "bin\$l exists" }
     Assert-True (Test-Path $Py) 'runtime\python.exe exists'
+    & $Py -I -c "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('websockets', 'scipy'))"
+    Assert-True ($LASTEXITCODE -eq 0) 'fresh base install omits optional components'
     Assert-True (Test-Path (Join-Path $InstallDir $MarkerName)) "$MarkerName exists"
     Assert-True (Test-Path $UninstKey) 'uninstaller entry in HKCU'
     Assert-True (Test-Path (Join-Path $StartMenu 'Fidetype typing page (demo).lnk')) 'Start-menu entry: typing page (demo)'
@@ -333,6 +363,8 @@ try {
         Get-Content $errLog -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { Write-Host "  ui: $_" }
     }
 
+    Test-CollectorShortcut (Join-Path $StartMenu 'Fidetype collector (demo).lnk') $Py (Join-Path $Work 'collector-output')
+
     # ---- 6. fidetype demo --fast ----
     $demo = (& $Fidetype demo --fast) -join "`n"
     Assert-True ($LASTEXITCODE -eq 0 -and $demo -match 'COMMIT|ABSTAIN') 'fidetype demo --fast'
@@ -350,8 +382,10 @@ try {
     Set-Content (Join-Path $stale '__init__.py') 'stale = True'
     Set-Content (Join-Path $Bin 'user-tool.cmd') '@echo user tool'
     Set-Content (Join-Path $InstallDir 'notes.txt') 'user notes'
-    $code = Invoke-Setup $InstallDir 'reinstall'
+    $code = Invoke-Setup $InstallDir 'reinstall' @('/COMPONENTS=base,websocket,signal')
     Assert-True ($code -eq 0) "install over the same folder exit code 0 (got $code)"
+    & $Py -I (Join-Path $PSScriptRoot 'check_windows_components.py')
+    Assert-True ($LASTEXITCODE -eq 0) 'installed components filtered generated samples and received a loopback stream'
     Assert-True (-not (Test-Path $stale)) 'install over: stale runtime package removed'
     Assert-True (Test-Path (Join-Path $Bin 'user-tool.cmd')) 'install over: a foreign file in bin\ is kept'
     Assert-True (Test-Path (Join-Path $InstallDir 'notes.txt')) 'install over: a foreign file in the install folder is kept'

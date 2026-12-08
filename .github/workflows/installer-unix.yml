@@ -1,0 +1,57 @@
+name: Desktop packages
+on:
+  pull_request:
+    paths: ["tools/installer/unix/**", "tools/installer/build-requirements.txt", ".github/workflows/installer-unix.yml", "pyproject.toml", "uv.lock", "src/fidetype/**"]
+  push:
+    branches: [main]
+    paths: ["tools/installer/unix/**", "tools/installer/build-requirements.txt", ".github/workflows/installer-unix.yml", "pyproject.toml", "uv.lock", "src/fidetype/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-install-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x64
+          - runner: macos-15
+            target: mac-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      CUDA_VISIBLE_DEVICES: "-1"
+      HIP_VISIBLE_DEVICES: "-1"
+      OMP_NUM_THREADS: "1"
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+      - name: Build the native package
+        shell: bash
+        run: |
+          uv venv --python 3.12.12 "$RUNNER_TEMP/host"
+          uv pip install --python "$RUNNER_TEMP/host/bin/python" --require-hashes --only-binary :all: -r tools/installer/build-requirements.txt
+          "$RUNNER_TEMP/host/bin/python" -IB tools/installer/unix/payload.py "$TARGET" --cache "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/build"
+          "$RUNNER_TEMP/host/bin/python" -IB tools/installer/unix/package.py "$TARGET" "$RUNNER_TEMP/build"
+      - name: Install on the disposable runner and exercise both launchers
+        shell: bash
+        run: |
+          if [[ "$TARGET" == linux-x64 ]]; then
+            sudo dpkg -i "$RUNNER_TEMP"/build/*.deb
+            root=/opt/fidetype
+            grep -Fx "Exec=$root/ui" /usr/share/applications/fidetype-ui.desktop
+            grep -Fx "Exec=$root/demo" /usr/share/applications/fidetype-demo.desktop
+          else
+            sudo installer -pkg "$RUNNER_TEMP"/build/*.pkg -target /
+            root=/Applications/Fidetype
+          fi
+          "$RUNNER_TEMP/host/bin/python" -IB tools/installer/unix/smoke.py "$root"

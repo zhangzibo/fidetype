@@ -9,6 +9,7 @@ Install Fidetype on Windows with one installer. You do not need Python, admin ri
 | Item | What it does |
 |---|---|
 | Start menu: **Fidetype typing page (demo)** | Opens the [typing page](typing-ui.md) in your browser with made-up decoder output and a real trust guard. Close its window to stop it |
+| Start menu: **Fidetype collector (demo)** | Replays one synthetic stream through an example trust configuration, saves the decisions and stops |
 | Start menu: **Fidetype command prompt** | A command prompt where the `fidetype` command works. It prints a few commands to try |
 | `fidetype` on your PATH | After the install, the `fidetype` command works in every new terminal (Command Prompt or PowerShell). You can turn this off in the installer |
 | Start menu: **Uninstall Fidetype** | Removes everything that the installer added |
@@ -18,7 +19,7 @@ The installer contains its own Python (the embeddable package from python.org), 
 **Not included:**
 
 - **No model weights.** The pretrained decoders are not released yet ([pretrained decoders](pretrained-decoders.md)). The demo, the typing page and `fidetype live --source synthetic` work without weights.
-- **No optional extras** (LSL, BrainFlow, WebSocket, HDF5, dataset loaders). For these, install the Python package: [getting started](getting-started.md#1-install).
+- For LSL, BrainFlow, HDF5 and dataset loaders, install the [Python package](getting-started.md#1-install).
 - No recordings and no participant data.
 
 ## Requirements
@@ -26,7 +27,7 @@ The installer contains its own Python (the embeddable package from python.org), 
 | Item | Need |
 |---|---|
 | Windows | Windows 10 or 11, 64-bit (x64) |
-| Disk | about 80 MB |
+| Disk | about 80 MB for the base installation. Setup shows the space required for the selected components |
 | Rights | a normal user account. The installer needs no admin rights. It installs for your user account only |
 | Network | only to download the installer. Fidetype itself runs offline |
 
@@ -44,7 +45,7 @@ The installer contains its own Python (the embeddable package from python.org), 
 2. Open the newest run with a green check. Make sure that the run page shows the branch `main` and the event `push`.
 3. Under **Artifacts**, download `fidetype-windows-installer-unsigned`. It is a ZIP file.
 4. Extract the ZIP file. It contains two files:
-   - `fidetype-<version>-windows-x64-setup.exe`: the installer (about 22 MB)
+   - `fidetype-<version>-windows-x64-setup.exe`: the installer
    - `fidetype-<version>-windows-x64-setup.exe.sha256`: its SHA-256 checksum
 
 A workflow download stays available for 14 days. After that, it is deleted. If no run of the last 14 days has a download, there is no installer to download until the next run.
@@ -80,8 +81,9 @@ If the values are different, do not run the installer. Download it again.
    - **Windows SmartScreen:** "Windows protected your PC". Select **More info**. Check that the app name is `fidetype-<version>-windows-x64-setup.exe`. The publisher is **Unknown publisher**, because the installer is not signed. Then select **Run anyway**.
 3. Read and accept the licence (Apache-2.0).
 4. Keep the default folder (`%LOCALAPPDATA%\Programs\Fidetype`) or select another one. The folder must be new or empty (or an earlier Fidetype install). The installer refuses a folder that contains other files, so that it never replaces or deletes files that are not its own.
-5. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
-6. Select **Install**, then **Finish**.
+5. Select **WebSocket device connection** to connect a decoder that sends NeuralTextStream over WebSocket. Select **Accelerated EEG and EMG signal filters** to use SciPy with [signal processing presets](signal-processing.md). Setup includes both components for offline use. The base installation leaves both unchecked.
+6. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
+7. Select **Install**, then **Finish**.
 
 **Why the warning?** Windows trusts an installer when a known publisher signs it. A signing certificate costs money. This beta is not signed. The project plans to apply to SignPath Foundation (see the [code signing policy](code-signing-policy.md)). Until then, the SHA-256 check in step 2 is your check. The policy also states who approves releases and what the installer does with your data.
 
@@ -91,6 +93,7 @@ If the values are different, do not run the installer. Download it again.
 .\fidetype-0.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 # other folder:      /DIR="D:\Apps\Fidetype"   (a new or empty folder)
 # no PATH change:    /MERGETASKS="!addtopath"
+# include both optional components: /COMPONENTS="base,websocket,signal"
 ```
 
 A silent install that cannot continue (for example, the folder is not empty) exits with code 7 and changes nothing.
@@ -100,6 +103,7 @@ A silent install that cannot continue (for example, the folder is not empty) exi
 ## 4. Start
 
 - Open the Start menu and select **Fidetype typing page (demo)**. The page opens in your browser at `http://127.0.0.1:8780/`. If port 8780 is in use, Fidetype uses a free port and opens the page there. The window shows the address. Only your computer can open the page.
+- Select **Fidetype collector (demo)** to run the bundled collector example. Open `%LOCALAPPDATA%\Fidetype\collector-demo` in File Explorer. Each run creates a folder with `decisions.jsonl` and `metrics.json`. The example removes decoded text from the decisions. See the [collector guide](collector.md) to use your own configuration.
 - Or open a **new** terminal (the PATH change applies to new windows only) and run:
 
 ```powershell
@@ -129,6 +133,7 @@ The uninstaller removes the files that the installer added, the `runtime\` folde
 |---|---|
 | `bin\` | `fidetype.cmd`, `fidetype-collector.cmd`, `nts-conform.cmd`, `fidetype-prompt.cmd` |
 | `runtime\` | the bundled Python and its packages (`Lib\site-packages`) |
+| `collector-demo\` | the collector launcher, example configuration, toy trust configuration and synthetic input |
 | `LICENSE.txt` | the Fidetype licence (Apache-2.0) |
 | `THIRD-PARTY-NOTICES.txt` | the bundled parts and where their licences are |
 | `fidetype-install.marker` | shows that the folder is a Fidetype install. The installer replaces `runtime\` and `bin\` only in a folder with this file. Do not delete it |
@@ -167,5 +172,4 @@ The test script changes your user PATH during the test and restores it at the en
 - **Windows x64 only.** Installers for macOS and Linux come later. On these systems, use `pip install fidetype` ([getting started](getting-started.md#1-install)).
 - **Releases are drafts first.** The release workflow attaches the installer to a draft release. A maintainer publishes each release by hand.
 - **No automatic updates.** To update, uninstall and install the new version (or install over it).
-- **No extras and no weights** (see [What you get](#what-you-get)).
 - The launchers are `.cmd` files, not `.exe` files (see the Ctrl+C note in step 4).
