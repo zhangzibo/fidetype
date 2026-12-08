@@ -45,6 +45,7 @@ viewer finds every queue job from these files and never reads ``state.json``. A 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import fnmatch
 import json
 import os
@@ -218,6 +219,24 @@ def is_alive(pid: int | None, ident: int | None = None) -> bool:
     if cur is None:
         return False
     return ident is None or int(ident) == cur
+
+
+def _windows_external_process(pid_file: Path) -> tuple[int, int] | None:
+    """Read the PID and the file timestamp together; refuse a PID reused since that file was written."""
+    try:
+        with pid_file.open(encoding="utf-8") as f:
+            pid = int(f.read().strip())
+            written_ns = os.fstat(f.fileno()).st_mtime_ns
+    except (OSError, ValueError):
+        return None
+    if not 0 < pid <= 0xFFFFFFFF:
+        return None
+    ident = proc_identity(pid)
+    if not ident:
+        return None
+    # Windows process creation time is in 100 ns units since 1601.
+    started_ns = (ident - 116444736000000000) * 100
+    return (pid, ident) if started_ns < written_ns else None
 
 
 def wait_pid(pid: int) -> tuple[int | None, int | None]:
@@ -454,7 +473,8 @@ def check_start_resources(cfg: dict, out_dir: Path, probe) -> list[tuple[str, st
     return bad
 
 
-def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None = None) -> list[tuple[str, str]]:
+def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None = None,
+               *, still_current: Callable[[], bool] | None = None) -> list[tuple[str, str]]:
     """One watchdog check of a running job. Below a watch floor it writes the job's pause file (once) and records
     the event; it never kills or signals a process. ``wst`` keeps the count of low RAM readings between calls.
     Returns the low readings [(code, message)]."""
@@ -490,9 +510,12 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
             append_action(state_dir, cfg, "watchdog_low", job=jid, why=why, pause_file=None)
             status_line(state_dir, cfg, "LOW", jid, f"{why}; the job has no pause file: a human must act")
         return low
-    if not pf.exists():
+    if not pf.exists() and (still_current is None or still_current()):
         try:
-            pf.write_text(f"{now()} gpu-queue watchdog: {why}\n", encoding="utf-8")
+            with pf.open("x", encoding="utf-8") as f:
+                f.write(f"{now()} gpu-queue watchdog: {why}\n")
+        except FileExistsError:
+            return low  # Another observer or the operator already requested the pause.
         except OSError as ex:
             append_action(state_dir, cfg, "watchdog_error", job=jid, why=f"cannot write {pf}: {ex!r}")
             status_line(state_dir, cfg, "ERROR", jid, f"{why}; cannot write the pause file {pf}: {ex!r}")
@@ -961,6 +984,49 @@ class Runner:
                 return f"pid {pid} in {p} still runs (one GPU job at a time)"
         return None
 
+    def attach(self, pid_path: str, pause_path: str, output_path: str | None) -> int:
+        """Run the resource watchdog in the foreground for one existing guarded process."""
+        if not IS_WIN:
+            self.say("attach requires Windows process creation timestamps")
+            return 2
+        pid_file = self.path(pid_path)
+        guards = [self.path(p) for p in self.queue.get("guard_pid_files", [])]
+        if pid_file not in guards:
+            self.say("attach requires a PID file listed in guard_pid_files")
+            return 2
+        target = _windows_external_process(pid_file)
+        if target is None:
+            self.say("attach could not verify a live process matching the PID file")
+            return 2
+        pause = self.path(pause_path)
+        output = self.path(output_path) if output_path else pid_file.parent
+        if not output.is_dir() or not pause.parent.is_dir() or pause == pid_file:
+            self.say("attach needs an existing output and pause directory and a separate pause file")
+            return 2
+        interval = self.res["watch_interval_s"]
+        if not 0 < interval <= threading.TIMEOUT_MAX:
+            self.say("attach requires a positive, finite watchdog interval")
+            return 2
+        pid, ident = target
+        jid = f"external-{pid}-{ident}"
+        run = self.state_dir / "external" / f"{jid}-{os.getpid()}"
+        spec = {"id": jid, "resources": self.res, "pause_file": str(pause), "output_dir": str(output)}
+        wst = {}
+
+        def still_current():
+            return _windows_external_process(pid_file) == target
+
+        self.say(f"watching {jid}; stop the observer with Ctrl+C")
+        try:
+            while still_current() and not pause.exists():
+                watch_once(run, spec, self.probe, wst, self.state_dir, still_current=still_current)
+                if pause.exists() or not still_current():
+                    break
+                time.sleep(interval)
+        except KeyboardInterrupt:
+            return 130
+        return 0
+
     # -- start -----------------------------------------------------------------------------------------------------
     def start(self, j: dict) -> None:
         js = self.jstate(j["id"])
@@ -1248,6 +1314,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--json", action="store_true")
     t = sub.add_parser("tick")
     t.add_argument("--dry-run", action="store_true")
+    att = sub.add_parser("attach", help="watch one already running external job")
+    att.add_argument("--pid-file", required=True, help="entry from guard_pid_files")
+    att.add_argument("--pause-file", required=True, help="cooperative pause marker used by this job")
+    att.add_argument("--output-dir", help="output disk to monitor (default: PID file directory)")
     r = sub.add_parser("requeue")
     r.add_argument("id")
     r.add_argument("--note", required=True)
@@ -1266,6 +1336,8 @@ def main(argv: list[str] | None = None) -> int:
     rn = Runner(Path(a.queue), Path(a.state_dir), Path(a.repo))
     if a.cmd == "status":
         return rn.status(a.json)
+    if a.cmd == "attach":
+        return rn.attach(a.pid_file, a.pause_file, a.output_dir)
     if a.cmd == "tick":
         return rn.tick(a.dry_run)
     if a.cmd == "prune":

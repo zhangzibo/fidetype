@@ -8,6 +8,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -35,6 +36,10 @@ sys.exit(code)
 PAUSABLE_JOB = r"""
 import sys, time, pathlib
 pause = pathlib.Path(sys.argv[1])
+if len(sys.argv) == 3:
+    import os
+    time.sleep(0.05)  # Model a worker publishing its PID after initialization, beyond a Windows clock tick.
+    pathlib.Path(sys.argv[2]).write_text(str(os.getpid()))
 t0 = time.time()
 while time.time() - t0 < 30:
     if pause.exists():
@@ -271,6 +276,81 @@ def test_supervisor_watchdog_pauses_a_running_job_end_to_end(env):
     assert pause.exists() and "gpu-queue watchdog" in pause.read_text(encoding="utf-8")
     lv = [x.split(" ")[1] for x in status_lines(env)]
     assert "PAUSE_REQUEST" in lv and "STOPPED" in lv and "RESTART" not in lv  # exit 3 is clean: no restart
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Attaching the watchdog to an existing external job
+# ---------------------------------------------------------------------------------------------------------------
+
+def test_attach_refuses_unsupported_host_before_sampling(env, monkeypatch):
+    pid_file = env / "worker.pid"
+    pid_file.write_text(str(os.getpid()))
+    make(env, [], FakeProbe(), guard=["worker.pid"])
+    monkeypatch.setattr(gq, "IS_WIN", False)
+    monkeypatch.setattr(gq, "_windows_external_process", lambda _: pytest.fail("ambiguous PID identity consulted"))
+    assert gq.main(["--repo", str(env), "--queue", str(env / "queue.json"), "--state-dir", str(env / "state"),
+                    "attach", "--pid-file", "worker.pid", "--pause-file", "pause"]) == 2
+    assert not (env / "pause").exists() and not (env / "state").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="attach uses Windows process creation time")
+def test_attach_cli_requests_existing_job_pause(env, monkeypatch):
+    pid_file = env / "worker.pid"
+    pause = env / "out" / "pause"
+    probe = FakeProbe(out=70)
+    new = make(env, [job(env, "pending")], probe, guard=["worker.pid"])
+    monkeypatch.setattr(gq, "PROBE", probe)
+    args = ["--repo", str(env), "--queue", str(env / "queue.json"), "--state-dir", str(env / "state"),
+            "attach", "--pid-file", "worker.pid", "--pause-file", "out/pause", "--output-dir", "out"]
+    with subprocess.Popen([PY, "-IB", str(env / "pausable.py"), str(pause), str(pid_file)]) as worker:
+        deadline = time.monotonic() + 5
+        while not new().busy() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert new().busy()  # ordinary queue admission already guards this process
+        assert gq.main(args) == 0
+        assert worker.wait(timeout=5) == 3
+    assert "output disk" in pause.read_text()
+    assert not (env / "state/state.json").exists() and not (env / "pending.DONE").exists()
+    assert gq.main(args) == 2  # the PID file still exists after the external job ends
+
+
+@pytest.mark.skipif(os.name != "nt", reason="attach uses Windows process creation time")
+def test_attach_consecutive_ram_and_existing_marker(env, monkeypatch):
+    pid_file = env / "worker.pid"
+    pid_file.write_text(str(os.getpid()))
+    probe = FakeProbe()
+    ram = iter([2, 2, 20, 2, 2, 2])
+    monkeypatch.setattr(probe, "ram_gb", lambda: (next(ram), 32))
+    delays = []
+    monkeypatch.setattr(gq.time, "sleep", delays.append)
+    r = make(env, [], probe, guard=["worker.pid"], watch_interval_s=7)()
+    assert r.attach("worker.pid", "pause", None) == 0
+    assert delays == [7] * 5
+    pause = env / "pause"
+    assert "3 checks" in pause.read_text()
+    pause.write_text("operator marker")
+    assert r.attach("worker.pid", "pause", None) == 0
+    assert pause.read_text() == "operator marker"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="attach uses Windows process creation time")
+def test_attach_refuses_unregistered_stale_and_replaced_pid(env, monkeypatch):
+    pid_file = env / "worker.pid"
+    pid_file.write_text(str(os.getpid()))
+    probe = FakeProbe(out=1)
+    assert make(env, [], probe)().attach("worker.pid", "pause", None) == 2
+    r = make(env, [], probe, guard=["worker.pid"])()
+    os.utime(pid_file, (1, 1))  # this live PID belongs to a process newer than the file
+    assert r.attach("worker.pid", "pause", None) == 2
+    pid_file.write_text(str(os.getpid()))
+
+    def replace_during_sample(path):
+        pid_file.write_text("0")
+        return 1
+
+    monkeypatch.setattr(probe, "disk_free_gb", replace_during_sample)
+    assert r.attach("worker.pid", "pause", None) == 0
+    assert not (env / "pause").exists()
 
 
 # ---------------------------------------------------------------------------------------------------------------

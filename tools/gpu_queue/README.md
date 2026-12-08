@@ -101,6 +101,18 @@ Below a watch floor, the watchdog writes the job's pause file once. The job stop
 - The pause file is `pause_file` of the job. The default is `<output dir>/pause`, the file that the E2-pattern runners and `pause.py` use.
 - After the pause, make free space, remove the pause file, then run `requeue`. The launchers refuse to start while a pause file exists.
 
+#### Watch a job that was already running
+
+On Windows, use `attach` for an existing job that polls a pause file at checkpoints. The observer binds the PID to the Windows process creation timestamp. Other platforms refuse this command. Its PID file must be in the queue's `guard_pid_files` so regular ticks also block new starts while it runs. For example, with `private/run-a/run.pid` in that list, run from the checkout root:
+
+```console
+python -I tools/gpu_queue/gpu_queue.py attach --pid-file private/run-a/run.pid --pause-file private/run-a/pause
+```
+
+The observer checks immediately and then at `watch_interval_s`. It uses the same output-disk, system-disk and consecutive low-RAM rules as a supervised job. The output disk defaults to the PID file's directory. Pass `--output-dir` if the outputs are elsewhere. Use the actual pause marker for this run and keep its directory dedicated to the run until the observer exits. Have the worker write its PID file after initialization. If the file timestamp is at or before process creation, including when filesystem clock precision obscures the order, attachment is refused.
+
+The command stays in the foreground. It stops when the process exits, the PID file no longer identifies that process, or a pause marker exists. Ctrl+C stops observation. The last reading is under `<state>/external/` and a successful pause request appears in `actions.log` and `status.log`. The external launcher retains responsibility for completion and recovery. New GPU jobs still use the approved queue.
+
 ### Status file
 
 `status.log` has one line per event: `<time> <LEVEL> <job>: <message>`. The orchestrator reads it.
