@@ -229,7 +229,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-20 Typed field tables for the prose-only RC4 sections
 - **Gap:** 320 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 4c478d9 adds typed field tables for RC4 sections 4.1, 4.4, 4.7/4.7.2, 5.2, 7.3.3-5, 7.4.3-5 and 8.2.6. CI caught a generated ref_unit type change that the standalone checker missed. Extend its section mappings and resolve the remaining 5.4/8.2/8.3 transport fields. Keep producer provenance distinct from optional receiver handling; any new receiver requirement needs a normative decision.
 - **Priority:** medium.
 - **Serves:** spec maintainers, implementers.
 - **Depends on:** P1-19; CPU; editorial change or RC5 (see the RC checklist).
@@ -468,7 +468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. ad7b65d extends the Windows retry used for the 8b49c6b trainer checkpoints to the shared holdout JSON writer. A held target released during backoff produced the original bytes and digest. Timeout preserved the prior target. f1235e0 covers onset-study state and result saves through the same retry. Audit remaining new-run helpers, including the supervisor state writer.
+- **Status:** `in_progress`. 3658bbb adds logged replacement retries for the GPU supervisor receipts. Native Windows reader contention tests kept the watchdog active across foreground and detached PID publication. A low-resource pause preceded telemetry and the exit receipt survived. No real job ran. Coverage across new-run save helpers remains open; the commit-guard LATEST pointer still uses a single os.replace.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -2289,7 +2289,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P8-14 card() output still prints internal codes
 - **Gap:** 464 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P8-13.
-- **Status:** `todo`.
+- **Status:** `done`. bac9c07 removes internal research codes from the printed descriptions of all seven packaged decoder cards. The public decoders info command matched card() for each model. The public lookup names, guard IDs, filenames, raw JSON and 671 ordered numeric tokens were preserved. Seven packaged-card regression cases passed. Manifest source text remains a separate task.
 - **Priority:** low.
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU; text only.
@@ -3770,7 +3770,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-92 Installer removes its PATH entry when the PATH task is unticked on reinstall
 - **Gap:** 380 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 610774a restores the setup-owned PATH state when the task is deselected on reinstall and preserves manual entries. A legacy entry without ownership evidence is left in place with manual removal documented. The production installer compiled. Five independent native Inno fixture cases passed with an in-memory registry. The ordinary Windows setup/reinstall/uninstall test on a disposable hosted runner remains open; installer run 48140335839 was queued at the check.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; Windows test.

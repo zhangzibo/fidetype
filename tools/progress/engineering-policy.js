@@ -7,7 +7,7 @@
 const localSteps = {
   'P2-24': {
     action: 'Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.',
-    paths: [], resources: 'Read-only inventory of new-run save helpers, including the GPU supervisor. Check active imports before editing.',
+    paths: [], resources: 'Read-only inventory of remaining new-run save helpers, including the commit-guard LATEST pointer. Check active imports before editing.',
   },
   'P2-28': {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
@@ -35,13 +35,9 @@ const localSteps = {
     paths: ['tools/spec/specdocs.py', 'tests/test_spec_docs.py'], resources: 'CPU, generated spec fixture',
   },
   'P1-20': {
-    action: 'Inventory prose-only RC4 fields against the per-message checker and prepare typed editorial tables. Escalate normative differences.',
-    paths: ['spec/nts-1.0-rc4.md', 'tests/test_spec_docs.py'], resources: 'CPU, editorial scope only',
+    action: 'Extend the standalone checker to the published field tables and resolve producer-only transport fields. Escalate changes to receiver requirements.',
+    paths: ['spec/nts-1.0-rc4.md', 'tools/spec/specdocs.py', 'tests/test_spec_docs.py'], resources: 'CPU, assigned checker and transport work; preserve RC4 receiver compatibility',
     requires: ['P1-19'],
-  },
-  'P8-14': {
-    action: 'Render card() for every packaged manifest, identify display text with internal identifiers, and pin numerical output before changing display text.',
-    paths: ['src/fidetype/pretrained', 'tests/test_pretrained_card_wording.py'], resources: 'CPU, packaged manifests only',
   },
   'P2-61': {
     action: 'Collect the test inventory, partition the slow trust-user checks, and compare the collected cases and shard durations.',
@@ -56,6 +52,7 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
+  ['P14-92', 'Verify deselect and reselect on reinstall through the production Windows PATH edge-case test.', 'A disposable hosted Windows setup run must exercise the production installer.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
   ['M6-04', 'Measure effective WPM on the real user path.', 'Consented users and approved study.'],
