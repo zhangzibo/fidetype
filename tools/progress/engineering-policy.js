@@ -13,10 +13,6 @@ const localSteps = {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
     paths: ['experiments/README.md'], resources: 'CPU, new-run configurations only. Check live imports before changing defaults.',
   },
-  'P13-34': {
-    action: 'Trace the legacy truth-ref read in pr.py and cover the chosen removal or documentation with a generated fixture.',
-    paths: ['src/fidetype/benchmark/pr.py', 'docs/benchmark-truth-store.md'], resources: 'CPU, dummy inputs only. Check current import freezes at claim.',
-  },
   'P8-12': {
     action: 'Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.',
     paths: [], resources: 'Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.',
@@ -60,7 +56,6 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
-  ['P2-47', 'Verify the hosted TypeScript SDK browser test and cite its passing run in the maturity evidence.', 'A successful real-browser CI run on the published workflow is required.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
   ['M6-04', 'Measure effective WPM on the real user path.', 'Consented users and approved study.'],

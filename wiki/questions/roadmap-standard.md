@@ -675,7 +675,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-47 Real-browser test of the TypeScript SDK
 - **Gap:** 333 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `in_progress`. `0f5aec2`. The public TypeScript SDK passed a local headless-browser test for a fetched generated stream and typed rejection of a frame before its header. The dedicated CI workflow and maturity entry landed. Confirm a passing hosted browser job and cite its run in the maturity evidence before closure.
+- **Status:** `done`. 0f5aec2 ran the public TypeScript SDK in headless Chromium. Hosted job 147716748114 in run 48133801896 passed the fetched-stream and rejected-frame checks. 18683c9 cites the job in the maturity JSON. This satisfies the browser item. The SDK remains Alpha: beta.security and beta.outside-use are unmet and beta.docs is unknown.
 - **Priority:** medium.
 - **Serves:** app builders.
 - **Depends on:** CI; CPU.
@@ -1282,7 +1282,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-28 Built-in signal processing per sensor type
 - **Gap:** 303 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P4-05, M6-02, P14-01.
-- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** IN PROGRESS. Code `c2750e0`: opt-in fidetype.signal (numpy; scipy optional): band-pass, high / low-pass, notch, common average and bipolar reference, rectify, moving-RMS envelope, running z-score, artifact flags, resampling; presets wrist-semg, hd-emg, eeg-consumer, eeg-research, meg, intracortical; ProcessedSource / open_processed; docs/signal-processing.md. `65fb6ab` deleted it by a stale private index; `1effcec` restored it unchanged. A critique found 12 issues (units / min_std made the MEG preset useless on tesla data, NaN poisoning, warm-up reset on every gap, citation mismatch, CAR on 1-2 channels, doc claims, resample start transient, gap frames vs output rate, maturity test gaps, weak evidence, standards citations). Fixed in `d105312`: per-preset working unit (uV; fT for MEG; MEG input defaults to T: a BREAKING change against `c2750e0`, unreleased; fT data needs unit="fT") with signal/units.py and a Scale stage; FiniteGuard and non-finite flags; exact Envelope; a gap restarts only filters, envelope and resampler; z-score keeps its statistics; flags report partial blocks and t_start; every preset value is a preset() option; CAR needs 3+ channels; Resample init="first"; gap frames at the output rate. Full suite 2425 passed. Met: documented steps per sensor type with defaults; reachable from the device adapters (open_processed); ProcessedSource records the pipeline in the stream meta (fidetype.signal.pipeline). Done-when not met: no `fidetype live` preset (P4-29); tests use fake boards and scripted inlets, not public recordings (P4-31); no test on a decoder trained on preset output (P4-30); thresholds not validated on real data (P4-31); pretrained decoders do not state their step. New gaps 337-345 = P4-29 ... P4-37. Earlier: `todo`.
+- **Status:** `in_progress`. 7758334 makes the live preset refuse mixed physical/counts units and partially labelled physical channels before writing output. Eleven independent generated EDF replays confirmed correct V/mV scaling, refusal with an incompatible override, and all-blank/counts-only compatibility. The live CLI and stream metadata already shipped. Earlier public data tested five of six original presets on eight datasets. HD-EMG common-reference studies do not supply independently labelled clean-channel false-positive rates. The registered matched preprocessing/decoder study is still open under P4-30. Decoder cards may still identify legacy training preprocessing as unknown. This generated boundary check supplies no new field or decoder outcome.
 - **Priority:** high.
 - **Serves:** small teams, research labs, device makers.
 - **Depends on:** P4-05 (done for code); P4-27 (registry); CPU; public data per sensor type.
@@ -2920,7 +2920,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-34 Remove the leftover truth-ref variable in the benchmark PR code
 - **Gap:** 471 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-03.
-- **Status:** `todo`.
+- **Status:** `done`. d8c51bc removes the environment truth-ref read from the benchmark CI fetch. Both workflow routes use main. Direct Python callers can still select an explicit ref. All 179 benchmark checks passed, including the unchanged hygiene test on retry. Independent dummy-transport checks confirmed both routes without accessing the live store.
 - **Priority:** low.
 - **Serves:** maintainers (one clear truth-store path).
 - **Depends on:** CPU. **Only after the GPU job ends** (the GPU job imports `src/`).
@@ -4112,7 +4112,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-130 Accept audit: uncertain links widen the bound
 - **Gap:** 439 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `todo`.
+- **Status:** `done`. 0c940d6 reports uncertain-link shares for all attached and committed checks. The opt-in Python session API uses a trusted common monotonic acquisition clock. On three generated cutoff cases uncertainty fell from two to one versus the prior session. With an unknown-clock late first decision the conservative corrected upper bound remained 0.04069645. The registered criterion requires a reported share, a reduction and a bound regression; the shared-clock path meets it. No built-in source opts in and no field-wide reduction was observed.
 - **Priority:** low.
 - **Serves:** end users (fewer check items needed).
 - **Depends on:** P14-110; CPU.
