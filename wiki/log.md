@@ -2455,3 +2455,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 ## [2026-12-08] setup | Collector and CSV adapter
 
 - The collector can limit provisional display updates (`61f277c`). The public CSV adapter passed configurable-column and quoting checks on generated input (`3f3e845`). An independent third-party CSV remains open. The next CPU assignments are P1-19 (message-specific spec checks) and P2-37 (GPU use outside the queue).
+
+## [2026-12-08] setup | External watchdog and two study plans
+
+- **P2-37** (`a4f3506`). The documented Windows attach command applies the queue watchdog disk and consecutive low-RAM rules to an identified external process. The reviewed generated CPU worker honored the pause marker. Unsupported hosts refuse attachment.
+- **P5-12** (`985037a`). The reviewed plan fixes the false-alarm budget, paired streams, sensitivity and delay gates. Implementation and the generated CPU comparison require separate authorization. All outcomes and the default-change decision remain open.
+- **P15-63** (`1bd42fa`). The reviewed signal protocol adds noise levels 0.05 and 0.10. Validate the runner on generated inputs, then verify split order, historical signal digests and real-track flags before scoring eligible systems. New versioned cards and their outcomes remain open.
+- P2-37 and gap 323 closed. Gaps 19 and 244 remain open. The dashboard records 560/838 countable tasks done and 51 externally blocked.

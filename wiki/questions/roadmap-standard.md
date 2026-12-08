@@ -585,7 +585,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-37 GPU queue guards also cover a GPU job that the queue did not start
 - **Gap:** 323 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `in_progress`. Hume is checking how the resource guards handle a GPU job started outside the queue.
+- **Status:** `done`. `a4f3506`. The documented Windows attach command applies the queue watchdog disk and consecutive low-RAM rules to an identified external process. The reviewed generated CPU worker honored the pause marker. Unsupported hosts refuse attachment.
 - **Priority:** medium.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); CPU; no change while E2 runs.
@@ -1603,7 +1603,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-12 Spread-aware drift test without the small-shift cost
 - **Gap:** 19 of the [open-gap list](open-gaps.md) (added 2026-11-17 by P5-09). Follow-up of P5-09.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `985037a`. The reviewed plan fixes the false-alarm budget, paired streams, sensitivity and delay gates. Implementation and the generated CPU comparison require separate authorization. All outcomes and the default-change decision remain open.
 - **Depends on:** P5-09 (done).
 - **Source:** Commit `9277177` (P5-09 S3: with `spread=True` a -0.25 sd mean shift is detected in 0.445 of runs vs 0.61 without; margin 0.10 missed). On T12 the spread bets also lose 2 of 4 guard-risk alarms.
 - **Done when:** a spread-aware variant (for example prior weights that favour the mean bets, or a separate spread test with its own level) keeps the false-alarm level, detects sd 1 -> 2 in at least 95 % of runs, and loses at most 0.10 of detected share at -0.25 sd and at most 25 % median delay at -0.5 / -1.0 sd against the P5-01 test, in a plan committed before the run. Only then may the default of `spread` change (documented in the changelog).
@@ -4764,7 +4764,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-63 Weaker noise-mix levels in the signal-check tracks
 - **Gap:** 244 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
-- **Status:** `todo`.
+- **Status:** `in_progress`. `1bd42fa`. The reviewed signal protocol adds noise levels 0.05 and 0.10. Validate the runner on generated inputs, then verify split order, historical signal digests and real-track flags before scoring eligible systems. New versioned cards and their outcomes remain open.
 - **Serves:** research labs.
 - **Depends on:** P15-56 (done, `ce15bfa`); a new pre-registration and a protocol version bump; CPU.
 - **Source:** P15-56 results (`ce15bfa`, [results](../../experiments/2026-11-25-p15-56-signal-check-tracks/results.md)), post hoc: at λ ≥ 0.25 the guards abstain on nearly every item, so the noise-mix levels separate no system.

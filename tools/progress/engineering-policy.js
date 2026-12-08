@@ -13,10 +13,6 @@ const localSteps = {
     action: 'Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.',
     paths: ['experiments/README.md'], resources: 'CPU, new-run configurations only. Check live imports before changing defaults.',
   },
-  'P2-37': {
-    action: 'Verify how the watchdog handles an externally started simulated job using a temporary PID and pause marker. Document the supported route.',
-    paths: ['tools/gpu_queue/README.md', 'tests/test_gpu_guards.py'], resources: 'CPU, isolated fake queue only', requires: ['P2-34'],
-  },
   'P13-34': {
     action: 'Trace the legacy truth-ref read in pr.py and cover the chosen removal or documentation with a generated fixture.',
     paths: ['src/fidetype/benchmark/pr.py', 'docs/benchmark-truth-store.md'], resources: 'CPU, dummy inputs only. Check current import freezes at claim.',
@@ -29,6 +25,11 @@ const localSteps = {
     action: 'Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.',
     paths: [], resources: 'CPU, checkout and patch inventory. Full suite and CI evidence remain.',
   },
+  'P15-63': {
+    action: 'Implement the registered signal-check comparison and validate it with generated inputs. Verify historical signal digests, split order and real-track flags before producing any new card.',
+    paths: ['experiments/weaker-noise-controls'], resources: 'CPU. Use the published 1bd42fa protocol and eligible inputs; preserve all source cards.',
+    requires: ['P15-56'],
+  },
   'P3-02': {
     action: 'Scope the missing language-model rescoring processor against the collector configuration and trust pipeline. The provisional rate limiter shipped in 61f277c.',
     paths: ['src/fidetype/collector'], resources: 'CPU and generated n-best streams. Check the existing processor contract before implementation.',
@@ -36,16 +37,6 @@ const localSteps = {
   'P2-47': {
     action: 'Inspect the TypeScript SDK suite and identify a real headless-browser entry and CI job. Completion requires the hosted run and a maturity evidence link.',
     paths: [], resources: 'Read-only checkout scoping, then a browser-capable CI runner.',
-  },
-  'P5-12': {
-    action: 'Draft the prospective drift comparison with the registered false-alarm, detection and delay thresholds. Stop before scoring.',
-    paths: ['experiments/spread-aware-drift/plan.md'], resources: 'CPU, study design only',
-    requires: ['P5-09'],
-  },
-  'P15-63': {
-    action: 'Draft the versioned protocol for the two additional noise levels. Specify paired comparisons and preservation of historical cards.',
-    paths: ['experiments/weaker-noise-controls/plan.md'], resources: 'CPU, protocol only. Review and publication precede scoring.',
-    requires: ['P15-56'],
   },
   'P1-19': {
     action: 'Plant a per-message field type or requiredness mismatch in a fixture. Check the existing specdocs failure and close any coverage gap.',
@@ -73,6 +64,7 @@ const localSteps = {
 
 // The second column is the remaining technical contribution. The third is its admission or evidence gate.
 const residuals = new Map([
+  ['P5-12', 'Implement the registered paired synthetic comparison and report its detection and delay gates.', 'The plan shipped in 985037a. Separate authorization for implementation and the run is required.'],
   ['M4-04', 'Prepare reproducibility material for the second paper.', 'Paper results and author release.'],
   ['M6-03', 'Validate acquisition under the approved protocol.', 'Ethics approval and consented volunteers.'],
   ['M6-04', 'Measure effective WPM on the real user path.', 'Consented users and approved study.'],
