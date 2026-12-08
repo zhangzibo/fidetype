@@ -9,7 +9,7 @@
      (build-requirements.txt) and pip builds with --no-build-isolation, so that no unpinned tool is fetched.
   3. Installs the wheel and the pinned third-party packages (requirements-windows.txt, hashes required)
      into the embeddable Python, removes test folders, and precompiles the .py files.
-  4. Writes the launchers (bin\fidetype.cmd and others), LICENSE.txt, THIRD-PARTY-NOTICES.txt and the
+  4. Writes the launchers (bin\fidetype.exe and others), LICENSE.txt, THIRD-PARTY-NOTICES.txt and the
      install marker file.
   5. Checks the SHA-256 of the cached Inno Setup installer (downloads it first if needed) and extracts a fresh
      copy on every build, unless -Iscc is given. Then compiles tools\installer\fidetype.iss.
@@ -106,6 +106,7 @@ $Commit = (& git -C $Repo rev-parse HEAD)
 if ($LASTEXITCODE -ne 0) { throw 'git rev-parse HEAD failed (the build needs a git checkout)' }
 $ExportPaths = @('pyproject.toml', 'README.md', 'LICENSE', 'src/fidetype', 'spec/conformance',
                  'benchmark/results/v0.1', 'benchmark/results/v0.2', 'tools/installer/collector_demo.py',
+                 'tools/installer/build_windows_launchers.ps1', 'tools/installer/WindowsLauncher.cs',
                  'examples/collector/collector.toml', 'examples/collector/trust-example.json')
 $ExportZip = Join-Path $OutDir 'src-export.zip'
 Invoke-Checked git (@('-C', $Repo, 'archive', '--format=zip', '-o', $ExportZip, 'HEAD', '--') + $ExportPaths)
@@ -178,28 +179,9 @@ if ($LASTEXITCODE -ne 0 -or $got -ne $Version) { throw "payload check failed: go
 # ---- 4. Launchers, licences ----
 $Bin = Join-Path $Payload 'bin'
 New-Item -ItemType Directory -Force $Bin | Out-Null
-function Write-Launcher {
-    param([string]$Name, [string]$Module)
-    Set-Content -Path (Join-Path $Bin "$Name.cmd") -Encoding ascii -Value @(
-        '@echo off',
-        "rem $Name launcher, installed by the Fidetype installer. It uses the Python in ..\runtime only.",
-        "`"%~dp0..\runtime\python.exe`" -I -m $Module %*",
-        'exit /b %ERRORLEVEL%')
-}
-Write-Launcher -Name 'fidetype' -Module 'fidetype'
-Write-Launcher -Name 'fidetype-collector' -Module 'fidetype.collector'
-Write-Launcher -Name 'nts-conform' -Module 'fidetype.conformance.nts_conform'
-Set-Content -Path (Join-Path $Bin 'fidetype-prompt.cmd') -Encoding ascii -Value @(
-    '@echo off',
-    'rem The "Fidetype command prompt" Start-menu entry runs this file.',
-    'set "PATH=%~dp0;%PATH%"',
-    'title Fidetype',
-    'echo Fidetype command prompt. Try:',
-    'echo   fidetype ui          the typing page in your browser (demo)',
-    'echo   fidetype demo --fast the trust layer demo in this window',
-    'echo   fidetype --help      all commands',
-    'echo.',
-    'call "%~dp0fidetype.cmd" version')
+$VersionBanner = & $Py -I -m fidetype version
+if ($LASTEXITCODE -ne 0) { throw 'Could not read the bundled CLI version' }
+& (Join-Path $Src 'tools\installer\build_windows_launchers.ps1') -Bin $Bin -VersionBanner $VersionBanner
 
 Copy-Item (Join-Path $Src 'LICENSE') (Join-Path $Payload 'LICENSE.txt')
 Set-Content -Path (Join-Path $Payload $MarkerName) -Encoding ascii -Value @(

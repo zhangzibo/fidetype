@@ -54,7 +54,7 @@ $AppId = '{7C87686E-2A8A-42BE-B564-D77AAAC8B825}_is1'
 $UninstKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
 $StartMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fidetype'
 $MarkerName = 'fidetype-install.marker'
-$Launchers = @('fidetype.cmd', 'fidetype-collector.cmd', 'nts-conform.cmd', 'fidetype-prompt.cmd')
+$Launchers = @('fidetype.exe', 'fidetype-collector.exe', 'nts-conform.exe', 'fidetype-prompt.cmd')
 $Installer = (Resolve-Path $Installer).Path
 if (-not $Version) {
     if ((Split-Path $Installer -Leaf) -notmatch '^fidetype-(.+)-windows-x64-setup\.exe$') { throw 'pass -Version' }
@@ -233,7 +233,7 @@ if ($PathEdgeCases) {
 # Default mode
 # =====================================================================================================
 $Bin = Join-Path $InstallDir 'bin'
-$Fidetype = Join-Path $Bin 'fidetype.cmd'
+$Fidetype = Join-Path $Bin 'fidetype.exe'
 $Py = Join-Path $InstallDir 'runtime\python.exe'
 $Work = "$InstallDir.work"
 if (Test-Path $Work) { Remove-Item $Work -Recurse -Force }
@@ -313,8 +313,8 @@ try {
     }
     $hitList = @(Get-ChildItem $hits -File | ForEach-Object Name)
     Assert-True ($hitList.Count -eq 0) "isolation: no planted file ran ($($hitList -join ', '))"
-    Assert-True $okLauncher "isolation: fidetype.cmd --version with hostile APPDATA, PYTHONUSERBASE, PYTHONPATH, PYTHONHOME and current folder: $out"
-    Assert-True $okPrompt 'isolation: fidetype-prompt.cmd runs the installed fidetype, not fidetype.cmd in the current folder'
+    Assert-True $okLauncher "isolation: fidetype.exe --version with hostile APPDATA, PYTHONUSERBASE, PYTHONPATH, PYTHONHOME and current folder: $out"
+    Assert-True $okPrompt 'isolation: prompt displays the bundled version from a hostile current folder'
     Assert-True $okRaw 'isolation: runtime\python.exe (without -I) starts with a hostile PYTHONHOME'
     $info = $raw | ConvertFrom-Json
     $rt = (Join-Path $InstallDir 'runtime')
@@ -328,10 +328,10 @@ try {
     Assert-True ($LASTEXITCODE -eq 0 -and "$out" -match [regex]::Escape("fidetype $Version")) "fidetype --version: $out"
     $help = (& $Fidetype ui --help) -join "`n"
     Assert-True ($LASTEXITCODE -eq 0 -and $help -match '--no-browser') 'fidetype ui --help'
-    $help = (& (Join-Path $Bin 'fidetype-collector.cmd') --help) -join "`n"
-    Assert-True ($LASTEXITCODE -eq 0 -and $help -match '--config') 'fidetype-collector.cmd --help'
-    $help = (& (Join-Path $Bin 'nts-conform.cmd') --help) -join "`n"
-    Assert-True ($LASTEXITCODE -eq 0 -and $help -match 'usage: nts-conform') 'nts-conform.cmd --help'
+    $help = (& (Join-Path $Bin 'fidetype-collector.exe') --help) -join "`n"
+    Assert-True ($LASTEXITCODE -eq 0 -and $help -match '--config') 'fidetype-collector.exe --help'
+    $help = (& (Join-Path $Bin 'nts-conform.exe') --help) -join "`n"
+    Assert-True ($LASTEXITCODE -eq 0 -and $help -match 'usage: nts-conform') 'nts-conform.exe --help'
     # Through PATH, as a new terminal sees it: the user PATH from the registry, then the system PATH.
     $neutral = Join-Path $Work 'neutral'
     New-Item -ItemType Directory -Force $neutral | Out-Null
@@ -345,7 +345,7 @@ try {
         $out = (& cmd.exe /d /c 'fidetype --version') -join "`n"
         $okPath = ($LASTEXITCODE -eq 0 -and $out -match [regex]::Escape("fidetype $Version"))
     } finally { Pop-Location; $env:Path = $savedPath }
-    Assert-True ($where.Count -ge 1 -and $where[0] -ieq $Fidetype) "PATH lookup finds the installed fidetype.cmd ($($where -join '; '))"
+    Assert-True ($where.Count -ge 1 -and $where[0] -ieq $Fidetype) "PATH lookup finds the installed fidetype.exe ($($where -join '; '))"
     Assert-True $okPath "fidetype --version through PATH: $out"
 
     # ---- 5. Headless typing page with the demo source ----

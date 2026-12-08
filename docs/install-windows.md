@@ -117,7 +117,7 @@ fidetype live --source synthetic --duration 20
 
 Read [typing page](typing-ui.md) and [live decode](live-decode.md) for the options.
 
-**Stop a command** with Ctrl+C. The launcher is a `.cmd` file, so Command Prompt can then ask "Terminate batch job (Y/N)?". Type `Y`.
+**Stop a command** with Ctrl+C. The program receives the interrupt directly and can finish its cleanup. In the Fidetype command prompt, you can then enter another command.
 
 ## 5. Uninstall
 
@@ -133,7 +133,7 @@ The uninstaller removes the files that the installer added, the `runtime\` folde
 
 | Path (in the install folder) | Content |
 |---|---|
-| `bin\` | `fidetype.cmd`, `fidetype-collector.cmd`, `nts-conform.cmd`, `fidetype-prompt.cmd` |
+| `bin\` | `fidetype.exe`, `fidetype-collector.exe`, `nts-conform.exe`, and the one-time command prompt setup script `fidetype-prompt.cmd` |
 | `runtime\` | the bundled Python and its packages (`Lib\site-packages`) |
 | `collector-demo\` | the collector launcher, example configuration, toy trust configuration and synthetic input |
 | `LICENSE.txt` | the Fidetype licence (Apache-2.0) |
@@ -144,7 +144,7 @@ The uninstaller removes the files that the installer added, the `runtime\` folde
 
 ## Build the installer yourself
 
-The build is one script. It needs Windows, PowerShell, git and a throwaway venv with Python 3.12 or later (only to build the wheel). The script installs the pinned build tools into that venv. It builds the wheel from the last commit (`git archive HEAD`), so uncommitted changes are not in the installer. It needs no admin rights and no paid tool.
+The build is one script. It needs 64-bit Windows with the .NET Framework C# compiler, PowerShell, git and a throwaway venv with Python 3.12 or later (only to build the wheel). The script installs the pinned build tools into that venv. It builds the wheel from the last commit (`git archive HEAD`), so uncommitted changes are not in the installer. It needs no admin rights and no paid tool.
 
 ```powershell
 python -m venv C:\temp\hostvenv
@@ -174,4 +174,3 @@ The test script changes your user PATH during the test and restores it at the en
 - **Windows x64 only.** Installers for macOS and Linux come later. On these systems, use `pip install fidetype` ([getting started](getting-started.md#1-install)).
 - **Releases are drafts first.** The release workflow attaches the installer to a draft release. A maintainer publishes each release by hand.
 - **No automatic updates.** To update, uninstall and install the new version (or install over it).
-- The launchers are `.cmd` files, not `.exe` files (see the Ctrl+C note in step 4).
