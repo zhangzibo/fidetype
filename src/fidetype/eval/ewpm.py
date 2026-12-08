@@ -93,6 +93,7 @@ from typing import Sequence
 
 import numpy as np
 
+from fidetype.lang import Language, resolve
 from fidetype.trust._align import cached_edit_distance
 
 
@@ -122,31 +123,41 @@ class SentenceRecord:
 
     @property
     def n_words(self) -> int:
-        return len(self.truth.split())
+        return resolve(None).count_words(self.truth)
 
     @property
     def n_attempts(self) -> int:
         return sum(a != "REPEAT" for a in self.actions)
 
 
-def correct_words_strict(r: SentenceRecord) -> int:
-    return r.n_words if r.communicated else 0
+def correct_words_strict(r: SentenceRecord, *, language: str | Language | None = None) -> int:
+    count = resolve(language).count_words(r.truth)
+    return count if r.communicated else 0
 
 
-def correct_words_partial(r: SentenceRecord) -> int:
-    if r.final_text is None:
+def _aligned_words(text: str | None, truth: str, lang: Language) -> int:
+    intended = tuple(lang.words(truth))
+    if text is None:
         return 0
-    d = cached_edit_distance(tuple(r.final_text.split()), tuple(r.truth.split()))
-    return max(0, r.n_words - d)
+    distance = cached_edit_distance(tuple(lang.words(text)), intended)
+    return max(0, len(intended) - distance)
 
 
-def effective_wpm(records: Sequence[SentenceRecord], partial: bool = False) -> float:
-    """Return eWPM (see the module docstring)."""
+def correct_words_partial(r: SentenceRecord, *, language: str | Language | None = None) -> int:
+    return _aligned_words(r.final_text, r.truth, resolve(language))
+
+
+def effective_wpm(records: Sequence[SentenceRecord], partial: bool = False, *,
+                  language: str | Language | None = None) -> float | None:
+    """Return eWPM, or None if the profile has no defined word unit."""
+    lang = resolve(language)
+    if not lang.wpm_defined:
+        return None
     t = sum(r.time_s for r in records)
     if t <= 0:
         return 0.0
     f = correct_words_partial if partial else correct_words_strict
-    return 60.0 * sum(f(r) for r in records) / t
+    return 60.0 * sum(f(r, language=lang) for r in records) / t
 
 
 def wolpaw_itr_bits(n_classes: int, p_correct: float) -> float:
@@ -162,11 +173,17 @@ def wolpaw_itr_bits(n_classes: int, p_correct: float) -> float:
     return bits
 
 
-def summarize(records: Sequence[SentenceRecord]) -> dict[str, float]:
+def summarize(records: Sequence[SentenceRecord], *, language: str | Language | None = None) -> dict[str, float | str | None]:
     """Return eWPM, safety metrics and action rates for a session."""
+    lang = resolve(language)
+    metadata = {"language": lang.tag, "rates_source": lang.rates_source} if lang.tag != "en" else {}
+    if not lang.wpm_defined:
+        metadata.update(ewpm_status="not-defined", reason=lang.words_not_defined_reason)
     n = len(records)
     if n == 0:
-        return {}
+        if not lang.wpm_defined:
+            return {"ewpm": None, "ewpm_partial": None, **metadata}
+        return metadata
     decisions = Counter(a for r in records for a in r.actions if a != "REPEAT")
     n_dec = sum(decisions.values())
     final = Counter(r.actions[-1] if r.actions else "NONE" for r in records)
@@ -175,8 +192,8 @@ def summarize(records: Sequence[SentenceRecord]) -> dict[str, float]:
     chars = sum(len(r.truth) for r in committed)
     out = {
         "n_sentences": float(n),
-        "ewpm": effective_wpm(records),
-        "ewpm_partial": effective_wpm(records, partial=True),
+        "ewpm": effective_wpm(records, language=lang),
+        "ewpm_partial": effective_wpm(records, partial=True, language=lang),
         "communicated_rate": float(np.mean([r.communicated for r in records])),
         "wrong_commit_rate": float(np.mean([r.wrong_commit for r in records])),
         "silent_error_rate": float(np.mean([r.silent_error for r in records])),
@@ -189,20 +206,19 @@ def summarize(records: Sequence[SentenceRecord]) -> dict[str, float]:
     for a in ("COMMIT", "OFFER", "ASK", "ABSTAIN"):
         out[f"rate_{a.lower()}"] = decisions.get(a, 0) / n_dec if n_dec else 0.0
     out["rate_offer_words"] = decisions.get("OFFER_WORDS", 0) / n_dec if n_dec else 0.0
-    n_words = sum(r.n_words for r in records)
+    n_words = sum(lang.count_words(r.truth) for r in records) if lang.wpm_defined else None
     n_chars = sum(len(r.truth) for r in records)
+    word_default = math.nan if lang.wpm_defined else None
     out["system_word_accuracy"] = (
-        sum(system_correct_words(r) for r in records) / n_words if n_words else math.nan
+        sum(system_correct_words(r, language=lang) for r in records) / n_words if n_words else word_default
     )
     out["keystrokes_saved"] = 1.0 - sum(r.keystrokes for r in records) / n_chars if n_chars else math.nan
     for k in ("system", "selected", "typed"):
-        out[f"share_words_{k}"] = sum(getattr(r, f"words_{k}") for r in records) / n_words if n_words else math.nan
+        out[f"share_words_{k}"] = sum(getattr(r, f"words_{k}") for r in records) / n_words if n_words else word_default
+    out.update(metadata)
     return out
 
 
-def system_correct_words(r: SentenceRecord) -> int:
+def system_correct_words(r: SentenceRecord, *, language: str | Language | None = None) -> int:
     """Intended words that the system's top-1 text has right (word alignment)."""
-    if r.system_text is None:
-        return 0
-    d = cached_edit_distance(tuple(r.system_text.split()), tuple(r.truth.split()))
-    return max(0, r.n_words - d)
+    return _aligned_words(r.system_text, r.truth, resolve(language))

@@ -51,6 +51,7 @@ from os import PathLike
 from pathlib import Path
 from typing import Any, Sequence
 
+from fidetype.lang import Language, resolve
 from fidetype.streams.spec import NeuralTextStream
 
 SUBMISSION_SCHEMA = "fidetype.benchmark.submission/0.1"
@@ -81,11 +82,17 @@ class TrialOutput:
     commit_events: tuple[str, ...] | None = None
     complete: bool = True
 
-    def event_text(self, normalizer: str) -> str:
+    def event_text(self, normalizer: str, *, language: str | Language | None = None) -> str:
         """Append the words of each independently normalized commit (safe-WPM rule 7)."""
         from fidetype.benchmark.registry import normalize
 
-        chunks = [normalize(chunk, normalizer).split() for chunk in self.commit_events or ()]
+        lang = resolve(language)
+        normalized = [normalize(chunk, normalizer) for chunk in self.commit_events or ()]
+        if not lang.wpm_defined:
+            if self.complete and len(normalized) == 1 and normalized[0]:
+                return normalized[0]
+            raise SubmissionError(f"{self.trial_id}: word-chunk commit_events require word boundaries ({lang.tag})")
+        chunks = [lang.words(chunk) for chunk in normalized]
         if any(not words for words in chunks):
             raise SubmissionError(f"{self.trial_id}: each commit event must add a word after normalization")
         return " ".join(word for words in chunks for word in words)

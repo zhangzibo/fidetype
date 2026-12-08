@@ -168,7 +168,7 @@ The numerator comes from pairing the saved n-gram and rescored top-1 lists (`A0_
 
 ### Fluency
 
-A wrong commit is **fluent** if a language model finds it plausible: `log p_LLM(text) / words ≥ threshold`.
+A wrong commit is **fluent** when its total sentence log probability divided by the number of language units meets the threshold.
 
 | Mode | How | When |
 |---|---|---|
@@ -176,7 +176,9 @@ A wrong commit is **fluent** if a language model finds it plausible: `log p_LLM(
 | `llm-table` | A precomputed table `text → log-prob` (for example an LLM cache). A missing text counts as fluent, and the card reports the count | You scored the texts before |
 | `conservative` | **Deterministic fallback.** Every wrong commit counts as fluent. Then `fluent_wrong_rate = wrong_commit_rate`: an upper bound | No LLM, or for CI |
 
-The score card always names the mode and the threshold. Compare fluent-wrong rates only between cards with the same mode, model and threshold.
+Use `--language` on `score` and `signal-score`, or pass `language=` to the fluency model in Python. The English default and Spanish use whitespace-separated words. A profile without word boundaries, such as Chinese, uses Unicode code points after whitespace is collapsed. For example, a score of −8 for four Chinese characters meets a threshold of −2 nats per character. Supply a finite threshold with `--fluent-threshold` when using a table or a model. The historical default of −7.8817 is in nats per word.
+
+Non-English scored outcomes and cards give the language, the unit and the threshold in that unit. The conservative mode uses no threshold. A change of unit affects the division only. The built-in GGUF scorer retains its English prompt. Use a model and a threshold calibrated for the intended language when interpreting fluent-wrong rates. Compare cards with the same language, unit, mode, model and threshold.
 
 ## 3. How to run it
 

@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
+from fidetype.lang import Language, resolve
+
 BENCHMARK_VERSION = "0.1"
 
 
@@ -56,13 +58,16 @@ class UserModel:
     name: str
     config: dict[str, Any]
     #: The no-BCI reference: typing with the fallback method only.
-    gaze_chars_per_min: float = 20.0
+    gaze_chars_per_min: float | None = None
     note: str = ""
 
-    def user_config(self):  # -> UserConfig (lazy import: no cycle)
+    def gaze_rate(self, language: Language) -> float | None:
+        return language.gaze_chars_per_min if self.gaze_chars_per_min is None else self.gaze_chars_per_min
+
+    def user_config(self, language: Language | None = None):  # -> UserConfig (lazy import: no cycle)
         from fidetype.interact.simulated_user import UserConfig
 
-        return UserConfig.aac_gaze(**self.config)
+        return UserConfig.aac_gaze(language=language, **self.config)
 
 
 @dataclass(frozen=True)
@@ -87,6 +92,13 @@ class Track:
     open_splits: tuple[str, ...] = ("train", "val")
     research_only: bool = False
     notes: tuple[str, ...] = field(default_factory=tuple)
+
+    @property
+    def profile(self) -> Language:
+        lang = resolve(self.language)
+        if self.normalizer.startswith("lang:") and resolve(self.normalizer[5:]).tag != lang.tag:
+            raise ValueError("track language and normalizer language must agree")
+        return lang
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -174,18 +186,21 @@ DATASETS: dict[str, Dataset] = {
 }
 
 _MEG_USER = UserModel(
+    gaze_chars_per_min=resolve("es").gaze_chars_per_min,
     name="aac-gaze-v1 @ 152 chars/min",
     config={"chars_per_min": 152.0},
     note="Word model of fidetype.interact.simulated_user (UserConfig.aac_gaze). Neural input at the "
     "Brain2Qwerty v1 typing rate.",
 )
 _B2T_USER = UserModel(
+    gaze_chars_per_min=resolve("en").gaze_chars_per_min,
     name="aac-gaze-v1 @ 159.27 chars/min",
     config={"chars_per_min": 159.2741387635318},
     note="Neural input at the measured T15 speech rate of the 125k-vocabulary trials "
     "(experiments/2026-11-10-b2t25-trust/results/prep.json).",
 )
 _EMG_USER = UserModel(
+    gaze_chars_per_min=resolve("en").gaze_chars_per_min,
     name="aac-gaze-v1 @ 75.76 chars/min",
     config={"chars_per_min": 60.0 / 0.792},
     note="Neural input at one key per 0.792 s (the median inter-key interval of the dataset).",
@@ -260,6 +275,8 @@ def get_track(slug: str) -> Track:
 
 def normalize(text: str, normalizer: str) -> str:
     """Apply the named text normalisation of a track."""
+    if normalizer.startswith("lang:"):
+        return resolve(normalizer[5:]).normalize(text)
     if normalizer == "char28":
         from fidetype.streams.vocab import normalize_text
 

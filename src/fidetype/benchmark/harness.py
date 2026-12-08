@@ -61,7 +61,8 @@ def conformance_gate(files: dict[str, Path], truth: dict[str, dict[str, Any]], l
 
 
 def score_submission(folder: str | PathLike[str], truth_path: str | PathLike[str], *, B: int = DEFAULT_B,
-                     seed: int = 0, gate: bool = True) -> dict[str, Any]:
+                     seed: int = 0, gate: bool = True,
+                     include_communicated_information: bool = False) -> dict[str, Any]:
     folder = Path(folder)
     man = load_manifest(folder)
     track = get_track(man.track)
@@ -94,6 +95,7 @@ def score_submission(folder: str | PathLike[str], truth_path: str | PathLike[str
         conformance=conf, scored_from="stream-submission", sources=[str(folder.name)],
         notes=[man.notes] if man.notes else [], B=B, seed=seed,
         n_cal_split=split.counts.get(cal_name) if cal_name else None,
+        include_communicated_information=include_communicated_information,
     )
     res["submitter"] = man.submitter
     res["status"] = "scored" if (conf.get("passed") or not gate) else "rejected: conformance gate"

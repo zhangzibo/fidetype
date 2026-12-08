@@ -71,7 +71,7 @@ def clean(x: np.ndarray) -> np.ndarray:
     return y[:, ::2].astype(np.float32)
 
 
-def main() -> None:
+def main(*, replace_samples=None) -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     recs = T.list_recordings(RAW / "CleanData")
@@ -107,7 +107,8 @@ def main() -> None:
             if rec.amplifier_uv.shape[0] != T.N_CHANNELS or rec.sample_rate != FS_IN:
                 skipped["format"] += 1
                 continue
-            data.append((r, rec, clean(rec.amplifier_uv)))
+            samples = rec.amplifier_uv if replace_samples is None else replace_samples(r, rec.amplifier_uv.shape)
+            data.append((r, rec, clean(samples)))
         if not data:
             continue
         scale = np.median(np.stack([d[2].std(axis=1) for d in data]), axis=0) + 1e-6

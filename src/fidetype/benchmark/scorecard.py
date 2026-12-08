@@ -81,6 +81,7 @@ from fidetype.benchmark.submission import (
     stream_files,
     trial_output,
 )
+from fidetype.lang import resolve
 
 SUBMISSION_SCHEMA = "fidetype.benchmark.submission/0.2"
 UNITS_SCHEMA = "fidetype.benchmark.units/0.2"
@@ -175,7 +176,8 @@ def scoring_track(slug: str, target: str | None = None) -> Track:
     norm = TARGETS[tgt][1] if tgt else s.normalizer
     ci = "two_way:sentence,group" if t.ci_unit.startswith("two_way:") else "group"
     um = UserModel(name=f"aac-gaze-v1 @ {s.chars_per_min:.2f} {'keys' if s.key_track else 'chars'}/min",
-                   config={"chars_per_min": float(s.chars_per_min)}, note=s.rate_source)
+                   config={"chars_per_min": float(s.chars_per_min)}, note=s.rate_source,
+                   gaze_chars_per_min=resolve(t.language).gaze_chars_per_min)
     return Track(slug=t.slug, title=t.title, dataset=t.dataset, modality=t.modality, language=t.language,
                  split_file=t.split_file, normalizer=norm, ci_unit=ci, user_model=um,
                  scored_split=t.scored_split, open_splits=t.open_splits, research_only=t.research_only,
@@ -448,7 +450,9 @@ def check_submission(track: str, folder: str | PathLike[str], split: dict[str, A
         raise SubmissionError(f"{rep['missing_parent_units']} scored unit(s) have no output, e.g. "
                               f"{rep['missing_examples'][:3]}; cover every unit or declare coverage.subset")
     rep["coverage"] = {"partial": bool(rep["missing_parent_units"]), **man.coverage}
-    normalizer = scoring_track(track, man.target).normalizer
+    scoring = scoring_track(track, man.target)
+    language = scoring.profile
+
     def check_events(outputs: dict[str, TrialOutput]) -> None:
         if not any(o.commit_events is not None for o in outputs.values()):
             return
@@ -456,7 +460,7 @@ def check_submission(track: str, folder: str | PathLike[str], split: dict[str, A
             if o.action == "commit":
                 if o.commit_events is None:
                     raise SubmissionError("each committed unit needs commit_events in an event-list submission")
-                o.event_text(normalizer)
+                o.event_text(scoring.normalizer, language=language)
 
     check_events(outs)
     ctl: dict[str, Any] = {}
@@ -657,10 +661,15 @@ def _latency(lat: Sequence[float]) -> dict[str, Any] | None:
 
 
 def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, Any]], *, B: int = DEFAULT_B,
-          seed: int = 0, gate: bool = False, split: dict[str, Any] | None = None) -> dict[str, Any]:
+          seed: int = 0, gate: bool = False, split: dict[str, Any] | None = None,
+          include_communicated_information: bool = False, timing_evidence: str | PathLike[str] | None = None) -> dict[str, Any]:
     """Validate and score one submission. Returns the score card (result dict)."""
     folder = Path(folder)
     split = split or TR.load_split(track)
+    if timing_evidence is not None:
+        from fidetype.benchmark.timing_evidence import ReferenceDigest, read_result, run_binding
+
+        binding = run_binding(folder, split)
     chk = check_submission(track, folder, split)
     man = load_manifest(folder)
     spec, tdef = SCORE_SPECS[track], TR.get_track(track)
@@ -685,6 +694,17 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     order = {h: i for i, h in enumerate(scored)}
     ids.sort(key=lambda k: (order[_parent(k)], int(k.split("#")[1]) if "#" in k else 0))
     texts = {k: truth[k]["text"] for k in ids}
+    if timing_evidence is not None:
+        from collections import Counter
+
+        totals: Counter[str] = Counter()
+        references = ReferenceDigest()
+        for key, text in texts.items():
+            n = len(text) if track == "toronto-semg" else sum(code != "?" for code in text.split())
+            group = scored[_parent(key)]["g"]
+            totals[group] += n
+            references.add(key, group, text)
+        timing_control = read_result(timing_evidence, binding, totals.values(), references.digest())
     durs = {k: float(truth[k]["neural_s"]) for k in ids if truth[k].get("neural_s") is not None}
     durations = durs if len(durs) == len(ids) else None
     clusters = _clusters(track, ids, scored, truth, st.normalizer)
@@ -714,7 +734,7 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
         st, real, decoder=decoder, policy=man.base.policy, guarantee=man.base.guarantee, controls=controls,
         conformance=conf, scored_from=f"submission/0.2 ({info['format']})", sources=[folder.name],
         notes=[man.base.notes] if man.base.notes else [], B=B, seed=seed, n_cal_split=n_cal,
-        entry_id=man.raw.get("entry_id"))
+        entry_id=man.raw.get("entry_id"), include_communicated_information=include_communicated_information)
     if not man.raw.get("entry_id"):
         res["entry_id"] = f"{track}/{decoder.get('name', 'decoder')}/{man.base.policy.get('name', 'policy')}"
     m = res["metrics"]
@@ -763,8 +783,18 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     # Rerun recipe (P13-06, docs/hub-design.md section 5): every versioned input and the exact command.
     from fidetype.benchmark.hub.recipe import RESCORE_INPUTS, make_recipe, score_command
 
-    res["rerun"] = make_recipe(res, command=score_command(track, B=B, seed=seed), level="rescore",
-                               inputs=RESCORE_INPUTS)
+    command = score_command(track, B=B, seed=seed)
+    if include_communicated_information:
+        command += " --communicated-information"
+    inputs = RESCORE_INPUTS
+    if timing_evidence is not None:
+        if binding != run_binding(folder, split):
+            raise SubmissionError("submission changed while scoring timing evidence")
+        res["decoder_timing_control"] = timing_control
+        command += " --timing-evidence <timing-evidence.json>"
+        inputs = {**inputs, "timing_evidence": "private paired cluster counts bound to this oracle submission and split"}
+    res["rerun"] = make_recipe(res, command=command, level="rescore",
+                               inputs=inputs)
     if man.target is not None:
         res["rerun"].setdefault("scorer", {})["target"] = TARGETS[man.target][0]
     return res
@@ -819,6 +849,22 @@ def score_card_text(res: dict[str, Any]) -> str:
         + (" (partial)" if res["coverage"]["partial"] else "") + f"   status: {res['status']}",
         f"  {OV.overlap_text(res.get('overlap_check'))}",
     ]
+    if "language" in res:
+        lines.append(f"  language {res['language']}   rate source: {res['rates_source'] or 'none registered'}")
+    diagnostic = res.get("decoder_timing_control")
+    if diagnostic:
+        ambiguity = {True: "yes", False: "no", None: "unavailable"}[diagnostic["timing_ambiguous"]]
+        lines.append(f"  decoder key accuracy: real {diagnostic['real_accuracy']:.3f}, "
+                     f"timing-only {diagnostic['timing_only_accuracy']:.3f}, timing ambiguity {ambiguity}")
+    info = res.get("communicated_information")
+    if info:
+        if "status" in info:
+            lines.append("  communicated information: " + info["status"])
+        else:
+            bits = info["bits_per_reference_word"]
+            wer = info["committed_wer"]
+            lines.append("  bits per reference word " + ("n/a" if bits is None else f"{bits:.3f}")
+                         + "   committed WER " + ("n/a" if wer is None else f"{wer:.3f}"))
     return "\n".join(lines)
 
 

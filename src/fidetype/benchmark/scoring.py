@@ -70,6 +70,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Sequence
 
@@ -77,6 +78,7 @@ import numpy as np
 
 from fidetype.benchmark.registry import BENCHMARK_VERSION, Track, get_track, normalize
 from fidetype.benchmark.submission import TrialOutput
+from fidetype.lang import Language, resolve
 
 RESULT_SCHEMA = "fidetype.benchmark.result/0.1"
 NULL_COMMIT_MAX = 0.05
@@ -92,19 +94,20 @@ class TrialScore:
     action: str
     edits_c: int
     n_c: int
-    edits_w: int
-    n_w: int
+    edits_w: int | None
+    n_w: int | None
     committed: bool
     wrong_commit: bool
-    silent_error: bool
-    time_s: float
-    words: int
+    silent_error: bool | None
+    time_s: float | None
+    words: int | None
     clusters: dict[str, str] = field(default_factory=dict)
     #: Neural input time (s): measured duration if given, else the track rate model.
     neural_s: float = math.nan
     neural_measured: bool = False
     #: Rule (7) outcome for an explicit event list. Absent on legacy unit rows.
     commit_outcome: dict[str, Any] | None = None
+    event_text: str | None = field(default=None, repr=False)
 
 
 #: Submission action -> decision kind of the ``decisions`` block (the trust layer's three outcomes, as in
@@ -149,7 +152,8 @@ def score_trials(track: Track | str, outputs: dict[str, TrialOutput], truth: dic
     from fidetype.trust.policy import Action, Decision
 
     t = get_track(track) if isinstance(track, str) else track
-    user = SimulatedUser(t.user_model.user_config())
+    lang = t.profile
+    user = SimulatedUser(t.user_model.user_config(lang), language=lang) if lang.wpm_defined else None
     out = []
     for tid in ids:
         if tid not in outputs:
@@ -161,31 +165,45 @@ def score_trials(track: Track | str, outputs: dict[str, TrialOutput], truth: dic
         texts = [normalize(x, t.normalizer) for x in o.texts]
         top1 = texts[0] if texts else ""
         outcome = None
+        committed_text = top1
         if o.action == "commit":
-            committed_text = top1
             if o.commit_events:
                 from fidetype.benchmark.safe_wpm import prefix_outcome
 
-                committed_text = o.event_text(t.normalizer)
-                outcome = prefix_outcome(committed_text, ref, o.complete)
-                outcome["n_commits"] = len(o.commit_events)
+                committed_text = o.event_text(t.normalizer, language=lang)
+                if lang.wpm_defined:
+                    outcome = prefix_outcome(committed_text, ref, o.complete, language=lang)
+                    outcome["n_commits"] = len(o.commit_events)
             d = Decision(Action.COMMIT, (committed_text,))
         elif o.action == "offer":
             d = Decision(Action.OFFER, tuple(dict.fromkeys(texts[: o.offer_k])))
         else:
             d = Decision(Action.ABSTAIN)
-        oc = user.respond(d, ref, can_repeat=False, rng=np.random.default_rng(_seed(tid)))
-        time_s = user.typing_time(ref) + oc.time_s
-        rec = SentenceRecord(ref, oc.final_text, oc.communicated, time_s)
+        measured = durations is not None and tid in durations
+        if user is None:
+            n_w = edits_w = words = silent = time_s = None
+            wrong = o.action == "commit" and committed_text != ref
+            track_rate = t.user_model.config.get("chars_per_min")
+            neural_s = float(durations[tid]) if measured else (len(ref) * 60.0 / track_rate if track_rate else math.nan)
+        else:
+            ref_words = lang.words(ref)
+            n_w, edits_w = len(ref_words), edit_distance(ref_words, lang.words(top1))
+            oc = user.respond(d, ref, can_repeat=False, rng=np.random.default_rng(_seed(tid)))
+            typing_s = user.typing_time(ref)
+            neural_s = float(durations[tid]) if measured else typing_s
+            time_s = typing_s + oc.time_s
+            words = correct_words_strict(SentenceRecord(ref, oc.final_text, oc.communicated, time_s), language=lang)
+            wrong = not outcome["correct"] if outcome else bool(oc.wrong_commit)
+            silent = bool(oc.silent_error)
         out.append(TrialScore(
             id=tid, truth=ref, top1=top1, action=o.action,
             edits_c=edit_distance(ref, top1), n_c=len(ref),
-            edits_w=edit_distance(ref.split(), top1.split()), n_w=len(ref.split()),
-            committed=o.action == "commit", wrong_commit=not outcome["correct"] if outcome else bool(oc.wrong_commit),
-            silent_error=bool(oc.silent_error), commit_outcome=outcome,
-            time_s=float(time_s), words=correct_words_strict(rec), clusters=dict(clusters.get(tid, {})),
-            neural_s=float(durations[tid]) if durations and tid in durations else float(user.typing_time(ref)),
-            neural_measured=bool(durations and tid in durations),
+            edits_w=edits_w, n_w=n_w,
+            committed=o.action == "commit", wrong_commit=wrong,
+            silent_error=silent, commit_outcome=outcome,
+            event_text=committed_text if o.commit_events else None,
+            time_s=time_s, words=words, clusters=dict(clusters.get(tid, {})),
+            neural_s=neural_s, neural_measured=measured,
         ))
     return out
 
@@ -195,7 +213,7 @@ def score_trials(track: Track | str, outputs: dict[str, TrialOutput], truth: dic
 # ---------------------------------------------------------------------------
 
 
-def arrays(scores: Sequence[TrialScore], gaze_cpm: float) -> dict[str, np.ndarray]:
+def arrays(scores: Sequence[TrialScore], gaze_cpm: float | None) -> dict[str, np.ndarray]:
     nchar = np.array([s.n_c for s in scores], float)
     return {
         "ec": np.array([s.edits_c for s in scores], float), "nc": nchar,
@@ -204,7 +222,7 @@ def arrays(scores: Sequence[TrialScore], gaze_cpm: float) -> dict[str, np.ndarra
         "wc": np.array([s.wrong_commit for s in scores], float),
         "cm": np.array([s.committed for s in scores], float),
         "se": np.array([s.silent_error for s in scores], float),
-        "gt": nchar * 60.0 / gaze_cpm,
+        "gt": nchar * 60.0 / gaze_cpm if gaze_cpm else np.full(len(scores), np.nan),
     }
 
 
@@ -366,7 +384,7 @@ def safe_wpm_block(t: Track, real: Sequence[TrialScore], guarantee: dict[str, An
     else:
         timing = f"track rate model: len(truth) * 60 / {t.user_model.config.get('chars_per_min')} chars/min"
     return from_trial_scores(real, guarantee=guarantee, timing=timing, ci_unit=t.ci_unit, controls=controls,
-                             gaze_chars_per_min=t.user_model.gaze_chars_per_min, B=B, seed=seed,
+                             gaze_chars_per_min=t.user_model.gaze_rate(t.profile), language=t.profile, B=B, seed=seed,
                              metric_version=metric_version or DEFAULT_METRIC_VERSION)
 
 
@@ -375,18 +393,71 @@ def safe_wpm_block(t: Track, real: Sequence[TrialScore], guarantee: dict[str, An
 # ---------------------------------------------------------------------------
 
 
+def communicated_information(scores: Sequence[TrialScore], *, language: str | Language | None = None) -> dict[str, Any]:
+    """Empirical aligned-word channel; see the estimator in docs/benchmark-submission.md."""
+    from fidetype.trust._align import align
+
+    lang = resolve(language)
+    if not lang.wpm_defined or any(row.n_w is None for row in scores):
+        return {"status": "not-defined", "reason": lang.words_not_defined_reason or "No defined reference word unit.",
+                "bits_per_reference_word": None, "committed_wer": None}
+
+    pairs: Counter[tuple[str, str]] = Counter()
+    n_reference = n_claimed = n_edits = 0
+    for row in scores:
+        ref = lang.words(row.truth)
+        n_reference += len(ref)
+        if not row.committed:
+            continue
+        emitted = lang.words(row.top1 if row.event_text is None else row.event_text)
+        if row.commit_outcome is not None and not row.commit_outcome["complete"]:
+            ref = ref[:len(emitted)]
+        n_claimed += len(ref)
+        for i, j in align(ref, emitted):
+            if i is None or j is None:
+                n_edits += 1
+            else:
+                pairs[ref[i], emitted[j]] += 1
+                n_edits += ref[i] != emitted[j]
+
+    intended: Counter[str] = Counter()
+    emitted_counts: Counter[str] = Counter()
+    for (x, y), count in pairs.items():
+        intended[x] += count
+        emitted_counts[y] += count
+    paired = sum(pairs.values())
+    # Each joint cell has mass count / paired in the conditional channel.
+    # Weight that channel by paired / n_reference to include silent words.
+    bits = math.fsum(count * math.log2(count * paired / (intended[x] * emitted_counts[y]))
+                     for (x, y), count in pairs.items())
+    return {
+        "definition": "committed-word-information/0.1",
+        "reference": "scored reference word frequencies",
+        "reference_words": n_reference, "aligned_committed_words": paired,
+        "bits_per_reference_word": max(0.0, bits) / n_reference if n_reference else None,
+        "claimed_reference_words": n_claimed, "committed_word_edits": n_edits,
+        "committed_wer": n_edits / n_claimed if n_claimed else None,
+    }
+
+
 def build_result(track: Track | str, real: Sequence[TrialScore], *, decoder: dict[str, Any], policy: dict[str, Any],
                  guarantee: dict[str, Any] | None = None, controls: dict[str, Sequence[TrialScore] | None] | None = None,
                  conformance: dict[str, Any] | None = None, scored_from: str = "stream-submission",
                  sources: Sequence[str] = (), notes: Sequence[str] = (), B: int = DEFAULT_B, seed: int = 0,
-                 n_cal_split: int | None = None, entry_id: str | None = None) -> dict[str, Any]:
+                 n_cal_split: int | None = None, entry_id: str | None = None,
+                 include_communicated_information: bool = False) -> dict[str, Any]:
     """Score trials and return the result dict of one leaderboard entry."""
     t = get_track(track) if isinstance(track, str) else track
-    a = arrays(real, t.user_model.gaze_chars_per_min)
+    lang = t.profile
+    gaze_rate = t.user_model.gaze_rate(lang)
+    a = arrays(real, gaze_rate)
     clusters = [s.clusters for s in real]
     point = weighted_metrics(a)
     ci = bootstrap_ci(lambda w: weighted_metrics(a, w), t.ci_unit, clusters, B=B, seed=seed)
     metrics = metric_block(point, ci)
+    if not lang.wpm_defined:
+        for key in ("wer", "ewpm", "gaze_ewpm", "ewpm_minus_gaze", "silent_error_rate"):
+            metrics[key] = {"value": None, "ci": None, "status": "not-defined", "reason": lang.words_not_defined_reason}
     ctl = control_block(real, controls or {}, t.ci_unit, B=B, seed=seed)
     res = {
         "schema": RESULT_SCHEMA,
@@ -410,9 +481,16 @@ def build_result(track: Track | str, real: Sequence[TrialScore], *, decoder: dic
         "safe_wpm_headline": "safe_wpm_v02",
         "conformance": conformance or {"level": "unknown"},
         "user_model": {"name": t.user_model.name, "config": t.user_model.config,
-                       "gaze_chars_per_min": t.user_model.gaze_chars_per_min},
+                       "gaze_chars_per_min": gaze_rate},
         "notes": list(notes),
     }
+    if lang.tag != "en" or t.normalizer.startswith("lang:"):
+        res.update(language=lang.tag, rates_source=lang.rates_source or None, normalizer=t.normalizer)
+    if include_communicated_information:
+        if t.normalizer == "keycodes":
+            res["communicated_information"] = {"status": "unavailable for raw-key targets"}
+        else:
+            res["communicated_information"] = communicated_information(real, language=lang)
     return res
 
 

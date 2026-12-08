@@ -82,7 +82,7 @@ import sys
 from dataclasses import dataclass
 from os import PathLike
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
@@ -483,12 +483,15 @@ def session_features(
     post_s: float = WINDOW_POST_S,
     n_sub: int = 2,
     block_rows: int = 1 << 18,
+    *,
+    read_samples: Callable[[int, int], np.ndarray] | None = None,
 ) -> np.ndarray:
     """:func:`fidetype.adapters.kt_semg.window_features` at the given sample rows, read in blocks.
 
     The session is read in blocks of ``block_rows`` rows plus a margin of
     one window, so memory stays at a few tens of MB for any file size.
     Returns ``(K, n_sub * 32)`` float64 in the order of ``samples``.
+    A control can supply replacement recording samples on the same row clock.
     """
     s = np.asarray(samples, dtype=np.int64)
     out = np.zeros((len(s), n_sub * N_CHANNELS), dtype=np.float64)
@@ -497,12 +500,13 @@ def session_features(
     pad = int(math.ceil(max(pre_s, post_s) * SAMPLE_RATE_HZ)) + 2
     order = np.argsort(s, kind="stable")
     ss = s[order]
+    reader = sess.read_emg if read_samples is None else read_samples
     for b in range(0, sess.n_samples, block_rows):
         sel = np.flatnonzero((ss >= b) & (ss < b + block_rows))
         if not len(sel):
             continue
         lo = max(b - pad, 0)
-        emg = sess.read_emg(lo, min(b + block_rows + pad, sess.n_samples))
+        emg = reader(lo, min(b + block_rows + pad, sess.n_samples))
         t_local = (ss[sel] - lo) / SAMPLE_RATE_HZ
         out[order[sel]] = _kt.window_features(emg, t_local, SAMPLE_RATE_HZ, pre_s, post_s, n_sub)
     return out

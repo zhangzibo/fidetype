@@ -27,7 +27,11 @@ penalty_i = 2.0 s + (2 * 60 / 152) s/char * len(y_i)
 safe WPM  = 60 * sum_i credit_i / sum_i time_i
 ```
 
-`words(y)` is the number of words separated by spaces.
+The language profile in `fidetype.lang` defines `words(y)` after track normalisation. English (the default) and Spanish count runs of non-whitespace characters. Prefixes use those same words and keep accents. The correction rate in the formula above is the English default. Spanish currently borrows the English correction and gaze rates. Non-English reports identify the profile and the source of those rates. The neural timing model uses the separate track rate.
+
+Use `fidetype benchmark safe-wpm --trials trials.jsonl --guard guard.json --language es` for Spanish. For Chinese (`zh`), the profile has no word segmenter. Both metric versions return `status="not-defined"`, a reason and a null value, even for input with precomputed word counts.
+
+In Python, pass the same `language=` to `prefix_outcome`, `safe_wpm`, `SimulatedUser` and the eWPM session summary. Without a word unit, the summary gives null word rates and still reports character error and timing. The word-based simulated user raises `WordsNotDefinedError` before estimating interaction time. [Language profiles](language-support.md)
 
 ## 2. Rules
 

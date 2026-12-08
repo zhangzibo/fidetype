@@ -157,6 +157,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from fidetype.lang import Language, WordsNotDefinedError, resolve
 from fidetype.trust._align import cached_edit_distance
 from fidetype.trust.policy import Action, Decision
 
@@ -199,13 +200,26 @@ class UserConfig:
     fallback_after_abstain: bool = False
 
     @classmethod
-    def aac_gaze(cls, **overrides) -> "UserConfig":
+    def for_language(cls, language: str | Language | None, **overrides) -> "UserConfig":
+        """Build a word-based user model from the profile's correction and fallback rates."""
+        lang = resolve(language)
+        if not lang.wpm_defined:
+            raise WordsNotDefinedError(f"{lang.tag}: {lang.words_not_defined_reason}")
+        correction = lang.correction_chars_per_min
+        gaze = lang.gaze_chars_per_min
+        if correction is None or gaze is None or not all(math.isfinite(x) and x > 0 for x in (correction, gaze)):
+            raise ValueError(f"{lang.tag}: supply an explicit UserConfig for missing typing rates")
+        return replace(cls(chars_per_min=correction, correction_s_per_char=120.0 / correction,
+                           fallback_chars_per_min=gaze), **overrides)
+
+    @classmethod
+    def aac_gaze(cls, *, language: str | Language | None = None, **overrides) -> "UserConfig":
         """The word model with the default (literature-based) values.
 
         Partial correction on; the user types an abstained sentence with
         the fallback method (a gaze keyboard at 20 chars/min).
         """
-        return replace(cls(partial_correction=True, fallback_after_abstain=True), **overrides)
+        return replace(cls.for_language(language, partial_correction=True, fallback_after_abstain=True), **overrides)
 
 
 @dataclass
@@ -244,19 +258,20 @@ class _Truth:
         self.score = 0.0
 
 
-def slot_targets(shown: str, truth: str) -> list[str]:
+def slot_targets(shown: str, truth: str, *, language: str | Language | None = None) -> list[str]:
     """Return the intended text of each word slot of ``shown``.
 
     Uses the slot convention of :func:`fidetype.lm.word_alternatives`
     (word-level Levenshtein alignment; an inserted word joins the slot
     before it). Each item is one word, several words, or "".
     """
-    return list(_slot_targets(shown, truth))
+    words = resolve(language).words
+    return list(_slot_targets(" ".join(words(shown)), " ".join(words(truth))))
 
 
 @lru_cache(maxsize=200_000)
 def _slot_targets(shown: str, truth: str) -> tuple[str, ...]:
-    if not shown.split():
+    if not shown:
         return ()
     from fidetype.lm import word_alternatives  # lazy: interact does not need the LM otherwise
 
@@ -264,13 +279,12 @@ def _slot_targets(shown: str, truth: str) -> tuple[str, ...]:
     return tuple(s.alternatives[0][0] if s.alternatives else "" for s in slots)
 
 
-def _nwords(text: str) -> int:
-    return len(text.split())
-
-
 class SimulatedUser:
-    def __init__(self, config: UserConfig | None = None, seed: int = 0) -> None:
-        self.config = config or UserConfig()
+    def __init__(self, config: UserConfig | None = None, seed: int = 0, *, language: str | Language | None = None) -> None:
+        self.language = resolve(language)
+        if not self.language.wpm_defined:
+            raise WordsNotDefinedError(f"{self.language.tag}: {self.language.words_not_defined_reason}")
+        self.config = config or UserConfig.for_language(self.language)
         self._rng = np.random.default_rng(seed)
 
     # --- elementary costs ------------------------------------------------
@@ -291,7 +305,7 @@ class SimulatedUser:
 
     def read_time(self, text: str) -> float:
         c = self.config
-        return c.read_s_per_candidate + c.read_s_per_word * len(text.split())
+        return c.read_s_per_candidate + c.read_s_per_word * self.language.count_words(text)
 
     def selection_time(self, k: int) -> float:
         c = self.config
@@ -332,8 +346,8 @@ class SimulatedUser:
         the final text.
         """
         c = self.config
-        words = shown.split()
-        targets = slot_targets(shown, truth) if words else []
+        words = self.language.words(shown)
+        targets = slot_targets(shown, truth, language=self.language) if words else []
         out = {"scan": 0.0, "select": 0.0, "nav": 0.0, "type": 0.0, "keys": 0, "sys": 0, "sel": 0, "typed": 0,
                "wrong": 0, "missed": 0, "unflagged_wrong": 0}
         final: list[str] = []
@@ -349,11 +363,11 @@ class SimulatedUser:
                 out["select"] += c.word_select_s
                 out["keys"] += 1
                 if tgt in alts:
-                    out["sel"] += _nwords(tgt)
+                    out["sel"] += self.language.count_words(tgt)
                 else:
                     out["type"] += self.fallback_typing_time(tgt)
                     out["keys"] += len(tgt)
-                    out["typed"] += _nwords(tgt)
+                    out["typed"] += self.language.count_words(tgt)
                 final.append(tgt)
                 continue
             if tgt == w:
@@ -370,14 +384,14 @@ class SimulatedUser:
             out["nav"] += c.nav_s
             out["type"] += t - c.nav_s
             out["keys"] += k
-            out["typed"] += _nwords(tgt)
+            out["typed"] += self.language.count_words(tgt)
             final.append(tgt)
         if not words and truth:
             # Nothing shown: the whole sentence must be typed.
             out["wrong"] = 1
             out["type"] += self.fallback_typing_time(truth)
             out["keys"] += len(truth)
-            out["typed"] += _nwords(truth)
+            out["typed"] += self.language.count_words(truth)
             final = [truth]
         out["final"] = " ".join(x for x in final if x)
         out["fix_time"] = out["select"] + out["nav"] + out["type"]
@@ -387,7 +401,7 @@ class SimulatedUser:
         t = self.retype_cost(truth)
         return Outcome(
             t_before + t, truth, True, corrected=True, breakdown={**base, "retype": t},
-            words_typed=_nwords(truth), keystrokes=1 + len(truth), **flags,
+            words_typed=self.language.count_words(truth), keystrokes=1 + len(truth), **flags,
         )
 
     def _respond_words(self, shown: str, truth: str, flagged: dict[int, tuple[str, ...]], rng, *,
@@ -403,7 +417,7 @@ class SimulatedUser:
         t_conf = c.word_select_s if confirm else 0.0
         if shown == truth and not flagged:
             return Outcome(t_read + t_conf, truth, True, breakdown={"read": t_read, "select": t_conf},
-                           words_system=_nwords(truth), keystrokes=int(confirm))
+                           words_system=self.language.count_words(truth), keystrokes=int(confirm))
         seen_fix = p["fix_time"]
         if c.allow_full_retype and p["wrong"] > 0 and seen_fix + p["scan"] > self.retype_cost(truth):
             return self._retype(truth, t_read, {"read": t_read}, wrong_commit=wrong_commit,
@@ -444,12 +458,12 @@ class SimulatedUser:
                 return self._respond_words(text, truth, {}, rng, read=c.verify_commit, confirm=False,
                                            wrong_commit_mode="commit")
             t_read = self.read_time(text) if c.verify_commit else 0.0
-            n = _nwords(truth)
+            n = self.language.count_words(truth)
             if text == truth:
                 return Outcome(t_read, text, True, breakdown={"read": t_read}, words_system=n)
             if rng.random() < c.p_detect_error:
                 t_fix = self.correction_time(text, truth)
-                ok_words = max(0, n - cached_edit_distance(tuple(text.split()), tuple(truth.split())))
+                ok_words = max(0, n - cached_edit_distance(tuple(self.language.words(text)), tuple(self.language.words(truth))))
                 return Outcome(
                     t_read + t_fix, truth, True, wrong_commit=True, corrected=True,
                     breakdown={"read": t_read, "correct": t_fix},
@@ -464,7 +478,7 @@ class SimulatedUser:
             t_read = sum(self.read_time(s) for s in shown)
             t_sel = self.selection_time(k)
             base = {"read": t_read, "select": t_sel}
-            n = _nwords(truth)
+            n = self.language.count_words(truth)
             if truth in shown:
                 return Outcome(t_read + t_sel, truth, True, breakdown=base, words_selected=n, keystrokes=1)
             if c.p_accept_close > 0:
@@ -480,7 +494,7 @@ class SimulatedUser:
                 best = min(shown, key=lambda s: cached_edit_distance(s, truth))
                 t_fix = self.correction_time(best, truth)
                 if not can_repeat or t_fix < self.repeat_cost(truth):
-                    ok_words = max(0, n - cached_edit_distance(tuple(best.split()), tuple(truth.split())))
+                    ok_words = max(0, n - cached_edit_distance(tuple(self.language.words(best)), tuple(self.language.words(truth))))
                     return Outcome(
                         t_read + t_sel + t_fix, truth, True, corrected=True,
                         breakdown={**base, "correct": t_fix},
@@ -510,7 +524,7 @@ class SimulatedUser:
         options: list[tuple[float, str, dict | None]] = []
         best_plan = None
         if c.select_and_correct and shown:
-            best = min(shown, key=lambda s: cached_edit_distance(tuple(s.split()), tuple(truth.split())))
+            best = min(shown, key=lambda s: cached_edit_distance(tuple(self.language.words(s)), tuple(self.language.words(truth))))
             best_plan = self._word_pass(best, truth, {}, rng, miss_unflagged=False)
             options.append((best_plan["fix_time"], "fix", best_plan))
         if can_repeat:

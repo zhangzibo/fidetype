@@ -38,7 +38,7 @@ gives the same control inputs. The generators are numpy ``PCG64``.
 Fluency
 -------
 A wrong commit is *fluent* if a language model finds it plausible:
-``log p_LLM(text) / words >= threshold`` (:func:`fidetype.trust.halluc_bound.is_fluent`).
+``log p_LLM(text) / units >= threshold`` (words by default; characters for profiles without word boundaries).
 The LLM is optional (``fidetype[llm]``, llama-cpp-python, a local GGUF model).
 The deterministic fallback (``conservative``) counts **every** wrong commit as
 fluent, so the fluent-wrong rate is then an upper bound (it equals the
@@ -129,6 +129,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
 
+from fidetype.lang import Language, resolve
 from fidetype.utils.binomial import clopper_pearson, cp_lower, cp_upper
 
 PROTOCOL_V01 = "fidetype.halluc/0.1"
@@ -425,54 +426,93 @@ class ConservativeFluency(Fluency):
 
     mode = "conservative"
 
+    def __init__(self, *, language: str | Language | None = None) -> None:
+        self.language = resolve(language)
+
+    def describe(self) -> dict:
+        description = super().describe()
+        if self.language.tag != "en":
+            description["language"] = self.language.tag
+        return description
+
     def is_fluent(self, text: str) -> bool:
         return True
 
 
-class LLMFluency(Fluency):
-    """Fluent if ``scorer.score([text])[0] / words >= threshold`` (``scorer``: any :class:`fidetype.lm.llm.SentenceScorer`).
+def _finite_threshold(value: float | str) -> float:
+    threshold = float(value)
+    if not math.isfinite(threshold):
+        raise ValueError("fluency threshold must be finite")
+    return threshold
 
-    An unknown or non-finite score counts as fluent (as :func:`fidetype.trust.halluc_bound.is_fluent`).
-    """
+
+class _ScoredFluency(Fluency):
+    def __init__(self, threshold: float | None, name: str, language: str | Language | None) -> None:
+        self.language = resolve(language)
+        self.unit = "word" if self.language.wpm_defined else "character"
+        if threshold is None and self.unit == "character":
+            raise ValueError("character fluency needs an explicit threshold in nats per character")
+        self.threshold = _finite_threshold(DEFAULT_FLUENT_THRESHOLD if threshold is None else threshold)
+        self.name = name
+
+    def _count(self, text: str) -> int:
+        if self.language.wpm_defined:
+            return self.language.count_words(text)
+        return self.language.count_chars(text)
+
+    def describe(self) -> dict:
+        description = {"mode": self.mode, f"threshold_logp_per_{self.unit}": self.threshold, "scorer": self.name}
+        if self.language.tag != "en":
+            description.update(language=self.language.tag, fluency_unit=self.unit)
+        return description
+
+
+class LLMFluency(_ScoredFluency):
+    """Compare sentence log probability per language unit with the supplied threshold."""
 
     mode = "llm"
 
-    def __init__(self, scorer: Any, threshold: float = DEFAULT_FLUENT_THRESHOLD, name: str = "") -> None:
+    def __init__(self, scorer: Any, threshold: float | None = None, name: str = "", *,
+                 language: str | Language | None = None) -> None:
+        super().__init__(threshold, name, language)
         self.scorer = scorer
-        self.threshold = float(threshold)
-        self.name = name
 
     def is_fluent(self, text: str) -> bool:
-        from fidetype.trust.halluc_bound import is_fluent
-
-        return bool(is_fluent(text, self.scorer, self.threshold))
-
-    def describe(self) -> dict:
-        return {"mode": self.mode, "threshold_logp_per_word": self.threshold, "scorer": self.name}
+        if self.scorer is None:
+            return True
+        n = self._count(text)
+        if n == 0:
+            return False
+        try:
+            score = float(self.scorer.score([text])[0])
+        except Exception:  # An unavailable score counts towards the upper bound.
+            return True
+        return not math.isfinite(score) or score / n >= self.threshold
 
     @classmethod
-    def from_gguf(cls, model_path: str, threshold: float = DEFAULT_FLUENT_THRESHOLD, *, n_threads: int = 4,
-                  n_ctx: int = 1024, seed: int = 0) -> "LLMFluency":
+    def from_gguf(cls, model_path: str, threshold: float | None = None, *, n_threads: int = 4,
+                  n_ctx: int = 1024, seed: int = 0, language: str | Language | None = None) -> "LLMFluency":
         """Local GGUF model on the CPU (needs ``fidetype[llm]``). Greedy scoring; deterministic per build."""
         from fidetype.lm.llm import CachedScorer, LlamaCppLLM
 
-        llm = LlamaCppLLM(model_path, n_threads=n_threads, n_ctx=n_ctx, seed=seed)
-        return cls(CachedScorer(llm), threshold, name=f"llama-cpp:{Path(model_path).name}")
+        model = cls(None, threshold, name=f"llama-cpp:{Path(model_path).name}", language=language)
+        model.scorer = CachedScorer(LlamaCppLLM(model_path, n_threads=n_threads, n_ctx=n_ctx, seed=seed))
+        return model
 
 
-class TableFluency(Fluency):
-    """Fluency from a precomputed table ``text -> log-prob`` (for example an LLM cache); a missing text counts as fluent."""
+class TableFluency(_ScoredFluency):
+    """Score a table of total sentence log probabilities. A missing text counts as fluent."""
 
     mode = "llm-table"
 
-    def __init__(self, table: Mapping[str, float], threshold: float = DEFAULT_FLUENT_THRESHOLD, name: str = "") -> None:
+    def __init__(self, table: Mapping[str, float], threshold: float | None = None, name: str = "", *,
+                 language: str | Language | None = None) -> None:
+        super().__init__(threshold, name, language)
         self.table = table
-        self.threshold = float(threshold)
-        self.name = name
         self.missing = 0
 
     def is_fluent(self, text: str) -> bool:
-        n = len(text.split())
+        n = self._count(text)
         if n == 0:
             return False
         v = self.table.get(text)
@@ -482,8 +522,7 @@ class TableFluency(Fluency):
         return float(v) / n >= self.threshold
 
     def describe(self) -> dict:
-        return {"mode": self.mode, "threshold_logp_per_word": self.threshold, "scorer": self.name,
-                "missing_scores_counted_fluent": self.missing}
+        return {**super().describe(), "missing_scores_counted_fluent": self.missing}
 
 
 # ---------------------------------------------------------------------------
@@ -1505,14 +1544,20 @@ def _load_npz_inputs(path: str) -> tuple[list[str], list[np.ndarray]]:
 
 
 def _fluency_from_args(a) -> Fluency:
+    try:
+        language = resolve(a.language)
+    except (KeyError, ValueError) as exc:
+        raise SystemExit(str(exc)) from None
     if a.fluency == "conservative":
-        return ConservativeFluency()
+        return ConservativeFluency(language=language)
+    if not language.wpm_defined and a.fluent_threshold is None:
+        raise SystemExit("--fluent-threshold is required in nats per character for this language")
     if a.fluency == "llm":
         if not a.llm_model:
             raise SystemExit("--fluency llm needs --llm-model PATH (a GGUF file)")
-        return LLMFluency.from_gguf(a.llm_model, a.fluent_threshold)
+        return LLMFluency.from_gguf(a.llm_model, a.fluent_threshold, language=language)
     table = json.loads(Path(a.fluency_table).read_text(encoding="utf-8"))
-    return TableFluency(table, a.fluent_threshold, name=Path(a.fluency_table).name)
+    return TableFluency(table, a.fluent_threshold, name=Path(a.fluency_table).name, language=language)
 
 
 def cmd_controls(a) -> int:
@@ -1712,7 +1757,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             p.add_argument("--fluency", choices=("conservative", "llm", "table"), default="conservative")
             p.add_argument("--llm-model", default=None, help="GGUF model for --fluency llm (needs fidetype[llm])")
             p.add_argument("--fluency-table", default=None, help="JSON {text: log-prob} for --fluency table")
-            p.add_argument("--fluent-threshold", type=float, default=DEFAULT_FLUENT_THRESHOLD)
+            p.add_argument("--language", default="en", help="registered language tag for the fluency unit")
+            p.add_argument("--fluent-threshold", type=_finite_threshold, help="nats per word or per character for the selected language")
             p.add_argument("--outcomes", default=None, help="also write the outcomes file (flags only)")
         else:
             p.add_argument("outcomes")
@@ -1739,7 +1785,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--fluency", choices=("conservative", "llm", "table"), default="conservative")
     p.add_argument("--llm-model", default=None)
     p.add_argument("--fluency-table", default=None)
-    p.add_argument("--fluent-threshold", type=float, default=DEFAULT_FLUENT_THRESHOLD)
+    p.add_argument("--language", default="en", help="registered language tag for the fluency unit")
+    p.add_argument("--fluent-threshold", type=_finite_threshold, help="nats per word or per character for the selected language")
     p.add_argument("--outcomes", default=None, help="also write the signal outcomes file (flags only)")
     p.add_argument("--out", default=None)
     p.set_defaults(fn=cmd_signal_score)

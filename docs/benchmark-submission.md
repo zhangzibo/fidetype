@@ -183,6 +183,20 @@ Schema `fidetype.benchmark.submission/0.2`. All v0.1 fields stay. New fields: `r
 
 The card holds no text. Research-only tracks (`spanishbcbl-meg`, `emg2qwerty`) carry a `RESEARCH ONLY` note, and the board marks them.
 
+### How much word information reached committed text?
+
+Add `--communicated-information` to the usual `python -m fidetype.benchmark score` command. The optional `communicated_information` block reports bits per reference word and WER on committed text. Read these with the card's wrong-commit, offer and withhold rates. The calculation needs a text target. A raw-key target gives an unavailable status.
+
+The reference distribution is the frequency of each normalized word among **all reference tokens on the scored units**, including units with offers or withholds. A declared submission subset limits the reference to that subset. The estimate describes this word mix. A use case with a different vocabulary or different word frequencies can give a different value.
+
+The scorer aligns the emitted commit to the reference by minimum word edit distance. Ties prefer a diagonal match or substitution, then a deletion. A complete commit claims the full reference. A prefix of `k` emitted words claims at most the first `k` reference words. Commit events contribute their actual text in order. Offers, withholds, unclaimed suffixes and deletions supply no emitted word. An insertion adds an edit but has no intended word to pair with it.
+
+Let `N` count all reference words, and let `M` count aligned intended/emitted word pairs, including substitutions. The estimate is `(M/N) × I(X; Y | paired)`, using the observed pair frequencies and base-2 logarithms. Silence earns no bits. With reference words and zero pairs the value is zero. With no reference words it is unavailable. Committed WER divides substitutions, deletions and insertions by the number of claimed reference words. It is unavailable when that denominator is zero.
+
+The source defines open-vocabulary mutual information as the reference probability of a word being in the decoder vocabulary times the mutual information within that vocabulary. Here alignment to an emitted word takes the place of vocabulary membership because a guard can withhold the same word on another attempt. The two expressions agree under the paper's channel model when exactly the supported words receive paired outputs in the vocabulary. [Original definition and confusion-matrix estimator, sections 3.1–3.2](https://arxiv.org/html/2609.02887)
+
+This is a descriptive, unsmoothed estimate. Sparse word pairs can inflate it. A consistent swap of two words can convey their identity while both commits are wrong. The score gives no safety bound, time rate or confidence interval.
+
 ### Track rate model (eWPM neural input rate)
 
 | Track | Rate | Source |

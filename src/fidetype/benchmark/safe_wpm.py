@@ -122,10 +122,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any, Literal, Mapping, Sequence
 
 import numpy as np
 
+from fidetype.lang import Language, WordsNotDefinedError, resolve
 from fidetype.utils.binomial import clopper_pearson
 
 DEFINITION = "safe-wpm/0.1"
@@ -178,6 +179,15 @@ class CorrectionRule:
     overhead_s: float = DEFAULT_OVERHEAD_S
     s_per_char: float = DEFAULT_S_PER_CHAR
 
+    @classmethod
+    def for_language(cls, language: str | Language | None, name: str = "rewrite") -> CorrectionRule:
+        rate = resolve(language).correction_chars_per_min
+        if name == "none":
+            return cls(name=name)
+        if rate is None or not math.isfinite(rate) or rate <= 0:
+            raise ValueError("a rewrite penalty needs a positive correction rate or an explicit CorrectionRule")
+        return cls(name=name, s_per_char=2.0 * 60.0 / rate)
+
     def penalty(self, n_chars: np.ndarray) -> np.ndarray:
         if self.name == "none":
             return np.zeros_like(n_chars, dtype=float)
@@ -197,7 +207,8 @@ def model_neural_s(n_chars: Sequence[float], chars_per_min: float) -> np.ndarray
     return np.asarray(n_chars, float) * 60.0 / float(chars_per_min)
 
 
-def prefix_outcome(committed_text: str, truth: str, complete: bool) -> dict[str, Any]:
+def prefix_outcome(committed_text: str, truth: str, complete: bool, *,
+                   language: str | Language | None = None) -> dict[str, Any]:
     """The ``safe-wpm/0.2`` outcome of one commit (words split on spaces, after the track normalisation).
 
     ``complete``: the commit claims the whole sentence (a sentence-level
@@ -206,7 +217,8 @@ def prefix_outcome(committed_text: str, truth: str, complete: bool) -> dict[str,
     ``credit_words`` and ``penalty_chars`` (the characters of the truth
     that the user types again after a wrong commit).
     """
-    c, t = str(committed_text).split(), str(truth).split()
+    words = resolve(language).words
+    c, t = words(committed_text), words(truth)
     k = len(c)
     if k == 0:
         raise ValueError("a commit needs at least one word")
@@ -279,17 +291,23 @@ def _point(a: dict[str, np.ndarray], pen: np.ndarray, w: np.ndarray | None = Non
             "wrong_commit_rate": float((a["wrong"] * w).sum() / w.sum()) if w.sum() > 0 else math.nan}
 
 
+def undefined_word_rate(lang: Language, metric_version: str) -> dict[str, Any]:
+    """Describe an unavailable safe-WPM metric without assigning a word count."""
+    return {"definition": f"safe-wpm/{metric_version}", "status": "not-defined", "value": None, "ci": None,
+            "language": lang.tag, "reason": lang.words_not_defined_reason, "rates_source": lang.rates_source}
+
+
 def safe_wpm(committed: Sequence[bool], correct: Sequence[bool], n_words: Sequence[float],
              n_chars: Sequence[float], neural_s: Sequence[float], *, guarantee: Mapping[str, Any] | None,
-             rule: CorrectionRule = CorrectionRule(), timing: str = "unspecified",
+             rule: CorrectionRule | None = None, timing: str = "unspecified",
              clusters: Sequence[Mapping[str, str]] | None = None, ci_unit: str | None = None,
-             controls: Mapping[str, Any] | None = None, gaze_chars_per_min: float | None = GAZE_CHARS_PER_MIN,
+             controls: Mapping[str, Any] | None = None, gaze_chars_per_min: float | None | Literal["language"] = "language",
              B: int = 2000, seed: int = 0, metric_version: str = DEFAULT_METRIC_VERSION,
              committed_words: Sequence[float] | None = None, complete: Sequence[bool] | None = None,
              penalty_chars: Sequence[float] | None = None, speech_s: Sequence[float] | None = None,
              speech_timing: str = "unspecified", read_s_per_commit: float | None = None,
              read_s_per_word: float | None = None, min_prefix_words: int = MIN_PREFIX_WORDS,
-             n_commits: Sequence[int] | None = None) -> dict[str, Any]:
+             n_commits: Sequence[int] | None = None, language: str | Language | None = None) -> dict[str, Any]:
     """Compute safe WPM for one entry (see the module docstring for the definition).
 
     Per-trial inputs: ``committed`` (the policy committed), ``correct`` (the
@@ -329,14 +347,24 @@ def safe_wpm(committed: Sequence[bool], correct: Sequence[bool], n_words: Sequen
     """
     if metric_version not in METRIC_VERSIONS:
         raise ValueError(f"metric_version must be one of {METRIC_VERSIONS}, not {metric_version!r}")
+    lang = resolve(language)
+    metadata = {"language": lang.tag, "rates_source": lang.rates_source} if lang.tag != "en" else {}
+    if not lang.wpm_defined:
+        return undefined_word_rate(lang, metric_version)
+    if rule is None:
+        rule = CorrectionRule.for_language(lang)
+    if gaze_chars_per_min == "language":
+        gaze_chars_per_min = lang.gaze_chars_per_min
     if metric_version == "0.2":
-        return _safe_wpm_v02(committed, correct, n_words, n_chars, neural_s, guarantee=guarantee, rule=rule,
+        result = _safe_wpm_v02(committed, correct, n_words, n_chars, neural_s, guarantee=guarantee, rule=rule,
                              timing=timing, clusters=clusters, ci_unit=ci_unit, controls=controls,
                              gaze_chars_per_min=gaze_chars_per_min, B=B, seed=seed, committed_words=committed_words,
                              complete=complete, penalty_chars=penalty_chars, speech_s=speech_s,
                              speech_timing=speech_timing, read_s_per_commit=read_s_per_commit,
                              read_s_per_word=read_s_per_word, min_prefix_words=min_prefix_words,
                              n_commits=n_commits)
+        result.update(metadata)
+        return result
     extra = [k for k, v in (("committed_words", committed_words), ("complete", complete),
                             ("penalty_chars", penalty_chars), ("speech_s", speech_s),
                             ("n_commits", n_commits)) if v is not None]
@@ -396,6 +424,7 @@ def safe_wpm(committed: Sequence[bool], correct: Sequence[bool], n_words: Sequen
         out["note"] = note
     if controls is not None:
         out["controls"] = summarize_controls(controls)
+    out.update(metadata)
     return out
 
 
@@ -638,7 +667,8 @@ def controls_from_sheet(sheet: Any) -> dict[str, Any]:
 
 def from_trial_scores(scores: Sequence[Any], *, guarantee: Mapping[str, Any] | None, timing: str,
                       ci_unit: str | None = None, controls: Mapping[str, Any] | None = None,
-                      gaze_chars_per_min: float | None = GAZE_CHARS_PER_MIN, rule: CorrectionRule = CorrectionRule(),
+                      gaze_chars_per_min: float | None | Literal["language"] = "language", rule: CorrectionRule | None = None,
+                      language: str | Language | None = None,
                       B: int = 2000, seed: int = 0, metric_version: str = DEFAULT_METRIC_VERSION) -> dict[str, Any]:
     """Safe WPM from benchmark :class:`~fidetype.benchmark.scoring.TrialScore` objects (needs ``neural_s``).
 
@@ -663,7 +693,7 @@ def from_trial_scores(scores: Sequence[Any], *, guarantee: Mapping[str, Any] | N
                     guarantee=guarantee, rule=rule, timing=timing,
                     clusters=[s.clusters for s in scores] if ci_unit else None, ci_unit=ci_unit,
                     controls=controls, gaze_chars_per_min=gaze_chars_per_min, B=B, seed=seed,
-                    metric_version=metric_version, **extra)
+                    metric_version=metric_version, language=language, **extra)
 
 
 def _normalizer(normalizer: Any) -> Any:
@@ -681,7 +711,7 @@ def _normalizer(normalizer: Any) -> Any:
 
 def from_decisions(results: Sequence[Any], truths: Sequence[str], neural_s: Sequence[float], sheet: Any, *,
                    normalizer: Any = None, timing: str = "unspecified", controls: Mapping[str, Any] | None = None,
-                   **kwargs: Any) -> dict[str, Any]:
+                   language: str | Language | None = None, **kwargs: Any) -> dict[str, Any]:
     """Safe WPM from the decisions of a drop-in ``TrustGuard`` in one call (P14-45).
 
     - ``results``: the ``TrustResult`` of each utterance (``guard.decide(...)``), in order;
@@ -704,16 +734,17 @@ def from_decisions(results: Sequence[Any], truths: Sequence[str], neural_s: Sequ
         raise ValueError(f"results, truths and neural_s must have the same length "
                          f"({len(results)}, {len(truths)}, {len(neural_s)})")
     norm = _normalizer(normalizer)
+    lang = resolve(language)
     sh = _sheet_dict(sheet)
     committed = [r.action == "commit" for r in results]
     nt = [norm(t) for t in truths]
     correct = [c and norm(r.text or "") == t for c, r, t in zip(committed, results, nt)]
-    return safe_wpm(committed, correct, n_words=[len(t.split()) for t in nt], n_chars=[len(t) for t in nt],
-                    neural_s=neural_s, guarantee=guarantee_from_sheet(sh),
+    return safe_wpm(committed, correct, n_words=[lang.count_words(t) for t in nt] if lang.wpm_defined else [], n_chars=[len(t) for t in nt],
+                    neural_s=neural_s, language=lang, guarantee=guarantee_from_sheet(sh),
                     controls=controls_from_sheet(sh) if controls is None else controls, timing=timing, **kwargs)
 
 
-def load_trials_jsonl(path: str, language: str | None = None) -> dict[str, list]:
+def load_trials_jsonl(path: str, language: str | Language | None = None) -> dict[str, list]:
     """Read a per-trial JSON Lines file for the CLI.
 
     One object per trial: ``committed`` (bool), ``correct`` (bool), and
@@ -735,23 +766,20 @@ def load_trials_jsonl(path: str, language: str | None = None) -> dict[str, list]
     """
     import json
 
-    count_words: Any = lambda t: len(t.split())  # noqa: E731 (the v0.1 rule)
-    if language is not None:
-        from fidetype.lang import get as get_language
-
-        count_words = get_language(language).count_words
-
+    lang = resolve(language)
     cols: dict[str, list] = {k: [] for k in ("committed", "correct", "n_words", "n_chars", "neural_s", "cluster",
                                              "correct_v02", "committed_words", "complete", "penalty_chars",
                                              "speech_s", "n_commits", "n_commits_given")}
     with open(path, encoding="utf-8") as f:
+        if not lang.wpm_defined:
+            raise WordsNotDefinedError(f"{lang.tag}: {lang.words_not_defined_reason}")
         for ln, line in enumerate(f, 1):
             if not line.strip():
                 continue
             d = json.loads(line)
             if "truth" in d:
                 t = " ".join(str(d["truth"]).split())
-                nw, nc = count_words(t), len(t)
+                nw, nc = lang.count_words(t), len(t)
             else:
                 nw, nc = d["n_words"], d["n_chars"]
             cols["committed"].append(bool(d["committed"]))
@@ -767,7 +795,7 @@ def load_trials_jsonl(path: str, language: str | None = None) -> dict[str, list]
             if d.get("committed_text") is not None and bool(d["committed"]):
                 if "truth" not in d:
                     raise ValueError(f"line {ln}: committed_text needs truth")
-                po = prefix_outcome(d["committed_text"], d["truth"], comp)
+                po = prefix_outcome(d["committed_text"], d["truth"], comp, language=lang)
                 ok2, kw, pch = po["correct"], po["committed_words"], po["penalty_chars"]
                 # v0.1: only the exact sentence is right
                 cols["correct"][-1] = " ".join(str(d["committed_text"]).split()) == " ".join(str(d["truth"]).split())
@@ -784,6 +812,8 @@ def load_trials_jsonl(path: str, language: str | None = None) -> dict[str, list]
 
 def format_line(r: Mapping[str, Any]) -> str:
     """One-line human summary of a safe-WPM block."""
+    if r.get("status") == "not-defined":
+        return f"safe WPM not-defined ({r['language']}): {r['reason']}"
     v = r.get("value")
     vs = "n/a" if v is None else f"{v:.2f}"
     if r.get("ci") and v is not None:

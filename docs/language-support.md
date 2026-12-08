@@ -131,14 +131,17 @@ The reason: a Mandarin sentence has no spaces between words. Splitting at spaces
 | safe-WPM inputs | `fidetype.lang.wpm_counts` computes `n_words`, `n_chars` before `safe_wpm()` | none: same `split()` and `len()` as `load_trials_jsonl` |
 | `safe_wpm.load_trials_jsonl` | optional `language=`; a `zh` tag raises `WordsNotDefinedError` | none: the default `None` keeps `len(t.split())` |
 
-## 5. Proposals for files that other work owns now
+## 5. Scoring units and track normalisers
 
-Phase 2 did not change these files, because other work was editing them at the time (`safe_wpm.py`, `docs/safe-wpm.md`, `tests/test_safe_wpm.py`, the benchmark scorer and the track docs). The follow-up "language hook" (section 6) makes the changes below.
+A benchmark track chooses its language and its text normaliser. Use `lang:<tag>` to apply the registered language's normaliser to references, top candidates and emitted text. For example, `lang:es` keeps the distinction between `niña` and `nina`. The tag must resolve to the same profile as the track language. Existing tracks keep their registered text targets, including the SpanishBCBL `char28` target.
 
-1. **`safe_wpm.py`** (the `load_trials_jsonl` part is done): `prefix_outcome(..., language="en")` and the CLI `--language` call `fidetype.lang.get(language).words()` in place of `str.split()`. `safe_wpm(..., language=None)`: if given and the language has no word segmentation, return a refusal (`status = "not-defined"`, with the reason) in place of a number. The defaults of `DEFAULT_S_PER_CHAR` and `GAZE_CHARS_PER_MIN` stay; the score card reports `language` and `rates_source`. English output stays bit-identical (pin with `tests/fixtures/lang/safe_wpm_en.jsonl`).
-2. **`docs/safe-wpm.md`**: one paragraph: "`words(y)` is defined only for languages that separate words with spaces (`word_segmentation = spaces`). For other languages safe WPM is not defined."
-3. **Benchmark registry and scorer** (`registry.py`, `scoring.py`, `scorecard.py`): a track normaliser `lang:<tag>` that calls `Language.normalize`; WER and `n_w` through `Language.words()`; the user model takes its rates from the language. The existing tracks keep `char28` / `words` / `keycodes`.
-4. **Hallucination protocol**: fluency normalised per word only for `word_segmentation = spaces`; per character otherwise (`Language.fluency_unit`).
+For profiles with word boundaries, the scorer uses the language's words for WER, eWPM, prefix credit and optional communicated information. CER and WER use the top candidate. Safe WPM and communicated information use emitted text, including explicit commit events. The track supplies the neural input rate. The language supplies the correction and fallback typing rates. The no-BCI baseline uses the language's gaze rate unless the track specifies its own.
+
+Profiles without a word segmenter can report CER, commit counts and whole-sentence wrong commits. WER, word rates, committed-word information and the word simulator's silent-error estimate have status `not-defined` with a reason. A single complete commit can provide the emitted sentence. A word-prefix or a sequence of word chunks requires a defined word unit.
+
+Non-English cards and tracks using `lang:<tag>` state the resolved `language`, `normalizer` and `rates_source`. A null card-level `rates_source` means the profile supplies no rate source. Historical English card formats imply the English profile. Both `fidetype benchmark safe-wpm` and `python -m fidetype.benchmark safe-wpm` accept `--language`. The benchmark `score` command takes its profile from the track.
+
+The hallucination protocol counts fluency per word for spaced profiles and per character otherwise. [Fluency units](hallucination-benchmark.md#fluency)
 
 ## 6. Follow-ups
 
