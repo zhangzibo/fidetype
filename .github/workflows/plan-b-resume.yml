@@ -1,0 +1,41 @@
+name: Plan B CPU checkpoint resume
+on:
+  push:
+    paths: &inputs
+      - ".github/workflows/plan-b-resume.yml"
+      - "experiments/2026-12-07-plan-b-resume/**"
+      - "experiments/2026-11-28-f3-emg-vs-scratch-seeds/**"
+      - "experiments/2026-11-25-f3-small-data-falcon/**"
+      - "experiments/2026-11-23-f3-full-data-controls/**"
+      - "experiments/2026-11-19-p15-08-e1-cross-body/**"
+      - "experiments/2026-11-16-p11-01-emg-decoder/**"
+      - "src/fidetype/utils/atomic.py"
+  pull_request:
+    paths: *inputs
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HIP_VISIBLE_DEVICES: "-1"
+      CUDA_VISIBLE_DEVICES: "-1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: "0.13.10"
+          enable-cache: false
+      - run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/cpu"
+          py="$RUNNER_TEMP/cpu/bin/python"
+          uv pip install --python "$py" --index https://download.pytorch.org/whl/cpu 'torch==2.9.1+cpu' numpy pytest
+          "$py" -IB -m pytest -q -p no:cacheprovider experiments/2026-12-07-plan-b-resume/test_check_resume.py
