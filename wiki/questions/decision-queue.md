@@ -14,7 +14,7 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-05. The owner approved the D-24 scoring rules. The D-23 core scope and 15-hour admission cap still apply.
+**Last decision day:** 2026-12-08. D-32: red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap ([P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release)). The D-23 core scope and 15-hour admission cap still apply.
 
 ## Open
 
@@ -84,6 +84,7 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 | D-23 | 2026-12-04 | Scope of the next commit-guard run (P15-91 and P15-92) | Core only, 15 GPU-hour cap. The owner accepted the registered harm thresholds, T12 check block and HX0 baseline. The [runner amendment](../../experiments/2026-12-04-commit-guard-v2/amendment-1.md) records the decision and settles the unfinished HX0 label. Enable the queue entry only after the required code reviews, green CI and S8 pseudo-session dry run. | 2026-12-04 |
 | D-24 | 2026-12-05 | HT exposure, shadow scoring and session 39 | HT exposure starts at the first phase-C item governed by the faulty decoder. An accepted decoder that never governs an item gives HV for zero exposure. A completed HT run with no acceptance gives HR. Use the frozen faulty decoder to check fault strength and the live trajectory to score wrong commits and detection. Count S39 when exposure starts there and all six baseline-certified sessions through S44 qualify. [Amendment 2](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) preserves the 15-hour core admission cap. | 2026-12-05 22:14 PST |
 | D-25 | 2026-12-06 | Private model-weight backup destination | The owner selected a private repository and authorized its creation. A fresh remote checkout of `4276ce22dcc10666bc5d3499cb8aee8d4ab5d6e8` matched all six SHA-256 digests on the independent allowlist. Both generated-input inference probes passed. The Toronto archive retained its original release checksum. The Willett v2 export retained the model tensors and omitted per-session normalization. This was a private backup only. | 2026-12-06 |
+| D-32 | 2026-12-08 | Red `main` CI during roadmap work | Red main CI is acceptable during roadmap work; fix CI bugs at the end of the roadmap. Item: gap 518 = [P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release) (known-failure list). Agents compare failing jobs with that list before they close an item (AGENTS.md). Owner decision. | 2026-12-08 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

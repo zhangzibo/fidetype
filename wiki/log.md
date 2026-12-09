@@ -2694,3 +2694,11 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - 7b13a662 and ace13b8e complete P14-83, P14-84 and P14-85. All eleven quick starts have dispositions. The maturity check derives 70 states and identifies 266 manual states. The Collector example has a named passing test. Component levels are unchanged.
 - P5-25 still needs independent attestation for both cohorts. P5-26 is registered and still needs eligible T15 inputs. Neither study reports a real replay result. P13-10 closes criterion 5 only. Hosted CI results are separate.
 - Six additional countable items close. Dashboard totals are 607/838 done and 51 externally blocked. Work paused. The registered collector soak retains its import and CPU timing freeze. Its existing status, stop and resume procedures still apply.
+
+## [2026-12-08] setup | Red main CI accepted during roadmap work (D-32)
+
+- Owner decision D-32: red main CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap.
+- New item [P18-10](questions/roadmap-standard.md#p18-10-make-main-ci-green-before-release) / gap 518 holds the known-failure list (audit of run 48141648919 on 6d59c80f, causes A-G).
+- AGENTS.md: compare failing jobs with the known-failure list before closing an item; record CI-only checks as verified locally while the job is red.
+- P2-35 and P1-19 stay closed, with a note that their evidence was local and CI was red.
+- HANDOFF: the P5-26 publication hold is cleared (0ffedd44); the P3-11 soak shows 27 source and 27 client resumes, and its evidence under %TEMP% needs protection.

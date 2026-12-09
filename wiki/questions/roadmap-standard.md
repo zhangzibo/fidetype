@@ -224,7 +224,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-19 Spec docs check: field tables per message
 - **Gap:** 319 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06.
-- **Status:** `done`. Published c3e7a1e. The checker compares field names, types and requiredness in existing message tables against the proto. Planted mismatches fail. P1-20 covers missing tables and columns.
+- **Status:** `done`. Published c3e7a1e. The checker compares field names, types and requiredness in existing message tables against the proto. Planted mismatches fail. P1-20 covers missing tables and columns. **CI note (2026-12-08):** the evidence for this closure was local. CI failed on `c3e7a1e`. The item stays closed. See [P18-10](#p18-10-make-main-ci-green-before-release).
 - **Priority:** medium.
 - **Serves:** spec maintainers.
 - **Depends on:** CPU.
@@ -574,7 +574,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-35 Full or prefix field in HandledDecision of the TypeScript and Rust SDKs
 - **Gap:** 309 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
-- **Status:** `done`. 52402002 adds Rust HandledDecision.extent to the tracker and file consumer. TypeScript already exposed extent in 20d9b3ae. Both agree with Python on 86 shared cases. The Rust consumer distinguishes full and prefix commits, including redacted text. External Rust struct literals need the added field and exhaustive patterns need the field or '..'. The changelog records this source compatibility cost. Crate release and RC5 wire registration remain separate.
+- **Status:** `done`. 52402002 adds Rust HandledDecision.extent to the tracker and file consumer. TypeScript already exposed extent in 20d9b3ae. Both agree with Python on 86 shared cases. The Rust consumer distinguishes full and prefix commits, including redacted text. External Rust struct literals need the added field and exhaustive patterns need the field or '..'. The changelog records this source compatibility cost. Crate release and RC5 wire registration remain separate. **CI note (2026-12-08):** the evidence for this closure was local. The TypeScript and Rust conformance jobs were red at the time. The item stays closed. See [P18-10](#p18-10-make-main-ci-green-before-release).
 - **Priority:** medium.
 - **Serves:** app builders.
 - **Depends on:** P1-17 (key names); CPU.
@@ -5421,6 +5421,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P18-07** | Speech synthesis output under the guard | P12-04, P17-01, P14-03 | todo |
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
+| **P18-10** | Make main CI green before release (D-32) | all other roadmap work | todo |
 
 #### P18-01 Open low-cost EMG wristband reference design
 - **Goal:** a wristband that anyone can build, so EMG typing does not depend on one vendor.
@@ -5465,6 +5466,25 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P18-08; outside sponsors and members.
 - **Done when:** the body accepts a work item (a PAR or equivalent). **`externally_blocked`**; it never counts as late.
 
+#### P18-10 Make main CI green before release
+- **Gap:** 518 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records). Follow-up of P2-31.
+- **Status:** `todo`. End-of-roadmap item.
+- **Priority:** high (for the end phase).
+- **Serves:** maintainers, release managers, outside contributors.
+- **Depends on:** owner decision D-32 (2026-12-08): red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap, before the next release. CPU.
+- **Source:** CI audit of tests run 48141648919 on commit `6d59c80f` (2026-12-08).
+- **Done when:** every job in the tests workflow passes on `main`.
+- **Known failures (2026-12-08).** This is the known-failure list that AGENTS.md refers to. Add each new break here with its first red commit.
+  - A. FEP-0005 reject vectors grew from 53 to 56 (first red at `7131e38b`). The TypeScript and Rust vector counts, `REJECT_CLASS` in `tools/proto/parity.py`, `known_broad` in `tests/test_nts_conform.py:306` and `spec/semconv/registry.md` were not updated (regenerate the registry with `tools/semconv/semconv.py`). This breaks the proto, semconv, typescript, rust, conformance (windows, macos) and pytest jobs.
+  - B. `fidetype validate first-python/live.jsonl --level trust-ready` exits 1 with no output (`tests/test_getting_started.py:66`). First red in the batch `867b9e25..2b3e2545`.
+  - C. `_StubResult` in `tests/test_trust_personal.py:339` and `:380` has no `.event` attribute (from `81e9aa6b` or `3ee68a32`).
+  - D. rust-msrv: `f64::abs` is not found under `rust-version` 1.81 (`4f540563`).
+  - E. engineering-queue.html link: already fixed by `07270238`.
+  - F. macOS conformance is red since about 2026-12-07. The earlier cause is not identified.
+  - G. Flaky: `tests/test_typing_ui_dwell.py` `headless_page` port timeout.
+- **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
+- **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
+
 ### Exit criteria
 - The wristband design and driver pass their CI checks (P18-01, P18-02).
 - The foundation model has a pre-registered result (P18-04).
@@ -5472,6 +5492,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - Actions and speech output keep the guarantee (P18-06, P18-07).
 - The standards package is ready (P18-08).
 - P18-03 and P18-09 stay externally blocked until outside people act.
+- Every job in the tests workflow passes on `main` (P18-10).
 
 **Effort:** 60–100 agent-days (our estimate); user: hardware, sponsors, publishing. **Window:** 2028-01-01 → 2029-06-30 for the agent items. The externally blocked items have no date.
 

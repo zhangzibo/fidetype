@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-08T19:21:01-08:00",
-  "focus": "December 8 publication records complete. Work paused. The collector soak and onset runner retain their freezes.",
+  "updated": "2026-12-08T20:30:00-08:00",
+  "focus": "D-32 recorded: red main CI is acceptable during roadmap work. P18-10 makes main CI green at the end of the roadmap. Work paused. The collector soak and onset runner retain their freezes.",
   "target_note": "Targets set by the user on 2026-11-08: M0 done by 2026-11-09; M1-M7 done by 2026-11-15. Items that depend on outside people are externally_blocked. They are tracked, but they never count as late. Times are local (UTC-8). 2026-11-13 (user decision): paper writing and publishing are decoupled from the research project. They form the PUB track, which has no deadline, never counts as late and is not part of the M1-M7 target. M3 and M4 are research milestones; the roadmap never waits on a paper.",
   "start_date": "2026-11-07",
   "final_target": "2026-11-15",
@@ -1050,7 +1050,7 @@
     {"id": "P1-19", "milestone": "P1", "title": "Spec docs check: field tables per message (open gap 319)", "status": "done", "work_type": "other",
      "started_at": "2026-12-08T00:43:06-08:00", "finished_at": "2026-12-08T10:21:36-08:00", "approx_times": false,
      "agent_runs": [],
-     "orchestrator_only": false, "notes": "Published c3e7a1e. The checker compares field names, types and requiredness in existing message tables against the proto. Planted mismatches fail. P1-20 covers missing tables and columns. Open gap 319 (registered 2026-11-30 by records R-58). Follow-up of P1-06. Priority: medium. Serves: spec maintainers. Depends on: CPU. Source: P1-06 (in a375ed0): the field-name presence check in tools/spec/specdocs.py --check is weak. Done when: the check compares a field table per message (name, type, required) between prose and proto; a test with a planted mismatch fails as expected. Roadmap: wiki/questions/roadmap-standard.md#p1-19-spec-docs-check-field-tables-per-message; list: wiki/questions/open-gaps.md"},
+     "orchestrator_only": false, "notes": "Published c3e7a1e. The checker compares field names, types and requiredness in existing message tables against the proto. Planted mismatches fail. P1-20 covers missing tables and columns. Open gap 319 (registered 2026-11-30 by records R-58). Follow-up of P1-06. Priority: medium. Serves: spec maintainers. Depends on: CPU. Source: P1-06 (in a375ed0): the field-name presence check in tools/spec/specdocs.py --check is weak. Done when: the check compares a field table per message (name, type, required) between prose and proto; a test with a planted mismatch fails as expected. Roadmap: wiki/questions/roadmap-standard.md#p1-19-spec-docs-check-field-tables-per-message; list: wiki/questions/open-gaps.md CI note (2026-12-08): local evidence; CI failed on c3e7a1e. Stays closed. See P18-10."},
     {"id": "P1-20", "milestone": "P1", "title": "Typed field tables for the prose-only RC4 sections (open gap 320)", "status": "done", "work_type": "other",
      "started_at": "2026-12-08T11:20:28-08:00", "finished_at": "2026-12-08T11:48:57-08:00", "approx_times": true,
      "agent_runs": [],
@@ -1213,7 +1213,7 @@
     {"id": "P2-35", "milestone": "P2", "title": "Full or prefix field in HandledDecision of the TypeScript and Rust SDKs (open gap 309)", "status": "done", "work_type": "engineering",
      "started_at": "2026-12-03T17:34:22-08:00", "finished_at": "2026-12-08T13:23:20-08:00", "approx_times": true,
      "agent_runs": [],
-     "orchestrator_only": false, "notes": "52402002 adds Rust HandledDecision.extent to the tracker and file consumer. TypeScript already exposed extent in 20d9b3ae. Both agree with Python on 86 shared cases. The Rust consumer distinguishes full and prefix commits, including redacted text. External Rust struct literals need the added field and exhaustive patterns need the field or '..'. The changelog records this source compatibility cost. Crate release and RC5 wire registration remain separate."},
+     "orchestrator_only": false, "notes": "52402002 adds Rust HandledDecision.extent to the tracker and file consumer. TypeScript already exposed extent in 20d9b3ae. Both agree with Python on 86 shared cases. The Rust consumer distinguishes full and prefix commits, including redacted text. External Rust struct literals need the added field and exhaustive patterns need the field or '..'. The changelog records this source compatibility cost. Crate release and RC5 wire registration remain separate. CI note (2026-12-08): local evidence; the TypeScript and Rust conformance jobs were red. Stays closed. See P18-10."},
     {"id": "P2-36", "milestone": "P2", "title": "Process: each parallel agent commits through a private git index (open gap 322)", "status": "in_progress", "work_type": "other",
      "started_at": "2026-12-01T00:00:00-08:00", "finished_at": null, "approx_times": true,
      "agent_runs": [],
@@ -3471,6 +3471,10 @@
     {"id": "P18-09", "milestone": "P18", "title": "Standards body work item (outside sponsors)", "status": "externally_blocked", "work_type": "outside",
      "started_at": null, "finished_at": null, "approx_times": false,
      "agent_runs": [],
-     "orchestrator_only": false, "notes": "Depends on: P18-08, outside sponsors. Done when: the body accepts a work item (a PAR or equivalent). externally_blocked; it never counts as late. Tracked, never late. Roadmap: wiki/questions/roadmap-standard.md#p18-09-standards-body-work-item"}
+     "orchestrator_only": false, "notes": "Depends on: P18-08, outside sponsors. Done when: the body accepts a work item (a PAR or equivalent). externally_blocked; it never counts as late. Tracked, never late. Roadmap: wiki/questions/roadmap-standard.md#p18-09-standards-body-work-item"},
+    {"id": "P18-10", "milestone": "P18", "title": "Make main CI green before release (open gap 518)", "status": "todo", "work_type": "engineering",
+     "started_at": null, "finished_at": null, "approx_times": false,
+     "agent_runs": [],
+     "orchestrator_only": false, "notes": "Owner decision D-32 (2026-12-08): red main CI is acceptable during roadmap work; fix the CI bugs at the end of the roadmap. Priority: high (end phase). Done when: every job in the tests workflow passes on main. Known failures (audit of run 48141648919, commit 6d59c80f): A. FEP-0005 reject vectors grew from 53 to 56 (first red at 7131e38b). The TypeScript and Rust vector counts, REJECT_CLASS in tools/proto/parity.py, known_broad in tests/test_nts_conform.py:306 and spec/semconv/registry.md were not updated (regenerate the registry with tools/semconv/semconv.py). This breaks the proto, semconv, typescript, rust, conformance (windows, macos) and pytest jobs. B. fidetype validate first-python/live.jsonl --level trust-ready exits 1 with no output (tests/test_getting_started.py:66). First red in the batch 867b9e25..2b3e2545. C. _StubResult in tests/test_trust_personal.py:339 and :380 has no .event attribute (from 81e9aa6b or 3ee68a32). D. rust-msrv: f64::abs is not found under rust-version 1.81 (4f540563). E. engineering-queue.html link: already fixed by 07270238. F. macOS conformance is red since about 2026-12-07. The earlier cause is not identified. G. Flaky: tests/test_typing_ui_dwell.py headless_page port timeout. About 100 CI runs queue because each main push gets its own concurrency group (D-16 kept). Items closed against red CI: P2-35, P1-19 (not reopened). Roadmap: wiki/questions/roadmap-standard.md#p18-10-make-main-ci-green-before-release; list: wiki/questions/open-gaps.md"}
   ]
 }
