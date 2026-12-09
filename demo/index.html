@@ -17,6 +17,7 @@ p{margin:6px 0;color:var(--muted)}a{color:var(--accent)}code{font-size:12.5px}
 button,select{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
 button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .clock{font-variant-numeric:tabular-nums;color:var(--muted);margin-left:auto}
+.transcript{flex-basis:100%;max-height:22vh;overflow:auto}
 .utt{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 14px;margin:10px 0;transition:opacity .2s}
 .utt.pending{opacity:.35}.utt.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .uhead{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.num{font-weight:600;font-variant-numeric:tabular-nums}
@@ -48,7 +49,8 @@ All data on this page is synthetic. Nothing is sent over a network.</p>
 <div class="key"><b>No signal, no text.</b> On 40 flat (no-signal) streams, the decoder's language model still writes text made of real words. "Always commit" types it every time (40/40). The trust layer typed 0/40: the hallucination guard sees that the characters have no neural evidence and abstains. Paper 1 reports the same result on real data: no text committed from null input.</div>
 <div class="controls"><button id="play" class="primary">Play</button><button id="reset">Reset</button><button id="all">Show all</button>
 <label>speed <select id="speed"><option value="1">1&times;</option><option value="2">2&times;</option><option value="4" selected>4&times;</option><option value="8">8&times;</option></select></label>
-<span id="clock" class="clock"></span></div>
+<span id="clock" class="clock"></span>
+<div class="transcript"><b>Text typed automatically</b> <span id="typed-text" role="status">the nurse moved the blue cup the boy liked the new chair the nurse moved the new chair</span></div></div>
 <h2>Session: 12 phrases</h2>
 <p>The order of conditions is fixed in advance; no phrase was selected by its outcome. The blue line is the signal evidence per frame (1 &minus; p(blank)).</p>
 <div class="utt" data-k="0">
@@ -155,11 +157,14 @@ const U=log.utterances, cards=[...document.querySelectorAll('.utt')];
 const end=U.length?U[U.length-1].t0+U[U.length-1].duration:0;
 let t=end, playing=false, last=0;
 const clock=document.getElementById('clock'), play=document.getElementById('play'), speed=document.getElementById('speed');
+const transcript=document.getElementById('typed-text');
 function fmt(x){return x.toFixed(1)+' s / '+end.toFixed(1)+' s';}
 function render(){
+  const committed=[];
   U.forEach((u,i)=>{
     const c=cards[i], loc=t-u.t0;
-    const st=loc<0?'pending':(loc<u.duration?'active':'done');
+    const st=loc<0?'pending':(t<u.t0+u.duration?'active':'done');
+    if(st==='done' && u.final.action==='COMMIT' && u.final.shown[0]) committed.push(u.final.shown[0]);
     c.classList.toggle('pending',st==='pending');c.classList.toggle('active',st==='active');
     if(st==='active'){
       const x=Math.max(0,Math.min(1,loc/u.duration))*1000;
@@ -170,6 +175,8 @@ function render(){
       else{el.textContent='(listening)';nm.textContent='';}
     }
   });
+  const text=committed.join(' ') || 'No text typed yet.';
+  if(transcript.textContent!==text) transcript.textContent=text;
   clock.textContent=fmt(Math.min(t,end));
 }
 function frame(now){

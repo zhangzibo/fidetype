@@ -144,6 +144,8 @@ The uninstaller removes the files that the installer added, the `runtime\` folde
 
 ## Build the installer yourself
 
+The default build verifies the pinned Inno Setup installer before running it, including on a cache hit. It checks the SHA-256 of the executable, its detached signature, the standalone verifier and the upstream installer signing key. It then runs `ISSigTool verify` with that key. To run just this check, use `./tools/installer/build_windows.ps1 -VerifyInnoOnly`. The explicit `-Iscc` option uses a compiler you supply and trust. [Upstream verification guide](https://jrsoftware.org/inno-setup/downloads/verify)
+
 The build is one script. It needs 64-bit Windows with the .NET Framework C# compiler, PowerShell, git and a throwaway venv with Python 3.12 or later (only to build the wheel). The script installs the pinned build tools into that venv. It builds the wheel from the last commit (`git archive HEAD`), so uncommitted changes are not in the installer. It needs no admin rights and no paid tool.
 
 ```powershell

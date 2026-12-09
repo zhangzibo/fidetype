@@ -14,12 +14,15 @@ A local web page for the person who types. It shows the text that the trust guar
 
 ```sh
 fidetype ui                                              # demo: made-up decoder output, real trust guard
+fidetype ui --p300-demo                                  # offline replay derived from public calibration EEG
 fidetype ui --decisions run.decisions.jsonl              # replay a decision log
 fidetype ui --decisions run.decisions.jsonl --follow     # replay, then wait for new lines
 fidetype ui --collector                                  # read the local Collector's decisions
 fidetype ui --stream s.nts.jsonl --guard my.guard.json   # an NTS input stream through a saved guard
 fidetype ui --live --source synthetic                    # the live decoder (every option after --live goes to fidetype live)
 ```
+
+The bundled P300 replay shows a commit and an offer derived from real calibration EEG. Both cards hide the original text and scores. Each represents an action observed for all three contributors. The intervals are for display. The illustrative guard has no fitted EEG risk control. The data notice credits bigP3BCI v1.0.0 (Mainsah et al., PhysioNet, CC BY 4.0) and describes the derivation. The installed package contains the log and notice, so replay needs no recording, model or download. [Data notice](../src/fidetype/typing_ui/p300_demo_data/NOTICE.md) · [Reproduction example](../examples/make_p300_typing_demo.py)
 
 The page opens at `http://127.0.0.1:8780/` (another free port if 8780 is taken). Stop it with Ctrl+C.
 

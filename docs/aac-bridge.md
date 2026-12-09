@@ -56,6 +56,22 @@ The demo calibrates the typing page's demo trust guard on made-up data, starts t
 
 ### With a real decoder
 
+For a recorded speech trial, configure the live element below in a local copy of Grid. From the checkout, run one command with its browser origin, a local B2T '25 published-output JSONL trial and a trust configuration:
+
+```sh
+python -I examples/aac-bridge/replay.py --trial /local/trial.jsonl --trust examples/collector/trust-example.json --allow-origin http://localhost:9095
+```
+
+The Collector reads the trial and applies the guard to its final word hypothesis. A separate bridge process reads the decision on the loopback WebSocket and serves committed words at `http://127.0.0.1:8790/text`. An offer or abstention leaves the tile empty. Replace the example origin with the address of your local Grid. This command disables the default hosted Grid origins. Ctrl+C stops both processes.
+
+To use Python's open-source IDLE text editor instead of setting up Grid, use a Python installation with IDLE and Tk:
+
+```sh
+python -I examples/aac-bridge/replay.py --trial /local/trial.jsonl --trust examples/collector/trust-example.json --idle
+```
+
+This opens a new editable document in its own process. It reads the first committed segment from the bridge and leaves the document empty for an offer or abstention. Close the editor to stop the example. The WebSocket requires a fresh credential shared only with the bridge. The example trust configuration demonstrates delivery and has no calibrated risk bound. Keep recordings and screenshots containing a person's words private. The Grid screenshot below uses generated text.
+
 ```sh
 # terminal 1: decode and write the decision log
 fidetype live --source synthetic --decisions-out run.decisions.jsonl

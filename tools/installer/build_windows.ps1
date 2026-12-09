@@ -11,7 +11,7 @@
      into the embeddable Python, removes test folders, and precompiles the .py files.
   4. Writes the launchers (bin\fidetype.exe and others), LICENSE.txt, THIRD-PARTY-NOTICES.txt and the
      install marker file.
-  5. Checks the SHA-256 of the cached Inno Setup installer (downloads it first if needed) and extracts a fresh
+  5. Checks the SHA-256 and upstream .issig signature of the cached Inno Setup installer and extracts a fresh
      copy on every build, unless -Iscc is given. Then compiles tools\installer\fidetype.iss.
   6. Writes <installer>.sha256 next to the installer and prints the sizes.
 
@@ -28,6 +28,9 @@
 .PARAMETER Iscc
   Path to an existing ISCC.exe (Inno Setup 6). Default: the pinned Inno Setup in <OutDir>\cache.
 
+.PARAMETER VerifyInnoOnly
+  Verify the pinned Inno Setup download in <OutDir>\cache and exit before building or installing anything.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\installer\build_windows.ps1 -OutDir C:\temp\fi -HostPython C:\venv\Scripts\python.exe
 #>
@@ -35,7 +38,8 @@
 param(
     [string]$OutDir = (Join-Path $env:TEMP 'fidetype-installer'),
     [string]$HostPython = 'python',
-    [string]$Iscc = ''
+    [string]$Iscc = '',
+    [switch]$VerifyInnoOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -87,6 +91,18 @@ function Get-FolderMB {
     return [math]::Round($bytes / 1MB, 1)
 }
 
+function Confirm-InnoDownload([string]$CacheDir) {
+    $setup = Join-Path $CacheDir $IsExe
+    $tool = Join-Path $CacheDir 'ISSigTool.exe'
+    $key = Join-Path $CacheDir 'def02.ispublickey'
+    # Upstream's standalone verifier and installer signing key. Authenticate both before invoking the verifier.
+    Get-Pinned -Url 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/ISSigTool.exe' -Path $tool -Sha256 'aea490d45665a88c0c832d25647d21c1b87962efedb25668caec05678e0fd7c6'
+    Get-Pinned -Url 'https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_4/def02.ispublickey' -Path $key -Sha256 '32bea6bceb4ac7c4e6b3becdf3fb38de77378c5e76d494ab907d87cfab9e597b'
+    Get-Pinned -Url "$IsUrl.issig" -Path "$setup.issig" -Sha256 'da04c2bd518c3c316f8783560ede99bd74973721c20d316f25370408673cc036'
+    Get-Pinned -Url $IsUrl -Path $setup -Sha256 $IsSha256
+    Invoke-Checked $tool @("--key-file=$key", 'verify', $setup)
+}
+
 function Install-BuildPip {
     param([string]$Python, [string]$CacheDir, [string]$Requirements)
     $pins = @(Select-String -LiteralPath $Requirements -Pattern '^pip==')
@@ -111,6 +127,13 @@ function Install-BuildPip {
     $observed = & $Python -I -c 'import pathlib, pip, sys; assert pathlib.Path(pip.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()); print(pip.__version__)'
     if ($LASTEXITCODE -ne 0 -or $observed -cne $version) { throw "Host venv did not load the pinned pip $version" }
     return "pip==$observed --hash=sha256:$sha"
+}
+
+if ($VerifyInnoOnly) {
+    if ($Iscc) { throw '-VerifyInnoOnly checks the pinned download and cannot be combined with -Iscc' }
+    $cacheDir = New-Item -ItemType Directory -Force (Join-Path $OutDir 'cache')
+    Confirm-InnoDownload $cacheDir.FullName
+    return
 }
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -246,7 +269,7 @@ if (-not $Iscc) {
     # The SHA-256 of the cached setup .exe is checked on every build, and the extracted tree is made new on
     # every build, so a changed file in the cache folder never gets into the installer.
     $IsPath = Join-Path $Cache $IsExe
-    Get-Pinned -Url $IsUrl -Path $IsPath -Sha256 $IsSha256
+    Confirm-InnoDownload $Cache
     $IsHome = Join-Path $OutDir 'innosetup'
     $Iscc = Join-Path $IsHome 'ISCC.exe'
     $IsLog = Join-Path $OutDir 'innosetup-install.log'

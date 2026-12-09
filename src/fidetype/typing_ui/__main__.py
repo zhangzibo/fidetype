@@ -41,6 +41,8 @@ def _parser() -> argparse.ArgumentParser:
                     "Without a source option it runs a demo with made-up decoder output. Put 'fidetype live' "
                     "options after --live.")
     src = ap.add_mutually_exclusive_group()
+    src.add_argument("--p300-demo", action="store_true",
+                     help="replay bundled, text-redacted decisions derived from public P300 calibration EEG")
     src.add_argument("--decisions", metavar="FILE", help="replay a decision log (JSON Lines of trust_decision)")
     src.add_argument("--stream", metavar="FILE", help="an NTS input stream (.jsonl or .npz); needs --guard")
     src.add_argument("--collector", metavar="PORT", nargs="?", type=int, const=DEFAULT_PORT,
@@ -104,6 +106,10 @@ def make_source(a: argparse.Namespace, live_argv: Sequence[str] | None) -> objec
 
     if live_argv is not None:
         return S.LiveSource(live_argv, log=_err)
+    if a.p300_demo:
+        from fidetype.typing_ui.p300_demo import P300DemoSource
+
+        return P300DemoSource(interval_s=a.interval, speed=a.speed)
     if a.decisions:
         return S.DecisionLogSource(a.decisions, interval_s=a.interval, speed=a.speed, follow=a.follow)
     if a.stream:
@@ -136,8 +142,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _run(a, live_argv, profile=None) -> int:
-    if live_argv is not None and (a.decisions or a.stream or a.collector is not None):
-        _err("--live cannot be combined with --decisions, --stream or --collector")
+    if live_argv is not None and (a.decisions or a.stream or a.collector is not None or a.p300_demo):
+        _err("--live cannot be combined with --decisions, --stream, --collector or --p300-demo")
         return 2
     if a.collector is not None:
         from fidetype.adapters.ws import WSUnavailableError, require_websockets

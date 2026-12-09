@@ -1,0 +1,99 @@
+name: Installed desktop typing sessions
+on:
+  pull_request:
+    paths: ["tools/installer/**", "tests/js/cdp_browser.mjs", "tools/ci/kt*", "src/fidetype/**", "pyproject.toml", "uv.lock", ".github/workflows/desktop-session.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/installer/**", "tests/js/cdp_browser.mjs", "tools/ci/kt*", "src/fidetype/**", "pyproject.toml", "uv.lock", ".github/workflows/desktop-session.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  session:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, target: windows}
+          - {os: ubuntu-24.04, target: linux-x64}
+          - {os: macos-15, target: mac-arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      TARGET: ${{ matrix.target }}
+      HIP_VISIBLE_DEVICES: "-1"
+      CUDA_VISIBLE_DEVICES: "-1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
+        with:
+          version: "0.13.10"
+          python-version: "3.12.12"
+          enable-cache: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Prepare public recording and optional LSL runtime for this runner
+        shell: bash
+        run: |
+          uv venv --python 3.12.12 "$RUNNER_TEMP/host"
+          host="$RUNNER_TEMP/host/bin/python"
+          if [[ "$TARGET" == windows ]]; then host="$RUNNER_TEMP/host/Scripts/python.exe"; fi
+          "$host" tools/ci/kt_lsl_replay.py --fetch-only --cache "$RUNNER_TEMP/kt"
+          "$host" - <<'PY'
+          import os, pathlib, tomllib
+          lock = tomllib.loads(pathlib.Path("uv.lock").read_text(encoding="utf-8"))
+          dep, = [p for p in lock["package"] if p["name"] == "pylsl"]
+          req = "pylsl==" + dep["version"] + " " + " ".join("--hash="+w["hash"] for w in dep["wheels"])
+          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "lsl.txt").write_text(req, encoding="ascii")
+          PY
+          uv pip install --python 3.12.12 --target "$RUNNER_TEMP/optional" --require-hashes --no-deps --only-binary :all: -r "$RUNNER_TEMP/lsl.txt"
+      - name: Build and install the Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./tools/installer/build_windows.ps1 -OutDir "$env:RUNNER_TEMP/build" -HostPython "$env:RUNNER_TEMP/host/Scripts/python.exe"
+          $setup = Get-ChildItem "$env:RUNNER_TEMP/build/dist/*-setup.exe"
+          $root = "$env:RUNNER_TEMP/desktop"
+          $proc = Start-Process $setup.FullName -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$root`"" -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Installer exit $($proc.ExitCode)" }
+          Copy-Item "$env:RUNNER_TEMP/optional/*" "$root/runtime/Lib/site-packages" -Recurse
+      - name: Build and install the native Unix package
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          host="$RUNNER_TEMP/host/bin/python"
+          uv pip install --python "$host" --require-hashes --only-binary :all: -r tools/installer/build-requirements.txt
+          "$host" -IB tools/installer/unix/payload.py "$TARGET" --cache "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/build"
+          "$host" -IB tools/installer/unix/package.py "$TARGET" "$RUNNER_TEMP/build"
+          if [[ "$TARGET" == linux-x64 ]]; then
+            sudo dpkg -i "$RUNNER_TEMP"/build/*.deb
+            root=/opt/fidetype
+          else
+            sudo installer -pkg "$RUNNER_TEMP"/build/*.pkg -target /
+            root=/Applications/Fidetype
+          fi
+          sudo cp -R "$RUNNER_TEMP/optional/." "$root/runtime/lib/python3.12/site-packages/"
+      - name: Run generated LSL and public KT-sEMG replay sessions through the installed page
+        shell: bash
+        run: |
+          if [[ "$TARGET" == windows ]]; then
+            py="$RUNNER_TEMP/desktop/runtime/python.exe"
+            entry=("$py" -I -m fidetype ui)  # the installed Start menu shortcut target and arguments
+          elif [[ "$TARGET" == linux-x64 ]]; then
+            py=/opt/fidetype/runtime/bin/python3.12
+            entry=(/opt/fidetype/ui)
+          else
+            py=/Applications/Fidetype/runtime/bin/python3.12
+            entry=("/Applications/Fidetype/Typing Page.command")
+          fi
+          "$py" -IB tools/installer/tests/desktop_session.py --entry "${entry[@]}"
+          "$py" -IB tools/installer/tests/desktop_session.py --public-kt "$RUNNER_TEMP/kt" --entry "${entry[@]}"

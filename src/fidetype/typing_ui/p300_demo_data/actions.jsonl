@@ -1,0 +1,2 @@
+{"type":"trust_decision","action":"COMMIT","is_final":true,"seq":0,"utterance":0,"p_top1":null,"score_semantics":"none"}
+{"type":"trust_decision","action":"OFFER","is_final":true,"seq":1,"utterance":1,"p_top1":null,"score_semantics":"none"}

@@ -233,14 +233,21 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       .catch(function (e) { showError("That did not work: " + e.message); throw e; });
   }
 
-  function act(op, entry, extra) {
+  function act(op, entry, extra, onSaved) {
+    var origin = document.activeElement.getAttribute("data-focus");
     var body = { op: op, id: entry.id };
     for (var k in (extra || {})) body[k] = extra[k];
     return post("api/action", body).then(function () {
       var what = { accept: "Accepted", correct: "Corrected", "delete": "Deleted", restore: "Restored" }[op];
       announce(what + ".");
-      return true;
-    }, function () { return false; });
+      if (onSaved) onSaved();
+      // A user can Tab into another field before this request completes.
+      var active = document.activeElement;
+      var card = $("card-" + entry.id);
+      if (card && (active === document.body || (origin && active.getAttribute("data-focus") === origin))) {
+        card.focus();
+      }
+    }, function () { /* post displays the failure and the current control keeps focus. */ });
   }
 
   function entrySpeech(e) {
@@ -373,8 +380,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       ev.preventDefault();
       var v = input.value.trim();
       if (!v) { showError("The text is empty. Use Delete to remove this part."); input.focus(); return; }
-      act("correct", e, { text: v }).then(function (saved) {
-        if (saved) { delete editing[e.id]; render(state); focusKey("card-" + e.id); }
+      act("correct", e, { text: v }, function () {
+        delete editing[e.id];
+        render(state);
       });
     } }, [
       el("label", { "for": id, text: e.kind === "prefix" ? "Finish or change this sentence" : "Your text for this part" }),
@@ -430,7 +438,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
         var ul = el("ul", { class: "choices", "aria-label": "Choices" });
         displayed(e).forEach(function (c, i) {
           ul.appendChild(el("li", {}, [btn((i + 1) + ". " + c, "choice-" + e.id + "-" + i, function () {
-            act("accept", e, { choice: e.display_order ? e.display_order[i] : i }).then(function () { focusKey("card-" + e.id); });
+            act("accept", e, { choice: e.display_order ? e.display_order[i] : i });
           }, { "aria-keyshortcuts": i < 9 ? String(i + 1) : null })]));
         });
         body.push(ul);
@@ -447,18 +455,18 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     if (editing.hasOwnProperty(e.id)) {
       body.push(fixForm(e));
     } else if (e.state === "deleted" || e.state === "corrected" || e.state === "accepted") {
-      actions.appendChild(btn("Undo", "undo-" + e.id, function () { act("restore", e).then(function () { focusKey("card-" + e.id); }); },
+      actions.appendChild(btn("Undo", "undo-" + e.id, function () { act("restore", e); },
         { "aria-keyshortcuts": "u" }));
       if (e.state !== "deleted") actions.appendChild(btn("Correct", "correct-" + e.id, function () { startFix(e); }, { "aria-keyshortcuts": "c" }));
     } else {
-      if (e.partial) actions.appendChild(btn("Accept as it is", "accept-" + e.id, function () { act("accept", e).then(function () { focusKey("card-" + e.id); }); },
+      if (e.partial) actions.appendChild(btn("Accept as it is", "accept-" + e.id, function () { act("accept", e); },
         { class: "primary", "aria-keyshortcuts": "a" }));
-      if (e.kind === "full" && !e.text_hidden) actions.appendChild(btn("Mark as right", "accept-" + e.id, function () { act("accept", e).then(function () { focusKey("card-" + e.id); }); },
+      if (e.kind === "full" && !e.text_hidden) actions.appendChild(btn("Mark as right", "accept-" + e.id, function () { act("accept", e); },
         { "aria-keyshortcuts": "a" }));
       var fixLabel = e.partial ? "Finish the sentence" : (e.kind === "offer" || e.kind === "abstain") ? "Type it myself" : "Correct";
       actions.appendChild(btn(fixLabel, "correct-" + e.id, function () { startFix(e); }, { "aria-keyshortcuts": "c" }));
       actions.appendChild(btn(e.kind === "abstain" || e.kind === "offer" ? "Dismiss" : "Delete", "delete-" + e.id,
-        function () { act("delete", e).then(function () { focusKey("card-" + e.id); }); }, { "aria-keyshortcuts": "d" }));
+        function () { act("delete", e); }, { "aria-keyshortcuts": "d" }));
     }
     if (!editing.hasOwnProperty(e.id) && (e.kind === "full" || e.kind === "prefix") &&
         !e.text_hidden && e.committed && e.text === e.committed) {
