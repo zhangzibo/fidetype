@@ -3,9 +3,37 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateRawSync } from "node:zlib";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
 import * as sdk from "../dist/index.js";
 
 const enc = new TextEncoder();
+
+test("README writer quick start compiles and emits a complete stream", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const example = readme.match(/### Write a stream\s+```ts\r?\n([\s\S]*?)\r?\n```/);
+  assert.ok(example, "expected the typed writer example in the guide");
+  const dir = mkdtempSync(join(tmpdir(), "fidetype-writer-guide-"));
+  try {
+    const pkg = join(dir, "node_modules", "@fidetype", "sdk");
+    mkdirSync(pkg, { recursive: true });
+    cpSync(new URL("../package.json", import.meta.url), join(pkg, "package.json"));
+    cpSync(new URL("../dist/", import.meta.url), join(pkg, "dist"), { recursive: true });
+    const source = "const rowOf28Probabilities = Array<number>(28).fill(1 / 28);\n" +
+      example[1] + '\nconsole.log(JSON.stringify(lines.map(line => JSON.parse(line).type)));\n';
+    writeFileSync(join(dir, "guide.mts"), source);
+    const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+    execFileSync(process.execPath, [tsc, "--strict", "--target", "ES2022", "--module", "NodeNext",
+      "--skipLibCheck", "guide.mts"], { cwd: dir });
+    const stdout = execFileSync(process.execPath, ["guide.mjs"], { cwd: dir, encoding: "utf8" });
+    assert.deepEqual(JSON.parse(stdout), ["header", "frame", "hypothesis", "segment_end", "end"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test("parseJson keeps the int / float difference of Python", () => {
   const v = sdk.parseJson('{"seq": 1, "unit": 1.0, "big": 1e3, "arr": [2, 2.0]}');

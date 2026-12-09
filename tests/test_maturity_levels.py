@@ -126,6 +126,13 @@ def test_component_pages_state_the_same_level():
         assert got == comp["level"], f"{comp['id']}: {comp['doc']} says {got}, JSON says {comp['level']}"
 
 
+def test_every_component_has_a_quickstart_verdict():
+    assert DATA["quickstarts_assessed_on"] in PAGE
+    for comp in COMPONENTS:
+        state, evidence = comp["beta"]["beta.docs"]
+        assert state in {"met", "unmet"} and evidence.strip(), comp["id"]
+
+
 def test_page_level_reads_every_level_name():
     assert page_level("**Status:** Beta ([status levels](glossary.md))") == "Beta"
     assert page_level("x\n**Status:** Release Candidate, except section 9") == "Release Candidate"
