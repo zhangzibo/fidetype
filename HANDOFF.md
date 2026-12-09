@@ -4,6 +4,31 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 19:21 PST | December 8 publication and pause
+
+- Six product commits reached main. 5010076e covers SDK evidence checks, decision tracking, experimental gRPC replay and the browser WASM validator. 0ffedd44 covers benchmark provenance, registry lookup, replay checkpoints, the T12 preparer and the P5-26 prospective registration. 9b14b727 covers historical checkpoint writers. The onset cache remains frozen for P4-12.
+- 6be996e3 completes P14-09 (recorded AAC replay), P14-76 (licensed typing demo) and P14-91 (installer signature verification). Desktop public-recording and three-OS evidence, hosted site verification and external AAC work remain open.
+- 7b13a662 and ace13b8e complete P14-83, P14-84 and P14-85. All eleven quick starts have dispositions. The maturity check derives 70 states and identifies 266 manual states. The Collector example has a named passing test. Component levels are unchanged.
+- P5-25 still needs independent attestation for both cohorts. P5-26 is registered and still needs eligible T15 inputs. Neither study reports a real replay result. P13-10 closes criterion 5 only. Hosted CI results are separate.
+- Six additional countable items close. Dashboard totals are 607/838 done and 51 externally blocked. Work paused. The registered collector soak retains its import and CPU timing freeze. Its existing status, stop and resume procedures still apply.
+
+## Update 2026-12-08 14:54 PST | Reviewed local product and maturity changes
+
+- Repository tip cdf7901f. The new increments below passed independent local review and await publication. No additional countable item closes. The prior private P8-03 demonstration closure stands. Dashboard totals remain 601/838 done and 51 externally blocked.
+- P14-09 R2 resolved both prior findings. The recorded B2T replay reached a real IDLE editor through the credentialed bridge. Grid evidence uses generated input. P14-76 reproduced COMMIT and OFFER from six licensed calibration inputs through the installed P300 demo. Both use example guards. Outside pilot and upstream contribution remain separate.
+- P8-01 retained all 12 FEP status descriptions in the offline reference routes. P8-05 composed only the three completed commits from the existing example log. Browser playback, reset and static reading passed. Hosted delivery of these changes is pending.
+- P17-01 passed its generated Windows file/LSL desktop session and keyboard focus checks. Public-recording and three-OS installer evidence are pending. P2-05 added a reviewed C# decision-tracker consumer on Windows x64 to the stream validators published in 71f83fd. P13-03 bound three output references to the generated scored files. Hosted submission and public delivery remain open.
+- P14-83 assessed all eleven quick starts. Ten met the criterion and the pretrained guide failed its clean-cache load. The collector example and its named test also satisfy P14-85 locally. Both assessments await publication. The Arrow IPC/Parquet P3-03 change stays scratch-only pending the collector soak. Real-reader collision and orderly-shutdown checks passed.
+
+## Update 2026-12-08 14:06 PST | Private three-device recording and replay publication holds
+
+- **P8-03 closed.** The private demonstration met the recorded-demo criterion. The published replay entry fed recorded implant speech, wrist EMG and MEG decoder outputs through one Collector and one effective trust configuration. The ordinary typing page displayed three decisions. The saved action-only browser video reopened at 960 by 540 with playback beyond 4.5 seconds. The common example configuration has no fitted risk control. This demonstrates interoperability only. MEG data remain research-only and the capture remains private. Public distribution requires separate rights and approval.
+- **P5-25 / gap 73.** 43c88bac registered the T15/T12 comparison and scorer. The T12 input preparer passed independent review on generated fixtures and remains unpublished under the publication hold. A privately prepared candidate still lacks independent score attestation. T15 also lacks an attested projection. Zero real trials have been scored. The online guarantee and safe WPM comparison remain open.
+- **P5-26 / gap 74.** 3ee68a3 added the joint learned-score path. The prospective replay plan, scorer and generated checks passed independent review. Publication is on hold following automatic approval rejection. The study remains unregistered. A real evaluation requires a published registration and eligible inputs. No real joint-bound outcome was measured.
+- **P14-76 / gap 315.** The bundled P300 calibration replay passed independent local review of all seven files. The installed typing page showed a text-redacted commit and offer with CC BY 4.0 attribution. Both actions reproduced from the licensed calibration inputs. The sample illustrates a shared action category and its guard has no fitted EEG risk control. Publication remains pending.
+- **P14-09 remains open.** The AAC replay review found two blockers. The standalone Collector WebSocket still needs access restricted to the intended bridge. The retained recorded-input screenshot came from a separate IDLE harness. The documented one-command path still needs recorded-input evidence in the receiving app. The generated replay passed its focused checks.
+- Dashboard totals are 601/838 countable tasks done and 51 externally blocked.
+
 ## Update 2026-12-08 13:53 PST | Windows typing feedback destinations
 
 - **P14-113 / gap 403 closed.** 0bd1a873 protects the final Windows feedback filename for both JSON Lines and SQLite. The writer checks a native handle before appending or opening the database. The CLI and typing page remind users to choose a private folder. Windows ACLs are not inspected.

@@ -98,6 +98,10 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 | **P16** | Write side: emotion and memory (exploration; added 2026-11-15, later) | Literature, read-side affect decoding on public data, ethics, offline closed-loop design; real stimulation only with partners | 10–20 / 6 h | P15 core work, trust layer (P5, P14-03) | 2027-07-01 → 2027-12-31 (P16-05 ext. blocked) |
 
 ## P1. Spec to 1.0
+
+**P1-05 (2026-12-08).** 5010076e adds experimental loopback gRPC replay. Standard adoption and the broader transport criteria remain open.
+
+**P1-01 (2026-12-08).** 5010076e checks n-best evidence in TypeScript and Rust. The native C consumer passed. Remaining schema and version criteria stay open.
 **Goal:** NeuralTextStream 1.0. Every part has a stability level. A machine-readable schema is the source of truth. The prose spec and the docs are generated from it or checked against it.
 
 **Status (2026-11-14): 1.0 RC1 DRAFT for public comment** ([`spec/nts-1.0-rc1.md`](../../spec/nts-1.0-rc1.md); summary: [NTS specification](../concepts/nts-spec.md)). It folds v0.1 and FEP-0001 … FEP-0005 into one document, with rule ids, a traceability table (Appendix C, gaps G-1 … G-11), the open-question resolutions (Appendix A), migration (Appendix B), security and privacy, versioning and registries. One rule is stricter in the validators of all three SDKs: TD-9, no blank final text COMMIT for `spec_version` 1.x decisions (vectors F41-F47).
@@ -300,6 +304,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** with P1-26 carried out as (A), `acted_texts` in Python and Rust cut to `n_words_committed` on a prefix COMMIT and withhold on an invalid count, and new conformance vectors pass in both (normative change); or a dated spec decision says why not.
 
 ## P2. Reference SDKs
+
+**P2-03 (2026-12-08).** 5010076e adds a browser WASM file validator. Six Chromium reports matched the native validator built from the reviewed Rust baseline. The combined source build, platform and release evidence remain separate.
 **Goal:** any decoder or app can emit and read NTS in its own language, with the same behaviour everywhere.
 
 **Status (2026-11-21):** all three SDKs are **published as 0.1.0**: PyPI `fidetype`, npm `@fidetype/sdk`, crates.io `fidetype` (first public release; [P2-08](#p2-08-publishing-prep-for-the-first-release) has the details). The exit criterion "published to its registry with a 0.x version" is met for these three SDKs.
@@ -362,7 +368,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a ruleset on `main` requires the `all-green` check for pull requests, and the decision for direct pushes (agents push to `main`) is written down.
 
 #### P2-05 C# and Kotlin bindings
-- **Status:** `in_progress`. `71f83fd`. C# and Kotlin stream validation bindings landed. Remaining binding surfaces and platform runs are tracked separately.
+- **Status:** `in_progress`. 5010076e adds C# and Kotlin tracking through the C ABI. The Windows process-owned TSF document and simulated Android IME consumer passed. Platform coverage and release gates remain open.
+- **Earlier evidence:** `in_progress`. `71f83fd`. C# and Kotlin stream validation bindings landed. Remaining binding surfaces and platform runs are tracked separately.
 - **Scope:** C# and Kotlin bindings for Windows and Android consumers. The SDK deliverables above call for a small proposal choosing the binding boundary and shared conformance coverage.
 
 #### P2-12 iOS (Swift) binding and a mobile build check
@@ -468,7 +475,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-24 Trainers retry os.replace saves on Windows
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
-- **Status:** `in_progress`. 195fe6a adds logged bounded replacement retries to publication of the CG2 LATEST checkpoint pointer. Three native Windows CPU checks covered a held target, interruption, restoration and budget accounting. CG2 still publishes its fitted harm model, marker and terminal artifacts with direct os.replace calls. The onset tuning-feature cache also uses a direct replacement. Gap 281 remains open for new-run save helpers.
+- **Status:** `in_progress`. 0ffedd44 protects shared replay checkpoint publication. 9b14b727 extends bounded Windows retries to historical trainers and speed benchmarks. The onset fit cache still requires its separately reviewed change after the P4-12 freeze.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -1008,6 +1015,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the Python typing session shows only the first `n_words_committed` words on a prefix commit, as the AAC bridge and React do; tests cover a valid smaller count and the invalid-count withhold.
 
 ## P3. Collector (pipeline)
+
+**P3-03 local review (2026-12-08).** Scratch-only R2 passed for Arrow IPC and Parquet. Both real readers returned the five generated decisions in order. Late file collisions preserved existing files and independent exporters, metrics and shutdown completed. Keep config and service out of the checkout until the registered soak import freeze ends. The other native exporter gates remain open.
+
 **Goal:** a vendor-neutral process, like the OpenTelemetry Collector, that takes NTS from any source, applies processors, and sends results to any target. Configuration is a TOML/JSON file (FEP-0006; [decision 2026-11-17](collector-decisions-2026-11.md)).
 
 **Status (2026-11-14):** v0 started early. Draft [FEP-0006](../../spec/feps/0006-collector.md) and `src/fidetype/collector/` ([collector](../concepts/collector.md)): receivers `file` + `websocket`, processors `validate` + `trust` + `redact` + `thin`, exporters `jsonl` + `stdout` + `websocket`, TOML / JSON configuration (no YAML yet), health and metrics. Not yet: LSL, gRPC, OS input exporters, latency budget.
@@ -1696,14 +1706,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-25 Online re-calibration for a guard with a learned commit score
 - **Gap:** 73 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02.
-- **Status:** `in_progress`. 3ee68a3 added the frozen-score online threshold update and 43c88bac registered the paired protocol and scorer. At the 43c88bac admission check neither real cohort qualified. Zero real trials were scored. T12 needs an authorized, independently attested text-free projection and digest for its 400 chronological trials. T15 needs the equivalent for its 701 validation-evaluation trials. Both require frozen decision, correctness, eligibility, fallback, count and timing bindings. Historical offline counts cannot establish the paired comparison. No real guarantee or safe WPM result is available.
+- **Status:** `in_progress`. 0ffedd44 publishes the reviewed T12 preparer for the comparison registered in 43c88bac. Independent text-free projection and digest attestation is still required for both cohorts (400 T12 and 701 T15 trials). Zero real trials scored.
 - **Depends on:** P5-23 (done). CPU.
 - **Source:** P5-23 ([results](../../experiments/2026-11-18-p5-23-learned-confidence/results.md)): `TrustGuard.online(...)` (ACI, window, bandit) moves a threshold on `p_top1`; for a guard with `confidence="learned"` it raises a ValueError.
 - **Done when:** the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.
 
 #### P5-26 Learned commit score with the precision and hallucination bounds
 - **Gap:** 74 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P5-23). Follow-up of P5-23, P5-02, P15-06.
-- **Status:** `in_progress`. `3ee68a3`. The learned-score precision and joint bound paths and generated tests landed. A real T15 replay reporting the learned-score bounds remains open.
+- **Status:** `in_progress`. 0ffedd44 registers the prospective joint learned-score replay and publishes its scorer and generated tests. Eligible T15 inputs and the registered real evaluation remain outstanding. No real joint-bound result.
 - **Depends on:** P5-23 (done). CPU (LLM arm about 3 GB RAM).
 - **Source:** P5-23: `calibrate(confidence="learned")` refuses `target_precision=`, `grounding=` and `llm=` (ValueError). The precision bound and the joint fluent-wrong test choose `commit_p` on `p_top1`.
 - **Done when:** the precision LTT and the joint test can run on the learned score (same three-way split: score fit on the fit + policy-grid items, ordering and test on the LTT part as now), with unit tests of the bounds and one T15 replay that states the bounds with the learned score.
@@ -2203,6 +2213,11 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the collector consumer gives the expected verdict on all 36 kit entries (intent and control checks in `validate`; a capture replay into the LSL and WebSocket receivers), and `certified.json` lists it with the profiles `text`, `intent`, `control` and both bindings.
 
 ## P8. Docs, website, demo
+
+**P8-01 (2026-12-08).** 6be996e3 commits the reviewed offline reference routes and all 12 FEP status descriptions. Hosted route verification and generated SDK reference coverage remain open.
+
+**P8-05 (2026-12-08).** 6be996e3 commits the reviewed transcript playback and reset. Only three recorded commits add text. Hosted delivery and broader site design remain open.
+
 **Goal:** a newcomer gets a valid stream in 10 minutes and sees the value in one demo.
 
 ### Deliverables
@@ -2222,7 +2237,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** A newcomer can follow the quickstarts for Python, C and TypeScript, add calibrated confidence and abstention, and replay a public dataset. Each adapter has an example. A fresh agent checks usability.
 
 #### P8-03 Three-device replay demo
-- **Status:** `in_progress`. `fd93727`. The reviewed three-stream collector and browser entry, private input preparation and action-only preview landed. A recording of the three eligible dataset replays under the common trust configuration remains unverified.
+- **Status:** `done`. The private demonstration met the recorded-demo criterion. The published replay entry fed recorded implant speech, wrist EMG and MEG decoder outputs through one Collector and one effective trust configuration. The ordinary typing page displayed three decisions. The saved action-only browser video reopened at 960 by 540 with playback beyond 4.5 seconds. The common example configuration has no fitted risk control. This demonstrates interoperability only. MEG data remain research-only and the capture remains private. Public distribution requires separate rights and approval.
 - **Done when:** The three documented adapters replay through one collector and trust configuration into the browser UI, and the demo is recorded.
 
 **Value-first link (2026-11-15):** [P14-06](#p14-06-visible-demo-recorded-emg-to-text) is a smaller single-modality demo (recorded EMG → text). The three-device demo (P8-03) can reuse it. [P14-03](#p14-03-trust-layer-as-a-drop-in-wrapper) adds one quickstart to P8-02.
@@ -2669,6 +2684,9 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 **Effort:** 20–35 agent-days; about 8 h user review. **Depends on:** P1 1.0 RC, P2, P3, P5.
 
 ## P13. Public benchmark hub (added 2026-11-11)
+
+**P13-03 (2026-12-08).** 0ffedd44 binds three scorecard output references to the scored files. Hosted submission with real truth and public delivery remain open.
+
 **Goal:** "ImageNet for BCI text entry", later for all intent: a public, reproducible leaderboard. It **extends P6** and does not duplicate it. P6 builds the first leaderboard (tracks, NTS submissions, controls). P13 makes it a hub.
 
 ### Deliverables
@@ -2724,7 +2742,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-10 Hub replay command, unit key, transport test and replay-level rerun
 - **Gap:** 82 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P13-06). Follow-up of P13-06.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 0ffedd44 satisfies criterion 5. Seven tracks read version-pinned dataset fields from the registry with unchanged splits. The aggregate replay and reproduction criteria remain open.
 - **Depends on:** P13-06 (done); local copies of the hub datasets (CPU only).
 - **Source:** P13-06 (2026-11-18, [design section 12.5](../../docs/hub-design.md#125-not-done-here)): the hub command line and the recipes exist, but these P13-06 done-when parts are not met: no `fidetype hub replay`; rule RA-4 (track and unit hash in the stream header meta) not met by the three hub adapters; no RA-7 test that replays one stream over file, LSL and WebSocket and compares the decisions; the checked reruns are level `rescore`, not `replay`; the dataset fields of `tracks.py` do not read from the registry.
 - **Done when:** (1) `fidetype hub replay <dataset> --data <path> --track <track>` writes NTS streams from the registered adapter; (2) the three hub adapters write the track and the unit hash into the header meta; (3) a test replays one stream over file, LSL and WebSocket and gets the same decisions; (4) `fidetype hub rerun` reproduces one committed `b2t25-t15` card byte for byte at level `replay`; (5) the dataset fields of `tracks.py` read from the registry with no change to any split file.
@@ -3081,7 +3099,8 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Update 2026-11-30 (R-52):** in progress. `19ed2b6` adds [docs/pretrained-results.md](../../docs/pretrained-results.md) (one section per model and safe WPM); every model card links it. Left: the overview does not cite it yet.
 
 #### P14-09 Example AAC integration
-- **Status:** `in_progress` (2026-12-01, `04f3a0f`; recorded R-61). `python -m fidetype.aac_bridge` reads trust decisions (decision log with follow, or the `/decisions` WebSocket channel with resume) and serves only final text COMMITs read-only on 127.0.0.1:8790 (`/text`, `/segments`, `/healthz`); Asterics Grid (AGPL, process-separated) reads `/text` with a polling live element. Non-loopback refused without `--allow-remote`; Host and Origin checked. One-command demo with a fake AAC app self-check (`examples/aac-bridge/demo.py`); 37 safety tests in `tests/test_aac_bridge.py` (run in the CI suite); guide `docs/aac-bridge.md` with the licence survey (Cboard, OptiKey, Dasher, CoughDrop not usable). Done-when not met: no screenshot of a real AAC app (gap 389 = P14-101). Other follow-ups: gaps 390-396 (P14-102 ... P14-108).
+- **Status:** `done`. 6be996e3 commits the one-command recorded B2T replay into the IDLE editor, guide and CI-collected bridge test. Independent review verified the private screenshot. The outside pilot and upstream contribution remain separate.
+- **Earlier evidence:** `in_progress` (2026-12-01, `04f3a0f`; recorded R-61). `python -m fidetype.aac_bridge` reads trust decisions (decision log with follow, or the `/decisions` WebSocket channel with resume) and serves only final text COMMITs read-only on 127.0.0.1:8790 (`/text`, `/segments`, `/healthz`); Asterics Grid (AGPL, process-separated) reads `/text` with a polling live element. Non-loopback refused without `--allow-remote`; Host and Origin checked. One-command demo with a fake AAC app self-check (`examples/aac-bridge/demo.py`); 37 safety tests in `tests/test_aac_bridge.py` (run in the CI suite); guide `docs/aac-bridge.md` with the licence survey (Cboard, OptiKey, Dasher, CoughDrop not usable). Done-when not met: no screenshot of a real AAC app (gap 389 = P14-101). Other follow-ups: gaps 390-396 (P14-102 ... P14-108). The AAC replay review found two blockers. The standalone Collector WebSocket still needs access restricted to the intended bridge. The retained recorded-input screenshot came from a separate IDLE harness. The documented one-command path still needs recorded-input evidence in the receiving app. The generated replay passed its focused checks.
 - **Serves:** AAC app makers ([who uses Fidetype](who-uses-fidetype.md)).
 - **Goal:** show that one standard input (NTS) lets any BCI drive an AAC app, as USB HID lets any keyboard drive any computer.
 - **Deliverable:** an example integration of NTS into one open-source AAC or text-entry app. The app receives only COMMIT decisions (and, as an option, OFFER choices as a word list) from the collector WebSocket exporter. Candidates to check: Cboard (web AAC), Optikey (Windows eye-gaze keyboard), Dasher (text entry). This wiki has **not verified** their licences. Copyleft apps get a process-separated bridge only (WebSocket), as the P4 licence rule says. We copy no third-party code. The licence check comes first, before any code.
@@ -3630,7 +3649,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-76 Typing page: bundled real-data demo source
 - **Gap:** 315 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-35.
-- **Status:** `todo`.
+- **Status:** `done`. 6be996e3 bundles the attributed CC BY 4.0 P300 replay. Independent review reproduced COMMIT and OFFER through the installed typing page. The example guard has no fitted EEG risk control.
 - **Priority:** medium.
 - **Serves:** new users, reviewers.
 - **Depends on:** P14-35; a licence check of the data (CC0 or CC BY sets only); CPU.
@@ -3693,7 +3712,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-83 Unknown quick-start states in the maturity assessment
 - **Gap:** 364 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `done`. ace13b8e and 7b13a662 assess all eleven quick starts. Ten met the criterion. The pretrained guide failed clean-cache loading because its weights lack a download URL.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-68; `tests/test_getting_started.py` (`d105312`); CPU.
@@ -3702,7 +3721,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-84 Maturity states generated from evidence, not kept by hand
 - **Gap:** 365 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-68.
-- **Status:** `todo`.
+- **Status:** `done`. 7b13a662 derives 70 of 336 maturity states from repository evidence and marks 266 manual. The reviewed drift check rejected a changed command even when the original example appeared elsewhere. All 17 focused checks passed.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-68; CPU.
@@ -3711,7 +3730,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-85 Collector beta.docs state confirmed from the example-config test
 - **Gap:** 366 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-79.
-- **Status:** `todo`.
+- **Status:** `done`. 7b13a662 and ace13b8e record Collector beta.docs as met. The named quick-start test runs both documented commands with the unchanged example configuration.
 - **Priority:** low.
 - **Serves:** collector users.
 - **Depends on:** P14-68; CPU.
@@ -3765,7 +3784,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-91 Installer build checks the Inno Setup .issig signature
 - **Gap:** 379 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `done`. 6be996e3 verifies the Inno Setup signature before the default setup launch. Independent checks verified the pinned assets and rejected an altered signature through the native verifier.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** CPU; CI.
@@ -5320,6 +5339,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** P17 and P18 exist in the tracker, on this page and in diagram 11.
 
 #### P17-01 Daily-use AAC app on the trust guard
+- **Status:** `in_progress`. 6be996e3 commits generated Windows file and LSL session checks and keyboard accessibility coverage. Public-recording and three-OS installer evidence remain open.
 - **Serves:** people who cannot speak or type easily; AAC developers.
 - **Goal:** one installable app that joins live decode, the trust guard, an AAC-style screen, correction and settings. Today these parts exist as separate tools (P14-04, P14-03, P14-35, P14-37).
 - **Depends on:** P14-35 (typing UI), P14-37 (installer), P14-09 (AAC integration), P14-03 (drop-in guard), P14-04 (live decode), P5-05 (on-device trust core).

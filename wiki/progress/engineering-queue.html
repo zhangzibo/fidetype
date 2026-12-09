@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>249 engineering or unassessed items among 289 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>242 engineering or unassessed items among 282 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-54-nosync2-stress-test-and-conv-bench-run-under-the-queue-guards">P2-54</a> <strong>both jobs are queue jobs with output_dir, pause_file and prune, or the RUNBOOK names a manual guard for each.</strong><br>P2-34 (done for code); CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (12)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
+<details><summary>Ready for scoping (7)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a><br>high</td><td><details><summary>Commit helper: fresh private index right before the commit and a deletion check (open gap 335)</summary>
 <p>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</p>
 
 </details></td><td>CPU.</td><td>todo<br>engineering</td></tr>
@@ -28,35 +28,15 @@
 <p>every workflow under .github/workflows/ pins third-party actions by full commit SHA with the tag as a comment; CI green.</p>
 
 </details></td><td>CPU; CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-01</a><br>unspecified</td><td><details><summary>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</summary>
-<p>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</p>
-
-</details></td><td>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-05</a><br>unspecified</td><td><details><summary>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</summary>
-<p>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</p>
-
-</details></td><td>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-59-ci-weights-for-the-6-test-files-without-them">P2-59</a><br>low</td><td><details><summary>CI: weights for the 6 test files without them (open gap 414)</summary>
 <p>every test file has a weight, and a check warns in CI when a file has none.</p>
 
 </details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-83-unknown-quick-start-states-in-the-maturity-assessment">P14-83</a><br>low</td><td><details><summary>Unknown quick-start states in the maturity assessment (open gap 364)</summary>
-<p>Replace unknown quick-start assessments with executable evidence.</p><p>Completion criterion &middot; every component&#39;s quick-start check is met or failed with evidence (a test or CI step that runs it); no unknown state remains.</p>
+<tr><td><a href="../questions/roadmap-standard.md#p14-86-maturity-test-checks-the-evidence-text">P14-86</a><br>low</td><td><details><summary>Maturity test checks the evidence text (open gap 367)</summary>
+<p>the test fails when an evidence string names a file or section heading that does not exist.</p>
 
-</details></td><td>P14-68; tests/test_getting_started.py (d105312); CPU.</td><td>todo<br>other</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-84-maturity-states-generated-from-evidence-not-kept-by-hand">P14-84</a><br>low</td><td><details><summary>Maturity states generated from evidence, not kept by hand (open gap 365)</summary>
-<p>a script derives each state from evidence (test files, CI jobs, docs sections) where possible and the test fails when a stated state disagrees; hand-kept states are marked.</p>
-
-</details></td><td>P14-68; CPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-85-collector-betadocs-state-confirmed-from-the-example-config-test">P14-85</a><br>low</td><td><details><summary>Collector beta.docs state confirmed from the example-config test (open gap 366)</summary>
-<p>the collector beta.docs state is met or not met with evidence that names the test, or the page says why it stays unknown.</p>
-
-</details></td><td>P14-68; CPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-91-installer-build-checks-the-inno-setup-issig-signature">P14-91</a><br>low</td><td><details><summary>Installer build checks the Inno Setup .issig signature (open gap 379)</summary>
-<p>the build verifies the Inno Setup download with its .issig signature (or the page says why the hash is enough).</p>
-
-</details></td><td>CPU; CI.</td><td>todo<br>engineering</td></tr></tbody></table></details>
-<details><summary>Active in tracker (20)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+</details></td><td>P14-68; P14-84; CPU.</td><td>todo<br>engineering</td></tr></tbody></table></details>
+<details><summary>Active in tracker (23)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
 </details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
@@ -91,15 +71,15 @@
 <tr><td><a href="../questions/roadmap-standard.md#p1-spec-to-10">P1-01</a><br>unspecified</td><td><details><summary>Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</summary>
 <p>Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</p>
 
-<p>Tracker note &middot; 2026-11-14: NTS 1.0 RC1 DRAFT (spec/nts-1.0-rc1.md) folds v0.1 + FEP-0001..0005 into one data model (header, events, timing + clocks, trust decisions, text / intent / control profiles), rule ids, Appendix A resolutions: segments (segment_end), no frame revisions (FRM-6), one frame vocabulary per stream + multi-profile events, NPZ frame core only. Rule TD-9 stricter (MUST NOT for 1.x decisions) in Python, TS, Rust. Left: provenance block, frame-level multi-head, lattices, embeddings (deferred to 1.1); validators do not accept a 1.0 header yet (gap G-2); control profile Python only (G-1). Resolves spec v0.1 section 10 open questions through FEP</p></details></td><td>Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 5010076e checks n-best evidence in TypeScript and Rust. The native C consumer passed. Remaining schema and version criteria stay open.</p></details></td><td>Data model 1.0: all event kinds, confidence, provenance block, timing + clock mapping, segments, revisions, multi-head</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p1-spec-to-10">P1-05</a><br>unspecified</td><td><details><summary>Transport bindings: in-process, files, LSL, WebSocket, gRPC</summary>
 <p>Transport bindings: in-process, files, LSL, WebSocket, gRPC</p>
 
-<p>Tracker note &middot; 2026-11-14: NTS 1.0 RC1 section 8 defines files (JSON Lines; NPZ read only for new data), LSL (nts-lsl/0.1, FEP-0002) and WebSocket (nts-ws/0.1, FEP-0004) normatively, with rule ids and traceability. WebSocket header now refuses a non-object meta in all three SDKs (vector W38; found by the parity fuzz). Left: in-process API and gRPC (not written), LAN tests (M6-10).</p></details></td><td>Transport bindings: in-process, files, LSL, WebSocket, gRPC</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 5010076e adds experimental loopback gRPC replay. Standard adoption and the broader transport criteria remain open.</p></details></td><td>Transport bindings: in-process, files, LSL, WebSocket, gRPC</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-05-c-and-kotlin-bindings">P2-05</a><br>unspecified</td><td><details><summary>C# and Kotlin bindings (Windows TSF, Android IME use)</summary>
 <p>C# and Kotlin bindings (Windows TSF, Android IME use)</p>
 
-<p>Tracker note &middot; Integrated 71f83fd. C# and Kotlin stream validation bindings landed. Remaining binding surfaces and platform runs are tracked separately.</p></details></td><td>C# and Kotlin bindings (Windows TSF, Android IME use)</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 5010076e adds C# and Kotlin tracking through the C ABI. The Windows process-owned TSF document and simulated Android IME consumer passed. Platform coverage and release gates remain open.</p></details></td><td>C# and Kotlin bindings (Windows TSF, Android IME use)</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p3-collector-pipeline">P3-01</a><br>unspecified</td><td><details><summary>Collector core: TOML/JSON config (FEP-0006), pipeline runtime, receivers (gRPC, WebSocket, LSL, files)</summary>
 <p>Collector core: TOML/JSON config (FEP-0006), pipeline runtime, receivers (gRPC, WebSocket, LSL, files)</p>
 
@@ -107,15 +87,23 @@
 <tr><td><a href="../questions/roadmap-standard.md#p3-collector-pipeline">P3-03</a><br>unspecified</td><td><details><summary>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</summary>
 <p>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</p>
 
-<p>Tracker note &middot; 6166ae8 exercised Windows TSF in a process-owned editor. 7644dde adds the scoped Android IME. All 58 generated commit-extent cases matched the Collector and the simulated API 34 editor received the intended text. Native Android instrumentation, system IME selection and focus routing remain open, along with the macOS and IBus backends, Apple BCI HID bridge and remaining file and analytics exporters.</p></details></td><td>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; Scratch-only R2 passed for Arrow IPC and Parquet. Both real readers returned the five generated decisions in order. Late file collisions preserved existing files and independent exporters, metrics and shutdown completed. Keep config and service out of the checkout until the registered soak import freeze ends. The other native exporter gates remain open.</p></details></td><td>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-01</a><br>unspecified</td><td><details><summary>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</summary>
+<p>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</p>
+
+<p>Tracker note &middot; 6be996e3 commits the reviewed offline reference routes and all 12 FEP status descriptions. Hosted route verification and generated SDK reference coverage remain open.</p></details></td><td>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-05</a><br>unspecified</td><td><details><summary>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</summary>
+<p>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</p>
+
+<p>Tracker note &middot; 6be996e3 commits the reviewed transcript playback and reset. Only three recorded commits add text. Hosted delivery and broader site design remain open.</p></details></td><td>GitHub Pages site + high-quality original UI (demo, dashboard, diagrams, docs, spec; auto-deploy from main)</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p13-public-benchmark-hub-added-2026-11-11">P13-03</a><br>unspecified</td><td><details><summary>Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site</summary>
-<p>the private truth repo exists, the secrets FIDETYPE_TRUTH_TOKEN / FIDETYPE_TRUTH_REPO are set, and one PR is scored end to end (gap 292 = P13-22). externally_blocked (user setup); it never counts as late. Hub decisions Q2 + Q3 (2026-11-18): a private truth store gives CI the truth for CC0 / CC BY tracks; a maintainer scores research-only tracks; decoded text stays out of git (PR holds a pointer + SHA-256).</p>
+<p>Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site</p>
 
-<p>Tracker note &middot; Update 2026-12-03 (R-70): D-03 carried out: benchmark-score reads the private truth store with the read-only SSH deploy key FIDETYPE_TRUTH_DEPLOY_KEY (token as fallback), host key pinned, key and clone deleted after the read (6836617); track name checked before the token path, truth branch main, docs name the deploy key (af823c5). Rotation: P13-33 (first due 2027-03-03). Leftover FIDETYPE_TRUTH_REF in pr.py: P13-34. Decision 2026-12-03 (owner: &quot;all recommend&quot;): D-03 yes: the cycle may create the private truth repo and the secrets FIDETYPE_TRUTH_TOKEN / FIDETYPE_TRUTH_REPO (fine-grained read-only token for that one repo, short expiry). Status </p></details></td><td>the private truth repo exists, the secrets FIDETYPE_TRUTH_TOKEN / FIDETYPE_TRUTH_REPO are set, and one PR is scored end to end (gap 292 = P13-22). externally_blocked (user setup); it never counts as late. Hub decisions Q2 + Q3 (2026-11-18): a private truth store gives CI the truth for CC0 / CC BY tracks; a maintainer scores research-only tracks; decoded text stays out of git (PR holds a pointer + SHA-256).</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-09-example-aac-integration">P14-09</a><br>unspecified</td><td><details><summary>Example AAC integration: NTS committed text into an open-source AAC or text-entry app (process-separated bridge)</summary>
-<p>recorded EMG (or B2T &#39;25 replay) → trust layer → the AAC app shows committed text, from one command, with a screenshot. The bridge has a replay test in CI. A short guide &quot;connect your AAC app to NTS&quot; exists. An upstream contribution to the app needs its maintainers: externally blocked.</p>
+<p>Tracker note &middot; 0ffedd44 binds three scorecard output references to the scored files. Hosted submission with real truth and public delivery remain open.</p></details></td><td>Submission by pull request: CI scores NeuralTextStream files and rebuilds the static site</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p13-10-hub-replay-command-unit-key-transport-test-and-replay-level-rerun">P13-10</a><br>unspecified</td><td><details><summary>Hub replay command, RA-4 unit key, RA-7 3-way transport test, replay-level rerun, tracks.py dataset fields from the registry (gap 82)</summary>
+<p>(1) fidetype hub replay &lt;dataset&gt; --data &lt;path&gt; --track &lt;track&gt; writes NTS streams from the registered adapter; (2) the three hub adapters write the track and the unit hash into the header meta; (3) a test replays one stream over file, LSL and WebSocket and gets the same decisions; (4) fidetype hub rerun reproduces one committed b2t25-t15 card byte for byte at level replay; (5) the dataset fields of tracks.py read from the registry with no change to any split file.</p>
 
-<p>Tracker note &middot; UPDATE 2026-12-01 (R-61): IN PROGRESS. 04f3a0f: python -m fidetype.aac_bridge sends only final text COMMITs read-only on 127.0.0.1:8790 to Asterics Grid (AGPL, polling live element, process-separated); one-command demo with a fake AAC app; 37 safety tests (CI suite); docs/aac-bridge.md with the survey (Cboard, OptiKey, Dasher, CoughDrop not usable). Done-when not met: no screenshot of a real AAC app (gap 389 = P14-101). Follow-ups: gaps 389-396. Serves: AAC app makers. Builds on P3 WebSocket exporter (collector v0), P14-03, P14-06; pilot stays P10-05. Licence check of candidates (Cboard, Optikey, Dasher; not verified) before any code. Done: r</p></details></td><td>P3 WebSocket exporter (exists in collector v0, collector), P14-03 (trust wrapper), P14-06 (recorded EMG source). A pilot with a real AAC developer stays P10-05 (externally blocked).</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 0ffedd44 satisfies criterion 5. Seven tracks read version-pinned dataset fields from the registry with unchanged splits. The aggregate replay and reproduction criteria remain open.</p></details></td><td>P13-06 (done); local copies of the hub datasets (CPU only).</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal">P15-16</a><br>unspecified</td><td><details><summary>Hallucination benchmark baseline that commits often and checks the signal</summary>
 <p>The benchmark has at least one baseline that commits on a useful part of the real-signal items (rate stated in a plan before the run) and also passes the null, scrambled and swapped tracks under the protocol 0.2 rule. If no such baseline exists on current decoders, the result says so and names the decoder it waits for.</p>
 
@@ -128,6 +116,10 @@
 <p>a pre-registered protocol version adds an absolute upper bound on the unsupported swapped-commit rate next to the ratio rule (or a written result shows why the ratio rule is enough), and a simulation or permutation check shows the pair-independence assumption keeps the error at most alpha on the committed outcome patterns. Old protocol results stay readable.</p>
 
 <p>Tracker note &middot; Integrated 5b3dec5. The scorer verifies chronological source and reciprocal donor assignments before applying the prospective absolute and ratio bounds. The protocol and generated checks supply no new real-cohort verdict.</p></details></td><td>P15-15 (done); P15-16 (the hole matters only for a system that commits often).</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p17-01-daily-use-aac-app-on-the-trust-guard">P17-01</a><br>unspecified</td><td><details><summary>Daily-use AAC app on the trust guard: installable, end-to-end UX (live decode, guard, AAC screen, correction, settings)</summary>
+<p>one installer per desktop OS (Windows, macOS, Linux) runs a full session from a replayed public recording and from an LSL source: decode → guard → COMMIT / OFFER / WITHHOLD shown → user correction logged. An end-to-end test runs in CI. A scripted accessibility check (keyboard-only use, screen-reader labels, switch access) passes. A test shows that no withheld text reaches the output.</p>
+
+<p>Tracker note &middot; 6be996e3 commits generated Windows file and LSL session checks and keyboard accessibility coverage. Public-recording and three-OS installer evidence remain open.</p></details></td><td>P14-35 (typing UI), P14-37 (installer), P14-09 (AAC integration), P14-03 (drop-in guard), P14-04 (live decode), P5-05 (on-device trust core).</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-28-checkpoint-interval-for-new-runs">P2-28</a><br>low</td><td><details><summary>Checkpoint interval of 10 min instead of 4 for new runs (fewer SSD writes)</summary>
 <p>Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.</p><p>Completion criterion &middot; new trainers default to checkpoint_minutes 10 (or a recorded reason keeps 4), and the resume tests pass.</p>
 
@@ -136,7 +128,7 @@
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (217)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (212)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; Update 2026-12-02 (R-65): GPU stress + bench ran after E2 (7ac0cce). Stress: exit 0, 0 mismatches (old-feed control also 0). Bench: B2_nosync_fixed 129 / 200 and H2_hybrid_nosync_fixed 287 / 300 non-finite losses. FAILED: the done-when is not met; the item stays open. The first bench report said &quot;curve ok&quot; for B2; that was false (a curve_check NaN bug, gap 447 = P2-64, fixed in 9040bfe). The no-sync feed stays unused. UPDATE 2026-11-29 (R-50): fix committed as feed nosync2 in f667b2d (PinnedRing) + a GPU stress script. The GPU stress test is not run yet (it runs after E2 ends). Done-when not met, so the status stays in_progress. IN PROGRESS 2</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -276,10 +268,6 @@
 <p>a repeatable test (manual dispatch or schedule) sends a fixed test submission through all four steps with the real key; the leak check passes; no truth reaches the log, the card or the comment; a failure is visible in CI.</p>
 
 </details></td><td>P13-22 (the first real run); the deploy key (P13-33); CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-76-typing-page-bundled-real-data-demo-source">P14-76</a><br>medium</td><td><details><summary>Typing page: bundled real-data demo source (open gap 315)</summary>
-<p>a small bundled decision log from a public CC0 / CC BY set replays in the page with its licence notice; a test covers it.</p>
-
-</details></td><td>P14-35; a licence check of the data (CC0 or CC BY sets only); CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-128-accept-audit-measure-the-05-s-link-margin-on-hardware">P14-128</a><br>medium</td><td><details><summary>Accept audit: measure the 0.5 s link margin on hardware (open gap 437)</summary>
 <p>Measure the decision-to-feedback margin.</p><p>Completion criterion &middot; the prompt-to-segment timing is measured on at least one real device, and min_lead_s is set from the measurement (with a margin) and documented.</p>
 <p>Completion gate &middot; Real time-aligned LSL or BrainFlow device.</p>
@@ -379,7 +367,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p2-reference-sdks">P2-03</a><br>unspecified</td><td><details><summary>Rust SDK (crate nts), WASM build</summary>
 <p>Rust SDK (crate nts), WASM build</p>
 
-</details></td><td>Verify the remaining WASM target and release requirements.</td><td>todo<br>engineering</td></tr>
+</details></td><td>Verify the remaining WASM target and release requirements.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-reference-sdks">P2-04</a><br>unspecified</td><td><details><summary>TypeScript/JS SDK (@fidetype/nts) with WebSocket client</summary>
 <p>TypeScript/JS SDK (@fidetype/nts) with WebSocket client</p>
 
@@ -443,11 +431,11 @@
 <tr><td><a href="../questions/roadmap-standard.md#p5-25-online-re-calibration-for-a-guard-with-a-learned-commit-score">P5-25</a><br>unspecified</td><td><details><summary>Online re-calibration for a guard with a learned commit score (gap 73)</summary>
 <p>the online methods move the threshold of the learned score (the score itself stays frozen), their policy sheets state it, and a replay on T15 / T12 with the learned guard reports the online guarantee and safe WPM next to the offline learned guard.</p>
 
-</details></td><td>Independently attested text-free chronological projections and digests for 701 T15 and 400 T12 trials. Neither cohort passed admission.</td><td>in_progress<br>engineering</td></tr>
+</details></td><td>Independently attested text-free chronological projections and digests for 701 T15 and 400 T12 trials. 0ffedd44 publishes the reviewed T12 preparer. Neither cohort passed admission.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds">P5-26</a><br>unspecified</td><td><details><summary>Learned commit score with the precision and hallucination bounds (gap 74)</summary>
 <p>the precision LTT and the joint test can run on the learned score (same three-way split: score fit on the fit + policy-grid items, ordering and test on the LTT part as now), with unit tests of the bounds and one T15 replay that states the bounds with the learned score.</p>
 
-</details></td><td>Eligible T15 calibration and evaluation under the frozen three-way split.</td><td>in_progress<br>engineering</td></tr>
+</details></td><td>0ffedd44 registers the reviewed prospective replay. Eligible T15 inputs are required before evaluation.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p5-29-t12-replication-of-the-streaming-and-hybrid-prefix-guards">P5-29</a><br>unspecified</td><td><details><summary>T12 replication of the streaming and hybrid prefix guards (gap 95)</summary>
 <p>a pre-registered T12 replay (new streaming decode of the T12 v2 log-probs with its own frame timing; streaming score fit; λ_mid = 0.99 fixed before any T12 number; λ_end certified jointly) reports stream, hybrid and one-commit safe WPM (proposed v0.2 + reading cost) and commit latency, or a recorded reason why it cannot run.</p>
 
@@ -496,10 +484,6 @@
 <p>the benchmark rule says whether same-sentence / other-trial overlap disqualifies, only warns, or needs a track variant; the scorer applies that rule per track; and the M4 entries are re-marked to match. P6-09 depends on this item.</p>
 
 </details></td><td>P6-10 (done); P9 governance (who decides benchmark rules).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p8-03-three-device-replay-demo">P8-03</a><br>unspecified</td><td><details><summary>Three-device demo: implant + wrist EMG + MEG replay -&gt; one collector -&gt; one trust layer -&gt; browser UI</summary>
-<p>The three documented adapters replay through one collector and trust configuration into the browser UI, and the demo is recorded.</p>
-
-</details></td><td>Three eligible real replays and authorized evidence capture.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-04</a><br>unspecified</td><td><details><summary>Demo video (voice-over / review)</summary>
 <p>Capture the verified replay and prepare the demo recording.</p><p>Completion criterion &middot; Demo video (voice-over / review)</p>
 <p>Completion gate &middot; Eligible input and owner voice-over or review.</p>
@@ -560,10 +544,6 @@
 <p>Intent tracks (discrete intent, cursor) after P12; define metrics</p>
 
 </details></td><td>Intent and cursor profiles from P12 before defining the ranking metrics.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p13-10-hub-replay-command-unit-key-transport-test-and-replay-level-rerun">P13-10</a><br>unspecified</td><td><details><summary>Hub replay command, RA-4 unit key, RA-7 3-way transport test, replay-level rerun, tracks.py dataset fields from the registry (gap 82)</summary>
-<p>(1) fidetype hub replay &lt;dataset&gt; --data &lt;path&gt; --track &lt;track&gt; writes NTS streams from the registered adapter; (2) the three hub adapters write the track and the unit hash into the header meta; (3) a test replays one stream over file, LSL and WebSocket and gets the same decisions; (4) fidetype hub rerun reproduces one committed b2t25-t15 card byte for byte at level replay; (5) the dataset fields of tracks.py read from the registry with no change to any split file.</p>
-
-</details></td><td>P13-06 (done); local copies of the hub datasets (CPU only).</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-01-pretrained-decoders-one-line-load-and-decode">P14-01</a><br>unspecified</td><td><details><summary>Pretrained decoders + one-line load and decode, NTS out (T15 + Willett CC0, Toronto/KT-sEMG CC BY; emg2qwerty research-only opt-in weights)</summary>
 <p>Verify the one-line decoder load and NTS output from a clean install.</p><p>Completion criterion &middot; on a clean machine, pip install fidetype and two lines decode one test file of each clean dataset into NTS that passes the conformance level provenance. A fresh subagent with no context does this from the README alone. The metrics in each model card match a rerun. No weights are in the repository.</p>
 <p>Completion gate &middot; Eligible hosted weights and a clean test environment.</p>
@@ -772,10 +752,6 @@
 <p>a pre-registered study measures coverage with calibration data that look like the test partition (for example some test images held out for calibration) and separates concept shift from repetition-count effects; or numbers say why not.</p>
 
 </details></td><td>A1 (done, d58ccb1); a new pre-registration; the local A1 score files or a GPU run.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p17-01-daily-use-aac-app-on-the-trust-guard">P17-01</a><br>unspecified</td><td><details><summary>Daily-use AAC app on the trust guard: installable, end-to-end UX (live decode, guard, AAC screen, correction, settings)</summary>
-<p>one installer per desktop OS (Windows, macOS, Linux) runs a full session from a replayed public recording and from an LSL source: decode → guard → COMMIT / OFFER / WITHHOLD shown → user correction logged. An end-to-end test runs in CI. A scripted accessibility check (keyboard-only use, screen-reader labels, switch access) passes. A test shows that no withheld text reaches the output.</p>
-
-</details></td><td>P14-35 (typing UI), P14-37 (installer), P14-09 (AAC integration), P14-03 (drop-in guard), P14-04 (live decode), P5-05 (on-device trust core).</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p17-02-multi-week-home-use-of-the-app-with-real-users">P17-02</a><br>unspecified</td><td><details><summary>Multi-week home use of the app with real users (ethics approval, volunteers)</summary>
 <p>Collect and report the registered home-use metrics.</p><p>Completion criterion &middot; at least 5 users use the app for at least 2 weeks each, with consent. A results page reports safe WPM, the measured wrong-commit rate against the bound, and use time per user (aggregates only). externally_blocked (ethics approval, volunteers).</p>
 <p>Completion gate &middot; Approved protocol, eligible app and consented users.</p>
@@ -952,10 +928,6 @@
 <p>If approved after user tests, implement and test the remainder-label design.</p><p>Completion criterion &middot; the user decides; if yes, a design and a test exist; if no, the reason is recorded.</p>
 
 </details></td><td>A user decision (decision queue); user tests (P14-73) would inform it.</td><td>todo<br>outside</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-86-maturity-test-checks-the-evidence-text">P14-86</a><br>low</td><td><details><summary>Maturity test checks the evidence text (open gap 367)</summary>
-<p>the test fails when an evidence string names a file or section heading that does not exist.</p>
-
-</details></td><td>Required tracker items still open: P14-84.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-89-installer-pr-build-upload-skip-seen-in-a-real-pull-request">P14-89</a><br>low</td><td><details><summary>Installer PR-build upload skip seen in a real pull request (open gap 376)</summary>
 <p>one pull request run of installer.yml shows the build and test steps passing and the upload step skipped.</p>
 
