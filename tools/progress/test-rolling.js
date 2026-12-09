@@ -29,13 +29,13 @@ function createHistory(target, snapshots) {
   execFileSync('git', ['--git-dir', target, 'fast-import', '--quiet'], { cwd: temp, env, input });
 }
 
-function checkBar(page, label, earlier, recent, unfinished) {
+function checkBar(page, label, earlier, recent, unfinished, blocked = 0) {
   const bar = page.match(new RegExp(`<div class="segments"[^>]*aria-label="${label}"[^>]*>`))?.[0];
   assert.ok(bar, label);
   const done = earlier + recent, total = done + unfinished;
-  assert.ok(bar.includes(`grid-template-columns:${earlier}fr ${recent}fr 0fr 0fr 0fr 0fr ${unfinished}fr`));
+  assert.ok(bar.includes(`grid-template-columns:${earlier}fr ${recent}fr 0fr 0fr 0fr 0fr ${unfinished}fr${blocked ? ` ${blocked}fr` : ''}"`));
   assert.ok(bar.includes(`aria-valuemax="${total}" aria-valuenow="${done}"`));
-  assert.ok(bar.includes(`aria-valuetext="${done} of ${total} tasks done. Other done: ${earlier}, Finished in last 24 hours: ${recent}, Engineering: 0, Both: 0, Outside action: 0, Other project work: 0, Unclassified: ${unfinished}."`));
+  assert.ok(bar.includes(`aria-valuetext="${done} of ${total} tasks done. Other done: ${earlier}, Finished in last 24 hours: ${recent}, Engineering: 0, Both: 0, Outside action: 0, Other project work: 0, Unclassified: ${unfinished}${blocked ? `, Externally blocked (not counted): ${blocked}` : ''}."`));
 }
 
 function render(gitDir, tasks, now = end) {
@@ -69,8 +69,8 @@ try {
   assert.match(page, expected);
   assert.match(page, /<time datetime="2026-11-01T20:00:00\.000Z">Nov 1, 2026, 12:00 PM PST<\/time>/);
   assert.match(page, /<details>\s*<summary>Milestones, timeline and task details/);
-  checkBar(page, 'Overall completion', 4, 2, 3);
-  checkBar(page, 'Research &amp; decoding', 2, 1, 3);
+  checkBar(page, 'Overall completion', 4, 2, 2, 1);
+  checkBar(page, 'Research &amp; decoding', 2, 1, 2, 1);
   checkBar(page, 'Standards &amp; SDKs', 2, 1, 0);
   assert.equal(page.match(/class="segments"/g).length, 3);
   assert.equal(page.match(/class="bar-legend"/g).length, 1);

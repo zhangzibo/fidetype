@@ -174,10 +174,12 @@ for (const task of tasks) {
 function completionBar(label, items, overall = false) {
   const openGroups = new Map(Array.from(workLabels.keys(), key => [key, []]));
   let done = 0, recent = 0;
-  const parkedGroup = [];
+  const parkedGroup = [], extGroup = [];
   for (const task of items) {
     if (parked(task)) {
       parkedGroup.push(task);
+    } else if (ext(task)) {
+      extGroup.push(task);
     } else if (task.status === 'done') {
       done++;
       if (recentFinishes.has(task.id)) recent++;
@@ -190,25 +192,30 @@ function completionBar(label, items, overall = false) {
     ['prior', 'Other done', done - recent],
     ['recent', 'Finished in last 24 hours', recent],
     ...Array.from(openGroups, ([key, group]) => [`mix-${key}`, workLabels.get(key), group.length]),
-    ...(parkedGroup.length ? [['mix-parked', 'Parked', parkedGroup.length]] : []),
+    ...(extGroup.length ? [['mix-ext', 'Externally blocked (not counted)', extGroup.length]] : []),
+    ...(parkedGroup.length ? [['mix-parked', 'Parked (not counted)', parkedGroup.length]] : []),
   ];
-  const total = items.length;
-  const value = total ? `${done} / ${total} tasks done · ${Math.round(100 * done / total)}%` : 'No tasks';
+  // Countable tasks only: externally blocked and parked tasks are shown but not in the denominator.
+  const total = items.length - extGroup.length - parkedGroup.length;
+  const openCount = total - done;
+  const value = total ? `${done} / ${total} tasks done · ${Math.round(100 * done / total)}%` : items.length ? 'No countable tasks' : 'No tasks';
   const counts = segments.map(([, name, count]) => `${name}: ${count}`);
   const description = `${done} of ${total} tasks done. ${counts.join(', ')}.`;
   const legend = overall && segments.map(([key], i) => `<span><i class="${key}"></i>${counts[i]}</span>`).join('');
   const lists = overall ? '' : Array.from(openGroups, ([key, group]) => group.length ?
     `<strong>${workLabels.get(key)} (${group.length})</strong><ul>${group.map(t =>
       `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '').join('') +
-    (parkedGroup.length ? `<strong>Parked (${parkedGroup.length})</strong><ul>${parkedGroup.map(t =>
-      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '');
+    [['Externally blocked', extGroup], ['Parked', parkedGroup]].map(([name, group]) => group.length ?
+      `<strong>${name} (${group.length})</strong><ul>${group.map(t =>
+      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '').join('');
+  const extras = [extGroup.length && `${extGroup.length} externally blocked`, parkedGroup.length && `${parkedGroup.length} parked`].filter(Boolean);
   return `<div class="completion">
     <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
-${total ? `    <div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${segments.map(([, , count]) => count + 'fr').join(' ')}">
+${items.length ? `    <div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${segments.map(([, , count]) => count + 'fr').join(' ')}">
       ${segments.map(([key], i) => `<span class="${key}" title="${counts[i]}"></span>`).join('')}
     </div>` : ''}
 ${overall ? `    <p class="bar-legend">${legend}</p>` : ''}
-${lists ? `    <div class="work-mix"><details><summary>View ${total - done} ${parkedGroup.length ? 'open or parked' : 'open'} tasks</summary>${lists}</details></div>` : ''}
+${lists ? `    <div class="work-mix"><details><summary>View ${openCount} open tasks${extras.length ? ` &middot; ${extras.join(' &middot; ')}` : ''}</summary>${lists}</details></div>` : ''}
   </div>`;
 }
 const categoryBars = Array.from(categoryTasks, ([name, items]) => completionBar(name, items)).join('\n');
@@ -229,11 +236,15 @@ const msInfo = data.milestones.map(m => {
   const md = mt.filter(t => t.status === 'done').length;
   const starts = mt.map(t => t.started_at).filter(Boolean).sort();
   const fins = mt.map(t => t.finished_at).filter(Boolean).sort();
-  const allDone = mt.length > 0 && md === mt.length;
+  // Externally blocked and parked tasks never keep a milestone from done and never make it late.
+  const mc = mt.filter(t => !ext(t) && !parked(t));
+  const openCountable = mc.filter(t => t.status !== 'done').length;
+  const allDone = mc.length > 0 && openCountable === 0;
   const open = mt.some(t => t.started_at && !t.finished_at);
   let badge;
   if (allDone || (mt.length === 0 && m.status === 'done')) badge = 'done';
   else if (noDeadline(m)) badge = 'nodeadline';
+  else if (openCountable === 0) badge = 'waiting';
   else if (dayNum(TODAY) > dayNum(m.target_end)) badge = 'late';
   else badge = 'ontrack';
   return {
@@ -247,7 +258,7 @@ const msInfo = data.milestones.map(m => {
   };
 });
 
-const BADGE = { done: ['Done', 'b-done'], late: ['Late', 'b-late'], ontrack: ['On track', 'b-ontrack'], nodeadline: ['No deadline', 'b-nodl'] };
+const BADGE = { done: ['Done', 'b-done'], late: ['Late', 'b-late'], ontrack: ['On track', 'b-ontrack'], nodeadline: ['No deadline', 'b-nodl'], waiting: ['Blocked or parked only', 'b-nodl'] };
 const STATUS = {
   done: ['Done', 's-done'], in_progress: ['In progress', 's-prog'], todo: ['To do', 's-todo'],
   blocked: ['Blocked', 's-blocked'], externally_blocked: ['Ext. blocked', 's-ext'],
@@ -406,6 +417,7 @@ const html = `<!doctype html>
   .mix-engineering { background:#197788; } .mix-outside { background:#cf8639; }
   .mix-mixed { background:#8465ad; } .mix-other { background:#79926b; }
   .mix-unclassified { background:#92959b; }
+  .mix-ext { background:repeating-linear-gradient(45deg, #cf8639 0 3px, transparent 3px 6px); }
   .mix-parked { background:repeating-linear-gradient(135deg, #b9bcc2 0 3px, transparent 3px 6px); }
   .work-mix details { margin:3px 0 0; font-size:13px; }
   .work-mix summary { max-width:none; margin:0; padding:2px 0; border:0; }
@@ -508,8 +520,9 @@ const html = `<!doctype html>
     <header><h1>Fidetype roadmap</h1><p>Updated ${esc(String(data.updated).slice(0, 10))}</p></header>
     <div class="overall">
       ${completionBar('Overall completion', tasks, true)}
-      <p>All tasks count equally. ${countable.length} countable · ${extCount} externally blocked.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
-      <h2>Remaining work &middot; ${tasks.length - doneCount} open tasks</h2>
+      <p>All tasks count equally. ${countable.length} countable · ${extCount} externally blocked · ${parkedCount} parked.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
+      <h2>Remaining work &middot; ${countable.length - doneCount} open tasks</h2>
+      <p>Not counted: ${extCount} externally blocked &middot; ${parkedCount} parked.</p>
       <p><a href="engineering-queue.html">Engineering work queue and next ready steps</a></p>
       <h2>Last 24 hours</h2>
       <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
@@ -556,4 +569,4 @@ ${taskRows}
 const queue = require('./engineering-queue');
 fs.writeFileSync(path.join(DIR, 'engineering-queue.html'), queue.render(queue.loadQueue(ROOT, data)));
 fs.writeFileSync(path.join(DIR, 'index.html'), html);
-console.log(`Built wiki/progress/index.html: ${doneCount}/${tasks.length} tasks done, ${extCount} externally blocked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);
+console.log(`Built wiki/progress/index.html: ${doneCount}/${countable.length} countable tasks done, ${extCount} externally blocked, ${parkedCount} parked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);

@@ -37,15 +37,16 @@ const page = render(tasks);
 assert.ok(page.includes('>Tasks done</div><div class="v">2 / 5</div><div class="s">Includes 1 externally blocked</div>'));
 assert.ok(page.includes('>Done</span>0 / 2 <span class="muted">(1 ext. blocked)</span>'));
 assert.ok(page.includes('P2 · SDKs <span class="muted">(0/2 done, 1 ext. blocked)</span>'));
-assert.match(page, /Overall completion<\/strong><span>2 \/ 5 tasks done \u00b7 40%/);
+assert.match(page, /Overall completion<\/strong><span>2 \/ 4 tasks done \u00b7 50%/);
 assert.match(page, /Research &amp; decoding<\/strong><span>2 \/ 3 tasks done \u00b7 67%/);
-assert.match(page, /Standards &amp; SDKs<\/strong><span>0 \/ 2 tasks done \u00b7 0%/);
-assert.match(page, /aria-label="Overall completion"[^>]+grid-template-columns:1fr 1fr 1fr 1fr 1fr 0fr 0fr/);
-assert.match(page, /4 countable \u00b7 1 externally blocked/);
-assert.match(page, /3 open tasks/);
-assert.match(page, /View 2 open tasks<\/summary>.*partner &middot; partner/);
+assert.match(page, /Standards &amp; SDKs<\/strong><span>0 \/ 1 tasks done \u00b7 0%/);
+assert.match(page, /aria-label="Overall completion"[^>]+grid-template-columns:1fr 1fr 1fr 1fr 0fr 0fr 0fr 1fr"/);
+assert.match(page, /4 countable \u00b7 1 externally blocked \u00b7 0 parked/);
+assert.match(page, /Remaining work &middot; 2 open tasks/);
+assert.match(page, /View 1 open tasks &middot; 1 externally blocked<\/summary>.*partner &middot; partner/);
 assert.doesNotMatch(page, /mix-strip|Effort \d+%/);
-for (const label of ['Engineering', 'Both', 'Outside action']) assert.ok(page.includes(label + ': 1</span>'));
+for (const label of ['Engineering', 'Both', 'Externally blocked (not counted)']) assert.ok(page.includes(label + ': 1</span>'));
+assert.ok(page.includes('Outside action: 0</span>'));
 assert.match(page, /2 \/ 7 points/);
 assert.match(page, /Completed results: 1 negative, 1 null/);
 assert.match(page, /old <strong class="result-mark">Negative result/);
@@ -54,8 +55,26 @@ const legacy = render(tasks.map(({ size, outcome, ...rest }) => rest));
 assert.match(legacy, /2 \/ 4 points/);
 assert.doesNotMatch(legacy, /class="result-mark"|Completed results:/);
 const blocked = render([tasks[4]]);
-assert.match(blocked, /Overall completion<\/strong><span>0 \/ 1 tasks done \u00b7 0%/);
+assert.match(blocked, /Overall completion<\/strong><span>No countable tasks/);
 assert.doesNotMatch(blocked, /class="effort"|NaN/);
 const other = render([row('writing', 'todo', { work_type: 'other' }), row('unknown', 'todo', { work_type: 'unknown' })]);
 assert.match(other, /grid-template-columns:0fr 0fr 0fr 0fr 0fr 1fr 1fr/);
+// Parked tasks: not countable, not open, not in points, never make a milestone late.
+const parkedMs = [{ id: 'R', name: 'Research', target_start: '2026-11-01', target_end: '2026-11-02' }, { id: 'P2', name: 'SDKs' }];
+fs.writeFileSync(path.join(dir, 'tracker.json'), JSON.stringify({ milestones: parkedMs, tasks: [
+  row('a', 'done'), row('b', 'done', { size: 'S' }),
+  row('wide', 'parked', { size: 'L', work_type: 'engineering' }),
+  row('far', 'externally_blocked', { work_type: 'outside' }),
+] }));
+execFileSync(process.execPath, [tool], { cwd: root, env, stdio: 'pipe' });
+const pk = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+assert.match(pk, /Overall completion<\/strong><span>2 \/ 2 tasks done \u00b7 100%/);
+assert.match(pk, /2 countable \u00b7 1 externally blocked \u00b7 1 parked/);
+assert.match(pk, /Remaining work &middot; 0 open tasks/);
+assert.match(pk, /Not counted: 1 externally blocked &middot; 1 parked/);
+assert.match(pk, /2 \/ 2 points/);
+assert.ok(pk.includes('Parked (not counted): 1</span>'));
+assert.ok(pk.includes('Includes 1 externally blocked and 1 parked'));
+assert.match(pk, /<b>R<\/b> Research<\/div>\s*<span class="badge b-done">/);
+assert.doesNotMatch(pk, /class="badge b-late"/);
 console.log('Offline effort, task counts, rolling window, outcomes and blocked denominator passed.');
