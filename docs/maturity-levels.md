@@ -117,18 +117,22 @@ A Stable component passes all Release Candidate checks. It keeps its promises fo
 
 State on 2026-12-01. Only evidence in the repository and its CI configuration counts. The details of each check (state and evidence) are in [maturity-levels.json](maturity-levels.json).
 
+The quick-start assessment was updated on 2026-12-08. Ten guides have executable examples. The pretrained decoder guide still needs weights that a new user can download. Its synthetic tutorial runs separately. The on-device guide was exercised on a host CPU.
+
+The [evidence checker](../tools/maturity/README.md) lists every check as derived or manual. It compares declared states with local sources and reports disagreements. Manual checks retain the recorded judgement and its limits. The component level is a separate decision.
+
 | Component | Declared level | Met | Unmet | Unknown | n/a | Main blockers for Beta |
 |---|---|---|---|---|---|---|
 | Trust layer | Alpha | 11 | 2 | 0 | 0 | security basics; no outside use |
 | Python SDK | Alpha | 10 | 2 | 0 | 1 | security basics; no outside use |
-| TypeScript SDK | Alpha | 10 | 2 | 1 | 1 | security basics; no outside use |
-| Rust SDK | Alpha | 10 | 2 | 1 | 1 | security basics; no outside use |
-| Collector | Alpha | 9 | 2 | 1 | 0 | security basics; no outside use |
+| TypeScript SDK | Alpha | 11 | 2 | 0 | 1 | security basics; no outside use |
+| Rust SDK | Alpha | 11 | 2 | 0 | 1 | security basics; no outside use |
+| Collector | Alpha | 10 | 2 | 0 | 0 | security basics; no outside use |
 | Benchmark | Alpha | 9 | 3 | 0 | 1 | private truth store not working yet; security basics; no outside entry |
 | Pretrained decoders | Development | 9 | 4 | 0 | 1 | weights not downloadable; quick start runs in synthetic mode only |
 | Typing page | Alpha | 11 | 2 | 0 | 1 | not tested with users |
 | Devices | Alpha | 7 | 4 | 1 | 1 | no real device tested (Outside); extras not tested from the built package |
-| On-device trust core | Development | 8 | 4 | 1 | 0 | no measurement on a real embedded target; time budget not measured in CI |
+| On-device trust core | Development | 9 | 4 | 0 | 0 | no measurement on a real embedded target; time budget not measured in CI |
 | AAC bridge | Development | 8 | 2 | 0 | 1 | not tested with a real AAC app or with users; security basics; no outside use |
 
 What this shows:
