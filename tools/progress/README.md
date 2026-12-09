@@ -8,7 +8,7 @@
 
 When the current priority changes, update `focus` in `tracker.json` before rebuilding. Use one or two short sentences for the latest result and next step. The category bars update from task status and milestone.
 
-For each open task, set `work_type` from its remaining requirements. Use `engineering` for software, tests and technical experiments, `outside` for an owner, partner, reviewer or resource needed from outside the team, `mixed` when engineering and outside action are both needed, and `other` for internal writing, planning or coordination. Revisit the label when a dependency changes. A missing or unknown label displays as Unclassified. The work mix counts every open task once, including externally blocked tasks. The completion bar keeps its existing denominator.
+For each open task, set `work_type` from its remaining requirements. Use `engineering` for software, tests and technical experiments, `outside` for an owner, partner, reviewer or resource needed from outside the team, `mixed` when engineering and outside action are both needed, and `other` for internal writing, planning or coordination. Revisit the label when a dependency changes. A missing or unknown label displays as Unclassified. The open segments include externally blocked tasks.
 
 Rebuild the dashboard with `node tools/progress/build.js` each time you complete an item or add a task ID. Include the refreshed HTML with the tracker update.
 
@@ -19,7 +19,7 @@ The static page shows a snapshot of the working tracker after the fragment merge
 - **Tasks finished** counts recorded finishes. A task must be `done` and its `finished_at` must fall within the window. A backfilled task uses its recorded finish time. Missing, date-only and invalid times are excluded. Timestamps marked approximate retain that precision. Explicit offsets take precedence. Legacy date-times without an offset use the tracker's documented UTC−8.
 - **Tasks added** counts current task IDs absent from the last first-parent Git snapshot at or before the cutoff, using committer time. This includes uncommitted additions and externally blocked tasks. If the tracker first entered Git during the window, all current IDs count. A never-versioned tracker or insufficient local history makes additions unavailable. A shallow clone can supply additions if it reaches the cutoff.
 
-Each category bar and the overall bar divide countable tasks into three groups. Dark blue shows other done tasks, including undated completions. Light blue shows recorded finishes in the window. Gray shows unfinished tasks. Externally blocked tasks are excluded from each bar's denominator. Hover over a bar or read its accessible value for the exact counts.
+Each category bar and the overall bar give every task equal width. The percentage is the number done divided by all tasks in the bar. Light blue shows recorded finishes in the last 24 hours. Dark blue shows all other completions, including undated ones. The remaining colors show open tasks by work type. The shared key gives overall counts. Hover over a segment or read a bar's accessible value for its counts.
 
 For a repeatable build, set `PROGRESS_NOW` to an ISO timestamp with a UTC offset and use a working tracker from that time. A checkout whose HEAD is newer than that time shows additions as unavailable. Run `node tools/progress/test-rolling.js` for the focused checks.
 

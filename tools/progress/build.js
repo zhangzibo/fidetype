@@ -153,67 +153,56 @@ const roadmapGroups = new Map([
   ['Products & community', ['M7', 'P8', 'P9', 'P10', 'P14', 'P17']],
 ]);
 const categoryByMilestone = new Map();
-const categoryCounts = new Map();
+const categoryTasks = new Map();
 const workLabels = new Map([
-  ['engineering', 'Engineering'], ['outside', 'Outside action'], ['mixed', 'Both'],
+  ['engineering', 'Engineering'], ['mixed', 'Both'], ['outside', 'Outside action'],
   ['other', 'Other project work'], ['unclassified', 'Unclassified'],
 ]);
-function categoryCount() {
-  return { done: 0, recent: 0, total: 0, doneWeight: 0, totalWeight: 0, open: [] };
-}
 for (const [name, milestones] of roadmapGroups) {
-  categoryCounts.set(name, categoryCount());
+  categoryTasks.set(name, []);
   for (const milestone of milestones) categoryByMilestone.set(milestone, name);
 }
 for (const task of tasks) {
   const name = categoryByMilestone.get(task.milestone) || 'Other milestones';
-  if (!categoryCounts.has(name)) categoryCounts.set(name, categoryCount());
-  const counts = categoryCounts.get(name);
-  if (task.status !== 'done') counts.open.push(task);
-  if (ext(task)) continue;
-  counts.total++;
-  const weight = taskWeight(task);
-  counts.totalWeight += weight;
-  if (task.status === 'done') {
-    counts.done++;
-    counts.doneWeight += weight;
-  }
-  if (recentFinishes.has(task.id)) counts.recent++;
+  if (!categoryTasks.has(name)) categoryTasks.set(name, []);
+  categoryTasks.get(name).push(task);
 }
 
-function completionBar(label, done, recent, total, finishedPoints, points) {
-  const pct = total ? Math.round(100 * done / total) : 0;
-  const value = total ? `${done} / ${total} · ${pct}%` : 'No countable tasks';
-  const effort = points ? ` <span class="effort" title="${finishedPoints} of ${points} size points complete">Effort ${Math.round(100 * finishedPoints / points)}%</span>` : '';
-  const description = `${done} of ${total} tasks done, including ${recent} recorded finishes in the last 24 hours. ${total - done} unfinished.`;
+function completionBar(label, items, overall = false) {
+  const openGroups = new Map(Array.from(workLabels.keys(), key => [key, []]));
+  let done = 0, recent = 0;
+  for (const task of items) {
+    if (task.status === 'done') {
+      done++;
+      if (recentFinishes.has(task.id)) recent++;
+    } else {
+      const kind = workLabels.has(task.work_type) ? task.work_type : 'unclassified';
+      openGroups.get(kind).push(task);
+    }
+  }
+  const segments = [
+    ['prior', 'Other done', done - recent],
+    ['recent', 'Finished in last 24 hours', recent],
+    ...Array.from(openGroups, ([key, group]) => [`mix-${key}`, workLabels.get(key), group.length]),
+  ];
+  const total = items.length;
+  const value = total ? `${done} / ${total} tasks done · ${Math.round(100 * done / total)}%` : 'No tasks';
+  const counts = segments.map(([, name, count]) => `${name}: ${count}`);
+  const description = `${done} of ${total} tasks done. ${counts.join(', ')}.`;
+  const legend = overall && segments.map(([key], i) => `<span><i class="${key}"></i>${counts[i]}</span>`).join('');
+  const lists = overall ? '' : Array.from(openGroups, ([key, group]) => group.length ?
+    `<strong>${workLabels.get(key)} (${group.length})</strong><ul>${group.map(t =>
+      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '').join('');
   return `<div class="completion">
-    <div class="bar-label"><strong>${esc(label)}</strong><span>${value}${effort}</span></div>
-    ${total ? `<div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${done - recent}fr ${recent}fr ${total - done}fr">
-      <span class="prior"></span><span class="recent"></span><span class="unfinished"></span>
+    <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
+${total ? `    <div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${segments.map(([, , count]) => count + 'fr').join(' ')}">
+      ${segments.map(([key], i) => `<span class="${key}" title="${counts[i]}"></span>`).join('')}
     </div>` : ''}
+${overall ? `    <p class="bar-legend">${legend}</p>` : ''}
+${lists ? `    <div class="work-mix"><details><summary>View ${total - done} open tasks</summary>${lists}</details></div>` : ''}
   </div>`;
 }
-function workMix(open, showTasks = true) {
-  if (!open.length) return '<p class="mix-empty">No open tasks</p>';
-  const rows = new Map(Array.from(workLabels.keys(), key => [key, []]));
-  for (const task of open) {
-    const kind = workLabels.has(task.work_type) ? task.work_type : 'unclassified';
-    rows.get(kind).push(task);
-  }
-  const groups = Array.from(rows).filter(([, items]) => items.length);
-  const percent = count => Math.round(100 * count / open.length) + '%';
-  const strip = groups.map(([key, items]) =>
-    `<i class="mix-${key}" style="flex:${items.length}"></i>`).join('');
-  const labels = groups.map(([key, items]) =>
-    `<span><i class="mix-${key}"></i>${workLabels.get(key)} <b>${percent(items.length)}</b></span>`).join('');
-  const lists = showTasks && groups.map(([key, items]) =>
-    `<strong>${workLabels.get(key)} (${items.length})</strong><ul>${items.map(t =>
-        `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>`).join('');
-  return `<div class="work-mix"><div class="mix-strip" aria-hidden="true">${strip}</div>
-    <div class="mix-labels">${labels}</div>${showTasks ? `<details><summary>View ${open.length} open tasks</summary>${lists}</details>` : ''}</div>`;
-}
-const categoryBars = Array.from(categoryCounts, ([name, c]) =>
-  `<div>${completionBar(name, c.done, c.recent, c.total, c.doneWeight, c.totalWeight)}${workMix(c.open)}</div>`).join('\n');
+const categoryBars = Array.from(categoryTasks, ([name, items]) => completionBar(name, items)).join('\n');
 const allRuns = tasks.flatMap(agentRuns);
 const allJobRuns = tasks.flatMap(jobRuns);
 const totalAgentS = sum(allRuns, r => r.duration_s);
@@ -228,19 +217,18 @@ const noDeadline = m => m.no_deadline === true || !m.target_end;
 
 const msInfo = data.milestones.map(m => {
   const mt = tasks.filter(t => t.milestone === m.id);
-  const mc = mt.filter(t => !ext(t));
-  const md = mc.filter(t => t.status === 'done').length;
+  const md = mt.filter(t => t.status === 'done').length;
   const starts = mt.map(t => t.started_at).filter(Boolean).sort();
   const fins = mt.map(t => t.finished_at).filter(Boolean).sort();
-  const allDone = mc.length > 0 && md === mc.length;
+  const allDone = mt.length > 0 && md === mt.length;
   const open = mt.some(t => t.started_at && !t.finished_at);
   let badge;
-  if (allDone || (mc.length === 0 && m.status === 'done')) badge = 'done';
+  if (allDone || (mt.length === 0 && m.status === 'done')) badge = 'done';
   else if (noDeadline(m)) badge = 'nodeadline';
   else if (dayNum(TODAY) > dayNum(m.target_end)) badge = 'late';
   else badge = 'ontrack';
   return {
-    m, tasks: mt, total: mc.length, done: md, ext: mt.length - mc.length,
+    m, tasks: mt, total: mt.length, done: md, ext: mt.filter(ext).length,
     firstStart: starts[0] || null,
     lastFinish: allDone ? (fins[fins.length - 1] || null) : null,
     lastAny: fins[fins.length - 1] || null,
@@ -261,7 +249,8 @@ const chip = st => { const [l, c] = STATUS[st] || [st, 's-todo']; return `<span 
 const cards = [
   ['Days since start', String(daysSince), `Start: ${START_DATE}`],
   ['Days left to target', String(daysLeft), `Target: ${FINAL_TARGET} (M1–M7)`],
-  ['Tasks done', `${doneCount} / ${countable.length}`, `${extCount} externally blocked (not counted)`],
+  ['Effort', `${doneWeight} / ${totalWeight} points`, 'Countable tasks by size (S = 1, M = 2, L = 3, unsized = 1)'],
+  ['Tasks done', `${doneCount} / ${tasks.length}`, `Includes ${extCount} externally blocked`],
   ['Agent time', fmtHMS(totalAgentS), `Sum of subagent run durations. Detached job wall time (${allJobRuns.length} rows, ${fmtHMS(totalJobS)}) is not added`],
   ['Tokens', fmtNum(totalTokens), 'Sum of subagent tokens'],
   ['Agent runs', String(allRuns.length), `${fmtNum(totalTools)} tool uses`],
@@ -281,7 +270,7 @@ const msRows = msInfo.map(i => {
     </div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" title="${i.done} of ${i.total} done"><span style="width:${pct}%"></span></div>
     <div class="ms-grid">
-      <div><span class="lbl">Done</span>${i.done} / ${i.total}${i.ext ? ` <span class="muted">+${i.ext} ext. blocked</span>` : ''}</div>
+      <div><span class="lbl">Done</span>${i.done} / ${i.total}${i.ext ? ` <span class="muted">(${i.ext} ext. blocked)</span>` : ''}</div>
       <div><span class="lbl">Target</span>${noDeadline(i.m) ? '<span class="muted">No deadline</span>' : `${shortDate(i.m.target_start)} → ${shortDate(i.m.target_end)}`}</div>
       <div><span class="lbl">Actual</span>${actual}</div>
       <div><span class="lbl">Agent time</span>${fmtHMS(i.agentS)}</div>
@@ -399,38 +388,31 @@ const html = `<!doctype html>
   .overview header p, .focus p { margin:0; color:var(--muted); }
   .overall, .categories { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
   .overall { margin-top:18px; }
-  .effort, .result-mark { font-size:0.8em; color:var(--muted); white-space:nowrap; }
+  .result-mark { font-size:0.8em; color:var(--muted); white-space:nowrap; }
   .overall .bar-label { font-size:19px; }
   .overall p { margin:6px 0 0; color:var(--muted); font-size:13px; }
   .categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 32px; }
   .work-mix { margin-top:10px; }
-  .mix-strip { display:flex; height:5px; overflow:hidden; border-radius:3px; }
   .mix-engineering { background:#197788; } .mix-outside { background:#cf8639; }
   .mix-mixed { background:#8465ad; } .mix-other { background:#79926b; }
   .mix-unclassified { background:#92959b; }
-  .mix-labels { display:flex; flex-wrap:wrap; gap:2px 12px; margin-top:5px; font-size:13px; }
-  .mix-labels span { white-space:nowrap; }
-  .mix-labels i { display:inline-block; width:8px; height:8px; margin-right:4px; border-radius:2px; }
   .work-mix details { margin:3px 0 0; font-size:13px; }
   .work-mix summary { max-width:none; margin:0; padding:2px 0; border:0; }
   .work-mix ul { padding-left:1.3em; margin:3px 0 8px; }
-  .mix-empty { font-size:13px; }
   .bar-label { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
   .bar-label span { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .segments { display:grid; height:12px; margin-top:5px; border-radius:3px; overflow:hidden; outline:1px solid var(--muted); }
-  .overview { --prior:#11355e; --recent:#4486c3; --unfinished:#e8e9eb; }
-  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .overview { --prior:#397dad; --recent:#afdfff; --unfinished:#27292d; } }
-  :root[data-theme="dark"] .overview { --prior:#397dad; --recent:#afdfff; --unfinished:#27292d; }
+  .overview { --prior:#11355e; --recent:#4486c3; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .overview { --prior:#397dad; --recent:#afdfff; } }
+  :root[data-theme="dark"] .overview { --prior:#397dad; --recent:#afdfff; }
   .prior { background:var(--prior); }
   .recent { background:var(--recent); }
-  .unfinished { background:var(--unfinished); }
   .bar-legend { display:flex; flex-wrap:wrap; gap:2px 16px; }
   .bar-legend i { display:inline-block; width:12px; height:10px; margin-right:4px; outline:1px solid var(--muted); }
   @media (forced-colors:active) {
     .segments, .bar-legend i { forced-color-adjust:none; outline-color:CanvasText; }
     .prior { background:CanvasText; }
     .recent { background:repeating-linear-gradient(135deg, Highlight 0 2px, Canvas 2px 4px); }
-    .unfinished { background:Canvas; }
   }
   .focus { margin-top:18px; border-inline-start:3px solid var(--abar); padding-inline-start:12px; }
   .focus h2 { margin:0 0 2px; }
@@ -513,21 +495,17 @@ const html = `<!doctype html>
   <div class="overview">
     <header><h1>Fidetype roadmap</h1><p>Updated ${esc(String(data.updated).slice(0, 10))}</p></header>
     <div class="overall">
-      ${completionBar('Overall completion', doneCount, recentFinishes.size, countable.length, doneWeight, totalWeight)}
-      <p class="bar-legend"><span><i class="prior"></i>Other done</span><span><i class="recent"></i>Finished in last 24 hours</span><span><i class="unfinished"></i>Unfinished</span></p>
-      <p>Excludes ${extCount} externally blocked tasks. Effort points: S = 1, M = 2, L = 3; unsized = 1.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
+      ${completionBar('Overall completion', tasks, true)}
+      <p>All tasks count equally. ${countable.length} countable · ${extCount} externally blocked.${resultCounts ? ` Completed results: ${resultCounts}.` : ''}</p>
       <h2>Remaining work &middot; ${tasks.length - doneCount} open tasks</h2>
       <p><a href="engineering-queue.html">Engineering work queue and next ready steps</a></p>
-      ${workMix(tasks.filter(t => t.status !== 'done'), false)}
       <h2>Last 24 hours</h2>
       <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
       <p>Snapshot built <time datetime="${snapshot}">${esc(localBuildTime)}</time>.</p>
     </div>
     ${data.focus ? `<section class="focus"><h2>Current focus</h2><p>${esc(data.focus)}</p></section>` : ''}
     <h2>Roadmap categories</h2>
-    <p>Below each completion bar, the thin bar shows shares of all open tasks, including blocked tasks.
-    Engineering covers code, tests and technical experiments. Outside action needs a person, approval or resource beyond the team.
-    Tasks marked “Both” need engineering and outside action. Other project work includes writing and planning. Shares are rounded and count tasks equally.</p>
+    <p>Both means the task needs engineering and outside action.</p>
     <div class="categories">${categoryBars}</div>
   </div>
 
@@ -566,4 +544,4 @@ ${taskRows}
 const queue = require('./engineering-queue');
 fs.writeFileSync(path.join(DIR, 'engineering-queue.html'), queue.render(queue.loadQueue(ROOT, data)));
 fs.writeFileSync(path.join(DIR, 'index.html'), html);
-console.log(`Built wiki/progress/index.html: ${doneCount}/${countable.length} tasks done, ${extCount} externally blocked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);
+console.log(`Built wiki/progress/index.html: ${doneCount}/${tasks.length} tasks done, ${extCount} externally blocked, ${allRuns.length} agent runs, ${fmtHMS(totalAgentS)} agent time (+ ${allJobRuns.length} job rows, ${fmtHMS(totalJobS)} job wall time, not added), ${fmtNum(totalTokens)} tokens, ${totalTools} tool uses.`);
