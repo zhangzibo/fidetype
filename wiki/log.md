@@ -2709,3 +2709,11 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - New phase [P19](questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now) with P19-01 ... P19-04 (gaps 519-522). P19-01 (works on a new person) is in progress; its first step is the T12 failure analysis.
 - 22 breadth items parked (status `parked`): P2-05, P2-12, P2-70, P4-04, P12-04, P12-05, P13-04, P14-39, P14-40, P14-98, P14-99, P14-100, P15-30, P15-31, P15-32, P15-55, P17-08, P18-01, P18-02, P18-05, P18-06, P18-07.
 - AGENTS.md: depth-lane rule. The progress tools accept the `parked` status.
+
+## [2026-12-08] query | Why the commit guard failed on T12 (P19-01, first step)
+
+- New page [why-the-guard-failed-on-t12](questions/why-the-guard-failed-on-t12.md). Exploratory CPU analysis: frozen guard and E2 word route on all 1,760 T12 streams; T15 F and FB seed 2 logged items (6,115 each).
+- Main cause: s_1 miscalibration on the new person (ECE 0.242 vs 0.047; gap +0.19 at s_1 >= 0.90). frames_per_char is below the T15 fit range on 99.3% of T12 items (+0.90 logit; neutralising it gives ECE 0.150).
+- Second cause: low accuracy ceiling at the top of the score (s_1 >= 0.995 still 7.0% wrong), mostly a common short word in place of a less common true first word. No per-person recalibration with up to 1,060 labels found a 5% precision threshold.
+- The block certifies per-item risk (held: 2.00%, upper 3.11%), not precision; validation reuse is minor (5.1% vs 14.3% at 0.99 only). Decoder quality, vocabulary, normaliser and sessions are not causes.
+- Ranked fixes: per-person precision gate, rate-invariant score features, person-matched word route, first-word conflict features; confirmatory test on T12 sessions 17-24 after a decoder retrain on sessions 1-16 (about 4 GPU h).
