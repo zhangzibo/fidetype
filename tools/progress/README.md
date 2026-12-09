@@ -67,6 +67,6 @@ One JSON object. `id` is required. All other keys are optional task fields (the 
 | Minimal diff | Only the changed task objects (and `updated`) change in the file text. All other lines stay byte for byte. Before it writes, the merge parses the new text and checks that it equals the expected result. |
 | Lock | `fragments/.merge.lock` stops two merges at the same time (a lock older than 60 s counts as stale). |
 
-Valid `status` values: `done`, `in_progress`, `todo`, `blocked`, `externally_blocked`.
+Valid `status` values: `done`, `in_progress`, `todo`, `blocked`, `externally_blocked`, `parked`. `parked` marks deferred breadth (owner decision D-33). Parked tasks are not countable, never late and not in the engineering queue.
 
 Set `PROGRESS_NO_MERGE=1` to build the page without a merge.

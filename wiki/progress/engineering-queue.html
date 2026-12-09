@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>243 engineering or unassessed items among 283 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>227 engineering or unassessed items among 265 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-49-commit-helper-fresh-private-index-right-before-the-commit-and-a-deletion-check">P2-49</a> <strong>a helper script does pull, fresh private index, git add of the listed paths only, and refuses to commit when git diff --cached --stat HEAD shows a deletion or a path not in the list; every agent brief uses it; one parallel run shows no foreign change.</strong><br>CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
@@ -76,10 +76,6 @@
 <p>Transport bindings: in-process, files, LSL, WebSocket, gRPC</p>
 
 <p>Tracker note &middot; 5010076e adds experimental loopback gRPC replay. Standard adoption and the broader transport criteria remain open.</p></details></td><td>Transport bindings: in-process, files, LSL, WebSocket, gRPC</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-05-c-and-kotlin-bindings">P2-05</a><br>unspecified</td><td><details><summary>C# and Kotlin bindings (Windows TSF, Android IME use)</summary>
-<p>C# and Kotlin bindings (Windows TSF, Android IME use)</p>
-
-<p>Tracker note &middot; 5010076e adds C# and Kotlin tracking through the C ABI. The Windows process-owned TSF document and simulated Android IME consumer passed. Platform coverage and release gates remain open.</p></details></td><td>C# and Kotlin bindings (Windows TSF, Android IME use)</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p3-collector-pipeline">P3-01</a><br>unspecified</td><td><details><summary>Collector core: TOML/JSON config (FEP-0006), pipeline runtime, receivers (gRPC, WebSocket, LSL, files)</summary>
 <p>Collector core: TOML/JSON config (FEP-0006), pipeline runtime, receivers (gRPC, WebSocket, LSL, files)</p>
 
@@ -120,6 +116,10 @@
 <p>one installer per desktop OS (Windows, macOS, Linux) runs a full session from a replayed public recording and from an LSL source: decode → guard → COMMIT / OFFER / WITHHOLD shown → user correction logged. An end-to-end test runs in CI. A scripted accessibility check (keyboard-only use, screen-reader labels, switch access) passes. A test shows that no withheld text reaches the output.</p>
 
 <p>Tracker note &middot; 6be996e3 commits generated Windows file and LSL session checks and keyboard accessibility coverage. Public-recording and three-OS installer evidence remain open.</p></details></td><td>P14-35 (typing UI), P14-37 (installer), P14-09 (AAC integration), P14-03 (drop-in guard), P14-04 (live decode), P5-05 (on-device trust core).</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-01-works-on-a-new-person">P19-01</a><br>unspecified</td><td><details><summary>Works on a new person (open gap 519)</summary>
+<p>per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).</p>
+
+<p>Tracker note &middot; D-33 (2026-12-08). Depth lane. Evidence: commit guard v2 (experiments/2026-12-04-commit-guard-v2/results.md): T15 2.7% wrong commits (CP95 3.8%), T12 13.6% (lower bound 8.4%, label T-F). First step (started 2026-12-08 by another agent): CPU analysis of why T12 failed (calibration, vocabulary, decoder quality); P15-103 / gap 516 holds it. Done when: per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds). Roadmap: wiki/questions/roadmap-standard.md#p19-01-works-on-a-new-person; list: wiki/questions/open-gaps.md</p></details></td><td>per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).</td><td>in_progress<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-28-checkpoint-interval-for-new-runs">P2-28</a><br>low</td><td><details><summary>Checkpoint interval of 10 min instead of 4 for new runs (fewer SSD writes)</summary>
 <p>Inventory checkpoint intervals on new-run paths. Verify the ten-minute default or record the exception and exercise resume on generated inputs.</p><p>Completion criterion &middot; new trainers default to checkpoint_minutes 10 (or a recorded reason keeps 4), and the resume tests pass.</p>
 
@@ -128,7 +128,7 @@
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (213)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (197)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; Update 2026-12-02 (R-65): GPU stress + bench ran after E2 (7ac0cce). Stress: exit 0, 0 mismatches (old-feed control also 0). Bench: B2_nosync_fixed 129 / 200 and H2_hybrid_nosync_fixed 287 / 300 non-finite losses. FAILED: the done-when is not met; the item stays open. The first bench report said &quot;curve ok&quot; for B2; that was false (a curve_check NaN bug, gap 447 = P2-64, fixed in 9040bfe). The no-sync feed stays unused. UPDATE 2026-11-29 (R-50): fix committed as feed nosync2 in f667b2d (PinnedRing) + a GPU stress script. The GPU stress test is not run yet (it runs after E2 ends). Done-when not met, so the status stays in_progress. IN PROGRESS 2</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -208,10 +208,6 @@
 <p>Evaluate CI mitigation against actual macOS queue cancellations.</p><p>Completion criterion &middot; a recorded policy: an automatic re-run of a cancelled macOS job (or a fallback), and the records rule says how such a red run counts.</p>
 <p>Completion gate &middot; Hosted runner availability and run evidence.</p>
 </details></td><td>Hosted runner availability and run evidence.</td><td>todo<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-70-c-api-in-the-release-workflow-prebuilt-libraries">P2-70</a><br>medium</td><td><details><summary>C API in the release workflow: prebuilt libraries (open gap 475)</summary>
-<p>a tag-triggered release job builds the C API for Windows, Linux and macOS; it packs each library with fidetype.h, the licence and a SHA-256 file; it attaches the archives to a GitHub release; the crate fidetype-c has a version and a changelog entry; docs/RELEASING.md names the steps.</p>
-
-</details></td><td>P2-02 (C API, done with caveats); P2-68 (pack the CMake and pkg-config files too); the owner approves each release.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p4-32-signal-processing-presets-on-real-devices">P4-32</a><br>medium</td><td><details><summary>Signal-processing presets on real devices (open gap 340)</summary>
 <p>Apply the presets and check physical signal metadata.</p><p>Completion criterion &middot; each consumer preset runs live on a real device through LSL or BrainFlow; flags and output are checked; results recorded. externally_blocked; it never counts as late.</p>
 <p>Completion gate &middot; Real devices and P4-06.</p>
@@ -384,10 +380,6 @@
 <p>Add and exercise the Python 3.15 matrix entry.</p><p>Completion criterion &middot; the pytest job runs on Linux with Python 3.15 (green), and the classifiers list 3.15; or a note says which package still blocks it.</p>
 <p>Completion gate &middot; Compatible dependencies, including h5py cp315 wheels.</p>
 </details></td><td>Compatible dependencies, including h5py cp315 wheels.</td><td>todo<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-12-ios-swift-binding-and-a-mobile-build-check">P2-12</a><br>unspecified</td><td><details><summary>iOS (Swift) binding and a mobile build check (gap 113)</summary>
-<p>Run Android instrumentation and the iOS simulator parity checks.</p><p>Completion criterion &middot; A Swift package reads and validates NTS on iOS through the chosen core and passes the conformance vectors in CI (macOS runner, iOS simulator). An Android build of the same core runs the vectors in CI (with P2-05). The compatibility matrix lists both.</p>
-<p>Completion gate &middot; Compatible Android and Apple runners.</p>
-<p>Tracker note &middot; Integrated 71f83fd. The built Android test APK and Swift package landed. Desktop vector parity passed. Independent successful Android instrumentation and iOS simulator CI runs are still required.</p></details></td><td>Compatible Android and Apple runners.</td><td>in_progress<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-18-miopen-batchnorm-kernel-on-gfx1101">P2-18</a><br>unspecified</td><td><details><summary>Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101)</summary>
 <p>the compute-setup page and the GPU smoke test (tools/env/gpu_smoke.py) record the problem and check the workaround; every GPU wrapper with BatchNorm sets it; or a newer ROCm build fixes it and the smoke test shows that.</p>
 
@@ -396,10 +388,6 @@
 <p>A pre-registered 24 h collector run (replay input over WebSocket and LSL, guard on, file and WebSocket exporters, forced client and source reconnects) meets written criteria: no crash, bounded memory growth, no lost or duplicate decisions, p95 added latency inside the 50 ms budget. A results page gives the check, stop and resume commands.</p>
 
 </details></td><td>Reserve the full continuous 24-hour soak window.</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p4-device-and-toolkit-adapters">P4-04</a><br>unspecified</td><td><details><summary>BCI2000 and OpenViBE adapters (process-separated)</summary>
-<p>BCI2000 and OpenViBE adapters (process-separated)</p>
-
-</details></td><td>A native BCI2000 P3SpellerTask selection export for the UDP receiver. The native OpenViBE player passed at 5ec3eed3.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p4-device-and-toolkit-adapters">P4-06</a><br>unspecified</td><td><details><summary>Test real-device adapters on hardware</summary>
 <p>Run adapter conformance on real devices.</p><p>Completion criterion &middot; Test real-device adapters on hardware</p>
 <p>Completion gate &middot; Hardware, permission and operator.</p>
@@ -532,10 +520,6 @@
 <p>a pre-registered check on a new session or a new test set reports the BX3 exceedance count above 0.05, its CP95 bound and the headroom at the delta-quantile; or numbers say why not (for example, no usable new data).</p>
 
 </details></td><td>P11-28 (done); a new emg2qwerty session or test users outside the current split (may be limited by data); CPU. Low priority.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p12-beyond-text-intent-and-control-added-2026-11-11">P12-05</a><br>unspecified</td><td><details><summary>Apple BCI HID mapping for intents and pointer (collector exporter) + replay test</summary>
-<p>Apple BCI HID mapping for intents and pointer (collector exporter) + replay test</p>
-
-</details></td><td>Target Apple HID environment and verified intent mapping.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p12-beyond-text-intent-and-control-added-2026-11-11">P12-07</a><br>unspecified</td><td><details><summary>Tests with real assistive devices (wheelchair, robot arm) and users</summary>
 <p>Verify the assistive-device integration under the agreed protocol.</p><p>Completion criterion &middot; Tests with real assistive devices (wheelchair, robot arm) and users</p>
 <p>Completion gate &middot; Devices, ethics approval and volunteers.</p>
@@ -544,10 +528,6 @@
 <p>Run the registered accidental-click and throughput analysis.</p><p>Completion criterion &middot; the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.</p>
 <p>Completion gate &middot; Authorized acquisition of the registered intracortical inputs.</p>
 </details></td><td>Tracker records an external blocker. Authorized acquisition of the registered intracortical inputs.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p13-public-benchmark-hub-added-2026-11-11">P13-04</a><br>unspecified</td><td><details><summary>Intent tracks (discrete intent, cursor) after P12; define metrics</summary>
-<p>Intent tracks (discrete intent, cursor) after P12; define metrics</p>
-
-</details></td><td>Intent and cursor profiles from P12 before defining the ranking metrics.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-01-pretrained-decoders-one-line-load-and-decode">P14-01</a><br>unspecified</td><td><details><summary>Pretrained decoders + one-line load and decode, NTS out (T15 + Willett CC0, Toronto/KT-sEMG CC BY; emg2qwerty research-only opt-in weights)</summary>
 <p>Verify the one-line decoder load and NTS output from a clean install.</p><p>Completion criterion &middot; on a clean machine, pip install fidetype and two lines decode one test file of each clean dataset into NTS that passes the conformance level provenance. A fresh subagent with no context does this from the README alone. The metrics in each model card match a rerun. No weights are in the repository.</p>
 <p>Completion gate &middot; Eligible hosted weights and a clean test environment.</p>
@@ -604,14 +584,6 @@
 <p>Verify the end-user installer through its download and installation path.</p><p>Completion criterion &middot; A Windows installer (first; macOS and Linux later) installs the collector, the typing UI and a pretrained model with no Python setup and adds a start-menu entry. An install test on a clean virtual machine passes. If code signing needs certificates, the page names that user step.</p>
 <p>Completion gate &middot; Release asset and target-machine evidence; signing has its own gate.</p>
 <p>Tracker note &middot; Update 2026-12-03 (R-70): SignPath prerequisites and the application are now P14-137 (gap 470). Decision 2026-12-03 (owner: &quot;all recommend&quot;): D-14 yes: public preview download of the unsigned setup .exe + .sha256 (GitHub release asset; SmartScreen step in docs/install-windows.md). D-15 yes: apply to the SignPath Foundation (in the owner&#39;s name). UPDATE 2026-12-01 (R-61): report received for 3569228. All 11 review findings fixed (c9656e8, c4d42f1, 239ca8f); CI green in run 46703538720. Stays in progress: unsigned, no weights, no collector entry. Follow-ups: gaps 376-388. Decisions D-14 (public download), D-15 (SignPath Foundation signing). UPD</p></details></td><td>Release asset and target-machine evidence; signing has its own gate.</td><td>in_progress<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-39-words-per-minute-for-scripts-without-spaces">P14-39</a><br>unspecified</td><td><details><summary>Words per minute for scripts without spaces (gap 118)</summary>
-<p>Record the adoption decision for the proposed paired character rate.</p><p>Completion criterion &middot; a written proposal (docs page) defines the rate for such scripts: a fixed, versioned word segmenter (licence-clean, its version in the score card) or a characters-per-minute metric with a stated cross-language conversion. It gives the no-BCI reference for the unit, implements it for zh in fidetype.lang with tests, and the user decides adoption (like safe WPM v0.2).</p>
-<p>Completion gate &middot; Owner decision D-29.</p>
-<p>Tracker note &middot; 16000d3e published the proposed paired-exact-cpm/0.1 API. The generated Mandarin comparison yielded 20 and 30 characters/min with BCI and the matched ordinary input method. Both rates include the full session and credit only exactly delivered prompts. 8530d9f2 rejected the trailing-linefeed case at the common Python tag validator. The valid script and region tags retained their spelling and rates. D-29 remains open for benchmark adoption.</p></details></td><td>Owner decision D-29.</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-40-per-language-models-and-vocabulary-registry">P14-40</a><br>unspecified</td><td><details><summary>Per-language models and vocabulary registry (gap 119)</summary>
-<p>After adoption, implement the approved vocabulary and normative vectors in all three SDKs.</p><p>Completion criterion &middot; the char LM takes its symbol table from Language.vocab (English LM files unchanged), a Spanish char LM trains from Tatoeba spa (CC BY 2.0 FR) with tests, Language holds the lexicon / grapheme-to-phoneme, LLM prompt language, letter frequencies and keyboard layout keys, and a FEP registers per-language vocab_ids (for example char.es-37) and states the code-point vs. grapheme rule, with validator vectors in all three SDKs.</p>
-<p>Completion gate &middot; Owner disposition of draft FEP-0012 under D-31.</p>
-<p>Tracker note &middot; 1c9faec preserved the English LM and trained a Spanish four-gram on 4,096 attributable Tatoeba sentences. c3bc40aa publishes draft FEP-0012 and candidate vectors for an ordered 37-class Spanish table and Unicode scalar validation. The Spanish runtime still emits an explicit vocabulary without a registered ID. Maintainer approval, registry adoption and normative Python, TypeScript and Rust conformance vectors remain open.</p></details></td><td>Owner disposition of draft FEP-0012 under D-31.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-47-certified-non-vacuous-trust-guard-for-willett-hw-commits--0">P14-47</a><br>unspecified</td><td><details><summary>Certified, non-vacuous trust guard for willett-hw (commits &gt; 0) (gap 138)</summary>
 <p>a pre-registered run packages a willett-hw guard that is certified (LTT feasible) and commits on the test blocks (commits &gt; 0) with a non-vacuous safe WPM v0.1, with the null controls passing (commits and, after P5-31, offers); or numbers say why not.</p>
 
@@ -628,14 +600,6 @@
 <p>the tracks and baselines exist, and the confound &quot;cross-person vs cross-modality&quot; is stated next to each result.</p>
 
 </details></td><td>P15-08.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-30-first-non-english-result-spanish-meg-through-the-trust-layer">P15-30</a><br>unspecified</td><td><details><summary>First non-English result: Spanish MEG through the trust layer (gap 107)</summary>
-<p>A pre-registered run on SpanishBCBL gives certified safe WPM with the Spanish config, the shuffled and null controls and a Spanish no-BCI reference. The result is labelled research only. A negative result is reported as such.</p>
-
-</details></td><td>P14-34 (per-language config); SpanishBCBL MEG replay adapter (P4-01, done); a Spanish LM (M1 has a Tatoeba EN/ES character 6-gram, CC BY 2.0 FR); a SpanishBCBL decoder of our own (research-only data, CC BY-NC 4.0).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-32-multilingual-lm-grounding-for-the-guard">P15-32</a><br>unspecified</td><td><details><summary>Multilingual LM grounding for the guard (gap 109)</summary>
-<p>The P15-05 rescoring and grounding check run with a multilingual LLM on English and Spanish data under one pre-registered plan. The swapped-signal and null controls pass per language. A cross-language control (signal from one language, LM prompt in the other) is reported. The hallucination bound holds per language, or the page says why not.</p>
-
-</details></td><td>P14-34; P15-30 (non-English data to test on); a local multilingual LLM with an open licence.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-33-e1-low-data-recipe-that-reads-the-target-signal-before-more-source-arms">P15-33</a><br>unspecified</td><td><details><summary>E1 low-data recipe that reads the target signal before more source arms (open gap 120)</summary>
 <p>Compare low-data heads with a signal-reading control.</p><p>Completion criterion &middot; a pre-registered pilot on the val block only (no test) picks a low-data recipe (for example frozen trunk + stem-only or low-LR fine-tuning, longer schedules, Willett-style synthetic sentences) under which at least one arm passes C2 at 30 min; then E1a&#39;s H1-H4 are rerun with that recipe (same splits, 2+ seeds) before the KT-sEMG arm.</p>
 <p>Completion gate &middot; Preregistered val-only pilot and admitted GPU capacity.</p>
@@ -664,10 +628,6 @@
 <p>a T12 v2 wrapper exists, calls the frozen T12 v2 trainer unchanged, has CPU tests and passes a dry run (no result files), and a second pre-run amendment is committed before any T12 run.</p>
 
 </details></td><td>P15-52 E2 part (done, 83053f3 + 44e64da); the T15 stage of P15-49; a T12 v2 wrapper; CPU (the run itself is GPU work under P15-49).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-55-facial-emg-silent-speech-baseline-on-the-gaddy-and-klein-data">P15-55</a><br>unspecified</td><td><details><summary>Gaddy and Klein facial-EMG silent-speech baseline (CC BY 4.0, about 20 h of data) (open gap 231)</summary>
-<p>a pre-registered baseline run reports WER / CER on the published split with the trust layer&#39;s null controls, or numbers say why not.</p>
-
-</details></td><td>the Gaddy and Klein data (CC BY 4.0, about 20 h); a pre-registration; about 10-20 GPU h, later.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-58-falcon-evalai-submission">P15-58</a><br>unspecified</td><td><details><summary>Optional: FALCON EvalAI submission of the P15-54 decoder (open gap 234)</summary>
 <p>Prepare and verify predictions against the submission format.</p><p>Completion criterion &middot; a submission gets a public H2 score that is recorded, or the user decides not to submit. Optional; externally_blocked (account and user approval).</p>
 <p>Completion gate &middot; Suitable model result, account and owner approval to submit.</p>
@@ -772,10 +732,6 @@
 <p>a pre-registered simulation on at least 2 public datasets compares local-only, federated (secure aggregation or differential privacy) and self-supervised arms. It reports CER and the guarantee per simulated user, a privacy budget (epsilon) or the reason none applies, and passing null controls.</p>
 
 </details></td><td>P17-06, P18-04.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p17-08-hosted-hub-and-leaderboard-service-build-and-staging">P17-08</a><br>unspecified</td><td><details><summary>Hosted hub and leaderboard service: deployable build, staging dry run, run book, cost estimate (not published)</summary>
-<p>one command deploys the hub to a local container; a staging dry run scores a sample submission end to end; a run book and a cost estimate are in docs/. Nothing is published.</p>
-
-</details></td><td>P13-03 (submission by pull request), P13-08 (project site), P13-10 (replay command), P6-03 (static leaderboard).</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p17-09-hosted-hub-launch">P17-09</a><br>unspecified</td><td><details><summary>Hosted hub launch (user-owned: accounts, domain, publish)</summary>
 <p>Verify end-to-end scoring of the first outside submission on the launched hub.</p><p>Completion criterion &middot; the user makes the service public and the first outside submission is scored (see P6-04). externally_blocked (the user publishes).</p>
 
@@ -784,14 +740,6 @@
 <p>Supply technical evidence for the registered study or filing.</p><p>Completion criterion &middot; a partner clinical study is registered, or a regulatory filing is made. externally_blocked; it never counts as late.</p>
 <p>Completion gate &middot; Clinical partner, ethics and legal review.</p>
 </details></td><td>Tracker records an external blocker. Clinical partner, ethics and legal review.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p18-01-open-low-cost-emg-wristband-reference-design">P18-01</a><br>unspecified</td><td><details><summary>Open low-cost EMG wristband reference design (schematic, PCB, BOM, firmware; open hardware licence)</summary>
-<p>KiCad files, a bill of materials with a total under a stated target (our target: US$150), and firmware that streams at least 8 channels at at least 1 kHz over BLE or USB are in the repo; ERC and DRC checks pass in CI; the licence is recorded.</p>
-
-</details></td><td>P4-05 (EMG band adapters), P4-10 (onset detector), P15-08 (channel and sample-rate needs).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p18-02-wristband-driver-and-adapter">P18-02</a><br>unspecified</td><td><details><summary>EMG wristband driver and adapter: NTS over LSL, conformance against a firmware simulator</summary>
-<p>the driver emits NTS over LSL and passes the conformance kit against a firmware simulator (no hardware); replay and synthetic tests run in CI; the device appears in the device support matrix.</p>
-
-</details></td><td>P18-01, P4-02 (LSL / BrainFlow), P4-15 (device matrix).</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p18-03-build-and-bench-test-wristband-prototypes">P18-03</a><br>unspecified</td><td><details><summary>Build and bench-test EMG wristband prototypes (hardware purchase)</summary>
 <p>Build two units and measure noise, SNR and battery life.</p><p>Completion criterion &middot; at least 2 units are built; noise floor, signal-to-noise ratio and battery life are measured; the P14-07 live demo runs on the band. externally_blocked (hardware purchase).</p>
 <p>Completion gate &middot; Reference design, driver, hardware purchase and bench access.</p>
@@ -800,22 +748,22 @@
 <p>a pre-registered evaluation on the P15-09 benchmark shows that the model beats a per-modality baseline with the same labelled minutes on at least 3 of 4 modalities, with shuffled and label-deranged controls passing; the weights from licence-clean data are listed with their licences.</p>
 
 </details></td><td>P15-08 (E1a), P15-09 (new-modality benchmark), P15-25, P15-33 (low-data recipe).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p18-05-multilingual-decoding-beyond-en--es">P18-05</a><br>unspecified</td><td><details><summary>Multilingual decoding beyond en / es: zh and one more script, per-language guard and safe WPM</summary>
-<p>zh in fidetype.lang moves from stub to supported; one public non-Latin dataset runs through decoder and guard with a per-language wrong-commit bound and safe WPM (character-based for zh); docs/language-support.md reports the results. If no public dataset exists, the page says so and the item waits for P17-05.</p>
-
-</details></td><td>P15-30 (Spanish), P15-31 (non-Latin scan), P15-32 (multilingual LM grounding), P14-38, P14-39, P14-40 (language hooks, WPM without spaces, per-language registry); fidetype.lang and docs/language-support.md.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p18-06-commands-and-cursor-under-a-no-false-action-guarantee">P18-06</a><br>unspecified</td><td><details><summary>Commands and cursor control under a no-false-action guarantee (public cursor / click data)</summary>
-<p>on at least one public cursor or click dataset, a calibrated guard keeps the wrong-action rate at or below the stated alpha, with an interval and null controls; the result is an intent track in the hub.</p>
-
-</details></td><td>P12-02 (discrete intent), P12-03 (continuous control), P12-06 (dataset survey), P13-04 (intent tracks).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p18-07-speech-synthesis-output-under-the-guard">P18-07</a><br>unspecified</td><td><details><summary>Speech synthesis output under the guard (speak only committed text)</summary>
-<p>the app speaks only COMMIT decisions, and an OFFER only after the user confirms it; a test over the replay suite finds 0 spoken withheld items; the latency from commit to audio start is reported.</p>
-
-</details></td><td>P12-04 (decoded-speech profile), P17-01 (app), P14-03 (guard).</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p18-08-standards-submission-package-for-nts">P18-08</a><br>unspecified</td><td><details><summary>Standards submission package for NTS (target body, template, conformance kit, IPR statement)</summary>
 <p>Assemble and check the conformance kit for the standards package.</p><p>Completion criterion &middot; a wiki page compares the candidate bodies and names one, with its process; the package (spec text in that body&#39;s template, conformance kit, implementer list, IPR statement) is in the repo and ready for the user.</p>
 
 </details></td><td>P1 (1.0 Stable), P7-02 (conformance levels), P9-01 (licence and patents), P9-03 (neutral home).</td><td>todo<br>other</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-02-reads-more-accurately">P19-02</a><br>unspecified</td><td><details><summary>Reads more accurately (open gap 520)</summary>
+<p>one signal type with a language model has a lower end-to-end error than this baseline, in a pre-registered run.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-03-teaches-itself">P19-03</a><br>unspecified</td><td><details><summary>Teaches itself (open gap 521)</summary>
+<p>a self-teaching run measurably improves accuracy, and a non-vacuous harm test shows that it refuses harmful updates.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-04-one-real-path-end-to-end">P19-04</a><br>unspecified</td><td><details><summary>One real path end to end (open gap 522)</summary>
+<p>recorded signal -&gt; decoder -&gt; guard -&gt; typed text is measured end to end on real recordings, not generated data.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p1-21-decide-whether-the-proto-files-become-normative-before-10-stable">P1-21</a><br>low</td><td><details><summary>Decide whether the proto files become normative before 1.0 Stable (open gap 321)</summary>
 <p>the decision is recorded (FEP or spec note); spec/proto/README.md shows the new status; conformance agrees.</p>
 
@@ -936,18 +884,6 @@
 <p>one pull request run of installer.yml shows the build and test steps passing and the upload step skipped.</p>
 
 </details></td><td>a pull request that touches the installer; CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-98-installer-auto-update-or-update-check">P14-98</a><br>low</td><td><details><summary>Installer auto-update or update check (open gap 386)</summary>
-<p>the installed app tells the user when a newer signed release exists, or the docs name the manual update step; no silent download.</p>
-
-</details></td><td>P14-37; a public download (decision D-14).</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-99-installer-for-windows-on-arm64">P14-99</a><br>low</td><td><details><summary>Installer for Windows on arm64 (open gap 387)</summary>
-<p>an arm64 build installs and passes the install test on an arm64 runner, or the docs state that x64 emulation is the supported path.</p>
-
-</details></td><td>P14-37; arm64 runner.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-100-byte-reproducible-installer-build">P14-100</a><br>low</td><td><details><summary>Byte-reproducible installer build (open gap 388)</summary>
-<p>two builds of one commit give the same SHA-256, or the remaining differences are listed and explained.</p>
-
-</details></td><td>P14-37; CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p14-108-upstream-contribution-of-the-bridge-to-asterics-grid">P14-108</a><br>low</td><td><details><summary>Upstream contribution of the bridge to Asterics Grid (open gap 396)</summary>
 <p>Check the upstream bridge example against Asterics Grid.</p><p>Completion criterion &middot; the Asterics Grid maintainers accept an example or docs link, or decline it (recorded).</p>
 <p>Completion gate &middot; Upstream maintainer acceptance.</p>
@@ -980,7 +916,7 @@
 <p>the experiment README lists the four deviations; the shared runner code cites only the files of its own experiment and does not repeat log lines of finished seeds after a resume (CPU test); the next plan that uses E0 adds a C2 control for E0, or states why not.</p>
 
 </details></td><td>Next applicable E0 plan needs a control or a preregistered rationale.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Reviewed outside this queue (40)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-03</a><br>unspecified</td><td><details><summary>Position the paper against the closest work</summary>
+<details><summary>Reviewed outside this queue (38)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-03</a><br>unspecified</td><td><details><summary>Position the paper against the closest work</summary>
 <p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; Position the paper against the closest work</p>
 
 <p>Tracker note &middot; Huang et al. 2025; conformal ASR; RAS metric. 2026-11-11: related-work map in papers/paper1/outline.md section 6. To do: source pages for Huang 2025, Kim 2025, Cai 2024, Ernez 2023, Damri 2026, RAS (check the formula). 2026-11-13: moved to PUB (user decision: papers are decoupled from the research roadmap; no deadline).</p></details></td><td>Literature, results or paper writing from existing evidence.</td><td>in_progress<br>other</td></tr>
@@ -1080,10 +1016,6 @@
 <p>Author, endorser, venue or peer-review action.</p><p>Completion criterion &middot; Peer review of the papers</p>
 
 </details></td><td>Author, endorser, venue or peer-review action.</td><td>externally_blocked<br>outside</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p12-beyond-text-intent-and-control-added-2026-11-11">P12-04</a><br>unspecified</td><td><details><summary>Decoded-speech profile notes (token output reuses the text profile)</summary>
-<p>Editorial cross-reference or profile notes.</p><p>Completion criterion &middot; Decoded-speech profile notes (token output reuses the text profile)</p>
-
-</details></td><td>Editorial cross-reference or profile notes.</td><td>todo<br>other</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p13-public-benchmark-hub-added-2026-11-11">P13-05</a><br>unspecified</td><td><details><summary>Outside datasets or tracks contributed to the hub</summary>
 <p>Outside implementer, submission or contribution.</p><p>Completion criterion &middot; Outside datasets or tracks contributed to the hub</p>
 
@@ -1096,10 +1028,6 @@
 <p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; each finished experiment has a result page linked from the north star and the overview. Papers in PUB may cite them later; no paper deadline.</p>
 
 <p>Tracker note &middot; Not papers; PUB keeps no deadline. Linked from north-star.md and overview.md. Roadmap: wiki/questions/roadmap-standard.md#p15-frontier-added-2026-11-15-leads. 2026-11-18 (in_progress): six write-ups from committed results (docs only): wiki/questions/frontier-e2-self-teaching.md, frontier-f1-online-guarantees.md, frontier-e3-hallucination.md, frontier-decoder-quality.md, frontier-safe-wpm.md, frontier-personalisation-drift.md; summary table in north-star.md, frontier paragraph in overview.md. Every finished experiment has a page. Left: E1 (P15-08, not run), P15-03 GPU runs, P15-24 verdict (replay running).</p></details></td><td>P15-01, P15-03, P15-05, P15-08.</td><td>in_progress<br>other</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-31-non-latin-scripts-literature-and-public-dataset-scan">P15-31</a><br>unspecified</td><td><details><summary>Non-Latin scripts: literature and public dataset scan (gap 108)</summary>
-<p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; A wiki question page lists published non-English BCI language decoding work and public datasets (modality, language, script, size, licence), in the format of public datasets. It names the best first non-Latin target and the changes per script (output unit, segmentation, safe-WPM unit, LM). Each claim has a source.</p>
-
-</details></td><td>P14-34 (the audit names the script-dependent parts).</td><td>todo<br>other</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-57-periodic-literature-check">P15-57</a><br>unspecified</td><td><details><summary>Periodic literature check of the north-star directions (repeating item) (open gap 233)</summary>
 <p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; (per cycle) the check is filed: sources ingested after the user discussion, north-star and novelty pages updated, and a log entry. It is a repeating item: it stays in_progress while the project runs.</p>
 

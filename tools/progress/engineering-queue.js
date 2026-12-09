@@ -63,7 +63,7 @@ function buildQueue(data, roadmapText) {
   const byId = new Map(data.tasks.map(t => [t.id, t]));
   const rows = [];
   for (const task of data.tasks) {
-    if (task.status === 'done') continue;
+    if (task.status === 'done' || task.status === 'parked') continue;
     const { id, status, work_type: kind = 'unclassified' } = task;
     const section = sections.get(id) || {};
     const criterion = section['Done when'] || trackerField(task.notes, 'Done when') || plain(task.title);

@@ -10,6 +10,7 @@ const tracker = { tasks: [
   task('P5-43', 'todo', 'mixed'), task('P14-77', 'externally_blocked', 'outside'),
   task('P3-02', 'in_progress'), task('M3-05', 'todo', 'outside'), task('P2-73', 'done'),
   task('future', 'todo', 'unclassified'), task('new-outside', 'todo', 'outside'),
+  task('P18-01', 'parked'),
 ] };
 const roadmap = '#### P1-19 Tooling\n- **Priority:** high.\n- **Done when:** Test field types.\n' +
   '#### P1-20 Tables\n- **Depends on:** P1-19; CPU.\n- **Done when:** Typed tables pass.\n';
@@ -17,7 +18,8 @@ const before = JSON.stringify(tracker);
 const rows = buildQueue(tracker, roadmap);
 const item = id => query(rows, ['--id', id]);
 assert.equal(JSON.stringify(tracker), before);
-assert.equal(rows.length, tracker.tasks.length - 1);
+assert.equal(rows.length, tracker.tasks.length - 2);
+assert.equal(rows.some(r => r.id === 'P18-01'), false);
 assert.equal(item('P1-19').criterion, 'Test field types.');
 assert.equal(item('P1-19').priority, 'high');
 assert.equal(item('P1-19').classification, 'technical remainder');
@@ -48,7 +50,7 @@ assert.match(render(rows), /engineering-queue.js --next 4/);
 const root = path.resolve(__dirname, '../..');
 const actual = JSON.parse(fs.readFileSync(path.join(root, 'wiki/progress/tracker.json'), 'utf8'));
 const live = loadQueue(root, actual);
-assert.deepEqual(live.map(r => r.id).sort(), actual.tasks.filter(t => t.status !== 'done').map(t => t.id).sort());
+assert.deepEqual(live.map(r => r.id).sort(), actual.tasks.filter(t => t.status !== 'done' && t.status !== 'parked').map(t => t.id).sort());
 assert(live.filter(r => ['mixed', 'engineering'].includes(r.work_type)).every(r => r.state !== 'outside'));
 assert.deepEqual(live, loadQueue(root, { tasks: [...actual.tasks].reverse() }));
 console.log('Engineering queue coverage, admission, dependency changes and disjoint next steps passed.');

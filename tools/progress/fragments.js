@@ -19,7 +19,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const STATUSES = ['done', 'in_progress', 'todo', 'blocked', 'externally_blocked'];
+const STATUSES = ['done', 'in_progress', 'todo', 'blocked', 'externally_blocked', 'parked'];
 const TASK_DEFAULTS = { status: 'todo', started_at: null, finished_at: null, approx_times: false, agent_runs: [], orchestrator_only: false, notes: '' };
 const FIELD_ORDER = ['id', 'milestone', 'title', 'status', 'started_at', 'finished_at', 'approx_times', 'agent_runs', 'orchestrator_only', 'notes'];
 

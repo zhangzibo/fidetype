@@ -4,6 +4,15 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-08 21:05 PST (records: depth phase)
+
+- **D-33 decided (owner, 2026-12-08).** Depth of core ability is a priority now. One of the (up to 3) agent slots always works on a depth item; the other slots continue the roadmap. New breadth items are parked unless they block a release. Observation: the Dec 5-8 work was mostly breadth (SDK languages, platforms, device adapters, Spanish, installers); the core gap is cross-person reliability. [Decision queue](wiki/questions/decision-queue.md#decided).
+- **New phase [P19 Depth: core ability](wiki/questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now), active now.** P19-01 works on a new person (gap 519, `in_progress`: another agent runs the CPU analysis of why T12 failed); P19-02 reads more accurately (gap 520); P19-03 teaches itself (gap 521); P19-04 one real path end to end (gap 522). P18-10 stays the end-of-roadmap item before release.
+- **22 breadth items parked** (new tracker status `parked`; not countable, never late, not in the engineering queue; nothing deleted): P2-05, P2-12, P2-70, P4-04, P12-04, P12-05, P13-04, P14-39, P14-40, P14-98, P14-99, P14-100, P15-30, P15-31, P15-32, P15-55, P17-08, P18-01, P18-02, P18-05, P18-06, P18-07.
+- **AGENTS.md rule (depth lane).** Keep one agent slot on a P19 item at all times. Do not start parked items or add new breadth unless the owner asks or it blocks a release.
+- **Tooling.** `tools/progress/build.js`, `engineering-queue.js`, `fragments.js` and the README accept and show the `parked` status. The progress tests pass locally. This is a small code change: give it to a reviewer.
+- Dashboard totals: 607/894 tasks done, 51 externally blocked, 22 parked.
+
 ## Update 2026-12-08 20:30 PST (records: red-main decision)
 
 - **D-32 decided (owner, 2026-12-08).** Red main CI is acceptable during roadmap work. The CI bugs are fixed at the end of the roadmap. [Decision queue](wiki/questions/decision-queue.md#decided).

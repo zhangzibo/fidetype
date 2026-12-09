@@ -8,7 +8,7 @@ updated: 2026-12-08
 
 # Long-term roadmap: Fidetype as a full neural input standard
 
-> **North star changed (2026-11-15).** The project now aims at a new frontier: a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth ([north star](north-star.md)). **[P15 Frontier](#p15-frontier-added-2026-11-15-leads) leads.** P1–P14 below stay as they are: no item moved, renumbered or removed. The standard work (spec, SDKs, collector) is now internal plumbing with a lower priority. **After the roadmap (added 2026-11-20):** [P17 daily use](#p17-daily-use-product-people-and-privacy-added-2026-11-20-after-the-roadmap) and [P18 reach](#p18-reach-hardware-models-languages-outputs-standards-added-2026-11-20-after-the-roadmap) start in 2028.
+> **North star changed (2026-11-15).** The project now aims at a new frontier: a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth ([north star](north-star.md)). **[P15 Frontier](#p15-frontier-added-2026-11-15-leads) leads.** P1–P14 below stay as they are: no item moved, renumbered or removed. The standard work (spec, SDKs, collector) is now internal plumbing with a lower priority. **After the roadmap (added 2026-11-20):** [P17 daily use](#p17-daily-use-product-people-and-privacy-added-2026-11-20-after-the-roadmap) and [P18 reach](#p18-reach-hardware-models-languages-outputs-standards-added-2026-11-20-after-the-roadmap) start in 2028. **Depth (added 2026-12-08):** [P19 depth](#p19-depth-core-ability-added-2026-12-08-active-now) runs now as a steady lane: one agent slot always works on a depth item. 22 breadth items are parked (D-33).
 >
 > **Later: [P16 write side](#p16-write-side-emotion-and-memory-exploration-added-2026-11-15-later)** (user idea, 2026-11-15): explore emotion and memory stimulation. It starts after the P15 core work. Real stimulation is externally blocked.
 
@@ -368,13 +368,13 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a ruleset on `main` requires the `all-green` check for pull requests, and the decision for direct pushes (agents push to `main`) is written down.
 
 #### P2-05 C# and Kotlin bindings
-- **Status:** `in_progress`. 5010076e adds C# and Kotlin tracking through the C ABI. The Windows process-owned TSF document and simulated Android IME consumer passed. Platform coverage and release gates remain open.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `in_progress`. 5010076e adds C# and Kotlin tracking through the C ABI. The Windows process-owned TSF document and simulated Android IME consumer passed. Platform coverage and release gates remain open.
 - **Earlier evidence:** `in_progress`. `71f83fd`. C# and Kotlin stream validation bindings landed. Remaining binding surfaces and platform runs are tracked separately.
 - **Scope:** C# and Kotlin bindings for Windows and Android consumers. The SDK deliverables above call for a small proposal choosing the binding boundary and shared conformance coverage.
 
 #### P2-12 iOS (Swift) binding and a mobile build check
 - **Gap:** 113 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-05.
-- **Status:** `in_progress`. `71f83fd`. The built Android test APK and Swift package landed. Desktop vector parity passed. Independent successful Android instrumentation and iOS simulator CI runs are still required.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `in_progress`. `71f83fd`. The built Android test APK and Swift package landed. Desktop vector parity passed. Independent successful Android instrumentation and iOS simulator CI runs are still required.
 - **Depends on:** P2-02 (C core) or a C ABI on the Rust SDK (choose by a small FEP, as P2 says for C# and Kotlin); P2-05 (Kotlin, Android).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" The Python, TypeScript and Rust SDKs exist and give the same verdicts (not published). P2-05 plans Kotlin (Android IME) and C# (Windows TSF). No item plans iOS. Per-language API reference docs are already planned (P8-05, [docs site plan](docs-site-plan.md) task T11: autodoc, TypeDoc, rustdoc); this item does not repeat them.
 - **Done when:** A Swift package reads and validates NTS on iOS through the chosen core and passes the conformance vectors in CI (macOS runner, iOS simulator). An Android build of the same core runs the vectors in CI (with P2-05). The compatibility matrix lists both.
@@ -890,7 +890,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-70 C API in the release workflow: prebuilt libraries
 - **Gap:** 475 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-71). Follow-up of P2-02, P2-08.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Priority:** medium.
 - **Serves:** C and C++ developers who do not use Rust.
 - **Depends on:** P2-02 (C API, done with caveats); P2-68 (pack the CMake and pkg-config files too); the owner approves each release.
@@ -1136,7 +1136,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Value-first link (2026-11-15):** [P14-04](#p14-04-live-decode-from-lab-tools) builds a one-command live path on the LSL and BrainFlow / OpenBCI adapters of deliverables 2–3 (task P4-02). P4 scope does not change.
 - **P4-02 done (2026-11-16):** LSL in/out (M6-01, `fidetype lsl`), BrainFlow → LSL bridge (M6-08) and an in-process BrainFlow source in `fidetype live` (OpenBCI Cyton / Ganglion through their BrainFlow board ids; untested on a real board: P4-06). Synthetic-board test: CI job `live` runs `fidetype live --source brainflow --board-id -1` and a real pylsl loopback end to end ([docs](../../docs/live-decode.md), `tests/test_live.py`). New gaps: P4-10 (live key-onset detector), P4-11 (reconnect in `fidetype live --source lsl`).
 - **P4-03 done (2026-12-08).** c1fb7ca4 adds disk-backed MNE Raw replay to the decoder and collector example. All 20 focused tests passed locally, including one licensed PhysioNet resting EEG file. All 9,760 sample times and 64 voltage channels matched the independent EDF reader within float32 tolerance. Two selected channels produced 244 frames and 61 hypotheses with a generated model. The dedicated workflow installs MNE and runs the hardware-free generated replay. Hosted execution is tracked separately. Hardware, typing accuracy and guard calibration were outside the check.
-- **P4-04 (in progress, 2026-12-08).** 38a18d9 added process-separated BCI2000 UDP and OpenViBE LSL inputs. At 5ec3eed3 the native OpenViBE 3.5.0 headless player exported one generated 256 Hz Time signal through Send LSL. The receiver produced four ordered frames, one final hypothesis and a stream end in a Trust-ready file. BCI2000 has passed generated P3SpellerTask datagram replay. A native P3SpellerTask selection export remains unverified. The OpenViBE check covers neither the Designer acquisition GUI nor hardware.
+- **P4-04 (parked, 2026-12-08).** Parked 2026-12-08 (D-33): breadth. Earlier status: in progress. 38a18d9 added process-separated BCI2000 UDP and OpenViBE LSL inputs. At 5ec3eed3 the native OpenViBE 3.5.0 headless player exported one generated 256 Hz Time signal through Send LSL. The receiver produced four ordered frames, one final hypothesis and a stream end in a Trust-ready file. BCI2000 has passed generated P3SpellerTask datagram replay. A native P3SpellerTask selection export remains unverified. The OpenViBE check covers neither the Designer acquisition GUI nor hardware.
 - Licence rule: before any code, an agent records the licence or terms in the adapter README. Copyleft toolkits get **process-separated** adapters only. We copy no third-party code.
 
 ### Exit criteria
@@ -2663,8 +2663,8 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 1. FEP: core + output profiles; mapping of the v0.1 `pointer` and `decision` events into the profiles.
 2. Discrete-intent profile: command vocabularies (`intent.*` conventions, to define), a risk level per command class, COMMIT / OFFER / ABSTAIN for intents.
 3. Continuous-control profile: pointer semantics with confidence; a trust policy for actuation (velocity scaling, dead-man hold, safe-stop, rate limits). A simulator test shows that the policy stops within a set time when confidence drops.
-4. Speech profile notes (the token output reuses the text profile).
-5. Apple BCI HID mapping for intents and pointer, with a replay test.
+4. Speech profile notes (the token output reuses the text profile). (P12-04: Parked 2026-12-08 (D-33): breadth.)
+5. Apple BCI HID mapping for intents and pointer, with a replay test. (P12-05: Parked 2026-12-08 (D-33): breadth.)
 6. Evaluation data: **to survey**. Candidates to check: BCI Competition data sets (cursor and motor-imagery tasks), intracortical cursor and reach data on DANDI (for example the FALCON benchmark sets), BrainGate cursor data. This wiki has **not verified** their licences. Product work uses only CC0 / CC BY data ([licence rule](project-plan.md#licence-rule)).
 
 ### Exit criteria
@@ -2697,7 +2697,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 | Controls | Shuffled input and zeros (null) input, required | Shown next to each score |
 | Submission | NeuralTextStream files (Arrow or JSON Lines) | Submission by pull request; CI scores it |
 | Site | Static site (GitHub Pages) | Per-track pages, history, a rerun command per entry |
-| Later | Intent tracks after P12 (discrete intent, cursor) | Metrics to define (for example time to target, wrong-action rate) |
+| Later | Intent tracks after P12 (discrete intent, cursor) | Metrics to define (for example time to target, wrong-action rate). P13-04: Parked 2026-12-08 (D-33): breadth. |
 
 ### Exit criteria
 - Three tracks (MEG, implant, EMG) with guarantee columns and controls. Every entry reruns from one command.
@@ -3335,14 +3335,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-39 Words per minute for scripts without spaces
 - **Gap:** 118 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34.
-- **Status:** `in_progress`. 16000d3e published the proposed paired-exact-cpm/0.1 API. The generated Mandarin comparison yielded 20 and 30 characters/min with BCI and the matched ordinary input method. Both rates include the full session and credit only exactly delivered prompts. 8530d9f2 rejected the trailing-linefeed case at the common Python tag validator. The valid script and region tags retained their spelling and rates. D-29 remains open for benchmark adoption.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `in_progress`. 16000d3e published the proposed paired-exact-cpm/0.1 API. The generated Mandarin comparison yielded 20 and 30 characters/min with BCI and the matched ordinary input method. Both rates include the full session and credit only exactly delivered prompts. 8530d9f2 rejected the trailing-linefeed case at the common Python tag validator. The valid script and region tags retained their spelling and rates. D-29 remains open for benchmark adoption.
 - **Depends on:** P14-34 (done).
 - **Source:** [Language audit](../../docs/language-support.md), section 4.3. Mandarin (also Japanese, Thai) has no spaces between words. `len(text.split())` gives about one word per sentence. `fidetype.lang` now refuses (`WordsNotDefinedError`), but no definition exists.
 - **Done when:** a written proposal (docs page) defines the rate for such scripts: a fixed, versioned word segmenter (licence-clean, its version in the score card) or a characters-per-minute metric with a stated cross-language conversion. It gives the no-BCI reference for the unit, implements it for `zh` in `fidetype.lang` with tests, and the user decides adoption (like safe WPM v0.2).
 
 #### P14-40 Per-language models and vocabulary registry
 - **Gap:** 119 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P14-34). Follow-up of P14-34, P15-31, P15-32.
-- **Status:** `in_progress`. 1c9faec preserved the English LM and trained a Spanish four-gram on 4,096 attributable Tatoeba sentences. c3bc40aa publishes draft FEP-0012 and candidate vectors for an ordered 37-class Spanish table and Unicode scalar validation. The Spanish runtime still emits an explicit vocabulary without a registered ID. Maintainer approval, registry adoption and normative Python, TypeScript and Rust conformance vectors remain open.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `in_progress`. 1c9faec preserved the English LM and trained a Spanish four-gram on 4,096 attributable Tatoeba sentences. c3bc40aa publishes draft FEP-0012 and candidate vectors for an ordered 37-class Spanish table and Unicode scalar validation. The Spanish runtime still emits an explicit vocabulary without a registered ID. Maintainer approval, registry adoption and normative Python, TypeScript and Rust conformance vectors remain open.
 - **Depends on:** P14-34 (done); a FEP for spec 12.4 vocabulary ids and the `NTS-VT-CHAR` grapheme rule (all three SDKs).
 - **Source:** [Language audit](../../docs/language-support.md), rows A4, A6-A8, C1-C5, D7, D8. The char n-gram LM indexes 28 byte symbols; lexicons are CMUdict; LLM prompts say "English"; the simulator uses English letter frequencies and a US layout; the only registered `vocab_id` is `char.b2q-28`; `NTS-VT-CHAR` counts code points, so a Hindi grapheme vocabulary fails.
 - **Done when:** the char LM takes its symbol table from `Language.vocab` (English LM files unchanged), a Spanish char LM trains from Tatoeba `spa` (CC BY 2.0 FR) with tests, `Language` holds the lexicon / grapheme-to-phoneme, LLM prompt language, letter frequencies and keyboard layout keys, and a FEP registers per-language `vocab_id`s (for example `char.es-37`) and states the code-point vs. grapheme rule, with validator vectors in all three SDKs.
@@ -3847,7 +3847,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-98 Installer auto-update or update check
 - **Gap:** 386 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Priority:** low.
 - **Serves:** installer users.
 - **Depends on:** P14-37; a public download (decision D-14).
@@ -3856,7 +3856,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-99 Installer for Windows on arm64
 - **Gap:** 387 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Priority:** low.
 - **Serves:** end users on arm64 PCs.
 - **Depends on:** P14-37; arm64 runner.
@@ -3865,7 +3865,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-100 Byte-reproducible installer build
 - **Gap:** 388 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Priority:** low.
 - **Serves:** the project (supply chain).
 - **Depends on:** P14-37; CPU.
@@ -4522,21 +4522,21 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-30 First non-English result: Spanish MEG through the trust layer
 - **Gap:** 107 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P14-34, M1.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Depends on:** P14-34 (per-language config); SpanishBCBL MEG replay adapter (P4-01, done); a Spanish LM (M1 has a Tatoeba EN/ES character 6-gram, CC BY 2.0 FR); a SpanishBCBL decoder of our own (research-only data, CC BY-NC 4.0).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" SpanishBCBL is Spanish ([SpanishBCBL](../entities/spanishbcbl-dataset.md)). Our M1 MEG decoder ran on it, but no trust result and no safe WPM exist for any non-English data.
 - **Done when:** A pre-registered run on SpanishBCBL gives certified safe WPM with the Spanish config, the shuffled and null controls and a Spanish no-BCI reference. The result is labelled research only. A negative result is reported as such.
 
 #### P15-31 Non-Latin scripts: literature and public dataset scan
 - **Gap:** 108 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P14-34, P15-10.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Depends on:** P14-34 (the audit names the script-dependent parts).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" Every dataset we use is in the Latin alphabet (English, Spanish). Scripts such as Mandarin (pinyin input or characters), Arabic (right to left, joined letters) and Hindi (Devanagari) change the output unit, the CTC vocabulary size, word segmentation (Mandarin has no spaces) and the LM.
 - **Done when:** A wiki question page lists published non-English BCI language decoding work and public datasets (modality, language, script, size, licence), in the format of [public datasets](public-datasets.md). It names the best first non-Latin target and the changes per script (output unit, segmentation, safe-WPM unit, LM). Each claim has a source.
 
 #### P15-32 Multilingual LM grounding for the guard
 - **Gap:** 109 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P15-05, P15-06, P14-34.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Depends on:** P14-34; P15-30 (non-English data to test on); a local multilingual LLM with an open licence.
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" The F2 LLM rescoring and grounding check (P15-05, P15-06, P15-22) use English models and English data only. A rescorer can push text toward a dominant language. The grounding check is not tested for this.
 - **Done when:** The P15-05 rescoring and grounding check run with a multilingual LLM on English and Spanish data under one pre-registered plan. The swapped-signal and null controls pass per language. A cross-language control (signal from one language, LM prompt in the other) is reported. The hallucination bound holds per language, or the page says why not.
@@ -4723,7 +4723,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-55 Facial-EMG silent-speech baseline on the Gaddy and Klein data
 - **Gap:** 231 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the 2026-11-24 literature check). Follow-up of P15-08.
-- **Status:** `todo`.
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
 - **Serves:** research labs.
 - **Depends on:** the Gaddy and Klein data (CC BY 4.0, about 20 h); a pre-registration; about 10-20 GPU h, later.
 - **Source:** 2026-11-24 literature check and ingest (`7370a03`; [Gaddy digital voicing](../sources/gaddy-digital-voicing.md), [dataset](../entities/gaddy-silent-speech-dataset.md)): an open facial-EMG silent-speech set for the "any body signal" direction.
@@ -5329,7 +5329,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P17-05** | Volunteer recordings under our protocol; consented public dataset | P17-04, P18-03 or P4-06 | **externally blocked** |
 | **P17-06** | On-device learning: the F1 loop runs on the user's device | P15-02, P15-03, P15-13, P15-23, P15-24, P5-05 | todo |
 | **P17-07** | Federated and self-supervised adaptation from daily use | P17-06, P18-04 | todo |
-| **P17-08** | Hosted hub and leaderboard service: build and staging (not published) | P13-03, P13-08, P13-10, P6-03 | todo |
+| **P17-08** | Hosted hub and leaderboard service: build and staging (not published) | P13-03, P13-08, P13-10, P6-03 | parked |
 | **P17-09** | Hosted hub launch (user-owned) | P17-08, accounts and domain | **externally blocked** |
 | **P17-10** | Regulatory map for a daily-use AAC BCI (desk study) | P17-01 (scope) | todo |
 | **P17-11** | Clinical study or regulatory filing | P17-10, P17-04, partners, legal review | **externally blocked** |
@@ -5376,6 +5376,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered simulation on at least 2 public datasets compares local-only, federated (secure aggregation or differential privacy) and self-supervised arms. It reports CER and the guarantee per simulated user, a privacy budget (epsilon) or the reason none applies, and passing null controls.
 
 #### P17-08 Hosted hub and leaderboard service: build and staging
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Goal:** the P13 hub runs as a service, not only as a local build.
 - **Depends on:** P13-03 (submission by pull request), P13-08 (project site), P13-10 (replay command), P6-03 (static leaderboard).
 - **Done when:** one command deploys the hub to a local container; a staging dry run scores a sample submission end to end; a run book and a cost estimate are in `docs/`. Nothing is published.
@@ -5412,24 +5413,26 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 ### Deliverables
 | ID | Item | Depends on | Status |
 |---|---|---|---|
-| **P18-01** | Open low-cost EMG wristband reference design | P4-05, P4-10, P15-08 | todo |
-| **P18-02** | Wristband driver and adapter (NTS over LSL) | P18-01, P4-02, P4-15 | todo |
+| **P18-01** | Open low-cost EMG wristband reference design | P4-05, P4-10, P15-08 | parked |
+| **P18-02** | Wristband driver and adapter (NTS over LSL) | P18-01, P4-02, P4-15 | parked |
 | **P18-03** | Build and bench-test wristband prototypes | P18-01, P18-02, hardware purchase | **externally blocked** |
 | **P18-04** | Cross-body foundation model pre-trained on public data | P15-08, P15-09, P15-25, P15-33 | todo |
-| **P18-05** | Multilingual decoding beyond en / es (zh and others) | P15-30, P15-31, P15-32, P14-38, P14-39, P14-40 | todo |
-| **P18-06** | Commands and cursor under a no-false-action guarantee | P12-02, P12-03, P12-06, P13-04 | todo |
-| **P18-07** | Speech synthesis output under the guard | P12-04, P17-01, P14-03 | todo |
+| **P18-05** | Multilingual decoding beyond en / es (zh and others) | P15-30, P15-31, P15-32, P14-38, P14-39, P14-40 | parked |
+| **P18-06** | Commands and cursor under a no-false-action guarantee | P12-02, P12-03, P12-06, P13-04 | parked |
+| **P18-07** | Speech synthesis output under the guard | P12-04, P17-01, P14-03 | parked |
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
 | **P18-10** | Make main CI green before release (D-32) | all other roadmap work | todo |
 
 #### P18-01 Open low-cost EMG wristband reference design
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Goal:** a wristband that anyone can build, so EMG typing does not depend on one vendor.
 - **Deliverable:** schematic, PCB layout, bill of materials and firmware under an open hardware licence (for example CERN-OHL-S).
 - **Depends on:** P4-05 (EMG band adapters), P4-10 (onset detector), P15-08 (channel and sample-rate needs).
 - **Done when:** KiCad files, a bill of materials with a total under a stated target (our target: US$150), and firmware that streams at least 8 channels at at least 1 kHz over BLE or USB are in the repo; ERC and DRC checks pass in CI; the licence is recorded.
 
 #### P18-02 Wristband driver and adapter
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Depends on:** P18-01, P4-02 (LSL / BrainFlow), P4-15 (device matrix).
 - **Done when:** the driver emits NTS over LSL and passes the conformance kit against a firmware simulator (no hardware); replay and synthetic tests run in CI; the device appears in the device support matrix.
 
@@ -5443,16 +5446,19 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a pre-registered evaluation on the P15-09 benchmark shows that the model beats a per-modality baseline with the same labelled minutes on at least 3 of 4 modalities, with shuffled and label-deranged controls passing; the weights from licence-clean data are listed with their licences.
 
 #### P18-05 Multilingual decoding beyond en / es
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Goal:** decode Mandarin Chinese and at least one more language with another script, end to end, with a per-language guard.
 - **Depends on:** P15-30 (Spanish), P15-31 (non-Latin scan), P15-32 (multilingual LM grounding), P14-38, P14-39, P14-40 (language hooks, WPM without spaces, per-language registry); `fidetype.lang` and [`docs/language-support.md`](../../docs/language-support.md).
 - **Done when:** `zh` in `fidetype.lang` moves from stub to supported; one public non-Latin dataset runs through decoder and guard with a per-language wrong-commit bound and safe WPM (character-based for `zh`); `docs/language-support.md` reports the results. If no public dataset exists, the page says so and the item waits for P17-05.
 
 #### P18-06 Commands and cursor under a no-false-action guarantee
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Goal:** carry the guarantee from text to actions: a bound on wrong actions, with abstention as the default.
 - **Depends on:** P12-02 (discrete intent), P12-03 (continuous control), P12-06 (dataset survey), P13-04 (intent tracks).
 - **Done when:** on at least one public cursor or click dataset, a calibrated guard keeps the wrong-action rate at or below the stated alpha, with an interval and null controls; the result is an intent track in the hub.
 
 #### P18-07 Speech synthesis output under the guard
+- **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
 - **Goal:** speak the user's words aloud, but only words the guard commits.
 - **Depends on:** P12-04 (decoded-speech profile), P17-01 (app), P14-03 (guard).
 - **Done when:** the app speaks only COMMIT decisions, and an OFFER only after the user confirms it; a test over the replay suite finds 0 spoken withheld items; the latency from commit to audio start is reported.
@@ -5495,6 +5501,52 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - Every job in the tests workflow passes on `main` (P18-10).
 
 **Effort:** 60–100 agent-days (our estimate); user: hardware, sponsors, publishing. **Window:** 2028-01-01 → 2029-06-30 for the agent items. The externally blocked items have no date.
+
+## P19. Depth: core ability (added 2026-12-08, active now)
+**Goal:** make the core ability deep and reliable, not broad. The core gap is cross-person reliability.
+
+**Source:** owner decision [D-33](decision-queue.md#decided) (2026-12-08): depth of core ability is a priority now. One of the (up to 3) agent slots always works on a depth item. The other slots continue the roadmap. New breadth items are parked unless they block a release. No existing item moves or changes its ID.
+
+**Observation (2026-12-08):** the 2026-12-05 to 12-08 work was mostly breadth: new SDK languages, platforms, device adapters, Spanish and installers.
+
+**Rules:** P19 is a steady lane in parallel with the rest of the roadmap. [P18-10](#p18-10-make-main-ci-green-before-release) (make main CI green) stays the end-of-roadmap item before release.
+
+**Parked breadth (2026-12-08, D-33).** These items have the status `parked`. They are not deleted. They restart only when the owner asks or when they block a release: P2-05, P2-12, P2-70, P4-04, P12-04, P12-05, P13-04, P14-39, P14-40, P14-98, P14-99, P14-100, P15-30, P15-31, P15-32, P15-55, P17-08, P18-01, P18-02, P18-05, P18-06, P18-07.
+
+### Deliverables
+| ID | Item | Depends on | Status |
+|---|---|---|---|
+| **P19-01** | Works on a new person | P15-92, P15-103 | in_progress |
+| **P19-02** | Reads more accurately | P15-19 | todo |
+| **P19-03** | Teaches itself | P15-91 | todo |
+| **P19-04** | One real path end to end | P19-01, P19-02 | todo |
+
+#### P19-01 Works on a new person
+- **Gap:** 519 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
+- **Status:** `in_progress` (2026-12-08). First step started: the T12 failure analysis.
+- **Evidence:** commit guard v2 ([results](../../experiments/2026-12-04-commit-guard-v2/results.md)): T15 2.7% wrong commits (one-sided 95% upper bound 3.8%). T12 13.6% wrong commits (one-sided 95% lower bound 8.4%, label T-F).
+- **First step:** a CPU analysis of why T12 failed: calibration, vocabulary or decoder quality. See also [P15-103](#p15-103-explain-the-t12-commit-precision-transfer-failure) (gap 516).
+- **Done when:** per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).
+
+#### P19-02 Reads more accurately
+- **Gap:** 520 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
+- **Status:** `todo`.
+- **Baseline:** Plan A F/12: CER 0.232, WER 0.73.
+- **Done when:** one signal type with a language model has a lower end-to-end error than this baseline, in a pre-registered run.
+
+#### P19-03 Teaches itself
+- **Gap:** 521 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
+- **Status:** `todo`.
+- **Evidence:** the harm test was vacuous twice (p15-cg and cg2 HV-pre). See [P15-91](#p15-91-commit-guard-under-a-harmful-decoder-that-still-commits).
+- **Done when:** a self-teaching run measurably improves accuracy, and a non-vacuous harm test shows that it refuses harmful updates.
+
+#### P19-04 One real path end to end
+- **Gap:** 522 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
+- **Status:** `todo`.
+- **Done when:** recorded signal -> decoder -> guard -> typed text is measured end to end on real recordings, not generated data.
+
+### Exit criteria
+- P19-01 to P19-04 are done.
 
 ## Sequencing
 | Window | First (critical path) | In parallel |

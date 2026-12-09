@@ -124,6 +124,8 @@ const localBuildTime = new Intl.DateTimeFormat('en-US', {
   year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
 }).format(nowDate);
 const ext = t => t.status === 'externally_blocked';
+// Parked items (owner decision, for example D-33) are deferred breadth: not countable, never late, not to do.
+const parked = t => t.status === 'parked';
 const sizePoints = new Map([['S', 1], ['M', 2], ['L', 3]]);
 function taskWeight(task) {
   if (task.size == null) return 1;
@@ -134,7 +136,7 @@ const resultLabels = new Map([['negative', 'Negative result'], ['null', 'Null re
 for (const task of tasks) {
   if (task.outcome != null && !resultLabels.has(task.outcome)) throw new Error(`Unknown outcome on ${task.id}`);
 }
-const countable = tasks.filter(t => !ext(t));
+const countable = tasks.filter(t => !ext(t) && !parked(t));
 const totalWeight = sum(countable, taskWeight);
 const doneWeight = sum(countable.filter(t => t.status === 'done'), taskWeight);
 const resultCounts = Array.from(resultLabels.keys(), kind => {
@@ -142,7 +144,8 @@ const resultCounts = Array.from(resultLabels.keys(), kind => {
   return count ? `${count} ${kind}` : '';
 }).filter(Boolean).join(', ');
 const doneCount = countable.filter(t => t.status === 'done').length;
-const extCount = tasks.length - countable.length;
+const extCount = tasks.filter(ext).length;
+const parkedCount = tasks.filter(parked).length;
 // Group by the assigned milestone. A task can keep its original ID after it moves.
 const roadmapGroups = new Map([
   ['Research & decoding', ['R', 'M0', 'M1', 'M4', 'P11', 'P15', 'P16']],
@@ -171,8 +174,11 @@ for (const task of tasks) {
 function completionBar(label, items, overall = false) {
   const openGroups = new Map(Array.from(workLabels.keys(), key => [key, []]));
   let done = 0, recent = 0;
+  const parkedGroup = [];
   for (const task of items) {
-    if (task.status === 'done') {
+    if (parked(task)) {
+      parkedGroup.push(task);
+    } else if (task.status === 'done') {
       done++;
       if (recentFinishes.has(task.id)) recent++;
     } else {
@@ -184,6 +190,7 @@ function completionBar(label, items, overall = false) {
     ['prior', 'Other done', done - recent],
     ['recent', 'Finished in last 24 hours', recent],
     ...Array.from(openGroups, ([key, group]) => [`mix-${key}`, workLabels.get(key), group.length]),
+    ...(parkedGroup.length ? [['mix-parked', 'Parked', parkedGroup.length]] : []),
   ];
   const total = items.length;
   const value = total ? `${done} / ${total} tasks done · ${Math.round(100 * done / total)}%` : 'No tasks';
@@ -192,14 +199,16 @@ function completionBar(label, items, overall = false) {
   const legend = overall && segments.map(([key], i) => `<span><i class="${key}"></i>${counts[i]}</span>`).join('');
   const lists = overall ? '' : Array.from(openGroups, ([key, group]) => group.length ?
     `<strong>${workLabels.get(key)} (${group.length})</strong><ul>${group.map(t =>
-      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '').join('');
+      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '').join('') +
+    (parkedGroup.length ? `<strong>Parked (${parkedGroup.length})</strong><ul>${parkedGroup.map(t =>
+      `<li>${esc(t.id)} &middot; ${esc(t.title)}</li>`).join('')}</ul>` : '');
   return `<div class="completion">
     <div class="bar-label"><strong>${esc(label)}</strong><span>${value}</span></div>
 ${total ? `    <div class="segments" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-valuetext="${description}" title="${description}" style="grid-template-columns:${segments.map(([, , count]) => count + 'fr').join(' ')}">
       ${segments.map(([key], i) => `<span class="${key}" title="${counts[i]}"></span>`).join('')}
     </div>` : ''}
 ${overall ? `    <p class="bar-legend">${legend}</p>` : ''}
-${lists ? `    <div class="work-mix"><details><summary>View ${total - done} open tasks</summary>${lists}</details></div>` : ''}
+${lists ? `    <div class="work-mix"><details><summary>View ${total - done} ${parkedGroup.length ? 'open or parked' : 'open'} tasks</summary>${lists}</details></div>` : ''}
   </div>`;
 }
 const categoryBars = Array.from(categoryTasks, ([name, items]) => completionBar(name, items)).join('\n');
@@ -242,6 +251,7 @@ const BADGE = { done: ['Done', 'b-done'], late: ['Late', 'b-late'], ontrack: ['O
 const STATUS = {
   done: ['Done', 's-done'], in_progress: ['In progress', 's-prog'], todo: ['To do', 's-todo'],
   blocked: ['Blocked', 's-blocked'], externally_blocked: ['Ext. blocked', 's-ext'],
+  parked: ['Parked', 's-parked'],
 };
 const chip = st => { const [l, c] = STATUS[st] || [st, 's-todo']; return `<span class="chip ${c}">${esc(l)}</span>`; };
 
@@ -250,7 +260,7 @@ const cards = [
   ['Days since start', String(daysSince), `Start: ${START_DATE}`],
   ['Days left to target', String(daysLeft), `Target: ${FINAL_TARGET} (M1–M7)`],
   ['Effort', `${doneWeight} / ${totalWeight} points`, 'Countable tasks by size (S = 1, M = 2, L = 3, unsized = 1)'],
-  ['Tasks done', `${doneCount} / ${tasks.length}`, `Includes ${extCount} externally blocked`],
+  ['Tasks done', `${doneCount} / ${tasks.length}`, `Includes ${extCount} externally blocked${parkedCount ? ` and ${parkedCount} parked` : ''}`],
   ['Agent time', fmtHMS(totalAgentS), `Sum of subagent run durations. Detached job wall time (${allJobRuns.length} rows, ${fmtHMS(totalJobS)}) is not added`],
   ['Tokens', fmtNum(totalTokens), 'Sum of subagent tokens'],
   ['Agent runs', String(allRuns.length), `${fmtNum(totalTools)} tool uses`],
@@ -396,6 +406,7 @@ const html = `<!doctype html>
   .mix-engineering { background:#197788; } .mix-outside { background:#cf8639; }
   .mix-mixed { background:#8465ad; } .mix-other { background:#79926b; }
   .mix-unclassified { background:#92959b; }
+  .mix-parked { background:repeating-linear-gradient(135deg, #b9bcc2 0 3px, transparent 3px 6px); }
   .work-mix details { margin:3px 0 0; font-size:13px; }
   .work-mix summary { max-width:none; margin:0; padding:2px 0; border:0; }
   .work-mix ul { padding-left:1.3em; margin:3px 0 8px; }
@@ -473,6 +484,7 @@ const html = `<!doctype html>
   .s-todo { color:var(--todo); background:var(--todo-bg); }
   .s-blocked { color:var(--bad); background:var(--bad-bg); }
   .s-ext { color:var(--ext); background:var(--ext-bg); border:1px dashed var(--ext); }
+  .s-parked { color:var(--muted); background:transparent; border:1px dotted var(--muted); }
   .approx { color:var(--muted); cursor:help; }
   footer { margin-top:28px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
   @media (max-width: 760px) {
@@ -526,7 +538,7 @@ ${msRows}
   <div class="legend"><span><i class="lg-t"></i>Target window</span><span><i class="lg-a"></i>Actual window (lighter = still open)</span><span><i class="lg-n"></i>Today</span><span><i class="lg-g"></i>Target end (${esc(FINAL_TARGET)})</span></div>
 
   <h2>Tasks</h2>
-  <p class="note">≈ = approximate time. Elapsed = wall-clock time from start to finish. Agent time = sum of subagent run durations. "+ job" = wall time of a detached GPU / CPU job; it is shown apart and not added, because an agent may have waited through the same period. Externally blocked tasks depend on outside people. They do not count as late and are not in the "done" total. Milestones marked "No deadline" (for example PUB, publications) have no due date, never count as late and are not part of the ${esc(FINAL_TARGET)} target.</p>
+  <p class="note">≈ = approximate time. Elapsed = wall-clock time from start to finish. Agent time = sum of subagent run durations. "+ job" = wall time of a detached GPU / CPU job; it is shown apart and not added, because an agent may have waited through the same period. Externally blocked tasks depend on outside people. They do not count as late and are not in the "done" total. Parked tasks are deferred breadth (owner decision D-33): they are not countable, never late and not to do. Milestones marked "No deadline" (for example PUB, publications) have no due date, never count as late and are not part of the ${esc(FINAL_TARGET)} target.</p>
   <table>
     <thead><tr><th>ID</th><th>Task</th><th>Status</th><th>Start</th><th>Finish</th><th>Elapsed</th><th>Agent time</th><th>Tokens</th><th>Tools</th><th>Notes</th></tr></thead>
     <tbody>

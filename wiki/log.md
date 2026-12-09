@@ -2702,3 +2702,10 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - AGENTS.md: compare failing jobs with the known-failure list before closing an item; record CI-only checks as verified locally while the job is red.
 - P2-35 and P1-19 stay closed, with a note that their evidence was local and CI was red.
 - HANDOFF: the P5-26 publication hold is cleared (0ffedd44); the P3-11 soak shows 27 source and 27 client resumes, and its evidence under %TEMP% needs protection.
+
+## [2026-12-08] setup | Depth of core ability becomes a steady lane (D-33)
+
+- Owner decision D-33: depth of core ability is a priority now. One agent slot always works on a depth item; the other slots continue the roadmap. New breadth is parked unless it blocks a release.
+- New phase [P19](questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now) with P19-01 ... P19-04 (gaps 519-522). P19-01 (works on a new person) is in progress; its first step is the T12 failure analysis.
+- 22 breadth items parked (status `parked`): P2-05, P2-12, P2-70, P4-04, P12-04, P12-05, P13-04, P14-39, P14-40, P14-98, P14-99, P14-100, P15-30, P15-31, P15-32, P15-55, P17-08, P18-01, P18-02, P18-05, P18-06, P18-07.
+- AGENTS.md: depth-lane rule. The progress tools accept the `parked` status.
