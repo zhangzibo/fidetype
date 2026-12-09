@@ -68,6 +68,7 @@ import torch  # noqa: E402
 import torch.nn as nn  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 import train as M  # noqa: E402  (M4-13 trainer, unchanged: sets 4 threads, below-normal priority, cudnn off)
 
 sys.path.insert(0, str(HERE))
@@ -120,7 +121,7 @@ class Out:
         p = self.d / name
         tmp = p.with_name(p.name + ".tmp")
         tmp.write_text(json.dumps(obj, indent=1, default=float), encoding="utf-8")
-        os.replace(tmp, p)
+        replace_retry(tmp, p, log=self.log)
 
     def load(self, name: str, default=None):
         p = self.d / name

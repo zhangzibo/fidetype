@@ -53,6 +53,7 @@ from pathlib import Path  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 F3S_DIR = ROOT / "experiments" / "2026-11-25-f3-small-data-falcon"
+sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(F3S_DIR))
 sys.path.insert(0, str(HERE))
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -62,6 +63,7 @@ import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
 import f3s  # noqa: E402  (P15-54 runner, unchanged)
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 import fastconv as FC  # noqa: E402
 
 e1, R8, ED = f3s.e1, f3s.R8, f3s.ED
@@ -111,7 +113,7 @@ class Out:
         p = self.d / name
         tmp = p.with_name(p.name + ".tmp")
         tmp.write_text(json.dumps(obj, indent=1, default=float), encoding="utf-8")
-        os.replace(tmp, p)
+        replace_retry(tmp, p, log=self.log)
 
     def load(self, name: str, default=None):
         p = self.d / name

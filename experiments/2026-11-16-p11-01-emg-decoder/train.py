@@ -35,6 +35,8 @@ import torch.nn.functional as F
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "src"))
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 import emgdec as E  # noqa: E402
 
 CACHE = Path(r"C:\Users\zhang\bci-data\derived\p11-01-emg-decoder")
@@ -61,7 +63,7 @@ def log(out: Path, msg: str) -> None:
 def atomic_save(obj: dict, path: Path) -> None:
     tmp = path.with_suffix(".tmp")
     torch.save(obj, tmp)
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
 
 
 def sha256_file(p: Path) -> str:

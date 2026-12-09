@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "src"))
 
 import a1data as D  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 import a1gate as G  # noqa: E402
 
 RAW = Path(r"C:\Users\zhang\bci-data\raw\things-eeg2")
@@ -72,7 +73,7 @@ def sub_dir(out: Path, s: int) -> Path:
 def write_json(p: Path, obj) -> None:
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, sort_keys=True), encoding="utf-8")
-    tmp.replace(p)
+    replace_retry(tmp, p)
 
 
 # --- context -------------------------------------------------------------------------------------------------------
@@ -213,9 +214,9 @@ def st_train(c: Ctx, device_name: str, cfg: dict) -> None:
         if top1 > state["best_val"]:
             state["best_val"], state["best_epoch"] = top1, ep
             torch.save({"model": model.state_dict(), "epoch": ep}, d / "best.pt.tmp")
-            Path(d / "best.pt.tmp").replace(d / "best.pt")
+            replace_retry(d / "best.pt.tmp", d / "best.pt")
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state}, d / "latest.pt.tmp")
-        Path(d / "latest.pt.tmp").replace(d / "latest.pt")
+        replace_retry(d / "latest.pt.tmp", d / "latest.pt")
         log(c.out, f"sub-{c.s:02d} epoch {ep} loss {tot / max(nb, 1):.4f} val_top1 {top1:.4f} "
                    f"best {state['best_val']:.4f}@{state['best_epoch']}")
         for f in ("pause", "stop"):

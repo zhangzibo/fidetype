@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 import common as C
+from fidetype.utils.torch_save import save_checkpoint  # noqa: E402
 
 OUT = C.OWN / "base"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -99,11 +100,11 @@ def main() -> None:
         better = per < state["best_per"] - 1e-4
         if better:
             state["best_per"], state["bad"] = per, 0
-            torch.save({"trunk": trunk.state_dict(), "dayW": dayW.detach().clone(), "dayb": dayb.detach().clone(),
+            save_checkpoint({"trunk": trunk.state_dict(), "dayW": dayW.detach().clone(), "dayb": dayb.detach().clone(),
                         "epoch": state["epoch"], "val_per": per, "config": C.CONFIG["model"]}, OUT / "best.pt")
         else:
             state["bad"] += 1
-        torch.save({"trunk": trunk.state_dict(), "dayW": dayW.detach().clone(), "dayb": dayb.detach().clone(),
+        save_checkpoint({"trunk": trunk.state_dict(), "dayW": dayW.detach().clone(), "dayb": dayb.detach().clone(),
                     "opt": opt.state_dict(), "state": state}, OUT / "latest.pt")
         C.log(LOG, f"epoch {state['epoch']} loss {tot / len(bl):.4f} val PER {per:.4f}"
                    f"{' *' if better else ''} ({time.time() - t0:.0f}s)")

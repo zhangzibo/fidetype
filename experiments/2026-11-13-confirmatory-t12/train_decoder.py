@@ -174,6 +174,7 @@ def main() -> None:
         logf.flush()
 
     sys.path.insert(0, str(HERE.parents[1] / "src"))
+    from fidetype.utils.torch_save import save_checkpoint
     try:
         from fidetype.utils.power import set_keep_awake
         set_keep_awake(True)
@@ -208,9 +209,8 @@ def main() -> None:
     last_ck = time.time()
 
     def save_latest():
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions, "config": DC},
-                   RUN / "latest.tmp")
-        os.replace(RUN / "latest.tmp", RUN / "latest.pt")
+        save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions, "config": DC},
+                   RUN / "latest.pt")
 
     status("running")
     while state["epoch"] < DC["max_epochs"]:
@@ -241,7 +241,7 @@ def main() -> None:
             f.write(json.dumps(rec) + "\n")
         if ev["per"] < state["best_per"]:
             state.update(best_per=ev["per"], best_epoch=state["epoch"], bad=0)
-            torch.save({"model": model.state_dict(), "sessions": sessions, "config": DC, "epoch": state["epoch"],
+            save_checkpoint({"model": model.state_dict(), "sessions": sessions, "config": DC, "epoch": state["epoch"],
                         "val_per": ev["per"]}, RUN / "best.pt")
         else:
             state["bad"] += 1

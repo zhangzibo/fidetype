@@ -30,6 +30,7 @@ import torch  # noqa: E402
 import torch.nn as nn  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
+from fidetype.utils.torch_save import save_checkpoint  # noqa: E402
 from fidetype.decoders.lookahead_gru import build_torch_model  # noqa: E402
 
 torch.set_num_threads(4)
@@ -175,9 +176,8 @@ def main() -> None:
         (run / "status.json").write_text(json.dumps({**state, "status": s, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}))
 
     def save_latest():
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
-                    "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.tmp")
-        os.replace(run / "latest.tmp", run / "latest.pt")
+        save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
+                    "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.pt")
 
     last_ck = time.time()
     status("running")
@@ -217,7 +217,7 @@ def main() -> None:
             f.write(json.dumps(rec) + "\n")
         if score < state["best_per"]:
             state.update(best_per=score, best_epoch=state["epoch"], bad=0)
-            torch.save({"model": model.state_dict(), "sessions": sessions, "model_config": cfg.to_dict(), "train_config": TC,
+            save_checkpoint({"model": model.state_dict(), "sessions": sessions, "model_config": cfg.to_dict(), "train_config": TC,
                         "which": args.which, "epoch": state["epoch"], "val_per": rec["val_per"]}, run / "best.pt")
         else:
             state["bad"] += 1

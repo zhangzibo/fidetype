@@ -43,6 +43,7 @@ import torch.nn.functional as F
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
+from fidetype.utils.torch_save import save_checkpoint  # noqa: E402
 from fidetype.utils.power import keep_awake  # noqa: E402
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -232,10 +233,10 @@ def run_one(name: str, sp, X: torch.Tensor, y: np.ndarray, files, file_idx, dev)
         improved = vl < best[0]
         if improved:
             best, bad = (vl, ep), 0
-            torch.save(model.state_dict(), rdir / "best.pt")
+            save_checkpoint(model.state_dict(), rdir / "best.pt")
         else:
             bad += 1
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "epoch": ep,
+        save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "epoch": ep,
                     "best": list(best), "bad": bad, "hist": hist, "gen": gen.get_state()}, rdir / "latest.pt")
         st.write_text(json.dumps({"status": "running", "epoch": ep}))
         log(f"{name}: ep {ep} train {tl / n:.3f} val {vl:.3f} acc {vacc:.3f}{' *' if improved else ''}")
