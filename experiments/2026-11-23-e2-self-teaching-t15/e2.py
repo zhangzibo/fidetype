@@ -70,6 +70,7 @@ from fidetype.trust.dropin import TrustGuard  # noqa: E402
 from fidetype.trust.online_risk import OnlineCommitRiskControl  # noqa: E402
 from fidetype.trust.provenance import ProvenanceLedger, verify  # noqa: E402
 from fidetype.trust.update_hooks import TrustGuardUpdater  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -123,7 +124,7 @@ def save_json(obj, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(jsonable(obj), indent=1), encoding="utf-8")
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
 
 
 def read_json(p: Path):
@@ -973,7 +974,7 @@ class Run:
             loop.listeners, loop.ledger = lis, led
         tmp = self.out / "LATEST.tmp"
         tmp.write_text(d.name, encoding="utf-8")
-        os.replace(tmp, self.out / "LATEST")
+        replace_retry(tmp, self.out / "LATEST", log=self.ctx.log)
         for old in self.out.glob("ckpt-*"):
             if old.name != d.name:
                 shutil.rmtree(old, ignore_errors=True)
@@ -1402,7 +1403,7 @@ def save_items(recs: list[dict], path: Path) -> None:
     with open(tmp, "w", encoding="utf-8") as fh:
         for r in recs:
             fh.write(json.dumps(jsonable({kk: v for kk, v in r.items() if kk != "truth_ph"})) + "\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
 
 
 # --- the job ---------------------------------------------------------------------------------------------------------

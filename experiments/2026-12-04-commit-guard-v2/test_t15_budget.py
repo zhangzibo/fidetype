@@ -264,6 +264,40 @@ def harm(tmp_path, monkeypatch):
     return ctx, clock, calls
 
 
+@pytest.mark.skipif(os.name != "nt", reason="requires Windows file sharing semantics")
+def test_harm_checkpoint_retries_reader_without_repeating_fit(harm, monkeypatch, capsys):
+    from fidetype.utils import atomic
+
+    ctx, clock, calls = harm
+    hdir = ctx.out / "harm"
+    hdir.mkdir()
+    journal = hdir / "harm.json"
+    model = hdir / "harm-s2.pt"
+    E.save_json({"seeds": {}, "attempt_journal_version": 1}, journal)
+    original_journal = journal.read_bytes()
+    model.write_bytes(b"previous generated model")
+    messages = []
+    monkeypatch.setattr(ctx, "log", messages.append)
+    with journal.open("rb") as journal_reader, model.open("rb") as model_reader:
+        readers = iter([(journal_reader, original_journal), (model_reader, b"previous generated model")])
+
+        def release_next_reader(delay):
+            reader, expected = next(readers)
+            assert delay > 0 and reader.read() == expected
+            reader.close()
+
+        monkeypatch.setattr(atomic, "time", SimpleNamespace(monotonic=atomic.time.monotonic, sleep=release_next_reader))
+        result = cg2.stage_harm(ctx, clock, 2)
+
+    assert "harm.json: retry 1 " in capsys.readouterr().err
+    assert any("harm-s2.pt: retry 1 " in msg for msg in messages)
+    assert result["chosen"]["sha256"] == cg2.sha256_file(model)
+    assert model.read_bytes() == (hdir / "attempt-s2-3.pt").read_bytes()
+    assert E.read_json(journal)["seeds"]["s2"] == result
+    assert cg2.stage_harm(ctx, clock, 2) == result
+    assert calls == ["word set", (201, 1100), (202, 2200), (203, 1560)]
+
+
 @pytest.mark.parametrize("interrupt", ["between_attempts", "during_precheck", "before_candidate_rename"])
 def test_harm_resume_keeps_seed_schedule_and_first_passing_candidate(harm, monkeypatch, interrupt):
     ctx, clock, calls = harm

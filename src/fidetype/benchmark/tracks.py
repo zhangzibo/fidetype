@@ -59,6 +59,8 @@ from os import PathLike
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
+from .hub import get_dataset
+
 TRACKS_VERSION = "0.2"
 SCHEMA = "fidetype.benchmark.tracksplit/0.2"
 
@@ -150,6 +152,19 @@ class TrackSpec:
 TRACKS: dict[str, TrackSpec] = {}
 
 
+def _dataset_fields(dataset_id: str, version: str) -> dict[str, Any]:
+    """Read dataset facts from the version used to make the track split."""
+    data = get_dataset(dataset_id, version)
+    licence = data["licence"]
+    # v0.2 split files use human-readable CC labels rather than SPDX identifiers.
+    split_labels = {"CC0-1.0": "CC0 1.0", "CC-BY-4.0": "CC BY 4.0",
+                    "CC-BY-NC-4.0": "CC BY-NC 4.0", "CC-BY-NC-SA-4.0": "CC BY-NC-SA 4.0"}
+    return {"dataset": dataset_id, "dataset_title": data["title"], "modality": data["modality"],
+            "language": data["language"], "citation": data["citation"]["text"], "url": data["url"],
+            "licence": split_labels.get(licence["spdx"], licence["spdx"]),
+            "research_only": licence["research_only"], "attribution": licence["attribution"]}
+
+
 def _add(t: TrackSpec) -> None:
     TRACKS[t.slug] = t
 
@@ -157,13 +172,9 @@ def _add(t: TrackSpec) -> None:
 _add(TrackSpec(
     slug="b2t25-t15",
     title="Intracortical attempted speech, T15 copy task (Brain-to-Text '25)",
-    modality="intracortical", language="en",
     task="Decode the sentence of each trial (published per-trial RNN phoneme logits, or your own decoder on the "
          "neural features), then COMMIT / OFFER / ABSTAIN.",
-    dataset="brain-to-text-25", dataset_title="Brain-to-Text '25, participant T15 copy task",
-    citation="Card et al., NEJM 391 (2024), doi:10.1056/NEJMoa2314132; Dryad doi:10.5061/dryad.dncjsxm85",
-    url="https://doi.org/10.5061/dryad.dncjsxm85", licence="CC0 1.0", research_only=False,
-    attribution="Data: Card et al. 2024 (Dryad, CC0). No attribution is required; please cite the paper.",
+    **_dataset_fields("brain-to-text-25", "dryad-2025-07-03"),
     units={"trial": "one 125k-vocabulary copy-task trial (t15_copyTask.pkl)"},
     scored_set="trial", scored_split="test", open_splits=("cal",),
     metrics=TEXT_METRICS, controls=REQUIRED_CONTROLS + ("halluc: null / scrambled / swapped (optional)",),
@@ -178,13 +189,9 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="b2t24-t12",
     title="Intracortical attempted speech, T12 (Brain-to-Text '24 competition data)",
-    modality="intracortical", language="en",
     task="Decode the sentence of each trial from the binned neural features (tx1-tx4, spikePow), then "
          "COMMIT / OFFER / ABSTAIN.",
-    dataset="brain-to-text-24", dataset_title="Brain-to-Text '24 competitionData, participant T12",
-    citation="Willett et al., Nature 620:1031 (2023), doi:10.1038/s41586-023-06377-x; Dryad doi:10.5061/dryad.x69p8czpq",
-    url="https://doi.org/10.5061/dryad.x69p8czpq", licence="CC0 1.0", research_only=False,
-    attribution="Data: Willett et al. 2023 (Dryad, CC0). No attribution is required; please cite the paper.",
+    **_dataset_fields("brain-to-text-24", "zenodo-8047896"),
     units={"trial": "one sentence trial of competitionData/<partition>/<session>.mat"},
     scored_set="trial", scored_split="test", open_splits=("train", "cal"),
     metrics=TEXT_METRICS, controls=REQUIRED_CONTROLS + ("halluc: null / scrambled / swapped (optional)",),
@@ -204,14 +211,9 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="willett-hw",
     title="Intracortical handwriting, T5 sentences (Willett 2021)",
-    modality="intracortical", language="en",
     task="Decode the sentence of each trial (published real-time RNN character probabilities, or your own decoder "
          "on the neural cube), then COMMIT / OFFER / ABSTAIN.",
-    dataset="willett-handwriting", dataset_title="Data from: High-performance brain-to-text communication via handwriting",
-    citation="Willett, Avansino, Hochberg, Henderson, Shenoy, Nature 593:249 (2021), doi:10.1038/s41586-021-03506-2; "
-             "Dryad doi:10.5061/dryad.wh70rxwmv",
-    url="https://doi.org/10.5061/dryad.wh70rxwmv", licence="CC0 1.0", research_only=False,
-    attribution="Data: Willett et al. 2021 (Dryad / Zenodo 4695519, CC0). No attribution is required; please cite.",
+    **_dataset_fields("willett-handwriting", "dryad-v5-2021-10-15"),
     units={"trial": "one non-excluded sentence trial of Datasets/<session>/sentences.mat"},
     scored_set="trial", scored_split="test", open_splits=("train", "val", "cal"),
     metrics=TEXT_METRICS, controls=REQUIRED_CONTROLS,
@@ -231,15 +233,9 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="toronto-semg",
     title="Forearm sEMG key presses (Toronto typing gestures)",
-    modality="emg", language="en",
     task="Classify each key press (oracle key timing), then decode composed sentences with an LM and a trust "
          "policy (COMMIT / OFFER / ABSTAIN).",
-    dataset="toronto-semg", dataset_title="Electromyographic typing gesture classification dataset",
-    citation="Achituve, Beutel, Eby, Fetaya, Koivisto, Zariffa, Sci Data 12:440 (2025), doi:10.1038/s41597-025-04763-w; "
-             "Borealis doi:10.5683/SP3/KV65VI",
-    url="https://doi.org/10.5683/SP3/KV65VI", licence="CC BY 4.0", research_only=False,
-    attribution="Contains data from Achituve et al. 2025 (University of Toronto, Borealis doi:10.5683/SP3/KV65VI), "
-                "licensed CC BY 4.0. Fidetype changed nothing in the data; splits are ours.",
+    **_dataset_fields("toronto-semg", "borealis-v1-file-836662"),
     units={"recording": "one Intan .rhd recording (CleanData/P<n>/T<m>/Data/<file>.rhd)",
            "sentence": "one composed sentence (v0.1 recipe: per character one real day-2 press of that character)"},
     scored_set="sentence", scored_split="test", open_splits=("train", "cal"),
@@ -259,14 +255,9 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="kt-semg",
     title="Forearm sEMG natural typing (KT-sEMG, Nokia Bell Labs)",
-    modality="emg", language="en",
     task="Decode the key sequence of each typing burst (oracle key timing or your own key detector), then "
          "COMMIT / OFFER / ABSTAIN.",
-    dataset="kt-semg", dataset_title="KT-sEMG (Keyboard Typing via Surface Electromyography)",
-    citation="Crouch, Zheng, Eggleston, arXiv:2109.10743; Harvard Dataverse doi:10.7910/DVN/AV6XIR (v1.1)",
-    url="https://doi.org/10.7910/DVN/AV6XIR", licence="CC BY 4.0", research_only=False,
-    attribution="KT-sEMG dataset, copyright 2021 Nokia, licensed CC BY 4.0 (Harvard Dataverse doi:10.7910/DVN/AV6XIR). "
-                "Fidetype changed nothing in the data; splits are ours.",
+    **_dataset_fields("kt-semg", "dataverse-v1.1"),
     units={"run": "one recording run (runN.csv + runN_keys.txt + runN_ts.txt)",
            "segment": "one typing burst inside a cal / test run: key presses split at pauses > 2 s, >= 5 keys"},
     scored_set="segment", scored_split="test", open_splits=("train", "cal"),
@@ -285,13 +276,8 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="spanishbcbl-meg",
     title="MEG typing, asynchronous (SpanishBCBL) - RESEARCH ONLY",
-    modality="meg", language="es",
     task="Decode the typed sentence from the MEG segment (no key times at test), then COMMIT / OFFER / ABSTAIN.",
-    dataset="spanishbcbl", dataset_title="SpanishBCBL typing MEG (Brain2Qwerty v1/v2 data)",
-    citation="Levy et al., Nature Neuroscience 29 (2026), doi:10.1038/s41593-026-02303-2; dataset bcbl190626/SpanishBCBL",
-    url="https://huggingface.co/datasets/bcbl190626/SpanishBCBL", licence="CC BY-NC 4.0", research_only=True,
-    attribution="Contains data from the SpanishBCBL dataset (BCBL; Levy et al. 2026), licensed CC BY-NC 4.0. "
-                "Non-commercial research use only. Fidetype ships no data and no weights trained on it.",
+    **_dataset_fields("spanishbcbl", "hf-snapshot-2026-11-08"),
     units={"trial": "one typed sentence segment of the preprocessing cache (tools/data/preprocess_spanishbcbl.py)"},
     scored_set="trial", scored_split="test", open_splits=("train", "val"),
     metrics=TEXT_METRICS, controls=REQUIRED_CONTROLS,
@@ -307,14 +293,8 @@ _add(TrackSpec(
 _add(TrackSpec(
     slug="emg2qwerty",
     title="Wrist sEMG touch typing (emg2qwerty, Meta) - RESEARCH ONLY",
-    modality="emg", language="en",
     task="Decode the typed text of each prompt from wrist sEMG (no key times at test), then COMMIT / OFFER / ABSTAIN.",
-    dataset="emg2qwerty", dataset_title="emg2qwerty-data-2021-08",
-    citation="Sivakumar et al., emg2qwerty, NeurIPS 2024 Datasets and Benchmarks, arXiv:2410.20081",
-    url="https://github.com/facebookresearch/emg2qwerty", licence="CC BY-NC-SA 4.0", research_only=True,
-    attribution="Contains data from emg2qwerty (Meta Platforms, Sivakumar et al. 2024), licensed CC BY-NC-SA 4.0 "
-                "(the stricter of the two licences the source states). Non-commercial research use only; derived "
-                "results keep the share-alike terms.",
+    **_dataset_fields("emg2qwerty", "2021-08"),
     units={"session": "one session file <session>.hdf5 (all prompts of that session)"},
     scored_set="session", scored_split="test", open_splits=("train", "val"),
     metrics=TEXT_METRICS + ("key_error_rate",), controls=REQUIRED_CONTROLS,

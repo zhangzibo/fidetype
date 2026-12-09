@@ -59,7 +59,7 @@ The EMG choice is Toronto sEMG (decision Q1, 2026-11-18). KT-sEMG (CC BY 4.0) be
 | `src/fidetype/benchmark/hub/recipe.py` | Rerun recipes of score cards (P13-06) |
 | `tests/test_hub_registry.py` | The committed file is valid; tracks and licence flags agree with `tracks.py`; bad entries are refused |
 
-The older `src/fidetype/benchmark/registry.py` (v0.1 tracks) and the dataset fields in `tracks.py` stay. The hub registry is the one place for **dataset** facts. Tracks point to it by `dataset` id. Moving the old fields onto the registry is part of P13-06; it must not change a split file.
+Each v0.2 track pins a registry dataset ID and version. Run `python -m fidetype.benchmark.tracks info <track>` to see the dataset title, citation, URL, modality, language, licence and attribution from that entry. The split files retain their original licence labels and unit digests. The v0.1 tracks use their original registry.
 
 ### 3.2 Dataset entry (schema `fidetype.hub.dataset/0.1`)
 
@@ -361,7 +361,7 @@ On 2026-11-18, `fidetype hub rerun` gave the same card (byte for byte, without t
 
 | Item | Gap |
 |---|---|
-| `fidetype hub replay`; RA-4 unit key in the adapter headers; RA-7 3-way transport test; a `replay`-level rerun of one `b2t25-t15` card; `tracks.py` dataset fields read from the registry | 82 = P13-10 |
+| `fidetype hub replay`; RA-4 unit key in the adapter headers; RA-7 3-way transport test; a `replay`-level rerun of one `b2t25-t15` card | 82 = P13-10 |
 | The decoder weights SHA-256 and the frozen policy `config_id` in the recipes; recipes for the hallucination cards | 83 = P13-11 (done 2026-11-19, section 12.6) |
 | An outputs pointer (URL + SHA-256), so outside people can rescore | P13-03 |
 

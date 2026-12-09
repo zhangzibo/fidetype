@@ -88,6 +88,7 @@ from fidetype.trust.provenance import ProvenanceLedger, verify  # noqa: E402
 from fidetype.trust.risk_control import DEFAULT_LTT_GRID  # noqa: E402
 from fidetype.trust.session_risk import binomial_upper_pvalue  # noqa: E402
 from fidetype.trust.update_hooks import TrustGuardUpdater  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
 CG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -831,7 +832,7 @@ class CGRun:
                     lp_.view_source = vs
         tmp = self.out / "LATEST.tmp"
         tmp.write_text(d.name, encoding="utf-8")
-        os.replace(tmp, self.out / "LATEST")
+        replace_retry(tmp, self.out / "LATEST", log=self.ctx.log)
         for old in self.out.glob("ckpt-*"):
             if old.name != d.name:
                 shutil.rmtree(old, ignore_errors=True)

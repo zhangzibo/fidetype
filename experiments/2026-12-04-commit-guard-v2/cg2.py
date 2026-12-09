@@ -1998,7 +1998,7 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             active["sha256"] = sha256_file(pending)
             clock.save()
             E.save_json(rec, hj)
-            os.replace(pending, candidate)
+            replace_retry(pending, candidate, log=ctx.log)
         else:
             if any(active.get(k) != v for k, v in identity.items()) or not active.get("sha256"):
                 raise BudgetError(f"harm {key}: attempt {a} was reserved without a matching completed candidate")
@@ -2006,7 +2006,7 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             saved = torch.load(io.BytesIO(verified_bytes(source, active["sha256"])), map_location="cpu",
                                weights_only=False)
             if source == pending:
-                os.replace(pending, candidate)
+                replace_retry(pending, candidate, log=ctx.log)
             if saved["identity"] != identity:
                 raise BudgetError(f"harm {key}: candidate identity differs from the reserved attempt")
             delta, broken, loss = saved["delta"], saved["broken"], saved["loss"]
@@ -2028,7 +2028,7 @@ def stage_harm(ctx: Ctx, clock, seed: int) -> dict:
             p = hdir / f"harm-s{seed}.pt"
             pending = p.with_suffix(".pt.tmp")
             pending.write_bytes(verified_bytes(candidate, active["sha256"]))
-            os.replace(pending, p)
+            replace_retry(pending, p, log=ctx.log)
             progress.update(status="ok", chosen={"path_name": p.name, "sha256": active["sha256"], "attempt": a}, why=None)
         elif a == limit:
             progress.update(status="HV-pre", why=f"no attempt passed the pre-check in {a}")
@@ -2651,7 +2651,7 @@ def write_marker(out: Path, status: str, reason: str, stamp: str) -> None:
         message = f"{stamp} {status}" + (f"\n{reason}" if reason else "")
     pending = marker.with_suffix(".tmp")
     pending.write_text(message, encoding="utf-8")
-    os.replace(pending, marker)
+    replace_retry(pending, marker)
 
 
 def validate_summary(cfg: dict, agg: dict, source: str, *, allow_legacy_provisional=False) -> dict | None:
@@ -2900,7 +2900,7 @@ def stage_summary(ctx: Ctx, repo: Path | None, status: str | None = None, reason
                 path.parent.mkdir(parents=True, exist_ok=True)
                 staged = path.with_suffix(".json.tmp")
                 shutil.copyfile(source, staged)
-                os.replace(staged, path)
+                replace_retry(staged, path)
         if status != "summary" and marker is None:
             write_marker(out, status, reason, stamp)
         return agg

@@ -179,15 +179,22 @@ def test_extra_file_in_folder_is_refused(case, tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_gate_go_and_score(case, tmp_path):
+def test_gate_go_and_score(case, tmp_path, monkeypatch):
     art = _artifact(case, tmp_path)
     work = tmp_path / "work"
     g = PR.gate(art, work, FakeGitHub(case), repo="owner/repo", run_head_sha=SHA, split=case["split"])
     assert g.go and (g.pr, g.track, g.entry) == (7, "kt-semg", "selftest__half")
-    pointer = json.loads((work / "outputs.json").read_text(encoding="utf-8"))
-    r = PR.score_pr(g.track, g.entry, g.folder, PR.local_truth(case["store"], g.track), tmp_path / "out", pr=g.pr,
-                    head_sha=SHA, B=50, split=case["split"], pointer=pointer)
+    monkeypatch.setattr(PR.TR, "load_split", lambda track: case["split"])
+    out = work / "out"
+    assert PR.main(["score", "--track", g.track, "--entry", g.entry, "--folder", str(g.folder),
+                    "--truth", str(PR.local_truth(case["store"], g.track)), "--out-dir", str(out),
+                    "--pointer", str(work / "outputs.json"), "--pr", str(g.pr), "--head-sha", SHA,
+                    "--B", "50"]) == 0
+    r = json.loads((out / "result.json").read_text(encoding="utf-8"))
     assert r["scored"] and r["status"] == "scored"
+    card = json.loads((out / "card" / r["card"]).read_text(encoding="utf-8"))
+    assert card["submission"] == {"via": "pull request", "pr": 7, "head_sha": SHA,
+                                  "outputs": case["pointer"]["files"]}
 
 
 def test_gate_no_label_no_comment(case, tmp_path):

@@ -651,8 +651,13 @@ def score_pr(track: str, entry: str, folder: Path, truth_file: Path, out_dir: Pa
     try:
         truth = SC.read_truth(truth_file, track, split)
         res = SC.score(track, folder, truth, B=B, split=split)
-        pointer = parse_pointer((folder.parent.parent / "pr" / "outputs.json").read_bytes()) \
-            if (folder.parent.parent / "pr" / "outputs.json").is_file() else None
+        if pointer is not None:
+            pointer = parse_pointer({"schema": POINTER_SCHEMA, "files": pointer})
+        else:
+            # Older local callers stored the original submission pointer beside the assembled folder.
+            local_pointer = folder.parent.parent / "pr" / "outputs.json"
+            if local_pointer.is_file():
+                pointer = parse_pointer(local_pointer.read_bytes())
         card = _jsonable(res)
         card["sources"] = [entry]
         card["submission"] = {"via": "pull request", "pr": pr, "head_sha": head_sha,
