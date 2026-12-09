@@ -31,6 +31,7 @@ internal class EditorDelivery {
 
     fun finishEditor() {
         disarm()
+        stream.close()
         stream = CommitStream()
         malformed = false
     }
@@ -105,6 +106,11 @@ open class CollectorIme : InputMethodService() {
         delivery.finishEditor()
         super.onFinishInput()
         updateLabel()
+    }
+
+    override fun onDestroy() {
+        delivery.finishEditor()
+        super.onDestroy()
     }
 
     override fun onAppPrivateCommand(action: String?, data: Bundle?) {

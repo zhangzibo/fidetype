@@ -22,7 +22,8 @@ use alloc::format;
 
 use crate::constants::{NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, VOCAB, VOCAB_TYPES};
 use crate::error::{Error, ErrorKind};
-use crate::json::{cp_len, dump_json, Map, Value};
+use crate::json::{dump_json, Map, Value};
+use crate::profiles::fep0001::item_evidence_errors;
 
 /// Header options of a writer.
 #[derive(Debug, Clone)]
@@ -262,16 +263,16 @@ impl<S: FnMut(&str)> NtsWriter<S> {
             d.insert("text", Value::Str(it.text.clone()));
             d.insert("score", Value::float(num(it.score, "score")?));
             if let Some(cc) = &it.char_confidences {
-                if cc.len() != cp_len(&it.text) || cc.iter().any(|c| !(*c >= 0.0 && *c <= 1.0)) {
-                    return Err(usage("char_confidences needs one value in [0, 1] per character"));
-                }
                 d.insert("char_confidences", Value::Arr(cc.iter().map(|&c| Value::float(c)).collect()));
             }
             if let Some(x) = it.logp_acoustic {
-                d.insert("logp_acoustic", Value::float(num(x, "logp_acoustic")?));
+                d.insert("logp_acoustic", Value::float(x));
             }
             if let Some(x) = it.logp_lm {
-                d.insert("logp_lm", Value::float(num(x, "logp_lm")?));
+                d.insert("logp_lm", Value::float(x));
+            }
+            if let Some(error) = item_evidence_errors(&d).into_iter().next() {
+                return Err(usage(error));
             }
             items.push(Value::Obj(d));
         }

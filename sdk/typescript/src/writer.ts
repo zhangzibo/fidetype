@@ -13,7 +13,8 @@
  */
 
 import { NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, VOCAB, VOCAB_TYPES } from "./constants.js";
-import { cpLen, dumpJson } from "./json.js";
+import { itemEvidenceErrors } from "./evidence.js";
+import { dumpJson } from "./json.js";
 
 export interface WriterOptions {
   source: string;
@@ -153,11 +154,12 @@ export class NtsWriter {
       if (Array.isArray(it)) return { text: it[0], score: num(it[1], "score") };
       if (typeof it.text !== "string") throw new RangeError("each n-best item needs a string text");
       const d: NbestItem = { ...it, score: num(it.score ?? 0, "score") };
-      if (it.char_confidences !== undefined) {
-        const cc = it.char_confidences.map(Number);
-        if (cc.length !== cpLen(it.text) || cc.some((c) => !(c >= 0 && c <= 1))) throw new RangeError("char_confidences needs one value in [0, 1] per character");
-        d.char_confidences = cc;
+      // Optional properties set to undefined are absent on the JSON wire.
+      for (const key of ["char_confidences", "logp_acoustic", "logp_lm"]) {
+        if (d[key] === undefined) delete d[key];
       }
+      const errors = itemEvidenceErrors(d);
+      if (errors.length) throw new RangeError(errors.join("; "));
       return d;
     });
     if (!items.length) throw new RangeError("nbest must not be empty");

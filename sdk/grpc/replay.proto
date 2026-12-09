@@ -1,0 +1,12 @@
+// Experimental replay transport. The NTS event schema lives in spec/proto.
+syntax = "proto3";
+
+package fidetype.experimental.replay.v0;
+
+import "google/protobuf/empty.proto";
+import "neuraltextstream/v1/event.proto";
+
+service Replay {
+  // Each call starts a fresh ordered replay from the beginning.
+  rpc Subscribe(google.protobuf.Empty) returns (stream neuraltextstream.v1.Event);
+}

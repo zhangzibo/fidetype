@@ -9,13 +9,13 @@
 
 import { blocks, runChecks } from "../checks.js";
 import { DECLARATION_KEY, SCORE_SEMANTICS, SEGMENT_UNITS, TRUST_ACTIONS, enumOk, isNewerMinor, isSupportedSpecVersion } from "../constants.js";
-import { cpLen, get, has, isFinNum, isObj } from "../json.js";
+import { itemEvidenceErrors } from "../evidence.js";
+import { get, has, isFinNum, isObj } from "../json.js";
 import { readJsonlRaw } from "../raw.js";
 import { CheckMeta, Ev, TargetReport, isInt, makeRes, readEvents, rejectOnFailure, repr, streamKind } from "./common.js";
 
 export const FEP = "FEP-0001";
 export const SUFFIXES = [".jsonl", ".ndjson"];
-const LOGP_TOL = 1e-9;
 /** Python `not s.strip()`: empty or white space only (same set as `str.isspace`). */
 const pyBlank = (s: string): boolean => /^[\t\n\v\f\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/.test(s);
 
@@ -98,24 +98,7 @@ export function evidenceErrors(events: Ev[]): string[] {
   const errs: string[] = [];
   for (const [n, k, it] of items(events)) {
     const where = `line ${n} nbest[${k}]`;
-    if (has(it, "char_confidences")) {
-      const cc = it.char_confidences;
-      const text = get(it, "text");
-      if (!Array.isArray(cc)) errs.push(`${where}: char_confidences must be a list`);
-      else {
-        if (typeof text === "string" && cc.length !== cpLen(text)) {
-          errs.push(`${where}: char_confidences has ${cc.length} values, text has ${cpLen(text)} code points (rule 1)`);
-        }
-        if (cc.some((c) => !isFinNum(c) || !(c >= 0 && c <= 1))) errs.push(`${where}: char_confidences values must be numbers in [0, 1]`);
-      }
-    }
-    for (const key of ["logp_acoustic", "logp_lm"]) {
-      if (has(it, key)) {
-        const v = it[key];
-        if (!isFinNum(v)) errs.push(`${where}: ${key} must be a finite number`);
-        else if (v > LOGP_TOL) errs.push(`${where}: ${key} ${v} is a log-probability and must be <= 0 (rule 4)`);
-      }
-    }
+    errs.push(...itemEvidenceErrors(it).map(message => `${where}: ${message}`));
   }
   return errs;
 }

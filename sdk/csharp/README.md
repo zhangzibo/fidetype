@@ -19,6 +19,29 @@ A frame owns its dense log probabilities, including rows expanded from sparse in
 
 `Push` reports a rejected record with a `ValidatorException` containing the native status and its UTF-8 message. A literal NUL or ill-formed UTF-16 string raises `ArgumentException` before native validation. JSON escape sequences are passed through to the native parser. A call after disposal raises `ObjectDisposedException`. Calls on one handle are serialized; the application supplies the order.
 
+## Read decisions for a text editor
+
+Give each ordered decision stream its own `Fidetype.DecisionTracker`. Feed it every decision, including previews and offers, so the native tracker can check order and repeated finals. This example collects text in memory.
+
+```csharp
+var buffer = new System.Collections.Generic.List<string>();
+using (var tracker = new Fidetype.DecisionTracker())
+{
+    foreach (string line in System.IO.File.ReadLines("decisions.jsonl"))
+    {
+        var decision = tracker.Push(line);
+        if (decision.Kind == Fidetype.DecisionKind.Invalid)
+            throw new System.IO.InvalidDataException(string.Join("; ", decision.Errors));
+        if (decision.ForwardableText != null)
+            buffer.Add(decision.ForwardableText);
+    }
+}
+```
+
+`ForwardableText` contains the first shown string only when the native tracker permits a final text commit. A committed prefix supplies exactly its shown text. Offers, previews, unknown actions and non-text profiles give `null`. The result owns its strings, choices and diagnostics. The C ABI maps embedded NUL in an output string to U+FFFD.
+
+A Windows Text Services Framework host still owns user consent, the selected document and the writable edit session. The tracker makes an in-memory decision for each push. It does not persist delivery across a restart or establish the source's identity.
+
 ## Build and run
 
 The managed library project targets .NET Standard 2.0. The example and conformance runner target .NET 8. Build the shared library for the process architecture from the same checkout as the header. This preview requires a local native build. [C ABI build instructions](../c/README.md)
@@ -41,11 +64,11 @@ On Windows x64 with the .NET Framework compiler, you can also build and run the 
 
 ```powershell
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /platform:x64 /target:library "/out:$out\Fidetype.dll" sdk\csharp\src\StreamValidator.cs
+& $csc /nologo /platform:x64 /target:library "/out:$out\Fidetype.dll" sdk\csharp\src\StreamValidator.cs sdk\csharp\src\DecisionTracker.cs
 & $csc /nologo /platform:x64 "/reference:$out\Fidetype.dll" "/out:$out\Validate.exe" sdk\csharp\examples\Validate.cs
 & $csc /nologo /platform:x64 "/reference:$out\Fidetype.dll" "/out:$out\Conformance.exe" sdk\csharp\tests\Conformance.cs
 & "$out\Validate.exe" spec\conformance\v0.1\v42-sparse-valid.jsonl
 & "$out\Conformance.exe" spec\conformance
 ```
 
-The checked path is Windows x64. The C ABI also builds shared libraries for Linux and macOS; managed loading and layout on those platforms still need verification. Kotlin/Android, the decision tracker, the trust core, readers and writers, semantic convention constants and package distribution remain open. [Draft binding proposal](binding-proposal.md)
+The checked C# path is Windows x64. Managed loading and layout on Linux and macOS, trust-core inference, file writers and package distribution remain open. The Kotlin binding has its own platform coverage. [Kotlin binding](../kotlin/README.md) · [Draft binding proposal](binding-proposal.md)

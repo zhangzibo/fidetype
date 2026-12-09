@@ -5,7 +5,7 @@ import org.junit.Test
 
 class CommitStreamTest {
     private fun record(seq: Int, unit: Int, extra: String, source: String = "generated") =
-        """{"type":"trust_decision","seq":$seq,"utterance":$unit,"session":"$source",$extra}"""
+        """{"type":"trust_decision","seq":$seq,"utterance":$unit,"session":"$source","score_semantics":"calibrated_prob","p_top1":0.9,$extra}"""
 
     @Test fun orderedFinalTextOnly() {
         val stream = CommitStream()
@@ -21,8 +21,12 @@ class CommitStreamTest {
         send(5, 2, """$commit,"n_words_top1":true""")
         send(6, 2, commit)
         send(7, 3, """$commit,"profile":"intent"""")
+        // The native tracker also observes rejected finals. A larger sequence
+        // number cannot make the same final identity eligible for insertion.
         send(6, 4, commit)
         send(8, 4, commit)
+        assertEquals(listOf("yes"), writes)
+        send(9, 5, commit)
         send(0, 0, commit, "second")
         assertEquals(listOf("yes", " yes  please", " yes  please"), writes)
     }

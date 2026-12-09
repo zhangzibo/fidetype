@@ -11,8 +11,8 @@ use alloc::format;
 
 use crate::constants::{is_supported_spec_version, DECLARATION_KEY, NORM_TOL, VOCAB_TYPES};
 use crate::error::Error;
-use crate::json::{cp_len, num_text, parse_json, repr, str_in, Map, Value};
-use crate::profiles::fep0001::validate_declaration;
+use crate::json::{num_text, parse_json, repr, str_in, Map, Value};
+use crate::profiles::fep0001::{item_evidence_errors, validate_declaration};
 
 /// Parse an event (JSON text). It must be an object with a string `type`.
 pub fn parse_event(text: &str) -> Result<Map, Error> {
@@ -96,29 +96,13 @@ pub fn check_nbest(event: &Map) -> Result<(), Error> {
         _ => return Err(Error::event("hypothesis needs an nbest list")),
     };
     for it in its {
-        let text = match it.get("text") {
-            Value::Str(s) if it.is_obj() => s,
-            _ => return Err(Error::event("each nbest item needs a string text")),
-        };
+        let it = it.as_obj().filter(|it| it.get("text").is_str())
+            .ok_or_else(|| Error::event("each nbest item needs a string text"))?;
         if !it.get("score").is_fin_num() {
             return Err(Error::event("each nbest item needs a finite numeric score"));
         }
-        for k in ["logp_acoustic", "logp_lm"] {
-            let v = it.get(k);
-            if !v.is_null() && !v.is_num() {
-                return Err(Error::event(format!("{} must be a number", k)));
-            }
-        }
-        let cc = it.get("char_confidences");
-        if !cc.is_null() {
-            match cc {
-                Value::Arr(a) if a.len() == cp_len(text) => {
-                    if a.iter().any(|c| !matches!(c, Value::Num(x, _) if *x >= 0.0 && *x <= 1.0)) {
-                        return Err(Error::event("char_confidences must be numbers in [0, 1]"));
-                    }
-                }
-                _ => return Err(Error::event("char_confidences must have one value per character")),
-            }
+        if let Some(error) = item_evidence_errors(it).into_iter().next() {
+            return Err(Error::event(error));
         }
     }
     Ok(())

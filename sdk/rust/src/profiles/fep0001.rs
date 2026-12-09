@@ -147,42 +147,47 @@ pub(crate) fn items(events: &[Map]) -> Vec<(String, usize, &Map)> {
     out
 }
 
+/// Shared by the file profile, writer and event-by-event consumer.
+pub(crate) fn item_evidence_errors(it: &Map) -> Vec<String> {
+    let mut errs = Vec::new();
+    if let Some(cc) = it.get_opt("char_confidences") {
+        match cc {
+            Value::Arr(a) => {
+                if let Value::Str(text) = it.get("text") {
+                    if a.len() != cp_len(text) {
+                        errs.push(format!(
+                            "char_confidences has {} values, text has {} code points (rule 1)",
+                            a.len(),
+                            cp_len(text)
+                        ));
+                    }
+                }
+                if a.iter().any(|c| !matches!(c, Value::Num(x, _) if x.is_finite() && *x >= 0.0 && *x <= 1.0)) {
+                    errs.push("char_confidences values must be numbers in [0, 1]".to_string());
+                }
+            }
+            _ => errs.push("char_confidences must be a list".to_string()),
+        }
+    }
+    for key in ["logp_acoustic", "logp_lm"] {
+        if let Some(v) = it.get_opt(key) {
+            match v {
+                Value::Num(x, _) if x.is_finite() => {
+                    if *x > LOGP_TOL {
+                        errs.push(format!("{} {} is a log-probability and must be <= 0 (rule 4)", key, num_text(*x)));
+                    }
+                }
+                _ => errs.push(format!("{} must be a finite number", key)),
+            }
+        }
+    }
+    errs
+}
+
 pub fn evidence_errors(events: &[Map]) -> Vec<String> {
     let mut errs = Vec::new();
     for (n, k, it) in items(events) {
-        let w = format!("line {} nbest[{}]", n, k);
-        if let Some(cc) = it.get_opt("char_confidences") {
-            match cc {
-                Value::Arr(a) => {
-                    if let Value::Str(text) = it.get("text") {
-                        if a.len() != cp_len(text) {
-                            errs.push(format!(
-                                "{}: char_confidences has {} values, text has {} code points (rule 1)",
-                                w,
-                                a.len(),
-                                cp_len(text)
-                            ));
-                        }
-                    }
-                    if a.iter().any(|c| !matches!(c, Value::Num(x, _) if x.is_finite() && *x >= 0.0 && *x <= 1.0)) {
-                        errs.push(format!("{}: char_confidences values must be numbers in [0, 1]", w));
-                    }
-                }
-                _ => errs.push(format!("{}: char_confidences must be a list", w)),
-            }
-        }
-        for key in ["logp_acoustic", "logp_lm"] {
-            if let Some(v) = it.get_opt(key) {
-                match v {
-                    Value::Num(x, _) if x.is_finite() => {
-                        if *x > LOGP_TOL {
-                            errs.push(format!("{}: {} {} is a log-probability and must be <= 0 (rule 4)", w, key, num_text(*x)));
-                        }
-                    }
-                    _ => errs.push(format!("{}: {} must be a finite number", w, key)),
-                }
-            }
-        }
+        errs.extend(item_evidence_errors(it).into_iter().map(|e| format!("line {} nbest[{}]: {}", n, k, e)));
     }
     errs
 }

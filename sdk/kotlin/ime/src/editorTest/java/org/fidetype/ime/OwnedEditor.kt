@@ -27,7 +27,7 @@ internal fun checkOwnedEditor(context: Context) {
     }
     fun send(index: Int, key: String?, counts: String = """"n_words_committed":1""") {
         val line = """{"type":"trust_decision","session":"test","seq":$index,"utterance":$index,
-            "is_final":true,"action":"COMMIT","shown":["word hidden"],$counts}"""
+            "score_semantics":"calibrated_prob","p_top1":0.9,"is_final":true,"action":"COMMIT","shown":["word hidden"],$counts}"""
         service.onAppPrivateCommand(CollectorCommands.DECISION, Bundle().apply {
             putString(CollectorCommands.GRANT, key)
             putString(CollectorCommands.LINE, line)
@@ -55,7 +55,21 @@ internal fun checkOwnedEditor(context: Context) {
     val largeInteger = "1" + "0".repeat(1100)
     send(5, second, """"n_words_committed":$largeInteger""")
     send(6, second, """"n_words_top1":$largeInteger,"n_words_committed":1.00000000000000001""")
+    fun submit(line: String) {
+        service.onAppPrivateCommand(CollectorCommands.DECISION, Bundle().apply {
+            putString(CollectorCommands.GRANT, second)
+            putString(CollectorCommands.LINE, line)
+        })
+    }
+    val prefix = """{"type":"trust_decision","session":"prefix","seq":0,"utterance":0,"action":"COMMIT",
+        "is_final":true,"shown":["one\t\ud83c\udf1f"],"complete":false,"n_words_top1":3,
+        "n_words_committed":2,"p_top1":0.95,"score_semantics":"calibrated_prob"}"""
+    submit(prefix)
+    submit(prefix)
+    // A new sequence number still cannot reopen a final utterance.
+    submit(prefix.replace("\"seq\":0", "\"seq\":1"))
+    submit(prefix.replace("\"prefix\"", "\"invalid\"").replace("0.95", "2.0"))
     target = null
     send(7, second)
-    assertEquals("word word word hidden word hidden word", field.text.toString())
+    assertEquals("word word word hidden word hidden word one\t\uD83C\uDF1F", field.text.toString())
 }

@@ -1,0 +1,18 @@
+[package]
+name = "fidetype-wasm"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+publish = false
+license = "Apache-2.0"
+description = "Browser access to the Fidetype Rust SDK's JSON Lines stream checks"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fidetype = { path = "../rust", default-features = false }
+
+[profile.release]
+lto = true
+codegen-units = 1

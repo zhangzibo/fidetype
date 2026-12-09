@@ -50,4 +50,34 @@ fun main() {
         check(invalid.message == original)
     }
     println("Generated stream, native errors and handle lifetime passed.")
+    checkDecisionTracker()
+}
+
+private fun checkDecisionTracker() {
+    val tracker = DecisionTracker()
+    fun record(seq: Int, unit: Int, final: Boolean, action: String, shown: String) =
+        """{"type":"trust_decision","seq":$seq,"utterance":$unit,"is_final":$final,"action":"$action","shown":$shown,"p_top1":0.9,"score_semantics":"calibrated_prob"}"""
+    val offer = tracker.use {
+        val preview = it.push(record(0, 0, false, "COMMIT", """["preview"]"""))
+        check(preview.kind == DecisionKind.PREVIEW && preview.forwardableText == null)
+        val choices = it.push(record(1, 0, true, "OFFER", """["one","two"]"""))
+        check(choices.kind == DecisionKind.OFFER && choices.forwardableText == null)
+        val prefix = record(2, 1, true, "COMMIT", """["one\t\ud83c\udf1f"]""").dropLast(1) +
+            ""","complete":false,"n_words_committed":2,"n_words_top1":3}"""
+        check(it.push(prefix.encodeToByteArray()).forwardableText == "one\t\uD83C\uDF1F")
+        val repeat = it.push(prefix)
+        check(repeat.kind == DecisionKind.INVALID && repeat.errors.isNotEmpty() && repeat.forwardableText == null)
+        val empty = it.push(record(3, 2, true, "COMMIT", """[" "]"""))
+        check(empty.warnings.isNotEmpty() && empty.forwardableText == null)
+        val malformed = it.push("{")
+        check(malformed.kind == DecisionKind.INVALID && malformed.errors.isNotEmpty())
+        fails<IllegalArgumentException> { it.push("{}\u0000") }
+        fails<CharacterCodingException> { it.push("\uD800") }
+        check(fails<ValidationException> { it.push(byteArrayOf(-1)) }.error == NativeError.INVALID_UTF8)
+        choices
+    }
+    tracker.close()
+    fails<IllegalStateException> { tracker.push("{}") }
+    check(offer.offered == listOf("one", "two"))
+    println("Generated native decision tracker, Unicode prefix, duplicate and lifetime checks passed.")
 }

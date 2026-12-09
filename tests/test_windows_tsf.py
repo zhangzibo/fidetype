@@ -1,6 +1,8 @@
 """Generated Collector decisions, with a windowless process-owned TSF target on Windows."""
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -52,6 +54,60 @@ def test_tsf_filter_and_error_retry():
 def test_collector_log_to_system_tsf(tmp_path):
     # Other application tests may have chosen a different COM apartment.
     subprocess.run([sys.executable, "-B", "-I", __file__, str(tmp_path)], check=True, timeout=30)
+
+
+@pytest.mark.skipif(sys.platform != "win32" or struct.calcsize("P") != 8, reason="Windows x64 TSF")
+def test_managed_tracker_to_owned_document(tmp_path):
+    assembly = os.environ.get("FIDETYPE_TEST_CSHARP_ASSEMBLY")
+    if not assembly:
+        pytest.skip("set FIDETYPE_TEST_CSHARP_ASSEMBLY to the built C# tracking library")
+    import clr
+
+    clr.AddReference(str(Path(assembly).resolve()))
+    from Fidetype import DecisionTracker
+
+    host = load("owned_store", SDK / "tests/owned_store.py")
+    consumer = load("document_consumer", SDK / "document.py")
+    source, output = tmp_path / "generated.jsonl", tmp_path / "decisions.jsonl"
+
+    def row(unit, seq, **changes):
+        return event(unit, seq, **({"p_top1": 0.9, "score_semantics": "calibrated_prob"} | changes))
+
+    prefix = row(2, 3, shown=["two\t\U0001f333"], complete=False, n_words_committed=2, n_words_top1=3)
+    rows = [row(0, 0, is_final=False), row(0, 1, action="OFFER"), row(1, 2, p_top1=2),
+            prefix, prefix, row(2, 4), row(3, 5, shown=["allowed hidden"], n_words_committed=1),
+            row(4, 6, action="ABSTAIN"), row(4, 7), row(5, 8, shown=["last"]),
+            row(6, 9, shown=["embedded\x00nul"])]  # C ABI substitutes U+FFFD; the texts differ
+    source.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    config = {"receivers": {"in": {"type": "file", "paths": [str(source)]}},
+              "exporters": {"out": {"type": "jsonl", "types": ["trust_decision"], "path": str(output)}},
+              "pipelines": {"main": {"receivers": ["in"], "exporters": ["out"]}}}
+    Collector(parse(config, base_dir=tmp_path), log=lambda _: None).run()
+    assert [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()] == rows
+
+    def write_in_sta():
+        tracker = DecisionTracker()
+        try:
+            audit = tmp_path / "typed.jsonl"
+            with host.document() as (store, edit), consumer.DocumentConsumer(
+                decision_tracker=tracker, audit_path=audit
+            ) as sink:
+                with output.open(encoding="utf-8") as lines:
+                    edit(lambda ctx, cookie: sink.replay(lines, ctx, cookie))
+                # Replaying the same decisions through the direct entry keeps the same identities.
+                edit(lambda ctx, cookie: sink.deliver([("in", r) for r in rows], ctx, cookie))
+                edit(lambda ctx, cookie: sink.deliver([("in", row(7, 10, shown=["direct"]))], ctx, cookie))
+                assert store.data.decode("utf-16-le") == "two\t\U0001f333 allowed last direct"
+                assert sink.exporter.stats()["typed"] == 4
+            written = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines()]
+            assert written[0]["decision"] == prefix
+            assert written[1]["decision"] == rows[6] and written[1]["typed"] == " allowed"
+            assert len(written) == 4
+        finally:
+            tracker.Dispose()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pool.submit(write_in_sta).result()
 
 
 def run_document(tmp_path):

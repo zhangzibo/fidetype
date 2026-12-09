@@ -7,7 +7,8 @@
  */
 
 import { DECLARATION_KEY, NORM_TOL, VOCAB_TYPES, isSupportedSpecVersion } from "./constants.js";
-import { cpLen, get, has, isIntAt, isObj, parseJson } from "./json.js";
+import { itemEvidenceErrors } from "./evidence.js";
+import { get, has, isIntAt, isObj, parseJson } from "./json.js";
 import { validateDeclaration } from "./profiles/fep0001.js";
 import { denseSparseKeysError } from "./raw.js";
 
@@ -86,15 +87,8 @@ export function checkNbest(event: Record<string, unknown>): void {
     if (!isObj(it) || typeof get(it, "text") !== "string") throw new StreamEventError("each nbest item needs a string text");
     const sc = get(it, "score");
     if (typeof sc !== "number" || !Number.isFinite(sc)) throw new StreamEventError("each nbest item needs a finite numeric score");
-    for (const k of ["logp_acoustic", "logp_lm"]) {
-      const v = get(it, k);
-      if (v !== null && typeof v !== "number") throw new StreamEventError(`${k} must be a number`);
-    }
-    const cc = get(it, "char_confidences");
-    if (cc !== null) {
-      if (!Array.isArray(cc) || cc.length !== cpLen(it.text as string)) throw new StreamEventError("char_confidences must have one value per character");
-      if (cc.some((c) => typeof c !== "number" || !(c >= 0 && c <= 1))) throw new StreamEventError("char_confidences must be numbers in [0, 1]");
-    }
+    const errors = itemEvidenceErrors(it);
+    if (errors.length) throw new StreamEventError(errors.join("; "));
   }
 }
 

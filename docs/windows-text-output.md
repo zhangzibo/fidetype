@@ -38,4 +38,28 @@ The consumer acts on final text commits. It reads the original decision, clips a
 
 The Windows x64 test sends a generated file through the ordinary Collector, then inserts into a windowless in-memory text store through the system TSF manager. General typing into other applications would require a separately installed and activated Windows input service. This component targets applications that own their editing context.
 
-From the repository root on Windows x64, run `python -m pytest -q tests/test_windows_tsf.py` to exercise the complete local example with generated input.
+## Use a C# decision tracker in this host
+
+A Windows application hosting Python and .NET can pass a fresh `Fidetype.DecisionTracker` to the same document consumer. The tracker sees the full ordered stream. Insertion requires its `ForwardableText` to match the original first shown string. The TSF consumer also checks sequence, finality and the committed word count. A refused final still closes its utterance. Typed-output audit rows retain the original decision.
+
+Build the [C# binding](../sdk/csharp/README.md) and place its matching native library next to `Fidetype.dll`. The following example uses Python.NET in the application's Python environment. Set `assembly_path` to the full path of that trusted assembly. The host supplies the same synchronous `edit_document` callback as above.
+
+```python
+import clr
+from document import DocumentConsumer
+
+clr.AddReference(str(assembly_path))
+from Fidetype import DecisionTracker
+
+tracker = DecisionTracker()
+try:
+    with DocumentConsumer(decision_tracker=tracker) as sink:
+        with open("out/decisions.jsonl", encoding="utf-8") as records:
+            edit_document(lambda context, cookie: sink.replay(records, context, cookie))
+finally:
+    tracker.Dispose()
+```
+
+Keep the tracker and consumer together for the document's lifetime, including retries. Direct Collector items can use `sink.deliver(items, context, cookie)` inside the same callback. The host retains ownership of consent, document selection and the write cookie.
+
+On Windows x64, run `python -m pytest -q tests/test_windows_tsf.py` from the repository root. To include the managed path, install Python.NET in the test environment and set `FIDETYPE_TEST_CSHARP_ASSEMBLY` to the built assembly's absolute path. That test sends generated input through the Collector, the real C# tracker and Windows TSF into a process-owned text store.

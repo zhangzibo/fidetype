@@ -47,13 +47,12 @@ namespace Fidetype
     /// <summary>Validates successive NTS JSON records from one stream, in producer order.</summary>
     public sealed class StreamValidator : IDisposable
     {
-        private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
         private readonly object sync = new object();
         private readonly ValidatorHandle handle;
 
         public StreamValidator()
         {
-            Check(Native.ft_validator_new(out handle));
+            NativeText.Check(Native.ft_validator_new(out handle));
         }
 
         public StreamEvent Push(string json)
@@ -61,13 +60,9 @@ namespace Fidetype
             lock (sync)
             {
                 if (handle.IsClosed) throw new ObjectDisposedException("StreamValidator");
-                if (json == null) throw new ArgumentNullException("json");
-                if (json.IndexOf('\0') >= 0)
-                    throw new ArgumentException("A JSON line cannot contain a literal NUL.", "json");
-                byte[] line = new byte[checked(Utf8.GetByteCount(json) + 1)];
-                Utf8.GetBytes(json, 0, json.Length, line, 0);
+                byte[] line = NativeText.EncodeLine(json);
                 NativeEvent result;
-                Check(Native.ft_validator_push(handle, line, out result));
+                NativeText.Check(Native.ft_validator_push(handle, line, out result));
                 double[] row = null;
                 if (result.Kind == StreamEventKind.Frame)
                 {
@@ -87,19 +82,6 @@ namespace Fidetype
         public void Dispose()
         {
             lock (sync) handle.Dispose();
-        }
-
-        private static void Check(NativeStatus status)
-        {
-            if (status == NativeStatus.Ok) return;
-            // Borrowed thread-local UTF-8. Copy it before another native call can replace it.
-            IntPtr error = Native.ft_last_error();
-            if (error == IntPtr.Zero) throw new ValidatorException(status, status.ToString());
-            int length = 0;
-            while (Marshal.ReadByte(error, length) != 0) length = checked(length + 1);
-            byte[] bytes = new byte[length];
-            Marshal.Copy(error, bytes, 0, length);
-            throw new ValidatorException(status, Utf8.GetString(bytes));
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -140,8 +122,40 @@ namespace Fidetype
             [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
             internal static extern IntPtr ft_validator_last_row(ValidatorHandle validator, out UIntPtr length);
 
-            [DllImport(Library, CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
-            internal static extern IntPtr ft_last_error();
         }
+    }
+
+    internal static class NativeText
+    {
+        private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
+
+        internal static byte[] EncodeLine(string json)
+        {
+            if (json == null) throw new ArgumentNullException("json");
+            if (json.IndexOf('\0') >= 0)
+                throw new ArgumentException("A JSON line cannot contain a literal NUL.", "json");
+            byte[] line = new byte[checked(Utf8.GetByteCount(json) + 1)];
+            Utf8.GetBytes(json, 0, json.Length, line, 0);
+            return line;
+        }
+
+        internal static string Copy(IntPtr value)
+        {
+            if (value == IntPtr.Zero) return null;
+            int length = 0;
+            while (Marshal.ReadByte(value, length) != 0) length = checked(length + 1);
+            byte[] bytes = new byte[length];
+            Marshal.Copy(value, bytes, 0, length);
+            return Utf8.GetString(bytes);
+        }
+
+        internal static void Check(NativeStatus status)
+        {
+            if (status == NativeStatus.Ok) return;
+            throw new ValidatorException(status, Copy(ft_last_error()) ?? status.ToString());
+        }
+
+        [DllImport("fidetype_c", CallingConvention = CallingConvention.Cdecl, ExactSpelling = true)]
+        private static extern IntPtr ft_last_error();
     }
 }

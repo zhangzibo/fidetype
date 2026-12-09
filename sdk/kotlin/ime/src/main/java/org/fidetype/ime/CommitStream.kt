@@ -4,13 +4,21 @@ import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.io.StringReader
+import java.io.Closeable
+import org.fidetype.DecisionTracker
 import kotlin.math.floor
 
 /** Per-session high-water marks in one editor. No candidate text is retained. */
-internal class CommitStream {
+internal class CommitStream : Closeable {
     private data class Cursor(var sequence: Long = -1, var utterance: Long = -1, var final: Boolean = false)
     private val sessions = mutableMapOf<String, Cursor>()
     private var inserted = false
+    private var tracker: DecisionTracker? = null
+
+    override fun close() {
+        tracker?.close()
+        tracker = null
+    }
 
     fun deliver(line: String, insert: (String) -> Boolean) {
         require(line.length <= MAX_RECORD)
@@ -22,6 +30,7 @@ internal class CommitStream {
             require(sessions.size < 64) { "Too many sessions in one editor" }
             Cursor()
         }
+        val decision = (tracker ?: DecisionTracker().also { tracker = it }).push(line)
         if (seq <= cursor.sequence) return
         cursor.sequence = seq
         if ((fields["profile"] ?: "text") != "text") return
@@ -30,12 +39,23 @@ internal class CommitStream {
         cursor.utterance = unit
         cursor.final = fields["is_final"] == true
         if (!cursor.final || fields["action"] != "COMMIT") return
-        val first = fields["shown"] as? String ?: return
+        val first = decision.forwardableText ?: return
         if (fields["n_words_top1"] === Invalid || fields["n_words_committed"] === Invalid) return
-        val words = first.split(WORD_BREAK).filter { it.isNotEmpty() }
-        val n = fields["n_words_committed"] as? Int ?: words.size
-        if (words.isEmpty() || n == 0) return
-        val committed = if (n < words.size) words.take(n).joinToString(" ") else first
+        val n = fields["n_words_committed"] as? Int
+        if (n == 0) return
+        // Legacy producers can show extra words. Keep exact spacing inside the permitted prefix.
+        val words = WORD.findAll(first).iterator()
+        if (!words.hasNext()) return
+        var end = first.length
+        if (n != null) {
+            var used = 0
+            while (used < n && words.hasNext()) {
+                end = words.next().range.last + 1
+                used++
+            }
+            if (!words.hasNext()) end = first.length
+        }
+        val committed = first.substring(0, end)
         // Consume the final identity before crossing into an editor. A failing
         // editor could already have inserted it.
         if (insert((if (inserted) " " else "") + committed)) inserted = true
@@ -44,7 +64,7 @@ internal class CommitStream {
     private object Invalid
     private companion object {
         const val MAX_RECORD = 64 * 1024
-        val WORD_BREAK = Regex("[\\p{javaWhitespace}\\p{Z}\\u0085]+")
+        val WORD = Regex("[^\\p{javaWhitespace}\\p{Z}\\u0085]+")
         val fieldsOfInterest = setOf("type", "session", "profile", "action", "is_final", "shown",
                                     "seq", "utterance", "n_words_top1", "n_words_committed")
         val jsonNumber = Regex("-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")

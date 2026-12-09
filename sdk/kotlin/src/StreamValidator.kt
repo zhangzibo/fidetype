@@ -8,6 +8,13 @@ import com.sun.jna.Structure
 import com.sun.jna.ptr.PointerByReference
 import java.io.Closeable
 
+internal fun terminatedRecord(line: ByteArray): ByteArray {
+    require(line.size < Int.MAX_VALUE) { "Record is too long" }
+    val terminated = line.copyOf(line.size + 1)
+    require(terminated.indexOf(0) == line.size) { "Record contains a NUL byte" }
+    return terminated
+}
+
 internal class SizeT : IntegerType(Native.SIZE_T_SIZE, 0, true) {
     override fun toByte() = toLong().toByte()
     override fun toShort() = toLong().toShort()
@@ -77,10 +84,7 @@ class StreamValidator : Closeable {
     @Synchronized
     fun push(line: ByteArray): StreamEvent {
         val ptr = checkNotNull(handle) { "The validator is closed" }
-        require(line.size < Int.MAX_VALUE) { "Record is too long" }
-        val terminated = line.copyOf(line.size + 1)
-        require(terminated.indexOf(0) == line.size) { "Record contains a NUL byte" }
-        check(api.ft_validator_push(ptr, terminated, event))
+        check(api.ft_validator_push(ptr, terminatedRecord(line), event))
         val kind = EventKind.values().getOrNull(event.kind)
             ?: error("Unrecognized native event kind ${event.kind}")
         val row = if (kind == EventKind.FRAME) {

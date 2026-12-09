@@ -50,8 +50,9 @@ def insert_at_selection(context: int, edit_cookie: int, text: str) -> None:
 class DocumentConsumer:
     """One document and one replay lifetime. The app owns the TSF edit session."""
 
-    def __init__(self, *, separator=" ", audit_path=None):
+    def __init__(self, *, separator=" ", audit_path=None, decision_tracker=None):
         self._target = None
+        self._tracker = decision_tracker
         self.exporter = OsTextExporter("document", lambda _: None, backend="windows-tsf",
                                        separator=separator, path=audit_path, on_type=self._insert)
 
@@ -67,6 +68,27 @@ class DocumentConsumer:
 
     def deliver(self, items, context: int, edit_cookie: int) -> None:
         """Deliver Collector (source, decision) items while this write cookie is valid."""
+        if self._tracker is not None:
+            items = self._tracked_items(items)
+        self._deliver(items, context, edit_cookie)
+
+    def _tracked_items(self, items):
+        for source, event in items:
+            if event.get("type") == "trust_decision":
+                line = json.dumps(event, ensure_ascii=True, allow_nan=False)
+                event = self._tracked_event(line, event)
+            yield source, event
+
+    def _tracked_event(self, line, event):
+        permitted = self._tracker.Push(line).ForwardableText
+        shown = event.get("shown")
+        if permitted is not None and isinstance(shown, list) and shown and permitted == shown[0]:
+            return event
+        # Preserve sequence and finality for the existing TSF duplicate checks.
+        # A vetoed record cannot insert or create a typed-output audit row.
+        return {**event, "shown": []}
+
+    def _deliver(self, items, context, edit_cookie):
         if self._target is not None:
             raise RuntimeError("reentrant document delivery")
         self._target = (context, edit_cookie)
@@ -77,8 +99,13 @@ class DocumentConsumer:
 
     def replay(self, lines, context: int, edit_cookie: int) -> None:
         """Read the Collector's complete, ordered trust_decision JSON Lines stream."""
+        self._deliver(self._replay_items(lines), context, edit_cookie)
+
+    def _replay_items(self, lines):
         for line in lines:
             record = json.loads(line)
             if not isinstance(record, dict) or record.get("type") != "trust_decision":
                 raise ValueError("expected an ordered trust_decision log, including non-commits")
-            self.deliver([("decisions", record)], context, edit_cookie)
+            if self._tracker is not None:
+                record = self._tracked_event(line, record)
+            yield "decisions", record
