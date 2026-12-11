@@ -5564,11 +5564,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P19-02** | Reads more accurately | P15-19 | todo |
 | **P19-03** | Teaches itself | P15-91 | todo |
 | **P19-04** | One real path end to end | P19-01, P19-02 | todo |
-| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06, pre-registration, owner final OK (approved in principle, D-35) | todo |
-| **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | todo |
+| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), pre-registration (drafted), owner answers D-36, owner final OK (approved in principle, D-35) | in_progress |
+| **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | done |
 | **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | in_progress |
 | **P19-08** | Label-free self-teaching behind the update gate (under P19-03) | P15-91, pre-registration | in_progress |
-| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (approved D-35, running), P19-07 | todo |
+| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, owner GPU decisions (D-37) | in_progress |
 | **P19-10** | Frozen UBM front end on SpanishBCBL (under P19-02) | pre-registration | todo |
 | **P19-11** | T12 confirmatory run with the frozen fixes (under P19-01) | P19-05 results (D-35), pre-registration, owner GPU approval | todo |
 
@@ -5603,7 +5603,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-05 Multi-person decoder and guard for new-person onboarding
 - **Gap:** 523 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
-- **Status:** `todo`. 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. Next: write the pre-registration and pass critique. The owner gives the final OK before the run starts.
+- **Status:** `in_progress` (2026-12-11). 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. The pre-registration is drafted and critiqued (`experiments/2026-12-11-multi-person-decoder/preregistration.md`; not committed, not frozen yet). The revision answers the critique and uses the [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) result: the L arm now also unfreezes the last GRU layer and the output layer; the primary measure is greedy PER; the core runs need about 7.7 GPU h, with a cap of 10 GPU h. **Next:** the owner answers Q1-Q4 ([D-36](decision-queue.md#open)); then the runner and its code review; then the owner's final GPU OK. No GPU job is queued.
 - **Priority:** high.
 - **Depends on:** P19-01; [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) (CPU result first); a pre-registration that passes critique; owner approval of the GPU run (a few GPU hours, scan estimate). T12 and T15 replay data (Dryad, CC0).
 - **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 1). Fogg et al. 2026, "A generalizable speech neuroprosthesis", bioRxiv 10.64898/2026.07.23.739430 (not ingested; numbers from the listing only): one transformer trained on six intracortical speech participants beat each person's own model ("over 50% lower relative WER on average"); a fine-tune on fewer than 200 sentences of a held-out user gave WER below 7%. Also [Levin et al.](../sources/levin-cross-brain-transfer.md), [per-person input layer](../concepts/per-person-input-layer.md) and the [T12 analysis](why-the-guard-failed-on-t12.md).
@@ -5613,7 +5613,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-06 Per-person input layer on the frozen T15 decoder
 - **Gap:** 524 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-11, `9cd6fe26`; exploratory, because T12 was seen). [Results](../../experiments/2026-12-11-per-person-input-layer/results.md), [T12 analysis section 10](why-the-guard-failed-on-t12.md#10-per-person-input-layer-on-the-frozen-t15-decoder-2026-12-11-p19-06). A dense 512 × 512 input map on the frozen T15 E2 trunk, fitted on 5% of T12 (480 trials): PER 0.933 → 0.720, WER 0.986 → 0.984. The shuffled-label control gets about half of the PER gain (0.838). The guard gate passes 54 of 1,760 items and no item reaches s_1 ≥ 0.90, so the calibration figures at 0.90 / 0.95 / 0.99 cannot be tested (the guard abstains: safe, 0 coverage). The done-when asks for a report, and the run reports these figures. Next steps (not separate items yet): a data-dose curve; unfreeze the last GRU layer and the output layer (now in the P19-05 L arm); the multi-person trunk ([P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding)).
 - **Priority:** high.
 - **Depends on:** P19-01; the frozen E2 base decoder (T15); T12 replay (CC0). CPU only (`HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`).
 - **Source:** owner decision [D-34](decision-queue.md#decided). [Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md) (p. 10, Fig. 6e: a new person keeps 41–55% of the above-chance score zero-shot; a fine-tune on 5% of that person's data recovers 77–90%). [Per-person input layer](../concepts/per-person-input-layer.md). [T12 analysis](why-the-guard-failed-on-t12.md) sections 8-9.
@@ -5640,7 +5640,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-09 Real end-to-end path on silent-speech EMG
 - **Gap:** 527 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-04.
-- **Status:** `todo`. 2026-12-11 ([D-35](decision-queue.md#decided)): the owner approved the Gaddy download. It started 2026-12-11 as a detached, resumable job to `<bci-data>/raw/gaddy-silent-speech/` (Zenodo 4064409, `emg_data.tar.gz`, 3,919,507,637 bytes, CC BY 4.0, MD5 from Zenodo). Check, stop and resume commands are in [HANDOFF](../../HANDOFF.md).
+- **Status:** `in_progress` (2026-12-11). 2026-12-11 ([D-35](decision-queue.md#decided)): the owner approved the Gaddy download. The download finished and is verified (MD5 `7f97d2182b896652999b1b2d0c69fd7b` matches Zenodo; SHA-256 `1a4b2051...0089` in `references/README.md`). Step 1 is done (`3d106479`): the loader `fidetype.data.gaddy_emg`, tests, the [data card](../entities/gaddy-silent-speech-dataset.md), an inventory, the [plan](../../experiments/2026-12-11-gaddy-emg-path/plan.md) and a 1-epoch CPU sanity run ([results](../../experiments/2026-12-11-gaddy-emg-path/results-sanity.md); dev PER 0.754 against 0.775 time-shuffled and 1.0 zeroed: a pipeline check only, no evidence of decoding yet). **Now:** step 2, a pre-registered CPU-only end-to-end route, is running. **Owner approvals pending** (GPU and data options in the plan): the GPU front end (about 5 GPU h; [D-37](decision-queue.md#open)), a larger GPU front end (36-72 GPU h), the B1 back end (1-3 GPU h), an LLM back end, and the LibriSpeech transcripts download.
 - **Priority:** high.
 - **Depends on:** the Gaddy download (3.92 GB, CC BY 4.0; approved D-35, 2026-12-11); [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (language-model-only share); GPU hours (queue, pre-registered). Related: [P15-55](#p15-55-facial-emg-silent-speech-baseline-on-the-gaddy-and-klein-data) (the same data; parked breadth; it stays parked).
 - **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 4). [Gaddy digital voicing](../sources/gaddy-digital-voicing.md), [Gaddy data set](../entities/gaddy-silent-speech-dataset.md), [MONA LISA](../sources/mona-lisa.md) (12.2% on Gaddy silent EMG, different setup). PhonoBridge, arXiv 2610.27678 (not ingested): 24.77% WER on the Gaddy open-vocabulary split, with an LLM back end trained on phoneme strings that carry the front end's error profile.

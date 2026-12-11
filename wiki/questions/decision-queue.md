@@ -18,7 +18,14 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
-No open decision since 2026-12-11 (D-35 answered D-26 to D-31). The items below still wait for the owner.
+Two open decisions (added 2026-12-11): D-36 and D-37. D-35 answered D-26 to D-31.
+
+| ID | Date | Question | Recommendation | Status |
+|---|---|---|---|---|
+| D-36 | 2026-12-11 | [P19-05](roadmap-standard.md#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) multi-person decoder pre-registration (`experiments/2026-12-11-multi-person-decoder/preregistration.md`, drafted and critiqued, not frozen yet). Core runs about 7.7 GPU h, cap 10 GPU h. Q1: count the O-full arm as the [P19-11](roadmap-standard.md#p19-11-t12-confirmatory-run-with-the-frozen-fixes) T12 confirmatory test? Q2: run the core arms only? Q3: accept about 1,120 extra gate-label items? Q4: draw the random calibration sentences from sessions 1-16? | Q1 yes; Q2 core only; Q3 yes; Q4 yes. After the answers: the runner and its code review, then the owner's final GPU OK (D-35 approved the run in principle). | open |
+| D-37 | 2026-12-11 | [P19-09](roadmap-standard.md#p19-09-real-end-to-end-path-on-silent-speech-emg) Gaddy silent-speech path: run the GPU front end (about 5 GPU h)? Other options in the [plan](../../experiments/2026-12-11-gaddy-emg-path/plan.md) also wait: a larger front end (36-72 GPU h), the B1 back end (1-3 GPU h), an LLM back end and the LibriSpeech transcripts download. | Decide after the CPU-only end-to-end result (step 2, running now). | open |
+
+The items below still wait for the owner.
 
 **Decided, but waiting for the owner (update 2026-12-03, records R-70; R-71):**
 - D-01 (release 0.2.0): [release PR #2](https://github.com/zhangzibo/fidetype/pull/2) has conflicts with `main` as of 2026-12-05. Resolve the conflicts and rerun CI on the release commit. The owner sets up trusted publishing on npm and crates.io and says "release ready" before the release. All three GitHub release environments exist and require reviewers. For npm, allow direct `npm publish` in the Trusted Publisher settings so the existing workflow can publish.
