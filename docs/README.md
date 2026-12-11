@@ -51,6 +51,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Use another language than English | [Language support](language-support.md) |
 | Score a decoder and submit a result | [Benchmark](../benchmark/README.md), [tracks](benchmark-tracks.md), [submission](benchmark-submission.md), [submit by pull request](benchmark-pull-requests.md) |
 | Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md) |
+| Check how much of a score comes from the signal and how much from the language model alone | [No-brain audit](no-brain-audit.md) |
 | Use TypeScript or Rust | [SDKs](sdks.md), [TypeScript](../sdk/typescript/README.md), [Rust](../sdk/rust/README.md) |
 
 ## Tutorials

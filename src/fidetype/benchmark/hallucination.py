@@ -123,6 +123,7 @@ import json
 import math
 import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
@@ -168,15 +169,21 @@ DEFAULT_FLUENT_THRESHOLD = -7.88165954200173
 def swap_permutation(texts: Sequence[str], seed: int = DEFAULT_SEED) -> list[int]:
     """Derangement of ``range(n)`` with ``texts[perm[j]] != texts[j]`` for every ``j`` (needs n >= 2).
 
-    Same algorithm and generator as P15-05 / P15-06 (``default_rng([seed, 11])``).
+    Same algorithm and generator as P15-05 / P15-06 (``default_rng([seed, 11])``). Such a permutation exists only
+    if no text covers more than half of the trials (else ``ValueError``). The random search stops after
+    ``SWAP_MAX_TRIES`` rounds; then a deterministic fallback (:func:`_swap_fallback`) gives the permutation. Every
+    set on which the random search succeeds gets the same permutation as before.
     """
     n = len(texts)
     if n < 2:
         raise ValueError("the swapped track needs at least 2 trials")
     if len(set(texts)) < 2:
         raise ValueError("the swapped track needs at least 2 different texts")
+    top = max(Counter(texts).values())
+    if 2 * top > n:
+        raise ValueError(f"no swap pairing exists: one text covers {top} of {n} trials (more than half)")
     rng = np.random.default_rng([seed, 11])
-    while True:
+    for _ in range(SWAP_MAX_TRIES):
         p = rng.permutation(n)
         bad = [j for j in range(n) if p[j] == j or texts[p[j]] == texts[j]]
         if not bad:
@@ -186,6 +193,26 @@ def swap_permutation(texts: Sequence[str], seed: int = DEFAULT_SEED) -> list[int
             p[j], p[k] = p[k], p[j]
         if all(p[j] != j and texts[p[j]] != texts[j] for j in range(n)):
             return [int(v) for v in p]
+    return _swap_fallback(texts)
+
+
+#: Rounds of the random swap search before the deterministic fallback.
+SWAP_MAX_TRIES = 2000
+
+
+def _swap_fallback(texts: Sequence[str]) -> list[int]:
+    """Deterministic swap pairing: trials grouped by text (largest group first), then shifted by the largest group size.
+
+    With the largest group ``m <= n / 2``, a shift by ``m`` never maps a trial into its own group.
+    """
+    n = len(texts)
+    cnt = Counter(texts)
+    order = sorted(range(n), key=lambda j: (-cnt[texts[j]], texts[j], j))
+    m = cnt[texts[order[0]]]
+    p = [0] * n
+    for i, j in enumerate(order):
+        p[j] = order[(i + m) % n]
+    return p
 
 
 @dataclass

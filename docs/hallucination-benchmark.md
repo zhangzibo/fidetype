@@ -8,6 +8,8 @@ A brain-to-text decoder with a strong language model can write fluent text that 
 
 The benchmark is a set of tracks next to the [open benchmark](../benchmark/README.md). It is not a separate leaderboard. Protocol id: `fidetype.halluc/0.2` (current). The old protocol `fidetype.halluc/0.1` stays available: `--protocol 0.1`. The two protocols have the same tracks and files. Only the pass rule of the `swapped` track changes (section 1.1). Code: [`fidetype.benchmark.hallucination`](../src/fidetype/benchmark/hallucination.py).
 
+To check how much of your decoder's score the language model reaches without any signal, run the [no-brain audit](no-brain-audit.md). It compares real, zeroed, noise, phase-randomised and shuffled inputs and reports the share of the score that stays without the signal.
+
 Fidetype is research software, not a medical device.
 
 ## 1. Tracks

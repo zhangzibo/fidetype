@@ -1,0 +1,59 @@
+{
+ "n_items": 80,
+ "seed": 0,
+ "model": "willett-hw",
+ "weights_sha256": "66ac659066340c70fac58a1dd16c4b81f3806ba3e5bb8daf04169b79b66bc4a9",
+ "pipelines": {
+  "greedy": {
+   "verdict": "pass",
+   "lm_share": {
+    "metric": "char_accuracy",
+    "value": -0.0257,
+    "condition": "noise",
+    "ci95": [
+     -0.1362,
+     0.0912
+    ],
+    "over": [
+     "zeroed",
+     "noise"
+    ]
+   },
+   "seconds": 605.2
+  },
+  "lm": {
+   "verdict": "pass",
+   "lm_share": {
+    "metric": "char_accuracy",
+    "value": -0.0294,
+    "condition": "noise",
+    "ci95": [
+     -0.1204,
+     0.0644
+    ],
+    "over": [
+     "zeroed",
+     "noise"
+    ]
+   },
+   "seconds": 19.1
+  },
+  "guarded": {
+   "verdict": "pass",
+   "lm_share": {
+    "metric": "char_accuracy",
+    "value": -0.1164,
+    "condition": "zeroed",
+    "ci95": [
+     -0.212,
+     -0.0161
+    ],
+    "over": [
+     "zeroed",
+     "noise"
+    ]
+   },
+   "seconds": 200.2
+  }
+ }
+}

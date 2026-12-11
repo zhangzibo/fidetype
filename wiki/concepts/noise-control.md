@@ -31,7 +31,10 @@ An LLM-backed decoder writes fluent text even without signal. Word-overlap metri
 
 > **Our take:** add a Gaussian-noise track, trained and tested on noise, to our hallucination benchmark. Report a word-overlap score and a retrieval-type score side by side for the LLM-backed route. Our current `null` track feeds uniform log-probs to a decoder trained on real data; BPD's control trains the whole pipeline on noise, so it measures the prior that training on text alone builds. This supports F2 ([E3 hallucination write-up](../questions/frontier-e3-hallucination.md)).
 
+> **Our take (2026-12-10, P19-07):** the [no-brain audit](../../docs/no-brain-audit.md) now reports word overlap (BLEU-1) and a retrieval score side by side for real, zeroed, noise, phase-randomised and shuffled inputs, plus the share of the score that stays without the signal. It tests a pipeline as it is; the train-on-noise control of BPD is still open. First run: [willett-hw audit](../../experiments/2026-12-10-no-brain-audit/results.md).
+
 ## Related
+- [No-brain audit docs](../../docs/no-brain-audit.md)
 - [Open benchmark, hallucination tracks](open-benchmark.md#hallucination-tracks-p15-07)
 - [Error metrics, control conditions](error-metrics.md#control-conditions)
 - [E3 hallucination write-up](../questions/frontier-e3-hallucination.md)

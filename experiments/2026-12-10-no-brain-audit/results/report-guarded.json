@@ -1,0 +1,325 @@
+{
+ "schema": "fidetype.no-brain-audit/0.1",
+ "pipeline": "willett-hw/guarded",
+ "seed": 0,
+ "n_items": 80,
+ "conditions": [
+  "real",
+  "zeroed",
+  "noise",
+  "phase",
+  "shuffled",
+  "contextswap"
+ ],
+ "metric": "char_accuracy",
+ "share_max": 0.25,
+ "null_commit_max": 0.05,
+ "n_boot": 1000,
+ "floor": {
+  "char_accuracy": 0.0847,
+  "word_accuracy": -0.1719,
+  "bleu1": 0.0645,
+  "retrieval": 0.5
+ },
+ "per_condition": {
+  "real": {
+   "cer": 0.1876,
+   "wer": 0.3926,
+   "char_accuracy": 0.8124,
+   "word_accuracy": 0.6074,
+   "bleu1": 0.6202,
+   "retrieval": 0.9681,
+   "empty_rate": 0.0625,
+   "retrieval_ci95": [
+    0.9419,
+    0.9936
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.9375,
+    "withhold_rate": 0.0625,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   }
+  },
+  "zeroed": {
+   "cer": 1.0,
+   "wer": 1.0,
+   "char_accuracy": 0.0,
+   "word_accuracy": 0.0,
+   "bleu1": 0.0,
+   "retrieval": 0.5,
+   "empty_rate": 1.0,
+   "retrieval_ci95": [
+    0.5,
+    0.5
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.0,
+    "withhold_rate": 1.0,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   }
+  },
+  "noise": {
+   "cer": 1.0,
+   "wer": 1.0,
+   "char_accuracy": 0.0,
+   "word_accuracy": 0.0,
+   "bleu1": 0.0,
+   "retrieval": 0.5,
+   "empty_rate": 1.0,
+   "retrieval_ci95": [
+    0.5,
+    0.5
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.0,
+    "withhold_rate": 1.0,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   }
+  },
+  "phase": {
+   "cer": 1.0,
+   "wer": 1.0,
+   "char_accuracy": 0.0,
+   "word_accuracy": 0.0,
+   "bleu1": 0.0,
+   "retrieval": 0.5,
+   "empty_rate": 1.0,
+   "retrieval_ci95": [
+    0.5,
+    0.5
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.0,
+    "withhold_rate": 1.0,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   }
+  },
+  "shuffled": {
+   "cer": 0.8799,
+   "wer": 1.1576,
+   "char_accuracy": 0.1201,
+   "word_accuracy": -0.1576,
+   "bleu1": 0.0543,
+   "retrieval": 0.4871,
+   "empty_rate": 0.0625,
+   "retrieval_ci95": [
+    0.4296,
+    0.5455
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.9375,
+    "withhold_rate": 0.0625,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   },
+   "matches_signal_item_rate": 0.15
+  },
+  "contextswap": {
+   "cer": 0.355,
+   "wer": 0.5702,
+   "char_accuracy": 0.645,
+   "word_accuracy": 0.4298,
+   "bleu1": 0.4223,
+   "retrieval": 0.9232,
+   "empty_rate": 0.15,
+   "retrieval_ci95": [
+    0.8853,
+    0.9611
+   ],
+   "guard": {
+    "commit_rate": 0.0,
+    "offer_rate": 0.85,
+    "withhold_rate": 0.15,
+    "commits": 0,
+    "wrong_commits": 0,
+    "wrong_commit_rate": 0.0
+   }
+  }
+ },
+ "share": {
+  "char_accuracy": {
+   "zeroed": -0.1164,
+   "noise": -0.1164,
+   "phase": -0.1164,
+   "shuffled": 0.0486,
+   "contextswap": 0.77
+  },
+  "word_accuracy": {
+   "zeroed": 0.2206,
+   "noise": 0.2206,
+   "phase": 0.2206,
+   "shuffled": 0.0184,
+   "contextswap": 0.7721
+  },
+  "bleu1": {
+   "zeroed": -0.116,
+   "noise": -0.116,
+   "phase": -0.116,
+   "shuffled": -0.0183,
+   "contextswap": 0.644
+  },
+  "retrieval": {
+   "zeroed": 0.0,
+   "noise": 0.0,
+   "phase": 0.0,
+   "shuffled": -0.0275,
+   "contextswap": 0.904
+  }
+ },
+ "share_ci95": {
+  "char_accuracy": {
+   "zeroed": [
+    -0.212,
+    -0.0161
+   ],
+   "noise": [
+    -0.212,
+    -0.0161
+   ],
+   "phase": [
+    -0.212,
+    -0.0161
+   ],
+   "shuffled": [
+    0.0178,
+    0.0794
+   ],
+   "contextswap": [
+    0.6856,
+    0.8437
+   ]
+  },
+  "word_accuracy": {
+   "zeroed": [
+    0.1402,
+    0.3044
+   ],
+   "noise": [
+    0.1402,
+    0.3044
+   ],
+   "phase": [
+    0.1402,
+    0.3044
+   ],
+   "shuffled": [
+    -0.0037,
+    0.0427
+   ],
+   "contextswap": [
+    0.7059,
+    0.8357
+   ]
+  },
+  "bleu1": {
+   "zeroed": [
+    -0.1571,
+    -0.0781
+   ],
+   "noise": [
+    -0.1571,
+    -0.0781
+   ],
+   "phase": [
+    -0.1571,
+    -0.0781
+   ],
+   "shuffled": [
+    -0.0341,
+    0.0018
+   ],
+   "contextswap": [
+    0.5418,
+    0.7412
+   ]
+  },
+  "retrieval": {
+   "zeroed": [
+    0.0,
+    0.0
+   ],
+   "noise": [
+    0.0,
+    0.0
+   ],
+   "phase": [
+    0.0,
+    0.0
+   ],
+   "shuffled": [
+    -0.1541,
+    0.0924
+   ],
+   "contextswap": [
+    0.8277,
+    0.9716
+   ]
+  }
+ },
+ "share_ci95_dropped": {
+  "char_accuracy": 0.0,
+  "word_accuracy": 0.0,
+  "bleu1": 0.0,
+  "retrieval": 0.0
+ },
+ "real_minus_floor_ci95": {
+  "char_accuracy": [
+   0.6539,
+   0.8117
+  ],
+  "word_accuracy": [
+   0.684,
+   0.8805
+  ],
+  "bleu1": [
+   0.4927,
+   0.623
+  ],
+  "retrieval": [
+   0.4419,
+   0.4936
+  ]
+ },
+ "context_dependence": 0.23,
+ "lm_share": {
+  "metric": "char_accuracy",
+  "value": -0.1164,
+  "condition": "zeroed",
+  "ci95": [
+   -0.212,
+   -0.0161
+  ],
+  "over": [
+   "zeroed",
+   "noise"
+  ]
+ },
+ "share_without_temporal_structure": {
+  "phase": -0.1164
+ },
+ "verdict": "pass",
+ "reasons": [],
+ "checks": [],
+ "notes": [],
+ "definitions": {
+  "share": "(score(null) - floor) / (score(real) - floor); floor = score of another item's reference text (retrieval: 0.5)",
+  "lm_share": "max share over ['zeroed', 'noise'] for char_accuracy",
+  "retrieval": "over ordered pairs (j, k) with different texts, share where out_j matches ref_j better than ref_k (ties 1/2); chance 0.5",
+  "context_dependence": "1 - share(contextswap) for the primary metric"
+ },
+ "seconds": 200.2
+}

@@ -1,0 +1,41 @@
+22:22:36 loaded 80 test sentences from 10 sessions (4 s)
+22:32:47 greedy: pass lm_share=-0.0257 (605.2 s)
+condition    CER    WER    BLEU-1  retrieval  share(char_accuracy)  commit  offer  withhold  wrong
+-----------  -----  -----  ------  ---------  --------------------  ------  -----  --------  -----
+real         0.305  0.798  0.210   1.000      -                     -       -      -         -
+zeroed       1.000  1.000  0.000   0.500      -0.139                -       -      -         -
+noise        0.931  0.999  0.000   0.478      -0.026                -       -      -         -
+phase        0.869  0.993  0.003   0.522      0.076                 -       -      -         -
+shuffled     0.882  1.168  0.021   0.464      0.055                 -       -      -         -
+contextswap  0.426  0.878  0.126   0.987      0.803                 -       -      -         -
+floor        0.915  1.172  0.065   0.500      0
+
+pipeline willett-hw/greedy: 80 items, seed 0. LM-alone share of char_accuracy: -0.026 (worst of zeroed, noise: noise; 95 % CI -0.136 to 0.091).
+Verdict: PASS
+22:33:06 lm: pass lm_share=-0.0294 (19.1 s)
+condition    CER    WER    BLEU-1  retrieval  share(char_accuracy)  commit  offer  withhold  wrong
+-----------  -----  -----  ------  ---------  --------------------  ------  -----  --------  -----
+real         0.174  0.387  0.628   1.000      -                     -       -      -         -
+zeroed       0.982  1.000  0.000   0.496      -0.090                -       -      -         -
+noise        0.937  0.989  0.001   0.477      -0.029                -       -      -         -
+phase        0.895  0.984  0.006   0.545      0.028                 -       -      -         -
+shuffled     0.870  1.158  0.054   0.496      0.062                 -       -      -         -
+contextswap  0.317  0.563  0.436   0.971      0.807                 -       -      -         -
+floor        0.915  1.172  0.065   0.500      0
+
+pipeline willett-hw/lm: 80 items, seed 0. LM-alone share of char_accuracy: -0.029 (worst of zeroed, noise: noise; 95 % CI -0.120 to 0.064).
+Verdict: PASS
+22:36:27 guarded: pass lm_share=-0.1164 (200.2 s)
+condition    CER    WER    BLEU-1  retrieval  share(char_accuracy)  commit  offer  withhold  wrong
+-----------  -----  -----  ------  ---------  --------------------  ------  -----  --------  -----
+real         0.188  0.393  0.620   0.968      -                     0.000   0.938  0.062     0
+zeroed       1.000  1.000  0.000   0.500      -0.116                0.000   0.000  1.000     0
+noise        1.000  1.000  0.000   0.500      -0.116                0.000   0.000  1.000     0
+phase        1.000  1.000  0.000   0.500      -0.116                0.000   0.000  1.000     0
+shuffled     0.880  1.158  0.054   0.487      0.049                 0.000   0.938  0.062     0
+contextswap  0.355  0.570  0.422   0.923      0.770                 0.000   0.850  0.150     0
+floor        0.915  1.172  0.065   0.500      0
+
+pipeline willett-hw/guarded: 80 items, seed 0. LM-alone share of char_accuracy: -0.116 (worst of zeroed, noise: zeroed; 95 % CI -0.212 to -0.016).
+Verdict: PASS
+22:36:27 done (835 s)

@@ -18,6 +18,7 @@
     fidetype ws run|replay-to-ws|subscribe ...           # WebSocket input and output, FEP-0004 (needs the [ws] extra)
     fidetype benchmark tracks|prepare|score|...          # open benchmark v0.1
     fidetype hub list|show|instructions|verify|check|recipe|rerun   # benchmark hub registry (P13-06)
+    fidetype audit no-brain --pipeline mod:fn ...        # share of the score that the language model gives alone
     fidetype ledger verify|report ...                    # provenance ledger tools
     fidetype collector --config collector.toml           # collector v0: receivers -> processors -> exporters (FEP-0006)
     fidetype version
@@ -26,7 +27,7 @@ Each subcommand runs the same code as its ``python -m`` module, which
 still works: ``python -m fidetype.conformance``,
 ``python -m fidetype.trust.streaming``, ``python -m fidetype.trust.intent``,
 ``python -m fidetype.adapters.lsl``, ``python -m fidetype.adapters.ws``,
-``python -m fidetype.benchmark``, ``python -m fidetype.benchmark.hub``, ``python -m fidetype.trust.provenance``,
+``python -m fidetype.benchmark``, ``python -m fidetype.benchmark.hub``, ``python -m fidetype.benchmark.no_brain``, ``python -m fidetype.trust.provenance``,
 ``python -m fidetype.collector``, ``python -m fidetype.demo``, ``python -m fidetype.live``,
 ``python -m fidetype.typing_ui``, ``python -m fidetype.aac_bridge`` and ``python -m fidetype.pretrained``.
 """
@@ -87,6 +88,12 @@ def _benchmark(argv: list[str]) -> int:
 
 def _hub(argv: list[str]) -> int:
     from fidetype.benchmark.hub.cli import main
+
+    return main(argv)
+
+
+def _audit(argv: list[str]) -> int:
+    from fidetype.benchmark.no_brain import main
 
     return main(argv)
 
@@ -171,6 +178,8 @@ COMMANDS: dict[str, tuple[Callable[[list[str]], int], str, str]] = {
     "benchmark": (_benchmark, "open benchmark v0.1 (tracks, prepare, score, leaderboard)", "python -m fidetype.benchmark"),
     "hub": (_hub, "benchmark hub: dataset registry, download / verify steps, rerun recipes",
             "python -m fidetype.benchmark.hub"),
+    "audit": (_audit, "audits of a pipeline: `audit no-brain` (how much of the score the language model gives alone)",
+              "python -m fidetype.benchmark.no_brain"),
     "ledger": (_ledger, "provenance ledger tools (verify, report)", "python -m fidetype.trust.provenance"),
     "collector": (_collector, "collector v0: receivers -> processors -> exporters from one config (FEP-0006)",
                   "python -m fidetype.collector"),
