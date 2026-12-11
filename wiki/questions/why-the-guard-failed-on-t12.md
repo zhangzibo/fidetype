@@ -3,7 +3,7 @@ title: "Why the commit guard failed on T12 but passed on T15"
 type: question
 tags: [trust-core, commit-guard, calibration, transfer, new-person, t12, t15, precision, ltt, depth, exploratory]
 sources: [brain-to-text-25-copytask, learn-then-test]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 
 # Why the commit guard failed on T12 but passed on T15
@@ -304,6 +304,23 @@ The test is option A of section 7 and fix 5 of section 8: retrain the T12 decode
 | Expected label | T-V (abstention) unless fixes 3–4 are added. State this before the run. |
 
 **Label caveat.** Sessions 17–24 hold 8 check blocks, about 360 labelled items. On T15 FB the gate needed 585 and 945 labelled items before it opened. With block labels only, the gate will probably never open on sessions 17–24, so the test can show safety (T-V) but not coverage. To test coverage, pre-register one of these: (a) count labels from sessions 1–16 decoded by the retrained decoder, or (b) accept T-V as the expected outcome.
+
+## 10. Per-person input layer on the frozen T15 decoder (2026-12-11, P19-06)
+
+**Status.** Exploratory: T12 was seen before. CPU only. [Plan and results](../../experiments/2026-12-11-per-person-input-layer/results.md); concept: [per-person input layer](../concepts/per-person-input-layer.md).
+
+**Question.** Does a 512 × 512 input layer, fitted on 5% of T12 data (480 of 9,660 trials) in front of the frozen T15 base decoder, raise T12 accuracy and make s_1 honest? The scoring code reproduces sections 1 and 9b exactly on the T12-trained decoder (ECE 0.242 frozen, 0.135 drop).
+
+| Decoder (all 1,760 items) | PER | WER | First-word acc. | Gate passes | Frozen s_1: ECE (eligible) | n at s_1 ≥ 0.90 | Drop s_1: ECE (eligible) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T12-trained (sections 1, 9b) | 0.293 | 0.448 | 0.540 | 1,637 | 0.242 | 949 (22.3% wrong) | 0.135 |
+| Frozen T15, no input layer | 0.933 | 0.986 | 0.014 | 192 | 0.121 | 1 | 0.126 |
+| Frozen T15 + input layer | 0.720 | 0.984 | 0.111 | 54 | 0.212 | 0 | 0.397 |
+| Same, shuffled labels (control) | 0.838 | 1.091 | 0.041 | 12 | 0.377 | 0 | — |
+
+Over all items with a finite s_1 (gate ignored, descriptive), the input-layer decoder gives ECE 0.051 (mean s_1 0.127 against accuracy 0.112). The drop score is strongly underconfident on it (mean 0.003). A longer fit (56 epochs) changes little (PER 0.707, first-word accuracy 0.118).
+
+> **Our take:** the input layer helps a little (PER 0.93 → 0.72; about half of that gain also appears with shuffled labels) but stays far from usable. The guard is not overconfident on it: it abstains on 97% of items and no score reaches 0.90. So this decoder does not reproduce the T12 situation of section 1 (a strong decoder plus a T15-fitted score), and it cannot show whether an input layer fixes calibration. The confirmatory run ([P19-11](roadmap-standard.md#p19-11-t12-confirmatory-run-with-the-frozen-fixes)) should keep the T12-trained decoder. A transferred decoder needs more than an input layer on a one-person trunk: a data-dose curve, unfrozen last layers, or a multi-person trunk ([P19-05](roadmap-standard.md#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding)).
 
 ## Related
 

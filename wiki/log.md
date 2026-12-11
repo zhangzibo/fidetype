@@ -2755,3 +2755,11 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - D-26 to D-31 decided: mean-only drift default; D-27 route 2 recorded (preparer not run); FEP-0011 option A at Development; paired character rate stays opt-in; stable-head window deferred; FEP-0012 deferred. D-01, D-02, D-15 unchanged.
 - Results recorded: P19-08 (`3f0f0a1b`) label U, stays open with a next step (tighter pre-registered gate, larger or pooled check set, wrong-commit endpoint). P19-07 (`dfce93cf`) tool done, stays `in_progress` (T15 pipeline run and a Gaussian-noise control inside the hallucination benchmark remain).
 - Records: roadmap, tracker, open gaps, decision queue, HANDOFF; dashboard rebuilt (608/826 done, 50 externally blocked, 28 parked).
+
+## [2026-12-11] query | Per-person input layer on the frozen T15 decoder, fitted on 5% of T12 (P19-06)
+
+- New experiment [2026-12-11-per-person-input-layer](../experiments/2026-12-11-per-person-input-layer/results.md) (plan before the run, one dated amendment). EXPLORATORY: T12 was seen before. CPU only, one thread, no GPU job.
+- Design: the E2 base decoder stays frozen; a dense 512 × 512 affine map replaces its day layer for T12 (the arrays differ in place, so no channel matching). Fit on 480 of 9,660 T12 trials; evaluate on the 1,760 val + pool items. Scoring code reproduces sections 1 and 9b of the [T12 analysis](questions/why-the-guard-failed-on-t12.md) exactly.
+- Accuracy: PER 0.933 (no layer) → 0.720 (layer) vs 0.838 (shuffled-label control) and 0.293 (T12-trained decoder). First-word accuracy 1.4% → 11.1% (control 4.1%). WER stays about 0.98.
+- Calibration: the gate passes only 54 items and no s_1 reaches 0.90, so the "honest score" rule (ECE ≤ 0.10 and ≤ 5% wrong at 0.99) is not met and cannot be tested. The guard abstains (safe, 0 coverage). The Fix 2 drop score is strongly underconfident on this decoder.
+- New sections: [T12 analysis §10](questions/why-the-guard-failed-on-t12.md#10-per-person-input-layer-on-the-frozen-t15-decoder-2026-12-11-p19-06) and [per-person input layer](concepts/per-person-input-layer.md). Next: data-dose curve, unfrozen last layers, or the multi-person trunk (P19-05).
