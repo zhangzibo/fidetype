@@ -2,7 +2,7 @@
 
 Roadmap: [P19-09](../../wiki/questions/roadmap-standard.md#p19-09-real-end-to-end-path-on-silent-speech-emg) (gap 527), under P19-04.
 Data card: [Gaddy silent-speech dataset](../../wiki/entities/gaddy-silent-speech-dataset.md).
-Status: step 1 done (2026-12-11): download verified, extracted, inventory, loader, tests, CPU sanity run. This page is the plan for steps 2-6. **Not pre-registered yet.** Each run below that makes a claim gets a pre-registration and a critique before it starts.
+Status: step 1 done (2026-12-11): download verified, extracted, inventory, loader, tests, CPU sanity run. Step 2 done (2026-12-11): G2P (F0b), blocked LM, the CPU route F1c + B0 + guard + audit, pre-registered in [preregistration.md](preregistration.md); result in [results.md](results.md) (negative: test WER 1.11, audit `warn`). This page stays the plan for the later steps. Each run below that makes a claim gets a pre-registration and a critique before it starts.
 
 ## 1. Goal and done-when
 

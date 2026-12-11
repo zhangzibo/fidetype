@@ -1,0 +1,89 @@
+{
+ "schema": "p19-09.test-results/1",
+ "frozen": {
+  "front_end_epoch": 50,
+  "front_end_dev_per": 0.7025,
+  "lm_weight": 2.0,
+  "word_bonus": 0.0,
+  "tau": 1.0,
+  "coverage_floor": 0.2
+ },
+ "n_test_recordings": 99,
+ "per": {
+  "n_items": 98,
+  "greedy": 0.7107,
+  "greedy_ci95": [
+   0.7035,
+   0.7194
+  ],
+  "time_shuffled": 0.7146,
+  "zeroed": 0.9374,
+  "shuffled_minus_real_ci95": [
+   0.0005,
+   0.0073
+  ]
+ },
+ "text": {
+  "n": 99,
+  "wer": 1.11,
+  "wer_ci95": [
+   1.0766,
+   1.1444
+  ],
+  "cer": 0.753,
+  "cer_ci95": [
+   0.747,
+   0.7588
+  ]
+ },
+ "commit": {
+  "n_items": 99,
+  "commits": 96,
+  "coverage": 0.9697,
+  "sentence_precision": 0.0,
+  "exact_commits": 0,
+  "sentence_precision_lower95": 0.0,
+  "wrong_commit_rate_upper95": 1.0,
+  "word_precision": 0.0247,
+  "word_precision_lower95": 0.019,
+  "committed_words": 1823
+ },
+ "empty_outputs": 3,
+ "audit": {
+  "verdict": "warn",
+  "reasons": [
+   "lm_share 0.363 > 0.25 (condition zeroed)",
+   "zeroed retrieval is above chance: shortcut through the duration or the context",
+   "zeroed: wrong-commit rate 0.263 > 0.05",
+   "noise: wrong-commit rate 0.091 > 0.05",
+   "phase: wrong-commit rate 0.980 > 0.05",
+   "contextswap: wrong-commit rate 1.000 > 0.05",
+   "timeshuffle: wrong-commit rate 0.111 > 0.05"
+  ],
+  "lm_share": {
+   "metric": "char_accuracy",
+   "value": 0.3628,
+   "condition": "zeroed",
+   "ci95": [
+    -0.0016,
+    0.5659
+   ],
+   "over": [
+    "zeroed",
+    "noise"
+   ]
+  },
+  "guard_withhold_signal_free": {
+   "zeroed": 0.7374,
+   "noise": 0.9091
+  }
+ },
+ "criteria": {
+  "C1_front_end_time_course": true,
+  "C2_wer_below_1": false,
+  "C3_lm_share_below_0_25": false,
+  "C4_guard_withholds_95pct_signal_free": false,
+  "C5_commit_precision": "reported"
+ },
+ "seconds": 221.2
+}

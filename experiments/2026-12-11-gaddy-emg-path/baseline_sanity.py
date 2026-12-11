@@ -5,10 +5,11 @@ end to end and that the signal carries phoneme information (dev PER well below 1
 
 Resumable: a checkpoint is written after every epoch; a restart continues from it.
 Usage:
-    set HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=4
+    set HIP_VISIBLE_DEVICES=-1 & set CUDA_VISIBLE_DEVICES=-1 & set OMP_NUM_THREADS=4
     C:/venvs/fidetype-rocm/Scripts/python.exe -I experiments/2026-12-11-gaddy-emg-path/baseline_sanity.py \
-        --cache D:/bci-data/derived/gaddy-emg/feat-v1 --run D:/bci-data/runs/gaddy-emg-sanity --minutes 30
-Writes <run>/metrics.jsonl (numbers only) and <run>/ckpt.pt (weights: never commit).
+        --cache <bci-data>/derived/gaddy-emg/feat-v1 --run <bci-data>/runs/gaddy-emg-sanity --minutes 35
+Writes <run>/metrics.jsonl (numbers only), <run>/controls.json (with --controls) and <run>/ckpt.pt
+(weights: never commit). <bci-data> is the local data folder (C:\\Users\\<user>\\bci-data).
 """
 from __future__ import annotations
 
@@ -177,6 +178,11 @@ def main() -> None:
     log = open(run / "metrics.jsonl", "a", encoding="utf-8")
     n_par = sum(p.numel() for p in model.parameters())
     print(f"train {len(split['train'])} dev {len(split['dev'])} test {len(split['test'])} params {n_par}", flush=True)
+    from fidetype.data.gaddy_emg import count_ctc_infeasible, ctc_min_frames
+    for k in ("train", "dev"):
+        tl = [ctc_min_frames([SYM_ID[c] for c in r["symbols"]]) for r in split[k]]
+        ol = Net.out_len(torch.tensor([r["n_frames"] for r in split[k]])).tolist()
+        print(f"{k}: {count_ctc_infeasible(tl, ol)} items with a CTC target longer than the output", flush=True)
     while used_s < a.minutes * 60:
         t0 = time.time()
         tot, nb = 0.0, 0

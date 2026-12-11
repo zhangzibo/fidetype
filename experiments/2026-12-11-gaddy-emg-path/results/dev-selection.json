@@ -1,0 +1,130 @@
+{
+ "schema": "p19-09.dev-selection/1",
+ "frozen": {
+  "front_end_epoch": 50,
+  "front_end_dev_per": 0.7025,
+  "lm_weight": 2.0,
+  "word_bonus": 0.0,
+  "tau": 1.0,
+  "coverage_floor": 0.2
+ },
+ "dev_per_greedy": 0.7025,
+ "dev_per_items": 199,
+ "grid": [
+  {
+   "lm_weight": 0.5,
+   "word_bonus": 0.0,
+   "n": 200,
+   "wer": 1.148,
+   "wer_ci95": [
+    1.1225,
+    1.1747
+   ],
+   "cer": 0.7534,
+   "cer_ci95": [
+    0.7494,
+    0.7574
+   ],
+   "seconds": 14.2
+  },
+  {
+   "lm_weight": 0.5,
+   "word_bonus": 3.0,
+   "n": 200,
+   "wer": 1.1486,
+   "wer_ci95": [
+    1.1231,
+    1.1752
+   ],
+   "cer": 0.7535,
+   "cer_ci95": [
+    0.7495,
+    0.7575
+   ],
+   "seconds": 14.3
+  },
+  {
+   "lm_weight": 1.0,
+   "word_bonus": 0.0,
+   "n": 200,
+   "wer": 1.1345,
+   "wer_ci95": [
+    1.1087,
+    1.1605
+   ],
+   "cer": 0.7517,
+   "cer_ci95": [
+    0.7477,
+    0.7557
+   ],
+   "seconds": 13.8
+  },
+  {
+   "lm_weight": 1.0,
+   "word_bonus": 3.0,
+   "n": 200,
+   "wer": 1.1441,
+   "wer_ci95": [
+    1.1185,
+    1.1705
+   ],
+   "cer": 0.7523,
+   "cer_ci95": [
+    0.7482,
+    0.7562
+   ],
+   "seconds": 14.4
+  },
+  {
+   "lm_weight": 2.0,
+   "word_bonus": 0.0,
+   "n": 200,
+   "wer": 1.1292,
+   "wer_ci95": [
+    1.1034,
+    1.1548
+   ],
+   "cer": 0.7508,
+   "cer_ci95": [
+    0.7469,
+    0.7549
+   ],
+   "seconds": 13.8
+  },
+  {
+   "lm_weight": 2.0,
+   "word_bonus": 3.0,
+   "n": 200,
+   "wer": 1.1303,
+   "wer_ci95": [
+    1.1047,
+    1.1558
+   ],
+   "cer": 0.7511,
+   "cer_ci95": [
+    0.7471,
+    0.7552
+   ],
+   "seconds": 14.3
+  }
+ ],
+ "dev_commit": {
+  "n_items": 200,
+  "commits": 200,
+  "coverage": 1.0,
+  "sentence_precision": 0.0,
+  "exact_commits": 0,
+  "sentence_precision_lower95": 0.0,
+  "wrong_commit_rate_upper95": 1.0,
+  "word_precision": 0.0319,
+  "word_precision_lower95": 0.0276,
+  "committed_words": 4301
+ },
+ "dev_risk_quantiles": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ]
+}

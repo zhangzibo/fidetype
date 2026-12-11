@@ -35,10 +35,10 @@ Train CTC loss 3.32 after the epoch.
 
 ```
 set HIP_VISIBLE_DEVICES=-1 & set CUDA_VISIBLE_DEVICES=-1 & set OMP_NUM_THREADS=1
-.venv\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\cache_features.py --root D:\bci-data\raw\gaddy-silent-speech\extracted --split references\repos\dgaddy-silent-speech-meta\testset_largedev.json --cmudict D:\bci-data\lexicon\cmudict\cmudict.dict --out D:\bci-data\derived\gaddy-emg\feat-v1 --workers 4
+.venv\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\cache_features.py --root <bci-data>\raw\gaddy-silent-speech\extracted --split references\repos\dgaddy-silent-speech-meta\testset_largedev.json --cmudict <bci-data>\lexicon\cmudict\cmudict.dict --out <bci-data>\derived\gaddy-emg\feat-v1 --workers 4
 set OMP_NUM_THREADS=4
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\baseline_sanity.py --cache D:\bci-data\derived\gaddy-emg\feat-v1 --run D:\bci-data\runs\gaddy-emg-sanity --minutes 35
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\baseline_sanity.py --cache D:\bci-data\derived\gaddy-emg\feat-v1 --run D:\bci-data\runs\gaddy-emg-sanity --controls
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\baseline_sanity.py --cache <bci-data>\derived\gaddy-emg\feat-v1 --run <bci-data>\runs\gaddy-emg-sanity --minutes 35
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-11-gaddy-emg-path\baseline_sanity.py --cache <bci-data>\derived\gaddy-emg\feat-v1 --run <bci-data>\runs\gaddy-emg-sanity --controls
 ```
 
 The feature cache takes about 10 min with 4 worker processes (8,354 recordings). The run continues from `ckpt.pt` if restarted with a larger `--minutes`. Weights and the manifest (it holds sentence text) stay outside the repo.

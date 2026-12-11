@@ -1,0 +1,32 @@
+{
+ "schema": "p19-09.lm-blocklist/1",
+ "corpus": "Tatoeba English (CC BY 2.0 FR)",
+ "corpus_lines": 2040567,
+ "unique_sentences": 2032357,
+ "gaddy_sentences_blocking": {
+  "train": 6584,
+  "dev": 199,
+  "test": 98
+ },
+ "blocked_sentences": 1665,
+ "blocked_by_rule": {
+  "run5": 234,
+  "run4": 1080,
+  "run7": 56,
+  "exact": 218,
+  "run8": 61,
+  "run6": 16
+ },
+ "blocked_that_match_dev_or_test": {
+  "run4": 16,
+  "exact": 3
+ },
+ "lm_train_sentences": 600000,
+ "lm_heldout_sentences": 5000,
+ "word_count_lines_removed": 1743,
+ "word_types": 82415,
+ "check_dev_test_exact_in_lm_train": 0,
+ "check_lm_train_with_dev_test_run": 0,
+ "lm_file": "eng_tatoeba_6gram_mkn_noGaddy.npz",
+ "seconds": 40.6
+}

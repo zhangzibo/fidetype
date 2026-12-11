@@ -2,9 +2,9 @@
 
 Usage (CPU, repo venv):
     .venv/Scripts/python.exe -I experiments/2026-12-11-gaddy-emg-path/inventory.py \
-        --root D:/bci-data/raw/gaddy-silent-speech/extracted \
+        --root <bci-data>/raw/gaddy-silent-speech/extracted \
         --split references/repos/dgaddy-silent-speech-meta/testset_largedev.json \
-        --cmudict D:/bci-data/lexicon/cmudict/cmudict.dict --out experiments/2026-12-11-gaddy-emg-path/inventory.json
+        --cmudict <bci-data>/lexicon/cmudict/cmudict.dict --out experiments/2026-12-11-gaddy-emg-path/inventory.json
 
 Writes counts only (no sentence text) to --out.
 """

@@ -1,0 +1,57 @@
+{
+ "schema": "p19-09.g2p-coverage/1",
+ "g2p": "fidetype.lm.g2p (our own code, Apache-2.0); letter model fitted on CMUdict (BSD-2-Clause style licence)",
+ "cmudict_words": 124926,
+ "letter_model_heldout": {
+  "n_test_words": 2000,
+  "seed": 0,
+  "word_accuracy": 0.6145,
+  "per": 0.0882
+ },
+ "splits": {
+  "train": {
+   "recordings": 8055,
+   "full_cmudict": 6493,
+   "with_target_after_g2p": 8038,
+   "dropped_letter": 0,
+   "with_digits": 84,
+   "g2p_rule_tokens": {
+    "compound": 831,
+    "number": 144,
+    "letters": 898,
+    "possessive": 68,
+    "spelling": 75,
+    "none": 2
+   }
+  },
+  "dev": {
+   "recordings": 200,
+   "full_cmudict": 144,
+   "with_target_after_g2p": 199,
+   "dropped_letter": 0,
+   "with_digits": 2,
+   "g2p_rule_tokens": {
+    "compound": 31,
+    "letters": 31,
+    "possessive": 5,
+    "spelling": 7,
+    "number": 2
+   }
+  },
+  "test": {
+   "recordings": 99,
+   "full_cmudict": 67,
+   "with_target_after_g2p": 98,
+   "dropped_letter": 0,
+   "with_digits": 0,
+   "g2p_rule_tokens": {
+    "letters": 15,
+    "possessive": 3,
+    "compound": 12,
+    "spelling": 2
+   }
+  }
+ },
+ "train_oov_word_types_added_to_lexicon": 703,
+ "seconds": 94.5
+}

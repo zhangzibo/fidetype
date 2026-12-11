@@ -38,7 +38,10 @@ The module has four parts, all numpy / scipy / standard library:
    :mod:`fidetype.lm.phoneme_words` reads the output without change).
 
 Treat the extracted archive as untrusted data: :func:`load_emg` never
-unpickles (``allow_pickle=False``) and :func:`parse_info` limits the size.
+unpickles (``allow_pickle=False``); :func:`discover` and :func:`load_split`
+check the file size before they read a JSON file, and :func:`parse_info` /
+:func:`parse_split` turn malformed JSON (also too deep nesting) into
+``ValueError``.
 """
 
 from __future__ import annotations
@@ -90,6 +93,26 @@ _INFO_RE = re.compile(r"^(\d+)_info\.json$")
 _INFO_MAX_BYTES = 1_000_000
 
 
+def _read_small(path: Path, max_bytes: int = _INFO_MAX_BYTES) -> bytes:
+    """Read a small file. Check the size on disk first, so a huge file is never read into memory."""
+    if path.stat().st_size > max_bytes:
+        raise ValueError(f"file too large: {path.name}")
+    data = path.read_bytes()
+    if len(data) > max_bytes:  # the file grew between stat() and read
+        raise ValueError(f"file too large: {path.name}")
+    return data
+
+
+def _json_loads(data: bytes) -> object:
+    """``json.loads`` of UTF-8 bytes. Every parse failure (also too deep nesting) becomes ``ValueError``."""
+    try:
+        return json.loads(data.decode("utf-8"))
+    except RecursionError:
+        raise ValueError("JSON nested too deeply") from None
+    except UnicodeDecodeError as e:
+        raise ValueError(f"not UTF-8: {e}") from None
+
+
 # --- 1. discovery ----------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -127,7 +150,7 @@ def parse_info(data: bytes) -> dict:
     """Parse and check one ``<i>_info.json``. Return ``book``, ``sentence_index``, ``text``, ``n_chunks``."""
     if len(data) > _INFO_MAX_BYTES:
         raise ValueError("info file too large")
-    d = json.loads(data.decode("utf-8"))
+    d = _json_loads(data)
     if not isinstance(d, dict):
         raise ValueError("info is not an object")
     book = d.get("book", "")
@@ -172,7 +195,7 @@ def discover(root: str | PathLike[str]) -> list[Utterance]:
                 emg = sdir / f"{i}_emg.npy"
                 if not emg.is_file():
                     continue
-                info = parse_info(f.read_bytes())
+                info = parse_info(_read_small(f))
                 out.append(Utterance(group, mode, vocab, sdir.name, i, info["book"], info["sentence_index"],
                                      info["text"], info["n_chunks"], emg))
     out.sort(key=lambda u: (u.group, u.session, u.index))
@@ -199,7 +222,7 @@ def parse_split(data: bytes, strict: bool = True) -> Split:
     Duplicate entries inside one list are allowed: the published test list has
     100 entries and 99 distinct keys.
     """
-    d = json.loads(data.decode("utf-8"))
+    d = _json_loads(data)
     if not isinstance(d, dict) or "dev" not in d or "test" not in d:
         raise ValueError("split needs 'dev' and 'test'")
 
@@ -221,11 +244,8 @@ def parse_split(data: bytes, strict: bool = True) -> Split:
 
 
 def load_split(path: str | PathLike[str], strict: bool = True) -> Split:
-    """Read a split file (at most 1 MB). See :func:`parse_split`."""
-    data = Path(path).read_bytes()
-    if len(data) > _INFO_MAX_BYTES:
-        raise ValueError("split file too large")
-    return parse_split(data, strict)
+    """Read a split file (at most 1 MB, checked before the read). See :func:`parse_split`."""
+    return parse_split(_read_small(Path(path)), strict)
 
 
 def assign_split(utts: Iterable[Utterance], split: Split) -> dict[str, list[Utterance]]:
@@ -380,15 +400,41 @@ def fit_norm(feats: Sequence[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
 # --- 4. text and phoneme targets -------------------------------------------------
 
 _QUOTES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "`": "'"})
+#: Letters that NFKD does not split into an ASCII letter plus a mark (applied after lower-casing).
+_LIGATURES = str.maketrans({"æ": "ae", "œ": "oe", "ß": "ss", "ø": "o", "đ": "d", "ð": "d", "þ": "th", "ł": "l",
+                            "ı": "i"})
+
+
+def _fold(text: str) -> str:
+    """Lower case, curly apostrophes -> ``'``, ligatures expanded, accents removed (NFKD)."""
+    t = unicodedata.normalize("NFKD", text.translate(_QUOTES).lower().translate(_LIGATURES))
+    return "".join(ch for ch in t if not unicodedata.combining(ch))
 
 
 def normalize_sentence(text: str) -> str:
-    """Lower case, curly apostrophes -> ``'``, keep ``a``-``z``, digits and inner apostrophes, single spaces."""
-    t = unicodedata.normalize("NFKD", text.translate(_QUOTES).lower())
-    t = "".join(ch for ch in t if not unicodedata.combining(ch))
+    """Lower case, curly apostrophes -> ``'``, keep ``a``-``z``, digits and inner apostrophes, single spaces.
+
+    Ligatures become two letters (``æ`` -> ``ae``, ``œ`` -> ``oe``) and accents are removed
+    (``café`` -> ``cafe``). Every other character becomes a word break. So a **hyphen splits a
+    word**: ``well-known`` -> ``well known`` (two CMUdict look-ups; the dash ``——`` also becomes
+    a break). A letter outside ``a``-``z`` that survives this folding (for example Greek) is dropped
+    here; :func:`dropped_letters` lists such letters, and :func:`phoneme_target` treats a word that
+    lost one as out of vocabulary.
+    """
+    t = _fold(text)
     t = "".join(ch if ("a" <= ch <= "z" or "0" <= ch <= "9" or ch == "'") else " " for ch in t)
     words = [w.strip("'") for w in t.split()]
     return " ".join(w for w in words if w)
+
+
+def dropped_letters(text: str) -> list[str]:
+    """Letters (Unicode category ``L*``) that :func:`normalize_sentence` drops, in order of appearance."""
+    out: list[str] = []
+    for ch in _fold(text):
+        if unicodedata.category(ch).startswith("L") and not ("a" <= ch <= "z"):
+            if ch not in out:
+                out.append(ch)
+    return out
 
 
 def phoneme_target(text: str, prons: Mapping[str, Sequence[str]]) -> tuple[str | None, list[str]]:
@@ -396,13 +442,29 @@ def phoneme_target(text: str, prons: Mapping[str, Sequence[str]]) -> tuple[str |
     words joined by a space (the SIL token), and the list of words without a pronunciation.
 
     ``prons`` maps a word to its symbol strings (:attr:`fidetype.lm.phoneme_words.PronLexicon.prons`).
-    ``symbols`` is ``None`` when a word is out of vocabulary.
+    ``symbols`` is ``None`` when a word is out of vocabulary. If the text holds a letter that the
+    normalisation drops (:func:`dropped_letters`), the target is ``None`` too and ``oov`` holds
+    ``"<dropped:x>"`` for each such letter: a word that lost a letter would get a wrong pronunciation.
     """
     words = normalize_sentence(text).split()
-    oov = [w for w in words if not prons.get(w)]
+    oov = [w for w in words if not prons.get(w)] + [f"<dropped:{c}>" for c in dropped_letters(text)]
     if oov or not words:
         return None, oov
     return " ".join(prons[w][0] for w in words), []
+
+
+def ctc_min_frames(ids: Sequence[int]) -> int:
+    """The fewest CTC output frames that can emit ``ids``: its length plus one blank per adjacent repeat."""
+    return len(ids) + sum(1 for a, b in zip(ids[:-1], ids[1:]) if a == b)
+
+
+def count_ctc_infeasible(target_lens: Iterable[int], out_lens: Iterable[int]) -> int:
+    """How many items have a CTC target that needs more frames than the model outputs.
+
+    ``target_lens`` are :func:`ctc_min_frames` values. CTC cannot align such an item (its loss is
+    infinite; ``zero_infinity`` sets it to 0, so the item teaches nothing). Log this count.
+    """
+    return sum(1 for t, o in zip(target_lens, out_lens) if t > o)
 
 
 def symbol_ids(symbols: str) -> np.ndarray:

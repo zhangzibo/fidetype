@@ -4,11 +4,11 @@ Resumable: an utterance whose .npy exists is skipped. Writes outside the repo:
     <out>/<split>/<group>__<session>__<index>.npy   (F, 112) float32
     <out>/manifest.jsonl                            one line per utterance (holds sentence text: local only)
 Usage (CPU):
-    set HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=1
+    set HIP_VISIBLE_DEVICES=-1 & set CUDA_VISIBLE_DEVICES=-1 & set OMP_NUM_THREADS=1
     .venv/Scripts/python.exe -I experiments/2026-12-11-gaddy-emg-path/cache_features.py \
-        --root D:/bci-data/raw/gaddy-silent-speech/extracted \
+        --root <bci-data>/raw/gaddy-silent-speech/extracted \
         --split references/repos/dgaddy-silent-speech-meta/testset_largedev.json \
-        --cmudict D:/bci-data/lexicon/cmudict/cmudict.dict --out D:/bci-data/derived/gaddy-emg/feat-v1 --workers 4
+        --cmudict <bci-data>/lexicon/cmudict/cmudict.dict --out <bci-data>/derived/gaddy-emg/feat-v1 --workers 4
 """
 from __future__ import annotations
 

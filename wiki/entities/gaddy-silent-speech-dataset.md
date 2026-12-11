@@ -83,6 +83,21 @@ Each `{i}_info.json` holds `book`, `sentence_index`, `text` and `chunks`. All 12
 
 The test sentences are public text (*War of the Worlds*). Any text corpus for a language model must exclude this book and *Sherlock Holmes*, or block every test and dev sentence. MONA LISA removed these two books from LibriSpeech ("to avoid test label leakage").
 
+## P19-09 step 2: first end-to-end result (2026-12-11, CPU only)
+
+Pre-registered ([pre-registration](../../experiments/2026-12-11-gaddy-emg-path/preregistration.md)), scored once on the 99 test recordings. Details: [results](../../experiments/2026-12-11-gaddy-emg-path/results.md).
+
+| Stage | What | Number |
+|---|---|---|
+| G2P (F0b) | `fidetype.lm.g2p`: rules + our own letter model on CMUdict (held-out word accuracy 0.6145, PER 0.0882) | recordings with a phoneme target: train 8,038 / 8,055, dev 199 / 200, test 98 / 99 (the rest have empty text) |
+| LM corpus | Tatoeba English minus 1,665 sentences that equal or share an 8-word run with any Gaddy sentence | 0 dev / test sentences left in the LM training slice |
+| Front end F1c | conv-only, 4.15 M parameters, 60 epochs, 2.31 h on 10 CPU threads | test greedy PER 0.711; time-shuffled 0.715; zeroed 0.937 |
+| Back end B0 | phoneme -> word decoder, blocked 6-gram LM | test WER 1.110, CER 0.753 |
+| Guard | pre-registered threshold fitted on dev (coverage floor 20 %) | tau = 1.0 (degenerate): 96 / 99 commits, 0 correct |
+| No-brain audit | 7 conditions, 99 items | `warn`: lm_share 0.363; guard withholds 0.737 (zeroed), 0.909 (noise) |
+
+> **Our take:** the CPU conv front end reads per-recording signal statistics (phase-randomised input keeps the full score) but almost not the phoneme time course. The path works end to end; the front end is too weak for text. A stronger front end (GPU, D-37) and a guard rule with a "no commit at maximal risk" clause come next.
+
 ## Fit for Fidetype
 - Licence-clean non-invasive language data (CC BY 4.0). It can feed clean-track weights.
 - One speaker only: good for a per-user decoder and for a self-recording demo; not for cross-person claims.

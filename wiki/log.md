@@ -2771,3 +2771,11 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - [P19-05](questions/roadmap-standard.md#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) `in_progress`: pre-registration drafted, critiqued and revised (L arm unfreezes the last GRU + output; primary measure greedy PER; core about 7.7 GPU h, cap 10 h). Not frozen or committed yet.
 - New open decisions in the [decision queue](questions/decision-queue.md#open): D-36 (P19-05 Q1-Q4; recommended yes / core only / yes / yes) and D-37 (Gaddy GPU front end, about 5 GPU h; decide after the CPU-only result).
 - Records: roadmap, tracker, open gaps, decision queue, HANDOFF; dashboard rebuilt (609/826 done, 50 externally blocked, 28 parked).
+
+## [2026-12-11] query | Gaddy silent EMG: first pre-registered CPU end-to-end run (P19-09 step 2)
+
+- Loader review fixes in `fidetype.data.gaddy_emg` (ligatures, dropped letters as OOV, hyphen note, size check before read, `RecursionError` -> `ValueError`, CTC feasibility count) with tests. New `fidetype.lm.g2p` (our own G2P: rules + letter model on CMUdict; held-out word accuracy 0.6145) with tests. Phoneme targets now cover train 8,038 / 8,055, dev 199 / 200, test 98 / 99.
+- Blocked LM: Tatoeba English minus 1,665 sentences matching any Gaddy sentence (exact or 8-word run).
+- [Pre-registration](../experiments/2026-12-11-gaddy-emg-path/preregistration.md) hashed before training. F1c conv front end, 60 epochs, 2.31 h on CPU (cap 4 h); dev PER 0.7025.
+- Test, scored once ([results](../experiments/2026-12-11-gaddy-emg-path/results.md)): PER 0.711 (time-shuffled 0.715), WER 1.110, CER 0.753; guard tau = 1.0 on dev (degenerate) -> 96 / 99 commits, 0 correct; no-brain audit `warn` (lm_share 0.363, mostly empty outputs on zeroed input; guard withholds 0.737 zeroed, 0.909 noise). C1 pass (tiny margin), C2-C4 fail.
+- Reading: the front end reads per-recording statistics, not the phoneme time course; the threshold rule lacked a "no commit at risk 1.0" clause. Data card updated: [Gaddy dataset](entities/gaddy-silent-speech-dataset.md#p19-09-step-2-first-end-to-end-result-2026-12-11-cpu-only). Next: stronger front end (D-37) and a fixed guard rule, each pre-registered.

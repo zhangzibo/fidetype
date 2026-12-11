@@ -167,3 +167,41 @@ def test_load_prons_from_cmudict_format(tmp_path: Path):
     assert set(prons) == {"cat", "the"} and len(prons["cat"]) == 2
     sym, _ = G.phoneme_target("The cat", prons)
     assert sym is not None and len(sym) == len("xx xxx")
+
+
+def test_ligatures_hyphens_and_dropped_letters():
+    assert G.normalize_sentence("Cæsar’s œuvre") == "caesar's oeuvre"
+    assert G.normalize_sentence("a well-known man——yes") == "a well known man yes"
+    assert G.dropped_letters("Cæsar café") == []
+    assert G.dropped_letters("the λόγος of α") == ["λ", "ο", "γ", "ς", "α"]
+    prons = {"the": ["Fc"], "of": ["cv"]}
+    assert G.phoneme_target("the of", prons) == ("Fc cv", [])
+    sym, oov = G.phoneme_target("the α of", prons)
+    assert sym is None and oov == ["<dropped:α>"]
+
+
+def test_ctc_feasibility_helpers():
+    assert G.ctc_min_frames([3, 3, 4]) == 4 and G.ctc_min_frames([]) == 0 and G.ctc_min_frames([5]) == 1
+    assert G.count_ctc_infeasible([4, 2, 9], [4, 1, 10]) == 1
+
+
+def test_json_size_and_depth_checks(tmp_path: Path):
+    deep = b"[" * 100_000 + b"]" * 100_000
+    with pytest.raises(ValueError):
+        G.parse_info(deep[:900_000])  # malformed and deep: ValueError, not RecursionError
+    with pytest.raises(ValueError):
+        G.parse_split(b"[" * 50_000 + b"]" * 50_000)
+    with pytest.raises(ValueError):
+        G.parse_info(b'{"text": "\xff"}')
+    big = tmp_path / "split.json"
+    big.write_bytes(b" " * 1_000_001)
+    with pytest.raises(ValueError, match="too large"):
+        G.load_split(big)
+
+
+def test_discover_rejects_oversized_info_before_reading(tmp_path: Path):
+    d = tmp_path / "emg_data" / "nonparallel_data" / "4-21"
+    _rec(d, 0, 1, "the dog")
+    (d / "0_info.json").write_bytes(b" " * 1_000_001)
+    with pytest.raises(ValueError, match="too large"):
+        G.discover(tmp_path)
