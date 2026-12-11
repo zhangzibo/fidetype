@@ -700,7 +700,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P2-49 Commit helper: fresh private index right before the commit and a deletion check
 - **Gap:** 335 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-36.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-10). `ca754f44` adds `tools/session/commit.js`: pull, a fresh private index from HEAD, `git add` of the listed paths only, and a refusal (exit 2) on a deletion, a path not in the list or a new file that is not listed by its own path. `ce9c72a9` adds the safe stop on a refused push (exit 3, nothing changed), the retry of a busy shared-index reset (exit 4 with the recovery command) and the strip of inherited git environment variables. Two cold reviews passed. 31 tests in `tools/session/test-commit.js` pass. [AGENTS.md](../../AGENTS.md#repo-and-git) and the [cycle page](autonomous-cycle.md#rules-for-parallel-agents) name the helper as the default for the Git publisher; workers leave their changes unstaged. Earlier: `todo`.
 - **Priority:** high.
 - **Serves:** the project (clean history).
 - **Depends on:** CPU.
@@ -2358,6 +2358,15 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Source:** R-75 review of P8-17: `benchmark/leaderboard.json` keeps internal codes in identifier fields (`entry_id`, rerun recipe fields, `tcfg` ids) and the policy name "learned confidence L". Page text is already scrubbed (`962035e`).
 - **Done when:** a dated decision says whether identifiers need a public naming scheme; if yes, the scheme is applied with a mapping from old ids, and hashes and numbers stay traceable; if no, the decision note gives the reason.
 
+#### P8-20 Standards positioning and default privacy rules
+- **Gap:** 531 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Spec docs (P1, P18-08).
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** outside readers, implementers, standards contacts (credibility).
+- **Depends on:** CPU, text only. Public docs carry no internal codes ([public wording](../../AGENTS.md#public-wording)).
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 6; not ingested, search snippets only). ISO/IEC TS 27571:2026, a BCI data format for non-invasive recordings (EEG, MEG, fNIRS, fMRI), published 2026-04 by ISO/IEC JTC 1/SC 43 (https://www.iso.org/committee/9082407.html). The full text is paywalled. Neural-data laws: Colorado (2024), California SB 1223 (2024), Montana (2025), Connecticut (in force 2026-07-01); UNESCO Recommendation on the Ethics of Neurotechnology (2025-11, non-binding). See also [neural input landscape 2026](../sources/neural-input-landscape-2026.md).
+- **Done when:** one docs page says that raw recordings use TS 27571, BIDS or LSL, and that the Fidetype spec covers the layer above them: decoded output with confidence. The page states the TS scope comparison with care (the text is paywalled). The docs have a list of default privacy rules (on-device decoding, no raw-signal upload by default, opt-in consent, no affect or emotion inference by default) and the laws that they follow. The wording and link checks pass. Outreach to SC 43 stays with the owner.
+
 ## P9. Governance + community
 **Goal:** the rules that let other people trust and join the project.
 
@@ -2680,6 +2689,15 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Depends on:** pre-registration `29c1dc9`; the user downloads the BrainGate drag-and-drop data by hand (Dryad doi:10.5061/dryad.98sf7m0v1, CC0, about 8.2 GB; a login is needed) into `C:\Users\zhang\bci-data\raw\braingate-dragdrop\`; CPU.
 - **Source:** frontier plan (user "go", 2026-11-23), direction 5. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-certified-click-rate/plan.md); the plan said "proposed P12-07" (corrected to P12-08 on 2026-11-24), but P12-07 is already "tests with real assistive devices", so this item is P12-08). Public click decoders give no false-click rate and no bound.
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
+
+#### P12-09 Guard for actions
+- **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Serves:** people who connect a BCI to an LLM agent; safety reviewers.
+- **Depends on:** CPU; the EEG Motor Movement/Imagery data set (EEGMMI, public on PhysioNet; check the licence before use); the conformal toolkit. [P18-06](#p18-06-commands-and-cursor-under-a-no-false-action-guarantee) (parked) is the general wrong-action bound. This item is one experiment on the threat model only.
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 5). "Brain-prompt injection: route-safety audit for BCI-LLM agents", arXiv 2606.09315 (single author; not ingested; abstract page read by the scan). Attacks on a BCI-to-LLM-agent pipeline change the routed action, and EEG-side and text-side monitors miss them. Provenance plus confirmation blocks the tested attack classes. A split-conformal confirmation channel on EEGMMI (5,400 events, 60 subjects) gives FAR 0.000 at clean utility 0.150 for α = 0.005, and FAR 0.119 at utility 0.452 for α = 0.10. See also [Gorenshtein et al.](../sources/gorenshtein-agents-bci.md) and [intent events](../concepts/intent-events.md).
+- **Done when:** on EEGMMI (CPU) our guard reproduces a false-accept against utility frontier for a confirmation channel; a provenance field for decoded actions is proposed (FEP draft or spec note); the guard docs state the threat model (benign noise or adversarial input); or numbers say why not. Keep it to one experiment.
 
 **Effort:** 20–35 agent-days; about 8 h user review. **Depends on:** P1 1.0 RC, P2, P3, P5.
 
@@ -5423,6 +5441,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
 | **P18-10** | Make main CI green before release (D-32) | all other roadmap work | todo |
+| **P18-11** | Cross-body model design note on the UBM code (D-34) | P18-04 | todo |
 
 #### P18-01 Open low-cost EMG wristband reference design
 - **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
@@ -5491,6 +5510,15 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 
+#### P18-11 Cross-body model design note on the UBM code
+- **Gap:** 532 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Follow-up of P18-04.
+- **Status:** `todo`.
+- **Priority:** low.
+- **Serves:** maintainers (scope of P18-04).
+- **Depends on:** P18-04; CPU, text only.
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10). [Universal Brain Model](../sources/banville2026-universal-brain-model.md): code MIT, weights CC BY-NC 4.0, and the v0.1 weights are not the paper's model. [Brain foundation model](../concepts/brain-foundation-model.md). The scan lists "train our own brain foundation model" as a candidate to park (see [P19](#p19-depth-core-ability-added-2026-12-08-active-now)).
+- **Done when:** a wiki design note says how P18-04 could reuse the UBM MIT code (architecture, what we would train, which licence-clean data, a compute estimate), what we cannot reuse (the NC weights in anything we ship), and whether P18-04 should change its scope. The owner reviews the note.
+
 ### Exit criteria
 - The wristband design and driver pass their CI checks (P18-01, P18-02).
 - The foundation model has a pre-registered result (P18-04).
@@ -5513,6 +5541,18 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Parked breadth (2026-12-08, D-33).** These items have the status `parked`. They are not deleted. They restart only when the owner asks or when they block a release: P2-05, P2-12, P2-70, P4-04, P12-04, P12-05, P13-04, P14-39, P14-40, P14-98, P14-99, P14-100, P15-30, P15-31, P15-32, P15-55, P17-08, P18-01, P18-02, P18-05, P18-06, P18-07.
 
+**Landscape scan directions (2026-12-10, D-34).** The owner approved six directions from a scan of BCI work from about 2026-03 to 2026-12 ([D-34](decision-queue.md#decided)). New items: P19-05 to P19-11 below, [P12-09](#p12-09-guard-for-actions) (guard for actions), [P8-20](#p8-20-standards-positioning-and-default-privacy-rules) (standards positioning) and [P18-11](#p18-11-cross-body-model-design-note-on-the-ubm-code) (cross-body design note). Gaps 523-532. The scan report is orchestrator research notes and is not in the repo. Each item cites its wiki page or the primary source. Sources marked "not ingested" are not yet wiki source pages; their numbers come from the scan only.
+
+**Candidates to park (owner review, 2026-12-10).** The scan rates these current directions as weaker. They are **not** parked. The owner decides.
+
+| Direction | Scan reason | Items it touches |
+|---|---|---|
+| EEG text decoding as a lead modality | 2026 EEG text results are one-person retrieval just above chance, or chance under leakage control. Keep EEG for adapters and controls. | EEG decoding work in P11 and P15 |
+| Training our own brain foundation model | [UBM](../sources/banville2026-universal-brain-model.md) (113.1k h), OmniEEG-Bench (arXiv 2606.00815) and arXiv 2601.17883: the scale is out of reach and cross-subject gains are inconsistent. Use frozen encoders only when a benchmark shows a gain. | P18-04, [P18-11](#p18-11-cross-body-model-design-note-on-the-ubm-code) |
+| Generic wrist sEMG decoder aimed at beating Meta | Meta trains its product decoders on thousands of participants ([generic neuromotor interface](../sources/generic-neuromotor-interface.md)). Our EMG value is calibration speed and guarantees. The wrist EMG breadth items that are already parked (P18-01, P18-02) stay parked. | EMG decoder work in P11 and P15 |
+| Implant vendor integrations (Neuralink, Synchron, Paradromics) | Closed ecosystems; Synchron paused trial enrolment (press, about 2026-11); nothing to integrate. Watch only. | none open |
+| Emotion decoding (P16 read side) | A California 2026 workplace ban on AI emotion inference from brain data (press; bill number not confirmed) and the neural-data laws raise the legal and reputational risk. Keep it later and opt-in only. | P16 |
+
 ### Deliverables
 | ID | Item | Depends on | Status |
 |---|---|---|---|
@@ -5520,11 +5560,23 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P19-02** | Reads more accurately | P15-19 | todo |
 | **P19-03** | Teaches itself | P15-91 | todo |
 | **P19-04** | One real path end to end | P19-01, P19-02 | todo |
+| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06, pre-registration, owner GPU approval | todo |
+| **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | todo |
+| **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | in_progress |
+| **P19-08** | Label-free self-teaching behind the update gate (under P19-03) | P15-91, pre-registration | in_progress |
+| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | owner OK for the download, P19-07 | todo |
+| **P19-10** | Frozen UBM front end on SpanishBCBL (under P19-02) | pre-registration | todo |
+| **P19-11** | T12 confirmatory run with the frozen fixes (under P19-01) | pre-registration, owner GPU approval | todo |
 
 #### P19-01 Works on a new person
 - **Gap:** 519 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
-- **Status:** `in_progress` (2026-12-08). First step started: the T12 failure analysis.
+- **Status:** `in_progress` (2026-12-08). The T12 failure analysis and its exploratory fixes are done (`38d9fc36`, `71c1fe86`). Next: [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) (CPU), then [P19-11](#p19-11-t12-confirmatory-run-with-the-frozen-fixes) and [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) (GPU, owner approval).
 - **Evidence:** commit guard v2 ([results](../../experiments/2026-12-04-commit-guard-v2/results.md)): T15 2.7% wrong commits (one-sided 95% upper bound 3.8%). T12 13.6% wrong commits (one-sided 95% lower bound 8.4%, label T-F).
+- **Exploratory results (2026-12-10; [T12 analysis](why-the-guard-failed-on-t12.md) sections 1-9).** All numbers are exploratory, because T12 was seen before. CPU only; no GPU job ran.
+  - Main cause: the score s_1 is miscalibrated on the new person (ECE 0.242 against 0.047 on T15). frames_per_char is below the T15 fit range on 99.3% of T12 items.
+  - Fix 1, per-person precision gate (one-sided CP95 upper bound ≤ 5%, ≥ 60 labelled commits): T12 makes 0 commits on both seeds, so the T-F result becomes safe abstention (T-V). T15 FB seed 2: 557 commits, 13 wrong (CP95 3.69%, coverage 12.4%). Seed 3: 84 commits, 0 wrong (coverage 1.9%). The gate opens only after 585-945 labelled items.
+  - Fix 2, score refit without frames_per_char: T12 ECE 0.242 -> 0.135; error at s_1 ≥ 0.99 falls from 9.4% to 5.6% (71 items). T15 calibration does not get worse.
+  - Fix 1 + Fix 2: still 0 T12 commits (best bound about 9% against the 5% target). Coverage on a new person needs more: [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) (pooled decoder) and [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) (per-person input layer). The confirmatory run is [P19-11](#p19-11-t12-confirmatory-run-with-the-frozen-fixes).
 - **First step:** a CPU analysis of why T12 failed: calibration, vocabulary or decoder quality. See also [P15-103](#p15-103-explain-the-t12-commit-precision-transfer-failure) (gap 516).
 - **Done when:** per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).
 
@@ -5545,8 +5597,73 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Status:** `todo`.
 - **Done when:** recorded signal -> decoder -> guard -> typed text is measured end to end on real recordings, not generated data.
 
+#### P19-05 Multi-person decoder and guard for new-person onboarding
+- **Gap:** 523 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Depends on:** P19-01; [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) (CPU result first); a pre-registration that passes critique; owner approval of the GPU run (a few GPU hours, scan estimate). T12 and T15 replay data (Dryad, CC0).
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 1). Fogg et al. 2026, "A generalizable speech neuroprosthesis", bioRxiv 10.64898/2026.07.23.739430 (not ingested; numbers from the listing only): one transformer trained on six intracortical speech participants beat each person's own model ("over 50% lower relative WER on average"); a fine-tune on fewer than 200 sentences of a held-out user gave WER below 7%. Also [Levin et al.](../sources/levin-cross-brain-transfer.md), [per-person input layer](../concepts/per-person-input-layer.md) and the [T12 analysis](why-the-guard-failed-on-t12.md).
+- **Plan:** one decoder on T12 + T15, with a per-person input layer and a shared trunk. Hold out one person. Fine-tune on 25, 50, 100 and 200 sentences of the held-out person. Check whether pooling fixes the T12 guard failure.
+- **Done when:** a pre-registered run reports, for each held-out person, WER and the guard result (precision among commits with its one-sided 95% bound, and coverage) at 25 / 50 / 100 / 200 calibration sentences, against a single-person baseline with the same sentences; or numbers say why not.
+- **Risk:** only two open participants. A 2-person pool may not show the effect.
+
+#### P19-06 Per-person input layer on the frozen T15 decoder
+- **Gap:** 524 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Depends on:** P19-01; the frozen E2 base decoder (T15); T12 replay (CC0). CPU only (`HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`).
+- **Source:** owner decision [D-34](decision-queue.md#decided). [Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md) (p. 10, Fig. 6e: a new person keeps 41–55% of the above-chance score zero-shot; a fine-tune on 5% of that person's data recovers 77–90%). [Per-person input layer](../concepts/per-person-input-layer.md). [T12 analysis](why-the-guard-failed-on-t12.md) sections 8-9.
+- **Plan:** freeze the T15 decoder. Fit only a new input layer on 5% of the T12 data. Decode the rest of T12. Check the score calibration and the per-person precision gate again.
+- **Done when:** a CPU run reports T12 CER / WER and the calibration figures (ECE; error at s_1 ≥ 0.90, 0.95 and 0.99) with the fitted input layer, against the frozen baseline of section 9b (ECE 0.242) and a shuffled-label control. The result is marked exploratory, because T12 was seen.
+
+#### P19-07 No-brain audit tool and Gaussian-noise control
+- **Gap:** 525 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02.
+- **Status:** `in_progress` (2026-12-10). An agent started the tool.
+- **Priority:** high.
+- **Depends on:** CPU; the T15 pipeline outputs; the hallucination benchmark (P15-16).
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 2). [Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md) (22.0% balanced accuracy on no-brain synthetic signals against 22.3% on real recordings). "The Capacity of Thought", arXiv 2607.12079 (not ingested): a zeroed fMRI input gives near-identical scores. [Noise control](../concepts/noise-control.md) and the [Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md) (Gaussian noise: plausible dialogue while retrieval stays at chance). [E3 hallucination](frontier-e3-hallucination.md), [Brosler](../sources/brosler-speech-gesture.md).
+- **Plan:** a CPU tool runs a decoder + language-model pipeline on four inputs: real, zeroed, structure-preserving null and shuffled across trials. It reports the share of the gain (WER and committed words) that the language model alone gives. The hallucination benchmark gets a Gaussian-noise control, scored by word overlap and by retrieval.
+- **Done when:** the tool runs on the T15 pipeline with tests and reports the four conditions and the language-model-only share; the hallucination benchmark has a Gaussian-noise control scored by word overlap and retrieval; the cold review passes.
+
+#### P19-08 Label-free self-teaching behind the update gate
+- **Gap:** 526 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-03.
+- **Status:** `in_progress` (2026-12-10). It takes the next agent slot.
+- **Priority:** high.
+- **Depends on:** P15-91 (harm test); the update gate; the T15 replay; a pre-registered harm definition; GPU minutes to hours (queue, pre-registered).
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 3). [CORP](../sources/corp.md) / DietCORP (Feghhi et al., arXiv 2507.02800): a single-step update from several time-masked views with n-gram-LM pseudo-labels. ALIGN (arXiv 2603.18299, not ingested): pseudo-label self-training is brittle under large shift. [E2 self-teaching](frontier-e2-self-teaching.md).
+- **Plan:** DietCORP-style pseudo-label updates on the T15 replay, behind the update gate. Inject a pre-registered bad-pseudo-label case (for example, the language model forced to a wrong domain), so that the harm test is not vacuous.
+- **Done when:** a pre-registered run shows that (a) the accepted label-free updates improve accuracy, and (b) the gate refuses the injected harmful updates, and the harmful case measurably hurts accuracy when it is not gated (so the test is not vacuous); or numbers say why not.
+
+#### P19-09 Real end-to-end path on silent-speech EMG
+- **Gap:** 527 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-04.
+- **Status:** `todo`. The download needs the owner's OK.
+- **Priority:** high.
+- **Depends on:** the owner's OK for the Gaddy download (3.92 GB, CC BY 4.0); [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (language-model-only share); GPU hours (queue, pre-registered). Related: [P15-55](#p15-55-facial-emg-silent-speech-baseline-on-the-gaddy-and-klein-data) (the same data; parked breadth; it stays parked).
+- **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 4). [Gaddy digital voicing](../sources/gaddy-digital-voicing.md), [Gaddy data set](../entities/gaddy-silent-speech-dataset.md), [MONA LISA](../sources/mona-lisa.md) (12.2% on Gaddy silent EMG, different setup). PhonoBridge, arXiv 2610.27678 (not ingested): 24.77% WER on the Gaddy open-vocabulary split, with an LLM back end trained on phoneme strings that carry the front end's error profile.
+- **Plan:** an EMG -> phoneme CTC front end; a language-model back end trained with the front end's error profile; the guard on top.
+- **Done when:** on real Gaddy recordings, recorded signal -> decoder -> guard -> text is measured end to end on the published split: WER, precision of committed words and the language-model-only share; or numbers say why not. One speaker only: no cross-person claim.
+
+#### P19-10 Frozen UBM front end on SpanishBCBL
+- **Gap:** 528 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-02 (also informs P19-01).
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Depends on:** the UBM code (MIT) and weights (CC BY-NC 4.0; the v0.1 weights are not the paper's model); SpanishBCBL (on disk, CC BY-NC 4.0); a pre-registration; GPU (queue). **Research use only:** nothing from this item ships in a product.
+- **Source:** owner decision [D-34](decision-queue.md#decided). [Universal Brain Model](../sources/banville2026-universal-brain-model.md), next steps U1 and U2; [SpanishBCBL](../entities/spanishbcbl-dataset.md); [timing-only null](../sources/jayalath-timing-shortcuts.md).
+- **Plan:** U1: a frozen UBM front end with our per-key and sentence decoders on top, against our raw-MEG baselines on the same split, with the timing-only null. U2: leave one person out on the 19 unique SpanishBCBL people; fine-tune on k = 0, 5, 10, 20 and 50 sentences of the new person; UBM front end against raw input.
+- **Done when:** a pre-registered run reports U1 (CER against the raw-MEG baseline, with the timing-only null) and U2 (the curve against k); or numbers say why not.
+
+#### P19-11 T12 confirmatory run with the frozen fixes
+- **Gap:** 529 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Depends on:** a pre-registration that freezes the list in the [T12 analysis](why-the-guard-failed-on-t12.md) section 9d, committed before the run; owner approval (a safety GPU run: it tests a guard claim); about 4 GPU h.
+- **Source:** [T12 analysis](why-the-guard-failed-on-t12.md) sections 7-9 (`71c1fe86`).
+- **Plan:** retrain the T12 decoder on sessions 1-16. Apply the frozen fixes to sessions 17-24: the score without frames_per_char, the per-person precision gate (CP95 upper ≤ 0.05, ≥ 60 labelled commits, scan or strict chosen before the run) and the exact labelled-item set. Replay the same frozen rule on T15 FB seeds 2 and 3 as a control, with a pre-registered coverage floor.
+- **Done when:** the pre-registered run reports precision among commits, coverage and the T-V / T-F / T-P label on phase C of sessions 17-24, with the T15 control. The expected label (T-V unless fixes 3-4 are added) is stated before the run.
+
 ### Exit criteria
 - P19-01 to P19-04 are done.
+- P19-05 to P19-11 are done, or each has a pre-registered result that says why not.
 
 ## Sequencing
 | Window | First (critical path) | In parallel |

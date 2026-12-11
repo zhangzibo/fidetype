@@ -4,6 +4,16 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-10 19:10 PST (records: landscape scan directions, D-34)
+
+- **Repo head** `71c1fe86` (before this records pass). Commits since the last block: `38d9fc36` T12 failure analysis; `ca754f44` + `ce9c72a9` commit helper; `ebc4ae62` wiki ingest of the Universal Brain Model and Brain Perception Decoder papers (4 new wiki pages, 3 recorded contradictions); `71c1fe86` exploratory T12 fixes.
+- **D-34 decided (owner, 2026-12-10).** Six directions from the landscape scan join the roadmap ([decision queue](wiki/questions/decision-queue.md#decided)). New items and gaps: P19-05 multi-person decoder and guard (523), P19-06 per-person input layer on the frozen T15 decoder (524, CPU), P19-07 no-brain audit tool (525, `in_progress`), P19-08 label-free self-teaching behind the gate (526, `in_progress`, next slot), P19-09 silent-speech EMG end to end (527), P19-10 frozen UBM front end, research only (528), P19-11 T12 confirmatory run (529), P12-09 guard for actions (530), P8-20 standards positioning (531), P18-11 cross-body design note (532). See [P19](wiki/questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now).
+- **Owner actions waiting.** GPU approval for P19-05 and P19-11 (after pre-registration and critique); the OK for the Gaddy download (3.92 GB, CC BY 4.0) for P19-09; review of the "candidates to park" table in P19 (EEG text decoding as the lead, our own foundation model, a generic wrist sEMG decoder against Meta, implant vendor integrations, emotion decoding under P16). Nothing is parked yet.
+- **P19-01 progress.** Exploratory only: a per-person precision gate turns the T12 failure into safe abstention (0 commits); a score refit without frames_per_char cuts T12 ECE from 0.242 to 0.135; together still 0 T12 commits. Freeze list for the confirmatory run: [T12 analysis](wiki/questions/why-the-guard-failed-on-t12.md) section 9d.
+- **Done.** P2-49 / gap 335 commit helper (`ca754f44`, `ce9c72a9`; two cold reviews; 31 tests). The orchestrator commits with `node tools/session/commit.js`.
+- **Active work.** An agent builds the P19-07 no-brain audit tool (new files under `src/` or `tools/`; another agent's paths). No GPU job was started by this pass. The P3-11 collector soak status was not checked in this pass.
+- Dashboard totals: 608/831 countable tasks done, 51 externally blocked, 22 parked. Checks: progress tests pass; links OK (1215); wording 0 internal ids.
+
 ## Update 2026-12-08 21:05 PST (records: depth phase)
 
 - **D-33 decided (owner, 2026-12-08).** Depth of core ability is a priority now. One of the (up to 3) agent slots always works on a depth item; the other slots continue the roadmap. New breadth items are parked unless they block a release. Observation: the Dec 5-8 work was mostly breadth (SDK languages, platforms, device adapters, Spanish, installers); the core gap is cross-person reliability. [Decision queue](wiki/questions/decision-queue.md#decided).
