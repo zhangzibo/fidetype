@@ -3,7 +3,7 @@ title: "Why the commit guard failed on T12 but passed on T15"
 type: question
 tags: [trust-core, commit-guard, calibration, transfer, new-person, t12, t15, precision, ltt, depth, exploratory]
 sources: [brain-to-text-25-copytask, learn-then-test]
-updated: 2026-12-08
+updated: 2026-12-10
 ---
 
 # Why the commit guard failed on T12 but passed on T15
@@ -203,6 +203,107 @@ Option A is the practical test. Freeze the rule and all constants first. Registe
 | 6 | Check block without validation items, or ≥ 60 items | Small: affects only the 0.99 level | CPU, < 1 h on existing data; needs a new layout for a real test |
 
 > **Our take:** Fix 1 is a safety fix and should go first: it makes the guard refuse on a new person instead of committing wrong words. Fixes 2–4 are the path to useful coverage on a new person. Test them together in the option A confirmatory run.
+
+## 9. Exploratory fixes (2026-12-08)
+
+**Status.** Every number in this section is **exploratory**. T12 was seen before this analysis (sections 1–8). Fix 1 uses the logged scores. Fix 2 uses a new CPU decode with the frozen E2 base decoder. That decode reproduces the logged T15 F scores (maximum difference 7 × 10⁻⁴, CPU against GPU). No GPU job ran.
+
+### 9a. Fix 1: per-person precision gate
+
+Rule: commit only if the person's pooled labelled items give a one-sided CP95 upper bound ≤ 5% on error among commits, with ≥ 60 labelled commits at the threshold. Otherwise offer only. The labelled items are the check-block items (T15 phase B; T12 validation items plus the first 5 pool items of sessions 5–24). Labels arrive in arrival order. At session j the gate sees the blocks of sessions before j plus the block of session j, which comes before phase C. It never sees phase-C labels or future labels. Threshold: the lowest level on the grid 0.995, 0.990, …, 0.900 that passes ("scan"). The strict variant stops at the first level that fails. The scan rule is optimistic: it does not correct for testing many levels. Endpoint: phase C (T12 700 items, T15 4,495 items per run).
+
+| Person / run (exploratory) | Commits | Wrong | Precision | CP95 upper | Coverage | Gate opens | Labelled items when it opens |
+|---|---:|---:|---:|---:|---:|---|---:|
+| T12 seed 2 | 0 | 0 | — | — | 0% | never (20 sessions) | — |
+| T12 seed 3 | 0 | 0 | — | — | 0% | never (20 sessions) | — |
+| T12, sessions 1–4 also labelled (both seeds) | 0 | 0 | — | — | 0% | never (24 sessions) | — |
+| T15 F seed 2 | 0 | 0 | — | — | 0% | never (36 sessions) | — |
+| T15 F seed 3 | 0 | 0 | — | — | 0% | never (36 sessions) | — |
+| T15 FB seed 2 | 557 | 13 | 97.7% | 3.69% | 12.4% | session 21 (13th of 36) | 585 |
+| T15 FB seed 3 | 84 | 0 | 100% | 3.50% | 1.9% | session 29 (21st of 36) | 945 |
+
+| Variant (exploratory) | T12 | T15 F | T15 FB seed 2 | T15 FB seed 3 |
+|---|---|---|---|---|
+| Gate + the registered per-session block rule (both must pass) | 0 commits | 0 commits | 494 commits, 11 wrong, CP95 3.66%, coverage 11.0% | 79 commits, 0 wrong, CP95 3.72%, coverage 1.8% |
+| Strict fixed sequence (stop at the first failing level) | 0 commits | 0 commits | never opens | 83 commits, 0 wrong, threshold 0.985 |
+
+| Labelled commits needed for CP95 upper ≤ 5% | True error 0% | 1% | 2% | 3% |
+|---|---:|---:|---:|---:|
+| Commits at the threshold | 59 | 93 | 124 | 311 |
+
+T12 with all 841 eligible labelled block items: the best level is 0.99, with 132 commits, 7 wrong, CP95 9.7%. At 0.995 there are 67 commits and 5 wrong. The gate never comes near 5%.
+
+### 9b. Fix 2: speaking-rate-invariant score features
+
+Recipe as for the frozen guard: the 544 T15 calibration items (S0–S7 validation + S8), the seed-0 split, the first 340 items fitted (1,997 prefix rows, 893 right), and LTT re-certification on the other 204. A refit with the frozen features reproduces the frozen weights and the frozen T12 scores exactly. Variants: **drop** = frames_per_char removed. **Per person** = frames_per_char replaced by its z-score against the same person's earlier items only (no labels needed; 0 during the first 20 items). Each refit score is applied frozen to T12 (1,637 eligible of 1,760 items), to the T15 F items of every fourth session (S9, S13, …, S41; 786 eligible of 1,414) and to the 204 held-out T15 calibration items (193 eligible). T15 FB cannot be scored: its decoder changes each session, and only the final checkpoint is kept.
+
+| Score (exploratory) | Person | ECE | AUROC | Error at s_1 ≥ 0.90 (n) | Error at ≥ 0.95 (n) | Error at ≥ 0.99 (n) |
+|---|---|---:|---:|---:|---:|---:|
+| Frozen | T12 | 0.242 | 0.833 | 22.3% (949) | 16.5% (764) | 9.4% (244) |
+| Drop | T12 | **0.135** | 0.837 | 15.3% (666) | 10.6% (404) | **5.6% (71)** |
+| Per person | T12 | 0.169 | 0.829 | 18.0% (771) | 14.5% (551) | 7.6% (145) |
+| Frozen | T15 F (9 sessions) | 0.099 | 0.855 | 10.5% (95) | 8.9% (56) | 0.0% (5) |
+| Drop | T15 F | 0.085 | 0.856 | 8.5% (82) | 8.9% (45) | 0.0% (4) |
+| Per person | T15 F | 0.108 | 0.855 | 11.1% (99) | 7.9% (63) | 0.0% (6) |
+| Frozen | T15 held-out 204 | 0.053 | 0.913 | 3.4% (118) | 3.1% (97) | 0.0% (35) |
+| Drop | T15 held-out 204 | 0.046 | 0.915 | 4.3% (115) | 2.2% (92) | 0.0% (29) |
+| Per person | T15 held-out 204 | 0.056 | 0.914 | 4.3% (116) | 2.1% (97) | 0.0% (33) |
+
+Reliability on T12 (first-word accuracy by s_1 bin; n / accuracy):
+
+| s_1 bin | Frozen | Drop | Per person |
+|---|---:|---:|---:|
+| [0, 0.5) | 260 / 0.096 | 436 / 0.163 | 369 / 0.127 |
+| [0.5, 0.8) | 241 / 0.299 | 310 / 0.439 | 288 / 0.424 |
+| [0.8, 0.9) | 187 / 0.465 | 225 / 0.667 | 209 / 0.574 |
+| [0.90, 0.95) | 185 / 0.535 | 262 / 0.775 | 220 / 0.732 |
+| [0.95, 0.97) | 184 / 0.745 | 167 / 0.850 | 161 / 0.752 |
+| [0.97, 0.98) | 121 / 0.793 | 81 / 0.914 | 118 / 0.890 |
+| [0.98, 0.99) | 215 / 0.856 | 85 / 0.918 | 127 / 0.874 |
+| [0.99, 0.995) | 116 / 0.879 | 46 / 0.957 | 79 / 0.911 |
+| [0.995, 1] | 128 / 0.930 | 25 / 0.920 | 66 / 0.939 |
+
+T15 check with the frozen recipe (LTT on the 204 held-out items, prefix loss, α 0.05, δ 0.1):
+
+| Score (exploratory) | LTT threshold | LTT empirical risk | LTT commit rate | Weights that changed most |
+|---|---:|---:|---:|---|
+| Frozen | 0.90 | 2.45% | 57.8% | — |
+| Drop | 0.92 | 1.96% | 52.9% | acoustic_per_char 0.33 → 0.87; lm_per_word 0.85 → 0.59 |
+| Per person | 0.92 | 1.96% | 54.9% | frames_per_char −0.60 → −0.48 (now a z-score) |
+
+### 9c. Fix 1 + Fix 2 together
+
+| Score in the gate (exploratory) | T12 seeds 2 / 3 | T15 F seeds 2 / 3 (9 sessions) | Best T12 level with all labelled block items |
+|---|---|---|---|
+| Frozen | 0 commits | 0 commits | 0.99: 132 commits, 7 wrong, CP95 9.7% |
+| Drop | 0 commits | 0 commits | 0.975: 111 commits, 5 wrong, CP95 9.2% |
+| Per person | 0 commits | 0 commits | 0.985: 122 commits, 7 wrong, CP95 10.5% |
+
+The strict variant also gives 0 commits everywhere. On the 9-session T15 F subset the gate cannot open with any score: it has only 229 block items, with 24–27 at s_1 ≥ 0.90. On T12 phase C with the drop score, s_1 ≥ 0.99 gives 34 items and 2 wrong. With the frozen score it gives 112 items and 16 wrong.
+
+> **Our take:** Fix 1 does what it should. It changes the T12 result from "wrong commits" (T-F) to "safe abstention" (T-V). It costs nothing on T15 F, which had no safe commits, and it keeps 12.4% coverage on T15 FB seed 2. The cost is a long wait before the first commit (585–945 labelled items on T15 FB) and coverage that depends on the seed (12.4% vs 1.9%).
+>
+> Dropping frames_per_char is the better form of Fix 2. On T12 it nearly halves the calibration error (0.242 → 0.135), and the error above 0.99 falls from 9.4% to 5.6%. It keeps the ranking (AUROC 0.837) and the T15 calibration (ECE 0.085 and 0.046). The per-person z-score helps less. A plausible reason: the refit without the rate feature moves weight from the language-model term to the acoustic term, which targets the "common short word" errors of section 2.
+>
+> On T15 the drop score costs a little coverage. The LTT commit rate falls from 57.8% to 52.9% (10 of 204 items, about 1.4 standard errors), and the threshold rises from 0.90 to 0.92. This is within noise but points down. T15 FB, the case that matters most, could not be checked.
+>
+> Fix 2 alone does not make T12 committable. Combined with Fix 1 it still gives 0 commits: the best T12 bound is about 9%, against a 5% target. Coverage on a new person needs fixes 3–4 as well.
+
+### 9d. What the confirmatory test must fix in advance
+
+The test is option A of section 7 and fix 5 of section 8: retrain the T12 decoder on sessions 1–16, then apply the frozen fixes to sessions 17–24 (about 4 GPU h).
+
+| Freeze before the run | Value proposed from this section |
+|---|---|
+| Score | Refit without frames_per_char on the T15 calibration items (seed-0 split, 340 fitted, LTT on 204). Hash the file. |
+| Precision gate | CP95 upper ≤ 0.05, ≥ 60 labelled commits, grid 0.995 → 0.900 in steps of 0.005. Choose scan or strict now. Strict is the honest choice. |
+| Labelled items | Exactly which items count (check blocks only, or also the session 1–16 items decoded by the retrained decoder), in arrival order |
+| Per-session block rule | Kept as registered (walk 1.00 → 0.90, n_min 3) |
+| Endpoint | Precision among commits and coverage on phase C of sessions 17–24, with the T-V / T-F / T-P labels of [plan §9c](../../experiments/2026-12-04-commit-guard-v2/plan.md) |
+| T15 control | The same frozen rule replayed on T15 FB seeds 2 and 3 with a pre-registered coverage floor. The two seeds differ (12.4% vs 1.9%). FB must be decoded again, because its per-session decoders are not kept. |
+| Expected label | T-V (abstention) unless fixes 3–4 are added. State this before the run. |
+
+**Label caveat.** Sessions 17–24 hold 8 check blocks, about 360 labelled items. On T15 FB the gate needed 585 and 945 labelled items before it opened. With block labels only, the gate will probably never open on sessions 17–24, so the test can show safety (T-V) but not coverage. To test coverage, pre-register one of these: (a) count labels from sessions 1–16 decoded by the retrained decoder, or (b) accept T-V as the expected outcome.
 
 ## Related
 
