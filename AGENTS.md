@@ -80,13 +80,13 @@ Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI
 | Rule | Detail |
 |---|---|
 | Roles | The main session is the orchestrator: it plans, delegates, reviews and reports. Workers do the edits, code and commands. |
-| Git publisher | The orchestrator alone stages, commits and pushes. Workers leave edits unstaged and identify the files ready for integration. The orchestrator serializes publication using the private-index recipe. |
+| Git publisher | The orchestrator alone stages, commits and pushes. Workers leave edits unstaged and identify the files ready for integration. The orchestrator serializes publication with the commit helper `node tools/session/commit.js` ([Repo and git](#repo-and-git)). |
 | Load | At most 3-4 workers at once. At most 1 GPU job. Workers use more tokens than one agent. |
 | Token use | Default to two active workers on high-value deliverables. They can review each other's work. Assign each diff to one independent reviewer. On a fix, recheck the finding and affected behavior. Reuse passing results for unchanged code. |
 | Finishing work | Finish and integrate the current deliverables before opening more. If integration is blocked, record the blocker once and keep a small set of independent tasks moving. Wait for worker completion instead of repeatedly reading unchanged threads. Batch routine records updates. |
 | Work priority | Fill available worker slots with independent roadmap deliverables. Use focused checks and the required cold review for each change. Run broader checks when a specific failure or release gate calls for them. |
 | Depth lane (D-33) | Keep one agent slot on a depth-phase item ([P19](wiki/questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now)) at all times. Pick other work from items that are not parked. Do not start parked items or add new breadth unless the owner asks or it blocks a release. |
-| Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the commit helper `node tools/session/commit.js` ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
+| Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the rule "leave your changes unstaged and report the exact file list" (the orchestrator commits them), and the rules "no secrets" and "no e-mail addresses". |
 | Disjoint paths | Assign actionable tasks with disjoint paths to independent workers within the existing resource limits. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
 | Records | Only one records agent at a time ([Records](#5-records)). |
 | Review | Every code change goes to a separate reviewer agent. The reviewer gets the diff, not the author's conclusion. Then the findings go back to the author or to a fix agent. A docs-only change needs no reviewer. |
@@ -113,15 +113,32 @@ For a follow-up after the foreground yields, the orchestrator can reserve an exi
 | Standing Git permission | The owner authorizes routine Git operations for this project's work, including fetching, fast-forward pulls, scoped commits and normal pushes. The orchestrator can perform these without asking again on each task or in each session. |
 | Refused git action | A normal push can race another update. If the remote head is a verified ancestor of the local head, retry the normal fast-forward push. For a permission refusal or unexplained failure, stop and report. Do not bypass a refusal. |
 | Commit only your files | Stage by explicit path only. Never `git add -A` or `git add .`. In shared files (docs index, glossary, README tables), stage only your own lines. |
-| Private index | Commit through a private git index built right before the commit. Use the commit helper (below). The manual recipes are the fallback. |
+| Private index | The Git publisher commits through a private git index built right before the commit. Use the commit helper (below). The manual recipes are the fallback. |
 | Nothing staged | Never leave files staged in the shared index. |
 | Licence of upstream code | Meta's Brain2Qwerty code is CC BY-NC 4.0. Write our own implementation; never copy it. |
 
-**Commit helper (default, any shell):**
+**Commit helper (default, any shell).** The Git publisher uses it: the orchestrator, or a single CLI agent that works alone. Worker subagents do not run it. They leave their changes unstaged and report the file list.
 ```
 node tools/session/commit.js -F <message-file> -- <path1> <path2>
 ```
-It pulls, builds a fresh private index from HEAD, stages only the listed paths (literal, no globs; a listed folder covers its files) and shows the stat. It refuses the commit (exit 2) when the change is empty, touches a path that is not listed, or deletes a file. Name an intended deletion with `--allow-delete <path>`. It moves the branch with a compare-and-swap: if another commit lands meanwhile, it rebuilds the index from the new head, so a stale index cannot revert that commit. Then it resets the listed paths in the shared index (nothing stays staged) and pushes. A refused push stops with exit 3; it never forces. Options: `--dry-run`, `--no-pull`, `--no-push`. Tests: `node --test tools/session/test-commit.js`.
+
+| Step | What the helper does |
+|---|---|
+| 1. Pull | `git pull --ff-only`. `--no-pull` skips it. `--dry-run` never pulls and checks against the current HEAD. |
+| 2. Stage | Builds a fresh private index from HEAD and stages only the listed paths (literal, no globs). A listed folder covers changed and deleted tracked files under it. A new file must be listed by its own path: a folder never adds new files, because they can be another agent's work. With `core.ignorecase=true` it maps each path to its real case. |
+| 3. Check | Refuses the commit (exit 2) when the change is empty, touches a path that is not listed, adds a new file that is not listed by its own path, or deletes a file. Name an intended deletion with `--allow-delete <path>`. A rename needs both names listed and `--allow-delete <old name>`. |
+| 4. Commit | Strips a BOM, converts CRLF to LF and warns when the message has no co-author trailer. Moves the branch with a compare-and-swap: if another commit lands meanwhile, it rebuilds the index from the new head, so a stale index cannot revert that commit. |
+| 5. Sync | Resets the listed paths in the shared index, so nothing stays staged. It waits while `.git/index.lock` is busy. If the reset still fails, it stops with exit 4 and prints the exact `git reset -q -- <paths>` command. |
+| 6. Push | Pushes. It retries only when the remote head is an ancestor of the local head. If the remote has commits that the local branch lacks, it stops with exit 3. It changes nothing in the branch, the work tree or the shared index (it only fetches). It never forces. |
+
+The helper strips inherited `GIT_INDEX_FILE`, `GIT_DIR`, `GIT_WORK_TREE`, `GIT_PREFIX`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_NAMESPACE` from every git call, so they cannot redirect the pull, reset or push.
+
+| Problem | Recovery |
+|---|---|
+| Exit 3 (push refused; the commit stays local, nothing else changed) | Stop the other agents. Run `git pull --rebase`, check the result, then run `git push` or `node tools/session/commit.js --push-only`. Never force-push. `--push-only` pushes existing local commits only when the remote head is an ancestor of the local head; on a diverged branch it also stops with exit 3 and changes nothing. |
+| Exit 4, or the helper died between the commit and the sync (crash window) | `git status` shows the listed paths as `MM`: the shared index stages a revert of the new commit. A later plain `git commit` would undo it. Run `git reset -q -- <paths>`, then check `git status`. |
+
+Commit hooks do not run (the helper uses plumbing; the repo has no hooks). The commit is signed when `commit.gpgSign` is true. Tests: `node --test tools/session/test-commit.js`.
 
 If the helper cannot run, use one of the manual recipes below.
 
