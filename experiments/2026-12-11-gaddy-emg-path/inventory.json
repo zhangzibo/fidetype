@@ -1,0 +1,214 @@
+{
+ "bad_shape": [],
+ "books": {
+  "books/Sherlock_Holmes.txt": 5477,
+  "books/War_of_the_Worlds.txt": 3176
+ },
+ "durations": {
+  "closed_silent": {
+   "max_s": 4.69,
+   "median_s": 2.89,
+   "min_s": 2.05
+  },
+  "closed_voiced": {
+   "max_s": 8.51,
+   "median_s": 3.33,
+   "min_s": 2.42
+  },
+  "nonparallel": {
+   "max_s": 41.35,
+   "median_s": 5.86,
+   "min_s": 0.8
+  },
+  "silent_parallel": {
+   "max_s": 43.93,
+   "median_s": 6.86,
+   "min_s": 0.98
+  },
+  "voiced_parallel": {
+   "max_s": 54.32,
+   "median_s": 7.53,
+   "min_s": 1.25
+  }
+ },
+ "emg_arrays": {
+  "float64/2d/8ch": 12385
+ },
+ "groups": {
+  "closed_silent": {
+   "hours_all": 0.441,
+   "hours_sentences": 0.413,
+   "mode": "silent",
+   "non_speech_recordings": 194,
+   "recordings": 694,
+   "sentence_recordings": 500,
+   "sessions": [
+    "5-19_silent"
+   ],
+   "unique_sentences": 483,
+   "vocab": "closed"
+  },
+  "closed_voiced": {
+   "hours_all": 0.492,
+   "hours_sentences": 0.477,
+   "mode": "voiced",
+   "non_speech_recordings": 102,
+   "recordings": 602,
+   "sentence_recordings": 500,
+   "sessions": [
+    "5-19"
+   ],
+   "unique_sentences": 483,
+   "vocab": "closed"
+  },
+  "nonparallel": {
+   "hours_all": 11.148,
+   "hours_sentences": 10.944,
+   "mode": "voiced",
+   "non_speech_recordings": 1356,
+   "recordings": 6833,
+   "sentence_recordings": 5477,
+   "sessions": [
+    "4-21",
+    "4-23",
+    "4-24",
+    "4-25",
+    "4-25_2",
+    "4-26",
+    "4-27",
+    "4-29",
+    "4-30",
+    "5-2"
+   ],
+   "unique_sentences": 5477,
+   "vocab": "open"
+  },
+  "silent_parallel": {
+   "hours_all": 3.555,
+   "hours_sentences": 3.464,
+   "mode": "silent",
+   "non_speech_recordings": 600,
+   "recordings": 2188,
+   "sentence_recordings": 1588,
+   "sessions": [
+    "5-10_silent",
+    "5-11_silent",
+    "5-4_silent",
+    "5-5_silent",
+    "5-6_silent",
+    "5-8_silent",
+    "5-9_silent"
+   ],
+   "unique_sentences": 1588,
+   "vocab": "open"
+  },
+  "voiced_parallel": {
+   "hours_all": 3.905,
+   "hours_sentences": 3.832,
+   "mode": "voiced",
+   "non_speech_recordings": 480,
+   "recordings": 2068,
+   "sentence_recordings": 1588,
+   "sessions": [
+    "5-10",
+    "5-11",
+    "5-4",
+    "5-5",
+    "5-6",
+    "5-8",
+    "5-9"
+   ],
+   "unique_sentences": 1588,
+   "vocab": "open"
+  }
+ },
+ "orig_split": {
+  "dev_keys": 30,
+  "orig_dev_subset_of_largedev_dev": false,
+  "orig_dev_test_overlap": 2,
+  "test_keys": 99,
+  "test_same_as_largedev": true
+ },
+ "parallel_pairs": {
+  "both": 1588,
+  "silent_keys": 1588,
+  "voiced_keys": 1588
+ },
+ "raw_value_scale": {
+  "abs_median": 24314.998046875,
+  "mean_per_channel": [
+   -38853.227,
+   -18539.192,
+   -28160.506,
+   -25686.218,
+   -8484.271,
+   -30179.179,
+   -36643.772,
+   -15506.284
+  ],
+  "std_per_channel": [
+   14840.397,
+   12385.387,
+   13905.283,
+   20352.917,
+   11597.425,
+   9175.612,
+   18601.649,
+   7712.498
+  ]
+ },
+ "silent_keys_recorded_twice": 0,
+ "split": {
+  "dev": 200,
+  "dev_entries": 200,
+  "dev_hours": 0.431,
+  "dev_keys": 200,
+  "dev_keys_found_silent": 200,
+  "dev_sessions": {
+   "5-10_silent": 34,
+   "5-11_silent": 24,
+   "5-4_silent": 25,
+   "5-5_silent": 29,
+   "5-6_silent": 33,
+   "5-8_silent": 30,
+   "5-9_silent": 25
+  },
+  "held_out_voiced": 299,
+  "test": 99,
+  "test_books": {
+   "books/War_of_the_Worlds.txt": 99
+  },
+  "test_entries": 100,
+  "test_hours": 0.191,
+  "test_keys": 99,
+  "test_keys_found_silent": 99,
+  "test_sessions": {
+   "5-10_silent": 11,
+   "5-11_silent": 6,
+   "5-4_silent": 8,
+   "5-5_silent": 21,
+   "5-6_silent": 23,
+   "5-8_silent": 15,
+   "5-9_silent": 15
+  },
+  "train": 8055,
+  "train_hours": 16.932
+ },
+ "text": {
+  "dev_text_in_train": 2,
+  "mean_words_per_recording": 17.39,
+  "oov_tokens": 2237,
+  "oov_types": 821,
+  "open_sentence_recordings": 8653,
+  "recordings_with_digits": 102,
+  "recordings_with_oov": {
+   "dev": 56,
+   "held_out_voiced": 88,
+   "test": 32,
+   "train": 1563
+  },
+  "test_text_in_train": 1,
+  "word_tokens": 150496,
+  "word_types": 9291
+ }
+}
