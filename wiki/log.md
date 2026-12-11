@@ -2740,3 +2740,10 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - Other phases: [P12-09](questions/roadmap-standard.md#p12-09-guard-for-actions) guard for actions (530), [P8-20](questions/roadmap-standard.md#p8-20-standards-positioning-and-default-privacy-rules) standards positioning and default privacy rules (531), [P18-11](questions/roadmap-standard.md#p18-11-cross-body-model-design-note-on-the-ubm-code) cross-body design note on the UBM code (532).
 - P19-01 notes carry the exploratory T12 results (`38d9fc36`, `71c1fe86`). The scan's weaker directions are a "candidates to park" table in P19 for owner review; nothing is parked.
 - P2-49 / gap 335 (commit helper) done: `ca754f44`, `ce9c72a9`; two cold reviews; 31 tests. Wiki ingest `ebc4ae62` (UBM and Brain Perception Decoder) recorded in HANDOFF.
+
+## [2026-12-11] query | Label-free self-teaching behind the update gate (P19-08)
+
+- New page [self-teaching-harm-test](questions/self-teaching-harm-test.md); experiment `experiments/2026-12-10-self-teaching-harm/` (pre-registration written before any fit; hashes checked after the run). CPU only, no GPU job.
+- Design: T15, 12 sessions x 5 seeds; DietCORP-style output-layer updates from the logged LM top-1 of the frozen decoder; arms clean (CL), 100% swapped pseudo-labels (PZ), 50% (PZ50); commit guard v2 update gate (check-block PER, margin 0.02); score = greedy PER on held-out items.
+- Registered label **U**: H1 pass (PZ ungated +0.0225 PER, lower bound 0.0033), **H2 fail** (harm-prevented share 0.60, 5 of 15 harmful cells refused), H3 pass (CL gated -0.0052, upper bound -0.00015; 60/60 accepted).
+- Causes: the 0.02 margin (S9) and a check block that disagreed with the held-out items (S30). Exploratory: margin 0.01 gives a share of 0.81 with no clean loss. The fit stage was killed once by the agent tool's 10-minute limit; the detached rerun was byte-identical on the finished sessions.
