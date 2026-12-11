@@ -4,6 +4,25 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-11 10:30 PST (records: owner answers D-35, Gaddy download)
+
+- **Repo head** `3f0f0a1b` (before this records pass). Commits since the last block: `1383da90` D-34 records; `dfce93cf` no-brain audit tool (P19-07); `3f0f0a1b` label-free self-teaching harm test (P19-08).
+- **D-35 decided (owner, 2026-12-11: "do all recommended").** [Decision queue](wiki/questions/decision-queue.md#decided).
+  - Parked (status `parked`, "Parked 2026-12-11 (D-35): weaker after landscape scan."; gaps stay open): P11-08 (gap 88, generic wrist sEMG decoder), P16-02 and P16-04 (emotion decoding and the closed loop that needs it), P16-12 (gap 228), P16-13 (gap 229, was externally blocked), P18-04 (own foundation model). EEG text decoding as the lead and implant vendor integrations have no open item (noted in the P19 table). Emotion: only the later literature review P16-01 stays, as a note. P18-11, P19-10, P11-06 and the E1 low-data items stay open.
+  - Gaddy silent-speech download approved (P19-09, gap 527); started (see the job below).
+  - P19-05 multi-person GPU run approved in principle. Next: pre-registration and critique; then the owner gives the final OK before the run.
+  - P19-11 T12 confirmatory run waits for the P19-05 results.
+  - D-26: keep the mean-only drift default (`spread=False`). D-27: route 2, a separate isolated CPU preparer runs the registered split writer under the stated read limits (recorded only; not run). D-28: FEP-0011 option A at Development stability. D-29: the paired character rate stays an opt-in SDK proposal. D-30: the 45 GPU-hour stable-head window is deferred. D-31: FEP-0012 deferred.
+  - Still waiting on the owner, unchanged: D-01 (release 0.2.0), D-02 (weights upload), D-15 (code signing).
+- **P19-08 result (`3f0f0a1b`), stays `in_progress`.** Registered label **U**: the gate refused 60.5% of the added harm (target 90%; 5 of 15 harmful cells); clean updates 60 / 60 accepted (gated -0.0052 PER); poison without the gate +0.0225 PER (non-vacuous). Next step: a new pre-registered gate with a tighter margin (for example 0.01) and a larger or pooled check set, plus a wrong-commit endpoint, on T15 sessions not used here.
+- **P19-07 (`dfce93cf`), stays `in_progress`.** The no-brain audit tool is done (six conditions, LM-only share, retrieval, guard rates; tests; cold review passed). First run on `willett-hw`: all three pipelines pass. Done-when still needs the T15 pipeline run and a Gaussian-noise control inside the hallucination benchmark itself. Follow-up: an LLM-backed pipeline.
+- **Running job: Gaddy download** (P19-09; Zenodo 4064409, `emg_data.tar.gz`, 3,919,507,637 bytes, CC BY 4.0, Zenodo MD5 `7f97d2182b896652999b1b2d0c69fd7b`). Detached Git Bash process (Windows PID in `<bci-data>\raw\gaddy-silent-speech.download.pid`); script `<bci-data>\scripts\gaddy-download.sh` (`curl -C -`, up to 50 attempts, then size + MD5 check, then SHA-256). About 1.3 MB/s at start (about 50 min).
+  - Check: `tail -5 /d/bci-data/raw/gaddy-silent-speech.download.log; ls -l /d/bci-data/raw/gaddy-silent-speech/`. Done when the log shows `MD5 OK` and `DONE`; then copy the SHA-256 into the `gaddy-silent-speech` row of `references/README.md`.
+  - Stop: `Stop-Process -Id (Get-Content D:\bci-data\raw\gaddy-silent-speech.download.pid)`, then stop any child `curl.exe` that still writes `emg_data.tar.gz` (`Get-Process curl`).
+  - Resume: `Start-Process 'C:\Program Files\Git\bin\bash.exe' -ArgumentList '-c','"/d/bci-data/scripts/gaddy-download.sh >> /d/bci-data/raw/gaddy-silent-speech.download.log 2>&1"' -WindowStyle Hidden -PassThru` (write the new PID to the .pid file). The script continues from the partial file.
+- **Active work.** Another agent works in `experiments/2026-12-11-per-person-input-layer/` (P19-06, CPU). No GPU job was started by this pass.
+- Dashboard totals: 608/826 countable tasks done, 50 externally blocked, 28 parked.
+
 ## Update 2026-12-10 19:10 PST (records: landscape scan directions, D-34)
 
 - **Repo head** `71c1fe86` (before this records pass). Commits since the last block: `38d9fc36` T12 failure analysis; `ca754f44` + `ce9c72a9` commit helper; `ebc4ae62` wiki ingest of the Universal Brain Model and Brain Perception Decoder papers (4 new wiki pages, 3 recorded contradictions); `71c1fe86` exploratory T12 fixes.
