@@ -693,6 +693,7 @@ jobs:
         env:
           FIDETYPE_HYGIENE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
       - run: node --test tools/hygiene/test-home-paths.js
+      - run: node --test tools/session/test-commit.js   # commit helper for parallel agents (fresh private index, deletion check)
       - run: node tools/hygiene/links.js --ci
       - run: node tools/hygiene/wording.js --ci   # no internal ids in README.md and user docs
 

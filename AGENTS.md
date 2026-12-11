@@ -86,7 +86,7 @@ Some CLIs can start worker agents (subagents). Claude Code can. OpenAI Codex CLI
 | Finishing work | Finish and integrate the current deliverables before opening more. If integration is blocked, record the blocker once and keep a small set of independent tasks moving. Wait for worker completion instead of repeatedly reading unchanged threads. Batch routine records updates. |
 | Work priority | Fill available worker slots with independent roadmap deliverables. Use focused checks and the required cold review for each change. Run broader checks when a specific failure or release gate calls for them. |
 | Depth lane (D-33) | Keep one agent slot on a depth-phase item ([P19](wiki/questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now)) at all times. Pick other work from items that are not parked. Do not start parked items or add new breadth unless the owner asks or it blocks a release. |
-| Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the private-index commit recipe ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
+| Full brief | Workers do not see the main session. Give each one: the goal, the files it may touch, the frozen files of any running GPU job, the commit helper `node tools/session/commit.js` ([Repo and git](#repo-and-git)), and the rules "no secrets" and "no e-mail addresses". |
 | Disjoint paths | Assign actionable tasks with disjoint paths to independent workers within the existing resource limits. Two workers never edit the same file at the same time. Parallel edits to the same code conflict. |
 | Records | Only one records agent at a time ([Records](#5-records)). |
 | Review | Every code change goes to a separate reviewer agent. The reviewer gets the diff, not the author's conclusion. Then the findings go back to the author or to a fix agent. A docs-only change needs no reviewer. |
@@ -113,9 +113,17 @@ For a follow-up after the foreground yields, the orchestrator can reserve an exi
 | Standing Git permission | The owner authorizes routine Git operations for this project's work, including fetching, fast-forward pulls, scoped commits and normal pushes. The orchestrator can perform these without asking again on each task or in each session. |
 | Refused git action | A normal push can race another update. If the remote head is a verified ancestor of the local head, retry the normal fast-forward push. For a permission refusal or unexplained failure, stop and report. Do not bypass a refusal. |
 | Commit only your files | Stage by explicit path only. Never `git add -A` or `git add .`. In shared files (docs index, glossary, README tables), stage only your own lines. |
-| Private index | Commit through a private git index built right before the commit (recipe below). |
+| Private index | Commit through a private git index built right before the commit. Use the commit helper (below). The manual recipes are the fallback. |
 | Nothing staged | Never leave files staged in the shared index. |
 | Licence of upstream code | Meta's Brain2Qwerty code is CC BY-NC 4.0. Write our own implementation; never copy it. |
+
+**Commit helper (default, any shell):**
+```
+node tools/session/commit.js -F <message-file> -- <path1> <path2>
+```
+It pulls, builds a fresh private index from HEAD, stages only the listed paths (literal, no globs; a listed folder covers its files) and shows the stat. It refuses the commit (exit 2) when the change is empty, touches a path that is not listed, or deletes a file. Name an intended deletion with `--allow-delete <path>`. It moves the branch with a compare-and-swap: if another commit lands meanwhile, it rebuilds the index from the new head, so a stale index cannot revert that commit. Then it resets the listed paths in the shared index (nothing stays staged) and pushes. A refused push stops with exit 3; it never forces. Options: `--dry-run`, `--no-pull`, `--no-push`. Tests: `node --test tools/session/test-commit.js`.
+
+If the helper cannot run, use one of the manual recipes below.
 
 **Commit recipe, PowerShell:**
 ```powershell
