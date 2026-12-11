@@ -2,8 +2,8 @@
 title: "facebookresearch/brain2qwerty (code repo)"
 type: source
 tags: [code, meg, reproduction, licence]
-sources: [brain2qwerty-code]
-updated: 2026-11-07
+sources: [brain2qwerty-code, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # Brain2Qwerty code repo
@@ -55,4 +55,4 @@ The repo is small: about 3.5k lines of Python in two packages, `brain2qwerty_v1/
 The paper reports ~18 h on a 32 GB GPU. A 12–24 GB consumer card should fit batch 64. The code uses BF16, which needs an Ampere or newer GPU.
 
 ## Feeds
-[Brain2Qwerty v1](brain2qwerty-v1.md) · [Brain2Qwerty v2](brain2qwerty-v2.md) · [BrainModule](../concepts/brainmodule.md) · [CTC](../concepts/ctc.md) · [NeuroLLM](../concepts/neuro-llm.md) · [Meta FAIR Brain & AI](../entities/meta-fair-brain-ai.md)
+[Brain2Qwerty v1](brain2qwerty-v1.md) · [Brain2Qwerty v2](brain2qwerty-v2.md) · [BrainModule](../concepts/brainmodule.md) · [CTC](../concepts/ctc.md) · [NeuroLLM](../concepts/neuro-llm.md) · [Meta FAIR Brain & AI](../entities/meta-fair-brain-ai.md) · [Universal Brain Model](banville2026-universal-brain-model.md) (same team, MIT code)

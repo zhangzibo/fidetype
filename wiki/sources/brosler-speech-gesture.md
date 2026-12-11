@@ -3,7 +3,7 @@ title: "Simultaneous speech and gesture decoding from one ECoG implant (Brosler 
 type: source
 tags: [ecog, implant, speech, gesture, multi-effector, false-positive, rest-class, unintended-output, f2, intent]
 sources: [brosler-speech-gesture]
-updated: 2026-11-28
+updated: 2026-12-10
 ---
 
 # Simultaneous speech and gesture decoding (Brosler et al. 2026)
@@ -60,3 +60,4 @@ One high-density ECoG array (253 electrodes) over sensorimotor cortex decodes at
 - [Error metrics: control conditions](../concepts/error-metrics.md#control-conditions)
 - [Open benchmark: hallucination tracks](../concepts/open-benchmark.md#hallucination-tracks-p15-07)
 - [North star](../questions/north-star.md)
+- [Noise control for LLM-backed decoders](../concepts/noise-control.md)

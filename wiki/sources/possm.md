@@ -3,7 +3,7 @@ title: "POSSM: generalizable, real-time neural decoding with hybrid state-space 
 type: source
 tags: [implant, intracortical, state-space, real-time, causal, pretraining, cross-species, handwriting, speech, t5, t12, f3]
 sources: [possm]
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 # POSSM (Ryoo et al. 2025)
@@ -41,3 +41,4 @@ POSSM tokenises single spikes (as POYO does), uses cross-attention to read a chu
 - [North star F3](../questions/north-star.md#f3-cross-body-language-model-e1)
 - [NLB MC_RTT](nlb-mc-rtt.md) (one of the pretraining sets), [Willett 2021 handwriting](../entities/willett-handwriting-2021.md)
 - [NDT3](ndt3.md), [Levin et al. 2026](levin-cross-brain-transfer.md)
+- [Brain foundation model](../concepts/brain-foundation-model.md) (compare: [Universal Brain Model](banville2026-universal-brain-model.md), non-invasive and fMRI, no spiking)

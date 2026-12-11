@@ -3,7 +3,7 @@ title: "Frontier write-up: per-user trust, drift detection and gated re-calibrat
 type: question
 tags: [frontier, f1, personalisation, drift, conformal-test, recalibration, t12, write-up, negative-result, pre-registration]
 sources: []
-updated: 2026-11-18
+updated: 2026-12-10
 ---
 
 # Personalisation and drift: can the trust layer notice that a user's data changed, and re-calibrate only then?
@@ -91,4 +91,4 @@ Do the conformal drift tests keep their false-alarm level? Do they find real dri
 `experiments/2026-11-16-p5-01-personal/synth.py` (CPU, about 67 s; no data needed), `replay.py`, `replay_p5_10.py` (need the local P15-01 per-trial records), `experiments/2026-11-16-p5-09-drift-spread/synth.py`.
 
 ## Related pages
-[Trust personalisation](../concepts/trust-personalisation.md), [per-session risk control](per-session-risk-control.md), [E2 self-teaching write-up](frontier-e2-self-teaching.md), [F1 online guarantees write-up](frontier-f1-online-guarantees.md), [north star](north-star.md).
+[Trust personalisation](../concepts/trust-personalisation.md), [per-session risk control](per-session-risk-control.md), [E2 self-teaching write-up](frontier-e2-self-teaching.md), [F1 online guarantees write-up](frontier-f1-online-guarantees.md), [north star](north-star.md). Added 2026-12-10: [per-person input layer](../concepts/per-person-input-layer.md) (per-person decoder layer, not per-person guard).

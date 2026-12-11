@@ -2,8 +2,8 @@
 title: "Brain2Qwerty v2: Accurate Decoding of Natural Sentences from Non-Invasive Brain Recordings"
 type: source
 tags: [meg, typing, decoding, asynchronous, ctc, llm, scaling]
-sources: [brain2qwerty-v2, emg2qwerty, generic-neuromotor-interface]
-updated: 2026-11-29
+sources: [brain2qwerty-v2, emg2qwerty, generic-neuromotor-interface, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # Brain2Qwerty v2 (Meta preprint, June 2026)
@@ -146,5 +146,7 @@ The LLM produces **fluent but wrong** sentences when the encoder signal is weak.
 4. A cryogenic 306-sensor MEG is required. Possible remedies are [OPM-MEG](../concepts/opm-meg.md) and optimised sensor selection.
 5. It is still well behind invasive BCIs: <2% WER for typing (Jude et al. 2026) and <6% CER for handwriting (Willett 2021).
 
+> **Our take (2026-12-10):** limitation 2 names self-supervised pretraining as the authors' priority. The same team's [Universal Brain Model](banville2026-universal-brain-model.md) is that step: a pretrained MEG front end lifts v1-style keystroke decoding from 0.63 to 0.71 median character accuracy (within-subject, oracle key times). It is not yet tested with the continuous v2 pipeline or on new people.
+
 ## Feeds
-[CTC](../concepts/ctc.md) · [NeuroLLM](../concepts/neuro-llm.md) · [Model soup](../concepts/model-soup.md) · [Data scaling](../concepts/data-scaling.md) · [Auto Research](../concepts/auto-research.md) · [OPM-MEG](../concepts/opm-meg.md) · [Error metrics](../concepts/error-metrics.md) · [EnglishBCBL](../entities/englishbcbl-dataset.md) · [Brain2Qwerty v1](brain2qwerty-v1.md) · [Code](brain2qwerty-code.md)
+[CTC](../concepts/ctc.md) · [NeuroLLM](../concepts/neuro-llm.md) · [Model soup](../concepts/model-soup.md) · [Data scaling](../concepts/data-scaling.md) · [Auto Research](../concepts/auto-research.md) · [OPM-MEG](../concepts/opm-meg.md) · [Error metrics](../concepts/error-metrics.md) · [EnglishBCBL](../entities/englishbcbl-dataset.md) · [Brain2Qwerty v1](brain2qwerty-v1.md) · [Code](brain2qwerty-code.md) · [Universal Brain Model](banville2026-universal-brain-model.md) · [Brain foundation model](../concepts/brain-foundation-model.md)

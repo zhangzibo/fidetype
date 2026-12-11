@@ -3,7 +3,7 @@ title: "Few-shot cross-day decoding of attempted handwriting on FALCON H2 (Chen,
 type: source
 tags: [implant, intracortical, handwriting, t5, few-shot, meta-learning, input-aligner, falcon, f3, abstract-level]
 sources: [chen-falcon-h2-fewshot]
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 # Chen, Li & Okubo 2026: few-shot FALCON H2
@@ -39,3 +39,4 @@ It is the reference number for "a new day with minutes of data" on our exact tar
 ## Feeds
 - [FALCON benchmark](falcon-benchmark.md), [Levin et al. 2026](levin-cross-brain-transfer.md), [Roy et al. 2026](roy-input-affine-recalibration.md)
 - [North star F3](../questions/north-star.md#f3-cross-body-language-model-e1)
+- [Per-person input layer](../concepts/per-person-input-layer.md)

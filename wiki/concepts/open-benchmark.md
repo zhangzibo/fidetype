@@ -2,8 +2,8 @@
 title: Open benchmark v0.1
 type: concept
 tags: [benchmark, leaderboard, evaluation, ewpm, conformal, neuraltextstream, licences]
-sources: [brain-to-text-25-copytask, toronto-semg-typing, jayalath-timing-shortcuts, brosler-speech-gesture]
-updated: 2026-11-28
+sources: [brain-to-text-25-copytask, toronto-semg-typing, jayalath-timing-shortcuts, brosler-speech-gesture, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # Open benchmark v0.1
@@ -79,6 +79,8 @@ Baselines (3 systems x 2 sets): null and scrambled give 0 commits everywhere. On
 
 > **Our take (2026-11-28):** two candidate tracks from the literature, not yet built. (1) **Timing-only null**: the event times and window layout of a real trial with synthetic content; a non-invasive word decoder scored 22.0 % on it against 22.3 % on real MEG ([Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md)). (2) **Non-target behaviour**: signal from attempts of another behaviour; an ECoG speech decoder committed on up to 76.0 % of them ([Brosler et al.](../sources/brosler-speech-gesture.md)). Track (2) needs data with labelled non-target periods.
 
+> **Our take (2026-12-10):** a third candidate track: **noise-trained null**. Train and test the whole LLM-backed route on Gaussian noise, and report a word-overlap score next to a retrieval-type score. In an fMRI decoder this null got BLEU-1 0.185 against 0.247 for the real decoder, while retrieval was at chance ([Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md), App. K; [noise control](noise-control.md)).
+
 ## Tracks v0.2 (P6-01, 2026-11-16)
 Seven tracks with fixed, versioned, licence-clean splits: `b2t25-t15` (CC0), `b2t24-t12` (CC0), `willett-hw` (CC0), `toronto-semg` (CC BY 4.0), `kt-semg` (CC BY 4.0), `spanishbcbl-meg` (CC BY-NC 4.0, **research only**), `emg2qwerty` (CC BY-NC-SA 4.0, **research only**). Definition, rules and counts: [docs/benchmark-tracks.md](../../docs/benchmark-tracks.md). Code `fidetype.benchmark.tracks`; split files `src/fidetype/benchmark/splits/tracks-v0.2/`.
 
@@ -103,6 +105,7 @@ Side results of P6-01 ([results](../../experiments/2026-11-16-p6-01-tracks/resul
 - **P13** (benchmark hub): design done 2026-11-18 ([hub design](../questions/hub-design.md), [docs](../../docs/hub-design.md)): versioned dataset registry, replay contract, rerun levels, governance. the dataset registry, guarantee reporting and the "scored from" column are the first steps. Open: CI scoring of pull requests, per-track pages and history, intent tracks after P12.
 
 ## Related
+- [Noise control for LLM-backed decoders](noise-control.md), [NeuralBench](../entities/neuralbench.md) (Meta's brain-model benchmark)
 - [Conformance suite](conformance-suite.md) (the entry gate)
 - [Error metrics](error-metrics.md)
 - [Roadmap to a standard](../questions/roadmap-standard.md) (P6, P13)

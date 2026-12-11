@@ -14,6 +14,8 @@ updated: 2026-12-08
 
 **Status of the numbers.** Everything below is **exploratory**. The T12 data was seen before this analysis. All thresholds and recalibrations tuned here need a confirmatory test on new data (section 7).
 
+**Related outside evidence (2026-12-10).** Two Meta FAIR papers agree that decoders are person-specific: an fMRI decoder keeps only 41–55 % of its above-chance score on a new person, and 5 % of that person's data recovers 77–90 % with a per-person readout ([Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md), Fig. 6e); NeuralBench avoids new people in stimulus tasks because decoding them "is often near chance" ([Universal Brain Model](../sources/banville2026-universal-brain-model.md), A.1.4). Neither reports score calibration on a new person. See [per-person input layer](../concepts/per-person-input-layer.md).
+
 **Method (CPU, read only).** We ran the frozen guard and the E2 word route on all 1,760 T12 val and pool streams (sessions 1–24, block and phase C), with the same normaliser as the registered replay. We took the first-word feature row of each item. For T15 we used the logged block and phase-C items of the F run (fixed decoder, seed 2) and the FB run (seed 2), 6,115 items each. "Eligible" = the commit gate passes and s_1 is finite. First-word right = the registered first-word loss is 0. Scratch scripts and per-item files stay outside the repo.
 
 ## 1. Score calibration (main cause)

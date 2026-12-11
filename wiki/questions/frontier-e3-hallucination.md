@@ -2,8 +2,8 @@
 title: "Frontier write-up E3 (F2): LLM decoding with a grounding check, a hallucination bound and a benchmark"
 type: question
 tags: [frontier, f2, e3, llm, hallucination, grounding, ltt, benchmark, write-up, negative-result, pre-registration]
-sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, fettuccine, best-speech-bci, gorenshtein-agents-bci]
-updated: 2026-11-29
+sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, fettuccine, best-speech-bci, gorenshtein-agents-bci, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # E3 (F2): can an LLM improve decoded text without putting words in the user's mouth?
@@ -138,3 +138,5 @@ Scripts: `experiments/2026-11-16-f2-e3-llm-grounding/run.py`, `experiments/2026-
 [North star](north-star.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [conformal risk control](../concepts/conformal-risk-control.md), [hallucination benchmark docs](../../docs/hallucination-benchmark.md), [decoder quality write-up](frontier-decoder-quality.md), [safe-WPM write-up](frontier-safe-wpm.md).
 
 Added 2026-11-29: end-to-end decoders carry their own text prior ([end-to-end decoding](../concepts/end-to-end-decoding.md), [FETTUCCINE](../sources/fettuccine.md), [BEST](../sources/best-speech-bci.md)); LLM agents vs a deterministic gate at matched coverage ([Gorenshtein et al. 2026](../sources/gorenshtein-agents-bci.md)).
+
+Added 2026-12-10: a no-signal decoder writes plausible dialogue (BLEU-1 0.185 vs 0.247 real) while its retrieval score is at chance (0.501) ([Brain Perception Decoder](../sources/careil2026-brain-perception-decoder.md), App. K); candidate Gaussian-noise track: [noise control](../concepts/noise-control.md).

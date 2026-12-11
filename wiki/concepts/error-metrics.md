@@ -2,8 +2,8 @@
 title: Error metrics for brain-to-text (HER, CER, WER, SemER)
 type: concept
 tags: [evaluation, metrics]
-sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, jayalath-timing-shortcuts, brosler-speech-gesture]
-updated: 2026-11-28
+sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, jayalath-timing-shortcuts, brosler-speech-gesture, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # Error metrics
@@ -61,4 +61,4 @@ Safe WPM counts only the words that the system **commits** and gets exactly righ
 
 > **Our take:** Any work of ours should report all three (CER, WER, SemER). It should also add a **latency or streaming metric** once decoding becomes causal. It should always report the shuffled-input control next to CER.
 
-Related: [NeuroLLM](neuro-llm.md) · [CTC](ctc.md)
+Related: [NeuroLLM](neuro-llm.md) · [CTC](ctc.md) · [Noise control for LLM-backed decoders](noise-control.md) (word overlap can reward a no-signal decoder)

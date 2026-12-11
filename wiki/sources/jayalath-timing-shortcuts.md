@@ -3,7 +3,7 @@ title: "Removing timing shortcuts improves non-invasive brain-to-text (Jayalath 
 type: source
 tags: [meg, perceived-speech, word-decoding, shortcut, null-control, llm, aggregation, libribrain, f2, benchmark]
 sources: [jayalath-timing-shortcuts, brain2qwerty-v1]
-updated: 2026-11-28
+updated: 2026-12-10
 ---
 
 # Removing timing shortcuts (Jayalath & Parker Jones 2026)
@@ -60,3 +60,4 @@ A popular word-decoding setup (d'Ascoli et al. 2025) cuts a 3-s window at each w
 - [MEG](../concepts/meg.md)
 - [Open benchmark: hallucination tracks](../concepts/open-benchmark.md#hallucination-tracks-p15-07)
 - [Frontier write-up E3 (hallucination)](../questions/frontier-e3-hallucination.md)
+- [Noise control for LLM-backed decoders](../concepts/noise-control.md)

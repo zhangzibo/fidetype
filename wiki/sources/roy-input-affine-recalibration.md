@@ -3,7 +3,7 @@ title: "Parameter-efficient cross-session calibration of intracortical speech de
 type: source
 tags: [implant, intracortical, speech, t12, t15, recalibration, input-layer, parameter-efficient, f1, f3]
 sources: [roy-input-affine-recalibration]
-updated: 2026-11-24
+updated: 2026-12-10
 ---
 
 # Roy, Tabassum & Mozumder 2026: input-affine recalibration
@@ -41,3 +41,4 @@ For a new session, train only a 256 × 256 affine map plus bias at the decoder i
 - [E2 self-teaching write-up](../questions/frontier-e2-self-teaching.md)
 - [Brain-to-Text '25](../entities/brain-to-text-25.md)
 - [Novelty check, 2026-11-24 update](../questions/novelty-check-2026-11.md#update-2026-11-24-literature-check)
+- [Per-person input layer](../concepts/per-person-input-layer.md) (same idea across people)

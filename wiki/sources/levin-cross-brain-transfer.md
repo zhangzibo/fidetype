@@ -2,8 +2,8 @@
 title: "Cross-brain transfer of intracortical speech and handwriting BCIs (Levin et al. 2026)"
 type: source
 tags: [implant, intracortical, transfer-learning, cross-person, speech, handwriting, ctc, input-layers, low-data, f3, novelty-check]
-sources: [levin-cross-brain-transfer]
-updated: 2026-11-24
+sources: [levin-cross-brain-transfer, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # Cross-brain transfer (Levin et al. 2026)
@@ -45,9 +45,12 @@ A decoder pre-trained on other BrainGate2 users and fine-tuned on a new user bea
 
 > **Our take:** the evidence now says "transfer is a low-data effect, and it needs per-session input layers on a shared trunk". This is a mechanism, not only a result. Our next F3 recipe should test exactly this before any new cross-modality arm.
 
+> **Our take (2026-12-10):** the same pattern now appears in fMRI. The [Brain Perception Decoder](careil2026-brain-perception-decoder.md) uses a shared encoder and a participant-specific linear readout; zero-shot on a new person keeps 41–55 % of the above-chance score, and 5 % of that person's data recovers 77–90 % (Fig. 6e). See [per-person input layer](../concepts/per-person-input-layer.md).
+
 ## Feeds
 - [North star, F3](../questions/north-star.md#f3-cross-body-language-model-e1)
 - [Novelty check, 2026-11-24 update](../questions/novelty-check-2026-11.md#update-2026-11-24-literature-check)
 - [FALCON benchmark](falcon-benchmark.md), [Chen et al. 2026 (FALCON H2)](chen-falcon-h2-fewshot.md), [POSSM](possm.md)
 - [Willett 2021 handwriting (T5)](../entities/willett-handwriting-2021.md)
 - [Data scaling](../concepts/data-scaling.md)
+- [Per-person input layer](../concepts/per-person-input-layer.md), [brain foundation model](../concepts/brain-foundation-model.md)

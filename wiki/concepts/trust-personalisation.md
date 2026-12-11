@@ -3,7 +3,7 @@ title: Trust personalisation (per-user profiles, drift detection, gated re-calib
 type: concept
 tags: [trust, personalisation, drift, conformal, e-process, online-learning, privacy]
 sources: [conformal-risk-control]
-updated: 2026-11-17
+updated: 2026-12-10
 ---
 
 # Trust personalisation (P5-01)
@@ -36,4 +36,4 @@ Anytime valid: under the null hypothesis, `P(any alarm over the whole stream) <=
 > **Our take:** the drift tests watch the assumption behind the guard's bound (live data exchangeable with the check block). They do not prove it. Silent errors stay outside the risk test, as in [F1 guarantee scope](../questions/f1-guarantee-scope.md).
 
 ## Related
-[Adaptive conformal inference](adaptive-conformal-inference.md) · [Conformal risk control](conformal-risk-control.md) · [Learn then Test](learn-then-test.md) · [Provenance ledger](provenance-ledger.md) · [M2-16 online re-calibration](../questions/m2-16-online-recal-result.md)
+[Adaptive conformal inference](adaptive-conformal-inference.md) · [Conformal risk control](conformal-risk-control.md) · [Learn then Test](learn-then-test.md) · [Provenance ledger](provenance-ledger.md) · [M2-16 online re-calibration](../questions/m2-16-online-recal-result.md) · [Per-person input layer](per-person-input-layer.md) (the decoder side)

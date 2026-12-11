@@ -2,8 +2,8 @@
 title: Overview — non-invasive brain-to-text, where things stand
 type: overview
 tags: [synthesis, north-star, frontier]
-sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy]
-updated: 2026-12-05
+sources: [brain2qwerty-v1, brain2qwerty-v2, brain2qwerty-code, brain-to-text-25-copytask, card-2026-home-use, levin-cross-brain-transfer, ndt3, chen-falcon-h2-fewshot, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy, banville2026-universal-brain-model, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # Overview
@@ -25,6 +25,8 @@ The first experiments (E2 for F1, E3 for F2, E1 for F3) are in roadmap phase [P1
 - **F1:** the real T15 home system already fine-tunes from daily use behind a "validation improves" gate, and the user rates every sentence ([Card et al. 2026](sources/card-2026-home-use.md)). Our F1 claim is now only "a statistically tested update gate plus a stated long-run wrong-commit bound with null controls".
 - **F3:** the big picture shifted. Transfer between people works, but only with little target data (< 200 sentences, [Levin et al. 2026](sources/levin-cross-brain-transfer.md); < 1.5 h, [NDT3](sources/ndt3.md)). The working mechanism is **per-signal encoders + per-session input layers + a shared output space** ([Levin](sources/levin-cross-brain-transfer.md), [Chen et al. 2026](sources/chen-falcon-h2-fewshot.md), [MONA LISA](sources/mona-lisa.md)). One shared input trunk across modalities has no text evidence. So F3 stays the product goal ("any body signal"), and its modelling claim is this mechanism. FALCON H2 is the few-shot protocol to use ([FALCON](sources/falcon-benchmark.md)).
 
+> **Contradiction (2026-12-10):** the sentence "One shared input trunk across modalities has no text evidence" no longer holds in full. The [Universal Brain Model](sources/banville2026-universal-brain-model.md) is one shared trunk across five brain devices; pretraining on all five instead of MEG alone adds +2.9 points on MEG (B.2, p. 50), and its MEG model decodes typed text (0.71 median character accuracy, p. 9). It still shows **no text transfer across devices**: the typing model is fine-tuned on MEG alone, and no EMG or spiking device is included. Better wording: "One shared trunk across brain devices improves single-device decoding, including MEG text (UBM, Dec 2026); no study shows text transfer across devices." The old sentence is kept for the record.
+
 **Literature update (2026-11-28, [details](questions/novelty-check-2026-11.md#update-2026-11-28-literature-check-window-2026-09-to-2026-11)):**
 - **F2:** the claims do not change, but the need is now measured outside LLMs. A real ECoG speech decoder output phrases on up to 76.0 % of gesture-only attempts until it was trained on them ([Brosler et al. 2026](sources/brosler-speech-gesture.md)). A non-invasive MEG word decoder scored 22.0 % on no-brain synthetic signals vs 22.3 % on MEG, through a timing shortcut ([Jayalath & Parker Jones 2026](sources/jayalath-timing-shortcuts.md)). So our controls must include a **structure-preserving null** and a **non-target behaviour** test, not only shuffled and zero inputs ([control conditions](concepts/error-metrics.md#control-conditions)).
 - **EMG decoders:** the published emg2qwerty bar moved: generic 19.94 % (non-causal) and 25.13 % (causal), personalised 3.43 % ([Wang et al. 2026 + Typing Matters](sources/wang-semg-beam-llm.md)).
@@ -34,6 +36,17 @@ The first experiments (E2 for F1, E3 for F2, E1 for F3) are in roadmap phase [P1
 - **Near neighbour on gate vs agents:** on real P300 data from 47 people with ALS, no LLM agent beat a deterministic confidence gate at matched coverage ([Gorenshtein et al. 2026](sources/gorenshtein-agents-bci.md)). This backs our design (the guard decides, not the LLM) and must be cited in our F2 / trust wording.
 - **End-to-end decoders lead on T15:** [FETTUCCINE](sources/fettuccine.md) 4.39 % WER (no LM, runs on a phone; zero-shot fails on later sessions) and [BEST](sources/best-speech-bci.md) 1.62 % (+ 5-gram; internal mismatches). Their text prior sits inside the model, so F2 tests must cover them ([end-to-end decoding](concepts/end-to-end-decoding.md)).
 - **Small conv models are strong on EMG:** [NHN](sources/nhn-neuromotor-hierarchy.md), 0.88 M parameters, causal: 9.41 % / 3.83 % CER fine-tuned, 28.75 % cross-user (a third protocol next to 25.13 % and 19.94 %).
+
+**Literature update (2026-12-10): large shared brain models ([brain foundation model](concepts/brain-foundation-model.md)):**
+- **Universal Brain Model** (Meta FAIR): one masked-autoencoder trunk for EEG, MEG, iEEG, fMRI and fNIRS, pretrained on 113.1k h from 38.1k subjects. First on every device of [NeuralBench](entities/neuralbench.md). On SpanishBCBL MEG typing: 0.71 median character accuracy vs 0.63 for Brain2Qwerty v1 retrained in the same pipeline (within-subject, oracle key times, Llama-3.2-3B beam). Code MIT; weights CC BY-NC 4.0, and the released v0.1 weights are not the paper's large model ([source](sources/banville2026-universal-brain-model.md)).
+- **Brain Perception Decoder** (Meta FAIR, manuscript): movie video, sound and dialogue from fMRI on the UBM encoder. A new person keeps 41–55 % of the above-chance score zero-shot; a [per-person readout](concepts/per-person-input-layer.md) and 5 % of their data recover 77–90 %. A decoder trained on Gaussian noise writes plausible dialogue (BLEU-1 0.185 vs 0.247) at chance retrieval (0.501): a clean case for our [noise control](concepts/noise-control.md) ([source](sources/careil2026-brain-perception-decoder.md)).
+
+> **Our take (2026-12-10):** the owner flagged this as a direction where the field is expanding: **large shared brain models across people and recording devices (foundation models)**, released with open code (MIT) but non-commercial weights. What it means for Fidetype:
+> - **North star unchanged.** UBM reads no spiking implant and no EMG, where our trust results live, and it reports no per-person calibration. It does not touch the guard, abstention or self-teaching.
+> - **Ideas and MIT code are usable**, also commercially, with the MIT notice: per-device tokenizers, channels placed by 3-D position, a shared trunk, masked and stimulus-feature targets, the probe / LoRA protocol.
+> - **Weights are research-only** (CC BY-NC 4.0). Never ship them in a product or default model. Weights we pretrain with this code on licence-clean data would be ours.
+> - **Roadmap links:** the recipe is a base for the cross-body model ([P18-04](questions/roadmap-standard.md#p18-04-cross-body-foundation-model)); a UBM front end on MEG is the most direct accuracy lever there ([P19-02](questions/roadmap-standard.md#p19-02-reads-more-accurately)); the per-person layer is the mechanism to test for a new person ([P19-01](questions/roadmap-standard.md#p19-01-works-on-a-new-person)).
+> - **Suggested next steps:** U1, a frozen UBM front end on SpanishBCBL against our raw-MEG baselines, with the timing-only null; U2, a leave-one-person-out curve on the 19 unique SpanishBCBL people (k = 0 to 50 sentences); U3, the U2 decoders through the commit guard, to see if per-person calibration error falls; U4, a P18-04 design note on the MIT code, with an EMG and a binned-spiking tokenizer, pretrained on CC0 / CC BY data only. From the perception decoder: a per-person linear input layer on 5 % of T12 data with a frozen T15 decoder, then a re-check of the s_1 calibration ([why the guard failed on T12](questions/why-the-guard-failed-on-t12.md)); and a Gaussian-noise track in the hallucination benchmark that reports a word-overlap and a retrieval-type score side by side.
 
 **Frontier results so far (2026-11-18, write-ups of [P15-12](questions/north-star.md#frontier-result-write-ups-p15-12-2026-11-18)):**
 - **E2 self-teaching (F1), T15 result of 2026-12-02.** In the T15 replay of one participant, learning from simulated feedback lowered word error rate against the frozen decoder. For the main simulated user, the gain over the last 12 sessions was 34.7 and 37.0 percentage points on the two seeds. The simpler Card rule did about as well. Both 95% intervals for its difference from the feedback gate included zero, and the plan set no margin for equivalence. Self-training on the decoder's own output also gained 5.0 and 4.6 points over the frozen decoder. The guard committed no text in any of the 24 runs, so safety after updates remains untested in this replay. [T15 results](../experiments/2026-12-02-e2-analysis/results.md).
@@ -53,6 +66,10 @@ Meta's Brain2Qwerty decodes what healthy people type from [MEG](concepts/meg.md)
 - **v2 (2026)**, continuous decoding with a [CTC](concepts/ctc.md) encoder feeding a [NeuroLLM](concepts/neuro-llm.md): **39% WER**. The best subject reaches 22% WER, and 28% of their sentences are word-perfect.
 
 For comparison, invasive implants reach **<2% WER** for typing (Jude et al. 2026), so the gap is still large.
+
+- **Universal Brain Model (2026-12-10)**, a pretrained foundation-model front end on the v1 task: **0.71 median character accuracy** vs 0.63 for v1 retrained in the same pipeline ([UBM](sources/banville2026-universal-brain-model.md), p. 9).
+
+> **Contradiction:** do not compare UBM's 0.71 with v1's 29 % CER above. The LM (Llama-3.2-3B vs 9-gram KenLM), the metric (median accuracy vs mean CER) and maybe the participant count (23 vs our 19 unique people) differ. Only 0.71 vs 0.63 is a like-for-like comparison.
 
 ## What we believe so far
 1. **MEG beats EEG by more than 2×** on this task ([EEG](concepts/eeg.md) gives 65% CER vs 29%). Modality matters as much as the model.
@@ -80,7 +97,7 @@ The north-star pillars add three open problems: keeping an error bound valid whi
 
 1. **Real-time causal decoding**: v2 still waits for the end of the sentence. Our own causal decoder runs on implant data (see above), but not yet on non-invasive data.
 2. **Patients with no movement**: going from overt typing to attempted or imagined typing, without labels.
-3. **Cross-subject generalisation**: the encoder is the bottleneck.
+3. **Cross-subject generalisation**: the encoder is the bottleneck. Large pretrained brain models do not fix it yet: their benchmark avoids new people in stimulus decoding because it "is often near chance" ([UBM](sources/banville2026-universal-brain-model.md), A.1.4), and an fMRI decoder keeps only 41–55 % of its score on a new person ([BPD](sources/careil2026-brain-perception-decoder.md), Fig. 6e).
 4. **Hardware**: moving from cryogenic MEG to room-temperature [OPM-MEG](concepts/opm-meg.md).
 5. **Data**: only one small public typing-MEG dataset exists ([SpanishBCBL](entities/spanishbcbl-dataset.md)), and the larger one is embargoed ([EnglishBCBL](entities/englishbcbl-dataset.md)). All public non-invasive brain typing data is NC. Commercially clean data with text and timing exists only for implants (CC0, [Brain-to-Text '25](entities/brain-to-text-25.md)) and wrist sEMG typing (CC BY 4.0, [KT-sEMG](entities/kt-semg-dataset.md), [Toronto](entities/toronto-semg-typing-dataset.md)) ([public datasets survey](questions/public-datasets.md)).
 

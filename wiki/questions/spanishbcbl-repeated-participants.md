@@ -2,8 +2,8 @@
 title: SpanishBCBL repeated participants (are S1 and S18 one person?)
 type: question
 tags: [spanishbcbl, meg, dataset, participants, evaluation, leakage]
-sources: [brain2qwerty-v1, brain2qwerty-code]
-updated: 2026-11-10
+sources: [brain2qwerty-v1, brain2qwerty-code, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # SpanishBCBL repeated participants
@@ -26,6 +26,8 @@ updated: 2026-11-10
 The merge rule is in our code as `PARTICIPANT_GROUPS` in `src/fidetype/data/spanishbcbl.py`. A unit test (`tests/test_data_spanishbcbl.py::test_participant_groups_match_dataset_card`) checks it against the card.
 
 > **Contradiction:** The card says the merge gives 19 unique participants. By arithmetic, 25 IDs − 4 merged IDs − S23 = **20** people. The release has **no behavioural logs for S13**, so only 19 people have usable typing data. Our discovery finds the same 19 (P01–P09, P11, P12, P15–P17, P19, P20, P22, P24, P25). The [v1 paper](../sources/brain2qwerty-v1.md) says 20 MEG participants, one excluded for metal. We think S13 is the 20th person and its logs are missing from the public release. We have not confirmed this.
+
+> **Contradiction (2026-12-10):** the [Universal Brain Model](../sources/banville2026-universal-brain-model.md) paper uses "23 participants" for the SpanishBCBL MEG typing task and runs a sign test over 23 (p. 9; A.6, p. 44). 25 IDs − S23 − S13 = 23, so the paper probably counts S1 / S18, S4 / S14 and S5 / S10 / S21 as separate people. This is **our inference**; the paper does not say. If true, its per-participant test counts some people two or three times. Check the NeuralBench study class (`neuralfetch`) before citing the p value.
 
 ## Leakage check
 

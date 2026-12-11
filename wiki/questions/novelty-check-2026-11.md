@@ -2,8 +2,8 @@
 title: Novelty check 2026-11 — the three north-star claims (P15-10)
 type: question
 tags: [planning, north-star, novelty, prior-art, literature-check, conformal, online-learning, hallucination, cross-modality, p15]
-sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, nhn-neuromotor-hierarchy, best-speech-bci]
-updated: 2026-11-29
+sources: [adaptive-conformal-inference, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, probabilistic-co-control, confidence-ordering-reversal, damri-risk-controlled-asr, levin-cross-brain-transfer, chen-falcon-h2-fewshot, falcon-benchmark, possm, ndt3, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, kotte-crc-feasibility, gorenshtein-agents-bci, fettuccine, nhn-neuromotor-hierarchy, best-speech-bci, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # Novelty check 2026-11 (P15-10)
@@ -153,6 +153,8 @@ Never say, in public or in a paper:
 > **Contradiction:** the C2 section above (from the abstract) says that Co-Control's cross-entropy objective "gives better calibration (ECE, resolution)". The full text shows that CE alone has a **higher** ECE than CTC (0.051 vs 0.025, under-confident), better resolution and AUPR, and a small PER cost (0.232 vs 0.212). Only the CTC ⊗ CE fusion lowers ECE ([source page](../sources/probabilistic-co-control.md)). Both readings are kept; the full-text one is the one to use.
 
 > **Our take:** the F3 picture shifted. The sources agree that transfer is a **low-data effect** (Levin: < 200 sentences; NDT3: < 1.5 h) and that the working mechanism is **per-signal encoders + small per-session input layers + a shared output space** (Levin, Chen, Roy, MONA LISA). A shared input trunk across modalities has text evidence nowhere. F3 stays a product goal ("any body signal, one output format, one trust layer"); its modelling claim becomes this mechanism.
+
+> **Contradiction (2026-12-10):** the [Universal Brain Model](../sources/banville2026-universal-brain-model.md) is one shared trunk across five brain devices. Multi-device pretraining improves MEG by +2.9 points (B.2, p. 50), and the MEG model decodes typed text (0.71 median character accuracy, p. 9). So a shared trunk now has text-type evidence **for single-device decoding**. There is still no text transfer across devices: the typing model is fine-tuned on MEG alone. The sentence above is kept for the record; see the [overview](../overview.md).
 
 ## Update 2026-11-28 (literature check, window 2026-09 to 2026-11)
 Three papers were ingested in full; every number below is from the full text.

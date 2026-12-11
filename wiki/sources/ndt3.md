@@ -3,7 +3,7 @@ title: "NDT3: a generalist intracortical motor decoder (Ye et al. 2025)"
 type: source
 tags: [implant, intracortical, foundation-model, pretraining, scaling, transformer, motor, f3]
 sources: [ndt3]
-updated: 2026-11-29
+updated: 2026-12-10
 ---
 
 # NDT3 (Ye et al. 2025)
@@ -38,3 +38,4 @@ An autoregressive Transformer pretrained on about 2,000 hours of intracortical s
 - [North star F3](../questions/north-star.md#f3-cross-body-language-model-e1)
 - [Data scaling](../concepts/data-scaling.md)
 - [POSSM](possm.md), [Levin et al. 2026](levin-cross-brain-transfer.md), [FALCON](falcon-benchmark.md)
+- [Brain foundation model](../concepts/brain-foundation-model.md) (compare: [Universal Brain Model](banville2026-universal-brain-model.md), non-invasive and fMRI, no spiking)

@@ -2,8 +2,8 @@
 title: North star — a BCI that teaches itself and never puts words in your mouth
 type: question
 tags: [planning, north-star, frontier, self-improving, online-learning, conformal, risk-control, hallucination, llm, cross-modality, emg, implant, roadmap]
-sources: [adaptive-conformal-inference, conformal-risk-control, brain-to-text-25-copytask, brain2qwerty-v2, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, levin-cross-brain-transfer, falcon-benchmark, chen-falcon-h2-fewshot, possm, ndt3, mona-lisa, gaddy-digital-voicing, probabilistic-co-control, ocp-corrupted-feedback, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm]
-updated: 2026-11-30
+sources: [adaptive-conformal-inference, conformal-risk-control, brain-to-text-25-copytask, brain2qwerty-v2, continual-calibration, conformal-gating-mi-bci, corteg-eeg-to-ecog, card-2026-home-use, corp, levin-cross-brain-transfer, falcon-benchmark, chen-falcon-h2-fewshot, possm, ndt3, mona-lisa, gaddy-digital-voicing, probabilistic-co-control, ocp-corrupted-feedback, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, banville2026-universal-brain-model, careil2026-brain-perception-decoder]
+updated: 2026-12-10
 ---
 
 # North star (2026-11-15)
@@ -232,3 +232,4 @@ The success criteria below are **proposed**. Each experiment freezes them in its
 - [Who uses Fidetype](who-uses-fidetype.md)
 - [M2-16 online re-calibration](m2-16-online-recal-result.md), [per-session risk control](per-session-risk-control.md)
 - [Public datasets](public-datasets.md), [Willett handwriting](../entities/willett-handwriting-2021.md), [Brain-to-Text '25](../entities/brain-to-text-25.md), [KT-sEMG](../entities/kt-semg-dataset.md), [emg2qwerty](../entities/emg2qwerty.md)
+- [Brain foundation model](../concepts/brain-foundation-model.md) (2026-12-10: UBM, one model across people and brain devices), [per-person input layer](../concepts/per-person-input-layer.md), [noise control](../concepts/noise-control.md)

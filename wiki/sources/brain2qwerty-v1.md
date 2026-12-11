@@ -2,8 +2,8 @@
 title: "Brain2Qwerty v1: Noninvasive decoding of typed sentences from human brain activity"
 type: source
 tags: [meg, eeg, typing, decoding, synchronous]
-sources: [brain2qwerty-v1, jayalath-timing-shortcuts]
-updated: 2026-11-28
+sources: [brain2qwerty-v1, jayalath-timing-shortcuts, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # Brain2Qwerty v1 (Nature Neuroscience, 2026)
@@ -60,6 +60,11 @@ The Conv+Trans model decodes all keystroke windows of a sentence jointly. Joint 
 
 > **Our take:** this is an outside check, by another lab, on their own re-run of the model; it is not in the Brain2Qwerty paper. It supports treating v1's MEG CER as neural. Inter-key intervals still carry a little information (6.8 % vs 3.45 % chance), so our synchronous keystroke baselines should report the same timing-only null.
 
+## Outside comparison: Universal Brain Model (2026-12-10)
+The [Universal Brain Model](banville2026-universal-brain-model.md) paper retrains v1 with its released code on the NeuralBench split (26 test sentences, 84 training sentences, same participants). With Llama-3.2-3B beam search on both models, v1 gets a median character accuracy of 0.63 and UBM 0.71 (p. 9, Fig. 5b; A.6, p. 44).
+
+> **Contradiction:** do not compare UBM's 0.71 with v1's published **29 % CER**. That number is a mean CER with a 9-gram KenLM on v1's own split. UBM's numbers are median accuracies with an LLM, and UBM may count participants differently (23 vs our 19 unique people; [repeated participants](../questions/spanishbcbl-repeated-participants.md)). The only fair comparison is inside the UBM paper: 0.71 vs 0.63.
+
 ## Limitations (authors)
 1. It is not real-time. It needs the keystroke onsets, and the transformer and LM wait for the end of the sentence.
 2. Participants are healthy and typing overtly. Paralysed users would need attempted or imagined movement, which has not been validated non-invasively.
@@ -67,4 +72,4 @@ The Conv+Trans model decodes all keystroke windows of a sentence jointly. Joint 
 4. It is still well behind invasive BCIs: Willett 2021 handwriting reaches <6% CER, and Metzger 2023 speech reaches 15.2% CER.
 
 ## Feeds
-[MEG](../concepts/meg.md) · [EEG](../concepts/eeg.md) · [Synchronous vs asynchronous decoding](../concepts/synchronous-vs-asynchronous-decoding.md) · [BrainModule](../concepts/brainmodule.md) · [Data scaling](../concepts/data-scaling.md) · [Error metrics](../concepts/error-metrics.md) · [SpanishBCBL](../entities/spanishbcbl-dataset.md) · [Brain2Qwerty v2](brain2qwerty-v2.md) · [Code](brain2qwerty-code.md)
+[MEG](../concepts/meg.md) · [EEG](../concepts/eeg.md) · [Synchronous vs asynchronous decoding](../concepts/synchronous-vs-asynchronous-decoding.md) · [BrainModule](../concepts/brainmodule.md) · [Data scaling](../concepts/data-scaling.md) · [Error metrics](../concepts/error-metrics.md) · [SpanishBCBL](../entities/spanishbcbl-dataset.md) · [Brain2Qwerty v2](brain2qwerty-v2.md) · [Code](brain2qwerty-code.md) · [Universal Brain Model](banville2026-universal-brain-model.md)

@@ -2,8 +2,8 @@
 title: SpanishBCBL dataset (Brain2Qwerty v1)
 type: entity
 tags: [dataset, meg, eeg, public]
-sources: [brain2qwerty-v1, brain2qwerty-code]
-updated: 2026-11-08
+sources: [brain2qwerty-v1, brain2qwerty-code, banville2026-universal-brain-model]
+updated: 2026-12-10
 ---
 
 # SpanishBCBL
@@ -18,6 +18,11 @@ updated: 2026-11-08
 - **Licence / terms**: **CC BY-NC 4.0** (HuggingFace card). Research use only. See the licence rule in the [project plan](../questions/project-plan.md#licence-rule).
 
 > **Our take:** This is the **only public typing-MEG dataset we know of**. Any reproduction or new method has to start here.
+
+## Outside use: Universal Brain Model (2026-12-10)
+The MEG part is the NeuralBench MEG typing task (`Levy2026NoninvasiveMeg`, with a loader in `neuralfetch`). Its test sentences are held out of UBM pretraining. UBM reaches a median character accuracy of 0.71 against 0.63 for Brain2Qwerty v1 retrained in the same pipeline, with Llama-3.2-3B beam search, on held-out sentences of the same participants ([UBM](../sources/banville2026-universal-brain-model.md), p. 9, Fig. 5b; A.6, p. 44).
+
+> **Contradiction:** UBM reports **23 participants** for this task. This page finds **19 unique MEG participants under 25 IDs** (see below). 25 IDs − S23 − S13 = 23. **Our inference:** UBM counts duplicate IDs as separate people. Not stated in the paper ([repeated participants](../questions/spanishbcbl-repeated-participants.md)).
 
 ## Inspection findings (2026-11-08)
 
@@ -97,4 +102,4 @@ The VK code has no case and no accents. Take the key identity from the log (`kp.
 > - Typed text and target text differ. M1 needs a character alignment step between them to choose the label (typed keys or target sentence).
 > - The head digitisation keeps source-space options open (scaled fsaverage) for later work.
 
-Related: [EnglishBCBL](englishbcbl-dataset.md) · [BCBL](bcbl.md) · [Brain2Qwerty v1](../sources/brain2qwerty-v1.md) · [MEG](../concepts/meg.md) · [Compute setup](../questions/compute-setup.md)
+Related: [NeuralBench](neuralbench.md) · [Universal Brain Model](../sources/banville2026-universal-brain-model.md) · [EnglishBCBL](englishbcbl-dataset.md) · [BCBL](bcbl.md) · [Brain2Qwerty v1](../sources/brain2qwerty-v1.md) · [MEG](../concepts/meg.md) · [Compute setup](../questions/compute-setup.md)

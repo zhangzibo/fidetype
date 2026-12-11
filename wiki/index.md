@@ -36,6 +36,8 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Brain2Qwerty v1](sources/brain2qwerty-v1.md) | Nature Neuro 2026. Keystroke-locked MEG/EEG typing decoding: 29% CER (MEG), 65% (EEG) | 2026-06 |
 | [Brain2Qwerty v2](sources/brain2qwerty-v2.md) | Meta preprint. Continuous MEG → CTC → NeuroLLM: 39% WER, log-linear data scaling | 2026-06 |
 | [Brain2Qwerty code](sources/brain2qwerty-code.md) | facebookresearch/brain2qwerty. CC BY-NC. v1 reproducible, v2 not (embargoed data) | 2026-11 |
+| [Universal Brain Model](sources/banville2026-universal-brain-model.md) | Meta FAIR preprint. One foundation model for EEG, MEG, iEEG, fMRI, fNIRS; 113.1k h. MEG typing 0.71 vs 0.63 median char accuracy (B2Q v1 retrained). Code MIT, weights CC BY-NC 4.0 (v0.1 is not the paper's model). No spiking, no EMG | 2026-12 |
+| [Brain Perception Decoder](sources/careil2026-brain-perception-decoder.md) | Meta FAIR manuscript, fMRI only. Movie video, sound, dialogue from 30 s of fMRI. New person: 41–55 % zero-shot, 77–90 % after 5 % fine-tune. Noise control: BLEU-1 0.185 at chance retrieval. No code yet | 2026-12 |
 | [Case study: SGLang](sources/case-study-sglang.md) | Lab project (LMSYS). Paper + reproducible benchmarks + day-0 model support. 38,583 stars. Spin-out RadixArk | 2026-11 |
 | [Case study: LangChain](sources/case-study-langchain.md) | Side project → open-core company. Integrations first. 149,213 stars. Criticised for abstraction and churn | 2026-11 |
 | [Case study: OpenTelemetry](sources/case-study-opentelemetry.md) | Merged rival standards. Vendor-neutral spec, company-capped governance. CNCF Graduated 2026-05-21. BCI standards gap | 2026-11 |
@@ -121,11 +123,15 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Trust personalisation](concepts/trust-personalisation.md) | P5-01: `UserProfile` (hashed id, guard, stats, `config_id` history, no text) + `PersonalTrust` (drift alarm -> tighten or gated re-calibration) + anytime-valid drift tests (conformal Simple Jumper martingale, betting e-process) |
 | [Abstention floor](concepts/abstention-floor.md) | Feasibility limit of risk control: abstain ≥ (µ − α) / (M − α) when µ > α (Kotte 2026); pre-run vacuity check; selective risk vs wrong commits / all items |
 | [End-to-end decoding](concepts/end-to-end-decoding.md) | Cascaded (CTC + n-gram + LLM) vs end-to-end (ASR-backed) brain-to-text; T15 numbers; internal text prior matters for F2 |
+| [Brain foundation model](concepts/brain-foundation-model.md) | One pretrained model across people and recording devices (UBM, NDT3, POSSM). Pretraining helps every device; new people still hard; no cross-device text transfer shown |
+| [Per-person input layer](concepts/per-person-input-layer.md) | Shared trunk + small per-person (or per-session) layer. Zero-shot keeps about half; a small fine-tune recovers most. Does not address score calibration |
+| [Noise control](concepts/noise-control.md) | Train and test an LLM-backed decoder on Gaussian noise; word overlap can look good while retrieval is at chance. Candidate hallucination-benchmark track |
 
 ## Entities
 | Page | Summary |
 |---|---|
-| [Meta FAIR Brain & AI](entities/meta-fair-brain-ai.md) | J.-R. King's Paris team. Authors of Brain2Qwerty |
+| [Meta FAIR Brain & AI](entities/meta-fair-brain-ai.md) | J.-R. King's Paris team. Authors of Brain2Qwerty, Universal Brain Model, Brain Perception Decoder |
+| [NeuralBench](entities/neuralbench.md) | Meta's brain-model benchmark: 5 devices, 74 tasks. Stimulus tasks keep the same people in train and test. Counts 23 typing participants (we find 19 unique) |
 | [BCBL](entities/bcbl.md) | Basque lab that recorded and owns the data |
 | [SpanishBCBL dataset](entities/spanishbcbl-dataset.md) | v1 data. Public (HF, not gated), CC BY-NC 4.0, ~268 GB MEG. The only public typing-MEG set we know of. Inspection findings for M1 |
 | [EnglishBCBL dataset](entities/englishbcbl-dataset.md) | v2 data. 90 h MEG. Embargoed |
