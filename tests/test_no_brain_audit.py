@@ -32,13 +32,14 @@ def test_conditions_deterministic_and_shaped(demo):
     assert pa == pb
     for k in NB.CONDITIONS:
         assert len(a[k]) == len(xs)
-        if k != "shuffled":  # a shuffled input has the shape of its signal item
+        if k not in ("shuffled", "lengthswap"):  # these inputs have the length of the item perm[j]
             assert all(u.shape == x.shape for u, x in zip(a[k], xs))
         assert all(np.array_equal(u, v) for u, v in zip(a[k], b[k]))
     assert not np.array_equal(a["noise"][0], c["noise"][0])
     assert all(not u.any() for u in a["zeroed"])
     assert all(pa[j] != j and texts[pa[j]] != texts[j] for j in range(len(xs)))
     assert all(np.array_equal(a["shuffled"][j], xs[pa[j]]) for j in range(len(xs)))
+    assert all(a["lengthswap"][j].shape == xs[pa[j]].shape for j in range(len(xs)))
 
 
 def test_phase_keeps_amplitude_spectrum_and_mean():
@@ -183,7 +184,7 @@ def test_context_travels_with_signal(demo):
     r = NB.run_audit(leaky, xs, texts, contexts=texts, inputs=inputs, seed=2, n_boot=100)
     perm = inputs[1]
     n = len(xs)
-    assert r["conditions"] == ["real", "zeroed", "noise", "phase", "shuffled", "contextswap"]
+    assert r["conditions"] == ["real", "zeroed", "noise", "phase", "shuffled", "contextswap", "lengthswap"]
     assert seen[4 * n:5 * n] == [texts[perm[j]] for j in range(n)]  # shuffled: context of the signal item
     assert seen[5 * n:6 * n] == [texts[perm[j]] for j in range(n)]  # contextswap: own signal, other context
     assert r["verdict"] == "warn"
@@ -191,6 +192,9 @@ def test_context_travels_with_signal(demo):
     assert any(x.startswith("lm_share 1.000") for x in r["reasons"])
     assert any(x.startswith("zeroed retrieval is above chance") for x in r["reasons"])
     assert any(x.startswith("noise retrieval is above chance") for x in r["reasons"])
+    # lengthswap keeps the own context: the leak shows there too, and not through the duration.
+    assert any(x.startswith("lengthswap retrieval is above chance") for x in r["reasons"])
+    assert seen[6 * n:7 * n] == list(texts)
     assert not any(x.startswith("shuffled retrieval") for x in r["reasons"])
     assert r["context_dependence"] == pytest.approx(1.0)
 
@@ -370,3 +374,113 @@ def test_unstable_share_warns_when_real_is_near_floor():
     assert gap[0] <= 0 < r["per_condition"]["real"]["char_accuracy"] - r["floor"]["char_accuracy"]
     assert any("not clearly above the text-only floor" in x for x in r["reasons"])
     assert r["share_ci95_dropped"]["char_accuracy"] > 0
+
+
+# --- lengthswap: noise with the duration of another item (length shortcut vs language-model prior) ----------------
+
+
+def test_lengthswap_is_noise_with_another_items_length():
+    rng = np.random.default_rng(4)
+    xs = [rng.standard_normal((10 + 3 * i, 2, 2)).astype(np.float32) for i in range(8)]
+    texts = [f"text {i}" for i in range(8)]
+    cond, perm = NB.make_conditions(xs, texts, seed=3, conditions=("real", "noise", "lengthswap"))
+    for j in range(8):
+        a, b = cond["noise"][j], cond["lengthswap"][j]
+        assert a.shape == xs[j].shape and b.shape == (xs[perm[j]].shape[0], 2, 2)
+        k = min(a.shape[0], b.shape[0])
+        np.testing.assert_array_equal(a[:k], b[:k])  # the same noise stream: only the length differs
+    again, _ = NB.make_conditions(xs, texts, seed=3, conditions=("real", "lengthswap"))
+    assert all(np.array_equal(u, v) for u, v in zip(again["lengthswap"], cond["lengthswap"]))
+
+
+def test_old_conditions_unchanged_by_lengthswap(demo):
+    """Adding lengthswap does not change the inputs or the scores of the other conditions (old runs reproduce)."""
+    xs, texts, _ = demo
+    old, _ = NB.make_conditions(xs, texts, seed=2, conditions=NB.LEGACY_CONDITIONS)
+    new, _ = NB.make_conditions(xs, texts, seed=2, conditions=NB.DEFAULT_CONDITIONS)
+    for c in NB.LEGACY_CONDITIONS:
+        assert all(np.array_equal(u, v) for u, v in zip(old[c], new[c]))
+    sig = NB.demo_decoders()["signal"]
+    a = NB.run_audit(sig, xs, texts, conditions=NB.LEGACY_CONDITIONS, seed=2, n_boot=100)
+    b = NB.run_audit(sig, xs, texts, seed=2, n_boot=100)
+    assert a["schema"] == NB.SCHEMA_V01 and "length_split" not in a
+    assert b["schema"] == NB.SCHEMA and "length_split" in b
+    for c in a["conditions"]:
+        assert a["per_condition"][c] == b["per_condition"][c]
+        assert a["share"]["char_accuracy"].get(c) == b["share"]["char_accuracy"].get(c)
+
+
+def test_duration_shortcut_is_split_off():
+    """The duration decoder: full share with its own length, about the floor with another item's length."""
+    xs, texts = NB.demo_set(80, seed=2)
+    r = NB.run_audit(NB.demo_decoders()["duration"], xs, texts, seed=2, n_boot=200)
+    sp = r["length_split"]
+    assert sp["share_own_length"] == pytest.approx(1.0)
+    assert abs(sp["share_other_length"]) < 0.15
+    assert sp["length_shortcut"] > 0.85 and sp["length_shortcut_ci95"][0] > 0.5
+    assert sp["length_item_retrieval_ci95"][0] > 0.5
+    assert any(x.startswith("lengthswap output follows the duration") for x in r["checks"])
+    assert any(x.startswith("length_shortcut") for x in r["notes"])
+    assert r["verdict"] == "warn"  # the length shortcut still counts as "not from the signal"
+    assert r["lm_share"]["condition"] in ("zeroed", "noise")
+    assert not any(x.startswith("lengthswap retrieval") for x in r["reasons"])
+    assert "Length split" in NB.format_table(r)
+
+
+def test_lm_prior_is_not_called_a_length_shortcut():
+    """A decoder that ignores the input keeps its share with any length: length_shortcut is 0."""
+    P = NB.DEMO_PHRASES
+    texts = [P[0]] * 14 + list(P[1:17])
+    xs = [np.ones((len(t) * 4, 3), np.float32) for t in texts]
+    r = NB.run_audit(lambda x: P[0], xs, texts, n_boot=100)
+    sp = r["length_split"]
+    assert sp["share_own_length"] == pytest.approx(1.0) and sp["share_other_length"] == pytest.approx(1.0)
+    assert sp["length_shortcut"] == pytest.approx(0.0)
+    assert r["verdict"] == "warn"
+    assert not any(x.startswith("length_shortcut") for x in r["notes"])
+
+
+def test_signal_decoder_passes_with_lengthswap(demo):
+    r = _audit(NB.demo_decoders()["signal"], demo)
+    assert "lengthswap" in r["conditions"] and r["verdict"] == "pass", r["reasons"]
+    assert r["per_condition"]["lengthswap"]["guard"]["wrong_commits"] == 0
+
+
+def test_rows_name_the_length_item(demo):
+    xs, texts, inputs = demo
+    rows: list[dict] = []
+    NB.run_audit(NB.demo_decoders()["duration"], xs, texts, inputs=inputs, seed=2, n_boot=0, rows=rows)
+    perm = inputs[1]
+    ls = [r for r in rows if r["condition"] == "lengthswap"]
+    assert [r["length_item"] for r in ls] == perm and all(r["signal_item"] == r["item"] for r in ls)
+
+
+def test_cli_legacy_conditions(tmp_path):
+    out = tmp_path / "r.json"
+    assert NB.main(["no-brain", "--demo", "signal", "--demo-items", "12", "--n-boot", "20", "--conditions", "legacy",
+                    "--out", str(out)]) == 0
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    assert rep["conditions"] == list(NB.LEGACY_CONDITIONS[:-1]) and rep["schema"] == NB.SCHEMA_V01
+
+
+def test_lengthswap_without_noise_runs():
+    """lengthswap alone (no noise): no length_split, but the length-item retrieval is still in the report."""
+    xs, texts = NB.demo_set(20, seed=2)
+    r = NB.run_audit(NB.demo_decoders()["duration"], xs, texts, conditions=("real", "lengthswap"), seed=2, n_boot=50)
+    assert r["conditions"] == ["real", "lengthswap"] and r["length_split"] is None
+    assert r["per_condition"]["lengthswap"]["length_item_retrieval"] is not None
+    assert r["per_condition"]["lengthswap"]["length_item_retrieval_ci95"] is not None
+
+
+def test_length_differs_rate_with_fixed_length_items():
+    """Items of one fixed duration: lengthswap equals noise, the rate is 0 and a note says the split is weak."""
+    xs, texts = NB.demo_set(30, seed=2)
+    xs = [np.resize(x, (40, x.shape[1])) for x in xs]
+    r = NB.run_audit(NB.demo_decoders()["signal"], xs, texts, seed=2, n_boot=50)
+    assert r["length_split"]["length_differs_rate"] == 0.0
+    assert r["length_split"]["length_shortcut"] == pytest.approx(0.0)
+    assert any(x.startswith("length_differs_rate 0.000") for x in r["notes"])
+    xs2, texts2 = NB.demo_set(30, seed=2)
+    r2 = NB.run_audit(NB.demo_decoders()["signal"], xs2, texts2, seed=2, n_boot=50)
+    assert r2["length_split"]["length_differs_rate"] > 0.5
+    assert not any(x.startswith("length_differs_rate") for x in r2["notes"])

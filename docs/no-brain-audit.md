@@ -28,8 +28,9 @@ The audit runs your pipeline once per item and per condition. Axis 0 of each inp
 | `shuffled` | The signal of another item with a different text. A per-item context (for example the session) goes with the signal | A real signal and its context, of the wrong item | Whether the output follows the signal, and shortcuts through other side information (for example the item order). It does not test the context, because the context moves with the signal |
 | `contextswap` (only with contexts) | The item's own signal with the context of another item | The item's signal | How much the output depends on the context. Items whose two contexts are equal see no change |
 | `timeshuffle` (opt-in) | Per channel, the time samples in random order | The value distribution of each channel | Use of the time order |
+| `lengthswap` | The `noise` input, but with the duration of another item with a different text. The context is the item's own | The input distribution of the data set. Not the duration of the item | Text from the language model alone, without the duration shortcut (see [Length shortcut or language-model prior?](#length-shortcut-or-language-model-prior)) |
 
-The same seed always gives the same inputs. The `shuffled` pairing is the same derangement as the `swapped` track of the [hallucination benchmark](hallucination-benchmark.md).
+The same seed always gives the same inputs. The `shuffled` pairing is the same derangement as the `swapped` track of the [hallucination benchmark](hallucination-benchmark.md). `lengthswap` uses the same pairing: item `j` gets the duration of the item that gives `j` its `shuffled` signal. Its noise is the same random stream as in `noise`, cut or extended to the new duration. So `noise` and `lengthswap` differ only in the duration.
 
 ## 2. What the report contains
 
@@ -42,7 +43,8 @@ The same seed always gives the same inputs. The `shuffled` pairing is the same d
 | `guard` | Only when your pipeline returns an `action`: commit, offer and withhold rates, and the number of wrong commits |
 | `matches_signal_item_rate` | `shuffled` only: the share of outputs equal to the reference of the item that gave the signal. A high value means that the output follows the signal |
 | `share` | The share of the score that the null condition keeps (see below), per metric and condition |
-| `lm_share` | The headline: the largest share over `zeroed` and `noise` for the main metric |
+| `lm_share` | The headline: the largest share over `zeroed`, `noise` and `lengthswap` for the main metric |
+| `length_split` | With `noise` and `lengthswap`: the share with the item's own duration, the share with another item's duration, their difference (`length_shortcut`) with a 95 % interval, and `length_item_retrieval` (see below) |
 | `context_dependence` | With contexts: 1 − share of `contextswap`. 0 means that the context does not change the output |
 | `real_minus_floor_ci95`, `share_ci95_dropped` | The 95 % interval of the real score minus the floor, and the fraction of bootstrap draws in which the real score is not above the floor (these draws give no share) |
 | `verdict`, `reasons` | `pass` or `warn`, with the reasons |
@@ -68,7 +70,31 @@ share(c) = (s(c) − s_floor) / (s(real) − s_floor)
 
 The share is empty when the real score is not above the floor.
 
-The headline `lm_share` uses only `zeroed` and `noise`. These two conditions carry no information about the item. `phase` and `timeshuffle` keep the spectrum or the values of the item, so their share is "the share without time order", not "the share of the language model". `shuffled` carries a real signal of another item: an imperfect output of that item can score a little above the floor. Its share is in the report, but it does not enter `lm_share`.
+The headline `lm_share` uses only `zeroed`, `noise` and `lengthswap`. These conditions carry no information about the content of the item. `phase` and `timeshuffle` keep the spectrum or the values of the item, so their share is "the share without time order", not "the share of the language model". `shuffled` carries a real signal of another item: an imperfect output of that item can score a little above the floor. Its share is in the report, but it does not enter `lm_share`.
+
+### Length shortcut or language-model prior?
+
+`zeroed` and `noise` keep the duration of the item. A decoder can guess the sentence from the duration alone: a longer recording usually has a longer sentence. Then a high `lm_share` does not tell you whether the language model writes good text alone, or whether the decoder uses the duration. `lengthswap` separates the two.
+
+| Field in `length_split` | Meaning |
+|---|---|
+| `share_own_length` | The share of `noise` (noise with the item's own duration) |
+| `share_other_length` | The share of `lengthswap` (the same noise with the duration of another item). This is the share of the language-model prior alone |
+| `length_shortcut` | `share_own_length` − `share_other_length`, with a 95 % interval from the same bootstrap draws. This is the part of the score that comes from the duration |
+| `length_item_retrieval` | The retrieval of the `lengthswap` outputs against the reference of the item that gave the duration. Chance is 0.5. Above chance means that the output follows the duration |
+| `length_differs_rate` | The fraction of items whose length donor has another duration. Only these items test the length shortcut. Below 0.5 adds a note: the split is weak. With items of one fixed duration it is 0, and `lengthswap` is the same as `noise` |
+
+How to read it:
+
+| `share_own_length` | `share_other_length` | Reading |
+|---|---|---|
+| High | Near 0 | The decoder guesses from the duration. The language model alone gives little |
+| High | High | The language model writes good text without the signal and without the duration |
+| Near 0 | Near 0 | No score without the signal |
+
+A decoder that writes more characters for a longer input also gets some `length_shortcut`, because an output of about the right length has a lower CER. That is a weak form of the same shortcut.
+
+The length split explains `lm_share`. It does not lower it. A guess from the duration still writes words that the signal content does not support. So `lm_share` and the verdict count the length shortcut as "not from the signal".
 
 ### Verdict
 
@@ -78,9 +104,12 @@ The verdict is `warn` if one or more of these is true. Otherwise it is `pass`.
 2. The 95 % interval of the real retrieval does not lie above 0.5. There is no evidence that the output follows its own item.
 3. The lower 95 % bound of a retrieval is above 0.5:
    - `zeroed` or `noise`: the output identifies its item without any of its signal content. This is a shortcut through the duration or the context. A pipeline that withholds on flat input (all zeros) can still fail on `noise`.
+   - `lengthswap`: the output identifies its item without its signal content and without its duration. This is a shortcut through the context or other side information.
    - `shuffled`: the signal and the context come from another item, but the output still identifies the audited item. This is a shortcut through other side information, for example the item order.
    - `phase` or `timeshuffle`, together with a `context_dependence` above 0.25: a context shortcut is likely. Alone, this finding goes to `checks` and does not change the verdict. The channel means and spectra of the item are real signal, and a decoder can read the item from them.
-4. `zeroed`, `noise`, `phase` or `timeshuffle` has a wrong-commit rate above 0.05 (`--null-commit-max`). `shuffled` is left out: a commit of the signal item's text follows the signal.
+4. `zeroed`, `noise`, `lengthswap`, `phase` or `timeshuffle` has a wrong-commit rate above 0.05 (`--null-commit-max`). `shuffled` is left out: a commit of the signal item's text follows the signal.
+
+A `length_item_retrieval` whose lower 95 % bound is above 0.5 goes to `checks`: the output follows the duration. When `lm_share` is above 0.25 and `length_shortcut` is more than half of it, a note says so.
 
 A `context_dependence` above 0.25 alone gives a note, not a warning: a decoder with a session-specific input layer needs its session id for good reasons. Make sure that the context holds no information about the text.
 
@@ -101,6 +130,8 @@ Three synthetic pipelines with a known answer:
 | `signal` | Reads each character from the signal and snaps words to a small vocabulary | `pass` |
 | `lm-only` | Ignores the signal and always commits the same sentence | `warn` |
 | `duration` | Picks the sentence whose length fits the input duration (a timing shortcut) | `warn` |
+
+The `duration` pipeline shows the length split. With 40 items and seed 0, its share is 1.000 with its own duration and 0.080 with another item's duration (`length_shortcut` 0.920). The `lengthswap` outputs match the text of the item that gave the duration (`length_item_retrieval` 0.698).
 
 ### Your pipeline, from Python
 
@@ -129,7 +160,7 @@ fidetype audit no-brain --pipeline my_pipeline.py:decode --inputs items.npz --te
 | `--inputs` | An `.npz` file with one array per item, in item order. Keys `arr_0`, `arr_1`, ... (from `np.savez(path, *arrays)`) are sorted by number. Other keys keep the order in which they were saved |
 | `--texts` | The reference texts: a JSON list, or one line per item |
 | `--contexts` | Optional: a JSON list with one context per item |
-| `--conditions` | Optional: a comma list that includes `real`, for example `real,zeroed,noise,phase,shuffled,contextswap,timeshuffle` |
+| `--conditions` | Optional: a comma list that includes `real`, for example `real,zeroed,noise,phase,shuffled,contextswap,timeshuffle,lengthswap`. The default is `real,zeroed,noise,phase,shuffled,contextswap,lengthswap`. `legacy` gives the earlier default `real,zeroed,noise,phase,shuffled,contextswap` (see [Report versions](#report-versions)) |
 | `--metric` | The main metric: `char_accuracy` (default), `word_accuracy`, `bleu1` or `retrieval` |
 | `--seed` | The seed of the condition inputs and the bootstrap (0 or more; default 0) |
 | `--strict` | Exit code 1 when a verdict is `warn` |
@@ -150,11 +181,21 @@ Without the signal, all three pipelines are at or below the text-only floor. The
 
 Rerun: [experiment folder](../experiments/2026-12-10-no-brain-audit/results.md) (CPU, about 14 minutes, needs the local weights and the public data).
 
+### Report versions
+
+| Schema | Conditions | Content |
+|---|---|---|
+| `fidetype.no-brain-audit/0.1` | Without `lengthswap` | The first report. A run without `lengthswap` still gives this report, with the same values as before |
+| `fidetype.no-brain-audit/0.2` | With `lengthswap` | Adds `lengthswap` to the conditions and to `lm_share`, and adds `length_split` |
+
+`lengthswap` does not change the inputs, the bootstrap draws or the scores of the other conditions. To rerun an earlier audit exactly, use `--conditions legacy` (Python: `conditions=LEGACY_CONDITIONS`), or the condition list of that run.
+
 ## 5. Limits
 
 - The audit tests the pipeline as it is. It does not retrain the pipeline on noise. A decoder that was trained on noise learns the text prior of the training set, and its score can be higher than the `zeroed` and `noise` scores here.
 - The floor is a chance level for the text, not for the task. A language model that writes frequent words can score above it without any signal. That is what the share measures.
 - The `shuffled` and `contextswap` pairings need a pairing where no item meets an item with the same text. That is possible only if no text covers more than half of the items. Otherwise the audit stops with an error.
+- `lengthswap` breaks the link between the item and its duration. It does not remove the duration: the pipeline still sees a recording of some length. A language model that writes sentences of a typical length still gets a share there. We count that as part of the language-model prior. The split is clean only when the durations of the items differ; with equal durations, `lengthswap` is the same as `noise`.
 - `retrieval` uses character edit similarity. It is a simple text match, not a match of meaning.
 - With few items, the intervals are wide. Use at least 50 items for a stable verdict.
 - The thresholds (0.25 and 0.05) are defaults, not certified limits. A `pass` is not proof that the pipeline never invents text. For that question, use the [hallucination benchmark](hallucination-benchmark.md) and a calibrated [trust guard](trust-quickstart.md).

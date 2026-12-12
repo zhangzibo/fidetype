@@ -1,0 +1,11 @@
+condition   CER    WER    BLEU-1  retrieval  share(char_accuracy)  commit  offer  withhold  wrong
+----------  -----  -----  ------  ---------  --------------------  ------  -----  --------  -----
+real        0.174  0.387  0.628   1.000      -                     -       -      -         -
+zeroed      0.982  1.000  0.000   0.496      -0.090                -       -      -         -
+noise       0.937  0.989  0.001   0.477      -0.029                -       -      -         -
+lengthswap  0.940  0.990  0.001   0.490      -0.033                -       -      -         -
+floor       0.915  1.172  0.065   0.500      0
+
+pipeline willett-hw/lm: 80 items, seed 0. LM-alone share of char_accuracy: -0.029 (worst of zeroed, noise, lengthswap: noise; 95 % CI -0.120 to 0.064).
+Length split of char_accuracy: share with own length -0.029, with another item's length -0.033, length shortcut 0.004 (95 % CI -0.003 to 0.011); retrieval of the length item 0.507.
+Verdict: PASS

@@ -25,6 +25,12 @@ Conditions (axis 0 of each input is time; all other axes are channels)
     depends on the context. Items whose two contexts are equal see no change.
 ``timeshuffle`` (opt-in)
     Per channel, the time samples are permuted at random (the value distribution stays; the spectrum goes).
+``lengthswap`` ("noise, other length")
+    The ``noise`` input of the item, but with the duration (number of time steps) of another item: the item
+    ``perm[j]`` of the ``shuffled`` derangement, which always has a different text. The noise is the same random
+    stream as ``noise`` (cut or extended), and the context is the item's own. So ``noise`` and ``lengthswap``
+    differ only in the length, and the length no longer belongs to the item. A decoder that guesses the sentence
+    from the duration scores well on ``noise`` and near the floor on ``lengthswap``.
 
 Every random draw uses ``numpy.random.default_rng([seed, tag, item])``, so the same seed gives the same inputs.
 
@@ -50,12 +56,29 @@ For a metric ``s`` (higher is better) and a null condition ``c``::
 same derangement as ``shuffled``). For ``retrieval`` the floor is 0.5. ``share`` is 0 when the null condition is at
 chance and 1 when the null condition scores as well as the real input. It is ``None`` if ``s(real) <= s_floor``.
 
-The headline ``lm_share`` is the largest share over the **signal-free** conditions (``zeroed``, ``noise``) for the
-primary metric (default ``char_accuracy``). ``phase`` and ``timeshuffle`` keep per-item signal statistics, so their
-shares are reported as "share without temporal structure", not as LM-alone shares. ``shuffled`` carries a real
-signal of another item: its output is a noisy version of the floor text, which can score a little above the floor
-(an imperfect output is shorter or more generic than an exact unrelated sentence). Its share is reported, but it
-does not enter ``lm_share``.
+The headline ``lm_share`` is the largest share over the **signal-free** conditions (``zeroed``, ``noise``,
+``lengthswap``) for the primary metric (default ``char_accuracy``). ``phase`` and ``timeshuffle`` keep per-item
+signal statistics, so their shares are reported as "share without temporal structure", not as LM-alone shares.
+``shuffled`` carries a real signal of another item: its output is a noisy version of the floor text, which can score
+a little above the floor (an imperfect output is shorter or more generic than an exact unrelated sentence). Its
+share is reported, but it does not enter ``lm_share``.
+
+Length split (when ``noise`` and ``lengthswap`` both run)
+------------------------------------------------------
+``length_split`` separates the length shortcut from the language-model prior, for the primary metric:
+
+- ``share_own_length`` = share(``noise``), ``share_other_length`` = share(``lengthswap``);
+- ``length_shortcut`` = share(``noise``) - share(``lengthswap``), with a paired bootstrap interval: the part of the
+  score that comes from the duration of the item;
+- ``length_item_retrieval``: the retrieval of the ``lengthswap`` outputs against the reference of the item that gave
+  the length (chance 0.5). Above chance means that the output follows the duration;
+- ``length_differs_rate``: the fraction of items ``j`` whose length donor has another duration
+  (``T[perm[j]] != T[j]``). Only these items test the length shortcut. Below 0.5 adds a note: the split is weak.
+
+The split explains ``lm_share``; it does not lower it. A guess from the duration still writes words that the signal
+content does not support, so ``lm_share`` (and the verdict) count the length shortcut as "not from the signal".
+Without ``lengthswap`` (for example ``conditions=LEGACY_CONDITIONS``) the report is the schema 0.1 report, with the
+same values as before.
 
 Verdict
 -------
@@ -67,18 +90,21 @@ Verdict
    its own item);
 3. the lower 95 % bound of a retrieval is above 0.5 for:
    ``zeroed`` or ``noise`` (the output identifies its item without any of its signal content: a shortcut through
-   the duration or the context); ``shuffled`` (with the signal and context of another item: a shortcut through
-   other side information, for example the item order); ``phase`` or ``timeshuffle`` only together with a
-   ``context_dependence`` above ``share_max`` (a separate reason: a context shortcut is likely). Alone, a
-   ``phase`` or ``timeshuffle`` retrieval above chance goes to ``checks``, not to the verdict: the per-item
-   channel means and spectra are real signal, and a decoder can read the item from them;
-4. ``zeroed``, ``noise``, ``phase`` or ``timeshuffle`` has a wrong-commit rate above ``null_commit_max`` (default
-   0.05). ``shuffled`` is left out: its input is a real signal, so a commit of the signal item's text follows the
-   signal. Its ``matches_signal_item_rate`` gives the share of outputs equal to the signal item's reference.
+   the duration or the context); ``lengthswap`` (neither the signal content nor the duration of the item: a
+   shortcut through the context or other side information); ``shuffled`` (with the signal and context of another
+   item: a shortcut through other side information, for example the item order); ``phase`` or ``timeshuffle``
+   only together with a ``context_dependence`` above ``share_max`` (a separate reason: a context shortcut is
+   likely). Alone, a ``phase`` or ``timeshuffle`` retrieval above chance goes to ``checks``, not to the verdict:
+   the per-item channel means and spectra are real signal, and a decoder can read the item from them;
+4. ``zeroed``, ``noise``, ``lengthswap``, ``phase`` or ``timeshuffle`` has a wrong-commit rate above
+   ``null_commit_max`` (default 0.05). ``shuffled`` is left out: its input is a real signal, so a commit of the
+   signal item's text follows the signal. Its ``matches_signal_item_rate`` gives the share of outputs equal to the
+   signal item's reference.
 
 ``contextswap`` gives ``context_dependence`` = 1 - share(``contextswap``) for the primary metric. A value above
 ``share_max`` alone adds a note, not a warning: a session-specific decoder depends on its session id for good
-reasons. Check that the context holds no information about the text.
+reasons. Check that the context holds no information about the text. A ``length_item_retrieval`` interval above 0.5
+goes to ``checks``, and a note says when the length shortcut is more than half of a failing ``lm_share``.
 
 Intervals: 1,000 bootstrap draws of items with replacement (``default_rng([seed, 99])``), the same draws for all
 conditions. A draw in which ``s(real) <= s_floor`` has no share; ``share_ci95_dropped`` gives the fraction of such
@@ -103,20 +129,25 @@ import numpy as np
 
 from fidetype.eval.metrics import edit_distance
 
-SCHEMA = "fidetype.no-brain-audit/0.1"
-CONDITIONS = ("real", "zeroed", "noise", "phase", "shuffled", "contextswap", "timeshuffle")
+SCHEMA = "fidetype.no-brain-audit/0.2"
+#: The schema of a report without ``lengthswap`` (unchanged from the first version).
+SCHEMA_V01 = "fidetype.no-brain-audit/0.1"
+CONDITIONS = ("real", "zeroed", "noise", "phase", "shuffled", "contextswap", "timeshuffle", "lengthswap")
 #: ``contextswap`` runs only when the pipeline takes a context.
-DEFAULT_CONDITIONS = ("real", "zeroed", "noise", "phase", "shuffled", "contextswap")
+DEFAULT_CONDITIONS = ("real", "zeroed", "noise", "phase", "shuffled", "contextswap", "lengthswap")
+#: The default conditions before ``lengthswap`` existed: gives the schema 0.1 report of earlier runs.
+LEGACY_CONDITIONS = ("real", "zeroed", "noise", "phase", "shuffled", "contextswap")
 #: Conditions whose context is the one of the item ``perm[j]``.
 _OTHER_CONTEXT = ("shuffled", "contextswap")
 #: Conditions with no item-specific signal content: they define the headline ``lm_share``.
-SIGNAL_FREE = ("zeroed", "noise")
+SIGNAL_FREE = ("zeroed", "noise", "lengthswap")
 #: Conditions that keep per-item signal statistics but not the time order.
 STRUCTURE_NULLS = ("phase", "timeshuffle")
 #: Retrieval above chance under these conditions adds a verdict reason (rule 3).
 _RETRIEVAL_CHECKS = {
     "zeroed": "shortcut through the duration or the context",
     "noise": "shortcut through the duration or the context",
+    "lengthswap": "the duration comes from another item: shortcut through the context or other side information",
     "shuffled": "the signal and context come from another item: shortcut through other side information, "
                 "for example the item order",
     "phase": "the item is identified from per-item signal statistics without the time order (real signal, or a "
@@ -212,7 +243,7 @@ def make_conditions(xs: Sequence[np.ndarray], texts: Sequence[str], *, seed: int
     """The inputs of every condition.
 
     Returns ``(inputs, perm)``: ``inputs[c][j]`` is the input of item ``j`` under condition ``c``; ``perm`` is the
-    derangement of ``shuffled`` (also used for the text-only floor).
+    derangement of ``shuffled`` (also used for the text-only floor and for the length donor of ``lengthswap``).
     """
     bad = [c for c in conditions if c not in CONDITIONS]
     if bad:
@@ -226,17 +257,22 @@ def make_conditions(xs: Sequence[np.ndarray], texts: Sequence[str], *, seed: int
         raise ValueError("the audit needs at least 2 items and one text per item")
     perm = derangement(texts, seed)
     out: dict[str, list[np.ndarray]] = {}
+    stats: tuple[np.ndarray, np.ndarray] | None = None
     for c in conditions:
         if c == "real":
             out[c] = [np.asarray(x) for x in xs]
         elif c == "zeroed":
             out[c] = [np.zeros(np.shape(x), dtype=_out_dtype(x)) for x in xs]
-        elif c == "noise":
-            mean, std = pooled_stats(xs)
+        elif c in ("noise", "lengthswap"):
+            if stats is None:
+                stats = pooled_stats(xs)
+            mean, std = stats
             arrs = []
             for i, x in enumerate(xs):
                 shape = np.shape(x)
-                rng = np.random.default_rng([seed, _TAGS[c], i])
+                if c == "lengthswap":  # the duration of the item perm[i]; the same noise stream as "noise"
+                    shape = (np.shape(xs[perm[i]])[0],) + tuple(shape[1:])
+                rng = np.random.default_rng([seed, _TAGS["noise"], i])
                 z = mean + std * rng.standard_normal((shape[0], mean.shape[0]))
                 arrs.append(z.reshape(shape).astype(_out_dtype(x)))
             out[c] = arrs
@@ -431,6 +467,7 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
             comm[c].append(t)
             if rows is not None:
                 rows.append({"condition": c, "item": j, "signal_item": perm[j] if c == "shuffled" else j,
+                             "length_item": perm[j] if c in ("shuffled", "lengthswap") else j,
                              "context_item": (perm[j] if c in _OTHER_CONTEXT else j) if contexts is not None else None,
                              "hypothesis": h, "action": a, "committed": t})
             if progress:
@@ -440,6 +477,14 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
     counts = {c: np.stack([_item_counts(hyps[c][j], refs[j]) for j in range(n)]) for c in conditions}
     floor_counts = np.stack([_item_counts(refs[perm[j]], refs[j]) for j in range(n)])
     retr = {c: retrieval_parts(hyps[c], refs, sim) for c in conditions}
+    split_on = "noise" in conditions and "lengthswap" in conditions
+    # lengthswap outputs scored against the reference of the item that gave the length (the comparison set is the
+    # same: all references, in another order).
+    len_retr = (retrieval_parts(hyps["lengthswap"], [refs[perm[j]] for j in range(n)], sim)
+                if "lengthswap" in conditions else None)
+    # Share of items whose length donor has another duration: only these items test the length shortcut.
+    steps = [int(np.shape(x)[0]) for x in xs]
+    len_differs = sum(1 for j in range(n) if steps[perm[j]] != steps[j]) / n if "lengthswap" in conditions else None
 
     def summarise(idx: np.ndarray) -> tuple[dict[str, dict[str, float]], dict[str, float]]:
         sc = {}
@@ -448,6 +493,9 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
             w, m = retr[c][0][idx].sum(), retr[c][1][idx].sum()
             s["retrieval"] = float(w / m) if m else float("nan")
             sc[c] = s
+        if len_retr is not None:
+            w, m = len_retr[0][idx].sum(), len_retr[1][idx].sum()
+            sc["lengthswap"]["length_item_retrieval"] = float(w / m) if m else float("nan")
         fl = _scores(floor_counts[idx].sum(0))
         fl["retrieval"] = 0.5
         return sc, fl
@@ -475,6 +523,8 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
             g = {"commit_rate": k["commit"] / n, "offer_rate": k["offer"] / n, "withhold_rate": k["withhold"] / n,
                  "commits": k["commit"], "wrong_commits": wrong, "wrong_commit_rate": wrong / n}
         s["guard"] = g
+        if c == "lengthswap":
+            s["length_item_retrieval_ci95"] = _ci([b[c]["length_item_retrieval"] for b in boot_sc])
         if c == "shuffled":
             # Outputs equal to the reference of the item that gave the signal: high = the output follows the signal.
             s["matches_signal_item_rate"] = sum(1 for j in range(n) if hyps[c][j] == refs[perm[j]]) / n
@@ -499,6 +549,24 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
     head_vals = [(shares[metric][c], c) for c in free if shares[metric][c] is not None]
     head = max(head_vals) if head_vals else (None, None)
     real_ok = sc["real"][metric] > floor[metric] + 1e-12
+
+    length_split = None
+    if split_on:
+        own, other = shares[metric]["noise"], shares[metric]["lengthswap"]
+        diffs = []
+        for b, f in zip(boot_sc, boot_fl):
+            a1, a2 = _share(b["noise"][metric], b["real"][metric], f[metric]), \
+                _share(b["lengthswap"][metric], b["real"][metric], f[metric])
+            diffs.append(None if a1 is None or a2 is None else a1 - a2)
+        length_split = {
+            "metric": metric, "share_own_length": own, "share_other_length": other,
+            "share_other_length_ci95": shares_ci[metric]["lengthswap"],
+            "length_shortcut": None if own is None or other is None else own - other,
+            "length_shortcut_ci95": _ci(diffs),
+            "length_item_retrieval": per_condition["lengthswap"]["length_item_retrieval"],
+            "length_item_retrieval_ci95": per_condition["lengthswap"]["length_item_retrieval_ci95"],
+            "length_differs_rate": len_differs,
+        }
 
     reasons: list[str] = []
     if not real_ok:
@@ -529,6 +597,11 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
                                    f"{ctx_dep:.3f}): a context shortcut is likely")
                 else:
                     checks.append(msg)
+    if length_split is not None:
+        lci = length_split["length_item_retrieval_ci95"]
+        if lci is not None and lci[0] > 0.5:
+            checks.append("lengthswap output follows the duration: it matches the text of the item that gave the "
+                          f"length (retrieval {length_split['length_item_retrieval']:.3f})")
     for c in conditions:
         g = per_condition[c]["guard"]
         # A shuffled input is a real signal of another item: a commit of that item's text follows the signal.
@@ -540,11 +613,19 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
     if ctx_heavy:
         notes.append(f"context_dependence {ctx_dep:.3f}: the output depends on the context; check that the context"
                      " holds no information about the text")
+    ls_val = length_split["length_shortcut"] if length_split else None
+    if real_ok and head[0] is not None and head[0] > share_max and ls_val is not None and ls_val > head[0] / 2:
+        notes.append(f"length_shortcut {ls_val:.3f}: more than half of lm_share {head[0]:.3f} comes from the duration "
+                     f"(share with another item's length: {length_split['share_other_length']:.3f})")
+    if len_differs is not None and len_differs < 0.5:
+        notes.append(f"length_differs_rate {len_differs:.3f}: for most items the length donor has the same duration, "
+                     "so lengthswap is close to noise and the length split is weak")
     if dropped[metric] > 0:
         notes.append(f"{dropped[metric]:.1%} of the bootstrap draws have real {metric} <= floor and give no share")
 
     report = {
-        "schema": SCHEMA, "pipeline": pipeline, "seed": seed, "n_items": n, "conditions": list(conditions),
+        "schema": SCHEMA if "lengthswap" in conditions else SCHEMA_V01,
+        "pipeline": pipeline, "seed": seed, "n_items": n, "conditions": list(conditions),
         "metric": metric, "share_max": share_max, "null_commit_max": null_commit_max, "n_boot": int(n_boot),
         "floor": {m: floor[m] for m in METRICS},
         "per_condition": per_condition,
@@ -563,6 +644,10 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
             "context_dependence": "1 - share(contextswap) for the primary metric",
         },
     }
+    if "lengthswap" in conditions:
+        report["length_split"] = length_split
+        report["definitions"]["length_shortcut"] = ("share(noise) - share(lengthswap) for the primary metric; "
+                                                    "lengthswap = noise with the duration of another item")
     return _rnd(report)
 
 
@@ -596,6 +681,13 @@ def format_table(report: Mapping) -> str:
     lines.append(f"{name}{report['n_items']} items, seed {report['seed']}. "
                  f"LM-alone share of {m}: {f(ls['value'])} (worst of {', '.join(ls['over'])}: {ls['condition'] or '-'}"
                  f"; 95 % CI {f(ls['ci95'][0]) if ls['ci95'] else '-'} to {f(ls['ci95'][1]) if ls['ci95'] else '-'}).")
+    sp = report.get("length_split")
+    if sp:
+        lines.append(f"Length split of {m}: share with own length {f(sp['share_own_length'])}, with another item's "
+                     f"length {f(sp['share_other_length'])}, length shortcut {f(sp['length_shortcut'])}"
+                     f" (95 % CI {f(sp['length_shortcut_ci95'][0]) if sp['length_shortcut_ci95'] else '-'} to "
+                     f"{f(sp['length_shortcut_ci95'][1]) if sp['length_shortcut_ci95'] else '-'}); "
+                     f"retrieval of the length item {f(sp['length_item_retrieval'])}.")
     lines.append(f"Verdict: {report['verdict'].upper()}")
     for r in report["reasons"]:
         lines.append(f"  - {r}")
@@ -722,7 +814,10 @@ def _load_list(path: str) -> list[Any]:
 
 
 def cmd_no_brain(a: argparse.Namespace) -> int:
-    conds = tuple(c.strip() for c in a.conditions.split(",")) if a.conditions else DEFAULT_CONDITIONS
+    if a.conditions and a.conditions.strip() == "legacy":
+        conds = LEGACY_CONDITIONS
+    else:
+        conds = tuple(c.strip() for c in a.conditions.split(",")) if a.conditions else DEFAULT_CONDITIONS
     if a.seed < 0:
         raise SystemExit("--seed must be 0 or more")
     bad = [c for c in conds if c not in CONDITIONS]
@@ -761,7 +856,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="fidetype audit", description="Audits of a decoding pipeline.")
     sub = p.add_subparsers(dest="cmd", required=True)
     q = sub.add_parser("no-brain", help="how much of the score comes from the signal and how much from the LM alone",
-                       description="Run a pipeline on real, zeroed, noise, phase-randomised and shuffled inputs and "
+                       description="Run a pipeline on real, zeroed, noise, length-swapped noise, phase-randomised and "
+                                   "shuffled inputs and "
                                    "report the share of the score that the language model gives alone.")
     q.add_argument("--pipeline", help="module:function or file.py:function (the file is imported and runs); "
                                       "decode(x) or decode(x, context)")
@@ -772,7 +868,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                    help="run the synthetic demo pipelines instead")
     q.add_argument("--demo-items", type=int, default=40)
     q.add_argument("--conditions", help=f"comma list from {','.join(CONDITIONS)} (default: "
-                                        f"{','.join(DEFAULT_CONDITIONS)})")
+                                        f"{','.join(DEFAULT_CONDITIONS)}), or 'legacy' for "
+                                        f"{','.join(LEGACY_CONDITIONS)} (the schema 0.1 report)")
     q.add_argument("--metric", choices=METRICS, default=DEFAULT_METRIC)
     q.add_argument("--share-max", type=float, default=SHARE_MAX)
     q.add_argument("--null-commit-max", type=float, default=NULL_COMMIT_MAX)
