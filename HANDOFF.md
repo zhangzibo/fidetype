@@ -4,6 +4,27 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-12 13:20 PST (records: P19-15 done, P19-09 step 3 result, gaps 537-541)
+
+- **Repo head** `dea7a2d1` (before this records pass). Commits since the last block: `f71783b6` records; `961c6430` F1g review fixes, frozen step-3 pre-registration, job approved under D-37; `618066d6` step-3 adapter and frozen dev selection; `cd0552bd` one-time test result files; `dea7a2d1` step-3 write-up.
+- **P19-15 done (gap 536 closed).** [P19-15](wiki/questions/roadmap-standard.md#p19-15-p19-09-step-3-pre-registration-and-gpu-runner-review). Guard rule adopted (never commit at risk 1.0), `preregistration-step3.md` frozen and hashed, GPU review findings fixed (`961c6430`). Adapter `run_step3.py` with 20 CPU tests; adapter review fixes (run-once lock, frozen code hashes) in `618066d6`.
+- **F1g GPU job done** (queue entry `p19-09-gaddy-f1g`, approved under D-37). It ran 2026-12-11 21:12-21:48 and used 0.589 GPU h of the 5.5 h cap. Best epoch 43, dev PER 0.3693. Nothing to check, stop or resume.
+- **P19-09 step 3 scored once** ([results](experiments/2026-12-11-gaddy-emg-path/results-step3.md); test stage 2026-12-11 23:58 to 2026-12-12 00:23). One speaker only.
+  - Test PER 0.3639 against 0.9738 with time-shuffled input. WER 0.6738 (upper bound 0.7016). CER 0.4059.
+  - Guard: 16 of 99 commits, 0 exact. Committed-word precision 0.5263.
+  - C1, C2 and C4 pass. C3 fails (`lm_share` 0.458 on `noise`, limit 0.25). Audit verdict `warn`.
+  - This is the first end-to-end text better than empty output on this speaker. The test split is now used: a new claim needs a new held-out set or a disclosed second use.
+  - P19-09 stays `in_progress`. Its done-when measurement exists (WER, committed-word precision, `lm_share`). The orchestrator decides whether to close it.
+- **New gaps 537-541** (from section 5 of the results):
+  - 537 = [P19-16](wiki/questions/roadmap-standard.md#p19-16-length-matched-null-in-the-no-brain-audit) length-matched null in the no-brain audit, **`in_progress`** (work starts now; an agent edits `src/fidetype/benchmark/no_brain.py`).
+  - 538 = [P19-17](wiki/questions/roadmap-standard.md#p19-17-word-level-or-phrase-level-commit-on-the-gaddy-path) word- or phrase-level commit.
+  - 539 = [P19-18](wiki/questions/roadmap-standard.md#p19-18-context-aware-guard-risk) context-aware guard risk (`contextswap` wrong-commit rate 0.091 > 0.05).
+  - 540 = [P19-19](wiki/questions/roadmap-standard.md#p19-19-stronger-gaddy-front-end-under-a-new-pre-registration) stronger front end under a new pre-registration (needs owner GPU approval beyond D-37).
+  - 541 = [P19-20](wiki/questions/roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path) second person or second dataset.
+- **Unchanged.** P19-05 waits on P19-12 (gap 533), P19-13 (gap 534) and the owner's final GPU OK; queue entry `p19-05-multi-person` is not approved. Still waiting on the owner: D-01, D-02, D-15.
+- **Running jobs.** No detached download or GPU job.
+- Dashboard totals: 610/835 countable tasks done, 50 externally blocked, 28 parked.
+
 ## Update 2026-12-11 20:50 PST (records: D-36 and D-37 decided, P19-09 stall cause, P19-05 runner)
 
 - **Repo head** `2b90b503` (before this records pass). Commits since the last block: `33deeada` records; `830f9475` P19-09 step 2 CPU end-to-end run; `96d2474b` P19-05 runner, owner answers and tests; `2b90b503` P19-09 stall cause and F1g GPU job.

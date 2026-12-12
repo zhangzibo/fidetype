@@ -2786,3 +2786,10 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - P19-05 (`96d2474b`): the pre-registration holds the D-36 answers; the drop-score file is built; the runner is done; a code review ran and its fixes are applied. The queue entry is not approved.
 - New gaps 533-536 = P19-12 (C5: P19-11 T15 FB control pre-registration), P19-13 (P19-05 CPU scoring stage), P19-14 (retry counter across restarts), P19-15 (P19-09 step-3 pre-registration and GPU code review) in the [open gaps](questions/open-gaps.md) and the [roadmap](questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now).
 - GPU queue order: `p19-05-multi-person`, `p19-09-gaddy-f1g`, `p15-62` (deferred, D-30). All three stay not approved.
+
+## [2026-12-12] setup | Records: P19-15 done, P19-09 step 3 result, gaps 537-541
+- [P19-15](questions/roadmap-standard.md#p19-15-p19-09-step-3-pre-registration-and-gpu-runner-review) done; gap 536 closed (`961c6430`, `618066d6`): guard rule adopted, step-3 pre-registration frozen and hashed, GPU review fixes, adapter with 20 CPU tests and its review fixes.
+- F1g GPU job under D-37: 2026-12-11 21:12-21:48, 0.589 GPU h of 5.5 h; best epoch 43, dev PER 0.3693.
+- [P19-09 step 3](../experiments/2026-12-11-gaddy-emg-path/results-step3.md), scored once (`cd0552bd`, `dea7a2d1`): test PER 0.3639 against 0.9738 time-shuffled; WER 0.6738; 16 commits, 0 exact; C1, C2, C4 pass; C3 fails (`lm_share` 0.458); audit `warn`. One speaker; the test split is now used.
+- New gaps 537-541 = P19-16 (length-matched null, `in_progress`), P19-17 (word- or phrase-level commit), P19-18 (context-aware guard risk), P19-19 (stronger front end), P19-20 (second person or dataset) in the [open gaps](questions/open-gaps.md) and the [roadmap](questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now).
+- Tracker: 4 agent runs and 1 GPU job row added; dashboard rebuilt (610/835 done, 50 externally blocked, 28 parked).
