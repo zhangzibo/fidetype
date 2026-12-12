@@ -129,6 +129,32 @@
       "note": "One generated checkpoint comparison per 0ae9b56. Queue cancellation is separate from the probe's intentional training pause. Inspect the private log for the revision and comparison before reporting. Any authorized replacement needs a fresh output directory."
     },
     {
+      "id": "p19-05-multi-person",
+      "approved": false,
+      "mode": "detached",
+      "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-12-11-multi-person-decoder/launch.py"],
+      "cwd": ".",
+      "log": "~/bci-data/derived/gpu-queue/logs/p19-05-multi-person.log",
+      "pid_file": "~/bci-data/derived/p19-05-multi-person/run.pid",
+      "done_marker": "~/bci-data/derived/p19-05-multi-person/DONE",
+      "fail_marker": "~/bci-data/derived/p19-05-multi-person/FAILED",
+      "output_dir": "~/bci-data/derived/p19-05-multi-person",
+      "pause_file": "~/bci-data/derived/p19-05-multi-person/pause",
+      "auto_restart": true,
+      "gate_files": ["experiments/2026-12-11-multi-person-decoder/preregistration.md",
+                     "experiments/2026-12-11-multi-person-decoder/preregistration.md.sha256",
+                     "experiments/2026-12-11-multi-person-decoder/config.json",
+                     "experiments/2026-12-11-multi-person-decoder/drop_score.json",
+                     "experiments/2026-12-11-multi-person-decoder/launch.py",
+                     "experiments/2026-12-11-multi-person-decoder/mpd.py",
+                     "experiments/2026-12-11-multi-person-decoder/mpdlib.py",
+                     "experiments/2026-12-11-multi-person-decoder/results/session_roles.json",
+                     "experiments/2026-12-11-multi-person-decoder/results/pilot.json"],
+      "prune": {"enabled": true, "dir": ".", "pattern": "*.pt", "keep_last": 3, "dry_run": true,
+                "min_age_s": 600, "interval_s": 900},
+      "note": "P19-05 (gap 523). Safety GPU run: owner final OK required (D-36: core only, cap 10 GPU h, about 7.7 h expected). Not approved: needs the independent code review (C3), the committed P19-11 T15 FB control pre-registration (C5), and then the owner's final GPU OK. Exit 4 after the pilot: commit and push results/pilot.json, then requeue. Exit 5 = FAULT (hash or input fault, label X) or BUDGET_STOP (projection over 10 h after the pre-specified cuts). Exit 3 = pause / stop file. Prune: dry run only; mpd.py keeps one latest.pt per unit folder (deleted after final.pt) plus pilot snapshots, so the dry run lists nothing to delete. Never set dry_run false."
+    },
+    {
       "id": "p15-62",
       "approved": false,
       "mode": "foreground",
@@ -153,6 +179,30 @@
       "prune": {"enabled": true, "dir": ".", "pattern": "*.pt", "keep_last": 3, "dry_run": true,
                 "min_age_s": 600, "interval_s": 900},
       "note": "Disabled pending independent code and admission review, verified private input receipt and local 45-hour allocation. Preserve every attempt checkpoint. Cap can yield an incomplete terminal report."
+    },
+    {
+      "id": "p19-09-gaddy-f1g",
+      "approved": false,
+      "mode": "detached",
+      "command": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-12-11-gaddy-emg-path/launch_gpu.py"],
+      "cwd": ".",
+      "log": "~/bci-data/derived/gpu-queue/logs/p19-09-gaddy-f1g.log",
+      "pid_file": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g/run.pid",
+      "done_marker": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g/DONE",
+      "fail_marker": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g/FAILED",
+      "output_dir": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g",
+      "pause_file": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g/pause",
+      "auto_restart": true,
+      "gate_files": ["experiments/2026-12-11-gaddy-emg-path/preregistration-step3.md",
+                     "experiments/2026-12-11-gaddy-emg-path/config-gpu.json",
+                     "experiments/2026-12-11-gaddy-emg-path/gpu_frontend.py",
+                     "experiments/2026-12-11-gaddy-emg-path/launch_gpu.py",
+                     "experiments/2026-12-11-gaddy-emg-path/test_gpu_frontend.py",
+                     "experiments/2026-12-11-gaddy-emg-path/frontend.py",
+                     "experiments/2026-12-11-gaddy-emg-path/train_frontend.py",
+                     "src/fidetype/data/gaddy_emg.py",
+                     "src/fidetype/utils/atomic.py"],
+      "note": "P19-09 step 3 (gap 527): GPU front end F1g on Gaddy silent-speech EMG, owner-approved budget D-37 (about 5 GPU h; hard cap 5.5 h of wall clock summed over restarts, in gpu_frontend.py). Non-safety run: approve after the code review, the frozen step-3 pre-registration (hash) and green dev-only dry run. Train + dev only: the test split is never loaded by this job. Exit 0 = DONE (also at the cap; summary.json says capped). Exit 3 = pause / stop file: remove it, then requeue (resumes from <bci-data>/runs/gaddy-emg-f1g/ckpt.pt). Exit 2 = refused (no GPU, DONE exists, or a checkpoint from another config). Exit 1 = FAILED (traceback in run.log). Weights (ckpt.pt, best.pt) live outside output_dir, so no prune block."
     }
   ]
 }

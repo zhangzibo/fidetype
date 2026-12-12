@@ -1,0 +1,43 @@
+{
+  "note": "P19-09 step 3: the GPU front end F1g (D-37, about 5 GPU h). Read by gpu_frontend.py. Changing a value after the queue entry is approved needs a dated amendment.",
+  "targets": "derived/gaddy-emg/targets-v2.jsonl",
+  "out": "derived/2026-12-11-gaddy-emg-path/gpu-f1g",
+  "run": "runs/gaddy-emg-f1g",
+  "seed": 0,
+  "model": {
+    "d": 384,
+    "stride": 4,
+    "conv_dilations": [1, 2, 4, 8],
+    "transformer_layers": 6,
+    "heads": 6,
+    "ff": 1536,
+    "dropout": 0.1
+  },
+  "train": {
+    "epochs": 150,
+    "lr": 5e-4,
+    "weight_decay": 0.01,
+    "warmup_epochs": 3,
+    "grad_clip": 1.0,
+    "max_frames": 32000,
+    "mask_spans": 2,
+    "mask_max_frac": 0.1,
+    "mask_start_epoch": 5,
+    "curriculum_epochs": 10,
+    "curriculum_max_frames": 800
+  },
+  "budget": {
+    "cap_hours": 5.5,
+    "ckpt_minutes": 4.0
+  },
+  "dry_run": {
+    "model": {"d": 32, "stride": 4, "conv_dilations": [1, 2], "transformer_layers": 1, "heads": 2, "ff": 64, "dropout": 0.1},
+    "curriculum_epochs": 1,
+    "curriculum_max_frames": 300,
+    "n_train": 40,
+    "n_dev": 10,
+    "epochs": 3,
+    "cap_hours": 0.25,
+    "ckpt_minutes": 0.0
+  }
+}
