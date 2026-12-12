@@ -1,0 +1,45 @@
+{
+ "front_end": "F1g",
+ "front_end_epoch": 43,
+ "front_end_dev_per": 0.3693,
+ "best_pt_sha256": "ef54725b8938d8c8ed438546d0f6f3e0196a321efdef8011c60d871c4718625b",
+ "preregistration_sha256": "cadb2a138b299b360347a3cafb6cd3e2a2eb4d910051e8d255b78ebd813141ec",
+ "lm_weight": 2.0,
+ "word_bonus": 0.0,
+ "tau": 0.4411764705882353,
+ "floor_failure": false,
+ "coverage_floor": 0.2,
+ "guard_rule": "commit iff text and risk <= tau and risk < 1.0; tau None = commit nothing",
+ "settings": {
+  "phoneme_beam": {
+   "search": "vector",
+   "beam": 64,
+   "n_best": 20,
+   "prune_topk": null,
+   "prune_logp": -8.0,
+   "space_rules": true
+  },
+  "word_decoder": {
+   "unigram_weight": 1.0,
+   "per_slot": 6,
+   "per_hyp": 8,
+   "n_best": 10,
+   "drop_penalty": 15.0,
+   "oov_logp": -20.0,
+   "lm_weight": 1.0,
+   "edit_penalty": 12.0,
+   "word_bonus": 3.0
+  },
+  "fallback_min_count": 5
+ },
+ "code_sha256": {
+  "run_step3.py": "a9a583c41841ae3114647d9d7467e9fd18629cea8d24340bd3cf700d239af969",
+  "run_pipeline.py": "31ef76cf84348e4ad794f70557e4d43794133608a66fb3b36e60ae9a3b28385e",
+  "src/fidetype/trust/": "9a3a21e101c00ceb47ef0bdbcb09a63405c74a551f7ce63cebaf9f6ab648130a",
+  "src/fidetype/pretrained/textdec.py": "83d0404fd5b9470a9c70ed344bde17b0ec0cdab1aa463f2db67ac823d08f5645"
+ },
+ "code_sha256_added": {
+  "at": "2026-12-11T23:55:09",
+  "note": "added after the dev freeze and before any test read, without a dev rerun (adapter review M2)"
+ }
+}
