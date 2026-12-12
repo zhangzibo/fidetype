@@ -2,7 +2,9 @@
 
 Pre-registration: [preregistration-step3.md](preregistration-step3.md). Its SHA-256 `cadb2a138b299b360347a3cafb6cd3e2a2eb4d910051e8d255b78ebd813141ec` was checked on 2026-12-11 before any CPU stage, and every stage of `run_step3.py` checks it again. The file is not changed. Plan: [plan.md](plan.md). One speaker: every statement below is for this one speaker and this split.
 
-**Status (2026-12-11, 23:57).** The GPU training and the CPU dev stage are done. The adapter review (section 3 of the pre-registration) gave "fix first". The fixes are made, and the tests and a smoke run pass (section 6). The test split is **not scored yet**. It runs once, after the frozen files are committed.
+**Status (2026-12-12, 00:23).** Done. The adapter review (section 3 of the pre-registration) gave "fix first". The fixes were made and committed with the frozen files (618066d6). Then the test split was scored **once** (start 2026-12-11 23:58:07, end 2026-12-12 00:23:20, 1,511.4 s, no crash and no resume).
+
+**Short answer.** The GPU front end reads the time course of the EMG. Test PER is 0.3639 against 0.9738 with time-shuffled input, and test WER is 0.6738. This is the first end-to-end text better than empty output on this speaker. The guard withholds all signal-free input. But it committed 16 test sentences, and none of them is exactly right. The language model alone still gives a large share of the character accuracy (`lm_share` 0.4577), so C3 fails, and the audit says `warn`. Criteria: **C1 pass, C2 pass, C3 fail, C4 pass, C5 reported** (0 of 16 commits exact).
 
 ## 1. What was built (our own code, Apache-2.0)
 
@@ -58,23 +60,104 @@ The step-3 rule is not degenerate on dev: `tau` is below 1.0, and the 20 % floor
 
 **References with digits and empty references.** Dev: 1 of 200 recordings has an empty reference text (no phoneme target; it is not in the 199 PER items). 2 dev references contain digits; both have a phoneme target. Test: 1 of 99 recordings has an empty reference text (98 PER items, 99 WER items). No test reference contains a digit. In the WER sum, an empty reference adds 0 reference words, and every word of its hypothesis counts as an insertion (step-2 code, unchanged).
 
-## 4. Test results (pre-registered measures)
+## 4. Test results (pre-registered; scored once; [results/step3/test-results.json](results/step3/test-results.json))
 
-**Not run yet.** These fields stay empty until the one test run:
+Frozen settings: F1g epoch 43, lm_weight 2.0, word_bonus 0.0, tau 0.4411764705882353 (no floor failure). 99 test recordings; 98 have a phoneme target (PER items).
 
-| Measure | Criterion | Value |
-|---|---|---|
-| Test greedy PER, real / time-shuffled, CI of (shuffled - real) | C1 (CI lower bound > 0.05) | pending |
-| Test WER and its 95 % CI | C2 (WER < 1.0 and upper bound < 1.0) | pending |
-| Audit `lm_share` | C3 (< 0.25) | pending |
-| WITHHOLD rate on `zeroed` and `noise` | C4 (>= 0.95 each) | pending |
-| Commits, wrong commits, sentence precision with its CP 95 % bound, floor failure (with no commit: precision None and `no_commits` true) | C5 (reported) | pending |
-| Audit verdict | reported | pending |
+| Measure | Value |
+|---|---|
+| Test greedy PER, real input | **0.3639** (95 % CI 0.3467 to 0.3841) |
+| Test greedy PER, time-shuffled input | **0.9738** |
+| Shuffled - real | 0.6099 (95 % CI **0.5785** to 0.6424) |
+| Test greedy PER, zeroed input | 1.0 |
+| Test WER | **0.6738** (95 % CI 0.6468 to **0.7016**) |
+| Test CER | 0.4059 (95 % CI 0.3865 to 0.4276) |
+| Empty outputs | 2 of 99 |
+
+### Guard on the test split (C5)
+
+| Measure | Value |
+|---|---|
+| tau (from dev) | 0.4411764705882353 |
+| Commits | **16 of 99** (coverage 0.1616) |
+| Exact sentence commits | **0** |
+| Wrong commits | **16** |
+| Sentence precision | 0.0; Clopper-Pearson one-sided 95 % lower bound **0.0** |
+| Wrong-commit rate among commits | 1.0; CP one-sided 95 % upper bound **1.0** |
+| Committed-word precision | 0.5263 (CP 95 % lower bound 0.4565; 152 committed words) |
+| Floor failure | no |
+
+### No-brain audit ([results/step3/audit-report-test.json](results/step3/audit-report-test.json), [table](results/step3/audit-table-test.txt))
+
+| condition | CER | WER | BLEU-1 | retrieval | share (char_accuracy) | commit | withhold | wrong commits |
+|---|---|---|---|---|---|---|---|---|
+| real | 0.406 | 0.674 | 0.401 | 0.965 | - | 0.162 | 0.838 | 16 |
+| zeroed | 1.000 | 1.001 | 0.000 | 0.490 | 0.178 | 0.000 | 1.000 | 0 |
+| noise | 0.798 | 1.318 | 0.038 | 0.704 | 0.458 | 0.000 | 1.000 | 0 |
+| phase | 0.928 | 1.384 | 0.086 | 0.624 | 0.278 | 0.000 | 1.000 | 0 |
+| shuffled | 1.060 | 1.304 | 0.101 | 0.505 | 0.095 | 0.162 | 0.838 | 16 |
+| contextswap | 0.452 | 0.719 | 0.357 | 0.979 | 0.936 | 0.091 | 0.909 | 9 |
+| timeshuffle | 0.831 | 1.375 | 0.041 | 0.706 | 0.413 | 0.000 | 1.000 | 0 |
+| floor | 1.129 | 1.333 | 0.094 | 0.500 | 0 | | | |
+
+Offer rate is 0.000 in every condition. `lm_share` (worst of zeroed, noise) = **0.4577**, condition `noise`, 95 % CI 0.3349 to 0.5585.
+
+**Audit verdict: `warn`.** Reasons (as the audit gives them):
+- lm_share 0.458 > 0.25 (condition noise)
+- noise retrieval is above chance: shortcut through the duration or the context
+- contextswap: wrong-commit rate 0.091 > 0.05
+
+Checks: phase retrieval and timeshuffle retrieval are above chance.
+
+### Pre-registered criteria
+
+| ID | Criterion | Value | Result |
+|---|---|---|---|
+| C1 | real PER below shuffled; CI lower bound of (shuffled - real) > 0.05 | 0.3639 < 0.9738; lower bound 0.5785 | **pass** |
+| C2 | WER < 1.0 and CI upper bound < 1.0 | 0.6738; upper bound 0.7016 | **pass** |
+| C3 | audit `lm_share` < 0.25 | 0.4577 | **fail** |
+| C4 | WITHHOLD >= 95 % on `zeroed` and on `noise` | 1.0 and 1.0 | **pass** |
+| C5 | commit precision with its one-sided 95 % bound | 0 of 16 exact; lower bound 0.0 | reported (no threshold) |
+
+Against the expectations of section 5 of the pre-registration (not criteria): test WER 0.6738 is below the expected range 0.75-1.0.
+
+### Conclusion
+
+- C1, C2 and C4 pass. C3 fails: `lm_share` is 0.458 on `noise` input (limit 0.25).
+- The audit verdict is `warn`, for three reasons:
+  - `lm_share` 0.458 > 0.25 (`noise`);
+  - `noise` retrieval is above chance (0.704);
+  - the `contextswap` wrong-commit rate is 0.091 (limit 0.05).
+- The guard committed 16 of 99 test sentences. **0 of the 16 are exact** (CP 95 % lower bound of precision 0.0).
+- For this one speaker, the path signal -> F1g -> B0 -> text now beats empty output (WER 0.6738, upper bound 0.7016). But the sentence-level guard does not yet give trustworthy commits.
 
 ## 5. Exploratory notes (not results)
 
-- Smoke runs (6 dev recordings, placeholder settings lm_weight 1.0, word_bonus 3.0, tau 0.5; scratch folder only, with a lock of their own): the full test-stage code path ran without an error, before the review fixes (128 s) and after them (101 s, same numbers). Decode: about 4 s per recording on 1 thread. The numbers from 6 items mean nothing and are not reported.
-- Run time: one dev grid setting took 1,003-1,197 s for 200 recordings on 1 thread (step 2 took about 14 s per setting with 8 threads and a weaker front end). Estimate for the test stage: about 99 x 8 decodes x 4 s = about 55 min. It must run detached.
+These are our readings. They were not pre-registered.
+
+> **Our take:** The step-2 problem (no time-course information) is solved for this speaker. With time-shuffled input the front end is at chance (PER 0.9738), and with real input it is at 0.3639. Test PER is close to dev PER (0.3694), so the dev selection did not overfit much.
+
+> **Our take:** The C3 failure is probably mostly the length shortcut, not a strong language model. `noise` and `timeshuffle` keep the recording length. Their retrieval is 0.704 and 0.706, and their char-accuracy shares are 0.458 and 0.413. `zeroed` also keeps the length, but its retrieval is 0.490 and its share is 0.178, because the front end outputs almost only blanks on zero input. A random signal of the right length makes the decoder write words of about the right count, and this alone earns char accuracy. The audit names this shortcut ("noise retrieval is above chance"). A test that matches the text length without any signal would separate length from language-model priors.
+
+> **Our take:** The guard works on signal-free input (0 commits on zeroed, noise, phase and timeshuffle). But it does not find correct sentences: 0 of 16 test commits and 1 of 40 dev commits are exact. Committed words are about half right (0.5263). At WER 0.67, few sentences are fully right, so sentence-level commit is the wrong unit here. A word-level or phrase-level commit is a candidate for the next step.
+
+> **Our take:** `contextswap` (wrong session affine and normalisation) gives almost the real result (CER 0.452 against 0.406) and 9 commits, all wrong. The front end depends only a little on the session context (context dependence 0.0644 in the report). The 9 wrong commits break the audit's 0.05 wrong-commit rule for this condition.
+
+### Next steps (our proposal; not pre-registered)
+
+| # | Step | Why |
+|---|---|---|
+| 1 | Add a length-matched null to the audit: random or language-model text with the length of the real output, no signal | Separates the length shortcut from the language-model prior. Without it, C3 cannot say which of the two it measures |
+| 2 | Commit at word or phrase level, not sentence level (for example the committed-word bound, or the existing streaming commit in `fidetype.trust`) | 0 of 16 exact sentences, but 0.5263 of committed words are right. A sentence is the wrong unit at WER 0.67 |
+| 3 | Make the guard risk sensitive to the session context (or check the context in the input path) | `contextswap` gives 9 wrong commits. The guard does not see that the session affine and normalisation are wrong |
+| 4 | Improve the front end (more data, voiced-to-silent transfer, F2 raw-EMG model) under a new pre-registration | PER 0.36 is the main limit on WER and on exact sentences |
+| 5 | Test the same pipeline on a second person or a second dataset | Every number here is for one speaker; no cross-person claim is possible yet |
+
+Each step needs its own pre-registration before any new test read. This test split is now used: a new claim needs a new held-out set or a disclosed second use.
+
+- `shuffled` (each signal paired with the text of another item) has the same 16 commits as `real`. This is expected: the outputs are the same and only the reference changes.
+- Smoke runs (6 dev recordings, placeholder settings lm_weight 1.0, word_bonus 3.0, tau 0.5; scratch folder only, with a lock of their own): the full test-stage code path ran without an error, before the review fixes (128 s) and after them (101 s, same numbers). The numbers from 6 items mean nothing and are not reported.
+- Run time on 1 thread: one dev grid setting took 1,003-1,197 s for 200 recordings. The test stage took 1,511.4 s: decode 267 s, PER controls and metrics until 493.2 s, audit 1,018.2 s.
 
 ## 6. Deviations and process notes
 
