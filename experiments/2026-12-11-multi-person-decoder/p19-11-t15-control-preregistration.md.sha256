@@ -1,0 +1,4 @@
+6c149820f42198f0950ee1d4206ae66029c20f7a2512260f51b13343d0eba60d  p19-11-t15-control-preregistration.md
+# SHA-256 of the file bytes with LF line ends (as stored in git). On a Windows checkout with core.autocrlf=true, convert CRLF to LF before the check.
+# git blob id: 08d31fc8f64803981ca6ffc1c4d35aa2f6f02d29
+# Written 2026-12-12 (P19-12, gap 533; precondition C5 of P19-05). Before any step of the control.
