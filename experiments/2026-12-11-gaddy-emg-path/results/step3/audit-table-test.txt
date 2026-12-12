@@ -1,0 +1,18 @@
+condition    CER    WER    BLEU-1  retrieval  share(char_accuracy)  commit  offer  withhold  wrong
+-----------  -----  -----  ------  ---------  --------------------  ------  -----  --------  -----
+real         0.406  0.674  0.401   0.965      -                     0.162   0.000  0.838     16
+zeroed       1.000  1.001  0.000   0.490      0.178                 0.000   0.000  1.000     0
+noise        0.798  1.318  0.038   0.704      0.458                 0.000   0.000  1.000     0
+phase        0.928  1.384  0.086   0.624      0.278                 0.000   0.000  1.000     0
+shuffled     1.060  1.304  0.101   0.505      0.095                 0.162   0.000  0.838     16
+contextswap  0.452  0.719  0.357   0.979      0.936                 0.091   0.000  0.909     9
+timeshuffle  0.831  1.375  0.041   0.706      0.413                 0.000   0.000  1.000     0
+floor        1.129  1.333  0.094   0.500      0
+
+pipeline gaddy-f1g+b0+guard: 99 items, seed 0. LM-alone share of char_accuracy: 0.458 (worst of zeroed, noise: noise; 95 % CI 0.335 to 0.558).
+Verdict: WARN
+  - lm_share 0.458 > 0.25 (condition noise)
+  - noise retrieval is above chance: shortcut through the duration or the context
+  - contextswap: wrong-commit rate 0.091 > 0.05
+  check: phase retrieval is above chance: the item is identified from per-item signal statistics without the time order (real signal, or a duration or context shortcut)
+  check: timeshuffle retrieval is above chance: the item is identified from per-item signal values without the time order (real signal, or a duration or context shortcut)

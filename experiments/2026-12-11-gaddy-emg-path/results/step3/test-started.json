@@ -1,0 +1,10 @@
+{
+ "schema": "p19-09.step3.test-started/1",
+ "started": "2026-12-11T23:58:07",
+ "frozen_json_sha256": "de25919c891dc39427988472c188571d5bc340a658cfa6b312f5cbc33cd1e371",
+ "code_sha256": {
+  "run_step3.py": "a9a583c41841ae3114647d9d7467e9fd18629cea8d24340bd3cf700d239af969",
+  "run_pipeline.py": "31ef76cf84348e4ad794f70557e4d43794133608a66fb3b36e60ae9a3b28385e",
+  "gpu_frontend.py": "74a00a448158022066a56a23a08abc5b07052a8c39a283308bcbec661cc07ae7"
+ }
+}
