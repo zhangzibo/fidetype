@@ -1,0 +1,10 @@
+1dffd6e5e58103d6eb58f2970ea49a86a67831e6770bfe7266d065d1ab9b77a2  drop_score.json
+fd69a45836e2e5717c4c414a375ddec6cbdbefaceb72232b0d21297b9a7d0ab7  t15_rows_a.json
+# P19-05 precondition C2 (preregistration.md sections 5a, 7c, 15). Built 2026-12-11 on CPU by make_drop_score.py.
+# drop_score.json: <bci-data>/derived/2026-12-11-multi-person-decoder/drop_score.json (a byte copy sits in this folder).
+# t15_rows_a.json: <bci-data>/derived/2026-12-11-multi-person-decoder/inputs/t15_rows_a.json, a byte copy of the
+#   P19-06 input <bci-data>/derived/2026-12-11-per-person-input-layer/inputs/t15_rows_a.json (not committed: item rows).
+# Two runs of make_drop_score.py gave byte-identical files.
+# Checks: 1,997 fitted prefix rows (893 right); LTT on the 204 T15 items: threshold 0.92, commit rate 0.5294 (52.9%).
+#   The fitted parameters equal the P19-06 drop_score() fit exactly, so on the 1,637 eligible T12 own-decoder items
+#   the score gives ECE 0.1346, AUROC 0.837, 71 items at s_1 >= 0.99 with 4 wrong (P19-06 own/items.json s1_drop).

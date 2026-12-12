@@ -1,0 +1,292 @@
+{
+ "draws_sha256": "610c7af5590ebb92c2a149e27bbb8357727fad58b82ed21460a629353c86c484",
+ "k_sizes": {
+  "1": {
+   "100": 100,
+   "200": 200,
+   "25": 25,
+   "50": 50
+  },
+  "2": {
+   "100": 100,
+   "200": 200,
+   "25": 25,
+   "50": 50
+  }
+ },
+ "note": "counts only; item keys in <out>/draws.json; D2 (T15 target) not run (D-36 Q2)",
+ "pilot": {
+  "calib": 100,
+  "dev": 400
+ },
+ "rows": [
+  {
+   "eligible_calibration": 258,
+   "gate_pool": 40,
+   "name": "t12.2022.04.28",
+   "pool": 20,
+   "role": "calibration + gate pool",
+   "session": 1,
+   "train": 260,
+   "val": 20
+  },
+  {
+   "eligible_calibration": 338,
+   "gate_pool": 40,
+   "name": "t12.2022.05.05",
+   "pool": 20,
+   "role": "calibration + gate pool",
+   "session": 2,
+   "train": 340,
+   "val": 20
+  },
+  {
+   "eligible_calibration": 396,
+   "gate_pool": 40,
+   "name": "t12.2022.05.17",
+   "pool": 20,
+   "role": "calibration + gate pool",
+   "session": 3,
+   "train": 400,
+   "val": 20
+  },
+  {
+   "eligible_calibration": 140,
+   "gate_pool": 40,
+   "name": "t12.2022.05.19",
+   "pool": 20,
+   "role": "calibration + gate pool",
+   "session": 4,
+   "train": 140,
+   "val": 20
+  },
+  {
+   "eligible_calibration": 313,
+   "gate_pool": 80,
+   "name": "t12.2022.05.24",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 5,
+   "train": 320,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 314,
+   "gate_pool": 80,
+   "name": "t12.2022.05.26",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 6,
+   "train": 320,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 355,
+   "gate_pool": 80,
+   "name": "t12.2022.06.02",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 7,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 316,
+   "gate_pool": 80,
+   "name": "t12.2022.06.07",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 8,
+   "train": 320,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 278,
+   "gate_pool": 80,
+   "name": "t12.2022.06.14",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 9,
+   "train": 280,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 276,
+   "gate_pool": 80,
+   "name": "t12.2022.06.16",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 10,
+   "train": 280,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 238,
+   "gate_pool": 80,
+   "name": "t12.2022.06.21",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 11,
+   "train": 240,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 437,
+   "gate_pool": 80,
+   "name": "t12.2022.06.23",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 12,
+   "train": 440,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 358,
+   "gate_pool": 80,
+   "name": "t12.2022.06.28",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 13,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 319,
+   "gate_pool": 80,
+   "name": "t12.2022.07.05",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 14,
+   "train": 320,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 358,
+   "gate_pool": 80,
+   "name": "t12.2022.07.14",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 15,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "eligible_calibration": 357,
+   "gate_pool": 80,
+   "name": "t12.2022.07.21",
+   "pool": 40,
+   "role": "calibration + gate pool",
+   "session": 16,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 296,
+   "name": "t12.2022.07.27",
+   "p19_06_items": 20,
+   "phase_c": 395,
+   "pool": 40,
+   "role": "test",
+   "session": 17,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 104,
+   "name": "t12.2022.07.29",
+   "p19_06_items": 20,
+   "phase_c": 195,
+   "pool": 40,
+   "role": "test",
+   "session": 18,
+   "train": 160,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 296,
+   "name": "t12.2022.08.02",
+   "p19_06_items": 20,
+   "phase_c": 395,
+   "pool": 40,
+   "role": "test",
+   "session": 19,
+   "train": 360,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 217,
+   "name": "t12.2022.08.11",
+   "p19_06_items": 20,
+   "phase_c": 315,
+   "pool": 40,
+   "role": "test",
+   "session": 20,
+   "train": 280,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 217,
+   "name": "t12.2022.08.13",
+   "p19_06_items": 20,
+   "phase_c": 315,
+   "pool": 40,
+   "role": "test",
+   "session": 21,
+   "train": 280,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 336,
+   "name": "t12.2022.08.18",
+   "p19_06_items": 20,
+   "phase_c": 435,
+   "pool": 40,
+   "role": "test",
+   "session": 22,
+   "train": 400,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 415,
+   "name": "t12.2022.08.23",
+   "p19_06_items": 20,
+   "phase_c": 515,
+   "pool": 40,
+   "role": "test",
+   "session": 23,
+   "train": 480,
+   "val": 40
+  },
+  {
+   "check_block": 45,
+   "fresh_phase_c": 416,
+   "name": "t12.2022.08.25",
+   "p19_06_items": 20,
+   "phase_c": 515,
+   "pool": 40,
+   "role": "test",
+   "session": 24,
+   "train": 480,
+   "val": 40
+  }
+ ],
+ "split_problems": [],
+ "totals": {
+  "calibration_train": 5100,
+  "decode_items": 4560,
+  "eligible_calibration": 5051,
+  "fresh_phase_c": 2297,
+  "gate_pool": 1120,
+  "phase_c": 3080,
+  "t15_source_items": 1965,
+  "test": 3440,
+  "test_train": 2800
+ }
+}

@@ -12,3 +12,6 @@ src/fidetype/live/assets/** text eol=lf
 # Weights release text files: SHA256SUMS pins their bytes, so keep LF on every platform (also with core.autocrlf=true).
 release/weights/** text eol=lf
 LICENSE-WEIGHTS.md text eol=lf
+# P19-05: drop_score.json and results/*.json are hash- and byte-checked: keep LF bytes (also with core.autocrlf=true).
+experiments/2026-12-11-multi-person-decoder/*.json text eol=lf
+experiments/2026-12-11-multi-person-decoder/results/*.json text eol=lf
