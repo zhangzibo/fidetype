@@ -5564,13 +5564,17 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P19-02** | Reads more accurately | P15-19 | todo |
 | **P19-03** | Teaches itself | P15-91 | todo |
 | **P19-04** | One real path end to end | P19-01, P19-02 | todo |
-| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), pre-registration (drafted), owner answers D-36, owner final OK (approved in principle, D-35) | in_progress |
+| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), D-36 (decided), runner (done), P19-12 (C5), P19-13 (scoring stage), owner final GPU OK | in_progress |
 | **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | done |
 | **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | in_progress |
 | **P19-08** | Label-free self-teaching behind the update gate (under P19-03) | P15-91, pre-registration | in_progress |
-| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, owner GPU decisions (D-37) | in_progress |
+| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, D-37 (decided), P19-15 | in_progress |
 | **P19-10** | Frozen UBM front end on SpanishBCBL (under P19-02) | pre-registration | todo |
 | **P19-11** | T12 confirmatory run with the frozen fixes (under P19-01) | P19-05 results (D-35), pre-registration, owner GPU approval | todo |
+| **P19-12** | P19-11 T15 FB control pre-registration for the P19-05 start (under P19-05; gap 533) | P19-05, P19-11 | todo |
+| **P19-13** | P19-05 CPU scoring stage (under P19-05; gap 534) | P19-05 | todo |
+| **P19-14** | P19-05 broken-unit retry counter across restarts (under P19-05; gap 535) | P19-05 | todo |
+| **P19-15** | P19-09 step-3 pre-registration and GPU runner review (under P19-09; gap 536) | P19-09, D-37 | in_progress |
 
 #### P19-01 Works on a new person
 - **Gap:** 519 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records).
@@ -5603,7 +5607,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-05 Multi-person decoder and guard for new-person onboarding
 - **Gap:** 523 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
-- **Status:** `in_progress` (2026-12-11). 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. The pre-registration is drafted and critiqued (`experiments/2026-12-11-multi-person-decoder/preregistration.md`; not committed, not frozen yet). The revision answers the critique and uses the [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) result: the L arm now also unfreezes the last GRU layer and the output layer; the primary measure is greedy PER; the core runs need about 7.7 GPU h, with a cap of 10 GPU h. **Next:** the owner answers Q1-Q4 ([D-36](decision-queue.md#open)); then the runner and its code review; then the owner's final GPU OK. No GPU job is queued.
+- **Status:** `in_progress` (2026-12-11). **Update 2026-12-11 (`96d2474b`):** the owner approved [D-36](decision-queue.md#decided) as recommended (Q1 yes: O-full counts as the P19-11 T12 test; Q2 core only, cap 10 GPU h; Q3 yes; Q4 yes). The pre-registration now holds these answers and is re-hashed. The drop-score file `drop_score.json` is built and hashed. The core-only runner (`mpd.py`, `mpdlib.py`, `launch.py`, `config.json`; checkpoints, resume, pause) and its CPU tests are done. A code review ran, and its fixes are applied (no retrain after `final.pt`, non-finite gradients and weights refused, LF hashing, padded decode batches). The queue entry `p19-05-multi-person` exists with `"approved": false`. **Open before the owner's final GPU OK:** [P19-12](#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start) (precondition C5) and [P19-13](#p19-13-p19-05-cpu-scoring-stage) (CPU scoring stage). Also open: [P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) (retry counter). Earlier, 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. The pre-registration is drafted and critiqued (`experiments/2026-12-11-multi-person-decoder/preregistration.md`; not committed, not frozen yet). The revision answers the critique and uses the [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) result: the L arm now also unfreezes the last GRU layer and the output layer; the primary measure is greedy PER; the core runs need about 7.7 GPU h, with a cap of 10 GPU h. **Next:** the owner answers Q1-Q4 ([D-36](decision-queue.md#open)); then the runner and its code review; then the owner's final GPU OK. No GPU job is queued.
 - **Priority:** high.
 - **Depends on:** P19-01; [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) (CPU result first); a pre-registration that passes critique; owner approval of the GPU run (a few GPU hours, scan estimate). T12 and T15 replay data (Dryad, CC0).
 - **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 1). Fogg et al. 2026, "A generalizable speech neuroprosthesis", bioRxiv 10.64898/2026.07.23.739430 (not ingested; numbers from the listing only): one transformer trained on six intracortical speech participants beat each person's own model ("over 50% lower relative WER on average"); a fine-tune on fewer than 200 sentences of a held-out user gave WER below 7%. Also [Levin et al.](../sources/levin-cross-brain-transfer.md), [per-person input layer](../concepts/per-person-input-layer.md) and the [T12 analysis](why-the-guard-failed-on-t12.md).
@@ -5640,7 +5644,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-09 Real end-to-end path on silent-speech EMG
 - **Gap:** 527 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-04.
-- **Status:** `in_progress` (2026-12-11). 2026-12-11 ([D-35](decision-queue.md#decided)): the owner approved the Gaddy download. The download finished and is verified (MD5 `7f97d2182b896652999b1b2d0c69fd7b` matches Zenodo; SHA-256 `1a4b2051...0089` in `references/README.md`). Step 1 is done (`3d106479`): the loader `fidetype.data.gaddy_emg`, tests, the [data card](../entities/gaddy-silent-speech-dataset.md), an inventory, the [plan](../../experiments/2026-12-11-gaddy-emg-path/plan.md) and a 1-epoch CPU sanity run ([results](../../experiments/2026-12-11-gaddy-emg-path/results-sanity.md); dev PER 0.754 against 0.775 time-shuffled and 1.0 zeroed: a pipeline check only, no evidence of decoding yet). **Now:** step 2, a pre-registered CPU-only end-to-end route, is running. **Owner approvals pending** (GPU and data options in the plan): the GPU front end (about 5 GPU h; [D-37](decision-queue.md#open)), a larger GPU front end (36-72 GPU h), the B1 back end (1-3 GPU h), an LLM back end, and the LibriSpeech transcripts download.
+- **Status:** `in_progress` (2026-12-11). **Update 2026-12-11, step 2 done (`830f9475`, [results](../../experiments/2026-12-11-gaddy-emg-path/results.md)), negative.** Pre-registered CPU route on the published test split: test greedy PER 0.7107 against 0.7146 with time-shuffled frames (difference 0.0039, 95 % CI 0.0005-0.0073); WER 1.110; `lm_share` 0.363. The registered guard threshold degenerated to tau = 1.0 (196 of 200 dev items at risk 1.0), so the guard committed 96 of 99 test sentences, 0 of them right. Criteria: C1 pass by a small margin; C2, C3 and C4 fail. **Stall cause (`2b90b503`, [stall check](../../experiments/2026-12-11-gaddy-emg-path/stall-check.md), CPU, train and dev only, not pre-registered):** long recordings in the training batches keep the model on the phoneme-prior plateau; training on recordings of 8 s or less first escapes it (dev PER 0.533 against 0.821 time-shuffled after 10 epochs). The owner approved [D-37](decision-queue.md#decided) (CPU stall check first, done; then about 5 GPU h). The F1g GPU runner (length curriculum, padding fix, checkpoints, cap 5.5 h; 16 tests) and the queue entry `p19-09-gaddy-f1g` are prepared, **not approved**. Open before approval: [P19-15](#p19-15-p19-09-step-3-pre-registration-and-gpu-runner-review). Earlier, 2026-12-11 ([D-35](decision-queue.md#decided)): the owner approved the Gaddy download. The download finished and is verified (MD5 `7f97d2182b896652999b1b2d0c69fd7b` matches Zenodo; SHA-256 `1a4b2051...0089` in `references/README.md`). Step 1 is done (`3d106479`): the loader `fidetype.data.gaddy_emg`, tests, the [data card](../entities/gaddy-silent-speech-dataset.md), an inventory, the [plan](../../experiments/2026-12-11-gaddy-emg-path/plan.md) and a 1-epoch CPU sanity run ([results](../../experiments/2026-12-11-gaddy-emg-path/results-sanity.md); dev PER 0.754 against 0.775 time-shuffled and 1.0 zeroed: a pipeline check only, no evidence of decoding yet). **Now:** step 2, a pre-registered CPU-only end-to-end route, is running. **Owner approvals pending** (GPU and data options in the plan): the GPU front end (about 5 GPU h; [D-37](decision-queue.md#open)), a larger GPU front end (36-72 GPU h), the B1 back end (1-3 GPU h), an LLM back end, and the LibriSpeech transcripts download.
 - **Priority:** high.
 - **Depends on:** the Gaddy download (3.92 GB, CC BY 4.0; approved D-35, 2026-12-11); [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (language-model-only share); GPU hours (queue, pre-registered). Related: [P15-55](#p15-55-facial-emg-silent-speech-baseline-on-the-gaddy-and-klein-data) (the same data; parked breadth; it stays parked).
 - **Source:** owner decision [D-34](decision-queue.md#decided) (landscape scan 2026-12-10, direction 4). [Gaddy digital voicing](../sources/gaddy-digital-voicing.md), [Gaddy data set](../entities/gaddy-silent-speech-dataset.md), [MONA LISA](../sources/mona-lisa.md) (12.2% on Gaddy silent EMG, different setup). PhonoBridge, arXiv 2610.27678 (not ingested): 24.77% WER on the Gaddy open-vocabulary split, with an LLM back end trained on phoneme strings that carry the front end's error profile.
@@ -5658,16 +5662,52 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-11 T12 confirmatory run with the frozen fixes
 - **Gap:** 529 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
-- **Status:** `todo`. 2026-12-11 ([D-35](decision-queue.md#decided)): wait for the P19-05 results before this run.
+- **Status:** `todo`. 2026-12-11 ([D-36](decision-queue.md#decided) Q1 yes): the P19-05 arm O-full counts as the T12 test of this item. Its T15 FB control must be pre-registered before the P19-05 GPU start ([P19-12](#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start)). 2026-12-11 ([D-35](decision-queue.md#decided)): wait for the P19-05 results before this run.
 - **Priority:** high.
 - **Depends on:** a pre-registration that freezes the list in the [T12 analysis](why-the-guard-failed-on-t12.md) section 9d, committed before the run; owner approval (a safety GPU run: it tests a guard claim); about 4 GPU h.
 - **Source:** [T12 analysis](why-the-guard-failed-on-t12.md) sections 7-9 (`71c1fe86`).
 - **Plan:** retrain the T12 decoder on sessions 1-16. Apply the frozen fixes to sessions 17-24: the score without frames_per_char, the per-person precision gate (CP95 upper ≤ 0.05, ≥ 60 labelled commits, scan or strict chosen before the run) and the exact labelled-item set. Replay the same frozen rule on T15 FB seeds 2 and 3 as a control, with a pre-registered coverage floor.
 - **Done when:** the pre-registered run reports precision among commits, coverage and the T-V / T-F / T-P label on phase C of sessions 17-24, with the T15 control. The expected label (T-V unless fixes 3-4 are added) is stated before the run.
 
+#### P19-12 P19-11 T15 FB control pre-registration for the P19-05 start
+- **Gap:** 533 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05 (precondition C5).
+- **Status:** `todo`.
+- **Priority:** high. It blocks the owner's final GPU OK for P19-05.
+- **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding), [P19-11](#p19-11-t12-confirmatory-run-with-the-frozen-fixes); D-36 Q1 yes; the T15 FB checkpoints. CPU.
+- **Source:** P19-05 runner work (`96d2474b`); [P19-05 pre-registration](../../experiments/2026-12-11-multi-person-decoder/preregistration.md) section 15, C5.
+- **Gap text:** C5 needs the P19-11 T15 FB control and its coverage floor pre-registered and committed before the P19-05 GPU start. No such pre-registration exists. The control may need T15 FB checkpoints that were not kept: only the final checkpoint was kept.
+- **Done when:** the P19-11 T15 FB control and its coverage floor are pre-registered and committed, and the file says which checkpoints it uses and that they exist on disk; or a dated amendment changes the control so that it needs only kept files.
+
+#### P19-13 P19-05 CPU scoring stage
+- **Gap:** 534 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05.
+- **Status:** `todo`.
+- **Priority:** high.
+- **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) pre-registration; CPU; an independent code review.
+- **Source:** P19-05 runner work (`96d2474b`).
+- **Gap text:** the GPU runner is done, but the CPU scoring stage is not written: the word route, the guard replay, the H tests and `results/summary.json`.
+- **Done when:** the scoring stage is written with CPU tests on generated outputs; it follows the pre-registered endpoints and hypotheses; an independent code review passes.
+
+#### P19-14 P19-05 broken-unit retry counter across restarts
+- **Gap:** 535 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05.
+- **Status:** `todo`.
+- **Priority:** medium.
+- **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) runner (`mpd.py`); CPU tests.
+- **Source:** P19-05 code review (`96d2474b`).
+- **Gap text:** the pre-registration (section 11, "Broken cell") allows one resume from the last checkpoint after a non-finite loss or weight; a second failure fails the cell. The runner does not keep the retry counter across restarts, so a restart can retry a broken unit again.
+- **Done when:** the counter is stored with the unit state and survives a restart; a CPU test shows that a second failure after a restart fails the cell.
+
+#### P19-15 P19-09 step-3 pre-registration and GPU runner review
+- **Gap:** 536 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-09.
+- **Status:** `in_progress` (2026-12-11). The draft [preregistration-step3.md](../../experiments/2026-12-11-gaddy-emg-path/preregistration-step3.md) exists (`2b90b503`).
+- **Priority:** high. It blocks the approval of the queue entry `p19-09-gaddy-f1g`.
+- **Depends on:** [P19-09](#p19-09-real-end-to-end-path-on-silent-speech-emg); D-37 (approved 2026-12-11). CPU, text and code review.
+- **Source:** [stall check](../../experiments/2026-12-11-gaddy-emg-path/stall-check.md) (`2b90b503`); step-2 [results](../../experiments/2026-12-11-gaddy-emg-path/results.md) section 6.
+- **Done when:** (1) the guard rule is fixed in the file: never commit at risk 1.0, and commit nothing if the coverage floor needs risk 1.0; (2) the file is frozen and hashed (`preregistration-step3.md.sha256`); (3) an independent review of the GPU code (`gpu_frontend.py`, `launch_gpu.py`, `config-gpu.json`) passes; (4) a pipeline adapter loads F1g `best.pt` into the step-2 CPU route (B0, guard, test decode, audit), with tests.
+
 ### Exit criteria
 - P19-01 to P19-04 are done.
 - P19-05 to P19-11 are done, or each has a pre-registered result that says why not.
+- P19-12 to P19-15 are done.
 
 ## Sequencing
 | Window | First (critical path) | In parallel |

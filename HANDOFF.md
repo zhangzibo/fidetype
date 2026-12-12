@@ -4,6 +4,20 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-11 20:50 PST (records: D-36 and D-37 decided, P19-09 stall cause, P19-05 runner)
+
+- **Repo head** `2b90b503` (before this records pass). Commits since the last block: `33deeada` records; `830f9475` P19-09 step 2 CPU end-to-end run; `96d2474b` P19-05 runner, owner answers and tests; `2b90b503` P19-09 stall cause and F1g GPU job.
+- **D-36 and D-37 decided (owner: "yes" to both, 2026-12-11).** [Decision queue](wiki/questions/decision-queue.md#decided). No open decision row is left.
+  - D-36 as recommended: Q1 yes (O-full counts as the P19-11 T12 test); Q2 core only, cap 10 GPU h; Q3 yes; Q4 yes. The owner still gives a final GPU OK after the preconditions.
+  - D-37: a CPU stall check first (done, `2b90b503`), then the GPU front end, about 5 GPU h.
+  - Still waiting on the owner, unchanged: D-01 (release 0.2.0), D-02 (weights upload), D-15 (code signing).
+- **P19-09 step 2 done, negative** (`830f9475`, [results](experiments/2026-12-11-gaddy-emg-path/results.md)). Test PER 0.711 against 0.715 time-shuffled; WER 1.110. The registered guard threshold degenerated to tau = 1.0, so the guard committed 96 of 99 sentences, 0 right.
+- **P19-09 stall cause** (`2b90b503`, [stall check](experiments/2026-12-11-gaddy-emg-path/stall-check.md); CPU, train and dev only). Long recordings in the training batches keep the model on the plateau. Training on recordings of 8 s or less first escapes it (dev PER 0.533 against 0.821 time-shuffled). The F1g GPU runner (length curriculum, cap 5.5 h, 16 tests) and its queue entry are prepared, **not approved**. Before approval: gap 536 = [P19-15](wiki/questions/roadmap-standard.md#p19-15-p19-09-step-3-pre-registration-and-gpu-runner-review) (guard-rule fix, freeze and hash of `preregistration-step3.md`, independent GPU code review, pipeline adapter for F1g `best.pt`).
+- **P19-05** (`96d2474b`). The pre-registration holds the D-36 answers. The drop-score file is built. The runner is done; a code review ran, and its fixes are applied. The queue entry is **not approved**. Before the owner's final GPU OK: gap 533 = [P19-12](wiki/questions/roadmap-standard.md#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start) (C5: the P19-11 T15 FB control has no pre-registration; it may need T15 FB checkpoints that were not kept, only the final one was) and gap 534 = [P19-13](wiki/questions/roadmap-standard.md#p19-13-p19-05-cpu-scoring-stage) (CPU scoring stage: word route, guard replay, H tests, `summary.json`). Also open: gap 535 = [P19-14](wiki/questions/roadmap-standard.md#p19-14-p19-05-broken-unit-retry-counter-across-restarts) (the broken-unit retry counter is not kept across restarts).
+- **GPU queue** (`tools/gpu_queue/queue.json`): order changed to `p19-05-multi-person`, `p19-09-gaddy-f1g`, `p15-62` (deferred, D-30). All three are `"approved": false`. `gpu_queue.py validate`: ok. No GPU job runs.
+- **Running jobs.** No detached download or GPU job.
+- Dashboard totals: 609/830 countable tasks done, 50 externally blocked, 28 parked.
+
 ## Update 2026-12-11 12:45 PST (records: P19-06 done, P19-09 step 1, P19-05 pre-registration, D-36, D-37)
 
 - **Repo head** `3d106479` (before this records pass). Commits since the last block: `da9b8935` D-35 records; `9cd6fe26` per-person input layer on the frozen T15 decoder (P19-06); `3d106479` Gaddy loader, data card, inventory, plan and CPU sanity run (P19-09).
