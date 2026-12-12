@@ -26,6 +26,19 @@
       "paused_pattern": "pause / stop: exit",
       "pause_timeout_s": 900,
       "start_timeout_s": 300
+    },
+    {
+      "id": "p19-09-gaddy-f1g",
+      "name": "P19-09 Gaddy silent-speech EMG: GPU front end F1g",
+      "dir": "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g",
+      "pid_file": "run.pid",
+      "log": "run.log",
+      "launcher": ["C:/venvs/fidetype-rocm/Scripts/python.exe", "-I", "experiments/2026-12-11-gaddy-emg-path/launch_gpu.py"],
+      "cwd": ".",
+      "start_pattern": " device cuda, params ",
+      "paused_pattern": "file found: checkpoint after epoch",
+      "pause_timeout_s": 900,
+      "start_timeout_s": 600
     }
   ]
 }

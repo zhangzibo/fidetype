@@ -14,7 +14,7 @@
     "dropout": 0.1
   },
   "train": {
-    "epochs": 150,
+    "epochs": 50,
     "lr": 5e-4,
     "weight_decay": 0.01,
     "warmup_epochs": 3,

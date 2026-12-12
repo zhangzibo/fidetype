@@ -48,19 +48,55 @@ def test_out_len_matches_model_output(stride):
     assert torch.allclose(lp.exp().sum(-1), torch.ones(lp.shape[:2]), atol=1e-4)
 
 
-def test_padding_does_not_change_valid_output():
+@pytest.mark.parametrize("stride", [1, 2, 4])
+@pytest.mark.parametrize("n", [29, 30, 31, 32, 100, 101])
+def test_padding_does_not_change_valid_output(stride, n):
     torch.manual_seed(0)
-    m = G.FrontEndG(["g/s"], d=16, stride=2, conv_dilations=(1, 2), transformer_layers=1, heads=2, ff=32, dropout=0.0)
+    m = G.FrontEndG(["g/s"], d=16, stride=stride, conv_dilations=(1, 2), transformer_layers=1, heads=2, ff=32,
+                    dropout=0.0)
     m.eval()
-    x = torch.randn(1, 30, 112)
-    lp1, ol1 = m(x, torch.tensor([30]), torch.zeros(1, dtype=torch.long), torch.zeros(1, dtype=torch.long))
-    xp = torch.cat([x, torch.randn(1, 22, 112)], 1)
-    lp2, ol2 = m(xp, torch.tensor([30]), torch.zeros(1, dtype=torch.long), torch.zeros(1, dtype=torch.long))
-    n = int(ol1[0])
-    # padded input frames are zeroed before the strided conv, the blocks mask, the attention ignores padded keys:
-    # the valid output does not depend on the padding
-    assert int(ol2[0]) == n
-    assert torch.allclose(lp1[0, :n], lp2[0, :n], atol=1e-5)
+    z = torch.zeros(1, dtype=torch.long)
+    x = torch.randn(1, n, 112)
+    lp1, ol1 = m(x, torch.tensor([n]), z, z)
+    xp = torch.cat([x, torch.randn(1, 40, 112)], 1)  # non-zero padding: the model must mask it
+    lp2, ol2 = m(xp, torch.tensor([n]), z, z)
+    k = int(ol1[0])
+    # padded frames are zeroed before each strided conv and after it, the blocks mask, the attention ignores
+    # padded keys: the valid output does not depend on the padding
+    assert int(ol2[0]) == k
+    assert torch.allclose(lp1[0, :k], lp2[0, :k], atol=1e-5)
+
+
+def test_collate_pads_to_multiple_of_64():
+    rng = np.random.default_rng(0)
+    b = [{"id": "a", "n_frames": 70, "symbols": "ab", "group": "g", "session": "s", "mode": "silent"},
+         {"id": "b", "n_frames": 65, "symbols": "c", "group": "g", "session": "s", "mode": "voiced"}]
+    feats = {"a": rng.standard_normal((70, 112)).astype(np.float32), "b": rng.standard_normal((65, 112)).astype(np.float32)}
+    x, lens, sess, mode, tg, tl = G.collate(b, feats, {"g/s": 0})
+    assert x.shape == (2, 128, 112) and lens.tolist() == [70, 65]
+    assert float(x[0, 70:].abs().sum()) == 0.0 and float(x[1, 65:].abs().sum()) == 0.0
+
+
+def test_prereg_check(tmp_path):
+    import hashlib
+
+    p = tmp_path / "pre.md"
+    p.write_bytes(b"line one\r\nline two\r\n")
+    side = tmp_path / "pre.md.sha256"
+    assert G.prereg_check(p)[0] is False  # no sidecar
+    side.write_text(hashlib.sha256(b"line one\nline two\n").hexdigest() + "  pre.md\n# comment\n", encoding="utf-8")
+    assert G.prereg_check(p) == (True, hashlib.sha256(b"line one\nline two\n").hexdigest())  # CRLF -> LF
+    p.write_bytes(b"line one\nline 2\n")
+    ok, why = G.prereg_check(p)
+    assert not ok and "changed after the freeze" in why
+
+
+def test_real_run_refuses_without_matching_prereg(tmp_path, monkeypatch):
+    t, c = make_world(tmp_path), make_cfg(tmp_path)
+    monkeypatch.setattr(G, "prereg_check", lambda *a: (False, "test mismatch"))
+    assert G.main(["--config", str(c), "--out", str(tmp_path / "o"), "--run", str(tmp_path / "w"),
+                   "--targets", str(t)]) == G.EXIT_REFUSED
+    assert not (tmp_path / "o").exists()
 
 
 def test_config_carries_the_stall_fix():
@@ -250,3 +286,58 @@ def test_curriculum_uses_short_items_first(tmp_path, monkeypatch):
     i_first_long = next(i for i, m in enumerate(longest) if m > 90)
     assert i_first_long >= 2  # at least one batch per curriculum epoch came first
     assert all(m <= 90 for m in longest[:i_first_long])
+
+
+def test_resume_drops_metrics_after_checkpoint(tmp_path):
+    t, c = make_world(tmp_path), make_cfg(tmp_path)
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "pause").write_text("", encoding="utf-8")
+    assert run(tmp_path, c, t) == G.EXIT_PAUSED
+    (tmp_path / "out" / "pause").unlink()
+    with open(tmp_path / "out" / "metrics.jsonl", "a", encoding="utf-8") as fh:  # a line of lost work
+        fh.write(json.dumps({"epoch": 2, "train_ctc": -1.0, "dev_per_greedy": -1.0}) + "\n")
+    assert run(tmp_path, c, t) == G.EXIT_DONE
+    m = metrics(tmp_path)
+    assert [x["epoch"] for x in m] == [1, 2, 3] and all(x["train_ctc"] >= 0 for x in m)
+
+
+def test_ckpt_written_with_every_best(tmp_path, monkeypatch):
+    t, c = make_world(tmp_path), make_cfg(tmp_path, ckpt_minutes=999.0)
+    saved = []
+    real = G.Runner.save
+
+    def spy(self, path, obj):
+        saved.append((path.name, obj.get("epoch")))
+        return real(self, path, obj)
+
+    monkeypatch.setattr(G.Runner, "save", spy)
+    assert run(tmp_path, c, t) == G.EXIT_DONE
+    bests = [e for n, e in saved if n == "best.pt"]
+    ckpts = {e for n, e in saved if n == "ckpt.pt"}
+    assert bests and all(e in ckpts for e in bests)
+
+
+def test_launcher_data_root_check(tmp_path):
+    import launch_gpu as L
+
+    assert L.data_root_check(tmp_path, tmp_path) == (0, "")
+    other = tmp_path / "other"
+    other.mkdir()
+    assert L.data_root_check(other, tmp_path)[0] == 2
+
+
+def test_pause_jobs_entry_matches_runner_log_lines():
+    import re
+
+    jobs = json.loads((HERE.parents[1] / "tools" / "gpu_queue" / "pause_jobs.json").read_text(encoding="utf-8"))["jobs"]
+    j = next(x for x in jobs if x["id"] == "p19-09-gaddy-f1g")
+    src = (HERE / "gpu_frontend.py").read_text(encoding="utf-8")
+    assert re.search(re.escape(j["start_pattern"].strip()), 'device cuda, params 123, sessions 24')
+    assert "device {self.dev}, params" in src
+    assert re.search(j["paused_pattern"], "pause file found: checkpoint after epoch 3, exit 3")
+    assert "file found: checkpoint after epoch" in src
+
+
+def test_preregistration_is_frozen():
+    ok, why = G.prereg_check()
+    assert ok, why

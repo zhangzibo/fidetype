@@ -13,7 +13,11 @@ Stop:   create <bci-data>/derived/2026-12-11-gaddy-emg-path/gpu-f1g/pause (check
         epoch, exit 3).
 Resume: delete the pause file, then `gpu_queue.py requeue p19-09-gaddy-f1g --note ...` (resumes from ckpt.pt in
         <bci-data>/runs/gaddy-emg-f1g/; the 5.5 h cap counts the time of all attempts).
-Exit codes of gpu_frontend.py: 0 done or cap (DONE), 1 error (FAILED), 2 refused, 3 paused.
+Exit codes of gpu_frontend.py: 0 done or cap (DONE), 1 error (FAILED), 2 refused (also: the pre-registration hash
+does not match its sidecar), 3 paused. The launcher refuses when FIDETYPE_BCI_DATA and ~/bci-data are different
+folders (the queue entry watches ~/bci-data).
+Pause / status by hand: tools/gpu_queue/pause.py status --job p19-09-gaddy-f1g (for a queue-started run, resume
+with gpu_queue.py requeue, not pause.py resume).
 """
 
 from __future__ import annotations
@@ -71,8 +75,25 @@ def register_viewer(out: Path) -> None:
         print(f"live viewer registration skipped: {ex!r}", file=sys.stderr)
 
 
+QUEUE_DATA = Path.home() / "bci-data"  # the queue entry's paths (pid_file, done_marker, ...) use ~/bci-data
+
+
+def data_root_check(data: Path = DATA, queue_data: Path = QUEUE_DATA) -> tuple[int, str]:
+    """The job writes under FIDETYPE_BCI_DATA; the queue watches ~/bci-data. Both must be the same folder."""
+    try:
+        same = data.resolve() == queue_data.resolve()
+    except OSError as ex:
+        return 2, f"cannot resolve the data roots: {ex!r}"
+    if not same:
+        return 2, f"FIDETYPE_BCI_DATA ({data}) is not the queue's data root ({queue_data}): unset it or fix the queue entry"
+    return 0, ""
+
+
 def preflight(out: Path = OUT) -> tuple[int, str]:
     """(0, "") if the run may be launched, else (exit code, why)."""
+    code, why = data_root_check()
+    if code:
+        return code, why
     for f in ("pause", "stop"):
         if (out / f).exists():
             return 2, f"{out / f} exists: remove it first"

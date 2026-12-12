@@ -10,7 +10,7 @@ Scripts: [stall_check.py](stall_check.py) (overfit and medium runs), [twin_dtw_c
 
 **Main cause: the long recordings.** With recordings of all lengths in the batches (up to 54 s; 10 % are longer than 14 s), the F1c model stays on the phoneme-prior plateau: its PER equals the PER with time-shuffled input. With only the recordings of at most 8 s, the same model leaves the plateau after 5-6 epochs and then reads the time course. The step-2 regularisation (dropout 0.2 and time masking from epoch 1) is a second, smaller cause: it delays the escape by about 2x. The input scale, the labels, the CTC lengths, the session affine and the capacity are not the cause.
 
-Fix: a **length curriculum** in the GPU runner ([gpu_frontend.py](gpu_frontend.py)): epochs 1-10 use only the recordings with at most 800 frames (8 s), then all recordings. Less regularisation: dropout 0.1, time masking from epoch 5. Tests: [test_gpu_frontend.py](test_gpu_frontend.py). The step-2 code and pre-registration are unchanged; the changes are disclosed in the step-3 pre-registration draft ([preregistration-step3.md](preregistration-step3.md), section 6).
+Fix: a **length curriculum** in the GPU runner ([gpu_frontend.py](gpu_frontend.py)): epochs 1-10 use only the recordings with at most 800 frames (8 s), then all recordings. Less regularisation: dropout 0.1, time masking from epoch 5. Tests: [test_gpu_frontend.py](test_gpu_frontend.py). The step-2 code and pre-registration are unchanged; the changes are disclosed in the step-3 pre-registration ([preregistration-step3.md](preregistration-step3.md), section 6).
 
 ```
                  all lengths in batches          only recordings <= 8 s

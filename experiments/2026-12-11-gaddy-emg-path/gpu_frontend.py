@@ -23,9 +23,12 @@ heavy regularisation from the start slows the escape from the phoneme-prior plat
 epoch; the lowest dev PER gives ``best.pt``. The test split is never loaded.
 
 Guards:
-- hard cap ``cap_hours`` of wall clock, summed over restarts (checked after every batch);
-- checkpoint ``ckpt.pt`` at the end of an epoch when ``ckpt_minutes`` have passed, and always before a stop;
-  exact resume (model, optimiser, scheduler, epoch, used seconds, numpy and torch RNG states);
+- hard cap ``cap_hours``: the training and dev time of the saved epochs, summed over restarts, plus the current
+  attempt (checked after every batch). Time of epochs lost in a crash is not counted;
+- checkpoint ``ckpt.pt`` at the end of an epoch when ``ckpt_minutes`` have passed, with every new ``best.pt``, and
+  always before a stop; resume from it (model, optimiser, scheduler, epoch, used seconds, numpy, torch and GPU RNG
+  states; bit-exact on the CPU only); metrics.jsonl lines after the checkpoint epoch are dropped on resume;
+- a real (GPU) run refuses (exit 2) unless the SHA-256 of preregistration-step3.md matches its .sha256 sidecar;
 - ``<out>/pause`` or ``<out>/stop``: checkpoint, then exit 3;
 - an unhandled error writes ``<out>/FAILED`` (exit 1); a normal end or the cap writes ``<out>/DONE`` (exit 0).
 
@@ -40,6 +43,7 @@ Dry run (repo root):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -49,20 +53,51 @@ import traceback
 from pathlib import Path
 
 import numpy as np
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
+
+# MIOpen (ROCm) runs an exhaustive kernel search for each new conv shape. The GPU probe (gpu-probe.json) measured
+# 19-45 s per step for new batch shapes against 0.26 s for a repeated shape. FAST find mode skips the search.
+# Must be set before torch loads MIOpen. An explicit value in the environment wins.
+os.environ.setdefault("MIOPEN_FIND_MODE", "FAST")
+import torch  # noqa: E402
+import torch.nn as nn  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from frontend import D_IN, N_CLASSES, SYM_ID, Block, edit_distance, greedy, load_rows, norm_stats, session_key  # noqa: E402
-from train_frontend import batches, collate  # noqa: E402
+from train_frontend import batches  # noqa: E402
+from train_frontend import collate as _collate  # noqa: E402
 
 from fidetype.data.gaddy_emg import count_ctc_infeasible, ctc_min_frames  # noqa: E402
 from fidetype.utils.atomic import replace_retry, write_text_atomic  # noqa: E402
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", str(Path.home() / "bci-data")))
 EXIT_DONE, EXIT_FAILED, EXIT_REFUSED, EXIT_PAUSED = 0, 1, 2, 3
+PAD_MULTIPLE = 64  # batch time axis padded to a multiple of 64 frames (fewer distinct GPU kernel shapes)
+PREREG = HERE / "preregistration-step3.md"
+
+
+def collate(b, feats, sess_index, rng=None, *a, **k):
+    """train_frontend.collate, then the time axis zero-padded to a multiple of PAD_MULTIPLE frames.
+    The model masks all padded frames, so the padding does not change the valid output (tests)."""
+    x, lens, sess, mode, tg, tl = _collate(b, feats, sess_index, rng, *a, **k)
+    t = x.shape[1]
+    tp = -(-t // PAD_MULTIPLE) * PAD_MULTIPLE
+    if tp > t:
+        x = F.pad(x, (0, 0, 0, tp - t))
+    return x, lens, sess, mode, tg, tl
+
+
+def prereg_check(prereg: Path = PREREG) -> tuple[bool, str]:
+    """(True, digest) if the SHA-256 of the pre-registration (bytes with LF line ends) equals its sidecar."""
+    side = prereg.with_name(prereg.name + ".sha256")
+    if not prereg.exists() or not side.exists():
+        return False, f"missing {prereg.name} or its .sha256 sidecar"
+    digest = hashlib.sha256(prereg.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    want = side.read_text(encoding="utf-8").split()[0].strip().lower()
+    if digest != want:
+        return False, f"{prereg.name} changed after the freeze: sha256 {digest} != sidecar {want}"
+    return True, digest
 
 
 class FrontEndG(nn.Module):
@@ -97,15 +132,18 @@ class FrontEndG(nn.Module):
     def forward(self, x, lens, sess, mode):
         x = torch.einsum("btd,bde->bte", x, self.sess_w[sess].transpose(1, 2)) + self.sess_b[sess][:, None, :]
         y = F.gelu(self.inp(x) + self.mode(mode)[:, None, :])
-        in_valid = torch.arange(y.shape[1], device=y.device)[None, :] < lens.to(y.device)[:, None]
-        y = y * in_valid[:, :, None].to(y.dtype)  # padded frames are exactly 0 before the strided conv
-        y = self.drop(y).transpose(1, 2)
+        n = lens.to(y.device)
+        y = self.drop(y).transpose(1, 2)  # (B, d, T)
+        # Padded frames are set to exactly 0 before each strided conv and after the last one, so the valid
+        # output never depends on the padding (each conv writes non-zero values into the padded frames).
+        y = y * (torch.arange(y.shape[2], device=y.device)[None, :] < n[:, None]).to(y.dtype)[:, None, :]
         for conv in self.downs:
             y = F.gelu(conv(y))
-        ol = self.out_len(lens.to(y.device))
+            n = (n - 1) // 2 + 1
+            y = y * (torch.arange(y.shape[2], device=y.device)[None, :] < n[:, None]).to(y.dtype)[:, None, :]
+        ol = n
         valid = torch.arange(y.shape[2], device=y.device)[None, :] < ol[:, None]
         mask = valid.to(y.dtype)[:, None, :]
-        y = y * mask
         for b in self.blocks:
             y = b(y, mask)
         y = y.transpose(1, 2)
@@ -221,7 +259,7 @@ class Runner:
             tl = [ctc_min_frames([SYM_ID[c] for c in r["symbols"]]) for r in items]
             ol = model.out_len(torch.tensor([r["n_frames"] for r in items])).tolist()
             self.log(f"{name}: {len(items)} items, {count_ctc_infeasible(tl, ol)} with a CTC target longer than the output")
-        self.log(f"device {self.dev}, params {n_par}, sessions {len(sessions)}, model {json.dumps(mc)}, "
+        self.log(f"device {self.dev}, params {n_par}, MIOPEN_FIND_MODE {os.environ.get('MIOPEN_FIND_MODE')}, sessions {len(sessions)}, model {json.dumps(mc)}, "
                  f"cap {cap_h} h, dry_run {self.dry}")
         opt = torch.optim.AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
         short = curriculum_items(train, tc["curriculum_max_frames"])
@@ -259,7 +297,12 @@ class Runner:
                            "cuda_rng": torch.cuda.get_rng_state_all() if self.dev.type == "cuda" else None,
                            "config": {"model": mc, "train": tc, "seed": seed, "dry_run": self.dry}})
 
-        mlog = open(self.out / "metrics.jsonl", "a", encoding="utf-8")
+        mpath = self.out / "metrics.jsonl"
+        if mpath.exists():  # drop lines of epochs after the checkpoint (lost work of a killed attempt)
+            kept = [l for l in mpath.read_text(encoding="utf-8").splitlines()
+                    if l.strip() and json.loads(l)["epoch"] <= epoch]
+            write_text_atomic(mpath, "".join(l + "\n" for l in kept))
+        mlog = open(mpath, "a", encoding="utf-8")
         last_ck = time.time()
         capped = False
         while epoch < tc["epochs"]:
@@ -293,7 +336,8 @@ class Runner:
             epoch += 1
             ev = evaluate(model, dev, feats, self.dev, tc["max_frames"])
             used_s += time.time() - t0
-            if ev["per"] < best[0]:
+            new_best = ev["per"] < best[0]
+            if new_best:
                 best = (ev["per"], epoch)
                 self.save(best_p, {"model": model.state_dict(), "sessions": sessions, "epoch": epoch,
                                    "dev_per": ev["per"], "model_config": mc,
@@ -305,7 +349,8 @@ class Runner:
             mlog.flush()
             self.log(json.dumps(rec))
             why = self.stop_requested()
-            if why or time.time() - last_ck >= ck_min * 60 or epoch == tc["epochs"]:
+            # ckpt.pt is written with every new best.pt, so a resume never restarts behind best.pt
+            if why or new_best or time.time() - last_ck >= ck_min * 60 or epoch == tc["epochs"]:
                 checkpoint()
                 last_ck = time.time()
             if why:
@@ -347,6 +392,10 @@ def main(argv: list[str] | None = None) -> int:
         torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "1")))
         device = "cpu"
     else:
+        ok, why = prereg_check()
+        if not ok:
+            print(f"refuse: {why}", file=sys.stderr)
+            return EXIT_REFUSED
         if not torch.cuda.is_available():
             print("no GPU visible: refuse (use --dry-run for the CPU check)", file=sys.stderr)
             return EXIT_REFUSED
