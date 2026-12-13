@@ -237,6 +237,17 @@ def main() -> None:
         TC["total_steps"] = args.steps
     if args.eval_every:
         TC["eval_every"] = args.eval_every
+    metrics = run / "metrics.jsonl"
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    ck = None
+    if args.resume and (run / "latest.pt").exists():
+        ck = torch.load(run / "latest.pt", map_location=dev, weights_only=False)
+        if not ck.get("validation") and metrics.exists():
+            # Periodic and legacy checkpoints have no validation row to replay.
+            with metrics.open(encoding="utf-8") as history:
+                if any(json.loads(line)["step"] > ck["state"]["step"] for line in history):
+                    raise ValueError("validation history is ahead of latest.pt; check best.pt before resuming")
+
     (run / "pid.txt").write_text(str(os.getpid()))
     logf = open(run / "train.log", "a", encoding="utf-8")
 
@@ -249,7 +260,6 @@ def main() -> None:
         set_keep_awake(True)
     except Exception:  # noqa: BLE001
         pass
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
     sessions = T.sessions()
     tr = T.load_part("train")
     va = T.load_part("val_select", args.limit_val)
@@ -275,24 +285,69 @@ def main() -> None:
 
     state = {"epoch": 0, "step": 0, "best_per": float("inf"), "best_step": -1, "bad": 0, "batch_in_epoch": 0,
              "train_sec": 0.0}
-    if args.resume and (run / "latest.pt").exists():
-        ck = torch.load(run / "latest.pt", map_location=dev, weights_only=False)
+    win_loss, win_n = 0.0, 0
+
+    def publish_validation(record, offset, source):
+        # The checkpoint commits this row. Repair a partial append at the same
+        # byte offset on restart, even if the previous process died mid-write.
+        row = (json.dumps(record) + os.linesep).encode("utf-8")
+        # Only a first row can create the file. Open in append mode there so
+        # existing bytes survive even when the checkpoint is stale.
+        with metrics.open("r+b" if offset else "a+b") as stream:
+            if stream.seek(0, os.SEEK_END) < offset:
+                raise ValueError("validation history shorter than checkpoint offset")
+            stream.seek(offset)
+            suffix = stream.read(len(row) + 1)
+            if not row.startswith(suffix):
+                raise ValueError("validation history conflicts with checkpoint row")
+            if len(suffix) < len(row):
+                stream.write(row[len(suffix):])
+        if state["best_step"] == state["step"]:
+            best = {k: source[k] for k in ("model", "sessions", "model_config", "train_config", "which")}
+            best.update(epoch=state["epoch"], step=state["step"], val_per=record["val_per"])
+            save_checkpoint(best, run / "best.pt")
+
+    recovered_validation = False
+    if ck is not None:
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = ck["state"]
+        win_loss, win_n = ck.get("loss_window", (0.0, 0))
+        # Legacy checkpoints continue with the original startup RNG state.
+        if "torch_rng" in ck:
+            rng = ck["torch_rng"]
+            torch.set_rng_state(rng["cpu"].cpu())
+            if dev == "cuda" and "cuda" in rng:
+                torch.cuda.set_rng_state(rng["cuda"].cpu(), device=dev)
+        if ck.get("validation"):
+            publish_validation(*ck["validation"], ck)
+            recovered_validation = True
         log(f"resumed {state}")
 
     def status(s):
         (run / "status.json").write_text(json.dumps({**state, "status": s, "total_steps": total,
                                                      "time": time.strftime("%Y-%m-%dT%H:%M:%S")}))
 
-    def save_latest():
-        save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "state": state, "sessions": sessions,
-                    "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}, run / "latest.pt")
+    def save_latest(validation=None):
+        rng = {"cpu": torch.get_rng_state()}
+        if dev == "cuda":  # The runner trains on one CUDA or ROCm device.
+            rng["cuda"] = torch.cuda.get_rng_state(dev)
+        payload = {"model": model.state_dict(), "opt": opt.state_dict(), "state": state,
+                   "torch_rng": rng, "validation": validation, "loss_window": (win_loss, win_n), "sessions": sessions,
+                   "model_config": cfg.to_dict(), "train_config": TC, "which": args.which}
+        save_checkpoint(payload, run / "latest.pt")
+        if validation:
+            publish_validation(*validation, payload)
 
     last_ck = time.time()
+    if recovered_validation and state["bad"] >= TC["patience_evals"]:
+        status("early_stopped")
+        return
+    if recovered_validation and (run / "stop").exists():
+        status("stopped")
+        return
     status("running")
-    win_loss, win_n, t_win = 0.0, 0, time.time()
+    timing_start_step, t_win = state["step"], time.time()
     while state["step"] < total:
         ep_rng = np.random.default_rng([TC["seed"], state["epoch"]])
         for bi, b in enumerate(batches(tr, TC["batch"], ep_rng, TC["max_batch_bins"])):
@@ -318,8 +373,10 @@ def main() -> None:
             win_n += 1
             if state["step"] % TC["log_every"] == 0:
                 log(json.dumps({"step": state["step"], "epoch": state["epoch"], "train_loss": round(win_loss / win_n, 4),
-                                "lr": lr_at(state["step"]), "s_per_step": round((time.time() - t_win) / win_n, 3)}))
-                win_loss, win_n, t_win = 0.0, 0, time.time()
+                                "lr": lr_at(state["step"]),
+                                "s_per_step": round((time.time() - t_win) / (state["step"] - timing_start_step), 3)}))
+                win_loss, win_n = 0.0, 0
+                timing_start_step, t_win = state["step"], time.time()
             done = state["step"] >= total
             if state["step"] % TC["eval_every"] == 0 or done:
                 t0 = time.time()
@@ -328,16 +385,12 @@ def main() -> None:
                 rec = {"step": state["step"], "epoch": state["epoch"], "val_per": {str(k): v["per"] for k, v in evs.items()},
                        "val_loss": {str(k): v["loss"] for k, v in evs.items()}, "score": score, "lr": lr_at(state["step"]),
                        "eval_sec": round(time.time() - t0, 1), "train_hours": round(state["train_sec"] / 3600, 3)}
-                with open(run / "metrics.jsonl", "a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec) + "\n")
                 if score < state["best_per"]:
                     state.update(best_per=score, best_step=state["step"], bad=0)
-                    save_checkpoint({"model": model.state_dict(), "sessions": sessions, "model_config": cfg.to_dict(),
-                                "train_config": TC, "which": args.which, "epoch": state["epoch"], "step": state["step"],
-                                "val_per": rec["val_per"]}, run / "best.pt")
                 else:
                     state["bad"] += 1
-                save_latest()
+                offset = metrics.stat().st_size if metrics.exists() else 0
+                save_latest((rec, offset))
                 last_ck = time.time()
                 log(json.dumps(rec), f"best {state['best_per']:.4f}@{state['best_step']}")
                 status("running")

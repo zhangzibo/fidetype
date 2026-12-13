@@ -47,13 +47,13 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.eval.ewpm import correct_words_strict  # noqa: E402
 from fidetype.eval.harness import HarnessConfig, Item, TrustPipeline  # noqa: E402
 from fidetype.interact.simulated_user import UserConfig  # noqa: E402
 from fidetype.trust.risk_control import crc_threshold, ltt_threshold  # noqa: E402
 
-CACHE = Path("C:/Users/zhang/bci-data/cache/paper1-r1")
-CACHE.mkdir(parents=True, exist_ok=True)
+CACHE = Path(data_directory("cache", "paper1-r1"))
 ALPHA = 0.05
 DELTA = 0.1
 SEED = 0
@@ -127,18 +127,29 @@ class DiskCachedDecoder:
     The frame temperature is inside the log-probs, so it needs no tag.
     """
 
-    def __init__(self, fn, tag: str):
+    def __init__(self, fn, tag: str, *, cache_dir: Path | None = None):
         self.fn = fn
         self.tag = tag
-        self.path = CACHE / f"decode-{tag}.pkl"
-        self.d: dict = {}
-        if self.path.exists():
-            try:
-                self.d = pickle.loads(self.path.read_bytes())
-            except Exception:  # noqa: BLE001
-                self.d = {}
+        self.path = (CACHE if cache_dir is None else cache_dir) / f"decode-{tag}.pkl"
+        self._explicit_cache = cache_dir is not None
+        self.d = self._read_cache()
         self.new = 0
         self.__name__ = f"cached_{tag}"
+
+    def _read_cache(self) -> dict:
+        try:
+            try:
+                data = self.path.read_bytes()
+            except FileNotFoundError:
+                return {}
+            entries = pickle.loads(data)
+            if self._explicit_cache and not isinstance(entries, dict):
+                raise ValueError("Expected a dictionary in the replay cache")
+            return entries
+        except Exception:
+            if self._explicit_cache:
+                raise
+            return {}  # The shared analysis cache is best-effort.
 
     def key(self, stream) -> str:
         h = hashlib.sha1(np.ascontiguousarray(stream.log_probs, dtype=np.float32).tobytes())
@@ -159,14 +170,10 @@ class DiskCachedDecoder:
     def save(self) -> None:
         if not self.new:
             return
-        cur = {}
-        if self.path.exists():  # merge with what another process saved
-            try:
-                cur = pickle.loads(self.path.read_bytes())
-            except Exception:  # noqa: BLE001
-                cur = {}
+        cur = self._read_cache()  # merge with what another process saved
         cur.update(self.d)
         self.d = cur
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_bytes(pickle.dumps(cur, protocol=pickle.HIGHEST_PROTOCOL))
         os.replace(tmp, self.path)
@@ -178,7 +185,8 @@ class DiskCachedDecoder:
 # ---------------------------------------------------------------------------
 
 
-def b2t_ctx(char_lm_path: str | None = None, word_counts: dict | None = None, tag: str = "main"):
+def b2t_ctx(char_lm_path: str | None = None, word_counts: dict | None = None, tag: str = "main",
+            *, cache_dir: Path | None = None):
     """Brain-to-Text '25 context. ``char_lm_path`` / ``word_counts`` replace the LMs (leakage run)."""
     from fidetype.lm import CharNgramLM
     from fidetype.lm.phoneme_words import unigram_logprobs
@@ -198,7 +206,7 @@ def b2t_ctx(char_lm_path: str | None = None, word_counts: dict | None = None, ta
         del dec.wdec  # fresh caches: the LM scores change
         dec.wdec = dec.make_wdec(dec.wkw)
         dec._wcache = {}
-    cached = DiskCachedDecoder(dec.words_fn, f"b2t-words-{tag}")
+    cached = DiskCachedDecoder(dec.words_fn, f"b2t-words-{tag}", cache_dir=cache_dir)
     dec.words_fn = cached  # published_plus_fn calls self.words_fn: now cached too
     user = UserConfig.aac_gaze(chars_per_min=prep["speech_rate_125k"]["chars_per_min"])
     streams = {t.index: bt.B.to_symbol_stream(bt.B.trial_stream(t)) for t in fit + test}

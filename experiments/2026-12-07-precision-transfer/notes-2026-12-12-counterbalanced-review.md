@@ -1,0 +1,11 @@
+# P15-103 counterbalanced comparison review
+
+**Finding.** The identical-artifact check in `counterbalanced` tests only the excluded/right/wrong transitions at .99. A generated case used the same fitted artifact, ordered items and scoring settings in both arms. All 10 transitions were diagonal. Arm A reported 6 high and 4 top candidates, arm B reported 2 high and 8 top candidates, and both put the same 2 errors in the high band. The analyzer accepted this impossible score-band shift and attributed −26.67 percentage points to candidate mix and +26.67 to within-band risk. Check per-band candidate and error counts for equality within each matched assessment when the artifact is identical. Add a regression with diagonal transitions and conflicting band counts.
+
+The exposure contrasts use the specified signs for A exposed to X and B exposed to Y. Both fits share the assessment roster within each role. The analyzer checks declared exposure, roster reuse across roles and blocks, and equal X/Y budgets. Actual exposure and partial item overlap require the curator's source check. All six focused generated tests passed. In 100 additional generated paired tables, common-candidate error changes and eligibility changes reproduced the total wrong-per-item difference. The identical-artifact finding affects the separate score-band decomposition.
+
+The committed aggregates reproduce 14 wrong among 103 T12 commits and 13 among 94 fixed T15 commits. They supply no reversed-exposure fit or paired transitions to estimate selection optimism. Reviewed blobs for `compare.py`, `test_counterbalanced.py` and `design.md` were `f258530d0b41`, `1b7165bf6c28` and `f49caca1647d`.
+
+## Score-band recheck
+
+**PASS.** Verified `compare.py` at `5ee50a1afec2` and `test_counterbalanced.py` at `1dcce69051f6`. All four focused synthetic CPU cases passed. With diagonal transitions, the analyzer rejected the original 6/4 versus 2/8 band split in X and in the untouched assessment. It also rejected a Y case with equal band sizes and one error moved between bands. Matching band counts and errors produced zero mix and within-band differences in all three roles despite different alarm histories. This closes the finding.

@@ -1,0 +1,19 @@
+{
+  "track": "bigp3bci-rc-lda",
+  "metric": "held-out top-1 accuracy",
+  "cluster": "participant",
+  "control": "continuous-timing-only",
+  "seed": 0,
+  "n": 468,
+  "clusters": 13,
+  "real_correct": 376,
+  "timing_only_correct": 0,
+  "real_accuracy": 0.8034188034188035,
+  "timing_only_accuracy": 0,
+  "difference": 0.8034188034188035,
+  "paired_cluster_ci95": [
+    0.6645299145299145,
+    0.9273504273504274
+  ],
+  "timing_ambiguous": false
+}

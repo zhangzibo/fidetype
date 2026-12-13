@@ -4,7 +4,8 @@
 # Usage (Git Bash, repo root or anywhere):  bash papers/paper1/build.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-T="${TECTONIC:-/c/Users/zhang/tools/tectonic/tectonic.exe}"
+T="${TECTONIC:-$HOME/tools/tectonic/tectonic.exe}"
+if [[ -z ${TECTONIC:-} && ! -x "$T" ]]; then T=tectonic; fi
 cd "$HERE/latex"
 mkdir -p build
 for pass in 1 2; do

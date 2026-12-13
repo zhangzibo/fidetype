@@ -1,0 +1,21 @@
+{
+  "track": "emg2qwerty",
+  "regime": "personalised",
+  "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+  "submission_sha256": "faa6be4d13a6db2955ebfc318f7a773b3a1f3fbd97368576bef8ae987b8241b2",
+  "metric": "held-out top-1 key accuracy",
+  "seed": 0,
+  "cluster": "participant",
+  "n": 479484,
+  "clusters": 104,
+  "real_correct": 243068,
+  "timing_only_correct": 38689,
+  "real_accuracy": 0.5069366235369689,
+  "timing_only_accuracy": 0.08068882381893869,
+  "difference": 0.42624779971803023,
+  "paired_cluster_ci95": [
+    0.40165599292922644,
+    0.4526940472387688
+  ],
+  "timing_ambiguous": false
+}

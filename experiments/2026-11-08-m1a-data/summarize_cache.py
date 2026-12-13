@@ -9,13 +9,22 @@ it prints no participant data beyond counts and QC numbers.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
-CACHE = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Users\zhang\bci-data\cache\spanishbcbl\v1")
+def cache_path(args):
+    if args:
+        return Path(args[0])
+    configured = os.environ.get("FIDETYPE_BCI_DATA")
+    root = Path(configured).expanduser() if configured else Path.home() / "bci-data"
+    return root / "cache" / "spanishbcbl" / "v1"
+
+
+CACHE = cache_path(sys.argv[1:])
 
 
 def main() -> None:

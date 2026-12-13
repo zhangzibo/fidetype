@@ -8,7 +8,8 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 P1="$(cd "$HERE/.." && pwd)"
-T="${TECTONIC:-/c/Users/zhang/tools/tectonic/tectonic.exe}"
+T="${TECTONIC:-$HOME/tools/tectonic/tectonic.exe}"
+if [[ -z ${TECTONIC:-} && ! -x "$T" ]]; then T=tectonic; fi
 A="$HERE/arxiv"
 OUT="${OUTPDF:-$HERE/fidetype-paper1-arxiv.pdf}"   # the PDF that arXiv will show
 
@@ -55,9 +56,13 @@ echo "verify folder: $V"
 rm -rf "$B"
 
 # 5. pdflatex build from the zip exactly as arXiv does it (no BibTeX; reads main.bbl), if pdflatex exists.
-#    Portable TinyTeX (TeX Live 2026) in C:\Users\zhang\tools\TinyTeX. The pdflatex PDF becomes
+#    Portable TinyTeX (TeX Live 2026) in $HOME/tools/TinyTeX. The pdflatex PDF becomes
 #    fidetype-paper1-arxiv.pdf, because it is what arXiv will show.
-PDFLATEX="${PDFLATEX:-/c/Users/zhang/tools/TinyTeX/bin/windows/pdflatex.exe}"
+if [[ -z ${PDFLATEX:-} && -x "$HOME/tools/TinyTeX/bin/windows/pdflatex.exe" ]]; then
+  PDFLATEX="$HOME/tools/TinyTeX/bin/windows/pdflatex.exe"
+else
+  PDFLATEX="$(command -v "${PDFLATEX:-pdflatex}" || true)"
+fi
 if [ -x "$PDFLATEX" ]; then
   W="$(mktemp -d)"
   ( cd "$W" && unzip -q "$HERE/arxiv-source.zip" )

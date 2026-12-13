@@ -25,10 +25,12 @@ Status: **final version for arXiv, v6 (2026-11-13; v5 2026-11-12), waiting for a
 - **TeX engine: Tectonic 0.17.0** (XeTeX-based, downloads LaTeX packages on demand, runs BibTeX itself).
   - Installed on 2026-11-11 from the official GitHub release `tectonic@0.17.0`, file `tectonic-0.17.0-x86_64-pc-windows-msvc.zip`.
   - SHA-256 `f61ce51f0b0ade1015b7de7ef368541c5424e9756ecbd0d7af97d6d48030845f` (equal to the digest on the GitHub release page).
-  - Location: `C:\Users\zhang\tools\tectonic\tectonic.exe` (not on PATH; winget was not available).
-- **pdfLaTeX check: portable TinyTeX** (TeX Live 2026, `TinyTeX-1-windows-v2026.11.exe` from the `rstudio/tinytex-releases` GitHub release, plus `collection-latexrecommended` and `collection-pictures`) in `C:\Users\zhang\tools\TinyTeX` (not on PATH). `final/make-arxiv.sh` uses it, if present, to build the zip as arXiv does and to write `final/fidetype-paper1-arxiv.pdf`.
+  - Location: `$HOME\tools\tectonic\tectonic.exe` (not on PATH; winget was not available).
+- **pdfLaTeX check: portable TinyTeX** (TeX Live 2026, `TinyTeX-1-windows-v2026.11.exe` from the `rstudio/tinytex-releases` GitHub release, plus `collection-latexrecommended` and `collection-pictures`) in `$HOME\tools\TinyTeX` (not on PATH). `final/make-arxiv.sh` uses it, if present, to build the zip as arXiv does and to write `final/fidetype-paper1-arxiv.pdf`.
 - **Bibliography: natbib + BibTeX** (`unsrtnat` style). Tectonic runs BibTeX automatically.
 - **Figures:** matplotlib in the repo `.venv` (matplotlib 3.11.2). Since v2 the figures read only committed JSON (the drift figure, which imported `fidetype.trust.online_risk`, was removed).
+
+Both Bash scripts accept `TECTONIC`. The packaging script also accepts `PDFLATEX`. Since the scripts change directories, set each override to an absolute executable path (for example, `export TECTONIC="/c/Program Files/Tectonic/tectonic.exe"`) or to a command name found through an absolute directory in `PATH`. With no override, the scripts try the portable home install first, then `PATH`.
 
 ## Build
 
@@ -49,7 +51,12 @@ bash papers/paper1/final/make-arxiv.sh
 .venv/Scripts/python -I papers/paper1/wordcount.py
 ```
 
-PowerShell: `& C:\Users\zhang\tools\tectonic\tectonic.exe -X compile main.tex --outdir build --keep-logs`.
+To compile the main document in PowerShell, start at the repo root and run:
+
+```powershell
+Set-Location papers/paper1/latex
+& "$HOME\tools\tectonic\tectonic.exe" -X compile main.tex --outdir build --keep-logs
+```
 
 `latex/build/` is git-ignored. Only the final PDFs in `final/` are committed. Do not commit new draft PDFs: git history and the LaTeX source are enough.
 

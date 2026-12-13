@@ -24,6 +24,7 @@ from state import Clock, exclusive, read, write
 
 CONFIG = read(HERE / "config.json")
 CAP = CONFIG["cap_hours"] * 3600
+CHECKPOINT_MINUTES = 10
 
 
 class Paused(Exception):
@@ -57,7 +58,8 @@ def init_model(ctx, store, arm, seed, sources, bias):
     return model.to(ctx.device)
 
 
-def fit(ctx, store, sources, start, seed, arm, j, a, d, clock, total, binding, fixture_pause):
+def fit(ctx, store, sources, start, seed, arm, j, a, d, clock, total, binding, fixture_pause,
+        checkpoint_minutes=CHECKPOINT_MINUTES):
     init_seed = seed + 1000 * a
     pool, labels = slot_data(store, seed, j)
     model = init_model(ctx, store, arm, init_seed, sources, start["bias"])
@@ -107,7 +109,12 @@ def fit(ctx, store, sources, start, seed, arm, j, a, d, clock, total, binding, f
         tail.append(value if math.isfinite(value) else None)
         step += 1
         interrupt = paused(ctx.out) or step == fixture_pause
-        if interrupt or step == total or time.monotonic() - last_save >= 120:
+        # The supervisor kills the worker at the hard cap. Keep the original
+        # two-minute recovery interval during the last normal checkpoint window.
+        interval = checkpoint_minutes * 60
+        if CAP - clock.elapsed() <= interval:
+            interval = min(interval, 120)
+        if interrupt or step == total or time.monotonic() - last_save >= interval:
             R8.atomic_save({"signature": signature, "model": model.state_dict(), "opt": opt.state_dict(),
                             "tail": list(tail), "step": step, "skipped": skipped}, latest)
             write(d / "progress.json", {"step": step, "init_seed": init_seed})
@@ -132,9 +139,14 @@ def execute(out, root, fixture, clock, fixture_pause):
     start = head_start(store)
     identity = {"inputs": verified, "start": start, "generated": fixture, "seeds": seeds,
                 "steps": total, "recipe": file_hash(RECIPE), "protocol": file_hash(HERE / "plan.md")}
-    if not (out / "manifest.json").exists() and any(out.glob("*-*-*/")):
+    manifest = out / "manifest.json"
+    if not manifest.exists() and any(out.glob("*-*-*/")):
         raise ValueError("existing attempts lack run manifest")
-    bind(out / "manifest.json", identity)
+    # Earlier run manifests bound every checkpoint to an identity without a timer field.
+    if not manifest.exists() or "checkpoint_minutes" in read(manifest):
+        identity["checkpoint_minutes"] = CHECKPOINT_MINUTES
+    bind(manifest, identity)
+    checkpoint_minutes = identity.get("checkpoint_minutes", 2)
     binding = digest(identity)
     seal = out / "selection.json"
     reason = "complete"
@@ -159,7 +171,8 @@ def execute(out, root, fixture, clock, fixture_pause):
                             break
                         d.mkdir(parents=True, exist_ok=True)
                         write(d / "start.json", {"elapsed": clock.elapsed()})
-                    record = fit(ctx, store, sources, start, seed, arm, j, a, d, clock, total, binding, fixture_pause)
+                    record = fit(ctx, store, sources, start, seed, arm, j, a, d, clock, total, binding, fixture_pause,
+                                 checkpoint_minutes)
                     write(d / "fit.json", record)
                 if reason != "complete":
                     break

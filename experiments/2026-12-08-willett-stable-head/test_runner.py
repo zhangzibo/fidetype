@@ -5,10 +5,12 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import torch
+from torch.optim.optimizer import register_optimizer_step_post_hook
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -100,6 +102,75 @@ def test_resume_and_seal(tmp_path):
     assert all(torch.equal(ck_resumed["model"][k], v) for k, v in direct["model"].items())
     for group, values in direct["opt"]["state"].items():
         assert all(torch.equal(v, ck_resumed["opt"]["state"][group][k]) for k, v in values.items())
+
+
+@pytest.mark.parametrize("legacy,near_cap", [(False, False), (True, False), (False, True)])
+def test_periodic_checkpoint_and_resume(tmp_path, monkeypatch, legacy, near_cap):
+    generated(tmp_path)
+    out = tmp_path / "p15-62"
+    out.mkdir()
+    manifest = out / "manifest.json"
+    if legacy:
+        verified, store, _ = verify(tmp_path, True)
+        job.write(manifest, {"inputs": verified, "start": job.head_start(store), "generated": True,
+                             "seeds": [70, 71], "steps": 100, "recipe": file_hash(job.RECIPE),
+                             "protocol": file_hash(HERE / "plan.md")})
+    seconds = 0
+    saves = []
+    save = job.R8.atomic_save
+
+    def record_save(payload, path):
+        saves.append(payload["step"])
+        if legacy and payload["step"] == 11:
+            # Write the exact 75a00f57 checkpoint schema, independently of any
+            # metadata the current writer adds, before testing the old reader path.
+            payload = {key: payload[key] for key in ("model", "opt", "step", "skipped", "tail")}
+            payload["signature"] = [digest(job.read(manifest)), 70, "E", None, 0, 100]
+        save(payload, path)
+
+    def advance_clock(*args):
+        nonlocal seconds
+        seconds += 60
+
+    monkeypatch.setattr(job, "time", SimpleNamespace(monotonic=lambda: seconds))
+    monkeypatch.setattr(job.R8, "atomic_save", record_save)
+    clock = job.Clock(out, job.CAP)
+    if near_cap:
+        monkeypatch.setattr(clock, "elapsed", lambda: job.CAP - 720 + seconds)
+    try:
+        with register_optimizer_step_post_hook(advance_clock):
+            with pytest.raises(job.Paused):
+                job.execute(out, tmp_path, True, clock, fixture_pause=11)
+            assert saves == ([2, 4, 6, 8, 10, 11] if legacy or near_cap else [10, 11])
+            identity = job.read(manifest)
+            if legacy:
+                assert "checkpoint_minutes" not in identity
+            else:
+                assert identity["checkpoint_minutes"] == 10
+            saves.clear()
+            with pytest.raises(job.Paused):
+                job.execute(out, tmp_path, True, clock, fixture_pause=12)
+            assert saves == [12]
+            ck = torch.load(out / "70-E-normal/0/latest.pt", weights_only=True)
+            assert ck["signature"][0] == digest(identity)
+            assert ck["step"] == len(ck["tail"]) == 12
+            if legacy:
+                # Continue the historical payload against an uninterrupted attempt.
+                direct = tmp_path / "direct"
+                direct.mkdir()
+                job.write(direct / "start.json", {"elapsed": 0})
+                _, store, sources = verify(tmp_path, True)
+                ctx = job.R8.ctx_from_config(job.RECIPE, direct, "cpu", tmp_path / CACHE)
+                ctx.trunk = e1.TrunkCfg(d=8, kernel=3, dilations=(1,))
+                ctx.ft.max_frames = 75
+                with pytest.raises(job.Paused):
+                    job.fit(ctx, store, sources, identity["start"], 70, "E", None, 0, direct, clock,
+                            100, digest(identity), fixture_pause=12, checkpoint_minutes=2)
+                expected = torch.load(direct / "latest.pt", weights_only=True)
+                for key in ("model", "opt", "step", "skipped", "tail"):
+                    torch.testing.assert_close(ck[key], expected[key], rtol=0, atol=0)
+    finally:
+        clock.close()
 
 
 def test_refuses_same_size_split_swap_and_mismatched_sources(tmp_path):

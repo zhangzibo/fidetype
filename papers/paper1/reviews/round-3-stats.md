@@ -55,7 +55,7 @@ The inference has weaknesses that the safety framing makes important:
 ### 3.3 Inputs and traceability
 
 - **Committed inputs only:** yes. Both scripts ran in a tree that holds only committed files and produced identical outputs. `make_figures.py` logged "MEG trust source: G1 async (committed)", so it did not use the markdown fallback.
-- **Experiment-level results** (`baselines.json`, `clean_drift_*.json`, `user-model-*.json`, ...) need the raw datasets and a decode cache outside the repo (`C:/Users/zhang/bci-data/...`). An outside reader cannot regenerate them without downloading the data. Document this, with the data hashes and the exact commands, in the paper's code-availability statement.
+- **Experiment-level results** (`baselines.json`, `clean_drift_*.json`, `user-model-*.json`, ...) need the raw datasets and a decode cache outside the repo (`<bci-data>/...`). An outside reader cannot regenerate them without downloading the data. Document this, with the data hashes and the exact commands, in the paper's code-availability statement.
 - **Numbers traced:** I sampled 40 numbers (§6). 36 trace exactly. Four are wrong or stale:
   - the published-gate gain 0.66 should be 0.65;
   - "49 of 54" counts 6 trivial rows;

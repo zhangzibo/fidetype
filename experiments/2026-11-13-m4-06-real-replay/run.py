@@ -19,7 +19,7 @@
    through the frames route, to show what rounding does.
 
 Per-trial outputs (decisions with texts, ledgers, streams) go to
-``C:/Users/zhang/bci-data/derived/m4-06-real-replay`` (never into the repo).
+the data root's derived/m4-06-real-replay directory (never into the repo).
 The repo gets the two frozen configs (numbers only) and aggregate results.
 
 Run (repo root): .venv\\Scripts\\python.exe -I experiments/2026-11-13-m4-06-real-replay/run.py [stage ...] [--workers N] [--out DIR]
@@ -32,9 +32,9 @@ are then measured under parallel load (use serial + the timing CPU class for lat
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
-import pickle
 import sys
 import time
 import tracemalloc
@@ -48,6 +48,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "experiments/2026-11-12-paper1-r1-analyses"))
 import common as C  # noqa: E402  (sets the thread env vars, adds src/ to sys.path)
 
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.trust.frozen import PAPER1_V4_RECIPE, FrozenTrustConfig, paper1_v4_harness_config  # noqa: E402
 from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.provenance import ProvenanceLedger, stream_fingerprint, verify  # noqa: E402
@@ -59,10 +60,20 @@ OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
 CFG_DIR = HERE / "configs"
 CFG_DIR.mkdir(exist_ok=True)
-DER = Path("C:/Users/zhang/bci-data/derived/m4-06-real-replay")
+DER = Path(data_directory("derived", "m4-06-real-replay"))
 DER.mkdir(parents=True, exist_ok=True)
 STREAMS = DER / "streams"
-ROUNDED = Path(CONFIG["rounded_streams"])
+
+
+# Rebase the archived config's user-home default, preserving explicit custom locations.
+def rounded_streams_path(value: str) -> Path:
+    # SHA-256 of the UTF-8 rounded_streams value in config blob 2e020215f6c0.
+    if hashlib.sha256(value.encode("utf-8")).hexdigest() == "d1a7ecf71f3ccf9c6a0ed92e824129000441616ff5cb435b7ff3ca50ad7520e7":
+        return Path(data_directory("benchmark", "submissions", "b2t25-published-commit", "streams"))
+    return Path(value)
+
+
+ROUNDED = rounded_streams_path(CONFIG["rounded_streams"])
 R4_REF = REPO / "experiments/2026-11-12-paper1-r4-analyses/v4-derived/results/guard_controls.json"
 C.Log.path = OUT / "run.log"
 WHICH = ("ours", "published")
@@ -77,11 +88,8 @@ WORKERS: int | None = None  # ``--workers``: parallel uncached replay (None = se
 
 class Ctx:
     def __init__(self) -> None:
-        ctx = C.b2t_ctx()
+        ctx = C.b2t_ctx(cache_dir=DER / "cache")
         cd = ctx.cached[0]
-        cd.path = DER / "cache" / "decode-b2t-words-main.pkl"
-        if cd.path.exists():
-            cd.d.update(pickle.loads(cd.path.read_bytes()))
         self.ctx = ctx
         self.cd = cd
         by_day: dict = {}
@@ -371,7 +379,7 @@ _W: dict = {}  # per-process state of pmap workers
 
 def init_replay_worker() -> None:
     """pmap initializer: the decoders (loaded once per worker process)."""
-    _W["ctx"] = C.b2t_ctx()
+    _W["ctx"] = C.b2t_ctx(cache_dir=DER / "cache")
 
 
 def replay_task(task: tuple) -> tuple[list, dict]:

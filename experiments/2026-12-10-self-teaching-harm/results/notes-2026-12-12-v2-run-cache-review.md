@@ -1,0 +1,11 @@
+# P19-08 prepared-cache entry point review, 2026-12-12
+
+**FAIL. One invalid-input finding.** Reviewed [run_cache_v2.py](../run_cache_v2.py) at `393a3186b4dd`, [test_run_cache_v2.py](../test_run_cache_v2.py) at `7cde8339cb73` and [cache-v2.md](../cache-v2.md) at `f644692d0c9d`. All six submitted generated CPU tests passed.
+
+**A malformed archive member escapes the CLI error handler.** A generated, correctly pinned head archive contained the two expected member names and a valid bias. Its weight member held plain bytes. NumPy returned bytes, and the array check at line 64 raised an uncaught `AttributeError`. Direct script execution therefore emits a traceback with local source paths and exits 1, the code reserved for an incomplete aggregate report. The keys and feature checks at lines 90 and 101 also assume arrays. Validate the member type before reading array attributes. Cover the script entry with a pinned malformed member and require exit 2, empty stdout and the generic diagnostic.
+
+**Verified behavior.** The complete fixture returned 70 cells, 396 baseline items and 1,980 paired observations per arm. The manifest binds the prepared head, roster, labels, session files and expected policy digest. The role checks exclude B labels, reserve the S17 bank and reject mismatched IDs before fitting. In an independent script-entry run, all six S20 training labels needed three CTC frames and had two. All ten S20 cells recorded zero steps and six drops each. The script returned exit 1 with an incomplete report. Both generated reports excluded fixture IDs and reference text. Historical derivation remains a separate prerequisite as documented.
+
+## Focused recheck, 2026-12-12
+
+**PASS. The malformed-member finding is resolved.** Verified runner blob `d13291c5dafefa9e60a14a4851feccfa2278025a` and test blob `7bd0b55e5de71bc07170de0fd650f2c48edbe70f`. All four generated CPU regressions passed. Each used a correctly pinned archive with plain bytes in a different member (head weight, bias, session keys or an active feature array). The loader rejected each member before accessing array attributes. In a fresh isolated process, each script invocation exited 2 with empty stdout and exactly the generic invalid-input diagnostic on stderr.

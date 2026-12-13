@@ -25,12 +25,13 @@ import numpy as np  # noqa: E402
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
 
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.trust.drift import ConformalDriftTest  # noqa: E402
 
 SEED = 20261117
 OUT = HERE / "results"
-PILOT = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot/replay/frozen")
-GATED = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot-gated/replay/frozen")
+PILOT = Path(data_directory("derived", "f1-e2-pilot", "replay", "frozen"))
+GATED = Path(data_directory("derived", "f1-e2-pilot-gated", "replay", "frozen"))
 VARIANTS = {"M": False, "MS": True}
 
 

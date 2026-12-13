@@ -1,0 +1,7 @@
+# P19-08 draft static policy review, 2026-12-12
+
+**PASS for the draft adapter on synthetic CPU inputs.** Reviewed [static_policy_v2.py](../static_policy_v2.py) at `29578e9b6733e8f18293a3749dd6466abe10771a` and [test_static_policy_v2.py](../test_static_policy_v2.py) at `32db4a498cfed64bedf50855a36332458a981c48` against the [draft word endpoint](../preregistration-v2-draft.md).
+
+- **Guard fidelity.** The adapter uses the historical E2 beam settings, word decoder and replay wrapper with cg2's prefix view and commit gate. The first-word score passed at 0.90 and refused immediately below it. Risk 1 and an absent prefix refused. Nonfinite frames or guard scores raised numerical errors.
+- **Drift.** All seven submitted tests passed. A source edit and a tuning change altered the manifest digest. Each of the four resource substitutions failed verification. Changing the lexicon after loading preserved the loaded decision and blocked a fresh load with the old pin.
+- **Producer integration.** A separately exercised generated guard completed all 70 producer cells and 396 C0 items. Controlled views through the producer scorer gave one wrong commit for a one-word hypothesis against a longer reference, one correct commit for a longer hypothesis with the same first word, and zero commits below the floor. These checks cover the draft implementation. Historical resource identity and study outcomes remain outside this synthetic review.

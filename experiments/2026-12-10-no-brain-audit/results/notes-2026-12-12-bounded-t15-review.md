@@ -1,0 +1,11 @@
+# Independent bounded-memory T15 audit review, 2026-12-12
+
+**One finding in condition-stream validation.** Reviewed `t15_audit.py` at `0e2abc788580`, `no_brain.py` at `a9fc1afb5c5c`, the adapter tests at `efc267953527` and the [run notes](../t15-run.md) at `b3908a0254a4`. All checks used generated CPU inputs.
+
+1. **A condition iterator with the wrong item count can produce an invalid report.** With six references, a seven-item zeroed stream without session contexts produced seven commits and a commit rate of 1.1667. A five-item stream raised a late `IndexError` during scoring. The decode loop accepts arbitrary iterable lengths, but scoring uses the reference count as its denominator. Enforce exactly one item per reference in each condition and raise a clear `ValueError` on either mismatch before scoring. The T15 adapter's own generators supplied the correct count.
+
+**Parity and memory scope.** Nine focused adapter and output-length-null tests passed, including generated HDF5 decoding, split-hash rejection and release of previous control arrays. Independently compared the committed eager generator with the bounded generator across all eight conditions, three seeds, variable durations, mixed dtypes, duplicate references and repeated session IDs. Decoder input bytes, context order, per-item rows and complete JSON from the current scorer matched, including the P19-16 output-length null. The bounded path retains selected real signals and generates controls one item at a time. Production peak memory remains unmeasured, as documented.
+
+## Focused recheck, 2026-12-12
+
+**PASS. The condition-length finding is resolved.** Verified `no_brain.py` at `7d7634b8122dd5d89abf47f4c2043ec9d6548bb4` and `test_no_brain_audit.py` at `8d7213a5986939dc7fa5047600657a0a518b6b58`. All 13 focused generated CPU cases passed. With six references, zeroed conditions of length 0, 5 or 7 raised a condition-specific `ValueError` before scoring for both lists and iterators, with and without session contexts. Each failure preserved the caller's existing rows, and the overlong condition stopped before decoding its seventh item. For valid inputs, eager and streamed runs produced identical report JSON and rows.

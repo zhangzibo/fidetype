@@ -1,0 +1,15 @@
+# P19-09 independent closure review, 2026-12-12
+
+**PASS for roadmap closure.** The exact done-when calls for the recorded signal → decoder → guard → text path on real Gaddy recordings, with WER, precision of committed words and language-model-only share on the published split, or numbers explaining why measurement was impossible. It limits the claim to one speaker. Step 3 measured all three with F1g, the B0 lexicon/LM and the frozen sentence guard on 99 published test recordings. The plan explicitly accepts B0 for this measurement. The error-aware B1 back end remains a separate, unapproved option under D-37. [Roadmap](../../../wiki/questions/roadmap-standard.md#p19-09-real-end-to-end-path-on-silent-speech-emg) · [Plan](../plan.md)
+
+| Required measurement | Committed step-3 result |
+|---|---|
+| WER | 0.6738 over all 99 recordings (95% CI 0.6468–0.7016). |
+| Precision of committed words | 0.5263 over 152 words, one-sided 95% lower bound 0.4565. The guard committed 16 sentences and zero were exact. |
+| Language-model-only share as operationally defined | Worst of zeroed and Gaussian input was Gaussian, 0.4577 (95% CI 0.3349–0.5585). C3 failed its strict 0.25 ceiling. The audit verdict was `warn`. Duration can contribute to this share. |
+
+C1 passed on 98 recordings with phone targets (shuffled-minus-real PER lower bound 0.5785, threshold 0.05). C2 passed the WER upper-bound test. C4 passed with 100% withholding on each of zeroed and Gaussian input. C5 required reporting precision and its bound. The failed C3 and zero exact sentence commits remain part of the scientific result. [Test aggregates, `cd0552bd`](step3/test-results.json) · [Audit](step3/audit-report-test.json) · [Write-up, `dea7a2d1`](../results-step3.md)
+
+The step-3 registration at `961c6430` followed the step-2 test. Section 6 records the changes, including the stronger C1 margin and risk-1/floor-failure guard rules. Its SHA-256 matches the test record. The GPU review fixes preceded training. Dev selection and the first dev smoke preceded adapter review, a disclosed deviation. The fixes and code hashes were frozen at `618066d6` before the single step-3 test start. Every frozen field repeated in the test result matches that commit. The split had already been used in step 2. [Registration](../preregistration-step3.md) · [Review record](../../../wiki/questions/roadmap-standard.md#p19-15-p19-09-step-3-pre-registration-and-gpu-runner-review) · [Test start](step3/test-started.json)
+
+The roadmap assigns the length-matched null, word/phrase commits, context-aware risk, stronger front end and second speaker/dataset to P19-16 through P19-20 respectively. The P19-16 descriptive rescore reproduced the original Gaussian share and added a length-null share of 0.3275 on reused outputs. C3 retains its registered verdict. New claims require their own design and disclosure of split reuse. This closure review used public aggregates and records only. [Follow-up scope](../results-step3.md) · [Rescore review](../../2026-12-10-no-brain-audit/results/notes-2026-12-12-step3-rescore-review.md)

@@ -1,6 +1,7 @@
 """Matched session aggregates for frozen first-word policies. No item records are accepted."""
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -145,6 +146,9 @@ def compare(data):
 
 
 def analyze(data):
+    if "counterbalanced" in data:
+        keys(data, ("counterbalanced",))
+        return counterbalanced(data["counterbalanced"])
     if "visible" not in data:
         return compare(data)
     keys(data, ("visible", "untouched"))
@@ -173,6 +177,97 @@ def analyze(data):
             "fixed_selection_difference_in_differences": difference_in_differences(left["totals"], right["totals"]),
             "per_block_difference_in_differences": [difference_in_differences(a, b)
                                                     for a, b in zip(left["paired_sessions"], right["paired_sessions"])]}
+
+
+def transition_summary(joint):
+    """B minus A at .99. Joint axes are excluded, correct, wrong."""
+    items = sum(map(sum, joint))
+    common = sum(sum(row[1:]) for row in joint[1:])
+    flips = joint[1][2] - joint[2][1]
+    entered_wrong, left_wrong = joint[0][2], joint[2][0]
+    na, nb = items - sum(joint[0]), items - sum(row[0] for row in joint)
+    wa, wb = sum(joint[2]), sum(row[2] for row in joint)
+    return dict(items=items, common=common, entered=sum(joint[0][1:]),
+                left=joint[1][0]+joint[2][0], entered_wrong=entered_wrong, left_wrong=left_wrong,
+                common_error_difference=rate(flips, common),
+                common_wrong_per_item=flips/items,
+                selection_wrong_per_item=(entered_wrong-left_wrong)/items,
+                wrong_per_candidate_difference=wb/nb-wa/na if na and nb else None,
+                wrong_per_item_difference=(wb-wa)/items)
+
+
+def counterbalanced(data):
+    keys(data, ("selectors", "x", "y", "untouched"))
+    roles = ("x", "y", "untouched")
+    reports = {r: compare(data[r]) for r in roles}
+    selectors = data["selectors"]
+    keys(selectors, ("a", "b"))
+    blocks = [p["block"] for p in data["x"]["pairs"]]
+    seen = set()
+    for role in roles:
+        assessment = data[role]
+        require(assessment["contrast"] == "selection" and
+                assessment["registration"] == data["x"]["registration"], "selection design changed")
+        require([p["block"] for p in assessment["pairs"]] == blocks, "assessment block pairing differs")
+        for arm in selectors:
+            expected = data["x"]["settings"][arm]
+            actual = assessment["settings"][arm]
+            require(all(actual[k] == expected[k] for k in FACTORS - {"role"}),
+                    "confounded assessment settings")
+        rosters = {p["a"]["roster"] for p in assessment["pairs"]}
+        require(not seen.intersection(rosters), "assessment rosters overlap")
+        seen.update(rosters)
+    require(len({data[r]["settings"]["a"]["role"] for r in roles}) == 3, "missing assessment role")
+    for x, y in zip(data["x"]["pairs"], data["y"]["pairs"]):
+        require(x["a"]["items"] == y["a"]["items"], "development sample budgets differ")
+    for arm, exposed in (("a", "x"), ("b", "y")):
+        manifest = selectors[arm]
+        keys(manifest, ("procedure", "artifact", "visible_rosters"))
+        require(digest(manifest["procedure"]) and digest(manifest["artifact"]), "missing selector evidence")
+        require(manifest["visible_rosters"] == [p["a"]["roster"] for p in data[exposed]["pairs"]],
+                "selector exposure disagrees with assignment")
+        encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        require(hashlib.sha256(encoded).hexdigest() == data["x"]["settings"][arm]["selection"],
+                "selector manifest identity differs")
+    require(selectors["a"]["procedure"] == selectors["b"]["procedure"], "selector procedure changed")
+
+    if selectors["a"]["artifact"] == selectors["b"]["artifact"]:
+        for role in roles:
+            for pair in data[role]["pairs"]:
+                joint = pair["fixed_joint"]
+                require(all(joint[i][j] == 0 for i in range(3) for j in range(3) if i != j),
+                        "identical artifacts disagree")
+                require(band_totals(pair["a"]) == band_totals(pair["b"]),
+                        "identical artifacts disagree on score-band counts or errors")
+
+    def paired_summary(matrices):
+        summaries = {r: transition_summary(matrices[r]) for r in roles}
+        differences = {}
+        for metric in ("wrong_per_candidate_difference", "common_error_difference",
+                       "common_wrong_per_item", "selection_wrong_per_item", "wrong_per_item_difference"):
+            x, y, u = (summaries[r][metric] for r in roles)
+            # Positive means fewer errors for the selector exposed to this block.
+            first = x-u if x is not None and u is not None else None
+            second = u-y if y is not None and u is not None else None
+            differences[metric] = dict(x_minus_untouched=first, untouched_minus_y=second,
+                                       balanced=(first+second)/2 if None not in (first, second) else None)
+        return dict(assessments=summaries, exposure_contrasts=differences)
+
+    by_block = [{r: data[r]["pairs"][i]["fixed_joint"] for r in roles} for i in range(len(blocks))]
+    pooled = {r: [[sum(ms[r][i][j] for ms in by_block) for j in range(3)] for i in range(3)]
+              for r in roles}
+    return dict(reports=reports, pooled=paired_summary(pooled),
+                per_block={b: paired_summary(ms) for b, ms in zip(blocks, by_block)})
+
+
+def band_totals(arm):
+    """Count fixed scoring outcomes independently of threshold and alarm history."""
+    totals = {band: [0, 0] for band in BANDS}
+    for cell in arm["cells"]:
+        counts = totals[cell["band"]]
+        counts[0] += cell["n"]
+        counts[1] += cell["wrong"]
+    return totals
 
 
 if __name__ == "__main__":

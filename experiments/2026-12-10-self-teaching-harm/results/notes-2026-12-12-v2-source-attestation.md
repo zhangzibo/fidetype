@@ -1,0 +1,25 @@
+# Historical input digests and prospective verification
+
+**No contemporaneous per-file checksum was located for the 16 target files. One expected digest can be reconstructed independently.** The search covered local M4 preparation and extraction metadata, the F-U1-s2 run/checkpoint directory inventories, the cg2 frozen-input hash receipt, and local Git records for source writers and backup scope. The recorded private backup covers selected inference exports. The search makes no claim about uninspected backups. No target file contents, real outcomes or private sentence text entered this check.
+
+| Target | Evidence available before inspecting the current files |
+|---|---|
+| M4 `sessions.json` | The committed preparation table gives the same 45 names in writer order. Repeating the writer's `json.dumps(names).encode("utf-8")` gives 810 bytes and SHA-256 `4773a0d282977e2763b4e7b2e3f3865d183d5275e3ffcef8e0c7244b3e24fb63`. The local filename has the expected length. This is an independently derived expected value. A byte comparison with the local file is still outstanding. [Writer](../../2026-11-13-m4-01-02-lookahead/prep.py) and [committed table](../../2026-11-13-m4-01-02-lookahead/results/prep.json), last changed at `25ebb0c6`. |
+| M4 `texts.json` and seven session NPZs | The existing extraction marker records the configured upstream ZIP digest `fb828fa7ef937aca405d6912addc876f6747f75a8a1711f6d2052aacf34ec5b5`. The extractor checks the ZIP before creating the marker and skips that check when the marker already exists. The preparation writer emits the derived files and aggregate counts. Neither receipt supplies their per-file digests. [Preparation writer](../../2026-11-13-m4-01-02-lookahead/prep.py) |
+| Seven F-U1-s2 item logs, S17/19/20/22/23/25/26 | The local cg2 `hashes.json` records successful checks for the base checkpoint and three guards. The F-run checkpoint inventory contains state, ledger and guards. The item writer replaces each JSONL file without recording its digest. Those receipts do not bind the ordered top-1 records to historical bytes. [Frozen-input check and replay writer](../../2026-12-04-commit-guard-v2/cg2.py) and [JSONL serialization](../../2026-11-23-e2-self-teaching-t15/e2.py) |
+
+## Prospective route
+
+The draft requires reconciliation of immutable inputs before registration. It does not specify a contemporaneous checksum for every derived file. A future provenance record can identify exactly which snapshot the comparison uses and state how each input was checked. [Draft freeze requirements](../preregistration-v2-draft.md)
+
+1. Before examining challenger outcomes, hash the named private source files and freeze the manifest digest separately. Date these as current snapshot pins. Compare the session index to the reconstructed digest and the checkpoint and guard resources to their existing pins.
+2. For independent M4 verification, check the upstream ZIP against its committed digest, use a fresh extraction, and reproduce the historical split and phonemization recipe with pinned code and lexicon. Compare indexes and array keys, shapes, dtypes and values privately. If serialization differs, record content agreement separately from byte identity and pin the exact selected files.
+3. For F-U1-s2, freeze the seven archived JSONLs before preparation. Check the ordered item IDs, phase, shown base, source split and evaluation references against M4. These checks leave the training top-1 values dependent on the archived logs. Describe that dependency explicitly. If independent top-1 verification is needed for the intended claim, compare against a trusted historical copy or reproduce the relevant frozen replay outputs under a separately specified procedure. A reproduction can establish agreement on the values used. Only historical evidence can establish the original byte identity.
+
+The existing preparer can consume the resulting private source manifest. This investigation created no measured manifest, changed no registration and selected no policy. [Prepared-cache contract](../prepare-cache-v2.md)
+
+## Independent source-pin review, 2026-12-12
+
+**PASS for prospective pinning.** Verified [pin_sources_v2.py](../pin_sources_v2.py) at `933163e32e747272ad30d70fa4587b5f7d9c4d7e` and [test_pin_sources_v2.py](../test_pin_sources_v2.py) at `759aa37cb4ffa162d9368acccd089d37da32715c`. All ten generated-input and public-metadata checks passed. The 21 manifest keys match the preparer. Five digests come from committed references and one from the reconstructed session index. An independent generated S26 replay edit made preparation reject both the old manifest against the changed file and a replacement manifest against the separately retained old pin. Neither attempt published a bundle.
+
+The other 15 digests identify the selected bytes of the text index, seven session archives and seven replay logs. A first pin of an already incorrect snapshot can succeed. Historical identity and the accuracy of archived training top-1 values still require separate evidence.

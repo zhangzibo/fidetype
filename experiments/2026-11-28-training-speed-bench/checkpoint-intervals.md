@@ -1,0 +1,20 @@
+# Periodic checkpoint intervals, 2026-12-12
+
+Item 10 of the [speed audit](audit.md) measured writes of the full training state. The [experiment rule](../README.md) sets ten minutes for new runs and preserves older frozen recipes. The interval controls periodic writes. A pause, validation, epoch boundary or final step can still require an earlier save.
+
+| Training entry point | Effective interval and reason |
+|---|---|
+| Library ConvCTC and sentence-context trainers | Both default to ten minutes. Their resume paths load the saved configuration. Historical experiment JSON files can explicitly select a shorter interval. [ConvCTC](../../src/fidetype/decoders/train.py), [sentence context](../../src/fidetype/decoders/train_sentence.py) |
+| Willett stable-head | The plan requires resumable attempts and partial state at the hard cap. It specifies no periodic interval. New run manifests record ten minutes. In the last ten minutes of the budget the runner checks for a save every two minutes because the supervisor can terminate a fit. Older manifests keep their original binding and two-minute interval for every attempt. Pause and final steps save immediately. [Plan](../2026-12-08-willett-stable-head/plan.md), [runner](../2026-12-08-willett-stable-head/runner.py) |
+| Multi-person decoder and Gaddy step 3 | The multi-person registration requires four minutes and a four-minute hard-kill loss bound. Gaddy step 3 specifies an epoch-end check after four minutes, plus best-model and stop saves. Both are registered exceptions. [Multi-person §13](../2026-12-11-multi-person-decoder/preregistration.md), [Gaddy compute row](../2026-12-11-gaddy-emg-path/preregistration-step3.md) |
+| Historical M4 and T12 runs | The dated configs set four minutes for M4-01/02, M4-12 and M4-13, and five for the confirmatory T12 trainers. The E2 base uses the M4-13 recipe. These are pre-December 2 reproduction settings. [M4-12 config](../2026-11-14-m4-12-decoder-retrain/config.json), [M4-13 config](../2026-11-15-m4-13-long-train/config.json), [T12 v2 config](../2026-11-13-confirmatory-t12-v2/config.json), [E2 base](../2026-11-23-e2-self-teaching-t15/e2.py) |
+| Historical EMG, cross-body and F3 training | The P11-01, E1 and low-data plans specify four minutes. Later frozen variants reuse those training loops or pinned configs. FALCON and both F3 follow-up plans explicitly specify four minutes. [P11-01](../2026-11-16-p11-01-emg-decoder/plan.md), [E1](../2026-11-19-p15-08-e1-cross-body/plan.md), [low-data](../2026-11-20-p15-33-low-data-recipe/plan.md), [FALCON](../2026-11-25-f3-small-data-falcon/plan.md), [Plan A](../2026-11-28-f3-same-user-pretraining/plan.md), [Plan B](../2026-11-28-f3-emg-vs-scratch-seeds/plan.md) |
+| Commit-guard replay | Both runners save replay state after each session. The session boundary protects the ledger and branch state. Neither uses a periodic full-trainer timer here. [Original replay](../2026-11-29-commit-guard-safety/cg.py), [v2 replay](../2026-12-04-commit-guard-v2/cg2.py) |
+
+## Generated CPU checks
+
+The stable-head timer test advanced a simulated clock by one minute per optimizer update. An ordinary new attempt wrote at step 10 and paused at 11. A legacy attempt and a new attempt approaching the cap wrote at steps 2, 4, 6, 8 and 10 before pausing at 11. All three resumed through step 12. The existing fresh-interpreter test also compared the resumed 100-step weights and optimizer with an uninterrupted fit. [Stable-head tests](../2026-12-08-willett-stable-head/test_runner.py)
+
+A separate scratch check stopped the original stable-head writer from commit `75a00f57` after step 7. Its own restart and the revised runner produced identical step-8 model, optimizer, loss tail, skip count and signature. The original manifest bytes were preserved.
+
+The two library resume tests also passed with the ten-minute default. They interrupt a generated fit at a specified step and compare its continuation to an uninterrupted control. [ConvCTC test](../../tests/test_decoders.py), [sentence-context test](../../tests/test_sentence_context_decoder.py)

@@ -65,9 +65,9 @@ def archive_members(root, names, expected_md5):
     return digests
 
 
-def pool_bins(z, idx):
+def pool_bins(z, idx, part="pool"):
     # Inspect the historical input's NPY header without loading neural samples.
-    with z.open(f"pool_X{idx}.npy") as member:
+    with z.open(f"{part}_X{idx}.npy") as member:
         require(np.lib.format.read_magic(member) == (1, 0), "unexpected pool array format")
         shape, _, dtype = np.lib.format.read_array_header_1_0(member)
         require(len(shape) == 2 and shape[1] == 512 and dtype == np.float16, "invalid pool features")
@@ -177,6 +177,23 @@ def attestation(path, trusted_sha):
     return proof
 
 
+def store_candidate(out, data, *, verify):
+    """Verify exact bytes or publish a complete private candidate without replacement."""
+    if verify:
+        require(out.read_bytes() == data, "candidate differs from reconstruction")
+        return
+    out.parent.mkdir(exist_ok=True)
+    path = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=out.parent, delete=False) as staged:
+            path = Path(staged.name)
+            staged.write(data)
+        os.link(path, out)
+    finally:
+        if path is not None:
+            path.unlink(missing_ok=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, required=True, help="private BCI data root")
@@ -201,19 +218,7 @@ def main():
     if proof is not None:
         require(score_hash.hexdigest() == proof["ordered_scores_sha256"], "independently bound scores differ")
         require(digest == proof["projection_sha256"], "independently bound projection differs")
-    if args.verify or args.admit:
-        require(out.read_bytes() == data, "candidate differs from reconstruction")
-    else:
-        out.parent.mkdir(exist_ok=True)
-        path = None
-        try:
-            with tempfile.NamedTemporaryFile(dir=out.parent, delete=False) as staged:
-                path = Path(staged.name)
-                staged.write(data)
-            os.link(path, out)  # atomic, never replace an existing candidate
-        finally:
-            if path is not None:
-                path.unlink(missing_ok=True)
+    store_candidate(out, data, verify=args.verify or args.admit)
     print("Admitted projection SHA-256" if args.admit else "Unattested candidate SHA-256", digest)
 
 

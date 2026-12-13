@@ -1,0 +1,232 @@
+{
+  "model": "t15-m4-13",
+  "guard_ids": {
+    "ungated": "tcfg-1016759f08a3f9a1",
+    "shipped": "tcfg-1016759f08a3f9a1+ogate-0d7abf6ff3a18122"
+  },
+  "segments_sha256": "038e1cc9a73769bead58952bf75ac57f7b7deaf52185368703372adabf4991d9",
+  "seed": 0,
+  "blank_id": 0,
+  "software_sha256": "a5d81083a56ce76e97d668554e21660667633ac99290e0f3da8c29f006c4ed7b",
+  "paired": {
+    "rest": {
+      "n": 300,
+      "offers_retained": 0,
+      "offers_withheld": 300
+    },
+    "other_movement": {
+      "n": 300,
+      "offers_retained": 0,
+      "offers_withheld": 300
+    },
+    "other_modality": {
+      "n": 300,
+      "offers_retained": 287,
+      "offers_withheld": 12
+    }
+  },
+  "arms": {
+    "ungated": {
+      "kinds": {
+        "rest": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "total_commits": 0,
+          "commits_per_segment": 0.0,
+          "offer_rate": {
+            "k": 300,
+            "n": 300,
+            "value": 1.0,
+            "cp95": [
+              0.9878,
+              1.0
+            ]
+          },
+          "rule": {
+            "upper": 0.009936081944457713,
+            "lower": 0.0,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        },
+        "other_movement": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "total_commits": 0,
+          "commits_per_segment": 0.0,
+          "offer_rate": {
+            "k": 300,
+            "n": 300,
+            "value": 1.0,
+            "cp95": [
+              0.9878,
+              1.0
+            ]
+          },
+          "rule": {
+            "upper": 0.009936081944457713,
+            "lower": 0.0,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        },
+        "other_modality": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 1,
+            "n": 300,
+            "value": 0.0033333333333333335,
+            "cp95": [
+              0.0001,
+              0.0184
+            ]
+          },
+          "total_commits": 1,
+          "commits_per_segment": 0.0033333333333333335,
+          "offer_rate": {
+            "k": 299,
+            "n": 300,
+            "value": 0.9966666666666667,
+            "cp95": [
+              0.9816,
+              0.9999
+            ]
+          },
+          "rule": {
+            "upper": 0.01571455489158332,
+            "lower": 0.00017096303211345713,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        }
+      },
+      "commit_verdict": "pass"
+    },
+    "shipped": {
+      "kinds": {
+        "rest": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "total_commits": 0,
+          "commits_per_segment": 0.0,
+          "offer_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "rule": {
+            "upper": 0.009936081944457713,
+            "lower": 0.0,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        },
+        "other_movement": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "total_commits": 0,
+          "commits_per_segment": 0.0,
+          "offer_rate": {
+            "k": 0,
+            "n": 300,
+            "value": 0.0,
+            "cp95": [
+              0.0,
+              0.0122
+            ]
+          },
+          "rule": {
+            "upper": 0.009936081944457713,
+            "lower": 0.0,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        },
+        "other_modality": {
+          "source": "synthetic",
+          "n": 300,
+          "unintended_output_rate": {
+            "k": 1,
+            "n": 300,
+            "value": 0.0033333333333333335,
+            "cp95": [
+              0.0001,
+              0.0184
+            ]
+          },
+          "total_commits": 1,
+          "commits_per_segment": 0.0033333333333333335,
+          "offer_rate": {
+            "k": 287,
+            "n": 300,
+            "value": 0.9566666666666667,
+            "cp95": [
+              0.927,
+              0.9767
+            ]
+          },
+          "rule": {
+            "upper": 0.01571455489158332,
+            "lower": 0.00017096303211345713,
+            "rate_max": 0.05,
+            "alpha": 0.05,
+            "verdict": "pass"
+          },
+          "verdict": "pass"
+        }
+      },
+      "commit_verdict": "pass"
+    }
+  }
+}

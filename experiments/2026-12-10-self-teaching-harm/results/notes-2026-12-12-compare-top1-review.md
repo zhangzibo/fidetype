@@ -1,0 +1,16 @@
+# Cold review of the private top-1 comparison
+
+**Verdict: changes requested.** The ordered training split and clean-label eligibility match the draft. Two input checks are missing.
+
+1. **The comparator does not check the realized donor mapping.** In `compare_top1_v2.py`, the pinned donor function draws permutations from the installed NumPy runtime. The preparer also checks the digest of the realized 70-cell grid. With the review environment's default RNG, I reproduced the preparer's expected digest, `38c107bbe6d853c126921e9442c8b2dbaedb5fc86d346c1d919ab88668678b8d`. In a synthetic drift probe I kept the manifests, rows and source code fixed, varied recipient frame lengths and substituted an RNG producing different valid derangements. The comparator reported 0 permuted eligibility differences where the digest check in the draft preparer would have rejected the substitution. The original mapping gave 3. Both comparisons exited 1 because the same ordered top-1 difference remained. Verify the realized mapping used for the report against the draft pin before emitting counts. [Draft mapping requirement](../preregistration-v2-draft.md) · [Preparer and expected digest](../prepare_cache_v2.py)
+2. **Conflicting archive members can supply an ambiguous role mask.** `source_order` looks up arrays by name without checking member uniqueness. I inserted a second `train_known.npy` in a generated S17 archive, put a mask with an incorrect known-item count first and left the valid mask last. After updating the prospective archive and manifest pins, the CLI accepted the file and returned the same comparison counts. The byte digest identifies both masks, while the lookup silently selects one. Reject duplicate members before consuming any role mask, reference or recipient geometry. The separate M4 comparator already checks member uniqueness. [M4 archive check](../compare_m4_v2.py)
+
+All 16 supplied synthetic tests passed. The T15 phonemizer, E2 order/normalizer and donor source blobs matched their declared pins. After filtering known items, the comparator excludes the 315 phase-B rows, reserves the first 48 S17 phase-C rows, and alternates training then evaluation within each remaining session suffix. That gives 400 training and 396 evaluation positions. The frame formula and adjacent-repeat cost agree with the model and update routine. The tests distinguish changed text with identical eligibility, and exercise stale manifest pins, reordered identity evidence and a hard-linked log. Output contains aggregate counts. An independent CLI probe with a private marker in its arguments returned exit 2, empty stdout and a generic diagnostic.
+
+Independent acquisition of the second set of logs remains an operator evidence gate. Separate paths, file identities and pins alone cannot distinguish a historical copy from a newly duplicated prospective snapshot. This review used generated fixtures and public source metadata only.
+
+| Reviewed file | Git blob |
+| --- | --- |
+| `compare_top1_v2.py` | `c4b54af9910589ce11ba480051bf931fc2904c30` |
+| `test_compare_top1_v2.py` | `9b17756d9f4967f7c9aa1f213b65b1ab269fec09` |
+| `compare-top1-v2.md` | `1ab51160996f553da2f88aa33b79cebabae6b0ee` |
