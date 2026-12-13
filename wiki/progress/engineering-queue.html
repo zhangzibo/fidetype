@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>223 engineering or unassessed items among 258 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>224 engineering or unassessed items among 259 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a> <strong>shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.</strong><br>P2-49; CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
@@ -116,7 +116,7 @@
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (196)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (197)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -148,10 +148,6 @@
 <p>every job in the tests workflow passes on main.</p>
 
 </details></td><td>owner decision D-32 (2026-12-08): red main CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap, before the next release. CPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding">P19-05</a><br>high</td><td><details><summary>Multi-person decoder and guard for new-person onboarding (open gap 523)</summary>
-<p>a pre-registered run reports, for each held-out person, WER and the guard result (precision among commits with its one-sided 95% bound, and coverage) at 25 / 50 / 100 / 200 calibration sentences, against a single-person baseline with the same sentences; or numbers say why not.</p>
-
-<p>Tracker note &middot; The scorer metric map now documents post-run scoring and report transfer. Synthetic CLI checks covered a sole BUDGET_STOP (M-N/G-N) and a conflicting FAULT marker (No result). Both preserved the summary digest. These checks establish terminal handling only. The study verdict remains pending. Scorer metric map.</p></details></td><td>P19-01; P19-06 (CPU result first); a pre-registration that passes critique; owner approval of the GPU run (a few GPU hours, scan estimate). T12 and T15 replay data (Dryad, CC0).</td><td>in_progress<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-08-label-free-self-teaching-behind-the-update-gate">P19-08</a><br>high</td><td><details><summary>Label-free self-teaching behind the update gate (open gap 526)</summary>
 <p>a pre-registered run shows that (a) the accepted label-free updates improve accuracy, and (b) the gate refuses the injected harmful updates, and the harmful case measurably hurts accuracy when it is not gated (so the test is not vacuous); or numbers say why not.</p>
 
@@ -160,10 +156,6 @@
 <p>the pre-registered run reports precision among commits, coverage and the T-V / T-F / T-P label on phase C of sessions 17-24, with the T15 control. The expected label (T-V unless fixes 3-4 are added) is stated before the run.</p>
 
 </details></td><td>a pre-registration that freezes the list in the T12 analysis section 9d, committed before the run; owner approval (a safety GPU run: it tests a guard claim); about 4 GPU h.</td><td>todo<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start">P19-12</a><br>high</td><td><details><summary>P19-11 T15 FB control pre-registration for the P19-05 start (open gap 533)</summary>
-<p>the P19-11 T15 FB control and its coverage floor are pre-registered and committed, and the file says which checkpoints it uses and that they exist on disk; or a dated amendment changes the control so that it needs only kept files.</p>
-
-</details></td><td>P19-05, P19-11; D-36 Q1 yes; the T15 FB checkpoints. CPU.</td><td>todo<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-17-word-level-or-phrase-level-commit-on-the-gaddy-path">P19-17</a><br>high</td><td><details><summary>Word- or phrase-level commit on the Gaddy path (open gap 538)</summary>
 <p>a pre-registered run reports word- or phrase-level commit precision with its one-sided 95 % bound and the coverage on the Gaddy path, against the sentence-level guard; or numbers say why not.</p>
 
@@ -172,6 +164,14 @@
 <p>the same pipeline (front end, B0, guard, audit) runs pre-registered on a second person or a second dataset, and reports PER, WER, the guard result and the audit; or numbers say why not.</p>
 
 </details></td><td>P19-09 step 3; a data choice (licence check; an owner OK for any new download); a pre-registration.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets">P19-21</a><br>high</td><td><details><summary>Preprint 1: signal vs language-model share audit across datasets (open gap 542)</summary>
+<p>a frozen pre-registration and the audit results on at least four datasets are committed; or numbers say why not.</p>
+
+</details></td><td>P19-07 (audit tool), P19-16 (length-matched null); a pre-registration first; data on disk (T15, T12, Gaddy, willett-hw, SpanishBCBL) and the new perceived-speech data (Podcast ECoG; MEG-MASC only if P19-23 is approved).</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-22-errorsurprise-signal-pilot-on-podcast-ecog">P19-22</a><br>high</td><td><details><summary>Error/surprise signal pilot on Podcast ECoG (open gap 543)</summary>
+<p>a pre-registered CPU pilot reports whether the signal is decodable above the control; or numbers say why not.</p>
+
+</details></td><td>the Podcast ECoG download (OpenNeuro ds005574, CC0, 9 participants, 15.5 GB; owner OK; started 2026-12-13); a pre-registration; CPU.</td><td>todo<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p1-17-register-the-trust-decision-keys-complete-n_words_committed-and-n_words_top1">P1-17</a><br>medium</td><td><details><summary>Register the trust decision keys complete, n_words_committed and n_words_top1 (open gap 308)</summary>
 <p>a FEP or amendment registers the keys; the semconv registry, proto / schema and generated reference pages list them; the spec-docs --check passes.</p>
 
@@ -340,6 +340,10 @@
 <p>a pre-registered run of a stronger front end reports PER, WER, the guard result and the audit on a clean held-out set; or numbers say why not.</p>
 
 </details></td><td>P19-09 step 3; P19-16 (so that C3 is interpretable); a new pre-registration; owner GPU approval (D-37 covered about 5 GPU h for F1g only; the larger front end, 36-72 GPU h, is still an open option in the plan); a held-out set that is not the used test split.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-23-optional-meg-masc-subset-download">P19-23</a><br>medium</td><td><details><summary>Optional: MEG-MASC subset download (owner decision) (open gap 544)</summary>
+<p>the owner decides. If yes: the subset is downloaded, verified and listed in references/README.md.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. the owner OK. The 11-subject subset on OSF (ag3kj) is about 45.6 GB. The full set is over the 50 GB limit.</td><td>todo<br>other</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md">M1-10</a><br>unspecified</td><td><details><summary>Low-data tuning: smaller model, more dropout/masking</summary>
 <p>Low-data tuning: smaller model, more dropout/masking</p>
 

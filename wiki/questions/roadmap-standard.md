@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -5585,7 +5585,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P18-10 Make main CI green before release
 - **Gap:** 518 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records). Follow-up of P2-31.
-- **Status:** `todo`. End-of-roadmap item.
+- **Status:** `todo`. End-of-roadmap item. **Progress 2026-12-13:** `00cdc335` (2026-12-12) fixes the four remaining failures of the tests workflow. The macOS fix is not verified. The item is done only when CI shows every job green on `main`.
 - **Priority:** high (for the end phase).
 - **Serves:** maintainers, release managers, outside contributors.
 - **Depends on:** owner decision D-32 (2026-12-08): red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap, before the next release. CPU.
@@ -5645,6 +5645,25 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | Implant vendor integrations (Neuralink, Synchron, Paradromics) | Closed ecosystems; Synchron paused trial enrolment (press, about 2026-11); nothing to integrate. Watch only. | No open item (watch only). |
 | Emotion decoding (P16 read side) | A California 2026 workplace ban on AI emotion inference from brain data (press; bill number not confirmed) and the neural-data laws raise the legal and reputational risk. Keep it later and opt-in only. | [P16-02](#p16-02-read-side-affect-decoding-on-public-datasets), [P16-04](#p16-04-design-study-closed-loop-detect-state--stimulate--verify), [P16-12](#p16-12-affect-read-side-plan-on-emo-film) (gap 228), [P16-13](#p16-13-faced-data-licence-check) (gap 229). Kept as a later note: the literature review [P16-01](#p16-01-literature-review-write-side-bci-for-mood-and-memory). P16-03 (ethics page) and P16-05 (externally blocked) are unchanged. |
 
+### Work order (D-39, 2026-12-13)
+The owner approved [D-39](decision-queue.md#decided). It changes the order, not the scope.
+- Depth items and showcase items go first. Breadth items go last, in the Codex lane.
+- No item is deleted. No item is newly parked.
+- Checkpoint: after the P19-05 result and the preprint 1 experiments, the owner reviews the remaining breadth items. Then the owner decides to finish or park them.
+- The niche (faithful decoding) is a stage, not the destination. Build niche work as general, reusable parts.
+
+Current depth and showcase queue, in order:
+
+| Order | Work | Item |
+|---|---|---|
+| a | T15 branch control run (the runner is being written now) | [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) / [P19-12](#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start) |
+| b | Preprint 1 plan: faithfulness audit across implant, MEG, EMG, handwriting and the new perceived-speech datasets | [P19-21](#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets) |
+| c | Error/surprise pilot on Podcast ECoG | [P19-22](#p19-22-errorsurprise-signal-pilot-on-podcast-ecog) |
+| d | Frozen UBM front end (GPU, needs the owner OK) | [P19-10](#p19-10-frozen-ubm-front-end-on-spanishbcbl) |
+| e | Word- or phrase-level commit and context-aware guard on the EMG path | [P19-17](#p19-17-word-level-or-phrase-level-commit-on-the-gaddy-path), [P19-18](#p19-18-context-aware-guard-risk) |
+
+[P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) goes to the Codex lane. [P19-23](#p19-23-optional-meg-masc-subset-download) waits for an owner decision.
+
 ### Deliverables
 | ID | Item | Depends on | Status |
 |---|---|---|---|
@@ -5652,22 +5671,26 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P19-02** | Reads more accurately | P15-19 | todo |
 | **P19-03** | Teaches itself | P15-91 | todo |
 | **P19-04** | One real path end to end | P19-01, P19-02 | todo |
-| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), D-36 (decided), runner (done), P19-12 (C5), P19-13 (scoring stage), owner final GPU OK | in_progress |
+| **P19-05** | Multi-person decoder and guard for new-person onboarding (under P19-01) | P19-01, P19-06 (done), D-36 (decided), runner (done), P19-12 (done), P19-13 (done), owner final GPU OK (given) | done (D1; T15 control pending) |
 | **P19-06** | Per-person input layer on the frozen T15 decoder (under P19-01) | P19-01 | done |
 | **P19-07** | No-brain audit tool and Gaussian-noise control (under P19-02) | P15-16 | in_progress |
 | **P19-08** | Label-free self-teaching behind the update gate (under P19-03) | P15-91, pre-registration | in_progress |
-| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, D-37 (decided), P19-15 (done) | in_progress |
+| **P19-09** | Real end-to-end path on silent-speech EMG (under P19-04) | download (done), P19-07, D-37 (decided), P19-15 (done) | done |
 | **P19-10** | Frozen UBM front end on SpanishBCBL (under P19-02) | pre-registration | todo |
 | **P19-11** | T12 confirmatory run with the frozen fixes (under P19-01) | P19-05 results (D-35), pre-registration, owner GPU approval | todo |
-| **P19-12** | P19-11 T15 FB control pre-registration for the P19-05 start (under P19-05; gap 533) | P19-05, P19-11 | todo |
-| **P19-13** | P19-05 CPU scoring stage (under P19-05; gap 534) | P19-05 | todo |
+| **P19-12** | P19-11 T15 FB control pre-registration for the P19-05 start (under P19-05; gap 533) | P19-05, P19-11 | done |
+| **P19-13** | P19-05 CPU scoring stage (under P19-05; gap 534) | P19-05 | done |
 | **P19-14** | P19-05 broken-unit retry counter across restarts (under P19-05; gap 535) | P19-05 | todo |
 | **P19-15** | P19-09 step-3 pre-registration and GPU runner review (under P19-09; gap 536) | P19-09, D-37 | done |
-| **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | in_progress |
+| **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | done |
 | **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | todo |
 | **P19-18** | Context-aware guard risk (under P19-09; gap 539) | P19-09 step 3, pre-registration | todo |
 | **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | todo |
 | **P19-20** | Second person or second dataset for the EMG path (under P19-09; gap 541) | P19-09 step 3, pre-registration, data choice | todo |
+| **P19-21** | Preprint 1: signal vs language-model share audit across datasets (gap 542) | P19-07, P19-16, pre-registration | todo |
+| **P19-22** | Error/surprise signal pilot on Podcast ECoG (gap 543) | Podcast ECoG download, pre-registration | todo |
+| **P19-23** | Optional: MEG-MASC subset download (gap 544) | owner decision | todo |
+| **P19-24** | Wiki: research briefings 2026-12-13 ingested (gap 545) | none | done |
 
 #### P19-01 Works on a new person
 - **December 12 batch.** The shared precision-transfer caller passed its generated ownership and feedback checks under P15-103. New-person evidence still requires eligible participants, attested assignment and paired fits. D-38 remains open.
@@ -5708,7 +5731,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-05 Multi-person decoder and guard for new-person onboarding
 - **Gap:** 523 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Under P19-01.
-- **Status:** `in_progress` (2026-12-11). **Update 2026-12-11 (`96d2474b`):** the owner approved [D-36](decision-queue.md#decided) as recommended (Q1 yes: O-full counts as the P19-11 T12 test; Q2 core only, cap 10 GPU h; Q3 yes; Q4 yes). The pre-registration now holds these answers and is re-hashed. The drop-score file `drop_score.json` is built and hashed. The core-only runner (`mpd.py`, `mpdlib.py`, `launch.py`, `config.json`; checkpoints, resume, pause) and its CPU tests are done. A code review ran, and its fixes are applied (no retrain after `final.pt`, non-finite gradients and weights refused, LF hashing, padded decode batches). The queue entry `p19-05-multi-person` exists with `"approved": false`. **Open before the owner's final GPU OK:** [P19-12](#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start) (precondition C5) and [P19-13](#p19-13-p19-05-cpu-scoring-stage) (CPU scoring stage). Also open: [P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) (retry counter). Earlier, 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. The pre-registration is drafted and critiqued (`experiments/2026-12-11-multi-person-decoder/preregistration.md`; not committed, not frozen yet). The revision answers the critique and uses the [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) result: the L arm now also unfreezes the last GRU layer and the output layer; the primary measure is greedy PER; the core runs need about 7.7 GPU h, with a cap of 10 GPU h. **Next:** the owner answers Q1-Q4 ([D-36](decision-queue.md#open)); then the runner and its code review; then the owner's final GPU OK. No GPU job is queued.
+- **Status:** `done` for D1 (2026-12-13). [Results](../../experiments/2026-12-11-multi-person-decoder/results.md) (`5ce77e19`); scoring output `cf0b4e72` (scorer `9db7fb2d`). The GPU job ran 2026-12-12: pilot from 13:53 (`1e944799`), confirmatory cells 16:09-23:00, 8.8863 GPU h of the 10 h cap. 22 units done, 9 cut in the registered order, no faults. Labels: decoder **M-T**, guard **G-V** (one seed at K = 25 and K = 50). H0 and H1 pass. H2 fails: J-200 beats the compute-matched L-long-200 by only 0.009 PER (criterion 0.02). H3 fails: J-200 PER 0.664 against 0.421 for the person's own full decoder. The guard made 0 commits in every condition: HG1 passes by abstention only; HG2 and HG3 fail. **Pending:** the T15 branch control of P19-11 ([pre-registration](../../experiments/2026-12-11-multi-person-decoder/p19-11-t15-control-preregistration.md), `5193095c`) has no result yet. Its runner is being written. **Earlier, 2026-12-11 (`96d2474b`):** the owner approved [D-36](decision-queue.md#decided) as recommended (Q1 yes: O-full counts as the P19-11 T12 test; Q2 core only, cap 10 GPU h; Q3 yes; Q4 yes). The pre-registration now holds these answers and is re-hashed. The drop-score file `drop_score.json` is built and hashed. The core-only runner (`mpd.py`, `mpdlib.py`, `launch.py`, `config.json`; checkpoints, resume, pause) and its CPU tests are done. A code review ran, and its fixes are applied (no retrain after `final.pt`, non-finite gradients and weights refused, LF hashing, padded decode batches). The queue entry `p19-05-multi-person` exists with `"approved": false`. **Open before the owner's final GPU OK:** [P19-12](#p19-12-p19-11-t15-fb-control-pre-registration-for-the-p19-05-start) (precondition C5) and [P19-13](#p19-13-p19-05-cpu-scoring-stage) (CPU scoring stage). Also open: [P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) (retry counter). Earlier, 2026-12-11 ([D-35](decision-queue.md#decided)): the GPU run is approved in principle. The pre-registration is drafted and critiqued (`experiments/2026-12-11-multi-person-decoder/preregistration.md`; not committed, not frozen yet). The revision answers the critique and uses the [P19-06](#p19-06-per-person-input-layer-on-the-frozen-t15-decoder) result: the L arm now also unfreezes the last GRU layer and the output layer; the primary measure is greedy PER; the core runs need about 7.7 GPU h, with a cap of 10 GPU h. **Next:** the owner answers Q1-Q4 ([D-36](decision-queue.md#open)); then the runner and its code review; then the owner's final GPU OK. No GPU job is queued.
 - **Review update (2026-12-12).** Independent review passed the aggregate renderer after fixes. Eighteen focused synthetic CPU cases passed. Contradictory seed and comparison outcomes were rejected before report replacement. Actual study results and a study verdict remain pending. [Renderer review](../../experiments/2026-12-11-multi-person-decoder/results/notes-2026-12-12-render-results-review.md)
 - **Pilot evidence:** Claude recorded the P19-05 pilot in `1e944799`.
 - **Priority:** high.
@@ -5781,8 +5804,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-12 P19-11 T15 FB control pre-registration for the P19-05 start
 - **Gap:** 533 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05 (precondition C5).
-- **Status:** `todo`.
-- **Priority:** high. It blocks the owner's final GPU OK for P19-05.
+- **Status:** `done` (2026-12-12, `5193095c`). [p19-11-t15-control-preregistration.md](../../experiments/2026-12-11-multi-person-decoder/p19-11-t15-control-preregistration.md) and its SHA-256 file pre-register the T15 branch control and its coverage floor before the P19-05 GPU start. Precondition C5 is met. The control run is queue position (a) in the [work order](#work-order-d-39-2026-12-13).
+- **Priority:** high. It blocked the owner's final GPU OK for P19-05.
 - **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding), [P19-11](#p19-11-t12-confirmatory-run-with-the-frozen-fixes); D-36 Q1 yes; the T15 FB checkpoints. CPU.
 - **Source:** P19-05 runner work (`96d2474b`); [P19-05 pre-registration](../../experiments/2026-12-11-multi-person-decoder/preregistration.md) section 15, C5.
 - **Gap text:** C5 needs the P19-11 T15 FB control and its coverage floor pre-registered and committed before the P19-05 GPU start. No such pre-registration exists. The control may need T15 FB checkpoints that were not kept: only the final checkpoint was kept.
@@ -5791,6 +5814,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P19-13 P19-05 CPU scoring stage
 - **Gap:** 534 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05.
 - **Status:** `done`. The registered CPU scorer passed generated tests and independent review. The study outcome is separate. 4e875484.
+- **Review fixes (2026-12-12, `9db7fb2d`).** A second independent scorer review found six low findings. The fixes: HG1 fails on any observed T-F, also when cells are missing; a missing guard route call is a fault; the word-route cache is cleared for each unit; a new test uses the committed budget cut. No pre-registered rule changed. 43 tests pass. The scorer then scored the run (`cf0b4e72`).
 - **Earlier evidence:** (2026-12-12). The CPU scorer passed independent scientific review at cda74278/ee5ddb3d. All three findings were resolved. All 18 reviewer cases and 39 focused author tests passed. The scorer is ready for the owner to commit. [Scorer metric map](../../experiments/2026-12-11-multi-person-decoder/results/scorer-metric-map.md).
 - **Priority:** high.
 - **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) pre-registration; CPU; an independent code review.
@@ -5817,7 +5841,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P19-16 Length-matched null in the no-brain audit
 - **Gap:** 537 of the [open-gap list](open-gaps.md) (added 2026-12-12 by records). Under P19-07. Follow-up of P19-09 step 3.
-- **Status:** `done`. The length-matched null and stored-output rescore passed review. The descriptive result preserves the failed C3 verdict. 4e875484.
+- **Status:** `done`. The length-matched null (`lengthswap`, `eecfeeb2`) and stored-output rescore passed review. The descriptive result preserves the failed C3 verdict. 4e875484.
 - **Earlier evidence:** (2026-12-12). Independent reviews passed for the output-length null (47 CPU tests) and the descriptive rescore of 99 stored step-3 test items. The length-null share was 0.3275 and the Gaussian-input share was 0.4577. Their difference of 0.1302 is descriptive only. This second use of the test split cannot establish a causal LM contribution. The registered Gaussian-input C3 criterion (<0.25) still fails. [Implementation review](../../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-output-length-null-review.md) [Rescore review](../../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-step3-rescore-review.md)
 - **Priority:** high. C3 of P19-09 step 3 cannot say what it measures until this exists.
 - **Depends on:** [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (`fidetype audit no-brain`, `src/fidetype/benchmark/no_brain.py`); the P19-09 step-3 outputs. CPU only.
@@ -5859,11 +5883,43 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Source:** P19-09 step-3 [results](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md), section 5, next step 5. Every step-3 number is for one speaker; no cross-person claim is possible.
 - **Done when:** the same pipeline (front end, B0, guard, audit) runs pre-registered on a second person or a second dataset, and reports PER, WER, the guard result and the audit; or numbers say why not.
 
+#### P19-21 Preprint 1: signal vs language-model share audit across datasets
+- **Gap:** 542 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records, D-39). Showcase target 1.
+- **Status:** `todo`. Work order position (b).
+- **Priority:** high.
+- **Depends on:** [P19-07](#p19-07-no-brain-audit-tool-and-gaussian-noise-control) (audit tool), [P19-16](#p19-16-length-matched-null-in-the-no-brain-audit) (length-matched null); a pre-registration first; data on disk (T15, T12, Gaddy, `willett-hw`, SpanishBCBL) and the new perceived-speech data ([Podcast ECoG](../entities/podcast-ecog-dataset.md); [MEG-MASC](../entities/meg-masc-dataset.md) only if [P19-23](#p19-23-optional-meg-masc-subset-download) is approved).
+- **Source:** [D-39](decision-queue.md#decided); `references/briefings/2026-12-13-landscape-and-error-signals.md`, `references/briefings/2026-12-13-ubm-datasets-for-niche.md`.
+- **Plan:** one pre-registered audit protocol. Run the no-brain audit on implant, MEG, EMG, handwriting and perceived-speech decoders. Report the signal share and the language-model-only share, with the length-matched null. Paper writing is the separate paper track and starts when the experiments are done.
+- **Done when:** a frozen pre-registration and the audit results on at least four datasets are committed; or numbers say why not.
+
+#### P19-22 Error/surprise signal pilot on Podcast ECoG
+- **Gap:** 543 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records, D-39).
+- **Status:** `todo`. Work order position (c).
+- **Priority:** high.
+- **Depends on:** the [Podcast ECoG](../entities/podcast-ecog-dataset.md) download (OpenNeuro ds005574, CC0, 9 participants, 15.5 GB; owner OK; started 2026-12-13); a pre-registration; CPU.
+- **Source:** [error-related potentials](../concepts/error-related-potentials.md), [Goldstein 2022](../sources/goldstein-2022-shared-computational-principles.md), [Zada 2025](../sources/zada-2025-podcast-ecog.md), [Hou](../sources/hou-error-encoding.md); `references/briefings/2026-12-13-landscape-and-error-signals.md`.
+- **Plan:** fit a word-level surprise or error read-out on the ECoG response after each word. Compare against a shuffled-word control on held-out words or participants.
+- **Done when:** a pre-registered CPU pilot reports whether the signal is decodable above the control; or numbers say why not.
+
+#### P19-23 Optional: MEG-MASC subset download
+- **Gap:** 544 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records).
+- **Status:** `todo`. Owner decision.
+- **Priority:** medium.
+- **Depends on:** the owner OK. The 11-subject subset on OSF (`ag3kj`) is about 45.6 GB. The full set is over the 50 GB limit.
+- **Source:** [MEG-MASC](../entities/meg-masc-dataset.md); `references/briefings/2026-12-13-ubm-datasets-for-niche.md`.
+- **Done when:** the owner decides. If yes: the subset is downloaded, verified and listed in `references/README.md`.
+
+#### P19-24 Wiki: research briefings 2026-12-13 ingested
+- **Gap:** 545 of the [open-gap list](open-gaps.md) (added and closed 2026-12-13 by records).
+- **Status:** `done` (2026-12-13). Briefings: `references/briefings/2026-12-13-landscape-and-error-signals.md` (`11c2df8d`) and `references/briefings/2026-12-13-ubm-datasets-for-niche.md` (`179cfbd8`). Wiki ingest `b6b98c92`: sources [Goldstein 2022](../sources/goldstein-2022-shared-computational-principles.md), [Goldstein 2025](../sources/goldstein-2025-conversation-embedding.md), [Zada 2025](../sources/zada-2025-podcast-ecog.md), [Kunz 2025](../sources/kunz-2025-inner-speech.md), [Hou](../sources/hou-error-encoding.md) (full text); concept [error-related potentials](../concepts/error-related-potentials.md); entities [Podcast ECoG](../entities/podcast-ecog-dataset.md), [MEG-MASC](../entities/meg-masc-dataset.md), [Nieuwland 2018](../entities/nieuwland-2018-dataset.md).
+- **Done when:** the briefings are committed and the wiki pages, index and log are updated.
+
 ### Exit criteria
 - P19-01 to P19-04 are done.
 - P19-05 to P19-11 are done, or each has a pre-registered result that says why not.
 - P19-12 to P19-15 are done.
 - P19-16 to P19-20 are done, or each has a pre-registered result that says why not.
+- P19-21 and P19-22 are done, or each has a pre-registered result that says why not. P19-23 has an owner decision. P19-24 is done.
 
 ## Sequencing
 | Window | First (critical path) | In parallel |

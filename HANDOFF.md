@@ -4,6 +4,21 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-13 13:20 (records R-82)
+
+- **Repo head:** `b6b98c92`. This records pass is unstaged (tracker, dashboard, roadmap, open gaps, HANDOFF).
+- **P19-05 done for D1** ([results](experiments/2026-12-11-multi-person-decoder/results.md), `5ce77e19`; scoring output `cf0b4e72`, scorer `9db7fb2d`). GPU job 2026-12-12: pilot from 13:53 (`1e944799`), confirmatory cells 16:09-23:00, 8.8863 GPU h of the 10 h cap (job row in the tracker). Labels: decoder **M-T**, guard **G-V**. H0, H1 pass; H2 fails (J-200 beats L-long-200 by only 0.009 PER); H3 fails (J-200 PER 0.664 against 0.421 for O-full); the guard made 0 commits everywhere (HG1 passes by abstention only). Gap 523 closed for D1. **Pending:** the T15 branch control label. Its runner is being written by another agent (`experiments/2026-12-11-multi-person-decoder/t15_control.py`, `config-t15-control.json`, tests, runbook; not committed).
+- **P19-13:** the second independent scorer review found six low findings; `9db7fb2d` fixes them (43 tests pass, no registered rule changed).
+- **P19-12 done** (`5193095c`, 2026-12-12): the tracker said `todo` by mistake; fixed. Gap 533 closed.
+- **P19-09** is done (checked; closed 2026-12-12). **P19-16** is done (`eecfeeb2` adds the length-matched null).
+- **P18-10 progress:** `00cdc335` fixes the last four failures of the tests workflow. Not done until CI shows every job green on `main` (macOS fix not verified).
+- **D-39 work order** is now in the [roadmap](wiki/questions/roadmap-standard.md#work-order-d-39-2026-12-13) (`0e72f8b0`, `fb43410c`): depth and showcase first, breadth last (Codex lane); nothing deleted or newly parked; checkpoint review after the P19-05 result and the preprint 1 experiments; the niche is a stage. Queue: (a) T15 branch control run; (b) P19-21 preprint 1 audit plan; (c) P19-22 error/surprise pilot on Podcast ECoG; (d) P19-10 frozen UBM front end (GPU, needs owner OK); (e) P19-17 / P19-18 on the EMG path. P19-14 goes to the Codex lane.
+- **New items:** P19-21 preprint 1 audit (gap 542, todo), P19-22 Podcast ECoG error/surprise pilot (gap 543, todo), P19-23 optional MEG-MASC subset download, 45.6 GB, owner decision (gap 544, todo), P19-24 research briefings ingested (gap 545, done).
+- **Research done today:** briefings `references/briefings/2026-12-13-landscape-and-error-signals.md` (`11c2df8d`) and `2026-12-13-ubm-datasets-for-niche.md` (`179cfbd8`); wiki ingest `b6b98c92` (Goldstein 2022 / 2025, Zada 2025, Kunz 2025, Hou full text, error-related potentials concept, Podcast ECoG / MEG-MASC / Nieuwland 2018 entities).
+- **Running job: Podcast ECoG download** (OpenNeuro ds005574, CC0, 156 files, 15.51 GB; owner OK). Started 2026-12-13 13:04 (launcher PID 11768, worker PID 25388); at 13:15, 32/156 files, 5.35 GB. Check: `Get-Content D:\bci-data\raw\podcast-ecog-ds005574\download.log -Tail 3` (done when `DONE` exists in that folder). Stop: `Stop-Process -Id 25388,11768`. Resume (skips verified files, resumes `*.part`): `<python> -I D:\bci-data\tools\fetch_niche.py podcast-ecog-ds005574`.
+- **GPU idle.** No job approved.
+- **Dashboard:** 630/839 countable tasks done, 50 externally blocked, 28 parked.
+
 ## Update 2026-12-13 (Claude session pause; resume here)
 
 - **P19-05 GPU run done** (2026-12-12 16:09-23:00, 8.89 GPU h of 10). 22 units done, 9 cut by the pre-registered budget order (LIN/LSHUF/JSHUF-200-s1, seed 2 at K = 25 and 50); no faults. Pilot `1e944799`, budget and execution records in `experiments/2026-12-11-multi-person-decoder/results/`.
