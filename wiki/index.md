@@ -71,7 +71,7 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [CORP](sources/corp.md) | Fan et al., NeurIPS 2023, arXiv:2311.03611. LM-corrected pseudo-labels, update after every sentence, 403 days (T5 handwriting). CER 6.35 % ± 1.75; 19.22 % without the LM. No bound, no gate | 2023-11 |
 | [Wilson et al. 2025 (HMM recalibration)](sources/wilson-hmm-recalibration.md) | Nat. Biomed. Eng., CC BY 4.0. HMM-inferred cursor targets as labels over 5 years (T5); data-distribution matching accumulates errors | 2025-12 |
 | [Roy et al. 2026 (input affine)](sources/roy-input-affine-recalibration.md) | Research Square preprint, CC BY 4.0. Train only a 256 × 256 input affine (65,792 params) on 40 / 80 trials: T12 macro PER −11.37 / −15.51 % relative; T15 −2.72 / −10.05 % (not significant) | 2026-10 |
-| [Hou et al. 2025 (error encoding)](sources/hou-error-encoding.md) | bioRxiv, CC BY-NC-ND. Speech motor cortex shows error signals; the BCI can detect its own errors "with up to 86% accuracy" (T15, T12). Abstract level | 2025-06 |
+| [Hou et al. 2025 (error encoding)](sources/hou-error-encoding.md) | bioRxiv, CC BY-NC-ND. Speech motor cortex shows error signals from ~250 ms after a wrong word; "up to 86%" (T15, T12). Full text 2026-12-13: word copy 90.8 % / 77.9 %, LM-corrected sentence task 65.7 %, online 76.5 % of errors at 8.5 % false positives. Data not public | 2025-06 |
 | [OCP with corrupted feedback](sources/ocp-corrupted-feedback.md) | Wang, Zecchin & Simeone, arXiv:2605.20515. Flipped feedback adds a miscoverage term linear in the flip rate (2p for i.i.d.). F-ROCP, AC-ROCP. Theory for our silent-error gap | 2026-05 |
 | [Decaying-step online conformal](sources/decaying-step-ocp.md) | Angelopoulos, Barber & Bates, ICML 2024. η_t ∝ t^(−1/2−ε): any-sequence guarantee plus near-target coverage at each time on stable data | 2024-02 |
 | [Conformal Alignment](sources/conformal-alignment.md) | Gui, Jin & Ren, NeurIPS 2024, CC BY 4.0. Conformal selection with BH: FDR ≤ α among selected LLM outputs. Baseline for our precision bound | 2024-05 |
@@ -98,6 +98,10 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [FETTUCCINE](sources/fettuccine.md) | NeurIPS 2026, CC BY-NC-ND (summary only). ASR-backed end-to-end T15 decoder: 4.39 % WER no LM; iPhone 372.7× real time; zero-shot fails on later sessions, ~50 sentences recover | 2026-11 |
 | [NHN (sEMG)](sources/nhn-neuromotor-hierarchy.md) | arXiv:2610.07713. 0.88 M-param causal conv decoder; emg2qwerty cross-user 38.62 / 28.75 % CER, fine-tuned 9.41 / 3.83 %. Third cross-user protocol | 2026-10 |
 | [BEST](sources/best-speech-bci.md) | NeurIPS 2026, CC BY 4.0. Transformer encoder + Whisper-small + n-gram: T15 1.62 %, T12 6.19 % WER; < 2 h per stage on one RTX 4090; internal mismatches noted | 2026-10 |
+| [Goldstein et al. 2022 (shared principles)](sources/goldstein-2022-shared-computational-principles.md) | Nat. Neurosci., CC BY 4.0. 9 ECoG listeners, 1,339 electrodes, 30-min podcast: next-word prediction before onset, post-onset surprise (~400 ms), contextual embeddings; GPT-2 word decoding AUC 0.74 | 2022-03 |
+| [Goldstein et al. 2025 (conversations)](sources/goldstein-2025-conversation-embedding.md) | Nat. Hum. Behav., CC BY-NC-ND (summary only). 4 ECoG patients, ~100 h, 520,209 words of real conversation; Whisper speech / language embeddings predict ECoG (r up to 0.50); IFG language encoding ~500 ms before speaking. Data private | 2025-03 |
+| [Zada et al. 2025 (Podcast ECoG)](sources/zada-2025-podcast-ecog.md) | Sci. Data, paper CC BY-NC-ND, data CC0 (OpenNeuro ds005574). 9 people, 1,330 electrodes, word-timed transcript, five feature sets incl. GPT-2 XL; data behind Goldstein 2022 | 2025 |
+| [Kunz et al. 2025 (inner speech)](sources/kunz-2025-inner-speech.md) | Cell, CC BY 4.0. 4 BrainGate2 participants: inner speech is a scaled-down copy of attempted speech; real-time inner-speech WER 14–33 % (50 words), 26–54 % (125k words); keyword unlock 98.75 % (T12, 80 trials) | 2025-08 |
 
 ## Concepts
 | Page | Summary |
@@ -140,6 +144,7 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Brain foundation model](concepts/brain-foundation-model.md) | One pretrained model across people and recording devices (UBM, NDT3, POSSM). Pretraining helps every device; new people still hard; no cross-device text transfer shown |
 | [Per-person input layer](concepts/per-person-input-layer.md) | Shared trunk + small per-person (or per-session) layer. Zero-shot keeps about half; a small fine-tune recovers most. Does not address score calibration |
 | [Noise control](concepts/noise-control.md) | Train and test an LLM-backed decoder on Gaussian noise; word overlap can look good while retrieval is at chance. Candidate hallucination-benchmark track |
+| [Error-related potentials](concepts/error-related-potentials.md) | Brain error signals (ERN, FRN, interaction ErrP, speech motor cortex, N400-like surprise); single-trial evidence (Schmidt 89.1 %, Spüler, Milekovic, Hou); correction vs learning use; our take on catching decoder / LLM-invented words |
 
 ## Entities
 | Page | Summary |
@@ -167,6 +172,9 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Gaddy silent-speech EMG dataset](entities/gaddy-silent-speech-dataset.md) | Zenodo 4064409, CC BY 4.0, one speaker, 8-ch facial EMG, 3.92 GB, open-vocabulary silent and vocalised speech. Licence-clean non-invasive speech set. Not downloaded |
 | [THINGS-EEG2](entities/things-eeg2-dataset.md) | Gifford et al. 2022, OSF CC BY 4.0, 10 subjects, 1,654 training + 200 test concepts; images research-only. Used by A1 |
 | [bigP3BCI](entities/bigp3bci-dataset.md) | PhysioNet, CC BY 4.0, 44.6 GB. P300 speller; four ALS studies, 47 participants. Used by Gorenshtein et al. Not downloaded |
+| [Podcast ECoG dataset](entities/podcast-ecog-dataset.md) | OpenNeuro ds005574 v1.0.3, CC0, 9 people, ECoG listening to a 30-min podcast, word timing + GPT-2 XL / Whisper features; 15.51 GB, 156 files. Download started 2026-12-13 (local, outside the repo) |
+| [MEG-MASC](entities/meg-masc-dataset.md) | OSF ag3kj (+3 parts), CC0, 27 people, MEG stories heard twice; 107.31 GB: not downloaded (over the 50 GB limit) |
+| [Nieuwland 2018](entities/nieuwland-2018-dataset.md) | OSF eyzaq, CC BY 4.0, multi-lab EEG N400 replication, expected vs unexpected words; 127.17 GB: not downloaded (over the 50 GB limit) |
 
 ## Questions
 | Page | Summary |

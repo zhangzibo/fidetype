@@ -157,7 +157,8 @@ The registered verdict was **A** under both readings. P1, the WER part of P4 and
 | [Wilson et al. 2025](../sources/wilson-hmm-recalibration.md) | HMM-inferred cursor targets as labels; distribution matching drifts | supports FB / OR labels over ST |
 | [Roy et al. 2026](../sources/roy-input-affine-recalibration.md) | input affine only (65,792 parameters) from 40 / 80 labelled trials, T12 and T15 | same family as our update 1 (day layer) |
 | [OCP with corrupted feedback](../sources/ocp-corrupted-feedback.md) | theory: flipped feedback adds a term linear in the flip rate | our silent errors are one-sided flips: when ACI binds, the true rate tends to α / p_notice |
-| [Hou et al. 2025](../sources/hou-error-encoding.md) | neural error signals detect BCI errors (up to 86 %) | a later, implicit feedback source |
+| [Hou et al. 2025](../sources/hou-error-encoding.md) | neural error signals detect BCI errors (up to 86 %); online 76.5 % of errors caught at 8.5 % false positives (full text, 2026-12-13) | a later, implicit feedback source |
+| [Error-related potentials](../concepts/error-related-potentials.md) (added 2026-12-13) | EEG / ECoG ErrPs as a negative reward; learning tolerates a weaker detector than correction (Chavarriaga 2014) | an implicit label for silent errors; the detector's own error rate must enter the bound |
 
 Novelty wording: never "first gated decoder update" or "first BCI that learns from use". Use "a statistically tested update gate plus a stated long-run wrong-commit bound with null controls" ([novelty check](novelty-check-2026-11.md#update-2026-11-24-literature-check)). The T15 run records its pre-run response to this check in [amendment 2](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-2.md).
 
@@ -176,4 +177,4 @@ The committed [aggregate tables](../../experiments/2026-12-02-e2-analysis/result
 The analyzer recomputes the registered verdict, checks it against the saved summary and writes aggregate JSON and Markdown. The [analysis instructions](../../experiments/2026-12-02-e2-analysis/README.md) describe its inputs and exploratory measures.
 
 ## Related pages
-[North star](north-star.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [F1 online guarantees write-up](frontier-f1-online-guarantees.md), [F1 guarantee scope](f1-guarantee-scope.md), [open gaps](open-gaps.md), [roadmap P15](roadmap-standard.md#p15-frontier-added-2026-11-15-leads).
+[North star](north-star.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [error-related potentials](../concepts/error-related-potentials.md), [F1 online guarantees write-up](frontier-f1-online-guarantees.md), [F1 guarantee scope](f1-guarantee-scope.md), [open gaps](open-gaps.md), [roadmap P15](roadmap-standard.md#p15-frontier-added-2026-11-15-leads).

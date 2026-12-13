@@ -15,7 +15,7 @@ These are public intracortical brain-to-text datasets on Dryad. Dryad deposits a
 | Willett et al. 2021, handwriting | Attempted handwriting, T5. 10.7 h, 1,000 sentences, 43,501 characters | 1.41 GB | doi:10.5061/dryad.wh70rxwmv | [Willett 2021 handwriting](willett-handwriting-2021.md) |
 | Willett et al. 2023 / Brain-to-Text '24 | Attempted speech, T12. 12,100 sentences, 20 ms bins. Includes 3-gram and 5-gram LMs | 80.44 GB (competitionData 3.67 GB) | doi:10.5061/dryad.x69p8czpq | — |
 | Card et al. / Brain-to-Text '25 | Attempted speech, T15. 11,000+ trials, 45 sessions, RNN logits, pretrained RNN | 11.59 GB | doi:10.5061/dryad.dncjsxm85 | [Brain-to-Text '25](brain-to-text-25.md) |
-| Kunz et al., inner speech | Inner speech in motor cortex | not checked | doi:10.5061/dryad.gf1vhhn1j | — |
+| Kunz et al., inner speech | Inner speech in motor cortex | not checked | doi:10.5061/dryad.gf1vhhn1j | [Kunz et al. 2025](../sources/kunz-2025-inner-speech.md) (paper) |
 
 **Code licences:** the related GitHub repos have no licence (`nejm-brain-to-text`, `speechBCI`) or `NOASSERTION` (`handwritingBCI`). The data is CC0, but we must write our own loaders.
 

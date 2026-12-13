@@ -32,3 +32,4 @@ A benchmark for brain models from the [Meta FAIR Brain & AI team](meta-fair-brai
 - [Brain foundation model](../concepts/brain-foundation-model.md)
 - [Open benchmark](../concepts/open-benchmark.md)
 - [Meta FAIR Brain & AI](meta-fair-brain-ai.md)
+- Language datasets used by NeuralBench and checked for our niche (2026-12-13): [Podcast ECoG](podcast-ecog-dataset.md), [MEG-MASC](meg-masc-dataset.md), [Nieuwland 2018](nieuwland-2018-dataset.md)

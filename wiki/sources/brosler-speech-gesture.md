@@ -61,3 +61,4 @@ One high-density ECoG array (253 electrodes) over sensorimotor cortex decodes at
 - [Open benchmark: hallucination tracks](../concepts/open-benchmark.md#hallucination-tracks-p15-07)
 - [North star](../questions/north-star.md)
 - [Noise control for LLM-backed decoders](../concepts/noise-control.md)
+- [Kunz et al. 2025](kunz-2025-inner-speech.md): inner speech as another non-target behaviour that can leak into output (added 2026-12-13)

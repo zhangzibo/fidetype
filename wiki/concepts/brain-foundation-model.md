@@ -45,3 +45,4 @@ updated: 2026-12-10
 - [Data scaling](data-scaling.md)
 - [North star, F3](../questions/north-star.md#f3-cross-body-language-model-e1)
 - [Levin et al. 2026](../sources/levin-cross-brain-transfer.md)
+- Language datasets in the UBM pretraining list that we plan to use for the faithful-decoding niche: [Podcast ECoG](../entities/podcast-ecog-dataset.md), [MEG-MASC](../entities/meg-masc-dataset.md), [Nieuwland 2018](../entities/nieuwland-2018-dataset.md). Frozen UBM features have seen these recordings, so report that next to any result on them (added 2026-12-13).

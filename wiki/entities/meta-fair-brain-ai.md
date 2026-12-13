@@ -15,6 +15,7 @@ The Brain & AI team at Meta AI (FAIR) in Paris. It is led by **Jean-Rémi King**
 - Défossez et al. 2023: decoding speech perception from MEG. This is the origin of the [BrainModule](../concepts/brainmodule.md). *Not yet ingested.*
 - d'Ascoli et al. 2025: decoding individual words from non-invasive recordings (Nat. Commun.). *Not yet ingested.*
 - Zhang et al. 2025: the companion neuroscience paper on typing (arXiv 2502.07429). *Not yet ingested.*
+- **MEG-MASC** (Gwilliams, ..., King, Sci. Data 2023): CC0 MEG of 27 people listening to stories, 107.31 GB on OSF ([dataset page](meg-masc-dataset.md)). Paper not yet ingested.
 - **Universal Brain Model** (Banville, d'Ascoli, Dahan et al., Dec 2026): one foundation model for EEG, MEG, iEEG, fMRI and fNIRS, 113.1k h of pretraining. First team release with **MIT code**; weights CC BY-NC 4.0 ([source](../sources/banville2026-universal-brain-model.md), [concept](../concepts/brain-foundation-model.md)). It extends their benchmark [NeuralBench](neuralbench.md) to five devices.
 - **Brain Perception Decoder** (Careil, Raugel et al., Dec 2026, manuscript): video, sound and dialogue of movies from fMRI, on the UBM encoder. No code yet ([source](../sources/careil2026-brain-perception-decoder.md)).
 - Libraries: `neuralset` (King et al. 2026, arXiv 2605.03169), `neuraltrain`, `exca`. Since Dec 2026 they ship in https://github.com/facebookresearch/neuroai with `neuralfetch` and `neuralbench` (MIT).
