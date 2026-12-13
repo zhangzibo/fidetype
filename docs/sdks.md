@@ -4,7 +4,7 @@ The three reference SDKs (Python, TypeScript, Rust) side by side, which one to u
 
 **Status:** Alpha ([status levels](glossary.md#status-levels))
 
-Fidetype has three reference SDKs. All three read, write and check NeuralTextStream ([NTS](glossary.md#nts-neuraltextstream)) and give the same conformance verdict on every [golden vector](glossary.md#golden-vector). All three are at version 0.1.0, the first registry release. A C SDK is planned after NTS 1.0.
+Fidetype has three reference SDKs. All three read, write and check NeuralTextStream ([NTS](glossary.md#nts-neuraltextstream)) and give the same conformance verdict on every [golden vector](glossary.md#golden-vector). All three are at version 0.1.0, the first registry release.
 
 | | Python | TypeScript | Rust |
 |---|---|---|---|
@@ -31,6 +31,10 @@ Versions and releases: [RELEASING.md](RELEASING.md). Parity tests (Python = Type
 ## Python SDK guide
 
 The Python package is the reference implementation. Install it with `pip install fidetype`, or from a clone for development ([getting-started.md](getting-started.md#1-install)).
+
+- Record a user's explicit replacement for a delivered text segment with [private local corrections](local-corrections.md).
+- Let a user opt in to [ranking the choices in a final text offer](offer-ranking.md). The user still selects the choice.
+- Move focus in your application with [HID switch reports](bci-hid.md), or move its cursor with [relative pointer reports](bci-pointer.md).
 
 ### Public API
 
@@ -96,3 +100,10 @@ The full guides are the SDK READMEs: [TypeScript](../sdk/typescript/README.md) a
 cd sdk/typescript && npm ci && npm run build && npm test && npm run conformance
 cd sdk/rust && cargo test && cargo run --bin fidetype-rs -- conformance
 ```
+
+## Bindings for other applications
+
+- Validate a stream from [C or C++](../sdk/c/README.md), [C#](../sdk/csharp/README.md), or [Kotlin](../sdk/kotlin/README.md). See [mobile stream validation](mobile-streams.md) for Kotlin and Swift examples.
+- Show typing decisions in [React](../sdk/react/README.md) or validate a stream in a browser with [WebAssembly](../sdk/wasm/README.md).
+- Replay a stream through a [local gRPC service](../sdk/grpc/README.md).
+- Deliver committed text to an editor with the [Android input method](../sdk/kotlin/ime/README.md), [Linux IBus bridge](../sdk/linux-ibus/README.md), or [macOS input method bridge](../sdk/macos-input/README.md).

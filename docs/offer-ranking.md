@@ -2,6 +2,12 @@
 
 The typing page can ask a language model to reorder the choices in a final text offer. Selecting a displayed choice still requires a user action. The trust guard decides which phrases it can offer and which text it can commit.
 
+Before dispatch, the guard checks the completed offer and saves an immutable snapshot of its decision fields. The provider receives only the eligible choices. After ranking, the guard checks the proposed indices against the original decision and the current guard configuration. It can authorize a display order or keep the original order. Both paths preserve the action, decoder scores and feedback indices. Ranking does not run the risk policy a second time.
+
+Each completed offer can trigger one request per session grant, even if the application changes its sequence number. Two separate decisions can offer the same phrases. Withdrawing permission discards a pending ranking. Removing or replacing the pending choices suppresses their display.
+
+Only offers issued under the measured guard configuration can reach the provider. If the application removes an input reference or masks a private field while ranking is pending, the guard omits that metadata from the released offer, even when its choices remain visible.
+
 ## Check a guard and provider
 
 Use the original calibration inputs in their original order. Supply the same decoder null batches used for calibration and the original groups for a group-aware split. The report includes real offer counts, each null batch, the number of eligible offers ranked, and commit counts. A guard with zero real commits needs a generated `commit_probe` that exercises a commit. Optional `truths` add first-choice counts and rank sums on the labelled offers. Use the covered count as the denominator for mean rank and all labelled offers for first-choice accuracy.

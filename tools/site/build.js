@@ -72,6 +72,7 @@ const QUEUE_PAGE = 'progress/engineering-queue.html';
 
 // The logo links the home page (index.html).
 const NAV = [
+  ['search.html', 'Search'],
   ['how-it-works.html', 'How it works'],
   ['docs/index.html', 'Docs'],
   ['benchmark/index.html', 'Benchmark'],
@@ -103,7 +104,8 @@ function mdPages() {
   }
   pages.push({ src: 'RESEARCH.md', out: 'research.html', nav: 'research.html' });
   pages.push({ src: 'benchmark/README.md', out: 'benchmark/guide.html', nav: 'benchmark/index.html' });
-  for (const language of ['typescript', 'rust']) {
+  for (const language of ['typescript', 'rust', 'c', 'csharp', 'kotlin', 'kotlin/ime', 'react',
+    'wasm', 'grpc', 'linux-ibus', 'macos-input']) {
     pages.push({ src: `sdk/${language}/README.md`, out: `sdk/${language}/index.html`, nav: 'docs/index.html' });
   }
   pages.push({ src: 'spec/README.md', out: 'spec/index.html', nav: 'spec/index.html' });
@@ -155,6 +157,13 @@ function assetList() {
     ['LICENSES/OFL-1.1-fonts.txt', 'assets/fonts/OFL.txt'],
     ['spec/conformance/certified.json', 'conformance/certified.json'],
   ];
+  const board = readJson('benchmark/site/leaderboard.json');
+  for (const row of Object.values(board.tracks).flat()) {
+    if (!row.timing_evidence) continue;
+    const file = row.timing_evidence;
+    if (!/^[a-z0-9-]+\.json$/.test(file)) throw new Error('invalid timing evidence filename');
+    a.push([`benchmark/site/${file}`, `benchmark/${file}`]);
+  }
   for (const f of fs.readdirSync(path.join(ROOT, 'spec/conformance/certified')).sort())
     if (f.endsWith('.json')) a.push([`spec/conformance/certified/${f}`, `conformance/certified/${f}`]);
   if (isDir('docs/img'))
@@ -239,6 +248,11 @@ function rewriteWikiLinks(html, wikiDir) {
 
 const CSS = `
 /* Doc layout. Fonts, tokens, top bar and footer come from templates/tokens.css (the build puts them first). */
+.site-search label{display:block;font-weight:600}
+.site-search input{box-sizing:border-box;width:100%;margin:.5rem 0;padding:.7rem .85rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);font:inherit}
+.site-search ul{padding:0;list-style:none}
+.site-search li{padding:.8rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.site-search li p{margin:.25rem 0 0;color:var(--muted)}
 :root{--card:var(--surface);--head:var(--surface-2);--accent:var(--brand-ink);--ok:var(--commit);--bad:var(--wrong);--badbg:var(--wrong-soft);--code:var(--surface-2);--warn:#8a5a00;--warnbg:#fff4dc}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--warn:#f0c674;--warnbg:#2e2614}}
 :root[data-theme="dark"]{--warn:#f0c674;--warnbg:#2e2614}
@@ -1092,6 +1106,18 @@ function build(out) {
   write(out, 'hub/index.html', hubPage(map));
   write(out, 'conformance/index.html', conformancePage(map));
   write(out, 'spec/feps/index.html', proposalsPage(map));
+  require('./recovery').writeRecovery(out, { specSource: currentSpec(),
+    ruleMap: readJson('spec/conformance/kit/rule-map.json'), projectPath: '/fidetype/' });
+  const searchPages = [...NAV.map(([href]) => href).filter(href => href !== 'search.html'),
+    'index.html', 'spec/feps/index.html', ...mdPages().map(p => p.out),
+    ...COPIED.filter(p => !p.wikiDir).map(p => p.out)];
+  const index = require('./search').entries(out, searchPages);
+  write(out, 'search.html', page({ sitePath: 'search.html', title: 'Search | Fidetype', active: 'search.html',
+    sources: ['tools/site/search.js'], body: `<h1>Search</h1><noscript>Enable JavaScript to search this local index.</noscript>
+<div role="search" class="site-search"><label for="site-query">Search guides, pages and specification rules</label>
+<input type="search" id="site-query" autocomplete="off" placeholder="Topic or rule ID">
+<p id="site-status" role="status">Enter a topic or rule ID to find a page.</p>
+<ul id="site-results"></ul></div><script type="application/json" id="site-index">${index}</script>` }));
   // GitHub Pages: serve files as they are (no Jekyll processing).
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 }
@@ -1105,32 +1131,85 @@ function walk(dir) {
   return r;
 }
 
+// Read attributes from tags, including rustdoc's unquoted source line IDs.
+// Script strings, comments and attributes such as data-href are not links.
+function linkMetadata(html) {
+  const ids = new Set(), links = [], lines = new Set();
+  let sourceScript = false;
+  const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:-]*)(?=[\s/>])((?:[^"'<>]|"[^"]*"|'[^']*')*)>/gi;
+  for (let m; (m = tags.exec(html));) {
+    if (!m[1]) continue;
+    const tag = m[1].toLowerCase(), attrs = Object.create(null);
+    for (const a of m[2].matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      const key = a[1].toLowerCase();
+      attrs[key] ??= (a[2] ?? a[3] ?? a[4] ?? '').replace(/&(amp|quot|lt|gt|apos|#39);/g,
+        (_, entity) => ({amp:'&', quot:'"', lt:'<', gt:'>', apos:"'", '#39':"'"})[entity]);
+    }
+    if (attrs.id) ids.add(attrs.id);
+    if (tag === 'a' && attrs.name) ids.add(attrs.name);
+    if (attrs.href) links.push(attrs.href);
+    if (attrs.src) links.push(attrs.src);
+    if (tag === 'a' && /^[1-9]\d*$/.test(attrs.id) && attrs.href === '#' + attrs.id) lines.add(attrs.id);
+    if (tag === 'script' && /(?:^|\/)src-script-[\w-]+\.js$/.test(attrs.src || '')) sourceScript = true;
+    if (['script', 'style', 'textarea', 'title'].includes(tag)) {
+      const end = new RegExp('</' + tag + '\\s*>', 'ig');
+      end.lastIndex = tags.lastIndex;
+      const close = end.exec(html);
+      if (tag === 'script') {
+        // Rustdoc expands this literal font list on hosted pages. Check each
+        // resulting asset without executing JavaScript or requesting a font.
+        const body = html.slice(tags.lastIndex, close?.index);
+        const fonts = /"([^"\s]+)"\.split\(","\)\.map\(f=>`<link rel="preload" as="font" type="font\/woff2"\s*href="([^"$`]+)\$\{f\}">`\)/.exec(body);
+        if (fonts) links.push(...fonts[1].split(',').map(name => fonts[2] + name));
+      }
+      tags.lastIndex = close ? end.lastIndex : html.length;
+    }
+  }
+  return {ids, links, lines, sourceScript};
+}
+
+function hasFragment(page, fragment, target) {
+  if (page.ids.has(fragment) || page.ids.has(decodeURIComponent(fragment))) return true;
+  const range = /^(\d+)-(\d+)$/.exec(fragment);
+  if (!range || !page.sourceScript || !/\/src\/.+\.rs\.html$/.test(target.split(path.sep).join('/'))) return false;
+  const first = Number(range[1]), last = Number(range[2]);
+  if (!Number.isSafeInteger(last) || first < 1 || last < first || last - first >= page.lines.size) return false;
+  for (let line = first; line <= last; line++) if (!page.lines.has(String(line))) return false;
+  return true;
+}
+
 // Returns { broken: [...], external: Set, files: n }.
 function checkLinks(out) {
   const broken = [];
   const external = new Set();
   const files = walk(out);
-  const idsCache = new Map();
-  const idsOf = file => {
-    if (!idsCache.has(file)) {
-      const html = fs.readFileSync(file, 'utf8');
-      idsCache.set(file, new Set([...html.matchAll(/\b(?:id|name)="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"'))));
-    }
-    return idsCache.get(file);
+  const pages = new Map();
+  const pageOf = file => {
+    if (!pages.has(file)) pages.set(file, linkMetadata(fs.readFileSync(file, 'utf8')));
+    return pages.get(file);
   };
   for (const file of files.filter(f => f.endsWith('.html'))) {
-    const html = fs.readFileSync(file, 'utf8');
-    for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
-      const link = m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+    for (const link of pageOf(file).links) {
       if (!link || /^(mailto:|data:|javascript:)/.test(link)) continue;
       if (/^(https?:)?\/\//.test(link)) { external.add(link); continue; }
-      const [p, hash] = link.split('#');
-      let target = p ? path.resolve(path.dirname(file), decodeURI(p.split('?')[0])) : file;
-      if (p && (p.endsWith('/') || (fs.existsSync(target) && fs.statSync(target).isDirectory()))) target = path.join(target, 'index.html');
+      const separator = link.indexOf('#');
+      const p = separator < 0 ? link : link.slice(0, separator);
+      const hash = separator < 0 ? '' : link.slice(separator + 1);
+      const pathname = decodeURI(p.split('?')[0]);
+      const projectRoot = pathname.startsWith('/fidetype/');
       const rel = path.relative(out, file).split(path.sep).join('/');
-      if (!target.startsWith(out)) { broken.push(`${rel}: ${link} (outside the site)`); continue; }
+      if ((pathname.startsWith('/') && !projectRoot) || /[\\:]|%2f|%5c/i.test(pathname)) {
+        broken.push(`${rel}: ${link} (outside the site)`); continue;
+      }
+      let target = projectRoot ? path.resolve(out, pathname.slice('/fidetype/'.length)) :
+        pathname ? path.resolve(path.dirname(file), pathname) : file;
+      const relative = path.relative(out, target);
+      if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+        broken.push(`${rel}: ${link} (outside the site)`); continue;
+      }
+      if (p && (p.endsWith('/') || (fs.existsSync(target) && fs.statSync(target).isDirectory()))) target = path.join(target, 'index.html');
       if (!fs.existsSync(target)) { broken.push(`${rel}: ${link} (no file)`); continue; }
-      if (hash && target.endsWith('.html') && !idsOf(target).has(decodeURIComponent(hash))) broken.push(`${rel}: ${link} (no anchor #${hash})`);
+      if (hash && target.endsWith('.html') && !hasFragment(pageOf(target), hash, target)) broken.push(`${rel}: ${link} (no anchor #${hash})`);
     }
   }
   return { broken, external, files: files.length };

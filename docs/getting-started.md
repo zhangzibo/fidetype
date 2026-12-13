@@ -9,15 +9,15 @@ Fidetype turns decoder output from brain or muscle signals into text that you ca
 - **NTS** ([NeuralTextStream](glossary.md#nts-neuraltextstream)) is the open file and stream format for decoder output.
 - The **trust layer** ([glossary](glossary.md#trust-layer)) decides for each utterance whether to type the text (commit), show a short list (offer) or type nothing (withhold).
 
-Choose Python, C or TypeScript to write your first NTS stream from this checkout. You need no hardware or dataset. The [calibrated speller replay](#5-replay-a-calibrated-speller) then uses one Python calibration with all three SDKs.
+Choose Python, C, [Rust](#rust) or TypeScript to write your first NTS stream from this checkout. You need no hardware or dataset. The [calibrated speller replay](#5-replay-a-calibrated-speller) then uses one Python calibration with Python, C and TypeScript.
 
 **Want the shortest path?** If you already have a decoder, go to the [trust quickstart](trust-quickstart.md). If you want a pretrained decoder for a public dataset, go to [pretrained decoders](pretrained-decoders.md).
 
 ## 1. Install
 
-**Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. The steps on this page that use a clone of the repository need the Python install below.
+**Windows, no Python?** Use the [Windows installer](install-windows.md) (beta, not signed yet). It installs the typing page, the demo and the `fidetype` command for your user account, with no admin rights. It contains no model weights and none of the extras below. The Rust first-stream example uses Cargo directly.
 
-Start in the repository root. The Python examples need Python 3.12 or later. Use an activated virtual environment, then install the checkout. For a C-only or TypeScript-only run, skip the Python installation and use the matching first-stream commands below.
+Start in the repository root. The Python examples need Python 3.12 or later. Use an activated virtual environment, then install the checkout. For a C-only, Rust-only or TypeScript-only run, skip the Python installation and use the matching first-stream commands below.
 
 ```sh
 git clone https://github.com/zhangzibo/fidetype.git
@@ -70,6 +70,17 @@ cmake --build build/first-stream --config Release --target run_first_stream
 ```
 
 The [C example](../sdk/c/examples/first_stream.c) serializes two generated probability rows as natural log probabilities in JSON Lines. It passes each event to `ft_validator_push` before writing the file. The C API provides the validator. The example supplies the JSON serialization. Expect `first-c.jsonl: 2 frames, 5 events accepted` after the build path. The file is `build/first-stream/first-c.jsonl`. If Python is installed, run `fidetype validate build/first-stream/first-c.jsonl --level trust-ready` for the full conformance report. For an example that also makes commit and offer decisions, see the [C SDK](../sdk/c/README.md).
+
+### Rust
+
+With Rust 1.81 or later and Cargo installed, run these two commands from the repository root. The [Rust writer example](../sdk/rust/examples/first_stream.rs) uses the public SDK to write two generated probability rows, 40 ms apart, to `first-rust.jsonl`. The second command validates that file with the Rust CLI.
+
+```sh
+cargo run --locked --manifest-path sdk/rust/Cargo.toml --example first_stream
+cargo run --locked --manifest-path sdk/rust/Cargo.toml --bin fidetype-rs -- validate first-rust.jsonl --level trust-ready
+```
+
+The example prints `Wrote first-rust.jsonl (2 frames).` The validator lists missing fields for the higher provenance level and ends with `first-rust.jsonl: PASS (level trust-ready; highest level reached: trust-ready)`. For other writer inputs and the streaming reader, see the [Rust SDK guide](../sdk/rust/README.md#write-a-stream).
 
 ### TypeScript
 

@@ -120,10 +120,10 @@ download (original source) -> verify -> [prepare] -> tracks select <track> --spl
 | RA-1 Input | The adapter input is `LocalUnit.ref` from `tracks.select` (a file plus an index or key). The adapter never needs plain text from the repo | Yes (`select`) |
 | RA-2 Output | One NTS stream per unit. It passes NTS Core conformance (`fidetype validate --level core`) | Yes for the three hub adapters |
 | RA-3 Licence keys | The header carries `data.licence` and `data.research_only` from the registry entry (FEP-0010, MET-12) | Yes (`_licence_meta` in each adapter) |
-| RA-4 Unit key | The header meta carries the track and the unit hash `h` of the split file, not the plain local id. So a stream file says which unit it is without leaking the id | **No** (P13-10) |
+| RA-4 Unit key | The header identifies the registered split unit by its hash | Hub replay sets `benchmark.track` and `benchmark.unit_hash` on each stream |
 | RA-5 Timing | Frame times are neural time from the data (speech duration, bins, key times). LSL and WebSocket replays pace on these times (`speed` 1.0 = real time, 0 = no pacing) | Yes (`replay_to_lsl`, `replay_to_ws`) |
 | RA-6 Determinism | Same input bytes + same adapter version = byte-identical stream. Any random step takes a fixed seed in the call | Yes for the three hub adapters (no random step) |
-| RA-7 Transport neutrality | File, LSL and WebSocket give the same decisions for the same stream. A test replays one stream over all three and compares the decisions | Partly (LSL and WS round-trip tests); a 3-way test is P13-10 |
+| RA-7 Transport neutrality | File, LSL and WebSocket give the same decisions for the same stream. | Verified locally. Replaying one generated stream over all three transports produced identical decisions in the same order. |
 | RA-8 Controls | The adapter can make the shuffled and zeros inputs at the **input level** where the form has signals. Else the entry says that the control is a decoder-output stand-in (submission field `controls`) | Partly (P6-06 for T12 and Willett) |
 | RA-9 Adapter hash | The result records the adapter id: module name, package version and SHA-256 of the module source | **Yes** (P13-06: the `adapter` block of the rerun recipe) |
 | RA-10 No text out | Committed outputs of a replay hold no text from the data. Truth and hypotheses stay local | Yes (scorer cards hold no text) |
@@ -138,12 +138,30 @@ download (original source) -> verify -> [prepare] -> tracks select <track> --spl
 
 ## 5. One-command reruns
 
+### Writing the replay inputs for a rerun
+
+Run `fidetype hub replay brain-to-text-25 --data <pkl> --track b2t25-t15 --out <new-directory>` to write one Core-checked `<h>.jsonl` per scored test unit. Use `--split cal` for calibration units. The command verifies the published pickle and checks the selected units against their registered fingerprints. Keep output local.
+
+For `spanishbcbl` with track `spanishbcbl-meg`, pass the prepared MEG cache as `--data`. For `toronto-semg` with track `toronto-semg`, pass the extracted recording root as `--data`, the window cache as `--cache` and the held-out list as `--sentences`. Both take local decoder output from `--decoder-inputs <directory>` (default `<data>/replay-inputs`). Name each NumPy archive `<h>.npz` using the registered unit hash. Use numeric arrays and Unicode strings readable with `allow_pickle=False`.
+
+| Decoder input | Arrays for one unit |
+|---|---|
+| MEG | Scalar Unicode `unit_hash` equal to `h`, `log_probs` with shape (frames, 28) in the adapter vocabulary order, and scalar `frame_period_s` in seconds |
+| Toronto | `log_probs` with shape (presses, 27) in key vocabulary order, increasing `key_times` in seconds on the composed timeline, and `press_ids` in the exact order of the sentence unit's `ref["presses"]` |
+
+Each prepared score archive can supply scalar Unicode fields `decoder_name`, `decoder_version` and `weights_sha256` (64 hexadecimal digits). The stream records the supplied provenance. Missing names and versions read `unknown`, and a missing digest is omitted. The registry identifies the scored unit. Decoder provenance is a declaration by the score producer. Supply a nonempty real score matrix, and for MEG a positive finite real scalar frame period.
+
+With the default layout, put the Toronto window cache files and `eng_tatoeba_heldout.txt` in `<data>/replay-inputs` alongside the decoder outputs. This layout supports `fidetype hub replay toronto-semg --data <root> --track toronto-semg`. Python consumers can iterate over the same identified streams with `fidetype.benchmark.hub.replay.registered_streams(dataset, track, data)`.
+
 Each entry gets a **rerun recipe**: a small JSON block (key `rerun`, schema `fidetype.hub.recipe/0.1`) in the result card. It names every versioned input. Since P13-06 every committed card has one, and the scorer writes one into every new card ([section 12](#12-hub-command-line-and-rerun-recipes-p13-06)):
 
 ```bash
 fidetype hub recipe benchmark/results/v0.2/<card>.json                     # print the recipe
 fidetype hub rerun <card> --submission <dir> --truth <truth.jsonl>          # level rescore: rerun and compare
+fidetype hub rerun benchmark/results/v0.2/b2t25-t15__published__always-commit.json --level replay --data <t15_copyTask.pkl>
 ```
+
+The replay command verifies the registered Dryad pickle and rebuilds the decisions, controls and truth for all 816 scored units in memory. It compares the complete result with the archived card, including the historical recipe, and reports the running adapter hash separately. Add `--out <new-file>` to save the verified aggregate. Its SHA-256 is `362e6b755aa023fd2ac422ee7e67127c599ab88a42bdb7489bfcbbc8b12a6a88`.
 
 ### 5.1 Rerun recipe fields
 
@@ -313,6 +331,7 @@ Run them as `python -m fidetype.benchmark.hub <command>` or `fidetype hub <comma
 | `check [--registry FILE] [--entry FILE]` | Checks the committed registry, another registry file, or one dataset entry (for example from a pull request). Give one option at most | 1 on a problem |
 | `recipe CARD [--json]` | Prints the rerun recipe of a score card and checks it | 1 if the recipe is not valid |
 | `rerun CARD --submission DIR --truth FILE [--out FILE]` | Level `rescore`: scores the local submission with the recorded scorer settings. Then it compares the new card with CARD, byte for byte, without the `rerun` block | 0 = same card; 1 = different |
+| `rerun CARD --level replay --data PKL [--out FILE]` | Rebuilds the published T15 always-commit result from the verified source and compares every byte | 0 = identical; 1 = replay failed or bytes differ |
 
 With no command, `python -m fidetype.benchmark.hub` checks the committed registry (the P13-01 behaviour). The benchmark CLI (`python -m fidetype.benchmark`) has no `hub` subcommand. The hub is a separate module entry point, and `fidetype hub` calls it.
 
@@ -355,13 +374,14 @@ The leaderboard (`python -m fidetype.benchmark leaderboard`) has a `Rerun` colum
 
 ### 12.4 Checked reruns
 
-On 2026-11-18, `fidetype hub rerun` gave the same card (byte for byte, without the `rerun` block) for three committed cards from the local submissions: `b2t25-t15__published__ltt`, `b2t24-t12__t12v2__guard` and `toronto-semg__cnn-calib__crc`. This is level `rescore`. A `replay`-level rerun (adapter, trust policy and scorer) is P13-10.
+On 2026-11-18, `fidetype hub rerun` gave the same card (byte for byte, without the `rerun` block) for three committed cards from the local submissions: `b2t25-t15__published__ltt`, `b2t24-t12__t12v2__guard` and `toronto-semg__cnn-calib__crc`. This is level `rescore`.
+
+A local `fidetype hub rerun --level replay` reproduced the published T15 always-commit card byte for byte (11,295 bytes, 816 units). See [section 5](#5-one-command-reruns) for the command and required inputs. Hosted replay remains unverified.
 
 ### 12.5 Not done here
 
 | Item | Gap |
 |---|---|
-| `fidetype hub replay`; RA-4 unit key in the adapter headers; RA-7 3-way transport test; a `replay`-level rerun of one `b2t25-t15` card | 82 = P13-10 |
 | The decoder weights SHA-256 and the frozen policy `config_id` in the recipes; recipes for the hallucination cards | 83 = P13-11 (done 2026-11-19, section 12.6) |
 | An outputs pointer (URL + SHA-256), so outside people can rescore | P13-03 |
 

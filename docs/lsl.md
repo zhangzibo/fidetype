@@ -117,7 +117,7 @@ One sample from a run with the synthetic typist (the format is FEP-0001; some fi
 
 | Field | Meaning |
 |---|---|
-| `action` | `COMMIT` (type the text by itself), `OFFER` (show the choices in `shown`; the user picks) or `WITHHOLD` (show nothing). See [commit, offer, withhold](glossary.md#commit-offer-withhold) |
+| `action` | `COMMIT` commits text, `OFFER` presents choices, `ABSTAIN` withholds text and `ASK` requests another attempt. See [commit, offer, withhold](glossary.md#commit-offer-withhold) |
 | `is_final` | Act only on `true`. A non-final decision can change |
 | `p_top1` | Calibrated probability that the top text is right |
 | `config_id` | The trust guard that made the decision. The stream description also has it |
@@ -158,11 +158,26 @@ Notes:
 
 ## 8. NTS streams over LSL
 
-A decoder on another computer can send its output (frames or text hypotheses) as NTS streams over LSL. Fidetype then makes the trust decisions on the receiving computer:
+A decoder can send frames or text hypotheses over LSL. To try the whole path on one computer, open two terminals in the same fresh folder with Fidetype and its `lsl` extra installed. For machine-only discovery, save these lines in `lsl.cfg` and set `LSLAPICFG` to its absolute path in **both** terminals before starting either process.
+
+```ini
+[multicast]
+ResolveScope = machine
+[ports]
+IPv6 = disable
+```
+
+In PowerShell set `$env:LSLAPICFG = (Resolve-Path ./lsl.cfg).Path`. In a POSIX shell use `export LSLAPICFG="$PWD/lsl.cfg"`. In the first terminal, generate a no-signal example and its matching trust configuration, then start the sender. It waits up to 30 seconds for the receiver.
 
 ```bash
-fidetype lsl replay-to-lsl stream.nts.jsonl --name demo                     # send an NTS file as LSL streams
-fidetype lsl run --config trust.json --stream-name demo --outlet            # trust decisions -> stdout and LSL
+fidetype demo --write-streams demo-streams
+fidetype lsl replay-to-lsl demo-streams/demo-04-no-signal.jsonl --name howto.nts
+```
+
+In the second terminal, select the demo frame decoder and read one final decision. The generated input should withhold text. For your own stream, use the decoder and guard that belong to it.
+
+```bash
+fidetype lsl run --config demo-streams/trust-config-demo.json --stream-name howto.nts --decoder demo --max-attempts 1 --max-decisions 1 --outlet --no-text
 ```
 
 `fidetype lsl run` writes each decision as a JSON line to stdout. With `--outlet` it also publishes them on the LSL stream `fidetype.decisions` (`--outlet-name` changes the name). `fidetype lsl --help` lists all options. A complete example on one computer: [`examples/lsl_bridge.py`](../examples/lsl_bridge.py). The Python API is in [`fidetype.adapters.lsl`](../src/fidetype/adapters/lsl.py) (`open_source`, `LSLTrustRunner`, `DecisionOutlet`, `NTSOutlet`, `replay_to_lsl`).

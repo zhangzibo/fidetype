@@ -6,6 +6,17 @@ The main ideas of Fidetype and its data format NTS: streams and events, profiles
 
 This page explains the main ideas of NeuralTextStream (NTS) and Fidetype. It is informative. Short meanings of all terms are in the [glossary](glossary.md). The rules are in the spec, [NTS 1.0 RC4](../spec/nts-1.0-rc4.md) (draft). Each section below links to the spec section that defines it.
 
+## Concept guides
+
+- [Stream model](concept-stream-model.md) — Read decoder output in order.
+- [Output profiles](concept-profiles.md) — Choose text, intent or control.
+- [Trust decisions](concept-trust-decisions.md) — Decide when an app may act.
+- [Calibration and abstention](concept-calibration-and-abstention.md) — Read a guard's risk bound.
+- [Files, LSL and WebSocket](concept-bindings.md) — Choose how to carry a stream.
+- [Conformance levels](concept-conformance-levels.md) — Choose the evidence for a claim.
+- [Provenance and audit](concept-provenance-and-audit.md) — Trace a decision to its inputs.
+- [Error rates and effective words per minute](concept-metrics.md) — Interpret typing results.
+
 ## The problem NTS solves
 
 A neural input decoder turns brain or muscle signals into text, intents or control signals. Each decoder has its own output. So each consumer (an app, a UI, a benchmark, a safety check) must be written again for each decoder. NTS is one output contract for all of them. A decoder writes NTS once. Any consumer reads it.
@@ -51,7 +62,7 @@ A profile adds event kinds to the core. It never changes a core field ([spec 7](
 | Binding | Form | Defined in |
 |---|---|---|
 | JSON Lines (`.jsonl`) | One JSON event per line; the default file form | [spec 8.1](../spec/nts-1.0-rc4.md#81-files) |
-| NPZ (`.npz`) | NumPy archive of a whole stream; compact for dense frames | [spec 8.1](../spec/nts-1.0-rc4.md#81-files) |
+| NPZ (`.npz`) | NumPy archive of the frame core | [spec 8.1](../spec/nts-1.0-rc4.md#81-files) |
 | LSL `nts-lsl/0.1` | Lab Streaming Layer streams, with clock correction and gap rules | [FEP-0002](../spec/feps/0002-nts-over-lsl.md) |
 | WebSocket `nts-ws/0.1` | Framing, order, resume, back-pressure and a decisions channel | [FEP-0004](../spec/feps/0004-nts-over-websocket.md) |
 
@@ -80,7 +91,7 @@ How it decides:
 
 Rules that every consumer must follow: act only on a final decision (`is_final = true`); forward only a final COMMIT with a non-empty text, or a user choice after an OFFER. The SDKs give a `DecisionTracker` that applies these rules.
 
-**Limit.** A trust configuration holds its guarantee only for the decoder and the user it was calibrated with.
+**Limit.** The wrong-commit bound assumes future utterances follow the calibration distribution. Even with the same user and decoder, a change in signal quality can violate that assumption. See the [guarantee sheet](trust-guarantee.md).
 
 ## Conformance
 

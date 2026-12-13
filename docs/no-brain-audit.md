@@ -44,6 +44,7 @@ The same seed always gives the same inputs. The `shuffled` pairing is the same d
 | `matches_signal_item_rate` | `shuffled` only: the share of outputs equal to the reference of the item that gave the signal. A high value means that the output follows the signal |
 | `share` | The share of the score that the null condition keeps (see below), per metric and condition |
 | `lm_share` | The headline: the largest share over `zeroed`, `noise` and `lengthswap` for the main metric |
+| `output_length_null` | Score and share for random text matched to the length of each real hypothesis, using the main metric |
 | `length_split` | With `noise` and `lengthswap`: the share with the item's own duration, the share with another item's duration, their difference (`length_shortcut`) with a 95 % interval, and `length_item_retrieval` (see below) |
 | `context_dependence` | With contexts: 1 − share of `contextswap`. 0 means that the context does not change the output |
 | `real_minus_floor_ci95`, `share_ci95_dropped` | The 95 % interval of the real score minus the floor, and the fraction of bootstrap draws in which the real score is not above the floor (these draws give no share) |
@@ -71,6 +72,14 @@ share(c) = (s(c) − s_floor) / (s(real) − s_floor)
 The share is empty when the real score is not above the floor.
 
 The headline `lm_share` uses only `zeroed`, `noise` and `lengthswap`. These conditions carry no information about the content of the item. `phase` and `timeshuffle` keep the spectrum or the values of the item, so their share is "the share without time order", not "the share of the language model". `shuffled` carries a real signal of another item: an imperfect output of that item can score a little above the floor. Its share is in the report, but it does not enter `lm_share`.
+
+### Random text with the same output length
+
+The report draws one random string per real hypothesis. Length is the number of Unicode code points after the audit trims whitespace and collapses each internal whitespace run to one space. Each space counts as one character. An empty hypothesis gives an empty string. For zero-based item position `j`, NumPy `default_rng([seed, 101, j])` draws one independent uniform integer in 0–25 per character and maps it to lowercase ASCII a–z. The generator receives only the length, seed and position. It uses no reference, vocabulary from the data, word boundaries or LM.
+
+The scorer compares each string with its item's reference. The share equals (random-text score − floor) / (real score − floor), using the same main metric and floor as the headline. A denominator at or below 1e-12 gives a null share. Shares can be negative. The table displays this single seeded draw next to the headline. It has no effect on the verdict.
+
+This control measures what that alphabet and length rule score. It preserves an observed output length, which can itself depend on the signal and the LM. Subtracting the two shares cannot identify a causal LM contribution. Alphabet choice affects overlap, and multiword references have few opportunities to match the generated single token on word metrics. The separate `lengthswap` condition changes the input duration and runs the pipeline.
 
 ### Length shortcut or language-model prior?
 

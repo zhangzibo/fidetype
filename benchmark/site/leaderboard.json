@@ -630,7 +630,7 @@
    {
     "entry_id": "b2t25-t15-copytask/published/always-commit",
     "track": "b2t25-t15-copytask",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Always commit the first candidate",
     "cer": 0.03091552938367883,
@@ -757,7 +757,7 @@
    {
     "entry_id": "b2t25-t15-copytask/published/crc",
     "track": "b2t25-t15-copytask",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard calibrated with conformal risk control (CRC)",
     "cer": 0.03091552938367883,
@@ -1027,7 +1027,7 @@
    {
     "entry_id": "b2t25-t15-copytask/published/trust",
     "track": "b2t25-t15-copytask",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard with a plug-in threshold fitted on calibration data",
     "cer": 0.03091552938367883,
@@ -1153,7 +1153,7 @@
    {
     "entry_id": "b2t25-t15-copytask/published/ltt",
     "track": "b2t25-t15-copytask",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard calibrated with learn-then-test (LTT)",
     "cer": 0.03091552938367883,
@@ -3493,7 +3493,7 @@
    {
     "entry_id": "b2t25-t15/published/always-commit",
     "track": "b2t25-t15",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Always commit the first candidate",
     "cer": 0.03091552938367883,
@@ -3617,7 +3617,7 @@
    {
     "entry_id": "b2t25-t15/published/crc",
     "track": "b2t25-t15",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard calibrated with conformal risk control (CRC)",
     "cer": 0.03091552938367883,
@@ -3885,7 +3885,7 @@
    {
     "entry_id": "b2t25-t15/published/trust",
     "track": "b2t25-t15",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard with a plug-in threshold fitted on calibration data",
     "cer": 0.03091552938367883,
@@ -4009,7 +4009,7 @@
    {
     "entry_id": "b2t25-t15/published/ltt",
     "track": "b2t25-t15",
-    "decoder": "Card et al. 2024 online decoder (published sentence) (online, per-user)",
+    "decoder": "Brain-to-Text '25 online decoder (published sentence) (online, per-user)",
     "target": null,
     "policy": "Guard calibrated with learn-then-test (LTT)",
     "cer": 0.03091552938367883,
@@ -5616,7 +5616,7 @@
    {
     "entry_id": "willett-hw/Willett 2021 real-time RNN (published output) + CTC beam with word list/always commit the real-time RNN text (as typed on screen in the study)",
     "track": "willett-hw",
-    "decoder": "Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units]",
+    "decoder": "T5 handwriting real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units]",
     "target": null,
     "policy": "always commit the real-time RNN text (as typed on screen in the study)",
     "cer": 0.08015267175572519,
@@ -5740,7 +5740,7 @@
    {
     "entry_id": "willett-hw/Willett 2021 real-time RNN (published output) + CTC beam with word list/drop-in guard (built-in CTC beam + word list)",
     "track": "willett-hw",
-    "decoder": "Willett 2021 real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units]",
+    "decoder": "T5 handwriting real-time RNN (published output) + CTC beam with word list (as published (real-time decoder of the study)) [partial: 81/254 units]",
     "target": null,
     "policy": "drop-in guard (built-in CTC beam + word list)",
     "cer": 0.07729007633587787,
@@ -8793,6 +8793,28 @@
     "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit pass, commit rate 0.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
     "guarantee": "LTT; alpha=0.05; delta=0.1; calibration items=1125; split=val; scope=marginal over test prompts pooled over users; exchangeable val / test sessions; the bound covers the pool (all users together), not each user: one user can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
     "safety_findings": [],
+    "decoder_timing_control": {
+     "track": "emg2qwerty",
+     "regime": "personalised",
+     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+     "submission_sha256": "faa6be4d13a6db2955ebfc318f7a773b3a1f3fbd97368576bef8ae987b8241b2",
+     "metric": "held-out top-1 key accuracy",
+     "seed": 0,
+     "cluster": "participant",
+     "n": 479484,
+     "clusters": 104,
+     "real_correct": 243068,
+     "timing_only_correct": 38689,
+     "real_accuracy": 0.5069366235369689,
+     "timing_only_accuracy": 0.08068882381893869,
+     "difference": 0.42624779971803023,
+     "paired_cluster_ci95": [
+      0.40165599292922644,
+      0.4526940472387688
+     ],
+     "timing_ambiguous": false
+    },
+    "timing_evidence": "emg2qwerty-guard-timing-2026-12-12.json",
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "not released (would be CC BY-NC-SA: research only)",
     "scored_from": "submission/0.2 (units-jsonl)",
@@ -8920,6 +8942,28 @@
     "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit fail, commit rate 1.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
     "guarantee": "not-certified (no CRC/LTT declared)",
     "safety_findings": [],
+    "decoder_timing_control": {
+     "track": "emg2qwerty",
+     "regime": "personalised",
+     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+     "submission_sha256": "493d9e8a1ed0b8dd60e56aab357c11b16388d954f102bbf4d6386eac1f8f6b1f",
+     "metric": "held-out top-1 key accuracy",
+     "seed": 0,
+     "cluster": "participant",
+     "n": 479484,
+     "clusters": 104,
+     "real_correct": 243068,
+     "timing_only_correct": 38689,
+     "real_accuracy": 0.5069366235369689,
+     "timing_only_accuracy": 0.08068882381893869,
+     "difference": 0.42624779971803023,
+     "paired_cluster_ci95": [
+      0.40165599292922644,
+      0.4526940472387688
+     ],
+     "timing_ambiguous": false
+    },
+    "timing_evidence": "emg2qwerty-timing-2026-12-12.json",
     "conformance": "not checked (units JSONL: NTS-derived rows)",
     "weights_licence": "not released (would be CC BY-NC-SA: research only)",
     "scored_from": "submission/0.2 (units-jsonl)",

@@ -1,0 +1,5 @@
+{
+  "extends": "../../sdk/typescript/tsconfig.node.json",
+  "compilerOptions": {"typeRoots": ["../../sdk/typescript/node_modules/@types"]},
+  "include": ["../../sdk/typescript/src/**/*.ts"]
+}

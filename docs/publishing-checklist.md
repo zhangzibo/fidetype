@@ -80,6 +80,37 @@ cd sdk/rust && cargo test --locked && cargo publish --dry-run --locked && cd ../
 node tools/site/build.js
 ```
 
+For a local preview with generated SDK references, use
+`python tools/site/build_sdk_reference.py --out <preview-directory>` (Python 3.9 or later).
+Choose a new or empty directory, for example under your temporary directory.
+Use a direct path without symlinks, junctions or parent-directory aliases.
+Each build checks the site in temporary storage before copying it to the preview directory.
+This runs the usual Node site build and link checks. Each SDK guide then links to its
+available reference under `sdk/python/api/`, `sdk/typescript/api/` or `sdk/rust/api/`.
+The conformance index links to the SDK compliance matrix. It counts measured kit
+entries by profile and expected stream level. To include pairwise agreement, pass
+`--cross-check <report.json>` with the JSON output from
+`sdk/typescript/scripts/cross-check.mjs --json <report.json>`. The preview includes
+aggregate pair counts and the input digest. Without a report, agreement is unknown.
+For Python, run the preview with Python 3.12 or later and this checkout's installed SDK and NumPy.
+The SDK guide links to the generated command-line reference at `sdk/cli/index.html`.
+Open it locally, search for an option such as `--token-env` or a command such as
+`hub replay`, and follow the matching command link to its usage and options.
+The builder copies the SDK's Python sources into a temporary directory. When Sphinx
+is installed, autodoc reads the four public modules there and Napoleon formats
+Google- and NumPy-style docstrings. Without Sphinx, the standard-library
+`inspect` renderer lists the public exports, signatures and available docstrings.
+Both paths label undocumented operations. The build checks the
+generated pages' local links and fragments before copying the preview. Its
+“Implements rule” links open the corresponding definitions in the preview's NTS specification.
+TypeDoc reads both
+the browser and Node entry points. It needs TypeDoc in the SDK or repository
+`node_modules` directory or on PATH, and the SDK's TypeScript development dependencies.
+Rust needs Cargo, rustdoc and the locked crate dependencies in the local Cargo cache.
+Cargo runs offline. The build reports missing tools and continues with the other
+language. A generator error fails the build. Without Node, use an empty output
+directory to generate the Rust reference alone.
+
 C3. **Tags** (on the green release commit on `main`):
 ```bash
 git pull

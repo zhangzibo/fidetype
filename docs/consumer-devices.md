@@ -24,6 +24,8 @@ A **device profile** holds the facts for one device and one path: the BrainFlow 
 
 ## Quick start
 
+For a hardware-free check, install the `brainflow` extra and run only the synthetic board command below. It stops after ten seconds and prints the decision counts. Its generated signals carry no intended text. The scan and Muse commands are for separate device setups.
+
 ```
 pip install "fidetype[brainflow,lsl]"
 

@@ -21,6 +21,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Page | What it explains |
 |---|---|
 | [Concepts](concepts.md) | The NTS data model, profiles, bindings, the trust layer, conformance, the Collector |
+| [Stream compatibility](stream-compatibility.md) | Choose a wire version and transport, represent decoder outputs, and check what a consumer can act on |
 | [Glossary](glossary.md) | Every term in plain words, and the status levels |
 | [Maturity levels](maturity-levels.md) | The measurable checks for Beta, Release Candidate and Stable, and which checks each component meets today |
 | [Versioning and deprecation](versioning.md) | What a version number promises, and how a public name is deprecated and removed |
@@ -29,6 +30,8 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | [Provenance and privacy](provenance-and-privacy.md) | The lineage of each output, licence flags, consent references, deletion on request |
 
 ## How-to guides
+
+Start with the [seven stream, trust and conformance tasks](how-to.md) for runnable examples.
 
 | Task | Page |
 |---|---|
@@ -44,6 +47,9 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Try the trust layer on a P300 speller (EEG, public dataset, one command) | [P300 speller](p300-speller.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
+| Capture an explicit text correction in app memory with the user's consent | [Private local corrections](local-corrections.md) |
+| Let a user opt in to reordering the choices in a final text offer | [Offer ranking](offer-ranking.md) |
+| Move focus or a relative cursor inside your application | [HID switch reports](bci-hid.md), [pointer reports](bci-pointer.md) |
 | Send committed text to an AAC app (Asterics Grid) in a separate process | [AAC bridge](aac-bridge.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
@@ -53,6 +59,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 | Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md) |
 | Check how much of a score comes from the signal and how much from the language model alone | [No-brain audit](no-brain-audit.md) |
 | Use TypeScript or Rust | [SDKs](sdks.md), [TypeScript](../sdk/typescript/README.md), [Rust](../sdk/rust/README.md) |
+| Read a stream on Android or iOS | [Kotlin and Swift guide](mobile-streams.md) |
 
 ## Tutorials
 
@@ -89,7 +96,7 @@ The same levels as the [README status table](../README.md#status):
 | Benchmark and leaderboard | Alpha | in the Python package |
 | NTS format and conformance suite | Release Candidate. 1.0 RC4 is a draft for public comment | [spec](../spec/README.md) |
 | Pretrained decoders | Development. The loader and model cards work; the weights are not downloadable yet | in the Python package |
-| C SDK | Planned after NTS 1.0 (embedded devices, FFI). Not started | — |
+| C API | Source binding to the Rust SDK | [Build and link the C library](../sdk/c/README.md) |
 | Medical use | None. Fidetype is not a medical device | — |
 
 What works and what does not, with the research evidence: [research status](../RESEARCH.md).

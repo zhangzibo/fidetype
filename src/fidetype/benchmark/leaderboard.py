@@ -26,6 +26,7 @@ Stable anchors (P13-09): ``index.html#track-<track>`` (track heading),
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import math
@@ -60,12 +61,16 @@ def entry_anchor(file: str | None) -> str:
     return "e-" + re.sub(r"[^a-z0-9_-]+", "-", stem.lower()).strip("-")
 
 
+_DISPLAY_NAMES = json.loads(Path(__file__).with_name("display_names.json").read_text(encoding="utf-8"))
+
+
 def track_info(slug: str) -> dict[str, Any] | None:
     """Title, data, licence, CI unit, user model and notes of a v0.1 or a v0.2 track."""
     t = TRACKS.get(slug)
     if t is not None:
         ds = DATASETS[t.dataset]
-        return {"title": t.title, "data": ds.title, "url": ds.url, "licence": ds.licence,
+        return {"title": t.title, "data": _DISPLAY_NAMES["dataset"].get(t.dataset, ds.title),
+                "url": ds.url, "licence": ds.licence,
                 "research_only": t.research_only, "ci_unit": t.ci_unit, "user_model": t.user_model.name,
                 "gaze_cpm": t.user_model.gaze_chars_per_min, "notes": list(t.notes), "version": "0.1"}
     t2 = TR2.TRACKS.get(slug)
@@ -75,7 +80,8 @@ def track_info(slug: str) -> dict[str, Any] | None:
         notes = list(t2.notes)
         if SCORE_SPECS[slug].key_track:
             notes.insert(0, "Key track: one character per key, so the CER column is the key error rate.")
-        return {"title": t2.title, "data": t2.dataset_title, "url": t2.url, "licence": t2.licence,
+        return {"title": _DISPLAY_NAMES["track"].get(slug, t2.title),
+                "data": _DISPLAY_NAMES["dataset"].get(t2.dataset, t2.dataset_title), "url": t2.url, "licence": t2.licence,
                 "research_only": t2.research_only, "ci_unit": t2.ci_unit,
                 "user_model": scoring_track(slug).user_model.name, "gaze_cpm": 20.0, "notes": notes, "version": "0.2"}
     return None
@@ -213,6 +219,56 @@ def load_results(folder: str | PathLike[str] | list) -> list[dict[str, Any]]:
         d["_file"] = p.name
         out.append(d)
     return out
+
+
+# Approved scorer outputs for historical cards that predate --timing-evidence.
+# Pins bind both public artifacts; they are independent of the private submission digest.
+_TIMING_ARCHIVES = {
+    "emg2qwerty__lda-oracle__always-commit.json": (
+        "e1373c113a3992eec45dfe43f7c4c9fb16d9db3879928696695ca63e67b70e05",
+        "emg2qwerty-timing-2026-12-12.json",
+        "a2ef9ed7ee4ae08fddeb7181a88ae6f439a8656770c0296c5aa8e7d21432ae9e",
+        "493d9e8a1ed0b8dd60e56aab357c11b16388d954f102bbf4d6386eac1f8f6b1f"),
+    "emg2qwerty__lda-oracle__guard.json": (
+        "1ba4a6bb9e6936ca40f0f650f9fa809388ba8bd4510406199ddd18df5e40952f",
+        "emg2qwerty-guard-timing-2026-12-12.json",
+        "c6e4ec05c9154bce2a53b9e9080095220f331bb7014736db7211100caac67bed",
+        "faa6be4d13a6db2955ebfc318f7a773b3a1f3fbd97368576bef8ae987b8241b2"),
+}
+
+
+_TIMING_FILES = {filename for _, filename, _, _ in _TIMING_ARCHIVES.values()}
+
+
+def _pinned_text(path: Path, digest: str) -> str:
+    data = path.read_bytes()
+    if hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() != digest:
+        raise ValueError(f"{path.name}: stale or incorrect timing-control binding")
+    return data.decode("utf-8")
+
+
+def _public_cards(folder: Path, assets: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    cards = load_results(folder)
+    folder = folder.resolve()
+    if folder.parts[-3:] != ("benchmark", "results", "v0.2"):
+        return cards
+    experiments = folder.parents[2] / "experiments"
+    evidence = experiments / "2026-12-07-p6-15-timing-only"
+    by_name = {card["_file"]: card for card in cards}
+    for name, (digest, filename, evidence_digest, submission) in _TIMING_ARCHIVES.items():
+        if name not in by_name:
+            continue
+        card = json.loads(_pinned_text(folder / name, digest))
+        aggregate = _pinned_text(evidence / filename, evidence_digest)
+        block = json.loads(aggregate)
+        if (block["track"] != card["track"] or block["regime"] != card["regime"]
+                or block["split_digest"] != card["track_info"]["split_digest"]
+                or block["submission_sha256"] != submission):
+            raise ValueError(f"{name}: timing diagnostic differs from the approved submission or split")
+        by_name[name] = {**card, "_file": name, "decoder_timing_control": block, "_timing_file": filename}
+        if assets is not None:
+            assets[filename] = aggregate
+    return list(by_name.values())
 
 
 #: Versions of the committed leaderboard cards that ship in the wheel (``fidetype/_benchmark/results/<v>``).
@@ -430,9 +486,6 @@ def _dec(d: dict[str, Any], key: str) -> Any:
     return (d.get("decisions") or {}).get(key)
 
 
-_DISPLAY_NAMES = json.loads(Path(__file__).with_name("display_names.json").read_text(encoding="utf-8"))
-
-
 def row(d: dict[str, Any]) -> dict[str, Any]:
     m = d.get("metrics", {})
     ew, ci = _v(m, "ewpm"), _ci(m, "ewpm")
@@ -473,6 +526,8 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         "guarantee": public_text(guarantee_text(d.get("guarantee") or {}, _v(m, "wrong_commit_rate"))
                                  + "".join(f" [{mark}]" for mark in safety_marks(d))),
         "safety_findings": list(d.get("safety_findings") or []),
+        **({"decoder_timing_control": d["decoder_timing_control"]} if d.get("decoder_timing_control") else {}),
+        **({"timing_evidence": d["_timing_file"]} if d.get("_timing_file") in _TIMING_FILES else {}),
         **({"per_group": d["per_group"]} if d.get("per_group") else {}),
         "conformance": (d.get("conformance") or {}).get("level", "unknown"),
         "weights_licence": dec.get("weights_licence", "?"), "scored_from": d.get("scored_from", "?"),
@@ -599,6 +654,10 @@ def _md_track(slug: str, rows: list[dict[str, Any]]) -> list[str]:
         L += ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
         L += ["| " + " | ".join(c.replace("|", "/") for c in cells(r)) + " |" for r in grp]
         L.append("")
+    for r in rows:
+        if r.get("decoder_timing_control"):
+            link = f" [Timing evidence (JSON)]({r['timing_evidence']})" if r.get("timing_evidence") else ""
+            L += [f"**{r['decoder']} / {r['policy']}** — {_timing_text(r['decoder_timing_control'])}{link}", ""]
     L += findings_markdown(rows)
     L += recipes_markdown(rows)
     return L
@@ -782,6 +841,23 @@ def _notes_html(slug: str, rows: list[dict[str, Any]]) -> str:
     return ("<ul>" + "".join(f"<li>{html.escape(n)}</li>" for n in notes) + "</ul>") if notes else ""
 
 
+def _timing_text(d: dict[str, Any]) -> str:
+    interval = d["paired_cluster_ci95"]
+    ci = (f"{100 * interval[0]:.2f} to {100 * interval[1]:.2f} points" if interval else "unavailable")
+    ambiguous = {True: "yes", False: "no", None: "unavailable"}[d["timing_ambiguous"]]
+    return (f"Decoder timing control before policy decisions. Held-out top-1 key accuracy on "
+            f"{d['n']:,} keys: real signal {100*d['real_accuracy']:.2f}%, timing-only {100*d['timing_only_accuracy']:.2f}%. "
+            f"Paired gain {100*d['difference']:.2f} percentage points "
+            f"(95% {d['cluster']}-bootstrap interval, {ci}). Timing ambiguous: {ambiguous}.")
+
+
+def _timing_html(row: dict[str, Any], prefix: str = "") -> str:
+    text = html.escape(_timing_text(row["decoder_timing_control"]))
+    if row.get("timing_evidence"):
+        text += f' <a href="{prefix}{html.escape(row["timing_evidence"])}">Timing evidence (JSON)</a>'
+    return text
+
+
 def _html_track(slug: str, rows: list[dict[str, Any]]) -> list[str]:
     page_href = track_page(slug)
     parts = [f'<h3 id="{track_anchor(slug)}">{html.escape(_track_title(slug))}</h3>',
@@ -794,6 +870,10 @@ def _html_track(slug: str, rows: list[dict[str, Any]]) -> list[str]:
         parts.append("<p>No entries yet.</p>")
         return parts
     parts.append(_board_tables(slug, rows, page_href))
+    for r in rows:
+        if r.get("decoder_timing_control"):
+            parts.append(f'<p><a href="{page_href}#{r["anchor"]}">{html.escape(r["policy"])}</a> — '
+                         f'{_timing_html(r)}</p>')
     have = [r for r in rows if r.get("rerun")]
     if have:
         parts.append(f"<details><summary>Rerun recipes ({len(have)} of {len(rows)} entries)</summary>")
@@ -941,6 +1021,8 @@ def track_page_html(slug: str, rows: list[dict[str, Any]], history: dict[str, An
         if mine:
             facts.append(f"{len(mine)} version{'s' if len(mine) != 1 else ''}")
         parts.append("<p>" + "; ".join(facts) + ".</p>")
+        if r.get("decoder_timing_control"):
+            parts.append("<p>" + _timing_html(r, "../") + "</p>")
         fh = findings_html(r)
         if fh:
             parts.append(fh)
@@ -970,7 +1052,8 @@ def render(results_dir: str | PathLike[str] | list, history: dict[str, Any]) -> 
     """All leaderboard outputs as {path relative to the output folder: text (LF line ends)}."""
     folders = list(results_dir) if isinstance(results_dir, (list, tuple)) else [results_dir]
     history = public_history(history)  # history.json and the tooltips show public commit subjects only
-    by = build_rows(load_results(folders))
+    assets: dict[str, str] = {}
+    by = build_rows([card for folder in folders for card in _public_cards(Path(folder), assets)])
     payload = {"benchmark_version": BENCHMARK_VERSION,
                "track_pages": {k: {"page": track_page(k), "anchor": track_anchor(k),
                                    "research_only": bool((track_info(k) or {}).get("research_only"))} for k in by},
@@ -980,7 +1063,7 @@ def render(results_dir: str | PathLike[str] | list, history: dict[str, Any]) -> 
              "history.json": json.dumps(history, indent=1, ensure_ascii=False) + "\n"}
     for k, v in by.items():
         files[track_page(k)] = public_page(track_page_html(k, v, history))
-    return files
+    return {**files, **assets}
 
 
 def _committed(out: Path, run=git_runner) -> dict[str, str] | None:
@@ -996,7 +1079,7 @@ def _committed(out: Path, run=git_runner) -> dict[str, str] | None:
     files = {}
     for n in [x for x in names if x]:
         sub = n[len(rel) + 1:]
-        if sub in ("leaderboard.json", "leaderboard.md", "index.html", "history.json") or (
+        if sub in _TIMING_FILES or sub in ("leaderboard.json", "leaderboard.md", "index.html", "history.json") or (
                 sub.startswith("tracks/") and sub.endswith(".html")):
             files[sub] = (run(["show", f"HEAD:{n}"], root) or "").replace("\r\n", "\n")
     return files
@@ -1043,8 +1126,13 @@ def build(results_dir: str | PathLike[str] | list, out_dir: str | PathLike[str],
     for old in tdir.glob("*.html"):
         if f"tracks/{old.name}" not in files:
             old.unlink()
+    for obsolete in _TIMING_FILES - files.keys():
+        (out / obsolete).unlink(missing_ok=True)
     for rel, text in files.items():
-        (out / rel).write_text(text, encoding="utf-8")
+        if rel in _TIMING_FILES:
+            (out / rel).write_bytes(text.encode("utf-8"))
+        else:
+            (out / rel).write_text(text, encoding="utf-8")
     lb = json.loads(files["leaderboard.json"])
     pending = sum(1 for vs in (hist.get("cards") or {}).values() for v in vs if v.get("commit") is None)
     pending += sum(1 for r in hist.get("removed") or [] if r.get("commit") is None)
@@ -1063,12 +1151,15 @@ def check(results_dir: str | PathLike[str] | list = DEFAULT_RESULTS,
     if not hist.get("available"):
         errs.append(f"no git history ({hist.get('note')}); the check needs a full-history checkout (fetch-depth 0)")
     have = {p.relative_to(out).as_posix() for p in [*(out.glob("*.*")), *(out / "tracks").glob("*.html")]
-            if p.name in ("leaderboard.json", "leaderboard.md", "index.html", "history.json") or p.parent.name == "tracks"}
+            if p.name in _TIMING_FILES or p.name in ("leaderboard.json", "leaderboard.md", "index.html", "history.json") or p.parent.name == "tracks"}
     for rel in sorted(set(files) | have):
         if rel not in files:
             errs.append(f"{rel}: not generated any more (delete it)")
         elif rel not in have:
             errs.append(f"{rel}: missing")
+        elif rel in _TIMING_FILES:
+            if (out / rel).read_bytes() != files[rel].encode("utf-8"):
+                errs.append(f"{rel}: differs from the approved aggregate bytes")
         elif (out / rel).read_text(encoding="utf-8").replace("\r\n", "\n") != files[rel].replace("\r\n", "\n"):
             errs.append(f"{rel}: differs from the regenerated file")
     return errs

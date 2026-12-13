@@ -55,6 +55,7 @@ const legacy = render(tasks.map(({ size, outcome, ...rest }) => rest));
 assert.match(legacy, /2 \/ 4 points/);
 assert.doesNotMatch(legacy, /class="result-mark"|Completed results:/);
 const blocked = render([tasks[4]]);
+assert.match(blocked, /<summary>0 of 0 in progress ready for review<\/summary>/);
 assert.match(blocked, /Overall completion<\/strong><span>No countable tasks/);
 assert.doesNotMatch(blocked, /class="effort"|NaN/);
 const other = render([row('writing', 'todo', { work_type: 'other' }), row('unknown', 'todo', { work_type: 'unknown' })]);
@@ -77,4 +78,23 @@ assert.ok(pk.includes('Parked (not counted): 1</span>'));
 assert.ok(pk.includes('Includes 1 externally blocked and 1 parked'));
 assert.match(pk, /<b>R<\/b> Research<\/div>\s*<span class="badge b-done">/);
 assert.doesNotMatch(pk, /class="badge b-late"/);
+const reviewTasks = [
+  row('R-1', 'in_progress', { review_ready: true, title: 'Review <A> & B' }),
+  row('P2-2', 'in_progress', { review_ready: true, milestone: 'P2' }),
+  row('legacy', 'in_progress', { notes: 'Ready for review' }),
+  row('text', 'in_progress', { review_ready: 'true' }),
+  row('off', 'in_progress', { review_ready: false }),
+  ...['done', 'todo', 'blocked', 'parked', 'externally_blocked'].map(status =>
+    row(status, status, { review_ready: true })),
+];
+const disclosure = /<details>\s*<summary>\d+ of \d+ in progress ready for review<\/summary>[\s\S]*?<\/details>/;
+const reviewPage = render(reviewTasks);
+const reviewList = reviewPage.match(disclosure)[0];
+assert.match(reviewList, /2 of 5 in progress ready for review/);
+assert.deepEqual([...reviewList.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]),
+  ['R-1 &middot; Review &lt;A&gt; &amp; B', 'P2-2 &middot; P2-2']);
+assert.match(reviewList, /href="owner-review\.md"/);
+const unmarked = render(reviewTasks.map(({ review_ready, ...task }) => task));
+assert.match(unmarked, /0 of 5 in progress ready for review/);
+assert.equal(unmarked.replace(disclosure, ''), reviewPage.replace(disclosure, ''));
 console.log('Offline effort, task counts, rolling window, outcomes and blocked denominator passed.');

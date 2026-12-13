@@ -3,8 +3,8 @@
 The test reads the code blocks from the page, so a change of the page that
 breaks the quick start fails here. It runs, in page order:
 
-- every ``fidetype ...`` line of the ``sh`` blocks (the install lines
-  ``git clone`` and ``pip install`` are skipped: CI installs the package);
+- the Python stream writer example and every ``fidetype ...`` line of the
+  ``sh`` blocks (CI installs the package);
 - every ``python`` block, in one shared namespace, except the
   ``fidetype.calibrate(streams, texts, decode_fn)`` line, which needs the
   user's own labelled data.
@@ -23,7 +23,8 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parents[1] / "docs" / "getting-started.md"
+ROOT = Path(__file__).resolve().parents[1]
+PAGE = ROOT / "docs" / "getting-started.md"
 
 if not PAGE.exists():  # pragma: no cover - only in a stripped sdist
     pytest.skip("docs not in this checkout", allow_module_level=True)
@@ -41,7 +42,7 @@ def _commands(block: str) -> list[str]:
     out = []
     for line in block.splitlines():
         line = line.split(" #", 1)[0].strip()
-        if line.startswith("fidetype "):
+        if line.startswith(("fidetype ", "python examples/emit_ctc_stream.py ")):
             out.append(line)
     return out
 
@@ -61,8 +62,12 @@ def test_quick_start_runs_as_written(tmp_path, monkeypatch):
     for kind, block in _blocks():
         if kind == "sh":
             for cmd in _commands(block):
-                argv = [sys.executable, "-m", "fidetype", *shlex.split(cmd)[1:]]
-                r = subprocess.run(argv, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=300)
+                program, *args = shlex.split(cmd)
+                if program == "python":
+                    argv = [sys.executable, "-I", str(ROOT / args[0]), *args[1:]]
+                else:
+                    argv = [sys.executable, "-I", "-m", "fidetype", *args]
+                r = subprocess.run(argv, cwd=tmp_path, env=env, capture_output=True, encoding="utf-8", timeout=300)
                 assert r.returncode == 0, f"{cmd!r} failed:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}"
                 ran_cmds += 1
         elif USER_DATA_BLOCK not in block:

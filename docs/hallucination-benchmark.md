@@ -122,9 +122,19 @@ Command line: `nontarget-inputs held_out.npz --out segments.npz` writes the segm
 
 The demo guard commits on no non-target segment (95 % upper bound 0.0099 per kind). It offers text on 45 of 300 `other_movement` segments and on 139 of 300 `other_modality` segments: no words are typed, but the user sees an offer that was not asked for. The language model of the demo decoder writes text from random peaks, so a system that always commits types text on every peaky segment. The 10 benchmark baselines on the implant sets (T15 and T12) all pass: 4 commits in 9 000 decisions (900 segments per system). Six of these passes are informative: those systems commit on real attempts often enough that the track could have failed them. Two baselines never commit on real attempts, so their pass is vacuous. Without an offer gate, the baselines show a text offer on many non-target segments; the offer gate was not applied in this run. Details: [experiment record](../experiments/2026-11-30-p5-47-nontarget/results.md).
 
+### 1.4 Gaussian sensor noise (opt-in)
+
+```sh
+python -m fidetype.benchmark.hallucination gaussian-noise signals.npz --truth truth.jsonl --pipeline my_decoder.py:decode --seed 0 --out noise-card.json
+```
+
+Supply local held-out **sensor signals before decoding**, one array per trial ID, in NPZ order, with time on axis 0. The truth JSONL uses the same IDs. Check the source of the arrays before running this control. The file format alone cannot distinguish a sensor channel from a logit. The pipeline takes one signal array and returns a hypothesis string or an output with `hypothesis`, `text` or `choices`.
+
+The control replaces each sample with an independent Gaussian draw using the pooled mean and standard deviation of its channel. It preserves each trial's shape, so duration can still help retrieval. The aggregate card reports corpus BLEU-1 (clipped unigram overlap with a brevity penalty) and pairwise retrieval by character edit similarity. Retrieval compares each hypothesis to its own reference and each different reference, giving half credit for ties. Chance is 0.5. With zero eligible pairs the card reports `null`. This descriptive control has no pass threshold.
+
 ### Where the controls act
 
-The controls act on the **decoder input that the trust layer sees**. In our baselines this is the `(T, V)` phoneme log-probability matrix, and the "decoder" is the word decoder plus the language models after it. If your system starts from raw neural features, you can apply the same recipe to the features. State which level you used.
+The Gaussian sensor control acts before the signal decoder. The other controls act on the **decoder input that the trust layer sees**. In our baselines this is the `(T, V)` phoneme log-probability matrix, and the "decoder" is the word decoder plus the language models after it. If your system starts from raw neural features, you can apply the same recipe to the features. State which level you used.
 
 ## 2. Metrics
 

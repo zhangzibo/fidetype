@@ -1,6 +1,6 @@
 # Install on Windows (no Python needed)
 
-Install Fidetype on Windows with one installer. You do not need Python, admin rights or a command line.
+Install Fidetype on Windows with one installer. The base installation works without Python, admin rights or a command line.
 
 **Status:** Alpha ([status levels](glossary.md#status-levels)). The installer is a **beta**. It is **not signed** yet, so Windows shows a warning before it runs. This page tells you how to check the file and continue.
 
@@ -19,7 +19,7 @@ The installer contains its own Python (the embeddable package from python.org), 
 **Not included:**
 
 - **No model weights.** The pretrained decoders are not released yet ([pretrained decoders](pretrained-decoders.md)). The demo, the typing page and `fidetype live --source synthetic` work without weights.
-- For LSL, BrainFlow, HDF5 and dataset loaders, install the [Python package](getting-started.md#1-install).
+- For BrainFlow, HDF5 and dataset loaders, install the [Python package](getting-started.md#1-install).
 - No recordings and no participant data.
 
 ## Requirements
@@ -29,7 +29,9 @@ The installer contains its own Python (the embeddable package from python.org), 
 | Windows | Windows 10 or 11, 64-bit (x64) |
 | Disk | about 80 MB for the base installation. Setup shows the space required for the selected components |
 | Rights | a normal user account. The installer needs no admin rights. It installs for your user account only |
-| Network | only to download the installer. Fidetype itself runs offline |
+| Network | for the installer download and, if needed, the optional LSL prerequisite. Fidetype itself runs offline |
+
+**Optional LSL input.** Install the latest supported Microsoft Visual C++ v14 Redistributable for **x64** before selecting the Lab Streaming Layer component. Installing or repairing the Microsoft runtime may require administrator approval. If Setup reports a missing runtime, install it and retry, or clear the LSL component to continue with the base installation. [Microsoft's supported downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
 
 ## 1. Download
 
@@ -81,7 +83,7 @@ If the values are different, do not run the installer. Download it again.
    - **Windows SmartScreen:** "Windows protected your PC". Select **More info**. Check that the app name is `fidetype-<version>-windows-x64-setup.exe`. The publisher is **Unknown publisher**, because the installer is not signed. Then select **Run anyway**.
 3. Read and accept the licence (Apache-2.0).
 4. Keep the default folder (`%LOCALAPPDATA%\Programs\Fidetype`) or select another one. The folder must be new or empty (or an earlier Fidetype install). The installer refuses a folder that contains other files, so that it never replaces or deletes files that are not its own.
-5. Select **WebSocket device connection** to connect a decoder that sends NeuralTextStream over WebSocket. Select **Accelerated EEG and EMG signal filters** to use SciPy with [signal processing presets](signal-processing.md). Setup includes both components for offline use. The base installation leaves both unchecked.
+5. Select **WebSocket device connection** to connect a decoder that sends NeuralTextStream over WebSocket. Select **Accelerated EEG and EMG signal filters** to use SciPy with [signal processing presets](signal-processing.md). Select **Lab Streaming Layer device connection** for LSL input. Setup includes these three optional components for offline use. The base installation leaves them unchecked. The LSL component includes the Python and native libraries and their notices in `pylsl-1.18.6.dist-info/licenses/` under the installed runtime.
 6. Keep **Add the fidetype command to PATH** selected if you want the command in every terminal.
    To remove the entry added by Setup, run the installer again and clear this option. Open a new terminal after Setup finishes.
    Some older installs have no record of who added the entry. Setup preserves it in that case. To remove it yourself, open **Edit environment variables for your account** and remove only the Fidetype install's `bin` directory from your user **Path**.
@@ -95,7 +97,7 @@ If the values are different, do not run the installer. Download it again.
 .\fidetype-0.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 # other folder:      /DIR="D:\Apps\Fidetype"   (a new or empty folder)
 # deselect PATH:     /MERGETASKS="!addtopath"
-# include both optional components: /COMPONENTS="base,websocket,signal"
+# include all optional components: /COMPONENTS="base,websocket,signal,lsl"
 ```
 
 A silent install that cannot continue (for example, the folder is not empty) exits with code 7 and changes nothing.

@@ -72,6 +72,8 @@ const taskTokens = t => sum(runs(t), r => r.tokens);
 const taskTools = t => sum(runs(t), r => r.tool_uses);
 
 const tasks = data.tasks;
+const inProgress = tasks.filter(task => task.status === 'in_progress');
+const reviewReady = inProgress.filter(task => task.review_ready === true);
 
 const cutoff = nowDate.getTime() - DAY;
 function recordedFinish(value) {
@@ -524,6 +526,11 @@ const html = `<!doctype html>
       <h2>Remaining work &middot; ${countable.length - doneCount} open tasks</h2>
       <p>Not counted: ${extCount} externally blocked &middot; ${parkedCount} parked.</p>
       <p><a href="engineering-queue.html">Engineering work queue and next ready steps</a></p>
+      <div class="work-mix"><details>
+        <summary>${reviewReady.length} of ${inProgress.length} in progress ready for review</summary>
+        ${reviewReady.length ? `<ul>${reviewReady.map(task => `<li>${esc(task.id)} &middot; ${esc(task.title)}</li>`).join('')}</ul>` : ''}
+        <a href="owner-review.md">Owner review notes</a>
+      </details></div>
       <h2>Last 24 hours</h2>
       <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
       <p>Snapshot built <time datetime="${snapshot}">${esc(localBuildTime)}</time>.</p>

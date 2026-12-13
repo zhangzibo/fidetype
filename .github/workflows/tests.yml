@@ -116,7 +116,7 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
 
-      # Dev extra only: the "data" extra (mne, scipy) is not needed, and CI has no MEG data.
+      # The dev extra includes scipy for the generated EMG fixtures.
       - run: uv sync --extra dev
 
       # -rs lists each skipped test with its reason (evidence for the maturity check beta.platforms).
@@ -232,7 +232,7 @@ jobs:
           enable-cache: true
       - run: uv sync --extra dev --extra lsl --extra brainflow
       - run: uv run python -c "import pylsl, brainflow; print('pylsl', pylsl.library_version())"
-      - run: uv run pytest -q tests/test_live.py tests/test_live_reconnect.py tests/test_live_onset.py -rs
+      - run: uv run pytest -q tests/test_live.py tests/test_live_reconnect.py tests/test_live_onset.py tests/test_how_to_devices.py -rs
       # P7-06: our own LSL outlets and WebSocket producer / decisions channel, recorded on loopback with
       # nts-conform capture; the captures and their received streams must reach NTS Trust-ready with the binding.
       - name: Binding producer captures (P7-06)

@@ -8,6 +8,8 @@
 
 When the current priority changes, update `focus` in `tracker.json` before rebuilding. Use one or two short sentences for the latest result and next step. The category bars update from task status and milestone.
 
+Set the optional task field `review_ready` to the JSON boolean `true` when an in-progress item is ready for review. Clear it when further work is needed. The dashboard shows the marked items out of all tasks with status `in_progress`. Expand the count to see their IDs, titles and the link to [owner review notes](../../wiki/progress/owner-review.md).
+
 For each open task, set `work_type` from its remaining requirements. Use `engineering` for software, tests and technical experiments, `outside` for an owner, partner, reviewer or resource needed from outside the team, `mixed` when engineering and outside action are both needed, and `other` for internal writing, planning or coordination. Revisit the label when a dependency changes. A missing or unknown label displays as Unclassified. The open segments include externally blocked tasks.
 
 Rebuild the dashboard with `node tools/progress/build.js` each time you complete an item or add a task ID. Include the refreshed HTML with the tracker update.

@@ -1,10 +1,10 @@
 # Tutorials: Fidetype in 10 minutes each
 
-Three short, tested tutorials: decode with a pretrained decoder, add the trust guard, and score a decoder on the benchmark.
+Start with a decoder, a recording or a browser app. The three numbered tutorials below cover pretrained decoding, the trust guard and benchmark scoring.
 
 **Status:** Alpha ([status levels](glossary.md#status-levels))
 
-Each tutorial is a script in [`tutorials/`](../tutorials/) and a page that walks through it. Words that you may not know (safe WPM, LTT, NTS, CER) are in the [glossary](glossary.md).
+Each numbered tutorial has a script in [`tutorials/`](../tutorials/) and a walkthrough. See the [glossary](glossary.md) for safe WPM, LTT, NTS and CER.
 
 | # | Tutorial | You learn | Synthetic mode (CI) | Page |
 |---|---|---|---|---|
@@ -12,7 +12,15 @@ Each tutorial is a script in [`tutorials/`](../tutorials/) and a page that walks
 | 2 | Add the trust guard and read the safe WPM | `fidetype.trust.calibrate`, `TrustGuard.decide`, the guarantee sheet, `safe_wpm()` | about 80 s | [tutorials-02-trust.md](tutorials-02-trust.md) |
 | 3 | Score a decoder on the benchmark | submission folder v0.2, controls, `check_submission`, `score`, the score card, the leaderboard row | about 1 s | [tutorials-03-benchmark.md](tutorials-03-benchmark.md) |
 
-## Rules of every tutorial
+## Connect a decoder, recording or app
+
+| Task | Start here |
+|---|---|
+| Write a decoder adapter | Convert three generated frames to NeuralTextStream, then check the file with the CLI. [Decoder adapter tutorial](tutorial-decoder-adapter.md) |
+| Replay a public dataset | Rehearse with generated P300 flashes, then use the same command with a local copy of Study A and validate a test run. [P300 replay walkthrough](adapter-examples.md#replay-a-public-p300-recording) · [Dataset and setup](p300-speller.md) |
+| Build a browser consumer | Start the local demo with the synthetic track and subscribe to its `/decisions` channel. Use the SDK to handle final commits and offer choices. [Demo setup](demo.md#run-it) · [Browser SDK guide](../sdk/typescript/README.md#browser-use) · [Working consumer source](../examples/ws-browser/index.html) |
+
+## Format of the three numbered tutorials
 
 - It runs on a laptop CPU in less than 10 minutes. It needs no hardware and no GPU.
 - It has a **synthetic mode**. This mode needs no download and no network. It makes its data (and, for tutorial 1, a tiny model) at run time.
