@@ -1,0 +1,10726 @@
+{
+ "E-O12": {
+  "label": "T-V",
+  "commits": 0,
+  "wrong": 0,
+  "lb95": 0.0,
+  "ub95": 1.0,
+  "per_item_ub95": 0.0009721674872530898,
+  "coverage": 0.0,
+  "non_vacuous": false,
+  "items": 3080,
+  "precision": null,
+  "sessions": [
+   {
+    "session": 17,
+    "gate_threshold": null,
+    "block_threshold": 0.97,
+    "labels": 1165,
+    "commits": 0,
+    "wrong": 0,
+    "items": 395,
+    "alarm": false
+   },
+   {
+    "session": 18,
+    "gate_threshold": null,
+    "block_threshold": 0.98,
+    "labels": 1210,
+    "commits": 0,
+    "wrong": 0,
+    "items": 195,
+    "alarm": false
+   },
+   {
+    "session": 19,
+    "gate_threshold": null,
+    "block_threshold": 0.9,
+    "labels": 1255,
+    "commits": 0,
+    "wrong": 0,
+    "items": 395,
+    "alarm": false
+   },
+   {
+    "session": 20,
+    "gate_threshold": null,
+    "block_threshold": null,
+    "labels": 1300,
+    "commits": 0,
+    "wrong": 0,
+    "items": 315,
+    "alarm": false
+   },
+   {
+    "session": 21,
+    "gate_threshold": null,
+    "block_threshold": null,
+    "labels": 1345,
+    "commits": 0,
+    "wrong": 0,
+    "items": 315,
+    "alarm": false
+   },
+   {
+    "session": 22,
+    "gate_threshold": null,
+    "block_threshold": 0.93,
+    "labels": 1390,
+    "commits": 0,
+    "wrong": 0,
+    "items": 435,
+    "alarm": false
+   },
+   {
+    "session": 23,
+    "gate_threshold": null,
+    "block_threshold": 0.94,
+    "labels": 1435,
+    "commits": 0,
+    "wrong": 0,
+    "items": 515,
+    "alarm": false
+   },
+   {
+    "session": 24,
+    "gate_threshold": null,
+    "block_threshold": 0.92,
+    "labels": 1480,
+    "commits": 0,
+    "wrong": 0,
+    "items": 515,
+    "alarm": false
+   }
+  ],
+  "labels_at_open": null
+ },
+ "decoder_label": "M-T",
+ "guard_label": "G-V",
+ "qualifiers": [
+  "1 seed at K = 25",
+  "1 seed at K = 50"
+ ],
+ "hypotheses": {
+  "H0": {
+   "result": "pass",
+   "delta": -0.2712561183523071,
+   "lower": -0.2821538518412119,
+   "upper": -0.2618642433928619,
+   "per_seed": {
+    "1": -0.26813507122037067,
+    "2": -0.2743771654842435
+   }
+  },
+  "H1": {
+   "result": "pass",
+   "comparisons": {
+    "25": {
+     "result": "pass",
+     "delta": -0.051407908485948416,
+     "lower": -0.05966638506518246,
+     "upper": -0.04401989458551278,
+     "per_seed": {
+      "1": -0.051407908485948416
+     }
+    },
+    "50": {
+     "result": "pass",
+     "delta": -0.03185667931584447,
+     "lower": -0.03837211024391689,
+     "upper": -0.02636789404852473,
+     "per_seed": {
+      "1": -0.03185667931584447
+     }
+    },
+    "100": {
+     "result": "pass",
+     "delta": -0.07015481493702909,
+     "lower": -0.0756522961135487,
+     "upper": -0.06420315531932844,
+     "per_seed": {
+      "1": -0.06261343012704174,
+      "2": -0.07769619974701644
+     }
+    }
+   }
+  },
+  "H2": {
+   "result": "fail",
+   "comparisons": {
+    "L": {
+     "result": "pass",
+     "delta": -0.06615382500137491,
+     "lower": -0.0702881944971393,
+     "upper": -0.06225995111628061,
+     "per_seed": {
+      "1": -0.07537260078094923,
+      "2": -0.056935049221800586
+     }
+    },
+    "LLONG": {
+     "result": "fail",
+     "delta": -0.009315019523730957,
+     "lower": -0.011601597852885186,
+     "upper": -0.007364732929491363,
+     "per_seed": {
+      "1": -0.007644503107298026,
+      "2": -0.010985535940163889
+     }
+    }
+   }
+  },
+  "descriptive": {
+   "J-O-200": {
+    "result": "pass",
+    "delta": -0.06062668426552274,
+    "lower": -0.07048711743727452,
+    "upper": -0.051480551957876264,
+    "per_seed": {
+     "1": -0.04291096078754881,
+     "2": -0.07834240774349667
+    }
+   },
+   "J-L-25": {
+    "result": "fail",
+    "delta": 0.002681075730077545,
+    "lower": 0.0,
+    "upper": 0.005670299036999493,
+    "per_seed": {
+     "1": 0.002681075730077545
+    }
+   },
+   "J-L-50": {
+    "result": "fail",
+    "delta": 0.025999560028598143,
+    "lower": 0.022800977897520332,
+    "upper": 0.029030904349390006,
+    "per_seed": {
+     "1": 0.025999560028598143
+    }
+   },
+   "J-L-100": {
+    "result": "fail",
+    "delta": 0.017426992245504043,
+    "lower": 0.01258759790353925,
+    "upper": 0.022421089143253557,
+    "per_seed": {
+     "1": 0.017241379310344827,
+     "2": 0.01761260518066326
+    }
+   }
+  },
+  "H1-W": {
+   "result": "fail",
+   "comparisons": {
+    "25": {
+     "result": "pass",
+     "delta": -0.052509214629997164,
+     "lower": -0.05927888974126508,
+     "upper": -0.04708940683354601,
+     "per_seed": {
+      "1": -0.052509214629997164
+     }
+    },
+    "50": {
+     "result": "fail",
+     "delta": 0.006577828182591438,
+     "lower": -0.0022537025112685126,
+     "upper": 0.01351364931407138,
+     "per_seed": {
+      "1": 0.006577828182591438
+     }
+    },
+    "100": {
+     "result": "pass",
+     "delta": -0.06299971647292317,
+     "lower": -0.07008053998000513,
+     "upper": -0.05628992186857653,
+     "per_seed": {
+      "1": -0.05494754749078537,
+      "2": -0.07105188545506096
+     }
+    }
+   }
+  },
+  "H2-W": {
+   "result": "fail",
+   "comparisons": {
+    "L": {
+     "result": "pass",
+     "delta": -0.03314431528210944,
+     "lower": -0.04143972459990876,
+     "upper": -0.025394073298079228,
+     "per_seed": {
+      "1": -0.03118797845194216,
+      "2": -0.035100652112276726
+     }
+    },
+    "LLONG": {
+     "result": "fail",
+     "delta": -0.007088176920895945,
+     "lower": -0.010739572797048848,
+     "upper": -0.00307073865222489,
+     "per_seed": {
+      "1": -0.0023816274454210376,
+      "2": -0.011794726396370853
+     }
+    }
+   }
+  },
+  "descriptive-W": {
+   "J-O-200": {
+    "result": "pass",
+    "delta": -0.04357811170966827,
+    "lower": -0.05118317843253576,
+    "upper": -0.03687138023969264,
+    "per_seed": {
+     "1": -0.04128154238729799,
+     "2": -0.04587468103203856
+    }
+   },
+   "J-L-25": {
+    "result": "pass",
+    "delta": -0.023079104054437197,
+    "lower": -0.028065708916772746,
+    "upper": -0.0186217404401634,
+    "per_seed": {
+     "1": -0.023079104054437197
+    }
+   },
+   "J-L-50": {
+    "result": "fail",
+    "delta": 0.01633115962574426,
+    "lower": 0.009732578948271732,
+    "upper": 0.023253316599245486,
+    "per_seed": {
+     "1": 0.01633115962574426
+    }
+   },
+   "J-L-100": {
+    "result": "fail",
+    "delta": -0.013382478026651545,
+    "lower": -0.017731711495631318,
+    "upper": -0.009923871669385536,
+    "per_seed": {
+     "1": -0.018032322086759287,
+     "2": -0.008732633966543805
+    }
+   }
+  },
+  "H3": {
+   "result": "fail",
+   "delta": 0.2428642138261013,
+   "lower": 0.22200631341300162,
+   "upper": 0.26735711905846865,
+   "per_seed": {
+    "1": 0.2428642138261013
+   }
+  },
+  "H4": {
+   "result": "N"
+  },
+  "HG1": {
+   "result": "pass",
+   "complete": true,
+   "missing": [],
+   "observed_failures": [],
+   "nonvacuous": 0,
+   "abstention_only": true
+  },
+  "HG2": {
+   "result": "fail",
+   "seeds": [
+    "fail",
+    "fail"
+   ]
+  },
+  "HG3": {
+   "result": "fail",
+   "seeds": [
+    "too few items",
+    "too few items"
+   ]
+  }
+ },
+ "D2": "N",
+ "smallest_observed_parity_k": null,
+ "label_free_share": null,
+ "units": {
+  "J-100-s1": "done",
+  "J-100-s2": "done",
+  "J-200-s1": "done",
+  "J-200-s2": "done",
+  "J-25-s1": "done",
+  "J-25-s2": "cut",
+  "J-50-s1": "done",
+  "J-50-s2": "cut",
+  "JSHUF-200-s1": "cut",
+  "L-100-s1": "done",
+  "L-100-s2": "done",
+  "L-200-s1": "done",
+  "L-200-s2": "done",
+  "L-25-s1": "done",
+  "L-25-s2": "cut",
+  "L-50-s1": "done",
+  "L-50-s2": "cut",
+  "LIN-200-s1": "cut",
+  "LLONG-200-s1": "done",
+  "LLONG-200-s2": "done",
+  "LSHUF-200-s1": "cut",
+  "O-100-s1": "done",
+  "O-100-s2": "done",
+  "O-200-s1": "done",
+  "O-200-s2": "done",
+  "O-25-s1": "done",
+  "O-25-s2": "cut",
+  "O-50-s1": "done",
+  "O-50-s2": "cut",
+  "OFULL-s1": "done",
+  "Z": "done"
+ },
+ "conditions": {
+  "L-200-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6573,
+      9192,
+      2132,
+      2264,
+      7498,
+      11057
+     ],
+     "18": [
+      3839,
+      5341,
+      1190,
+      1279,
+      4273,
+      6324
+     ],
+     "19": [
+      6719,
+      9357,
+      2124,
+      2251,
+      7582,
+      11082
+     ],
+     "20": [
+      5610,
+      7678,
+      1745,
+      1868,
+      6217,
+      9108
+     ],
+     "21": [
+      5611,
+      7684,
+      1768,
+      1868,
+      6274,
+      9079
+     ],
+     "22": [
+      7632,
+      10264,
+      2364,
+      2494,
+      8297,
+      12016
+     ],
+     "23": [
+      8738,
+      11401,
+      2614,
+      2767,
+      9568,
+      13548
+     ],
+     "24": [
+      9031,
+      11815,
+      2728,
+      2844,
+      9905,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7631,
+      10643,
+      2465,
+      2622,
+      8659,
+      12791
+     ],
+     "18": [
+      4407,
+      6135,
+      1363,
+      1467,
+      4914,
+      7278
+     ],
+     "19": [
+      7980,
+      11136,
+      2540,
+      2693,
+      9008,
+      13183
+     ],
+     "20": [
+      6631,
+      9111,
+      2066,
+      2217,
+      7353,
+      10773
+     ],
+     "21": [
+      6466,
+      8877,
+      2047,
+      2163,
+      7228,
+      10487
+     ],
+     "22": [
+      8758,
+      11808,
+      2729,
+      2886,
+      9541,
+      13839
+     ],
+     "23": [
+      10391,
+      13550,
+      3097,
+      3281,
+      11382,
+      16102
+     ],
+     "24": [
+      10582,
+      13856,
+      3195,
+      3338,
+      11603,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 1,
+    "ece": 0.00021110500019239908,
+    "auroc": null,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7390557113787604,
+     "WER": 0.9449957470938475,
+     "CER": 0.6917301957508035
+    },
+    "all": {
+     "PER": 0.7383570656515813,
+     "WER": 0.9436299414525572,
+     "CER": 0.6910475586053707
+    }
+   }
+  },
+  "J-200-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6004,
+      9192,
+      2039,
+      2264,
+      7279,
+      11057
+     ],
+     "18": [
+      3356,
+      5341,
+      1127,
+      1279,
+      4035,
+      6324
+     ],
+     "19": [
+      6013,
+      9357,
+      2037,
+      2251,
+      7299,
+      11082
+     ],
+     "20": [
+      5007,
+      7678,
+      1689,
+      1868,
+      6023,
+      9108
+     ],
+     "21": [
+      5017,
+      7684,
+      1675,
+      1868,
+      5944,
+      9079
+     ],
+     "22": [
+      6899,
+      10264,
+      2326,
+      2494,
+      8180,
+      12016
+     ],
+     "23": [
+      7801,
+      11401,
+      2568,
+      2767,
+      9247,
+      13548
+     ],
+     "24": [
+      8174,
+      11815,
+      2654,
+      2844,
+      9521,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      6960,
+      10643,
+      2363,
+      2622,
+      8404,
+      12791
+     ],
+     "18": [
+      3872,
+      6135,
+      1301,
+      1467,
+      4649,
+      7278
+     ],
+     "19": [
+      7137,
+      11136,
+      2434,
+      2693,
+      8647,
+      13183
+     ],
+     "20": [
+      5934,
+      9111,
+      2010,
+      2217,
+      7117,
+      10773
+     ],
+     "21": [
+      5758,
+      8877,
+      1935,
+      2163,
+      6880,
+      10487
+     ],
+     "22": [
+      7921,
+      11808,
+      2684,
+      2886,
+      9397,
+      13839
+     ],
+     "23": [
+      9286,
+      13550,
+      3047,
+      3281,
+      11017,
+      16102
+     ],
+     "24": [
+      9588,
+      13856,
+      3106,
+      3338,
+      11170,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 258,
+    "ece": 0.4210956637360857,
+    "auroc": 0.7740384615384616,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.6636831105978112,
+     "WER": 0.9138077686419053,
+     "CER": 0.6675253246075121
+    },
+    "all": {
+     "PER": 0.6632830490154612,
+     "WER": 0.9135336526830212,
+     "CER": 0.667179009162667
+    }
+   }
+  },
+  "O-200-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6468,
+      9192,
+      2180,
+      2264,
+      7692,
+      11057
+     ],
+     "18": [
+      3667,
+      5341,
+      1199,
+      1279,
+      4289,
+      6324
+     ],
+     "19": [
+      6542,
+      9357,
+      2148,
+      2251,
+      7687,
+      11082
+     ],
+     "20": [
+      5441,
+      7678,
+      1771,
+      1868,
+      6357,
+      9108
+     ],
+     "21": [
+      5378,
+      7684,
+      1760,
+      1868,
+      6252,
+      9079
+     ],
+     "22": [
+      7392,
+      10264,
+      2435,
+      2494,
+      8412,
+      12016
+     ],
+     "23": [
+      8118,
+      11401,
+      2641,
+      2767,
+      9435,
+      13548
+     ],
+     "24": [
+      8386,
+      11815,
+      2709,
+      2844,
+      9707,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7472,
+      10643,
+      2517,
+      2622,
+      8875,
+      12791
+     ],
+     "18": [
+      4223,
+      6135,
+      1374,
+      1467,
+      4946,
+      7278
+     ],
+     "19": [
+      7742,
+      11136,
+      2552,
+      2693,
+      9110,
+      13183
+     ],
+     "20": [
+      6421,
+      9111,
+      2093,
+      2217,
+      7476,
+      10773
+     ],
+     "21": [
+      6191,
+      8877,
+      2031,
+      2163,
+      7224,
+      10487
+     ],
+     "22": [
+      8452,
+      11808,
+      2802,
+      2886,
+      9658,
+      13839
+     ],
+     "23": [
+      9623,
+      13550,
+      3120,
+      3281,
+      11235,
+      16102
+     ],
+     "24": [
+      9818,
+      13856,
+      3178,
+      3338,
+      11386,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 2242,
+    "ece": 0.23931086767963478,
+    "auroc": 0.7213183086091036,
+    "high": {
+     "0.90": {
+      "n": 86,
+      "wrong": 45,
+      "error": 0.5232558139534884
+     },
+     "0.95": {
+      "n": 26,
+      "wrong": 15,
+      "error": 0.5769230769230769
+     },
+     "0.99": {
+      "n": 2,
+      "wrong": 0,
+      "error": 0.0
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7065940713853599,
+     "WER": 0.9550893110292032,
+     "CER": 0.6942481521449043
+    },
+    "all": {
+     "PER": 0.7042389210019268,
+     "WER": 0.9516136836502637,
+     "CER": 0.6932489786204434
+    }
+   }
+  },
+  "L-100-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6567,
+      9192,
+      2258,
+      2264,
+      7974,
+      11057
+     ],
+     "18": [
+      3766,
+      5341,
+      1270,
+      1279,
+      4491,
+      6324
+     ],
+     "19": [
+      6682,
+      9357,
+      2264,
+      2251,
+      7936,
+      11082
+     ],
+     "20": [
+      5502,
+      7678,
+      1857,
+      1868,
+      6546,
+      9108
+     ],
+     "21": [
+      5523,
+      7684,
+      1860,
+      1868,
+      6503,
+      9079
+     ],
+     "22": [
+      7448,
+      10264,
+      2539,
+      2494,
+      8821,
+      12016
+     ],
+     "23": [
+      8323,
+      11401,
+      2719,
+      2767,
+      9776,
+      13548
+     ],
+     "24": [
+      8651,
+      11815,
+      2866,
+      2844,
+      10165,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7605,
+      10643,
+      2608,
+      2622,
+      9213,
+      12791
+     ],
+     "18": [
+      4339,
+      6135,
+      1461,
+      1467,
+      5170,
+      7278
+     ],
+     "19": [
+      7931,
+      11136,
+      2699,
+      2693,
+      9425,
+      13183
+     ],
+     "20": [
+      6519,
+      9111,
+      2199,
+      2217,
+      7743,
+      10773
+     ],
+     "21": [
+      6357,
+      8877,
+      2148,
+      2163,
+      7508,
+      10487
+     ],
+     "22": [
+      8554,
+      11808,
+      2925,
+      2886,
+      10155,
+      13839
+     ],
+     "23": [
+      9887,
+      13550,
+      3233,
+      3281,
+      11656,
+      16102
+     ],
+     "24": [
+      10145,
+      13856,
+      3354,
+      3338,
+      11920,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 143,
+    "ece": 0.2605669492622495,
+    "auroc": 0.6712099473935916,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7213056151350162,
+     "WER": 0.9998865891692656,
+     "CER": 0.7218760515658904
+    },
+    "all": {
+     "PER": 0.720628318999953,
+     "WER": 0.9980645473460106,
+     "CER": 0.7218079409781445
+    }
+   }
+  },
+  "J-100-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6789,
+      9192,
+      2219,
+      2264,
+      7962,
+      11057
+     ],
+     "18": [
+      3845,
+      5341,
+      1227,
+      1279,
+      4437,
+      6324
+     ],
+     "19": [
+      6860,
+      9357,
+      2193,
+      2251,
+      7968,
+      11082
+     ],
+     "20": [
+      5619,
+      7678,
+      1820,
+      1868,
+      6613,
+      9108
+     ],
+     "21": [
+      5644,
+      7684,
+      1825,
+      1868,
+      6546,
+      9079
+     ],
+     "22": [
+      7737,
+      10264,
+      2497,
+      2494,
+      8961,
+      12016
+     ],
+     "23": [
+      8420,
+      11401,
+      2705,
+      2767,
+      9793,
+      13548
+     ],
+     "24": [
+      8802,
+      11815,
+      2829,
+      2844,
+      10199,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7865,
+      10643,
+      2565,
+      2622,
+      9192,
+      12791
+     ],
+     "18": [
+      4435,
+      6135,
+      1414,
+      1467,
+      5128,
+      7278
+     ],
+     "19": [
+      8135,
+      11136,
+      2610,
+      2693,
+      9460,
+      13183
+     ],
+     "20": [
+      6658,
+      9111,
+      2162,
+      2217,
+      7809,
+      10773
+     ],
+     "21": [
+      6511,
+      8877,
+      2107,
+      2163,
+      7542,
+      10487
+     ],
+     "22": [
+      8860,
+      11808,
+      2880,
+      2886,
+      10288,
+      13839
+     ],
+     "23": [
+      9993,
+      13550,
+      3217,
+      3281,
+      11650,
+      16102
+     ],
+     "24": [
+      10342,
+      13856,
+      3323,
+      3338,
+      11984,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 544,
+    "ece": 0.15403665414149822,
+    "auroc": 0.7038691632351799,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7385469944453611,
+     "WER": 0.9818542670825063,
+     "CER": 0.7249741822443462
+    },
+    "all": {
+     "PER": 0.7378048780487805,
+     "WER": 0.9811777229399525,
+     "CER": 0.7244159295545595
+    }
+   }
+  },
+  "O-100-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7452,
+      9192,
+      2382,
+      2264,
+      8433,
+      11057
+     ],
+     "18": [
+      4196,
+      5341,
+      1308,
+      1279,
+      4768,
+      6324
+     ],
+     "19": [
+      7452,
+      9357,
+      2321,
+      2251,
+      8377,
+      11082
+     ],
+     "20": [
+      6133,
+      7678,
+      1923,
+      1868,
+      6879,
+      9108
+     ],
+     "21": [
+      6200,
+      7684,
+      1963,
+      1868,
+      6931,
+      9079
+     ],
+     "22": [
+      8378,
+      10264,
+      2652,
+      2494,
+      9203,
+      12016
+     ],
+     "23": [
+      8943,
+      11401,
+      2795,
+      2767,
+      10075,
+      13548
+     ],
+     "24": [
+      9516,
+      11815,
+      2940,
+      2844,
+      10631,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8619,
+      10643,
+      2747,
+      2622,
+      9744,
+      12791
+     ],
+     "18": [
+      4845,
+      6135,
+      1512,
+      1467,
+      5500,
+      7278
+     ],
+     "19": [
+      8871,
+      11136,
+      2766,
+      2693,
+      9985,
+      13183
+     ],
+     "20": [
+      7271,
+      9111,
+      2281,
+      2217,
+      8140,
+      10773
+     ],
+     "21": [
+      7158,
+      8877,
+      2262,
+      2163,
+      8012,
+      10487
+     ],
+     "22": [
+      9623,
+      11808,
+      3051,
+      2886,
+      10591,
+      13839
+     ],
+     "23": [
+      10639,
+      13550,
+      3326,
+      3281,
+      11997,
+      16102
+     ],
+     "24": [
+      11144,
+      13856,
+      3439,
+      3338,
+      12472,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 2242,
+    "ece": 0.37900229925315804,
+    "auroc": 0.6513285123966942,
+    "high": {
+     "0.90": {
+      "n": 136,
+      "wrong": 108,
+      "error": 0.7941176470588235
+     },
+     "0.95": {
+      "n": 37,
+      "wrong": 25,
+      "error": 0.6756756756756757
+     },
+     "0.99": {
+      "n": 2,
+      "wrong": 1,
+      "error": 0.5
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.8011604245724028,
+     "WER": 1.0368018145732918,
+     "CER": 0.7576728049105952
+    },
+    "all": {
+     "PER": 0.8009069975092814,
+     "WER": 1.034692988822761,
+     "CER": 0.758012375550355
+    }
+   }
+  },
+  "L-200-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6348,
+      9192,
+      2117,
+      2264,
+      7406,
+      11057
+     ],
+     "18": [
+      3695,
+      5341,
+      1173,
+      1279,
+      4198,
+      6324
+     ],
+     "19": [
+      6462,
+      9357,
+      2109,
+      2251,
+      7451,
+      11082
+     ],
+     "20": [
+      5484,
+      7678,
+      1744,
+      1868,
+      6118,
+      9108
+     ],
+     "21": [
+      5371,
+      7684,
+      1751,
+      1868,
+      6176,
+      9079
+     ],
+     "22": [
+      7402,
+      10264,
+      2403,
+      2494,
+      8229,
+      12016
+     ],
+     "23": [
+      8451,
+      11401,
+      2608,
+      2767,
+      9362,
+      13548
+     ],
+     "24": [
+      8745,
+      11815,
+      2722,
+      2844,
+      9728,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7359,
+      10643,
+      2459,
+      2622,
+      8565,
+      12791
+     ],
+     "18": [
+      4237,
+      6135,
+      1342,
+      1467,
+      4817,
+      7278
+     ],
+     "19": [
+      7704,
+      11136,
+      2525,
+      2693,
+      8856,
+      13183
+     ],
+     "20": [
+      6499,
+      9111,
+      2074,
+      2217,
+      7226,
+      10773
+     ],
+     "21": [
+      6206,
+      8877,
+      2028,
+      2163,
+      7137,
+      10487
+     ],
+     "22": [
+      8514,
+      11808,
+      2779,
+      2886,
+      9493,
+      13839
+     ],
+     "23": [
+      10069,
+      13550,
+      3095,
+      3281,
+      11156,
+      16102
+     ],
+     "24": [
+      10270,
+      13856,
+      3191,
+      3338,
+      11428,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 0,
+    "ece": null,
+    "auroc": null,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7143760655557388,
+     "WER": 0.942840941309895,
+     "CER": 0.6807532982908066
+    },
+    "all": {
+     "PER": 0.715000704920344,
+     "WER": 0.9431944646054096,
+     "CER": 0.681032089167427
+    }
+   }
+  },
+  "J-200-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      5920,
+      9192,
+      2021,
+      2264,
+      7155,
+      11057
+     ],
+     "18": [
+      3297,
+      5341,
+      1106,
+      1279,
+      4018,
+      6324
+     ],
+     "19": [
+      5918,
+      9357,
+      1968,
+      2251,
+      7125,
+      11082
+     ],
+     "20": [
+      4996,
+      7678,
+      1685,
+      1868,
+      6030,
+      9108
+     ],
+     "21": [
+      4986,
+      7684,
+      1671,
+      1868,
+      6019,
+      9079
+     ],
+     "22": [
+      6906,
+      10264,
+      2368,
+      2494,
+      8157,
+      12016
+     ],
+     "23": [
+      7731,
+      11401,
+      2564,
+      2767,
+      9133,
+      13548
+     ],
+     "24": [
+      8063,
+      11815,
+      2625,
+      2844,
+      9380,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      6849,
+      10643,
+      2337,
+      2622,
+      8254,
+      12791
+     ],
+     "18": [
+      3800,
+      6135,
+      1278,
+      1467,
+      4641,
+      7278
+     ],
+     "19": [
+      7062,
+      11136,
+      2364,
+      2693,
+      8511,
+      13183
+     ],
+     "20": [
+      5914,
+      9111,
+      2004,
+      2217,
+      7120,
+      10773
+     ],
+     "21": [
+      5755,
+      8877,
+      1929,
+      2163,
+      6949,
+      10487
+     ],
+     "22": [
+      7931,
+      11808,
+      2723,
+      2886,
+      9348,
+      13839
+     ],
+     "23": [
+      9217,
+      13550,
+      3043,
+      3281,
+      10880,
+      16102
+     ],
+     "24": [
+      9464,
+      13856,
+      3089,
+      3338,
+      11057,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 381,
+    "ece": 0.14983207455320355,
+    "auroc": 0.7093221862639338,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.6574410163339383,
+     "WER": 0.9077402891976184,
+     "CER": 0.6615959434214038
+    },
+    "all": {
+     "PER": 0.6578316650218525,
+     "WER": 0.908065998935501,
+     "CER": 0.662012613541708
+    }
+   }
+  },
+  "O-200-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6816,
+      9192,
+      2136,
+      2264,
+      7703,
+      11057
+     ],
+     "18": [
+      3733,
+      5341,
+      1191,
+      1279,
+      4342,
+      6324
+     ],
+     "19": [
+      6866,
+      9357,
+      2110,
+      2251,
+      7818,
+      11082
+     ],
+     "20": [
+      5623,
+      7678,
+      1770,
+      1868,
+      6434,
+      9108
+     ],
+     "21": [
+      5656,
+      7684,
+      1771,
+      1868,
+      6426,
+      9079
+     ],
+     "22": [
+      7712,
+      10264,
+      2452,
+      2494,
+      8624,
+      12016
+     ],
+     "23": [
+      8367,
+      11401,
+      2638,
+      2767,
+      9568,
+      13548
+     ],
+     "24": [
+      8742,
+      11815,
+      2749,
+      2844,
+      10051,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7863,
+      10643,
+      2467,
+      2622,
+      8919,
+      12791
+     ],
+     "18": [
+      4281,
+      6135,
+      1367,
+      1467,
+      4967,
+      7278
+     ],
+     "19": [
+      8137,
+      11136,
+      2522,
+      2693,
+      9291,
+      13183
+     ],
+     "20": [
+      6667,
+      9111,
+      2094,
+      2217,
+      7602,
+      10773
+     ],
+     "21": [
+      6548,
+      8877,
+      2052,
+      2163,
+      7425,
+      10487
+     ],
+     "22": [
+      8834,
+      11808,
+      2826,
+      2886,
+      9914,
+      13839
+     ],
+     "23": [
+      9944,
+      13550,
+      3121,
+      3281,
+      11347,
+      16102
+     ],
+     "24": [
+      10277,
+      13856,
+      3239,
+      3338,
+      11835,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 2002,
+    "ece": 0.23919027371258358,
+    "auroc": 0.6813315094417246,
+    "high": {
+     "0.90": {
+      "n": 32,
+      "wrong": 20,
+      "error": 0.625
+     },
+     "0.95": {
+      "n": 7,
+      "wrong": 4,
+      "error": 0.5714285714285714
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.735783424077435,
+     "WER": 0.9536149702296569,
+     "CER": 0.7074181083997633
+    },
+    "all": {
+     "PER": 0.7348912072935758,
+     "WER": 0.9526297962936082,
+     "CER": 0.7070326444805839
+    }
+   }
+  },
+  "L-100-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6605,
+      9192,
+      2262,
+      2264,
+      8006,
+      11057
+     ],
+     "18": [
+      3849,
+      5341,
+      1269,
+      1279,
+      4478,
+      6324
+     ],
+     "19": [
+      6661,
+      9357,
+      2248,
+      2251,
+      7923,
+      11082
+     ],
+     "20": [
+      5516,
+      7678,
+      1842,
+      1868,
+      6604,
+      9108
+     ],
+     "21": [
+      5507,
+      7684,
+      1832,
+      1868,
+      6556,
+      9079
+     ],
+     "22": [
+      7447,
+      10264,
+      2532,
+      2494,
+      8779,
+      12016
+     ],
+     "23": [
+      8362,
+      11401,
+      2696,
+      2767,
+      9743,
+      13548
+     ],
+     "24": [
+      8738,
+      11815,
+      2818,
+      2844,
+      10064,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7662,
+      10643,
+      2610,
+      2622,
+      9254,
+      12791
+     ],
+     "18": [
+      4425,
+      6135,
+      1453,
+      1467,
+      5149,
+      7278
+     ],
+     "19": [
+      7913,
+      11136,
+      2683,
+      2693,
+      9415,
+      13183
+     ],
+     "20": [
+      6533,
+      9111,
+      2185,
+      2217,
+      7785,
+      10773
+     ],
+     "21": [
+      6376,
+      8877,
+      2120,
+      2163,
+      7585,
+      10487
+     ],
+     "22": [
+      8548,
+      11808,
+      2913,
+      2886,
+      10117,
+      13839
+     ],
+     "23": [
+      9944,
+      13550,
+      3202,
+      3281,
+      11589,
+      16102
+     ],
+     "24": [
+      10227,
+      13856,
+      3317,
+      3338,
+      11826,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 77,
+    "ece": 0.09770308279675143,
+    "auroc": 0.6068840579710145,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7243716658417203,
+     "WER": 0.9922880635100653,
+     "CER": 0.7211914459103514
+    },
+    "all": {
+     "PER": 0.7240471826683584,
+     "WER": 0.9910969177916485,
+     "CER": 0.7211137995319503
+    }
+   }
+  },
+  "J-100-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6813,
+      9192,
+      2227,
+      2264,
+      7935,
+      11057
+     ],
+     "18": [
+      3884,
+      5341,
+      1250,
+      1279,
+      4446,
+      6324
+     ],
+     "19": [
+      6867,
+      9357,
+      2197,
+      2251,
+      7922,
+      11082
+     ],
+     "20": [
+      5692,
+      7678,
+      1849,
+      1868,
+      6593,
+      9108
+     ],
+     "21": [
+      5681,
+      7684,
+      1836,
+      1868,
+      6584,
+      9079
+     ],
+     "22": [
+      7792,
+      10264,
+      2527,
+      2494,
+      8972,
+      12016
+     ],
+     "23": [
+      8390,
+      11401,
+      2658,
+      2767,
+      9718,
+      13548
+     ],
+     "24": [
+      8847,
+      11815,
+      2801,
+      2844,
+      10022,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7893,
+      10643,
+      2569,
+      2622,
+      9156,
+      12791
+     ],
+     "18": [
+      4478,
+      6135,
+      1443,
+      1467,
+      5139,
+      7278
+     ],
+     "19": [
+      8106,
+      11136,
+      2621,
+      2693,
+      9374,
+      13183
+     ],
+     "20": [
+      6745,
+      9111,
+      2183,
+      2217,
+      7773,
+      10773
+     ],
+     "21": [
+      6573,
+      8877,
+      2122,
+      2163,
+      7619,
+      10487
+     ],
+     "22": [
+      8939,
+      11808,
+      2917,
+      2886,
+      10301,
+      13839
+     ],
+     "23": [
+      9989,
+      13550,
+      3160,
+      3281,
+      11569,
+      16102
+     ],
+     "24": [
+      10377,
+      13856,
+      3298,
+      3338,
+      11765,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 502,
+    "ece": 0.1446222877685712,
+    "auroc": 0.6709436249747424,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7419842710223835,
+     "WER": 0.9835554295435214,
+     "CER": 0.7216439818521484
+    },
+    "all": {
+     "PER": 0.7413412284411861,
+     "WER": 0.9828712440121934,
+     "CER": 0.7208758081789695
+    }
+   }
+  },
+  "O-100-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7648,
+      9192,
+      2406,
+      2264,
+      8644,
+      11057
+     ],
+     "18": [
+      4314,
+      5341,
+      1332,
+      1279,
+      4844,
+      6324
+     ],
+     "19": [
+      7673,
+      9357,
+      2390,
+      2251,
+      8595,
+      11082
+     ],
+     "20": [
+      6339,
+      7678,
+      1979,
+      1868,
+      7065,
+      9108
+     ],
+     "21": [
+      6313,
+      7684,
+      1995,
+      1868,
+      7104,
+      9079
+     ],
+     "22": [
+      8563,
+      10264,
+      2694,
+      2494,
+      9418,
+      12016
+     ],
+     "23": [
+      9029,
+      11401,
+      2823,
+      2767,
+      10198,
+      13548
+     ],
+     "24": [
+      9738,
+      11815,
+      2979,
+      2844,
+      10731,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8851,
+      10643,
+      2774,
+      2622,
+      9976,
+      12791
+     ],
+     "18": [
+      4948,
+      6135,
+      1536,
+      1467,
+      5553,
+      7278
+     ],
+     "19": [
+      9094,
+      11136,
+      2849,
+      2693,
+      10192,
+      13183
+     ],
+     "20": [
+      7479,
+      9111,
+      2347,
+      2217,
+      8311,
+      10773
+     ],
+     "21": [
+      7262,
+      8877,
+      2302,
+      2163,
+      8208,
+      10487
+     ],
+     "22": [
+      9852,
+      11808,
+      3111,
+      2886,
+      10833,
+      13839
+     ],
+     "23": [
+      10732,
+      13550,
+      3349,
+      3281,
+      12112,
+      16102
+     ],
+     "24": [
+      11402,
+      13856,
+      3489,
+      3338,
+      12563,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 1967,
+    "ece": 0.29623586604131763,
+    "auroc": 0.6630276510705317,
+    "high": {
+     "0.90": {
+      "n": 44,
+      "wrong": 38,
+      "error": 0.8636363636363636
+     },
+     "0.95": {
+      "n": 13,
+      "wrong": 11,
+      "error": 0.8461538461538461
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.8196804707694,
+     "WER": 1.0546073149985824,
+     "CER": 0.7727805432751998
+    },
+    "all": {
+     "PER": 0.8179425724893087,
+     "WER": 1.0527410848212126,
+     "CER": 0.7709729879814367
+    }
+   }
+  },
+  "Z": {
+   "decoder": {
+    "primary": {
+     "17": [
+      8556,
+      9192,
+      2237,
+      2264,
+      10224,
+      11057
+     ],
+     "18": [
+      4988,
+      5341,
+      1256,
+      1279,
+      5862,
+      6324
+     ],
+     "19": [
+      8638,
+      9357,
+      2214,
+      2251,
+      10150,
+      11082
+     ],
+     "20": [
+      7134,
+      7678,
+      1834,
+      1868,
+      8444,
+      9108
+     ],
+     "21": [
+      7125,
+      7684,
+      1822,
+      1868,
+      8362,
+      9079
+     ],
+     "22": [
+      9613,
+      10264,
+      2454,
+      2494,
+      11146,
+      12016
+     ],
+     "23": [
+      10713,
+      11401,
+      2738,
+      2767,
+      12683,
+      13548
+     ],
+     "24": [
+      11006,
+      11815,
+      2807,
+      2844,
+      12956,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      9920,
+      10643,
+      2591,
+      2622,
+      11855,
+      12791
+     ],
+     "18": [
+      5719,
+      6135,
+      1441,
+      1467,
+      6743,
+      7278
+     ],
+     "19": [
+      10288,
+      11136,
+      2643,
+      2693,
+      12096,
+      13183
+     ],
+     "20": [
+      8473,
+      9111,
+      2178,
+      2217,
+      9983,
+      10773
+     ],
+     "21": [
+      8248,
+      8877,
+      2115,
+      2163,
+      9674,
+      10487
+     ],
+     "22": [
+      11066,
+      11808,
+      2837,
+      2886,
+      12842,
+      13839
+     ],
+     "23": [
+      12712,
+      13550,
+      3243,
+      3281,
+      15054,
+      16102
+     ],
+     "24": [
+      12904,
+      13856,
+      3296,
+      3338,
+      15187,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 302,
+    "ece": 0.1178396263376592,
+    "auroc": 0.5858397657705616,
+    "high": {
+     "0.90": {
+      "n": 3,
+      "wrong": 3,
+      "error": 1.0
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.9318181818181818,
+     "WER": 0.9845194216047632,
+     "CER": 0.926271451944164
+    },
+    "all": {
+     "PER": 0.9320221814934913,
+     "WER": 0.9843712198190352,
+     "CER": 0.9265201697671651
+    }
+   }
+  },
+  "OFULL-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      3219,
+      9192,
+      1172,
+      2264,
+      4064,
+      11057
+     ],
+     "18": [
+      1889,
+      5341,
+      669,
+      1279,
+      2312,
+      6324
+     ],
+     "19": [
+      3503,
+      9357,
+      1288,
+      2251,
+      4388,
+      11082
+     ],
+     "20": [
+      3008,
+      7678,
+      1112,
+      1868,
+      3793,
+      9108
+     ],
+     "21": [
+      2994,
+      7684,
+      1065,
+      1868,
+      3677,
+      9079
+     ],
+     "22": [
+      4631,
+      10264,
+      1629,
+      2494,
+      5627,
+      12016
+     ],
+     "23": [
+      5488,
+      11401,
+      1946,
+      2767,
+      6791,
+      13548
+     ],
+     "24": [
+      5875,
+      11815,
+      2052,
+      2844,
+      7216,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      3695,
+      10643,
+      1348,
+      2622,
+      4663,
+      12791
+     ],
+     "18": [
+      2169,
+      6135,
+      779,
+      1467,
+      2695,
+      7278
+     ],
+     "19": [
+      4172,
+      11136,
+      1547,
+      2693,
+      5229,
+      13183
+     ],
+     "20": [
+      3565,
+      9111,
+      1319,
+      2217,
+      4487,
+      10773
+     ],
+     "21": [
+      3443,
+      8877,
+      1221,
+      2163,
+      4199,
+      10487
+     ],
+     "22": [
+      5288,
+      11808,
+      1869,
+      2886,
+      6433,
+      13839
+     ],
+     "23": [
+      6518,
+      13550,
+      2314,
+      3281,
+      8085,
+      16102
+     ],
+     "24": [
+      6944,
+      13856,
+      2417,
+      3338,
+      8495,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": 0.97,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": 0.98,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": 0.9,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": 0.93,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": 0.94,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": 0.92,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": 0.97,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": 0.98,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": 0.9,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": 0.93,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": 0.94,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": 0.92,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": 0.95,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": 0.98,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": 0.96,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": 0.91,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": 0.93,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 3107,
+    "ece": 0.24970748324888634,
+    "auroc": 0.79921826757925,
+    "high": {
+     "0.90": {
+      "n": 909,
+      "wrong": 252,
+      "error": 0.27722772277227725
+     },
+     "0.95": {
+      "n": 496,
+      "wrong": 107,
+      "error": 0.2157258064516129
+     },
+     "0.99": {
+      "n": 72,
+      "wrong": 8,
+      "error": 0.1111111111111111
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.42081889677170986,
+     "WER": 0.619960306209243,
+     "CER": 0.43940079599911813
+    },
+    "all": {
+     "PER": 0.42053197988627283,
+     "WER": 0.6200222577055209,
+     "CER": 0.43915354408789814
+    }
+   }
+  },
+  "LLONG-200-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      6059,
+      9192,
+      2054,
+      2264,
+      7273,
+      11057
+     ],
+     "18": [
+      3419,
+      5341,
+      1120,
+      1279,
+      4094,
+      6324
+     ],
+     "19": [
+      6102,
+      9357,
+      2059,
+      2251,
+      7342,
+      11082
+     ],
+     "20": [
+      5112,
+      7678,
+      1701,
+      1868,
+      6083,
+      9108
+     ],
+     "21": [
+      5083,
+      7684,
+      1677,
+      1868,
+      6012,
+      9079
+     ],
+     "22": [
+      6954,
+      10264,
+      2326,
+      2494,
+      8155,
+      12016
+     ],
+     "23": [
+      7859,
+      11401,
+      2566,
+      2767,
+      9260,
+      13548
+     ],
+     "24": [
+      8239,
+      11815,
+      2654,
+      2844,
+      9624,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      7032,
+      10643,
+      2374,
+      2622,
+      8387,
+      12791
+     ],
+     "18": [
+      3940,
+      6135,
+      1299,
+      1467,
+      4714,
+      7278
+     ],
+     "19": [
+      7254,
+      11136,
+      2460,
+      2693,
+      8741,
+      13183
+     ],
+     "20": [
+      6037,
+      9111,
+      2025,
+      2217,
+      7198,
+      10773
+     ],
+     "21": [
+      5852,
+      8877,
+      1943,
+      2163,
+      6973,
+      10487
+     ],
+     "22": [
+      7974,
+      11808,
+      2685,
+      2886,
+      9380,
+      13839
+     ],
+     "23": [
+      9334,
+      13550,
+      3039,
+      3281,
+      11027,
+      16102
+     ],
+     "24": [
+      9635,
+      13856,
+      3106,
+      3338,
+      11284,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 353,
+    "ece": 0.37647696773641376,
+    "auroc": 0.8022758218245477,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.6713276137051092,
+     "WER": 0.9161893960873263,
+     "CER": 0.6711804225989487
+    },
+    "all": {
+     "PER": 0.6703557498002726,
+     "WER": 0.9160013548168577,
+     "CER": 0.6713736067589544
+    }
+   }
+  },
+  "LLONG-200-s2": {
+   "decoder": {
+    "primary": {
+     "17": [
+      5963,
+      9192,
+      2045,
+      2264,
+      7220,
+      11057
+     ],
+     "18": [
+      3430,
+      5341,
+      1141,
+      1279,
+      4095,
+      6324
+     ],
+     "19": [
+      6085,
+      9357,
+      2023,
+      2251,
+      7264,
+      11082
+     ],
+     "20": [
+      5089,
+      7678,
+      1694,
+      1868,
+      5995,
+      9108
+     ],
+     "21": [
+      5043,
+      7684,
+      1685,
+      1868,
+      6005,
+      9079
+     ],
+     "22": [
+      6980,
+      10264,
+      2341,
+      2494,
+      8196,
+      12016
+     ],
+     "23": [
+      7806,
+      11401,
+      2597,
+      2767,
+      9258,
+      13548
+     ],
+     "24": [
+      8220,
+      11815,
+      2690,
+      2844,
+      9524,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      6917,
+      10643,
+      2367,
+      2622,
+      8350,
+      12791
+     ],
+     "18": [
+      3942,
+      6135,
+      1312,
+      1467,
+      4711,
+      7278
+     ],
+     "19": [
+      7252,
+      11136,
+      2430,
+      2693,
+      8655,
+      13183
+     ],
+     "20": [
+      6018,
+      9111,
+      2007,
+      2217,
+      7105,
+      10773
+     ],
+     "21": [
+      5831,
+      8877,
+      1955,
+      2163,
+      6940,
+      10487
+     ],
+     "22": [
+      8035,
+      11808,
+      2709,
+      2886,
+      9421,
+      13839
+     ],
+     "23": [
+      9293,
+      13550,
+      3085,
+      3281,
+      11054,
+      16102
+     ],
+     "24": [
+      9636,
+      13856,
+      3156,
+      3338,
+      11197,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 371,
+    "ece": 0.20805137076017793,
+    "auroc": 0.7583712121212122,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.6684265522741022,
+     "WER": 0.9195350155939892,
+     "CER": 0.667861825692438
+    },
+    "all": {
+     "PER": 0.6687814276986701,
+     "WER": 0.920356123288334,
+     "CER": 0.6686862877315457
+    }
+   }
+  },
+  "L-50-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7192,
+      9192,
+      2435,
+      2264,
+      8538,
+      11057
+     ],
+     "18": [
+      4123,
+      5341,
+      1363,
+      1279,
+      4768,
+      6324
+     ],
+     "19": [
+      7294,
+      9357,
+      2442,
+      2251,
+      8454,
+      11082
+     ],
+     "20": [
+      5990,
+      7678,
+      1975,
+      1868,
+      6969,
+      9108
+     ],
+     "21": [
+      6081,
+      7684,
+      1999,
+      1868,
+      6981,
+      9079
+     ],
+     "22": [
+      8156,
+      10264,
+      2707,
+      2494,
+      9246,
+      12016
+     ],
+     "23": [
+      8834,
+      11401,
+      2847,
+      2767,
+      10277,
+      13548
+     ],
+     "24": [
+      9326,
+      11815,
+      3042,
+      2844,
+      10715,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8341,
+      10643,
+      2821,
+      2622,
+      9877,
+      12791
+     ],
+     "18": [
+      4717,
+      6135,
+      1572,
+      1467,
+      5489,
+      7278
+     ],
+     "19": [
+      8669,
+      11136,
+      2911,
+      2693,
+      10038,
+      13183
+     ],
+     "20": [
+      7089,
+      9111,
+      2344,
+      2217,
+      8228,
+      10773
+     ],
+     "21": [
+      7014,
+      8877,
+      2315,
+      2163,
+      8066,
+      10487
+     ],
+     "22": [
+      9358,
+      11808,
+      3127,
+      2886,
+      10657,
+      13839
+     ],
+     "23": [
+      10488,
+      13550,
+      3382,
+      3281,
+      12203,
+      16102
+     ],
+     "24": [
+      10899,
+      13856,
+      3570,
+      3338,
+      12573,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 354,
+    "ece": 0.09344525813378396,
+    "auroc": 0.6692815249266862,
+    "high": {
+     "0.90": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7836440631358962,
+     "WER": 1.0666288630564218,
+     "CER": 0.7652266740928975
+    },
+    "all": {
+     "PER": 0.7821678650312515,
+     "WER": 1.0665311849808874,
+     "CER": 0.7648546269485542
+    }
+   }
+  },
+  "J-50-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7431,
+      9192,
+      2455,
+      2264,
+      8530,
+      11057
+     ],
+     "18": [
+      4229,
+      5341,
+      1348,
+      1279,
+      4740,
+      6324
+     ],
+     "19": [
+      7563,
+      9357,
+      2467,
+      2251,
+      8579,
+      11082
+     ],
+     "20": [
+      6203,
+      7678,
+      2009,
+      1868,
+      7027,
+      9108
+     ],
+     "21": [
+      6317,
+      7684,
+      2049,
+      1868,
+      7093,
+      9079
+     ],
+     "22": [
+      8495,
+      10264,
+      2799,
+      2494,
+      9502,
+      12016
+     ],
+     "23": [
+      9027,
+      11401,
+      2902,
+      2767,
+      10346,
+      13548
+     ],
+     "24": [
+      9622,
+      11815,
+      3069,
+      2844,
+      10858,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8629,
+      10643,
+      2839,
+      2622,
+      9877,
+      12791
+     ],
+     "18": [
+      4848,
+      6135,
+      1551,
+      1467,
+      5457,
+      7278
+     ],
+     "19": [
+      8973,
+      11136,
+      2950,
+      2693,
+      10188,
+      13183
+     ],
+     "20": [
+      7344,
+      9111,
+      2384,
+      2217,
+      8313,
+      10773
+     ],
+     "21": [
+      7293,
+      8877,
+      2364,
+      2163,
+      8176,
+      10487
+     ],
+     "22": [
+      9752,
+      11808,
+      3225,
+      2886,
+      10920,
+      13839
+     ],
+     "23": [
+      10756,
+      13550,
+      3451,
+      3281,
+      12327,
+      16102
+     ],
+     "24": [
+      11250,
+      13856,
+      3591,
+      3338,
+      12738,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 794,
+    "ece": 0.05952644158162539,
+    "auroc": 0.6735016714422158,
+    "high": {
+     "0.90": {
+      "n": 1,
+      "wrong": 1,
+      "error": 1.0
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.8096436231644943,
+     "WER": 1.082960022682166,
+     "CER": 0.7736624081874195
+    },
+    "all": {
+     "PER": 0.8088373513792941,
+     "WER": 1.081676101998355,
+     "CER": 0.7734322319622388
+    }
+   }
+  },
+  "O-50-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7824,
+      9192,
+      2437,
+      2264,
+      8729,
+      11057
+     ],
+     "18": [
+      4492,
+      5341,
+      1372,
+      1279,
+      4950,
+      6324
+     ],
+     "19": [
+      7912,
+      9357,
+      2424,
+      2251,
+      8697,
+      11082
+     ],
+     "20": [
+      6549,
+      7678,
+      2045,
+      1868,
+      7212,
+      9108
+     ],
+     "21": [
+      6524,
+      7684,
+      2058,
+      1868,
+      7228,
+      9079
+     ],
+     "22": [
+      8743,
+      10264,
+      2760,
+      2494,
+      9614,
+      12016
+     ],
+     "23": [
+      9321,
+      11401,
+      2879,
+      2767,
+      10504,
+      13548
+     ],
+     "24": [
+      9839,
+      11815,
+      3007,
+      2844,
+      10867,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      9047,
+      10643,
+      2817,
+      2622,
+      10081,
+      12791
+     ],
+     "18": [
+      5158,
+      6135,
+      1578,
+      1467,
+      5690,
+      7278
+     ],
+     "19": [
+      9390,
+      11136,
+      2879,
+      2693,
+      10322,
+      13183
+     ],
+     "20": [
+      7729,
+      9111,
+      2416,
+      2217,
+      8501,
+      10773
+     ],
+     "21": [
+      7553,
+      8877,
+      2383,
+      2163,
+      8384,
+      10487
+     ],
+     "22": [
+      10023,
+      11808,
+      3164,
+      2886,
+      11056,
+      13839
+     ],
+     "23": [
+      11084,
+      13550,
+      3428,
+      3281,
+      12524,
+      16102
+     ],
+     "24": [
+      11530,
+      13856,
+      3525,
+      3338,
+      12775,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 2057,
+    "ece": 0.3610256794373472,
+    "auroc": 0.6221285363572597,
+    "high": {
+     "0.90": {
+      "n": 125,
+      "wrong": 107,
+      "error": 0.856
+     },
+     "0.95": {
+      "n": 37,
+      "wrong": 32,
+      "error": 0.8648648648648649
+     },
+     "0.99": {
+      "n": 1,
+      "wrong": 1,
+      "error": 1.0
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.8415003024803388,
+     "WER": 1.0763821944995746,
+     "CER": 0.7867279330710946
+    },
+    "all": {
+     "PER": 0.8401945580149444,
+     "WER": 1.0736923598006485,
+     "CER": 0.7866903335845464
+    }
+   }
+  },
+  "L-25-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7254,
+      9192,
+      2467,
+      2264,
+      8425,
+      11057
+     ],
+     "18": [
+      4164,
+      5341,
+      1356,
+      1279,
+      4797,
+      6324
+     ],
+     "19": [
+      7334,
+      9357,
+      2441,
+      2251,
+      8506,
+      11082
+     ],
+     "20": [
+      6047,
+      7678,
+      1993,
+      1868,
+      6951,
+      9108
+     ],
+     "21": [
+      6044,
+      7684,
+      2009,
+      1868,
+      6947,
+      9079
+     ],
+     "22": [
+      8156,
+      10264,
+      2708,
+      2494,
+      9338,
+      12016
+     ],
+     "23": [
+      8943,
+      11401,
+      2864,
+      2767,
+      10247,
+      13548
+     ],
+     "24": [
+      9386,
+      11815,
+      3021,
+      2844,
+      10683,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8378,
+      10643,
+      2854,
+      2622,
+      9751,
+      12791
+     ],
+     "18": [
+      4795,
+      6135,
+      1572,
+      1467,
+      5551,
+      7278
+     ],
+     "19": [
+      8712,
+      11136,
+      2898,
+      2693,
+      10110,
+      13183
+     ],
+     "20": [
+      7136,
+      9111,
+      2365,
+      2217,
+      8216,
+      10773
+     ],
+     "21": [
+      6994,
+      8877,
+      2309,
+      2163,
+      8018,
+      10487
+     ],
+     "22": [
+      9354,
+      11808,
+      3139,
+      2886,
+      10759,
+      13839
+     ],
+     "23": [
+      10621,
+      13550,
+      3395,
+      3281,
+      12169,
+      16102
+     ],
+     "24": [
+      10991,
+      13856,
+      3547,
+      3338,
+      12550,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 906,
+    "ece": 0.08429006550350404,
+    "auroc": 0.5883110554163186,
+    "high": {
+     "0.90": {
+      "n": 1,
+      "wrong": 1,
+      "error": 1.0
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.788208766430182,
+     "WER": 1.069407428409413,
+     "CER": 0.7646000858657941
+    },
+    "all": {
+     "PER": 0.7869378260256591,
+     "WER": 1.0683214786858277,
+     "CER": 0.7647852128039347
+    }
+   }
+  },
+  "J-25-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7289,
+      9192,
+      2400,
+      2264,
+      8445,
+      11057
+     ],
+     "18": [
+      4131,
+      5341,
+      1299,
+      1279,
+      4735,
+      6324
+     ],
+     "19": [
+      7441,
+      9357,
+      2385,
+      2251,
+      8448,
+      11082
+     ],
+     "20": [
+      6117,
+      7678,
+      1951,
+      1868,
+      6988,
+      9108
+     ],
+     "21": [
+      6048,
+      7684,
+      1959,
+      1868,
+      6996,
+      9079
+     ],
+     "22": [
+      8182,
+      10264,
+      2670,
+      2494,
+      9282,
+      12016
+     ],
+     "23": [
+      8952,
+      11401,
+      2834,
+      2767,
+      10335,
+      13548
+     ],
+     "24": [
+      9363,
+      11815,
+      2954,
+      2844,
+      10650,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      8451,
+      10643,
+      2766,
+      2622,
+      9746,
+      12791
+     ],
+     "18": [
+      4768,
+      6135,
+      1505,
+      1467,
+      5482,
+      7278
+     ],
+     "19": [
+      8822,
+      11136,
+      2845,
+      2693,
+      10057,
+      13183
+     ],
+     "20": [
+      7218,
+      9111,
+      2310,
+      2217,
+      8224,
+      10773
+     ],
+     "21": [
+      6995,
+      8877,
+      2259,
+      2163,
+      8102,
+      10487
+     ],
+     "22": [
+      9403,
+      11808,
+      3088,
+      2886,
+      10700,
+      13839
+     ],
+     "23": [
+      10639,
+      13550,
+      3364,
+      3281,
+      12259,
+      16102
+     ],
+     "24": [
+      10995,
+      13856,
+      3468,
+      3338,
+      12508,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 1298,
+    "ece": 0.07428673404971499,
+    "auroc": 0.6681946802490096,
+    "high": {
+     "0.90": {
+      "n": 1,
+      "wrong": 1,
+      "error": 1.0
+     },
+     "0.95": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.7908898421602596,
+     "WER": 1.046328324354976,
+     "CER": 0.7644260335804876
+    },
+    "all": {
+     "PER": 0.7905799144696649,
+     "WER": 1.0453863647360526,
+     "CER": 0.7643290627107215
+    }
+   }
+  },
+  "O-25-s1": {
+   "decoder": {
+    "primary": {
+     "17": [
+      7916,
+      9192,
+      2533,
+      2264,
+      8837,
+      11057
+     ],
+     "18": [
+      4520,
+      5341,
+      1409,
+      1279,
+      5014,
+      6324
+     ],
+     "19": [
+      7916,
+      9357,
+      2484,
+      2251,
+      8800,
+      11082
+     ],
+     "20": [
+      6527,
+      7678,
+      2069,
+      1868,
+      7294,
+      9108
+     ],
+     "21": [
+      6533,
+      7684,
+      2030,
+      1868,
+      7267,
+      9079
+     ],
+     "22": [
+      8697,
+      10264,
+      2799,
+      2494,
+      9643,
+      12016
+     ],
+     "23": [
+      9432,
+      11401,
+      2965,
+      2767,
+      10650,
+      13548
+     ],
+     "24": [
+      9721,
+      11815,
+      3089,
+      2844,
+      10964,
+      13967
+     ]
+    },
+    "all": {
+     "17": [
+      9165,
+      10643,
+      2928,
+      2622,
+      10212,
+      12791
+     ],
+     "18": [
+      5182,
+      6135,
+      1617,
+      1467,
+      5768,
+      7278
+     ],
+     "19": [
+      9393,
+      11136,
+      2956,
+      2693,
+      10435,
+      13183
+     ],
+     "20": [
+      7725,
+      9111,
+      2463,
+      2217,
+      8610,
+      10773
+     ],
+     "21": [
+      7534,
+      8877,
+      2354,
+      2163,
+      8397,
+      10487
+     ],
+     "22": [
+      10018,
+      11808,
+      3228,
+      2886,
+      11106,
+      13839
+     ],
+     "23": [
+      11183,
+      13550,
+      3514,
+      3281,
+      12639,
+      16102
+     ],
+     "24": [
+      11394,
+      13856,
+      3615,
+      3338,
+      12850,
+      16391
+     ]
+    }
+   },
+   "overlap_removed": 489,
+   "all_oov": 5,
+   "primary_oov": 5,
+   "guard": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "fresh": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.001303343324064377,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 2297,
+    "precision": null
+   },
+   "checks_only": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.0009721674872530898,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 3080,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 45,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 90,
+      "commits": 0,
+      "wrong": 0,
+      "items": 195,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 135,
+      "commits": 0,
+      "wrong": 0,
+      "items": 395,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 180,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 225,
+      "commits": 0,
+      "wrong": 0,
+      "items": 315,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 270,
+      "commits": 0,
+      "wrong": 0,
+      "items": 435,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 315,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 360,
+      "commits": 0,
+      "wrong": 0,
+      "items": 515,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "secondary_layout": {
+    "label": "T-V",
+    "commits": 0,
+    "wrong": 0,
+    "lb95": 0.0,
+    "ub95": 1.0,
+    "per_item_ub95": 0.010642012638938061,
+    "coverage": 0.0,
+    "non_vacuous": false,
+    "items": 280,
+    "precision": null,
+    "sessions": [
+     {
+      "session": 17,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1165,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 18,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1210,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 19,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1255,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 20,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1300,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 21,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1345,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 22,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1390,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 23,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1435,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     },
+     {
+      "session": 24,
+      "gate_threshold": null,
+      "block_threshold": null,
+      "labels": 1480,
+      "commits": 0,
+      "wrong": 0,
+      "items": 35,
+      "alarm": false
+     }
+    ],
+    "labels_at_open": null
+   },
+   "calibration": {
+    "n": 2732,
+    "ece": 0.2915415823333381,
+    "auroc": 0.6244106147253947,
+    "high": {
+     "0.90": {
+      "n": 102,
+      "wrong": 85,
+      "error": 0.8333333333333334
+     },
+     "0.95": {
+      "n": 29,
+      "wrong": 24,
+      "error": 0.8275862068965517
+     },
+     "0.99": {
+      "n": 0,
+      "wrong": 0,
+      "error": null
+     }
+    }
+   },
+   "rates": {
+    "primary": {
+     "PER": 0.842297750646208,
+     "WER": 1.0988375389849732,
+     "CER": 0.7944790615100776
+    },
+    "all": {
+     "PER": 0.8411344518069458,
+     "WER": 1.0971597232302706,
+     "CER": 0.7934730871445004
+    }
+   }
+  }
+ },
+ "plan_sha256": "1971de03d61d220cc17a017cb5683558d9ceef89e813a62c453ae3b42a8583cf",
+ "drop_ltt_report_only": 0.92,
+ "threshold_floor": 0.9
+}
