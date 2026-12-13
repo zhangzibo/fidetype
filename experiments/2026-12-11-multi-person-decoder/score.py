@@ -190,7 +190,9 @@ def hypotheses(cells, states):
     ]
     failures = [u for u, cell in cells.items() if cell["guard"]["label"] == "T-F"]
     complete = bool(labels) and not missing
-    hg1 = "N" if not complete else "fail" if failures else "pass"
+    # Section 9b: any observed T-F means HG1 fails (G-F). A missing cell cannot remove an observed failure,
+    # so HG1 = fail even when complete is False. Without a T-F, missing cells give N (section 9).
+    hg1 = "fail" if failures else "N" if not complete else "pass"
     nonvacuous = sum(c["guard"]["commits"] >= 10 for c in cells.values())
     rows["HG1"] = dict(
         result=hg1,
@@ -405,6 +407,9 @@ def run(out, item_loader, engine_factory, deadline=None):
         if deadline is not None and time.monotonic() >= deadline:
             states[uid] = "CPU cap"
             continue
+        reset = getattr(engine[1], "reset", None)
+        if reset is not None:
+            reset()
         try:
             cell = score_archive(out, u, items, engine, deadline)
         except CpuCap:
@@ -502,16 +507,28 @@ def make_engine(out):
     drop = LearnedCommitScore.from_dict(read(HERE / "drop_score.json"))
     guard.commit_score = dataclasses.replace(drop, threshold=floor)
 
+    cache = route_cache(ctx.tap.inner)
+
     def view(lp):
         result = cg2.prefix_out(guard, ctx.tap, lp, cfg["loop"]["offer_k"])
         # The decoder endpoint uses the full E2 top hypothesis even when the guard offers nothing.
-        if ctx.tap.last is None:
-            # A guard short circuit may omit the route. Decoder metrics still need its top hypothesis.
-            ctx.tap(lp)
+        # The guard decodes every item on its tempered stream. A raw-stream fallback would change the input of
+        # the section 8 word route without notice, so a missing route call is a fault.
+        require(ctx.tap.last is not None, "guard did not decode an item")
         result["decoder_text"] = cg2.E.norm(ctx.tap.last[0]["text"]) if ctx.tap.last else ""
         return result
 
+    # Bound memory: the route caches every n-best list. Clear it between units. Each call is deterministic.
+    view.reset = cache.clear
     return cfg, view
+
+
+def route_cache(route):
+    """The n-best cache dict in the closure of the P14-03 word route (``make_decode_fn``)."""
+    cells = dict(zip(route.__code__.co_freevars, route.__closure__ or ()))
+    cache = cells["cache"].cell_contents if "cache" in cells else None
+    require(isinstance(cache, dict), "word-route cache not found")
+    return cache
 
 
 def replay(rows_by_session, pool, cfg, seed, secondary=False):

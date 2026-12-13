@@ -141,7 +141,8 @@ def check_components(summary, outcomes):
             raise ValueError("condition verdict disagrees with its counts or bounds")
     if "E-O12" in summary and summary["E-O12"] != cells.get("OFULL-s1", {}).get("guard", {"label": "N"}):
         raise ValueError("named guard endpoint disagrees with the own-decoder condition")
-    safety = "N" if not complete else "fail" if any(g["label"] == "T-F" for g in scored) else "pass"
+    # Section 9b: an observed T-F fails HG1 even when other cells are missing. Otherwise incomplete gives N.
+    safety = "fail" if any(g["label"] == "T-F" for g in scored) else "N" if not complete else "pass"
     nonvacuous = sum(g["commits"] >= 10 for g in scored)
     hg1 = outcomes["HG1"]
     if (hg1.get("result") != safety or hg1.get("nonvacuous") != nonvacuous
@@ -169,7 +170,7 @@ def check_verdicts(summary, decoder, guard):
     if "T-X" in labels:
         expected_guard = "G-X"
     elif "T-F" in labels:
-        if safety == "pass":
+        if safety != "fail":
             raise ValueError("observed guard failure contradicts HG1")
         expected_guard = "G-F"
     elif safety == "fail":
@@ -231,6 +232,8 @@ def render(summary):
     lines.append("\nHG1 conditions with at least 10 commits: " + number(hg1, "nonvacuous", count=True) + ".")
     if hg1.get("abstention_only") is True:
         lines.append("HG1 passed by abstention only.")
+    if hg1.get("complete") is False and hg1.get("result") == "fail":
+        lines.append("HG1 failed on an observed T-F condition. Some registered conditions were not scored.")
     for h in ("HG2", "HG3"):
         if "seeds" in outcomes.get(h, {}):
             seeds = outcomes[h]["seeds"]
@@ -264,8 +267,11 @@ def render(summary):
                  "variance. A one-seed comparison covers only that calibration draw. "
                  "H3 uses a 0.05 non-inferiority margin. "
                  "The low-budget own-from-scratch baseline can be weak.")
+    share = number(summary, "label_free_share")
+    if share == "—" and summary.get("units", {}).get("JSHUF-200-s1") == "cut":
+        share = "N (cut)"
     lines.append("\nSmallest observed parity K: " + number(summary, "smallest_observed_parity_k", count=True)
-                 + ". Descriptive label-free share: " + number(summary, "label_free_share") + ".")
+                 + ". Descriptive label-free share: " + share + ".")
 
     decoder_rows, guard_rows, calibration_rows, session_rows = [], [], [], []
 

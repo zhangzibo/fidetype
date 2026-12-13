@@ -125,9 +125,14 @@ def test_observed_partial_failure_and_unreported_thresholds():
     data["conditions"]["J-25-s1"]["guard"].update(label="T-F", wrong=10, commits=10, precision=0,
                                                   coverage=.05, lb95=.741, ub95=1)
     data["guard_label"] = "G-F"
+    # Section 9b: an observed T-F fails HG1 even when other conditions are missing.
+    with pytest.raises(ValueError, match="HG1"):
+        renderer.render(data)
+    data["hypotheses"]["HG1"].update(result="fail", complete=False)
     del data["drop_ltt_report_only"], data["threshold_floor"]
     report = renderer.render(data)
-    assert "**G-F**" in report and "| HG1 | N |" in report
+    assert "**G-F**" in report and "| HG1 | fail |" in report
+    assert "HG1 failed on an observed T-F condition. Some registered conditions were not scored." in report
     assert "LTT threshold (report only): Not reported" in report
     assert "Operational guard threshold floor: Not reported" in report
 
@@ -187,3 +192,12 @@ def test_decisive_components_before_publication(tmp_path, fault):
     run = subprocess.run([sys.executable, "-I", "-B", str(HERE/"render_results.py"), str(path),
                           "--output", str(target)], capture_output=True)
     assert run.returncode != 0 and not run.stdout and target.read_bytes() == b"prior"
+
+
+def test_cut_label_free_share():
+    data = generated()
+    data["units"]["JSHUF-200-s1"] = "cut"
+    data["label_free_share"] = None
+    assert "Descriptive label-free share: N (cut)." in renderer.render(data)
+    data["units"]["JSHUF-200-s1"] = "failed"
+    assert "Descriptive label-free share: —." in renderer.render(data)

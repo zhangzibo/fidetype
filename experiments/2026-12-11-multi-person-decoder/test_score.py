@@ -108,10 +108,15 @@ def test_incomplete_safety_hypothesis_retains_observed_harm():
     del cells["LIN-200-s1"]
     result = S.hypotheses(cells, states)
     safety = result["hypotheses"]["HG1"]
-    assert safety["result"] == "N" and not safety["complete"]
+    # Section 9b: an observed T-F fails HG1 even with a missing cell, so HG1 agrees with G-F.
+    assert safety["result"] == "fail" and not safety["complete"]
     assert safety["missing"] == ["LIN-200-s1"] and safety["observed_failures"] == ["OFULL-s1"]
     assert result["guard_label"] == "G-F"
     assert (result["E-O12"]["label"], result["E-O12"]["wrong"], result["E-O12"]["commits"]) == ("T-F", 15, 60)
+    # Without an observed T-F, the missing cell keeps HG1 undetermined.
+    cells["OFULL-s1"]["guard"] = S.guard_counts(0, 100, 200)
+    result = S.hypotheses(cells, states)
+    assert result["hypotheses"]["HG1"]["result"] == "N" and result["guard_label"] == "G-N"
 
 
 def test_labels_seeds_cuts_and_unfinished():
@@ -403,3 +408,112 @@ def test_cli_from_generated_truth_to_aggregate(tmp_path, monkeypatch):
         assert fault["condition_label"] == "T-X" and "conditions" not in fault
         assert "registered role" in fault["reason"]
         section[key] += 1
+
+
+def test_committed_budget_cut_layout(tmp_path, monkeypatch):
+    """The cut list of the committed results/budget.json: groups 0-2 cut, no model folders for cut units."""
+    from copy import deepcopy
+
+    import render_results as R
+
+    budget = S.read(S.HERE / "results" / "budget.json")
+    cfg = S.read(S.HERE / "config.json")
+    pins = {k: v[1] for k, v in cfg["frozen"].items()}
+    pins.update(preregistration=S.PLAN, preregistration_sidecar=S.PLAN)
+    put(tmp_path / "checks.json", dict(input_problems=[], hashes={k: dict(ok=True, sha256=v) for k, v in pins.items()}))
+    (tmp_path / "budget.json").write_bytes((S.HERE / "results" / "budget.json").read_bytes())
+    kept = set(budget["kept"])
+    cut = {u for c in budget["cuts"] for u in c["removed"]}
+    states = {u["id"]: "done" if u["id"] in kept else "cut" for u in S.L.core_units()}
+    assert {u for u, v in states.items() if v == "cut"} == cut
+    put(tmp_path / "execution.json", dict(units=states))
+    for u in kept:
+        put(tmp_path / "models" / u / "done.json", dict(id=u))
+    (tmp_path / "DONE").touch()
+    assert S.read_states(tmp_path) == states
+    assert not any((tmp_path / "models" / u).exists() for u in cut)
+
+    _, cells = all_cells()
+    scored = []
+    monkeypatch.setattr(S, "score_archive", lambda out, u, items, engine, deadline=None: (
+        scored.append(u["id"]) or deepcopy(cells[u["id"]])))
+    summary = json.loads(json.dumps(S.run(tmp_path, lambda: {}, lambda _: (None, None)), allow_nan=False))
+    assert set(scored) == kept
+    assert set(summary["conditions"]) == kept and not set(summary["conditions"]) & cut
+    assert summary["qualifiers"] == ["+parity", "1 seed at K = 25", "1 seed at K = 50"]
+    h = summary["hypotheses"]
+    for k in ("25", "50"):
+        assert h["H1"]["comparisons"][k]["per_seed"].keys() == {"1"}
+    assert h["H1"]["comparisons"]["100"]["per_seed"].keys() == {"1", "2"}
+    assert h["HG1"] == dict(result="pass", complete=True, missing=[], observed_failures=[],
+                            nonvacuous=len(kept), abstention_only=False)
+    assert (summary["decoder_label"], summary["guard_label"]) == ("M-P", "G-P")
+    assert summary["label_free_share"] is None
+    report = R.render(summary)
+    assert "Qualifiers: +parity, 1 seed at K = 25, 1 seed at K = 50" in report
+    assert "Descriptive label-free share: N (cut)." in report
+    assert "| JSHUF-200-s1 | cut |" in report and "| J-25-s2 | cut |" in report
+
+
+def test_engine_requires_guard_route_and_bounds_cache(monkeypatch):
+    """L2: no raw-stream fallback. L3: the route cache is cleared before each unit."""
+    from types import SimpleNamespace
+
+    import cg2
+
+    def make_route():
+        cache = {}
+
+        def route(lp):
+            key = lp.tobytes()
+            if key not in cache:
+                cache[key] = [{"text": "aa"}]
+            return cache[key]
+
+        return route
+
+    route = make_route()
+    tap = SimpleNamespace(inner=route, last=None)
+    guard = SimpleNamespace(commit_score=SimpleNamespace(threshold=0.90))
+    monkeypatch.setattr(cg2, "Ctx", lambda *args: SimpleNamespace(tap=tap, load_guard=lambda: guard))
+    decodes = {"route": True}
+
+    def prefix_out(g, t, lp, k):
+        t.last = t.inner(lp) if decodes["route"] else None
+        return {}
+
+    monkeypatch.setattr(cg2, "prefix_out", prefix_out)
+    cfg, view = S.make_engine(None)
+    assert guard.commit_score.threshold == 0.90
+    lp = np.zeros((2, 41), np.float32)
+    first = view(lp)["decoder_text"]
+    cache = S.route_cache(route)
+    assert len(cache) == 1
+    view.reset()
+    assert not cache and view(lp)["decoder_text"] == first
+    decodes["route"] = False
+    with pytest.raises(S.ScoreFault, match="did not decode"):
+        view(lp)
+    with pytest.raises(S.ScoreFault, match="cache not found"):
+        S.route_cache(lambda lp: None)
+
+
+def test_run_resets_engine_between_units(tmp_path, monkeypatch):
+    terminal(tmp_path)
+    states = S.read(tmp_path / "execution.json")["units"]
+    states["OFULL-s1"] = "done"
+    put(tmp_path / "execution.json", dict(units=states))
+    (tmp_path / "models" / "OFULL-s1" / "skipped.json").unlink()
+    put(tmp_path / "models" / "Z" / "done.json", dict(id="Z"))
+    put(tmp_path / "models" / "OFULL-s1" / "done.json", dict(id="OFULL-s1"))
+    _, cells = all_cells()
+    events = []
+
+    def view(lp):
+        return {}
+
+    view.reset = lambda: events.append("reset")
+    monkeypatch.setattr(S, "score_archive", lambda out, u, items, engine, deadline=None: (
+        events.append(u["id"]) or dict(cells[u["id"]])))
+    S.run(tmp_path, lambda: {}, lambda _: (None, view))
+    assert events == ["reset", "Z", "reset", "OFULL-s1"]
