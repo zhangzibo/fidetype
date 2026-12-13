@@ -51,7 +51,8 @@ def headless_page(tmp_path, url):
             except (OSError, IndexError):
                 return None
 
-        port = wait_for(port_number)
+        # A cold Chromium process can take longer to start on a shared CI runner.
+        port = wait_for(port_number, timeout=30)
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=5) as response:
             target = next(t for t in json.load(response) if t["type"] == "page")
         with ws.connect(target["webSocketDebuggerUrl"]) as client:

@@ -10,21 +10,28 @@ exporter slows the reading (back-pressure); nothing is dropped to keep up.
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sys
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Sequence
 
 from fidetype.collector import exporters as E
 from fidetype.collector import processors as P
 from fidetype.collector import receivers as R
-from fidetype.collector.config import DEFAULT_HEALTH_LISTEN, CollectorConfig, ComponentConfig, ConfigError, is_loopback
+from fidetype.collector.config import (DEFAULT_HEALTH_LISTEN, CollectorConfig, ComponentConfig, ConfigError,
+                                       check_device_destinations, is_loopback)
 from fidetype.collector.latency import BUDGET_MS, LatencyRecorder, trigger_stamps
+
+if TYPE_CHECKING:
+    from fidetype.collector.calibration import CorrectionRoute
+    from fidetype.trust.privacy import ConsentRecord
 
 
 #: Default gap mode of an ``lsl`` receiver. Stricter than the LSL-G1 reference default (``mark``):
@@ -59,6 +66,9 @@ class Pipeline:
     exporters: list[E.Exporter]
     #: P3-04: per-stage latency (``[service] latency = true``), or None (no timing cost).
     latency: LatencyRecorder | None = None
+    # Index of the optional local ranker. The pipeline owns publication, including idle releases.
+    offer_stage: int | None = None
+    offer_timing: tuple[float, float | None, float | None, list[tuple[str, float]]] | None = None
 
     def _run(self, items: list[R.Item], start: int = 0) -> None:
         if self.latency is not None and start == 0 and items:
@@ -72,7 +82,7 @@ class Pipeline:
             for ex in self.exporters:
                 ex.deliver(items)
 
-    def _run_timed(self, items: list[R.Item]) -> None:
+    def _run_timed(self, items: list[R.Item], start: int = 0) -> None:
         """:meth:`_run` with the stage times of :mod:`fidetype.collector.latency` (decision steps only)."""
         rec = self.latency
         assert rec is not None
@@ -80,18 +90,27 @@ class Pipeline:
         t0 = clock()
         t_recv, t_sent = trigger_stamps(items)
         stages: list[tuple[str, float]] = []
+        if start and self.offer_timing is not None:
+            t0, t_recv, t_sent, stages = self.offer_timing
+            self.offer_timing = None
         out = items
-        for proc in self.processors:
+        timed_counters = []
+        for i, proc in enumerate(self.processors[start:], start):
             if not out:
                 break
             a = clock()
             out = proc.process(out)
             stages.append((f"processor.{proc.name}", clock() - a))
+            if i == self.offer_stage and proc.request is not None:
+                self.offer_timing = (t0, t_recv, t_sent, list(stages))
         if out:
             for ex in self.exporters:
                 a = clock()
+                before = ex.counts["exported"] if ex.type == "otlp" else None
                 ex.deliver(out)
                 stages.append((f"exporter.{ex.name}", clock() - a))
+                if before is not None and ex.counts["exported"] > before:
+                    timed_counters.append(ex)
         t_end = clock()
         if not any(ev.get("type") == "trust_decision" for _, ev in out):
             return
@@ -99,15 +118,28 @@ class Pipeline:
         for k, v in stages:
             rec.add(k, v)
         rec.add("pipeline", t_end - t0)
+        added = t_end - (t_recv if t_recv is not None else t0)
+        for ex in timed_counters:
+            ex.record_latency(added)
         if t_recv is not None:
             rec.add("receive", max(0.0, t0 - t_recv))
-            rec.add("added", t_end - t_recv)
-        else:
-            rec.add("added", t_end - t0)
+        rec.add("added", added)
         if t_sent is not None:
             rec.add("e2e", t_end - t_sent)
 
     def step(self, timeout: float) -> int:
+        if self.offer_stage is not None:
+            ranker = self.processors[self.offer_stage]
+            rec = self.receivers[0]
+            if ranker.request is not None:
+                timeout = min(timeout, max(0, ranker.request.deadline - ranker.ranking.clock()))
+            items = rec.poll(timeout)
+            ranker.observe_batch(items)
+            for sid, event in items:
+                self._release_offer(force=True)
+                self._run([(sid, event)])
+            self._release_offer(force=False)
+            return len(items)
         n = 0
         for rec in self.receivers:
             if rec.done:
@@ -116,6 +148,16 @@ class Pipeline:
             n += len(items)
             self._run(items)
         return n
+
+    def _release_offer(self, force: bool) -> None:
+        ranker = self.processors[self.offer_stage]
+        ready = ranker.release(force)
+        if ready:
+            ranker.counts["items_out"] += len(ready)
+            if self.latency is not None:
+                self._run_timed(ready, self.offer_stage + 1)
+            else:
+                self._run(ready, self.offer_stage + 1)
 
     def _prefix(self, rec: R.Receiver, items: list[R.Item]) -> list[R.Item]:
         """FEP-0006 1.4: with several receivers, the stream id is ``<receiver>/<stream id>``.
@@ -129,14 +171,85 @@ class Pipeline:
                 for sid, ev in items]
 
     def finish(self) -> None:
+        if self.offer_stage is not None:
+            self.processors[self.offer_stage].revoke()
+            self._release_offer(force=True)
         for rec in self.receivers:
             self._run(self._prefix(rec, rec.finish()))
+        self.finish_processors()
+
+    def finish_processors(self) -> None:
         for i, proc in enumerate(self.processors):
             self._run(proc.finish(), i + 1)
 
     @property
     def done(self) -> bool:
         return all(r.done for r in self.receivers)
+
+
+class CorrectionChannel:
+    """Private host handle for one generation of a profile session."""
+
+    def __init__(self, collector: Collector, processor: P.GuardProcessor, route: CorrectionRoute,
+                 session: str):
+        self._collector = collector
+        self._processor = processor
+        self._route = route
+        self._session = session
+        self._receipts: deque[tuple[int, int, str]] = deque(maxlen=4096)
+        self._submit_thread: int | None = None
+
+    @property
+    def session(self) -> str:
+        return self._session
+
+    def _retire(self) -> None:
+        if self._route is not None:
+            self._route.close()
+            self._route = None
+            self._processor.correction_channel = None
+            self._processor.personal = None
+            self._receipts.clear()
+
+    def _active_for(self, session: str) -> bool:
+        if self._route is None or self.session != session:
+            return False
+        if not self._route._active():
+            self._retire()
+            return False
+        return True
+
+    def _observe(self, event: Mapping) -> None:
+        token = self._route.observe(event)
+        if token is not None:
+            self._receipts.append((event["seq"], event["utterance"], token))
+
+    def take_receipts(self) -> list[tuple[int, int, str]]:
+        """Drain (seq, utterance, decision_token) tuples for this private UI session."""
+        with self._collector._lock:
+            if not self._active_for(self.session):
+                return []
+            receipts = list(self._receipts)
+            self._receipts.clear()
+            return receipts
+
+    def submit(self, record: Mapping, *, user_hash: str, session: str) -> str:
+        """Submit one settled typing-feedback record under the host's authenticated identity."""
+        with self._collector._lock:
+            if self._collector.state != "running" or not isinstance(record, Mapping) or not self._active_for(session):
+                return "ignored"
+            self._submit_thread = threading.get_ident()
+            try:
+                return self._route.apply(record, user_hash=user_hash, session=session)
+            finally:
+                self._submit_thread = None
+
+    def _delivering_feedback(self, session: str) -> bool:
+        return self.session == session and self._submit_thread == threading.get_ident()
+
+    def close(self) -> None:
+        with self._collector._lock:
+            self._retire()
 
 
 class Collector:
@@ -149,11 +262,14 @@ class Collector:
         print(col.metrics())
     """
 
-    def __init__(self, config: CollectorConfig, log: Callable[[str], None] | None = None) -> None:
+    def __init__(self, config: CollectorConfig, log: Callable[[str], None] | None = None, *,
+                 rank_local_offers: bool = False) -> None:
         self.config = config
+        self.rank_local_offers = rank_local_offers is True
         quiet = config.service.get("log") == "quiet"
         self.log = (lambda m: None) if quiet else (log or _stderr)
         self.stop_event = threading.Event()
+        self._processing_failed = False
         self.started_at: float | None = None
         self.state = "new"
         self._receivers: dict[str, R.Receiver] = {}
@@ -164,11 +280,34 @@ class Collector:
         self._health: ThreadingHTTPServer | None = None
         self._lock = threading.Lock()
         self._build()
+        routes: dict[R.Receiver, list[Pipeline]] = {}
+        for pipeline in self.pipelines:
+            for receiver in pipeline.receivers:
+                routes.setdefault(receiver, []).append(pipeline)
+        self._fanout_routes = routes if any(len(branches) > 1 for branches in routes.values()) else {}
 
     # --- build ------------------------------------------------------------------------
 
     def _receiver(self, c: ComponentConfig) -> R.Receiver:
         o = c.options
+        if c.type == "device":
+            from fidetype.collector.device_receiver import DeviceReceiver
+
+            return DeviceReceiver(c.name, o["adapter"], self.log, options=o["options"],
+                                  base_dir=self.config.base_dir, stream_id=o.get("stream_id"))
+        if c.type == "grpc":
+            from fidetype.collector.grpc_receiver import GrpcReceiver
+
+            # Readiness is a runtime check. Do it before constructing ledger writers or opening outputs.
+            try:
+                import grpc  # noqa: F401
+                from google.protobuf.empty_pb2 import Empty  # noqa: F401
+                from neuraltextstream.v1 import options_pb2  # noqa: F401
+                from replay_pb2_grpc import ReplayStub  # noqa: F401
+            except (ImportError, RuntimeError) as exc:
+                raise ConfigError(f"receivers.{c.name}: grpc receiver requires compatible grpcio and Python "
+                                  "bindings from sdk/grpc/generate.py") from exc
+            return GrpcReceiver(c.name, o["endpoint"], self.log, stream_id=o.get("stream_id"))
         if c.type == "file":
             return R.FileReceiver(c.name, [self.config.path(p) for p in o["paths"]], self.log,
                                   follow=o.get("follow", False), eof=o.get("eof", "close"), batch=o.get("batch", 256),
@@ -296,16 +435,31 @@ class Collector:
                     c.name, self.log, guard_path=self.config.path(o["guard"]) if "guard" in o else None,
                     profile_path=self.config.path(o["profile"]) if "profile" in o else None,
                     online=o.get("online"), online_options=o.get("online_options"),
+                    corrections=o.get("corrections", False), recalibrate_every=o.get("recalibrate_every"),
                     passthrough=o.get("passthrough", False), save_profile=o.get("save_profile", False),
                     audit_keep=o.get("audit_keep", 1024), check_frame_times=o.get("check_frame_times", False))
             except (ValueError, KeyError, OSError) as e:
                 raise ConfigError(f"processors.{c.name}: cannot load the guard: {e}") from None
         if c.type == "rate_limit":
             return P.RateLimitProcessor(c.name, self.log, interval_ms=o["interval_ms"])
+        if c.type == "provenance":
+            from fidetype.collector.provenance import ProvenanceProcessor
+
+            return ProvenanceProcessor(c.name, self.log, self.config.path(o["path"]))
         return P.ThinProcessor(c.name, self.log, keep_provisional=o.get("keep_provisional", "changes"))
 
     def _exporter(self, c: ComponentConfig) -> E.Exporter:
         o = c.options
+        if c.type == "otlp":
+            from fidetype.collector.otlp import OtlpExporter
+
+            return OtlpExporter(c.name, self.log, o["endpoint"], o.get("interval_s", 10),
+                                self.config.service.get("latency_budget_ms", BUDGET_MS))
+        if c.type in ("arrow", "parquet"):
+            from fidetype.collector.columnar import DecisionFileExporter
+
+            return DecisionFileExporter(c.name, self.log, self.config.path(o["path"]), c.type,
+                                        o.get("batch_rows", 1024))
         if c.type == "jsonl":
             return E.JsonlExporter(c.name, self.log, self.config.path(o["path"]), o["types"], append=o.get("append", False))
         if c.type == "stdout":
@@ -339,6 +493,7 @@ class Collector:
 
     def _build(self) -> None:
         cfg = self.config
+        check_device_destinations(cfg)
         for name, c in cfg.receivers.items():
             self._receivers[name] = self._receiver(c)
         for name, c in cfg.exporters.items():
@@ -348,10 +503,24 @@ class Collector:
                 self.log(f"exporters.{name}: refuse_research_only (unknown licence: "
                          f"{c.options.get('unknown_licence', 'refuse')})")
         for p in cfg.pipelines.values():
-            self.pipelines.append(Pipeline(p.name, [self._receivers[n] for n in p.receivers],
-                                           [self._processor(cfg.processors[n]) for n in p.processors],
+            processors = []
+            offer_stage = None
+            for n in p.processors:
+                c = cfg.processors[n]
+                if c.type == "lm_rescore":
+                    from fidetype.collector.lm_rescore import LocalOfferProcessor
+
+                    proc = LocalOfferProcessor(n, self.log, processors[-1], cfg.path(c.options["model"]),
+                                               cfg.path(c.options["controls"]), c.options["controls_sha256"],
+                                               granted=self.rank_local_offers)
+                    if proc.ranking is not None:
+                        offer_stage = len(processors)
+                else:
+                    proc = self._processor(c)
+                processors.append(proc)
+            self.pipelines.append(Pipeline(p.name, [self._receivers[n] for n in p.receivers], processors,
                                            [self._exporters[n] for n in p.exporters],
-                                           LatencyRecorder() if cfg.service.get("latency") else None))
+                                           LatencyRecorder() if cfg.service.get("latency") else None, offer_stage))
         # An LSL decisions outlet names the trust configuration in its desc (LSL-X1): take it from the
         # trust processor(s) of the pipeline(s) it serves, when the file does not set config_id.
         for name, ex in self._exporters.items():
@@ -363,31 +532,113 @@ class Collector:
 
     # --- lifecycle --------------------------------------------------------------------
 
+    def bind_corrections(self, pipeline: str, *, user_hash: str, session: str, consent: ConsentRecord,
+                         null_inputs: Sequence[Any] | None = None) -> CorrectionChannel:
+        """Bind a trusted host before this receiver session's header is processed."""
+        from fidetype.collector.calibration import CorrectionRoute
+        from fidetype.trust.personal import PersonalTrust
+        from fidetype.trust.privacy import ConsentRecord
+
+        with self._lock:
+            processor = next((proc for p in self.pipelines if p.name == pipeline for proc in p.processors
+                              if isinstance(proc, P.GuardProcessor) and proc.correction_profile is not None), None)
+            if self.state != "running" or self._processing_failed or processor is None:
+                raise ValueError("a running corrections-enabled pipeline is required")
+            if not isinstance(session, str) or not session:
+                raise ValueError("a receiver session is required")
+            if processor.correction_channel is not None or session in processor.streams:
+                raise ValueError("bind before the session starts and after the previous binding closes")
+            profile = processor.correction_profile
+            if (not isinstance(consent, ConsentRecord) or profile.user_hash != user_hash
+                    or profile.consent_ref != consent.ref or not consent.allows("calibrate")
+                    or not consent.allows("personalise")):
+                raise ValueError("invalid correction binding or consent")
+            processor.personal = PersonalTrust(profile, processor.guard, profile_path=processor.correction_path,
+                                               recalibrate_every=processor.recalibrate_every, null_inputs=null_inputs)
+            try:
+                route = CorrectionRoute(processor, user_hash=user_hash, session=session, consent=consent)
+                channel = CorrectionChannel(self, processor, route, session)
+            except BaseException:
+                processor.personal = None
+                raise
+            processor.correction_channel = channel
+            return channel
+
+    def _retire_corrections(self) -> None:
+        for p in self.pipelines:
+            for proc in p.processors:
+                if isinstance(proc, P.GuardProcessor) and proc.correction_channel is not None:
+                    proc.correction_channel._retire()
+
     def start(self) -> "Collector":
-        for ex in self._exporters.values():
-            ex.start()
-        for rec in self._receivers.values():
-            rec.start()
-        h = self.config.service.get("health")
-        if h is not None:
-            host, port = _host_port(h.get("listen", DEFAULT_HEALTH_LISTEN))
-            token = _env_secret("service.health.token_env", h.get("token_env"))
-            if not is_loopback(host) and token is None:
-                self.log("service.health: WARNING: /metrics listens beyond localhost without a token "
-                         "(allow_unauthenticated = true)")
-            self._start_health(host, port, token)
-        self.started_at = time.monotonic()
-        self.state = "running"
-        for line in self.config.describe().splitlines():
-            self.log(line)
+        cleanup = []
+        try:
+            # Embedders can construct the service and start it later.
+            check_device_destinations(self.config)
+            for ex in self._exporters.values():
+                cleanup.append(ex.discard if ex.type in ("arrow", "parquet") else ex.stop)
+                ex.start()
+            for rec in self._receivers.values():
+                cleanup.append(rec.stop)
+                rec.start()
+            h = self.config.service.get("health")
+            if h is not None:
+                host, port = _host_port(h.get("listen", DEFAULT_HEALTH_LISTEN))
+                token = _env_secret("service.health.token_env", h.get("token_env"))
+                if not is_loopback(host) and token is None:
+                    self.log("service.health: WARNING: /metrics listens beyond localhost without a token "
+                             "(allow_unauthenticated = true)")
+                self._start_health(host, port, token)
+                cleanup.append(self._close_health)
+            self.started_at = time.monotonic()
+            self.state = "running"
+            for line in self.config.describe().splitlines():
+                self.log(line)
+        except BaseException:
+            self.state = "stopped"
+            for release in reversed(cleanup):
+                try:
+                    release()
+                except Exception:
+                    continue  # Finish rollback and preserve the error that prevented startup.
+            raise
         return self
 
     def step(self, timeout: float = 0.05) -> int:
         with self._lock:
-            n = sum(p.step(timeout) for p in self.pipelines if not p.done)
-            for a in self._anchors:
-                a.tick()
+            try:
+                if self._fanout_routes:
+                    n = 0
+                    for rec, branches in self._fanout_routes.items():
+                        if not rec.done:
+                            items = rec.poll(timeout / len(self._fanout_routes))
+                            n += len(items)
+                            self._deliver_batch(rec, branches, items)
+                else:
+                    n = sum(p.step(timeout) for p in self.pipelines if not p.done)
+                for a in self._anchors:
+                    a.tick()
+            except BaseException:
+                self._processing_failed = True
+                self._retire_corrections()
+                raise
             return n
+
+    @staticmethod
+    def _deliver_batch(rec: R.Receiver, branches: list[Pipeline], items: list[R.Item]) -> None:
+        """Complete every branch before the next poll. The last branch owns the original batch."""
+        if not items:
+            return
+        first_error = None
+        for i, branch in enumerate(branches):
+            try:
+                batch = items if i == len(branches) - 1 else copy.deepcopy(items)
+                branch._run(branch._prefix(rec, batch))
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+        if first_error is not None:
+            raise first_error
 
     @property
     def done(self) -> bool:
@@ -400,30 +651,60 @@ class Collector:
         if self.state == "stopped":
             return
         self.state = "stopping"
+        first_error = None
+
+        def finish(action, *args):
+            nonlocal first_error
+            try:
+                action(*args)
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+
         with self._lock:
-            for p in self.pipelines:
-                p.finish()
+            self._retire_corrections()
+            if self._fanout_routes:
+                for rec, branches in self._fanout_routes.items():
+                    try:
+                        items = rec.finish()
+                    except Exception as exc:
+                        if first_error is None:
+                            first_error = exc
+                    else:
+                        finish(self._deliver_batch, rec, branches, items)
+                for p in self.pipelines:
+                    finish(p.finish_processors)
+            else:
+                for p in self.pipelines:
+                    finish(p.finish)
             for a in self._anchors:  # P5-16: the last signed anchor covers every entry of this run
-                a.close()
+                finish(a.close)
         for rec in self._receivers.values():
-            rec.stop()
+            finish(rec.stop)
+        # A sink can first discover a disk or publication error while writing its footer.
+        # Let independent sinks finish and report the first failure to the caller.
+        upstream_failed = self._processing_failed or first_error is not None
         for ex in self._exporters.values():
-            ex.stop()
-        if self._health is not None:
-            self._health.shutdown()
-            self._health.server_close()
-            self._health = None
-        mf = self.config.service.get("metrics_file")
-        self.state = "stopped"
-        budget = float(self.config.service.get("latency_budget_ms", BUDGET_MS))
-        for name, lat in self.latency().items():
-            if lat["within_budget"] is False:
-                self.log(f"pipeline {name}: WARNING: p95 added latency {lat['stages']['added']['p95']:.1f} ms is "
-                         f"above the budget of {budget:g} ms")
-        if mf:
-            p = self.config.path(mf)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps(self.metrics(), indent=2) + "\n", encoding="utf-8")
+            if upstream_failed and ex.type in ("arrow", "parquet"):
+                finish(ex.discard)
+            else:
+                finish(ex.stop)
+        try:
+            self._close_health()
+            mf = self.config.service.get("metrics_file")
+            self.state = "stopped"
+            budget = float(self.config.service.get("latency_budget_ms", BUDGET_MS))
+            for name, lat in self.latency().items():
+                if lat["within_budget"] is False:
+                    self.log(f"pipeline {name}: WARNING: p95 added latency {lat['stages']['added']['p95']:.1f} ms is "
+                             f"above the budget of {budget:g} ms")
+            if mf:
+                p = self.config.path(mf)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(json.dumps(self.metrics(), indent=2) + "\n", encoding="utf-8")
+        finally:
+            if first_error is not None:
+                raise first_error
 
     def run(self, duration_s: float | None = None, max_streams: int | None = None) -> str:
         """Run until every receiver is done, ``duration_s``, ``max_streams`` ended streams, :meth:`request_stop` or Ctrl+C."""
@@ -461,6 +742,9 @@ class Collector:
         return reason
 
     def request_stop(self) -> None:
+        for pipeline in self.pipelines:
+            if pipeline.offer_stage is not None:
+                pipeline.processors[pipeline.offer_stage].revoke()
         self.stop_event.set()
 
     # --- metrics and health -------------------------------------------------------------
@@ -547,9 +831,20 @@ class Collector:
             def log_message(self, *args: Any) -> None:  # no client addresses in any log
                 pass
 
-        self._health = ThreadingHTTPServer((host, port), Handler)
-        self._health.daemon_threads = True
-        threading.Thread(target=self._health.serve_forever, name="fidetype-collector-health", daemon=True).start()
+        server = ThreadingHTTPServer((host, port), Handler)
+        server.daemon_threads = True
+        try:
+            threading.Thread(target=server.serve_forever, name="fidetype-collector-health", daemon=True).start()
+        except BaseException:
+            server.server_close()
+            raise
+        self._health = server
+
+    def _close_health(self) -> None:
+        if self._health is not None:
+            self._health.shutdown()
+            self._health.server_close()
+            self._health = None
 
     @property
     def health_port(self) -> int | None:

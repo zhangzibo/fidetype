@@ -1,0 +1,55 @@
+name: Local NuGet consumer
+
+on:
+  push:
+    paths:
+      - 'sdk/csharp/**'
+      - 'sdk/c/**'
+      - 'sdk/rust/**'
+      - '.github/workflows/local-nuget.yml'
+  pull_request:
+    paths:
+      - 'sdk/csharp/**'
+      - 'sdk/c/**'
+      - 'sdk/rust/**'
+      - '.github/workflows/local-nuget.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build the matching native library
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/fidetype-native
+        run: cargo +stable build --locked --lib --manifest-path sdk/c/Cargo.toml
+      - name: Pack and test a clean consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TMPDIR
+          TMPDIR=$(mktemp -d "$RUNNER_TEMP/fidetype-nuget.XXXXXXXX")
+          cd "$TMPDIR"
+          # Pin SDK selection for the checker's nested temporary projects.
+          echo '{"sdk":{"version":"8.0.100","rollForward":"latestFeature"}}' > global.json
+          [[ "$(dotnet --version)" == 8.0.* ]]
+
+          # Only the producer needs the .NET Standard targeting packages.
+          mkdir dependencies
+          for spec in netstandard.library/2.0.3 microsoft.netcore.platforms/1.1.0; do
+            package="${spec%/*}.${spec#*/}.nupkg"
+            curl --fail --silent --show-error --retry 3 \
+              "https://api.nuget.org/v3-flatcontainer/$spec/$package" -o "dependencies/$package"
+          done
+          python3 -I "$GITHUB_WORKSPACE/sdk/csharp/package-test/check.py" \
+            --native "$RUNNER_TEMP/fidetype-native/debug/libfidetype_c.so" \
+            --dependency-feed "$TMPDIR/dependencies"

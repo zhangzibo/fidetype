@@ -1,0 +1,36 @@
+# The staging command places the two sibling crates inside this overlay.
+if(VCPKG_CROSSCOMPILING)
+    message(FATAL_ERROR "This local port requires a native triplet.")
+endif()
+if(VCPKG_TARGET_IS_WINDOWS AND NOT VCPKG_CRT_LINKAGE STREQUAL "dynamic")
+    message(FATAL_ERROR "The Rust library requires the dynamic MSVC runtime.")
+endif()
+set(VCPKG_BUILD_TYPE release)
+if(VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
+    set(cpu x86_64)
+elseif(VCPKG_TARGET_ARCHITECTURE STREQUAL "arm64")
+    set(cpu aarch64)
+else()
+    message(FATAL_ERROR "Unsupported native target architecture.")
+endif()
+if(VCPKG_TARGET_IS_WINDOWS)
+    set(triple "${cpu}-pc-windows-msvc")
+elseif(VCPKG_TARGET_IS_OSX)
+    set(triple "${cpu}-apple-darwin")
+elseif(VCPKG_TARGET_IS_LINUX)
+    set(triple "${cpu}-unknown-linux-gnu")
+else()
+    message(FATAL_ERROR "Unsupported native target OS.")
+endif()
+set(ENV{CARGO_NET_OFFLINE} "true")
+set(ENV{RUSTUP_AUTO_INSTALL} "0")
+vcpkg_cmake_configure(
+    SOURCE_PATH "${CURRENT_PORT_DIR}/source/sdk/c"
+    OPTIONS -DFIDETYPE_INSTALL=ON -DFIDETYPE_CARGO_LOCKED=ON
+            -DFIDETYPE_CARGO_PROFILE=release "-DFIDETYPE_RUST_TARGET=${triple}" -DCMAKE_INSTALL_LIBDIR=lib
+)
+vcpkg_cmake_install()
+vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/fidetype)
+vcpkg_fixup_pkgconfig()
+file(INSTALL "${CURRENT_PORT_DIR}/source/sdk/rust/LICENSE"
+     DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}" RENAME copyright)

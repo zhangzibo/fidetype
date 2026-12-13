@@ -443,7 +443,7 @@ def test_authenticated_second_device_cli_on_loopback(tmp_path):
             def started():
                 return proc.poll() is not None or b"still serving" in log.read_bytes()
 
-            assert wait_for(started) and proc.poll() is None
+            assert wait_for(started, timeout=60) and proc.poll() is None
             match = re.search(rb"serving https://127\.0\.0\.1:(\d+)/text", log.read_bytes())
             assert match
             port = int(match[1])

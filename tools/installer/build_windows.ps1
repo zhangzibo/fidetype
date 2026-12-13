@@ -15,7 +15,7 @@
      copy on every build, unless -Iscc is given. Then compiles tools\installer\fidetype.iss.
   6. Writes <installer>.sha256 next to the installer and prints the sizes.
 
-  The installer contains code and the synthetic demo only. It contains no model weights and no data.
+  The default installer contains code and the synthetic demo only.
   See docs/install-windows.md.
 
 .PARAMETER OutDir
@@ -31,6 +31,11 @@
 .PARAMETER VerifyInnoOnly
   Verify the pinned Inno Setup download in <OutDir>\cache and exit before building or installing anything.
 
+.PARAMETER PrivateModelSource
+  Opt into a local-only installer with the optional KT-sEMG model. Supply a private directory
+  containing its manifest-pinned model, weights and guard files. The installer needs no model
+  download. The private build uses a fresh subdirectory of OutDir outside the checkout.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\installer\build_windows.ps1 -OutDir C:\temp\fi -HostPython C:\venv\Scripts\python.exe
 #>
@@ -39,7 +44,8 @@ param(
     [string]$OutDir = (Join-Path $env:TEMP 'fidetype-installer'),
     [string]$HostPython = 'python',
     [string]$Iscc = '',
-    [switch]$VerifyInnoOnly
+    [switch]$VerifyInnoOnly,
+    [ValidateNotNullOrEmpty()][string]$PrivateModelSource
 )
 
 $ErrorActionPreference = 'Stop'
@@ -130,6 +136,7 @@ function Install-BuildPip {
 }
 
 if ($VerifyInnoOnly) {
+    if ($PrivateModelSource) { throw 'Choose either Inno verification or a private model build' }
     if ($Iscc) { throw '-VerifyInnoOnly checks the pinned download and cannot be combined with -Iscc' }
     $cacheDir = New-Item -ItemType Directory -Force (Join-Path $OutDir 'cache')
     Confirm-InnoDownload $cacheDir.FullName
@@ -137,6 +144,14 @@ if ($VerifyInnoOnly) {
 }
 
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$ModelArgs = @()
+if ($PSBoundParameters.ContainsKey('PrivateModelSource')) {
+    if ([string]::IsNullOrWhiteSpace($PrivateModelSource)) { throw 'Explicit local model source required' }
+    $PrivateModelSource = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PrivateModelSource)
+    $OutDir = Join-Path $OutDir ('private-kt-semg-lda-' + [guid]::NewGuid())
+    & $HostPython -I -B (Join-Path $PSScriptRoot 'model_component.py') check-paths $Repo $PrivateModelSource $OutDir
+    if ($LASTEXITCODE -ne 0) { throw 'Invalid private build paths' }
+}
 $inVenv = & $HostPython -I -c 'import sys; print(int(sys.prefix != sys.base_prefix))'
 if ($LASTEXITCODE -ne 0 -or "$inVenv" -ne '1') { throw "-HostPython must be the python.exe of a throwaway venv (got: $HostPython)" }
 
@@ -153,12 +168,16 @@ foreach ($d in @($Cache, $Payload, $WheelDir, $Src, $Dist)) { New-Item -ItemType
 # ---- 0. Clean export of the current commit (the wheel never sees uncommitted files) ----
 $Commit = (& git -C $Repo rev-parse HEAD)
 if ($LASTEXITCODE -ne 0) { throw 'git rev-parse HEAD failed (the build needs a git checkout)' }
-$ExportPaths = @('pyproject.toml', 'README.md', 'LICENSE', 'src/fidetype', 'spec/conformance',
+$ExportPaths = @('uv.lock', 'tools/installer/lsl_component.py', 'pyproject.toml', 'README.md', 'LICENSE', 'src/fidetype', 'spec/conformance',
                  'benchmark/results/v0.1', 'benchmark/results/v0.2', 'tools/installer/collector_demo.py',
                  'tools/installer/build_windows_launchers.ps1', 'tools/installer/WindowsLauncher.cs',
                  'examples/collector/collector.toml', 'examples/collector/trust-example.json')
 $ExportZip = Join-Path $OutDir 'src-export.zip'
-Invoke-Checked git (@('-C', $Repo, 'archive', '--format=zip', '-o', $ExportZip, 'HEAD', '--') + $ExportPaths)
+if ($PrivateModelSource) {
+    $ExportPaths += @('tools/installer/model_component.py', 'tools/installer/check_local_model.py',
+                      'tools/installer/local-model.md')
+}
+Invoke-Checked git (@('-C', $Repo, 'archive', '--format=zip', '-o', $ExportZip, $Commit, '--') + $ExportPaths)
 Expand-Archive -Path $ExportZip -DestinationPath $Src
 Remove-Item $ExportZip -Force
 $dirty = & git -C $Repo status --porcelain -- @ExportPaths
@@ -242,6 +261,14 @@ Set-Content -Path (Join-Path $Payload $MarkerName) -Encoding ascii -Value @(
     "build_tool=$BuildPip",
     "commit=$Commit")
 $NumpyLic = Get-ChildItem $Site -Directory -Filter 'numpy-*.dist-info' | Select-Object -First 1
+$ContentNotice = 'The installer contains code and a synthetic demo only. It contains no model weights and no recordings.'
+if ($PrivateModelSource) {
+    $ModelDir = Join-Path $OutDir 'kt-semg-lda'
+    & $HostPython -I -B (Join-Path $Src 'tools\installer\model_component.py') stage $Repo $PrivateModelSource $ModelDir
+    if ($LASTEXITCODE -ne 0) { throw 'Private model verification failed' }
+    $ModelArgs = @("/DPrivateModelDir=$ModelDir")
+    $ContentNotice = 'Optional KT-sEMG model and guard: see models\kt-semg-lda\NOTICE.txt for attribution and limitations.'
+}
 Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 -Value @(
     "Fidetype $Version for Windows (x64): bundled components",
     '',
@@ -249,9 +276,10 @@ Set-Content -Path (Join-Path $Payload 'THIRD-PARTY-NOTICES.txt') -Encoding utf8 
     "Python $PyVersion       PSF License (embeddable package from python.org)   runtime\LICENSE.txt",
     "numpy               BSD-3-Clause and bundled libraries   runtime\Lib\site-packages\$($NumpyLic.Name)\",
     'WebSocket component (optional): websockets 17.4, BSD-3-Clause. See runtime\Lib\site-packages\websockets-17.4.dist-info\licenses\LICENSE.',
+    'Lab Streaming Layer (optional): pylsl and its native libraries. See runtime\Lib\site-packages\pylsl-1.18.6.dist-info\licenses\.',
     'Signal filters (optional): SciPy 1.18.1 and bundled libraries. See runtime\Lib\site-packages\scipy-1.18.1.dist-info\LICENSE.txt.',
     '',
-    'The installer contains code and a synthetic demo only. It contains no model weights and no recordings.',
+    $ContentNotice,
     'Source code: https://github.com/zhangzibo/fidetype')
 
 # ---- 5. Inno Setup ----
@@ -263,6 +291,8 @@ function Expand-ComponentWheel($Name, $Url, $Sha256, $Component) {
     Get-Pinned -Url $Url -Path $wheelPath -Sha256 $Sha256
     [IO.Compression.ZipFile]::ExtractToDirectory($wheelPath, (Join-Path $WheelDir $Component))
 }
+Invoke-Checked $HostPython @('-I', '-B', (Join-Path $Src 'tools\installer\lsl_component.py'), 'windows',
+    (Join-Path $Src 'uv.lock'), $Cache, (Join-Path $WheelDir 'lsl'))
 Expand-ComponentWheel $WsWheel $WsUrl $WsSha256 'websocket'
 Expand-ComponentWheel $ScipyWheel $ScipyUrl $ScipySha256 'signal'
 if (-not $Iscc) {
@@ -285,11 +315,13 @@ if (-not $Iscc) {
         if ($attempt -eq 2) { throw "Inno Setup install failed (exit $($p.ExitCode))" }
     }
 }
-Invoke-Checked $Iscc @('/Q', "/DAppVersion=$Version", "/DFileVersion=$FileVersion", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
-                       "/DMarkerName=$MarkerName", "/DWheelDir=$WheelDir", (Join-Path $PSScriptRoot 'fidetype.iss'))
+Invoke-Checked $Iscc (@('/Q', "/DAppVersion=$Version", "/DFileVersion=$FileVersion", "/DPayloadDir=$Payload", "/DOutputDir=$Dist", "/DRepoDir=$Src",
+                       "/DMarkerName=$MarkerName", "/DWheelDir=$WheelDir") + $ModelArgs + @((Join-Path $PSScriptRoot 'fidetype.iss')))
 
 # ---- 6. Checksum and sizes ----
-$Setup = Get-ChildItem $Dist -Filter '*-setup.exe' | Select-Object -First 1
+$SetupName = "fidetype-$Version-windows-x64-setup.exe"
+if ($PrivateModelSource) { $SetupName = "fidetype-$Version-windows-x64-setup-local-kt-semg-lda.exe" }
+$Setup = Get-Item -LiteralPath (Join-Path $Dist $SetupName)
 if (-not $Setup) { throw 'ISCC made no installer' }
 $Hash = (Get-FileHash -Algorithm SHA256 $Setup.FullName).Hash.ToLowerInvariant()
 Set-Content -Path "$($Setup.FullName).sha256" -Encoding ascii -Value "$Hash *$($Setup.Name)"

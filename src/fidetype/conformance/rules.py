@@ -126,6 +126,7 @@ REFINE: dict[str, list[tuple[str, list[str]]]] = {
         (r"without a control_declaration", ["CTL-1"]),
         (r"does not increase", ["CTL-2"]),
         (r"MUST carry std", ["CTL-3"]),
+        (r"\bid must be a string", ["CTL-4"]),
         (r"\b(values|std|values\[\d+\]) must be", ["CTL-4"]),
         (r"timing fields", ["TIM-4"]),
         (r"pointer dims", ["CTL-12"]),

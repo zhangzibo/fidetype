@@ -52,9 +52,16 @@ UsePreviousAppDir=yes
 DisableDirPage=auto
 DefaultGroupName=Fidetype
 DisableProgramGroupPage=yes
+AllowNoIcons=yes
 LicenseFile={#RepoDir}\LICENSE
+SourceDir={#RepoDir}\tools\installer
 OutputDir={#OutputDir}
+#ifdef PrivateModelDir
+OutputBaseFilename=fidetype-{#AppVersion}-windows-x64-setup-local-kt-semg-lda
+UsePreviousSetupType=no
+#else
 OutputBaseFilename=fidetype-{#AppVersion}-windows-x64-setup
+#endif
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -74,7 +81,11 @@ Name: "base"; Description: "Base installation"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
+#ifdef PrivateModelDir
+Name: "ktsemg"; Description: "KT-sEMG forearm typing model and guard (one typist, requires key onset times)"
+#endif
 Name: "base"; Description: "Fidetype runtime and demos"; Types: base custom; Flags: fixed
+Name: "lsl"; Description: "Lab Streaming Layer device connection"
 Name: "websocket"; Description: "WebSocket device connection (NeuralTextStream)"
 Name: "signal"; Description: "Accelerated EEG and EMG signal filters (SciPy)"
 
@@ -90,8 +101,28 @@ Type: files; Name: "{app}\bin\fidetype.cmd"; Check: IsEarlierFidetypeInstall
 Type: files; Name: "{app}\bin\fidetype-collector.cmd"; Check: IsEarlierFidetypeInstall
 Type: files; Name: "{app}\bin\nts-conform.cmd"; Check: IsEarlierFidetypeInstall
 Type: files; Name: "{app}\bin\fidetype-prompt.cmd"; Check: IsEarlierFidetypeInstall
+Type: files; Name: "{app}\models\kt-semg-lda\kt-semg-lda.model.json"; Check: WithdrawKt
+Type: files; Name: "{app}\models\kt-semg-lda\kt-semg-lda.weights.json"; Check: WithdrawKt
+Type: files; Name: "{app}\models\kt-semg-lda\kt-semg-lda.guard.json"; Check: WithdrawKt
+Type: files; Name: "{app}\models\kt-semg-lda\NOTICE.txt"; Check: WithdrawKt
+Type: files; Name: "{app}\models\kt-semg-lda\Local model guide.txt"; Check: WithdrawKt
+Type: files; Name: "{app}\check_local_model.py"; Check: WithdrawKt
+Type: files; Name: "{code:PreviousKtGroup}\Fidetype local model check.lnk"; Check: WithdrawKtShortcut
+Type: dirifempty; Name: "{app}\models\kt-semg-lda"; Check: WithdrawKt
+Type: dirifempty; Name: "{app}\models"; Check: WithdrawKt
 
 [Files]
+#if defined(PrivateModelDir)
+Source: "check_local_model.py"; DestDir: "{app}"; Components: ktsemg; Flags: ignoreversion touch
+Source: "local-model.md"; DestDir: "{app}\models\kt-semg-lda"; DestName: "Local model guide.txt"; Components: ktsemg; Flags: ignoreversion touch
+#endif
+#ifdef PrivateModelDir
+Source: "{#PrivateModelDir}\kt-semg-lda.model.json"; DestDir: "{app}\models\kt-semg-lda"; Components: ktsemg; Flags: ignoreversion touch
+Source: "{#PrivateModelDir}\kt-semg-lda.weights.json"; DestDir: "{app}\models\kt-semg-lda"; Components: ktsemg; Flags: ignoreversion touch
+Source: "{#PrivateModelDir}\kt-semg-lda.guard.json"; DestDir: "{app}\models\kt-semg-lda"; Components: ktsemg; Flags: ignoreversion touch
+Source: "{#PrivateModelDir}\NOTICE.txt"; DestDir: "{app}\models\kt-semg-lda"; Components: ktsemg; Flags: ignoreversion touch
+#endif
+Source: "{#WheelDir}\lsl\*"; DestDir: "{app}\runtime\Lib\site-packages"; Components: lsl; Flags: recursesubdirs ignoreversion touch
 Source: "{#WheelDir}\websocket\websockets\*"; DestDir: "{app}\runtime\Lib\site-packages\websockets"; Components: websocket; Flags: recursesubdirs ignoreversion touch
 Source: "{#WheelDir}\websocket\websockets-17.4.dist-info\*"; DestDir: "{app}\runtime\Lib\site-packages\websockets-17.4.dist-info"; Components: websocket; Flags: recursesubdirs ignoreversion touch
 Source: "{#WheelDir}\signal\scipy\*"; DestDir: "{app}\runtime\Lib\site-packages\scipy"; Components: signal; Flags: recursesubdirs ignoreversion touch
@@ -104,6 +135,9 @@ Source: "{#RepoDir}\examples\collector\trust-example.json"; DestDir: "{app}\coll
 Source: "{#RepoDir}\spec\conformance\fep-0001\f01-segments.jsonl"; DestDir: "{app}\collector-demo\spec\conformance\fep-0001"; Flags: ignoreversion touch
 
 [Icons]
+#ifdef PrivateModelDir
+Name: "{group}\Fidetype local model check"; Filename: "{app}\runtime\pythonw.exe"; Parameters: "-I -B ""{app}\check_local_model.py"""; WorkingDir: "{app}"; Components: ktsemg; Comment: "Check the installed KT-sEMG model and guard."
+#endif
 ; -I (isolated mode): Python ignores PYTHONPATH, PYTHONHOME and the user site folder.
 Name: "{group}\Fidetype typing page (demo)"; Filename: "{app}\runtime\python.exe"; Parameters: "-I -m fidetype ui"; \
   WorkingDir: "{userdocs}"; Comment: "Opens the Fidetype typing page in your browser with made-up decoder output. Close this window to stop it."
@@ -130,6 +164,60 @@ const
 
 var
   EarlierInstall: Boolean;
+  RemoveKt: Boolean;
+  HadKt: Boolean;
+  OldKtGroup: String;
+
+function WithdrawKt(): Boolean;
+begin
+  Result := RemoveKt;
+end;
+
+function PreviousKtGroup(Param: String): String;
+begin
+  Result := OldKtGroup;
+end;
+
+function SelectedKtGroup(): String;
+begin
+  Result := '';
+#if defined(PrivateModelDir)
+  if WizardIsComponentSelected('ktsemg') and not WizardNoIcons then
+    Result := ExpandConstant('{group}');
+#endif
+end;
+
+function WithdrawKtShortcut(): Boolean;
+var
+  Link: String;
+  Shell, Shortcut: Variant;
+begin
+  Result := False;
+  if not HadKt or (OldKtGroup = '') or (CompareText(OldKtGroup, SelectedKtGroup()) = 0) then exit;
+  Link := AddBackslash(OldKtGroup) + 'Fidetype local model check.lnk';
+  if not FileExists(Link) then exit;
+  Shell := CreateOleObject('WScript.Shell');
+  Shortcut := Shell.CreateShortcut(Link);
+  Result := (CompareText(Shortcut.TargetPath, ExpandConstant('{app}\runtime\pythonw.exe')) = 0) and
+    (CompareText(Shortcut.Arguments, ExpandConstant('-I -B "{app}\check_local_model.py"')) = 0);
+end;
+
+procedure RegisterPreviousData(PreviousDataKey: Integer);
+begin
+  SetPreviousData(PreviousDataKey, 'KtShortcutGroup', SelectedKtGroup());
+end;
+
+function IsReparseDir(Dir: String): Boolean;
+var
+  Rec: TFindRec;
+begin
+  Result := FindFirst(Dir, Rec);
+  if Result then
+  begin
+    Result := (Rec.Attributes and $400) <> 0;
+    FindClose(Rec);
+  end;
+end;
 
 function BinDir(): String;
 begin
@@ -329,15 +417,50 @@ end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  App, Earlier: String;
+  App, Earlier, Components: String;
+  PreviousRedirection: Boolean;
 begin
   App := ExpandConstant('{app}');
   Result := FolderProblem(App);
   if Result <> '' then
     exit;
+  if WizardIsComponentSelected('lsl') then
+  begin
+    { The embedded interpreter supplies the two VCRUNTIME DLLs. The pinned lsl.dll
+      also imports MSVCP140.dll by name. Check the native system directory before
+      changing an earlier install or the user's PATH. }
+    PreviousRedirection := EnableFsRedirection(False);
+    try
+      if not FileExists(ExpandConstant('{sys}\MSVCP140.dll')) then
+        Result := 'Lab Streaming Layer needs the Microsoft Visual C++ v14 Redistributable (x64). ' +
+          'Install or repair it from https://aka.ms/vc14/vc_redist.x64.exe and retry, ' +
+          'or clear the Lab Streaming Layer component.';
+    finally
+      EnableFsRedirection(PreviousRedirection);
+    end;
+    if Result <> '' then
+    begin
+      Log(Result);
+      exit;
+    end;
+  end;
   EarlierInstall := DirExists(App) and IsFidetypeFolder(App);
   { The registered earlier install folder no longer exists (deleted by hand): remove its stale PATH entry. }
   Earlier := EarlierAppDir();
+  HadKt := EarlierInstall and (Earlier <> '') and SameDir(Earlier, App) and
+    RegQueryStringValue(HKEY_CURRENT_USER, UninstKey, 'Inno Setup: Selected Components', Components) and
+    (Pos(',ktsemg,', ',' + Lowercase(Components) + ',') > 0);
+  OldKtGroup := GetPreviousData('KtShortcutGroup', ExpandConstant('{group}'));
+  RemoveKt := HadKt;
+#if defined(PrivateModelDir)
+  RemoveKt := RemoveKt and not WizardIsComponentSelected('ktsemg');
+#endif
+  if RemoveKt and (IsReparseDir(App) or IsReparseDir(AddBackslash(App) + 'models') or
+      IsReparseDir(AddBackslash(App) + 'models\kt-semg-lda')) then
+  begin
+    Result := 'Cannot remove an installed KT component through a redirected model folder.';
+    exit;
+  end;
   if (Earlier <> '') and (not SameDir(Earlier, App)) then
     RemoveDirFromUserPath(AddBackslash(Earlier) + 'bin', False);
 end;

@@ -12,10 +12,12 @@ import numpy as np
 import pytest
 
 from fidetype.adapters import toronto_semg as T
+from fidetype.decoders._paths import data_directory
 from fidetype.eval.metrics import ctc_greedy_decode
 from fidetype.streams.spec import NeuralTextStream
 
-REAL_ROOT = Path(os.environ.get("TORONTO_SEMG_ROOT", "C:/Users/zhang/bci-data/raw/toronto-semg/extracted/CleanData"))
+REAL_ROOT = (Path(os.environ["TORONTO_SEMG_ROOT"]) if "TORONTO_SEMG_ROOT" in os.environ
+             else Path(data_directory("raw/toronto-semg/extracted/CleanData")))
 
 
 # --- a minimal RHD writer (test only) ---------------------------------------------

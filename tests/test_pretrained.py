@@ -19,6 +19,7 @@ import pytest
 import fidetype.conformance as C
 import fidetype.decoders
 import fidetype.pretrained as ftp
+from fidetype.decoders._paths import data_directory
 from fidetype.decoders.lookahead_gru import LookaheadGRUConfig, NumpyLookaheadGRU, forward_numpy
 from fidetype.pretrained import _crt, _gru
 from fidetype.pretrained import readers as R
@@ -490,8 +491,9 @@ def test_willett_reader_and_xbody_model_end_to_end(tmp_path):
         ftp.load(str(xbody_manifest(tmp_path, sessions=["t5.2019.05.08"])), weights=tmp_path)
 
 
-WILLETT_WEIGHTS = Path(r"C:\Users\zhang\bci-data\pretrained\willett-hw\willett-hw.weights.npz")
-WILLETT_RAW = Path(r"C:\Users\zhang\bci-data\raw\willett-handwriting\extracted\handwritingBCIData\Datasets")
+BCI_DATA = Path(data_directory())
+WILLETT_WEIGHTS = BCI_DATA / "pretrained/willett-hw/willett-hw.weights.npz"
+WILLETT_RAW = BCI_DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 
 
 @pytest.mark.skipif(not WILLETT_WEIGHTS.is_file(), reason="willett-hw weights are local only (not hosted, P14-02)")
@@ -511,7 +513,6 @@ def test_willett_hw_real_weights():
 
 # --- willett-hw v2 (tuned recipe, Willett-only LM blocklist, two new guards) ---------------------------------
 
-BCI_DATA = Path(r"C:\Users\zhang\bci-data")
 V2_EXP = Path(__file__).resolve().parents[1] / "experiments" / "2026-11-29-p14-65-willett-hw-v2" / "results"
 # release file name -> local path (data-root relative). The guards are the release copies (plain metadata names,
 # release_guards.py); the run's own guard files stay next to them in derived/p14-65.

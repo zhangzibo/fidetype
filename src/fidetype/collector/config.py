@@ -19,7 +19,7 @@ import json
 import tomllib
 from dataclasses import dataclass, field
 from os import PathLike
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 #: P5-18 (FEP-0010 LIC-3): the licence options that every exporter takes, and the events they act on.
@@ -35,6 +35,8 @@ LSL_RECEIVER_KEYS = {"stream_name", "stream_type", "source_id", "events", "strea
 #: Component kinds -> allowed ``type`` values -> allowed keys (``type`` excluded) -> required keys.
 SCHEMA: dict[str, dict[str, tuple[set[str], set[str]]]] = {
     "receivers": {
+        "device": ({"adapter", "options", "stream_id"}, {"adapter", "options"}),
+        "grpc": ({"endpoint", "stream_id"}, {"endpoint"}),
         "file": ({"paths", "follow", "eof", "batch", "idle_timeout_s", "poll_interval_s", "stream_id"}, {"paths"}),
         "websocket": ({"listen", "token_env", "origins", "certfile", "keyfile", "reorder_window",
                        "reorder_timeout_s", "resume_timeout_s", "queue_max"}, set()),
@@ -49,14 +51,20 @@ SCHEMA: dict[str, dict[str, tuple[set[str], set[str]]]] = {
         "privacy": ({"policy", "key_env", "key_id", "subject_index"}, set()),
         "thin": ({"keep_provisional"}, set()),
         "rate_limit": ({"interval_ms"}, {"interval_ms"}),
+        "provenance": ({"path"}, {"path"}),
+        "lm_rescore": ({"model", "controls", "controls_sha256"}, {"model", "controls", "controls_sha256"}),
         # P3-02 segmenter: add segment_end events (pause, blank run, length).
         "segment": ({"pause_s", "blank_frames", "max_frames", "unit"}, set()),
         # The drop-in trust guard (P14-03) with an optional per-user profile (P5-01) and online control (P5-02).
-        "guard": ({"guard", "profile", "online", "online_options", "passthrough", "save_profile", "audit_keep", "check_frame_times"},
+        "guard": ({"guard", "profile", "online", "online_options", "passthrough", "save_profile", "audit_keep",
+                   "check_frame_times", "corrections", "recalibrate_every"},
                   set()),
     },
     "exporters": {
         "jsonl": ({"path", "types", "append"} | LICENCE_KEYS, {"path"}),
+        "arrow": ({"path", "batch_rows"} | LICENCE_KEYS, {"path"}),
+        "otlp": ({"endpoint", "interval_s"} | LICENCE_KEYS, {"endpoint"}),
+        "parquet": ({"path", "batch_rows"} | LICENCE_KEYS, {"path"}),
         "stdout": ({"types"} | LICENCE_KEYS, set()),
         # ``receiver``: share the /decisions channel of a websocket receiver's server.
         # No ``receiver``: start a standalone /decisions server (for file replay demos).
@@ -238,6 +246,16 @@ def _check_licence_options(where: str, typ: str, opts: dict[str, Any]) -> None:
     # valid on every ``types`` list (P5-18 refused it there).
 
 
+def otlp_address(endpoint: str) -> tuple[str, int]:
+    """Accept only a local OTLP/HTTP metrics receiver, with no credentials or DNS lookup."""
+    import re
+
+    match = re.fullmatch(r"http://(127\.0\.0\.1|localhost|\[::1\]):([0-9]{1,5})/v1/metrics", endpoint)
+    if not match or not 1 <= int(match[2]) <= 65535:
+        raise ConfigError("OTLP endpoint must be http://<loopback>:<port>/v1/metrics")
+    return ("::1" if match[1] == "[::1]" else "127.0.0.1", int(match[2]))
+
+
 def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig:
     where = f"{kind}.{name}"
     if not isinstance(d, dict):
@@ -249,8 +267,12 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
     if typ not in known:
         raise ConfigError(f"{where}.type: unknown {kind[:-1]} type {typ!r} (known: {', '.join(sorted(known))})")
     allowed, required = known[typ]
+    if kind == "receivers":
+        allowed = allowed | {"fan_out"}
     opts = {k: v for k, v in d.items() if k != "type"}
     _check_keys(where, opts, allowed, required)
+    if kind == "receivers":
+        _opt_type(where, opts, "fan_out", (bool,), "true or false")
     num = (int, float)
     if kind == "exporters":
         _check_licence_options(where, typ, opts)
@@ -272,6 +294,24 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
             raise ConfigError(f"{where}: idle_timeout_s and poll_interval_s must be > 0")
         if "stream_id" in opts and len(paths) > 1:
             raise ConfigError(f"{where}.stream_id: only valid with one path (each file is its own stream)")
+    elif kind == "receivers" and typ == "device":
+        from fidetype.collector.device_receiver import validate_device
+
+        try:
+            validate_device(opts["adapter"], opts["options"])
+        except ConfigError as exc:
+            raise ConfigError(f"{where}: {exc}") from None
+        _opt_type(where, opts, "stream_id", (str,), "a string")
+        if "stream_id" in opts and not opts["stream_id"].strip():
+            raise ConfigError(f"{where}.stream_id: must be a nonempty string")
+    elif kind == "receivers" and typ == "grpc":
+        from fidetype.collector.grpc_receiver import validate_endpoint
+
+        try:
+            validate_endpoint(opts["endpoint"])
+        except ConfigError as exc:
+            raise ConfigError(f"{where}.endpoint: {exc}") from None
+        _opt_type(where, opts, "stream_id", (str,), "a string")
     elif kind == "receivers" and typ == "websocket":
         if "listen" in opts:
             _listen(f"{where}.listen", opts["listen"])
@@ -376,6 +416,20 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
                               "never the raw id)")
     elif kind == "processors" and typ == "thin":
         _opt_enum(where, opts, "keep_provisional", ("changes", "none", "all"))
+    elif kind == "processors" and typ == "lm_rescore":
+        digest = opts["controls_sha256"]
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ConfigError(f"{where}.controls_sha256: expected a lowercase SHA-256 digest")
+        for key in ("model", "controls"):
+            _opt_type(where, opts, key, (str,), "a local file path")
+            if not opts[key].strip() or PureWindowsPath(opts[key]).drive.startswith("\\\\") or "://" in opts[key]:
+                raise ConfigError(f"{where}.{key}: expected a local file path")
+    elif kind == "processors" and typ == "provenance":
+        _opt_type(where, opts, "path", (str,), "a ledger file path")
+        if not opts["path"].strip():
+            raise ConfigError(f"{where}.path: expected a ledger file path")
+        if Path(opts["path"]).suffix.lower() == ".gz":
+            raise ConfigError(f"{where}.path: use an uncompressed ledger file")
     elif kind == "processors" and typ == "rate_limit":
         _opt_type(where, opts, "interval_ms", (int,), "a positive integer in milliseconds")
         if opts["interval_ms"] < 1:
@@ -402,13 +456,34 @@ def _check_component(kind: str, name: str, d: dict[str, Any]) -> ComponentConfig
             raise ConfigError(f"{where}.online_options: must be a table of keyword arguments")
         if "online_options" in opts and "online" not in opts:
             raise ConfigError(f"{where}.online_options: needs online")
-        for k in ("passthrough", "save_profile", "check_frame_times"):
+        for k in ("passthrough", "save_profile", "check_frame_times", "corrections"):
             _opt_type(where, opts, k, (bool,), "true or false")
+        if opts.get("corrections") and ("profile" not in opts or "online" in opts):
+            raise ConfigError(f"{where}.corrections: needs a profile without an online controller")
+        _opt_type(where, opts, "recalibrate_every", (int,), "a positive label count")
+        if "recalibrate_every" in opts and (not opts.get("corrections") or opts["recalibrate_every"] < 1):
+            raise ConfigError(f"{where}.recalibrate_every: needs corrections and a positive label count")
         if "save_profile" in opts and "profile" not in opts:
             raise ConfigError(f"{where}.save_profile: needs profile")
         _opt_type(where, opts, "audit_keep", (int,), "an integer")
         if opts.get("audit_keep", 1) < 1:
             raise ConfigError(f"{where}.audit_keep: must be >= 1")
+    elif kind == "exporters" and typ == "otlp":
+        _opt_type(where, opts, "endpoint", (str,), "a loopback metrics endpoint")
+        otlp_address(opts["endpoint"])
+        _opt_type(where, opts, "interval_s", num, "a number of seconds")
+        if not 0.1 <= opts.get("interval_s", 10) <= 3600:
+            raise ConfigError(f"{where}.interval_s: expected 0.1 to 3600 seconds")
+    elif kind == "exporters" and typ in ("arrow", "parquet"):
+        _opt_type(where, opts, "path", (str,), "a file path")
+        path = opts["path"]
+        remote = "://" in path or path.replace("\\", "/").startswith("//")
+        windows = PureWindowsPath(path)
+        if not path.strip() or any(c in path for c in "{}") or remote or (windows.drive and not windows.root):
+            raise ConfigError(f"{where}.path: use a nonempty local file path without placeholders")
+        batch = opts.get("batch_rows", 1024)
+        if type(batch) is not int or not 1 <= batch <= 65536:
+            raise ConfigError(f"{where}.batch_rows: expected an integer from 1 to 65536")
     elif kind == "exporters" and typ == "os_text":
         _opt_enum(where, opts, "backend", ("stub",))
         _opt_type(where, opts, "path", (str,), "a file path")
@@ -518,6 +593,266 @@ def _check_mixed_streams(comps: dict[str, dict[str, ComponentConfig]], pipelines
                               "'out/streams/{session}.jsonl')")
 
 
+def _fanout_files_overlap(left: Path, right: Path) -> bool:
+    """Compare destination paths, including existing links and possible session file names."""
+    import glob
+    import os
+
+    def pattern(path):
+        # Resolve the static parent only. A literal "{session}" symlink isn't the output file.
+        parts = path.parts
+        for i, part in enumerate(parts):
+            if "{session}" in part:
+                return Path(*parts[:i]).resolve().joinpath(*parts[i:])
+        return path.resolve()
+
+    def compatible(a, b):
+        if "{session}" not in a and "{session}" not in b:
+            return a == b
+        a0, _, a1 = a.partition("{session}")
+        b0, _, b1 = b.partition("{session}")
+        a1 = a1.split("{session}")[-1] if "{session}" in a else a
+        b1 = b1.split("{session}")[-1] if "{session}" in b else b
+        return (a0.startswith(b0) or b0.startswith(a0)) and (a1.endswith(b1) or b1.endswith(a1))
+
+    def may_match(a, b):
+        ap = Path(os.path.normcase(os.path.normpath(a))).parts
+        bp = Path(os.path.normcase(os.path.normpath(b))).parts
+        return len(ap) == len(bp) and all(compatible(x, y) for x, y in zip(ap, bp))
+
+    def concrete_paths(path):
+        import re
+
+        for i, part in enumerate(path.parts):
+            if "{session}" not in part:
+                continue
+            # A matching directory can already be a link even when its output file does not exist.
+            prefix = Path(*path.parts[:i + 1])
+            pieces = re.escape(os.path.normcase(part)).split(re.escape("{session}"))
+            token = r"(?P<token>[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,63})"
+            matcher = re.compile(pieces[0] + token + "(?P=token)".join(pieces[1:]))
+            paths = set()
+            for candidate in glob.iglob(glob.escape(str(prefix)).replace("{session}", "*")):
+                name = Path(candidate).name
+                m = matcher.fullmatch(os.path.normcase(name))
+                if m:
+                    start, end = m.span("token")
+                    paths.add(Path(str(path).replace("{session}", name[start:end])).resolve())
+            return paths
+        return {path}
+
+    def identities(paths):
+        stats = (p.stat() for p in paths if p.is_file())
+        return {(s.st_dev, s.st_ino) for s in stats}
+
+    a, b = pattern(left), pattern(right)
+    if may_match(a, b):
+        return True
+    aa, bb = concrete_paths(a), concrete_paths(b)
+    return (bool(aa & bb) or any(may_match(p, b) for p in aa) or any(may_match(a, p) for p in bb)
+            or bool(identities(aa) & identities(bb)))
+
+
+def _check_fanout_outputs(cfg: CollectorConfig) -> None:
+    from itertools import combinations
+
+    for r in cfg.receivers.values():
+        if not r.options.get("fan_out"):
+            continue
+        branches = [p for p in cfg.pipelines.values() if r.name in p.receivers]
+        for left, right in combinations(branches, 2):
+            for name in left.exporters:
+                a = cfg.exporters[name]
+                for other in right.exporters:
+                    b = cfg.exporters[other]
+                    if name == other:
+                        if a.type in ("jsonl", "stdout") and set(a.options["types"]) - DECISION_EVENT_TYPES:
+                            raise ConfigError(f"exporters.{name}: use separate input-event exporters for branches "
+                                              f"of {r.name!r}")
+                        continue
+                    shared_stdout = a.type == b.type == "stdout"
+                    shared_hub = (a.type == b.type == "websocket" and "receiver" in a.options
+                                  and a.options["receiver"] == b.options.get("receiver"))
+                    shared_file = ("path" in a.options and "path" in b.options and
+                                   _fanout_files_overlap(cfg.path(a.options["path"]), cfg.path(b.options["path"])))
+                    if shared_stdout or shared_hub or shared_file:
+                        raise ConfigError(f"exporters.{name} and {other}: fan-out branches need separate destinations "
+                                          "or one explicitly shared decision exporter")
+
+
+def _device_assets(cfg: CollectorConfig, receiver: ComponentConfig, inspect_recording: bool):
+    """Yield paths as opened by the adapter. Weights are relative to the card, even for a linked card."""
+    opts = receiver.options["options"]
+    for key in ("path", "checkpoint"):
+        if key in opts:
+            yield cfg.path(opts[key])
+    if "model" in opts:
+        from fidetype.live.model import resolve_asset
+
+        spec = opts["model"]
+        card = resolve_asset(spec if spec.startswith("builtin:") else cfg.path(spec), ".model.json")
+        yield card
+        if card.is_file():
+            try:
+                weights = json.loads(card.read_text(encoding="utf-8"))["weights"]
+                if not isinstance(weights, str) or not weights:
+                    raise ValueError
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ConfigError(f"receivers.{receiver.name}.options.model: invalid weights reference") from exc
+            yield card.parent / weights
+    if not inspect_recording or "path" not in opts or not cfg.path(opts["path"]).is_file():
+        return
+    if receiver.options["adapter"] == "mne-raw":
+        # A split FIF names the next part in its header. Resolve the reader's actual
+        # chain before constructing any ledger or opening a sink, without loading samples.
+        try:
+            from mne.io import read_raw_fif
+
+            with read_raw_fif(cfg.path(opts["path"]), preload=False, verbose=False) as raw:
+                members = list(map(Path, raw.filenames))
+        except (ImportError, ValueError, RuntimeError) as exc:
+            raise ConfigError(f"receivers.{receiver.name}: cannot verify FIF recording members") from exc
+        yield from members
+    elif receiver.options["adapter"] == "emg2qwerty":
+        # HDF5 can redirect relative external storage and virtual datasets at runtime.
+        # Absolute raw-storage members, like the primary file, can be checked directly.
+        try:
+            import h5py
+            from fidetype.adapters.emg2qwerty import GROUP, TIMESERIES
+
+            with h5py.File(cfg.path(opts["path"]), "r") as file:
+                if isinstance(file.get(GROUP, getlink=True), h5py.HardLink):
+                    group = file[GROUP]
+                    if isinstance(group.get(TIMESERIES, getlink=True), h5py.HardLink):
+                        dataset = group[TIMESERIES]
+                        members = [Path(name) for name, _, _ in dataset.external or ()]
+                        if not dataset.is_virtual and all(path.is_absolute() for path in members):
+                            yield from members
+                            return
+        except (ImportError, AttributeError, KeyError, ValueError) as exc:
+            raise ConfigError(f"receivers.{receiver.name}: cannot verify HDF5 recording members") from exc
+        raise ConfigError(f"receivers.{receiver.name}: externally backed HDF5 input needs fresh output files")
+
+
+def _device_writers(cfg: CollectorConfig):
+    """Destination and whether the writer expands {session} in that path."""
+    from fidetype.trust.erasure import session_path
+
+    for ex in cfg.exporters.values():
+        if "path" not in ex.options:
+            continue
+        path = cfg.path(ex.options["path"])
+        if ex.type != "jsonl" or "{session}" not in str(path):
+            yield path, False
+            continue
+        for pipeline in cfg.pipelines.values():
+            if ex.name not in pipeline.exporters:
+                continue
+            for name in pipeline.receivers:
+                receiver = cfg.receivers[name]
+                if receiver.type == "device":
+                    sid = receiver.options.get("stream_id", f"{name}-0")
+                    if len(pipeline.receivers) > 1:
+                        sid = f"{name}/{sid}"
+                    yield Path(session_path(str(path), sid)), False
+                else:
+                    yield path, True
+    if cfg.service.get("metrics_file"):
+        yield cfg.path(cfg.service["metrics_file"]), False
+    for proc in cfg.processors.values():
+        opts = proc.options
+        if proc.type == "provenance":
+            yield cfg.path(opts["path"]), False
+        if opts.get("save_profile") and "profile" in opts:
+            yield cfg.path(opts["profile"]), False
+        if "subject_index" in opts:
+            yield cfg.path(opts["subject_index"]), False
+        if "ledger" in opts:
+            yield cfg.path(opts["ledger"]["path"]), False
+            if "anchor" in opts["ledger"]:
+                directory = cfg.path(opts["ledger"]["anchor"]["dir"])
+                # Includes retention targets and the temporary file used by atomic replacement.
+                for pattern in ("anchor-*.json", "anchor-*.json.tmp"):
+                    for path in directory.glob(pattern):
+                        yield path, False
+
+
+def check_device_destinations(cfg: CollectorConfig) -> None:
+    import glob
+
+    devices = [r for r in cfg.receivers.values() if r.type == "device"]
+    if not devices:
+        return
+    writers = list(_device_writers(cfg))
+    if not writers:
+        return
+    # Backing files can only be overwritten through an existing destination.
+    # Still compare declared asset paths even when a source has not been created.
+    def existing_file(path, per_session):
+        if per_session:
+            expansion = glob.escape(str(path)).replace("{session}", "*")
+            return any(Path(p).is_file() for p in glob.iglob(expansion))
+        return path.is_file()
+
+    existing = any(existing_file(path, per_session) for path, per_session in writers)
+    for receiver in devices:
+        for asset in _device_assets(cfg, receiver, existing):
+            source = asset.resolve()
+            for path, per_session in writers:
+                if per_session and "{session}" in str(path):
+                    overlap = _fanout_files_overlap(path, source)
+                else:
+                    overlap = path.resolve() == source or (
+                        source.is_file() and path.is_file() and path.samefile(source))
+                if overlap:
+                    raise ConfigError(f"receivers.{receiver.name}: collector output aliases a device source file")
+
+
+def _check_ranker_destinations(cfg: CollectorConfig, ranker: ComponentConfig) -> None:
+    """Check concrete writers and possible per-session JSONL outputs before any component starts."""
+    import glob
+    import re
+    from os.path import normcase
+
+    resources = [cfg.path(ranker.options[key]).resolve() for key in ("model", "controls")]
+    writers = [(cfg.path(e.options["path"]), e.type == "jsonl") for e in cfg.exporters.values()
+               if "path" in e.options]
+    if cfg.service.get("metrics_file"):
+        writers.append((cfg.path(cfg.service["metrics_file"]), False))
+    for p in cfg.processors.values():
+        if p.type == "provenance":
+            writers.append((cfg.path(p.options["path"]), False))
+        if p.options.get("subject_index"):
+            writers.append((cfg.path(p.options["subject_index"]), False))
+
+    def aliases(path: Path) -> bool:
+        resolved = path.resolve()
+        return any(resolved == asset or (resolved.is_file() and asset.is_file() and resolved.samefile(asset))
+                   for asset in resources)
+
+    for path, per_session in writers:
+        if per_session and "{session}" in str(path):
+            from fidetype.trust.erasure import session_path
+
+            # Exporters substitute the session before following symlinks. A literal
+            # file named "{session}.log" has no bearing on the generated file name.
+            template = str(path.absolute())
+            parts = [re.escape(part) for part in normcase(template).split("{session}")]
+            token = r"(?P<session>[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,63})"
+            pattern = re.compile(parts[0] + token + "(?P=session)".join(parts[1:]))
+            receiver = next(iter(cfg.receivers.values()))
+            stream_id = receiver.options.get("stream_id") or f"{receiver.name}-0"
+            matches = aliases(Path(session_path(template, stream_id)))
+            matches = matches or any(pattern.fullmatch(normcase(str(asset))) for asset in resources)
+            # A differently named existing output can still be a symlink or hard link to either input.
+            expansion = glob.escape(template).replace("{session}", "*")
+            matches = matches or any(aliases(Path(p)) for p in glob.iglob(expansion) if pattern.fullmatch(normcase(p)))
+        else:
+            matches = aliases(path)
+        if matches:
+            raise ConfigError(f"processors.{ranker.name}: an output aliases the local model or controls file")
+
+
 def parse(d: dict[str, Any], base_dir: str | PathLike[str] | None = None) -> CollectorConfig:
     """Check a configuration dict (already read from TOML or JSON)."""
     _check_keys("<config>", d, TOP_KEYS, {"pipelines"})
@@ -566,7 +901,7 @@ def parse(d: dict[str, Any], base_dir: str | PathLike[str] | None = None) -> Col
                     known = ", ".join(sorted(comps[k])) or "none defined"
                     raise ConfigError(f"{where}.{k}[{i}]: unknown {k[:-1]} {n!r} (known: {known})")
                 if k in used:
-                    if n in used[k]:
+                    if n in used[k] and not (k == "receivers" and comps[k][n].options.get("fan_out")):
                         raise ConfigError(f"{where}.{k}[{i}]: {k[:-1]} {n!r} is already used by pipeline "
                                           f"{used[k][n]!r}; a {k[:-1]} keeps state, so define a second one")
                     used[k][n] = pname
@@ -578,6 +913,29 @@ def parse(d: dict[str, Any], base_dir: str | PathLike[str] | None = None) -> Col
                               "the text, so put redact after trust / guard")
         for i, n in enumerate(lists["processors"]):
             c = comps["processors"][n]
+            if c.type == "guard" and c.options.get("corrections"):
+                receivers = lists["receivers"]
+                if any(b.startswith(a + "/") for a in receivers for b in receivers):
+                    raise ConfigError(f"{where}: receiver names give ambiguous qualified correction sessions")
+            if c.type == "lm_rescore":
+                if i == 0 or types[i - 1] != "guard":
+                    raise ConfigError(f"{where}.processors: lm_rescore must directly follow guard")
+                guard = comps["processors"][lists["processors"][i - 1]].options
+                if "profile" in guard or "online" in guard:
+                    raise ConfigError(f"{where}.processors: lm_rescore needs a fixed guard")
+                for later in lists["processors"][i + 1:]:
+                    step = comps["processors"][later]
+                    if step.type == "redact" or (step.type == "privacy" and
+                            _privacy_policy(f"processors.{later}", step.options, base_dir).text != "keep"):
+                        raise ConfigError(f"{where}.processors: lm_rescore needs displayable offer text")
+                receiver = comps["receivers"][lists["receivers"][0]]
+                if (len(pls) != 1 or len(lists["receivers"]) != 1 or receiver.type != "lsl"
+                        or not receiver.options.get("source_id") or not receiver.options.get("stop_at_end", True)):
+                    raise ConfigError(f"{where}: lm_rescore needs a single live LSL session with source_id and stop_at_end")
+                if receiver.options.get("events", "auto") not in ("auto", "none"):
+                    raise ConfigError(f"{where}: lm_rescore needs an events inlet bound by source ID or none")
+            if c.type == "provenance" and "trust" in steps and i < steps.index("trust"):
+                raise ConfigError(f"{where}.processors: put 'provenance' after the trust step")
             if c.type == "guard" and c.options.get("check_frame_times"):
                 for receiver in lists["receivers"]:
                     rec = comps["receivers"][receiver]
@@ -615,9 +973,52 @@ def parse(d: dict[str, Any], base_dir: str | PathLike[str] | None = None) -> Col
                                       "'receiver' for a standalone /decisions server")
         pipelines[pname] = PipelineConfig(pname, lists["receivers"], lists["processors"], lists["exporters"])
     _check_mixed_streams(comps, pipelines)
+    otlp_sinks = {}
+    for name, exporter in comps["exporters"].items():
+        if exporter.type == "otlp":
+            address = otlp_address(exporter.options["endpoint"])
+            if address in otlp_sinks:
+                raise ConfigError(f"exporters.{name}.endpoint: shares the OTLP destination of "
+                                  f"exporters.{otlp_sinks[address]}; reference one exporter across pipelines")
+            otlp_sinks[address] = name
     for kind in ("receivers", "processors"):
         unused = sorted(set(comps[kind]) - set(used[kind]))
         if unused:
             raise ConfigError(f"{kind}.{unused[0]}: defined but not used by any pipeline")
-    return CollectorConfig(service, comps["receivers"], comps["processors"], comps["exporters"], pipelines,
-                           Path(base_dir) if base_dir is not None else Path.cwd())
+    cfg = CollectorConfig(service, comps["receivers"], comps["processors"], comps["exporters"], pipelines,
+                          Path(base_dir) if base_dir is not None else Path.cwd())
+    check_device_destinations(cfg)
+    _check_fanout_outputs(cfg)
+    for p in cfg.processors.values():
+        if p.type == "lm_rescore":
+            _check_ranker_destinations(cfg, p)
+    if any(p.type == "provenance" for p in cfg.processors.values()):
+        import re
+        from os.path import normcase
+
+        files = [e.options["path"] for e in cfg.exporters.values() if "path" in e.options]
+        files.extend(f for r in cfg.receivers.values() for f in r.options.get("paths", []))
+        if service.get("metrics_file"):
+            files.append(service["metrics_file"])
+        for p in cfg.processors.values():
+            if "ledger" in p.options:
+                files.append(p.options["ledger"]["path"])
+            files.extend(p.options[k] for k in ("subject_index", "profile", "policy", "config", "guard")
+                         if k in p.options)
+        occupied = {cfg.path(f).resolve() for f in files}
+        templates = [re.escape(normcase(str(f))).replace(re.escape("{session}"), "[a-zA-Z0-9._-]+")
+                     for f in occupied if "{session}" in str(f)]
+        for p in cfg.processors.values():
+            if p.type == "provenance":
+                path = cfg.path(p.options["path"]).resolve()
+                if (path in occupied or (path.is_file() and path.stat().st_nlink > 1)
+                        or any(re.fullmatch(t, normcase(str(path))) for t in templates)):
+                    raise ConfigError(f"processors.{p.name}.path: use a separate provenance ledger file")
+                occupied.add(path)
+    if service.get("metrics_file"):
+        for ex in cfg.exporters.values():
+            if ex.type in ("arrow", "parquet") and (
+                cfg.path(ex.options["path"]).resolve() == cfg.path(service["metrics_file"]).resolve()
+            ):
+                raise ConfigError(f"exporters.{ex.name}.path: shares the service.metrics_file destination")
+    return cfg

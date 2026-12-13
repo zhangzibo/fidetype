@@ -41,7 +41,7 @@ dependencies = ["numpy"]
 [project.optional-dependencies]
 # dev includes [ws], [emg2qwerty] and [sign], so CI runs the WebSocket, HDF5 and signed-anchor tests (they skip
 # cleanly when the package is missing).
-dev = ["pytest", "fidetype[ws,emg2qwerty,sign]"]
+dev = ["pytest", "scipy>=1.13", "fidetype[ws,emg2qwerty,sign]"]
 data = ["mne>=1.8", "scipy>=1.13"]
 # Lab Streaming Layer adapter (fidetype.adapters.lsl). pylsl is MIT; its Windows wheel includes liblsl.
 lsl = ["pylsl>=1.16"]

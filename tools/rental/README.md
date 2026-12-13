@@ -24,8 +24,8 @@ The rented numbers assume a GPU about 3-4 times faster than the local one. **Thi
 
 ## Step 1. Before you rent (local, free)
 
-1. Run the unit tests on your computer:
-   `C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider tools/rental/test_speed_test.py`
+1. From the repository root, run the unit tests with a Python environment that has the test dependencies:
+   `python -I -m pytest -q -p no:cacheprovider tools/rental/test_speed_test.py`
 2. Make sure the plan you want to run is committed (pre-registration first).
 3. Collect the files of your job from `upload-list.md` into one folder on your computer.
 
@@ -63,11 +63,13 @@ The repository is public; no token is needed. Never paste a token or key into a 
 bash tools/rental/setup_cuda.sh          # about 5-10 minutes; ends with a GPU smoke test
 ```
 
-From your computer, copy the job's files (see `upload-list.md`), for example:
+From your computer, copy the job's files (see `upload-list.md`). In Bash, set
+`RENTAL_HOST` to your SSH destination and use the same source directory as the speed test:
 
 ```bash
-scp C:/Users/zhang/bci-data/derived/m4-01-02-lookahead/t15.*.npz <user>@<machine>:/data/t15-derived/
-scp C:/Users/zhang/bci-data/derived/m4-01-02-lookahead/sessions.json C:/Users/zhang/bci-data/derived/m4-01-02-lookahead/texts.json <user>@<machine>:/data/t15-derived/
+derived="${FIDETYPE_T15_DERIVED:-${FIDETYPE_BCI_DATA:-$HOME/bci-data}/derived/m4-01-02-lookahead}"
+scp "$derived"/t15.*.npz "${RENTAL_HOST:?set RENTAL_HOST}:/data/t15-derived/"
+scp "$derived/sessions.json" "$derived/texts.json" "${RENTAL_HOST:?set RENTAL_HOST}:/data/t15-derived/"
 ```
 
 (`rsync -av --partial` resumes a broken upload; it is available in Git Bash or WSL.)
@@ -117,8 +119,8 @@ The code runs on the local AMD GPU with native Windows ROCm. On a rented NVIDIA 
 | cuDNN / MIOpen | the T15 trainer switches it **off** (`torch.backends.cudnn.enabled = False`), because the MIOpen GRU backward fails on the local ROCm build | can be **on** (cuDNN GRU, much faster). The speed test does this by default (`--cudnn auto`). The plans record the setting; results are not bit-identical across platforms | `experiments/2026-11-15-m4-13-long-train/train.py` (and the older T15 / T12 trainers) |
 | CTC lengths on the CPU | a work-around for a stale-length bug on ROCm / Windows | harmless on CUDA; keep it | same trainer |
 | TF32 | not used | keep it **off** (PyTorch default for matmul) so the numbers match fp32; the speed test has `--tf32` only to measure the difference | speed test, trainers |
-| data paths | absolute Windows paths in each experiment's `config.json` (for example `C:/Users/zhang/bci-data/...`) | the new wrappers take the data folder as an argument (`--derived`); for old code, set the module paths after import (as the speed test does) | configs |
-| Python path | `C:\venvs\fidetype-rocm\Scripts\python.exe` in the launchers | `~/venvs/fidetype-cuda/bin/python` | launchers |
+| data paths | some experiment configs contain absolute Windows paths | the speed test accepts `--derived`, then checks `FIDETYPE_T15_DERIVED`, then uses `derived/m4-01-02-lookahead` under the data root | configs |
+| Python path | the ROCm environment's `Scripts/python.exe` | `~/venvs/fidetype-cuda/bin/python` | launchers |
 | detached launch | Windows process flags (`CREATE_NO_WINDOW`, `CREATE_BREAKAWAY_FROM_JOB`) and `fidetype.utils.isolation` (Windows CPU sets) | `tmux` / `nohup`; CPU pinning with `taskset` if needed | launchers |
 | keep-awake and priority | `SetThreadExecutionState`, `BELOW_NORMAL_PRIORITY_CLASS` | not needed (servers do not sleep); the code already uses `os.nice` off Windows | `fidetype.utils.power`, `t15.below_normal_priority` |
 | CPU LLM | prebuilt CPU wheel of `llama-cpp-python` for Windows | the Linux CPU wheel (`WITH_LLM=1 bash tools/rental/setup_cuda.sh`), or keep this stage local | calibration hold-out plan, CPU stage |

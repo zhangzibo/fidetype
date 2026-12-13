@@ -24,6 +24,44 @@ def _audit(decode, demo, **kw):
 # --- conditions -------------------------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("streamed", [False, True])
+@pytest.mark.parametrize("size", [0, 5, 7])
+@pytest.mark.parametrize("with_context", [False, True])
+def test_condition_length_mismatch_precedes_scoring(streamed, size, with_context, monkeypatch):
+    xs = [np.full((2, 1), j) for j in range(6)]
+    refs = [f"ref {j}" for j in range(6)]
+    zeroed = [np.zeros_like(xs[0]) for _ in range(size)]
+    inputs = {"real": xs, "zeroed": iter(zeroed) if streamed else zeroed}
+    rows = [{"previous": True}]
+    calls = []
+
+    def decode(*args):
+        calls.append(None)
+        return {"text": "ref", "action": "commit"}
+
+    monkeypatch.setattr(NB, "_item_counts", lambda *args: pytest.fail("scored an incomplete audit"))
+    with pytest.raises(ValueError, match="condition 'zeroed'.*6 references"):
+        NB.run_audit(decode, xs, refs, inputs=(inputs, [1, 2, 3, 4, 5, 0]), rows=rows,
+                     contexts=list(range(6)) if with_context else None)
+    assert rows == [{"previous": True}]
+    assert len(calls) <= len(xs) + min(size, len(xs))
+
+
+def test_condition_iterator_report_and_rows_match_eager():
+    xs = [np.full((j + 1, 1), j, dtype=np.float32) for j in range(4)]
+    refs = ["one", "two", "three", "four"]
+
+    def audit(make):
+        rows = [{"previous": True}]
+        report = NB.run_audit(lambda x, ctx: refs[ctx], xs, refs, inputs=make(xs, refs),
+                              contexts=list(range(4)), rows=rows, n_boot=8)
+        return json.dumps(report, allow_nan=False), rows
+
+    eager, streamed = audit(NB.make_conditions), audit(NB.iter_conditions)
+    assert streamed == eager
+    assert len(streamed[1]) == 1 + len(xs) * len(NB.DEFAULT_CONDITIONS)
+
+
 def test_conditions_deterministic_and_shaped(demo):
     xs, texts, _ = demo
     a, pa = NB.make_conditions(xs, texts, seed=5, conditions=NB.CONDITIONS)

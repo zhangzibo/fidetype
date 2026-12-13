@@ -43,6 +43,6 @@ Producers that already emit protobuf can pass an ordered list such as `serve --e
 
 Supply complete, valid NTS inputs and keep them stable for the duration of the replay. A source error can end an RPC after earlier events have arrived. Consumers must check the final RPC status before treating a replay as complete. A fresh call starts over.
 
-The listener binds IPv4 loopback. Other processes on the host can subscribe. Use generated or otherwise shareable examples. This prototype has no client authentication, encryption, resume cursor or Collector receiver. Remote use and a standard wire binding remain open. [Current RC transport status](../../spec/nts-1.0-rc4.md)
+The listener binds IPv4 loopback. Other processes on the host can subscribe. Use generated or otherwise shareable examples. The [Collector gRPC receiver](../../docs/collector.md#read-a-local-grpc-replay) subscribes to this service. This prototype has no client authentication, encryption or resume cursor. Remote use and a standard wire binding remain open. [Current RC transport status](../../spec/nts-1.0-rc4.md)
 
 Run the focused loopback checks with `python -IB sdk/grpc/test_replay.py`.

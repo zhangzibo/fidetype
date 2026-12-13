@@ -83,6 +83,139 @@ def test_exclusions_and_redacted_replay(calibrated):
     assert ui.act("accept", entry.id, choice=1).text == "blue"
 
 
+def test_guard_authorizes_after_provider_without_deciding_twice(calibrated, monkeypatch):
+    guard, report, x = calibrated
+    steps = []
+
+    class Ranker(Reverse):
+        def rank(self, choices, request):
+            steps.append("rank")
+            return [1, 0]
+
+    ranking = grant(OfferRanking(Ranker(), report))
+    ranking.bind(guard)
+    result = guard.decide(x)
+    original = json.dumps(result.event, sort_keys=True)
+    monkeypatch.setattr(guard, "_final_gated", lambda *args: pytest.fail("decision repeated"))
+
+    def veto(evidence, event, proposal):
+        assert event is result.event and proposal == [1, 0]
+        assert json.loads(evidence.decision) == event
+        steps.append("guard")
+        return event
+
+    monkeypatch.setattr(guard, "authorize_offer_display", veto)
+    req = ranking.begin(result.event, guard, seq=result.seq)
+    assert req.done.wait(1)
+    assert ranking.finish(req, result.event, force=True) is result.event
+    assert steps == ["rank", "guard"]
+    assert json.dumps(result.event, sort_keys=True) == original
+
+
+def test_changed_nested_evidence_blocks_send_and_final_display(calibrated):
+    guard, report, x = calibrated
+    entered, resume = threading.Event(), threading.Event()
+    sent = []
+
+    class Delayed(Reverse):
+        def rank(self, choices, request):
+            entered.set()
+            assert resume.wait(1)
+            request.send(lambda: sent.append(choices))
+            return [1, 0]
+
+    ranking = grant(OfferRanking(Delayed(), report, clock=lambda: 0))
+    ranking.bind(guard)
+    result = guard.decide(x)
+    event = result.event
+    event["input"] = {"hypothesis_id": "generated"}
+    original = json.loads(json.dumps(event))
+    req = ranking.begin(event, guard, seq=result.seq)
+    assert entered.wait(1)
+    event["input"]["hypothesis_id"] = "replaced"
+    resume.set()
+    assert req.done.wait(1)
+    # A replaced private identifier may be masked. Do not disclose either value.
+    del original["input"]["hypothesis_id"]
+    assert ranking.finish(req, event, force=True) == original and not sent
+
+    result = guard.decide(x)
+    event = result.event
+    original = json.loads(json.dumps(event))
+    req = ranking.begin(event, guard, seq=result.seq)
+    assert req.done.wait(1) and len(sent) == 1
+    event["guard_risk"] = -1
+    event["action"] = "COMMIT"
+    assert ranking.finish(req, event, force=True) == original
+
+
+def test_revoked_redacted_offer_never_restores_text(calibrated):
+    guard, report, x = calibrated
+    ranking = grant(OfferRanking(Reverse(), report))
+    ranking.bind(guard)
+    result = guard.decide(x)
+    req = ranking.begin(result.event, guard, seq=result.seq)
+    assert req.done.wait(1)
+    ranking.revoke()
+    result.event.pop("shown")
+    result.event.pop("reason")
+    redacted = dict(result.event)
+    result.event["action"] = "ASK"
+    released = ranking.finish(req, result.event, force=True)
+    assert released == redacted
+
+
+def test_offer_must_be_issued_under_measured_configuration(calibrated):
+    guard, report, x = calibrated
+    calls = []
+
+    class Counted(Reverse):
+        def rank(self, choices, request):
+            calls.append(choices)
+            return super().rank(choices, request)
+
+    ranking = grant(OfferRanking(Counted(), report))
+    ranking.bind(guard)
+    gates = guard.offer_gates
+    try:
+        guard.set_offer_gate(None)
+        foreign = guard.decide(x)
+        assert foreign.action == "offer" and guard.guard_id != report["guard"]
+    finally:
+        guard.set_offer_gate(gates)
+    assert ranking.begin(dict(foreign.event), guard, seq=foreign.seq) is None
+    assert not calls
+    current = guard.decide(x)
+    req = ranking.begin(current.event, guard, seq=current.seq)
+    assert req.done.wait(1) and calls == [current.choices]
+    assert ranking.finish(req, current.event, force=True)["offer_display_order"] == [1, 0]
+
+
+@pytest.mark.parametrize("revoked", [False, True])
+@pytest.mark.parametrize("partial", [False, True])
+def test_metadata_removal_with_visible_choices(calibrated, revoked, partial):
+    guard, report, x = calibrated
+    ranking = grant(OfferRanking(Reverse(), report))
+    ranking.bind(guard)
+    result = guard.decide(x)
+    event = result.event
+    event["input"] = {"kind": "hypothesis", "source": {"id": "generated", "part": 1}}
+    event["private_label"] = "generated-label"
+    req = ranking.begin(event, guard, seq=result.seq)
+    assert req.done.wait(1)
+    if revoked:
+        ranking.revoke()
+    if partial:
+        del event["input"]["source"]["id"]
+    else:
+        del event["input"]
+    expected = json.loads(json.dumps(event))
+    event["private_label"] = "[redacted]"
+    del expected["private_label"]
+    event["action"] = "ASK"
+    assert ranking.finish(req, event, force=True) == expected
+
+
 def test_fake_https_and_revocation(calibrated, monkeypatch):
     guard, report, x = calibrated
     provider = HostedRanker("https://rank.invalid/sort", "model-rev")
@@ -270,10 +403,12 @@ def test_custom_provider_grant_and_response_binding(calibrated):
     assert req.done.wait(1)
     assert ranking.finish(req, second.event, force=True) is second.event
     assert ranking.finish(req, first.event, force=True)["offer_display_order"] == [1, 0]
+    assert ranking.begin(first.event, guard, seq=first.seq + 1) is None
+    assert ranking.begin(dict(first.event, seq=first.seq + 1), guard, seq=first.seq + 1) is None
     req = ranking.begin(second.event, guard, seq=second.seq)
     assert req.done.wait(1)
     assert ranking.finish(req, second.event, force=True)["offer_display_order"] == [1, 0]
-    assert ranking.begin(first.event, guard, seq=first.seq) is None
+    assert ranking.begin(first.event, guard, seq=second.seq + 1) is None
     assert len(calls) == 2
 
 

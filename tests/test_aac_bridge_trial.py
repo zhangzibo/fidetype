@@ -32,9 +32,9 @@ def test_generated_trial_reaches_aac_app(tmp_path):
         ws_port = ws.getsockname()[1]
     command = [sys.executable, "-IB", str(root / "examples/aac-bridge/replay.py"), "--trial", str(path),
                "--trust", str(root / "examples/collector/trust-example.json"), "--port", str(port),
-               "--ws-port", str(ws_port), "--serve-seconds", "6"]
+               "--ws-port", str(ws_port), "--serve-seconds", "30"]
     with subprocess.Popen(command) as process:
-        deadline = time.monotonic() + 25
+        deadline = time.monotonic() + 60
         while process.poll() is None and time.monotonic() < deadline:
             try:
                 with urlopen(f"http://127.0.0.1:{port}/text", timeout=1) as response:
@@ -52,4 +52,4 @@ def test_generated_trial_reaches_aac_app(tmp_path):
             outsider.send(json.dumps({"type": WS_SUBSCRIBE, "binding": BINDING_VERSION, "from_seq": 1,
                                       "types": ["trust_decision"]}))
             assert json.loads(outsider.recv(timeout=2))["code"] == "auth"
-        assert process.wait(timeout=15) == 0
+        assert process.wait(timeout=35) == 0

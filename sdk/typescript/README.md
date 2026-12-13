@@ -86,12 +86,13 @@ for await (const { event, result } of validateNtsStream(res.body!)) {
 ### Act on trust decisions
 
 ```ts
-import { DecisionTracker } from "@fidetype/sdk";
+import { DecisionTracker, textToForward } from "@fidetype/sdk";
 
 const tracker = new DecisionTracker();
 for (const ev of decisionEvents) {
   const d = tracker.push(ev);
-  if (d.forward) output.type(d.committed!);            // final COMMIT with a non-empty text only
+  const text = textToForward(d);
+  if (text !== null) output.type(text);
   else if (d.kind === "offer") ui.showChoices(d.offered);
   for (const w of d.warnings) console.warn(w);           // for example FEP-0001 rule 9
   for (const e of d.errors) console.error(e);            // rules 5-8: order, one final per utterance
@@ -137,7 +138,7 @@ A commit is **final** when the event has `type = "trust_decision"`, `action = "C
   | `commit_unit` set and not `"sentence"` | `"prefix"` |
   | None of the above (no mark, at most one count, no `commit_unit`) | `"full"`: the meaning of a COMMIT before prefix commits existed |
 
-  **Invalid word count: withhold.** When `n_words_committed` or `n_words_top1` is set but is not a valid word count (`hasInvalidWordCount(d.event)` is `true`), the commit is a prefix commit, and nobody knows how many words the guard committed. Type or send **no** words of it; do not type the whole `shown[0]`. `forward` follows the FEP-0001 rules only and does not check the counts, so check `hasInvalidWordCount` before you type `d.committed`. `@fidetype/react` and the Python AAC bridge (`fidetype.commits.has_invalid_word_count`) withhold such a commit.
+  **Sending text.** Use `textToForward(d)` with the decision returned by the tracker. It returns at most the first `n_words_committed` words, even with `complete: true`. It preserves the original string when the full text fits. A zero limit, an invalid value in either word count, a blank output, or a decision ineligible for text forwarding returns `null`.
 
   One difference from Python: an integer count above 2^53 - 1 is rounded by JSON parsing, so two different counts can look equal. Such a count gives `"prefix"`; Python compares the exact values. Counts written as float literals (for example `1e300`) are floats in Python too: when the event comes from `parseJson`, which records float literals, they compare as in Python. An event from `JSON.parse` has no such record, so there every count above 2^53 - 1 gives `"prefix"`. So the TypeScript result can be `"prefix"` where Python gives `"full"`, never the other way.
 
@@ -227,6 +228,39 @@ FEP-0002 vectors are LSL scenarios. The Python reference plays them through its 
 | `@types/node` (and its dependency `undici-types`) | dev | 18.19.130 | MIT |
 
 The SDK has its own small JSON Schema validator, DEFLATE decoder, NPY reader and SHA-256, so it needs no runtime package. The SDK is Apache-2.0, as the repository.
+
+## Private local text corrections
+
+The optional `LocalCorrections` API starts disabled. Use it in the application that delivers text. In a secure browser context import it from `@fidetype/sdk`. In Node, including Node 18, import the same class from `@fidetype/sdk/node` to use the native cryptographic random generator.
+
+```ts
+import { LocalCorrections } from "@fidetype/sdk";
+
+const corrections = new LocalCorrections();
+// In the consent handler, after showing the session, destination, purpose and retention:
+const grant = corrections.enable({
+  session: currentSession, destination: "Correction dialog", purpose: "Local review",
+  retentionSeconds: 300, consent: personExplicitlyAgreed,
+});
+
+// After a successful insertion, use its stable receipt and the exact delivered text.
+const target = corrections.delivered(grant, insertionReceipt, decision, insertedText);
+if (target !== null) {
+  // In the correction dialog, show this complete segment to the person.
+  const segment = corrections.present(grant, target);
+  const answer = await askForCompleteReplacement(segment);
+  if (answer.submitted) corrections.submit(grant, target, answer.replacement, true);
+}
+
+// In the opt-out or session-end handler:
+corrections.revoke(grant);
+```
+
+Keep the grant and receipt map inside the authorized host. Reuse the receipt on delivery retries and assign separate receipts to distinct insertions, including identical words. A partial commit, a preview or a mismatch with the inserted text yields no target. Ordinary edits, undo and keystrokes do not submit feedback.
+
+`read(grant, target)` returns a new UTF-8 JSON line after submission. `receive(grant, bytes)` applies a private line once. An identical retry returns `false`; a conflicting replacement raises `CorrectionError`. The first label stays in place. `encodeCorrection` and `decodeCorrection` are stateless wire helpers. The authorized sink checks the grant and target on each use.
+
+Scope changes require a new explicit grant. Revocation and expiry discard the SDK's in-memory bindings and labels. The host must clear its dialog, retained copies and pending callbacks too. Keep returned bytes, grant handles and targets out of ordinary NTS logs, telemetry and transports. This API creates no storage or network connection. [Local text correction convention](../../spec/feps/0011-local-text-corrections.md)
 
 ## Open items
 

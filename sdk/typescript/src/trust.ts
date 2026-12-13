@@ -17,7 +17,7 @@ import { isTextDecision, tdShownAdvisories } from "./profiles/fep0001.js";
 import { unknownIntentValues } from "./profiles/fep0003.js";
 import { ControlSafety, STATES, tdControlFormatErrors } from "./profiles/fep0005.js";
 import { isInt } from "./profiles/common.js";
-import { commitExtent, type CommitExtent } from "./commits.js";
+import { commitExtent, hasInvalidWordCount, type CommitExtent } from "./commits.js";
 
 /** "unknown": a valid decision of a newer minor version with an unknown `action` or `profile` (VER-8): never acted on. */
 export type DecisionKind = "commit" | "offer" | "ask" | "abstain" | "offer_words" | "preview" | "invalid" | "unknown";
@@ -62,6 +62,24 @@ export function committedText(d: Record<string, unknown>): string | null {
   if (!isFinalCommit(d) || !isTextDecision(d)) return null;
   const sh = get(d, "shown");
   return Array.isArray(sh) && sh.length && typeof sh[0] === "string" ? sh[0] : null;
+}
+
+const forwardableText = new WeakMap<HandledDecision, string>();
+
+/** Text certified when the tracker handled this decision, or null if it has no text to send. */
+export function textToForward(d: HandledDecision): string | null {
+  return forwardableText.get(d) ?? null;
+}
+
+function certifiedText(d: HandledDecision): string | null {
+  if (!d.forward || d.kind !== "commit" || d.profile !== "text" || d.committed === null) return null;
+  if (hasInvalidWordCount(d.event) || blankText(d.committed)) return null;
+  const limit = get(d.event, "n_words_committed");
+  if (typeof limit !== "number" && typeof limit !== "bigint") return d.committed;
+  if (limit === 0 || limit === 0n) return null;
+  // Python str.split() includes the four ASCII information separators.
+  const words = d.committed.split(/[\p{White_Space}\x1c-\x1f]+/u).filter(Boolean);
+  return limit < words.length ? words.slice(0, Number(limit)).join(" ") : d.committed;
 }
 
 /**
@@ -121,7 +139,8 @@ function fallbackCommitKey(ev: Record<string, unknown>): string | null {
  * const t = new DecisionTracker();
  * for (const ev of events) {
  *   const d = t.push(ev);
- *   if (d.forward) output.type(d.committed!);
+ *   const text = textToForward(d);
+ *   if (text !== null) output.type(text);
  * }
  * ```
  */
@@ -189,7 +208,10 @@ export class DecisionTracker {
     const unknownValue = (profile === "intent" && unknownIntentValues(ev)) || (control && !(STATES as readonly unknown[]).includes(get(ev, "state")));
     const forward = kind === "commit" && !unknownValue && (control || (committed !== null && !w));
     const extent = kind === "commit" && profile === "text" ? commitExtent(ev) : null;
-    return { event: ev, kind, profile, committed, tick, offered: kind === "commit" ? [] : offered, forward, errors, warnings, extent };
+    const decision = { event: ev, kind, profile, committed, tick, offered: kind === "commit" ? [] : offered, forward, errors, warnings, extent };
+    const text = certifiedText(decision);
+    if (text !== null) forwardableText.set(decision, text);
+    return decision;
   }
 
   /**

@@ -14,9 +14,11 @@ from pathlib import Path
 
 import pytest
 
+from fidetype.decoders._paths import data_directory
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "experiments" / "2026-11-16-p15-02-hooks" / "smoke.py"
-DATA = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot/replay")
+DATA = Path(data_directory("derived/f1-e2-pilot/replay"))
 
 
 @pytest.mark.skipif(not (DATA / "frozen" / "records-S08.pkl").exists(), reason="T12 pilot records not local")

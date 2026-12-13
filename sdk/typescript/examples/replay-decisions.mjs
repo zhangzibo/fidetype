@@ -13,7 +13,7 @@
 
 import { createReadStream } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DecisionTracker, StreamValidator, readNtsEvents } from "../dist/index.js";
+import { DecisionTracker, StreamValidator, readNtsEvents, textToForward } from "../dist/index.js";
 
 const file = process.argv[2] ?? fileURLToPath(new URL("../../../spec/conformance/fep-0001/f25-log-two-sessions.jsonl", import.meta.url));
 
@@ -27,8 +27,10 @@ for await (const ev of readNtsEvents(createReadStream(file))) {
     const d = tracker.push(ev);
     const who = `${ev.session ?? "-"}/${ev.profile === "intent" ? `unit ${ev.unit}` : `utt ${ev.utterance ?? "-"}`}`;
     let line;
-    if (d.kind === "commit") line = `COMMIT  ${JSON.stringify(d.committed)}${d.forward ? "  -> send to the output" : ""}`;
-    else if (d.kind === "preview") line = `preview ${ev.action} (is_final = false: show only, never act)`;
+    if (d.kind === "commit") {
+      const text = textToForward(d);
+      line = text === null ? "COMMIT  (no text to send)" : `COMMIT  ${JSON.stringify(text)}  -> send to the output`;
+    } else if (d.kind === "preview") line = `preview ${ev.action} (is_final = false: show only, never act)`;
     else if (d.kind === "invalid") line = "INVALID";
     else line = `${String(ev.action).padEnd(7)} ${d.offered.length ? `offer ${JSON.stringify(d.offered)}` : ""}`;
     console.log(`${who.padEnd(14)} seq ${String(ev.seq ?? "-").padStart(3)}  ${line}`);

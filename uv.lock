@@ -437,6 +437,7 @@ dev = [
     { name = "cryptography" },
     { name = "h5py" },
     { name = "pytest" },
+    { name = "scipy" },
     { name = "websockets" },
 ]
 emg2qwerty = [
@@ -472,6 +473,7 @@ requires-dist = [
     { name = "pylsl", marker = "extra == 'lsl'", specifier = ">=1.16" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "scipy", marker = "extra == 'data'", specifier = ">=1.13" },
+    { name = "scipy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "websockets", marker = "extra == 'dev'", specifier = "==17.4" },
     { name = "websockets", marker = "extra == 'ws'", specifier = "==17.4" },
 ]

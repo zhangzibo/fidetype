@@ -88,7 +88,7 @@
   </section>
 </main>
 <script type="module">
-  import { DecisionSubscriber, subscribeEvents, WS_PATH_DECISIONS, WS_PATH_EVENTS } from "/sdk/index.js";
+  import { DecisionSubscriber, hasInvalidWordCount, subscribeEvents, textToForward, WS_PATH_DECISIONS, WS_PATH_EVENTS } from "/sdk/index.js";
 
   const q = new URLSearchParams(location.search);
   const base = q.get("ws") || `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}`;
@@ -115,15 +115,23 @@
       cell(tr, String(ev.session ?? ""));
       cell(tr, String(ev.utterance ?? ""), "num");
       cell(tr, ev.is_final ? "yes" : "no");
-      cell(tr, String(ev.action), `act ${ev.action}`);
+      const actionCell = cell(tr, String(ev.action), `act ${ev.action}`);
       cell(tr, Array.isArray(ev.shown) ? ev.shown.join(" | ") : "(no text)");
       cell(tr, typeof ev.p_top1 === "number" ? ev.p_top1.toFixed(3) : "-", "num");
       const lat = ev.ws && typeof ev.ws.server_latency_s === "number" ? (ev.ws.server_latency_s * 1e3).toFixed(1) : "-";
       cell(tr, lat, "num");
       while ($("rows").rows.length > 200) $("rows").deleteRow(-1);
-      if (d.forward && d.committed !== null) {
-        const out = $("committed");
-        out.textContent = (out.textContent ? out.textContent + " " : "") + d.committed;
+      if (d.forward && d.profile === "text" && d.committed !== null) {
+        const text = textToForward(d);
+        if (hasInvalidWordCount(ev)) {
+          actionCell.append(" (withheld)");
+        } else if (d.extent === "prefix" || text !== d.committed) {
+          actionCell.append(" (prefix)");
+        }
+        if (text !== null) {
+          const out = $("committed");
+          out.append((out.textContent ? " " : "") + text);
+        }
       }
       for (const w of d.warnings) console.warn(w);
     },

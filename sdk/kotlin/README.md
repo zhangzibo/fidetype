@@ -46,6 +46,25 @@ java "-Djna.library.path=$env:FIDETYPE_NATIVE_DIR" -cp $cp org.fidetype.examples
 
 The consumer reads one UTF-8 JSONL file, skips blank lines and prints accepted record and frame counts. It rejects an empty file. A stream error exits with status 1. Usage and file access errors exit with status 2.
 
+## Build and consume a local Maven package
+
+The offline builder compiles the two binding sources for JVM 1.8 and prints the path to a new Maven-layout repository under the system temporary directory. The thin JAR includes the project license. Its companion POM declares Kotlin stdlib 2.1.20 and the **desktop JNA JAR** 5.17.0. The coordinate `org.fidetype:fidetype-jvm:0.1.0-local` is for local builds.
+
+Use Python 3.10+, Kotlin/JVM 2.1.20, and the versioned dependency JARs named in the POM. Set `KOTLINC` to the compiler executable, `KOTLIN_STDLIB_JAR` and `JNA_JAR` to those JARs, and `FIDETYPE_NATIVE_DIR` to a directory containing the matching shared library built from this checkout's `sdk/c`. The native library must match the JVM's OS and architecture and provide both the validator and decision tracker ABI. JNA loads `fidetype_c.dll`, `libfidetype_c.so`, or `libfidetype_c.dylib` at runtime.
+
+Run from the repository root in PowerShell. The separate Gradle consumer uses a JDK 17 and a local Gradle executable. It resolves the SDK by coordinate, reads its dependencies from the POM, and exercises both bindings on generated invalid input.
+
+```powershell
+$nativeDir = (Resolve-Path -LiteralPath $env:FIDETYPE_NATIVE_DIR -ErrorAction Stop).ProviderPath
+$repo = .venv\Scripts\python.exe -I sdk/kotlin/package_jvm.py --kotlinc $env:KOTLINC --stdlib $env:KOTLIN_STDLIB_JAR --jna $env:JNA_JAR
+if ($LASTEXITCODE -ne 0) { throw 'Kotlin package build failed' }
+$consumer = Join-Path $env:TEMP ("fidetype-jvm-consumer-" + [guid]::NewGuid())
+Copy-Item sdk/kotlin/package-test $consumer -Recurse
+$deps = New-Item -ItemType Directory -Path (Join-Path $consumer 'deps')
+Copy-Item -LiteralPath $env:KOTLIN_STDLIB_JAR,$env:JNA_JAR -Destination $deps
+gradle --offline --no-daemon --max-workers=1 -g "$consumer/gradle-home" -p $consumer "-PsdkRepo=$repo" "-PdependencyDir=$deps" "-PnativeDir=$nativeDir" run
+```
+
 ## Target coverage
 
 The JVM binding and consumer ran on Windows x64 with JDK 17, Kotlin 2.1.20, JNA 5.6.0 and the Rust-built C DLL. Android apps need both the JNA Android dispatcher and a matching `libfidetype_c.so` for their ABI. Trust-core inference and file writers remain outside this binding. The input-method guide describes the Android build and its test boundaries.

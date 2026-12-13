@@ -10,12 +10,16 @@ from tempfile import TemporaryDirectory
 
 
 def debian(build, version):
+    with_lsl = (build / "with-lsl").exists()
+    if with_lsl:
+        version += "+lsl"
+    libraries = "libc6 (>= 2.35), libgcc-s1, libstdc++6 (>= 12)" if with_lsl else "libc6 (>= 2.28), libgcc-s1, libstdc++6"
     out = build / f"fidetype_{version}_amd64.deb"
     with TemporaryDirectory(dir=build) as tmp:
         root = Path(tmp)
         (root / "debian-binary").write_bytes(b"2.0\n")
         control = (f"Package: fidetype\nVersion: {version}\nArchitecture: amd64\nSection: science\n"
-                   "Priority: optional\nMaintainer: Fidetype contributors\nDepends: libc6 (>= 2.28), libgcc-s1, libstdc++6\n"
+                   f"Priority: optional\nMaintainer: Fidetype contributors\nDepends: {libraries}\n"
                    "Description: Local synthetic typing demo and browser interface\n").encode()
         # dpkg accepts GNU long path and link records but rejects PAX headers.
         with tarfile.open(root / "control.tar.gz", "w:gz", format=tarfile.GNU_FORMAT) as ctl:
@@ -49,7 +53,8 @@ def debian(build, version):
 def macos(build, version):
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         raise SystemExit("the Apple Silicon package needs pkgbuild on an Apple Silicon Mac")
-    out = build / f"fidetype-{version}-macos-arm64.pkg"
+    suffix = "-lsl" if (build / "with-lsl").exists() else ""
+    out = build / f"fidetype-{version}-macos-arm64{suffix}.pkg"
     with TemporaryDirectory(dir=build) as tmp, tarfile.open(build / "payload.tar") as archive:
         if not all(m.name.startswith("Applications/Fidetype/") for m in archive.getmembers()):
             raise ValueError("expected the macOS package payload")

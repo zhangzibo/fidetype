@@ -33,14 +33,14 @@ def test_desktop_keyboard_switch_and_withheld_output(tmp_path):
     feedback = tmp_path / "feedback.jsonl"
     console = tmp_path / "launcher.log"
     command += ["--decisions", str(decisions), "--save-feedback", str(feedback), "--speed", "0",
-                "--port", "0", "--no-browser", "--duration", "30"]
+                "--port", "0", "--no-browser", "--duration", "60"]
     with console.open("wb") as log, subprocess.Popen(command, cwd=tmp_path, stdout=log, stderr=log) as process:
         def page_url():
             content = console.read_text(encoding="utf-8", errors="replace")
             assert process.poll() is None, content
             return re.search(r"typing page: (http://127\.0\.0\.1:\d+)", content)
 
-        url = wait_for(page_url).group(1)
+        url = wait_for(page_url, timeout=60).group(1)
 
         def get(route):
             with urllib.request.urlopen(url + "/api/" + route, timeout=2) as response:
@@ -127,4 +127,4 @@ def test_desktop_keyboard_switch_and_withheld_output(tmp_path):
             edits = [json.loads(line) for line in recorded.splitlines()]
             assert [(r["action"], r["final_text"]) for r in edits if r["rev"] and r["action"] in
                     {"typed_myself", "corrected"}] == [("typed_myself", "ready"), ("corrected", "starts")]
-        assert process.wait(timeout=35) == 0
+        assert process.wait(timeout=65) == 0

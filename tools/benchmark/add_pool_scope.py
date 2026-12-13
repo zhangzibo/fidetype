@@ -34,6 +34,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.benchmark.hub.recipe import card_json  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 
 DATE = "2026-11-25"
 BASIS = ("the pooled-guard check (commit 74a21f8; "
@@ -59,7 +60,7 @@ POOL = {
 MEG_CARDS = ("spanishbcbl-meg-async__convctc-m-async__{m}.json", "spanishbcbl-meg__convctc-m-async__{m}.json")
 B2T_CARDS = ("b2t25-t15-copytask__published__{m}.json", "b2t25-t15__published__{m}.json")
 MEG_ITEMS = REPO / "experiments/2026-11-11-g1-async-meg-trust/results/items-meg-async.json"
-GROUPS = Path("C:/Users/zhang/bci-data/derived/pooled-guard-check/groups.json")
+GROUPS = Path(data_directory("derived", "pooled-guard-check", "groups.json"))
 
 
 def scope_suffix(track: str) -> str:

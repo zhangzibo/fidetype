@@ -68,10 +68,10 @@ impl WordPolicy {
         // NumPy and portable libm can round exp/log differently. Bound the
         // supported comparison domain in terms of score scale and additions.
         // Never round a threshold or pick either action inside the exclusion band.
-        let scale = scores.iter().map(|s| (s / temperature).abs()).fold(0.0, f64::max);
+        let scale = scores.iter().map(|s| libm::fabs(s / temperature)).fold(0.0, f64::max);
         let band = 64.0 * f64::EPSILON * (1.0 + scale + post.len() as f64 + n as f64);
         let near = |value: f64, cutoff: f64| {
-            post.len() > 1 && cutoff > 0.0 && (value - cutoff).abs() <= band
+            post.len() > 1 && cutoff > 0.0 && libm::fabs(value - cutoff) <= band
         };
         let mut masses = vec![BTreeMap::<String, (f64, Vec<f64>)>::new(); n];
         for ((text, &p), &score) in texts.iter().zip(post).zip(scores) {
@@ -97,7 +97,7 @@ impl WordPolicy {
             alts.sort_by(|a, b| b.1.0.total_cmp(&a.1.0));
             for pair in alts.windows(2).take(self.retained) {
                 let ((left, l_scores), (right, r_scores)) = (&pair[0].1, &pair[1].1);
-                if (left - right).abs() <= band && l_scores != r_scores {
+                if libm::fabs(left - right) <= band && l_scores != r_scores {
                     return err("word alternative ranking at numerical boundary");
                 }
             }

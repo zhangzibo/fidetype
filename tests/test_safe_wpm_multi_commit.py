@@ -21,6 +21,7 @@ import pytest
 import fidetype.benchmark.safe_wpm as SW
 from fidetype.benchmark.safe_wpm import (DEFAULT_S_PER_CHAR, MULTI_COMMIT_STATUS, STREAM_WITHOUT_N_COMMITS,
                                          calibration_draw_interval, prefix_outcome, safe_wpm)
+from fidetype.decoders._paths import data_directory
 
 REPO = Path(__file__).resolve().parents[1]
 LTT = {"method": "ltt", "alpha": 0.5, "delta": 0.1, "n_cal": 100}
@@ -214,7 +215,7 @@ def test_single_commit_reports_unchanged(name, fn):
 
 # --- T15 numbers of the decision record (local data only) -----------------------------------------------------------
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = Path(data_directory("derived"))
 T15_FILES = [DER / "p5-27" / "decisions-single.json", DER / "p5-27" / "decisions-stream.json",
              DER / "p5-28" / "decisions-hybrid.json", DER / "m4-01-02-lookahead" / "sessions.json",
              DER / "m4-13" / "logprobs-m4-13-long0-val_eval.npz"]

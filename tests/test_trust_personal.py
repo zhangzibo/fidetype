@@ -339,6 +339,7 @@ def test_spread_off_is_the_p5_01_test_and_spread_on_is_reported():
 class _StubResult:
     def __init__(self, seq: int, p: float, gr: float) -> None:
         self.seq, self.p_top1, self.guard_risk, self.action, self.text = seq, p, gr, "offer", None
+        self.event = {}  # No frame timing was supplied to the stub guard.
 
 
 class _StubGuard:

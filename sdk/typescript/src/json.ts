@@ -58,7 +58,7 @@ const NUMBER = /-?(?:0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/y;
 const PY_INT_MAX_DIGITS = 4300;
 
 /** Parse one JSON text. Throws {@link JsonParseError} (Python `ValueError`) on anything that is not JSON. */
-export function parseJson(text: string, opts: { allowConstants?: boolean } = {}): JsonValue {
+export function parseJson(text: string, opts: { allowConstants?: boolean; rejectDuplicateKeys?: boolean } = {}): JsonValue {
   let i = 0;
   const n = text.length;
 
@@ -188,6 +188,7 @@ export function parseJson(text: string, opts: { allowConstants?: boolean } = {})
       skip();
       if (text[i] !== '"') fail("Expecting property name enclosed in double quotes");
       const k = str();
+      if (opts.rejectDuplicateKeys && Object.prototype.hasOwnProperty.call(out, k)) fail("Duplicate key");
       skip();
       if (text[i] !== ":") fail("Expecting ':' delimiter");
       i++;

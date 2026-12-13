@@ -1,0 +1,16 @@
+[receivers.packets]
+type = "file"
+paths = ["packet-quality.jsonl"]
+eof = "cut"
+
+[processors.check]
+type = "validate"
+
+[exporters.quality]
+type = "stdout"
+types = ["header", "signal_quality", "end"]
+
+[pipelines.replay]
+receivers = ["packets"]
+processors = ["check"]
+exporters = ["quality"]

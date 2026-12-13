@@ -40,9 +40,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from add_pool_scope import ALPHA, SECTION4, cp_interval, finding_note, with_finding, with_note  # noqa: E402
 
 from fidetype.benchmark.hub.recipe import card_json  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 
 DATE = "2026-11-30"
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = Path(data_directory("derived"))
 SUBS = DER / "p6-02b-v02-entries"
 GROUPS = DER / "pooled-guard-check" / "groups.json"
 CARDS = {("v0.1", "b2t25-t15-copytask"), ("v0.2", "b2t25-t15")}

@@ -1,5 +1,17 @@
 {
+  "dataset": {
+    "brain-to-text-24": "Brain-to-Text '24 competition data, participant T12",
+    "brain-to-text-25": "Brain-to-Text '25, participant T15 copy task",
+    "willett-handwriting": "High-performance brain-to-text communication via handwriting, participant T5",
+    "toronto-semg": "Toronto forearm sEMG typing gestures",
+    "emg2qwerty": "emg2qwerty wrist sEMG touch typing"
+  },
+  "track": {
+    "willett-hw": "Intracortical handwriting, T5 sentences (2021)"
+  },
   "decoder": {
+    "Card et al. 2024 online decoder (published sentence)": "Brain-to-Text '25 online decoder (published sentence)",
+    "Willett 2021 real-time RNN (published output) + CTC beam with word list": "T5 handwriting real-time RNN (published output) + CTC beam with word list",
     "fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer": "Personalized temporal convolutional network for key codes (CTC, no language model)",
     "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate": "Temporal convolutional network for intended text with 64-path key search, character six-gram rescoring and a vocabulary check",
     "fidetype P11-01 causal ring-TCN CTC (personalised) + P11-07 in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + P11-11 OOV gate + P11-12 no-signal gate": "Temporal convolutional network for intended text with character six-gram and lexicon scores during key search",

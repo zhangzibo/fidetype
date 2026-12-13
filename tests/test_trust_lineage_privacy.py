@@ -372,9 +372,14 @@ def _write(path, events):
 def test_collector_privacy_filters_meta(tmp_path):
     hdr = {"type": "header", "spec_version": "0.1", "vocab": ["<blank>", "a"], "vocab_type": "char", "blank_id": 0,
            "source": "t", "frame_period": 0.04, "meta": dict(META)}
+    # A kept key, a hashed key, and an object key nested in a kept array are all visible on the wire.
+    hdr["meta"].update({"decoder.192.0.2.1": 1, "site.192.0.2.2": 2,
+                        "data.details": [{"192.0.2.3": True}], "data.date_of_birth": "2000-01-01",
+                        "session.id": "synthetic spaced identifier"})
     _write(tmp_path / "s.jsonl", [hdr, {"type": "frame", "t": 0.0, "log_probs": [-0.1, -2.4]}, {"type": "end"}])
     (tmp_path / "policy.toml").write_text('schema = "fidetype.privacy-policy/1.0"\ndefault = "drop"\n'
-                                          '[meta]\n"data.*" = "keep"\n"decoder.*" = "keep"\n"subject.id" = "hash"\n',
+                                          '[meta]\n"data.*" = "keep"\n"decoder.*" = "keep"\n"subject.id" = "hash"\n'
+                                          '"site.*" = "hash"\n"session.id" = "keep"\n',
                                           encoding="utf-8")
     import os
 
@@ -393,8 +398,21 @@ def test_collector_privacy_filters_meta(tmp_path):
     assert set(h["meta"]) == {"data.derived", "decoder.name", "decoder.version", "subject.id"}
     assert h["meta"]["subject.id"].startswith("h:") and "P01" not in body and "example.org" not in body
     assert "unit-test-key" not in body
+    assert "192.0.2." not in body
     m = col.metrics()["pipelines"]["main"]["processors"]["priv"]
     assert m["meta_hashed"] == 1 and m["headers"] == 1
+
+
+def test_privacy_refuses_malformed_header_before_export(tmp_path):
+    _write(tmp_path / "s.jsonl", [{"type": "header", "meta": ["synthetic-marker"]}, {"type": "end"}])
+    d = {"service": {"log": "quiet"}, "receivers": {"in": {"type": "file", "paths": ["s.jsonl"]}},
+         "processors": {"privacy": {"type": "privacy"}},
+         "exporters": {"out": {"type": "jsonl", "path": "out.jsonl", "types": ["header"]}},
+         "pipelines": {"main": {"receivers": ["in"], "processors": ["privacy"], "exporters": ["out"]}}}
+    with pytest.raises(ValueError, match="^privacy: header meta must be an object$"):
+        Collector(parse(d, base_dir=tmp_path)).run()
+    output = tmp_path / "out.jsonl"
+    assert not output.exists() or not output.read_bytes()
 
 
 def test_collector_privacy_config_errors(tmp_path):

@@ -13,9 +13,10 @@ Python (standard library only; a launcher that runs with ``-I`` loads it by path
     reg.register(OUT, "My experiment (P15-xx)", kind="f3", total_runs=40,
                  stages=[("prep", "Prepare the data", "Read the recordings.")])
 
-Command line (a job started by hand)::
+PowerShell from the repository root, with FIDETYPE_BCI_DATA set::
 
-    python tools/live_view/register.py C:\Users\me\bci-data\derived\my-job --name "My job" --kind generic \
+    $job = Join-Path $env:FIDETYPE_BCI_DATA "derived\my-job"
+    .\.venv\Scripts\python.exe -I tools/live_view/register.py "$job" --name "My job" --kind generic `
         --curve-log metrics.jsonl --total-steps 30000
 
 Fields of viewer.json (schema 1): ``name``, ``kind`` (e2 | f3 | m413 | generic), ``logs`` (``run``: the main

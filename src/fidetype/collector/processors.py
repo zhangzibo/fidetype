@@ -631,7 +631,9 @@ class PrivacyProcessor(Processor):
         txt = self.policy.text
         for sid, ev in items:
             typ = ev.get("type")
-            if typ == "header" and isinstance(ev.get("meta"), dict):
+            if typ == "header" and "meta" in ev:
+                if not isinstance(ev["meta"], dict):
+                    raise ValueError("privacy: header meta must be an object")
                 if self.subject_index is not None:
                     self._index(sid, ev["meta"])
                 ev = dict(ev)
@@ -914,7 +916,8 @@ class GuardProcessor(Processor):
     def __init__(self, name: str, log: Callable[[str], None], guard_path: Any = None, profile_path: Any = None,
                  online: str | None = None, online_options: dict[str, Any] | None = None,
                  passthrough: bool = False, save_profile: bool = False, audit_keep: int = 1024,
-                 guard: Any = None, check_frame_times: bool = False) -> None:
+                 guard: Any = None, check_frame_times: bool = False, corrections: bool = False,
+                 recalibrate_every: int | None = None) -> None:
         super().__init__(name, log)
         import fidetype.trust as ft
 
@@ -930,6 +933,15 @@ class GuardProcessor(Processor):
             self.guard = ft.load(guard_path)
         else:
             raise ValueError(f"processors.{name}: give 'guard' or 'profile'")
+        self.correction_channel = None
+        self.correction_profile = None
+        if corrections:
+            if self.personal is None or online:
+                raise ValueError("corrections require a profile without an online controller")
+            self.correction_profile = self.personal.profile
+            self.correction_path = self.personal.profile_path
+            self.recalibrate_every = recalibrate_every
+            self.personal = None  # only the bound session may drive the profile's monitors
         self.online: Any = None
         if online:
             self.online = self.guard.online(online, **dict(online_options or {}))
@@ -999,6 +1011,13 @@ class GuardProcessor(Processor):
         if not st.rows and not st.nbest:
             self.counts["empty_segments"] += 1
             return
+        # Even the profile loaded at startup may contain a previous user's update.
+        # A corrections-enabled processor has no public fallback decision guard.
+        if self.correction_profile is not None and (
+                self.correction_channel is None or not self.correction_channel._active_for(sid)):
+            st.rows, st.times, st.nbest = [], [], None
+            st.utterance += 1
+            return
         x = self._input(sid, st)
         timing = {"frame_times": st.times} if self.check_frame_times else {}
         st.rows, st.times, st.nbest = [], [], None
@@ -1040,10 +1059,16 @@ class GuardProcessor(Processor):
         self.counts["decisions"] += 1
         self.counts[{"commit": "commits", "offer": "offers"}.get(r.action, "withholds")] += 1
         self.counts["prefix_commits"] += ev.get("action") == "COMMIT" and ev.get("complete") is False
+        if self.correction_channel is not None and self.correction_channel.session == sid:
+            self.correction_channel._observe(ev)
         out.append((sid, ev))
 
     def feedback(self, session: str, utterance: int, truth: str | None) -> None:
         """The user's final text for one decision (None: unknown). Feeds the online controller and the profile."""
+        if self.correction_profile is not None:
+            channel = self.correction_channel
+            if channel is None or not channel._delivering_feedback(session):
+                raise ValueError("this profile receives settled feedback through its correction channel")
         key = (session, utterance)
         tk = self.tickets.pop(key, None)
         r = self.results.pop(key, None)
@@ -1065,6 +1090,8 @@ class GuardProcessor(Processor):
             if typ == STATUS:
                 s = ev.get("status")
                 st = self.streams.get(sid)
+                if s in ("lost", "replaced", "closed"):
+                    self._end_corrections(sid)
                 if st is not None and s in ("gap", "lost", "replaced"):
                     if st.rows or st.nbest:
                         self.counts["aborted_segments"] += 1
@@ -1084,6 +1111,8 @@ class GuardProcessor(Processor):
                 out.append((sid, strip_binding_keys(ev)))
             if typ == "header":
                 old = self.streams.get(sid)
+                if old is not None:
+                    self._end_corrections(sid)
                 if old is not None and (old.rows or old.nbest):
                     self._decide(sid, old, out)
                 st = _GState(ev)
@@ -1097,6 +1126,8 @@ class GuardProcessor(Processor):
                 continue
             st = self.streams.get(sid)
             if st is None:
+                if typ == "end":
+                    self._end_corrections(sid)
                 continue
             if typ == "frame":
                 if st.skip:
@@ -1123,9 +1154,19 @@ class GuardProcessor(Processor):
                     st.rows, st.times, st.nbest = [], [], None
                 else:
                     self._decide(sid, st, out)
+                if typ == "end" and self.correction_profile is not None:
+                    self._end_corrections(sid)
+                    self._retire(sid, st)
         return out
 
+    def _end_corrections(self, sid: str) -> None:
+        channel = self.correction_channel
+        if channel is not None and channel.session == sid:
+            channel._retire()
+
     def finish(self) -> list[Item]:
+        if self.correction_channel is not None:
+            self.correction_channel._retire()
         for st in self.streams.values():
             if st.rows or st.nbest:
                 self.counts["aborted_segments"] += 1  # stopped inside a segment: no decision
@@ -1135,7 +1176,7 @@ class GuardProcessor(Processor):
     def stats(self) -> dict[str, Any]:
         s = {**super().stats(), "config_id": self.config_id, "input_kind": self.kind,
              "online": None if self.online is None else self.online.method,
-             "profile": self.personal is not None, "sessions": len(self.cursors)}
+             "profile": self.personal is not None or self.correction_profile is not None, "sessions": len(self.cursors)}
         if self.online is not None:
             thr = self.online.threshold
             s["online_threshold"] = thr if math.isfinite(thr) else None

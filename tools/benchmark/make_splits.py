@@ -5,10 +5,10 @@ labels and text hashes to ``src/fidetype/benchmark/splits/v0.1/``. Run
 it once per benchmark version; a later run must give the same files.
 
     .venv\Scripts\python.exe -I tools/benchmark/make_splits.py \
-        --meg-cache C:/Users/zhang/bci-data/cache/spanishbcbl/v1 \
-        --b2t-pkl C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl \
-        --emg-cache C:/Users/zhang/bci-data/cache/toronto-semg/v1 \
-        --emg-sentences C:/Users/zhang/bci-data/lm/eng_tatoeba_heldout.txt
+        --meg-cache "<bci-data>/cache/spanishbcbl/v1" \
+        --b2t-pkl "<bci-data>/brain-to-text-25/t15_copyTask.pkl" \
+        --emg-cache "<bci-data>/cache/toronto-semg/v1" \
+        --emg-sentences "<bci-data>/lm/eng_tatoeba_heldout.txt"
 """
 
 from __future__ import annotations

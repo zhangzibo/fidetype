@@ -18,8 +18,8 @@ the truth lengths for the gaze reference and for pooled CERs. No truth
 text is written to the results.
 
     .venv\Scripts\python.exe -I tools/benchmark/import_baselines.py \
-        --truth-dir C:/Users/zhang/bci-data/benchmark \
-        --stream-result C:/Users/zhang/bci-data/benchmark/b2t25-published-result.json
+        --truth-dir "<bci-data>/benchmark" \
+        --stream-result "<bci-data>/benchmark/b2t25-published-result.json"
     .venv\Scripts\python.exe -m fidetype.benchmark leaderboard
 """
 

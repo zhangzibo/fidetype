@@ -18,12 +18,14 @@ _spec.loader.exec_module(gq)
 QUEUE = json.loads((ROOT / "tools" / "gpu_queue" / "queue.json").read_text(encoding="utf-8"))
 JOBS = {j["id"]: j for j in QUEUE["jobs"]}
 RESUME_COMPARISON = "p2-67-plan-b-resume-01"
+GADDY_JOB = "p19-09-gaddy-f1g"
 CONFIG_OF = {
     "p15-62": "experiments/2026-12-08-willett-stable-head/config.json",
     "p15-70-emg-seeds": "experiments/2026-11-28-f3-emg-vs-scratch-seeds/config.json",
     "f3-same-user": "experiments/2026-11-28-f3-same-user-pretraining/config.json",
     "p15-cg-commit-guard": "experiments/2026-11-29-commit-guard-safety/config.json",
     "p15-cg2": "experiments/2026-12-04-commit-guard-v2/config.json",
+    "p19-05-multi-person": "experiments/2026-12-11-multi-person-decoder/config.json",
 }
 
 
@@ -32,7 +34,17 @@ def norm(p: str) -> str:
 
 
 def test_every_job_is_covered():
-    assert set(JOBS) == set(CONFIG_OF) | {RESUME_COMPARISON}
+    assert set(JOBS) == set(CONFIG_OF) | {RESUME_COMPARISON, GADDY_JOB}
+
+
+def test_gaddy_job_uses_its_own_markers_without_pruning():
+    job = JOBS[GADDY_JOB]
+    output = "~/bci-data/derived/2026-12-11-gaddy-emg-path/gpu-f1g"
+    assert job["output_dir"] == output
+    for key, name in (("pause_file", "pause"), ("pid_file", "run.pid"),
+                      ("done_marker", "DONE"), ("fail_marker", "FAILED")):
+        assert job[key] == f"{output}/{name}"
+    assert not job.get("prune", {}).get("enabled")
 
 
 def test_resume_comparison_has_one_bounded_attempt():

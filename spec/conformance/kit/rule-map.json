@@ -2754,6 +2754,12 @@
     ]
    ],
    [
+    "\\bid must be a string",
+    [
+     "CTL-4"
+    ]
+   ],
+   [
     "\\b(values|std|values\\[\\d+\\]) must be",
     [
      "CTL-4"

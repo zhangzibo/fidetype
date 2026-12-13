@@ -280,6 +280,19 @@ class FeedbackUser:
                 raise ValueError(f"{k} must be in [0, 1]")
 
     def respond_offer(self, offered: Sequence[str], truth: str, rng: np.random.Generator) -> FeedbackOutcome:
+        """Simulate a response to the ordered candidate texts in ``offered``.
+
+        An exact match to the reference text ``truth`` is accepted without a draw.
+        Otherwise, with probability ``p_sloppy``, choose the first candidate whose
+        character error rate is at most ``sloppy_max_cer`` (edits per reference
+        character, or 1 for a nonempty candidate against an empty reference).
+        If no candidate is accepted, retype the truth with probability ``p_retype``
+        or reject the offer. Random choices advance the supplied NumPy generator ``rng``.
+
+        Return a ``FeedbackOutcome`` with the accepted or retyped label, or
+        ``None`` on rejection. Every offer has observed commit loss ``None``
+        and true commit loss 0, even when the accepted label is wrong.
+        """
         if truth in offered:
             return FeedbackOutcome(truth, "accept", None, 0.0, False, True)
         if self.p_sloppy > 0.0 and rng.random() < self.p_sloppy:
@@ -291,6 +304,15 @@ class FeedbackUser:
         return FeedbackOutcome(None, "reject", None, 0.0, False, None)
 
     def respond_commit(self, text: str, truth: str, rng: np.random.Generator) -> FeedbackOutcome:
+        """Simulate feedback on committed ``text`` against the reference text ``truth``.
+
+        Return a ``FeedbackOutcome`` with binary observed and true commit losses.
+        An exact match keeps the text with both losses 0 and consumes no draw.
+        A mismatch consumes one draw from the supplied NumPy generator ``rng``.
+        With probability ``p_notice`` the user corrects the label to the truth
+        and both losses are 1. Otherwise the committed text remains the label,
+        the observed loss is 0, the true loss is 1, and ``silent_error`` is true.
+        """
         if text == truth:
             return FeedbackOutcome(text, "kept", 0.0, 0.0, False, True)
         if rng.random() < self.p_notice:
@@ -1064,6 +1086,16 @@ class GuardedUpdateLoop:
         return loss
 
     def report(self) -> dict[str, Any]:
+        """Return a summary of the loop's current state without advancing it.
+
+        The dictionary contains the risk settings, minimum check-block size
+        in items (``n_check``), gate settings, configuration ID, and nested
+        adaptive risk report (``aci``). It counts alarms, versions, recalibrations,
+        feasible recalibrations, and accepted and rejected updates.
+        ``null_max_commit_rate`` is the effective fraction of null items allowed
+        to commit and defaults to ``alpha``. Risk monitoring uses observed
+        losses only, so the report cannot measure unnoticed wrong commits.
+        """
         r = self.aci.report()
         return {"alpha": self.alpha, "delta": self.delta, "gamma": self.gamma, "n_check": self.n_check,
                 "aci": r, "n_alarms": self.n_alarms, "n_versions": self.n_versions,

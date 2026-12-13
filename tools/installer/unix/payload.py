@@ -1,6 +1,5 @@
 """Build a native installer payload from the committed wheel and hash-checked runtime."""
 import argparse
-import hashlib
 import io
 from pathlib import Path
 import re
@@ -9,8 +8,11 @@ import sys
 import tarfile
 from tempfile import TemporaryDirectory
 import tomllib
-from urllib.request import urlopen
 from zipfile import ZipFile
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lsl_component import pinned, stage as stage_lsl
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -25,21 +27,6 @@ NOTICES = ("https://codeload.github.com/astral-sh/python-build-standalone/tar.gz
            "a70d814140fb061d5724c477aeecfdf263e890d3a3515546763adc727f929628")
 EXPORT = ["pyproject.toml", "README.md", "LICENSE", "uv.lock", "src/fidetype", "spec/conformance",
           "benchmark/results/v0.1", "benchmark/results/v0.2"]
-
-
-def pinned(cache, name, url, digest):
-    path = cache / name
-    if not path.exists():
-        with urlopen(url, timeout=90) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != digest:
-            raise ValueError(f"download checksum mismatch: {name}")
-        with path.open("xb") as dst:
-            dst.write(data)
-    with path.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != digest:
-            raise ValueError(f"cache checksum mismatch: {name}")
-    return path
 
 
 def source_wheel(work):
@@ -78,7 +65,7 @@ def launcher(command):
             f'exec "$base/runtime/bin/python3.12" -I -B -m fidetype {command} "$@"\n').encode()
 
 
-def build(target, cache, out):
+def build(target, cache, out, with_lsl=False):
     machine, digest, tag, base = PLATFORMS[target]
     cache.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=False)
@@ -105,6 +92,12 @@ def build(target, cache, out):
             site = f"{base}/runtime/lib/python3.12/site-packages"
             for item in (npwheel, wheel):
                 add_wheel(package, site, item)
+            if with_lsl:
+                component = Path(tmp) / "lsl"
+                stage_lsl(target, lock, cache, component)
+                for member in sorted(component.rglob("*")):
+                    if member.is_file():
+                        add_bytes(package, f"{site}/{member.relative_to(component).as_posix()}", member.read_bytes())
             with tarfile.open(notices) as archive:
                 for m in archive:
                     if m.isfile() and re.fullmatch(r"python-build-standalone-20260211/LICENSE(?:\.[^/]+)?", m.name):
@@ -113,6 +106,8 @@ def build(target, cache, out):
             credits = (f"Fidetype {version} (Apache-2.0), source revision {commit}.\n"
                        f"CPython 3.12.12, python-build-standalone 20260211. See notices/ and runtime/lib/python3.12/LICENSE.txt.\n"
                        f"NumPy {numpy['version']} (BSD-3-Clause) and its bundled libraries: see NumPy dist-info/licenses/.\n")
+            if with_lsl:
+                credits += "Lab Streaming Layer: see pylsl-1.18.6.dist-info/licenses/ in the runtime site-packages.\n"
             add_bytes(package, f"{base}/THIRD-PARTY-NOTICES.txt", credits.encode())
             for title, command in (("Typing Page", "ui"), ("Synthetic Demo", "demo")):
                 name = title + ".command" if target == "mac-arm64" else command
@@ -121,6 +116,8 @@ def build(target, cache, out):
                     desktop = (f"[Desktop Entry]\nType=Application\nName=Fidetype {title}\n"
                                f"Exec=/{base}/{command}\nTerminal=true\nCategories=Education;\n")
                     add_bytes(package, f"usr/share/applications/fidetype-{command}.desktop", desktop.encode())
+        if with_lsl:
+            (out / "with-lsl").touch()
         (out / "version").write_text(version + "\n", encoding="ascii")
 
 
@@ -129,5 +126,6 @@ if __name__ == "__main__":
     p.add_argument("target", choices=PLATFORMS)
     p.add_argument("--cache", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path, help="new build directory")
+    p.add_argument("--with-lsl", action="store_true", help="include the offline LSL component")
     a = p.parse_args()
-    build(a.target, a.cache.resolve(), a.out.resolve())
+    build(a.target, a.cache.resolve(), a.out.resolve(), a.with_lsl)

@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 import fidetype.pretrained as ftp
+from fidetype.decoders._paths import data_directory
 from fidetype.lm.ngram import CharNgramLM
 from fidetype.pretrained import lmreadout as LR
 from fidetype.pretrained._xbody import VOCAB
@@ -110,7 +111,7 @@ def test_manifest_lm_readout_block():
     assert "research-only emg2qwerty" in m.licence["text_files"][cfg["lm_file"]]
 
 
-WILLETT_DIR = Path(r"C:\Users\zhang\bci-data\pretrained")
+WILLETT_DIR = Path(data_directory("pretrained"))
 
 
 @pytest.mark.skipif(not (WILLETT_DIR / "willett-hw" / "willett-hw.weights.npz").is_file()

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from fidetype.decoders._paths import data_directory
 from fidetype.pretrained.manifest import ManifestError, all_manifests, manifest_dir, parse_manifest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -156,7 +157,9 @@ def test_willett_manifest_offer_gates():
     assert "Fixed threshold 0, not fitted" in line and "Cost:" in line and "Tested on training data only" in line
     assert any(x.startswith("  offer gate (readout lm): direction gate:") for x in card.splitlines())
     # the guard files are local only (not in the wheel): check the default on/off switch if they are here
-    base = Path(os.environ.get("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")) / "willett-hw"
+    root = (Path(os.environ["FIDETYPE_PRETRAINED_DIR"]) if "FIDETYPE_PRETRAINED_DIR" in os.environ
+            else Path(data_directory("pretrained")))
+    base = root / "willett-hw"
     paths = {"default": base / "willett-hw.guard.json", "lm": base / "willett-hw.lm3.guard.json"}
     if not all(p.is_file() for p in paths.values()):
         pytest.skip("willett-hw guard files are local only")

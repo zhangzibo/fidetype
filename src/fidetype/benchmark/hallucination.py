@@ -828,13 +828,16 @@ def summary_line(card: Mapping) -> str:
 # ---------------------------------------------------------------------------
 
 
-def read_truth(path: str | Path) -> dict[str, str]:
+def read_truth(path: str | Path, *, reject_conflicts: bool = False) -> dict[str, str]:
     """``{"id": ..., "text": ...}`` per line (the benchmark truth format)."""
     out = {}
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.strip():
             d = json.loads(line)
-            out[str(d["id"])] = _norm(d["text"])
+            trial_id, text = str(d["id"]), _norm(d["text"])
+            if reject_conflicts and trial_id in out and out[trial_id] != text:
+                raise ValueError("conflicting truth rows for the same trial ID")
+            out[trial_id] = text
     return out
 
 
@@ -1751,10 +1754,67 @@ def cmd_nontarget_rescore(a) -> int:
     return 0
 
 
+def run_gaussian_noise(decode: DecideFn, signals: Sequence[np.ndarray], texts: Sequence[str], *,
+                       seed: int = DEFAULT_SEED) -> dict:
+    """Decode Gaussian replacements of held-out sensor arrays and score the hypotheses."""
+    from . import no_brain as audit
+
+    refs = [_norm(t) for t in texts]
+    if not len(signals) or len(signals) != len(refs) or not all(refs):
+        raise ValueError("supply one nonempty reference per signal")
+    for signal in signals:
+        if (signal.ndim < 1 or not signal.size or signal.dtype.kind not in "fiu"
+                or not np.isfinite(signal).all()):
+            raise ValueError("expected nonempty finite real signal arrays with time on axis 0")
+        if signal.shape[1:] != signals[0].shape[1:]:
+            raise ValueError("signal channel shapes must match")
+    # Center before squaring so a large channel offset cannot cancel its variance.
+    frames = [signal.reshape(signal.shape[0], -1) for signal in signals]
+    count = sum(len(trial) for trial in frames)
+    origin = frames[0][0].astype(np.float64)
+    offset = sum((trial - origin).sum(axis=0) for trial in frames) / count
+    mean = origin + offset
+    std = np.sqrt(sum(np.square((trial - origin) - offset).sum(axis=0) for trial in frames) / count)
+    hypotheses = []
+    for i, signal in enumerate(signals):
+        rng = np.random.default_rng([seed, i])
+        noise = rng.normal(mean, std, size=(signal.shape[0], mean.size))
+        dtype = signal.dtype if signal.dtype.kind == "f" else np.float64
+        hyp, _, _ = audit.read_output(decode(noise.reshape(signal.shape).astype(dtype)))
+        hypotheses.append(hyp)
+    totals = sum(audit._item_counts(h, r) for h, r in zip(hypotheses, refs))
+    wins, comparisons = audit.retrieval_parts(hypotheses, refs)
+    pairs = int(comparisons.sum())
+    return {"schema": "fidetype.halluc.gaussian-noise/0.1", "seed": seed, "items": len(refs),
+            "bleu1": float(audit._scores(totals)["bleu1"]), "retrieval_pairs": pairs,
+            "retrieval": float(wins.sum() / pairs) if pairs else None}
+
+
+def cmd_gaussian_noise(a) -> int:
+    from .no_brain import _load_callable
+
+    truth = read_truth(a.truth, reject_conflicts=True)
+    with np.load(a.signals, allow_pickle=False) as archive:
+        ids = archive.files
+        if any(i not in truth for i in ids):
+            raise ValueError("each signal ID needs a reference")
+        signals = [archive[i] for i in ids]
+    card = run_gaussian_noise(_load_callable(a.pipeline), signals, [truth[i] for i in ids], seed=a.seed)
+    _dump(card, a.out)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m fidetype.benchmark.hallucination",
                                  description="Hallucination benchmark (null / scrambled / swapped tracks, fluent-wrong, opt-in signal-check and non-target tracks).")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("gaussian-noise", help="decode Gaussian sensor noise and score overlap and retrieval")
+    p.add_argument("signals", help="held-out sensor NPZ keyed by trial ID, time on axis 0 (before decoding)")
+    p.add_argument("--truth", required=True, help="truth JSONL ({id, text} per line)")
+    p.add_argument("--pipeline", required=True, help="signal-to-hypothesis callable, module:function or file.py:function")
+    p.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    p.add_argument("--out", help="aggregate JSON card (default: stdout)")
+    p.set_defaults(fn=cmd_gaussian_noise)
     p = sub.add_parser("correction-score", help="score damage to correct real-track inputs (aggregate only)")
     p.add_argument("--split", required=True, help="public held-out split with reference hashes")
     p.add_argument("--legacy-normalized", action="store_true",

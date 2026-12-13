@@ -31,12 +31,17 @@ The levels are `core`, `trust-ready` and `provenance`. The module uses the
 Rust SDK's in-memory stream checks. A filename is unnecessary for this report.
 
 For a local parity check, build the native validator from the same checkout.
-Run the following command with Node and a Chromium browser installed:
+Run the following commands with Node.js 22 or later and a Chromium browser installed:
 
 ```sh
-cargo build --manifest-path sdk/rust/Cargo.toml --bin fidetype-rs
+cargo build --locked --manifest-path sdk/rust/Cargo.toml --bin fidetype-rs
 node sdk/wasm/test-browser.mjs sdk/wasm/fidetype_wasm.wasm sdk/rust/target/debug/fidetype-rs
 ```
 
 On Windows use the native executable's `.exe` suffix. Set `FIDETYPE_BROWSER`
 to the executable path if browser discovery needs an override.
+
+On relevant pushes and pull requests, the [browser parity workflow](../../.github/workflows/wasm-parity.yml)
+builds both validators from one checkout. It compares their reports on a valid
+and an invalid sparse stream at all three levels, then checks the file picker
+and displayed core failures for both fixtures in headless Chromium.

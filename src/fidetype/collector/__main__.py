@@ -20,6 +20,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                                              "exporters, from one TOML or JSON configuration file.")
     ap.add_argument("--config", required=True, help="collector configuration (.toml or .json)")
     ap.add_argument("--check", action="store_true", help="check the configuration, print the pipelines, and exit")
+    ap.add_argument("--rank-local-offers", action="store_true",
+                    help="grant the configured local ranker access to offer choices for this live session "
+                         "(only when the session has no check prompts)")
     ap.add_argument("--duration", type=float, default=None, help="stop after this many seconds")
     ap.add_argument("--max-streams", type=int, default=None, help="stop after this many streams sent end")
     a = ap.parse_args(args)
@@ -30,7 +33,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         from fidetype.collector.service import Collector
 
-        col = Collector(cfg)
+        col = Collector(cfg, rank_local_offers=a.rank_local_offers)
         col.run(duration_s=a.duration, max_streams=a.max_streams)
     except ConfigError as e:
         print(f"fidetype collector: configuration error: {e}", file=sys.stderr)

@@ -2,6 +2,16 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <AssemblyName>Fidetype</AssemblyName>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fidetype</PackageId>
+    <Version>0.1.0-local</Version>
+    <Authors>Fidetype project</Authors>
+    <Description>Managed bindings for the Fidetype stream validator and decision tracker. Requires the matching fidetype_c shared library for the host process architecture.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/zhangzibo/fidetype</RepositoryUrl>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../PACKAGE.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
 </Project>

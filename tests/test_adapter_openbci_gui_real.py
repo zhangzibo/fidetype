@@ -3,7 +3,7 @@
 The files are public and openly licensed, but they are never in the
 repository (see ``references/README.md``, "Downloaded datasets"). Each test
 is skipped when its file is absent. Root: ``FIDETYPE_P4_18_DATA``
-(default ``C:/Users/zhang/bci-data/raw/p4-18``).
+(default ``raw/p4-18`` under ``FIDETYPE_BCI_DATA`` or ``~/bci-data``).
 
 - ``silent-speech-nepali/OpenBCI-RAW-2021-05-13_15-21-21.txt``: GitHub
   Bot-Ro-Bot/Silent-Speech-Recognition-in-Nepali, GPL-3.0. Cyton, 8 ch,
@@ -33,8 +33,10 @@ import pytest
 
 from fidetype.adapters import openbci_gui
 from fidetype.adapters.testing import assert_nts_conforms, assert_source_conforms
+from fidetype.decoders._paths import data_directory
 
-ROOT = Path(os.environ.get("FIDETYPE_P4_18_DATA", "C:/Users/zhang/bci-data/raw/p4-18"))
+ROOT = (Path(os.environ["FIDETYPE_P4_18_DATA"]) if "FIDETYPE_P4_18_DATA" in os.environ
+        else Path(data_directory("raw/p4-18")))
 NEPALI = "silent-speech-nepali/OpenBCI-RAW-2021-05-13_15-21-21.txt"
 DAISY = "mendeley-cp586sfzrt/OpenBCI-RAW-2026-05-07_14-48-12.txt"
 # file -> (SHA-256, channels, sample rate, rows, index step, packet drops, samples lost, board)

@@ -3,7 +3,7 @@
 The files are public and openly licensed, but they are never in the
 repository (see ``references/README.md``, "Downloaded datasets"). Each test
 is skipped when its file is absent. Root: ``FIDETYPE_P4_16_DATA``
-(default ``C:/Users/zhang/bci-data/raw/p4-16``).
+(default ``raw/p4-16`` under ``FIDETYPE_BCI_DATA`` or ``~/bci-data``).
 
 - ``physionet-eegmmidb/S001R01.edf``, ``S001R04.edf``: PhysioNet EEG Motor
   Movement/Imagery v1.0.0, ODC-By 1.0 (EDF+C, 64 ch, 160 Hz, annotations).
@@ -33,8 +33,10 @@ import pytest
 
 from fidetype.adapters import edf, openbci_gui
 from fidetype.adapters.testing import assert_nts_conforms, assert_source_conforms
+from fidetype.decoders._paths import data_directory
 
-ROOT = Path(os.environ.get("FIDETYPE_P4_16_DATA", "C:/Users/zhang/bci-data/raw/p4-16"))
+ROOT = (Path(os.environ["FIDETYPE_P4_16_DATA"]) if "FIDETYPE_P4_16_DATA" in os.environ
+        else Path(data_directory("raw/p4-16")))
 GUI = "openbci-gui-samples/OpenBCI_GUI-v6-blinks-jawClench-alpha.txt"
 # file -> (SHA-256, channels, sample rate, samples, markers)
 FILES = {

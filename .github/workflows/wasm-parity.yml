@@ -1,0 +1,40 @@
+name: Browser and native validator parity
+on:
+  push:
+    paths:
+      - 'sdk/rust/**'
+      - 'sdk/wasm/**'
+      - 'spec/conformance/v0.1/**'
+      - 'tests/js/cdp_browser.mjs'
+      - '.github/workflows/wasm-parity.yml'
+  pull_request:
+    paths:
+      - 'sdk/rust/**'
+      - 'sdk/wasm/**'
+      - 'spec/conformance/v0.1/**'
+      - 'tests/js/cdp_browser.mjs'
+      - '.github/workflows/wasm-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install the WebAssembly target
+        run: rustup target add --toolchain stable wasm32-unknown-unknown
+      - name: Build both validators and compare reports in Chromium
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/validator-target
+        run: |
+          cargo +stable build --locked --manifest-path sdk/rust/Cargo.toml --bin fidetype-rs
+          cargo +stable build --locked --manifest-path sdk/wasm/Cargo.toml --release --target wasm32-unknown-unknown
+          node sdk/wasm/test-browser.mjs "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/fidetype_wasm.wasm" "$CARGO_TARGET_DIR/debug/fidetype-rs"

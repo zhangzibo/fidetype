@@ -28,7 +28,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1
-    powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1 -VenvPath C:\Users\me\venvs\fidetype-rocm
+    powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1 -VenvPath (Join-Path $env:SystemDrive "venvs\ft-rocm")
 #>
 param(
     [string]$VenvPath = "C:\venvs\fidetype-rocm"

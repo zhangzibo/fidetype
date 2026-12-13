@@ -102,6 +102,8 @@ _REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/#-]{3,127}$")
 _EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
 _PHONE_RE = re.compile(r"^\+?[\d\s().-]+$")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_PERSONAL_FIELDS = {"date_of_birth", "birth_date", "dob", "medical_record_number", "mrn",
+                    "home_address", "postal_address", "full_name", "first_name", "last_name"}
 
 
 def _now() -> str:
@@ -283,18 +285,32 @@ class PrivacyPolicy:
             if a == "drop":
                 n["dropped"] += 1
                 continue
+            # Both keep and hash export the key verbatim.
+            if self.scan_pii and self.pii_hit(k):
+                n["pii_dropped"] += 1
+                continue
             if a == "hash":
                 if not key:
                     raise ValueError("the privacy policy hashes values but no key was given")
                 out[k] = "h:" + _hmac(key, v if isinstance(v, str) else json.dumps(v, sort_keys=True))[:32]
                 n["hashed"] += 1
                 continue
-            if self.scan_pii and self._pii_any(v):
+            if self.scan_pii and self._pii_field(k, v):
                 n["pii_dropped"] += 1
                 continue
             out[k] = v
             n["kept"] += 1
         return out, n
+
+    def _pii_field(self, k: str, v: Any) -> bool:
+        if k.rsplit(".", 1)[-1].lower() in _PERSONAL_FIELDS:
+            return True
+        if k in ("subject.id", "session.id"):
+            from fidetype.conformance.checks import _PSEUDO_ID_RE
+
+            if not isinstance(v, str) or not _PSEUDO_ID_RE.fullmatch(v):
+                return True
+        return self._pii_any(v)
 
     def _pii_any(self, v: Any) -> bool:
         if isinstance(v, str):
@@ -302,7 +318,7 @@ class PrivacyPolicy:
         if isinstance(v, (list, tuple)):
             return any(self._pii_any(x) for x in v)
         if isinstance(v, Mapping):
-            return any(self._pii_any(x) for x in v.values())
+            return any(self.pii_hit(k) or self._pii_field(k, x) for k, x in v.items())
         return False
 
     def text_value(self, text: str, key: bytes | None = None) -> str | None:

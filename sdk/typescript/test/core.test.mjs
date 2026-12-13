@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import * as sdk from "../dist/index.js";
+import "./local-corrections.test.mjs";
 
 const enc = new TextEncoder();
 

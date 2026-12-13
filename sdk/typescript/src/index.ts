@@ -12,6 +12,7 @@
  */
 
 export * from "./constants.js";
+export * from "./local-corrections.js";
 export { parseJson, pyLines, isIntAt, isFloatLiteral, JsonParseError, dumpJson } from "./json.js";
 export type { JsonValue, JsonObject } from "./json.js";
 export { readJsonlRaw, readNpzRaw, readRaw } from "./raw.js";
@@ -29,7 +30,7 @@ export { HEADER_KEYS, NtsWriter, toJsonl } from "./writer.js";
 export type { WriterOptions, NbestItem } from "./writer.js";
 export { parseNtsText, readLines, readNtsEvents, validateNtsStream } from "./reader.js";
 export type { ChunkSource } from "./reader.js";
-export { DecisionTracker, handleDecisions, isFinalCommit, committedText, emptyCommitWarning, blankCandidateWarning } from "./trust.js";
+export { DecisionTracker, handleDecisions, isFinalCommit, committedText, textToForward, emptyCommitWarning, blankCandidateWarning } from "./trust.js";
 export type { HandledDecision, DecisionKind } from "./trust.js";
 export { commitExtent, hasInvalidWordCount, isPrefixCommit, isFullCommit, FULL_COMMIT, PREFIX_COMMIT, STREAM_EVENT_SCHEMA } from "./commits.js";
 export type { CommitExtent } from "./commits.js";

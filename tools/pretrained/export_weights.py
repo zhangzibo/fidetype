@@ -2,7 +2,7 @@ r"""Export the release files of the pretrained decoders (P14-01). Our own code (
 
 This tool reads our local training outputs (outside the repository) and writes the files that
 ``fidetype.pretrained`` loads: one folder per model under ``--out`` (default: the local cache
-``C:\Users\zhang\bci-data\pretrained`` on the project machine). It prints the SHA-256 and the size
+``pretrained`` under ``FIDETYPE_BCI_DATA`` or, by default, ``~/bci-data``). It prints the SHA-256 and the size
 of each file, so they can go into ``src/fidetype/pretrained/manifests/<name>.json``.
 
 Nothing here uploads or publishes a file. Hosting is a user step (docs/publishing-checklist.md).
@@ -17,7 +17,7 @@ Usage (repo root)::
 
     .venv\Scripts\python.exe -I tools/pretrained/export_weights.py t15-m4-13 kt-semg-lda
     # .pt checkpoints need torch (CPU is enough; never the GPU here):
-    C:\venvs\fidetype-rocm\Scripts\python.exe -I tools/pretrained/export_weights.py t12-v2 emg2qwerty-p11-01 willett-hw toronto-semg-cnn
+    python -I tools/pretrained/export_weights.py t12-v2 emg2qwerty-p11-01 willett-hw toronto-semg-cnn
     .venv\Scripts\python.exe -I tools/pretrained/export_weights.py --list   # SHA-256 + size of what exists
 """
 
@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", r"C:\Users\zhang\bci-data"))
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or "~/bci-data")
 DEFAULT_OUT = DATA / "pretrained"
 
 #: model name -> (kind, sources). The sources are our local training outputs.
@@ -105,17 +105,17 @@ def export(name: str, out: Path) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     extra: dict = {}
     if spec.get("licence_json"):
-        lic = json.loads(Path(spec["licence_json"]).read_text(encoding="utf-8"))
+        lic = json.loads(spec["licence_json"].expanduser().read_text(encoding="utf-8"))
         if lic.get("research_only") is not False:
             raise SystemExit(f"{name}: the training run is not clean-track ({lic}); refusing to export")
         extra["run_licence"] = lic
     if spec["kind"] == "npz-copy":
-        shutil.copyfile(spec["src"], d / spec["files"]["weights"])
+        shutil.copyfile(spec["src"].expanduser(), d / spec["files"]["weights"])
     elif spec["kind"] == "pt-to-npz":
-        extra.update(_pt_to_npz(spec["src"], d / spec["files"]["weights"]))
+        extra.update(_pt_to_npz(spec["src"].expanduser(), d / spec["files"]["weights"]))
     elif spec["kind"] == "copy":
         for f in spec["files"].values():
-            shutil.copyfile(spec["src_dir"] / f, d / f)
+            shutil.copyfile(spec["src_dir"].expanduser() / f, d / f)
     return {"name": name, "files": describe(d, spec["files"]), **extra}
 
 
@@ -135,7 +135,7 @@ def export_text(out: Path) -> list[dict]:
     d.mkdir(parents=True, exist_ok=True)
     res = []
     for f, src in TEXT_SOURCES.items():
-        shutil.copyfile(src, d / f)
+        shutil.copyfile(src.expanduser(), d / f)
         res.append({"role": "text", "name": f, "sha256": sha256_file(d / f), "size": (d / f).stat().st_size})
     return res
 
@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--list", action="store_true", help="only print SHA-256 and size of the existing files")
     a = ap.parse_args(argv)
-    out = Path(a.out)
+    out = Path(a.out).expanduser()
     res = []
     if a.list:
         for n, s in SOURCES.items():

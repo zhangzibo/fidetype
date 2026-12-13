@@ -4,6 +4,15 @@
  */
 
 import { createReadStream } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { LocalCorrections as BrowserCorrections } from "./local-corrections.js";
+export { CorrectionError, encodeCorrection, decodeCorrection } from "./local-corrections.js";
+export type { CorrectionGrant, CorrectionScope } from "./local-corrections.js";
+
+/** Uses the Node CSPRNG even on runtimes without global Web Crypto. */
+export class LocalCorrections extends BrowserCorrections {
+  protected randomTargetBytes(): Uint8Array { return randomBytes(16); }
+}
 import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { loadStream } from "./checks.js";

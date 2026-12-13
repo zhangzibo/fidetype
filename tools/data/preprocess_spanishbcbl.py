@@ -1,6 +1,6 @@
 """Preprocess all complete SpanishBCBL subjects into the block cache.
 
-Usage (GPU env or ``uv run``):
+Usage from the repository root with the preprocessing dependencies installed:
 
     python tools/data/preprocess_spanishbcbl.py [--subjects S25,S3] [--workers 3]
         [--preset default|v1] [--root DIR] [--cache DIR] [--force] [--dry-run]
@@ -32,14 +32,15 @@ from pathlib import Path
 from fidetype.data import preprocess as pp
 from fidetype.data import spanishbcbl as sb
 
-DEFAULT_ROOT = Path(r"C:\Users\zhang\bci-data\SpanishBCBL")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or "~/bci-data")
+DEFAULT_ROOT = DATA / "SpanishBCBL"
 #: Estimated peak RAM of one block = MEM_FACTOR * size of its .fif files + MEM_BASE_GB.
 MEM_FACTOR = 5.5  # measured: 7.6 GB peak for a 1.2 GB block
 MEM_BASE_GB = 1.0
 
 DEFAULT_CACHE = {
-    "default": Path(r"C:\Users\zhang\bci-data\cache\spanishbcbl\v1"),
-    "v1": Path(r"C:\Users\zhang\bci-data\cache\spanishbcbl\v1-b2q1band"),
+    "default": DATA / "cache/spanishbcbl/v1",
+    "v1": DATA / "cache/spanishbcbl/v1-b2q1band",
 }
 
 
@@ -103,7 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     cfg = pp.get_config(args.preset)
-    cache = args.cache or DEFAULT_CACHE[args.preset]
+    args.root = args.root.expanduser()
+    cache = (args.cache or DEFAULT_CACHE[args.preset]).expanduser()
     cache.mkdir(parents=True, exist_ok=True)
     log = logging.getLogger("preprocess")
     log.setLevel(logging.INFO)

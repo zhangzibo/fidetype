@@ -16,6 +16,7 @@ import pytest
 
 from fidetype.data import preprocess as pp
 from fidetype.data import spanishbcbl as sb
+from fidetype.decoders._paths import data_directory
 from fidetype.streams.vocab import normalize_text
 
 # --------------------------------------------------------------------------
@@ -364,7 +365,8 @@ def test_robust_scale():
 # Optional integration test (needs the local cache)
 # --------------------------------------------------------------------------
 
-CACHE = Path(os.environ.get("FIDETYPE_SPANISHBCBL_CACHE", r"C:\Users\zhang\bci-data\cache\spanishbcbl\v1"))
+CACHE = (Path(os.environ["FIDETYPE_SPANISHBCBL_CACHE"]) if "FIDETYPE_SPANISHBCBL_CACHE" in os.environ
+         else Path(data_directory("cache/spanishbcbl/v1")))
 
 
 @pytest.mark.skipif(not (CACHE / "S25").is_dir(), reason="SpanishBCBL cache not present")

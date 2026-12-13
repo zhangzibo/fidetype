@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 
 import fidetype.trust as ft
+from fidetype.decoders._paths import data_directory
 from fidetype.trust import commit_score as C
 from fidetype.trust.external_score import EXTERNAL_PREFIX_SCHEMA, FrozenPrefixScore, PrefixContext
 from fidetype.trust.guarantee_sheet import policy_sheets
@@ -198,7 +199,7 @@ def test_logits_context_has_the_frames():
 # --- local reproduction of P11-16 LX-FL (needs the derived data; skipped without it) -------------------
 
 
-P1116 = Path("C:/Users/zhang/bci-data/derived/p11-16")
+P1116 = Path(data_directory("derived/p11-16"))
 EXP = Path(__file__).resolve().parents[1] / "experiments" / "2026-11-21-p5-35-external-prefix-score"
 
 

@@ -12,6 +12,7 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 - `TrustCore::with_max_commit_words(Option<usize>)` and `TrustCore::max_commit_words()`: a word cap for the commits of a prefix bundle (`Some(1)`: the first word only), equal to the Python `TrustGuard.max_commit_words`. Golden vectors `tests/trust_core/*-cap1.json`. Default `None`: no change. `Some(0)` or a bundle without a prefix score is an error.
 
 ### Changed
+- The public API snapshot now covers commit extents in both the default and `no_std` builds. The word-offer boundary checks use portable absolute values on Rust 1.81.
 - `trust_core` loader is strict: it refuses an unknown key at any level (also inside nested objects), a value of the wrong type (for example `"use_guard": "false"`), and a bundle without a commit gate, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Before, such a bundle loaded and could commit a blank text at guard risk 1.
 - `TrustCore::decide` returns an error when a logits bundle with a learned commit score gets no `n_frames` (or an n-best bundle with a learned score gets one). Before, the score silently changed.
 

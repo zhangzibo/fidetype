@@ -43,6 +43,10 @@
 
 .PARAMETER PathEdgeCases
   Run the PATH edge cases instead of the default checks. Only on a CI runner (GITHUB_ACTIONS=true).
+
+.PARAMETER ExpectKtModel
+  In the default VM test, verify a private installer omits the KT model on the base install,
+  selects ktsemg on reinstall, runs the bundled model and guard, then withdraws it on a base reinstall.
 #>
 [CmdletBinding()]
 param(
@@ -50,10 +54,12 @@ param(
     [string]$InstallDir = (Join-Path $env:TEMP ("fidetype-install-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))),
     [string]$Version = '',
     [switch]$PathEdgeCases,
-    [string]$HostPython = ''
+    [string]$HostPython = '',
+    [switch]$ExpectKtModel
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ExpectKtModel -and $PathEdgeCases) { throw '-ExpectKtModel requires the default install/reinstall test.' }
 $AppId = '{7C87686E-2A8A-42BE-B564-D77AAAC8B825}_is1'
 $UninstKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$AppId"
 $StartMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fidetype'
@@ -61,7 +67,8 @@ $MarkerName = 'fidetype-install.marker'
 $Launchers = @('fidetype.exe', 'fidetype-collector.exe', 'nts-conform.exe', 'fidetype-prompt.cmd')
 $Installer = (Resolve-Path $Installer).Path
 if (-not $Version) {
-    if ((Split-Path $Installer -Leaf) -notmatch '^fidetype-(.+)-windows-x64-setup\.exe$') { throw 'pass -Version' }
+    $pattern = if ($ExpectKtModel) { '^fidetype-(.+)-windows-x64-setup(?:-local-kt-semg-lda)?\.exe$' } else { '^fidetype-(.+)-windows-x64-setup\.exe$' }
+    if ((Split-Path $Installer -Leaf) -notmatch $pattern) { throw 'pass -Version' }
     $Version = $Matches[1]
 }
 
@@ -276,12 +283,37 @@ try {
     Assert-True (Test-SamePathState (Get-UserPathState) $PathBefore) 'user PATH did not change after the refused install'
 
     # ---- 2. Silent install ----
+    # On a clean image without the prerequisite, exercise the actual component gate.
+    $systemDir = if ([Environment]::Is64BitProcess) { 'System32' } else { 'Sysnative' }
+    if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot "$systemDir\MSVCP140.dll") -PathType Leaf)) {
+        $code = Invoke-Setup $InstallDir 'missing-lsl-runtime' @('/COMPONENTS=base,lsl')
+        Assert-True ($code -eq 7) 'missing x64 runtime stops setup before installation'
+        Assert-True (Select-String -LiteralPath "$InstallDir.missing-lsl-runtime.log" -SimpleMatch 'vc_redist.x64.exe' -Quiet) 'silent setup logged the runtime remedy'
+        Assert-True (-not (Test-Path $InstallDir)) 'refused LSL install left no payload'
+        Assert-True (-not (Test-Path $UninstKey)) 'refused LSL install left no uninstaller'
+        Assert-True (Test-SamePathState (Get-UserPathState) $PathBefore) 'refused LSL install preserved PATH'
+    }
     $code = Invoke-Setup $InstallDir 'install'
     Assert-True ($code -eq 0) "silent install exit code 0 (got $code)"
     foreach ($l in $Launchers) { Assert-True (Test-Path (Join-Path $Bin $l)) "bin\$l exists" }
     Assert-True (Test-Path $Py) 'runtime\python.exe exists'
-    & $Py -I -c "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('websockets', 'scipy'))"
+    & $Py -I -c "import importlib.util; assert all(importlib.util.find_spec(n) is None for n in ('websockets', 'scipy', 'pylsl'))"
     Assert-True ($LASTEXITCODE -eq 0) 'fresh base install omits optional components'
+    if ($ExpectKtModel) {
+        $KtDir = Join-Path $InstallDir 'models\kt-semg-lda'
+        Assert-True (-not (Test-Path -LiteralPath $KtDir)) 'base install omits the private KT model'
+        $userWeight = Join-Path $KtDir 'kt-semg-lda.weights.json'
+        $modelsRoot = Split-Path -Parent $KtDir
+        $modelsExisted = Test-Path -LiteralPath $modelsRoot
+        New-Item -ItemType Directory -Path $KtDir -Force | Out-Null
+        Set-Content -LiteralPath $userWeight -Value 'generated unmanaged file'
+        $code = Invoke-Setup $InstallDir 'base-with-unmanaged-model' @('/COMPONENTS=base')
+        Assert-True ($code -eq 0) 'base-only reinstall succeeded'
+        Assert-True ((Get-Content -LiteralPath $userWeight) -ceq 'generated unmanaged file') 'base reinstall preserved a same-name user file'
+        Remove-Item -LiteralPath $userWeight
+        [IO.Directory]::Delete($KtDir)
+        if (-not $modelsExisted) { [IO.Directory]::Delete($modelsRoot) }
+    }
     Assert-True (Test-Path (Join-Path $InstallDir $MarkerName)) "$MarkerName exists"
     Assert-BuildPip (Join-Path $InstallDir $MarkerName) (Join-Path $PSScriptRoot 'build-requirements.txt') $HostPython
     Assert-True (Test-Path $UninstKey) 'uninstaller entry in HKCU'
@@ -419,10 +451,34 @@ try {
     Set-Content (Join-Path $stale '__init__.py') 'stale = True'
     Set-Content (Join-Path $Bin 'user-tool.cmd') '@echo user tool'
     Set-Content (Join-Path $InstallDir 'notes.txt') 'user notes'
-    $code = Invoke-Setup $InstallDir 'reinstall' @('/COMPONENTS=base,websocket,signal')
+    $components = if ($ExpectKtModel) { '/COMPONENTS=base,websocket,signal,ktsemg' } else { '/COMPONENTS=base,websocket,signal' }
+    $code = Invoke-Setup $InstallDir 'reinstall' @($components)
     Assert-True ($code -eq 0) "install over the same folder exit code 0 (got $code)"
     & $Py -I (Join-Path $PSScriptRoot 'check_windows_components.py')
     Assert-True ($LASTEXITCODE -eq 0) 'installed components filtered generated samples and received a loopback stream'
+    if ($ExpectKtModel) {
+        & $Py -I -B (Join-Path $PSScriptRoot 'tests\installed_kt_model.py') $InstallDir
+        Assert-True ($LASTEXITCODE -eq 0) 'bundled KT model and matching guard processed generated input with valid provenance'
+        $ktOwned = @(
+            (Join-Path $InstallDir 'check_local_model.py')
+            (Join-Path $StartMenu 'Fidetype local model check.lnk')
+            foreach ($name in @('kt-semg-lda.model.json', 'kt-semg-lda.weights.json',
+                                'kt-semg-lda.guard.json', 'NOTICE.txt', 'Local model guide.txt')) {
+                Join-Path $KtDir $name
+            }
+        )
+        foreach ($path in $ktOwned) { Assert-True (Test-Path -LiteralPath $path -PathType Leaf) "KT installed: $path" }
+        $sentinel = Join-Path $KtDir ('user-' + [guid]::NewGuid() + '.txt')
+        Set-Content -LiteralPath $sentinel -Value 'generated user file'
+        $code = Invoke-Setup $InstallDir 'withdraw-kt' @('/COMPONENTS=base')
+        Assert-True ($code -eq 0) 'reinstall from KT to base succeeded'
+        foreach ($path in $ktOwned) { Assert-True (-not (Test-Path -LiteralPath $path)) "KT withdrawn: $path" }
+        Assert-True ((Get-Content -LiteralPath $sentinel) -ceq 'generated user file') 'KT withdrawal preserved a sibling file'
+        Remove-Item -LiteralPath $sentinel
+        $code = Invoke-Setup $InstallDir 'reselect-kt' @('/COMPONENTS=base,ktsemg')
+        Assert-True ($code -eq 0) 'reselected KT before uninstall'
+        foreach ($path in $ktOwned) { Assert-True (Test-Path -LiteralPath $path -PathType Leaf) "KT reselected: $path" }
+    }
     Assert-True (-not (Test-Path $stale)) 'install over: stale runtime package removed'
     Assert-True (Test-Path (Join-Path $Bin 'user-tool.cmd')) 'install over: a foreign file in bin\ is kept'
     Assert-True (Test-Path (Join-Path $InstallDir 'notes.txt')) 'install over: a foreign file in the install folder is kept'
@@ -443,6 +499,7 @@ finally {
     }
 }
 Assert-True ($uninstCode -eq 0) "uninstaller exit code 0 (got $uninstCode)"
+if ($ExpectKtModel) { Assert-True (-not (Test-Path -LiteralPath $KtDir)) 'uninstall removed the private KT payload' }
 Assert-True (-not (Test-Path $InstallDir)) 'uninstall removed the install folder'
 Assert-True (-not (Test-Path $StartMenu)) 'uninstall removed the Start-menu entries'
 Assert-True (-not (Test-Path $UninstKey)) 'uninstall removed the uninstaller entry'

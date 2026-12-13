@@ -304,7 +304,7 @@ def test_recipe_checker_and_adapter_hash(tmp_path):
     assert R.adapter_module_for("b2t24-t12") == "fidetype.benchmark.tracks"  # "<module>.<function>" in tracks.py
     card = json.loads((ROOT / "benchmark/results/v0.2/b2t25-t15__published__ltt.json").read_text(encoding="utf-8"))
     r = copy.deepcopy(card["rerun"])
-    bad = dict(r, level="maybe", command="python run.py C:/Users/me/data")
+    bad = dict(r, level="maybe", command="python run.py X:/fixture/data")
     del bad["versions"]
     errs = " | ".join(R.check_recipe(bad))
     for part in ("rerun.level", "local path", "rerun.versions"):

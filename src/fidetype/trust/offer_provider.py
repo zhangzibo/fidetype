@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
+from weakref import WeakSet
 
 
 def offer_choices(event):
@@ -36,6 +37,63 @@ def display_order(event, order):
             and all(type(i) is int for i in order) and sorted(order) == list(range(len(choices)))):
         return list(order)
     return None
+
+
+class _OfferIdentity:
+    __slots__ = ("__weakref__",)
+
+
+class IssuedOffer(list):
+    """JSON list carrying an in-process identity through publishers' shallow event copies."""
+
+    __slots__ = ("identity",)
+
+    def __init__(self, choices=()):
+        super().__init__(choices)
+        self.identity = _OfferIdentity()
+
+
+@dataclass(frozen=True, slots=True)
+class OfferEvidence:
+    """Private snapshot of the completed decision as the application will publish it."""
+
+    decision: bytes
+    choices: tuple[str, ...]
+    guard_id: str
+    identity: _OfferIdentity
+
+    def baseline(self, event, *, revoked=False):
+        if self.encode(event) == self.decision:
+            return event
+        saved = json.loads(self.decision)
+        redacted = revoked or event.get("shown") != saved["shown"]
+
+        def retained(original, visible):
+            result = {}
+            for key, value in original.items():
+                if key not in visible:
+                    continue
+                current = visible[key]
+                if isinstance(value, dict) and isinstance(current, dict):
+                    result[key] = retained(value, current)
+                elif self.encode(current) == self.encode(value):
+                    result[key] = value
+                elif (original is saved and not redacted and key in ("p_top1", "guard_risk")
+                      and type(current) in (float, int) and type(value) in (float, int)):
+                    # A still-visible decoder score belongs to the sealed decision.
+                    result[key] = value
+            return result
+
+        baseline = retained(saved, event)
+        baseline.update(type=saved["type"], action=saved["action"], is_final=saved["is_final"])
+        return baseline
+
+    @staticmethod
+    def encode(event):
+        try:
+            return json.dumps(event, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+        except (ValueError, TypeError, RecursionError):
+            return None
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -116,10 +174,10 @@ class RankDeadline:
 
 
 class RankingRequest:
-    def __init__(self, session, event, choices):
+    def __init__(self, session, event, evidence):
         self.session = session
         self.event = event
-        self.choices = choices
+        self.evidence = evidence
         self.started = session.clock()
         self.deadline = self.started + 0.25
         self.done = threading.Event()
@@ -131,7 +189,8 @@ class RankingRequest:
             remaining = self.deadline - self.session.clock()
             if (self.session.pending is not self or remaining <= 0 or not self.session.active
                     or self.session.granted_identity != self.session.provider.identity
-                    or self.session.guard_identity != self.session.guard.guard_id):
+                    or self.session.guard_identity != self.session.guard.guard_id
+                    or self.evidence.encode(self.event) != self.evidence.decision):
                 raise TimeoutError("offer expired")
             return remaining
 
@@ -155,6 +214,7 @@ class OfferRanking:
         self.busy = False
         self.guard = None
         self.last_seq = -1
+        self.used_offers = WeakSet()
         self.revoked = False
         self.granted_identity = None
 
@@ -198,15 +258,19 @@ class OfferRanking:
             self.pending = None
 
     def begin(self, event, guard, *, seq):
-        choices = offer_choices(event)
         with self.lock:
-            if (not choices or not self.active or self.busy or self.pending is not None or guard is None
+            if (not self.active or self.busy or self.pending is not None or guard is None
                     or self.guard is not guard or type(seq) is not int or seq <= self.last_seq
                     or self.granted_identity != self.provider.identity
                     or self.guard_identity != guard.guard_id):
                 return None
-            req = RankingRequest(self, event, choices)
+            evidence = guard.seal_offer_display(event)
+            if (evidence is None or evidence.guard_id != self.guard_identity
+                    or evidence.identity in self.used_offers):
+                return None
+            req = RankingRequest(self, event, evidence)
             self.last_seq = seq
+            self.used_offers.add(evidence.identity)
             self.pending, self.busy = req, True
 
         def rank():
@@ -214,10 +278,11 @@ class OfferRanking:
                 req.check()
                 req.invoked = True
                 deadline = RankDeadline(lambda: req.check(), lambda initiate: req.send(initiate))
-                order = self.provider.rank(choices, deadline)
+                order = self.provider.rank(evidence.choices, deadline)
                 with self.lock:
                     req.check()
-                    req.order = display_order(event, order)
+                    if type(order) is list and len(order) == len(evidence.choices):
+                        req.order = order.copy()
             except Exception:
                 pass  # The baseline is already sealed. Provider failures carry no text into logs.
             finally:
@@ -245,6 +310,6 @@ class OfferRanking:
                 return None
             if self.pending is req:
                 self.pending = None
-            if current and req.order is not None and offer_choices(event) == req.choices:
-                return dict(event, offer_display_order=req.order)
-            return event
+            if current and req.order is not None:
+                return self.guard.authorize_offer_display(req.evidence, event, req.order)
+            return req.evidence.baseline(event, revoked=self.revoked)

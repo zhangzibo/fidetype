@@ -12,13 +12,15 @@ import numpy as np
 import pytest
 
 from fidetype.adapters import b2t25 as b
+from fidetype.decoders._paths import data_directory
 from fidetype.eval.harness import Item
 from fidetype.eval.metrics import ctc_greedy_decode
 from fidetype.lm import ctc_prefix_beam_search
 from fidetype.lm.phoneme_words import PhonemeWordDecoder, PronLexicon, edit_distance_str, unigram_logprobs
 from fidetype.streams.spec import NeuralTextStream
 
-REAL_PKL = Path(os.environ.get("B2T25_PKL", "C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl"))
+REAL_PKL = (Path(os.environ["B2T25_PKL"]) if "B2T25_PKL" in os.environ
+            else Path(data_directory("brain-to-text-25/t15_copyTask.pkl")))
 
 
 def synthetic_logits(phonemes: list[str], frames_per_token: int = 3, gap: int = 2, peak: float = 8.0, seed: int = 0):

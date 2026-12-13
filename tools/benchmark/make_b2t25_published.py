@@ -10,8 +10,8 @@ text-only result can enter the board through NTS files.
 The files are written OUTSIDE the repository (they are large, about 60 MB).
 
     .venv\Scripts\python.exe -I tools/benchmark/make_b2t25_published.py \
-        --pkl C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl \
-        --out C:/Users/zhang/bci-data/benchmark/submissions/b2t25-published-commit
+        --pkl "<bci-data>/brain-to-text-25/t15_copyTask.pkl" \
+        --out "<bci-data>/benchmark/submissions/b2t25-published-commit"
     .venv\Scripts\python.exe -m fidetype.benchmark score <out> --truth <truth.jsonl> --out result.json
 """
 

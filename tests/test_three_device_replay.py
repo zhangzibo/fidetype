@@ -65,7 +65,7 @@ def test_three_device_replay_in_typing_page(inputs, tmp_path):
     server = TypingServer(TypingSession(), DecisionLogSource(path, speed=0), port=0).start()
     try:
         with urlopen(server.url, timeout=3) as response:
-            assert response.status == 200 and b"/api/state" in response.read()
+            assert response.status == 200 and b"<title>Fidetype typing page</title>" in response.read()
         deadline = time.monotonic() + 5
         while True:
             with urlopen(server.url + "api/state", timeout=3) as response:

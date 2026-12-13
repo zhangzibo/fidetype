@@ -44,6 +44,7 @@ from fidetype.benchmark.safe_wpm import (DEFINITION_V02, V02_STATUS, model_neura
                                          safe_wpm)
 from fidetype.benchmark.scoring import to_jsonable  # noqa: E402
 from fidetype.benchmark.splits import load_split  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 
 B, SEED = 2000, 0
 #: Keys that a later step added to a stored v0.1 block (not part of the scorer output); they are carried over.
@@ -177,9 +178,9 @@ def no_bound_v02(v1: dict) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--results", default=str(REPO / "benchmark" / "results" / "v0.1"))
-    ap.add_argument("--truth-dir", default="C:/Users/zhang/bci-data/benchmark")
-    ap.add_argument("--b2t-pkl", default="C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl")
-    ap.add_argument("--toronto-dir", default="C:/Users/zhang/bci-data/derived/p6-01-tracks")
+    ap.add_argument("--truth-dir", default=data_directory("benchmark"))
+    ap.add_argument("--b2t-pkl", default=data_directory("brain-to-text-25", "t15_copyTask.pkl"))
+    ap.add_argument("--toronto-dir", default=data_directory("derived", "p6-01-tracks"))
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args(argv)
     results = Path(a.results)

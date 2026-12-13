@@ -71,4 +71,27 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 & "$out\Conformance.exe" spec\conformance
 ```
 
-The checked C# path is Windows x64. Managed loading and layout on Linux and macOS, trust-core inference, file writers and package distribution remain open. The Kotlin binding has its own platform coverage. [Kotlin binding](../kotlin/README.md) · [Draft binding proposal](binding-proposal.md)
+## Test the local NuGet package
+
+The project packs the managed assembly as `Fidetype` with a local prerelease
+version. Its package readme describes the required native library. Build
+`fidetype_c` from the same checkout for the consumer's OS and process
+architecture. On Windows x64, supply that DLL explicitly to the test.
+
+With Python, the .NET 8 SDK and runtime, and a local NuGet feed containing the
+.NET Standard 2.0 targeting dependencies, run from the repository root:
+
+```powershell
+.venv\Scripts\python.exe -I sdk/csharp/package-test/check.py --native sdk/c/target/release/fidetype_c.dll --dependency-feed <local-feed-directory>
+```
+
+The test runs `dotnet pack` in temporary storage, checks the archive contents,
+and restores a fresh .NET 8 application from the resulting local feed. It
+checks that the application's copy of `Fidetype.dll` matches the packaged assembly,
+binds the assembly's native calls to the absolute path of your staged library,
+then validates a generated header and handles an offer. A second process must
+reject an invalid library while the working copy is still beside the application.
+The test uses separate temporary package caches
+and removes the package and application on exit.
+
+The checked C# path is Windows x64. Managed loading and layout on Linux and macOS, trust-core inference, file writers and public package distribution remain open. The Kotlin binding has its own platform coverage. [Kotlin binding](../kotlin/README.md) · [Draft binding proposal](binding-proposal.md)

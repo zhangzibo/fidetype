@@ -1,0 +1,6 @@
+[requires]
+fidetype/0.1.0
+
+[generators]
+CMakeDeps
+CMakeToolchain

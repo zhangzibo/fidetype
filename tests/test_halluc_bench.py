@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from fidetype.benchmark import hallucination as HB
+from fidetype.decoders._paths import data_directory
 
 REPO = Path(__file__).resolve().parents[1]
 CARDS = REPO / "benchmark" / "results" / "halluc-v0.1"
@@ -249,7 +250,7 @@ def test_baseline_cards_reproduce(path):
 
 
 T15_SPLIT = SPLITS / "b2t25-t15-val-eval.json"
-T15_HDF5 = Path("C:/Users/zhang/bci-data/brain-to-text-25/neural/extracted/hdf5_data_final")
+T15_HDF5 = Path(data_directory("brain-to-text-25/neural/extracted/hdf5_data_final"))
 
 
 def test_t15_split_ids_rebuild_from_rule():

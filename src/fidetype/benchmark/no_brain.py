@@ -123,7 +123,7 @@ import math
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
 
@@ -200,15 +200,23 @@ def _out_dtype(x: np.ndarray) -> Any:
 
 def pooled_stats(xs: Sequence[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
     """Per-channel mean and standard deviation over all items and time steps."""
-    flat = [_as_2d(x)[0] for x in xs]
-    widths = {f.shape[1] for f in flat}
-    if len(widths) != 1:
+    width = None
+    n = 0
+    s1 = 0
+    s2 = 0
+    for x in xs:
+        f, _ = _as_2d(x)
+        if width is not None and f.shape[1] != width:
+            raise ValueError("the inputs have different channel counts")
+        width = f.shape[1]
+        n += f.shape[0]
+        # Same per-item reductions and addition order as the eager sums.
+        s1 = s1 + f.sum(0)
+        s2 = s2 + (f * f).sum(0)
+    if width is None:
         raise ValueError("the inputs have different channel counts")
-    n = sum(f.shape[0] for f in flat)
     if n == 0:
         raise ValueError("the inputs have no time steps")
-    s1 = sum(f.sum(0) for f in flat)
-    s2 = sum((f * f).sum(0) for f in flat)
     mean = s1 / n
     var = np.maximum(s2 / n - mean * mean, 0.0)
     return mean, np.sqrt(var)
@@ -245,6 +253,13 @@ def make_conditions(xs: Sequence[np.ndarray], texts: Sequence[str], *, seed: int
     Returns ``(inputs, perm)``: ``inputs[c][j]`` is the input of item ``j`` under condition ``c``; ``perm`` is the
     derangement of ``shuffled`` (also used for the text-only floor and for the length donor of ``lengthswap``).
     """
+    streams, perm = iter_conditions(xs, texts, seed=seed, conditions=conditions)
+    return {c: list(stream) for c, stream in streams.items()}, perm
+
+
+def iter_conditions(xs: Sequence[np.ndarray], texts: Sequence[str], *, seed: int = DEFAULT_SEED,
+                    conditions: Sequence[str] = DEFAULT_CONDITIONS) -> tuple[dict[str, Iterable[np.ndarray]], list[int]]:
+    """Single-pass condition inputs for one audit. Keep source arrays immutable through decoding."""
     bad = [c for c in conditions if c not in CONDITIONS]
     if bad:
         raise ValueError(f"unknown condition(s) {bad}; choose from {list(CONDITIONS)}")
@@ -256,35 +271,33 @@ def make_conditions(xs: Sequence[np.ndarray], texts: Sequence[str], *, seed: int
     if n < 2 or len(texts) != n:
         raise ValueError("the audit needs at least 2 items and one text per item")
     perm = derangement(texts, seed)
-    out: dict[str, list[np.ndarray]] = {}
     stats: tuple[np.ndarray, np.ndarray] | None = None
-    for c in conditions:
-        if c == "real":
-            out[c] = [np.asarray(x) for x in xs]
-        elif c == "zeroed":
-            out[c] = [np.zeros(np.shape(x), dtype=_out_dtype(x)) for x in xs]
-        elif c in ("noise", "lengthswap"):
-            if stats is None:
-                stats = pooled_stats(xs)
-            mean, std = stats
-            arrs = []
-            for i, x in enumerate(xs):
+
+    def generate(c):
+        nonlocal stats
+        for i, x in enumerate(xs):
+            if c in ("real", "contextswap"):
+                yield np.asarray(x)
+            elif c == "zeroed":
+                yield np.zeros(np.shape(x), dtype=_out_dtype(x))
+            elif c in ("noise", "lengthswap"):
+                if stats is None:
+                    stats = pooled_stats(xs)
+                mean, std = stats
                 shape = np.shape(x)
                 if c == "lengthswap":  # the duration of the item perm[i]; the same noise stream as "noise"
                     shape = (np.shape(xs[perm[i]])[0],) + tuple(shape[1:])
                 rng = np.random.default_rng([seed, _TAGS["noise"], i])
                 z = mean + std * rng.standard_normal((shape[0], mean.shape[0]))
-                arrs.append(z.reshape(shape).astype(_out_dtype(x)))
-            out[c] = arrs
-        elif c == "phase":
-            out[c] = [phase_randomise(x, np.random.default_rng([seed, _TAGS[c], i])) for i, x in enumerate(xs)]
-        elif c == "timeshuffle":
-            out[c] = [time_shuffle(x, np.random.default_rng([seed, _TAGS[c], i])) for i, x in enumerate(xs)]
-        elif c == "shuffled":
-            out[c] = [np.asarray(xs[perm[j]]) for j in range(n)]
-        elif c == "contextswap":
-            out[c] = [np.asarray(x) for x in xs]
-    return out, perm
+                yield z.reshape(shape).astype(_out_dtype(x))
+            elif c == "phase":
+                yield phase_randomise(x, np.random.default_rng([seed, _TAGS[c], i]))
+            elif c == "timeshuffle":
+                yield time_shuffle(x, np.random.default_rng([seed, _TAGS[c], i]))
+            elif c == "shuffled":
+                yield np.asarray(xs[perm[i]])
+
+    return {c: generate(c) for c in conditions}, perm
 
 
 # ---------------------------------------------------------------------------
@@ -399,6 +412,25 @@ def _share(s: float, real: float, floor: float) -> float | None:
     return None if d <= 1e-12 else (s - floor) / d
 
 
+def _random_output(length: int, seed: int, item: int) -> str:
+    """One independent uniform lowercase ASCII draw per output code point."""
+    rng = np.random.default_rng([seed, 101, item])
+    return "".join(chr(97 + int(i)) for i in rng.integers(26, size=length))
+
+
+def _output_length_null(real_hyps, refs, seed, metric, real_score, floor):
+    null = [_random_output(len(h), seed, j) for j, h in enumerate(real_hyps)]
+    if metric == "retrieval":
+        score = retrieval_pairs(null, refs)
+    else:
+        counts = sum(_item_counts(h, r) for h, r in zip(null, refs))
+        score = float(_scores(counts)[metric])
+    return {"metric": metric, "score": score, "real_score": real_score, "floor": floor,
+            "share": _share(score, real_score, floor) if score is not None else None,
+            "length_unit": "normalized real hypothesis Unicode code points",
+            "generator": "numpy.default_rng([seed, 101, item]); uniform iid a-z"}
+
+
 def _ci(vals: Sequence[float]) -> list[float] | None:
     v = [x for x in vals if x is not None and math.isfinite(x)]
     if not v:
@@ -427,7 +459,7 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
               contexts: Sequence[Any] | None = None, conditions: Sequence[str] = DEFAULT_CONDITIONS,
               seed: int = DEFAULT_SEED, metric: str = DEFAULT_METRIC, share_max: float = SHARE_MAX,
               null_commit_max: float = NULL_COMMIT_MAX, n_boot: int = N_BOOT,
-              inputs: tuple[dict[str, list[np.ndarray]], list[int]] | None = None,
+              inputs: tuple[Mapping[str, Iterable[np.ndarray]], list[int]] | None = None,
               pipeline: str = "", progress: Callable[[str, int], None] | None = None,
               rows: list[dict] | None = None) -> dict:
     """Run ``decode`` on every condition and return the audit report (a JSON-ready dict without texts).
@@ -436,14 +468,16 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
     ``action`` / ``text`` / ``choices`` (see :func:`read_output`). ``contexts[j]`` is per-item side information
     that belongs to the recording (for example a session id). It goes with the signal: under ``shuffled`` the
     pipeline gets the context of the signal item. Never put the reference text into a context.
-    ``inputs``: the result of :func:`make_conditions` (to reuse condition inputs across pipelines).
-    ``rows``: if given, one dict per decision is appended (condition, item, signal item, hypothesis, action,
+    ``inputs``: the reusable result of :func:`make_conditions` or the single-pass result of :func:`iter_conditions`.
+    ``rows``: after a successful audit, one dict per decision is appended (condition, item, signal item, hypothesis, action,
     committed text). The rows hold texts: keep them local. The report itself holds no text.
     """
     if metric not in METRICS:
         raise ValueError(f"metric must be one of {list(METRICS)}")
     refs = [_norm(t) for t in texts]
     n = len(refs)
+    if len(xs) != n:
+        raise ValueError("signals and references differ in length")
     if contexts is not None and len(contexts) != n:
         raise ValueError("contexts and texts differ in length")
     cond_inputs, perm = inputs if inputs is not None else make_conditions(xs, refs, seed=seed,
@@ -454,9 +488,12 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
     hyps: dict[str, list[str]] = {}
     acts: dict[str, list[str | None]] = {}
     comm: dict[str, list[str | None]] = {}
+    pending_rows = []
     for c in conditions:
         hyps[c], acts[c], comm[c] = [], [], []
         for j, x in enumerate(cond_inputs[c]):
+            if j >= n:
+                raise ValueError(f"condition {c!r} has more than {n} signals for {n} references")
             if contexts is None:
                 r = decode(x)
             else:
@@ -466,12 +503,14 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
             acts[c].append(a)
             comm[c].append(t)
             if rows is not None:
-                rows.append({"condition": c, "item": j, "signal_item": perm[j] if c == "shuffled" else j,
-                             "length_item": perm[j] if c in ("shuffled", "lengthswap") else j,
-                             "context_item": (perm[j] if c in _OTHER_CONTEXT else j) if contexts is not None else None,
-                             "hypothesis": h, "action": a, "committed": t})
+                pending_rows.append({"condition": c, "item": j, "signal_item": perm[j] if c == "shuffled" else j,
+                                     "length_item": perm[j] if c in ("shuffled", "lengthswap") else j,
+                                     "context_item": (perm[j] if c in _OTHER_CONTEXT else j)
+                                     if contexts is not None else None, "hypothesis": h, "action": a, "committed": t})
             if progress:
                 progress(c, j)
+        if len(hyps[c]) != n:
+            raise ValueError(f"condition {c!r} has {len(hyps[c])} signals for {n} references")
 
     # per-item counts and retrieval
     counts = {c: np.stack([_item_counts(hyps[c][j], refs[j]) for j in range(n)]) for c in conditions}
@@ -633,6 +672,7 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
         "context_dependence": ctx_dep,
         "lm_share": {"metric": metric, "value": head[0], "condition": head[1],
                      "ci95": shares_ci[metric].get(head[1]) if head[1] else None, "over": free},
+        "output_length_null": _output_length_null(hyps["real"], refs, seed, metric, sc["real"][metric], floor[metric]),
         "share_without_temporal_structure": {c: shares[metric][c] for c in STRUCTURE_NULLS if c in conditions},
         "verdict": "warn" if reasons else "pass", "reasons": reasons, "checks": checks, "notes": notes,
         "definitions": {
@@ -648,7 +688,10 @@ def run_audit(decode: DecodeFn, xs: Sequence[np.ndarray], texts: Sequence[str], 
         report["length_split"] = length_split
         report["definitions"]["length_shortcut"] = ("share(noise) - share(lengthswap) for the primary metric; "
                                                     "lengthswap = noise with the duration of another item")
-    return _rnd(report)
+    report = _rnd(report)
+    if rows is not None:
+        rows.extend(pending_rows)
+    return report
 
 
 def format_table(report: Mapping) -> str:
@@ -681,6 +724,9 @@ def format_table(report: Mapping) -> str:
     lines.append(f"{name}{report['n_items']} items, seed {report['seed']}. "
                  f"LM-alone share of {m}: {f(ls['value'])} (worst of {', '.join(ls['over'])}: {ls['condition'] or '-'}"
                  f"; 95 % CI {f(ls['ci95'][0]) if ls['ci95'] else '-'} to {f(ls['ci95'][1]) if ls['ci95'] else '-'}).")
+    null = report.get("output_length_null")
+    if null:
+        lines.append(f"Output-length random text ({m}): score {f(null['score'])}, share {f(null['share'])}.")
     sp = report.get("length_split")
     if sp:
         lines.append(f"Length split of {m}: share with own length {f(sp['share_own_length'])}, with another item's "

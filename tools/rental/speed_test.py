@@ -259,8 +259,7 @@ def run(args) -> dict:
 
 def parse(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--derived", default=os.environ.get("FIDETYPE_T15_DERIVED",
-                                                        "C:/Users/zhang/bci-data/derived/m4-01-02-lookahead"))
+    ap.add_argument("--derived")
     ap.add_argument("--synthetic", action="store_true", help="random items with T15 shapes (no data needed)")
     ap.add_argument("--synthetic-items", type=int, default=512)
     ap.add_argument("--synthetic-min-bins", type=int, default=300)
@@ -277,7 +276,15 @@ def parse(argv=None):
     ap.add_argument("--device", default=None, help="cuda or cpu (default: cuda if available)")
     ap.add_argument("--tiny", action="store_true", help="tests only: a tiny model, numbers mean nothing")
     ap.add_argument("--out", default="speed_test_result.json")
-    return ap.parse_args(argv)
+    args = ap.parse_args(argv)
+    if args.synthetic:
+        return args
+    if args.derived is None:
+        data_root = Path(os.environ.get("FIDETYPE_BCI_DATA") or "~/bci-data")
+        args.derived = os.environ.get("FIDETYPE_T15_DERIVED") or str(data_root / "derived/m4-01-02-lookahead")
+    if args.derived:
+        args.derived = str(Path(args.derived).expanduser())
+    return args
 
 
 def main(argv=None) -> int:

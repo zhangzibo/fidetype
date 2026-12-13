@@ -62,6 +62,7 @@ import json
 import math
 import re
 from dataclasses import dataclass, field
+from functools import cache
 from os import PathLike
 from pathlib import Path
 from typing import Any, Sequence
@@ -436,12 +437,22 @@ def check_keys(track: str, keys: Sequence[str], scored: dict[str, Any], where: s
 def check_submission(track: str, folder: str | PathLike[str], split: dict[str, Any] | None = None) -> dict[str, Any]:
     """Validate a submission against the committed split, without truth. Raises :class:`SubmissionError`."""
     folder = Path(folder)
-    man = load_manifest(folder)
+    return _check_outputs(track, load_manifest(folder), split or TR.load_split(track), _output_sets(folder))
+
+
+def _output_sets(folder: Path):
+    @cache
+    def read(kind):
+        return read_outputs(folder, kind)
+
+    return read
+
+
+def _check_outputs(track, man, split, read):
     if man.track != track:
         raise SubmissionError(f"submission.json names track {man.track!r}, not {track!r}")
-    split = split or TR.load_split(track)
     scored = scored_entries(split)
-    real = read_outputs(folder, "real")
+    real = read("real")
     if real is None:
         raise SubmissionError("no units.jsonl and no streams/ folder")
     outs, info = real
@@ -466,7 +477,7 @@ def check_submission(track: str, folder: str | PathLike[str], split: dict[str, A
     check_events(outs)
     ctl: dict[str, Any] = {}
     for kind in CONTROL_KINDS:
-        c = read_outputs(folder, kind)
+        c = read(kind)
         if c is None:
             ctl[kind] = {"present": False}
             continue
@@ -667,16 +678,24 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     """Validate and score one submission. Returns the score card (result dict)."""
     folder = Path(folder)
     split = split or TR.load_split(track)
+    binding = None
     if timing_evidence is not None:
-        from fidetype.benchmark.timing_evidence import ReferenceDigest, read_result, run_binding
+        from fidetype.benchmark.timing_evidence import run_binding
 
         binding = run_binding(folder, split)
-    chk = check_submission(track, folder, split)
-    man = load_manifest(folder)
+    return _score_outputs(track, folder, truth, load_manifest(folder), split, _output_sets(folder),
+                          B=B, seed=seed, gate=gate, include_communicated_information=include_communicated_information,
+                          timing_evidence=timing_evidence, binding=binding)
+
+
+def _score_outputs(track, folder, truth, man, split, read, *, B, seed, gate=False,
+                   include_communicated_information=False, timing_evidence=None, binding=None):
+    """Validate and score file-backed or replayed output sets with the same checks."""
+    chk = _check_outputs(track, man, split, read)
     spec, tdef = SCORE_SPECS[track], TR.get_track(track)
     st = scoring_track(track, man.target)
     scored = scored_entries(split)
-    outs, info = read_outputs(folder, "real")  # type: ignore[misc]
+    outs, info = read("real")
     # Units to score: every truth unit (sub-units: of the covered parents too), unless coverage is a declared subset.
     truth_keys = [k for k in truth if _parent(k) in scored]
     if not truth_keys:
@@ -696,6 +715,8 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     ids.sort(key=lambda k: (order[_parent(k)], int(k.split("#")[1]) if "#" in k else 0))
     texts = {k: truth[k]["text"] for k in ids}
     if timing_evidence is not None:
+        from fidetype.benchmark.timing_evidence import ReferenceDigest, read_result, run_binding
+
         from collections import Counter
 
         totals: Counter[str] = Counter()
@@ -719,7 +740,7 @@ def score(track: str, folder: str | PathLike[str], truth: dict[str, dict[str, An
     real = score_trials(st, outs, texts, clusters, ids, durations=durations)
     controls = {}
     for kind in CONTROL_KINDS:
-        c = read_outputs(folder, kind)
+        c = read(kind)
         if c is None:
             continue
         co, _ = c

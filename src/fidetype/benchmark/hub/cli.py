@@ -25,6 +25,8 @@ Sub-commands:
 ``rerun CARD --submission DIR --truth FILE [--out FILE]``
     Rerun a ``rescore``-level recipe and compare the new card with CARD (the ``rerun`` block is left out of
     the comparison). Exit code 0 = identical; 1 = different.
+``rerun CARD --level replay --data PKL [--out FILE]``
+    Replay the registered T15 published always-commit card and compare every archive byte.
 
 With no sub-command the command checks the committed registry (the P13-01 behaviour).
 """
@@ -322,6 +324,23 @@ def cmd_recipe(a: argparse.Namespace) -> int:
 
 
 def cmd_rerun(a: argparse.Namespace) -> int:
+    if a.level == "replay":
+        if a.data is None:
+            a.usage_error("--level replay requires --data")
+        if a.truth is not None:
+            a.usage_error("--truth is for rescore; replay rebuilds truth from --data")
+        from fidetype.benchmark.hub.card_replay import rerun_card
+
+        try:
+            return rerun_card(a.card, a.data, submission=a.submission, out=a.out)
+        except (ValueError, OSError, LookupError) as exc:
+            print(f"hub rerun: {exc}", file=sys.stderr)
+            return 1
+
+    if a.data is not None:
+        a.usage_error("--data requires --level replay")
+    if a.submission is None or a.truth is None:
+        a.usage_error("rescore requires --submission and --truth")
     from fidetype.benchmark.hub.recipe import card_json, rescore
 
     out = rescore(_card(a.card), a.submission, a.truth)
@@ -333,6 +352,24 @@ def cmd_rerun(a: argparse.Namespace) -> int:
         return 0
     print(f"{a.card}: rerun gives a DIFFERENT card; keys: {', '.join(out['diff']) or '(formatting only)'}")
     return 1
+
+
+def cmd_replay(a: argparse.Namespace) -> int:
+    from zipfile import BadZipFile
+
+    from fidetype.benchmark.hub.replay import replay
+
+    try:
+        out = a.out or Path("hub-replay") / a.track / a.split
+        count = replay(a.dataset, a.track, a.data, a.split, out, a.decoder_inputs, a.cache, a.sentences)
+    except (BadZipFile, EOFError) as exc:
+        print(f"hub replay: incomplete or invalid input archive ({type(exc).__name__})", file=sys.stderr)
+        return 1
+    except (ValueError, LookupError, OSError) as exc:
+        print(f"hub replay: {exc}", file=sys.stderr)
+        return 1
+    print(f"Wrote {count} streams to {out}")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -376,12 +413,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("card")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_recipe)
-    p = sub.add_parser("rerun", help="rerun a rescore-level recipe and compare with the card")
+    p = sub.add_parser("replay", help="write one local NTS JSON Lines stream per registered split unit")
+    p.add_argument("dataset")
+    p.add_argument("--data", type=Path, required=True, help="local registered data or prepared MEG cache")
+    p.add_argument("--track", required=True)
+    p.add_argument("--split", default="test")
+    p.add_argument("--out", type=Path, help="new output directory (default: hub-replay/TRACK/SPLIT)")
+    p.add_argument("--decoder-inputs", type=Path, help="MEG or Toronto per-unit NPZ directory (default: DATA/replay-inputs)")
+    p.add_argument("--cache", help="Toronto window cache")
+    p.add_argument("--sentences", help="Toronto held-out sentence list")
+    p.set_defaults(fn=cmd_replay)
+    p = sub.add_parser("rerun", help="rescore a submission or replay a supported card from source data")
     p.add_argument("card")
-    p.add_argument("--submission", required=True, help="the local submission folder (holds decoded text)")
-    p.add_argument("--truth", required=True, help="the local truth file (python -m fidetype.benchmark truth ...)")
-    p.add_argument("--out", default=None, help="write the new card here")
-    p.set_defaults(fn=cmd_rerun)
+    p.add_argument("--level", choices=("rescore", "replay"), default="rescore", help="default: rescore")
+    p.add_argument("--submission", help="required for rescore; optional original manifest directory for replay")
+    p.add_argument("--truth", help="required for rescore: the local truth file")
+    p.add_argument("--data", help="required for replay: the registered T15 pickle or its directory")
+    p.add_argument("--out", help="write the result card here (replay requires a new file)")
+    p.set_defaults(fn=cmd_rerun, usage_error=p.error)
     return ap
 
 

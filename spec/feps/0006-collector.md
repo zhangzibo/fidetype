@@ -15,7 +15,7 @@
 ## Summary
 Today each Fidetype tool is its own program: `fidetype trust` reads files, `fidetype ws run` serves WebSocket, `fidetype lsl run` reads LSL. Each one wires one input to the trust layer and one output. This FEP defines **one service, the collector**, that does this wiring from a configuration file:
 
-1. **Receivers** take NTS from a source (files, WebSocket, LSL) and give events in order, one stream at a time.
+1. **Receivers** take NTS from a source (files, WebSocket, LSL, loopback gRPC or a native device adapter) and give events in order, one stream at a time.
 2. **Processors** change or replace the events: validate, trust layer, redact text, thin provisional decisions, provenance.
 3. **Exporters** send the result to a target (decision log file, standard output, WebSocket `/decisions`, LSL decisions outlet).
 4. **Pipelines** connect named receivers, processors and exporters.
@@ -47,7 +47,7 @@ The model follows the idea of the OpenTelemetry Collector (receivers, processors
 ```
 Rules:
 1. A pipeline has at least one receiver and one exporter, and zero or more processors in a fixed order.
-2. A receiver and a processor keep state. Each belongs to **one** pipeline. An exporter MAY serve several pipelines.
+2. A receiver belongs to one pipeline by default. A receiver with `fan_out = true` MAY serve multiple pipelines. Each branch receives the same ordered input with isolated mutable event data. Each processor belongs to one pipeline. An exporter MAY serve several pipelines. Branches of the same receiver MUST use distinct input-event exporters to keep stream records and licence state separate.
 3. Items move in order. Within one stream, a processor MUST NOT reorder items.
 4. When a pipeline has more than one receiver, the collector MUST make the stream ids unique, so two sources never share a trust session. The reference uses the prefix `<receiver>/<stream id>`, for example `replay/replay-0` and `live/dev-1`. The prefixed id is the `session` of the decisions and the `stream` of the status items. With one receiver, the stream id does not change.
 5. The collector MUST NOT feed `trust_decision` events back into an input stream (TD-4).
@@ -55,6 +55,8 @@ Rules:
 ### 2. Receivers
 | Type | Source | Status items it emits | v0.1 |
 |---|---|---|---|
+| `device` | One native adapter with explicit options. The receiver converts local input to NTS events. | `closed` on completion, `lost` on a cut or acquisition failure | Yes |
+| `grpc` | One finite subscription to the experimental SDK replay service at `127.0.0.1:<port>`. Optional `stream_id`, default `<receiver>-0`. | `closed` after a successful RPC with an end event; `lost` for an incomplete replay | Yes |
 | `file` | JSON Lines files (8.1.1), one stream per file, in order. Optional **tail mode** (`follow`) for a file that a decoder is still writing | `gap` (unreadable line), `lost` (tail mode: no new line for `idle_timeout_s`; `eof = "cut"`), `closed` | Yes |
 | `websocket` | The `/nts` path of `nts-ws/0.1` (8.3). The binding rules (subprotocol, auth, `ws_seq`, reorder window, resume, take-over) stay in the reference server | `gap` (WS-Q3), `lost` (WS-R2), `replaced`, `closed` | Yes |
 | `lsl` | LSL frames and events streams (8.2, FEP-0002), via `fidetype.adapters.lsl` (resolve, clock correction, merge, gap modes, non-blocking reconnect) | `gap` (LSL-G1, mode `abort`, inside an utterance), `lost` (LSL-G2), `closed` (after `end`) | Yes |
@@ -94,8 +96,12 @@ Receiver rules:
 | `trust` | NTS events, status items | `trust_decision` events only | The streaming trust layer, one session per stream; optional provenance ledger | Yes |
 | `redact` | any | same items without decoded text | Privacy (SEC-7, TD-10, PRV-2) | Yes |
 | `thin` | any | same items, fewer provisional decisions | Bandwidth; never drops a final decision | Yes |
-| `provenance` | decisions | decisions + ledger entries | PRV-1 record per final decision | As the `ledger` option of `trust` |
-| `calibrate`, `lm_rescore`, `segment`, `rate_limit` | | | P3-02 / P5 | No |
+| `provenance` | decisions | decisions + ledger entries | PRV-1 record per observed final decision | Yes (`path`). The `ledger` option of `trust` records its internal decision |
+| `lm_rescore` | fixed guard decisions | same decisions, optional `offer_display_order` | Local ranking of final text offers in an explicitly granted live session | Yes |
+| `guard` | NTS events and status | decisions, optional input passthrough | A personal guard with `corrections = true` accepts settled feedback through a private host channel bound to the consenting user and session. The personal controller applies its recalibration gates. | Yes |
+| `segment` | NTS events | events and segment boundaries | Causal segmentation | Yes |
+| `rate_limit` | pipeline items | same items with fewer provisional text decisions | Limit display previews | Yes |
+| `privacy` | pipeline items | filtered items | Apply the configured metadata and text policy | Yes |
 
 #### 3.1 `validate`
 1. Header: the core MUST checks of the conformance suite (`fidetype.conformance`), on a header-only stream.
@@ -137,7 +143,9 @@ Receiver rules:
 | `stdout` | JSON Lines on standard output (logs go to standard error) | Yes |
 | `websocket` | The `/decisions` channel (8.3.6), with `ws_seq`, replay (WS-D2) and slow-subscriber close (WS-D4). With `receiver`: on that websocket receiver's server. Without `receiver`: a **standalone** server (`listen`, `token_env`, `origins`, `certfile`, `keyfile`, `linger_s`) that serves `/decisions` only | Yes |
 | `lsl` | An LSL decisions outlet (LSL-X1 … LSL-X3): `stream_name` (default `fidetype.decisions`), `source_id`, `config_id`, `no_text` | Yes |
-| OS input method, Apple BCI HID, AAC, Arrow / Parquet, OTLP metrics | | No (P3-03) |
+| `os_text` | In-process stub in standalone configurations. Native editor insertion requires an embedding host. | Yes |
+| `arrow`, `parquet` | Local text-free trust decision rows | Yes |
+| `otlp` | Aggregate counters over loopback OTLP/HTTP | Yes |
 
 Exporter rules:
 1. An exporter MUST NOT change an item. Status items are never exported. One exception: `no_text = true` of the `lsl` exporter removes `shown` (rule 5).
@@ -160,7 +168,7 @@ Exporter rules:
 2. Top-level tables: `service`, `receivers`, `processors`, `exporters`, `pipelines`. Each component has a name (the table key) and a `type`.
 3. Relative paths resolve against the folder of the configuration file.
 4. **Secrets are never in the file.** A key named `token`, `key`, `password` or `secret` is an error. A component names an environment variable (`token_env`, `key_env`).
-5. The loader MUST refuse, with a message that names the bad value: unknown keys, unknown types, unknown component names in a pipeline, a receiver or processor in two pipelines, an unused receiver or processor, `redact` before `trust`, `validate` after `trust`, two `trust` processors in one pipeline, a mixed `jsonl` `types` list, a `websocket` exporter whose receiver is not in the pipeline, a `jsonl` exporter of input events without `{session}` in its path when its pipelines can carry more than one stream (several receivers, several file paths, a `websocket` or `lsl` receiver; P5-17: such a file is not one NTS stream).
+5. The loader MUST refuse, with a message that names the bad value: unknown keys, unknown types, unknown component names in a pipeline, a processor in two pipelines, a receiver in two pipelines without `fan_out = true`, an unused receiver or processor, `redact` before `trust`, `validate` after `trust`, two `trust` processors in one pipeline, a mixed `jsonl` `types` list, a `websocket` exporter whose receiver is not in the pipeline, a `jsonl` exporter of input events without `{session}` in its path when its pipelines can carry more than one stream (several receivers, several file paths, a `websocket` or `lsl` receiver; P5-17: such a file is not one NTS stream).
 6. `fidetype collector --config <file> --check` checks the file and prints the pipelines.
 
 Example (TOML; the full example is `examples/collector/collector.toml`):
@@ -214,21 +222,19 @@ exporters = ["log", "live_decisions"]
 2. No host name, client address or token in any decision, exported event, metric or log line written by the collector (LSL-C3, WS-T3, 10.5). The operator's startup log line MAY show the bind address that the operator configured.
 3. Off `localhost`, the WebSocket receiver SHOULD use TLS (`certfile`, `keyfile`; WS-T4). The reference logs a warning when it listens beyond `localhost` without TLS.
 4. The health endpoint listens on `localhost` by default. Off `localhost`, `/metrics` needs a bearer token (`token_env`) or an explicit `allow_unauthenticated = true` (section 7). `/healthz` is always open and shows only the status.
-5. Raw neural samples never enter the collector (SEC-1): it reads NTS only.
+5. Native device adapters can read raw samples locally. Only decoded NTS events enter the pipeline (SEC-1).
 
 ### 9. Command line
 ```
-fidetype collector --config collector.toml [--check] [--duration S] [--max-streams N]
+fidetype collector --config collector.toml [--check] [--duration S] [--max-streams N] [--rank-local-offers]
 python -m fidetype.collector --config collector.toml
 ```
-Exit code 0: normal stop. 2: configuration error (the message names the bad value). 3: an I/O error (for example the port is in use).
+Exit code 0: normal stop. 2: configuration error or missing file. 3: an I/O error (for example the port is in use).
 
 ### 10. Out of scope for v0.1 (future work)
-- gRPC / OTLP receivers and exporters; Arrow / Parquet files; OTLP export of the latency metrics.
-- OS input-method exporters (Windows TSF, Android IME, macOS, IBus), the Apple BCI HID bridge, the AAC API (P3-03).
-- Per-user calibration, LM rescoring, a segmenter, a rate limiter as processors (P3-02, P5).
-- **Fan-out of one receiver to two pipelines** (OpenTelemetry allows it). Not now (decision, v0.1): it needs a copy of each item per pipeline and a rule for back-pressure when one pipeline is slower. Today a receiver belongs to one pipeline; an exporter can serve several.
-- Hot reload, several worker processes, a `contrib` folder for third-party components, a plug-in registry. (YAML: not planned, section 6.)
+- Remote gRPC transport, gRPC exporters and OTLP receivers.
+- Native OS input, HID delivery and AAC delivery configured directly as standalone exporters. See the [editor host interfaces](../../docs/collector.md#connect-an-editor), [HID bridge](../../docs/bci-hid.md) and [AAC bridge](../../docs/aac-bridge.md) for their separate integration paths.
+- Hot reload, several worker processes, automatic discovery of contrib components, a plug-in registry. (YAML: not planned, section 6.)
 - The intent and control profiles in the trust processor (the layers exist: `fidetype intent`, `fidetype control`).
 - The latency budget test (< 50 ms added, P3-04).
 
@@ -255,14 +261,14 @@ Input: `spec/conformance/fep-0001/f01-segments.jsonl` (two utterances, `segment_
 - Tests: `tests/test_collector.py` (file → trust → jsonl equals the reference replay; redaction removes all text; an unreadable line, an invalid frame, a WebSocket gap, `eof = "cut"` and a stop in tail mode give no final decision on the cut utterance; configuration errors; command line; WebSocket in and `/decisions` out; v0.1: the `eof = "close"` warning and counter, the `<receiver>/<id>` prefix, health defaults and bearer token (open `/healthz`, protected `/metrics`), `spec_version` and the FEP-0001 profile, the gated blank COMMIT and the TD-12 step (`drop_blank_candidates`), file → trust → standalone `/decisions`). `tests/test_collector_lsl.py`: scripted LSL inlets (a loss mid-utterance gives no final decision, the reconnect goes on; `abort` and `mark` gaps; a gap between utterances cuts nothing; shutdown and give-up; `stop_at_end = false`), the exporter (decisions only, `no_text`), configuration errors, `config_id` from the trust processor, and a real LSL loopback (outlet → collector → decisions outlet → inlet; same decisions as the file receiver; desc keys; no host name; skips without pylsl).
 
 ## Alternatives
-- **Use the OpenTelemetry Collector itself** (Go) with an NTS receiver. Rejected for v0: the trust layer is Python; OTel pipelines carry traces, metrics and logs, not ordered per-utterance state with loss rules. An OTLP exporter for collector metrics stays possible (section 10).
+- **Use the OpenTelemetry Collector itself** (Go) with an NTS receiver. Rejected for v0: the trust layer is Python; OTel pipelines carry traces, metrics and logs, not ordered per-utterance state with loss rules. The reference exports aggregate decision counters through local OTLP/HTTP (section 4).
 - **One program per pair** (today's state). Rejected: every new source or target multiplies the tools, and the loss and privacy rules repeat.
 - **Rust for v1** (the roadmap leaves Rust or Python open). v0 is Python to reuse the trust layer and the adapters; the configuration and the item model are language-neutral, so a Rust collector can read the same files (open question 1).
 - **YAML configuration** (the OpenTelemetry habit). Rejected for v0.1: it needs a new dependency, and TOML / JSON hold the same structure.
 - **A configuration map for stream ids** across receivers. Rejected for v0.1: the fixed prefix `<receiver>/<id>` is simple, unique and needs no configuration.
 
 ## Privacy and leakage
-The collector carries decoded text and behavioural data (10.1). The rules in sections 3.3 and 8 apply. It never reads ground truth (SEC-8). The provenance ledger stores hashes by default (PRV-2).
+The collector carries decoded text and behavioural data (10.1). The rules in sections 3.3 and 8 apply. The inference pipeline never reads ground truth (SEC-8). A host can submit settled user labels separately through the opt-in personal guard channel. The provenance ledger stores hashes by default (PRV-2).
 
 ## Decisions (v0.1, 2026-11-14)
 The maintainers closed these open questions of the first draft:
@@ -273,7 +279,7 @@ The maintainers closed these open questions of the first draft:
 | 3 | Stream ids across receivers | Keep the prefix `<receiver>/<stream id>`. Section 1 rule 4 |
 | 4 | Health endpoint security | `localhost` by default; optional bearer token (`token_env`); a bind beyond `localhost` needs a token or `allow_unauthenticated = true` (warning). Section 7 |
 | 5 | `spec_version` on decisions | Yes: `"1.0"` on every decision; the commit gate makes TD-9 hold. Section 3.2 |
-| 6 | Fan-out of one receiver to two pipelines | Not now; future work. Section 10 |
+| 6 | Fan-out of one receiver to two pipelines | Opt in on the receiver. One poll feeds all branches synchronously (sections 1 and 5). |
 | 7 | Default for a file without `end` | Keep `close`; one warning per stream and the counter `closed_without_end`. Section 2 rule 3 |
 | 8 | Standalone `/decisions` server | Yes: a `websocket` exporter without `receiver`. Section 4 rule 4 |
 

@@ -216,6 +216,69 @@ cc -std=c99 main.c $(pkg-config --cflags fidetype) $(pkg-config --variable=stati
 
 `pkg-config --static --libs-only-l fidetype` gives `-lfidetype_c` and the system libraries (from `Libs.private`).
 
+## Local vcpkg overlay or Conan 2 package
+
+Both recipes use the CMake install described above. They package both imported
+targets. Use a native x86-64 or ARM64 Release configuration with a matching
+Rust target, C compiler and linker. Supported target families in the recipes
+are glibc Linux, macOS and Windows MSVC with the release DLL runtime (`/MD`).
+Use the static target to inherit the platform link dependencies, or the shared
+target with the runtime library on the loader path.
+
+From the repository root, run this command with Python 3.11 or newer. The
+Windows example uses PowerShell. Choose a new directory outside the checkout.
+
+```powershell
+$overlay = Join-Path $env:TEMP ("fidetype-overlay-" + [guid]::NewGuid())
+$port = Join-Path $overlay fidetype
+.venv\Scripts\python.exe -I sdk/c/packaging/stage.py $port
+```
+
+The command prints the commit it used. It copies the committed C build inputs
+and sibling Rust crate sources from that commit, plus the local recipes.
+Both package versions come from `sdk/c/Cargo.toml`. Stage again in a fresh
+directory to pick up a different commit.
+
+Have Cargo, rustc (Rust 1.81 or newer), the target standard library, CMake and
+its native build program available locally. Cargo needs the crate index entry
+and source for the `libm` version in the C crate's lockfile. Both recipes run
+Cargo offline with that lockfile. A missing native tool, target or cached crate
+must be provisioned separately.
+
+**vcpkg.** Use a bootstrapped vcpkg installation with its helper ports
+`vcpkg-cmake` and `vcpkg-cmake-config`, pkg-config tooling and build tools
+already available locally. From outside a manifest project, use a fresh
+installation root. For example, with the native x64 Windows dynamic triplet:
+
+```powershell
+$installed = Join-Path $overlay installed
+vcpkg install fidetype:x64-windows "--overlay-ports=$overlay" "--x-install-root=$installed" --no-downloads --binarysource=clear
+```
+
+Configure your consumer with the vcpkg CMake toolchain and the same
+`VCPKG_INSTALLED_DIR` and `VCPKG_TARGET_TRIPLET`. For example, use
+`-DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake`,
+`-DVCPKG_INSTALLED_DIR=<installed>` and `-DVCPKG_TARGET_TRIPLET=x64-windows`.
+
+**Conan 2.** Use a local Conan home with a native build and host profile.
+From a configured developer shell, replace `native` with that profile's name:
+
+```powershell
+conan create $port -pr:b native -pr:h native -s:h build_type=Release --no-remote
+```
+
+In the consumer's `conanfile.txt`, add `fidetype/<version>` to `[requires]`
+using the staged version. Add `CMakeToolchain` to `[generators]`. Run
+`conan install . -of build -pr:b native -pr:h native -s:h build_type=Release --no-remote`
+and configure CMake with the generated toolchain and Release configuration.
+Conan exposes the installed CMake config through its build directories.
+
+For either manager, use `find_package(fidetype CONFIG REQUIRED)` and link
+`fidetype::fidetype_c` or `fidetype::fidetype_c_shared` as shown above.
+To check an install, configure the existing `examples/cmake-consumer` with
+that toolchain, build `minimal_static` and `minimal_shared` in Release, and
+run both executables. Each prints `OK` after checking its decisions.
+
 ## Use it from C
 
 ```c

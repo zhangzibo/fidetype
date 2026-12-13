@@ -75,6 +75,7 @@ from dataclasses import dataclass, field, replace
 from os import PathLike
 from pathlib import Path
 from typing import Any, Callable, Hashable, Iterable, Literal, Mapping, Sequence
+from weakref import WeakKeyDictionary
 
 import numpy as np
 
@@ -705,6 +706,7 @@ class TrustGuard:
         self.audit_text = bool(audit_text)
         self.audit_log: list[dict[str, Any]] = []
         self._seq = 0
+        self._issued_offers = WeakKeyDictionary()
         frames = codec.kind == "logits"
         #: P15-06 commit grounding gate (:class:`~fidetype.trust.halluc_bound.HallucGate`) and its statistics
         #: (:class:`~fidetype.trust.halluc_bound.CommitGrounding`). None: off (P14-03 behaviour).
@@ -866,6 +868,33 @@ class TrustGuard:
         return float(self.config.risk_control.get("delta", math.nan))
 
     # --- decisions ------------------------------------------------------
+
+    def seal_offer_display(self, event):
+        """Bind the trusted publisher's completed baseline before dispatch to a ranker."""
+        from .offer_provider import IssuedOffer, OfferEvidence, offer_choices
+
+        choices = offer_choices(event)
+        shown = event.get("shown")
+        if not choices or "offer_display_order" in event or not isinstance(shown, IssuedOffer):
+            return None
+        guard_id = self.guard_id
+        if self._issued_offers.get(shown.identity) != (guard_id, choices):
+            return None
+        decision = OfferEvidence.encode(event)
+        if decision is None:
+            return None
+        return OfferEvidence(decision, choices, guard_id, shown.identity)
+
+    def authorize_offer_display(self, evidence, event, proposal):
+        """Decide whether this permutation may be displayed on this exact baseline."""
+        from .offer_provider import display_order
+
+        if evidence.guard_id != self.guard_id or evidence.encode(event) != evidence.decision:
+            return evidence.baseline(event)
+        order = display_order(event, proposal)
+        if order is None:
+            return event
+        return dict(json.loads(evidence.decision), offer_display_order=order)
 
     def _run_layer(self, layer: Any, events: Sequence[Mapping[str, Any]]) -> Any:
         layer.new_item("default")
@@ -1125,6 +1154,11 @@ class TrustGuard:
         act = _ACTION_MAP[d.action]
         shown = tuple(d.shown_candidates)
         ev = sd.to_event(include_text=True)
+        if d.action == Action.OFFER:
+            from .offer_provider import IssuedOffer
+
+            ev["shown"] = IssuedOffer(shown)
+            self._issued_offers[ev["shown"].identity] = (self.guard_id, shown)
         score = self._last_score if self.commit_score is not None else None
         prefix = self.commit_unit == "prefix"
         if self.commit_score is not None and (score is not None or prefix):

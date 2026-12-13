@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from fidetype.adapters import kt_semg as K
+from fidetype.decoders._paths import data_directory
 from fidetype.pretrained import readers as R
 
 START = datetime(2020, 9, 13, 8, 26, 40)
@@ -74,7 +75,7 @@ def test_offset_from_keys_equals_the_offset_with_the_duration(tmp_path):
 # Local data only (KT-sEMG, CC BY 4.0, about 20 GB; not in CI). The expected counts come from
 # read_kt_run's rule with the EMG length of each runN.csv (row count / 2000 Hz), measured on
 # 2026-11-21 (P14-52): no key press falls outside a recording, all runs last under one hour.
-KT_RAW = Path(r"C:\Users\zhang\bci-data\raw\kt-semg")
+KT_RAW = Path(data_directory("raw/kt-semg"))
 KT_COUNTS = {1: 11, 2: 3, 3: 3, 4: 11, 5: 9, 6: 15, 7: 38, 8: 11, 9: 9, 10: 12, 11: 25, 12: 44, 13: 25, 14: 33,
              15: 40, 16: 48, 17: 44, 18: 39, 19: 19, 20: 42, 21: 56, 22: 20, 23: 13, 24: 44, 25: 42, 26: 3,
              27: 15, 28: 22, 29: 46}

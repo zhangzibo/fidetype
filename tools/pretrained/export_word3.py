@@ -39,7 +39,7 @@ import wordlm  # noqa: E402  (our own experiment code: the reference WordKN3)
 
 from fidetype.pretrained._word3 import WordTrigramLM, arrays_from_wordkn3, save_word3  # noqa: E402
 
-DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", r"C:\Users\zhang\bci-data"))
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or "~/bci-data")
 DEFAULT_PICKLE = DATA / "lm/eng_tatoeba_word3_kn.pkl"
 DEFAULT_OUT = DATA / "pretrained"
 FILE_NAME = "eng_tatoeba_word3_kn.npz"
@@ -89,12 +89,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--n-check", type=int, default=20000)
     a = ap.parse_args(argv)
-    src = Path(a.pickle)
+    src = Path(a.pickle).expanduser()
     with open(src, "rb") as f:
         model = _Restricted(f).load()
     if not isinstance(model, wordlm.WordKN3):
         raise SystemExit(f"{src}: not a WordKN3 pickle")
-    dst = Path(a.out) / "text" / FILE_NAME
+    dst = Path(a.out).expanduser() / "text" / FILE_NAME
     dst.parent.mkdir(parents=True, exist_ok=True)
     save_word3(arrays_from_wordkn3(model), dst)
     new = WordTrigramLM.load(dst)

@@ -1,0 +1,28 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    maven {
+        url = uri(providers.gradleProperty('sdkRepo').get())
+        metadataSources { mavenPom() }
+        content { includeGroup 'org.fidetype' }
+    }
+    flatDir {
+        dirs providers.gradleProperty('dependencyDir').get()
+        content {
+            includeGroup 'org.jetbrains.kotlin'
+            includeGroup 'net.java.dev.jna'
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.fidetype:fidetype-jvm:0.1.0-local'
+}
+
+application { mainClass = 'Consumer' }
+
+tasks.named('run') {
+    systemProperty 'jna.library.path', providers.gradleProperty('nativeDir').get()
+}
