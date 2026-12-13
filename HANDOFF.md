@@ -4,6 +4,16 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-13 (Claude session pause; resume here)
+
+- **P19-05 GPU run done** (2026-12-12 16:09-23:00, 8.89 GPU h of 10). 22 units done, 9 cut by the pre-registered budget order (LIN/LSHUF/JSHUF-200-s1, seed 2 at K = 25 and 50); no faults. Pilot `1e944799`, budget and execution records in `experiments/2026-12-11-multi-person-decoder/results/`.
+- **Scoring not finished.** The scorer passed an independent review and the six low fixes (`9db7fb2d`). Rerun it if no summary exists (CPU, up to 24 h, deterministic, writes only the summary): see the handoff block in `results/scorer-metric-map.md`; use `C:\venvs\fidetype-rocm\Scripts\python.exe -I -B` with the CPU-only env vars, `--out D:/bci-data/derived/p19-05-multi-person`, summary to a private temp folder. Then write results.md and close P19-05.
+- **Main CI:** last four failures fixed (`00cdc335`); macOS fix unverified until CI runs.
+- **D-39 decided** (`0e72f8b0`): niche = faithful decoding; finish the whole roadmap, depth and showcase items first, breadth last (Codex lane); checkpoint review after the P19-05 result and the preprint-1 experiments; the niche is a stage, not the destination.
+- **Research check done:** `references/briefings/2026-12-13-landscape-and-error-signals.md` (verified landscape, nine corrections, error-signal papers and datasets). Not ingested into the wiki yet: discuss with the owner first. Open owner question: download Podcast ECoG (OpenNeuro ds005574, CC0, 6 GB) for the first error/surprise experiment; free first check: whether B2T '25 copy-task trials cover the time after each shown word.
+- **GPU idle.** No job approved. Candidates for the owner review: P19-10 (frozen UBM front end on MEG), P15-62.
+- **Next session agenda:** P19-05 result; research briefing; review of the Codex commits (7e78b939..343e2120, mostly breadth); re-sort the roadmap to the D-39 order; records pass (P19-12 is done in `5193095c` but the tracker says todo; P19-09 close).
+
 ## Update 2026-12-12 20:51 PST (owner integration)
 
 The owner integrated the SDK and Collector (7e78b939), experiments and papers (4e875484), and benchmark, site, CI and docs (3042b6eb). The parent includes the reviewed wiki sources and frontier indexes with these records. Thirteen of the fourteen reviewed tasks meet their local criteria. P1-22 stays in progress through the Dec 15 objection window. The tracker now has 48 in progress and zero ready flags. The owner reported nine passing path tests and passing hygiene and wording checks. Hosted CI is unverified for this integration. Claude’s live budget is excluded. Automatic work stays paused. The parent handles Git publication. [Historical item receipts](wiki/progress/owner-review.md).
