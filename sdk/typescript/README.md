@@ -260,7 +260,7 @@ Keep the grant and receipt map inside the authorized host. Reuse the receipt on 
 
 `read(grant, target)` returns a new UTF-8 JSON line after submission. `receive(grant, bytes)` applies a private line once. An identical retry returns `false`; a conflicting replacement raises `CorrectionError`. The first label stays in place. `encodeCorrection` and `decodeCorrection` are stateless wire helpers. The authorized sink checks the grant and target on each use.
 
-Scope changes require a new explicit grant. Revocation and expiry discard the SDK's in-memory bindings and labels. The host must clear its dialog, retained copies and pending callbacks too. Keep returned bytes, grant handles and targets out of ordinary NTS logs, telemetry and transports. This API creates no storage or network connection. [Local text correction convention](../../spec/feps/0011-local-text-corrections.md)
+Scope changes require a new explicit grant. Revocation and expiry discard the SDK's in-memory bindings and labels. The host must clear its dialog, retained copies and pending callbacks too. Keep returned bytes, grant handles and targets out of ordinary NTS logs, telemetry and transports. This API creates no storage or network connection. [Local text correction convention](https://github.com/zhangzibo/fidetype/blob/main/spec/feps/0011-local-text-corrections.md)
 
 ## Open items
 

@@ -195,6 +195,14 @@ class _HTTPServer(ThreadingHTTPServer):
             self.address_family = socket.AF_INET6
         super().__init__(addr, _Handler)
 
+    def server_bind(self) -> None:
+        # HTTPServer.server_bind calls socket.getfqdn(host), a reverse DNS lookup that can block for
+        # about 30 s on macOS. The bridge never uses server_name, so skip the lookup.
+        import socketserver
+
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
 
 class AACServer:
     """Serve a :class:`BridgeState` to AAC apps (module docstring). ``port = 0``: a free port."""
