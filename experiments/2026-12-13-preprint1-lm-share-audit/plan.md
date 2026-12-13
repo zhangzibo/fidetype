@@ -234,6 +234,8 @@ Writing style follows [paper 1](../../papers/paper1/style-notes.md): every figur
 
 ## 7. Open questions for the owner
 
+**Answered 2026-12-13 (D-40):** the owner accepted every recommended answer below.
+
 | # | Question | Recommended answer |
 |---|---|---|
 | Q1 | Primary metric: character-accuracy share (the tool headline) or retrieval share? | Character accuracy as primary (comparable with existing results); retrieval as the key secondary |
