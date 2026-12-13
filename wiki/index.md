@@ -6,6 +6,15 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 
 **Progress:** open [progress/index.html](progress/index.html) for actual effort and dates against the targets (source: `progress/tracker.json`).
 
+[Historical owner review and final disposition of 14 items](progress/owner-review.md)
+
+[Historical engineering batch and verification receipts](progress/engineering-batch.md)
+
+- [RC4 data model and binding scope](progress/rc4-scope.md)
+- [Private Git index review](progress/private-index-review.md)
+- [Prospective harmful-decoder precheck](progress/harm-precheck.md)
+- [Tracked home-path inventory](progress/home-path-review.md)
+
 ## Diagrams
 To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browser.
 
@@ -68,6 +77,11 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 | [Conformal Alignment](sources/conformal-alignment.md) | Gui, Jin & Ren, NeurIPS 2024, CC BY 4.0. Conformal selection with BH: FDR ≤ α among selected LLM outputs. Baseline for our precision bound | 2024-05 |
 | [Probabilistic Co-Control](sources/probabilistic-co-control.md) | Huang et al., bioRxiv 2026, CC BY 4.0. CTC brain-to-text decoders are over-confident; CE has higher ECE but better resolution; CTC ⊗ CE fusion calibrates best. No bound. Closest F2 competitor | 2026-04 |
 | [Confidence-ordering reversal](sources/confidence-ordering-reversal.md) | Zhang & Liu, arXiv:2610.08229, CC BY 4.0. MEG retrieval: after LM fusion, repairs-vs-errors AUROC 0.70 → 0.39 for deep initial ranks; separate local and prior scores (74.5 % vs 56.7 % answered). No guarantee | 2026-10 |
+| [Huang et al. 2025](sources/huang-co-control-brain-to-text.md) | Neural decoder and language-model co-control. | 2025 |
+| [Kim et al. 2025](sources/kim-selective-eeg-speech.md) | Command error and coverage for selective EEG decoding. | 2025 |
+| [Cai et al. 2024](sources/cai-speakfaster-eye-gaze.md) | Measured eye-gaze text-entry time. | 2024 |
+| [Ernez et al. 2023](sources/ernez-conformal-asr.md) | Conformal prediction sets for speech recognition. | 2023 |
+| [Huang et al., RAS 2026](sources/huang-ras-asr.md) | Transcript utility and the weighted edit cost in equations (6)–(8). | 2026 |
 | [Damri & Laufer-Goldshtein 2026](sources/damri-risk-controlled-asr.md) | ICLR 2026. LTT picks how many ASR hypotheses an LLM corrector sees; bounds relative WER degradation. Abstract level (OpenReview refused) | 2026 |
 | [Levin et al. 2026 (cross-brain transfer)](sources/levin-cross-brain-transfer.md) | bioRxiv, all rights reserved (summary only). 5 BrainGate2 users, 48.9 h: cross-person transfer helps with < 200 target sentences, only with session-specific input layers. Never claim "first cross-person transfer" | 2026-01 |
 | [FALCON benchmark](sources/falcon-benchmark.md) | Karpowicz et al., NeurIPS 2024 D&B; data CC BY 4.0 (DANDI). 5 tasks; H2 = new T5 handwriting sessions 2022-2023, 3 calibration sentences per held-out session, private test (EvalAI), WER | 2024-09 |

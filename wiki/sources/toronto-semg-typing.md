@@ -13,7 +13,7 @@ updated: 2026-11-11
 - **Data:** University of Toronto Dataverse (Borealis), https://doi.org/10.5683/SP3/KV65VI, version 1 (released 2024-11-04). One file: `EMG typing dataset.zip`, file id 836662.
 - **Licence:** **CC BY 4.0** (Borealis API `license` field, checked 2026-11-11). Commercial use: yes, with attribution.
 - **Code:** `ANSLab-UHN/sEMG-TypingDatabase` is **CC BY-SA 4.0**. A copy is also inside the zip. We read one line of it to learn the keylog alignment convention. **We copy nothing.** Our RHD reader follows the published Intan RHD2000 file format description.
-- **Local raw path (outside the repo, never committed):** `C:\Users\zhang\bci-data\raw\toronto-semg\EMG_typing_dataset.zip` (2,766,730,294 bytes; MD5 `27d052ee…5c698f6d` = Borealis digest; SHA-256 `73c4f925…5de7ef3`). Extracted data files: `...\toronto-semg\extracted\`. Full digests: [`references/README.md`](../../references/README.md).
+- **Local raw path (outside the repo, never committed):** `<bci-data>\raw\toronto-semg\EMG_typing_dataset.zip` (2,766,730,294 bytes; MD5 `27d052ee…5c698f6d` = Borealis digest; SHA-256 `73c4f925…5de7ef3`). Extracted data files: `...\toronto-semg\extracted\`. Full digests: [`references/README.md`](../../references/README.md).
 - **Safety:** we listed the zip first (no absolute paths, no `..`). The zip also holds a `.git` folder, 23 `.py`, 22 `.pyc` and 7 `.ipynb` files. We did not extract them.
 
 ## TL;DR

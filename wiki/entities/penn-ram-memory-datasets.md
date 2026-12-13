@@ -32,5 +32,5 @@ Public memory-task recordings from the Computational Memory Lab (Kahana lab, Uni
 - Ezzyat et al. 2018 (RAM, 25 patients): encoding classifier mean AUC 0.61 on new sessions. Li, Pazdera & Kahana 2024 (PEERS4 in ds004395, 88 analysed): encoding mean AUC 0.59 / 0.60. Details and citations: [Beyond words](../questions/beyond-words.md#memory-state).
 
 ## Use in Fidetype
-- **B1** (pre-registered 2026-11-24): 30 FR1 subjects, bipolar files only, 56.79 GB. Data stays outside the repo (`C:/Users/zhang/bci-data/raw/penn-ram-fr1/`); only aggregates are committed.
+- **B1** (pre-registered 2026-11-24): 30 FR1 subjects, bipolar files only, 56.79 GB. Data stays outside the repo (`<bci-data>/raw/penn-ram-fr1/`); only aggregates are committed.
 - ds005557 is a candidate for an offline audit of real closed-loop stimulation decisions (B2, idea only).

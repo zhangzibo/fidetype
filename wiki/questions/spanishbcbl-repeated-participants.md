@@ -46,7 +46,7 @@ The merge rule is in our code as `PARTICIPANT_GROUPS` in `src/fidetype/data/span
 | M1-C (r0–r4b, 11 subject IDs) | Yes | The model already gives S1 and S18 one subject layer (10 layers; `MEGSegments` keys on `participant`). But `infer.summarize` averaged over 11 subject IDs, so P01 counted twice. Recomputed from the saved per-sentence files, test mean CER changes by at most 0.003 (r4b: 0.6237 over subjects, 0.6210 over participants; r0: 0.6686 vs 0.6685). The pooled mean over sentences does not change. |
 | Keystroke decoder + M2 real-MEG (`2026-11-08-m2-real-keystroke`) | Yes | Per-subject-ID logistic regression: S1 and S18 get two separate decoders, each trained on its own data only. No leakage. The headline numbers pool all trials, so they do not change. "11 subjects" in that report is 10 people. A P01 decoder trained on both IDs might be a little better (S1 test key acc 0.424, S18 0.304). |
 
-Raw numbers: `C:\Users\zhang\bci-data\streams\<run>\per_sentence_{val,test}.jsonl` (not in the repo).
+Raw numbers: `<bci-data>\streams\<run>\per_sentence_{val,test}.jsonl` (not in the repo).
 
 > **Our take:** Keep separate decoders per subject ID when the sessions are far apart in time. S18 was recorded about 19 months after S1, with a new head position. But report per-person numbers over participants, not over subject IDs. For the paper count, say "10 participants (11 recording IDs)" for M1-C and M2.
 

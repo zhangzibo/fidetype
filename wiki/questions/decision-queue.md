@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -18,7 +18,23 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
-No open decision. D-36 and D-37 were decided on 2026-12-11 (see [Decided](#decided)). D-35 answered D-26 to D-31.
+### D-27 follow-up on mixed-text preparation
+
+**Open, 2026-12-12.** D-27 selected route 2, an isolated preparer running the registered writer under its agreed read limits. That decision stands. The source text metadata mixes partitions. The reviewed projection candidate begins after extraction and accepts only ordered train and val_select counts, known masks and permitted texts. The owner has two options for this alternative.
+
+- **Permit an independently curated projection.** Name an authorized curator and define the mixed-source read boundary. Require the curator to attest complete and faithful extraction from one stable source version, check original stamps before and after extraction, and authenticate the receipt digest through an independent channel. Limit downstream delivery to the two registered private outputs.
+- **Keep preparation paused.** Retain the selected route and wait for an isolated implementation that enforces its existing limits. Independent projection attestation applies only if the alternative is chosen.
+
+Recommendation: keep preparation paused until the owner explicitly accepts a curator and source boundary or the selected route can be implemented under its existing authorization. The generated parity receipt supplies no authority to open mixed metadata. [Projection contract](../../experiments/2026-11-23-t15-calibration-holdout/private-split-candidate.md).
+
+### D-38 Common word-LM tie rule
+
+**Open, 2026-12-12.** P19-01 and P15-103 need one prospective rule for both counterbalanced exposure arms. At the selected checkpoint, the objective counts exact top-1 sentences on each arm's complete visible roster at weights 0, 0.5, 1 and 2. The checkpoint already uses the earliest strictly best epoch. If multiple weights share the best count in either arm, the current adapter exits 2 with `Pending selection` and saves neither winner. [Selection procedure](../../experiments/2026-12-07-precision-transfer/fit-counterbalanced.md)
+
+- **Option A (recommended).** Before either arm uses real evidence, fix the same rule for both arms: select the lowest weight among those tied for the maximum. This gives a reproducible choice and uses the least word-LM influence among equally accurate candidates on the selection roster.
+- **Option B.** Require a unique maximum in both arms. If either arm ties, leave the pair unselected and record that the comparison cannot proceed.
+
+The recommendation awaits owner review. The existing objective, weight grid, checkpoint rule and study criteria remain in force.
 
 The items below still wait for the owner.
 

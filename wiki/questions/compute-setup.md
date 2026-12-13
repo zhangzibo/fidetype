@@ -179,7 +179,7 @@ To build the venv again (or to repair it), run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1
 # Optional: another short path
-powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1 -VenvPath C:\Users\zhang\venvs\fidetype-rocm
+powershell -ExecutionPolicy Bypass -File tools\env\setup_rocm.ps1 -VenvPath "$env:USERPROFILE\venvs\fidetype-rocm"
 ```
 
 The script is idempotent. It skips the steps that are done, and it ends with the smoke test. To run only the smoke test:
@@ -209,7 +209,7 @@ Run a command. Children inherit the class, also through a venv `python.exe` (a j
 .venv/Scripts/python -m fidetype.utils.isolation show
 ```
 
-`show` prints the CPU split, the lock holder and the registered jobs. A second timing job fails at once with exit code 75 and names the holder. Add `--wait 600` (seconds; `-1` = forever) to wait instead. The lock is `C:\Users\zhang\bci-data\runs\cpu-isolation\timing.lock`. Windows frees it when the holder process ends, also after a crash.
+`show` prints the CPU split, the lock holder and the registered jobs. A second timing job fails at once with exit code 75 and names the holder. Add `--wait 600` (seconds; `-1` = forever) to wait instead. The lock is `<bci-data>\runs\cpu-isolation\timing.lock`. Windows frees it when the holder process ends, also after a crash.
 
 In-process (records the conditions into your results JSON):
 

@@ -3,7 +3,7 @@ title: "Frontier write-up E3 (F2): LLM decoding with a grounding check, a halluc
 type: question
 tags: [frontier, f2, e3, llm, hallucination, grounding, ltt, benchmark, write-up, negative-result, pre-registration]
 sources: [probabilistic-co-control, confidence-ordering-reversal, conformal-alignment, damri-risk-controlled-asr, mona-lisa, brosler-speech-gesture, jayalath-timing-shortcuts, wang-semg-beam-llm, fettuccine, best-speech-bci, gorenshtein-agents-bci, careil2026-brain-perception-decoder]
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 
 # E3 (F2): can an LLM improve decoded text without putting words in the user's mouth?
@@ -15,8 +15,7 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 
 ## Short answer
 - **E3 does not pass its pre-registered rule.** S4 (fluent-wrong commits not above the n-gram arm) **fails on both decoders**: M4-12 (2 vs 0) and M4-13 (6 vs 2). On T12 the WER gain does not replicate (S1 fail).
-- **LLM rescoring lowers WER on T15** on both decoders: M4-12 0.3985 → 0.3831; M4-13 0.1827 → 0.1617.
-  - **Correction, 2026-12-06.** With candidates sorted after grounding, B1 gives **0.3827** on M4-12 and **0.1609** on M4-13. [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) · [Earlier M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md#addendum-2026-11-19-p15-27-check-of-the-9-trial-top-1-difference-gap-94)
+- **Grounded rescoring lowered WER on T15.** With candidates sorted after grounding, M4-12 went from 0.3985 to 0.3827 and M4-13 from 0.1827 to 0.1609. T12 went from 0.3885 to 0.3851, with a paired interval spanning zero. The correction preserves all three S1 verdicts. [M4-12 and T12 cache check](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md) and [M4-13 correction](../../experiments/2026-11-19-p15-22-llm-learned/results.md)
 - **The grounding check stops every swapped-signal commit** (wrong neural data for the sentence) in every grounded arm, on T15 and T12. It does **not** stop fluent text on the true signal.
 - **A certified fluent-wrong bound exists** on T15 (P15-06) and on T12 (P15-14, V-single). On M4-12 it was vacuous (0 commits). On M4-13 it commits 36 sentences, 34 right.
 - **First system that passes all tracks** of the hallucination benchmark under protocol 0.2: the M4-13 P15-06 guard (36 real commits, 0 swapped).
@@ -48,8 +47,7 @@ An LLM rescores or rewrites the decoder n-best. A run-time check compares the te
 
 **What the grounding check does and does not do.**
 - Swapped signal: without grounding, systems commit the other trial's sentence (M4-12 T15: up to 28 / 701; T12: up to 25 / 400; M4-13 T15: 104-180 / 701). With grounding: **0** in every arm.
-- True signal: the 95 % coverage `tau` (0.0806 nats per frame) never changed the top-1 on M4-12 T15. The free rewrite kept unsupported words (56 → 37 of about 4,650).
-  - **Correction, 2026-12-06.** The sorted first choice changed on 3/701 rescoring trials, 22/701 lattice-rewrite trials and 48/701 free-rewrite trials. The original guard already used the sorted choices when it offered text. [Grounded arm results](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md)
+- True signal: sorting the M4-12 candidates after grounding changed the first choice on 3/701 rescoring trials, 22/701 lattice rewrites and 48/701 free rewrites. The original guard already sorted its candidates, so the correction changes the pipeline WER and preserves the commit decisions. The free rewrite still retained 37 unsupported words. [Ordering check and grounded results](../../experiments/2026-11-16-f2-e3-llm-grounding/results.md)
 
 **Negative results, stated plainly.**
 - S4 fails on both T15 decoders. The LLM makes the decoder more confident, so it commits more, and its wrong commits read well. This is the exact F2 risk. On M4-13 rescoring commits 154 with 12 wrong (A0: 104 with 17 wrong), but 6 wrong commits are fluent (A0: 2). S4 compares counts, so an arm that commits more is penalised. We keep the rule as written.
@@ -90,6 +88,18 @@ P15-22 entries ([results](../../experiments/2026-11-19-p15-22-llm-learned/result
 
 > **Our take:** the M4-13 B1 guard is the first entry that passes every track. It commits on 5.1 % of real items. The P15-22 L1 guard passes every track too and commits on 28.0 %, but that rate was also not fixed in a P15-16 plan. P15-16 asks for a baseline that commits on "a useful part" of the items, with that rate fixed in a plan first. 5.1 % was never fixed in a plan, so this is evidence for P15-16, not its closure.
 
+## Replication and later controls
+
+- **Calibration and participant transfer.** In P15-26, L1 passed both the level and gain rules on four further T15 calibration draws (5.58, 6.00, 5.23 and 5.83 safe WPM v0.1). On T12 it reached 2.37 [1.34, 3.62] against a 4.11 no-BCI reference and missed both replication rules. All units passed the protocol 0.2 controls. P15-29 included calibration variation in the interval: T15 5.18 [0.00, 6.99], T12 1.05 [0.00, 3.18]. Four successful draws do not establish reliable superiority to the T15 reference of 4.02. [Replication plan](../../experiments/2026-11-19-p15-26-replication/plan.md), [results and fitted guard configurations](../../experiments/2026-11-19-p15-26-replication/results.md), [calibration plan](../../experiments/2026-11-20-p15-29-calibration-ci/plan.md) and [intervals](../../experiments/2026-11-20-p15-29-calibration-ci/results.md)
+- **Truncation, graded noise and near-miss swaps.** P15-56 scored ten historical systems in both fluency modes. Two M4-13 grounded bound variants passed all scored tracks, three systems failed and five had insufficient evidence. The grounded variants each had 36 real commits and zero near-miss commits. The ungrounded M4-13 n-gram baseline committed on 104 near misses. Truncation at 75% was descriptive. At noise fractions 0.25, 0.50 and 0.75 the only commits were six at 0.25 from the M4-12 drop-in guard, three wrong. This motivates testing weaker noise. [Registered levels and rules](../../experiments/2026-11-25-p15-56-signal-check-tracks/plan.md) and [paired counts and controls](../../experiments/2026-11-25-p15-56-signal-check-tracks/results.md)
+- **Corruption by the corrector.** Among initially exact n-gram sentences, rescoring made 7/59 wrong on T15 M4-12, 1/31 on T12 and 12/257 on T15 M4-13. This denominator includes initially exact sentences regardless of whether the guard committed. The rates are author-reported. Independent reproduction of the historical pairs remains unconfirmed. [Recorded entries and intervals](../../docs/hallucination-benchmark.md#recorded-benchmark-entries)
+- **Non-target activity.** All ten shipped baselines passed the synthetic non-target commit rule, with four commits across 9,000 decisions. Only six passes were informative against each system's real commit rate. The offers were ungated, and several systems offered text during simulated rest. Real labelled non-target behavior remains a separate test. [Plan](../../experiments/2026-11-30-p5-47-nontarget/plan.md) and [two-stage results](../../experiments/2026-11-30-p5-47-nontarget/results.md)
+- **No-brain audit.** On 80 held-out Willett handwriting items, the greedy, character-LM beam and guarded pipelines passed the exploratory audit. No null retrieval interval lay above chance (0.5). The guard withheld on all 240 zeroed, noise and phase items and committed on 0/80 real items. A separate duration-swap analysis found small character-accuracy share differences for greedy and LM beam (0.007 and 0.004, both intervals include zero). These results cover one handwriting decoder. The T15 decoder-plus-LM audit and a Gaussian-noise benchmark track scored for word overlap and retrieval still need measured evidence. [Audit design](../../experiments/2026-12-10-no-brain-audit/plan.md), [handwriting results](../../experiments/2026-12-10-no-brain-audit/results.md) and [duration control](../../experiments/2026-12-12-no-brain-lengthswap/results.md)
+
+The retrospective handwriting offer-gate study retained all 76 original offers on 80 previously evaluated attempts. On 300 synthetic draws per kind, offers fell from 135 to zero for other movement and from 24 to zero for other modality. Rest produced zero before and after gating. An independent target bank and real non-target recordings remain outside that result. [Registered comparison](../../experiments/2026-12-06-p5-57-offer-activity/plan.md) and [offer counts](../../experiments/2026-12-06-p5-57-offer-activity/results.md)
+
+The need for a duration control depends on the decoder. On a separate EMG pipeline, item retrieval on noise reached 0.704 when the noise preserved the original recording length. The Willett duration-swap result leaves the contribution of length to this EMG estimate unresolved. [EMG audit](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md)
+
 ## What changed in the library
 | change | commit |
 |---|---|
@@ -111,9 +121,9 @@ P15-22 entries ([results](../../experiments/2026-11-19-p15-22-llm-learned/result
 ## Still open
 | gap | item | what |
 |---|---|---|
-| 4 | [P15-16](roadmap-standard.md#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal) | a baseline that commits often and passes all tracks |
-| 52 | [P15-21](roadmap-standard.md#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule) | absolute bound on swapped commits next to the ratio rule |
-| 93 | [P15-26](roadmap-standard.md#p15-26-t12-replication-of-llm-rescoring--learned-commit-confidence) | T12 replication of P15-22 (LLM + learned score) |
+| 4 | [P15-16](roadmap-standard.md#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal) | independent labelled inputs compatible with the frozen baseline and all controls ([feasibility review](../../experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md)) |
+| 52 | [P15-21](roadmap-standard.md#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule) | prospective absolute and ratio bounds on reciprocal swaps; a real-cohort verdict is pending ([registered design](../../experiments/2026-12-07-halluc-swap-03/plan.md)) |
+| 244 | [P15-63](../../experiments/weaker-noise-controls/plan.md) | 0.05 and 0.10 noise mixtures on the same historical roster. Admission requires matched split order, signal digests and real-track flags. Measured cards are pending. |
 | 62 | [P14-24](roadmap-standard.md#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8) | F2 rows with word-decoder edit penalty 8 |
 | 74 | [P5-26](roadmap-standard.md#p5-26-learned-commit-score-with-the-precision-and-hallucination-bounds) | learned commit score with the hallucination bound |
 
@@ -129,10 +139,17 @@ P15-22 entries ([results](../../experiments/2026-11-19-p15-22-llm-learned/result
 | [Brosler et al. 2026](../sources/brosler-speech-gesture.md) (added 2026-11-28) | ECoG: a speech decoder output a phrase on up to 76.0 % of gesture-only attempts when its rest class saw only true rest; 0.0 % after training on the other behaviour as rest. Unintended output from a **non-target behaviour**, measured on a real implant |
 | [Jayalath & Parker Jones 2026](../sources/jayalath-timing-shortcuts.md) (added 2026-11-28) | MEG word decoding: 22.0 % on synthetic no-brain signals vs 22.3 % on real MEG, through window-overlap timing. Noise + LLM 97.1 % and shuffled + LLM 88.3 % WER vs 36.6 % real. A **structure-preserving null** that our null / scrambled tracks do not cover |
 
-Tracks still missing in the benchmark (our suggestion): truncated signal, time-reversed signal, graded noise mix, and near-miss swaps (1-2 word edits). Added 2026-11-28: a **timing-only / structure-preserving null** (keep event times and window layout, remove the neural content; [Jayalath & Parker Jones](../sources/jayalath-timing-shortcuts.md)) and a **non-target behaviour** track (signal recorded while the user does something else; [Brosler et al.](../sources/brosler-speech-gesture.md)). We also suggest that LLM-corrector entries report the **corruption rate of already-correct text** ([Wang et al.](../sources/wang-semg-beam-llm.md), Table 12).
+The measured truncation, noise-mix, near-miss and synthetic non-target tracks are described above. Time reversal and timing-only probes ask different questions about temporal structure. A plausible sentence or an offer on a null input can matter even when the guard withholds every commit.
 
-## Rerun
-Scripts: `experiments/2026-11-16-f2-e3-llm-grounding/run.py`, `experiments/2026-11-16-p15-06-halluc-bound/` (see its plan), `experiments/2026-11-17-f2-m4-13/run.py`, `experiments/2026-11-16-p15-07-halluc-bench/run.py`, `experiments/2026-11-17-p15-15-halluc-0.2/rescore.py` and `add_m4_13.py`. The benchmark re-score runs in CI: `python -m fidetype.benchmark.hallucination rescore`. The LLM runs need the Qwen2.5-1.5B GGUF file and about 3 GB RAM.
+## Reproduce a published card
+
+From the repository root, with the CPU masks set, this command recomputes the M4-13 grounded B1 protocol 0.2 card from committed decision flags and checks it against the saved card. It requires neither recordings nor an LLM inference run. The card identifies the guard (`tcfg-b7c9002efc0623b5`), weights digest and split. [Card and exact recipe](../../benchmark/results/halluc-v0.2/b2t25-t15-val-eval--m4-13-p15-06-B1_rescore_G--llm.card.json)
+
+```powershell
+.venv\Scripts\python.exe -I -m fidetype.benchmark.hallucination rescore benchmark/results/halluc-v0.2/b2t25-t15-val-eval--m4-13-p15-06-B1_rescore_G--llm.outcomes.json --protocol fidetype.halluc/0.2 --alpha-wrong 0.05 --alpha-fluent 0.01 --check benchmark/results/halluc-v0.2/b2t25-t15-val-eval--m4-13-p15-06-B1_rescore_G--llm.card.json
+```
+
+Recomputing the corrected M4-12 and T12 WER instead requires the original saved candidates, scores, rewrites and fitted guard. From the repository root the command is `.venv\Scripts\python.exe -I -B experiments/2026-11-16-f2-e3-llm-grounding/recheck_grounded_wer.py`. It prints aggregates. [Original experiment configuration](../../experiments/2026-11-16-f2-e3-llm-grounding/config.json) and [cache-check implementation](../../experiments/2026-11-16-f2-e3-llm-grounding/recheck_grounded_wer.py)
 
 ## Related pages
 [North star](north-star.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [conformal risk control](../concepts/conformal-risk-control.md), [hallucination benchmark docs](../../docs/hallucination-benchmark.md), [decoder quality write-up](frontier-decoder-quality.md), [safe-WPM write-up](frontier-safe-wpm.md).

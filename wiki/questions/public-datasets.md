@@ -108,7 +108,7 @@ Close runners-up: MEG-MASC (CC0 MEG, pretraining), Chisco (CC0 imagined speech, 
 ## Recommended next actions
 1. **First download: Brain-to-Text '25, in two steps.** Step 1 is done (2026-11-10): see [B2T '25 trust result](b2t25-trust-result.md).
    - Step 1: `t15_copyTask.pkl` (57.79 MB). It has, per evaluation trial, the cue sentence, the decoded phonemes and words, the duration and the RNN logits (1,718 trials). This is enough for a first trust-layer run on real CC0 decoder output, with no GPU.
-   - Step 2: `t15_copyTask_neuralData.zip` (11.05 GB) + `t15_pretrained_rnn_baseline.zip` (484.94 MB), to get frame-level timing and to rerun the decoder. Disk: about 12 GB of 882 GB free on C:. Put it under `C:\Users\zhang\bci-data\`.
+   - Step 2: `t15_copyTask_neuralData.zip` (11.05 GB) + `t15_pretrained_rnn_baseline.zip` (484.94 MB), to get frame-level timing and to rerun the decoder. Disk: about 12 GB of 882 GB free on C:. Put it under `<bci-data>\`.
    - Code: `fidetype.adapters.b2t25` (own code) that reads the pickle and emits NeuralTextStream events (phoneme logits → CTC beam → word n-best with per-word times and confidences). Then run the M2 trust harness (calibration, conformal sets, policy, eWPM) on it.
 2. **Second download: KT-sEMG (21.0 GB).** Code: `fidetype.adapters.kt_semg` (CSV at 2000 Hz + keystroke log with ms timestamps). Train a small causal ConvCTC on it (our M1-B code). Emit NeuralTextStream. This tests the spec on a second modality with a commercially clean licence.
 3. Later: emg2qwerty adapter (HDF5) for the research benchmark. Use the 308 GB archive only when disk and time allow; check whether a per-user subset is available first.

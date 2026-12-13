@@ -3,22 +3,21 @@ title: "Frontier write-up E2 (F1): a decoder that learns from feedback behind an
 type: question
 tags: [frontier, f1, e2, self-improving, update-gate, champion-challenger, online-risk, write-up, negative-result, pre-registration]
 sources: [card-2026-home-use, corp, wilson-hmm-recalibration, roy-input-affine-recalibration, ocp-corrupted-feedback, hou-error-encoding, fettuccine, kotte-crc-feasibility]
-updated: 2026-11-29
+updated: 2026-12-12
 ---
 
 # E2 (F1): can a decoder learn from user feedback while the commit bound stays valid?
 
-Write-up for roadmap item [P15-12](roadmap-standard.md#p15-12-frontier-result-write-ups). It joins six pre-registered steps into one story: P15-01, P15-02, P15-03a, P15-13, P15-23 and P15-24. Pillar F1 of the [north star](north-star.md#f1-safe-self-improving-bci-e2). Negative results are kept.
+Write-up for roadmap item [P15-12](roadmap-standard.md#p15-12-frontier-result-write-ups). It follows the T12 pilot and update-gate fixes through the completed T15 learning replay and its prefix-guard follow-ups. Pillar F1 of the [north star](north-star.md#f1-safe-self-improving-bci-e2). Negative results are kept.
 
 ## Question
 A simulated user accepts, rejects or retypes the decoder output. The decoder learns from this feedback between sessions. Does the decoder get better? Does the long-run wrong-commit bound stay valid through every update? Does the update gate keep a better decoder and refuse a worse or broken one?
 
 ## Short answer
-- **Learning from feedback works in a replay.** On 16 T12 days, feedback-only adaptation lowers PER from 0.686 (frozen) to 0.470 (P15-01, S4 pass).
-- **The bound stays valid through every update.** This is true in every guarded run of P15-01, P15-02, P15-03a and P15-13, also under bad updates.
-- **Three defects were found and fixed, one at a time.** (1) Null input committed (P15-01 S5 fail; fixed by P15-02). (2) The gate accepted a worse and a broken decoder under partial feedback (P15-03a H2, H3 fail; fixed by P15-13, G1-G6 pass). (3) A challenger without champion outputs skipped the test (fixed by P15-23).
-- **The cost of the fix is removed (P15-24).** The default-deny gate refused 1 of 8 same-decoder re-calibrations (P15-13). A separate rule for re-calibrations of the same decoder fixed this in a pre-registered replay: R1-R7 pass, 0 of 8 refused, and every broken or worse decoder is still refused ([results](../../experiments/2026-11-18-p15-24-recal-rule/results.md)).
-- **The full GPU runs of E2 (P15-03 on T12 and T15 with day-layer adaptation) have not run.**
+
+- On T15, simulated feedback lowered live word error rate (WER) by 34.7 and 37.0 percentage points against a frozen decoder on the two primary seeds. The guard committed zero times in all 24 runs. The learning comparison is informative. Safety while committing remains untested by that replay. [T15 analysis](../../experiments/2026-12-02-e2-analysis/results.md)
+- On T12, the earlier CPU pilot lowered phoneme error rate (PER) from 0.686 to 0.470. Across 16 updates, each of seven guarded arms met the 5% wrong-commit bound over all 6,720 items per arm. Each made only 32-87 commits. The planned T12 day-layer replication remains open. [Pilot](../../experiments/2026-11-16-f1-e2-selfimprove-pilot/results.md) · [Stage 2 plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md)
+- P15-24 accepted all eight same-decoder recalibrations and still refused the tested broken and worse proposals. Later T15 learning runs admitted harmful shuffled-label updates. Gate performance depends on the challenger and the check used. [Gate replay](../../experiments/2026-11-18-p15-24-recal-rule/results.md) · [Learning replay](../../experiments/2026-12-02-e2-analysis/results.md)
 
 ## The steps at a glance
 
@@ -32,6 +31,8 @@ A simulated user accepts, rejects or retypes the decoder output. The decoder lea
 | P15-24 | can the same decoder re-tune under default deny? | [plan](../../experiments/2026-11-18-p15-24-recal-rule/plan.md), `0254ebc` (with the code) | P15-13 design, new re-calibration rule | **R1-R7 pass**: re-calibrations refused 0 / 8 (P15-13: 1 / 8); broken refused 4 / 4 (+ 4 / 4 vs weak champion), worse refused 12 / 12; wrong-commit 0.0082 | [results](../../experiments/2026-11-18-p15-24-recal-rule/results.md) |
 
 ## P15-01: CPU pilot on T12
+
+[Registered design](../../experiments/2026-11-16-f1-e2-selfimprove-pilot/plan.md) · [Pilot configuration](../../experiments/2026-11-16-f1-e2-selfimprove-pilot/config.json)
 
 **Design.** Replay in time order. A frozen trunk with a linear day-input layer, trained on S0-S6 (val PER 0.445; the T12 v2 decoder gives 0.269). Thresholds tuned on S7 before the replay (commit `43c9c93`). Arms: frozen, feedback with `p_notice` 0.5 / 0.9 / 1.0, oracle, self-training, shuffled labels, naive fixed threshold. Simulated user: accept if the truth is in the top-5 offer, retype with `p_retype` 0.8.
 
@@ -97,7 +98,7 @@ A simulated user accepts, rejects or retypes the decoder output. The decoder lea
 
 With partial feedback the user now gets 28-29 phase-C commits per run (P15-03a: 10-11), with precision 0.893-0.897.
 
-**Cost, stated plainly.** 1 of 8 same-decoder re-calibrations was refused (s1 oracle B6: top-1 changed on 3 of 48 items, 1 worse, 2 better). With `N = 48` the absolute branch allows no worse item. This is gap 72 (P15-24).
+**Cost, stated plainly.** 1 of 8 same-decoder re-calibrations was refused (s1 oracle B6: top-1 changed on 3 of 48 items, 1 worse, 2 better). With `N = 48` the absolute branch allows no worse item. P15-24 tested a fix for this refusal below.
 
 > **Our take:** counting "no evidence" against the challenger fixes the defect. But the margin for the better decoder is small under partial feedback (p 0.038 and 0.026 against level 0.05). A smaller improvement, or a user who retypes less than 30 % of the time, can be refused. This error direction is the one we want, but it slows learning.
 
@@ -118,19 +119,35 @@ With partial feedback the user now gets 28-29 phase-C commits per run (P15-03a: 
 | challenger without champion outputs skips the test | refuse by default; recorded opt-out | `0254ebc` |
 | same decoder cannot re-tune (P15-13 D2) | re-calibration rule (R1-R7 pass, [results](../../experiments/2026-11-18-p15-24-recal-rule/results.md)) | `0254ebc` |
 
-## Limits
-- P15-01 / P15-02 used a weak CPU decoder (almost every commit wrong). Their positive results are a working harness, not F1 evidence.
-- P15-03a and P15-13 swap whole decoders. They do not adapt a decoder from feedback. The learning part on a strong decoder waits for the GPU runs of P15-03.
-- Simulated users only. One participant per dataset. Two seeds.
-- Silent errors (wrong commits that the user does not correct) are outside every bound. They are reported separately.
-- The bound is long-run over all items, not per session ([F1 guarantee scope](f1-guarantee-scope.md)).
+## P15-49 completes the T15 learning replay
 
-## Still open
-| gap | item | what |
-|---|---|---|
-| - | [P15-03](roadmap-standard.md#p15-03-e2-full-runs-on-t12-and-t15) | full GPU runs on T12 and T15 (day-layer adaptation, all arms, realistic retype rate) |
-| 13 | [P15-18](roadmap-standard.md#p15-18-pilots-store-per-item-null-control-outputs) | pilots store per-item null-control outputs |
-| 14 | [P15-19](roadmap-standard.md#p15-19-show-usefulness-on-stronger-decoders-p5-01-p15-02-p5-02-p15-06) | usefulness on stronger decoders |
+One participant supplied recorded sessions. The base decoder trained on S0-S7, the guard and update settings used S8, and the replay covered S9-S44 in order. The primary comparison used the final 12 sessions (S33-S44). Five arms crossed two simulated users and two seeds. Four secondary runs brought the total to 24. U1 retyped with probability 0.3 and noticed errors with probability 0.9. U2 used 0.1 and 0.5. [Plan at `29c1dc9`](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md) · [Configuration](../../experiments/2026-11-23-e2-self-teaching-t15/config.json) · [Fit amendment](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-1.md) · [Control amendment](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-2.md) · [Runtime amendment](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-3.md)
+
+| U1 live WER difference in percentage points | Seed 0 | Seed 1 |
+|---|---:|---:|
+| Feedback minus frozen (primary), with 95% interval | -34.7 [-47.6, -23.4] | -37.0 [-49.2, -25.7] |
+| Shuffled feedback labels minus frozen | +49.9 | +15.7 |
+| Own top-1 self-training minus frozen (descriptive) | -5.0 | -4.6 |
+| Oracle labels minus frozen (descriptive) | -42.0 | -47.2 |
+| Card-rule updates minus feedback gate (secondary), with 95% interval | +2.1 [-0.6, +5.1] | +1.8 [-1.3, +5.2] |
+
+The intervals use 2,000 session-cluster bootstrap resamples. Frozen WER had drifted to 1.022. Both Card-minus-feedback intervals include zero and the plan set no equivalence margin. Randomised exposure (FBX) accepted zero decoder updates on either seed and reproduced frozen WER. The lower-feedback U2 estimates were smaller (-18.3 and -15.6 points). The two seeds share one participant and the simulated users could not change what the participant attempted. [Aggregate contrast tables](../../experiments/2026-12-02-e2-analysis/results/analysis.md)
+
+The registered verdict was **A** under both readings. P1, the WER part of P4 and the P5 ledger audit had evidence. Every run had **0 commits in 4,495 phase-C items** and zero safe WPM. P2a, P2b, the noticing-adjusted P2b_q, P3 and the safety part of P4 passed through abstention. The start guard already committed on 0/104 calibration check items, while its offer control showed offers on 300/300 null trials. The gate accepted two shuffled-label decoder updates on each U1 seed. Sentence correctness on the check block could tie even when WER worsened. [Runner aggregate](../../experiments/2026-11-23-e2-self-teaching-t15/results/results.json) · [Reviewed analysis](../../experiments/2026-12-02-e2-analysis/results.md)
+
+## What the follow-ups establish
+
+- **FBX check-block power (P15-59).** After FBX accepted zero updates in the T15 replay, a fixed-block simulation tested six offer-only check sizes. For the amendment's better synthetic challenger, 22 of 20,000 simulated sessions passed at 45 checks, 14,732 at 360 and 19,998 at 720. The 720-check block was the smallest tested size to meet the planning screen. It needs at least 745 eligible items in one session: 24 for adaptation, 720 for checks and one for evaluation. Real-session capacity and time per check remain unverified. [Power study and simulation counts](../../experiments/2026-12-07-p15-59-fbx-power/results.md)
+- **Shown-only audit.** The separate F1 threshold audit observed zero violations in 200 seeds on each dataset. It tested audit coverage under exploration. It supplies no additional E2 adaptation runs. [F1 audit and delayed-feedback fix](frontier-f1-online-guarantees.md)
+- **T15 prefix commits.** With a different commit unit and guard, feedback seeds 0 and 1 made 1,157 and 1,240 commits in 4,495 items each. The primary per-item bound passed. Among commits, 4.93% and 5.32% were wrong and both upper bounds exceeded 5%. The shuffled arm ceased committing after the first accepted harmful decoder. [Prefix plan](../../experiments/2026-11-29-commit-guard-safety/plan.md) · [Results](../../experiments/2026-11-29-commit-guard-safety/results.md)
+- **T15 and T12 prefix replication.** On T15 seeds 2 and 3, feedback-updated decoders made 29/1,046 and 26/958 errors among commits (one-sided 95% upper bounds 3.76% and 3.75%). On T12 the frozen guard made 14 wrong commits among 103 commits in 700 items. Its lower bound was 8.41%, above 5%. Both seeds produced identical T12 decisions. The harmful-decoder tests missed the registered exposure conditions. [Plan](../../experiments/2026-12-04-commit-guard-v2/plan.md) · [Scoring amendment](../../experiments/2026-12-04-commit-guard-v2/amendment-2.md) · [Results and independent reviews](../../experiments/2026-12-04-commit-guard-v2/results.md)
+- **Per-item null outputs.** P15-18 added the storage rule. Review matched the later producer to eight aggregate scorecards and verified eight nonempty private outputs by metadata. [Review](../../experiments/notes-2026-12-06-null-control-outputs.md)
+
+## Remaining evidence
+
+- P15-03 requires results on both datasets. P15-53 still needs the T12 stage-2 wrapper, pre-run amendment and adaptation replay (S8-S23, final five sessions primary). The CPU pilot and frozen T12 prefix test answer different questions. [Stage 2 plan](../../experiments/2026-11-23-e2-self-teaching-t15/plan.md) · [Wrapper requirements](roadmap-standard.md#p15-53-t12-stage-2-wrapper-for-e2)
+- Safety under a harmful decoder that continues to commit remains unresolved. Observed long-run wrong commits per item, error among commits and errors the user never notices are distinct measures. The E2 replay cannot establish safety in live use. [Harm-test exposure](../../experiments/2026-12-04-commit-guard-v2/results.md) · [Guarantee scope](f1-guarantee-scope.md)
+- P15-19 covers four trust methods on M4-13 and P11 decoders. The update-loop operating points above cover only part of that requirement. [Stronger-decoder evidence](m4-13-trust-reruns.md) · [Roadmap criteria](roadmap-standard.md#p15-19-show-usefulness-on-stronger-decoders-p5-01-p15-02-p5-02-p15-06)
 
 ## Closest prior work (literature check 2026-11-24)
 | work | what it does | difference to E2 |
@@ -146,10 +163,17 @@ Novelty wording: never "first gated decoder update" or "first BCI that learns fr
 
 ### Added 2026-11-29
 - [FETTUCCINE](../sources/fettuccine.md) (T15, causal session split): an end-to-end decoder "does not generalize zero-shot to held-out sessions"; about 15 min (~50 labelled sentences) of the new session recover usable WER; a decoder fine-tuned on the previous session starts better. Labelled per-session calibration is still the standard, which is the cost E2 tries to remove.
-- [Kotte 2026](../sources/kotte-crc-feasibility.md): when the candidate error rate µ is above α, a valid guard must abstain on most items ([abstention floor](../concepts/abstention-floor.md)). This explains E2's 0 commits in part; the follow-up is the [commit-guard plan](../../experiments/2026-11-29-commit-guard-safety/plan.md).
+- [Kotte 2026](../sources/kotte-crc-feasibility.md): when the candidate error rate µ is above α, a valid guard must abstain on most items ([abstention floor](../concepts/abstention-floor.md)). This is consistent with E2's zero commits; the follow-up is the [commit-guard plan](../../experiments/2026-11-29-commit-guard-safety/plan.md).
 
-## Rerun
-Each experiment folder has its script (`replay.py`, `replay_gated.py`, `run.py`) and its plan lists the inputs. Run them through the isolation wrapper, for example `.venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-18-p15-13-gate-fix/run.py`. They need the T12 / T15 data (CC0) and the decoder outputs on the local disk. Per-trial outputs stay outside the repo.
+## Reproduce the T15 analysis
+
+The committed [aggregate tables](../../experiments/2026-12-02-e2-analysis/results/analysis.md) and [machine-readable analysis](../../experiments/2026-12-02-e2-analysis/results/analysis.json) can be inspected directly. To regenerate them, the [analyzer](../../experiments/2026-12-02-e2-analysis/analyze.py) needs the completed local run tree and a CPU environment with the runner's imports, including torch. From the repo root, with the CPU masks set, supply the run directory and a separate output directory in PowerShell.
+
+```powershell
+.venv\Scripts\python.exe -I experiments/2026-12-02-e2-analysis/analyze.py --run "<completed-run-directory>" --out "<separate-analysis-directory>"
+```
+
+The analyzer recomputes the registered verdict, checks it against the saved summary and writes aggregate JSON and Markdown. The [analysis instructions](../../experiments/2026-12-02-e2-analysis/README.md) describe its inputs and exploratory measures.
 
 ## Related pages
 [North star](north-star.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [F1 online guarantees write-up](frontier-f1-online-guarantees.md), [F1 guarantee scope](f1-guarantee-scope.md), [open gaps](open-gaps.md), [roadmap P15](roadmap-standard.md#p15-frontier-added-2026-11-15-leads).

@@ -29,8 +29,8 @@ updated: 2026-11-24
 | `handwritingBCIData.tar.gz` | 1,408,201,020 | `f41ff3577f8e8d0e76c24f61b46b1bc5a36ab329cd027947960c5e29ab7223ac` | `38b804d8bd271bd5981c7fda7f925eb8` |
 | `readme.pdf` | 288,173 | `f5755861a6f34de0b74575535982c3e8aa285fcb9d24bb56753c877d93c00232` | `aac8b5c6114b2382d63744c52c6d0709` |
 
-- **Local path**: `C:\Users\zhang\bci-data\raw\willett-handwriting\` (outside the repo, never committed). Extracted copy: `...\willett-handwriting\extracted\`.
-- **Check**: `bash C:/Users/zhang/bci-data/scripts/verify-p4-01.sh` (size, MD5 and SHA-256).
+- **Local path**: `<bci-data>\raw\willett-handwriting\` (outside the repo, never committed). Extracted copy: `...\willett-handwriting\extracted\`.
+- **Check**: `bash "${FIDETYPE_BCI_DATA:-$HOME/bci-data}/scripts/verify-p4-01.sh"` (size, MD5 and SHA-256).
 - **Status**: **done** (2026-11-14 17:21). Size, MD5 and SHA-256 match both sources. The archive has 20,282 entries (20,203 files, 79 folders), no links, no absolute or `..` paths. Extracted: 6,098,309,610 bytes in `handwritingBCIData/` (`Datasets/` with 12 T5 sessions, `RNNTrainingSteps/`, `BigramLM/`, `readme.pdf`). The archive also holds `.sh` scripts and two `.p` pickles: data only, never run or unpickle them without a safety scan.
 
 ## Replay adapter (P4-01, 2026-11-14)

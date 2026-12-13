@@ -52,7 +52,7 @@ The command line checks each written stream with the [conformance suite](conform
 | Conformance target `adapter:ctc-logits` (batch with lengths, HF vocabulary with probabilities, lookahead with temperature, offline) | 5 / 5 streams reach **provenance** |
 | Unit tests `tests/test_adapter_ctc_logits.py` | 26 passed |
 
-The decoder outputs and the dataset stay local (`C:/Users/zhang/bci-data`, not committed).
+The decoder outputs and the dataset stay local (`<bci-data>`, not committed).
 
 > **Our take:** the B2T '25 adapter can become a thin wrapper of this module (vocabulary + timing + `meta`). We did not change it now, because its tests and the benchmark depend on its exact output. The result above shows that both give the same stream.
 

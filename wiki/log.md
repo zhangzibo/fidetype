@@ -2793,3 +2793,189 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 - [P19-09 step 3](../experiments/2026-12-11-gaddy-emg-path/results-step3.md), scored once (`cd0552bd`, `dea7a2d1`): test PER 0.3639 against 0.9738 time-shuffled; WER 0.6738; 16 commits, 0 exact; C1, C2, C4 pass; C3 fails (`lm_share` 0.458); audit `warn`. One speaker; the test split is now used.
 - New gaps 537-541 = P19-16 (length-matched null, `in_progress`), P19-17 (word- or phrase-level commit), P19-18 (context-aware guard risk), P19-19 (stronger front end), P19-20 (second person or dataset) in the [open gaps](questions/open-gaps.md) and the [roadmap](questions/roadmap-standard.md#p19-depth-core-ability-added-2026-12-08-active-now).
 - Tracker: 4 agent runs and 1 GPU job row added; dashboard rebuilt (610/835 done, 50 externally blocked, 28 parked).
+
+## [2026-12-12] setup | Close CMake and React CI gaps
+
+- P2-74 (gap 480) and P2-78 (gap 484) closed. b2815df added a Linux Release build, install and relocated CMake consumer. The Linux Release install and consumer examples step passed in hosted run 48134864413. 35ec498d covers both React 18 and 19 in the SDK peer range. The react (19.2.4) and react (18.3.1) jobs both passed in hosted run 48147643863. The tracker has 62 tasks in progress.
+- P19-08 (gap 526) remains in progress. `3f0f0a1b` reports label U. The gate refused 60.5% of added harm against the 90% target. The later handoff retained the tighter gate, larger or pooled check set and wrong-commit endpoint on other T15 sessions. No independent closure review was located.
+
+## [2026-12-12] setup | Synthetic guard replay, length null and CSV review status
+
+- **P5-60.** Independent review passed for the registered t15-m4-13 release on 900 paired synthetic segments. Both arms passed the commit criterion in each kind (0 rest, 0 other movement, 1 other modality per 300). The gate suppressed all 300 offers each on rest and other movement. It offered on 287/300 other-modality segments (299/300 ungated). Offers are descriptive. Real-activity interruption rates remain unmeasured. Pending owner commit. [Replay review](../experiments/2026-12-07-p5-60-gated-nontarget/notes-2026-12-12-replay-review.md)
+- **P19-16.** Independent reviews passed for the output-length null (47 CPU tests) and the descriptive rescore of 99 stored step-3 test items. The length-null share was 0.3275 and the Gaussian-input share was 0.4577. Their difference of 0.1302 is descriptive only. This second use of the test split cannot establish a causal LM contribution. The registered Gaussian-input C3 criterion (<0.25) still fails. Pending owner commit. [Implementation review](../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-output-length-null-review.md) [Rescore review](../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-step3-rescore-review.md)
+- **P4-25.** The author replayed 152 published CSV records. One leading and one trailing ASCII space survived reading and serialization. All IDs and strings matched and Trust-ready conformance had zero failures. Independent review passed for these 152 records and the separate 32-row scored OCR replay. Pending owner commit. [Edge-space review](../experiments/2026-12-12-p4-25-edge-spaces/notes-2026-12-12-review.md)
+
+## [2026-12-12] setup | Hub replay ready for commit and two reviews in progress
+
+- **P13-10.** All five criteria are ready for owner commit. (1) The reviewed hub replay CLI writes NTS streams from the registered adapter. (2) All three adapters record the track and unit hash in the header. (3) Actual file, LSL and WebSocket transports produced the same decisions locally. (4) From the verified Dryad source, fidetype hub rerun --level replay reproduced all 11,295 bytes of the published T15 always-commit card (816 units, SHA-256 362e6b755aa023fd2ac422ee7e67127c599ab88a42bdb7489bfcbbc8b12a6a88). All 18 focused tests passed, and the review recheck passed for provenance and malformed archive handling. (5) The registry change for seven tracks with unchanged splits is committed in 0ffedd44. Gap 82 stays open pending the owner commit. [Published card](../benchmark/results/v0.2/b2t25-t15__published__always-commit.json)
+- **P19-08.** The v2 aggregate analysis passed independent review against the unregistered draft on 20 synthetic CPU tests. Initial producer review found that actual loader IDs were checked after fitting began and valid cells omitted local and bank PER counts and training-drop evidence. Fixes are in progress. The original refusal criterion still fails. [Analysis review](../experiments/2026-12-10-self-teaching-harm/results/notes-2026-12-12-v2-analysis-review.md) [Producer review](../experiments/2026-12-10-self-teaching-harm/results/notes-2026-12-12-v2-producer-review.md)
+- **P2-27.** Initial M4-12 CPU resume review found duplicate validation history after a stale periodic checkpoint and a shortened first training-loss averaging window after restart. Final model, optimizer and Torch RNG matched in the loss-window check. Fixes are in progress. [Resume review](../experiments/2026-11-14-m4-12-decoder-retrain/results/notes-2026-12-12-resume-review.md)
+
+## [2026-12-12] setup | Close gap 527 as measured
+
+- **P19-09.** Step 3 measured the end-to-end path on 99 published test recordings from one speaker (aggregates cd0552bd, report dea7a2d1). WER was 0.6738. Committed-word precision was 0.5263 over 152 words. Of 16 sentence commits, 0 were exact. The Gaussian-input share was 0.4577, so C3 failed its 0.25 ceiling. The audit verdict was `warn`. P19-16 through P19-20 retain their separate follow-up scopes. [Closure review](../experiments/2026-12-11-gaddy-emg-path/results/notes-2026-12-12-roadmap-closure-review.md)
+- **P19-08.** Input preparation passed independent recheck on seven generated CPU cases. Both findings were resolved: local and shared-bank reference phones are reconciled, and malformed source members produce the expected CLI error before publication. Historical provenance and the unregistered v2 study remain pending. [Preparation recheck](../experiments/2026-12-10-self-teaching-harm/results/notes-2026-12-12-v2-prepare-cache-review.md)
+- **P3-02.** The Collector privacy fixes passed review and 41 checks. The privacy filter now checks exported keys and screens kept personal fields and identifiers. P3-02 remains open for the remaining processor work.
+
+## [2026-12-12] setup | Close governance gap 348 and record focused reviews
+
+- **P9-04 (gap 348 closed).** D-12 approved the six-level governance ladder. Commit 57ab0763 landed December 3. The seven-day objection window expired December 10. The December 12 GitHub check covered all issues and PRs updated since December 3. Only unrelated release #2 appeared. There were no issue or PR comments in the period, no reviews on #2 and no comments on the change commit. All 14 local maturity tests passed with the test file unchanged in the working tree. Hosted maturity run 49044095248 passed. Tests run 49044095383 remained red in the previously recorded CI job families, including all-green (gap 518).
+- **P19-05.** Independent review passed the aggregate renderer after fixes. Eighteen focused synthetic CPU cases passed. Contradictory seed and comparison outcomes were rejected before report replacement. Actual study results and a study verdict remain pending. [Renderer review](../experiments/2026-12-11-multi-person-decoder/results/notes-2026-12-12-render-results-review.md)
+- **P19-07.** The SQLite checkpoint hard-link fix passed synthetic recheck for the database and sidecars in rollback-journal and WAL modes. The measured T15 CPU audit awaits a quiet RAM window. [Checkpoint review](../experiments/2026-12-10-no-brain-audit/results/notes-2026-12-12-t15-checkpoint-review.md)
+- **P3-01.** Experimental gRPC and receiver fan-out passed review. Direct device receivers and the contrib directory are still in progress.
+- **P3-02.** The standalone per-user calibration module passed independent recheck on seven synthetic CPU tests. Collector feedback and recalibration wiring is under review. [Calibration review](../experiments/2026-11-16-p5-01-personal/results/notes-2026-12-12-collector-calibration-review.md)
+- **P15-103 and P19-01.** The paired counterbalanced producer and compare.py passed independent synthetic review after fixes to identifier privacy and identical-artifact score-band checks. All 31 producer and comparison tests passed. Real reversed-exposure fits, verified paired decisions and source-checked exposure are still needed to distinguish selection effects from transfer failure. [Producer review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-paired-decision-export-review.md) [Comparison review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-counterbalanced-review.md)
+
+## [2026-12-12] setup | Collector rechecks and post-run scoring
+
+- **P3-02.** Ready for owner commit. Both correction-channel isolation fixes passed independent recheck on six generated CPU tests. Only the bound session emitted guard decisions, and closing the channel left the raw branch active. The parser rejected ambiguous receiver prefixes. Subject- and session-bound corrections reached the recalibration gate through the configured embedding entry point.
+- **P3-01.** The OpenBCI contrib receiver passed independent recheck after both counter fixes. All 17 focused generated CPU tests passed. Six independent CLI probes covered invalid counters and wrapped Cyton and Daisy counters. Native receiver review and Collector wiring remain in progress.
+- **P19-05.** The scorer metric map now documents post-run scoring and report transfer. Synthetic CLI checks covered a sole BUDGET_STOP (M-N/G-N) and a conflicting FAULT marker (No result). Both preserved the summary digest. These checks establish terminal handling only. The study verdict remains pending. [Scorer metric map](../experiments/2026-12-11-multi-person-decoder/results/scorer-metric-map.md).
+
+## [2026-12-12] setup | Collector, selector and installer reviews
+
+- **P3-01.** Ready for owner commit. Independent device receiver recheck passed all 39 focused CPU tests. Native receiver wiring passed review with 106 tests passing and four optional skips (two grpc and two pyarrow). Checks used generated inputs. Hardware and hosted CI were outside the review.
+- **P3-03.** The Linux IBus bridge passed independent synthetic review on all 20 checks using the Collector exporter callback. Native IBus, D-Bus and insertion into a real editor remain unverified.
+- **P19-01 and P15-103.** Independent synthetic review passed for selector input separation. Each selector received only its assigned packet. Swapping exposures failed the producer check. Real paired fits, curator verification of assignment, independence and session matching, and registration and admission remain open. [Selector review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-selector-inputs-review.md).
+- **P17-01.** Hosted run 49029199033 exercised a public KT-sEMG recording and generated LSL sessions on Windows, macOS and Linux. CI installed LSL after app installation. Verification of LSL from the installer alone remains open. Replacement packaging is under review. [Hosted desktop session run](https://github.com/zhangzibo/fidetype/actions/runs/49029199033).
+- **P14-37.** The packaged installer still lacks a pretrained decoder. The three-OS desktop session run does not establish decoder inclusion.
+
+## [2026-12-12] setup | macOS bridge and optional LSL packaging
+
+- **P3-03.** Independent review passed for the macOS InputMethodKit bridge after both focus fixes. Twelve generated CPU tests and four independent probes covered focus loss and replacement during activation and insertion. Revoked bindings delivered nothing. A fresh binding delivered one committed prefix to the replacement test client. Native macOS editor delivery remains unverified. The updated Collector guide describes host integration and its verified scope. [Collector guide](../docs/collector.md).
+- **P17-01.** Optional LSL packaging passed independent review after the Windows installer added a runtime preflight for the x64 Visual C++ DLL. The base variant is unchanged. The new packaging still needs a hosted three-OS matrix run and a clean Windows image test of refusal when the prerequisite is missing.
+
+## [2026-12-12] setup | Local correction proposal, HID button reports and M4 comparator
+
+- P1-22 status documents reflect Dec 11 Development acceptance and are ready for owner commit. The objection window runs through Dec 15.
+- P3-03 passed 62 synthetic Apple HID button tests. Native delivery and the control pointer path remain open.
+- P19-08 passed synthetic snapshot and CLI checks. Historical verification and the v2 study remain pending. [Review receipt](../experiments/2026-12-10-self-teaching-harm/results/notes-2026-12-12-compare-m4-review.md).
+
+## [2026-12-12] setup | Python local corrections and SDK reference reviews
+
+- P1-01 and P1-22 passed the Python SDK recheck with 58 synthetic tests. TypeScript work continues.
+- P8-01 and P8-05 passed T11 review locally. TypeDoc generated 277 pages with 14 documentation warnings. Rustdoc generated 351 pages. Local links passed. Python autodoc and deployment remain open.
+
+## [2026-12-12] setup | Corrections, pointer timing and Python reference reviews
+
+- P1-01 and P1-22 passed 10 TypeScript correction tests across both package entries, including cross-realm byte decoding.
+- P3-03 passed 52 synthetic pointer checks. Independent 10 Hz and 50 Hz streams delivered every expected report. Native delivery still needs hardware verification.
+- P8-01 and P8-05 passed local review for the interim inspect renderer. Sphinx autodoc, Napoleon and source docstrings remain open.
+
+## [2026-12-12] setup | Independently verified local three-SDK matrix
+
+- P8-01, P8-05, P1-01 and P2-03 remain in progress. The integrated T12 matrix passed independent review. In the independently verified local run, Python, Rust and TypeScript each matched all 358 expected outcomes across six profiles, including expected rejections, with zero skips. Rust and TypeScript each agreed with Python on 358/358. The reviewer checked the rendered matrix against the report and the six manifest rosters. The report identifies the roster but does not pin each vector or SDK binary. Reviewed cross-check report SHA-256 `22df492a46d6579d246c13171659b603337b8a3397e880ea6141109df1171db2`.
+- The interim T10 preview now renders all three previously missing method docstrings from adaptive.py. Sphinx autodoc and Napoleon integration is under development.
+
+## [2026-12-12] setup | Aggregate consistency, reference previews and packaging
+
+- P19-08 passed conditional aggregate review. Ordered training labels and historical identity remain unverified. [Review receipt](../experiments/2026-12-10-self-teaching-harm/results/notes-2026-12-12-verify-top1-review.md).
+- T10 Sphinx and inspect previews each exposed 349 public anchors. The reviewer verified all 294 and 494 local references respectively.
+- P2-06 tracks packaging for the existing C ABI, C# SDK and Kotlin SDK.
+
+## [2026-12-12] setup | CLI reference, local SDK packaging and browser parity workflow
+
+- T13 passed review for root help and 77 command paths after privacy and syntax fixes.
+- P2-06 verified the offline Kotlin consumer on Windows x64, .NET 6 native preflight, and 43 pinned source files plus CMake targets for the C packages. Actual .NET 8 and package-manager builds remain pending.
+- P2-03 passed static review of the same-checkout comparison workflow. Browser execution of that workflow remains pending.
+
+## [2026-12-12] setup | Local package export and hosted reference routes
+
+- P2-06 verified a Conan 2.35.0 local export against 43/43 pinned files and static NuGet workflow wiring. Package builds remain pending.
+- P8-01 and P8-05 verified the committed reference pages and demo code at 1e944799. All 415 checked same-site links resolved. The host still lists FEP-0011 as Draft and returns 404 for the five generated preview routes. [Pages run](https://github.com/zhangzibo/fidetype/actions/runs/49044095277).
+
+## [2026-12-12] setup | Weaker-noise component reviews, preview verifier and benchmark paths
+
+- P15-63 replay, admission and card components passed generated CPU rechecks. The draft pipeline still awaits integration, measured scoring and card issuance.
+- P8-01 and P8-05 passed local verifier review against the genuine 358-vector report. Hosted workflow execution remains pending.
+- P8-12 portable defaults and examples passed review across six benchmark scripts. Other tracked paths remain open.
+
+## [2026-12-12] setup | Portable path rechecks, draft replay and frontier writeups
+
+- P8-12 passed isolated checks across ten test files and four tools, including synthetic rental speed argument parsing without a home directory.
+- P15-63 passed generated pipeline and frozen fluency rechecks. Real replay remains pending.
+- P15-12 updated the E1, E2 and E3 result writeups. Index integration is underway.
+
+## [2026-12-12] setup | Frontier index review and generated guard recheck
+
+- P15-12 passed local review for owner commit with all 22 listed dependencies. The indexes cover the E1, E2 and E3 results and the completed FBX power study. Hosted link verification remains pending.
+- P15-63 passed 19 generated guard cases and ten independent input-scale substitutions. Real replay remains pending. [Guard review](../experiments/weaker-noise-controls/notes-2026-12-12-guards-review.md).
+
+## [2026-12-12] setup | Integration rechecks, group-test rule and weaker-noise protocol
+
+- The [owner review handoff](progress/owner-review.md) records the integrated P19-16 pass and reconciled Collector and scorer guides.
+- P13-25 awaits an eligible group test after the template and checklist update. P8-12 covers portable paper, docs and wiki paths. Historical paths remain open.
+- P15-63 passed prospective protocol review and generated input, n-best, decoder and study-driver reviews. No private inputs or measured scoring were involved.
+
+## [2026-12-12] setup | Offer finalizer ready and local preview checks
+
+- P5-62 passed all six criteria for owner commit. The four reviewed blobs match the working tree. [Finalizer review](../experiments/2026-12-07-offer-provider/results/notes-2026-12-12-guard-finalizer-review.md).
+- P15-63 word decoding and draft serialization passed synthetic review. Measured replay remains pending.
+- P8-01 and P8-05 verified nine more guides, the combined API, CLI and matrix preview, the latest redirect and 279 rule links locally. Hosted publication remains pending.
+
+## [2026-12-12] setup | Review-ready dashboard, site search and draft CLI
+
+- The dashboard now expands to show the 12 review-ready tasks among 61 in progress.
+- P8-01 and P8-05 passed local search via direct file and project-subpath navigation. Local recovery checks passed. Hosted verification remains pending.
+- P15-63 passed its seven-case generated CLI recheck for draft failure reporting. Measured replay remains pending. [Review receipt](../experiments/weaker-noise-controls/notes-2026-12-12-cli-review.md).
+
+## [2026-12-12] setup | Windows Rust/WASM build and site preview checks
+
+- P2-03 joined the owner review list after independent local Windows debug parity checks. Hosted release-profile and multi-OS evidence remain pending.
+- P8-01 passed the five-route and T20 candidate checks. The whole-tree rustdoc link diagnostics remain under review. P8-05 passed the phone layout and 5.37:1 OFFER contrast recheck in both themes. Hosted publication remains pending.
+
+## [2026-12-12] setup | Local owner-preview link check and experimental gRPC wording
+
+- P8-01 verified both checker review hashes. All 1,235 files in the saved preview passed the local check. External targets were listed only. Hosted checks and publication remain pending.
+- Corrected the P1-05 table to record experimental same-machine gRPC replay at `5010076e`.
+
+## [2026-12-12] setup | Rust first stream, concept routes and prospective tie decision
+
+- P8-01 passed local Rust quickstart review. A separate 439-file build checked the concepts index and eight guides. The 91-file wording check passed. Hosted verification remains pending.
+- Opened D-38 for a common word-LM tie rule before future use in either counterbalanced arm. P19-01 and P15-103 remain in progress. [Decision options](questions/decision-queue.md#d-38-common-word-lm-tie-rule).
+
+## [2026-12-12] setup | Local SDK binding and counterbalanced selector rechecks
+
+- P1-05 passed generated input validation and reader wake-up checks for the experimental in-process SDK binding. Standard adoption remains open.
+- P19-01 and P15-103 passed generated selector and candidate-evidence rechecks for error precedence and private diagnostics. Real eligibility and D-38 remain open. [Fit review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-fit-review.md) and [candidate-evidence review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-candidate-evidence-review.md).
+
+## [2026-12-12] setup | Curator runner and T16 local guide reviews
+
+- P19-01 and P15-103 passed the synthetic curator-runner recheck for procedure substitution and private CLI diagnostics. D-38 and study eligibility remain open. [Runner review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-run-counterbalanced-review.md).
+- P8-01 verified seven rendered guides, a generated decoder adapter and certified-prefix display in loopback Edge. LSL and BrainFlow checks covered navigation. P300 and demo/TypeScript tutorial checks covered links and source. Hosted verification remains pending.
+
+## [2026-12-12] setup | Corrected the registered Collector soak status
+
+- The 15:29 PST handoff established that epoch 1 was interrupted after 3,721/8,640 pairs. Its lifetime memory peak and terminal 24-hour verdict remain unavailable. P3-11 and gap 114 stay in progress.
+- The operator recheck passed 27 synthetic tests. No recovery or new run was launched. [Read-only inspection and recovery](../experiments/2026-12-07-collector-soak/results.md).
+
+## [2026-12-12] setup | SDK text forwarding, native guide examples and assessment scoring
+
+- P3-03 passed the replay and loopback Edge checks for certified text. P1-22 passed ten explicit correction tests on the shared public exports.
+- P8-01 passed three generated Windows tests for the rendered LSL and BrainFlow examples. Physical-board and hosted checks remain open.
+- P19-01 and P15-103 verified the frozen-export scorer with generated evidence. Guard capture, real eligibility, D-38 and measured comparison remain open. [Review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-assessment-review.md).
+
+## [2026-12-12] setup | Generated editor lifecycle and guard-capture rechecks
+
+- P3-03 passed 28 generated InputMethodKit checks and 23 Windows-safe IBus harness checks. Both Linux opt-in cases skipped. Native macOS and Linux delivery remain pending.
+- P19-01 and P15-103 verified guard capture on generated inputs with 15 tests and 432 independent comparisons against frozen scoring behavior. Measured capture and the study remain pending. [Capture review](../experiments/2026-12-07-precision-transfer/notes-2026-12-12-capture-review.md).
+
+## [2026-12-12] query | Implementation batch repair verification
+
+The initial and repair receipts account for 176 distinct passing pytest cases and nine offline LSL checks. The repair resolved the local-model fixture and pageable-bench mock failures. The VM-only shortcut transition and separate SDK preview verification remain outstanding. No task advanced to owner review. [Batch results and remaining gates](progress/engineering-batch.md#december-12-validation-receipt).
+
+## [2026-12-12] query | Local archive and limited projection
+
+The verified archive and limited projection bring the batch to 187 distinct passing pytest cases (176 + 5 + 6), plus four Node search and nine PowerShell LSL checks. The M4-13 personal comparison awaits a fix and is excluded. All three companion guides are reconciled. The D-27 follow-up leaves the alternative projection contract open and real preparation paused. [Batch receipt](progress/engineering-batch.md#december-12-validation-receipt).
+
+## [2026-12-12] query | Owner credit wrap-up
+
+P15-19 records 87 generated adapter passes. The measured criteria remain open. At the owner's request, Codex stops after this records pass to conserve credits. Claude's GPU job is separate. All edits remain unstaged, with no commit or push. [Final counts and review scope](progress/engineering-batch.md#p15-19-final-adapter-verification).
+
+## [2026-12-12] query | Related work and tooling review wrap
+
+M3-03 meets its local positioning criterion and awaits owner commit. Of 61 in-progress tasks, 14 are ready and 47 remain on the engineering checklist. Three tools and tests/test_hub_cli.py passed static review after the cache propagation correction in tools/data/queue_after.ps1. Three stub cache checks and one focused test passed. The tracked inventory fell from 609 files and 1,575 matching lines to 605 files and 1,571 matching lines. P8-12 remains open. The [wiki index](index.md) links the new source pages and four scope reviews. Codex is paused at the owner’s request. Claude’s GPU work remains separate.
+
+## [2026-12-12] query | Owner integration and local closures
+
+The owner integrated the SDK and Collector (7e78b939), experiments and papers (4e875484), and benchmark, site, CI and docs (3042b6eb). The parent includes the reviewed wiki sources and frontier indexes with these records. Thirteen of the fourteen reviewed tasks meet their local criteria. P1-22 stays in progress through the Dec 15 objection window. The tracker now has 48 in progress and zero ready flags. The owner reported nine passing path tests and passing hygiene and wording checks. Hosted CI is unverified for this integration. Claude’s live budget is excluded. Automatic work stays paused. The parent handles Git publication. [Item receipts](progress/owner-review.md).

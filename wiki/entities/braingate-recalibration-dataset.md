@@ -13,7 +13,7 @@ updated: 2026-11-24
 - **Licence**: **CC0 1.0** (Dryad API `license` field, re-checked 2026-11-14; it matches the [P12-06 survey](../questions/intent-datasets-survey.md)). No extra usage notes in the Dryad metadata.
 - **Content (from the Dryad abstract)**: closed-loop 2D cursor sessions of participant **T5** (historical sessions 2016-2020 and new online tests of recalibration methods), plus parameter-optimisation results and cursor simulations. Four data formats, described in the README. Personal-use data of T11 is **not** included, because it may contain PHI.
 - **Files (Dryad API)**: `PRIT_paper_data.tar.gz` (1,685,533,203 bytes) and `README.md` (10,938 bytes), with SHA-256 digests (see [`references/README.md`](../../references/README.md)).
-- **Status**: **not downloaded.** On 2026-11-14 the Dryad file API answered HTTP 401 ("must have current bearer token"). A Dryad API account, or a manual browser download by the user to `C:\Users\zhang\bci-data\raw\braingate-recal\`, is needed. We did not try to bypass this.
+- **Status**: **not downloaded.** On 2026-11-14 the Dryad file API answered HTTP 401 ("must have current bearer token"). A Dryad API account, or a manual browser download by the user to `<bci-data>\raw\braingate-recal\`, is needed. We did not try to bypass this.
 
 ## Data handling (when downloaded)
 - CC0 has no legal conditions. We still follow the community norms: cite the paper and the Dryad DOI; never try to re-identify the participant; never commit raw data (aggregate numbers only, as for all data in this public repo).

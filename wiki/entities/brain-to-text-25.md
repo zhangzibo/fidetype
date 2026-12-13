@@ -23,7 +23,7 @@ updated: 2026-11-29
 | `t15_pretrained_rnn_baseline.zip` | 484.94 MB | Pretrained RNN weights |
 
 ## Downloaded (2026-11-10)
-- `t15_copyTask.pkl` is local at `C:\Users\zhang\bci-data\brain-to-text-25\` (outside the repo). Size 57,786,348 bytes. SHA-256 equals the Dryad digest. Details: [source page](../sources/brain-to-text-25-copytask.md).
+- `t15_copyTask.pkl` is local at `<bci-data>\brain-to-text-25\` (outside the repo). Size 57,786,348 bytes. SHA-256 equals the Dryad digest. Details: [source page](../sources/brain-to-text-25-copytask.md).
 - Dryad file downloads need a login token. We used the HF mirror `Paulownia/Brain-to-text_25_data` and checked the digest.
 - Pickle safety: only 4 numpy globals; loaded with a whitelist Unpickler.
 - Contents: 1,718 trials (1,628 with the 125,000-word vocabulary), 15 days. Logits (T, 41): blank, `SIL`, 39 ARPAbet phonemes. Frames 80 ms (inferred).

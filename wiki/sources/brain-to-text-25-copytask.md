@@ -13,7 +13,7 @@ updated: 2026-11-10
 - **Data:** "Data for: An accurate and rapidly calibrating speech neuroprosthesis", Dryad, https://doi.org/10.5061/dryad.dncjsxm85, version 5 (2025-07-03).
 - **Licence:** CC0 1.0 (Dryad API `license` field). Commercial use: yes.
 - **Code:** `Neuroprosthetics-Lab/nejm-brain-to-text` has **no licence** (GitHub API: `null`). We read it only for facts (the file list, `rnn_args.yaml` values). **We write our own code and copy nothing.**
-- **Local raw path (outside the repo, never committed):** `C:\Users\zhang\bci-data\brain-to-text-25\t15_copyTask.pkl` (57,786,348 bytes, SHA-256 `7313b9a1…5e165e3`) and the dataset card `README.md`. Full digests: [`references/README.md`](../../references/README.md).
+- **Local raw path (outside the repo, never committed):** `<bci-data>\brain-to-text-25\t15_copyTask.pkl` (57,786,348 bytes, SHA-256 `7313b9a1…5e165e3`) and the dataset card `README.md`. Full digests: [`references/README.md`](../../references/README.md).
 - **Download route:** Dryad file downloads need a login token (the API returned "Unauthorized"). We used the Hugging Face mirror `Paulownia/Brain-to-text_25_data`. The SHA-256 of both files equals the Dryad API digest, so the bytes are the Dryad bytes.
 
 ## TL;DR

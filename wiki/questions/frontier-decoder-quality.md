@@ -3,7 +3,7 @@ title: "Frontier write-up: decoder quality, M4-12 to M4-13, and what it did to t
 type: question
 tags: [frontier, decoder, t15, emg, p11-01, m4-12, m4-13, trust, usefulness, write-up, negative-result, pre-registration]
 sources: [brain-to-text-25-copytask, emg2qwerty, wang-semg-beam-llm, fettuccine, best-speech-bci, nhn-neuromotor-hierarchy]
-updated: 2026-11-29
+updated: 2026-12-12
 ---
 
 # Decoder quality: did a stronger decoder turn safe-but-useless guarantees into useful ones?
@@ -148,6 +148,39 @@ Compare an EMG CER only with a published number from the same condition. Two con
 ## Published decoders, literature check 2026-11-29
 - **T15:** end-to-end and hybrid decoders lead: [FETTUCCINE](../sources/fettuccine.md) 4.39 % (public, no LM), [BEST](../sources/best-speech-bci.md) 1.62 % (+ 5-gram, split not stated). Our M4-13 is a CTC decoder for comparability with E2 ([end-to-end decoding](../concepts/end-to-end-decoding.md)).
 - **EMG:** small causal conv models are strong: [NHN](../sources/nhn-neuromotor-hierarchy.md), 0.88 M parameters, fine-tuned 9.41 % greedy / 3.83 % beam, generic 38.62 % / 28.75 %. Causal, so a fair reference for our P11-01 decoder (15.09 % personalised greedy, 8.75 M).
+
+## E1 transfer to Willett handwriting (P15-08)
+
+**Does wrist-EMG pretraining reduce the labelled handwriting data a new user needs?** At 3, 10 and 30 minutes the label control failed, leaving the transfer comparison unresolved. With all 506 minutes, the tuned EMG arm beat text-only pretraining. Its advantage over tuned training from scratch remained uncertain. All comparisons below use the same handwriting participant (T5). Changing both person and modality prevents attribution to modality alone. [E1a design](../../experiments/2026-11-19-p15-08-e1-cross-body/plan.md) · [Full-data report](../../experiments/2026-11-23-f3-full-data-controls/results.md)
+
+### Why the minutes-scale result is inconclusive
+
+E1a compared random initialisation (R), text-only pretraining (T), the EMG trunk (E) and shuffled weights (S). Two seeds used 3, 10, 30, 100 or 506 labelled minutes. Scoring used final-step greedy CTC character error rate (CER) on the last block of each session. The primary rule required E to beat T at two or more of the three smallest budgets. E won at zero. The frame-shuffled test (C1) passed where applicable, all at full data. At 30 minutes, deranging training labels (C2) gave CER 0.836 against 0.810 with correct labels, below the required separation. The secondary seed-spread rule alone passed at 3 and 100 minutes, but both paired intervals included zero. [Exact configuration](../../experiments/2026-11-19-p15-08-e1-cross-body/config.json) · [Verdicts and controls](../../experiments/2026-11-19-p15-08-e1-cross-body/results.md)
+
+The budget-matched F-R20 recipe initially gave a 3-minute win on two seeds. With five seeds the mean differences (T minus E) at 10 and 30 minutes were +0.038 [−0.004, +0.081] and −0.002 [−0.034, +0.031]. The subsequent control required deranged CER ≥ max(0.75, normal CER + 0.10) on every seed. At 3 minutes seed 1 failed and the stop rule skipped seeds 2–4. At both 10 and 30 minutes seeds 2–4 failed. **Neither the apparent 3-minute win nor the apparent 30-minute null supports a transfer conclusion.** The control study excluded 100 minutes because it had no F-R20 recipe for that budget. [Budget-matched results](../../experiments/2026-11-22-p15-36-budget-matched/results.md) · [Five-seed estimates](../../experiments/2026-11-22-p15-41-more-seeds/results.md) · [Control configuration](../../experiments/2026-11-23-p15-43-c2-30min/config.json) · [Per-seed corrections and exclusions](../../experiments/2026-11-23-p15-43-c2-30min/results.md)
+
+### What held at full data
+
+With the original recipe, E averaged 0.395 CER on two seeds and 0.381 on five. Its full-data label-derangement control passed on all five. A separate fixed character-LM readout on the original two seeds reduced E to 0.271. Blocking all Willett texts from the LM gave 0.273 and preserved the readout verdicts. These LM scores describe a different decoding condition from the greedy comparisons below. [Full-data controls](../../experiments/2026-11-23-p15-45-c2-full-data/results.md) · [Matched LM](../../experiments/2026-11-20-p15-25-e1-same-lm/results.md) · [Blocked-text check](../../experiments/2026-11-20-p15-38-e1-lm-willett-blocked/results.md)
+
+P15-50 selected recipes on validation seeds 10 and 11 before testing seeds 0–4. It used 781 training sentences (506 minutes), 80 held-out sentences and greedy CTC without an LM. E+ and R+ each trained for 6,000 steps, at learning rates 0.001 and 0.0005 respectively. T and the T15 implant arm (I) used the E+ recipe. [Plan](../../experiments/2026-11-23-f3-full-data-controls/plan.md) · [Exact configuration](../../experiments/2026-11-23-f3-full-data-controls/config.json) · [Committed validation selection](../../experiments/2026-11-23-f3-full-data-controls/results/selection.json)
+
+| Five-seed comparison | Mean CER | Comparator minus E+, mean [95% t interval over seeds] | Registered verdict |
+|---|---:|---:|---|
+| E+ vs text-only T | 0.164 vs 0.763 | +0.599 [+0.558, +0.640] | H2 passed on both criteria |
+| E+ vs tuned scratch R+ | 0.164 vs 0.622 | +0.459 [−0.039, +0.957] | H1 failed the across-seed criterion despite four of five positive within-seed intervals |
+
+The registered outcome was **B**. All eligible frame-shuffle checks passed, as did all 15 deranged E+ runs (three per seed). Three R+ and four I seeds plateaued during training. The plan retained them all. I averaged 0.739 and failed its comparison against R+. Restricting the analysis to seeds that trained would change the comparison after observing the results. E+ and T use research-only EMG-derived weights. The clean-track KT-sEMG arm lacked a trained source trunk and has no result. [Aggregate](../../experiments/2026-11-23-f3-full-data-controls/results/summary.json) · [Primary report and licence scope](../../experiments/2026-11-23-f3-full-data-controls/results.md)
+
+**Related few-shot tests.** These budget training by sentences per session. At 12 sentences, a later EMG-versus-scratch comparison on fresh sessions gave −0.008 CER (scratch minus EMG, 95% CI [−0.054, +0.037]). Seven of 12 EMG seeds failed C2. Earlier correctly labelled sessions from the *same* user did help at that budget in a separate test. Neither comparison supplies the missing minutes-scale EMG-versus-text control. [Few-shot study](../../experiments/2026-11-25-f3-small-data-falcon/results.md) · [EMG versus scratch](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/results.md) · [Same-user study](../../experiments/2026-11-28-f3-same-user-pretraining/results.md)
+
+**Reproduce the full-data summary.** From the repo root, with CPU masks set and the runner dependencies available, point the summary stage at a separate writable copy of the completed P15-50 output tree. It reads the saved selection and run results and writes a summary and log there. The committed aggregate is sufficient to inspect the verdict. Regenerating the bootstrap comparisons requires the saved per-sentence outputs. [Summary implementation](../../experiments/2026-11-23-f3-full-data-controls/f3.py)
+
+```powershell
+.venv\Scripts\python.exe -I experiments/2026-11-23-f3-full-data-controls/f3.py summary --device cpu --out "<completed-run-copy>"
+```
+
+**Remaining gates.** P15-08 still lacks the clean-track KT-sEMG comparison. A valid minutes-scale result needs signal-sensitive controls at the claimed budget. Repeated low-budget derangements and a preregistered 100-minute F-R20 control remain separate follow-ups. [E1 roadmap](roadmap-standard.md#p15-08-e1-cross-body-pretraining-on-willett-handwriting) · [Repeated controls](roadmap-standard.md#p15-46-stronger-c2-readout-with-repeated-deranged-runs) · [100-minute control](roadmap-standard.md#p15-47-100-min-c2-with-an-f-r20-recipe)
 
 ## Related pages
 [Lookahead vs accuracy and latency](lookahead-latency-accuracy.md), [M4-13 trust reruns](m4-13-trust-reruns.md), [Brain-to-Text '25 copy task](../sources/brain-to-text-25-copytask.md), [north star](north-star.md), [emg2qwerty](../entities/emg2qwerty.md).

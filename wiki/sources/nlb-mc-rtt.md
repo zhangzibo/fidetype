@@ -12,7 +12,7 @@ updated: 2026-11-14
 - **Data:** O'Doherty, J. (2024). *MC_RTT: macaque motor cortex spiking activity during self-paced reaching* (Version 0.241017.1444). DANDI archive. https://doi.org/10.48324/dandi.000129/0.241017.1444. Contributors: Felix Pei, Joseph O'Doherty.
 - **Benchmark:** part of the Neural Latents Benchmark (NLB, Pei et al. 2021), https://neurallatents.github.io. We did not read the NLB paper for this page; facts below come from the DANDI metadata and the file.
 - **Licence:** **CC-BY-4.0** (DANDI API `license` field, checked 2026-11-14). Commercial use: yes, with attribution (cite the DOI above and NLB).
-- **Local raw path (outside the repo, never committed):** `C:\Users\zhang\bci-data\raw\nlb-mc-rtt\sub-Indy_desc-train_behavior+ecephys.nwb` (49,764,168 bytes; SHA-256 in [`references/README.md`](../../references/README.md)). Derived 20 ms bins: `C:\Users\zhang\bci-data\derived\nlb-mc-rtt\mc_rtt_20ms.npz` (made by `experiments/2026-11-14-p12-03-control/convert_mc_rtt.py`).
+- **Local raw path (outside the repo, never committed):** `<bci-data>\raw\nlb-mc-rtt\sub-Indy_desc-train_behavior+ecephys.nwb` (49,764,168 bytes; SHA-256 in [`references/README.md`](../../references/README.md)). Derived 20 ms bins: `<bci-data>\derived\nlb-mc-rtt\mc_rtt_20ms.npz` (made by `experiments/2026-11-14-p12-03-control/convert_mc_rtt.py`).
 
 ## TL;DR
 One monkey (Indy) reaches between targets picked at random from an 8 x 8 grid, with no delay period and no trial structure. A Utah array in primary motor cortex gives sorted units. Finger position, finger velocity, cursor position and target position are sampled at 1 kHz. It is a small, clean, licence-clean benchmark for **continuous** velocity decoding, which is what the FEP-0005 control profile needs.

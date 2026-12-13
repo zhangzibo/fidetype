@@ -41,7 +41,7 @@ We build a decoder-agnostic trust layer for neural text decoders. One developer 
 | Team | 1 developer. AI agents write most code. The developer reviews it. |
 | GPU | AMD RX 7800 XT, 16 GB. Native Windows ROCm 7.2.1 + torch 2.9.1 works ([compute setup](compute-setup.md)). |
 | RAM | 31 GB |
-| Data root | `C:\Users\zhang\bci-data\`. It is outside OneDrive, so large data does not sync to the cloud. |
+| Data root | `<bci-data>\`. It is outside OneDrive, so large data does not sync to the cloud. |
 | Code licence | Apache-2.0 for all code in the public repo. |
 
 ### Licence rule
@@ -68,7 +68,7 @@ We build a decoder-agnostic trust layer for neural text decoders. One developer 
 
 ## M0: Setup (target 11-08 → 11-09)
 - [x] Test PyTorch on the GPU. Choose one path: ROCm native, WSL2 + ROCm, DirectML, or cloud. Record the result in the wiki. *(done 2026-11-08: native Windows ROCm, see [compute setup](compute-setup.md))*
-- [x] Download SpanishBCBL MEG to `C:\Users\zhang\bci-data\` ([dataset](../entities/spanishbcbl-dataset.md)). *(done 2026-11-08 14:59: 316/316 files, 251.36 GB, STATUS=COMPLETE)*
+- [x] Download SpanishBCBL MEG to `<bci-data>\` ([dataset](../entities/spanishbcbl-dataset.md)). *(done 2026-11-08 14:59: 316/316 files, 251.36 GB, STATUS=COMPLETE)*
 - [x] Inspect one subject in MNE. Check whether the files carry head digitisation. *(done 2026-11-08: S25, digitisation present, see [inspection results](../../experiments/2026-11-08-inspect-spanishbcbl/results.md))*
 - [x] Create the Python package skeleton. *(done 2026-11-08)*
 - [x] Write the NeuralTextStream spec v0.1 ([architecture](architecture.md#neuraltextstream-explained-simply)). *(done 2026-11-08)*
@@ -179,7 +179,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 
 **Paper 1** ([plan](paper1-plan.md); draft v5 and arXiv package done):
 - [ ] Check the RAS formula (arXiv 2604.24278) before we cite the comparison.
-- [ ] Position the paper against the closest work ([reading list](reading-list.md)): Huang et al. 2025 (co-control BCIs); conformal ASR (Ernez et al. 2023; Damri & Laufer-Goldshtein 2026); the RAS metric (arXiv 2604.24278).
+- [x] Position the paper against the closest work ([reading list](reading-list.md)): Huang et al. 2025 (co-control BCIs); conformal ASR (Ernez et al. 2023; Damri & Laufer-Goldshtein 2026); the RAS metric (arXiv 2604.24278). **Done locally in the owner integration batch.** [Section 6 and G10](../../papers/paper1/outline.md#6-related-work-map) cover the six works.
 - [x] Write the paper.
 - [ ] Release the arXiv preprint and the code.
 - [ ] Get arXiv endorsement, if arXiv requires it. *(externally blocked)*
