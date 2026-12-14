@@ -27,7 +27,7 @@ class FakeEngine:
     "log-probability stream"; ``view`` turns it into a cg2-like prefix view."""
 
     def __init__(self, scen, n_test=2, n_c=40, trained=(), hx0_shift=0.0, hx0_top1_flip=0, stop_after=None,
-                 out=None, pool=(), hx0_bad=False):
+                 out=None, pool=(), hx0_bad=False, hx0_flip_ids=()):
         import cg2
 
         self.cg2 = cg2
@@ -39,6 +39,7 @@ class FakeEngine:
         self.trained = set(trained)
         self.pool = set(trained) | set(pool)
         self.hx0_bad = hx0_bad
+        self.hx0_flip_ids = set(hx0_flip_ids)
         self.hx0_shift, self.hx0_top1_flip = hx0_shift, hx0_top1_flip
         self.stop_after, self.out = stop_after, out
         self.seed = None
@@ -100,10 +101,13 @@ class FakeEngine:
         for it in self.items(d):
             v = self._view(dict(it, seed=seed))
             top1 = v["top1"]
+            score = float(v["score"]) + self.hx0_shift
             if it["j"] < self.hx0_top1_flip:
                 top1 = "x " + top1
-            rows.append({"id": it["id"], "phase": it["phase"], "top1": top1,
-                         "mono": [float(v["score"]) + self.hx0_shift], "w_ed": 0, "w_n": 3})
+            if it["id"] in self.hx0_flip_ids:  # a GPU n-best flip: other top-1, other offers, s_1 far away
+                top1, score = "x " + top1, score - 0.0633
+            rows.append({"id": it["id"], "phase": it["phase"], "top1": top1, "offered": [top1],
+                         "mono": [score], "w_ed": 0, "w_n": 3})
         return rows
 
 
@@ -301,7 +305,50 @@ def test_reproduction_failures_are_c_x(tmp_path):
     assert code == T.DONE_OK
     # 2 * (24 + 45 + 40) = 218 items per seed; 1 % allows 2 mismatches; 5 in the first session exceed it
     code, s, _, _ = go(tmp_path, good, name="flip", hx0_top1_flip=5)
-    assert code == T.FAULTED and "top-1" in s["fault"]
+    assert code == T.FAULTED and "flips > budget" in s["fault"]
+
+
+def test_amendment_one_flip_with_large_delta_passes(tmp_path):
+    code, s, _, _ = go(tmp_path, good, hx0_flip_ids={"sess28|item|100"})
+    assert code == T.DONE_OK
+    r = s["seeds"]["2"]["reproduction"]
+    assert r["flips"] == 1 and r["flip_budget"] == 2 and r["flips_either_score_ge_0.90"] == 1
+    assert r["flip_abs_delta_s1"] == [pytest.approx(0.0633)]
+    assert r["max_abs_delta_s1_reproduced"] == 0.0 and r["reproduced"] == r["items"] - 1
+
+
+def test_amendment_large_delta_on_reproduced_item_fails():
+    rep = T.Repro(3433, 0.99, 0.002)
+    log = [{"id": "a", "top1": "x y", "offered": ["x y"], "mono": [0.55]}]
+    with pytest.raises(T.ControlFault, match="reproduced items"):
+        rep.session(["a"], [{"top1": "x y", "offered": ["x y"], "score": 0.61}], log, full=True)
+    # same top-1 but another offered list: a flip, not a breach
+    rep = T.Repro(3433, 0.99, 0.002)
+    rep.session(["a"], [{"top1": "x y", "offered": ["x y", "z"], "score": 0.61}], log, full=True)
+    assert rep.result()["flips"] == 1 and rep.result()["flips_top1_differs"] == 0
+
+
+def test_amendment_flip_budget_34_of_3433():
+    def flips(n):
+        rep = T.Repro(3433, 0.99, 0.002)
+        ids = [f"i{k}" for k in range(n)]
+        log = [{"id": i, "top1": "gpu", "offered": ["gpu"], "mono": [0.5]} for i in ids]
+        rep.session(ids, [{"top1": "cpu", "offered": ["cpu"], "score": 0.6}] * n, log, full=True)
+        return rep
+
+    assert flips(0).allowed_mismatch() == 34
+    assert flips(34).result()["flips"] == 34
+    with pytest.raises(T.ControlFault, match="35 flips > budget 34"):
+        flips(35)
+
+
+def test_amendment_hash_mismatch_refuses_to_start(tmp_path):
+    assert T.verify_amendment(T.load_config()) == T.load_config()["amendment"]["sha256"]
+    cfg = make_cfg(tmp_path)
+    cfg["amendment"] = dict(cfg["amendment"], sha256="0" * 64)
+    code, s, eng, out = go(tmp_path, good, cfg=cfg)
+    assert code == T.REFUSED and s is None and eng.decoded == []
+    assert not any((out / m).exists() for m in T.MARKERS)
 
 
 def test_test_item_in_trained_on_is_c_x_before_any_decode(tmp_path):
@@ -326,8 +373,8 @@ def test_score_fault_leaves_fault_marker(tmp_path, monkeypatch):
 
 def test_repro_id_order():
     rep = T.Repro(3, 0.99, 0.002)
-    v = {"top1": "a", "score": 0.5}
-    log = [{"id": i, "top1": "a", "mono": [0.5]} for i in ("x", "y", "z")]
+    v = {"top1": "a", "offered": ["a"], "score": 0.5}
+    log = [{"id": i, "top1": "a", "offered": ["a"], "mono": [0.5]} for i in ("x", "y", "z")]
     with pytest.raises(T.ControlFault, match="order"):
         rep.session(["y", "x", "z"], [v] * 3, log, full=True)
     rep.session(["x", "z"], [v] * 2, log, full=False)
@@ -335,7 +382,7 @@ def test_repro_id_order():
         T.Repro(3, 0.99, 0.002).session(["z", "x"], [v] * 2, log, full=False)
     r = T.Repro(3, 0.99, 0.002)
     with pytest.raises(T.ControlFault, match="delta"):  # a lost CPU score where the log has one
-        r.session(["x"], [{"top1": "a", "score": float("-inf")}], log, full=False)
+        r.session(["x"], [{"top1": "a", "offered": ["a"], "score": float("-inf")}], log, full=False)
 
 
 # --- resume, checkpoint hash, stop, cap ---------------------------------------------------------------------------

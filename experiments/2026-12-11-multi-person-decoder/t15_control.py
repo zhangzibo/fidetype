@@ -20,7 +20,8 @@ Reused READ ONLY by import (never copied or edited): cg2 (``Ctx``, ``prefix_out`
 ``commit_decision``, ``condition_label``) and ``score`` (``guard_counts``, ``precision_gate``, ``calibration``,
 ``route_cache``, ``ScoreFault``).
 
-Outputs: ``<bci-data>/derived/p19-11-t15-control/`` only (run.log, timing.json, clock.json, s<seed>/state.pkl with its
+Check 3 follows amendment 1 (2026-12-13, owner decision D-41; experiments/2026-12-13-p19-11-t15-control-repro-amendment/,
+SHA-256 pinned in the config and checked at start). Outputs: ``<bci-data>/derived/p19-11-t15-control-r2/`` only (run.log, timing.json, clock.json, s<seed>/state.pkl with its
 hash in s<seed>/state.json, summary.json, a DONE / FAULT / CAP marker) and, at the end, the aggregate summary in
 ``results/p19-11-t15-control.json``. No sentence text, decoded text or item id leaves memory into a summary.
 
@@ -147,6 +148,25 @@ def verify_registration(cfg: dict, here: Path = HERE) -> str:
     side = (here / (PREREG + ".sha256")).read_text(encoding="utf-8").split()[0]
     digest = sha256_bytes(raw)
     require(digest == CONTROL == side == cfg["preregistration_sha256"], "registered plan digest mismatch")
+    return digest
+
+
+class AmendmentError(RuntimeError):
+    """The pinned amendment file is missing or differs: refuse to start (no marker)."""
+
+
+def verify_amendment(cfg: dict) -> str:
+    """Amendment 1 (check 3): SHA-256 of its LF bytes = the config pin = its sidecar."""
+    a = cfg["amendment"]
+    path = ROOT / a["path"]
+    try:
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
+        side = Path(str(path) + ".sha256").read_text(encoding="utf-8").split()[0]
+    except (OSError, IndexError) as ex:
+        raise AmendmentError(f"amendment unreadable ({type(ex).__name__})") from ex
+    digest = sha256_bytes(raw)
+    if not digest == a["sha256"] == side:
+        raise AmendmentError("amendment SHA-256 mismatch")
     return digest
 
 
@@ -303,14 +323,29 @@ class Replay:
 
 
 class Repro:
-    def __init__(self, total_items: int, top1_min: float, max_ds1: float):
+    """Check 3 as amended by amendment 1 (2026-12-13, owner decision D-41;
+    experiments/2026-12-13-p19-11-t15-control-repro-amendment/amendment-1.md).
+
+    An item is *reproduced* if its top-1 text and its offered list equal the HX0 log; reproduced items with a finite
+    logged s_1 keep max |delta s_1| <= 2e-3 (a non-finite CPU s_1 there is a breach). Any other item is a *flip*;
+    flips count against the 1 % budget (<= 34 of 3,433 per seed). A breach or too many flips = C-X."""
+
+    def __init__(self, total_items: int, top1_min: float, max_ds1: float, high: float = 0.90):
         self.n = self.equal = self.n_ds1 = 0
         self.max_ds1 = 0.0
+        self.flips: list[dict] = []
         self.total = int(total_items)
-        self.top1_min, self.bound = float(top1_min), float(max_ds1)
+        self.top1_min, self.bound, self.high = float(top1_min), float(max_ds1), float(high)
 
     def allowed_mismatch(self) -> int:
         return self.total - math.ceil(self.top1_min * self.total - 1e-9)
+
+    @staticmethod
+    def _logged_s1(r: dict) -> float | None:
+        mono = r.get("mono") or []
+        if mono and isinstance(mono[0], (int, float)) and math.isfinite(float(mono[0])):
+            return float(mono[0])
+        return None
 
     def session(self, ids: list[str], views: list[dict], log: list[dict], full: bool) -> None:
         by_id = {r["id"]: k for k, r in enumerate(log)}
@@ -323,21 +358,32 @@ class Repro:
             r = log[by_id[i]]
             self.n += 1
             self.equal += int(v["top1"] == r["top1"])
-            mono = r.get("mono") or []
-            if mono and isinstance(mono[0], (int, float)) and math.isfinite(float(mono[0])):
-                s = v["score"]
-                ds = abs(float(s) - float(mono[0])) if math.isfinite(s) else math.inf
-                self.n_ds1 += 1
-                self.max_ds1 = max(self.max_ds1, ds)
-        require(self.max_ds1 <= self.bound, f"reproduction: max |delta s_1| {self.max_ds1:.3g} > {self.bound:g}")
-        require(self.n - self.equal <= self.allowed_mismatch(), "reproduction: top-1 equal on fewer than "
-                                                                f"{self.top1_min:.0%} of items")
+            logged = self._logged_s1(r)
+            s = float(v["score"])
+            ds = (abs(s - logged) if math.isfinite(s) else math.inf) if logged is not None else None
+            if v["top1"] == r["top1"] and list(v["offered"]) == list(r.get("offered") or []):
+                if ds is not None:
+                    self.n_ds1 += 1
+                    self.max_ds1 = max(self.max_ds1, ds)
+            else:
+                high = (math.isfinite(s) and s >= self.high) or (logged is not None and logged >= self.high)
+                self.flips.append({"abs_delta_s1": ds if ds is None or math.isfinite(ds) else None,
+                                   "cpu_s1_finite": math.isfinite(s), "logged_s1_finite": logged is not None,
+                                   "either_ge_floor": bool(high), "top1_differs": v["top1"] != r["top1"]})
+        require(self.max_ds1 <= self.bound,
+                f"reproduction: max |delta s_1| {self.max_ds1:.3g} > {self.bound:g} on reproduced items")
+        require(len(self.flips) <= self.allowed_mismatch(),
+                f"reproduction: {len(self.flips)} flips > budget {self.allowed_mismatch()} (1 %)")
 
     def result(self) -> dict:
-        rate = self.equal / self.n if self.n else None
-        require(rate is not None and rate >= self.top1_min, "reproduction: top-1 equality below the bound")
-        return {"items": self.n, "top1_equal": self.equal, "top1_equal_rate": rate, "items_with_logged_s1": self.n_ds1,
-                "max_abs_delta_s1": self.max_ds1, "bound_delta_s1": self.bound, "passed": True}
+        require(self.n > 0 and len(self.flips) <= self.allowed_mismatch(), "reproduction: flip budget exceeded")
+        return {"rule": "amendment-1 (D-41)", "items": self.n, "top1_equal": self.equal,
+                "top1_equal_rate": self.equal / self.n, "reproduced": self.n - len(self.flips),
+                "reproduced_with_logged_s1": self.n_ds1, "max_abs_delta_s1_reproduced": self.max_ds1,
+                "bound_delta_s1": self.bound, "flips": len(self.flips), "flip_budget": self.allowed_mismatch(),
+                "flip_abs_delta_s1": [f["abs_delta_s1"] for f in self.flips],
+                "flips_either_score_ge_0.90": sum(f["either_ge_floor"] for f in self.flips),
+                "flips_top1_differs": sum(f["top1_differs"] for f in self.flips), "passed": True}
 
 
 # --- the real engine (torch, guard, word route); tests replace it -----------------------------------------------------
@@ -530,7 +576,8 @@ def plan_sessions(engine, ccfg: dict, smoke: dict | None) -> tuple[list[int], li
         require(len(prior_s) == exp["prior_sessions"] and len(test_s) == exp["test_sessions"],
                 "registered session counts mismatch")
         return prior_s, test_s
-    return prior_s[:smoke["prior_sessions"]], test_s[:smoke["test_sessions"]]
+    t0 = int(smoke.get("test_start", 0))
+    return prior_s[:smoke["prior_sessions"]], test_s[t0:t0 + smoke["test_sessions"]]
 
 
 def precheck(engine, ccfg: dict, smoke: dict | None) -> dict:
@@ -619,7 +666,8 @@ def run_seed(engine, ccfg: dict, seed: int, out: Path, clock: Clock, log, smoke:
         require(not any(it["id"] in br["trained_on"] for it in items), "an S27-S44 item is in trained_on (check 4)")
         A, B, C = items[:nA], items[nA:nA + nB], items[nA + nB:]
         if not full:
-            A, B, C = A[:smoke["items"]], B[:smoke["items"]], C[:smoke["items"]]
+            c0 = int(smoke.get("c_start", 0))
+            A, B, C = A[:smoke["items"]], B[:smoke["items"]], C[c0:c0 + smoke["items"]]
         src = day_source(d, br["last_sess"])
         lpA, lpB, lpC = (engine.decode(br, src, d, x) for x in (A, B, C))  # per phase, as cg2 Run2.session
         fA = [engine.view(lp, "frozen") for lp in lpA]
@@ -741,7 +789,7 @@ def build_summary(ccfg: dict, status: str, results: dict, *, fault: str | None =
     if smoke:  # a smoke never carries a control label
         ctl = {"label": None, "smoke_label_not_a_result": ctl["label"], "coverage_floor": ctl["coverage_floor"]}
     return {
-        "id": ccfg["id"], "preregistration_sha256": CONTROL, "config_sha256": ccfg["_config_sha256"],
+        "id": ccfg["id"], "preregistration_sha256": CONTROL, "amendment_sha256": ccfg["amendment"]["sha256"], "config_sha256": ccfg["_config_sha256"],
         "status": status, "smoke": smoke, "note": "SMOKE: not a result" if smoke else None,
         "control": ctl, "expected_label": ccfg["expected_label"], "fault": fault,
         "checks": {"failed": fault} if fault is not None else {
@@ -766,6 +814,12 @@ def run(out: Path, summary_path: Path | None, engine_factory=None, ccfg: dict | 
             print(f"{out / m} exists: the control has finished or stopped (see run.log)", file=sys.stderr)
             return REFUSED
     log = make_log(out)
+    try:
+        amendment = verify_amendment(ccfg)
+    except AmendmentError as ex:
+        log(f"refused: {ex}")
+        return REFUSED
+    log(f"amendment 1 (check 3) pinned: {amendment[:12]}")
     clock = Clock(out / "clock.json", ccfg["cpu_cap_hours"])
     results: dict = {}
     inputs = timing_r = None
@@ -863,6 +917,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--smoke-items", type=int, default=3)
     ap.add_argument("--smoke-prior-sessions", type=int, default=1)
     ap.add_argument("--smoke-test-sessions", type=int, default=1)
+    ap.add_argument("--smoke-test-start", type=int, default=0, help="skip this many test sessions (S27 = 0)")
+    ap.add_argument("--smoke-c-start", type=int, default=0, help="first phase-C item of each smoke test session")
     a = ap.parse_args(argv)
     out = a.out.resolve()
     derived = (data / "derived").resolve()
@@ -871,7 +927,8 @@ def main(argv: list[str] | None = None) -> int:
             print("a smoke writes only outside <bci-data>/derived", file=sys.stderr)
             return REFUSED
         smoke = {"items": a.smoke_items, "prior_sessions": a.smoke_prior_sessions,
-                 "test_sessions": a.smoke_test_sessions}
+                 "test_sessions": a.smoke_test_sessions, "test_start": a.smoke_test_start,
+                 "c_start": a.smoke_c_start}
         summary = a.summary or out / "summary-smoke.json"
     else:
         if out != registered_out.resolve():

@@ -5,6 +5,8 @@
 - Plan: [p19-11-t15-control-preregistration.md](../p19-11-t15-control-preregistration.md) (frozen; section 12 = the accepted C5 amendment).
 - Runner: [t15_control.py](../t15_control.py). Configuration: [config-t15-control.json](../config-t15-control.json). Tests: [test_t15_control.py](../test_t15_control.py).
 - Kind: CPU only (`OMP_NUM_THREADS=1`, `HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`; the runner sets them itself). No GPU queue entry.
+- Amendment 1 (check 3, 2026-12-13, owner decision D-41): [amendment-1.md](../../2026-12-13-p19-11-t15-control-repro-amendment/amendment-1.md), with the [diagnosis](../../2026-12-13-p19-11-t15-control-repro-amendment/diagnosis.md). The config pins its SHA-256; the runner refuses to start (exit 2) if the file or its sidecar differs. An item is reproduced if its top-1 text and offered list equal the HX0 log; the 2e-3 s_1 bound applies to reproduced items; flips count against the 1 % budget (34 of 3,433 per seed).
+- First run: `D:\bci-data\derived\p19-11-t15-control` stopped with C-X at S31, seed 2 (one GPU-vs-CPU n-best flip). That folder is the fault record. Do not write to it, delete it or resume it. The rerun starts from the beginning in `D:\bci-data\derived\p19-11-t15-control-r2`.
 - Preconditions (plan section 9): the runner, its tests and this file are committed, and an independent code review passes. Do not launch before that.
 
 ## Launch (detached)
@@ -26,17 +28,17 @@ Fallback, if `launch` cannot start the child:
 
 ```powershell
 $env:OMP_NUM_THREADS='1'; $env:HIP_VISIBLE_DEVICES='-1'; $env:CUDA_VISIBLE_DEVICES='-1'
-New-Item -ItemType Directory -Force D:\bci-data\derived\p19-11-t15-control | Out-Null
-Start-Process -FilePath C:\venvs\fidetype-rocm\Scripts\python.exe -WindowStyle Hidden -WorkingDirectory (Get-Location) -ArgumentList '-I','-u','experiments\2026-12-11-multi-person-decoder\t15_control.py','run' -RedirectStandardOutput D:\bci-data\derived\p19-11-t15-control\run.out -RedirectStandardError D:\bci-data\derived\p19-11-t15-control\run.err
+New-Item -ItemType Directory -Force D:\bci-data\derived\p19-11-t15-control-r2 | Out-Null
+Start-Process -FilePath C:\venvs\fidetype-rocm\Scripts\python.exe -WindowStyle Hidden -WorkingDirectory (Get-Location) -ArgumentList '-I','-u','experiments\2026-12-11-multi-person-decoder\t15_control.py','run' -RedirectStandardOutput D:\bci-data\derived\p19-11-t15-control-r2\run.out -RedirectStandardError D:\bci-data\derived\p19-11-t15-control-r2\run.err
 ```
 
-The output folder is `<bci-data>/derived/p19-11-t15-control/` (here `D:\bci-data\derived\p19-11-t15-control`). The runner refuses any other output folder for a full run.
+The output folder is `<bci-data>/derived/p19-11-t15-control-r2/` (here `D:\bci-data\derived\p19-11-t15-control-r2`). The runner refuses any other output folder for a full run.
 
 ## Check, stop, resume
 
 | Action | Command or file |
 |---|---|
-| Progress | `Get-Content D:\bci-data\derived\p19-11-t15-control\run.log -Tail 20` (one line per session) |
+| Progress | `Get-Content D:\bci-data\derived\p19-11-t15-control-r2\run.log -Tail 20` (one line per session) |
 | Running? | `tasklist /FI "PID eq <pid in run.pid>"` |
 | CPU time used | `clock.json` (`used_s`; cap 24 h = 86,400 s). Saved and checked at each session boundary: a kill loses at most the time since the last save (about one session, about 20 min), and the cap can be passed by at most one session. |
 | Stop | Create the file `stop` (or `pause`) in the output folder. The runner stops at the next session boundary (exit 3). |
