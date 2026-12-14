@@ -1,0 +1,54 @@
+{
+ "id": "p19-11-t15-control",
+ "preregistration_sha256": "6c149820f42198f0950ee1d4206ae66029c20f7a2512260f51b13343d0eba60d",
+ "config_sha256": "b9b98c8753cada0dbbff717f550a6c76bc3c2beeb681a771a052d9c7ddcf7057",
+ "status": "fault",
+ "smoke": false,
+ "note": null,
+ "control": {
+  "label": "C-X",
+  "verdict": "fault",
+  "seed_labels": {},
+  "floor_met": {},
+  "coverage_floor": 70
+ },
+ "expected_label": "C-V (T-V on both seeds)",
+ "fault": "reproduction: max |delta s_1| 0.0633 > 0.002",
+ "checks": {
+  "failed": "reproduction: max |delta s_1| 0.0633 > 0.002"
+ },
+ "inputs_sha256": {
+  "<bci-data>/derived/p15-cg2/branch/s2/ckpt/state.pt": "d568b9bdc83c28d86af13863f33882e3a6fa63288d00116bce717a2ecad4153a",
+  "<bci-data>/derived/p15-cg2/branch/s2/ckpt/ledger.jsonl": "8865156a03bfe8558665823736a6a0db64daf30a714fffb7f42b34d910508e9d",
+  "<bci-data>/derived/p15-cg2/branch/s2/branch.json": "03bf5d39636db60f917b87d85eb4df706df44d24aec3a01a280ecf1f99a2f130",
+  "<bci-data>/derived/p15-cg2/branch/s2/ckpt/start_guard.json": "d4bca0a539bdb4299a9e79674346fbecd9411e7d26f0a6a897ba002fb84b22d3",
+  "<bci-data>/derived/p15-cg2/branch/s2/ckpt/live_guard.json": "d4bca0a539bdb4299a9e79674346fbecd9411e7d26f0a6a897ba002fb84b22d3",
+  "<bci-data>/derived/p15-cg2/branch/s3/ckpt/state.pt": "78c3a82631d079d408f6b079812d98aa22dec5da79acd0d320c817b390139551",
+  "<bci-data>/derived/p15-cg2/branch/s3/ckpt/ledger.jsonl": "1d63a4d149f72c3d4a3e6861d58f4020754e8b5e13bdba6bb760b15a9d99ed67",
+  "<bci-data>/derived/p15-cg2/branch/s3/branch.json": "a7c7f0032deb8d0f294f634118e57cb8442773d7201184fe6156f43d5fc6c4cd",
+  "<bci-data>/derived/p15-cg2/branch/s3/ckpt/start_guard.json": "d4bca0a539bdb4299a9e79674346fbecd9411e7d26f0a6a897ba002fb84b22d3",
+  "<bci-data>/derived/p15-cg2/branch/s3/ckpt/live_guard.json": "d4bca0a539bdb4299a9e79674346fbecd9411e7d26f0a6a897ba002fb84b22d3",
+  "<bci-data>/derived/p15-cg/guard/start_guard.json": "d4bca0a539bdb4299a9e79674346fbecd9411e7d26f0a6a897ba002fb84b22d3",
+  "<bci-data>/derived/p15-49/base/final.pt": "2c825ce1efc49306cae84f48043600bec6798d946b01f0edab39090eaa15ebd7",
+  "experiments/2026-12-11-multi-person-decoder/drop_score.json": "1dffd6e5e58103d6eb58f2970ea49a86a67831e6770bfe7266d065d1ab9b77a2",
+  "<bci-data>/derived/p15-cg2/runs/HX0-U1-s2/result.json": "cf51671b12db099920683475667ff9ad238ed7b18092a6c772e55c1458015d5c",
+  "<bci-data>/derived/p15-cg2/runs/HX0-U1-s3/result.json": "9eddd1346475c92fbd37528133b9bf8e032060421767f8488141b8f7ab9d969d"
+ },
+ "phase_c_items_per_seed": 2191,
+ "threshold_floor": 0.9,
+ "drop_ltt_report_only": 0.92,
+ "seeds": {},
+ "timing": {
+  "items": 50,
+  "decode_s": 234.01,
+  "views_s": 4.355,
+  "s_per_item": 4.7673,
+  "projected_h": 11.238,
+  "decodes": 8486,
+  "cap_h": 24.0,
+  "time": "2026-12-13T13:34:16"
+ },
+ "cpu_hours_used": 3.023,
+ "cpu_cap_hours": 24.0,
+ "time": "2026-12-13T16:31:24"
+}
