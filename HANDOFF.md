@@ -4,6 +4,15 @@
 
 Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the [tracker](wiki/progress/tracker.json) and the [decision queue](wiki/questions/decision-queue.md). These records are authoritative across CLIs. The startup prompt points to all four (`d70fe9e`). Claude-specific memory is optional.
 
+## Update 2026-12-13 22:20 (Claude session pause; resume here)
+
+- **Running (CPU, detached):** P19-11 T15 control rerun under amendment 1 (D-41), pid 47388, out `<bci-data>/derived/p19-11-t15-control-r2/`, about 14 h. Check: `tail run.log`; DONE / FAULT / CAP marker. Runbook: `experiments/2026-12-11-multi-person-decoder/results/t15-control-runbook.md`. The first run (C-X at S31, one GPU-vs-CPU n-best flip) is kept: old folder + `results/p19-11-t15-control-r1-fault.json`. Amendment and diagnosis: `experiments/2026-12-13-p19-11-t15-control-repro-amendment/` (`dfdc9c48`). The runner change was reviewed by the orchestrator (diff check, 69 tests).
+- **When it ends:** record the control label in P19-05 `results.md` (C5 / E-O12 reading) and close the P19-11 control item.
+- **Preprint 1 (P19-21):** plan + owner answers D-40; literature check (novelty holds narrowed: one signal-free audit across production decoders, implant / EMG / MEG typing, crossed with LM tiers, prior vs duration split; closest work Gorenshtein 2026; speed matters); adapters for T12, emg2qwerty, SpanishBCBL committed (`8094883b`) after a cold review and fixes. Next: update plan.md with the narrowed claim and the methods to borrow (briefing section 4), a short adapter re-review, a pilot on non-test items (LLM weight selection for E2Q and SB L3), then freeze the pre-registration. CPU budget about 30-50 h. The SpanishBCBL timing-only null needs a GPU refit (own pre-registration, owner OK) or is reported as not measured.
+- **Data:** Podcast ECoG downloaded (`<bci-data>/raw/podcast-ecog-ds005574`, 156 files, 15.5 GB, DONE). MEG-MASC (107 GB) and Nieuwland (127 GB) not downloaded; MEG-MASC subset is P19-23 (owner).
+- **Codex lane:** P19-14 retry counter offered to Codex; breadth items last.
+- **No agents running. GPU idle.**
+
 ## Update 2026-12-13 13:20 (records R-82)
 
 - **Repo head:** `b6b98c92`. This records pass is unstaged (tracker, dashboard, roadmap, open gaps, HANDOFF).
