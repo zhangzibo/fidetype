@@ -34,8 +34,8 @@ def _digest(g, tmp_path) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def _nb_guard(**kw):
-    xs, ts = nbest_data(200, 3)
+def _nb_guard(*, n=200, data_seed=3, **kw):
+    xs, ts = nbest_data(n, data_seed)
     rng = np.random.default_rng(9)
     nulls = [noise_nbest(rng) for _ in range(100)]
     return D.calibrate(xs, ts, null_inputs=nulls, seed=5, null_trials=50, **kw), xs, ts
@@ -56,9 +56,25 @@ def test_config_ids_pinned_to_the_parent_commit(tmp_path):
 
 
 def test_learned_config_id_pinned_to_the_parent_commit():
-    """The learned-score config id is the same on every platform (clip bounds rounded, gap fix)."""
+    """Keep the original clip-bound regression pin."""
     gl, _, _ = _nb_guard(confidence="learned")
     assert gl.config_id == "tcfg-1650ed684df81d0c"
+
+
+@pytest.mark.parametrize("n, data_seed, expected", [
+    (160, 11, "tcfg-32417dfb67e05578"),
+    (240, 19, "tcfg-381c24f78ae49708"),
+])
+def test_learned_config_id_across_datasets(n, data_seed, expected, tmp_path):
+    """Use the same pins on every OS. Only the generated calibration data vary."""
+    guard, _, _ = _nb_guard(n=n, data_seed=data_seed, confidence="learned")
+    assert guard.commit_score is not None and any(guard.commit_score.coef)
+    assert guard.config_id == expected
+    path = tmp_path / "learned.json"
+    guard.save(path)
+    restored = ft.load(path)
+    assert restored.config_id == expected
+    assert restored.commit_score.to_dict() == guard.commit_score.to_dict()
 
 
 @pytest.mark.parametrize("conf", ["p_top1", "learned"])

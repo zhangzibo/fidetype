@@ -65,6 +65,21 @@ A worked example is in [getting-started.md](getting-started.md#3-emit-a-stream-f
 | `fidetype.demo` | Offline demo |
 | `fidetype.eval` | Metrics: [CER, WER](glossary.md#cer-wer), ECE (expected calibration error), CTC greedy decode |
 
+### Reuse a learned trust guard
+
+To use the same fitted guard on another machine, save it with
+`guard.save(path)` and load it with `fidetype.trust.load(path)`. Check that
+the loaded guard has the original `config_id`.
+
+With `confidence="learned"`, fitting again on the same inputs can give a
+different ID. The fit rounds finite clip bounds to 10 decimal places and
+then to 12 significant digits. For compatibility with saved guards, it
+rounds feature means, scales, coefficients and the intercept to 12
+significant digits only. Small differences in
+floating-point calculations can survive this rounding, especially when
+positive and negative values nearly cancel. The tests check fixed IDs for
+three generated datasets. They cannot guarantee identical fits for every input.
+
 ### Examples
 
 | Script | Shows |
