@@ -179,3 +179,17 @@ Next steps:
 | 1 | Write and run the runner for the P19-11 T15 branch control ([p19-11-t15-control-preregistration.md](p19-11-t15-control-preregistration.md)). It tells whether E-O12 = T-V is T12-specific | runner not written; label pending |
 | 2 | D2 (T15 target), O-full seed 2, J-full | not run; needs a new owner decision (D-36 Q2) |
 | 3 | Ideas for P19-01 (not registered): (a) a data-dose curve past K = 200 (500, 1,000) to find where J reaches O-full; (b) a day-drift fix for O-full and J (recalibrate the input layer on the check block of each session); (c) a pre-registered test of L against J at low K, with the cut controls Lin and J-shuf; (d) a better per-person score: the drop score is overconfident on from-scratch arms and underconfident on J and L | ideas only |
+
+## 10. T15 branch control result (added 2026-12-14)
+
+The P19-11 T15 branch control ran on CPU under amendment 1 (D-41) from 2026-12-13 22:16 to 2026-12-14 21:17 (23.0 counted CPU h of the 24 h cap; about 11 h of that was machine sleep). Summary: [results/p19-11-t15-control.json](results/p19-11-t15-control.json). The first run (C-X, one n-best flip) is kept as [results/p19-11-t15-control-r1-fault.json](results/p19-11-t15-control-r1-fault.json).
+
+| Item | Seed 2 | Seed 3 |
+|---|---|---|
+| HX0 reproduction | 3,430 of 3,433 reproduced (max \|Δs_1\| 1.7e-6); 3 flips of a budget of 34, none at or above 0.90 | 3,433 of 3,433 reproduced (max \|Δs_1\| 1.5e-6); 0 flips |
+| Guard label | T-V: 6 commits, 1 wrong, of 2,191 phase-C items | T-V: 0 commits |
+| Coverage floor (70 commits) | not met | not met |
+
+**Control label: C-V**, as predicted in the control pre-registration. Pre-registered reading: the abstention is **not** shown to be person-specific. The frozen rule also abstains on T15, the person it was fitted on, with a frozen and drifting decoder. So the P19-05 guard result G-V shows **safety only**. It does not show that the guard abstains because T12 is a new person.
+
+> **Our take:** the guard stays safe in both settings, but it is too strict to be useful with a frozen decoder that drifts over days. Coverage, not safety, is the open problem. The pre-registration names the only coverage control with a learning decoder: a re-run of cg2 FB-U1 seeds 2 and 3 on GPU that keeps each session's decoder (about 5.9 GPU h, owner approval needed).
