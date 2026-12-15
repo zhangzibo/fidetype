@@ -1,5 +1,13 @@
 # M1-15: sentence-context keystroke decoder (planned run)
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+```
+
 **Status:** r1, r2, full-r1 and r3 done (2026-11-10). Current results: [results-full-r1-r3.md](results-full-r1-r3.md) (full cache + causal, leakage checks). r1 and r2: [results.md](results.md).
 
 ## Question
@@ -58,14 +66,14 @@ The script reports the paired bootstrap 95% CI (10,000 resamples) of "shuffled C
 .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -Config experiments\2026-11-09-m1-15-sentence-context\config.json -RunName m1-15-sentence-context-r1
 
 # streams + metrics + controls + beam/LM (after training)
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-r1 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir "$BciData/runs/m1-15-sentence-context-r1" --control --lm "$BciData/lm/spa_tatoeba_6gram_mkn.npz" --lm-weights 0.25 0.5 1.0 1.25 2.0
 ```
-Check: `Get-Content C:\Users\zhang\bci-data\runs\m1-15-sentence-context-r1\status.json`.
-Stop: `Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\m1-15-sentence-context-r1\pid.txt)`.
+Check: `Get-Content "$BciData\runs\m1-15-sentence-context-r1\status.json"`.
+Stop: `Stop-Process -Id (Get-Content "$BciData\runs\m1-15-sentence-context-r1\pid.txt")`.
 
 ### r2 additions (2026-11-10)
 - Training keeps Windows awake (`SetThreadExecutionState`, `src/fidetype/utils/power.py`). `max_minutes` counts active compute time only: a gap longer than 5 min between steps is logged as "suspend gap detected" and not counted. The total (`active_s`) is in the checkpoint, so a resume keeps the budget.
-- Watch the trend: `Get-Content C:\Users\zhang\bci-data\runs\m1-15-sentence-context-r2\train.log -Wait | Select-String "trend|plateau|finished|suspend"`. Each eval line shows val CER, smoothed val CER, LR, evals since improvement and LR reductions. `status.json` has the same fields.
+- Watch the trend: `Get-Content "$BciData\runs\m1-15-sentence-context-r2\train.log" -Wait | Select-String "trend|plateau|finished|suspend"`. Each eval line shows val CER, smoothed val CER, LR, evals since improvement and LR reductions. `status.json` has the same fields.
 - Conv-only head CER: `infer_sentence ... --head conv` (outputs in `<streams>/<run_name>_head-conv/`).
 
 ## Tests

@@ -1,5 +1,14 @@
 # P15-49 E2 self-teaching on T15: how to run it
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 The pre-registration is [plan.md](plan.md) (commit `29c1dc9`, frozen). [amendment-1.md](amendment-1.md) (2026-11-24, before any GPU run) records the six points where the plan is ambiguous or defective and the wrapper's choices. [amendment-2.md](amendment-2.md) (2026-11-24, before any GPU run) adds the changes of the literature check: a second reading of P2b with a noticing-adjusted shadow controller, a report of the gate's bias, a randomised-exposure arm (FBX), a Card-rule baseline arm (CR), narrower claim wording and a new GPU estimate. This folder adds the run wrapper (roadmap P15-52, gap 212, E2 part). No result exists yet.
 
 | file | what it does |
@@ -22,7 +31,7 @@ base (30,000 steps, about 10.6 h) -> base stop check (S0-S7 val PER > 0.30: outc
   -> 24 replay runs: plan U1 (10), CR (2), plan U2 (10), FBX (2) (GPU cap 90 h, checked before each part)
   -> summary.json + results/results.json (aggregates only, no text; plan reading and amendment-2 reading)
 ```
-All outputs go to `C:\Users\zhang\bci-data\derived\p15-49` (plan.md names `derived/e2-t15`; the task brief names `p15-49`; this is a path change only). The runner refuses any other folder under `derived`. Per-item records, ledgers and checkpoints stay there. They contain sentence texts, so never commit them.
+All outputs go to `$BciData\derived\p15-49` (plan.md names `derived/e2-t15`; the task brief names `p15-49`; this is a path change only). The runner refuses any other folder under `derived`. Per-item records, ledgers and checkpoints stay there. They contain sentence texts, so never commit them.
 
 ## Commands (PowerShell, from the repo root)
 Launch (hidden window, detached; it resumes if a checkpoint exists):
@@ -31,20 +40,20 @@ C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-23-e2-self-teachin
 ```
 Check:
 ```powershell
-Get-Content C:\Users\zhang\bci-data\derived\p15-49\run.log -Tail 20
-Get-Process -Id (Get-Content C:\Users\zhang\bci-data\derived\p15-49\run.pid) -ErrorAction SilentlyContinue
-Get-Content C:\Users\zhang\bci-data\derived\p15-49\base\m4-13-p15-49-base\train.log -Tail 3   # during the base stage
-Get-Content C:\Users\zhang\bci-data\derived\p15-49\gpu_clock.json
+Get-Content "$BciData\derived\p15-49\run.log" -Tail 20
+Get-Process -Id (Get-Content "$BciData\derived\p15-49\run.pid") -ErrorAction SilentlyContinue
+Get-Content "$BciData\derived\p15-49\base\m4-13-p15-49-base\train.log" -Tail 3   # during the base stage
+Get-Content "$BciData\derived\p15-49\gpu_clock.json"
 ```
 Stop (clean: the job stops at the next safe point and exits with code 3):
 ```powershell
-New-Item -ItemType File C:\Users\zhang\bci-data\derived\p15-49\stop
+New-Item -ItemType File "$BciData\derived\p15-49\stop"
 ```
-Hard stop (only if the clean stop does not end the process): `Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\derived\p15-49\run.pid)`. This loses at most 4 min of the base stage or the current replay session (3-15 min).
+Hard stop (only if the clean stop does not end the process): `Stop-Process -Id (Get-Content "$BciData\derived\p15-49\run.pid")`. This loses at most 4 min of the base stage or the current replay session (3-15 min).
 
 Resume:
 ```powershell
-Remove-Item C:\Users\zhang\bci-data\derived\p15-49\stop
+Remove-Item "$BciData\derived\p15-49\stop"
 C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-23-e2-self-teaching-t15\launch.py
 ```
 After the grid (exit code 4 in `run.log`: "the replay waits"): commit and push `results/grid.json`, then launch again.
@@ -116,7 +125,7 @@ Dry run with another switch value: add `--dry-speed hybrid+nosync` (or `hybrid`)
 ## Dry run (CPU only, scratch folder, no GPU)
 ```powershell
 $env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"
-C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-23-e2-self-teaching-t15\e2.py dry --out <scratch folder> --device cpu --threads 2 --dry-ckpt C:\Users\zhang\bci-data\runs\m4-13-long0\best.pt
+C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-23-e2-self-teaching-t15\e2.py dry --out "$Scratch" --device cpu --threads 2 --dry-ckpt "$BciData\runs\m4-13-long0\best.pt"
 ```
 `--dry-arms F,FB` limits the dry run to some arms (default: all; the stop / resume test needs FB). It trains the base decoder for 3 steps on S0-S7 (CPU), then uses the M4-13 checkpoint (read only) as a strong stand-in decoder for the plumbing. It runs the start guard, the grid and all seven arms (the five plan arms, CR and FBX) on two pseudo-sessions made of S8 items, and the stop / resume test. It reads no replay session (S9-S44) and writes nothing into `results/`. Its numbers are not results.
 

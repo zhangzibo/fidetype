@@ -1,5 +1,14 @@
 # E vs R at 12 sentences per session, more seeds (follow-up to P15-54): how to run it
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 **Status: done (2026-12-03). Results: [results.md](results.md) (primary label E-inconclusive-noread).** The pre-registration is [plan.md](plan.md) (`d7b699b`, frozen). [amendment-1.md](amendment-1.md) (before any GPU run) records the runner details where the plan is not exact. The user approved the GPU run on 2026-11-28. It starts only after the E2 job ends, through the GPU queue (`tools/gpu_queue/queue.json`, entry `p15-70-emg-seeds`, `approved` set by the orchestrator).
 
 | file | what it does |
@@ -33,7 +42,7 @@ prep (CPU, done) -> gate: results/session_roles.json committed and on origin/mai
   -> group O: seeds 40-47 x (R, E, E0, E-d, R-d) + conditional C2 pairs     [total cap 11 GPU h]
   -> summary.json + results/summary.json (aggregates only)
 ```
-All outputs go to `C:\Users\zhang\bci-data\derived\f3-emg-seeds`. The runner refuses any other folder under `derived`. The cache holds sentence texts, so never commit it.
+All outputs go to `$BciData\derived\f3-emg-seeds`. The runner refuses any other folder under `derived`. The cache holds sentence texts, so never commit it.
 
 ## Commands (PowerShell, from the repo root)
 Start only when no other GPU job runs (the GPU queue checks this).
@@ -44,17 +53,17 @@ C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-emg-vs-scrat
 ```
 Check:
 ```powershell
-Get-Content C:\Users\zhang\bci-data\derived\f3-emg-seeds\run.log -Tail 20
-Get-Process -Id (Get-Content C:\Users\zhang\bci-data\derived\f3-emg-seeds\run.pid) -ErrorAction SilentlyContinue
-Get-Content C:\Users\zhang\bci-data\derived\f3-emg-seeds\gpu_clock.json
+Get-Content "$BciData\derived\f3-emg-seeds\run.log" -Tail 20
+Get-Process -Id (Get-Content "$BciData\derived\f3-emg-seeds\run.pid") -ErrorAction SilentlyContinue
+Get-Content "$BciData\derived\f3-emg-seeds\gpu_clock.json"
 ```
 Stop (clean: the job saves `latest.pt` after the current step and exits with code 3):
 ```powershell
-New-Item -ItemType File C:\Users\zhang\bci-data\derived\f3-emg-seeds\stop
+New-Item -ItemType File "$BciData\derived\f3-emg-seeds\stop"
 ```
 Resume:
 ```powershell
-Remove-Item C:\Users\zhang\bci-data\derived\f3-emg-seeds\stop
+Remove-Item "$BciData\derived\f3-emg-seeds\stop"
 C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-emg-vs-scratch-seeds\launch.py
 ```
 Exit codes: 0 done (or cap; `DONE` exists), 2 refused, 3 paused (stop / pause file), 4 waiting at the gate, 5 data stop. Status files: `DONE`, `FAILED` (error; the launcher renames it to `FAILED.prev`), `STOPPED` (data stop), `run.pid`, `run.out`, `run.log`.
@@ -65,6 +74,6 @@ Every run writes `latest.pt` every 4 min and at a stop; a re-launch resumes at t
 ## CPU dry run (scratch folder, never the result folder)
 ```powershell
 $env:CUDA_VISIBLE_DEVICES="-1"; $env:HIP_VISIBLE_DEVICES="-1"
-C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-emg-vs-scratch-seeds\launch.py smoke --out <scratch folder>
+C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-emg-vs-scratch-seeds\launch.py smoke --out "$Scratch"
 ```
 It builds a cache of the 5 stand-in sessions only (amendment 1, point 9: no test session of Plan B or of the sister plan), then runs every slot of 2 + 1 seeds with 3 steps on the CPU, no gate. It writes nothing into `results/`. Smoke numbers are not results.

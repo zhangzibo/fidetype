@@ -1,5 +1,14 @@
 # Same-user pretraining with controls (follow-up to P15-54): how to run it
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 The pre-registration is [plan.md](plan.md) (commit `d7b699b`, frozen). [amendment-1.md](amendment-1.md) (before any GPU run) records the runner choices where the plan is not exact. The user approved the GPU run on 2026-11-28. It starts only after the E2 job ends (GPU queue entry `f3-same-user`, `"approved": false` until the queue owner sets it). No result exists yet.
 
 | file | what it does |
@@ -23,7 +32,7 @@ prep (CPU) -> gate 0: results/session_roles.json committed and pushed
   -> track O: seeds 30-34 x budgets 24, 12, 3 x the same 6 run types                             [total cap 20 h]
   -> summary.json + results/summary.json (aggregates only)
 ```
-All outputs go to `C:\Users\zhang\bci-data\derived\f3-same-user`. The runner refuses any other folder under `derived`. The cache holds sentence texts, so never commit it. Every source session is strictly earlier than every test session of its track; the runner checks this in stage 0, before each pretraining and before each P or PD target run.
+All outputs go to `$BciData\derived\f3-same-user`. The runner refuses any other folder under `derived`. The cache holds sentence texts, so never commit it. Every source session is strictly earlier than every test session of its track; the runner checks this in stage 0, before each pretraining and before each P or PD target run.
 
 GPU estimate (plan 11, 0.344 s per step all-in from P15-54): 14.4 GPU h expected, 17.0 h with the C2 and re-seed allowances; track F about 6.6 h with allowances (cap 8 h); total cap 20 h.
 
@@ -36,17 +45,17 @@ C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-same-user-pr
 ```
 Check:
 ```powershell
-Get-Content C:\Users\zhang\bci-data\derived\f3-same-user\run.log -Tail 20
-Get-Process -Id (Get-Content C:\Users\zhang\bci-data\derived\f3-same-user\run.pid) -ErrorAction SilentlyContinue
-Get-Content C:\Users\zhang\bci-data\derived\f3-same-user\gpu_clock.json
+Get-Content "$BciData\derived\f3-same-user\run.log" -Tail 20
+Get-Process -Id (Get-Content "$BciData\derived\f3-same-user\run.pid") -ErrorAction SilentlyContinue
+Get-Content "$BciData\derived\f3-same-user\gpu_clock.json"
 ```
 Stop (clean: the job saves `latest.pt` after the current step and exits with code 3):
 ```powershell
-New-Item -ItemType File C:\Users\zhang\bci-data\derived\f3-same-user\stop
+New-Item -ItemType File "$BciData\derived\f3-same-user\stop"
 ```
 Resume:
 ```powershell
-Remove-Item C:\Users\zhang\bci-data\derived\f3-same-user\stop
+Remove-Item "$BciData\derived\f3-same-user\stop"
 C:\venvs\fidetype-rocm\Scripts\python.exe experiments\2026-11-28-f3-same-user-pretraining\launch.py
 ```
 After exit code 4 (`run.log`: "[gate] ... waits"): commit and push the named file under `results/`, then launch again (through the queue: `gpu_queue.py requeue f3-same-user --note "..."`).
@@ -60,6 +69,6 @@ Every training part writes `latest.pt` every 4 min and at a stop; a re-launch re
 ```powershell
 $env:CUDA_VISIBLE_DEVICES="-1"; $env:HIP_VISIBLE_DEVICES="-1"   # an empty value does not hide the GPU here
 C:\venvs\fidetype-rocm\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider experiments\2026-11-28-f3-same-user-pretraining
-C:\venvs\fidetype-rocm\Scripts\python.exe -I -B experiments\2026-11-28-f3-same-user-pretraining\f3su.py smoke --out <scratch folder> --device cpu --smoke-crop 100 --smoke-max-frames 400 --smoke-c2-band 10
+C:\venvs\fidetype-rocm\Scripts\python.exe -I -B experiments\2026-11-28-f3-same-user-pretraining\f3su.py smoke --out "$Scratch" --device cpu --smoke-crop 100 --smoke-max-frames 400 --smoke-c2-band 10
 ```
 The smoke run reads the real H2 files but trains and decodes only on **source** sessions (stand-in tracks; it raises if a real test session would be a target). Tiny settings: 6 pretraining steps, 4 target steps, seed 30 only, no gates. `--smoke-c2-band 10` runs every conditional C2 pair. `--smoke-stop-after N` writes the stop file after N optimiser steps (stop / resume proof). Smoke numbers are not results.

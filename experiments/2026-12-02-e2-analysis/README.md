@@ -1,6 +1,14 @@
 # P15-49 (E2) final-results analysis (gap 371 / P15-82)
 
-Read-only analysis of the finished E2 run (`C:\Users\zhang\bci-data\derived\p15-49`). It imports the frozen runner
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+```
+
+Read-only analysis of the finished E2 run (`$BciData\derived\p15-49`). It imports the frozen runner
 [`../2026-11-23-e2-self-teaching-t15/e2.py`](../2026-11-23-e2-self-teaching-t15/e2.py) and changes nothing there.
 
 | file | what it does |
@@ -28,7 +36,7 @@ resamples, seed 0) and checks it against `summary.json` (`crosscheck_with_summar
 ## Command (repo root, CPU only, about 10 s on the synthetic tree)
 ```powershell
 $env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-02-e2-analysis\analyze.py --run C:\Users\zhang\bci-data\derived\p15-49 --out experiments\2026-12-02-e2-analysis\results
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-02-e2-analysis\analyze.py --run "$BciData\derived\p15-49" --out experiments\2026-12-02-e2-analysis\results
 C:\venvs\fidetype-rocm\Scripts\python.exe -I -m pytest -q -p no:cacheprovider experiments\2026-12-02-e2-analysis\test_analysis.py
 ```
 The torch venv is needed only because `e2.py` imports torch; the script hides the GPU itself. "Failed to get

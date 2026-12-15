@@ -1,5 +1,14 @@
 # Training-speed bench (F3 causal-conv trainer)
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 A short GPU benchmark for the conv training-speed audit ([audit.md](audit.md)). It measures the top speed-up candidates on the real F3 target-run step (`f3s.py`: per-session input layers, P_in, 8 causal blocks with d 512, head, CTC) for a few hundred steps each. It also checks the numerics of each candidate against the unchanged step.
 
 **Status: written and CPU-tested on 2026-11-29. GPU run on 2026-12-02 (results below).** This job is not in `tools/gpu_queue/queue.json`. The user approves GPU runs.
@@ -50,7 +59,7 @@ A named run keeps earlier results (`conv-speed-bench\runs\<name>\`):
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-conv-speed-bench\launch.py --run dw-only --only A_base,A_repeat,C_dwfast --cap-min 15
 ```
 
-Output folder: `C:\Users\zhang\bci-data\derived\conv-speed-bench\`
+Output folder: `$BciData\derived\conv-speed-bench\`
 
 | File | Content |
 |---|---|
@@ -67,9 +76,9 @@ Output folder: `C:\Users\zhang\bci-data\derived\conv-speed-bench\`
 ## Check, stop, resume
 
 ```
-Get-Content C:\Users\zhang\bci-data\derived\conv-speed-bench\run.log -Tail 20
-New-Item C:\Users\zhang\bci-data\derived\conv-speed-bench\pause -ItemType File    # stop at the next window end (exit 3)
-Remove-Item C:\Users\zhang\bci-data\derived\conv-speed-bench\pause; <launch again>  # finished variants are skipped
+Get-Content "$BciData\derived\conv-speed-bench\run.log" -Tail 20
+New-Item "$BciData\derived\conv-speed-bench\pause" -ItemType File    # stop at the next window end (exit 3)
+Remove-Item "$BciData\derived\conv-speed-bench\pause"  # Launch again. Finished variants are skipped.
 ```
 
 A pause loses at most the current variant (at most about 2 min).
@@ -83,7 +92,7 @@ A pause loses at most the current variant (at most about 2 min).
 ```
 $env:HIP_VISIBLE_DEVICES="-1"; $env:CUDA_VISIBLE_DEVICES="-1"
 C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q experiments\2026-11-29-conv-speed-bench\test_bench.py
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-conv-speed-bench\bench.py --dry-run --out <scratch folder>
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-conv-speed-bench\bench.py --dry-run --out "$Scratch"
 ```
 
 16 tests. The key ones: the (B, T, d) conv equals `nn.Conv1d` for dilations 1-8 (float64, plus `gradcheck`); the bench's `A_base` and `B_prefetch` steps give the same final train loss and the same final weights as `f3s.target_run` to the last bit on the CPU; the fast conv keeps the dropout masks. The dry run (tiny model, cropped trials) ran all 8 variants: `B_prefetch` losses equal `A_base` bitwise; `C`, `D`, `S` differ by at most 1.3e-7 (relative).

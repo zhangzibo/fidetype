@@ -1,5 +1,14 @@
 # Commit-guard follow-up of E2
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 **Status: pre-registered (user-approved 2026-11-29), amended 2026-11-29 ([amendment-1.md](amendment-1.md); training labels decided 2026-12-03, D-07) and 2026-12-03 ([amendment-2.md](amendment-2.md), approved; review fixes 2026-12-03 applied, run switches set), not run.** The runner is built and CPU-tested. Nothing here has run on the GPU. Nothing here changes the running E2 (P15-49).
 
 E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit bound holds without content. [plan.md](plan.md) designs a follow-up whose guard commits often enough that the bound can fail, and pre-registers how we test it.
@@ -25,7 +34,7 @@ E2 commits 0 of 4,495 phase-C items in every finished run, so its wrong-commit b
 | `sim_commit_rate.py` | CPU-only **synthetic** simulation of the candidate rules (design aid, not evidence; reads no recording and no E2 output) |
 | `test_sim_commit_rate.py` | CPU tests of the simulation |
 
-`cg.py` imports E2 (`e2.py`) and `fidetype.trust` and changes neither. Outputs go to `C:/Users/zhang/bci-data/derived/p15-cg/`. The item records hold texts, so they stay there. `results/results.json` gets aggregates only.
+`cg.py` imports E2 (`e2.py`) and `fidetype.trust` and changes neither. Outputs go to `$BciData/derived/p15-cg/`. The item records hold texts, so they stay there. `results/results.json` gets aggregates only.
 
 ## Commands (PowerShell, repo root)
 CPU tests and the simulation (CPU only):
@@ -43,14 +52,14 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard
 
 CPU dry run (plan.md section 12, step 2). Run it only after E2 wrote `DONE`. It writes to scratch folders only. It is not a result:
 ```powershell
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard-safety\cg.py dry --out <scratch>\cg-dry --e2-out <scratch>\cg-dry-e2 --dry-ckpt C:\Users\zhang\bci-data\derived\p15-49\base\final.pt
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard-safety\cg.py dry --out "$Scratch\cg-dry" --e2-out "$Scratch\cg-dry-e2" --dry-ckpt "$BciData\derived\p15-49\base\final.pt"
 ```
 
 GPU run (one GPU job at a time; normally the GPU queue starts it: `tools/gpu_queue/queue.json`, id `p15-cg-commit-guard`):
 ```powershell
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-commit-guard-safety\launch.py
 ```
-- Check: `Get-Content C:\Users\zhang\bci-data\derived\p15-cg\run.log -Tail 5`, or `python tools/gpu_queue/pause.py status --job cg`.
+- Check: `Get-Content "$BciData\derived\p15-cg\run.log" -Tail 5`, or `python tools/gpu_queue/pause.py status --job cg`.
 - Pause: `python tools/gpu_queue/pause.py pause --job cg`. It writes the `pause` file. The job stops at the next safe point (exit 3).
 - Resume: `python tools/gpu_queue/pause.py resume --job cg` (or remove the `pause` file and run `launch.py` again). The job resumes from the checkpoint after the last finished session.
 

@@ -1,5 +1,13 @@
 # M1-09: async decoder on the full cache
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+```
+
 Goal: reach about 0.59 greedy test CER in the **asynchronous** setting (no key times as inputs).
 
 ## Design
@@ -18,10 +26,10 @@ Goal: reach about 0.59 greedy test CER in the **asynchronous** setting (no key t
 | r4b-full-medium (no init) | 33 | 6.0 GB | val CER 0.84 → 0.73 in 3 epochs |
 
 ## Queue
-`queue.ps1` here is a copy of `C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\queue.ps1` (the copy that runs).
+`queue.ps1` here is a copy of `$BciData\runs\queue-2026-11-11-m1-09\queue.ps1` (the copy that runs).
 Steps: train r4a-full, train r4b-full, `fidetype.decoders.infer --control` (greedy; real / shuffled / zeros; means over sentences, subjects and participants), then the beam + char LM (`experiments/2026-11-08-m1c2-beam-lm/run.py --run-name m1-09-r4b-full`: val grid `lm_weight` 0–1.0 × `insertion_bonus` 0–1.5, raw and frame-calibrated, then test once).
 
 Outputs:
-- runs: `C:\Users\zhang\bci-data\runs\m1-09-*`
-- greedy metrics: `C:\Users\zhang\bci-data\streams\m1-09-r4b-full\metrics.json`
+- runs: `$BciData\runs\m1-09-*`
+- greedy metrics: `$BciData\streams\m1-09-r4b-full\metrics.json`
 - beam + LM tables: `results/beam-m1-09-r4b-full/tables.md`

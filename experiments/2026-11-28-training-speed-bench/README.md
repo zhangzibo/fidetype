@@ -1,5 +1,14 @@
 # Training-speed bench (M4-13 trainer)
 
+**PowerShell paths**
+
+Set `$BciData` to the data folder used by the runner. This setting only affects the examples in this guide.
+
+```powershell
+$BciData = Join-Path $HOME 'bci-data'
+$Scratch = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+```
+
 A short GPU benchmark for the training-speed audit ([audit.md](audit.md)). It measures the top speed-up candidates on the real M4-13 trainer (look-ahead GRU, 5 x 768, 45 day layers, T15 features) for a few hundred steps each. It also checks the numerics of each candidate against the unchanged M4-13 step.
 
 **Status: three GPU runs on 2026-11-28/29 (results below).** This job is not in `tools/gpu_queue/queue.json`.
@@ -57,7 +66,7 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-spe
 
 `--only` runs only the named variants (in config order). `--cap-min` sets a lower GPU cap for the run.
 
-Output folder: `C:\Users\zhang\bci-data\derived\speed-bench\`
+Output folder: `$BciData\derived\speed-bench\`
 
 | File | Content |
 |---|---|
@@ -74,9 +83,9 @@ Output folder: `C:\Users\zhang\bci-data\derived\speed-bench\`
 ## Check, stop, resume
 
 ```
-Get-Content C:\Users\zhang\bci-data\derived\speed-bench\run.log -Tail 20
-New-Item C:\Users\zhang\bci-data\derived\speed-bench\pause -ItemType File    # stop at the next window end (exit 3)
-Remove-Item C:\Users\zhang\bci-data\derived\speed-bench\pause; <launch again>  # finished variants are skipped
+Get-Content "$BciData\derived\speed-bench\run.log" -Tail 20
+New-Item "$BciData\derived\speed-bench\pause" -ItemType File    # stop at the next window end (exit 3)
+Remove-Item "$BciData\derived\speed-bench\pause"  # Launch again. Finished variants are skipped.
 ```
 
 A pause loses at most the current variant (at most about 7 min). The variant runs again from its start at the next launch.
@@ -95,7 +104,7 @@ A pause loses at most the current variant (at most about 7 min). The variant run
 ## CPU dry run (done 2026-11-28)
 
 ```
-C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\bench.py --dry-run --out <scratch folder>
+C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\bench.py --dry-run --out "$Scratch"
 C:\venvs\fidetype-rocm\Scripts\python.exe -m pytest -q -p no:cacheprovider experiments\2026-11-28-training-speed-bench\test_bench.py
 ```
 
