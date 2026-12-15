@@ -196,8 +196,12 @@ class FrozenTrustConfig:
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "FrozenTrustConfig":
+        """Load a saved configuration. Older files may omit the enabled guard flag."""
         if d.get("schema", SCHEMA) != SCHEMA:
             raise ValueError(f"unknown trust-config schema {d.get('schema')!r} (expected {SCHEMA!r})")
+        # Keep guard-off ablations available in memory, outside the file loaders.
+        if d.get("use_guard", True) is not True:
+            raise ValueError("saved trust configurations require use_guard to be true")
         known = {f.name for f in fields(cls)}
         unknown = set(d) - known
         if unknown:

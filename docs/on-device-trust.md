@@ -69,8 +69,8 @@ The Rust loader is strict, so a device never applies a newer or damaged bundle i
 
 - an unknown schema;
 - an unknown key at any level (also inside `conformal`, `guard`, `policy`, `commit_gate`, `commit_score`, `decoder` and each offer gate);
-- a value of the wrong type (for example `"use_guard": "false"`, a string, where `true` or `false` is necessary);
-- a bundle without a `commit_gate`, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Every Python guard has this gate, so the core never commits a blank text and never commits at guard risk 1 while the guard is on (`use_guard`). The export refuses these guards too.
+- a value of the wrong type (for example `"use_guard": "false"`, a string, where only the boolean `true` is valid);
+- a bundle without a `commit_gate`, or with a gate that allows a blank commit (`min_chars` 0) or has no `max_guard_risk`. Every Python guard has this gate, so the core never commits a blank text and never commits at guard risk 1 with this gate. The exporter requires the same gate.
 
 ## Step 2: decide on the device
 
@@ -104,23 +104,23 @@ The `Decision` holds `action`, `raw_action` (the NTS action), `text`, `choices`,
 
 A small device can keep the decoder output in fixed point: scores as `i32` with a number of fraction bits, character confidences as `u8` (`c = q / 255`). Use `QuantHypothesis` and `decide_quantized`. Only the input is rounded; the decision math is the same.
 
-Agreement with the float input (the same action, text and choices), measured on the test vectors and on 16,000 random n-best lists:
+Agreement with the float input (the same action, text and choices), measured on the test vectors and on 20,000 random n-best lists:
 
-| Score format | Test vectors (368) | Random lists (16,000) |
+| Score format | Test vectors (482) | Random lists (20,000) |
 |---|---|---|
-| `i32`, 8 fraction bits (step 1/256), `u8` confidences | 99.73 % (367) | 99.86 % (15,977) |
-| `i32`, 4 fraction bits (step 1/16), `u8` confidences | 98.64 % (363) | 98.14 % (15,702) |
+| `i32`, 8 fraction bits (step 1/256), `u8` confidences | 99.79 % (481) | 99.88 % (19,976) |
+| `i32`, 4 fraction bits (step 1/16), `u8` confidences | 98.76 % (476) | 98.35 % (19,670) |
 
 The differences come from inputs near a threshold: a rounded score or confidence moves to the other side.
 
 ## Same result as Python
 
-The test vectors are synthetic n-best lists (random word lists, no recordings, no personal data). For each list, the file holds the decision of the Python guard. They cover 8 guards: two made with `calibrate` (one with offer gates) and six built by hand to reach each rule (APS and marginal conformal sets, guard off, no conformal set, learned sentence score, learned prefix score with calibrated characters).
+The test vectors are synthetic n-best lists (random word lists, no recordings, no personal data). For each list, the file holds the decision of the Python guard. They cover 10 guards. Two use `calibrate` (one with offer gates). Eight are built by hand to reach each rule (APS and marginal conformal sets, prefix word caps, no conformal set, learned sentence score, learned prefix score with calibrated characters).
 
 | Check | Result |
 |---|---|
-| Action, raw action, text, choices, word count, `complete` | Equal in 368 of 368 cases |
-| `p_top1`, `guard_risk`, `commit_score` | Largest difference 2.8e-16; bit-identical in 278 of 368 cases |
+| Action, raw action, text, choices, word count, `complete` | Equal in 482 of 482 cases |
+| `p_top1`, `guard_risk`, `commit_score` | Largest difference 2.8e-16; bit-identical in 367 of 482 cases |
 | Documented tolerance | Decisions equal; numbers within 1e-12 absolute |
 
 Five additional cases use a saved logits guard calibrated on held-out speech-decoder output. Its learned commit score uses the number of frames per character. With the same two generated hypotheses, both Python and Rust commit at 8, 32 and 80 frames and offer a choice at 120 and 200 frames. The comparison starts at the decoder's n-best output. It checks the exported guard and its decision, including the learned score.
@@ -137,7 +137,7 @@ cd sdk/rust && cargo test --test trust_core -- --nocapture
 
 ## Speed
 
-One decision, one thread, on a desktop CPU (AMD Ryzen 7 9800X3D, Windows 11, release build), 200 repeats of the 368 test inputs:
+One decision, one thread, on a desktop CPU (AMD Ryzen 7 9800X3D, Windows 11, release build), 200 repeats of the original 368 test inputs:
 
 | Path | p50 | p99 | Maximum | Target |
 |---|---|---|---|---|
@@ -151,7 +151,7 @@ Run it on your machine: `cd sdk/rust && cargo run --release --example trust_core
 
 - **Embedded speed is not measured.** CI builds the core for a Cortex-M4F/M7 target (`thumbv7em-none-eabihf`), but no test runs it on a microcontroller. The core computes in `f64`. A Cortex-M4F has a single-precision FPU only, so `f64` runs in software there and is much slower than on a desktop. Measure on your target before you rely on the time limit.
 - **N-best input only.** The core does not decode frames. A guard calibrated on logits can be exported, but your decoder on the device must give the same n-best list as the guard's decoder, with the frame temperature applied before decoding (bundle key `decoder`). If the guard has a learned commit score, also give `n_frames`.
-- **Guard off.** A bundle with `use_guard: false` does not use the guard risk in the policy or in the commit gate, as in the Python guard. Then the gate still stops a blank commit, but not a commit at guard risk 1.
+- **Disabled guards.** Python `trust.load` checks `config.use_guard` in saved guards. For a standalone frozen configuration, `FrozenTrustConfig.from_dict`, `FrozenTrustConfig.load` and `StreamingTrustLayer.from_file` check `use_guard` at the root. The Python exporter and Rust bundle loader also require the guard to be enabled. An omitted flag defaults to `true`. Explicit `false` and non-boolean values cause an error. If an old guard disabled this check, recalibrate with the guard enabled before deployment.
 - **Word offers.** A float bundle with `policy.offer_words` aligns the final hypotheses to the top sentence and pools their calibrated probability at each word. On `RawAction::OfferWords`, display `choices[0]` with its editable `word_choices`. Each highlighted slot gives its word index, word, ordered alternatives and confidence. An empty alternative deletes that word. The user must confirm the offer. Type only on `Action::Commit`. Earlier readers refuse bundles that enable word offers. The fixed-point integer engine refuses them at preparation because it has no word-alignment or slot-posterior stage.
 - **Numerical limits of word offers.** NumPy and the device math library can put the same calibrated word mass on opposite sides of a cutoff. For multiple hypotheses the float engine returns a decision error when the slot confidence or sentence mean is within `64 × f64::EPSILON × (1 + max(abs(score / temperature)) + hypothesis_count + word_count)` of a positive cutoff. It also refuses competing retained alternatives within that distance if different lists of decoder scores contributed their mass. Identically scored contributions keep the alphabetical tiebreak. This is an exclusion band for portability. Neither implementation rounds the frozen threshold. On an error, type nothing and report the decision as unavailable. A single hypothesis with finite posteriors can still use exact unit-mass equality.
 - **Grounding and offer gates.** The core applies the final n-best offer features `p_top1`, `safety`, `margin` and `conf_mean`, including negated gates. The exporter refuses the calibrated commit grounding gate, which needs its fitted grounding model and the frames. Frame-dependent offer gates need calibrated frame statistics, and the language-model gates need the original character model or forward/reversed beam readout. The built-in frame decoder does not supply those feature values to the decision policy.

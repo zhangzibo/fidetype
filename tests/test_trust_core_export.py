@@ -25,6 +25,53 @@ def _guard(**kw):
     return TrustGuard(cfg, _Codec("nbest", {"name": "x", "version": "0", "modality": "other"}))
 
 
+def test_disabled_guard_vector(tmp_path):
+    from fidetype.trust.dropin import load
+
+    vector = ROOT / "sdk/rust/tests/disabled-guard.json"
+    bundle = json.loads(vector.read_text(encoding="utf-8"))
+    cfg = FrozenTrustConfig(use_guard=bundle["use_guard"], policy=bundle["policy"],
+                            commit_gate=bundle["commit_gate"])
+    guard = TrustGuard(cfg, _guard()._codec)
+    saved = guard.save(tmp_path / "disabled.json")
+    out = tmp_path / "core.json"
+    with pytest.raises(ValueError, match="use_guard"):
+        load(saved)
+    for source in (guard, saved):
+        with pytest.raises(ValueError, match="use_guard"):
+            export_core(source, out)
+    with pytest.raises(SystemExit) as exc:
+        main([str(saved), "-o", str(out)])
+    assert exc.value.code == 2
+    assert not out.exists()
+
+    enabled = _guard()
+    result = enabled.decide([{"text": "yes", "score": 0.0, "char_confidences": [0.0] * 3}])
+    assert result.guard_risk == 1.0
+    assert result.action != "commit"
+
+
+@pytest.mark.parametrize("value", [None, "false", 0, 1])
+def test_malformed_guard_flag_is_refused(tmp_path, value):
+    from fidetype.trust.dropin import load
+
+    guard = _guard(use_guard=value)
+    with pytest.raises(ValueError, match="use_guard"):
+        core_bundle(guard)
+    with pytest.raises(ValueError, match="use_guard"):
+        load(guard.save(tmp_path / "bad.json"))
+
+
+def test_missing_guard_flag_defaults_to_enabled(tmp_path):
+    from fidetype.trust.dropin import load
+
+    path = _guard().save(tmp_path / "legacy.json")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    del saved["config"]["use_guard"]
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    assert core_bundle(load(path))["use_guard"] is True
+
+
 def test_bundle_fields_and_ids():
     g = _guard()
     b = core_bundle(g)

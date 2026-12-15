@@ -1,0 +1,6 @@
+{
+  "schema": "fidetype.trust-core/0.1",
+  "use_guard": false,
+  "policy": {"commit_p": 0.0},
+  "commit_gate": {"min_chars": 1, "min_words": 0, "max_guard_risk": 1.0}
+}

@@ -1627,6 +1627,9 @@ def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     if d.get("schema") != GUARD_SCHEMA:
         raise ValueError(f"not a trust guard file (schema {d.get('schema')!r}, expected {GUARD_SCHEMA!r})")
+    if "use_guard" in d:
+        raise ValueError("use_guard belongs inside the saved guard's config")
+    config = FrozenTrustConfig.from_dict(d["config"])
     codec = _Codec.from_dict(d["input"])
     saved = d.get("decode_fn")
     if codec.kind == "logits" and saved and not saved.startswith("builtin:") and decode_fn is None:
@@ -1647,7 +1650,7 @@ def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
 
         raw = d["offer_gate"]
         offer_gate = [OfferGate.from_dict(x, lm=lm) for x in (raw if isinstance(raw, list) else [raw])]
-    return TrustGuard(FrozenTrustConfig.from_dict(d["config"]), codec, sheet, decode_fn, audit_text,
+    return TrustGuard(config, codec, sheet, decode_fn, audit_text,
                       halluc_gate=gate, grounding=grounding, language=d.get("language", "en"),
                       offer_gate=offer_gate, prefix_score=prefix_score, max_commit_words=max_commit_words)
 

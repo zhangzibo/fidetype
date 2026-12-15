@@ -38,7 +38,6 @@ pub struct FixedCore {
     conf_q: Option<i64>,
     conf_score: ConfScore,
     other: bool,
-    use_guard: bool,
     commit_p: i64,
     commit_max_risk: i64,
     commit_max_set: Option<usize>,
@@ -98,7 +97,7 @@ impl TrustCore {
             exp, low_conf, k: self.guard.consistency_k, evidence_weight: q24(self.guard.w_evidence),
             consistency_weight: q24(self.guard.w_consistency), combine: self.guard.combine,
             conf_q: (!self.conf_q.is_nan()).then(|| upper_bound(self.conf_q + 1e-12)), conf_score: self.conf_score,
-            other: self.conf_marginal && self.conf_q.is_infinite(), use_guard: self.use_guard,
+            other: self.conf_marginal && self.conf_q.is_infinite(),
             commit_p: lower_bound(self.policy.commit_p), commit_max_risk: upper_bound(self.policy.commit_max_risk),
             commit_max_set: self.policy.commit_max_set, abstain_risk: lower_bound(self.policy.abstain_risk),
             min_chars: gate.min_chars, min_words: gate.min_words, gate_risk: lower_bound(gate.max_guard_risk.unwrap_or(1.0)),
@@ -185,7 +184,6 @@ impl FixedCore {
         let sum = weights.iter().sum::<i64>();
         let p = ratio(weights[0] * ONE, sum);
         let risk = self.risk(&items, &weights);
-        let applied_risk = if self.use_guard { risk } else { 0 };
         let mut cumulative = 0;
         let mut set_len = 0;
         for w in &weights {
@@ -198,11 +196,11 @@ impl FixedCore {
             if self.conf_q.is_some_and(|q| nonconformity > q) { break; }
             set_len += 1;
         }
-        let eligible = applied_risk < self.abstain_risk && applied_risk <= self.commit_max_risk
+        let eligible = risk < self.abstain_risk && risk <= self.commit_max_risk
             && p >= self.commit_p && self.commit_max_set.map_or(true, |n| set_len <= n);
         let blocked = eligible && (top.text.chars().filter(|c| !py_space(*c)).count() < self.min_chars ||
-            py_split(&top.text).len() < self.min_words || (self.use_guard && risk >= self.gate_risk));
-        let (mut action, mut count, mut reason) = if applied_risk >= self.abstain_risk {
+            py_split(&top.text).len() < self.min_words || risk >= self.gate_risk);
+        let (mut action, mut count, mut reason) = if risk >= self.abstain_risk {
             (RawAction::Abstain, 0, Reason::GuardRisk)
         } else if eligible && !blocked {
             (RawAction::Commit, 1, Reason::Confident)

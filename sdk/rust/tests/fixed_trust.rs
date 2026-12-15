@@ -131,7 +131,7 @@ fn golden_and_seeded_lists() {
 #[test]
 fn cutoff_ties_and_extreme_scores() {
     let core=TrustCore::from_json(r#"{"schema":"fidetype.trust-core/0.1","policy":{"commit_p":0.5},
-        "commit_gate":{"min_chars":1,"min_words":0,"max_guard_risk":1.0},"use_guard":false}"#).unwrap();
+        "commit_gate":{"min_chars":1,"min_words":0,"max_guard_risk":1.0},"use_guard":true}"#).unwrap();
     let fixed=core.fixed(8).unwrap();
     let h=|text,score|QuantHypothesis{text,score,logp_acoustic:None,logp_lm:None,char_confidences:None};
     let d=fixed.decide(&[h("one",1),h("two",1)]).unwrap();

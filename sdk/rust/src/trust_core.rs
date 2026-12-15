@@ -290,7 +290,6 @@ pub struct TrustCore {
     conf_score: ConfScore,
     conf_marginal: bool,
     guard: GuardCfg,
-    use_guard: bool,
     policy: PolicyCfg,
     gate: Option<Gate>,
     score: Option<Score>,
@@ -417,8 +416,7 @@ impl TrustCore {
     ///
     /// The bundle must have a `commit_gate` with `min_chars >= 1` and a
     /// `max_guard_risk` in (0, 1], as every Python `TrustGuard` has: then the
-    /// core never commits a blank text, and never commits at guard risk 1 while
-    /// the guard is on (`use_guard`).
+    /// core never commits a blank text, and never commits at guard risk 1. Disabled guards are refused.
     pub fn from_json(text: &str) -> Result<Self, CoreError> {
         let v = parse_json(text).map_err(|e| CoreError(e.message))?;
         match v {
@@ -495,7 +493,9 @@ impl TrustCore {
                 s => return err(format!("unknown guard combine {:?}", s)),
             },
         };
-        let use_guard = bool_or(m, "use_guard", true)?;
+        if !bool_or(m, "use_guard", true)? {
+            return err("portable guards require use_guard to be true");
+        }
         let p = obj(m, "policy")?.unwrap_or(&empty);
         known_keys(
             p,
@@ -650,7 +650,6 @@ impl TrustCore {
             conf_score,
             conf_marginal,
             guard,
-            use_guard,
             policy,
             gate: Some(gate),
             score,
@@ -746,7 +745,7 @@ impl TrustCore {
         if d.0 == RawAction::Commit {
             if let Some(g) = &self.gate {
                 let t = d.1.first().map(|s| s.as_str()).unwrap_or("");
-                if g.violation(t, if self.use_guard { Some(risk) } else { None }) {
+                if g.violation(t, risk) {
                     d = self.policy_decide(&texts, p_top1, &set, includes_other, risk, f64::INFINITY);
                     gate_blocked = true;
                 }
@@ -770,7 +769,7 @@ impl TrustCore {
         if let Some(sc) = &self.score {
             let sf = commit_features(p_top1, risk, &post, &cal, n_frames);
             let gate_ok = |t: &str| match &self.gate {
-                Some(g) => !g.violation(t, if self.use_guard { Some(risk) } else { None }),
+                Some(g) => !g.violation(t, risk),
                 None => true,
             };
             match sc.unit {
@@ -907,10 +906,9 @@ impl TrustCore {
     }
 
     /// `DecisionPolicy.decide` (offer_words off) with `commit_p` given.
-    fn policy_decide(&self, texts: &[&str], p_top1: f64, set: &[usize], includes_other: bool, guard_risk: f64,
+    fn policy_decide(&self, texts: &[&str], p_top1: f64, set: &[usize], includes_other: bool, risk: f64,
                      commit_p: f64) -> (RawAction, Vec<String>, Reason) {
         let c = &self.policy;
-        let risk = if self.use_guard { guard_risk } else { 0.0 };
         if texts.is_empty() {
             let a = if self.final_attempt { RawAction::Abstain } else { RawAction::Ask };
             return (a, Vec::new(), Reason::NoCandidate);
@@ -938,7 +936,7 @@ impl TrustCore {
 
 impl Gate {
     /// True if a COMMIT of `text` is not allowed (Python `CommitGate.violation(...) is not None`).
-    fn violation(&self, text: &str, guard_risk: Option<f64>) -> bool {
+    fn violation(&self, text: &str, guard_risk: f64) -> bool {
         let n_chars = text.chars().filter(|&c| !py_space(c)).count();
         if n_chars < self.min_chars {
             return true;
@@ -946,7 +944,7 @@ impl Gate {
         if py_split(text).len() < self.min_words {
             return true;
         }
-        matches!((self.max_guard_risk, guard_risk), (Some(m), Some(r)) if !(r < m))
+        matches!(self.max_guard_risk, Some(m) if !(guard_risk < m))
     }
 }
 
@@ -1498,7 +1496,7 @@ mod tests {
         assert!(TrustCore::from_json(&score(r#","l2":1.0"#)).is_err());
         assert!(TrustCore::from_json(&score(r#","features":"p_top1""#)).is_err());
         // the right types still load
-        assert!(TrustCore::from_json(&bundle(r#","use_guard":false,"final_attempt":true,"note":"x""#)).is_ok());
+        assert!(TrustCore::from_json(&bundle(r#","use_guard":true,"final_attempt":true,"note":"x""#)).is_ok());
     }
 
     #[test]

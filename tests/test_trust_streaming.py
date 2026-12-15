@@ -122,6 +122,40 @@ def test_frozen_config_roundtrip(setup, tmp_path):
     assert cfg1.policy["commit_p"] >= cfg1.risk_control["threshold"]
 
 
+@pytest.mark.parametrize("flag", [False, None, 0, 1, "false", "true", [], {}])
+def test_disabled_or_malformed_guard_refused_on_load(tmp_path, flag):
+    from fidetype.trust.dropin import COMMIT_GATE
+
+    cfg = FrozenTrustConfig(name="t", use_guard=flag, commit_gate=dict(COMMIT_GATE), policy={"commit_p": 0.0})
+    path = tmp_path / "trust.json"
+    cfg.save(path)
+    with pytest.raises(ValueError, match="use_guard"):
+        FrozenTrustConfig.from_dict(cfg.to_dict())
+    with pytest.raises(ValueError, match="use_guard"):
+        FrozenTrustConfig.load(path)
+    with pytest.raises(ValueError, match="use_guard"):
+        StreamingTrustLayer.from_file(path)
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_streaming_file_blocks_full_risk_commit(tmp_path, legacy):
+    from fidetype.trust.dropin import COMMIT_GATE
+
+    cfg = FrozenTrustConfig(name="t", commit_gate=dict(COMMIT_GATE), policy={"commit_p": 0.0})
+    saved = cfg.to_dict()
+    if legacy:
+        del saved["use_guard"]
+    path = tmp_path / "trust.json"
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    layer = StreamingTrustLayer.from_file(path)
+    layer.push({"type": "header", "spec_version": "0.1", "vocab": ["_", "y", "e", "s"],
+                "vocab_type": "char", "blank_id": 0, "source": "test-decoder", "meta": {}})
+    result, = layer.push({"type": "hypothesis", "id": "h1", "is_final": True, "score_semantics": "none",
+                          "nbest": [{"text": "yes", "score": 0.0, "char_confidences": [0.0] * 3}]})
+    assert result.inputs.guard_risk == 1.0
+    assert result.action == Action.OFFER
+
+
 def test_frozen_config_rejects_unknown(tmp_path):
     d = FrozenTrustConfig().to_dict()
     d["bogus"] = 1

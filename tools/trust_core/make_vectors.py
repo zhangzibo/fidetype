@@ -225,9 +225,9 @@ def guards() -> list[tuple[str, Any]]:
         policy={"commit_p": 0.7, "commit_max_risk": 0.4, "commit_max_set": 2, "offer_max_k": 3,
                 "abstain_risk": 0.8, "final_fallback": "abstain"},
         commit_gate={"min_chars": 3, "min_words": 2, "max_guard_risk": 0.9})))
-    out.append(("lac-inf-no-guard", _guard(
-        "lac-inf-no-guard", sentence_temperature=0.8, conformal_q=math.inf, conformal_mode="marginal",
-        use_guard=False, policy={"commit_p": 0.6, "offer_max_k": 4, "final_fallback": "offer"},
+    out.append(("lac-inf", _guard(
+        "lac-inf", sentence_temperature=0.8, conformal_q=math.inf, conformal_mode="marginal",
+        policy={"commit_p": 0.6, "offer_max_k": 4, "final_fallback": "offer"},
         commit_gate=dict(COMMIT_GATE))))
     out.append(("no-conformal", _guard(
         "no-conformal", sentence_temperature=2.5, char_temperature=1.4, conformal_q=math.nan,

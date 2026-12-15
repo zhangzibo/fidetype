@@ -13,6 +13,19 @@ use fidetype::trust_core::{quantize_conf, quantize_score, Decision, Hypothesis, 
 
 const TOL: f64 = 1e-12;
 
+#[test]
+fn disabled_guard_is_refused() {
+    let bundle = include_str!("disabled-guard.json");
+    let error = TrustCore::from_json(bundle).unwrap_err();
+    assert!(error.to_string().contains("use_guard"));
+    let core = TrustCore::from_json(&bundle.replace("false", "true")).unwrap();
+    let mut item = Hypothesis::new("yes", 0.0);
+    item.char_confidences = Some(&[0.0; 3]);
+    let decision = core.decide(&[item], None).unwrap();
+    assert_eq!(decision.guard_risk, 1.0);
+    assert_ne!(decision.action.name(), "commit");
+}
+
 fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("trust_core")
 }

@@ -94,6 +94,8 @@ def core_bundle(guard: Any) -> dict[str, Any]:
     if streaming is not None and (streaming.max_attempts != 1 or streaming.provisional):
         raise ValueError("the trust core needs one final attempt; streaming prefixes and retries need per-item state")
     cfg = guard.config
+    if cfg.use_guard is not True:
+        raise ValueError("portable guards require use_guard to be true")
     if getattr(guard, "halluc_gate", None) is not None:
         raise ValueError("the trust core cannot apply a commit grounding gate (it reads the frames)")
     if cfg.policy_class != "trust":
@@ -134,7 +136,7 @@ def core_bundle(guard: Any) -> dict[str, Any]:
         "char_temperature": _num(cfg.char_temperature),
         "conformal": {"q": _num(cfg.conformal_q), "score": cfg.conformal_score, "mode": cfg.conformal_mode},
         "guard": {k: _num(getattr(gcfg, k)) if k != "combine" else gcfg.combine for k in _GUARD_KEYS},
-        "use_guard": bool(cfg.use_guard),
+        "use_guard": True,
         "policy": {k: (_num(getattr(pol, k)) if k != "final_fallback" else pol.final_fallback) for k in _POLICY_KEYS},
         "commit_gate": {"min_chars": int(gate.min_chars), "min_words": int(gate.min_words),
                         "max_guard_risk": _num(gate.max_guard_risk)},
