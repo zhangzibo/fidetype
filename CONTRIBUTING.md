@@ -57,6 +57,44 @@ For a large change, open an issue or a Discussion first. Then the maintainers ca
 - CI has no GPU and no datasets. Tests that need them must skip cleanly when they are not available.
 - Tests must be fast. Use small synthetic data or the noisy-decoder simulator.
 
+### Type checks
+
+Run these commands from the repository root with Python 3.12, Node 24 and
+an empty temporary directory named by `CHECKER` (POSIX shell).
+
+```sh
+CHECKER=$(mktemp -d)
+python -I -S -B tools/typecheck/test_check.py
+python -I -m pip install --only-binary=:all: --target "$CHECKER" -r tools/typecheck/requirements.txt
+python -I -S -B tools/typecheck/check.py "$CHECKER"
+cd sdk/typescript
+npm ci --ignore-scripts --no-audit --no-fund
+node node_modules/typescript/bin/tsc --noEmit --skipLibCheck false -p tsconfig.json
+node node_modules/typescript/bin/tsc --noEmit --skipLibCheck false -p tsconfig.node.json
+```
+
+The required CI job checks both SDK entry points and their declarations
+with no TypeScript exceptions. Mypy checks all of `src/fidetype`, including
+untyped function bodies, for Linux with NumPy and no optional extras.
+[Known Python diagnostics](tools/typecheck/known.txt) include existing
+annotation errors and missing optional imports. Each entry records the
+file, enclosing classes and functions, a hash of the source line, column,
+error code and message. Inserting lines above a finding preserves its
+identity. For a redefined name or attribute, the checker also identifies
+the earlier definition by its scope and source line hash. Repeated entries
+count separately. New and stale entries fail CI.
+Remove entries as you fix them. Review changes to source text or scope
+before updating an entry. Do not regenerate the list to accept new errors.
+
+The checker disables mypy configuration discovery. CI reports counts and
+up to 20 identifiers per category. Each identifier is the first 20 hex
+digits of the SHA-256 of one UTF-8 entry without its newline. To see Python
+diagnostics locally, run this from the repository root after setup.
+
+```sh
+python -I -S -B -c 'import sys; sys.path.append(sys.argv.pop(1)); from mypy import api; out, err, status = api.run(sys.argv[1:]); print(out, err); sys.exit(status)' "$CHECKER" --config-file= --platform linux --python-version 3.12 --check-untyped-defs --no-incremental --cache-dir /dev/null src/fidetype
+```
+
 ## 4. Writing style
 - Write documentation in **"80% ASD-STE100"** (Simplified Technical English):
   - short sentences, one idea per sentence;

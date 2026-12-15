@@ -319,6 +319,35 @@ jobs:
       - name: Tests of the generators and the checks
         run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py tests/test_spec_docs.py tests/test_release_installer_workflow.py
 
+  typecheck:
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Check the Python package against reviewed exceptions
+        run: |
+          python -I -S -B tools/typecheck/test_check.py
+          python -I -m pip install --only-binary=:all: --target "$RUNNER_TEMP/checker" -r tools/typecheck/requirements.txt > /dev/null 2>&1 || { echo "Checker installation failed"; exit 1; }
+          python -I -S -B tools/typecheck/check.py "$RUNNER_TEMP/checker"
+      - name: Check the browser and Node SDKs without emitting files
+        working-directory: sdk/typescript
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund > /dev/null 2>&1 || { echo "SDK installation failed"; exit 1; }
+          for config in tsconfig.json tsconfig.node.json; do
+            if ! node node_modules/typescript/bin/tsc --noEmit --skipLibCheck false -p "$config" > /dev/null 2>&1; then
+              echo "TypeScript check failed for $config"
+              exit 1
+            fi
+          done
+
   # TypeScript SDK (sdk/typescript, M7-06): build, schema drift check, browser-safety check,
   # unit tests and the golden vectors, on the oldest and the newest supported Node.
   typescript:
@@ -824,7 +853,7 @@ jobs:
   all-green:
     if: always()
     needs: [changes, pytest, conformance-os, live, live-kt, proto, semconv, typescript, typescript-parity, rust, rust-parity,
-            packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag, c-api-cmake, react]
+            packaging, rust-msrv, hygiene, collector, leaderboard, typing-wcag, c-api-cmake, react, typecheck]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
