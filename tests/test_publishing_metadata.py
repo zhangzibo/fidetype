@@ -9,6 +9,9 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import tarfile
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -116,6 +119,62 @@ def test_pages_workflow_deploys_only_from_main():
     assert "push:" in on_block and "branches: [main]" in on_block
     for trigger in ("pull_request", "schedule", "release:", "workflow_run", "workflow_call", "tags:"):
         assert trigger not in on_block, trigger
+
+
+def test_pages_combined_build_is_opt_in_and_has_one_upload():
+    pages = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+    build, deploy = pages.split("\n  deploy:\n")
+    assert "build:\n    if: github.ref == 'refs/heads/main'" in build
+    assert "COMBINED_SITE: ${{ vars.FIDETYPE_PAGES_SDK_REFERENCE == 'true' }}" in build
+    ordinary = "if: env.COMBINED_SITE != 'true'\n        run: node tools/site/build.js --out _site"
+    combined = "uses: ./.github/actions/build-sdk-site\n        if: env.COMBINED_SITE == 'true'"
+    stage = """if: env.COMBINED_SITE == 'true'
+        run: |
+          mkdir _site
+          tar -xf "$RUNNER_TEMP/pages.tar" -C _site"""
+    assert build.index(ordinary) < build.index(combined) < build.index(stage) < build.index("actions/upload-pages-artifact")
+    assert pages.count("actions/upload-pages-artifact") == 1 and "path: _site" in build
+    assert "contents: read" in build and ": write" not in build
+    assert "needs: build" in deploy and "pages: write" in deploy and "id-token: write" in deploy
+    assert "actions/deploy-pages@" in deploy
+    assert not any(token in pages for token in ("continue-on-error", "always()", "failure()"))
+
+
+def test_sdk_preview_shares_verification_without_publication():
+    preview = (ROOT / ".github/workflows/sdk-reference-preview.yml").read_text(encoding="utf-8")
+    action = (ROOT / ".github/actions/build-sdk-site/action.yml").read_text(encoding="utf-8")
+    assert "pull_request:" in preview and "'.github/actions/build-sdk-site/**'" in preview
+    assert "permissions:\n  contents: read" in preview and "persist-credentials: false" in preview
+    assert "uses: ./.github/actions/build-sdk-site" in preview
+    for token in (": write", "upload-", "deploy-pages", "continue-on-error", "FIDETYPE_PAGES_SDK_REFERENCE"):
+        assert token not in preview + action
+    stages = ["cross-check.mjs", "build_sdk_reference.py", " tools/site/verify_sdk_preview.py",
+              "package_sdk_preview.py", 'node tools/site/build.js --out "$RUNNER_TEMP/ordinary"']
+    offsets = [action.index(stage) for stage in stages]
+    assert offsets == sorted(offsets)
+    assert action.count('--cross-check "$RUNNER_TEMP/agreement-input.json"') == 3
+
+
+def test_combined_archive_must_retain_ordinary_paths(tmp_path):
+    # Exercise the actual runner check, including a route that has no incoming links.
+    action = (ROOT / ".github/actions/build-sdk-site/action.yml").read_text(encoding="utf-8")
+    check = textwrap.dedent(action.split("<<'PY'\n", 1)[1].split("\n        PY\n", 1)[0])
+    ordinary = tmp_path / "ordinary"
+    (ordinary / "spec/latest").mkdir(parents=True)
+    files = ["index.html", ".nojekyll", "spec/latest/index.html"]
+    for name in files:
+        (ordinary / name).touch()
+    for omitted in (None, ".nojekyll", "spec/latest/index.html"):
+        with tarfile.open(tmp_path / "pages.tar", "w") as archive:
+            for name in [*files, "sdk/python/api/index.html"]:
+                if name != omitted:
+                    archive.addfile(tarfile.TarInfo(name))
+        result = subprocess.run([sys.executable, "-I", "-", str(tmp_path)], input=check,
+                                capture_output=True, text=True, timeout=15)
+        if omitted is None:
+            assert result.returncode == 0, result.stderr
+        else:
+            assert result.returncode != 0 and omitted in result.stderr
 
 
 def test_release_publish_steps_are_gated():

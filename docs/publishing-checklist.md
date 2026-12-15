@@ -175,7 +175,17 @@ The project site (built locally on 2026-11-18, rebuilt 2026-11-21: 77 files, inc
 | G-3 (5 min) | Actions → `pages` → Run workflow (branch `main`). Since 2026-11-21 the workflow [.github/workflows/pages.yml](../.github/workflows/pages.yml) also runs by itself on every push to `main` (never from a pull request). | The `deploy` job shows the URL `https://zhangzibo.github.io/fidetype/`. Open it and click each page. |
 | G-4 (1 min) | Optional: add the URL to the repository "About" box (Website). | The link shows on the repository page. |
 
-The site updates by itself on every push to `main`. You can also run the `pages` workflow by hand. **Rollback:** Settings → Pages → "Unpublish site", or run the workflow from an older commit.
+The site updates on every push to `main`. A manual run must also select `main`.
+
+### Optional SDK references on Pages
+
+The ordinary site is the default. Only the repository owner should enable the combined build. After reviewing a successful [SDK reference preview](../.github/workflows/sdk-reference-preview.yml), the owner can set the Actions **repository variable** `FIDETYPE_PAGES_SDK_REFERENCE` to `true` under Settings → Secrets and variables → Actions → Variables. Changing the variable does not start a deployment. The next Pages run on `main` uses the selected build.
+
+Both workflows use the [same combined build](../.github/actions/build-sdk-site/action.yml). It measures SDK agreement, verifies the generated references and checks that the archive includes every ordinary site file. The preview keeps its archive on the temporary runner. Pages builds its own archive from the selected checkout. If verification fails, Pages stops before upload and the previous site stays available.
+
+After an enabled deployment, check the Python, TypeScript and Rust API links from the SDK guides, the CLI reference from the SDK index and the compliance matrix from Conformance. Check Search, the demo and the current specification link too.
+
+To restore the ordinary build, remove the variable or set it to `false`, then run `pages` on `main`. This switch only affects the website. SDK package releases still require the separate manual release workflow.
 
 ## H. GitHub releases (10 min)
 One release per tag, with the changelog entry as the text:
@@ -229,6 +239,6 @@ Licence check per model (do this before any upload). The full audit (training da
 |---|---|
 | [RELEASING.md](RELEASING.md) | Release rules: semver, SDK and spec versions, package contents. |
 | [.github/workflows/release.yml](../.github/workflows/release.yml) | Manual-only release workflow (PyPI with OIDC and attestations, npm with provenance, crates.io with OIDC). |
-| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Pages deploy of `node tools/site/build.js`: on every push to `main`, or by hand. |
+| [.github/workflows/pages.yml](../.github/workflows/pages.yml) | Ordinary or combined Pages build on each push to `main`, or by hand on `main`. |
 | `tools/site/build.js` | Assembles the site into `_site/` and checks every local link offline (exit 1 on a broken link). |
 | `tests/test_publishing_metadata.py` | Checks the author, URLs, licence, versions, no e-mail, manual-only workflows and the site build. |

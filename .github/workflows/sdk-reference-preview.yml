@@ -4,6 +4,7 @@ on:
   pull_request:
     paths: &reference_paths
       - '.github/workflows/sdk-reference-preview.yml'
+      - '.github/actions/build-sdk-site/**'
       - 'tools/site/**'
       - 'src/fidetype/**'
       - 'sdk/typescript/**'
@@ -36,44 +37,4 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Prepare the Python reference environment
-        run: |
-          python -I -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/python" -I -m pip install --disable-pip-version-check 'numpy==2.5.4' 'sphinx==8.2.3' .
-          printf '%s\n' '#!/bin/sh' 'exec "$RUNNER_TEMP/venv/bin/python" -I -B "$@"' > "$RUNNER_TEMP/reference-python"
-          chmod +x "$RUNNER_TEMP/reference-python"
-      - name: Build the TypeScript SDK and prepare TypeDoc
-        working-directory: sdk/typescript
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run build
-          npm install --prefix "$RUNNER_TEMP/doc-tools" --ignore-scripts --no-audit --no-fund typedoc@0.28.14 typescript@5.9.3
-          echo "$RUNNER_TEMP/doc-tools/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Prepare the Rust SDK and the offline rustdoc inputs
-        working-directory: sdk/rust
-        env:
-          RUSTUP_TOOLCHAIN: '1.100.0'
-        run: |
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-          cargo fetch --locked
-          cargo build --offline --locked --bin fidetype-rs --target-dir "$RUNNER_TEMP/rust"
-      - name: Measure agreement on the public conformance vectors
-        run: |
-          node sdk/typescript/scripts/cross-check.mjs --python "$RUNNER_TEMP/reference-python" \
-            --rust "$RUNNER_TEMP/rust/debug/fidetype-rs" --json "$RUNNER_TEMP/agreement-input.json"
-      - name: Build the preview and verify its public routes
-        env:
-          RUSTUP_TOOLCHAIN: '1.100.0'
-        run: |
-          "$RUNNER_TEMP/reference-python" tools/site/test_verify_sdk_preview.py
-          "$RUNNER_TEMP/reference-python" tools/site/build_sdk_reference.py \
-            --out "$RUNNER_TEMP/sdk-preview" --cross-check "$RUNNER_TEMP/agreement-input.json"
-          "$RUNNER_TEMP/reference-python" tools/site/verify_sdk_preview.py \
-            "$RUNNER_TEMP/sdk-preview" --cross-check "$RUNNER_TEMP/agreement-input.json"
-      - name: Package the verified preview locally
-        run: |
-          "$RUNNER_TEMP/reference-python" tools/site/package_sdk_preview.py "$RUNNER_TEMP/sdk-preview" \
-            --cross-check "$RUNNER_TEMP/agreement-input.json" --out "$RUNNER_TEMP/pages.tar"
+      - uses: ./.github/actions/build-sdk-site

@@ -1,4 +1,4 @@
-# Deploys the static site (node tools/site/build.js) to GitHub Pages.
+# Deploys the ordinary static site or the owner's opt-in combined SDK site.
 #
 # It runs on every push to main (the maintainer decided on 2026-11-21 that the site deploys
 # automatically), and by hand with "Run workflow" in the Actions tab. It has no pull_request or
@@ -23,14 +23,32 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      COMBINED_SITE: ${{ vars.FIDETYPE_PAGES_SDK_REFERENCE == 'true' }}
+      OMP_NUM_THREADS: '1'
+      HIP_VISIBLE_DEVICES: '-1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      CARGO_BUILD_JOBS: '1'
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
-      # Builds _site/ and checks every local link (exit 1 on a broken link).
-      - run: node tools/site/build.js --out _site
+          package-manager-cache: false
+      - name: Build the ordinary site
+        if: env.COMBINED_SITE != 'true'
+        run: node tools/site/build.js --out _site
+      - uses: ./.github/actions/build-sdk-site
+        if: env.COMBINED_SITE == 'true'
+      - name: Stage only the verified combined archive
+        if: env.COMBINED_SITE == 'true'
+        run: |
+          mkdir _site
+          tar -xf "$RUNNER_TEMP/pages.tar" -C _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
