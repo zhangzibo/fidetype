@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 
 os.environ.setdefault("HIP_VISIBLE_DEVICES", "-1")
@@ -114,6 +114,22 @@ def test_config_specs():
     assert cfg["gpu_cap_hours"] <= 8.0 and cfg["rules"]["val_margin"] == 0.03
 
 
-def test_refuses_foreign_out():
+def test_refuses_foreign_out(tmp_path, monkeypatch):
+    data_root = PureWindowsPath(p35b.OUT).parent.parent
+    relative = [PureWindowsPath(f).relative_to(data_root).as_posix() for f in p35b.FORBIDDEN]
+    assert sorted(relative) == [
+        "derived/p15-08",
+        "derived/p15-33",
+        "derived/p15-35",
+    ]
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(p35b, "FORBIDDEN", [tmp_path / path for path in relative])
+
+    def unexpected_setup(*args, **kwargs):
+        pytest.fail("foreign output reached context setup")
+
+    monkeypatch.setattr(p35b, "make_ctx", unexpected_setup)
     for f in ("p15-33", "p15-08", "p15-35"):
-        assert p35b.main(["textpool", "--out", rf"C:\Users\zhang\bci-data\derived\{f}\x"]) == 2
+        out = derived / f / "x"
+        assert p35b.main(["textpool", "--out", str(out)]) == 2
+        assert not out.exists()

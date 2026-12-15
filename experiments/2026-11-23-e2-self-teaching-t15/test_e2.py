@@ -79,11 +79,11 @@ def test_grid_cells_and_selection_ties():
     assert e2.select_grid([{**c, "wer": w[c["lr"]]} for c in cells])["lr"] == 3e-4
 
 
-def test_check_out():
-    d = Path(r"C:\Users\zhang\bci-data\derived")
+def test_check_out(tmp_path):
+    d = tmp_path / "derived"
     assert e2.check_out(d / "p15-49", d) and e2.check_out(d / "p15-49" / "runs", d)
     assert not e2.check_out(d, d) and not e2.check_out(d / "p15-50", d) and not e2.check_out(d / "m4-13", d)
-    assert e2.check_out(Path(r"C:\tmp\scratch"), d)
+    assert e2.check_out(tmp_path / "scratch", d)
 
 
 # --- data ----------------------------------------------------------------------------------------------------------

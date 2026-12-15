@@ -495,6 +495,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
     var previousLabel = previousDwell && previousDwell.textContent;
     var previousBounds = previousDwell && previousDwell.getBoundingClientRect();
     var active = document.activeElement, key = active && active.getAttribute ? active.getAttribute("data-focus") : null;
+    var bounds = key && active.getBoundingClientRect();
+    var keepVisible = bounds && bounds.bottom > 0 && bounds.top < window.innerHeight;
     var sel = active && active.tagName === "INPUT" ? [active.selectionStart, active.selectionEnd] : null;
     var src = s.source || {};
     setText("source", (src.status ? "Source " + src.status + ". " : "") + (src.detail || ""));
@@ -530,6 +532,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .2
       if (t) {
         t.focus({ preventScroll: true });
         if (sel && t.setSelectionRange) t.setSelectionRange(sel[0], sel[1]);
+        // New cards appear above older ones. Keep a visible editing control in view on refresh.
+        if (keepVisible) t.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
     }
     if (previousDwell) {

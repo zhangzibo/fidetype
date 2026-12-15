@@ -230,10 +230,12 @@ def test_curve_check():
 
 
 def test_out_guard():
-    for bad in (r"C:\Users\zhang\bci-data\derived\p15-49\x", r"C:\Users\zhang\bci-data\derived\p15-54",
-                r"C:\Users\zhang\bci-data\derived\f3-emg-seeds", r"C:\Users\zhang\bci-data\derived\speed-bench"):
+    from fidetype.decoders._paths import data_directory
+
+    derived = Path(data_directory("derived"))
+    for bad in ("p15-49/x", "p15-54", "f3-emg-seeds", "speed-bench"):
         with pytest.raises(AssertionError):
-            Bn.check_out_dir(Path(bad))
+            Bn.check_out_dir(derived / bad)
     Bn.check_out_dir(Path(Bn.CFG["out"]))
     Bn.check_out_dir(Path(Bn.CFG["out"]) / "runs" / "a")
 

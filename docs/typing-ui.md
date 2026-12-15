@@ -438,6 +438,8 @@ CI scans the page with [axe-core](https://github.com/dequelabs/axe-core) (MPL-2.
 - Run it on your computer: `npm ci --ignore-scripts --prefix tests/js/axe`, then `pytest tests/test_typing_ui.py -k wcag_scan`. You need Node 22 or later and Edge or Chrome.
 - axe-core marks the decorative icons in the decision labels as "needs review" for colour contrast. Each icon has the same colour as its label text, and that text passes the scan.
 
+Run `node --test tests/js/typing_page_accessibility.test.mjs` with Node 22 or later and an installed Edge or Chrome. It serves the typing page on loopback with generated cards. It checks the visible keyboard focus ring in light and dark mode. With 120 cards on screen, it opens a correction and adds eight newer cards. The draft, caret and visible focus must survive the update. The test also activates **Clear the page** by keyboard and checks both outcomes of the browser confirmation. Cancel keeps the cards and focus. Confirm sends one clear request.
+
 **An automated scan finds only part of the WCAG failures.** It cannot tell if the spoken text makes sense, if the focus order is easy to follow, or if a switch user can do a task in a sensible time. The page is not yet tested by hand with screen readers or with switch access, and not with users. These tests need outside testers.
 
 ## Full and prefix commits in your own code

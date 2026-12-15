@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 
 os.environ.setdefault("HIP_VISIBLE_DEVICES", "-1")
@@ -170,5 +170,20 @@ def test_build_batch_respects_max_frames():
             assert max(len(x) for x, _, _ in items) * len(items) <= rec.max_frames
 
 
-def test_refuses_foreign_out(tmp_path):
-    assert p35.main(["textpool", "--out", r"C:\Users\zhang\bci-data\derived\p15-33\x"]) == 2
+def test_refuses_foreign_out(tmp_path, monkeypatch):
+    data_root = PureWindowsPath(p35.OUT).parent.parent
+    relative = [PureWindowsPath(f).relative_to(data_root).as_posix() for f in p35.FORBIDDEN]
+    assert sorted(relative) == [
+        "derived/p15-08",
+        "derived/p15-33",
+    ]
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(p35, "FORBIDDEN", [tmp_path / path for path in relative])
+
+    def unexpected_setup(*args, **kwargs):
+        pytest.fail("foreign output reached context setup")
+
+    monkeypatch.setattr(p35, "make_ctx", unexpected_setup)
+    out = derived / "p15-33" / "x"
+    assert p35.main(["textpool", "--out", str(out)]) == 2
+    assert not out.exists()

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 os.environ.setdefault("HIP_VISIBLE_DEVICES", "-1")
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
@@ -65,10 +65,20 @@ def test_aligner_map_paths():
     assert "E-b30-s1-labelshuf" not in m
 
 
-def test_check_out():
-    assert not P.check_out(Path(r"C:\Users\zhang\bci-data\derived\p15-35b").resolve())
-    assert not P.check_out(Path(r"C:\Users\zhang\bci-data\derived\p15-08\x").resolve())
-    assert P.check_out(Path(r"C:\Users\zhang\bci-data\derived\p15-36").resolve())
+def test_check_out(tmp_path, monkeypatch):
+    data_root = PureWindowsPath(P.OUT).parent.parent
+    relative = [PureWindowsPath(f).relative_to(data_root).as_posix() for f in P.FORBIDDEN]
+    assert sorted(relative) == [
+        "derived/p15-08",
+        "derived/p15-33",
+        "derived/p15-35",
+        "derived/p15-35b",
+    ]
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(P, "FORBIDDEN", [tmp_path / path for path in relative])
+    assert not P.check_out((derived / "p15-35b").resolve())
+    assert not P.check_out((derived / "p15-08" / "x").resolve())
+    assert P.check_out((derived / "p15-36").resolve())
 
 
 def vals_fixture(fr=(0.85, 0.78, 0.74), a=(0.82, 0.79, 0.77, 0.80, 0.90), e=(0.90, 0.88, 0.80, 0.77, 0.40)):

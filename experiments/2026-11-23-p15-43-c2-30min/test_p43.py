@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 os.environ.setdefault("HIP_VISIBLE_DEVICES", "-1")
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
@@ -59,11 +59,23 @@ def test_bcfg_steps_and_aligner_root(tmp_path):
     assert ctx.rec.steps["3"] == 600 and ctx.rec.steps["30"] == 2000
 
 
-def test_check_out():
+def test_check_out(tmp_path, monkeypatch):
+    data_root = PureWindowsPath(P.OUT).parent.parent
+    relative = [PureWindowsPath(f).relative_to(data_root).as_posix() for f in P.FORBIDDEN]
+    assert sorted(relative) == [
+        "derived/p15-08",
+        "derived/p15-33",
+        "derived/p15-35",
+        "derived/p15-35b",
+        "derived/p15-36",
+        "derived/p15-41",
+    ]
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(P, "FORBIDDEN", [tmp_path / path for path in relative])
     for p in ("p15-41", "p15-36", "p15-35b", "p15-33", "p15-08", "p15-35"):
-        assert not P.check_out(Path(rf"C:\Users\zhang\bci-data\derived\{p}").resolve())
-    assert not P.check_out(Path(r"C:\Users\zhang\bci-data\derived\p15-41\x").resolve())
-    assert P.check_out(Path(r"C:\Users\zhang\bci-data\derived\p15-43").resolve())
+        assert not P.check_out((derived / p).resolve())
+    assert not P.check_out((derived / "p15-41" / "x").resolve())
+    assert P.check_out((derived / "p15-43").resolve())
 
 
 def test_c2_row_rule():
