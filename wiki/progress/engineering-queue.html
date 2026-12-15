@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>233 engineering or unassessed items among 268 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>230 engineering or unassessed items among 265 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a> <strong>shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.</strong><br>P2-49; CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-54-nosync2-stress-test-and-conv-bench-run-under-the-queue-guards">P2-54</a> <strong>both jobs are queue jobs with output_dir, pause_file and prune, or the RUNBOOK names a manual guard for each.</strong><br>P2-34 (done for code); CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
-<details><summary>Ready for scoping (7)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a><br>medium</td><td><details><summary>Shared index files: one agent&#39;s commit carried another agent&#39;s line (open gap 336)</summary>
+<details><summary>Ready for scoping (6)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a><br>medium</td><td><details><summary>Shared index files: one agent&#39;s commit carried another agent&#39;s line (open gap 336)</summary>
 <p>shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.</p>
 
 </details></td><td>P2-49; CPU.</td><td>todo<br>engineering</td></tr>
@@ -31,11 +31,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p2-59-ci-weights-for-the-6-test-files-without-them">P2-59</a><br>low</td><td><details><summary>CI: weights for the 6 test files without them (open gap 414)</summary>
 <p>every test file has a weight, and a check warns in CI when a file has none.</p>
 
-</details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-86-maturity-test-checks-the-evidence-text">P14-86</a><br>low</td><td><details><summary>Maturity test checks the evidence text (open gap 367)</summary>
-<p>the test fails when an evidence string names a file or section heading that does not exist.</p>
-
-</details></td><td>P14-68; P14-84; CPU.</td><td>todo<br>engineering</td></tr></tbody></table></details>
+</details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr></tbody></table></details>
 <details><summary>Active in tracker (21)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
@@ -120,7 +116,7 @@
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (205)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (203)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -384,10 +380,6 @@
 <p>Python SDK 1.0 (fidetype): full event model, writer/reader, generated semconv constants</p>
 
 </details></td><td>Resolve the remaining 1.0 spec and SDK surface before a release.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-reference-sdks">P2-04</a><br>unspecified</td><td><details><summary>TypeScript/JS SDK (@fidetype/nts) with WebSocket client</summary>
-<p>TypeScript/JS SDK (@fidetype/nts) with WebSocket client</p>
-
-</details></td><td>Resolve the remaining SDK 1.0 compatibility and release requirements.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-reference-sdks">P2-06</a><br>unspecified</td><td><details><summary>Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</summary>
 <p>Verify the remaining native and managed package routes in release CI.</p><p>Completion criterion &middot; Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</p>
 <p>Completion gate &middot; SDK availability, registry access and release authority.</p>
@@ -912,10 +904,6 @@
 <p>a recorded decision: keep it, or add a separate label (for example minor) with an option in the exporter; tests and docs agree.</p>
 
 </details></td><td>P14-71; CPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-117-typing-page-wcag-checks-beyond-the-axe-scan">P14-117</a><br>low</td><td><details><summary>Typing-page WCAG checks beyond the axe scan (open gap 411)</summary>
-<p>tests (or documented manual checks) cover focus-visible styles, a replacement or a check of the confirm() dialog, and a long session; findings fixed or logged.</p>
-
-</details></td><td>P14-80 (done); CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-74-drift-study-of-the-same-user-gain-vs-days-since-the-source-sessions">P15-74</a><br>low</td><td><details><summary>Drift study: same-user gain of P vs the days between the source and target sessions, if Plan A says P-neg (candidate)</summary>
 <p>if Plan A gives the P-neg reading, a pre-registered study reports P&#39;s gain over R as a function of the days since the source sessions; or a note says why it is not needed.</p>
 

@@ -331,7 +331,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 | SDK | Role | Package | Priority |
 |---|---|---|---|
 | **Python** (`fidetype`) | First-class. Research, decoders, trust layer, benchmark | PyPI | 1 |
-| **TypeScript/JS** (`@fidetype/nts`) | Web apps, AAC web apps, WebSocket client, browser demo | npm | 1 |
+| **TypeScript/JS** (`@fidetype/sdk`) | Web apps, AAC web apps, WebSocket client, browser demo | npm | 1 |
 | **Rust** (`nts`) | Safe native core; collector components; WASM for the browser | crates.io | 1 |
 | **C core** (`libnts`, C11) + C++ header wrapper | Devices, firmware, toolkit plugins (BCI2000, OpenViBE), FFI core for other bindings. After 1.0 (decision 2026-11-14). **Replaced by D-20 (2026-12-03): a thin C ABI over the Rust SDK, crate `fidetype-c` in `sdk/c`. Done with caveats (R-71); see P2-02 below** | vcpkg, Conan; nanopb for MCUs | 2 |
 | **C#** | Windows input (Text Services Framework), Unity | NuGet | 4 |
@@ -351,6 +351,10 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - Python, TypeScript and Rust reach **1.0** with spec 1.0 RC (decision 2026-11-14; before: Python and C). The C core follows after 1.0.
 
 **Effort:** 40–70 agent-days (about 6–12 per language). User: registry accounts and publish tokens (**user-owned**). **Depends on:** P1 schema (generated code).
+
+#### P2-04 TypeScript/JS SDK with WebSocket client
+- **Status:** `done` (2026-12-15). The TypeScript SDK (`@fidetype/sdk` 0.1.0) exports `subscribeEvents` and `DecisionSubscriber`. Commit `e1de346d` added the WebSocket client, `ae1821ec` updated version handling and `7e78b939` updated replay forwarding. Nine focused tests passed. Local Edge replay delivered five decisions in order. Registry publication is separate.
+- **Done when:** A browser app can use the SDK WebSocket client to receive decisions in stream order.
 
 #### P2-08 Publishing prep for the first release
 - **Status:** `done` (2026-11-18). Publishing itself waits for the user (P2-07, M7-09).
@@ -2343,6 +2347,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** In `eae5caa7`, seven historical tests now use portable paths. Five isolated guard cases passed. Independent re-review passed after fixes. Other historical paths still need individual review.
 - **December 12 review.** Three tools and tests/test_hub_cli.py passed static review after the cache propagation correction in tools/data/queue_after.ps1. Three stub cache checks and one focused test passed. The tracked inventory fell from 609 files and 1,575 matching lines to 605 files and 1,571 matching lines. [Review](../progress/home-path-review.md).
 - **December 12 batch.** Four generated reader checks passed for the three historical scripts. Only the archived default rebases. Explicit paths survive, main and worker use the replay cache, and an unreadable explicit cache stops without replacing it. Remaining historical paths still need disposition.
 - **Gap:** 457 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of the repo hygiene rule.
@@ -3843,7 +3848,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-86 Maturity test checks the evidence text
 - **Gap:** 367 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-79.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). All 28 focused tests passed in `39574758`. The first review found that a missing `py.typed` marker went undetected. After the fix, independent re-review passed on 340 entries. Negative probes caught a missing file, section, anchor and `py.typed` marker.
 - **Priority:** low.
 - **Serves:** every user.
 - **Depends on:** P14-68; P14-84; CPU.
@@ -4122,7 +4127,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-117 Typing-page WCAG checks beyond the axe scan
 - **Gap:** 411 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-80.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Independent review passed all three Edge checks after the scroll fix in `eae5caa7`. Keyboard focus was visible in both themes. With 128 cards, the focused draft stayed visible and retained its text and caret. The native clear dialog supported both cancel and confirm. Manual assistive technology testing remains separate under P14-73.
 - **Priority:** low.
 - **Serves:** end users, AAC users.
 - **Depends on:** P14-80 (done); CPU.

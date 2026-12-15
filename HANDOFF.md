@@ -6,6 +6,14 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 14:32 (D-42 Codex breadth)
+
+- Head `39574758`. Dashboard shows 638/846 countable tasks done. Hosted CI on main is pending. This records pass started no jobs.
+- **P14-117, gap 411, closed** in `eae5caa7`. Three independent Edge checks passed after the scroll fix. Manual assistive technology checks remain separate.
+- **P14-86, gap 367, closed** in `39574758`. All 28 focused tests passed. After the missing `py.typed` check was fixed, re-review passed on 340 entries and negative probes.
+- **P2-04 closed.** The existing `@fidetype/sdk` 0.1.0 WebSocket client passed nine focused tests and a local Edge replay of five ordered decisions (`e1de346d`, `ae1821ec`, `7e78b939`). Publication is separate.
+- **P8-12, gap 457, remains open.** Seven historical tests now use portable paths in `eae5caa7`. Five isolated guard cases and re-review passed. Continue checking remaining historical paths.
+
 ## Update 2026-12-15 14:30 (records; resume here)
 
 - **Repo head:** `1b1d0b8d`. This records pass is unstaged (tracker, dashboard, roadmap, open gaps, decision queue, HANDOFF).
