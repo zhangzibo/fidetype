@@ -175,6 +175,8 @@ def test_round_trip_through_the_exporter(fb, tmp_path):
     # default: accepts (truth = the guard's own text) are left out of the calibration set
     rows = F.export_calibration(path)
     assert [r["text"] for r in rows] == ["yes thanks", "call mum"]
+    high = F.export_calibration(path, min_reliability="high")
+    assert [r["text"] for r in high] == ["yes thanks"]
     assert [r["feedback_wrong"] for r in rows] == [1, 0]
     assert rows[0]["decoder_output"] == ["yes please"] and rows[0]["label_source"] == "user-feedback"
     with pytest.raises(F.AcceptAuditError):

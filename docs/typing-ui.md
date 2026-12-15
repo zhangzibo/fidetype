@@ -201,7 +201,7 @@ Each decision gets one record when it arrives and one more for each of your acti
 | Your action | On | True text | Wrong commit? | Reliability |
 |---|---|---|---|---|
 | Mark as right / Accept as it is | a full or prefix commit | the committed text | no | low: you can miss an error |
-| Choose 1, 2, 3 … | choices | the chosen text | (no commit) | medium: the true text can be a near choice |
+| Choose 1, 2, 3 … | choices | the chosen text | (no commit) | medium: you may pick a near match |
 | Correct / Finish the sentence | a full or prefix commit | your text | yes if the commit differs from your text | high |
 | Type it myself | choices, or nothing typed | your text | (no commit) | high |
 | Delete | a full or prefix commit | unknown | yes | high (for "wrong" only) |
@@ -237,7 +237,11 @@ Options:
 - `--audit` keeps every decision with every label. A commit that got no action stays in, with an unknown label. Use it to audit the data, and for the wrong-commit bound.
 - `--silent-as-accept` reads a full sentence that you left alone as accepted (low reliability, so only with `--audit`). A partial sentence that you left alone stays unknown: you did not say that the sentence ends there.
 
-**Warning: selection bias.** You act mostly on wrong decisions. A right sentence often gets no action, unless you use **Mark as right**. The default export drops decisions without a label. So the exported rows are not a random sample of the decisions, and their error rate is not the guard's error rate. The export and the summary print this warning. For a fair sample, mark right sentences as right, or check a random part of the data against prompted truth.
+**Choosing an offer.** The default export keeps your choice at `medium` reliability because you actively selected a candidate. The decoder limits the choices you see. If your intended text is missing or you overlook a difference, you may pick a near match. Calibration then treats the decoder's error as the intended text. Use **Type it myself** if none of the choices is exact.
+
+To exclude chosen offers from calibration, use `--min-reliability high` or `export_calibration(path, min_reliability="high")`. This keeps corrections, text you typed yourself and prompted truth from check items.
+
+**Warning: selection bias.** You act mostly on wrong decisions. A right sentence often gets no action. The default export drops decisions without a label and excludes accepted commits, even those you mark as right. Neither cutoff gives a random sample. The exported error rate is not the guard's error rate. To estimate it, check a random sample of decisions against prompted truth.
 
 From Python:
 

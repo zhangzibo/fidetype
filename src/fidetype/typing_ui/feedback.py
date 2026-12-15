@@ -54,8 +54,12 @@ removed, and no earlier line is changed.
     label under both sources.
 
 Label mapping (:data:`LABEL_MAP`): a correction or a text that the user
-typed is the true text (``high``, close to prompted truth). A choice from an
-offer is the true text among the choices that the guard picked (``medium``).
+typed is the true text (``high``, close to prompted truth). The default export
+keeps a chosen offer at ``medium`` because the user selected a candidate.
+The decoder limits the choices. If the intended text is missing or the user
+overlooks a difference, the chosen text may be a near match. Calibration
+then treats a decoder error as truth. Use ``min_reliability="high"`` to keep
+corrections, user-typed text and prompted truth without offer-choice labels.
 An accept says only that the user did not see an error (``low``: users miss
 errors). A delete marks a commit as wrong but gives no true text.
 
@@ -477,6 +481,7 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
     """Rows of a labelled calibration set from a feedback file or its records (module docstring).
 
     ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). The default ``medium``
+    keeps chosen offers, which can be near matches. Use ``"high"`` to exclude those labels. The default
     drops accepts: their true text is the guard's own text, so a recalibration on them makes the guard more
     permissive. ``"low"`` (keep accepts) raises :class:`AcceptAuditError`: accepts never go to a calibration.
     ``include_unknown``: keep decisions without a true text (``text``

@@ -316,8 +316,12 @@ jobs:
         run: uv run --no-project --with pyyaml==6.0.3 python tools/semconv/semconv.py --check
       - name: Spec reference pages up to date; prose, proto and registry agree
         run: uv run --no-project --with pyyaml==6.0.3 python tools/spec/specdocs.py --check --require-semconv
-      - name: Tests of the generators and the checks
-        run: uv run --no-project --with pyyaml==6.0.3 --with pytest python -m pytest -q -p no:cacheprovider tests/test_semconv.py tests/test_spec_docs.py tests/test_release_installer_workflow.py
+      - name: Test the generators, Python SDK constants and registry checks
+        run: >-
+          uv run --no-project --with pyyaml==6.0.3 --with pytest --with numpy
+          python -m pytest -q -rs -p no:cacheprovider -o pythonpath=src
+          tests/test_semconv.py tests/test_semconv_python.py
+          tests/test_spec_docs.py tests/test_release_installer_workflow.py
 
   typecheck:
     needs: changes

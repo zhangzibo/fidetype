@@ -30,7 +30,46 @@ Versions and releases: [RELEASING.md](RELEASING.md). Parity tests (Python = Type
 
 ## Python SDK guide
 
-The Python package is the reference implementation. Install it with `pip install fidetype`, or from a clone for development ([getting-started.md](getting-started.md#1-install)).
+The Python package is the reference implementation. In a Python 3.12 or later virtual environment, run `python -m pip install fidetype`. For development, [install from a clone](getting-started.md#1-install).
+
+### Check your installation
+
+Save this example as `check_stream.py` and run `python check_stream.py` in the same environment. It needs only the base package. It writes one frame of generated decoder scores to a temporary file.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import fidetype
+
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "example.jsonl"
+    with fidetype.open_stream(path, "w", source="example", frame_period=0.04) as writer:
+        writer.frame(0.0, logits=[0.0] * len(fidetype.VOCAB))
+        writer.segment_end(0.0)
+
+    fidetype.validate(path, level="core")
+    print([event["type"] for event in fidetype.open_stream(path)])
+    stream = fidetype.read_stream(path)
+    print(len(stream.frame_times))
+```
+
+Expect `['header', 'frame', 'segment_end', 'end']` and then `1`. Closing the writer adds the end event. Use `open_stream(path)` to process JSON Lines events in order, including segment boundaries. Use `read_stream(path)` to load the frame arrays into memory. The explicit Core check raises `fidetype.StreamRejected` if the stream fails validation.
+
+### Use semantic convention keys
+
+The development version includes `fidetype.semconv`. To use it before the next release, [install the checkout](getting-started.md#1-install). The module needs no YAML parser at runtime.
+
+```python
+from fidetype.semconv import INPUT_STREAM_ID, META_DEVICE_MODALITY, META_STREAM_ID
+
+meta = {META_DEVICE_MODALITY: "emg", META_STREAM_ID: "example"}
+decision_input = {INPUT_STREAM_ID: meta[META_STREAM_ID]}
+```
+
+Pass `meta` to `open_stream(..., "w", meta=meta, source="example")`. Each constant is the exact string key inside its JSON object. For example, `META_STREAM_ID` is `"stream.id"` in `header.meta`, while `INPUT_STREAM_ID` is `"stream_id"` in `trust_decision.input`. Use `DECLARATION_` constants for `trust_decision.declaration`. See the [registry](../spec/semconv/registry.md) for the allowed values.
+
+### Optional features
 
 - Record a user's explicit replacement for a delivered text segment with [private local corrections](local-corrections.md).
 - Let a user opt in to [ranking the choices in a final text offer](offer-ranking.md). The user still selects the choice.
@@ -99,7 +138,7 @@ These limits of the Python SDK are true today. The TypeScript and Rust SDKs list
 |---|---|
 | API stability | The package is at 0.x. A minor release can break the API, after the [deprecation rule](versioning.md) (one minor release with a warning). Pin the minor version, for example `fidetype~=0.1.0`. |
 | API checks | `tests/test_sdk.py` checks that each name in `fidetype.__all__` imports. No test fails when a public name is renamed or removed (there is no API snapshot). |
-| Type hints | The package ships `py.typed`, but no type checker (for example mypy) runs in CI. The type hints are not checked. |
+| Type hints | The package ships `py.typed`. CI compares mypy diagnostics with a reviewed baseline. Existing type errors remain. |
 | Spec version | The writer writes `spec_version` `"0.1"` by default. NTS 1.0 is a release candidate (RC4), not a final spec, so the 1.0 rules that the SDK implements can still change ([spec](../spec/README.md)). |
 | Python versions | Python 3.12 or later. CI tests Python 3.12, 3.13 and 3.14 on Linux, 3.12 and 3.13 on Windows, and 3.13 on macOS. Python 3.15 is not tested, because `h5py` has no wheel for it yet. |
 | Extras | CI installs the `dev` extra (with `ws`, `emg2qwerty` = `hdf5`, and `sign`) and, in some jobs, `lsl` and `brainflow`, from the source checkout. The clean install test of the built wheel installs no extra. The `data` (`mne`, `scipy`) and `llm` extras are not installed in CI, so their code paths are not tested there. |
