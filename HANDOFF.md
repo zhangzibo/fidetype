@@ -6,7 +6,19 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
-## Update 2026-12-13 22:20 (Claude session pause; resume here)
+## Update 2026-12-15 14:30 (records; resume here)
+
+- **Repo head:** `1b1d0b8d`. This records pass is unstaged (tracker, dashboard, roadmap, open gaps, decision queue, HANDOFF).
+- **Running:** nothing. No agents, no GPU or CPU jobs. GPU idle. The T15 control rerun (pid 47388) ended 2026-12-14 21:17.
+- **P19-11 T15 branch control done** (`432e3b6e`; [results](experiments/2026-12-11-multi-person-decoder/results.md) section 10, `results/p19-11-t15-control.json`): label **C-V**, as predicted. Seed 2 T-V (6 commits, 1 wrong of 2,191 phase-C items), seed 3 T-V (0 commits); coverage floor not met. So the P19-05 guard label G-V shows safety only, not person-specific abstention. **P19-11 closed** (O-full T-V + control); gap 529 closed. P19-05 / gap 523 fully closed. Open next step (not an item yet, owner GPU OK needed): the learning-decoder coverage control, cg2 FB-U1 seeds 2 and 3 on GPU, about 5.9 GPU h.
+- **2026-12-14 cleanup done** (new items P8-21 to P8-24): README redesign `580c3d79`, code and docs cleanup `abdea675`, PyPI README images `b0a7775f`, governance and concept pages reframed around faithful decoding + old HANDOFF archived + package extras `1b1d0b8d`.
+- **D-42 (owner, 2026-12-14):** Claude does depth items only; Codex does all breadth items. Positioning goal: be the field's yardstick, not plumbing; drive the BCI conversation. In the [work order](wiki/questions/roadmap-standard.md#work-order-d-39-2026-12-13) and the [decision queue](wiki/questions/decision-queue.md#decided).
+- **New phase P20 Beyond text** (P20-01 to P20-10; [roadmap](wiki/questions/roadmap-standard.md#p20-beyond-text-added-2026-12-15-starts-at-the-d-39-checkpoint)). Starts at the D-39 checkpoint (after the preprint 1 experiments). Tier 1 `todo` (public data, GPU): image/video truth meter, brain-to-music, live replay page with per-word guard. Tier 2 `externally_blocked` (one consumer EEG/EMG device, owner spending decision): live control, own-mood display, share-a-state demo, live error-signal demo. Tier 3 `externally_blocked` (partners): memory sharing, stimulation, implant daily use.
+- **Preprint 1 (P19-21) started** (`in_progress` from today). Next steps: (1) update `plan.md` with the narrowed claim and the methods to borrow; (2) short adapter re-review; (3) pilot on non-test items (LLM weight selection for E2Q and SB L3); (4) freeze the pre-registration; then the audit runs (CPU about 30-50 h). Another agent owns `experiments/2026-12-13-preprint1-lm-share-audit/`.
+- **After that (depth queue):** P19-22 Podcast ECoG error/surprise pilot; P19-10 frozen UBM front end (GPU, owner OK); P19-17 / P19-18. Breadth goes to Codex.
+- **Dashboard:** 635/846 countable tasks done, 57 externally blocked, 28 parked.
+
+## Update 2026-12-13 22:20 (Claude session pause)
 
 - **Running (CPU, detached):** P19-11 T15 control rerun under amendment 1 (D-41), pid 47388, out `<bci-data>/derived/p19-11-t15-control-r2/`, about 14 h. Check: `tail run.log`; DONE / FAULT / CAP marker. Runbook: `experiments/2026-12-11-multi-person-decoder/results/t15-control-runbook.md`. The first run (C-X at S31, one GPU-vs-CPU n-best flip) is kept: old folder + `results/p19-11-t15-control-r1-fault.json`. Amendment and diagnosis: `experiments/2026-12-13-p19-11-t15-control-repro-amendment/` (`dfdc9c48`). The runner change was reviewed by the orchestrator (diff check, 69 tests).
 - **When it ends:** record the control label in P19-05 `results.md` (C5 / E-O12 reading) and close the P19-11 control item.

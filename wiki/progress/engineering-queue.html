@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>224 engineering or unassessed items among 259 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>233 engineering or unassessed items among 268 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a> <strong>shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.</strong><br>P2-49; CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
@@ -36,7 +36,7 @@
 <p>the test fails when an evidence string names a file or section heading that does not exist.</p>
 
 </details></td><td>P14-68; P14-84; CPU.</td><td>todo<br>engineering</td></tr></tbody></table></details>
-<details><summary>Active in tracker (20)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+<details><summary>Active in tracker (21)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
 </details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
@@ -56,6 +56,10 @@
 <p>the tool runs on the T15 pipeline with tests and reports the four conditions and the language-model-only share; the hallucination benchmark has a Gaussian-noise control scored by word overlap and retrieval; the cold review passes.</p>
 
 <p>Tracker note &middot; The SQLite checkpoint hard-link fix passed synthetic recheck for the database and sidecars in rollback-journal and WAL modes. The measured T15 CPU audit awaits a quiet RAM window. Checkpoint review</p></details></td><td>CPU; the T15 pipeline outputs; the hallucination benchmark (P15-16).</td><td>in_progress<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets">P19-21</a><br>high</td><td><details><summary>Preprint 1: signal vs language-model share audit across datasets (open gap 542)</summary>
+<p>a frozen pre-registration and the audit results on at least four datasets are committed; or numbers say why not.</p>
+
+<p>Tracker note &middot; 2026-12-15: in_progress (plan and pilot stage started today). Earlier work on 2026-12-13: plan a346cd99, owner answers D-40 (cce705db), literature check 094d7467 (novelty holds in a narrowed form), adapters for T12, emg2qwerty and SpanishBCBL MEG 8094883b. Next: plan update with the narrowed claim, short adapter re-review, pilot on non-test items, then freeze the pre-registration. CPU about 30-50 h. Folder experiments/2026-12-13-preprint1-lm-share-audit/. Open gap 542 (registered 2026-12-13 by records). D-39 showcase target, depth queue position (b). Follow-up of P19-07, P19-16. Pre-registration first. Plan: the no-brain faithfulness audit on</p></details></td><td>P19-07 (audit tool), P19-16 (length-matched null); a pre-registration first; data on disk (T15, T12, Gaddy, willett-hw, SpanishBCBL) and the new perceived-speech data (Podcast ECoG; MEG-MASC only if P19-23 is approved).</td><td>in_progress<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a><br>medium</td><td><details><summary>Dry-run resume tests must resume in a new process</summary>
 <p>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</p>
 
@@ -116,7 +120,7 @@
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (197)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (205)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -152,10 +156,6 @@
 <p>a pre-registered run shows that (a) the accepted label-free updates improve accuracy, and (b) the gate refuses the injected harmful updates, and the harmful case measurably hurts accuracy when it is not gated (so the test is not vacuous); or numbers say why not.</p>
 
 <p>Tracker note &middot; The draft top-1 comparator passed 18 generated checks. It verifies the pinned 70-cell permutation grid and rejects duplicate archive keys before reading members. Ordered historical labels, independent source attestation, prospective registration and the study remain open. The original H2 refusal result still fails.</p></details></td><td>P15-91 (harm test); the update gate; the T15 replay; a pre-registered harm definition; GPU minutes to hours (queue, pre-registered).</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p19-11-t12-confirmatory-run-with-the-frozen-fixes">P19-11</a><br>high</td><td><details><summary>T12 confirmatory run with the frozen fixes (open gap 529)</summary>
-<p>the pre-registered run reports precision among commits, coverage and the T-V / T-F / T-P label on phase C of sessions 17-24, with the T15 control. The expected label (T-V unless fixes 3-4 are added) is stated before the run.</p>
-
-</details></td><td>a pre-registration that freezes the list in the T12 analysis section 9d, committed before the run; owner approval (a safety GPU run: it tests a guard claim); about 4 GPU h.</td><td>todo<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-17-word-level-or-phrase-level-commit-on-the-gaddy-path">P19-17</a><br>high</td><td><details><summary>Word- or phrase-level commit on the Gaddy path (open gap 538)</summary>
 <p>a pre-registered run reports word- or phrase-level commit precision with its one-sided 95 % bound and the coverage on the Gaddy path, against the sentence-level guard; or numbers say why not.</p>
 
@@ -164,10 +164,6 @@
 <p>the same pipeline (front end, B0, guard, audit) runs pre-registered on a second person or a second dataset, and reports PER, WER, the guard result and the audit; or numbers say why not.</p>
 
 </details></td><td>P19-09 step 3; a data choice (licence check; an owner OK for any new download); a pre-registration.</td><td>todo<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets">P19-21</a><br>high</td><td><details><summary>Preprint 1: signal vs language-model share audit across datasets (open gap 542)</summary>
-<p>a frozen pre-registration and the audit results on at least four datasets are committed; or numbers say why not.</p>
-
-</details></td><td>P19-07 (audit tool), P19-16 (length-matched null); a pre-registration first; data on disk (T15, T12, Gaddy, willett-hw, SpanishBCBL) and the new perceived-speech data (Podcast ECoG; MEG-MASC only if P19-23 is approved).</td><td>todo<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-22-errorsurprise-signal-pilot-on-podcast-ecog">P19-22</a><br>high</td><td><details><summary>Error/surprise signal pilot on Podcast ECoG (open gap 543)</summary>
 <p>a pre-registered CPU pilot reports whether the signal is decodable above the control; or numbers say why not.</p>
 
@@ -756,6 +752,46 @@
 <p>recorded signal -&gt; decoder -&gt; guard -&gt; typed text is measured end to end on real recordings, not generated data.</p>
 
 </details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-01-brain-to-image-and-brain-to-video-with-a-truth-meter">P20-01</a><br>unspecified</td><td><details><summary>Brain-to-image and brain-to-video with a truth meter (how much of the picture comes from the brain vs the generator)</summary>
+<p>a pre-registered run reports image quality with the real signal and with the no-brain and shuffled controls, and the signal share with a confidence interval; or numbers say why not.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-02-brain-to-music-with-a-signal-vs-generator-share">P20-02</a><br>unspecified</td><td><details><summary>Brain-to-music with the same signal vs generator share</summary>
+<p>a pre-registered run reports the decoded quality and the signal share against the controls; or numbers say why not.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-03-live-replay-page-for-brain-to-text-with-a-per-word-guard">P20-03</a><br>unspecified</td><td><details><summary>Live replay page for brain-to-text with a per-word guard</summary>
+<p>the page runs offline from one command on a public recording, and a fresh reviewer can read the guard state of each word.</p>
+
+</details></td><td>Confirm the remaining inputs and scope against the linked record before assignment.</td><td>todo<br>engineering</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-04-live-control-with-one-consumer-eeg-or-emg-device">P20-04</a><br>unspecified</td><td><details><summary>Live control with one consumer EEG or EMG device</summary>
+<p>a live control task runs under the no-false-action guard (P12-09), with a recorded session and the guard result.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-05-own-mood-display-opt-in">P20-05</a><br>unspecified</td><td><details><summary>Own-mood display (opt-in, own data only)</summary>
+<p>the display runs on the person&#39;s own data, shows its uncertainty, and the legal check is recorded.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-06-two-person-share-a-state-demo">P20-06</a><br>unspecified</td><td><details><summary>Two-person &quot;share a state&quot; demo</summary>
+<p>one person sees a coarse state of the other, with its uncertainty, in a recorded demo with consent from both.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-07-live-error-signal-demo">P20-07</a><br>unspecified</td><td><details><summary>Live error-signal demo</summary>
+<p>a live demo detects an error response and the decoder flags or takes back a word, with a recorded session and the false-alarm rate.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-08-memory-sharing">P20-08</a><br>unspecified</td><td><details><summary>Memory sharing</summary>
+<p>a partner study design exists with ethics approval.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-09-stimulation-write-side">P20-09</a><br>unspecified</td><td><details><summary>Stimulation (write side)</summary>
+<p>a partner study design exists with ethics approval.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p20-10-implant-daily-use">P20-10</a><br>unspecified</td><td><details><summary>Implant daily use</summary>
+<p>a partner runs the guard in daily use and reports the result.</p>
+
+</details></td><td>Review the remaining criterion and classify its technical work. Tracker records an external blocker. Confirm the remaining inputs and scope against the linked record before assignment.</td><td>externally_blocked<br>outside</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p1-21-decide-whether-the-proto-files-become-normative-before-10-stable">P1-21</a><br>low</td><td><details><summary>Decide whether the proto files become normative before 1.0 Stable (open gap 321)</summary>
 <p>the decision is recorded (FEP or spec note); spec/proto/README.md shows the new status; conformance agrees.</p>
 
