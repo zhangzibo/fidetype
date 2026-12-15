@@ -95,6 +95,11 @@ path = "README.md"
 pattern = '\]\((?!https?://|#|mailto:)([^)]+)\)'
 replacement = '](https://github.com/zhangzibo/fidetype/blob/main/\1)'
 
+# README images (<img src="assets/...">) also need absolute URLs on PyPI. Use raw files so they render.
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'src="(?!https?://)([^"]+)"'
+replacement = 'src="https://raw.githubusercontent.com/zhangzibo/fidetype/main/\1"'
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/fidetype"]
 # Never ship caches or local data in the wheel.
