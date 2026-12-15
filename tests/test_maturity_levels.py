@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
@@ -131,6 +132,157 @@ def test_every_component_has_a_quickstart_verdict():
     for comp in COMPONENTS:
         state, evidence = comp["beta"]["beta.docs"]
         assert state in {"met", "unmet"} and evidence.strip(), comp["id"]
+
+
+# The checklist cites checkout files in prose, including globs, short workflow
+# names, and the SDK's own README. A registry URL or HTTP endpoint is not a file.
+FILE_REF = re.compile(
+    r"(?<![\w./@-])(?:"
+    r"(?:[.\w*-]+/)+[\w*-]+(?:\.[\w*-]+)*"
+    r"|[\w*-]+(?:\.[\w*-]+)*\.(?:md|py|ya?ml|json|toml|mjs|js|rs|ts|sh|ps1|txt)"
+    r"|py\.typed|README(?=\s+section\b))"
+    r"(?:#[\w-]+)?(?![\w/-]|\.\w)"
+)
+SHORT_PATHS = {
+    "py.typed": "src/fidetype/py.typed",
+    "tests.yml": ".github/workflows/tests.yml",
+    "release.yml": ".github/workflows/release.yml",
+    "make_vectors.py": "tools/trust_core/make_vectors.py",
+}
+
+
+def _visible_lines(path):
+    """Exclude fenced examples and HTML comments from document references."""
+    page = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
+    fence = ""
+    for line in page.splitlines():
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}\s*", line):
+                fence = ""
+            continue
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if marker:
+            fence = marker[1]
+            continue
+        yield line
+
+
+def _headings(lines):
+    for line in lines:
+        heading = re.match(r" {0,3}#{1,6}\s+(.+?)\s*$", line)
+        if heading:
+            yield re.sub(r"\s+#+$", "", heading[1]).strip("[]")
+
+
+def _check_sections(path, headings, prose):
+    for section in re.finditer(r"\bsections?\s+", prose, re.I):
+        tail = prose[section.end():]
+        numbers = re.match(r"\d+(?:\.\d+)*(?:\s+and\s+\d+(?:\.\d+)*)*", tail)
+        if numbers:
+            for number in re.findall(r"\d+(?:\.\d+)*", numbers[0]):
+                candidates = [h for h in headings if re.match(re.escape(number) + r"\.?\s", h)]
+                assert candidates, f"{path}: missing section {number}"
+            title = re.match(r"""\s+['"]([^'"]+)['"]""", tail[numbers.end():])
+            if title:
+                assert any(re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", h) == title[1]
+                           for h in candidates), f"{path}: section {number} is not {title[1]!r}"
+        else:
+            title = re.match(r"""['"]([^'"]+)['"]|([^,;.()]+)""", tail)
+            assert title, f"{path}: expected a section title after {section[0]!r}"
+            name = (title[1] or title[2]).strip()
+            assert name in headings, f"{path}: missing section {name!r}"
+
+
+def _check_evidence(root, evidence, component_doc=None):
+    prose = re.sub(r"https?://[^\s)]+", "", evidence)
+    refs = list(FILE_REF.finditer(prose))
+    for i, ref in enumerate(refs):
+        name, _, anchor = ref[0].partition("#")
+        # These are a kit pass count and a wire schema identifier in the evidence.
+        if re.fullmatch(r"\d+/\d+|fidetype\.[\w-]+/\d+(?:\.\d+)+", name):
+            continue
+        if name == "README":
+            assert component_doc and Path(component_doc).name == "README.md", evidence
+            name = component_doc
+        if name == "dist/*.d.ts":
+            # Generated package files need not exist in a source-only checkout.
+            package = root / "sdk/typescript/package.json"
+            types = json.loads(package.read_text(encoding="utf-8"))["types"].removeprefix("./")
+            assert fnmatchcase(types, name), f"{package}: no declared types matching {name}"
+            continue
+        path = root / SHORT_PATHS.get(name, name)
+        assert path.resolve().is_relative_to(root.resolve()), f"outside checkout: {name}"
+        if "*" in name:
+            assert any(p.is_file() for p in path.parent.glob(path.name)), f"empty evidence glob: {name}"
+            continue
+        if name == ".github/workflows":
+            assert path.is_dir(), f"missing evidence directory: {name}"
+        else:
+            assert path.is_file(), f"missing evidence file: {name}"
+        if path.suffix == ".md":
+            lines = list(_visible_lines(path))
+            headings = list(_headings(lines))
+            if anchor:
+                slugs = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                assert anchor in slugs, f"{path}: missing anchor #{anchor}"
+            column = re.search(r"""['"]([^'"]+)['"] column of\s*$""", prose[:ref.start()])
+            if column:
+                headers = [line.strip().strip("|").split("|") for line, separator in zip(lines, lines[1:])
+                           if line.startswith("|") and re.fullmatch(r"\|[| :\-]+\|", separator)]
+                assert any(column[1] in [cell.strip() for cell in row] for row in headers), (
+                    f"{path}: missing table column {column[1]!r}"
+                )
+            end = refs[i + 1].start() if i + 1 < len(refs) else len(prose)
+            _check_sections(path, headings, prose[ref.end():end])
+
+
+def test_recorded_evidence_references_exist():
+    for key, evidence in DATA["project_wide"].items():
+        try:
+            _check_evidence(ROOT, evidence)
+        except AssertionError as error:
+            pytest.fail(f"project_wide/{key}: {error}")
+    for component in COMPONENTS:
+        for level in ASSESSMENTS:
+            for key, (_, evidence) in component[level].items():
+                try:
+                    _check_evidence(ROOT, evidence, component["doc"])
+                except AssertionError as error:
+                    pytest.fail(f"{component['id']}/{key}: {error}")
+
+
+@pytest.mark.parametrize("bad", [
+    "docs/absent.md", "docs/absent*.py", "docs/guide.md#missing",
+    "README section 'Other'", "docs/guide.md section 2 'Other'",
+    "docs/guide.md section 1", "docs/guide.md sections 2 and 3",
+    "docs/guide.md section 'Example'", "docs/guide.md section 'Comment'",
+    "docs/guide.md and absent.yml", "docs/guide.md and docs/other.md section 'Actual'",
+    "'Absent' column of docs/guide.md",
+])
+def test_missing_evidence_is_rejected(tmp_path, bad):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "guide.md").write_text(
+        "## 1.1 Nested\n## 2. Right\n## Actual\n~~~\n## Example\n~~~\n<!--\n## Comment\n-->\n"
+    )
+    (docs / "other.md").write_text("## Other\n")
+    (docs / "README.md").write_text("## Actual\n")
+    _check_evidence(tmp_path, "docs/guide.md section 2 'Right' and README section 'Actual'", "docs/README.md")
+    with pytest.raises(AssertionError):
+        _check_evidence(tmp_path, bad, "docs/README.md")
+
+
+def test_python_sdk_evidence_requires_package_marker(tmp_path):
+    sdk = next(c for c in COMPONENTS if c["id"] == "python-sdk")
+    evidence = sdk["beta"]["beta.api"][1]
+    (tmp_path / "CHANGELOG.md").touch()
+    (tmp_path / "py.typed").touch()  # A checkout-root marker does not count.
+    marker = tmp_path / "src/fidetype/py.typed"
+    marker.parent.mkdir(parents=True)
+    with pytest.raises(AssertionError, match=r"missing evidence file: py\.typed"):
+        _check_evidence(tmp_path, evidence, sdk["doc"])
+    marker.touch()
+    _check_evidence(tmp_path, evidence, sdk["doc"])
 
 
 def test_page_level_reads_every_level_name():
