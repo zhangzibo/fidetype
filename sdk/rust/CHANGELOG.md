@@ -8,6 +8,7 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 - `trust::HandledDecision::extent` reports `Full` or `Prefix` for final text commits. The `trust` module exposes `CommitExtent`, `commit_extent` and `has_invalid_word_count`. Downstream struct literals and exhaustive destructuring must account for the added field.
 - `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
 - Example `trust_core_bench` (latency per decision).
+- Example `first_stream`: writes a two-frame generated NTS stream with `writer::to_jsonl`.
 - `TrustCore::needs_n_frames`.
 - `TrustCore::with_max_commit_words(Option<usize>)` and `TrustCore::max_commit_words()`: a word cap for the commits of a prefix bundle (`Some(1)`: the first word only), equal to the Python `TrustGuard.max_commit_words`. Golden vectors `tests/trust_core/*-cap1.json`. Default `None`: no change. `Some(0)` or a bundle without a prefix score is an error.
 

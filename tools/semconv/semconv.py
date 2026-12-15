@@ -128,7 +128,6 @@ def check_structure(reg: Registry) -> list[str]:
     types, validators = set(voc.get("types", {})), set(voc.get("validators", {}))
     levels, scopes, stab = set(voc.get("requirement_levels", {})), set(voc.get("scopes", {})), set(voc.get("stability", {}))
     containers = reg.containers
-    files_seen = {g["_file"] for g in reg.groups}
     listed = [ns.get("file") for ns in reg.manifest.get("namespaces", []) if ns.get("file")]
     listed += [cf["file"] for cf in reg.manifest.get("container_files", [])]
     on_disk = {"attributes/" + p.name for p in (SEMCONV / "attributes").glob("*.yaml")} if reg.groups else set()

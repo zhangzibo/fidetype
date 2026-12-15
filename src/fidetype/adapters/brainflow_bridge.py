@@ -57,7 +57,6 @@ loses packets).
 from __future__ import annotations
 
 import json
-import math
 import sys
 import threading
 import time

@@ -70,7 +70,7 @@ import itertools
 import math
 from dataclasses import asdict, dataclass, field, replace
 from enum import Enum
-from typing import Any, Callable, Iterable, Literal, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 
 class Action(str, Enum):

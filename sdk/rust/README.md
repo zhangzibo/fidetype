@@ -164,12 +164,14 @@ All six profiles pass this way (283/283 at NTS 1.0 RC2 with `fep-0005` and TD-12
 
 | Profile | Vectors | Rust | Same verdict and "ok" as Python | Fuzz mutants, same verdict as Python (seeds 1-6, `--n 30`) |
 |---|---|---|---|---|
-| `v0.1` (NPZ + JSON Lines) | 65 | 65/65 pass | 65/65 | PASS |
-| `fep-0001` streaming trust events | 56 | 56/56 pass | 56/56 | PASS |
-| `fep-0002` NTS over LSL (scenarios) | 35 | 35/35 pass | 35/35 | PASS |
-| `fep-0003` intent events | 44 | 44/44 pass | 44/44 | PASS |
-| `fep-0004` NTS over WebSocket (scenarios) | 43 | 43/43 pass | 43/43 | PASS (7,740/7,740) |
-| `fep-0005` control events (gap G-1) | 44 | 44/44 pass | 44/44 | PASS (7,560/7,560) |
+| `v0.1` (NPZ + JSON Lines) | 104 | 104/104 pass | 104/104 | PASS |
+| `fep-0001` streaming trust events | 66 | 66/66 pass | 66/66 | PASS |
+| `fep-0002` NTS over LSL (scenarios) | 37 | 37/37 pass | 37/37 | PASS |
+| `fep-0003` intent events | 51 | 51/51 pass | 51/51 | PASS |
+| `fep-0004` NTS over WebSocket (scenarios) | 44 | 44/44 pass | 44/44 | PASS (7,740/7,740) |
+| `fep-0005` control events (gap G-1) | 56 | 56/56 pass | 56/56 | PASS (7,560/7,560) |
+
+The vector counts were rechecked on 2026-12-14 (`cross-check.mjs --rust`). The fuzz counts are from the last fuzz run, on fewer vectors.
 
 NTS 1.0 RC2, gap G-1 (2026-11-14): module `profiles::fep0005` ports the Python control profile and the validators of `fidetype.trust.control` (still `no_std` + `alloc`, no new dependency). For a decision log, `consume` returns `moving_ticks` (the "acted" list of control COMMITs, spec 6.4), `acted_intents` and `acted_texts`. Seeds 1-6 at `--n 30` give 44,196 mutants over the six profiles, all with the Python verdict. The reader accepts a header `spec_version` of `"0.1"`, `"1.0"` or `"1.<minor>"` (`fidetype::constants::is_supported_spec_version`); the writer still writes `"0.1"`.
 

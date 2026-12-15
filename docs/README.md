@@ -35,7 +35,7 @@ Start with the [seven stream, trust and conformance tasks](how-to.md) for runnab
 
 | Task | Page |
 |---|---|
-| Install on Windows without Python (beta installer, not signed yet) | [Install on Windows](install-windows.md), [code signing policy](code-signing-policy.md) |
+| Install without Python (beta packages, not signed yet) | [Install on Windows](install-windows.md), [install on macOS or Linux](install-macos-linux.md), [code signing policy](code-signing-policy.md) |
 | Add the trust layer to your own decoder | [Trust quickstart](trust-quickstart.md) |
 | Load a pretrained decoder for a public dataset | [Pretrained decoders](pretrained-decoders.md) |
 | See the measured results of each pretrained decoder, and rerun them | [Pretrained decoder results](pretrained-results.md) |
@@ -43,7 +43,7 @@ Start with the [seven stream, trust and conformance tasks](how-to.md) for runnab
 | Read signals from Lab Streaming Layer (LSL) and send decisions to LabRecorder or other LSL tools | [LSL](lsl.md) |
 | Check which devices, files and datasets work | [Device support](device-support.md), [adapters](adapters.md) |
 | Connect a consumer headband or armband (Muse, OpenBCI, Neurosity, Unicorn, gForce, ...) | [Consumer devices](consumer-devices.md) |
-| Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md) |
+| Filter and normalise a new sensor (EMG, EEG, MEG, implant) with a built-in preset, offline or live | [Signal processing](signal-processing.md); evidence on public high-density EMG: [validation](hd-emg-validation.md), [after warm-up](hd-emg-post-warmup.md) |
 | Show trust decisions in the browser | [Live demo](demo.md) |
 | Try the trust layer on a P300 speller (EEG, public dataset, one command) | [P300 speller](p300-speller.md) |
 | Let a user see, accept, correct or delete what the guard typed (partial sentences marked) | [Typing page](typing-ui.md) |
@@ -53,12 +53,13 @@ Start with the [seven stream, trust and conformance tasks](how-to.md) for runnab
 | Send committed text to an AAC app (Asterics Grid) in a separate process | [AAC bridge](aac-bridge.md) |
 | Keep one trust profile per user and detect drift | [Trust personalisation](trust-personalisation.md) |
 | Run inputs, trust and outputs as one service | [Collector](collector.md) |
-| Make the trust decision on a device without Python (firmware, native app) | [On-device trust decisions](on-device-trust.md) |
-| Use another language than English | [Language support](language-support.md) |
+| Make the trust decision on a device without Python (firmware, native app) | [On-device trust decisions](on-device-trust.md), [CTC frame decisions in Rust](ctc-frame-decisions.md), [fixed-point decisions in Rust](fixed-point-trust.md) |
+| Use another language than English | [Language support](language-support.md), [Spanish character model](spanish-character-lm.md) |
 | Score a decoder and submit a result | [Benchmark](../benchmark/README.md), [tracks](benchmark-tracks.md), [submission](benchmark-submission.md), [submit by pull request](benchmark-pull-requests.md) |
-| Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md) |
+| Test whether a decoder invents text | [Hallucination benchmark](hallucination-benchmark.md), [false activations on paired idle windows](paired-null-replay.md) |
 | Check how much of a score comes from the signal and how much from the language model alone | [No-brain audit](no-brain-audit.md) |
-| Use TypeScript or Rust | [SDKs](sdks.md), [TypeScript](../sdk/typescript/README.md), [Rust](../sdk/rust/README.md) |
+| Use TypeScript, Rust or another language binding (C, C#, Kotlin, Swift, gRPC) | [SDKs](sdks.md), [TypeScript](../sdk/typescript/README.md), [Rust](../sdk/rust/README.md) |
+| Pass NTS events between threads of one Python process (experimental) | [In-process transport](inprocess.md) |
 | Read a stream on Android or iOS | [Kotlin and Swift guide](mobile-streams.md) |
 
 ## Tutorials
@@ -68,6 +69,8 @@ Start with the [seven stream, trust and conformance tasks](how-to.md) for runnab
 1. [Decode text with a pretrained decoder](tutorials-01-decode.md)
 2. [Add the trust guard and read the safe WPM](tutorials-02-trust.md)
 3. [Score a decoder on the benchmark](tutorials-03-benchmark.md)
+
+More: [write a decoder adapter](tutorial-decoder-adapter.md).
 
 ## Reference
 

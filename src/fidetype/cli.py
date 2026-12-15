@@ -17,7 +17,7 @@
     fidetype lsl brainflow-bridge --board synthetic      # BrainFlow board -> LSL (needs [lsl,brainflow])
     fidetype ws run|replay-to-ws|subscribe ...           # WebSocket input and output, FEP-0004 (needs the [ws] extra)
     fidetype benchmark tracks|prepare|score|...          # open benchmark v0.1
-    fidetype hub list|show|instructions|verify|check|recipe|rerun   # benchmark hub registry (P13-06)
+    fidetype hub list|show|instructions|verify|check|recipe|replay|rerun   # benchmark hub registry
     fidetype audit no-brain --pipeline mod:fn ...        # share of the score that the language model gives alone
     fidetype ledger verify|report ...                    # provenance ledger tools
     fidetype collector --config collector.toml           # collector v0: receivers -> processors -> exporters (FEP-0006)

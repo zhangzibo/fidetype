@@ -169,12 +169,12 @@ python -m fidetype.conformance consumer --profile fep-0002 --cmd "node sdk/types
 
 | Profile | Vectors | TypeScript | Same verdict as Python |
 |---|---|---|---|
-| `v0.1` (NPZ + JSON Lines) | 65 | 65/65 pass | 65/65 |
-| `fep-0001` streaming trust events | 56 | 56/56 pass | 56/56 |
-| `fep-0002` NTS over LSL (scenarios) | 35 | 35/35 pass | 35/35 |
-| `fep-0003` intent events | 44 | 44/44 pass | 44/44 |
-| `fep-0004` NTS over WebSocket (scenarios) | 43 | 43/43 pass | 43/43 (Rust too) |
-| `fep-0005` control events | 44 | 44/44 pass | 44/44 (Rust too) |
+| `v0.1` (NPZ + JSON Lines) | 104 | 104/104 pass | 104/104 |
+| `fep-0001` streaming trust events | 66 | 66/66 pass | 66/66 |
+| `fep-0002` NTS over LSL (scenarios) | 37 | 37/37 pass | 37/37 |
+| `fep-0003` intent events | 51 | 51/51 pass | 51/51 |
+| `fep-0004` NTS over WebSocket (scenarios) | 44 | 44/44 pass | 44/44 (Rust too) |
+| `fep-0005` control events | 56 | 56/56 pass | 56/56 (Rust too) |
 
 NTS 1.0 RC2 (2026-11-14): profile `fep-0005` (`fep0005.checkFile`, `fep0005.consume`; module `src/profiles/fep0005.ts`) is a port of the Python control profile and of the validators of `fidetype.trust.control`. For a decision log, `consume` returns `moving_ticks` (the "acted" list of control COMMITs, spec 6.4), `acted_intents` and `acted_texts`. Python = TypeScript = Rust on all 279 vectors; seeds 1-6 at `--n 30` give 44,196 mutants (fep-0005: 7,560), all with the Python verdict.
 

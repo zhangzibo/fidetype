@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Informative DRAFT (roadmap task P1-02; updated for RC3 and RC4). It does not change any rule of [NTS 1.0 RC4](../nts-1.0-rc4.md). If this file and the RC4 text differ, the RC4 text wins. |
+| **Status** | Informative DRAFT (updated for RC3 and RC4). It does not change any rule of [NTS 1.0 RC4](../nts-1.0-rc4.md). If this file and the RC4 text differ, the RC4 text wins. |
 | **Source of truth** | [`neuraltextstream/v1/*.proto`](neuraltextstream/v1/) (proto3, package `neuraltextstream.v1`) |
 | **Generated** | [`../schemas/nts-v1.schema.json`](../schemas/nts-v1.schema.json) (JSON Schema draft 2020-12) by [`tools/proto/gen_jsonschema.py`](../../tools/proto/gen_jsonschema.py). Do not edit it. |
-| **Checks (CI job `proto`)** | schema up to date; protoc accepts the files and agrees with the generator; parity with the SDK verdicts on the 330 conformance vectors |
+| **Checks (CI job `proto`)** | schema up to date; protoc accepts the files and agrees with the generator; parity with the SDK verdicts on the 358 conformance vectors and the 36 conformance-kit entries |
 | **Licence** | Apache-2.0 |
 | **Model** | The structure of OpenTelemetry's `opentelemetry-proto` (one package per signal and major version, an envelope message, a JSON mapping next to the binary form). No text is copied. |
 
@@ -88,16 +88,16 @@ uvx --from grpcio-tools==1.85.1 python tools/proto/check_protoc.py   # protoc co
 - The parity test also runs in pytest (`tests/test_proto_schema.py`).
 
 ## 7. Parity with the SDK verdicts
-The three SDKs agree on all 330 vectors. `tools/proto/parity.py` takes every JSON object that a vector holds in a JSON form (JSON Lines lines up to `end`, LSL `nts_header` and marker samples, WebSocket NTS messages and `ws_batch` items) and validates it. A vector is "reject" under the schema if one object fails.
+The three SDKs give the same verdict on every vector. `tools/proto/parity.py` takes every JSON object that a vector holds in a JSON form (JSON Lines lines up to `end`, LSL `nts_header` and marker samples, WebSocket NTS messages and `ws_batch` items) and validates it. A vector is "reject" under the schema if one object fails.
 
 | Class of vector | Vectors | Rule |
 |---|---|---|
-| accept | 103 | The schema MUST accept them: **103 of 103 accepted** |
-| reject, class `schema` | 98 | The schema MUST reject them: **98 of 98 rejected**, each for the intended rule |
-| reject, other class | 96 | Not compared (the reason is not on one line); the schema accepts all 96 |
-| NPZ (not a JSON form) | 33 | Out of scope |
+| accept | 139 | The schema MUST accept them: **139 of 139 accepted** |
+| reject, class `schema` | 105 | The schema MUST reject them: **105 of 105 rejected**, each for the intended rule |
+| reject, other class | 109 | Not compared (the reason is not on one line); the schema accepts all 109 |
+| NPZ (not a JSON form) | 41 | Out of scope |
 
-**Result: 201 compared, 201 match, 0 mismatches** (built-in validator and `jsonschema` 4.26.0 give the same verdicts on all 330 vectors). RC4 added 18 schema-class reject vectors for the optional field types of GEN-11 (V70 … V73, V76 … V79, V81, V82, F64 … F66, D25, D26, I25, C25, E26, E27) and three of other classes (V74 cross-line, V75 and V80 cross-field). RC3 moved F04 (SEG-5) and I22 (INT-F1) to class cross-line: an unknown value on an event that is not the header is an error only under a header of a known version (VER-7). The class of every reject vector is in `REJECT_CLASS` in `parity.py`.
+The counts include the 36 conformance-kit entries. **Result: 244 compared, 244 match, 0 mismatches** (built-in validator, 2026-12-14; at RC4 time: 201 of 201 on 330 vectors, also with `jsonschema` 4.26.0). RC4 added 18 schema-class reject vectors for the optional field types of GEN-11 (V70 … V73, V76 … V79, V81, V82, F64 … F66, D25, D26, I25, C25, E26, E27) and three of other classes (V74 cross-line, V75 and V80 cross-field). RC3 moved F04 (SEG-5) and I22 (INT-F1) to class cross-line: an unknown value on an event that is not the header is an error only under a header of a known version (VER-7). The class of every reject vector is in `REJECT_CLASS` in `parity.py`.
 
 ## 8. What the schema cannot express
 These rules stay in the SDK validators. "Vectors" are the reject vectors of that class.
@@ -111,7 +111,7 @@ These rules stay in the SDK validators. "Vectors" are the reject vectors of that
 | lexical | JSON Schema compares JSON numbers, so `1.0` is an integer | GEN-5 | 3 (V61, F50, W43) |
 | parse | No JSON object to validate | GEN-2 (NaN token, not JSON), LSL-D1, LSL-X2, WS-F2 | 4 |
 | binding | Transport rules: stream info, framing, sequence numbers, auth | LSL-F*, LSL-E1, LSL-D3, LSL-C5, LSL-V1, LSL-X1, WS-H2, WS-F1, WS-Q1 (required `ws_seq`), WS-Q4, WS-D1, WS-T2, WS-V1 | 21 |
-| content | Behaviour or content, not form (no vector: gaps G-6, G-7 of Appendix C) | GEN-1, SQ-2, DEC-1, DEC-5, EVD-2, DCL-2 … DCL-7, MET-1 … MET-6 (the `meta` conventions: planned as semconv YAML, roadmap P1-04), SEC-1 … SEC-8 | — |
+| content | Behaviour or content, not form (no vector: gaps G-6, G-7 of Appendix C) | GEN-1, SQ-2, DEC-1, DEC-5, EVD-2, DCL-2 … DCL-7, MET-1 … MET-6 (the `meta` conventions: now in the [semantic conventions registry](../semconv/registry.md)), SEC-1 … SEC-8 | — |
 
 The schema **does** express (with the vectors that test it): HDR-1 required keys, HDR-2/VER-3/VER-5 (`spec_version` pattern), HDR-3, HDR-4, HDR-5, HDR-6 (type), HDR-7 … HDR-11, FRM-1/FRM-2 (dense or sparse form), FRM-4 (JSON has no NaN or +inf), GEN-2 (an object with a string `type`), GEN-3, SEG-4 (type), SEG-5, SQ-1, DEC-2 … DEC-4, HYP-1, EVD-1 (values), EVD-3, EVD-4, DCL-1, PTR-1 (types, `values` length = `dims`), TD-F1 … TD-F3, TD-8, PRF-4, INT-D1 (non-null role), INT-D2 … INT-D4, INT-E3 (per-score rules), INT-E7, INT-F1, INT-T1 … INT-T3, CTL-D1, CTL-D2, CTL-D3 (an `intent_declaration` is present), CTL-4 (types, `std` > 0), CTL-E1, CTL-T1 … CTL-T4, CTL-T8, INT-T7, WS-Q1 (`ws_seq` is an integer ≥ 1 when present), GEN-10 (F60, W44), TD-F2 `declaration` (F62), VER-7 for the header and decisions (V67, F59, D23, E23), PRF-5.
 
@@ -123,13 +123,13 @@ No vector is affected.
 - `logp_acoustic` / `logp_lm`: the schema uses `maximum 0` (EVD-4 text); the validators allow 1e-9 of tolerance.
 
 ## 10. Relation to the hand-written schemas
-The hand-written schemas in [`../schemas/nts-v0.1/`](../schemas/nts-v0.1/) and `../schemas/fep-000N/` are **not changed**. The TypeScript SDK still embeds them (`npm run gen:schemas`). The generated `nts-v1.schema.json` is one file for all event types; the generator writes it at the top of `schemas/`, outside the folders that the TypeScript generator reads. (The roadmap named `spec/schema/nts-v1.schema.json`; the existing `schemas/` folder is used instead.) Known differences from the hand-written files: the control decision `p_top1` is "number in [0, 1] or null" here (the SDKs check that; the hand-written file says `null` only), and the generated schema adds the one-line rules INT-D1, INT-D3, INT-D4, CTL-D1 (units fit quantity), CTL-D2, CTL-D3 (presence), CTL-T3 and PTR-1. Whether the generated file replaces the hand-written ones is task P1-06.
+The hand-written schemas in [`../schemas/nts-v0.1/`](../schemas/nts-v0.1/) and `../schemas/fep-000N/` are **not changed**. The TypeScript SDK still embeds them (`npm run gen:schemas`). The generated `nts-v1.schema.json` is one file for all event types; the generator writes it at the top of `schemas/`, outside the folders that the TypeScript generator reads. (The roadmap named `spec/schema/nts-v1.schema.json`; the existing `schemas/` folder is used instead.) Known differences from the hand-written files: the control decision `p_top1` is "number in [0, 1] or null" here (the SDKs check that; the hand-written file says `null` only), and the generated schema adds the one-line rules INT-D1, INT-D3, INT-D4, CTL-D1 (units fit quantity), CTL-D2, CTL-D3 (presence), CTL-T3 and PTR-1. Whether the generated file replaces the hand-written ones is still open.
 
 ## 11. Not in this task
-- The binary framing of a file or a socket (length-delimited `Event` messages), a gRPC service and protobuf frames over WebSocket: bindings, roadmap P1-05.
+- The binary framing of a file or a socket (length-delimited `Event` messages), a gRPC service and protobuf frames over WebSocket: bindings, not covered by this file.
 - The WebSocket control messages (`ws_welcome`, `ws_ack`, `ws_batch`, …) and LSL stream infos: binding records, not NTS events (WS-M1). The parity runner skips them, except the events inside a `ws_batch`.
 - The NPZ form (8.1.2): read only, frame core only (FIL-6).
-- The `meta` conventions of 3.4 as machine-readable rules: roadmap P1-04, now in [`../semconv/`](../semconv/registry.md) (the check compares the registry containers with the proto `Struct` fields `Header.meta`, `TrustDecision.input` and `TrustDecision.declaration`).
+- The `meta` conventions of 3.4 as machine-readable rules: now in [`../semconv/`](../semconv/registry.md) (the check compares the registry containers with the proto `Struct` fields `Header.meta`, `TrustDecision.input` and `TrustDecision.declaration`).
 
 ## 12. Open spec questions found by the proto
-They are recorded in [CHANGELOG.md](../CHANGELOG.md) (RC2 section, "Open questions (P1-02)"). **All eight are resolved in RC3** (section 1.6 of [nts-1.0-rc3.md](../nts-1.0-rc3.md)): Q-1 GEN-9, Q-2 SEG-6 / LSL-G3, Q-3 CTL-T9, Q-4 TD-F2 / TD-13, Q-5 GEN-10, Q-6 PRF-5, Q-7 VER-6 … VER-10, Q-8 INT-T7 / CTL-T8. RC4 closed the follow-up gap G-12 (section 9 above; [nts-1.0-rc4.md](../nts-1.0-rc4.md) section 1.6).
+They are recorded in [CHANGELOG.md](../CHANGELOG.md) (RC2 section, "Open questions"). **All eight are resolved in RC3** (section 1.6 of [nts-1.0-rc3.md](../nts-1.0-rc3.md)): Q-1 GEN-9, Q-2 SEG-6 / LSL-G3, Q-3 CTL-T9, Q-4 TD-F2 / TD-13, Q-5 GEN-10, Q-6 PRF-5, Q-7 VER-6 … VER-10, Q-8 INT-T7 / CTL-T8. RC4 closed the follow-up gap G-12 (section 9 above; [nts-1.0-rc4.md](../nts-1.0-rc4.md) section 1.6).

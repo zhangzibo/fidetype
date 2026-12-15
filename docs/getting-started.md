@@ -202,12 +202,18 @@ For replay commands covering handwriting, SpanishBCBL, Toronto sEMG and consumer
 | `fidetype validate FILE [--level L]` | Conformance check of a stream (levels `core`, `trust-ready`, `provenance`) |
 | `fidetype trust --config F FILE` | Streaming trust layer; prints `trust_decision` JSON Lines |
 | `fidetype intent`, `fidetype control` | Trust layers of the intent and control [profiles](glossary.md#profile) |
-| `fidetype demo` | Offline demo |
+| `fidetype demo` | Offline demo; `fidetype demo live` is the [browser replay demo](demo.md) |
+| `fidetype live` | [Live decode](live-decode.md) from LSL, BrainFlow / OpenBCI, a file or a synthetic source, with the trust guard |
 | `fidetype ui` | The [typing page](typing-ui.md) in your browser: typed text, partial sentences, guesses; accept, correct, delete |
+| `fidetype aac-bridge` | Serve committed text to an AAC app on a local HTTP endpoint ([AAC bridge](aac-bridge.md)) |
+| `fidetype devices` | [Consumer device](consumer-devices.md) profiles: `list`, `check`, `scan`, `live` |
+| `fidetype decoders` | [Pretrained decoders](pretrained-decoders.md): `list`, `info`, `path`, `verify`, `decode` |
 | `fidetype conformance` | The full conformance suite (`check`, `consumer`, `vectors`, `list`) |
 | `fidetype collector --config F` | The [Collector](collector.md) |
 | `fidetype lsl ...`, `fidetype ws ...` | LSL and WebSocket input and output (extras `lsl`, `ws`) |
 | `fidetype benchmark ...` | Open benchmark v0.1 (`tracks`, `prepare`, `score`, `leaderboard`) |
+| `fidetype hub ...` | Benchmark hub: dataset registry, verify steps, `replay` and `rerun` ([hub design](hub-design.md)) |
+| `fidetype audit no-brain ...` | [No-brain audit](no-brain-audit.md): how much of a score the language model gives without the signal |
 | `fidetype ledger ...` | Provenance ledger tools |
 
 Run `fidetype <command> --help` for the options.

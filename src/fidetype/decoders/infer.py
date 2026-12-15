@@ -47,7 +47,7 @@ from fidetype.decoders._paths import data_directory
 from fidetype.decoders.conv_ctc import ConvCTC, ModelConfig
 from fidetype.decoders.dataset import MEGSegments
 from fidetype.eval.metrics import cer, ctc_greedy_decode, wer
-from fidetype.adapters.spanishbcbl_meg import SOURCE, opaque_stream_id, segment_stream
+from fidetype.adapters.spanishbcbl_meg import opaque_stream_id, segment_stream
 from fidetype.trust.provenance import file_sha256
 
 DEFAULT_OUT_ROOT = data_directory("streams")

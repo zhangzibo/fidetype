@@ -38,7 +38,6 @@ from fidetype.trust.intent import (
     PROFILE,
     RISK_CLASSES,
     ROLES,
-    IntentVocabulary,
     validate_feedback_event,
     validate_intent_declaration,
     validate_intent_event,

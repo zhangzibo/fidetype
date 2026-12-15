@@ -61,7 +61,7 @@ from typing import Any, Callable, Iterable, Literal, Sequence, TextIO
 
 import numpy as np
 
-from fidetype.streams.spec import SPEC_VERSION, is_supported_spec_version
+from fidetype.streams.spec import is_supported_spec_version
 
 ADAPTER_NAME = "fidetype.adapters.ws"
 #: Catalogue metadata (P14-42): read by fidetype.adapters.registry -> docs/adapters.md.

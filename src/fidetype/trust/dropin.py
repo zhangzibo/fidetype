@@ -278,9 +278,9 @@ class GuaranteeSheet:
             f"config_id            {self.config_id}",
             f"input                {self.input_kind} ({self.decoder})",
             f"guarantee            P( wrong-commit rate <= {self.alpha:g} ) >= {1 - self.delta:g}",
-            f"                     wrong-commit rate = wrong COMMITs / all utterances",
-            *([f"                     a COMMIT of a prefix is wrong if its words are not the first words of the "
-               f"true text; a COMMIT of all top-1 words is wrong unless it equals the true text"] if prefix else []),
+            "                     wrong-commit rate = wrong COMMITs / all utterances",
+            *(["                     a COMMIT of a prefix is wrong if its words are not the first words of the "
+               "true text; a COMMIT of all top-1 words is wrong unless it equals the true text"] if prefix else []),
             f"method               {self.method}",
             f"calibration items    {self.n_items} = {self.n_fit} fit + {self.n_policy} policy grid + {self.n_ltt} LTT",
             f"LTT items needed     >= {self.n_ltt_min} LTT items (utterances, not commits) to certify any COMMIT",
@@ -308,7 +308,7 @@ class GuaranteeSheet:
                 lines += [
                     f"commit score         external, frozen: {cf['name']!r} version {cf['version']!r} "
                     f"({cf['digest']}; in config_id)",
-                    f"  fitted on          not by calibrate (frozen before calibration; see the assumptions)",
+                    "  fitted on          not by calibrate (frozen before calibration; see the assumptions)",
                     f"  certified on       {cf['certify_items']} LTT items ({cf.get('certify_no_score', 0)} without "
                     f"a score, {cf.get('certify_gate_blocked', 0)} blocked by the commit gate)",
                 ]

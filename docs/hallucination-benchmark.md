@@ -172,9 +172,9 @@ Each row covers all published entries listed in that row, across both fluency mo
 
 | Held-out set and decoder | Entries | All items | Damaged / initially correct | Corruption rate (exact 95% interval) |
 |---|---|---:|---:|---:|
-| T15, original decoder (M4-12) | Rescoring, rescoring with grounding | 701 | 7 / 59 | 11.86% (4.91–22.93%) |
+| T15, original decoder | Rescoring, rescoring with grounding | 701 | 7 / 59 | 11.86% (4.91–22.93%) |
 | T12, v2 decoder | Rescoring, rescoring with grounding | 400 | 1 / 31 | 3.23% (0.08–16.70%) |
-| T15, later decoder (M4-13) | Rescoring, rescoring with grounding, single-test grounded variant | 701 | 12 / 257 | 4.67% (2.44–8.01%) |
+| T15, later decoder | Rescoring, rescoring with grounding, single-test grounded variant | 701 | 12 / 257 | 4.67% (2.44–8.01%) |
 
 The numerator comes from pairing the saved n-gram and rescored top-1 lists (`A0_ngram` and `B0_rescore`) in held-out order. The ordered references matched the real-track records for each entry. The initial and final exact-match counts also reproduced the original sentence accuracies. [Original decoder runs](../experiments/2026-11-16-f2-e3-llm-grounding/results.md), [later decoder run](../experiments/2026-11-17-f2-m4-13/results.md), [benchmark entries](../benchmark/results/halluc-v0.2/).
 

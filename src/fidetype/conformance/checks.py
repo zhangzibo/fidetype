@@ -31,13 +31,13 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Iterable
 
 import numpy as np
 
 from fidetype.conformance.io import TIMING_KEYS, RawStream, _MissingMeta
-from fidetype.streams.spec import NORM_TOL, SPEC_VERSION, VOCAB_TYPES, enum_ok, is_newer_minor, is_supported_spec_version
+from fidetype.streams.spec import NORM_TOL, VOCAB_TYPES, enum_ok, is_newer_minor, is_supported_spec_version
 from fidetype.streams.vocab import VOCAB as CHAR_B2Q_28
 
 LEVELS = ("core", "trust-ready", "provenance")

@@ -30,7 +30,6 @@ import argparse  # noqa: E402
 import base64  # noqa: E402
 import ctypes  # noqa: E402
 import json  # noqa: E402
-import re  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -313,7 +312,6 @@ def stats(a, sat: float | None = 0.95) -> dict:
 def activations(model, cfg, x, ph, si: int, text, vocab) -> dict:
     import numpy as np
     import torch
-    import torch.nn.functional as F
     caps: dict = {}
     hooks = []
     for i, g in enumerate(model.grus):

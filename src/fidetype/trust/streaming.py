@@ -147,7 +147,7 @@ from typing import Any, Callable, Iterable, Iterator, Literal, Sequence
 
 import numpy as np
 
-from fidetype.streams.spec import (NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream, dense_sparse_keys_check,
+from fidetype.streams.spec import (NORM_TOL, VOCAB_TYPES, NeuralTextStream, dense_sparse_keys_check,
                                    is_supported_spec_version)
 from fidetype.trust.conformal import PredictionSet
 from fidetype.trust.declaration import DECLARATION_KEY, compare_declaration, validate_declaration
