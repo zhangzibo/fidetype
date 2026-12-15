@@ -377,6 +377,45 @@ def test_exit0_without_done_marker_stops(env):
     assert status(r, "a") == "ended_without_done" and status(r, "b") == "pending"
 
 
+def _wait_for_job_pid(path, timeout=10.0):
+    # On Windows an open can race replacement of the initial supervisor record.
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            record = gq.read_json(path, {})
+        except PermissionError:
+            if os.name != "nt" or time.monotonic() >= deadline:
+                raise
+        else:
+            if "job_pid" in record:
+                return record["job_pid"]
+            assert time.monotonic() < deadline, "supervisor did not publish job_pid"
+        time.sleep(0.05)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows supervisor record replacement")
+def test_wait_for_job_pid_retries_transient_denial(monkeypatch):
+    reads = iter([{}, {"pid": 1}, PermissionError(), {"pid": 1, "job_pid": 2}])
+
+    def read(path, default):
+        result = next(reads)
+        if isinstance(result, PermissionError):
+            raise result
+        return result
+
+    monkeypatch.setattr(gq, "read_json", read)
+    assert _wait_for_job_pid(Path("sup.json")) == 2
+
+
+def test_wait_for_job_pid_preserves_denial_at_timeout(monkeypatch):
+    def denied(path, default):
+        raise PermissionError("simulated denial")
+
+    monkeypatch.setattr(gq, "read_json", denied)
+    with pytest.raises(PermissionError, match="simulated denial"):
+        _wait_for_job_pid(Path("sup.json"), timeout=0)
+
+
 def test_killed_job_is_marked_killed_and_not_restarted(env):
     # automatic restart off here (tests/test_gpu_guards.py covers the restart cap)
     new = make(env, [job(env, "a", 0, sleep=30, done=False), job(env, "b", 0)],
@@ -384,11 +423,7 @@ def test_killed_job_is_marked_killed_and_not_restarted(env):
     r = new()
     r.tick()
     run = Path(r.state["current"]["run_dir"])
-    t0 = time.time()
-    while "job_pid" not in (gq.read_json(run / "sup.json", {}) or {}):
-        assert time.time() - t0 < 10
-        time.sleep(0.05)
-    pid = gq.read_json(run / "sup.json")["job_pid"]
+    pid = _wait_for_job_pid(run / "sup.json")
     r = new()
     r.tick()
     assert status(r, "a") == "running"  # still runs: nothing done
