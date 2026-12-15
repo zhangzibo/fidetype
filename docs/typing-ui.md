@@ -209,8 +209,9 @@ Each decision gets one record when it arrives and one more for each of your acti
 | Undo | anything | the label is removed | unknown | none |
 | No action | a commit | unknown | unknown | none |
 
-- A **prefix commit** is wrong if its words are not the first words of the true text. "Finish the sentence" with the same first words is a right prefix commit.
-- A **full commit** is wrong if its text differs from the true text. The comparison joins runs of spaces and strips the ends; nothing else. So a change of capital letters or punctuation ("i need water" to "I need water.") makes the commit wrong. This is the same comparison as the trust guard's own labels.
+- For a **full commit**, the whole sentence must match. Changing `i need water` to either `I need water` or `i need water.` sets `wrong` to 1. Changing only the spacing leaves it at 0. The comparison trims whitespace and treats each run of whitespace as one space.
+- For a **prefix commit**, the same rule applies only to the words already typed by the guard. If it typed `i need`, finishing with `i need water.` leaves `wrong` at 0. Changing the prefix to `I need` or `i need,` sets it to 1.
+- We keep this exact match so saved feedback and the trust guard use the same definition of a wrong commit. The flag measures whether the text matched, regardless of how small the edit was. Both the calibration and audit exports keep the flag as `feedback_wrong`.
 - `source` is `user-feedback`, and `answer` is `accept`, `correction` or `delete`. These are the names of the [label sources](trust-guarantee.md#10e-optional-the-bound-under-two-label-sources) tools (`fidetype.trust.label_sources`). A correction is near prompted truth: you typed the true text. An accept is weaker, because users miss errors. To bound how many errors users miss, check a part of the data against prompted truth (the audit-corrected bound of `label_sources`). The page does this with [check items](#check-items-and-the-accept-audit).
 
 ### Export to a calibration set

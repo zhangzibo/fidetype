@@ -294,17 +294,27 @@ def test_action_sequences(fb):
     assert cur[b.id]["final_text"] == "go home" and cur[c.id]["final_text"] == ""
 
 
-def test_case_and_punctuation_count_as_different(fb):
+@pytest.mark.parametrize("committed, complete, edit, expected, wrong", [
+    ("i need water", True, "I need water", "I need water", 1),
+    ("i need water", True, "i need water.", "i need water.", 1),
+    ("i need water", True, "  i  need water ", "i need water", 0),
+    ("i need", False, "I need water", "I need water", 1),
+    ("i need", False, "i need, please", "i need, please", 1),
+    ("i need", False, "i need Water.", "i need Water.", 0),
+])
+def test_correction_exact_match_on_committed_words(fb, committed, complete, edit, expected, wrong):
     w, s, path = fb
-    a = s.add_decision(_commit("i need water", 0))
-    b = s.add_decision(_commit("i need water", 1))
-    c = s.add_decision(_commit("i need water", 2))
-    s.act("correct", a.id, text="I need water")
-    s.act("correct", b.id, text="i need water.")
-    s.act("correct", c.id, text="  i  need water ")   # spaces only: the same text
-    cur = _current(path)
-    assert [cur[k]["label"]["wrong"] for k in (a.id, b.id, c.id)] == [1, 1, 0]
-    assert cur[c.id]["label"]["truth"] == "i need water"
+    entry = s.add_decision(_commit(committed, 0, complete=complete, n_top1=3))
+    s.act("correct", entry.id, text=edit)
+    assert s.text() == expected
+    w.close()
+    label = _current(path)[entry.id]["label"]
+    assert (label["answer"], label["truth"], label["wrong"]) == ("correction", expected, wrong)
+    for audit in (False, True):
+        row, = F.export_calibration(path, audit=audit)
+        assert row["committed_text"] == committed
+        assert (row["action"], row["text"], row["feedback_wrong"]) == ("corrected", expected, wrong)
+    assert F.feedback_labels(path) == ([True], [wrong])
 
 
 def test_rev_ties_and_bad_ids(tmp_path):

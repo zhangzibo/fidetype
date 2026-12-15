@@ -242,6 +242,17 @@ def test_site_copies_the_track_pages_and_links_them(tmp_path):
     assert "local links: all OK" in r.stdout
     lb = json.loads((SITE / "leaderboard.json").read_text(encoding="utf-8"))
     overview = (out / "benchmark/index.html").read_text(encoding="utf-8")
+    assert 'href="leaderboard.md"' in overview
+    board = (out / "benchmark/leaderboard.md").read_text(encoding="utf-8")
+    assert "](../docs/benchmark-submission.html)" in board
+    for href in re.findall(r"\]\(([^)]+)\)", board):
+        if href.startswith(("https://", "http://", "#")):
+            continue
+        path, _, anchor = href.partition("#")
+        target = (out / "benchmark" / path).resolve()
+        assert target.is_relative_to(out.resolve()) and target.is_file(), href
+        if anchor:
+            assert f'id="{anchor}"' in target.read_text(encoding="utf-8"), href
     for slug, tp in lb["track_pages"].items():
         page = out / "benchmark" / tp["page"]
         assert page.is_file(), slug

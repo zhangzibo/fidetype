@@ -148,6 +148,6 @@ These limits are true today. Read the leaderboard with them in mind.
 python -m fidetype.benchmark leaderboard --results benchmark/results/v0.1 benchmark/results/v0.2 --out benchmark/site
 ```
 
-Never edit `site/` by hand. The folder can be served as a static site (GitHub Pages) later.
+Never edit `site/` by hand. To preview the full site, run `node tools/site/build.js --out _site` from the repository root. The build replaces `_site/` and checks local links. Open `_site/benchmark/index.html` for the overview or `_site/benchmark/leaderboard.html` for all entries.
 
 Track pages: the same command writes `site/tracks/<track>.html`, one page per track, and `site/history.json`. Each page has stable anchors: `#e-<card file name>` for one entry, `#history` for the entry history. The history comes from git: each commit that added or changed a card, with the date, the split, the scorer and metric versions and the rerun level of that version. Commit the regenerated `site/` together with the changed cards (or in a later commit). The history is read up to the parent of the commit that holds the pages, so a card change in that commit shows the row "this commit / with this page". CI regenerates `site/` and fails on a difference: `python -m fidetype.benchmark.leaderboard --check`. On the main page each track heading has the id `track-<track>`.

@@ -1082,6 +1082,12 @@ function build(out) {
   write(out, 'assets/how.css', cssFor('how'));
   for (const [from, to] of assetList()) {
     if (!exists(from)) throw new Error(`missing source: ${from}`);
+    if (from === 'benchmark/site/leaderboard.md') {
+      // The site moves the board up one directory and renders the docs as HTML.
+      const link = makeLinker(map, from, to);
+      write(out, to, read(from).replace(/\]\((\.\.\/\.\.\/docs\/[^)]+)\)/g, (_, href) => `](${link(href)})`));
+      continue;
+    }
     fs.mkdirSync(path.dirname(path.join(out, to)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, from), path.join(out, to));
   }
