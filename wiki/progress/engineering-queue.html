@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>230 engineering or unassessed items among 265 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>226 engineering or unassessed items among 261 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li><a href="../questions/roadmap-standard.md#p2-50-shared-index-files-one-agents-commit-carried-another-agents-line">P2-50</a> <strong>shared index files (docs index, glossary, README tables) are either generated or edited by one owner per round, or the helper stages only the hunks an agent names; a check reports foreign lines before the commit.</strong><br>P2-49; CPU. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-51-type-checker-in-ci">P2-51</a> <strong>a type-check job runs in CI on the Python package and the TS SDK and passes on main; known exceptions are listed.</strong><br>CPU; CI. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
 <li><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a> <strong>Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.</strong><br>CPU, checkout and patch inventory. Full suite and CI evidence remain. &middot; Identify the exact source, test paths and prerequisites. Read-only scoping until the orchestrator assigns a bounded brief.</li>
@@ -32,7 +32,7 @@
 <p>every test file has a weight, and a check warns in CI when a file has none.</p>
 
 </details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr></tbody></table></details>
-<details><summary>Active in tracker (21)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+<details><summary>Active in tracker (22)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
 </details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
@@ -79,7 +79,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p3-collector-pipeline">P3-03</a><br>unspecified</td><td><details><summary>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</summary>
 <p>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</p>
 
-<p>Tracker note &middot; The InputMethodKit controller passed 28 generated Windows CPU tests. Replacing the client invalidated stale insertion callbacks. Delayed focus and blur notifications preserved the current binding, and close revoked it. The host supplies widget identity, field eligibility and consent. Native PyObjC registration, callback timing and macOS insertion remain unverified. The Linux IBus harness passed 23 Windows CPU tests with simulated processes and signals. Both Linux opt-in tests skipped. The recheck covered child cleanup after timeout, private launch paths and a protected-field veto even with a permissive fallback. Native Linux process-group cle</p></details></td><td>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 2026-12-15. Commit 0ca84da5 requires consent for the focused widget before the macOS adapter delivers text. Review found a duplicate binding, which was fixed. All 53 generated CPU cases passed. Independent review passed 41 checks and additional probes. Native macOS delivery and the remaining platform checks still need evidence. The InputMethodKit controller passed 28 generated Windows CPU tests. Replacing the client invalidated stale insertion callbacks. Delayed focus and blur notifications preserved the current binding, and close revoked it. The host supplies widget identity, field eligibility and consent. Native PyObjC registration, callbac</p></details></td><td>Exporters: OS text input (Windows TSF first, Android IME, macOS, IBus), Apple BCI HID bridge, AAC WebSocket, files, analytics</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p8-docs-website-demo">P8-01</a><br>unspecified</td><td><details><summary>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</summary>
 <p>Project website (GitHub Pages): generated spec, SDK docs, leaderboard, FEP index</p>
 
@@ -112,11 +112,15 @@
 <p>per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).</p>
 
 <p>Tracker note &middot; The shared precision-transfer caller passed its generated ownership and feedback checks under P15-103. New-person evidence still requires eligible participants, attested assignment and paired fits. D-38 remains open.</p></details></td><td>per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).</td><td>in_progress<br>mixed</td></tr>
+<tr><td><a href="../questions/roadmap-standard.md#p2-63-learned-commit-score-config_id-can-differ-by-platform-on-other-data">P2-63</a><br>low</td><td><details><summary>Learned commit score: config_id can differ by platform on other data (open gap 446)</summary>
+<p>a CI test shows the same config_id on Windows, Linux and macOS for fits on several datasets, or a fixed quantisation with a version flag keeps old ids; or a dated note keeps the limit with its reason.</p>
+
+<p>Tracker note &middot; 2026-12-15. Static review passed for 5b59787d. On Windows, 17 local tests passed. Three generated datasets produced the expected config_id values under both NumPy configurations. Hosted verification on Windows, Linux and macOS is pending. Open gap 446 (registered 2026-12-02 by records R-65). Follow-up of P2-30. Priority: low. Serves: contributors on Linux and macOS; reproducible guard ids. Depends on: P2-30; CPU; CI on Windows, Linux and macOS. Source: 6620a37 (comment in src/fidetype/trust/commit_score.py and CHANGELOG note): ed4232c rounds the clip bounds to 10 decimals, but mean, scale and coef of LearnedCommitScore still use relative roun</p></details></td><td>P2-30; CPU; CI on Windows, Linux and macOS.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p8-12-remove-local-absolute-paths-from-tracked-files">P8-12</a><br>low</td><td><details><summary>Remove local absolute paths from tracked files (open gap 457)</summary>
 <p>Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.</p><p>Completion criterion &middot; tracked files use placeholders (&lt;bci-data&gt;, &lt;repo&gt;, &lt;venv&gt;) or resolve paths at run time (env var FIDETYPE_BCI_DATA, relative paths) with no change in behaviour; committed result numbers stay unchanged; a CI check (git grep) blocks new local absolute paths.</p>
 
 </details></td><td>Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (203)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (198)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -196,10 +200,6 @@
 <p>when the resources stay above the start thresholds for a set number of checks, the queue removes only a pause file that it wrote itself and the job resumes from its checkpoint; each step is logged; CPU tests with fakes.</p>
 
 </details></td><td>Required tracker items still open: P2-38.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-43-headless-browser-typing-page-test-confirmed-on-ubuntu-ci">P2-43</a><br>medium</td><td><details><summary>Headless-browser typing-page test confirmed on Ubuntu CI (open gap 329)</summary>
-<p>a CI log on main shows the page test ran (not skipped) on Ubuntu, with the run id recorded; CI installs Node 22+ and a browser where needed.</p>
-
-</details></td><td>CI; CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-60-ci-macos-runner-shortage-cancels-jobs-at-random">P2-60</a><br>medium</td><td><details><summary>CI: macOS runner shortage cancels jobs at random (open gap 415)</summary>
 <p>Evaluate CI mitigation against actual macOS queue cancellations.</p><p>Completion criterion &middot; a recorded policy: an automatic re-run of a cancelled macOS job (or a fallback), and the records rule says how such a red run counts.</p>
 <p>Completion gate &middot; Hosted runner availability and run evidence.</p>
@@ -224,10 +224,6 @@
 <p>Measure fixed-point p50 and p99 on board.</p><p>Completion criterion &middot; the core has an f32 or fixed-point compute path; parity vectors give equal decisions and numbers within a stated tolerance; the p50 / p99 decision time is measured on at least one embedded target (Cortex-M4F class or a Raspberry-Pi-class board) and stays below 20 ms; the docs give the numbers.</p>
 <p>Completion gate &middot; Eligible embedded target. Desktop measurements already exist.</p>
 <p>Tracker note &middot; Integrated 4f54056. The supported fixed-point engine and desktop benchmark landed. The required p50/p99 measurements below budget on an embedded board remain open.</p></details></td><td>Eligible embedded target. Desktop measurements already exist.</td><td>in_progress<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p5-55-use_guard-false-still-allows-a-commit-at-guard-risk-1">P5-55</a><br>medium</td><td><details><summary>use_guard false still allows a commit at guard risk 1 (open gap 346)</summary>
-<p>a guard with use_guard: false either is refused by the exporter and the loaders or needs an explicit, documented opt-in; Python and Rust agree; golden vectors cover it.</p>
-
-</details></td><td>CPU; a decision whether to refuse or require an explicit opt-in.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p5-59-non-target-track-amendment-real-labelled-rest-windows">P5-59</a><br>medium</td><td><details><summary>Non-target track amendment: real labelled rest windows (open gap 455)</summary>
 <p>Amend and validate the rest-window null track.</p><p>Completion criterion &middot; a dated amendment to the P5-47 plan, committed before any number, adds real labelled rest windows; the shipped guards are scored on them (unintended-output rate with a confidence interval); the synthetic results stay unchanged.</p>
 <p>Completion gate &middot; Permitted data with actual rest labels and prior registration.</p>
@@ -456,10 +452,6 @@
 <p>Compare frozen offer retention on 300 unused intended attempts.</p><p>Completion criterion &middot; Needs a compatible, permitted bank of 300 previously unused intended attempts with aligned frozen scores and role metadata. Once available, run the preregistered independent-target comparison and report retention. The 80 exposed attempts in a3d207d do not qualify. Registered study.</p>
 <p>Completion gate &middot; Independent eligible bank with aligned scores and role metadata.</p>
 </details></td><td>Tracker records an external blocker. Independent eligible bank with aligned scores and role metadata.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p6-public-benchmark--leaderboard">P6-03</a><br>unspecified</td><td><details><summary>Static leaderboard site with our baselines on 3+ tracks</summary>
-<p>Static leaderboard site with our baselines on 3+ tracks</p>
-
-</details></td><td>Three eligible baseline cards on distinct tracks and reproducible static leaderboard generation.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p6-05-kt-semg-calibration-large-enough-for-a-certified-guard">P6-05</a><br>unspecified</td><td><details><summary>KT-sEMG calibration large enough for a certified guard</summary>
 <p>One of these is done and written in the track docs and the results: (a) the kt-semg baselines use CRC (no item minimum) or an LTT variant that tests on all non-fit items, with the arithmetic shown; or (b) a new track version moves more runs into cal (a new split rule, a new split digest, a version note, and v0.2 cards kept readable); or (c) the docs state with numbers why no certified guard is possible on this track. The kt-semg guard card then states which one applies.</p>
 
@@ -820,10 +812,6 @@
 <p>tests/shard_weights.json has macOS weights (or a per-OS key) from a macOS run, and the shards are within a stated balance.</p>
 
 </details></td><td>P2-31 (done); CI.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-63-learned-commit-score-config_id-can-differ-by-platform-on-other-data">P2-63</a><br>low</td><td><details><summary>Learned commit score: config_id can differ by platform on other data (open gap 446)</summary>
-<p>a CI test shows the same config_id on Windows, Linux and macOS for fits on several datasets, or a fixed quantisation with a version flag keeps old ids; or a dated note keeps the limit with its reason.</p>
-
-</details></td><td>P2-30; CPU; CI on Windows, Linux and macOS.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-75-ci-macos-runner-capacity-can-cancel-the-c-api-cmake-job">P2-75</a><br>low</td><td><details><summary>CI: macOS runner capacity can cancel the c-api-cmake job (open gap 481)</summary>
 <p>Verify the C API build under the macOS capacity policy.</p><p>Completion criterion &middot; a rule is set and written in the CI docs: for example a longer queue timeout, an automatic rerun, or the macOS leg is optional on pushes and required before a release; or a dated note records why manual reruns are acceptable.</p>
 <p>Completion gate &middot; Hosted macOS runner capacity.</p>
@@ -900,10 +888,6 @@
 <p>Check the upstream bridge example against Asterics Grid.</p><p>Completion criterion &middot; the Asterics Grid maintainers accept an example or docs link, or decline it (recorded).</p>
 <p>Completion gate &middot; Upstream maintainer acceptance.</p>
 </details></td><td>Tracker records an external blocker. Upstream maintainer acceptance.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p14-112-typing-page-labels-case-and-punctuation-changes-count-as-wrong">P14-112</a><br>low</td><td><details><summary>Typing-page labels: case and punctuation changes count as wrong (open gap 402)</summary>
-<p>a recorded decision: keep it, or add a separate label (for example minor) with an option in the exporter; tests and docs agree.</p>
-
-</details></td><td>P14-71; CPU.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-74-drift-study-of-the-same-user-gain-vs-days-since-the-source-sessions">P15-74</a><br>low</td><td><details><summary>Drift study: same-user gain of P vs the days between the source and target sessions, if Plan A says P-neg (candidate)</summary>
 <p>if Plan A gives the P-neg reading, a pre-registered study reports P&#39;s gain over R as a function of the days since the source sessions; or a note says why it is not needed.</p>
 

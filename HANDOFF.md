@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 15:38 (D-42 Codex breadth)
+
+- Head `25e224cc`. The dashboard shows 642/846 countable tasks done. This records pass started no jobs.
+- **P5-55 (gap 346) closed** in `25e224cc`. Python and Rust reject explicitly disabled portable guards. Review caught a missing check in the Python frozen loader. The fix passed re-review and preserves legacy files that omit the flag.
+- **P3-03 remains in progress** at `0ca84da5`. The macOS adapter checks consent for the focused widget. Review caught a duplicate binding. Generated checks passed after the fix. Native macOS and other platform evidence is still needed.
+- **P14-112 (gap 402) and P6-03 closed** in `6bc87c64`. Case and punctuation changes count as wrong inside committed text. The leaderboard has 57 entries across seven current tracks with baselines and three legacy tracks. Six download links were fixed. The local build passed.
+- **P2-43 (gap 329) closed.** Hosted Ubuntu run 49658643111, job 152950956237 on `4f7e5d80`, passed both the headless typing and WCAG tests without skips. No workflow change was needed.
+- **P2-63 (gap 446) remains in progress** at `5b59787d`. Static review and 17 local Windows tests passed. Check the three pinned identifiers in hosted Windows, Linux and macOS results before closing.
+
 ## Update 2026-12-15 14:32 (D-42 Codex breadth)
 
 - Head `39574758`. Dashboard shows 638/846 countable tasks done. Hosted CI on main is pending. This records pass started no jobs.

@@ -666,11 +666,11 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-43 Headless-browser typing-page test confirmed on Ubuntu CI
 - **Gap:** 329 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P14-35.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Hosted main run 49658643111, job 152950956237 (`typing-wcag`) on `4f7e5d80` ran the headless typing and WCAG tests on Ubuntu 26.04 with Node 24.22.3. Both passed, 0 skipped and 38 deselected. The existing workflow set both `FIDETYPE_REQUIRE_BROWSER` and `FIDETYPE_REQUIRE_WCAG_SCAN` to 1.
 - **Priority:** medium.
 - **Serves:** end users of the typing page.
 - **Depends on:** CI; CPU.
-- **Source:** `3e401f4` / `b17da04`: `tests/js/typing_page_cdp.mjs` runs only where Node 22+ and Chromium (or Edge) are installed and skips otherwise. Its run on Ubuntu is not confirmed in the CI logs.
+- **Source:** `3e401f4` / `b17da04`: `tests/js/typing_page_cdp.mjs` runs only where Node 22+ and Chromium (or Edge) are installed and skips otherwise. The original report lacked confirmation from Ubuntu CI.
 - **Done when:** a CI log on main shows the page test ran (not skipped) on Ubuntu, with the run id recorded; CI installs Node 22+ and a browser where needed.
 
 #### P2-44 PyYAML in the local development environment
@@ -846,7 +846,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-63 Learned commit score: config_id can differ by platform on other data
 - **Gap:** 446 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P2-30.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Static review passed for `5b59787d`. On Windows, 17 local tests passed. Three generated datasets produced the expected `config_id` values under both NumPy configurations. Hosted verification on Windows, Linux and macOS is pending.
 - **Priority:** low.
 - **Serves:** contributors on Linux and macOS; reproducible guard ids.
 - **Depends on:** P2-30; CPU; CI on Windows, Linux and macOS.
@@ -1066,6 +1066,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 **Exporter status (2026-12-12).** P3-03 remains `in_progress`. Windows TSF reached a process-owned editor (6166ae8), and Android IME passed simulated API 34 checks (7644dde). Linux IBus passed 20 synthetic checks. Native Android, IBus and Apple BCI HID delivery remain open. Arrow IPC and Parquet passed real-reader checks on generated decisions. Opt-in local OTLP passed review. Independent review passed for the macOS InputMethodKit bridge after both focus fixes. Twelve generated CPU tests and four independent probes covered focus loss and replacement during activation and insertion. Revoked bindings delivered nothing. A fresh binding delivered one committed prefix to the replacement test client. Native macOS editor delivery remains unverified. The updated Collector guide describes host integration and its verified scope. [Collector guide](../../docs/collector.md). The offline Apple HID button-report bridge passed independent review after fixes to input score semantics and numeric and timing checks. All 62 synthetic CPU tests passed. The application callback received next/previous press and release reports. The Apple pointer bridge passed 52 synthetic checks. Independent ten-second timing probes delivered all 100 reports at 10 Hz and all 500 at 50 Hz to an in-memory sink. Hardware, native OS delivery and Switch Control remain unverified.
 
 **TypeScript forwarding (Dec 12).** The public TypeScript textToForward helper preserves the certified text at handling time when an input object is reused. The replay example marked only the certified prefix for sending and withheld text at a zero limit. The loopback Edge example rendered five generated decisions and the segment boundary. Only a full commit and one certified prefix contributed text. The SDK suite passed 80 tests. Native OS delivery remains outside this check.
+
+**P3-03 macOS adapter (2026-12-15).** Still `in_progress`. Commit `0ca84da5` requires consent for the focused widget before the macOS adapter delivers text. Review found a duplicate binding, which was fixed. All 53 generated CPU cases passed. Independent review passed 41 checks and additional probes. Native macOS delivery and the remaining platform checks still need evidence.
 
 **Editor lifecycle rechecks (Dec 12).** The InputMethodKit controller passed 28 generated Windows CPU tests. Replacing the client invalidated stale insertion callbacks. Delayed focus and blur notifications preserved the current binding, and close revoked it. The host supplies widget identity, field eligibility and consent. Native PyObjC registration, callback timing and macOS insertion remain unverified. The Linux IBus harness passed 23 Windows CPU tests with simulated processes and signals. Both Linux opt-in tests skipped. The recheck covered child cleanup after timeout, private launch paths and a protected-field veto even with a permissive fallback. Native Linux process-group cleanup and IBus client delivery still require a native run.
 
@@ -1986,7 +1988,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-55 use_guard false still allows a commit at guard risk 1
 - **Gap:** 346 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P5-05.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `25e224cc` rejects an explicit `use_guard: false` during portable export and loading in Python and during loading in Rust. Review found that the Python frozen loader also needed this check. The fix preserves compatibility with legacy files that omit the field. All 84 CPU checks, 33 Rust tests and 482 golden decisions passed. Independent re-review passed 66 checks and additional probes.
 - **Priority:** medium.
 - **Serves:** every SDK user.
 - **Depends on:** CPU; a decision whether to refuse or require an explicit opt-in.
@@ -2090,6 +2092,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 **Later extension:** [P13](#p13-public-benchmark-hub-added-2026-11-11) grows this leaderboard into a hub. P6 scope and dates do not change.
 
 **Status (2026-11-17): P6-02 done** (commit `5133e04`): submission format v0.2 + one-command scorer with required controls ([docs](../../docs/benchmark-submission.md)); baselines on b2t24-t12, willett-hw, kt-semg, emg2qwerty. **P6-08 done** (2026-11-17): v0.2 entries for b2t25-t15, toronto-semg and spanishbcbl-meg, so all seven v0.2 tracks have entries. Follow-up gaps 25-31 below and in P14. **T15 split audit (2026-11-17):** no committed result scores an M4-x decoder on its own training trials; follow-up gaps 32 (P6-09), 33 (P6-10), 34 (P15-20), 35 (P14-15) ([audit](t15-split-audit.md)).
+
+#### P6-03 Static leaderboard with baselines
+- **Status:** `done` (2026-12-15). The static leaderboard lists 57 entries across seven current tracks with baselines and three legacy tracks. Commit `6bc87c64` fixed six broken download links without changing any numbers. Six tests and a local build of 447 files passed. Review covered 18 links and all 10 track pages.
+- **Done when:** The static leaderboard shows project baselines on at least three tracks.
 
 ### Open-gap items (added 2026-11-17)
 Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing item moved.
@@ -4082,7 +4088,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-112 Typing-page labels: case and punctuation changes count as wrong
 - **Gap:** 402 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Keep the exact match after whitespace normalization. A change in case or punctuation sets `wrong` to 1 within committed text. For a prefix commit, edits beyond the prefix do not count. In `6bc87c64`, 26 tests passed and 3 skipped for platform reasons. Independent review passed both sets of checks (6 and 4).
 - **Priority:** low.
 - **Serves:** end users; the F1 loop.
 - **Depends on:** P14-71; CPU.
