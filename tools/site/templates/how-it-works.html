@@ -2,9 +2,9 @@
   <div class="wrap">
     <div class="eyebrow" style="color:var(--hero-sig)">Visual guide</div>
     <h1 id="h1">How Fidetype works</h1>
-    <p>Fidetype sits between your decoder and the user. It adds one open format, one service and one trust layer. This page shows each part as a picture.</p>
+    <p>Fidetype is for faithful decoding. It shows how much of the decoded text comes from the signal and how much comes from the language model. It sits between your decoder and the user. It adds one open format, one service and one trust layer. This page shows each part as a picture.</p>
     <nav class="toc" aria-label="On this page">
-      <a href="#picture">1 · The big picture</a><a href="#answers">2 · Three answers</a><a href="#guard">3 · How the guard is set</a><a href="#nts">4 · Inside an NTS stream</a><a href="#collector">5 · The Collector</a><a href="#otel">6 · A familiar shape</a>
+      <a href="#picture">1 · The big picture</a><a href="#answers">2 · Three answers</a><a href="#guard">3 · How the guard is set</a><a href="#nts">4 · Inside an NTS stream</a><a href="#collector">5 · The Collector</a><a href="#otel">6 · Design history</a>
     </nav>
   </div>
 </section>
@@ -120,18 +120,8 @@
 <section class="alt" id="otel" aria-labelledby="h-otel">
   <div class="wrap">
     <div class="num">6 / 6</div>
-    <h2 id="h-otel" class="reveal">A familiar shape</h2>
-    <p class="lede reveal">The design follows OpenTelemetry, which does the same job for software telemetry. No OpenTelemetry code or text is used.</p>
-    <div class="tbl-wrap reveal"><table>
-      <thead><tr><th>OpenTelemetry has</th><th>Fidetype has</th></tr></thead>
-      <tbody>
-        <tr><td>A data model and semantic conventions</td><td>The NTS data model and <code>meta</code> conventions</td></tr>
-        <tr><td>A wire protocol (OTLP)</td><td>Bindings: JSON Lines, NPZ, LSL, WebSocket</td></tr>
-        <tr><td>SDKs in many languages</td><td>Python (reference), TypeScript, Rust</td></tr>
-        <tr><td>The Collector</td><td>The Fidetype Collector</td></tr>
-        <tr><td>A spec compliance matrix</td><td>A conformance suite. All three SDKs must give the same verdict</td></tr>
-        <tr><td>Enhancement proposals (OTEPs)</td><td>Fidetype Enhancement Proposals (FEPs)</td></tr>
-      </tbody></table></div>
+    <h2 id="h-otel" class="reveal">Design history</h2>
+    <p class="lede reveal">The stream format borrows ideas from OpenTelemetry: a data model with conventions, several bindings, SDKs, a Collector, a conformance suite and enhancement proposals. No OpenTelemetry code or text is used.</p>
     <div class="grid g3 next" style="margin-top:34px">
       <a class="card reveal" href="docs/concepts.html"><b>Concepts</b><br><span>The data model, profiles, bindings and conformance in text.</span></a>
       <a class="card reveal" href="docs/trust-quickstart.html"><b>Trust quickstart</b><br><span>Add the trust layer to your decoder in about {{claim:tq_min}}.</span></a>

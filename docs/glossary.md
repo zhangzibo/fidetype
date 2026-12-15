@@ -55,7 +55,7 @@ Character error rate and word error rate: the edit distance between the decoded 
 
 ### Collector
 
-One service that reads NTS from several sources (receivers), changes or checks it (processors) and writes it to several targets (exporters). It copies the structure of the OpenTelemetry Collector. See [Collector](collector.md).
+One service that reads NTS from several sources (receivers), changes or checks it (processors) and writes it to several targets (exporters). Design history: its layout borrows ideas from the OpenTelemetry Collector. See [Collector](collector.md).
 
 ### Commit, offer, withhold
 
@@ -88,6 +88,10 @@ Effective words per minute: correct text per minute, with the time for correctio
 ### emg2qwerty
 
 A public dataset from Meta of typing on a keyboard, recorded with sEMG wristbands. Licence CC BY-NC-SA 4.0, so models trained on it are research only.
+
+### Faithful decoding
+
+Decoding that shows how much of the output text comes from the signal and how much comes from the language model. The guard holds back text that the signal does not support, so it does not put words in the user's mouth. This is the main goal of Fidetype. See [concepts](concepts.md).
 
 ### FEP
 

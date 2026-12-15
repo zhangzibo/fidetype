@@ -23,7 +23,9 @@ This folder holds the written specifications of Fidetype. A spec is the normativ
 - Any consumer (the Fidetype trust layer, a UI, a benchmark) can read it without knowing the decoder.
 - The spec does not depend on one modality (EMG, EEG, MEG, implants) or one vocabulary (characters, keys, words, phonemes, commands).
 
-The model is OpenTelemetry (a data model plus semantic conventions) and BIDS (80/20, adoption first).
+Fidetype uses NTS for faithful decoding. A stream keeps the signal evidence next to the text. So a consumer can measure how much of the text comes from the signal and how much comes from the language model.
+
+Design history: the stream format borrows ideas from OpenTelemetry (a data model plus semantic conventions) and BIDS (80/20, adoption first).
 
 ## Conformance
 Check a producer or a consumer with the conformance suite (levels core, trust-ready, provenance; each check cites its spec clause):

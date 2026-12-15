@@ -1,6 +1,8 @@
 # Fidetype governance
 
-Fidetype aims to become a vendor-neutral standard for neural input. A standard needs neutral governance. This file states the current model and the written path to neutral governance. The path follows [OpenTelemetry](https://opentelemetry.io/) and [BIDS](https://bids.neuroimaging.io/).
+Fidetype is open-source research and tooling for faithful decoding of language from brain and body signals. It measures how much of the decoded text comes from the signal and how much comes from the language model. Its guard has a bounded risk and never puts words in the user's mouth. Fidetype also gives an open toolkit for this work.
+
+Many groups can use and shape this work. So it needs neutral governance in time. This file states the current model and the written path to neutral governance. The path follows other open projects, such as [OpenTelemetry](https://opentelemetry.io/) and [BIDS](https://bids.neuroimaging.io/).
 
 ## 1. Current state: founder-led
 - Fidetype is **founder-led** (BDFL model). The founder is [@zhangzibo](https://github.com/zhangzibo).

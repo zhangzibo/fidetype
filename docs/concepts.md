@@ -21,7 +21,9 @@ This page explains the main ideas of NeuralTextStream (NTS) and Fidetype. It is 
 
 A neural input decoder turns brain or muscle signals into text, intents or control signals. Each decoder has its own output. So each consumer (an app, a UI, a benchmark, a safety check) must be written again for each decoder. NTS is one output contract for all of them. A decoder writes NTS once. Any consumer reads it.
 
-NTS borrows its structure from [OpenTelemetry](https://opentelemetry.io/): a data model with semantic conventions, several transport bindings, SDKs, a Collector, a conformance suite and an enhancement-proposal process. It does not use OpenTelemetry code or text.
+NTS serves faithful decoding. A stream keeps the evidence from the signal next to the text. So a consumer can measure how much of the text comes from the signal and how much comes from the language model. The trust layer uses this evidence to hold back text that the signal does not support.
+
+**Design history:** the stream format borrows ideas from [OpenTelemetry](https://opentelemetry.io/): a data model with semantic conventions, several transport bindings, SDKs, a Collector, a conformance suite and an enhancement-proposal process. It does not use OpenTelemetry code or text.
 
 ## Data model
 
@@ -107,7 +109,7 @@ The suite has one profile per area (`v0.1`, `fep-0001` … `fep-0005`). The Pyth
 
 ## Collector
 
-The Collector is one service that reads NTS from several sources, runs processors on it and writes the results to several targets. It copies the structure of the OpenTelemetry Collector: receivers → processors → exporters, wired in pipelines by one configuration file. Guide: [collector.md](collector.md). Design: [FEP-0006](../spec/feps/0006-collector.md).
+The Collector is one service that reads NTS from several sources, runs processors on it and writes the results to several targets. Receivers → processors → exporters are wired in pipelines by one configuration file. This layout borrows ideas from the OpenTelemetry Collector. Guide: [collector.md](collector.md). Design: [FEP-0006](../spec/feps/0006-collector.md).
 
 ## How the spec changes
 
@@ -117,10 +119,10 @@ A change to the spec needs a FEP (Fidetype Enhancement Proposal). FEPs have a li
 
 | Project | What it is | Relation to NTS |
 |---|---|---|
-| OpenTelemetry | Vendor-neutral telemetry for software | The structural model for NTS |
 | Lab Streaming Layer (LSL) | Transport for time series and markers, with clock sync | A transport; NTS defines the content (FEP-0002) |
 | BCI2000 | A general BCI research platform | A full system; it could emit NTS as its decoder output |
 | BIDS | A storage standard for neuroimaging datasets | Covers recorded data at rest; NTS covers decoder output |
+| OpenTelemetry | Vendor-neutral telemetry for software | Design history: the stream format borrows ideas from it |
 
 ## Terms
 
