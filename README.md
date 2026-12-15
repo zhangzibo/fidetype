@@ -1,14 +1,103 @@
-# Fidetype
+<div align="center">
 
-![tests](https://github.com/zhangzibo/fidetype/actions/workflows/tests.yml/badge.svg)
+<img src="assets/readme/hero.svg" alt="Fidetype: read language from brain and body signals, and never put words in the user's mouth" width="100%">
 
-**Open-source toolkit for brain and body-signal typing.**
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-2563EB?style=flat-square)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PyPI](https://img.shields.io/pypi/v/fidetype?style=flat-square&color=7C3AED&label=PyPI)](https://pypi.org/project/fidetype/)
+[![npm](https://img.shields.io/npm/v/%40fidetype%2Fsdk?style=flat-square&color=CB3837&label=npm)](https://www.npmjs.com/package/@fidetype/sdk)
+[![crates.io](https://img.shields.io/crates/v/fidetype?style=flat-square&color=E6772E&label=crates.io)](https://crates.io/crates/fidetype)
+[![Docs](https://img.shields.io/badge/Docs-website-0D9488?style=flat-square)](https://zhangzibo.github.io/fidetype/)
+[![Benchmark](https://img.shields.io/badge/Benchmark-leaderboard-4F46E5?style=flat-square)](https://zhangzibo.github.io/fidetype/benchmark/leaderboard.html)
+[![tests](https://github.com/zhangzibo/fidetype/actions/workflows/tests.yml/badge.svg)](https://github.com/zhangzibo/fidetype/actions/workflows/tests.yml)
 
-Fidetype is an open-source toolkit for turning brain and muscle signals (EEG, MEG, EMG and implant recordings) into text. Its **trust layer** types text only when it is confident, and it reports how often it is wrong. It works with your own decoder: you keep your model, and Fidetype decides when its output is safe to use.
+**[Website](https://zhangzibo.github.io/fidetype/)** · **[Docs](docs/README.md)** · **[Leaderboard](https://zhangzibo.github.io/fidetype/benchmark/leaderboard.html)** · **[Demo](https://zhangzibo.github.io/fidetype/demo/)**
+
+[What it is](#what-and-why) · [What's inside](#whats-inside) · [Results](#results-so-far) · [Install](#install) · [Quick start](#quick-start) · [Roadmap](#where-this-is-going) · [Citation](#citation)
+
+</div>
+
+## What and why
+
+Fidetype is open-source research and tooling for **faithful decoding**: it turns brain and body signals (implant, MEG / EEG, EMG) into text, and it checks that the text really comes from the signal.
+
+Modern decoders use a language model to fill gaps. A language model writes fluent text even when the signal is empty. So a decoder can score well and still put words in the user's mouth. Fidetype measures **how much of the text comes from the signal and how much from the language model**. Its **guard** types a sentence only when the signal supports it, with a stated limit on wrong commits. Otherwise it waits or offers choices.
+
+> **North star:** a BCI that reads language from any body signal, teaches itself from daily use, and never puts words in the user's mouth.
 
 Fidetype is research software. It is **not a medical device**. All results so far come from offline tests on public datasets, not from studies with users.
 
-*Name:* *fides* (Latin: trust) + type.
+<div align="center">
+<img src="assets/readme/guard-demo.svg" alt="Animation, made-up example. Case 1: a real signal goes through the decoder and the language model; the signal supports the text, so the guard commits it. Case 2: a flat signal; the language model still writes a fluent sentence; the guard finds no support and waits, so nothing is typed." width="100%">
+<br><sub>Illustration with made-up text. If the animation does not play, see the <a href="assets/readme/guard-demo.gif">GIF version</a>.</sub>
+</div>
+
+## What's inside
+
+| | Part | What it does | Start here |
+|---|---|---|---|
+| 🧪 | **No-brain audit** | Runs your pipeline on zeroed, noise, phase-randomised, shuffled, context-swapped and length-swapped input. Reports how much of the score stays without the signal, a length-shortcut split, a random-text baseline of the same length, and a pass / warn verdict | [No-brain audit](docs/no-brain-audit.md) |
+| 🛡️ | **Guard (trust layer)** | Decides commit, offer or withhold for each sentence, with a stated wrong-commit bound and an audit log. Refuses to commit on no-signal input | [Trust quickstart](docs/trust-quickstart.md), [guarantee](docs/trust-guarantee.md) |
+| 👻 | **Hallucination benchmark** | Tests whether a decoder invents text: null, shuffled and noise-mixture controls, and an opt-in Gaussian sensor-noise control | [Hallucination benchmark](docs/hallucination-benchmark.md) |
+| 🏁 | **Open benchmark** | Fixed splits on public implant, MEG and EMG datasets. Scores *safe WPM* next to a no-BCI baseline. Replay and rerun recipes for each entry | [Benchmark](benchmark/README.md), [leaderboard](https://zhangzibo.github.io/fidetype/benchmark/leaderboard.html) |
+| 🧠 | **Decoders and data** | Pretrained-decoder loader with model cards, dataset loaders (including the Gaddy silent-speech EMG data), signal presets, live decode from LSL, BrainFlow / OpenBCI or files | [Pretrained decoders](docs/pretrained-decoders.md), [live decode](docs/live-decode.md), [devices](docs/device-support.md) |
+| 🔌 | **Collector** | One service from one config file: receivers (file, WebSocket, LSL, device, gRPC replay) → processors (validate, trust, guard, offer ranking, redact, provenance) → exporters (JSON Lines, WebSocket, LSL, editor text, Arrow / Parquet, OTLP metrics) | [Collector](docs/collector.md) |
+| ⌨️ | **Typing page and apps** | A local typing page with user profiles and a P300 demo, an AAC bridge, editor integrations (Windows TSF, Android IME, Linux IBus, macOS), switch and pointer reports | [Typing page](docs/typing-ui.md), [AAC bridge](docs/aac-bridge.md) |
+| 📦 | **SDKs** | Python (reference), TypeScript, Rust, C, C#, Kotlin, a browser validator (WebAssembly) and a React component. All read, write and check the same open stream format (NTS) | [SDK guides](docs/sdks.md) |
+
+<details>
+<summary><b>All components and integrations added recently</b> (click to open)</summary>
+
+<br>
+
+| Area | What is new | Docs |
+|---|---|---|
+| Audit | `fidetype audit no-brain`: conditions `zeroed`, `noise`, `phase`, `shuffled`, `contextswap`, `lengthswap`; a random-text null matched to the output length; a length-shortcut split | [No-brain audit](docs/no-brain-audit.md) |
+| Audit | Gaussian sensor-noise control in the hallucination benchmark | [Section 1.4](docs/hallucination-benchmark.md#14-gaussian-sensor-noise-opt-in) |
+| Collector | Native device receiver, local gRPC replay receiver, fan-out to several pipelines, local offer ranking (`lm_rescore`), provenance processor | [Collector components](docs/collector.md#components) |
+| Collector | Text-free decision analytics as Arrow / Parquet files, aggregate decision counts as local OTLP metrics | [OTLP](docs/collector.md#local-otlp-metrics), [Arrow / Parquet](docs/collector.md#local-arrow-and-parquet-decision-files) |
+| Apps | Send committed text to an editor: Windows TSF, Android IME, Linux IBus, macOS InputMethodKit | [Connect an editor](docs/collector.md#connect-an-editor), [Windows](docs/windows-text-output.md), [Linux IBus](sdk/linux-ibus/README.md), [macOS](sdk/macos-input/README.md) |
+| Apps | Navigation switch reports and relative pointer reports for apps that opt in | [Switch reports](docs/bci-hid.md), [pointer reports](docs/bci-pointer.md) |
+| Apps | Private local text corrections and opt-in offer ranking, with consent and a retention limit | [Local corrections](docs/local-corrections.md), [offer ranking](docs/offer-ranking.md) |
+| Apps | Typing page: user profiles and a P300 speller demo | [Typing page](docs/typing-ui.md), [P300 speller](docs/p300-speller.md) |
+| Install | macOS and Linux typing-page packages; optional LSL and local language-model parts in the Windows installer | [macOS / Linux](docs/install-macos-linux.md), [Windows](docs/install-windows.md) |
+| SDKs | C packaging (Conan, vcpkg), C# and Kotlin decision trackers, a browser stream validator (WebAssembly), a local gRPC replay service | [C](sdk/c/README.md), [C#](sdk/csharp/README.md), [Kotlin](sdk/kotlin/README.md), [WebAssembly](sdk/wasm/README.md), [gRPC](sdk/grpc/README.md) |
+| SDKs | First-stream examples in Python, C, Rust and TypeScript; a decoder-adapter tutorial; an in-process Python transport; MNE `Raw` replay | [Getting started](docs/getting-started.md), [adapter tutorial](docs/tutorial-decoder-adapter.md), [in-process](docs/inprocess.md), [MNE replay](docs/mne-raw.md) |
+| Format | Stream compatibility guide; a Spanish character vocabulary proposal | [Compatibility](docs/stream-compatibility.md), [Spanish vocabulary](spec/feps/0012-spanish-character-vocabulary.md) |
+| Docs | Task-based how-to pages and short concept pages | [How-to](docs/how-to.md), [concepts](docs/concepts.md) |
+
+</details>
+
+## Results so far
+
+Every number below is from a committed result file. Click a caption link to see the full table, the method and the limits.
+
+### 1. How much of the score comes from the signal?
+
+<img src="assets/readme/fig-no-brain.svg" alt="No-brain audit. Share of the score that stays with no signal: handwriting implant decoders -0.026, -0.029 and -0.116 (pass); silent-speech EMG with a word language model 0.458 (warn, limit 0.25)." width="100%">
+
+- On an implant handwriting decoder, nothing survives without the signal: all three pipelines **pass** ([audit results](experiments/2026-12-10-no-brain-audit/results.md)). A length-swap control finds no length shortcut there (0.007 and 0.004) ([length-swap results](experiments/2026-12-12-no-brain-lengthswap/results.md)).
+- On our first silent-speech EMG path (one speaker), **0.458** of the character-accuracy gain stays with noise input. The audit says **warn**. Our reading: much of this is probably a length shortcut, not the language model. That is not tested yet.
+- The same EMG path does read the signal: phoneme error rate **0.3639** on real input against **0.9738** with time-shuffled input; word error rate **0.6738** ([EMG results](experiments/2026-12-11-gaddy-emg-path/results-step3.md)).
+
+### 2. The guard cuts wrong commits
+
+<img src="assets/readme/fig-guard-t15.svg" alt="Published Brain-to-Text '25 decoder output, T15, 816 test sentences. Wrong commits: always commit 0.194; guard with conformal risk control 0.049; guard with learn-then-test 0.040. Commit rate 1.000, 0.496 and 0.446." width="100%">
+
+- On the published output of a strong implant speech decoder, "always commit" types a wrong sentence for **0.194** of test sentences. The guard keeps this at **0.049** (conformal risk control) or **0.040** (learn-then-test), near the 0.05 target. It commits about half of the sentences ([leaderboard](benchmark/site/leaderboard.md)).
+- With the guard, the published decoder gives **12.27** safe words per minute against **4.08** for gaze typing alone.
+- **Limits:** the bound holds over all 14 days together, not per day: on one day, 9 of 50 sentences were wrong commits. About 1 in 10 commits is wrong. The decoder is not ours.
+
+### 3. Safe, but mostly silent
+
+<img src="assets/readme/fig-safe-silent.svg" alt="Commit rate on real input: silent-speech EMG 16 of 99 (0 exactly right); handwriting guard 0 of 80; new person 0 of 3,080; own person with a frozen decoder 6 of 2,191 with 1 wrong. On no-signal input: 0 of 396 and 0 of 240." width="100%">
+
+- On input with no signal, the guard typed **nothing** in every audited setting.
+- On hard real data it is too strict, or not yet useful. On the EMG path it committed 16 of 99 test sentences, and **none** was exactly right ([EMG results](experiments/2026-12-11-gaddy-emg-path/results-step3.md)).
+- **New person.** A decoder trained jointly with another person's data beats training from scratch with 25, 50 and 100 sentences (phoneme error lower by 0.051, 0.032 and 0.070). Against a compute-matched simpler fit, the gain is only 0.009. The guard made **0 commits** for the new person ([multi-person results](experiments/2026-12-11-multi-person-decoder/results.md)).
+- A control on the person the guard was fitted on (frozen decoder, drift over days) gave 6 commits with 1 wrong on one seed and 0 on the other. So the silence is not specific to the new person. **Coverage, not safety, is the open problem** ([control, section 10](experiments/2026-12-11-multi-person-decoder/results.md#10-t15-branch-control-result-added-2026-12-14)).
+
+More: [research status](RESEARCH.md), [benchmark leaderboard](benchmark/site/leaderboard.md), [pretrained-decoder results](docs/pretrained-results.md).
 
 ## Install
 
@@ -18,9 +107,18 @@ npm install @fidetype/sdk     # TypeScript SDK (Node 18+ and browsers)
 cargo add fidetype            # Rust SDK (no_std + alloc core)
 ```
 
+No Python? Use the [Windows installer](docs/install-windows.md) or the [macOS / Linux packages](docs/install-macos-linux.md) (beta, unsigned). Optional extras (`lsl`, `brainflow`, `ws`, `data`, `hdf5`, `llm`, `sign`) are listed in [getting started](docs/getting-started.md#1-install).
+
 ## Quick start
 
-Wrap any decoder that gives a ranked list of texts with scores. This example uses a fake decoder, so it needs no data and runs in a few seconds:
+Try the guard and the audit with no data and no network:
+
+```sh
+fidetype demo --fast                 # the guard on synthetic decoder streams: COMMIT, OFFER, ABSTAIN
+fidetype audit no-brain --demo all   # the audit on three synthetic pipelines with known answers
+```
+
+Wrap any decoder that gives a ranked list of texts with scores. This example uses a fake decoder, so it runs in a few seconds:
 
 ```python
 import random
@@ -43,11 +141,28 @@ guard = ft.calibrate([my_decoder(t) for t in meant], meant, alpha=0.05,
                      null_inputs=[my_decoder("", signal=False) for _ in range(100)])
 r = guard(my_decoder("i need help"))
 print(r.action, r.text)                                 # commit i need help
+print(guard(my_decoder("", signal=False)).action)       # withhold
 ```
 
-`calibrate` sets the guard so that, with probability at least 1 − `delta` (default 90 %) over the calibration draw, at most `alpha` (here 5 %) of all utterances become wrong commits. The rate is over all utterances, not over commits only: a guard that commits rarely can still have many wrong commits among the few it makes. `calibrate` also refuses guards that commit on no-signal input. Each result is `commit` (use the text), `offer` (show the choices) or `withhold` (show nothing). Next: [add trust to your decoder in 10 minutes](docs/trust-quickstart.md), then [what the guarantee says](docs/trust-guarantee.md).
+`calibrate` sets the guard so that, with probability at least 1 − `delta` (default 90 %) over the calibration draw, at most `alpha` (here 5 %) of all sentences become wrong commits. The rate is over all sentences, not over commits only. `calibrate` also refuses guards that commit on no-signal input.
+
+**Next steps:** [getting started](docs/getting-started.md) (15 minutes) · [add the guard to your decoder](docs/trust-quickstart.md) · [audit your pipeline](docs/no-brain-audit.md#3-how-to-run-it) · [score it on the benchmark](docs/benchmark-submission.md) · [tutorials](docs/tutorials.md)
+
+## Where this is going
+
+<img src="assets/readme/roadmap.svg" alt="Roadmap: 1 faithful decoding (now), 2 teaches itself (next), 3 any body signal (later), 4 real use (goal)." width="100%">
+
+1. **Faithful decoding (now).** Measure the share of the language model. Guard every commit. Publish the audit and the benchmark.
+2. **Teaches itself (next).** Decode a new person with little data. Learn from the user's accept, reject and correct actions, while the error bound stays valid.
+3. **Any body signal (later).** One model across implant, MEG / EEG and EMG, so a new sensor needs little data.
+4. **Real use (goal).** Conversation speed in daily life, with the user in control.
 
 ## Status
+
+<details>
+<summary>Maturity of each component (click to open)</summary>
+
+<br>
 
 | Component | Status | What it does |
 |---|---|---|
@@ -61,89 +176,51 @@ print(r.action, r.text)                                 # commit i need help
 | **NTS format and conformance suite** | Release Candidate | The NTS 1.0 RC4 draft, open for comment, with test vectors |
 | **Pretrained decoders** | Development | The loader and model cards work; the weights are not downloadable yet |
 
-**NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The six levels (Development, Alpha, Beta, Release Candidate, Stable, Deprecated) are defined in the [glossary](docs/glossary.md#status-levels). The measurable checks for Beta, Release Candidate and Stable, and the checks that each component meets today, are in [maturity levels](docs/maturity-levels.md).
+**NTS** (NeuralTextStream) is the open file and stream format that Fidetype uses for decoder output. The levels are defined in the [glossary](docs/glossary.md#status-levels). The checks for each level are in [maturity levels](docs/maturity-levels.md).
 
-## Who it is for
+</details>
 
-- **Researchers with a decoder:** add the trust layer to your model output ([trust quickstart](docs/trust-quickstart.md)) and score it on public data ([benchmark](benchmark/README.md)).
-- **App builders** (communication aids, text-entry UIs): read NTS streams and act on trust decisions ([getting started](docs/getting-started.md), [SDK guides](docs/sdks.md), [Collector](docs/collector.md)).
-- **Contributors:** improve the code, the docs or the spec ([CONTRIBUTING.md](CONTRIBUTING.md), [spec](spec/README.md)).
+**What Fidetype is not:** a medical device; a decoder you can download today (pretrained weights are planned); a dataset host; or a full BCI platform such as BCI2000.
 
-## Why Fidetype
+## Documentation and links
 
-- **Safe output.** A decoder and its language model can write fluent text that the person did not mean. The trust layer stops it and says how often it fails.
-- **Any signal, any decoder.** EEG, MEG, EMG and implants use the same format and the same trust layer, so one app works with every decoder.
-- **Honest numbers.** The benchmark reports *safe WPM* (words per minute that the guard commits correctly) next to a no-BCI baseline, with confidence intervals.
-- **Open.** Apache-2.0 code, an open spec, and three SDKs that must agree on every conformance test.
-
-## What Fidetype is not
-
-- Not a medical device, and not approved for clinical use.
-- Not a decoder you can download today: you bring your own model (pretrained weights are planned).
-- Not a dataset host: it ships no recordings and no participant data.
-- Not a full BCI platform such as BCI2000: it covers decoder output, trust decisions and scoring.
-
-## How it works
-
-```
- decoder / device            SDK                    Collector                         consumer
- (EMG, EEG, MEG,   ──▶  write NTS events   ──▶  receivers ──▶ processors ──▶ exporters  ──▶  app, UI,
-  implant, replay)      (Python / TS / Rust)    file, WS,     validate, trust,  JSON Lines,   benchmark,
-                                                LSL           thin, redact      stdout, WS,   decision log
-                                                                                LSL
-                                     trust layer: COMMIT / OFFER / ASK / ABSTAIN  (trust_decision events)
-```
-
-| Part | What it does | Where |
-|---|---|---|
-| Spec | Defines the events, the bindings, the conformance levels and the trust decision rules | [`spec/`](spec/README.md) |
-| SDKs | Write, read and check NTS streams; track trust decisions | [Python](src/fidetype/), [TypeScript](sdk/typescript/README.md), [Rust](sdk/rust/README.md) |
-| Collector | One service that wires inputs, processing and outputs from one TOML or JSON file | `fidetype collector` ([guide](docs/collector.md)) |
-| Trust layer | Calibration, conformal sets, a hallucination guard and a decision policy | `fidetype.trust` ([concept](docs/concepts.md#trust-layer)) |
-| Typing page | A local web page where the user sees what the guard typed (partial sentences marked) and accepts, corrects or deletes it | `fidetype ui` ([guide](docs/typing-ui.md)) |
-| Conformance | Golden vectors and checks for producers and consumers, per profile | [`spec/conformance/`](spec/conformance/) ([guide](docs/conformance.md)) |
-| Benchmark | Scores neural text entry from NTS files on public datasets | [`benchmark/`](benchmark/README.md) |
-| Devices | Which devices, files and public datasets work, and their known limits | [Device support matrix](docs/device-support.md) |
-
-The design follows [OpenTelemetry](https://opentelemetry.io/), which does the same job for software telemetry:
-
-| OpenTelemetry has | NTS / Fidetype has |
+| Link | What you find there |
 |---|---|
-| A data model and semantic conventions | The NTS data model: frames of probabilities over a declared vocabulary, hypotheses, segments, `meta` conventions ([spec](spec/nts-1.0-rc4.md)) |
-| A wire protocol (OTLP) | Bindings: JSON Lines, NPZ, Lab Streaming Layer (LSL), WebSocket |
-| SDKs in many languages | Python (reference), TypeScript, Rust (`no_std` core) |
-| The Collector (receivers → processors → exporters) | The Fidetype Collector |
-| A spec compliance matrix | A conformance suite with golden vectors; all three SDKs must give the same verdict |
-| OTEPs (enhancement proposals) | FEPs (Fidetype Enhancement Proposals) |
-
-### How NTS relates to other projects
-
-| Project | What it is | Relation to NTS |
-|---|---|---|
-| [OpenTelemetry](https://opentelemetry.io/) | Vendor-neutral telemetry: data model, protocol, SDKs, Collector | The structural model for NTS. No OpenTelemetry code or text is used |
-| [Lab Streaming Layer](https://labstreaminglayer.readthedocs.io/) (LSL) | Transport for time series and markers, with clock sync | A transport. NTS defines what goes over it ([FEP-0002](spec/feps/0002-nts-over-lsl.md)) |
-| [BCI2000](https://www.bci2000.org/) | A general BCI research platform: acquisition, signal processing, applications | A full system. NTS is only the decoder output contract, so a platform like this can emit it |
-| [BIDS](https://bids.neuroimaging.io/) | A storage standard for neuroimaging datasets | Covers recorded data at rest. NTS covers live and replayed decoder output |
-
-## Documentation
-
-- [Documentation index](docs/README.md): getting started, concepts, tutorials, SDK guides, Collector, conformance.
-- [Glossary](docs/glossary.md): the terms used in the docs.
-- [NTS specification](spec/README.md): all spec versions, enhancement proposals and stability levels.
-- [Website](https://zhangzibo.github.io/fidetype/): the docs, the benchmark leaderboard and a demo.
-
-## Research status
-
-Fidetype grew out of research on reading text from brain signals. On public implant and EMG datasets, the trust layer keeps its wrong-commit bound, and it blocks text that the signal does not support. The typing speed gain over a no-BCI baseline is still small and not yet reliable for most setups. Read [RESEARCH.md](RESEARCH.md) for what works, what failed, and the roadmap.
+| 📖 [Documentation](docs/README.md) | Getting started, concepts, how-to guides, tutorials, SDK guides |
+| 🌐 [Website](https://zhangzibo.github.io/fidetype/) | Docs, a live demo, the benchmark leaderboard |
+| 🏁 [Benchmark](benchmark/README.md) | Tracks, scoring and how to submit |
+| 📐 [Specification](spec/README.md) | The NTS format, proposals and conformance vectors |
+| 🔬 [Research status](RESEARCH.md) | What works, what failed, and why |
+| 📝 [Glossary](docs/glossary.md) | Every term in plain words |
 
 ## Contributing
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md): setup, tests, writing style, DCO sign-off.
-- Spec changes go through a FEP: copy [`spec/feps/0000-template.md`](spec/feps/0000-template.md) and open a pull request ([process](GOVERNANCE.md#4-spec-changes-feps)).
-- Comment on the spec draft with an issue or a Discussion (label `spec-1.0-rc`; name the rule id).
+- Format changes go through a proposal: copy [`spec/feps/0000-template.md`](spec/feps/0000-template.md) and open a pull request ([process](GOVERNANCE.md#4-spec-changes-feps)).
 - Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities as [SECURITY.md](SECURITY.md) says.
 
-Folders such as `wiki/`, `experiments/` and `papers/` hold internal research records. You do not need them to use Fidetype.
+Folders such as `wiki/`, `experiments/` and `papers/` hold research records. You do not need them to use Fidetype.
+
+## Citation
+
+Use [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button), or:
+
+```bibtex
+@software{fidetype,
+  author  = {Zhang, Zibo},
+  title   = {Fidetype: open-source toolkit for brain and body-signal typing},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://github.com/zhangzibo/fidetype},
+  license = {Apache-2.0}
+}
+```
+
+## Licence and data rules
+
+- The code is licensed **Apache-2.0** ([LICENSE](LICENSE)). Committed results that quote CC BY-NC data keep the terms of that data ([LICENSES/DATA.md](LICENSES/DATA.md)).
+- The repository contains **no raw recordings, no participant data and no trained weights**. You download datasets from their original sources. Some are CC BY-NC: use them for research only. The leaderboard marks them `RESEARCH ONLY`.
+- Fidetype contains no code from Meta's Brain2Qwerty (CC BY-NC 4.0). The project started from that research, but it is independent and **not affiliated with or endorsed by Meta**.
 
 ## Code signing policy
 
@@ -154,12 +231,4 @@ Folders such as `wiki/`, `experiments/` and `papers/` hold internal research rec
 
 The full policy (roles, rules, privacy): [code signing policy](docs/code-signing-policy.md).
 
-## Licence and data rules
-
-- The code is licensed **Apache-2.0** ([LICENSE](LICENSE)). Committed results that quote CC BY-NC data keep the terms of that data ([LICENSES/DATA.md](LICENSES/DATA.md)).
-- The repository contains **no raw recordings, no participant data and no trained weights**. You download datasets from their original sources. Some are CC BY-NC (research only).
-- Fidetype contains no code from Meta's Brain2Qwerty (CC BY-NC 4.0). The project started from that research, but it is independent and **not affiliated with or endorsed by Meta**.
-
-## Citation
-
-Cite Fidetype with [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
+<sub>*Name:* *fides* (Latin: trust) + type.</sub>
