@@ -1,0 +1,215 @@
+> **Internal working notes for the AI-assisted workflow. Not user documentation.** To use Fidetype, start at the [README](../../README.md).
+
+# Preprint 1: signal vs language-model share audit across production decoders (pre-registration, DRAFT)
+
+**Status: DRAFT, NOT FROZEN.** Written 2026-12-15. Roadmap item P19-21 (gap 542). Plan: [plan.md](plan.md). Owner answers: D-40 (plan §7). This file becomes binding only when it is frozen: a commit hash for the code, a SHA-256 of this file in `prereg.md.sha256`, and a dated freeze line at the top (plan §6c item 8). Until then every rule here can change. After the freeze, a change needs a dated amendment committed before the affected run.
+
+Values marked **TBD** must be filled before the freeze. Section 13 lists them.
+
+---
+
+## 0. What was seen before this draft (honest statement)
+
+| Data | What was seen | Effect on this study |
+|---|---|---|
+| D-HW 80 held-out sentences | two exploratory no-brain audits (2026-12-10, 2026-12-12): `lm_share` −0.026 (greedy), −0.029 (char-LM beam) | disclosed second use; descriptive language only |
+| D-GE test split (99 items) | step-3 audit: `lm_share` 0.4577 (`noise`) at lm_weight 2.0 | disclosed second use; descriptive language only |
+| D-T12 400 test-role trials | P15-05, P15-14, the confirmatory runs, P19-05 D1 scoring (320 of them) | disclosed second use. The L3 weight 0.5 came from 480 test-file trials of 14 **other** sessions; those are never audit items |
+| D-T15 701 eval trials | E3 hallucination write-up (LLM commits on swapped signals); 16 trials in a word-decoder tuning draw | disclosed second use for all 701; the 16 tuning trials are listed |
+| D-E2Q | the P11-01 / P11-07 headline results on `generic_test` and personal test sessions (raw keys, mean over users); no audit | the audit asks a new question on items that have scored the decoder before: disclosed second use |
+| D-SB | the M1-15 full-r1 test result (`cer_target`, mean over participants); no audit | disclosed second use |
+| Dev and train items | adapter smoke checks (6 items each, 2026-12-13 and 2026-12-15); L3 weight pilot on `generic_val` prompts (D-E2Q) and `val` sentences (D-SB), [pilot.md](pilot.md) | no test item read |
+
+No test item has been read under this plan or its adapters. Every dataset in the minimal paper has scored its decoder before. So **no dataset is fully fresh**: by D-40 Q2, results are labelled per dataset, and confirmatory language is used only where section 6 marks the items fresh for this question.
+
+## 1. Question
+
+For a brain- or body-to-text decoder with a language-model (LM) stage: how much of the text score stays when the signal is removed, how does this share change with LM strength, and how much of it is a duration cue? One protocol for all decoders. The protocol is the public tool `fidetype audit no-brain` ([docs](../../docs/no-brain-audit.md)); the study adds only per-dataset adapters (`adapters/`).
+
+## 2. Hypotheses
+
+### 2a. Primary
+
+**H1 (pooled LM-tier contrast).** Over the primary dataset family (section 3), the random-effects mean of Δ = `lm_share`(L3) − `lm_share`(L0) is above 0.
+- Test: the one-sided 95 % lower bound of the pooled Δ is above 0 (section 8).
+- Direction note: the E0 literature check found no LM-scale trend for one P300 speller (Gorenshtein et al. 2026). A flat or negative result is likely and is reported with the same weight (section 9).
+
+**H2 (per-dataset contrasts).** For each primary dataset, Δ > 0. One-sided 95 % cluster-bootstrap lower bound, Holm-adjusted over the primary family.
+
+### 2b. Secondary (descriptive; unadjusted 95 % intervals)
+
+| # | Quantity | Definition (section 5) |
+|---|---|---|
+| S1 | Prior share P per dataset and tier | share(`lengthswap`) |
+| S2 | Duration share D per dataset and tier | share(`noise`) − share(`lengthswap`) (the tool's `length_shortcut`) |
+| S3 | LM amplification and LM substitution per dataset and tier Lk vs L0 | plan §3b |
+| S4 | Retrieval share and real retrieval (D-40 Q1: the key secondary) | tool `retrieval`, chance 0.5 |
+| S5 | Signal uplift (absolute) | s(real) − max over signal-free conditions of s(c) |
+| S6 | Per-word: LM-only word rate by surprisal quintile; signal-dependent hit rate | plan §3c |
+| S7 | Phantom agreement and prior overturn (Lk vs L0, per reference word) | plan §3f |
+| S8 | Context dependence (`contextswap`) | tool `context_dependence`; required for D-SB (adapter review L6) |
+| S9 | Output-length random-text null share | tool output-length null |
+| S10 | Metric comparison: shares by char accuracy, word accuracy, BLEU-1 and retrieval | tool metrics |
+
+### 2c. Exploratory (labelled as such)
+
+LM-only null distribution from LM samples (Tang 2023 style); ΔLoss in bits per token at L3 (Akama 2026 style); beam-supported vs unsupported L3 edits on D-T15 and D-T12 (Wang 2026 style); influence against position in the word and against decoder quality tertiles; train-on-noise (E14) if run.
+
+## 3. Datasets, decoders and tiers
+
+### 3a. Primary family (for H1 and the Holm correction)
+
+| ID | Decoder | Items (audit set) | Cluster unit | Context | Tiers |
+|---|---|---|---|---|---|
+| D-T15 | `t15-m4-13` | 701 eval trials | session | session | L0, L1, L2, L3 |
+| D-T12 | `t12-v2` | 400 trials of the 10 test-role sessions (`t12.load_items(part="test", role="test", allow_p19_05_hold=True)`) | session | session | L0, L1, L2, L3 |
+| D-HW | `willett-hw` | the 80 held-out sentences | session (block if one session) | none | L0, L1, L3 |
+| D-GE | Gaddy F1g + B0 | the 99 test items | recording session if the split allows, else item (stated) | none | L0 (lm_weight 0), L1 (lm_weight 2.0, the step-3 headline), L3; lm_weight 0.5 and 1 as a curve |
+| D-E2Q | `emg2qwerty-p11-01` | **TBD** (plan Q10; recommended: the 16 `generic_test` sessions, every prompt, or a seeded subsample of at most 1,000) | session | none | L0, L1, L3 |
+| D-SB | M1-15 full-r1 (sync, oracle key times) | the cache split `test` (637 sentence instances, 19 participants) | participant | participant | L0, L1, L3 |
+
+A dataset leaves the primary family only by the exclusion rules of section 7. The family is fixed at the freeze: no dataset is added after it (plan §6c item 7).
+
+### 3b. Conditional rows (outside the primary family)
+
+| ID | Condition for inclusion | Status |
+|---|---|---|
+| D-SB async (M1-09) | an adapter passes tests and review before the freeze | not built; if built, it is a secondary row (same participants as D-SB) |
+| D-POD (Podcast ECoG) | D-40 Q8: its decoder pilot is ready before E15; a dated addendum before its run | secondary row; download done |
+
+### 3c. Tier settings (frozen at the freeze)
+
+| ID | L0 | L1 | L2 | L3 (Qwen2.5-1.5B Q4_K_M, SHA-256 `6a1a2eb6…407e`, 1 thread) |
+|---|---|---|---|---|
+| D-T12 | phoneme beam + lexicon, LM and unigram weights 0, fallback over all words | packaged `phoneme-words-v1` | `+word3` (beta 2.0) | L2 10-best, weight **0.5** (P15-05) |
+| D-T15 | **TBD** (plan E5: as D-T12 by analogy) | **TBD** | word trigram as in `t12-v2` | **TBD** |
+| D-HW | greedy | char-LM beam (existing audit pipeline) | — | **TBD**: L1 n-best, weight from a dev selection or the P15-05 grid on held-out-free items |
+| D-GE | B0, lm_weight 0 | B0, lm_weight 2.0 | — | **TBD** |
+| D-E2Q | greedy CTC | readout F (w 0.5, bonus 1, beam 8, prune −8), `noE2Q` char 6-gram | — | L1 8-best, weight **from [pilot.md](pilot.md)** |
+| D-SB | greedy per key (no external LM; learned in-model prior stated) | `RETUNED` beam 256 + Spanish char 6-gram, w 1.25 | — | L1 20-best (Spanish prefix), weight **from [pilot.md](pilot.md)** |
+
+L3 runs at the selected weight even when that weight is worse than L1 on dev (adapter re-review N2). The full lm_weight curve is reported where the decoder has one (plan §5).
+
+## 4. Conditions
+
+| Condition | Runs on | Note |
+|---|---|---|
+| `real`, `zeroed`, `noise`, `phase`, `shuffled`, `lengthswap` | every dataset | tool default |
+| `contextswap` | datasets with a context (D-T15, D-T12, D-SB) | |
+| output-length random-text null | every dataset | tool |
+| K-seed nulls | every dataset: K = 5 seeds (**TBD** from E3b) for `noise` and `lengthswap`, scores averaged per item | needs E1 |
+| `timing-only` (P6-15 method; decoder refit on noise with the same event times) | D-SB sync | **Not measured unless a GPU refit is approved.** The full-r1 refit is a GPU training run (owner decision, plan Q9). Without it, the D-SB row reports "timing-only: not measured", and the duration part rests on `lengthswap` only |
+| `free-context` | D-POD only | conditional row |
+
+The audit scores the top hypothesis **before** any guard (plan §5). Guard behaviour on nulls is a secondary table.
+
+## 5. Metrics
+
+Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis (D-40 Q1). Text forms per dataset as in the adapters (T12 `normalize_words`; E2Q intended text, case kept; SB lower case, a-z and space). These forms differ from earlier repo headlines (adapter review L4); the audit's real score is not compared with those headlines.
+
+| Name | Definition |
+|---|---|
+| `s_floor` | score of a deranged reference (the tool's floor, the `shuffled` derangement) |
+| G | s(real) − `s_floor` |
+| share(c) | (s(c) − `s_floor`) / G |
+| `lm_share` (primary) | max over {`zeroed`, `noise`, `lengthswap`} of share(c) (tool headline). Not clipped: negative values stay |
+| Signal share | 1 − `lm_share` |
+| Prior share P | share(`lengthswap`) |
+| Duration share D | share(`noise`) − share(`lengthswap`) |
+| Δ (primary contrast) | `lm_share`(L3) − `lm_share`(L0), per dataset |
+| Signal uplift | s(real) − max over signal-free c of s(c) |
+
+## 6. Item sets and exposure
+
+| ID | Fresh for this question? | Language |
+|---|---|---|
+| D-T15 | no (E3 write-up, tuning draw) | descriptive |
+| D-T12 | no (P15-05, P15-14, confirmatory runs, P19-05) | descriptive |
+| D-HW | no (two exploratory audits) | descriptive |
+| D-GE | no (step-3 audit) | descriptive |
+| D-E2Q | **TBD**: no audit has read these items, but the decoder headline has. Recommended: "fresh for the audit question" | confirmatory if marked fresh |
+| D-SB | **TBD**: as D-E2Q | confirmatory if marked fresh |
+
+> **Draft note:** under this table, H1 pools mostly disclosed second uses. The pooled result is then reported as a disclosed second use too. The owner decides at the freeze whether "fresh for the audit question" is an acceptable label for D-E2Q and D-SB.
+
+Per-item rows with text stay under `<bci-data>/derived/<run id>/` (private). Only aggregates are committed.
+
+## 7. Exclusions
+
+| Rule | Level |
+|---|---|
+| Empty reference after the text form | item (adapter loaders drop it) |
+| D-E2Q prompt with fewer than 84 samples | item (adapter default) |
+| D-SB sentence with 0 keys | item |
+| Fewer than 50 items left | dataset: leaves the primary family, reported as secondary (tool limit) |
+| The 95 % interval of G reaches 0 at L0 **or** L3 | dataset: Δ is unstable; the dataset leaves H1 and H2 and is reported with its intervals |
+| A run fault (crash, hash mismatch, cache provenance refusal) that a rerun from the frozen code does not fix | dataset: reported as "not completed" |
+
+No item is excluded after its real or null score is seen.
+
+## 8. Statistics
+
+| Item | Rule |
+|---|---|
+| Resampling | cluster bootstrap over the unit of section 3a; 10,000 draws; seed 0; the same draws for every condition and tier of a dataset |
+| Per-dataset test (H2) | one-sided 95 % lower bound of Δ from the percentile interval; Holm over the primary family at α = 0.05 |
+| Pooled test (H1) | random-effects mean of the per-dataset Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval with k − 1 degrees of freedom; per-dataset variance = bootstrap variance of Δ). Pass: one-sided 95 % lower bound > 0. Sensitivity: the fixed-effect inverse-variance mean |
+| Secondaries | unadjusted 95 % percentile intervals; labelled descriptive |
+| Group check | person and session enter only as bootstrap clusters; no claim depends on person or session identity |
+| Null variance | spread of `lm_share` over the K seeds, per dataset and tier |
+
+Power: **TBD** (a simulation from the pilot's per-cluster variance, written before any test read).
+
+## 9. Decision rules (plan §3e)
+
+| Result | Reading |
+|---|---|
+| H1 passes | "Across production decoders, a stronger LM raises the part of the score that needs no signal" (with the exposure label of section 6) |
+| On every dataset the Δ interval includes 0 or is negative, **and** every `lm_share` upper bound is below 0.10 | Claim false: the open LMs we test do not write a material part of the score without signal. Published as a negative result |
+| P ≈ 0 everywhere (every P interval includes 0) and D carries all of `lm_share` | Claim reduced to a duration shortcut |
+| The LM-only word rate does not fall with surprisal | the "predictable words" part is false |
+| Retrieval and overlap shares agree on every dataset | the "metrics hide it" replication fails |
+
+Every outcome is published.
+
+## 10. Stop rules and caps
+
+| Rule | Value |
+|---|---|
+| CPU cap per dataset | 2 × the E3b estimate (**TBD**); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
+| Total CPU cap | **TBD** (plan estimate 30–50 CPU h; Q11) |
+| Memory | stop and resume later if free RAM falls below 2 GiB; no change of settings to save memory after the freeze |
+| GPU | none in the minimal paper (D-40 Q3) |
+| Order | D-HW, D-GE, D-E2Q, D-SB, D-T12, D-T15 (cheapest first); the order does not depend on any result |
+| Added datasets | none after the freeze, except as labelled exploratory |
+| Checkpoints | one result file per dataset × tier, written atomically; a rerun skips finished files |
+
+## 11. What gets committed
+
+The frozen code commit, this file and its SHA-256, per-dataset aggregate reports (tool JSON: counts and scores, no text), the analysis script and its output tables, figures made by script from committed files. Never: references, hypotheses, per-item rows, signals, weights or caches.
+
+## 12. Threats to validity (short)
+
+| Threat | Handling |
+|---|---|
+| L0 is not "no LM" for D-SB (learned in-model prior) | stated; Δ for D-SB is then conservative |
+| LM training text contains test references | E2 overlap check; report shares by "seen / not seen" stratum |
+| Spanish L3 sees unaccented text | stated (adapter review L5); same in every condition |
+| One person per implant dataset | per-dataset claims are per person; cross-person claims use D-SB and D-E2Q only |
+| No dataset fully fresh | section 6 labels |
+
+## 13. Open before the freeze (plan §6c)
+
+| # | Item | Status 2026-12-15 |
+|---|---|---|
+| 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | todo |
+| 2 | E2 overlap report and the primary item set per dataset | todo |
+| 3 | E3a L3 weights for D-E2Q and D-SB | running ([pilot.md](pilot.md)) |
+| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | todo |
+| 5 | D-E2Q audit item set (Q10) | owner |
+| 6 | Exposure labels for D-E2Q and D-SB (section 6) | owner |
+| 7 | Adapter loader guards (re-review N1) | todo |
+| 8 | Power simulation (section 8) | todo |
+| 9 | One-sided H1 vs two-sided, given E0 (Gorenshtein 2026 found no LM-scale trend) | owner; the plan says one-sided |
+| 10 | SpanishBCBL timing-only GPU refit (Q9) | owner; default "not measured" |
+| 11 | Code commit hash and SHA-256 of this file | at the freeze |

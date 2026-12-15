@@ -2,7 +2,7 @@
 
 # Preprint 1 audit adapters (D-T12, D-E2Q, D-SB)
 
-Written 2026-12-13 for [plan.md](../plan.md) section 6c item 6 (owner answers: D-40). Status: built; cold review [notes-2026-12-13-adapters-review.md](notes-2026-12-13-adapters-review.md) said "fix first"; fixes for M1-M3 and L1-L7 are in (see [Review fixes](#review-fixes-2026-12-13)), **re-review pending**. Synthetic tests pass, smoke checks on train or dev items pass. No test item was read.
+Written 2026-12-13 for [plan.md](../plan.md) section 6c item 6 (owner answers: D-40). Status: built; cold review [notes-2026-12-13-adapters-review.md](notes-2026-12-13-adapters-review.md) said "fix first"; fixes for M1-M3 and L1-L7 are in (see [Review fixes](#review-fixes-2026-12-13)). Re-review 2026-12-15: **pass** ([review-2.md](review-2.md)); two new LOW findings (N1 loader test guards for SB and E2Q, N2 no zero weight in the L3 grid) to fix before the freeze. Synthetic tests pass, smoke checks on train or dev items pass. No test item was read.
 
 ## Files
 
