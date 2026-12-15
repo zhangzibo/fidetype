@@ -17,7 +17,7 @@ const projectPath = '/fidetype/';
 function site(t) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'nts-recovery-'));
   t.after(() => fs.rmSync(out, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(out, 'spec'));
+  fs.mkdirSync(path.join(out, 'spec/0.1'), { recursive: true });
   const { html } = md.render(fs.readFileSync(path.join(root, specSource), 'utf8'));
   fs.writeFileSync(path.join(out, specHtml), html);
   fs.writeFileSync(path.join(out, 'index.html'), '<title>Fidetype</title>');
@@ -26,6 +26,7 @@ function site(t) {
 
 test('each shortcut resolves to its indexed definition with or without refresh', t => {
   const out = site(t);
+  fs.writeFileSync(path.join(out, 'spec/0.1/index.html'), '<title>Release</title>');
   writeRecovery(out, { specSource, ruleMap, projectPath });
   const read = name => fs.readFileSync(path.join(out, name), 'utf8');
   const rendered = read(specHtml);
@@ -40,9 +41,7 @@ test('each shortcut resolves to its indexed definition with or without refresh',
     assert.doesNotMatch(html, /<script/i);
   }
   check('spec/latest/', 'spec/0.1/');
-  const release = read('spec/0.1/index.html');
-  assert.ok(release.includes('NeuralTextStream specification, v0.1</h1>'));
-  assert.ok(release.includes('https://github.com/zhangzibo/fidetype/blob/main/src/fidetype/streams/spec.py'));
+  assert.equal(read('spec/0.1/index.html'), '<title>Release</title>');
   for (const id of ids) {
     check('spec/rule/' + id + '/', specHtml + '#' + id);
     assert.equal(rendered.split(`id="${id}"`).length, 2);
@@ -64,6 +63,8 @@ test('reject unsafe destinations, stale maps and missing or ambiguous anchors be
   const out = site(t);
   const options = { specSource, ruleMap, projectPath };
   const before = fs.readFileSync(path.join(out, specHtml), 'utf8');
+  assert.throws(() => writeRecovery(out, options), /Missing NTS release page/);
+  fs.writeFileSync(path.join(out, 'spec/0.1/index.html'), '<title>Release</title>');
   for (const projectPath of ['//example.invalid/', '/a/../', '/a"/', '/a%2fb/']) {
     assert.throws(() => writeRecovery(out, { ...options, projectPath }));
   }

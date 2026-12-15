@@ -75,6 +75,17 @@ test('base preview indexes canonical rule targets and confines project links', t
   assert.ok(rows.some(([label, , url]) =>
     label === 'submission.json' && url === 'docs/benchmark-submission.html#submissionjson'));
   assert.ok(rows.some(row => row[2] === 'demo/index.html' && row[3].includes('ltt-binomial')));
+  const release = 'spec/0.1/index.html';
+  const spec = readFileSync(path.join(dir, 'spec/index.html'), 'utf8');
+  assert.ok(spec.includes('href="0.1/index.html">NeuralTextStream</a>'));
+  const page = readFileSync(path.join(dir, release), 'utf8');
+  assert.ok(page.includes('href="../../search.html"'));
+  assert.ok(page.includes('href="../index.html"'));
+  assert.ok(page.includes('href="../feps/index.html"'));
+  assert.ok(page.includes('NeuralTextStream specification, v0.1</h1>'));
+  assert.ok(page.includes('https://github.com/zhangzibo/fidetype/blob/main/src/fidetype/streams/spec.py'));
+  assert.ok(rows.some(([title, , url]) => url === release && title === 'NeuralTextStream specification, v0.1'));
+  assert.ok(rows.some(row => row[2] === release + '#3-data-model'));
   const map = require('../../spec/conformance/kit/rule-map.json');
   const rules = rows.filter(([title]) => Object.hasOwn(map.rules, title));
   assert.deepEqual(rules.map(([title]) => title).sort(), Object.keys(map.rules).sort());

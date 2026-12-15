@@ -62,6 +62,8 @@ class ArchiveTests(unittest.TestCase):
         source = rule_map["source"].split()[0]
         self.spec = source[:-3] + ".html"
         fixture.write("spec/index.html", f'<a href="{Path(self.spec).name}">Specification</a>')
+        fixture.write("spec/0.1/index.html", '<h1 id="neuraltextstream-specification-v01">NTS v0.1</h1>'
+                      '<h2 id="3-data-model">3. Data model</h2>')
         fixture.write(self.spec, '<title>Specification</title><main>' + "".join(
             f'<p><strong>[{rule}]</strong> Definition.</p>' for rule in rule_map["rules"]) + '</main>')
         # Use the normal recovery renderer and search indexer on the small fixture.

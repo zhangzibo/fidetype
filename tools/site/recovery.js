@@ -2,7 +2,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const md = require('./md');
 
 function document(title, body, refresh = '') {
   return `<!doctype html>
@@ -17,7 +16,7 @@ function redirect(title, target) {
     `<meta http-equiv="refresh" content="0; url=${target}">`);
 }
 
-// Called after build.js renders the versioned spec into the fresh output tree.
+// Called after build.js renders the release and the release candidate.
 function writeRecovery(out, { specSource, ruleMap, projectPath }) {
   const version = /^spec\/(nts-1\.0-rc[1-9][0-9]*)\.md$/.exec(specSource);
   if (!version || ruleMap.schema !== 'fidetype.conformance.rule-map/1' ||
@@ -49,14 +48,7 @@ function writeRecovery(out, { specSource, ruleMap, projectPath }) {
     });
   if (found.size !== ids.length) throw new Error('Indexed rule missing from the rendered specification');
 
-  // spec/README.md identifies 0.1 as the current release. The rule map follows the RC.
-  const release = md.render(fs.readFileSync(path.join(__dirname, '../../spec/neuraltextstream-v0.1.md'), 'utf8'), {
-    link(href) {
-      if (href.startsWith('#') || /^https?:\/\//i.test(href)) return href;
-      const view = href.endsWith('/') ? 'tree' : 'blob';
-      return new URL(href, `https://github.com/zhangzibo/fidetype/${view}/main/spec/`).href;
-    },
-  });
+  if (!fs.existsSync(path.join(out, 'spec/0.1/index.html'))) throw new Error('Missing NTS release page');
 
   function write(name, content) {
     const dest = path.join(out, name);
@@ -64,7 +56,6 @@ function writeRecovery(out, { specSource, ruleMap, projectPath }) {
     fs.writeFileSync(dest, content);
   }
   fs.writeFileSync(specPath, anchored);
-  write('spec/0.1/index.html', document(release.title, release.html));
   write('spec/latest/index.html', redirect('Current NTS specification', '../0.1/'));
   for (const id of ids) {
     write('spec/rule/' + id + '/index.html', redirect('NTS rule ' + id, '../../' + specFile + '#' + id));
