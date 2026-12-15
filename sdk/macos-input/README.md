@@ -4,6 +4,9 @@ An application-owned InputMethodKit host can send a final Collector text decisio
 
 ## Host integration
 
+For an application-owned editor, see the [controller and opt-in widget adapter](controller.md#widget-adapter).
+The lower-level bridge contract follows.
+
 Make `imk_bridge.py` available to the input method process alongside Fidetype and the host's PyObjC Foundation and InputMethodKit bindings. Construct one bridge on the main thread for the active input target. Keep it across focus changes. The following calls belong in separate host callbacks.
 
 ```python
@@ -35,4 +38,4 @@ The adapter uses the ordered callback mode of `OsTextExporter` (named `windows-t
 
 Run `python -I -B -m pytest -q -p no:cacheprovider sdk/macos-input/test_imk_bridge.py` in the CPU environment. The tests use generated decisions, the real Collector exporter, a synthetic Foundation range and a recording client.
 
-A deployable native input method app, controller lifecycle wiring and macOS platform tests remain outstanding. Verify native selector and range bridging in a disposable editor, field-level eligibility, selection replacement, stale delivery across focus changes, secure fields, deactivation and client disconnect before claiming native delivery.
+A deployable native input method app and macOS platform tests remain outstanding. Verify native selector and range bridging in a disposable editor, field-level eligibility, selection replacement, stale delivery across focus changes, secure fields, deactivation and client disconnect before claiming native delivery.

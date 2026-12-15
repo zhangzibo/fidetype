@@ -6,7 +6,57 @@ During main-thread host setup, load the class once with `from controller import 
 
 The native selectors are `activateServer:`, `deactivateServer:` and the zero-argument `inputControllerWillClose`. Activation records the controller's `client()`. Activation of another controller revokes the previous field. Deactivation and close invalidate every delivery callback for the field. Activation alone gives no permission to insert. [Apple state callbacks](https://developer.apple.com/documentation/inputmethodkit/imkstatesetting) · [Apple controller and client](https://developer.apple.com/documentation/inputmethodkit/imkinputcontroller)
 
-## Editor callbacks
+## Widget adapter
+
+Place `widget_host.py` beside `controller.py` and `imk_bridge.py`. Create one
+`WidgetHost` per controller. Run these callbacks on the main thread. The editor
+owns the focus record and consent. Clear consent and allocate a fresh `object()`
+as the visit on every focus transition, including a return to the same widget.
+Keep that object stable until blur. Capture the visit when the focus event occurs.
+
+```python
+from widget_host import WidgetHost, WidgetState
+
+def read_state():
+    field = editor.current_field_snapshot()
+    if field is None:
+        return None
+    return WidgetState(
+        client=field.client, widget=field.widget, visit=field.visit,
+        ordinary_text=field.ordinary_text, editable=field.editable,
+        secure=field.secure, sensitive=field.sensitive, consent=field.consent,
+    )
+
+host = WidgetHost(controller, read_state)
+
+# On focus, capture this token in the callbacks for this visit.
+token = host.focused(event.visit)
+
+# Only after explicit consent for this visit and source authorization.
+if token is not None:
+    deliver = host.opt_in(token, stream=source_id, session=fresh_session)
+
+# On policy changes, recheck immediately.
+host.changed(token)
+
+# On blur, opt-out, field replacement or disconnect, discard the callback.
+host.revoke(token)
+```
+
+`current_field_snapshot()` is an editor hook. Read the live focused widget,
+client, visit and flags together without pumping events. Use stable object
+identities and exact booleans. Mark password fields secure. Return `None` if
+the editor cannot establish eligibility. A missing snapshot or a read error
+revokes delivery. Never derive these values from Collector events.
+
+Keep each callback tied to its captured token. A late blur must carry the
+old token. On a rejected focus or binding, leave delivery disabled. After
+revocation require fresh focus and opt-in. Pass ordered pairs to `deliver(items)`
+as described below. Checks run during binding, during iteration and around
+selector lookup. They cannot detect a transition that the editor hides between
+reads. Leave this adapter off if the editor cannot report every transition.
+
+## Direct controller callbacks
 
 Use the framework-created controller in these separate main-thread callbacks:
 

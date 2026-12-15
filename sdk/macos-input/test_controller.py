@@ -1,6 +1,7 @@
 """Generated lifecycle callbacks with the real bridge and Collector exporter."""
 
 import builtins
+from dataclasses import replace
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -9,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from controller import controller_class
+from widget_host import WidgetHost, WidgetState
 
 
 class Client:
@@ -193,6 +195,142 @@ def test_unavailable_selector_cannot_resume_after_restoration(controller, replac
     assert not old.writes
     bind(ctrl, token, session="fresh")([item(0, session="fresh")])
     assert old.writes == [("one two", (999, 999))]
+
+
+@pytest.fixture
+def editor(controller):
+    controller.activateServer_(None)
+    view = SimpleNamespace(state=WidgetState(
+        client=controller.target, widget=object(), visit=object(), ordinary_text=True,
+        editable=True, secure=False, sensitive=False, consent=False,
+    ))
+
+    def read():
+        if isinstance(view.state, Exception):
+            raise view.state
+        return view.state
+
+    view.host = WidgetHost(controller, read)
+    view.token = view.host.focused(view.state.visit)
+    return view
+
+
+def authorize(view):
+    view.state = replace(view.state, consent=True)
+    return view.host.opt_in(view.token, stream="guard", session="generated")
+
+
+def test_host_requires_explicit_consent_for_each_visit(editor):
+    host = editor.host
+    with pytest.raises(ValueError):
+        host.opt_in(editor.token, stream="guard", session="generated")
+    editor.state = replace(editor.state, consent=True)
+    with pytest.raises(ValueError):
+        host.opt_in(editor.token, stream="guard", session="generated")
+    assert not editor.state.client.writes
+
+
+@pytest.mark.parametrize("change", [
+    dict(widget=object()), dict(client=Client()), dict(visit=object()), dict(widget=None),
+    dict(ordinary_text=False), dict(editable=False), dict(secure=True), dict(sensitive=True),
+    dict(secure=None), dict(sensitive=0), dict(ordinary_text=1), dict(editable=None),
+    dict(consent=False), dict(consent=None), dict(consent=1), None, RuntimeError(),
+])
+def test_host_revokes_on_loss_even_before_a_noncommit(editor, change):
+    send = authorize(editor)
+    original = editor.state
+    editor.state = replace(original, **change) if isinstance(change, dict) else change
+    send([item(0, action="OFFER")])
+    editor.state = original
+    send([item(1)])
+    assert not original.client.writes
+
+
+@pytest.mark.parametrize("flag", ["secure", "sensitive"])
+def test_host_denies_sensitive_focus_and_revokes_previous(editor, flag):
+    send = authorize(editor)
+    original = editor.state
+    editor.state = replace(original, visit=object(), **{flag: True})
+    assert editor.host.focused(editor.state.visit) is None
+    editor.state = original
+    send([item(0)])
+    assert not original.client.writes
+
+
+def test_host_duplicate_binding_revokes_queued_delivery(editor):
+    send = authorize(editor)
+    with pytest.raises(ValueError):
+        editor.host.opt_in(editor.token, stream="alternate", session="fresh")
+    send([item(0)])
+    assert not editor.state.client.writes
+
+
+def test_host_late_events_and_same_widget_refocus(editor):
+    host = editor.host
+    old = authorize(editor)
+    prior = editor.state
+    editor.state = replace(prior, visit=object(), consent=False)
+    token = host.focused(editor.state.visit)
+    editor.state = replace(editor.state, consent=True)
+    send = host.opt_in(token, stream="guard", session="fresh")
+    assert host.focused(prior.visit) is None
+    host.revoke(editor.token)
+    with pytest.raises(ValueError):
+        host.opt_in(editor.token, stream="guard", session="late")
+    old([item(0)])
+    send([item(0), item(1, session="fresh", complete=False, n_words_committed=1)])
+    host.revoke(token)
+    send([item(2, session="fresh")])
+    assert prior.client.writes == [("one", (999, 999))]
+
+
+def test_host_immediate_consent_notification(editor):
+    send = authorize(editor)
+    original = editor.state
+    editor.state = replace(original, consent=False)
+    assert not editor.host.changed(editor.token)
+    editor.state = original
+    send([item(0)])
+    assert not original.client.writes
+
+
+def test_host_consent_lost_mid_batch(editor):
+    send = authorize(editor)
+    original = editor.state
+
+    def batch():
+        yield item(0)
+        editor.state = replace(original, consent=False)
+        yield item(1, is_final=False)
+        editor.state = original
+        yield item(2)
+
+    send(batch())
+    editor.state = original
+    send([item(3)])
+    assert original.client.writes == [("one two", (999, 999))]
+
+
+def test_host_move_during_selector_lookup(controller):
+    class MovingClient(Client):
+        move = False
+
+        @property
+        def insertText_replacementRange_(self):
+            nonlocal state
+            if self.move:
+                state = replace(state, widget=object())
+            return super().insertText_replacementRange_
+
+    client = controller.target = MovingClient()
+    controller.activateServer_(None)
+    state = WidgetState(client, object(), object(), True, True, False, False, True)
+    host = WidgetHost(controller, lambda: state)
+    token = host.focused(state.visit)
+    send = host.opt_in(token, stream="guard", session="generated")
+    client.move = True
+    send([item(0)])
+    assert not client.writes
 
 
 def test_replacement_during_selector_lookup_revokes_before_insert(controller):
