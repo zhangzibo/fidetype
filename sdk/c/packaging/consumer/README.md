@@ -56,3 +56,34 @@ CTest also checks the path of the library that supplied the version symbol. On L
 The [focused pytest checks](../../tests/test_package_consumer.py) exercise the wrong runtime version and redirected discovery through an ambient installation. Set `FIDETYPE_TEST_PACKAGE_TOOLCHAIN` to the toolchain file. For vcpkg also set `VCPKG_INSTALLED_DIR` and `VCPKG_TARGET_TRIPLET`. For Conan set `FIDETYPE_TEST_PACKAGE_PREFIX` to the host package folder from the graph above. For a standalone install use its absolute prefix and, if needed, a compiler toolchain. The pin check stages files in a fresh temporary directory outside the checkout.
 
 When a standalone compiler toolchain supplies no package search paths, set `CMAKE_PREFIX_PATH` to the same installed prefix. Manager tests use their toolchain's own discovery paths.
+
+### Build and consume the staged sources offline
+
+To check the source bundle before testing either package manager, use a fresh
+compiler shell at the repository root. Install pytest in the repository
+environment beforehand. Use a native C compiler, CMake with CTest, a build
+program and a matching Rust toolchain with the locked crates already cached.
+Leave the package prefix and vcpkg settings unset. If needed, set
+`FIDETYPE_TEST_PACKAGE_TOOLCHAIN` to a local compiler-only toolchain file.
+
+```powershell
+$env:FIDETYPE_TEST_STAGED_INSTALL = '1'
+try {
+    .venv\Scripts\python.exe -I -B -m pytest -q -s -p no:cacheprovider sdk/c/tests/test_package_consumer.py
+    if ($LASTEXITCODE) { throw 'Staged C package check failed' }
+} finally {
+    Remove-Item Env:FIDETYPE_TEST_STAGED_INSTALL
+}
+```
+
+The test prints the source commit selected by [stage.py](../stage.py).
+It builds the staged C and Rust crates in Release mode with locked, offline
+Cargo, installs the package in a temporary directory and moves the install
+before configuring the separate consumer. Expect four passing tests. They
+check the version pins, run the generated frame through the loaded library,
+reject an incorrect runtime version and reject missing or redirected prefixes.
+
+This checks the shared source bundle and the installed CMake package.
+Run the manager-specific steps above to verify vcpkg or Conan discovery.
+Windows GNU builds can exercise the standalone check. The Windows recipes
+require MSVC and the dynamic release runtime.

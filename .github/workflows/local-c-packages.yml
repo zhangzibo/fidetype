@@ -1,0 +1,59 @@
+name: Local C packages
+
+on:
+  push:
+    branches: [main]
+    paths: ['sdk/c/**', 'sdk/rust/**', '.github/workflows/local-c-packages.yml']
+  pull_request:
+    paths: ['sdk/c/**', 'sdk/rust/**', '.github/workflows/local-c-packages.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  consume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [vcpkg, conan]
+    env:
+      OMP_NUM_THREADS: '1'
+      HIP_VISIBLE_DEVICES: '-1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      CARGO_BUILD_JOBS: '1'
+      RUSTUP_TOOLCHAIN: '1.100.0'
+      VCPKG_DISABLE_METRICS: '1'
+      VCPKG_FORCE_SYSTEM_BINARIES: '1'
+      VCPKG_ROOT: ${{ github.workspace }}/.ci-vcpkg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: '3.12.10'
+      - name: Prepare tools and locked Cargo dependencies
+        run: |
+          python -I -m pip install cmake==3.31.6 ninja==1.11.1.4 pytest==8.3.5
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo fetch --locked --manifest-path sdk/c/Cargo.toml --target x86_64-unknown-linux-gnu
+      - if: matrix.manager == 'vcpkg'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          repository: microsoft/vcpkg
+          ref: ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0  # 2025.06.13
+          path: .ci-vcpkg
+          persist-credentials: false
+      - if: matrix.manager == 'vcpkg'
+        run: "$VCPKG_ROOT/bootstrap-vcpkg.sh -disableMetrics"
+      - if: matrix.manager == 'conan'
+        run: python -I -m pip install conan==2.35.0
+      - name: Check orchestration offline
+        run: >-
+          python -I -B -m pytest -q --noconftest -p no:cacheprovider
+          sdk/c/tests/test_local_c_packages.py
+          sdk/c/tests/test_package_consumer.py::test_consumer_matches_staged_package
+      - name: Build the local recipe and run the installed consumer
+        run: python -I -B sdk/c/packaging/check_local_package.py "${{ matrix.manager }}" "$GITHUB_SHA"

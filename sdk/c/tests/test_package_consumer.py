@@ -1,4 +1,4 @@
-"""Check staged version pins and exercise an already available native package."""
+"""Check staged version pins and exercise an installed or freshly staged native package."""
 import json
 import os
 from pathlib import Path
@@ -24,21 +24,45 @@ def test_consumer_matches_staged_package(tmp_path):
         CONSUMER / "CMakeLists.txt").read_text().splitlines()
 
 
+def build_staged_install(work, cmake, toolchain):
+    """Use the exact source tree shared by both recipes, without a package manager."""
+    port = work / "overlay" / "fidetype"
+    subprocess.run([sys.executable, "-I", "-B", PACKAGING / "stage.py", port], check=True)
+    build = work / "producer"
+    prefix = work / "install"
+    configure = [cmake, "-S", port / "source/sdk/c", "-B", build, "-DCMAKE_BUILD_TYPE=Release",
+                 "-DFIDETYPE_INSTALL=ON", "-DFIDETYPE_CARGO_LOCKED=ON", "-DFIDETYPE_CARGO_PROFILE=release",
+                 "-DCMAKE_INSTALL_LIBDIR=lib", f"-DCMAKE_INSTALL_PREFIX={prefix}"]
+    if toolchain:
+        configure.append("-DCMAKE_TOOLCHAIN_FILE=" + toolchain)
+    env = {**os.environ, "CARGO_NET_OFFLINE": "true", "RUSTUP_AUTO_INSTALL": "0", "CARGO_BUILD_JOBS": "1"}
+    subprocess.run(configure, env=env, check=True)
+    subprocess.run([cmake, "--build", build, "--config", "Release", "--parallel", "1"], env=env, check=True)
+    subprocess.run([cmake, "--install", build, "--config", "Release"], env=env, check=True)
+    # A stale absolute reference back to the producer's install must fail.
+    return prefix.rename(work / "relocated SDK")
+
+
 @pytest.fixture(scope="module")
 def native_package(tmp_path_factory):
     prefix = os.environ.get("FIDETYPE_TEST_PACKAGE_PREFIX")
     toolchain = os.environ.get("FIDETYPE_TEST_PACKAGE_TOOLCHAIN")
-    if not (prefix or toolchain):
+    staged = os.environ.get("FIDETYPE_TEST_STAGED_INSTALL") == "1"
+    if staged and (prefix or os.environ.get("VCPKG_INSTALLED_DIR") or os.environ.get("VCPKG_TARGET_TRIPLET")):
+        pytest.fail("Use a separate test invocation for a staged build and an existing package")
+    if not (prefix or toolchain or staged):
         pytest.skip("supply the test package prefix or package toolchain for the native ABI check")
     cmake = shutil.which("cmake")
     if not cmake:
         pytest.fail("CMake is required for the configured package smoke test")
+    if staged:
+        prefix = str(build_staged_install(tmp_path_factory.mktemp("staged"), cmake, toolchain))
     build = tmp_path_factory.mktemp("consumer-build")
     configure = [cmake, "-S", CONSUMER, "-DCMAKE_BUILD_TYPE=Release",
                  "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=FALSE", "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=FALSE"]
     if prefix:
         configure.append("-DFIDETYPE_EXPECTED_PREFIX=" + prefix)
-        if not toolchain:
+        if staged or not toolchain:
             configure.append("-DCMAKE_PREFIX_PATH=" + prefix)
     elif os.environ.get("VCPKG_INSTALLED_DIR") and os.environ.get("VCPKG_TARGET_TRIPLET"):
         triplet_prefix = Path(os.environ["VCPKG_INSTALLED_DIR"]) / os.environ["VCPKG_TARGET_TRIPLET"]
