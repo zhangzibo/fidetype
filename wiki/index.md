@@ -13,6 +13,7 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 - [RC4 data model and binding scope](progress/rc4-scope.md)
 - [Private Git index review](progress/private-index-review.md)
 - [Prospective harmful-decoder precheck](progress/harm-precheck.md)
+- [Leaderboard identifiers and public labels](progress/leaderboard-identifiers.md)
 - [Tracked home-path inventory](progress/home-path-review.md)
 
 ## Proposals

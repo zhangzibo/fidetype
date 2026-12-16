@@ -733,7 +733,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-50 Shared index files: one agent's commit carried another agent's line
 - **Gap:** 336 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-36.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `9bd8993c` documents one writer per shared file and a standalone precommit check in `tools/session/README.md`. The check reports lines changed since review. Twelve tests and independent probes passed.
 - **Priority:** medium.
 - **Serves:** the project (clean history).
 - **Depends on:** P2-49; CPU.
@@ -769,7 +769,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-54 nosync2 stress test and conv bench run under the queue guards
 - **Gap:** 374 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Independent review passed the manual runbook criterion in `d00311dc`. Both jobs remain queue-only. The nosync2 stress test is blocked until it supports pausing. For the convolution benchmark, monitor the detached child and recover elapsed time on restart.
 - **Priority:** medium.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); CPU.
@@ -787,7 +787,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-56 Other workflows pin GitHub Actions by commit SHA
 - **Gap:** 378 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress` (2026-12-15). Workflow edits to pin actions by full commit SHA are underway. Coverage review and CI are pending.
+- **Status:** `in_progress` (2026-12-15). Commit `ac0959bb` pins 104 external action references by full SHA, including 92 changed references. Independent review verified all 16 mappings. Twelve assertion tests passed after the YAML flow syntax fix. Hosted CI is pending.
 - **Priority:** medium.
 - **Serves:** the project (supply chain).
 - **Depends on:** CPU; CI.
@@ -2361,6 +2361,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** In `597b1b1b`, path cleanup in four historical utilities passed tests. Other historical paths still need review.
 - **2026-12-15.** Commit `a6a4d05a` made paths portable in 12 historical README guides. Syntax checks covered 58 references. Other tracked paths still need review.
 - **2026-12-15.** In `eae5caa7`, seven historical tests now use portable paths. Five isolated guard cases passed. Independent re-review passed after fixes. Other historical paths still need individual review.
 - **December 12 review.** Three tools and tests/test_hub_cli.py passed static review after the cache propagation correction in tools/data/queue_after.ps1. Three stub cache checks and one focused test passed. The tracked inventory fell from 609 files and 1,575 matching lines to 605 files and 1,571 matching lines. [Review](../progress/home-path-review.md).
@@ -2423,7 +2424,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 
 #### P8-18 Internal codes in public docs outside the benchmark
 - **Gap:** 502 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17.
-- **Status:** `in_progress` (2026-12-15). Work started on public wording checks outside the benchmark. Review of the remaining identifiers and the rule scope is pending.
+- **Status:** `in_progress` (2026-12-15). On 2026-12-15 the project widened checks to maintained public wording, including charts and 404 pages. Commit `597b1b1b` removed the demo ID label. Commit `9bd8993c` extended visible label checks to experiment names. Eleven tests passed and 141 files were clean. Eight labels improved, 65 targets stayed unchanged and all 36 devices were reproduced. Hosted CI is pending.
 - **Priority:** low.
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU; text only.
@@ -2432,7 +2433,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 
 #### P8-19 Benchmark leaderboard identifiers keep internal codes
 - **Gap:** 503 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17, P8-15.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). The 2026-12-15 decision in `9bd8993c` retains stable machine identifiers and uses readable display labels. Renaming identifiers could break rescore comparisons, history and saved links. All 57 leaderboard entries were verified. [Decision note](../progress/leaderboard-identifiers.md).
 - **Priority:** low.
 - **Serves:** outside readers; reproducibility (stable public ids).
 - **Depends on:** CPU. Check the GPU freeze before changing the generator.

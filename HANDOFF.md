@@ -6,6 +6,14 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 16:13 (D-42 Codex breadth)
+
+- Head `9bd8993c`. Dashboard shows 648/846 countable tasks done. This records pass started no jobs.
+- **P2-54 (gap 374) closed** under the manual runbook criterion in `d00311dc`. Both jobs remain queue-only. Stress testing awaits pause support. Monitor the detached convolution benchmark child and recover elapsed time on restart.
+- **P2-50 (gap 336) and P8-19 (gap 503) closed** in `9bd8993c`. Shared files have one writer and a standalone check for changes after review. All 57 leaderboard entries were verified. The [decision note](wiki/progress/leaderboard-identifiers.md) keeps machine identifiers stable and labels readable.
+- **P2-56 and P8-18 await hosted CI.** Review verified the action pins in `ac0959bb`. The expanded wording checks in `597b1b1b` and `9bd8993c` passed 11 tests and covered 141 files. P8-12 remains open after four utility updates in `597b1b1b`.
+- D-43 and D-44 still await the owner.
+
 ## Update 2026-12-15 16:03 (D-42 Codex breadth)
 
 - Head `e683356b`. Dashboard shows 645/846 countable tasks done. No jobs started in this pass.

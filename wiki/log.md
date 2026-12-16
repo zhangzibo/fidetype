@@ -3016,3 +3016,12 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 ## [2026-12-15] lint | Standards and privacy guide
 - Closed P8-20 (gap 531) in `e683356b`. Independent review checked 11 official primary sources and the technical and legal distinctions. All 17 links, the 448-file local site build and wording checks passed. The guide recommends defaults without legal assurance. No outreach occurred.
 - P8-18 and P2-56 are in progress. D-43 and D-44 remain open.
+
+## [2026-12-15] lint | Manual runbook, action pins and public wording
+- P2-54 closed. Independent review passed the manual runbook criterion in `d00311dc`. Both jobs remain queue-only. The nosync2 stress test is blocked until it supports pausing. For the convolution benchmark, monitor the detached child and recover elapsed time on restart.
+- P2-56 remains open. Commit `ac0959bb` pins 104 external action references by full SHA, including 92 changed references. Independent review verified all 16 mappings. Twelve assertion tests passed after the YAML flow syntax fix. Hosted CI is pending.
+- P8-12 remains open. In `597b1b1b`, path cleanup in four historical utilities passed tests. Other historical paths still need review.
+- P8-18 remains open. Decision on 2026-12-15. Extend wording checks to maintained public content, including charts and 404 pages. Commit `597b1b1b` removed the demo ID label. Nine tests passed and the local check covered 141 files. Hosted CI is pending.
+- Closed P8-19 (gap 503). The 2026-12-15 decision in `9bd8993c` retains stable machine identifiers and uses readable display labels. Renaming identifiers could break rescore comparisons, history and saved links. All 57 leaderboard entries were verified. [Decision note](progress/leaderboard-identifiers.md).
+- Closed P2-50 (gap 336). Commit `9bd8993c` documents one writer per shared file and a standalone precommit check in `tools/session/README.md`. The check reports lines changed since review. Twelve tests and independent probes passed.
+- P8-18 remains open. Commit `9bd8993c` extended visible label checks to experiment names. Eleven tests passed and 141 files were clean. Eight labels improved, 65 targets stayed unchanged and all 36 devices were reproduced. Hosted CI is pending.
