@@ -6,6 +6,18 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 15:59 (D-42 Codex breadth)
+
+- Head `bc5b7704`. The dashboard shows 644/846 countable tasks done. This records pass started no jobs.
+- **P14-136 (gap 463) closed** in `bc5b7704`. An explicit choice remains medium reliability because limited alternatives can hide errors. The high-only option is documented. D-19 and calibration policy are unchanged.
+- **P2-01 remains in progress.** In `bc5b7704`, 58 generated Python keys matched the generator and 332 vector uses. All 129 local tests and both guide examples passed. Hosted CI and the full SDK 1.0 requirements remain open.
+- **P17-01 closed against its original criteria.** Hosted run 49663792603 on `eae5caa7` passed installed desktop sessions on Windows, Linux and macOS with bundled LSL, public replay and corrections. The guard loader changed after that run. The local accessibility and withheld-text check passed at `a6a4d05a`. P14-37 still needs a clean Windows VM without the required runtime.
+- **P2-45 remains open.** The bounded Windows startup read retry in `2da98403` passed two focused checks and ten independent probes. Count ten clean Windows CI runs after the change. The earlier ten do not count.
+- **P8-12 remains open.** In `a6a4d05a`, 12 historical README guides now use portable paths. Syntax checks covered 58 references.
+- **D-43 awaits the owner.** P1-17 and P1-26 have an independently reviewed [FEP-0013 draft](wiki/proposals/0013-commit-extent.md) in `a6a4d05a` under D-18 option A. Submit the proposal alone only with approval. RC5 implementation follows acceptance in a separate PR. No normative changes.
+- **P2-51 (gap 370) is in progress.** The required `typecheck` job in `b20cad31` matched 855 existing mypy diagnostics locally. Both strict TypeScript targets passed. Await hosted CI on main.
+- **D-44 awaits the owner.** P8-01 and P8-05 remain open. Five generated references were missing on the hosted site. The combined build in `8c090e7a` passed local review. Hosted CI is pending. `FIDETYPE_PAGES_SDK_REFERENCE` remains unset, so ordinary Pages delivery continues. See the [decision queue](wiki/questions/decision-queue.md#open).
+
 ## Update 2026-12-15 15:38 (D-42 Codex breadth)
 
 - Head `25e224cc`. The dashboard shows 642/846 countable tasks done. This records pass started no jobs.

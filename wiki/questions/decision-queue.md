@@ -18,6 +18,24 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+### D-43 Commit extent proposal and RC5 follow-up
+
+**Open, 2026-12-15.** D-18 selected option A. The RC4 tag exists. The independently reviewed [FEP-0013 draft](../proposals/0013-commit-extent.md) in `a6a4d05a` proposes three optional typed fields. It makes no normative change. P1-17 and P1-26 remain open.
+
+**Recommended option A.** Authorize a public PR containing only the proposal under `spec/feps/`. Only after acceptance, authorize a second PR for RC5 covering the specification, registry, schema and proto, reference implementation, generated docs, conformance tests and changelog. This follows [CONTRIBUTING](../../CONTRIBUTING.md#8-spec-changes-feps). A tag or release needs a separate decision.
+
+**Option B.** Keep the draft internal and defer both PRs.
+
+### D-44 Delivery of generated SDK references
+
+**Open, 2026-12-15.** The hosted check for P8-01 and P8-05 found five generated references missing. Ordinary automatic Pages delivery from main remains unchanged. The local navigation and search checks in `18c52a0e` cover the archived specification.
+
+**Implementation (2026-12-15).** `8c090e7a` added the optional combined build. The owner variable `FIDETYPE_PAGES_SDK_REFERENCE` is unset. Review verified 447 ordinary paths and five rejection cases. Hosted CI is pending.
+
+**Recommended option A.** Authorize setting `FIDETYPE_PAGES_SDK_REFERENCE` to `true` after hosted CI passes and review confirms all five generated references, existing routes, search and redirects. Check the hosted routes after activation.
+
+**Option B.** Keep the current automatic Pages build and review the combined references in preview only.
+
 ### D-27 follow-up on mixed-text preparation
 
 **Open, 2026-12-12.** D-27 selected route 2, an isolated preparer running the registered writer under its agreed read limits. That decision stands. The source text metadata mixes partitions. The reviewed projection candidate begins after extraction and accepts only ordered train and val_select counts, known masks and permitted texts. The owner has two options for this alternative.

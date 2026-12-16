@@ -210,7 +210,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-17 Register the trust decision keys complete, n_words_committed and n_words_top1
 - **Gap:** 308 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66, P1-04.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The independently reviewed FEP-0013 draft in `a6a4d05a` follows D-18 option A. It proposes optional typed fields and makes no normative change. D-43 requests approval for a proposal-only PR and a separate RC5 implementation PR after acceptance.
 - **Priority:** medium.
 - **Serves:** SDK and app builders.
 - **Depends on:** A FEP or a spec amendment; CPU.
@@ -294,7 +294,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-26 Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1)
 - **Gap:** 434 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P1-25.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The independently reviewed FEP-0013 draft in `a6a4d05a` follows D-18 option A. It proposes optional typed fields and makes no normative change. D-43 requests approval for a proposal-only PR and a separate RC5 implementation PR after acceptance.
 - **Priority:** medium.
 - **Serves:** SDK builders, app makers; safety (`complete` tells an app that only a prefix was committed).
 - **Depends on:** P1-25 (done); decision D-18; RC4 tag (D-05) if option A; CPU; FEP process.
@@ -340,6 +340,10 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - One **shared conformance suite** (P7) runs in the CI of every SDK.
 - Same API shape in each language: `StreamWriter`, `StreamReader`, `validate()`, event types, semconv constants (generated).
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
+
+#### P2-01 Python SDK 1.0
+- **Status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remain open.
+- **Done when:** The Python SDK meets the 1.0 requirements for the full event model, writer, reader and generated semantic convention constants.
 
 **P2-02 C / C++ interface: `done` with caveats (2026-12-03, records R-71).** Decision D-20 (owner, 2026-12-03) chose option (B): a thin C ABI over the Rust SDK (cbindgen header) plus a header-only C++ wrapper. Option (C), a small C11 encoder for microcontrollers (nanopb), comes later and only if a user asks. This replaces the separate C11 core `libnts` of decision R-22.
 - **Done:** crate `fidetype-c` in `sdk/c` (shared and static library over the `fidetype` crate; the Rust API does not change). Header `include/fidetype.h` made by cbindgen 0.27.0, with a staleness test. Opaque handles, status codes, explicit free functions; no panic crosses the boundary. It exposes the version, the last error, the trust core (decide commit / offer / withhold), the decision tracker and the stream validator. 8 FFI tests (all trust-core golden vectors equal through C). The C example builds and runs as C99 and as C++ in CI; MSRV build in CI. Commits `3ac37b2` (C API), `be48149` (10 independent-review fixes: NUL becomes U+FFFD, `uint8_t` flags, raw-pointer frees, `try_with` for thread-local state, `needs_n_frames`, more golden comparisons), `4f5093a` (CI: C++ link fix).
@@ -684,7 +688,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-45 test_gpu_queue PermissionError on Windows CI
 - **Gap:** 331 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Windows run 46593810157, job 142457867961, failed on a startup read of `sup.json`. Commit `2da98403` bounds retries for that read in the Windows test. Two focused checks and ten independent probes passed. Ten clean Windows runs predate the fix. Ten clean post-change Windows CI runs are still required.
 - **Priority:** low.
 - **Serves:** contributors (stable CI).
 - **Depends on:** CI; CPU.
@@ -738,7 +742,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-51 Type checker in CI
 - **Gap:** 370 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Commit `b20cad31` added the required `typecheck` CI job. Seven regression tests passed locally. Pinned mypy matched all 855 existing diagnostics. Strict TypeScript checks passed for browser and Node targets. Review fixes for shifted line numbers and checker output passed recheck. Hosted CI on main is pending.
 - **Priority:** medium.
 - **Serves:** the project (code quality).
 - **Depends on:** CPU; CI.
@@ -2258,6 +2262,10 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 ## P8. Docs, website, demo
 
+**P8-01 and P8-05 combined build (2026-12-15).** Commit `8c090e7a` added a combined Pages build that defaults to off. Only the owner setting `FIDETYPE_PAGES_SDK_REFERENCE` to `true` enables it. The variable remains unset. Local checks passed (23 tests and 15 subtests). Review confirmed that all 447 ordinary paths were preserved and all five omission cases were rejected. Hosted CI is pending. D-44 remains open.
+
+**P8-01 and P8-05 (2026-12-15).** Both remain `in_progress`. The hosted check covered 405 HTML pages, 1,746 unique targets, 1,398 valid search entries, 279 rule redirects and playback pause and reset. Five generated references were absent. Locally, `18c52a0e` added navigation and search for 46 sections of the archived v0.1 specification. The build preserved 447 routes and 279 shortcuts. Seven Node tests, six Python tests and independent review passed. D-44 covers combined reference delivery. Automatic Pages delivery from main is unchanged.
+
 **P8-01 (2026-12-08).** 6be996e3 commits the reviewed offline reference routes and all 12 FEP status descriptions. The hosted route check is recorded below.
 
 **P8-05 (2026-12-08).** 6be996e3 commits the reviewed transcript playback and reset. Only three recorded commits add text. Broader site design remains open.
@@ -2353,6 +2361,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** Commit `a6a4d05a` made paths portable in 12 historical README guides. Syntax checks covered 58 references. Other tracked paths still need review.
 - **2026-12-15.** In `eae5caa7`, seven historical tests now use portable paths. Five isolated guard cases passed. Independent re-review passed after fixes. Other historical paths still need individual review.
 - **December 12 review.** Three tools and tests/test_hub_cli.py passed static review after the cache propagation correction in tools/data/queue_after.ps1. Three stub cache checks and one focused test passed. The tracked inventory fell from 609 files and 1,575 matching lines to 605 files and 1,571 matching lines. [Review](../progress/home-path-review.md).
 - **December 12 batch.** Four generated reader checks passed for the three historical scripts. Only the archived default rebases. Explicit paths survive, main and worker use the replay cache, and an unreadable explicit cache stops without replacing it. Remaining historical paths still need disposition.
@@ -3434,6 +3443,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A pre-registered study (tasks; measures such as SUS and task time; accessibility checks with switch and eye-gaze users) runs with consent. A results page reports the findings and the UI fixes. **`externally_blocked`** (ethics approval, volunteers).
 
 #### P14-37 Packaged installer for end users
+- **2026-12-15.** Hosted run 49663792603 verified bundled LSL with the runtime present. A clean Windows VM without the required runtime must still verify installer refusal.
 - **December 12 batch.** The optional KT model checker passed eight generated checks, the component passed eleven, the simulated dialog two and the installed-model helper six. Static recheck passed for pinned export, group changes, /NOICONS and owned-file withdrawal. The VM-only shortcut transition was deselected. Verify the installed shortcut target, arguments, working directory and checker after reselection, then demonstrate collector, typing UI, model access and removal on a clean guest.
 - **Gap:** 115 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-08, P14-35.
 - **Status:** `in_progress`. **Update 2026-12-01 (R-60):** code landed; report received (R-61). `3569228` (09:03): tools/installer/build_windows.ps1 (python.org embeddable Python 3.14.10 + the Fidetype wheel + pinned numpy with hashes; Inno Setup 6.7.4 pinned and SHA-256 checked; writes the setup .exe and its .sha256; no admin rights, no paid tools, no model weights), fidetype.iss (per-user install, Start-menu entries for the typing page demo and a command prompt, optional user PATH entry, clean uninstall), test_windows_install.ps1 (silent install, --version, ui --help, headless typing page, demo, silent uninstall), .github/workflows/installer.yml (build + install test on windows-latest; artifact only, no release), docs/install-windows.md. No CI run for 3569228 was listed at the records pass. Done-when not met: no pretrained model in the installer; the collector is not named; the clean-VM install test result is not recorded yet. Earlier: User decision 2026-11-29: an unsigned installer beta first; no spend on code-signing certificates now. **Update 2026-12-01 (R-61):** report received for `3569228`. All 11 review findings fixed (`c9656e8`: isolated Python, safe folder rules, PATH type kept, PR builds not uploaded; `c4d42f1`: REG_MULTI_SZ PATH test case; `239ca8f`: uv cache off); CI green in run 46703538720. Still `in_progress`: unsigned, no model weights, no collector entry. Follow-ups: gaps 376-388 (P14-89 ... P14-100, P2-56). Decisions D-14 (public installer download) and D-15 (free code signing, SignPath Foundation).
@@ -4304,7 +4314,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-136 Typing feedback: chose_offer counts as medium reliability, but its truth is the decoder's own offer
 - **Gap:** 463 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P14-71, P14-110.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). In `bc5b7704`, `chose_offer` retains `medium` reliability under D-19. Selecting an offer is an explicit action, but limited alternatives can hide errors when a user picks a near match. The guide documents `--min-reliability high` to exclude choices. Calibration policy is unchanged. Four focused tests, ten independent tests and a six-record probe passed.
 - **Priority:** medium.
 - **Serves:** end users; the F1 loop (calibration from daily use).
 - **Depends on:** a judgement call (orchestrator, with the critique step; the owner decides if it changes calibrated guards); CPU.
@@ -5459,7 +5469,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | ID | Item | Depends on | Status |
 |---|---|---|---|
 | **P17-00** | Roadmap scope: add P17 and P18 | — | done |
-| **P17-01** | Daily-use AAC app on the trust guard (installable, end-to-end UX) | P14-35, P14-37, P14-09, P14-03, P14-04, P5-05 | todo |
+| **P17-01** | Daily-use AAC app on the trust guard (installable, end-to-end UX) | P14-35, P14-37, P14-09, P14-03, P14-04, P5-05 | done |
 | **P17-02** | Multi-week home use of the app with real users | P17-01, P17-04 | **externally blocked** |
 | **P17-03** | Own data-collection protocol, consent form and data plan | P5-04, P14-36, P18-01 | todo |
 | **P17-04** | Ethics approval for our own data collection | P17-03, an ethics board | **externally blocked** |
@@ -5476,9 +5486,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** P17 and P18 exist in the tracker, on this page and in diagram 11.
 
 #### P17-01 Daily-use AAC app on the trust guard
-- **December 12 batch.** Nine offline missing-LSL refusal checks passed. The clean Windows guest missing the runtime and the installer-supplied file/LSL sessions with guarded UI and correction across three OSes remain open.
-- **Status:** `in_progress`. 6be996e3 commits generated Windows file and LSL session checks and keyboard accessibility coverage.
-- **Review update (2026-12-12).** Hosted run 49029199033 exercised a public KT-sEMG recording and generated LSL sessions on Windows, macOS and Linux. CI installed LSL after app installation. Verification of LSL from the installer alone remains open. Optional LSL packaging passed independent review after the Windows installer added a runtime preflight for the x64 Visual C++ DLL. The base variant is unchanged. The new packaging still needs a hosted three-OS matrix run and a clean Windows image test of refusal when the prerequisite is missing. [Hosted desktop session run](https://github.com/zhangzibo/fidetype/actions/runs/49029199033).
+- **December 12 batch.** Nine offline missing-LSL refusal checks passed. At that point the clean Windows VM check and three-OS installer sessions were pending.
+- **Status:** `done` (2026-12-15). Hosted run 49663792603 at `eae5caa7` passed all three `desktop-session` jobs (Windows 152969261215, Linux 152969260196, macOS 152969260768). Each verified the installed LSL bundle location, license and runtime. Generated LSL produced OFFER, COMMIT, ABSTAIN, COMMIT in order. Public replay produced three decisions. Corrections persisted. At `a6a4d05a`, one local `test_desktop_typing_accessibility.py` test passed without skips, covering keyboard and switch input, labels and isolation of withheld text. The guard loader changed after the hosted run. The clean Windows VM check belongs to P14-37. Earlier commit `6be996e3` added Windows file and LSL session checks and keyboard accessibility coverage.
+- **Review update (2026-12-12).** Hosted run 49029199033 exercised a public KT-sEMG recording and generated LSL sessions on Windows, macOS and Linux. CI installed LSL after app installation. That run did not verify bundled LSL. Optional LSL packaging passed independent review after the Windows installer added a runtime preflight for the x64 Visual C++ DLL. The base variant is unchanged. At the time, both the three-OS run and the clean Windows refusal check were pending. [Hosted desktop session run](https://github.com/zhangzibo/fidetype/actions/runs/49029199033).
 - **Serves:** people who cannot speak or type easily; AAC developers.
 - **Goal:** one installable app that joins live decode, the trust guard, an AAC-style screen, correction and settings. Today these parts exist as separate tools (P14-04, P14-03, P14-35, P14-37).
 - **Depends on:** P14-35 (typing UI), P14-37 (installer), P14-09 (AAC integration), P14-03 (drop-in guard), P14-04 (live decode), P5-05 (on-device trust core).

@@ -15,6 +15,10 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 - [Prospective harmful-decoder precheck](progress/harm-precheck.md)
 - [Tracked home-path inventory](progress/home-path-review.md)
 
+## Proposals
+
+- [FEP-0013 - Commit extent on text trust decisions](proposals/0013-commit-extent.md). Reviewed draft for RC5. Owner approval to submit it is pending.
+
 ## Diagrams
 To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browser.
 
