@@ -37,7 +37,7 @@ jobs:
           version: "0.13.10"
           python-version: "3.12.12"
           enable-cache: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6
         with:
           node-version: "22"
           package-manager-cache: false

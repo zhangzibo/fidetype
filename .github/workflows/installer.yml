@@ -9,8 +9,8 @@
 # "ref". Then the build uses that commit, and the artifact goes to the calling run. release-installer.yml
 # attaches it to the draft release.
 #
-# The actions in this workflow are pinned by commit SHA (the tag is in the comment). The other workflows of this
-# repository still use tags.
+# External actions in workflows and composite actions use full commit SHAs.
+# The comments retain the original tags or branch names for review.
 name: installer
 
 on:

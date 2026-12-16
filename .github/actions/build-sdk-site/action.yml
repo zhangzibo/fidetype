@@ -3,7 +3,7 @@ description: Build and check the combined Pages archive locally after checkout a
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
       with:
         python-version: '3.12'
     - name: Prepare the Python reference environment
