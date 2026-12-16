@@ -200,8 +200,67 @@ def test_openbci_gui_repeated_row_and_bad_steps_raise(tmp_path):
         A.read_openbci_gui(w)
 
 
-def test_openbci_gui_ganglion_index_is_not_checked(tmp_path):
-    """Ganglion files use other index rules: no check, no gap, the meta says so."""
+@pytest.mark.parametrize("board,mode,ids,drop,expected", [
+    ("BLE", "ble2-accel", [100, 100, 0, 1, 1, 2, 2], [2], [(2, 1)]),
+    ("Native", "ble2-no-accel", [199, 199, 200, 200, 0, 101, 101], [2, 3, 4], [(2, 3)]),
+    ("Native", "ble3-accel", [99, 99, 0, 0, 1, 1, 2, 2, 3, 3], [2, 3, 6, 7], [(2, 2), (4, 2)]),
+    ("BLE", "ble3-no-accel", [198, 198, 199, 199, 100, 100, 101, 101], [2, 3, 4, 5], [(2, 4)]),
+    ("Wifi", "wifi", [199, 200, 0, 1], [1, 2], [(1, 2)]),
+])
+def test_ganglion_mode_wrap_and_drop(tmp_path, board, mode, ids, drop, expected):
+    p = tmp_path / "OpenBCI-RAW-g.txt"
+    _write_gui(p, n=len(ids), ch=4, fs=200, board="OpenBCI_GUI$BoardGanglion" + board,
+               marker_at=[len(ids) - 1])
+    _edit_rows(p, index=ids.__getitem__)
+    assert not A.read_openbci_gui(p)["index_checked"]
+    clean = A.read_openbci_gui(p, on_drop="error", ganglion_mode=mode)
+    assert clean["index_checked"] and clean["gaps"] == []
+    _edit_rows(p, drop=drop)
+    result = A.read_openbci_gui(p, ganglion_mode=mode)
+    assert result["gaps"] == expected
+    np.testing.assert_array_equal(result["times"], np.delete(clean["times"], drop))
+    assert result["markers"] == clean["markers"] == [(T0 + (len(ids) - 1) / 200, "1")]
+    with pytest.raises(ValueError, match="packet drop"):
+        A.open_source(p, on_drop="error", ganglion_mode=mode)
+
+
+@pytest.mark.parametrize("board,mode,ids", [
+    ("GanglionBLE", "ble2-accel", [0, 0, 1, 1]),
+    ("GanglionBLE", "ble2-no-accel", [0, 1, 1]),
+    ("GanglionNative", "ble3-accel", [99, 99, 100, 100]),
+    ("GanglionNative", "ble3-no-accel", [200, 200]),
+    ("GanglionBLE", "ble3-accel", [0, 0, 1, 2, 2]),
+    ("GanglionBLE", "ble3-accel", [0, 0, 1]),
+    ("GanglionBLE", "ble3-accel", [1, 1, 1]),
+    ("GanglionBLE", "ble3-accel", [1.5, 1.5]),
+    ("GanglionBLE", "ble3-accel", [np.nan, np.nan]),
+    ("GanglionWifi", "wifi", [200, 0, 0]),
+    ("GanglionWifi", "wifi", [200, 201]),
+    ("GanglionWifi", "ble3-accel", [0, 0]),
+    ("GanglionBLE", "wifi", [0, 1]),
+    ("GanglionBLE", "auto", [1, 1]),
+    ("CytonSerial", "ble2-accel", [1, 1]),
+])
+def test_ganglion_mode_refuses_ambiguous_packets(tmp_path, board, mode, ids):
+    p = tmp_path / "OpenBCI-RAW-g.txt"
+    _write_gui(p, n=len(ids), ch=4, fs=200, board="OpenBCI_GUI$Board" + board)
+    _edit_rows(p, index=ids.__getitem__)
+    with pytest.raises(ValueError, match="Ganglion Sample Index|ganglion_mode"):
+        A.read_openbci_gui(p, ganglion_mode=mode)
+
+
+@pytest.mark.parametrize("ch,fs,label", [(8, 200, "Sample Index"), (4, 250, "Sample Index"), (4, 200, "Other")])
+def test_ganglion_mode_checks_layout(tmp_path, ch, fs, label):
+    p = tmp_path / "OpenBCI-RAW-g.txt"
+    _write_gui(p, n=2, ch=ch, fs=fs, board="OpenBCI_GUI$BoardGanglionBLE")
+    _edit_rows(p, index=lambda i: 0)
+    p.write_text(p.read_text(encoding="utf-8").replace("Sample Index", label), encoding="utf-8")
+    with pytest.raises(ValueError, match="Ganglion"):
+        A.read_openbci_gui(p, ganglion_mode="ble3-accel")
+
+
+def test_openbci_gui_ganglion_index_is_not_checked_by_default(tmp_path):
+    """The header does not identify a BLE firmware or accelerometer setting."""
     p = tmp_path / "OpenBCI-RAW-g.txt"
     _write_gui(p, n=400, ch=4, fs=200.0, board="OpenBCI_GUI$BoardGanglionBLE")
     _edit_rows(p, drop=(100, 101))
