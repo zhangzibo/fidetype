@@ -50,7 +50,58 @@ The time of a variant is the median s/step over 25-step windows (GPU synchronise
 - So the job uses at most about **0.92 GPU-h**. If MIOpen or the hybrid GRU is faster, it uses less.
 - It needs about 2 GB of RAM for the data (every 4th train trial of each session) and the same GPU memory as M4-13 at batch 64 (batch 96 for E).
 
-## Run (after the user approves; no other GPU job may run)
+## Manual guard for the nosync2 stress test
+
+**Hold by default.** This runbook grants no permission to start or resume.
+The operator checks the following conditions before any proposed run and
+records the readings and decision in the operator log. Only the GPU queue
+(`tools/gpu_queue/`) may start a GPU process. Never run GPU commands by hand.
+
+1. Require the owner's approval for this rerun, a reviewed pre-registration
+   and a matching queue job with `approved: true`. Verify that no other GPU
+   job is running and the worker will run at Normal priority. A PID check
+   in [stress_nosync2.py](stress_nosync2.py) alone cannot reserve the GPU.
+2. Verify the exact `--out` folder or the default
+   `derived/speed-bench/runs/nosync2-stress` under the configured data root.
+   Protect earlier outputs. Resolve any junction to identify the volume
+   that receives the writes. Check free space on that volume and C: and
+   available physical RAM in Windows. Apply both limits on a shared volume.
+
+   | Resource | Minimum to start or resume | Low reading during a run |
+   |---|---|---|
+   | Output volume | 150 GB free | below 75 GB free |
+   | C: | 100 GB free | below 50 GB free |
+   | Available RAM | greater of 8 GB and 25% of total | below the greater of 4 GB and 12.5% of total |
+
+3. Block admission if any check fails, a reading is unknown, or the
+   operator cannot monitor the job through worker exit. Check the same
+   resources every minute and at each phase change. Record the time,
+   readings and phase. After three consecutive low checks, request a
+   cooperative pause via `<out>/pause`, block further starts and report
+   the condition. Do the same immediately if monitoring fails.
+   Never kill the process or assume a pause request means it has stopped.
+4. **The current stress entry lacks a reliable pause across all phases.**
+   Only the training comparison calls [run_variant](bench.py), which checks
+   `<out>/pause` or `<out>/stop` at window boundaries. The synthetic feed
+   loop and optional old-feed control ignore both files. The script does
+   not handle `Paused` as a resumable exit. Keep GPU admission blocked
+   until the approved queue path can stop cooperatively in every phase.
+   If pressure occurs during an existing run, alert the owner immediately,
+   keep monitoring and hold the GPU slot until the worker exits.
+5. Check `run.log`, the worker exit status and the final `ok` in
+   `stress.json`. The script writes intermediate JSON too. A partial file
+   cannot establish success or resume a run. There are no model checkpoints
+   to prune. Preserve the files and report a failure or lost worker.
+   Disable automatic retries for this non-resumable job. A fresh run needs
+   a new admission check and owner approval.
+
+For the stress test, verify queue log rotation at 100 MB with five files
+kept. Monitor worker-owned logs separately, including `run.log` and
+`curve.jsonl`. Hold the next run and report uncontrolled growth. Never
+truncate an active log or delete data to clear a guard.
+See the [resource rules](../../wiki/questions/autonomous-cycle.md#resource-guards-for-automatic-gpu-runs).
+
+## Historical GPU arguments (queue only)
 
 ```
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py
@@ -82,13 +133,15 @@ Output folder: `$BciData\derived\speed-bench\`
 
 ## Check, stop, resume
 
+These paths apply only to the default timing bench. They do not control
+the stress test or a named run.
+
 ```
 Get-Content "$BciData\derived\speed-bench\run.log" -Tail 20
 New-Item "$BciData\derived\speed-bench\pause" -ItemType File    # stop at the next window end (exit 3)
-Remove-Item "$BciData\derived\speed-bench\pause"  # Launch again. Finished variants are skipped.
 ```
 
-A pause loses at most the current variant (at most about 7 min). The variant runs again from its start at the next launch.
+For the timing bench only, a pause loses at most the current variant (at most about 7 min). Leave the marker in place for the operator to review. Only an approved queue resume after the start checks may repeat the interrupted variant. Finished variants are skipped.
 
 ## Exit codes
 
@@ -183,7 +236,7 @@ The main thread copies each chunk into its slot (one host `memcpy` of the float1
 
 CPU tests (`test_bench.py`): slot reuse order and that each reuse waits on the event of that slot (mock event), growth only after the wait, the staged batch equals the sync collate, `step_nosync2` equals `step_base` bit for bit, the feed part of the stress script. The CPU dry run gave the same step losses as `A_base` to the last bit for `B2` (and `H2` within 1e-7).
 
-GPU stress script (`stress_nosync2.py`; about 5-10 min; only when no other GPU job runs):
+Historical stress arguments (`stress_nosync2.py`, about 5-10 min). See the [manual guard](#manual-guard-for-the-nosync2-stress-test) before considering a rerun.
 
 ```
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\stress_nosync2.py --with-old-feed
@@ -194,7 +247,7 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-spe
 - `--with-old-feed` runs part 1 with the old feed last, as a control. Mismatches there confirm the race. No mismatches there point to another cause.
 - Output: `derived\speed-bench\runs\nosync2-stress\stress.json` and `run.log`. Exit code 0 = pass, 1 = fail, 2 = refused.
 
-After a pass, the bench run for the timings:
+Historical timing arguments. A stress pass does not authorize this separate GPU job.
 
 ```
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-28-training-speed-bench\launch.py --run nosync2 --only A_base,A_repeat,G_hybrid_sync,B2_nosync_fixed,H2_hybrid_nosync_fixed --cap-min 30

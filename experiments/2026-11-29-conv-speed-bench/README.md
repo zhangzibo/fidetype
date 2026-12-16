@@ -45,7 +45,55 @@ Data and model: the P15-54 H2 cache (read only). The train pool of a stage-2 run
 - Hard cap: **30 min** of wall time over all launches (`gpu_clock.json`). A variant that would pass the cap is skipped and recorded as skipped.
 - So the job uses at most **0.5 GPU-h**, expected about 0.2 GPU-h.
 
-## Run (after the user approves; no other GPU job may run)
+## Manual guard for the conv benchmark
+
+**Hold by default.** This guide authorizes no GPU work. Only the GPU queue
+(`tools/gpu_queue/`) may start or resume a job. Never invoke the GPU launcher
+or worker by hand.
+
+1. Confirm owner approval for the run, reviewed pre-registration and a
+   matching queue job with `approved: true`. Require an idle GPU, one job
+   at Normal priority and a monitor that follows the actual worker.
+   [launch.py](launch.py) returns after starting a detached child. Its
+   success does not mean the benchmark finished. Block admission if the
+   queue cannot hold the slot for the lifetime of that child.
+2. Identify the exact output directory from the launcher and run name.
+   Use `derived/conv-speed-bench` for the default run or
+   `derived/conv-speed-bench/runs/<name>` for a named run. Verify that
+   `output_dir`, `run.pid` and `pause_file` refer to that same run.
+   Resolve any junction before checking the output volume. Do not use
+   the parent folder's pause file for a named run.
+3. Before each start or resume, check free space on the output volume
+   (at least **150 GB**) and C: (at least **100 GB**) and available RAM
+   (at least **max(8 GB, 25% of total)**). Apply both disk checks even on
+   one volume. Record the time, directory, readings and decision in the
+   operator log. Hold if any check fails or cannot be verified.
+4. During the run, check these resources every minute and at variant
+   boundaries. A low reading is output space below **75 GB**, C: below
+   **50 GB**, or available RAM below **max(4 GB, 12.5% of total)**.
+   After three consecutive low checks, make sure the run's `pause` file
+   exists and record the reason. If monitoring fails, request a pause
+   immediately. Keep the slot reserved until the child exits. Never kill
+   the worker. [bench.py](bench.py) checks flags at training window ends,
+   so setup and gradient checks can delay the response.
+5. Check the child PID, `run.log`, `gpu_clock.json` and terminal markers.
+   A handled window pause saves the clock and returns 3. A marker present
+   at startup causes refusal (2). If the expected exit cannot be confirmed,
+   block further work and report it. Leave markers in place pending review.
+   Resume only through the approved queue after the cause clears and all
+   start checks pass. Keep the same output directory, variant selection
+   and cumulative cap. The interrupted variant starts over. Check for
+   cap-skipped variants even when `DONE` exists.
+6. No model checkpoints need pruning. Preserve variant JSON and the clock.
+   Verify queue log rotation at 100 MB with five files kept. Monitor
+   `run.log`, `run.out`, `launcher.log` and `curve.jsonl` separately.
+   Report excess growth without deleting files. Allow at most one automatic
+   queue retry after a crash or lost worker, subject to the same checks.
+   On a second failure, stop and report. Never retry a data stop as a crash.
+
+[Resource rules](../../wiki/questions/autonomous-cycle.md#resource-guards-for-automatic-gpu-runs)
+
+## Historical GPU arguments (queue only)
 
 ```
 C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-11-29-conv-speed-bench\launch.py
@@ -73,12 +121,20 @@ Output folder: `$BciData\derived\conv-speed-bench\`
 | `run.pid`, `run.out`, `launcher.log` | from the launcher |
 | `DONE` / `FAILED` / `STOPPED` | status markers |
 
-## Check, stop, resume
+## Check and request a pause
 
+Set `$RunDir` to the verified output directory. This example uses the default
+run. For a named run, append `runs\<name>` before checking or pausing it.
+
+```powershell
+$RunDir = Join-Path $BciData 'derived\conv-speed-bench'
+Get-Content -LiteralPath (Join-Path $RunDir 'run.log') -Tail 20
 ```
-Get-Content "$BciData\derived\conv-speed-bench\run.log" -Tail 20
-New-Item "$BciData\derived\conv-speed-bench\pause" -ItemType File    # stop at the next window end (exit 3)
-Remove-Item "$BciData\derived\conv-speed-bench\pause"  # Launch again. Finished variants are skipped.
+
+Only when a pause is required and the marker is absent, request it once.
+
+```powershell
+New-Item -Path (Join-Path $RunDir 'pause') -ItemType File
 ```
 
 A pause loses at most the current variant (at most about 2 min).
