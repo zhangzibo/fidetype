@@ -26,9 +26,10 @@ from pathlib import Path
 import numpy as np
 
 from fidetype.data.preprocess import load_cached_block
+from fidetype.decoders._paths import data_directory
 
-CACHE = Path(r"C:\Users\zhang\bci-data\cache\spanishbcbl\v1")
-RAW_ROOT = Path(r"C:\Users\zhang\bci-data\SpanishBCBL")
+CACHE = Path(data_directory("cache", "spanishbcbl", "v1"))
+RAW_ROOT = Path(data_directory("SpanishBCBL"))
 OUT = Path(__file__).resolve().parent / "results"
 SF = 100.0
 PRE, POST = 50, 50  # samples: -0.5 .. +0.5 s at 100 Hz

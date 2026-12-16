@@ -67,6 +67,42 @@ def test_historical_reader_defaults(tmp_path, monkeypatch, setting):
     assert qc["cache_path"](["relative/cache"]) == Path("relative/cache")
 
 
+@pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
+def test_lm_beam_and_sanity_paths(tmp_path, monkeypatch, setting):
+    """Check shared inputs and local outputs without running the builder or either analysis."""
+    monkeypatch.chdir(tmp_path)
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    if setting == "absolute":
+        setting = str(tmp_path / "configured root")
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+
+    checkout = tmp_path / "generated checkout" / "experiments"
+    beam = "2026-11-08-lm-beam/"
+    build = declarations(beam + "build_lms.py", {"DATA", "CORPORA", "OUT", "LOGS", "SIDECARS"})
+    sim = beam + "run_sim_benchmark.py"
+    benchmark = declarations(sim, {"LM_DIR", "HERE", "OUT"}, __file__=str(checkout / sim))
+    run = "2026-11-08-m1-sanity/run.py"
+    sanity = declarations(run, {"CACHE", "RAW_ROOT", "OUT"}, __file__=str(checkout / run))
+    assert build["DATA"] == root
+    assert build["CORPORA"] == root / "corpora/tatoeba"
+    assert build["OUT"] == benchmark["LM_DIR"] == root / "lm"
+    assert build["SIDECARS"] == sanity["CACHE"] == root / "cache/spanishbcbl/v1"
+    assert sanity["RAW_ROOT"] == root / "SpanishBCBL"
+    assert build["LOGS"] == sanity["RAW_ROOT"] / "MEG/logs"
+    assert benchmark["OUT"] == (checkout / sim).parent / "results"
+    assert sanity["OUT"] == (checkout / run).parent / "results"
+    assert not root.exists() and not checkout.exists()
+
+
 @pytest.mark.parametrize("setting", [None, "", "configured root", "~/custom root"])
 def test_m1c_summary_paths(tmp_path, monkeypatch, setting):
     import argparse

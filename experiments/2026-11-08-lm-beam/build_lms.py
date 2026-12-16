@@ -1,16 +1,16 @@
 """Build the English and Spanish 6-gram character LMs from Tatoeba.
 
 Inputs (outside the repo, see src/fidetype/lm/corpora.md):
-  C:/Users/zhang/bci-data/corpora/tatoeba/{eng,spa}_sentences.tsv.bz2
-  C:/Users/zhang/bci-data/SpanishBCBL/MEG/logs/*.mat   (for the blocklist)
+  <bci-data>/corpora/tatoeba/{eng,spa}_sentences.tsv.bz2
+  <bci-data>/SpanishBCBL/MEG/logs/*.mat   (for the blocklist)
 
 Outputs (outside the repo):
-  C:/Users/zhang/bci-data/lm/eng_tatoeba_6gram_mkn.npz
-  C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz
-  C:/Users/zhang/bci-data/lm/eng_tatoeba_heldout.txt    (benchmark test pool)
-  C:/Users/zhang/bci-data/lm/spa_tatoeba_heldout.txt
-  C:/Users/zhang/bci-data/lm/spanishbcbl_blocklist.txt  (normalised targets)
-  C:/Users/zhang/bci-data/lm/build_report.json
+  <bci-data>/lm/eng_tatoeba_6gram_mkn.npz
+  <bci-data>/lm/spa_tatoeba_6gram_mkn.npz
+  <bci-data>/lm/eng_tatoeba_heldout.txt    (benchmark test pool)
+  <bci-data>/lm/spa_tatoeba_heldout.txt
+  <bci-data>/lm/spanishbcbl_blocklist.txt  (normalised targets)
+  <bci-data>/lm/build_report.json
 
 Run: uv run python experiments/2026-11-08-lm-beam/build_lms.py
 """
@@ -24,11 +24,12 @@ from pathlib import Path
 
 import numpy as np
 
+from fidetype.decoders._paths import data_directory
 from fidetype.lm.ngram import CharNgramLM, exclude_sentences
 from fidetype.streams.corpus import sentences as toy_sentences
 from fidetype.streams.vocab import normalize_text
 
-DATA = Path("C:/Users/zhang/bci-data")
+DATA = Path(data_directory())
 CORPORA = DATA / "corpora" / "tatoeba"
 OUT = DATA / "lm"
 LOGS = DATA / "SpanishBCBL" / "MEG" / "logs"

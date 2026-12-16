@@ -1,6 +1,6 @@
 """Benchmark: greedy vs CTC beam vs CTC beam + 6-gram char LM on simulator streams.
 
-Needs the LMs from build_lms.py (C:/Users/zhang/bci-data/lm/).
+Needs the LMs from build_lms.py (<bci-data>/lm/).
 
 Steps
 1. Tune lm_weight x insertion_bonus (beam 16), then beam, on a DEV set
@@ -23,13 +23,14 @@ from pathlib import Path
 
 import numpy as np
 
+from fidetype.decoders._paths import data_directory
 from fidetype.eval.metrics import cer, ctc_greedy_decode, expected_calibration_error, wer
 from fidetype.lm import CharNgramLM, align_pairs, ctc_prefix_beam_search, n_best_to_posteriors
 from fidetype.lm.beam import _nbest_marginal
 from fidetype.streams.corpus import sentences as toy_sentences
 from fidetype.streams.simulator import NoisyDecoderSimulator, SimConfig
 
-LM_DIR = Path("C:/Users/zhang/bci-data/lm")
+LM_DIR = Path(data_directory("lm"))
 HERE = Path(__file__).parent
 OUT = HERE / "results"
 PRESETS = ("best", "median", "worst")
