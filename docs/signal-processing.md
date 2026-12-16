@@ -125,7 +125,7 @@ All stages take `(samples, channels)` arrays. Each stage has `process(chunk)` (l
 | `Rectify` | Absolute value. | none |
 | `Envelope` | Moving RMS over the last `window_s` seconds (rectify and smooth in one step). | `window_s` (0.02) |
 | `RunningZScore` | Per-channel online z-score from past samples only. During the warm-up it uses all samples so far. After the warm-up the statistics update every `step_s` and forget with time constant `forget_s` (`None`: they stay fixed). A channel with a standard deviation below `min_std` (in the input unit) is divided by 1. | `warmup_s`, `forget_s`, `step_s`, `clip`, `min_std` |
-| `RobustZScore` | Per-channel online robust z-score: `(x - median) / (IQR / 1.349)`. On Gaussian data this is the same scale as `RunningZScore`. Large bursts (blinks, jaw clenches) move the quartiles only a small, bounded step per update, so they do not shrink the output. See [Robust z-score](#robust-z-score). | the `RunningZScore` options, `init_s` (1 s) |
+| `RobustZScore` | Per-channel online robust z-score computed as `(x - median) / (IQR / 1.349)`. On Gaussian data this is the same scale as `RunningZScore`. Each update limits how far a burst can move the quartiles. Long bursts can still shrink the output. See [Robust z-score](#robust-z-score). | the `RunningZScore` options, `init_s` (1 s) |
 | `ArtifactFlags` | Reports on blocks of `block_s` seconds: clipped channels, flat channels, the line-noise ratio (raw, and after the notch) and the number of NaN / inf samples. The data pass through unchanged. Put it before the guard. See [Line-noise flag](#line-noise-flag). | `block_s`, `clip_level`, `clip_fraction` (0.05), `flat_std`, `line_hz`, `line_ratio_max`, `harmonics`, `line_after`, `line_residual_max` |
 | `Resample` | Rational resampling (polyphase FIR with an anti-alias filter). | `fs_out`, `init` |
 | `Pipeline` | A chain of stages for one stream. | `stages`, `fs`, `channels` |
@@ -144,11 +144,11 @@ A chain that you build yourself has no guard unless you add one.
 
 ### Line-noise flag
 
-The line-noise flag tells you that **mains noise is still in the signal that the decoder gets**.
+The line-noise flag checks how much power remains near mains frequencies after filtering. **Check the notch setting even when the flag is off.**
 
 - `ArtifactFlags` runs its own copy of the chain's notch and band-pass (`line_after`). It measures the power within 1 Hz of 50 Hz, 60 Hz, `line_hz` and their harmonics in the filtered block. It divides this by the power of the filtered block. This is `line_residual`.
 - `line_noisy` is true when `line_residual` is 0.5 or more (`line_residual_max`).
-- The flag thus fires when the notch fails: `line_hz` is wrong (the flag checks 50 Hz and 60 Hz), the mains frequency is off its nominal value, or the mains is so strong that the notch leaves a large part of it.
+- A wrong `line_hz`, frequency drift or strong interference can trigger the flag. Weak mains can stay below the threshold even with the wrong notch. See [Weak mains on wrist EMG](#weak-mains-on-wrist-emg).
 - Strong raw mains that the notch removes does **not** set the flag. This is normal on consumer boards.
 - Each report still gives `line_ratio`: the mains share of the **raw** block power, as information.
 - `line_flag="raw"` (a preset option) gives the old definition: `line_ratio` against `line_ratio_max`. An `ArtifactFlags` stage without `line_after` also uses the raw ratio.
@@ -238,7 +238,7 @@ In December 2026 we ran the presets on public recordings (no new hardware). The 
 |---|---|---|
 | `wrist-semg` | KT-sEMG, emg2qwerty, Toronto sEMG (14 recordings) | No clip or flat flags. Z-score scale 0.98-1.03. Key-press features agree with the reference processing (correlation 0.93-0.98). |
 | `hd-emg` | not checked (no high-density data) | - |
-| `eeg-consumer` | PhysioNet EEGMMIDB, two OpenBCI Cyton files | No false clip or flat flags. Line-noise flag (after the notch): 0-0.7 % of blocks; it finds 83-85 % of blocks when the notch is set to the wrong mains. Robust z-score: bulk scale 0.62 and 1.08 on the Cyton files (plain: 0.19 and 0.80), 0.99 on PhysioNet. |
+| `eeg-consumer` | PhysioNet EEGMMIDB, two OpenBCI Cyton files | The median robust bulk scale was 0.99 on PhysioNet. The two Cyton files differed in [scale and clamp frequency](#consumer-eeg-scale-and-clamp). |
 | `eeg-research` | PhysioNet EEGMMIDB (64 channels) | No false flags. Z-score scale 0.98. |
 | `meg` | SpanishBCBL (3 subjects) | Flags only dead or saturated channels. Robust z-score scale 1.04 (plain: 0.94). Units (T, T/m) are right. |
 | `intracortical` | Brain-to-Text '24, T12 (3 sessions) | Equal to the T12 recipe (correlation 0.999). |
@@ -251,10 +251,39 @@ What changed:
 
 What to know:
 
-- **Line-noise flag.** When it fires, the notch did not remove the mains: check `line_hz` first. `line_ratio` in each report still gives the raw mains share (often above 0.9 on consumer boards; this is normal).
 - **KT-sEMG units are unverified.** The [dataset description](https://api.datacite.org/dois/10.7910/dvn/av6xir) lists 32 CSV channels sampled at 2,000 Hz. Neither that description nor the [paper abstract](https://arxiv.org/abs/2109.10743) specifies the voltage represented by one stored value. The [CSV reader](../src/fidetype/adapters/kt_semg.py) preserves the original amplitude scale as `float32`. Keep that scale for the [pretrained decoder](pretrained-decoders.md). The `wrist-semg` preset defaults to `uV`, but that default cannot establish the file unit. Before reporting voltages or applying physical thresholds, obtain an author statement naming the CSV unit or a documented conversion from stored values to volts. Sample magnitudes alone cannot establish the conversion.
 - **MEG rate.** The SpanishBCBL files are 2048 Hz or 1000 Hz. Pass the real rate as `fs`.
-- **Artifacts.** With many large artifacts (blinks, jaw clenches, a channel at the rail), the plain z-score makes the output too small. The robust z-score of `eeg-consumer` reduces this, but long artifacts still move it (bulk scale 0.62 on one Cyton file). The artifact samples go to the clamp (2-4 % of samples).
+
+### Weak mains on wrist EMG
+
+On three KT-sEMG runs with a 60 Hz peak, setting the notch to 50 Hz triggered `line_noisy` on **13.37%** of one-second channel-blocks on average (7.30% to 22.43% by run). The runs covered 385 seconds on 32 channels, or 12,320 channel-blocks. Each run had equal weight in the mean.
+
+| Residual power threshold | Wrong notch (50 Hz) | Matched notch (60 Hz) |
+|---|---:|---:|
+| 0.50 (default) | 13.37% | 0.13% |
+| 0.10 | 56.53% | 8.11% |
+
+The lower threshold also flagged more blocks with the matched notch. These are flag rates under two settings. The recordings had no independent fault labels. On the two consumer EEG files, the default threshold with the wrong notch flagged these shares of one-second channel-blocks.
+
+- OpenBCI GUI sample, 590 of 712 (82.87%)
+- Mendeley, 2,451 of 2,880 (85.10%)
+
+Set `line_hz` from the recording site's mains frequency. Check the raw spectrum near 50 and 60 Hz and inspect `line_residual` after filtering. If the peak is weak, confirm the setting from the recording notes before changing the threshold.
+
+### Consumer EEG scale and clamp
+
+Long artifacts can shift the running quartiles. On the Mendeley Cyton + Daisy file the robust bulk scale reached **0.62**. A value of 1 is the reference for standardized Gaussian output. Bulk scale is the median across channels of each channel's interquartile range divided by 1.349. It is dimensionless. The median robust output standard deviation on that file was 1.10, so checking standard deviation alone would miss the smaller central spread.
+
+Both variants used `z_clip=5`. The [validation aggregates](../experiments/2026-12-01-p4-31-preset-validation/results/summary.json) exclude the first 65 seconds from these scale and clamp measurements (60 seconds of warm-up plus 5 seconds). Each channel at each time point counts once. We reconstructed the counts from the reported shares, durations, channel counts and sampling rates.
+
+| Recording and measured interval | Bulk scale, plain → robust | Values at either limit (±5), plain | Values at either limit (±5), robust |
+|---|---:|---:|---:|
+| Mendeley, last 115 of 180 s, 16 channels at 125 Hz | 0.19 → 0.62 | 779 / 230,000 (0.34%) | 5,513 / 230,000 (2.40%) |
+| OpenBCI GUI sample, last 24 of 89 s, 8 channels at 250 Hz | 0.80 → 1.08 | 761 / 48,000 (1.59%) | 1,844 / 48,000 (3.84%) |
+
+**Check the output clamp separately from input clipping.** The preset computes artifact flags before the z-score. On the GUI sample, none of the 89 one-second blocks had a clipped, flat or line-noisy channel, even though 1,844 robust output values reached a limit. On Mendeley, all 180 blocks had at least one such flag. These block counts cover the entire file and were unchanged between the two scaling methods.
+
+For each channel, count values at either limit after warm-up and divide by the number of output values in the same interval. Compare the result and bulk scale with the decoder's calibration recordings. Check sustained disturbances and channels stuck at a rail before adjusting `z_clip`. The comparison did not isolate the effect of disabling the clamp or measure decoder accuracy.
 
 ## Limits
 

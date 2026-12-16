@@ -1,0 +1,13 @@
+# Preset limits from the published aggregates
+
+2026-12-15. This is a secondary check of the [December 1 validation](../2026-12-01-p4-31-preset-validation/results.md) at `f8b3b7e5`. It uses the [follow-up summary](../2026-12-01-p4-31-preset-validation/results/summary.json). No recordings or per-recording outputs were opened. No preset was run or tuned.
+
+Run `.venv\Scripts\python.exe -I -B experiments/2026-12-15-preset-limits/check.py` from the repository root. The [checker](check.py) reads the aggregate JSON and the [guide](../../docs/signal-processing.md) with the standard library. It verifies the displayed fractions and reconstructs counts only for single-file EEG rows.
+
+## Interpretation
+
+- **P4-41.** The documentation alternative applies. Each KT-sEMG run contributes one fraction to the mean. The 385 complete seconds times 32 channels give 12,320 channel-blocks across three runs. Multiplying 13.37% by that pooled count would not recover a numerator. At threshold 0.10 the wrong-notch mean rises to 56.53%, but the minimum is 47.77% and the matched-notch mean rises from 0.13% to 8.11%. This sweep supplies no independent fault labels.
+- **P4-42.** The documentation alternative applies. The [validation code](../2026-12-01-p4-31-preset-validation/validate.py) computes each channel's output IQR divided by 1.3489795, then the median across channels. Mendeley improved from 0.1934 to 0.6225 with robust scaling. The corresponding robust median standard deviation was 1.1005. The aggregates cannot isolate the cause of the remaining scale error.
+- **P4-43.** A controlled effect remains unmeasured. Both variants used a clamp at ±5. The validation counted values with absolute magnitude at least 5 minus 1e-9 after 65 s. Mendeley has 115 × 125 × 16 = 230,000 channel samples. The GUI sample has 24 × 250 × 8 = 48,000. The robust counts are 5,513 and 1,844. All 23 reported flag summaries per file match between plain and robust scaling. The share of seconds with a clipped, flat or line-noisy channel was 180/180 and 0/89 respectively across the whole files. The [preset](../../src/fidetype/signal/presets.py) places these checks before normalization. The GUI sample therefore had no such flag for any of its clamp hits. The Mendeley summaries cannot establish overlap on individual channels.
+
+Changing the normalization method with the same clamp does not isolate the clamp's effect. Keep the settings unchanged pending a separate paired comparison. Hold the input, scaler, decoder and calibration fixed, vary only the clamp and compare downstream decisions or aligned sample-level flags. Report the denominator and differences for each file before deciding whether to keep, change or explicitly flag the clamp.
