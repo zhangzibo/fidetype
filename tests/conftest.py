@@ -3,8 +3,9 @@
 `pytest --shard K/N` runs only shard K of N (1-based). Each test file goes to exactly one shard, so module-scoped
 fixtures still run once. The split is deterministic: files are sorted by weight (heaviest first, then by name) and
 each file goes to the shard with the smallest total weight so far (LPT greedy). The weight of a file is its time in
-seconds from `tests/shard_weights.json` (see its measurement sources and estimates). Missing files
-produce a warning in sharded runs and still get `DEFAULT_SECONDS_PER_TEST` per collected test.
+seconds from `tests/shard_weights.json`. macOS uses its own measured seconds where available and
+falls back to the shared table for other files. Files missing from both applicable tables produce
+a warning in sharded runs and still get `DEFAULT_SECONDS_PER_TEST` per collected test.
 
 `pytest --file-durations` prints the time of each test file at the end (setup + call + teardown). Use it to refresh
 `tests/shard_weights.json` when the split gets unbalanced.
@@ -15,6 +16,7 @@ Without `--shard`, nothing is deselected: a plain `pytest` still runs the full s
 from __future__ import annotations
 
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -51,7 +53,10 @@ def load_weights(path: Path = WEIGHTS_PATH) -> dict[str, float]:
     if not path.is_file():
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    return {str(k): float(v) for k, v in data.get("seconds", {}).items()}
+    seconds = data.get("seconds", {})
+    if sys.platform == "darwin":
+        seconds = seconds | data.get("macos", {}).get("seconds", {})
+    return {str(k): float(v) for k, v in seconds.items()}
 
 
 def _file_key(item: pytest.Item) -> str:

@@ -252,7 +252,7 @@ What changed:
 What to know:
 
 - **Line-noise flag.** When it fires, the notch did not remove the mains: check `line_hz` first. `line_ratio` in each report still gives the raw mains share (often above 0.9 on consumer boards; this is normal).
-- **Units.** Give the real unit of your data. KT-sEMG files are likely in millivolts (`unit="mV"`); the dataset does not say.
+- **KT-sEMG units are unverified.** The [dataset description](https://api.datacite.org/dois/10.7910/dvn/av6xir) lists 32 CSV channels sampled at 2,000 Hz. Neither that description nor the [paper abstract](https://arxiv.org/abs/2109.10743) specifies the voltage represented by one stored value. The [CSV reader](../src/fidetype/adapters/kt_semg.py) preserves the original amplitude scale as `float32`. Keep that scale for the [pretrained decoder](pretrained-decoders.md). The `wrist-semg` preset defaults to `uV`, but that default cannot establish the file unit. Before reporting voltages or applying physical thresholds, obtain an author statement naming the CSV unit or a documented conversion from stored values to volts. Sample magnitudes alone cannot establish the conversion.
 - **MEG rate.** The SpanishBCBL files are 2048 Hz or 1000 Hz. Pass the real rate as `fs`.
 - **Artifacts.** With many large artifacts (blinks, jaw clenches, a channel at the rail), the plain z-score makes the output too small. The robust z-score of `eeg-consumer` reduces this, but long artifacts still move it (bulk scale 0.62 on one Cyton file). The artifact samples go to the clamp (2-4 % of samples).
 

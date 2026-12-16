@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -36,6 +37,28 @@ def test_assign_balances_lpt() -> None:
     for f, s in a.items():
         totals[s] += {"a": 10.0, "b": 6.0, "c": 5.0, "d": 1.0}[f]
     assert sorted(totals.values()) == [11.0, 11.0]
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux", "darwin"])
+def test_platform_weights_keep_shared_fallback(tmp_path, monkeypatch, platform):
+    table = tmp_path / "weights.json"
+    shared = {"a": 9.0, "b": 5.0, "c": 1.0}
+    mac = {"a": 0.0, "c": 7.0}
+    table.write_text(json.dumps({"seconds": shared, "macos": {"seconds": mac}}), encoding="utf-8")
+    monkeypatch.setattr(conftest, "sys", SimpleNamespace(platform=platform))
+    expected = shared | mac if platform == "darwin" else shared
+    assert load_weights(table) == expected
+    table.write_text(json.dumps({"seconds": shared}), encoding="utf-8")
+    assert load_weights(table) == shared
+
+
+def test_macos_measured_files_balance_across_three_shards(monkeypatch):
+    measured = json.loads(conftest.WEIGHTS_PATH.read_text(encoding="utf-8"))["macos"]["seconds"]
+    monkeypatch.setattr(conftest, "sys", SimpleNamespace(platform="darwin"))
+    weights = load_weights()
+    mapping = assign_shards({name: weights[name] for name in measured}, 3)
+    totals = [sum(measured[f] for f in mapping if mapping[f] == k) for k in (1, 2, 3)]
+    assert min(totals) > 0 and max(totals) / min(totals) <= 1.10
 
 
 def test_real_suite_split_covers_every_file() -> None:

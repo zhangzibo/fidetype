@@ -24,6 +24,12 @@ For two frame heads with different vocabularies, use separate streams. RC4 defin
 
 **Provenance.** Put registered keys such as `decoder.name`, `decoder.version`, `decoder.weights_sha256`, `decoder.calibration_id` and `data.licence` in header `meta`. Their requirements depend on the conformance level and whether calibration was applied. RC4 defines no required top-level provenance block. For a final decision, the recommended audit record links a stream ID or digest, input frame range or event hash, scores and trust configuration ID. Corrections reference earlier records. Keep raw signals and frame arrays out of the ledger. A producer stream's provenance-level pass does not verify a decision log's audit history. [Key registry](../spec/semconv/registry.md) · [Audit API](provenance-and-privacy.md) · [Appendix C, audit coverage](../spec/nts-1.0-rc4.md)
 
+### Control event labels (2026-12-15)
+
+For RC4, follow [section 7.4.3](../spec/nts-1.0-rc4.md#743-control-event). A producer may omit `control.id` or repeat a label across events. If present, `id` must be a string (CTL-4 and GEN-11). It has no role in revisions or in `control_enable`. To trace a decision to its input, use `input.tick` and `input.sha256`. The hash covers the label when present.
+
+[FEP-0005](../spec/feps/0005-control-events.md) records the original proposal. Its `id` row has a blank description. [RC4 section 11.6](../spec/nts-1.0-rc4.md#116-change-process-and-fep-lifecycle) lists the proposal as Draft, even though RC4 incorporates the control profile. The [governance process](../GOVERNANCE.md#4-spec-changes-feps) preserves accepted FEPs as historical records.
+
 ## Choose a binding
 
 In Python, pass ordered input events to `TrustLayer.push` to apply a configured policy. Treat a preview as provisional. For text delivery in TypeScript, pass each decision through `DecisionTracker.push` and use `textToForward` on the handled decision. This respects the certified word count of a final text commit. [Python trust guide](trust-quickstart.md) · [TypeScript consumer example](../sdk/typescript/README.md#act-on-trust-decisions)
