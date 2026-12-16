@@ -787,7 +787,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-56 Other workflows pin GitHub Actions by commit SHA
 - **Gap:** 378 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Workflow edits to pin actions by full commit SHA are underway. Coverage review and CI are pending.
 - **Priority:** medium.
 - **Serves:** the project (supply chain).
 - **Depends on:** CPU; CI.
@@ -2423,7 +2423,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 
 #### P8-18 Internal codes in public docs outside the benchmark
 - **Gap:** 502 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Work started on public wording checks outside the benchmark. Review of the remaining identifiers and the rule scope is pending.
 - **Priority:** low.
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU; text only.
@@ -2441,7 +2441,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 
 #### P8-20 Standards positioning and default privacy rules
 - **Gap:** 531 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Spec docs (P1, P18-08).
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `e683356b` added [Standards and privacy for neural input](../../docs/standards-and-privacy.md) and linked it from `docs/README.md`. Independent review checked 11 official primary sources and the technical and legal distinctions. All 17 links, the local 448-file site build and wording checks passed. The defaults are recommendations and carry no legal assurance. No outreach occurred.
 - **Priority:** medium.
 - **Serves:** outside readers, implementers, standards contacts (credibility).
 - **Depends on:** CPU, text only. Public docs carry no internal codes ([public wording](../../AGENTS.md#public-wording)).

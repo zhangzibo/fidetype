@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 16:03 (D-42 Codex breadth)
+
+- Head `e683356b`. Dashboard shows 645/846 countable tasks done. No jobs started in this pass.
+- **P8-20 (gap 531) closed.** The standards and privacy guide passed independent review and local site checks. The defaults are recommendations with no legal assurance. No outreach occurred.
+- **P8-18 and P2-56 started.** Public wording and workflow pinning remain in progress. D-43 and D-44 await the owner.
+
 ## Update 2026-12-15 15:59 (D-42 Codex breadth)
 
 - Head `bc5b7704`. The dashboard shows 644/846 countable tasks done. This records pass started no jobs.
