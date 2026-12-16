@@ -1,14 +1,38 @@
 # M1-15 full-r1 / r3 leakage + like-for-like analysis (2026-11-10). CPU only. Run in order: leak.py, analyse.py, extra.py (repo .venv).
-from pathlib import Path as _P; _OUT = _P(__file__).resolve().parent
-import json,sys,difflib
+# Pass --data-root DIR to override FIDETYPE_BCI_DATA and the ~/bci-data default.
+import argparse
+import difflib
+import glob
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
 import numpy as np
-from collections import defaultdict,Counter
-sys.path.insert(0,"C:/Users/zhang/OneDrive/Documents/GitHub/stealth-project/src")
+
+_OUT = Path(__file__).resolve().parent
+_SRC = _OUT.parents[2] / "src"
+sys.path.insert(0, str(_SRC))
+
+from fidetype.decoders._paths import data_directory
 from fidetype.streams.vocab import normalize_text
 from fidetype.eval.metrics import cer
-S="C:/Users/zhang/bci-data/streams/"
+
+
+def data_root(argv):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--data-root", type=Path, help="override FIDETYPE_BCI_DATA (default: ~/bci-data)")
+    explicit = parser.parse_args(argv).data_root
+    return explicit if explicit is not None else Path(data_directory())
+
+
+_DATA = data_root(sys.argv[1:] if __name__ == "__main__" else [])
+_CACHE_GLOB = glob.escape(str(_DATA / "cache/spanishbcbl/v1")) + "/S*/*.json"
+_STREAMS = _DATA / "streams"
+
+
 def load(run,head,dec,sp):
-    p=S+f"m1-15-sentence-context-{run}{'_head-conv' if head=='conv' else ''}/per_sentence_{dec}_{sp}.jsonl"
+    p=_STREAMS / f"m1-15-sentence-context-{run}{'_head-conv' if head=='conv' else ''}/per_sentence_{dec}_{sp}.jsonl"
     return {(r["file"]):r for r in map(json.loads,open(p,encoding="utf-8")) if r}
 out={}
 def boot(diff,n=10000,seed=0):
@@ -52,9 +76,8 @@ out["per_participant_full_r1_test"]=pp
 # 3 per unique sentence + near-variant
 sp_=json.load(open(_OUT / "splits.json",encoding="utf-8"))
 # train non-practice targets actually used: from cache
-import glob
 train_used=set()
-for f in glob.glob("C:/Users/zhang/bci-data/cache/spanishbcbl/v1/S*/*.json"):
+for f in glob.glob(_CACHE_GLOB):
     for s in json.load(open(f,encoding="utf-8"))["segments"]:
         if s["split"]=="train" and not s.get("is_training"): train_used.add(normalize_text(s["target_text"]))
 print("train unique used (non-practice):",len(train_used))
@@ -88,7 +111,7 @@ for run in ["r2","full-r1","r3"]:
 tests=[normalize_text(r["target_text"]) for r in g.values()]
 # positional prior from train targets (instance-weighted from cache)
 train_inst=[]
-for f in glob.glob("C:/Users/zhang/bci-data/cache/spanishbcbl/v1/S*/*.json"):
+for f in glob.glob(_CACHE_GLOB):
     for s in json.load(open(f,encoding="utf-8"))["segments"]:
         if s["split"]=="train" and not s.get("is_training"): train_inst.append(normalize_text(s["target_text"]))
 L=max(map(len,train_inst)); pos=[Counter() for _ in range(80)]

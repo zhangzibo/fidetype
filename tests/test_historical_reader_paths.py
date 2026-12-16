@@ -91,6 +91,54 @@ def test_m1c_summary_paths(tmp_path, monkeypatch, setting):
         assert parse(args) == (explicit / "runs", explicit / "streams", names)
 
 
+@pytest.mark.parametrize("script", ["analyse.py", "extra.py", "leak.py"])
+@pytest.mark.parametrize("setting", [None, "", "configured [root]", "~/custom root", "explicit"])
+def test_sentence_context_reader_paths(tmp_path, monkeypatch, script, setting):
+    """Evaluate only path declarations. The historical scripts run their analyses at module scope."""
+    import argparse
+    import glob
+
+    monkeypatch.chdir(tmp_path)
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    argv = [script]
+    root = home / "bci-data"
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    elif setting == "explicit":
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", str(tmp_path / "ignored"))
+        root = Path("explicit [root]")
+        argv.extend(["--data-root", str(root)])
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+        if setting:
+            root = home / "custom root" if setting.startswith("~") else Path(setting)
+    monkeypatch.setattr(sys, "argv", argv)
+
+    relative = "2026-11-09-m1-15-sentence-context/analysis/" + script
+    checkout = tmp_path / "generated checkout"
+    source = checkout / "experiments" / relative
+    names = {"data_root", "_OUT", "_SRC", "_DATA", "_CACHE_GLOB", "_STREAMS", "_BLOCKLIST", "_CORPUS"}
+    paths = declarations(relative, names, __file__=str(source), __name__="__main__", argparse=argparse, glob=glob)
+    assert paths["_OUT"] == source.parent
+    assert paths["_SRC"] == checkout / "src"
+    assert paths["_DATA"] == root
+    assert paths["data_root"](["--data-root", str(tmp_path / "absolute")]) == tmp_path / "absolute"
+
+    cache = root / "cache/spanishbcbl/v1"
+    for folder in ("S01", "other"):
+        (cache / folder).mkdir(parents=True)
+        (cache / folder / "block.json").touch()
+    assert list(map(Path, glob.glob(paths["_CACHE_GLOB"]))) == [cache / "S01/block.json"]
+    if script == "leak.py":
+        assert paths["_BLOCKLIST"] == root / "lm/spanishbcbl_blocklist.txt"
+        assert paths["_CORPUS"] == root / "corpora/tatoeba/spa_sentences.tsv.bz2"
+    else:
+        assert paths["_STREAMS"] == root / "streams"
+
+
 def test_replay_entry_cache_isolation(tmp_path, monkeypatch):
     replay = tmp_path / "experiments/2026-11-13-m4-06-real-replay"
     common = replay.parent / "2026-11-12-paper1-r1-analyses"

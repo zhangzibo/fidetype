@@ -1,14 +1,37 @@
 # M1-15 full-r1 / r3 leakage + like-for-like analysis (2026-11-10). CPU only. Run in order: leak.py, analyse.py, extra.py (repo .venv).
-from pathlib import Path as _P; _OUT = _P(__file__).resolve().parent
-import json,glob,sys,bz2,os
-from collections import defaultdict, Counter
-sys.path.insert(0,"C:/Users/zhang/OneDrive/Documents/GitHub/stealth-project/src")
+# Pass --data-root DIR to override FIDETYPE_BCI_DATA and the ~/bci-data default.
+import argparse
+import bz2
+import glob
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+_OUT = Path(__file__).resolve().parent
+_SRC = _OUT.parents[2] / "src"
+sys.path.insert(0, str(_SRC))
+
+from fidetype.decoders._paths import data_directory
 from fidetype.data.preprocess import assign_split
 from fidetype.streams.vocab import normalize_text
-root="C:/Users/zhang/bci-data/cache/spanishbcbl/v1"
+
+
+def data_root(argv):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--data-root", type=Path, help="override FIDETYPE_BCI_DATA (default: ~/bci-data)")
+    explicit = parser.parse_args(argv).data_root
+    return explicit if explicit is not None else Path(data_directory())
+
+
+_DATA = data_root(sys.argv[1:] if __name__ == "__main__" else [])
+_CACHE_GLOB = glob.escape(str(_DATA / "cache/spanishbcbl/v1")) + "/S*/*.json"
+_BLOCKLIST = _DATA / "lm/spanishbcbl_blocklist.txt"
+_CORPUS = _DATA / "corpora/tatoeba/spa_sentences.tsv.bz2"
+
 sents=defaultdict(set); inst=Counter(); mism=0; blocks=0
 istrain=Counter()
-for f in glob.glob(root+"/S*/*.json"):
+for f in glob.glob(_CACHE_GLOB):
     d=json.load(open(f,encoding="utf-8")); blocks+=1
     for s in d["segments"]:
         n=normalize_text(s["target_text"]); sp=s["split"]
@@ -34,10 +57,10 @@ for split,S in (("test",te),("val",va)):
     print(split,"|",t,"|",best,"| ratio",round(r,3),"| train contained/containing",len(contained),"| max shared word 3-grams",sh3,"4-grams",sh4)
 json.dump({"train":sorted(tr),"val":sorted(va),"test":sorted(te)},open(_OUT / "splits.json","w",encoding="utf-8"),ensure_ascii=False,indent=0)
 # LM corpus
-bl=set(x for x in open("C:/Users/zhang/bci-data/lm/spanishbcbl_blocklist.txt",encoding="utf-8").read().splitlines() if x)
+bl=set(x for x in open(_BLOCKLIST,encoding="utf-8").read().splitlines() if x)
 print("\nblocklist size",len(bl),"test in blocklist",len(te&bl),"/",len(te),"val in blocklist",len(va&bl),"train in blocklist",len(tr&bl),"/",len(tr))
 seen=set(); corpus=[]
-with bz2.open("C:/Users/zhang/bci-data/corpora/tatoeba/spa_sentences.tsv.bz2","rt",encoding="utf-8") as f:
+with bz2.open(_CORPUS,"rt",encoding="utf-8") as f:
     for line in f:
         p=line.rstrip("\n").split("\t")
         if len(p)<3: continue
