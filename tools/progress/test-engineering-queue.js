@@ -47,6 +47,20 @@ assert.equal(query(after, ['--id', 'P1-20']).state, 'ready');
 assert(!after.some(r => r.id === 'P1-19'));
 assert.match(render(rows), /engineering-queue.js --next 4/);
 
+const criterion = 'the full suite passes on a branch with all 5 patches applied (CI run id recorded) before the RUNBOOK applies them to main.';
+const combined = buildQueue({ tasks: [task('P2-53', 'todo')] },
+  '#### P2-53 Combined regression\n- **Done when:** ' + criterion);
+const pending = query(combined, ['--id', 'P2-53']);
+assert.equal(pending.state, 'waiting');
+assert.equal(pending.status, 'todo');
+assert.equal(pending.criterion, criterion);
+assert.equal(pending.criterionSource, 'roadmap');
+assert.match(pending.completionGate, /pre-landing.*CI run ID.*owner decision/i);
+assert.doesNotMatch(pending.action, /inventory|assemble the combined regression manifest/i);
+assert.deepEqual(query(combined, ['--state', 'ready']), []);
+assert.deepEqual(query(combined, ['--next', '4']), []);
+assert.match(render(combined), /No eligible ready steps\./);
+
 const root = path.resolve(__dirname, '../..');
 const actual = JSON.parse(fs.readFileSync(path.join(root, 'wiki/progress/tracker.json'), 'utf8'));
 const live = loadQueue(root, actual);

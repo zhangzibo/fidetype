@@ -17,10 +17,6 @@ const localSteps = {
     action: 'Classify remaining historical path matches as real machine-specific paths, portable examples or ambiguous references. Identify a small file set before cleanup. Keep published result values intact.',
     paths: [], resources: 'Read-only inventory of tracked records outside the distributed packages. Check freezes before assigning edits.',
   },
-  'P2-53': {
-    action: 'Verify which of the five patches already landed and assemble the combined regression manifest for the runbook.',
-    paths: [], resources: 'CPU, checkout and patch inventory. Full suite and CI evidence remain.',
-  },
   'P15-63': {
     action: 'Connect the paired scorer from f5cb34a to the registered input checks. Verify split order, historical signal digests and real-track flags before scoring eligible systems or issuing cards.',
     paths: ['experiments/weaker-noise-controls'], resources: 'CPU. Use the published 1bd42fa protocol and eligible inputs; preserve all source cards.',
@@ -66,6 +62,8 @@ const residuals = new Map([
   ['P2-12', 'Run Android instrumentation and the iOS simulator parity checks.', 'Compatible Android and Apple runners.'],
   ['P2-29', 'Benchmark compiled trainers on the target Windows backend.', 'Upstream Triton support for Windows ROCm.'],
   ['P2-48', 'Verify branch protection against the D-11 settings.', 'Authorized repository administrator.'],
+  ['P2-53', 'All five patches landed. The verified combined suite runs followed the landing. Review any earlier branch evidence against the original criterion.',
+    'Wait for the pre-landing branch CI run ID showing the full suite passed with all five patches, or an owner decision on accepting retrospective evidence.'],
   ['P2-60', 'Evaluate CI mitigation against actual macOS queue cancellations.', 'Hosted runner availability and run evidence.'],
   ['P2-74', 'Check Linux Release install and consumer examples within c-api-cmake (ubuntu-latest, Debug) at b2815df.', 'That hosted step must pass.'],
   ['P2-78', 'Check both React and React DOM version pairs in the hosted tests workflow at 35ec498d.', 'Both React matrix legs must pass.'],
