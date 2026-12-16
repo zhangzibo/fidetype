@@ -14,7 +14,7 @@ calibration, test), with the round-3 split generator and seed:
 - sEMG calib / xsession / xsubject splits r = 0..49 with the guard off
   (item 5; the R3 generator, seed 3 + 100).
 
-Tables go to ``C:/Users/zhang/bci-data/cache/paper1-r4/splits`` (outside the
+Tables go to ``<data-root>/cache/paper1-r4/splits`` (outside the
 repo). Frame temperature snapped to 0.02 (B2T) / 0.01 (sEMG), decode caches
 shared with R3.
 

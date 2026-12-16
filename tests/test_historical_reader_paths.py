@@ -139,6 +139,53 @@ def test_sentence_context_reader_paths(tmp_path, monkeypatch, script, setting):
         assert paths["_STREAMS"] == root / "streams"
 
 
+@pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
+def test_paper1_analysis_paths(tmp_path, monkeypatch, setting):
+    """Evaluate declarations only, without importing analyses or creating their caches."""
+    import inspect
+
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.chdir(tmp_path)
+    if setting == "absolute":
+        setting = str(tmp_path / "configured root")
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+
+    r1 = "2026-11-12-paper1-r1-analyses/"
+    r3 = "2026-11-12-paper1-r3-analyses/"
+    r4 = "2026-11-12-paper1-r4-analyses/"
+    common = declarations(r1 + "common.py", {"CACHE", "meg_ctx"})
+    assert common["CACHE"] == root / "cache/paper1-r1"
+    meg = inspect.signature(common["meg_ctx"])
+    assert meg.parameters["root"].default == str(root / "streams/m1-09-r4b-full-medium")
+    assert meg.bind(root="custom streams").arguments["root"] == "custom streams"
+    assert declarations(r1 + "leakage/run.py", {"LM"})["LM"] == root / "lm"
+    user = declarations(r1 + "user-model/run.py", {"LM", "CORPUS"})
+    assert user["LM"] == root / "lm"
+    assert user["CORPUS"] == root / "corpora/tatoeba"
+
+    streams = declarations(r3 + "meg-seeds/run.py", {"STREAMS"})["STREAMS"]
+    assert streams == {i: str(root / "streams" / ("m1-09-r4b-full-medium" + suffix))
+                       for i, suffix in enumerate(("", "-s1", "-s2"))}
+    cache3 = declarations(r3 + "common3.py", {"CACHE3"})["CACHE3"]
+    assert cache3 == root / "cache/paper1-r3"
+    caches = declarations(r4 + "common4.py", {"CACHE4", "TAB3", "TAB4"}, K=SimpleNamespace(CACHE3=cache3))
+    assert caches["CACHE4"] == root / "cache/paper1-r4"
+    assert caches["TAB3"] == cache3 / "splits"
+    assert caches["TAB4"] == caches["CACHE4"] / "splits"
+    tables = declarations(r4 + "split-tables/run.py", {"TAB"}, Q=SimpleNamespace(CACHE4=caches["CACHE4"]))
+    assert tables["TAB"] == caches["TAB4"]
+    assert not root.exists()
+
+
 def test_replay_entry_cache_isolation(tmp_path, monkeypatch):
     replay = tmp_path / "experiments/2026-11-13-m4-06-real-replay"
     common = replay.parent / "2026-11-12-paper1-r1-analyses"

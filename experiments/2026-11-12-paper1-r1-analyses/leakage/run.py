@@ -32,12 +32,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import common as C  # noqa: E402
 import policies as P  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.streams.vocab import normalize_text  # noqa: E402
 
 OUT = HERE / "results"
 C.Log.path = OUT / "run.log"
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
-LM = Path("C:/Users/zhang/bci-data/lm")
+LM = Path(data_directory("lm"))
 BASE = HERE.parent / "baselines" / "results"
 
 

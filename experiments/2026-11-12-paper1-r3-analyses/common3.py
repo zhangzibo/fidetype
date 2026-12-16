@@ -28,11 +28,12 @@ R1 = HERE.parent / "2026-11-12-paper1-r1-analyses"
 sys.path.insert(0, str(R1))
 import common as C  # noqa: E402
 
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.eval import harness as H  # noqa: E402
 from fidetype.trust.risk_control import _log_binom_cdf  # noqa: E402
 
 REPO = C.REPO
-CACHE3 = Path("C:/Users/zhang/bci-data/cache/paper1-r3")
+CACHE3 = Path(data_directory("cache", "paper1-r3"))
 CACHE3.mkdir(parents=True, exist_ok=True)
 ALPHA, DELTA = C.ALPHA, C.DELTA
 UNIFIED_SEED = 20261112

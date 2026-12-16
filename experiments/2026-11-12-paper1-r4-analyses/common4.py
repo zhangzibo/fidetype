@@ -15,7 +15,7 @@ Re-uses the round-3 module ``common3.py`` (which re-uses the round-1
 - rule sets (plug-in, CRC / LTT pure and max rule, joint LTT) on one table.
 - per-group outcomes and exact Clopper-Pearson intervals.
 
-New caches go to ``C:/Users/zhang/bci-data/cache/paper1-r4`` (outside the repo).
+New caches go to ``<data-root>/cache/paper1-r4`` (outside the repo).
 """
 
 from __future__ import annotations
@@ -34,10 +34,11 @@ sys.path.insert(0, str(R3))
 import common3 as K  # noqa: E402
 
 C = K.C
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.trust.risk_control import _log_binom_cdf  # noqa: E402
 
 REPO = C.REPO
-CACHE4 = Path("C:/Users/zhang/bci-data/cache/paper1-r4")
+CACHE4 = Path(data_directory("cache", "paper1-r4"))
 CACHE4.mkdir(parents=True, exist_ok=True)
 TAB3 = K.CACHE3 / "splits"
 ALPHA, DELTA = C.ALPHA, C.DELTA

@@ -30,6 +30,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import common3 as K  # noqa: E402
 
+from fidetype.decoders._paths import data_directory  # noqa: E402
+
 C = K.C
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -37,9 +39,9 @@ G1 = K.REPO / "experiments/2026-11-11-g1-async-meg-trust"
 BEAM = {0: K.REPO / "experiments/2026-11-11-m1-09-async-full/results/beam-m1-09-r4b-full-medium/results.json",
         1: K.R1 / "gpu-seeds/results/beam-m1-09-r4b-full-medium-s1/results.json",
         2: K.R1 / "gpu-seeds/results/beam-m1-09-r4b-full-medium-s2/results.json"}
-STREAMS = {0: "C:/Users/zhang/bci-data/streams/m1-09-r4b-full-medium",
-           1: "C:/Users/zhang/bci-data/streams/m1-09-r4b-full-medium-s1",
-           2: "C:/Users/zhang/bci-data/streams/m1-09-r4b-full-medium-s2"}
+STREAMS = {0: data_directory("streams", "m1-09-r4b-full-medium"),
+           1: data_directory("streams", "m1-09-r4b-full-medium-s1"),
+           2: data_directory("streams", "m1-09-r4b-full-medium-s2")}
 DECS = ("greedy", "beam_nolm", "beam_lm_retuned", "beam_lm_valtuned")
 
 

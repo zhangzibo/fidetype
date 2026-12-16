@@ -57,8 +57,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import common as C  # noqa: E402
 import policies as P  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.interact.simulated_user import SimulatedUser  # noqa: E402
 
+LM = Path(data_directory("lm"))
+CORPUS = Path(data_directory("corpora", "tatoeba"))
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
 C.Log.path = OUT / "run.log"
@@ -128,14 +131,14 @@ def gaze_lm_time(sentence: str, comp: Completer, user, glance_s: float = 0.0) ->
 
 def completer_for(name: str) -> Completer:
     if name.startswith("b2t"):
-        counts = Counter(json.loads(Path("C:/Users/zhang/bci-data/lm/eng_tatoeba_word_counts.json").read_text(encoding="utf-8")))
+        counts = Counter(json.loads((LM / "eng_tatoeba_word_counts.json").read_text(encoding="utf-8")))
         return Completer(counts)
     if name.startswith("emg"):  # the char-LM corpus without the 5,000 held-out sentences (the sEMG test pool)
         from fidetype.streams.vocab import normalize_text
 
-        held = set(Path("C:/Users/zhang/bci-data/lm/eng_tatoeba_heldout.txt").read_text(encoding="utf-8").splitlines())
+        held = set((LM / "eng_tatoeba_heldout.txt").read_text(encoding="utf-8").splitlines())
         c: Counter = Counter()
-        with bz2.open("C:/Users/zhang/bci-data/corpora/tatoeba/eng_sentences.tsv.bz2", "rt", encoding="utf-8") as f:
+        with bz2.open(CORPUS / "eng_sentences.tsv.bz2", "rt", encoding="utf-8") as f:
             for line in f:
                 parts = line.rstrip("\n").split("\t")
                 if len(parts) < 3:
@@ -146,9 +149,9 @@ def completer_for(name: str) -> Completer:
         return Completer(c)
     from fidetype.streams.vocab import normalize_text  # MEG: Spanish corpus without the SpanishBCBL targets
 
-    block = set(Path("C:/Users/zhang/bci-data/lm/spanishbcbl_blocklist.txt").read_text(encoding="utf-8").splitlines())
+    block = set((LM / "spanishbcbl_blocklist.txt").read_text(encoding="utf-8").splitlines())
     c = Counter()
-    with bz2.open("C:/Users/zhang/bci-data/corpora/tatoeba/spa_sentences.tsv.bz2", "rt", encoding="utf-8") as f:
+    with bz2.open(CORPUS / "spa_sentences.tsv.bz2", "rt", encoding="utf-8") as f:
         for line in f:
             parts = line.rstrip("\n").split("\t")
             if len(parts) < 3:

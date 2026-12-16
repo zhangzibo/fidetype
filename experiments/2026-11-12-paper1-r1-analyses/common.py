@@ -229,8 +229,8 @@ def b2t_condition(ctx, which: str):
         sent=None, gaze_cpm=ctx.gaze_cpm, extra={"days_test": ctx.days_test})
 
 
-def meg_ctx(root: str = "C:/Users/zhang/bci-data/streams/m1-09-r4b-full-medium", lm_weight: float = 0.5, tag: str = "",
-            insertion_bonus: float | None = None):
+def meg_ctx(root: str = data_directory("streams", "m1-09-r4b-full-medium"),
+            lm_weight: float = 0.5, tag: str = "", insertion_bonus: float | None = None):
     from fidetype.lm import RETUNED, CharNgramLM, ctc_prefix_beam_search
     from fidetype.streams.spec import NeuralTextStream
     from fidetype.trust.types import from_lm_hypotheses
