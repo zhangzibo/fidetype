@@ -43,6 +43,29 @@ test('link text and tooltips are visible, targets and technical IDs are not', ()
   assert.deepEqual(hits('docs/example.md', page), ['M4-13', 'R-73', 'D-02', 'G-9']);
 });
 
+test('Markdown evidence labels expose experiment IDs even when targets stay unchanged', () => {
+  const file = 'docs/device-support.md';
+  const ids = ['2026-11-16-p11-01-emg-decoder', '2026-11-16-p6-02-scorer', '2026-11-11-m1-09-async-full'];
+  const links = labels => ids.map((id, i) => '[' + labels[i] + '](../experiments/' + id + '/results.md)');
+  const old = links(ids);
+  const page = old[0] + ', ' + old[1] + '\n' + old[2] + ', ' + old[1];
+  assert.deepEqual(checkText(file, page).map(f => [f.line, f.text]),
+    [[1, ids[0]], [1, ids[1]], [2, ids[2]], [2, ids[1]]]);
+  assert.deepEqual(hits(file, links(['Decoder results', 'Baseline results', 'MEG results']).join(', ')), []);
+  assert.deepEqual(hits(file, '[Evidence: `' + ids[0] + '`][report]'), [ids[0]]);
+});
+
+test('Markdown examples, dates and literal file paths remain usable', () => {
+  const id = '2026-11-17-p6-02b-v02-entries';
+  const link = '[' + id + '](../experiments/' + id + '/results.md)';
+  const page = [
+    '[`experiments/' + id + '/results.md`](../experiments/' + id + '/results.md)',
+    '[2026-11-17](report.md) [b2t_replay_ws.py](../experiments/' + id + '/b2t_replay_ws.py)',
+    'Example: `' + link + '`', '```md', link, '```', link,
+  ];
+  assert.deepEqual(checkText('docs/guide.md', page.join('\n')).map(f => [f.line, f.text]), [[7, id]]);
+});
+
 test('the demo keeps its reproducible ID in the session only', () => {
   const file = 'demo/index.html';
   const page = fs.readFileSync(path.join(__dirname, '../../', file), 'utf8');

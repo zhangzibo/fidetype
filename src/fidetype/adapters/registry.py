@@ -412,6 +412,17 @@ DEVICE_GROUPS = (
 )
 
 
+# Keep the evidence path for reproducibility. Use the same label wherever a report appears.
+EVIDENCE_LABELS = {
+    "experiments/2026-11-16-p11-01-emg-decoder/results.md": "emg2qwerty decoder results",
+    "experiments/2026-11-16-p6-02-scorer/results.md": "benchmark baseline results",
+    "experiments/2026-11-11-m1-09-async-full/results.md": "SpanishBCBL MEG decoding results",
+    "experiments/2026-11-22-p4-21-lsl-replay/results.md": "B2T '25 LSL replay results",
+    "experiments/2026-11-21-p5-33-withhold/results.md": "KT-sEMG item checks",
+    "experiments/2026-11-22-p4-22-nbest-readers/results.md": "B2T '25 n-best reader results",
+}
+
+
 def render_devices_md(entries: list[dict[str, Any]]) -> str:
     """docs/device-support.md (P4-15): the device support matrix, from the same metadata as the catalogue."""
     impl = [e for e in entries if e["status"] != "planned"]
@@ -481,8 +492,8 @@ def render_devices_md(entries: list[dict[str, Any]]) -> str:
             continue
         L += ["", f"## {title}", "", *hdr]
         for e in rows:
-            ev = ", ".join(f"[{Path(p).name if Path(p).name != 'results.md' else Path(p).parent.name}]"
-                           f"({_link(p, page)})" for p in e["real_data_evidence"])
+            ev = ", ".join(f"[{EVIDENCE_LABELS.get(p, Path(p).name)}]({_link(p, page)})"
+                           for p in e["real_data_evidence"])
             covers = _cell(e["test_covers"]) + (f" Evidence: {ev}." if ev else "")
             hw = f" Devices: {', '.join(e['hardware_tested'])}." if e["hardware_tested"] else ""
             extra = f" (extra `[{e['extra']}]`)" if e.get("extra") else ""

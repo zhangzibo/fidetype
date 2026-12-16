@@ -7,8 +7,10 @@ docs/adapters.json or docs/device-support.md (P4-15) fails CI.
 from __future__ import annotations
 
 import importlib
+import json
 import shutil
 import sys
+from collections import Counter
 
 import pytest
 
@@ -144,6 +146,25 @@ def test_support_rules_refuse_unbacked_claims(kw, frag):
     e = _impl(**kw)
     errs = "\n".join(x for x in R.validate([e]) if "declares no ADAPTER_INFO" not in x)
     assert frag in errs, errs
+
+
+def test_device_evidence_labels_from_public_catalogue():
+    entries = json.loads((R.ROOT / R.DOC_JSON).read_text(encoding="utf-8"))["adapters"]
+    page = R.render_devices_md(entries)
+    assert page == (R.ROOT / R.DOC_DEVICES).read_text(encoding="utf-8")
+    reports = Counter(path for entry in entries for path in entry["real_data_evidence"]
+                      if path.endswith("/results.md"))
+    for path, count in reports.items():
+        label = R.EVIDENCE_LABELS[path]
+        assert label and path.split("/")[-2] not in label
+        assert page.count(f"[{label}](../{path})") == count
+
+
+def test_device_evidence_fallback_uses_filename_only():
+    paths = ["experiments/internal-id/results.md", "tests/test_adapter_registry.py"]
+    page = R.render_devices_md([_impl(real_data_evidence=paths)])
+    assert "[results.md](../experiments/internal-id/results.md)" in page
+    assert "[test_adapter_registry.py](../tests/test_adapter_registry.py)" in page
 
 
 def test_support_rules_accept_honest_rows():

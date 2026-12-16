@@ -9,7 +9,8 @@
 // Public pages must not show internal project-management ids. Those ids belong in the internal
 // records (wiki/, experiments/, HANDOFF.md). A public page may link to a record ("Details: ...").
 // Forbidden: roadmap task codes (P5-37), gap numbers ("gap 98"), calibration-run ids (tcfg-...),
-// and "user decision" text. Not checked: design records, maintainer pages, docs/archive/ and
+// experiment IDs in Markdown link labels and "user decision" text. Not checked: design records,
+// maintainer pages, docs/archive/ and
 // CHANGELOG.md (they are records by nature). Text inside links is checked; link targets are not
 // (a "Details:" link may point to a record whose file name has a code). The generated leaderboard
 // pages in benchmark/site are checked too (see boardPages). No dependencies.
@@ -93,6 +94,19 @@ function stripTargets(line) {
       tag.replace(/(\s(?:href|src|id)\s*=\s*)(?:"[^"]*"|'[^']*')/gi, '$1""'));
 }
 
+// A label may show a file path for a command example. Flag standalone dated
+// project and model IDs, including those formatted as code inside a label.
+const EXPERIMENT_ID = /(?<![\w/\\-])20\d{2}-\d{2}-\d{2}-[pm]\d+-\d+[a-z]?(?:-[a-z0-9]+)*(?![\w/\\-])/g;
+
+function experimentLabels(line) {
+  const ids = [];
+  // Consume inline code samples before looking for links inside them.
+  for (const match of line.matchAll(/(`+).*?\1|\[([^\[\]]+)\](?=\(|\[)/g)) {
+    if (match[2]) ids.push(...(match[2].match(EXPERIMENT_ID) || []));
+  }
+  return ids;
+}
+
 function checkText(rel, text) {
   const out = [];
   const file = path.relative(ROOT, path.resolve(ROOT, rel.replace(/\\/g, '/'))).split(path.sep).join('/');
@@ -120,6 +134,7 @@ function checkText(rel, text) {
       ? key.replace(/[^\n]/g, '') + JSON.parse(value).replace(/[\r\n]/g, ' ') : '');
   }
   let delimiter;
+  let fence;
   const lines = text.split(/\r?\n/);
   lines.forEach((raw, i) => {
     if (file.endsWith('.toml')) {
@@ -138,6 +153,18 @@ function checkText(rel, text) {
     }
     if (file.endsWith('.js') && /^\s*\/\//.test(raw)) return;
     const line = file === 'tools/site/numbers.json' ? raw : stripTargets(raw);
+    if (file.endsWith('.md')) {
+      const marker = raw.match(/^ {0,3}(`{3,}|~{3,})/);
+      if (fence) {
+        if (marker && marker[1].startsWith(fence) && !raw.slice(marker[0].length).trim()) fence = undefined;
+      } else if (marker) {
+        fence = marker[1];
+      } else {
+        for (const id of experimentLabels(line)) {
+          out.push({ rel, line: i + 1, text: id, why: 'experiment id in link label' });
+        }
+      }
+    }
     for (const [re, why] of RULES) {
       re.lastIndex = 0;
       let m;
