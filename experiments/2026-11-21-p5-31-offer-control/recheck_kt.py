@@ -12,11 +12,13 @@ from pathlib import Path
 
 import numpy as np
 
+from fidetype.decoders._paths import data_directory
+
 ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL
 
 HERE = Path(__file__).resolve().parent / "results"
-PRE = Path("C:/Users/zhang/bci-data/pretrained/kt-semg-lda")
-DATA = Path("C:/Users/zhang/bci-data/raw/kt-semg")
+PRE = Path(data_directory("pretrained", "kt-semg-lda"))
+DATA = Path(data_directory("raw", "kt-semg"))
 GUARD_RUNS = ["run14", "run15", "run16", "run19", "run22", "run23"]
 
 

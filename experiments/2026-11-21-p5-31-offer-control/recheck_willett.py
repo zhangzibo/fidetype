@@ -4,7 +4,6 @@ Usage: python recheck_willett.py lm|builtin  -> writes recheck-<which>.json next
 """
 import ctypes
 import os
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
 import json
 import sys
 import time
@@ -12,10 +11,14 @@ from pathlib import Path
 
 import numpy as np
 
+from fidetype.decoders._paths import data_directory
+
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", data_directory("pretrained"))
+
 ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL
 
 HERE = Path(__file__).resolve().parent / "results"
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = Path(data_directory("derived"))
 
 
 def load_lps(own: Path, split: str, kind: str):

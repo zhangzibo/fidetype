@@ -68,6 +68,42 @@ def test_historical_reader_defaults(tmp_path, monkeypatch, setting):
 
 
 @pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
+def test_offer_recheck_paths(tmp_path, monkeypatch, setting):
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    if setting == "absolute":
+        setting = str(tmp_path / "configured root")
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+
+    folder = "2026-11-21-p5-31-offer-control"
+    kt = declarations(f"{folder}/recheck_kt.py", {"PRE", "DATA"})
+    assert kt["PRE"] == root / "pretrained/kt-semg-lda"
+    assert kt["DATA"] == root / "raw/kt-semg"
+    script = f"{folder}/recheck_willett.py"
+    assert declarations(script, {"DER"})["DER"] == root / "derived"
+
+    # Evaluate only the cache default against a private mapping, never the native priority call.
+    tree = ast.parse((EXPERIMENTS / script).read_bytes())
+    default, = [node for node in tree.body if isinstance(node, ast.Expr)
+                and isinstance(node.value, ast.Call)
+                and ast.unparse(node.value.func) == "os.environ.setdefault"]
+    code = compile(ast.Module(body=[default], type_ignores=[]), script, "exec")
+    key = "FIDETYPE_PRETRAINED_DIR"
+    for env in ({}, {key: ""}, {key: "explicit cache"}):
+        expected = env.get(key, str(root / "pretrained"))
+        exec(code, {"os": SimpleNamespace(environ=env), "data_directory": data_directory})
+        assert env == {key: expected}
+
+
+@pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
 def test_lm_beam_and_sanity_paths(tmp_path, monkeypatch, setting):
     """Check shared inputs and local outputs without running the builder or either analysis."""
     monkeypatch.chdir(tmp_path)
