@@ -343,6 +343,32 @@ def test_producer_refuses_invalid_first_welcome(monkeypatch, fields):
 
 
 @ws_only
+def test_producer_accepts_timer_ack_overtaken_by_end(monkeypatch):
+    core, hello = _core(ack_every=3, ack_interval_s=0.1)
+    core.message(1, _fr(0), 0.0)
+    timer = core.tick(0.2).sends[0][1]
+    end = {"type": "end", "ws_seq": 2}
+    final = core.message(1, end, 0.3).sends[0][1]
+    assert (final["seq"], timer["seq"]) == (2, 1)
+
+    class DelayedPeer(_Peer):
+        def recv(self, timeout):
+            if self.sent[-1]["type"] == "frame":
+                raise TimeoutError
+            return super().recv(timeout)
+
+    peer = DelayedPeer(hello.sends[0][1], final, timer)
+    p = _producer(monkeypatch, peer, stream_id="s1").connect()
+    p.batch = 1
+    p.send(_fr(0))
+    p.send(end)
+    p.close()
+    assert p.acked == 2 and not p.unacked and p.reconnects == 0
+    with pytest.raises(W.WSRefused, match="invalid acknowledgement sequence"):
+        p._checked_seq(_welcome(1, True, stream_id="s1"))
+
+
+@ws_only
 def test_producer_pending_batch_cannot_be_acknowledged(monkeypatch):
     peer = _Peer(_welcome())
     p = _producer(monkeypatch, peer, stream_id=None).connect()

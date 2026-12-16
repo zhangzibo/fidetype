@@ -1342,10 +1342,14 @@ class WSProducer:
         # Queued frames already have sequence numbers, but the peer cannot
         # acknowledge them until they have been handed to the socket.
         seq = msg.get("seq")
+        # The timer and ingest handler send outside the core lock. A delayed
+        # cumulative ACK can arrive after a newer one. _trim keeps the maximum,
+        # but a resume welcome must still cover everything already discarded.
+        minimum = 0 if msg.get("type") == WS_ACK else self.acked
         if (
             not isinstance(seq, int)
             or isinstance(seq, bool)
-            or not self.acked <= seq <= self.sent_upto
+            or not minimum <= seq <= self.sent_upto
             or (new_stream and seq != 0)
         ):
             raise WSRefused("invalid acknowledgement sequence")
