@@ -64,6 +64,16 @@ If an assumption is false, the numbers on the sheet can be wrong in either direc
 | Hallucination on inputs that the null controls do not cover | The controls test two kinds of null input (section 5), not every failure |
 | A medical or legal claim | Research software |
 
+### Threat model for decoded actions
+
+**Benign noise.** A decoder can misread a signal or produce plausible text at rest. The guard estimates text error under the assumptions above. The null controls below test specific failures.
+
+**Untrusted input.** An attacker could alter decoded text or an agent could route a correct transcription to the wrong recipient. A high score or a final `COMMIT` does not establish permission to send a message.
+
+For consequential actions, show the exact operation, target and content in a trusted interface. Ask for explicit confirmation through an accessible channel independent of the decoded input. A second decoded “yes” from the same stream cannot establish that independence. Fail closed if confirmation is missing, stale, reused or no longer matches the request. Cancel on disconnect. Never delay a stop.
+
+The [decoded action provenance proposal](../spec/decoded-action-provenance.md) describes how an app could trace these steps. This is design guidance. The text guard provides no measured bound on unauthorized actions.
+
 ## 5. Null controls (refusal rule)
 
 Every calibration runs a uniform control. Logits calibration also runs a shuffled control. For n-best calibration, supply your decoder’s output on at least one kind of null input. The commit gate stays on during these checks. The rule came from an early test, where a re-tuned configuration committed 186 of 300 no-signal streams. [Streaming trust layer](../wiki/concepts/streaming-trust-layer.md)
