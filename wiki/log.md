@@ -215,7 +215,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Updated `HANDOFF.md` and tracker tasks M0-17, M0-18, M0-19, M1-07, M1-14, M1-16, M1-17, M2-15.
 
 ## [2026-11-09] setup | Queue M1-15 training after preprocessing
-- New detached queue (PID 1128): `C:\Users\zhang\bci-data\runs\queue-2026-11-09\queue.ps1`, log `queue.log` in the same folder. It runs outside the repo.
+- New detached queue (PID 1128): `C:\Users\<user>\bci-data\runs\queue-2026-11-09\queue.ps1`, log `queue.log` in the same folder. It runs outside the repo.
 - It waits until the SpanishBCBL preprocessing ends (2 checks in a row), waits 2 min, then trains M1-15 r1 (`m1-15-sentence-context-r1`, one `-Resume` on failure), then runs `infer_sentence` with controls and the LM weight grid. Max 1 heavy job at a time.
 - Hard stop: if it still waits at 2026-11-10 08:00, it exits without training. It changes no power settings.
 - Dry run of the stage-1 check: "not finished" (preprocessing 2 ok, 0 failed, 0 running, 29 queued).
@@ -235,7 +235,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - `train_sentence.py`: opt-in `optim.schedule: "plateau"`. Constant LR after warm-up, halved after 5 evals without improvement of the smoothed val CER. Training stops on the val trend, not at a fixed epoch count. The trend is logged per eval in `train.log` and `status.json`.
 - `infer_sentence.py --head conv` gives the Conv-only (pre-Transformer) head its own CER, in a separate output folder.
 - New config `experiments/2026-11-09-m1-15-sentence-context/config-r2.json`: r1 config (same 20 blocks, same subjects), plateau schedule, `epochs` 2000, `max_minutes` 300 (active-time cap). README run plan: r2 = this rerun; the causal run is r3.
-- Queue `C:\Users\zhang\bci-data\runs\queue-2026-11-10\queue.ps1` (PID 31416) started 19:16: r2 training on the GPU (cuda, bf16, about 37 s per epoch at the start), then inference with the final head and the conv head. AC sleep set from 1800 s to never; the queue restores it at the end. Hard stop 8 h after start.
+- Queue `C:\Users\<user>\bci-data\runs\queue-2026-11-10\queue.ps1` (PID 31416) started 19:16: r2 training on the GPU (cuda, bf16, about 37 s per epoch at the start), then inference with the final head and the conv head. AC sleep set from 1800 s to never; the queue restores it at the end. Hard stop 8 h after start.
 - 13 new tests (`tests/test_power_budget.py`); 72 decoder tests pass on CPU.
 
 ## [2026-11-10] query | Public datasets survey
@@ -260,7 +260,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - `config-full-r1.json`: r2 settings on all 80 cached blocks (`subjects` and `blocks` null; 23 subject IDs = 19 participants). `config-r3.json`: r2 config (20 pinned blocks) with `lookahead_keys` 0 (causal). Both: `patience_evals` 12, `max_lr_reductions` 2.
 - Data, full vs r2 (sentence instances train/val/test): 4026/437/637 vs 947/114/209. Keys: 149910/17354/24828 vs 38204/4855/8423. Unique sentences are the same (101/11/17): the full cache adds people and repetitions, not new sentences. The full test set is larger, so compare with r2 on the r2 blocks only.
 - Memory: the cache is 4.4 GB (80 uncompressed `.npz`). The loader memory-maps each block and reads only the windows of one sentence. No loader change.
-- Queue `C:\Users\zhang\bci-data\runs\queue-2026-11-10b\` (PID 8692): train full-r1, inference (final + conv head), train r3, inference, eWPM check for both. AC sleep set to never at the start, restored in `finally`. Hard stop 2026-11-11 06:53.
+- Queue `C:\Users\<user>\bci-data\runs\queue-2026-11-10b\` (PID 8692): train full-r1, inference (final + conv head), train r3, inference, eWPM check for both. AC sleep set to never at the start, restored in `finally`. Hard stop 2026-11-11 06:53.
 
 ## [2026-11-10] query | Long-term standard roadmap
 - User decision: Fidetype aims for full standardisation at OpenTelemetry scale; we build all of it (agents write code and docs, the user does outward-facing actions). M0–M7 are v0.1.
@@ -272,7 +272,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Linked from overview, project-plan, open-source-playbook, index; HANDOFF next steps.
 
 ## [2026-11-10] ingest | Brain-to-Text '25 copy-task logits
-- Downloaded `t15_copyTask.pkl` (57,786,348 bytes; SHA-256 `7313b9a1…5e165e3`, equal to the Dryad API digest) and the dataset card to `C:\Users\zhang\bci-data\brain-to-text-25\` (outside the repo). Dryad file downloads need a login, so we used the HF mirror `Paulownia/Brain-to-text_25_data` and checked the digest.
+- Downloaded `t15_copyTask.pkl` (57,786,348 bytes; SHA-256 `7313b9a1…5e165e3`, equal to the Dryad API digest) and the dataset card to `C:\Users\<user>\bci-data\brain-to-text-25\` (outside the repo). Dryad file downloads need a login, so we used the HF mirror `Paulownia/Brain-to-text_25_data` and checked the digest.
 - Pickle safety: opcode scan (no load) found only 4 numpy globals and no risky opcodes. Loaded only with a whitelist Unpickler (`fidetype.adapters.b2t25.safe_load`).
 - Contents: 1,718 trials (1,628 with the 125k vocabulary), 15 days, logits (T, 41): blank, `SIL`, 39 ARPAbet (order checked: greedy path = stored raw phonemes in 1,709 trials). Published WER 0.0434 pooled, day 25 0.0044.
 - Also downloaded CMUdict (BSD-2-Clause style, pinned commit) to `bci-data\lexicon\cmudict\`.
@@ -706,10 +706,10 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Tracker: P2 milestone note and P2-02 note updated; new task R-22; R-21 agent stats filled.
 
 ## [2026-11-14] setup | P4-01: downloads for the Willett handwriting, KT-sEMG and emg2qwerty replay adapters
-- [Willett 2021 handwriting](entities/willett-handwriting-2021.md): **done**. The Dryad file API needs a login (401). The same deposit (DOI `10.5061/dryad.wh70rxwmv`, Zenodo `dryad` community, CC0) is open on Zenodo record 4695519. Size, Zenodo MD5 and Dryad SHA-256 match. Extracted to `C:\Users\zhang\bci-data\raw\willett-handwriting\extracted\` (20,203 files, 6.10 GB). No code from the archive was run.
-- [KT-sEMG](entities/kt-semg-dataset.md): **done**. Harvard Dataverse v1.1, CC BY 4.0, public. 88 of 88 files match the Dataverse MD5 (20,982,743,251 bytes) in `C:\Users\zhang\bci-data\raw\kt-semg\`.
+- [Willett 2021 handwriting](entities/willett-handwriting-2021.md): **done**. The Dryad file API needs a login (401). The same deposit (DOI `10.5061/dryad.wh70rxwmv`, Zenodo `dryad` community, CC0) is open on Zenodo record 4695519. Size, Zenodo MD5 and Dryad SHA-256 match. Extracted to `C:\Users\<user>\bci-data\raw\willett-handwriting\extracted\` (20,203 files, 6.10 GB). No code from the archive was run.
+- [KT-sEMG](entities/kt-semg-dataset.md): **done**. Harvard Dataverse v1.1, CC BY 4.0, public. 88 of 88 files match the Dataverse MD5 (20,982,743,251 bytes) in `C:\Users\<user>\bci-data\raw\kt-semg\`.
 - [emg2qwerty](entities/emg2qwerty.md): **not downloaded, waiting for the user**. One archive of 308.4 GB (above the 100 GB approval limit), no published checksum. Licence contradiction recorded: README CC BY-NC 4.0, `LICENSE` file CC BY-NC-SA 4.0. Research use is fine under both.
-- `references/README.md`: three new rows in "Downloaded datasets"; the emg2qwerty survey row notes the `LICENSE` file. Download, check and resume commands in `HANDOFF.md`. Scripts (outside the repo): `C:/Users/zhang/bci-data/scripts/kt-semg-download.sh`, `verify-p4-01.sh`.
+- `references/README.md`: three new rows in "Downloaded datasets"; the emg2qwerty survey row notes the `LICENSE` file. Download, check and resume commands in `HANDOFF.md`. Scripts (outside the repo): `C:/Users/<user>/bci-data/scripts/kt-semg-download.sh`, `verify-p4-01.sh`.
 
 ## [2026-11-14] setup | P4-01: Willett handwriting and KT-sEMG replay adapters
 - `fidetype.adapters.willett_handwriting` ([Willett 2021 handwriting](entities/willett-handwriting-2021.md#replay-adapter-p4-01-2026-11-14)): reads only `sentences.mat` with `scipy.io.loadmat` (no scripts run, no pickles opened). One stream per closed-loop trial: one frame per character that the real-time RNN emitted (31 characters, no blank, `latency = 0`), time from the go cue; 32-token CTC form. Checked on the data: probability-row argmax = emitted character for 100 % of characters; RNN output step 100 ms.
@@ -785,11 +785,11 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - SDK READMEs: "59 of the 60 checks" (`NTS-LEAK-TRUTH` is Python only).
 
 ## [2026-11-15] setup | P4-01: emg2qwerty downloaded, checked and extracted
-- The user approved the 308.4 GB download. Download 14:05 to 17:07 (one resumable `curl -C -` attempt), into `C:\Users\zhang\bci-data\raw\emg2qwerty\` (outside the repo).
+- The user approved the 308.4 GB download. Download 14:05 to 17:07 (one resumable `curl -C -` attempt), into `C:\Users\<user>\bci-data\raw\emg2qwerty\` (outside the repo).
 - Archive size 308,382,645,571 bytes = HTTP `Content-Length`. No checksum is published. Our SHA-256: `7b2d827d0068b838e0a15ffe9d5ddddbdc315f55ba1b667636c84e6b510d7581`.
 - Extracted: 1,136 files (1,135 HDF5 + `metadata.csv`), 339,359,730,313 bytes. The names and sizes of all files equal the `tar -tvzf` listing. Then the archive was deleted.
 - `metadata.csv` aggregates: 108 users, 1,135 sessions, 346.4 h, 5,262,671 keystrokes.
-- Updated `entities/emg2qwerty.md` (download status), `references/README.md` (row), `HANDOFF.md`. Manifest with SHA-256 and listing: `C:\Users\zhang\bci-data\raw\emg2qwerty.manifest.txt`.
+- Updated `entities/emg2qwerty.md` (download status), `references/README.md` (row), `HANDOFF.md`. Manifest with SHA-256 and listing: `C:\Users\<user>\bci-data\raw\emg2qwerty.manifest.txt`.
 
 ## [2026-11-15] setup | P4-01: emg2qwerty replay adapter (P4-01 done)
 - New `src/fidetype/adapters/emg2qwerty.py` (our own code; no Meta code read or copied). Read-only h5py reader (new optional extra `[emg2qwerty]`, h5py BSD-3-Clause; also in `[dev]`), checked JSON parsing of the keylogger and prompt logs, block-wise EMG reading, one key-press stream per text prompt (KT-sEMG 32-key vocabulary), opaque `stream.id`, `fidetype.replay` with licence `CC-BY-NC-SA-4.0` and `research_only`. CLI `summary` and `baseline`.
@@ -816,7 +816,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New `experiments/2026-11-16-p11-01-emg-decoder/`: pre-declared [plan](../experiments/2026-11-16-p11-01-emg-decoder/plan.md), `prep.py` (feature cache), `emgdec.py` (data, model, decoding, CER, NTS export), `train.py` (budget pilot, generic, 8 x personal, eval, NTS), `config.json`, hidden launchers `launch_prep.py` / `launch_train.py` (CREATE_NO_WINDOW + new process group + job breakaway), tests `test_p11_01.py` (14 pass on CPU, synthetic HDF5; exact resume, pause file, causality, chunked decoding, torch = shift conv implementation, budget rule, full smoke of all stages, 64/64 smoke NTS streams `trust-ready`); real-cache CPU smoke 3 steps OK (finite CTC loss). Our own code; no emg2qwerty code read.
 - Published baseline to compare (paper Table 3, test CER, no LM, mean over 8 users): generic 55.38 %, personalised fine-tuned 11.28 %. Pre-registered primary criterion: personalised test CER <= 20.0 %.
 - Splits: the metadata defines none, so our own rule (paper scheme): 8 test users by salted SHA-256 among users with >= 8 sessions; per test user last 2 sessions test, 2 before val, rest personal train. Generic train 1,036 sessions / 317.1 h; personal train 67 / 19.8 h; val 16 / 4.9 h; test 16 / 4.6 h.
-- Cache built on the CPU (22.4 min, background class, 4 workers, 0 errors): 1,135 sessions, 124,582,078 frames (12 log bands x 32 channels at 100 frames/s, float16), 5,249,381 target keys (5,339 dropped: modifiers, arrows, non-ASCII), 95.7 GB in `C:\Users\zhang\bci-data\derived\p11-01-emg-decoder\` (local only). C: free after: 338 GB.
+- Cache built on the CPU (22.4 min, background class, 4 workers, 0 errors): 1,135 sessions, 124,582,078 frames (12 log bands x 32 channels at 100 frames/s, float16), 5,249,381 target keys (5,339 dropped: modifiers, arrows, non-ASCII), 95.7 GB in `C:\Users\<user>\bci-data\derived\p11-01-emg-decoder\` (local only). C: free after: 338 GB.
 - Model "CRT": per-band circular ring conv + 8 causal dilated residual blocks (d 512), 8,751,522 parameters, receptive field 1.21 s, no lookahead. No GPU used in this task.
 - Updated `entities/emg2qwerty.md` (section "Continuous decoder"), `HANDOFF.md` (background job row), tracker (P11-01 in progress).
 
@@ -832,7 +832,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - Track kinds: `trust-log` (recorded decisions + optional CTC log-probs preview), `nts-streams` (NTS files through `StreamingTrustLayer` at real time; any decoder plugs in by config, P11-01 template track disabled), `synthetic` (M7-01 session). Missing data: a clear message; a track asked for by name stops the command (exit 2).
 - Page: original design, light and dark, phone width. Committed text solid, offers as dashed suggestions, withheld as a hatched pill with p and guard risk; live preview, running counts, latency, dataset + licence chips ("Research use only" for emg2qwerty), "Replay of recorded data, not live decoding" badge, whole-set wrong-commit rate with CP95, commits wrong among commits, offer hits and the always-commit baseline.
 - T15 track (CC0): the recorded M2-19 val_eval decisions of `tcfg-e7e8c472f6d9ab33`: 9 commits / 701, 6 wrong (0.86 %, CP95 0.31-1.85 %), 58 of 692 offers contain the intended text; always commit 640/701 wrong. Same numbers as M2-19.
-- emg2qwerty track (research only): `--prepare emg2qwerty` matches each P4-01 stream frame to its keylogger key (attributes only, no EMG read), splits the prompts per session (first half calibration, second half replay) and fits a trust config with `api.calibrate`'s recipe and a key-stream frame temperature (`tcfg-84d258c7193af56e`). Replay 700: 3 commits, all 3 wrong (0.43 %, CP95 0.09-1.25 %), 697 offers, 0 contain the intended text; always commit 700/700 wrong. Outputs only in `C:/Users/zhang/bci-data/derived/p14-06-demo/`.
+- emg2qwerty track (research only): `--prepare emg2qwerty` matches each P4-01 stream frame to its keylogger key (attributes only, no EMG read), splits the prompts per session (first half calibration, second half replay) and fits a trust config with `api.calibrate`'s recipe and a key-stream frame temperature (`tcfg-84d258c7193af56e`). Replay 700: 3 commits, all 3 wrong (0.43 %, CP95 0.09-1.25 %), 697 offers, 0 contain the intended text; always commit 700/700 wrong. Outputs only in `C:/Users/<user>/bci-data/derived/p14-06-demo/`.
 - New `docs/demo.md` with a synthetic-track screenshot (`docs/img/demo-live-synthetic.png`); README and docs index link. Tests `tests/test_demo_live.py` (21, synthetic only). P14-03 drop-in API landed (f70707e) during this task; the demo keeps StreamingTrustLayer (real-time frame pushes); TODO left in `tracks.py`.
 
 ## [2026-11-15] setup | P14-03: trust layer as a drop-in wrapper for any decoder (API + docs; validation open)
@@ -1814,7 +1814,7 @@ An append-only history. Each entry is formatted `## [YYYY-MM-DD] <ingest|query|l
 - New gap 255 = [P8-09](questions/roadmap-standard.md#p8-09-no-internal-codes-on-the-public-leaderboard-pages): the public leaderboard page still shows the internal code "P14-05" (fix in progress by another agent).
 
 ## [2026-11-27] setup | bci-data on the new SSD; user decisions
-- `bci-data` moved to `D:\bci-data` (robocopy; 104,659 files, 957,366,976,569 bytes; verified identical). `C:\Users\zhang\bci-data` is now a junction to D:, so the old paths still work. The old copy `C:\Users\zhang\bci-data.old-2026-11-27` stays for 2-3 days; it is deleted only after the user's explicit yes (ask about 2026-11-29 / 30).
+- `bci-data` moved to `D:\bci-data` (robocopy; 104,659 files, 957,366,976,569 bytes; verified identical). `C:\Users\<user>\bci-data` is now a junction to D:, so the old paths still work. The old copy `C:\Users\<user>\bci-data.old-2026-11-27` stays for 2-3 days; it is deleted only after the user's explicit yes (ask about 2026-11-29 / 30).
 - Pretrained-weights release: later. Order: licence audit ([P14-67](questions/roadmap-standard.md#p14-67-licence-audit-before-the-pretrained-weights-release), new gap 257), a better `willett-hw` decoder (gap 240 = P14-65), then the user's yes ([P14-02](questions/roadmap-standard.md#p14-02-weight-release-decision-and-hosting)).
 - Numba for the faster guard: "no for now"; gap 235 = [P5-43](questions/roadmap-standard.md#p5-43-compiled-loop-for-the-direction-gate) stays open.
 - The old beyond-words page is fixed (22 fixes).
@@ -3050,3 +3050,69 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P6-11 (gap 174). Awaiting the owner decision on D-46. The proposal warns about identical text on distinct trials where repetition is intentional and separates unseen-text evaluation. Existing eligibility is unchanged.
 - P4-24 (gap 187) remains open. Commit `c821f9e2` passed 78 synthetic cases after review fixes for checking the pinned configuration and closing partially opened inlets. Real-stream parity remains unverified.
 - P2-06 remains open. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted package manager runs are pending. Hosted run 49680905653 passed the separate local NuGet consumer check.
+
+## [2026-12-15] lint | Local signal documentation, retry checks and hosted site failure
+- P8-12 remains open. Local unpushed commit `ea419951` made 14 paths portable across seven analysis modules. Five tests and an AST review passed. Other historical paths remain open.
+- P4-41 closed locally. Local unpushed commit `f2c7966e` meets the documentation criterion in `docs/signal-processing.md`. Verified committed aggregates give a mean flag rate of 13.37% with the wrong notch and 0.13% with the matched notch across three equally weighted KT-sEMG runs. The runs had no independent fault labels.
+- P4-42 closed locally. Local unpushed commit `f2c7966e` meets the documentation criterion in `docs/signal-processing.md`. Verified committed aggregates show a robust bulk scale of 0.62 on the Mendeley file versus the Gaussian reference of 1. The median output standard deviation was 1.10.
+- P4-43 remains open. The unstaged clamp comparison passed 16 synthetic tests and review of paired flags. Real evidence of the effect on flags or decoder output and a clamp decision remain open.
+- P2-24 remains open. The unstaged P14-65 retry race fix passed 16 tests and 12 independent probes. Automatic review rejected the local commit citing a prior Git hold. Git writes remain on hold. The onset fit cache remains frozen under P4-12.
+- P18-10 remains open. Unresolved. Hosted run 49674783070, job 153008256675, reported exit 3 at `tests/test_site_how_to.py:117` on `6bc87c64`. This is the first observation here. The introducing commit is unknown.
+- P13-30 remains open. The official metadata for Dryad file 4150350, version 374060, matches the recorded size and SHA-256. The registry, documentation and test changes passed two tests and independent review. They remain uncommitted.
+- P14-129 remains open. Uncommitted checks prevent silent and explicit accepts from gaining reliability through false labels at export and downstream. Opt-in requires a literal boolean true. All 70 focused checks and independent recheck passed. These checks cannot authenticate coordinated changes. D-19 still disables audit unlock pending P14-126.
+- P2-18 remains open. The uncommitted mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
+- P2-27 remains open. Three F3 trainers passed fresh-process resume tests on synthetic inputs. Independent recheck of random number generator state passed. The changes remain uncommitted. M4-13 remains frozen. CG and E2 passed independent cold reviews of fresh-process restart tests with CPU PyTorch. CG used generated FB fixtures and E2 used generated frozen-arm fixtures.
+- P18-10 remains open. Uncommitted fixes address the ACK closure race and guard against invalid welcome and ACK messages. All 58 focused checks and both independent sets (33 and 12) passed locally. The WebSocket typing fix passed 672 independent comparisons. Isolated mypy reported zero new and zero stale diagnostics against the 855-entry baseline. Hosted verification remains open.
+- P4-33 remains open. The uncommitted update to docs/signal-processing.md clarifies the sensor geometry needed for spatial separation and the causal limits of windowed tSSS. Public MEG data testing remains pending.
+- P13-29 remains open. Work on per-file SHA-256 tooling for emg2qwerty is underway. No actual dataset files were processed or verified.
+
+## [2026-12-15] lint | Local packaging, locked sync and checksum verification
+- P2-06 remains open. Hosted Local C packages run 49686313744 at `206604b7` built both vcpkg and Conan packages and ran their installed consumers. The unstaged `local-maven.yml` passed independent static review. All 12 pin tests and the local Windows consumer passed. The official ZIP pins were verified. Hosted Maven remains pending.
+- P18-10 remains open. MNE Raw replay failed before tests during locked dependency sync (run 49686313547, job 153048410193, `206604b7`). The `arrow` and `grpc` extras added in `1b1d0b8d` are missing from `uv.lock`. The failure remains open. Keep locked sync enabled. The owner has ruled out running uv.
+- P13-29 remains open. The opt-in generator for per-file checksums from a verified archive passed 24 synthetic checks and independent verification. The manifest from the actual emg2qwerty archive remains pending.
+- P2-10 remains open. The 2026-12-15 PyPI check found no `cp315` wheel for h5py 3.16.0. Python 3.15 CI still awaits that external dependency.
+- Git writes remain on hold. No items closed.
+
+## [2026-12-15] lint | Local typing server and paired replay checks
+- P14-131 remains in progress and uncommitted. The real typing server used a BrainFlow synthetic board and a generated decoder. HTTP answers produced two sure links and one missed wrong commit. The gate refused calibration. Five author runs and three independent runs passed. The CI step fails on missing or skipped tests. Hosted Linux remains unverified.
+- P6-17 remains in progress and uncommitted. The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected.
+- P8-12 remains open. Personal home paths in the progress records now use the portable `<user>` placeholder. Historical files elsewhere still need review. Links, hashes and numerical results were preserved.
+
+## [2026-12-15] lint | Local CPU restart checks and portable script paths
+- P2-27 remains open. Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 strong augmentation and A1. New A1 checkpoints preserve the Torch RNG state. On a generated fixture, the resumed epoch-2 loss matched the uninterrupted loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints emit a warning and retain prior behavior. All 23 tests passed. An independent recheck confirmed restoration of test RNG and backend settings. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
+- P8-12 remains open. Four audit and reader scripts now use portable paths in 15 more places. Five tests passed. Independent review confirmed the syntax comparisons. Other historical paths still need review.
+
+## [2026-12-15] lint | GEN-7 readers, type checks and browser timeouts
+- P1-01. Under GEN-7, Python, Rust and TypeScript event readers stop at the first end, reject invalid prefixes and honor header resets. Single-stream validators still reject multiple streams by design. Nine Rust and 14 TypeScript focused tests passed. The mixed UTF-8 fix passed re-review.
+- P2-01. The Python GEN-7 reader stops at the first end, rejects invalid prefixes and honors header resets. For JSONL files and stdin, `nts-conform check` separates streams before the first end and reports each independently. Checks passed across 24 focused tests, 36 kit cases and 162 report comparisons, plus independent rechecks. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
+- P2-51. One annotation fix reduced the local mypy baseline from 855 to 854 known diagnostics, with zero new or stale entries. Hosted verification is pending.
+- P18-10. Main run 49676233515 on `2da98403` timed out on Ubuntu desktop keyboard and Windows local voice correction tests. The browser navigation fix preserved the original assertions. Three local browser tests and two independent checks passed. Hosted verification remains pending.
+
+## [2026-12-15] lint | Hosted SDK and wording checks and combined patch history
+- P2-51 closed. Main run 49683988302 at `e9f94158` includes `b20cad31`. Job 153060187203 passed Python type checking against 855 known diagnostics (step 5) and strict browser and Node TypeScript checks (step 6). A separate uncommitted annotation fix leaves 854 locally with zero new or stale diagnostics. The hosted result covers 855.
+- P2-63 closed. Main run 49676776452 at `a6a4d05a` includes `5b59787d`. Python 3.13 passed the same three generated dataset ID assertions on Ubuntu (153020256509, step 5), Windows (153020256534, step 5) and macOS (153020256278, step 9). No skip was reported for `test_trust_user_check.py`. Other datasets remain unverified.
+- P8-18 closed. The 2026-12-15 decision extends checks to maintained public wording, including charts, 404 pages and experiment labels. Main run 49683988302 at `e9f94158` includes `597b1b1b` and `9bd8993c`. Hygiene job 153040427812 passed the wording check at step 8. The two guides replaced M4-13 and D-02 with descriptions. Only RC4 Appendix C.2 names G-2, G-3, G-4, G-12 and G-13 in the spec README and G-1 in the Rust README are exceptions for these hits.
+- P2-53 remains open. All five patch effects landed by `f62d1605`. Three later main runs passed the combined suite (46989812159, 46992296364 and 46998832807). The required pre-landing branch run remains unverified. D-47 awaits the owner.
+- P1-05 remains open. Four in-process and eight gRPC probes passed locally. The SDK guide clarifies the experimental bindings. Formal standardization remains open.
+
+## [2026-12-15] lint | Hosted action pins and measured Ubuntu shard times
+- P2-56 closed. Commit `ac0959bb` pins all 104 external action references by full SHA, with 92 changes and 16 independently verified mappings. All 12 local pin tests passed. Main run 49682670237 at `73ebdfc7` includes the change and completed successfully with 39 of 39 jobs passing.
+- P2-57 closed. The slowest Ubuntu pytest job fell from 979 s in run 49676776452 (`a6a4d05a`) to 753 s in run 49683988302 (`e9f94158`, including `8bd466bb`). All six candidate jobs passed. The reduction was 226 s (23.1%). File inventories and case counts showed no unexplained loss. Two individual shards slowed. This single comparison spans other changes and runner variability. It cannot establish causation, a sustained gain or whole-workflow speedup.
+- P2-45 remains open. Two of ten full green post-fix Windows runs are confirmed (49676776452 and 49682670237). Eight more are needed. Count runs, not shards.
+- P2-53 remains open. Policy review passed. D-47 remains open pending the owner decision on retrospective evidence. The pre-landing receipt remains unverified.
+- P3-03 remains open. The manual-only Linux IBus workflow passed local review. Native execution remains unverified.
+
+## [2026-12-15] lint | Windows run count, browser timeouts and local reviews
+- P2-45. 7/10 successful main runs after 2da98403 are confirmed, each with eight passing Windows jobs (49676776452, 49678308514, 49679235068, 49680905930, 49681461138, 49682670237, 49686313315). Three more runs are needed.
+- P3-03. After the target continuity fix, the dedicated Android emulator runner and windowless macOS test passed independent review. Only generated and static Windows checks ran. Native execution remains pending.
+- P8-12. Review confirmed removal of three more home paths from two historical stream scripts. Other historical paths remain open.
+- P18-10. Windows keyboard and preview timeouts also appeared in runs 49683988302 and 49678071694. The pending shared helper change covers these cases. Hosted verification is outstanding.
+
+## [2026-12-15] setup | Owner lifted the Git hold and the orchestrator published nine reviewed commits
+- Verified main and origin/main at `2a5ad626` after `206604b7`. Earlier uncommitted status notes describe the state before publication.
+- `ea419951` made analysis paths portable. `f2c7966e` documented weak-mains detection and robust scaling limits.
+- `a0fe7b60` updated SDK readers and profile validation. The 854-entry mypy baseline is now committed. The earlier hosted evidence covered 855.
+- `6bcc8bbc` closed P14-129 (gap 438) through the dated rationale for a descriptive audit bound and P14-131 (gap 440) through the real server and synthetic board test. Hosted verification remains separate.
+- `73316973` added native editor checks and Maven packaging. `6eff744a` updated restart and save handling.
+- `dfc482dc` closed P13-30 (gap 356) with matching Dryad and local archive metadata. It also added replay and clamp tools. `9afb7092` removed more personal home paths.
+- `2a5ad626` recorded the pre-landing evidence requirement. D-47 remains open and P2-53 remains externally blocked.

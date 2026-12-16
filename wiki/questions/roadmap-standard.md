@@ -99,9 +99,13 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 ## P1. Spec to 1.0
 
+**P1-05 (2026-12-15, a0fe7b60).** Four in-process and eight gRPC probes passed locally for a0fe7b60. The SDK guide clarifies the experimental bindings. Formal standardization remains open.
+
 **P1-05 (2026-12-08).** 5010076e adds experimental loopback gRPC replay. Standard adoption and the broader transport criteria remain open.
 
 **P1-05 SDK review (2026-12-12).** The experimental Python SDK in-process binding passed 17 focused generated cases. Before delivery, send rejects out-of-range n-best scores and nested non-string keys and wakes the waiting reader with StreamLost. The byte limit applies to queue admission. Encoding may allocate additional memory. Standard adoption and broader transport criteria remain open. [Binding guide](../../docs/inprocess.md).
+
+**P1-01 (2026-12-15, a0fe7b60).** Under GEN-7, Python, Rust and TypeScript event readers stop at the first end, reject invalid prefixes and honor header resets. Single-stream validators still reject multiple streams by design. Nine Rust and 14 TypeScript focused tests passed. The mixed UTF-8 fix passed re-review.
 
 **P1-01 (2026-12-08).** 5010076e checks n-best evidence in TypeScript and Rust. The native C consumer passed. Remaining schema and version criteria stay open.
 
@@ -321,7 +325,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Status (2026-11-14):** three SDKs exist and give the same verdicts: Python `fidetype` ([Python SDK](../concepts/python-sdk.md)), TypeScript `@fidetype/sdk` ([TypeScript SDK](../concepts/typescript-sdk.md)) and Rust `fidetype` ([Rust SDK](../concepts/rust-sdk.md)). All three are **ready to publish, not published** (P2-06 code part): complete registry metadata, one version source each, changelogs, `twine check` / `npm pack` / `cargo publish --dry-run` clean, CI job `packaging` (and `rust-msrv`) on every push. All three names were free on 2026-11-14. The release process, semver policy and SDK-to-spec version rules are in [docs/RELEASING.md](../../docs/RELEASING.md); the manual-only release workflow (trusted publishing) is `.github/workflows/release.yml` (moved from `docs/` on 2026-11-18); the step-by-step guide for the first release is [docs/publishing-checklist.md](../../docs/publishing-checklist.md) (P2-08). Publishing waits for the user (P2-07: accounts, trusted publishers). Not started: C core, C#, Kotlin, WASM. The package names differ from the table below (`@fidetype/sdk`, crate `fidetype`).
 
-**P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted package manager runs are pending. Hosted run 49680905653 passed the separate local NuGet consumer check.
+**P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted Local C packages run 49686313744 at `206604b7` built both vcpkg and Conan packages and ran their installed consumers. The `local-maven.yml` workflow in 73316973 passed independent static review. All 12 pin tests and the local Windows consumer passed. The official ZIP pins were verified. Hosted Maven remains pending. Hosted run 49680905653 passed the separate local NuGet consumer check.
 
 **P2-06 packaging (2026-12-12).** Python, TypeScript and Rust shipped 0.1.0 on Nov 21. The C ABI, C# SDK and Kotlin SDK exist. Packaging for vcpkg/Conan, NuGet and Maven is in progress. Registry accounts remain under P2-07. The local Kotlin Maven JAR and POM passed an offline consumer check on Windows x64. The guide now resolves the native directory before switching projects. NuGet native-library selection passed on .NET 6. At that time, .NET 8 SDK pack, restore and execution were pending. All 43 C source files staged for vcpkg and Conan matched revision 1e944799. CMake target checks passed. Builds and consumer runs through the actual package managers remain pending. The cached Windows package passed four standalone C consumer checks, including runtime ABI and prefix refusal.
 
@@ -345,6 +349,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-01 Python SDK 1.0
 - **Status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remain open.
+- **2026-12-15, a0fe7b60.** The Python GEN-7 reader stops at the first end, rejects invalid prefixes and honors header resets. For JSONL files and stdin, `nts-conform check` separates streams before the first end and reports each independently. Checks passed across 24 focused tests, 36 kit cases and 162 report comparisons, plus independent rechecks. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
 - **Done when:** The Python SDK meets the 1.0 requirements for the full event model, writer, reader and generated semantic convention constants.
 
 **P2-02 C / C++ interface: `done` with caveats (2026-12-03, records R-71).** Decision D-20 (owner, 2026-12-03) chose option (B): a thin C ABI over the Rust SDK (cbindgen header) plus a header-only C++ wrapper. Option (C), a small C11 encoder for microcontrollers (nanopb), comes later and only if a user asks. This replaces the separate C11 core `libnts` of decision R-22.
@@ -378,7 +383,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-10 Python 3.15 in the CI matrix
 - **Gap:** 64 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P2-09). Follow-up of P2-09.
-- **Status:** `todo`.
+- **Status:** `externally_blocked`. The 2026-12-15 PyPI check found no `cp315` wheel for h5py 3.16.0. Python 3.15 CI still awaits that external dependency.
 - **Depends on:** h5py wheels for CPython 3.15 (outside the project).
 - **Source:** P2-09: Python 3.15.2 is out. h5py 3.16.0 (dev extra `[emg2qwerty]`) has no cp315 wheel in `uv.lock`; the other locked packages have one or are pure Python.
 - **Done when:** the `pytest` job runs on Linux with Python 3.15 (green), and the classifiers list 3.15; or a note says which package still blocks it.
@@ -445,7 +450,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-18 MIOpen BatchNorm kernel on gfx1101
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** CPU and a short GPU smoke.
 - **Source:** A1 fix (`5f51e28`): the MIOpen BatchNorm kernel does not compile on gfx1101; any BatchNorm model needs `torch.backends.cudnn.enabled = False`.
@@ -498,6 +503,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** a written audit of the conv trainer (facts vs estimates) and a GPU bench with grad and loss-curve checks are committed; each finding becomes a roadmap item or a recorded no.
 
 #### P2-24 Trainers retry os.replace saves on Windows
+- **2026-12-15.** The P14-65 retry race fix in 6eff744a passed 16 tests and 12 independent probes. Automatic review rejected the local commit citing a prior Git hold. The owner later lifted the hold and the fix landed on main. The onset fit cache remains frozen under P4-12.
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
 - **Status:** `in_progress`. 0ffedd44 protects shared replay checkpoint publication. 9b14b727 extends bounded Windows retries to historical trainers and speed benchmarks. The onset fit cache still requires its separately reviewed change after the P4-12 freeze.
 - **Priority:** high (a crash risk for long runs).
@@ -525,8 +531,9 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the [compute-setup](compute-setup.md) page states the rule; every README, plan and launcher that wants CPU only uses `-1` (or checks that `torch.cuda.is_available()` is False); a hygiene check or test finds no empty value in a CPU-only command.
 
 #### P2-27 Dry-run resume tests in a new process
+- **2026-12-15, 6eff744a.** Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 strong augmentation and A1. New A1 checkpoints preserve the Torch RNG state. On a generated fixture, the resumed epoch-2 loss matched the uninterrupted loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints emit a warning and retain prior behavior. All 23 tests passed. An independent recheck confirmed restoration of test RNG and backend settings. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
-- **Status:** `in_progress`. 2693837c adds fresh-process pause and resume tests for the F3 stage-1 selection fit and stage-2 deranged fit. Both restored the real trainer and AdamW state after update two and matched the uninterrupted four-update control on generated trials. This extends F3 arm I (bfdf4fc9) and the holdout test (cf9a1d0b). Standalone M4-13 and remaining uncovered stop/resume paths keep gap 284 open. M4-12 passed both fresh-process CPU rechecks on generated inputs (deterministic and stochastic). Stale periodic resume exited before changing any run file. A valid restart reproduced the uninterrupted mean training loss. GPU continuity remains untested. M4-13 remains frozen and still diverges on stochastic resume. [Resume review](../../experiments/2026-11-14-m4-12-decoder-retrain/results/notes-2026-12-12-resume-review.md)
+- **Status:** `in_progress` (2026-12-15). Three F3 trainers passed fresh-process resume tests on synthetic inputs. Independent recheck of random number generator state passed. The changes landed in 6eff744a. M4-13 remains frozen. CG and E2 passed independent cold reviews of fresh-process restart tests with CPU PyTorch. CG used generated FB fixtures and E2 used generated frozen-arm fixtures. 2693837c adds fresh-process pause and resume tests for the F3 stage-1 selection fit and stage-2 deranged fit. Both restored the real trainer and AdamW state after update two and matched the uninterrupted four-update control on generated trials. This extends F3 arm I (bfdf4fc9) and the holdout test (cf9a1d0b). Standalone M4-13 and remaining uncovered stop/resume paths keep gap 284 open. M4-12 passed both fresh-process CPU rechecks on generated inputs (deterministic and stochastic). Stale periodic resume exited before changing any run file. A valid restart reproduced the uninterrupted mean training loss. GPU continuity remains untested. M4-13 remains frozen and still diverges on stochastic resume. [Resume review](../../experiments/2026-11-14-m4-12-decoder-retrain/results/notes-2026-12-12-resume-review.md)
 - **Priority:** medium.
 - **Serves:** every GPU runner with stop / resume.
 - **Depends on:** CPU tests.
@@ -690,7 +697,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-45 test_gpu_queue PermissionError on Windows CI
 - **Gap:** 331 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `in_progress` (2026-12-15). Windows run 46593810157, job 142457867961, failed on a startup read of `sup.json`. Commit `2da98403` bounds retries for that read in the Windows test. Two focused checks and ten independent probes passed. Ten clean Windows runs predate the fix. Ten clean post-change Windows CI runs are still required.
+- **Status:** `in_progress` (2026-12-15). Windows run 46593810157, job 142457867961, failed on a startup read of `sup.json`. Commit `2da98403` bounds retries for that read in the Windows test. Two focused checks and ten independent probes passed. Ten clean Windows runs predate the fix. 7/10 successful main runs after 2da98403 are confirmed, each with eight passing Windows jobs (49676776452, 49678308514, 49679235068, 49680905930, 49681461138, 49682670237, 49686313315). Three more runs are needed.
 - **Priority:** low.
 - **Serves:** contributors (stable CI).
 - **Depends on:** CI; CPU.
@@ -744,7 +751,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-51 Type checker in CI
 - **Gap:** 370 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-78.
-- **Status:** `in_progress` (2026-12-15). Commit `b20cad31` added the required `typecheck` CI job. Seven regression tests passed locally. Pinned mypy matched all 855 existing diagnostics. Strict TypeScript checks passed for browser and Node targets. Review fixes for shifted line numbers and checker output passed recheck. Hosted CI on main is pending.
+- **Status:** `done` (2026-12-15). Main run 49683988302 at `e9f94158` includes `b20cad31`. Job 153060187203 passed Python type checking against 855 known diagnostics (step 5) and strict browser and Node TypeScript checks (step 6). The annotation fix in a0fe7b60 leaves 854 in the newer baseline with zero new or stale diagnostics. The hosted result covers 855.
+- **Local checks.** Seven regression tests passed. Review fixes for shifted line numbers and checker output passed recheck.
 - **Priority:** medium.
 - **Serves:** the project (code quality).
 - **Depends on:** CPU; CI.
@@ -762,7 +770,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-53 Full test suite on the combined live patches
 - **Gap:** 373 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
-- **Status:** `todo`.
+- **Status:** `externally_blocked` (2026-12-15). All five patch effects landed by `f62d1605`. Three later main runs passed the combined suite (46989812159, 46992296364 and 46998832807). Policy review passed for 2a5ad626. D-47 remains open pending the owner decision on retrospective evidence. The pre-landing receipt remains unverified.
+- **Historical evidence.** The clip bounds and test pin landed in `ed4232c9`, the label null control in `357e3627`, typing helpers in `28b41bf6` and device registration in `f62d1605`. The first combined main run 46986163790 failed overall with macOS conformance cancelled. The three later runs at `20a0e6cf`, `6620a374` and `f80abce0`, respectively, each had 17 shard summaries with zero failures and some skips. The separate local total of 2,621 passed and 13 skipped has no pre-landing branch receipt.
 - **Priority:** medium.
 - **Serves:** the post-E2 RUNBOOK.
 - **Depends on:** after E2 ends (frozen modules); CPU.
@@ -789,7 +798,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-56 Other workflows pin GitHub Actions by commit SHA
 - **Gap:** 378 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `in_progress` (2026-12-15). Commit `ac0959bb` pins 104 external action references by full SHA, including 92 changed references. Independent review verified all 16 mappings. Twelve assertion tests passed after the YAML flow syntax fix. Hosted CI is pending.
+- **Status:** `done` (2026-12-15). Commit `ac0959bb` pins all 104 external action references by full SHA, with 92 changes and 16 independently verified mappings. All 12 local pin tests passed. Main run 49682670237 at `73ebdfc7` includes the change and completed successfully with 39 of 39 jobs passing.
 - **Priority:** medium.
 - **Serves:** the project (supply chain).
 - **Depends on:** CPU; CI.
@@ -798,7 +807,9 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-57 CI: shorten the Ubuntu jobs, the next critical path
 - **Gap:** 412 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `in_progress` (2026-12-15). Commit `8bd466bb` uses median hosted Ubuntu timings from 24 jobs for 246 files plus eight fallback weights. Eleven tests passed. Review checked 508 generated cases per OS covering 254 files. Held-out replay projected a median critical path of 898.0 seconds versus 1014.2 seconds previously. The final table had a worst historical max/min ratio of 1.103. Hosted runtime improvement remains unverified.
+- **Status:** `done` (2026-12-15). The slowest Ubuntu pytest job fell from 979 s in run 49676776452 (`a6a4d05a`) to 753 s in run 49683988302 (`e9f94158`, including `8bd466bb`). All six candidate jobs passed. The reduction was 226 s (23.1%). File inventories and case counts showed no unexplained loss. Two individual shards slowed. This single comparison spans other changes and runner variability. It cannot establish causation, a sustained gain or whole-workflow speedup.
+- **Earlier checks.** The weights use median Ubuntu timings from 24 jobs for 246 files and eight fallback estimates. Eleven tests passed. Review covered 508 generated cases per OS across 254 files. The held-out median critical path projection fell from 1014.2 to 898.0 seconds. The worst historical max/min ratio was 1.103.
+- **Coverage.** For each of Python 3.12, 3.13 and 3.14, the two shards retained all 246 baseline files and added two. Selected cases rose from 3,818 to 3,864. The 46 additions match the source inventory. Four extra YAML-dependent skips per version were accounted for. The separate YAML-enabled job 153060186851 passed 141 tests with no skips. Quiet logs cannot prove individual passing test identities.
 - **Priority:** low.
 - **Serves:** the project (CI speed).
 - **Depends on:** P2-31 (done); CI.
@@ -852,7 +863,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-63 Learned commit score: config_id can differ by platform on other data
 - **Gap:** 446 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-65). Follow-up of P2-30.
-- **Status:** `in_progress` (2026-12-15). Static review passed for `5b59787d`. On Windows, 17 local tests passed. Three generated datasets produced the expected `config_id` values under both NumPy configurations. Hosted verification on Windows, Linux and macOS is pending.
+- **Status:** `done` (2026-12-15). Main run 49676776452 at `a6a4d05a` includes `5b59787d`. Python 3.13 passed the same three generated dataset ID assertions on Ubuntu (153020256509, step 5), Windows (153020256534, step 5) and macOS (153020256278, step 9). No skip was reported for `test_trust_user_check.py`. Other datasets remain unverified.
+- **Local checks.** Static review and 17 Windows tests passed. Both NumPy configurations produced the expected IDs.
 - **Priority:** low.
 - **Serves:** contributors on Linux and macOS; reproducible guard ids.
 - **Depends on:** P2-30; CPU; CI on Windows, Linux and macOS.
@@ -1072,6 +1084,10 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 **Exporter status (2026-12-12).** P3-03 remains `in_progress`. Windows TSF reached a process-owned editor (6166ae8), and Android IME passed simulated API 34 checks (7644dde). Linux IBus passed 20 synthetic checks. Native Android, IBus and Apple BCI HID delivery remain open. Arrow IPC and Parquet passed real-reader checks on generated decisions. Opt-in local OTLP passed review. Independent review passed for the macOS InputMethodKit bridge after both focus fixes. Twelve generated CPU tests and four independent probes covered focus loss and replacement during activation and insertion. Revoked bindings delivered nothing. A fresh binding delivered one committed prefix to the replacement test client. Native macOS editor delivery remains unverified. The updated Collector guide describes host integration and its verified scope. [Collector guide](../../docs/collector.md). The offline Apple HID button-report bridge passed independent review after fixes to input score semantics and numeric and timing checks. All 62 synthetic CPU tests passed. The application callback received next/previous press and release reports. The Apple pointer bridge passed 52 synthetic checks. Independent ten-second timing probes delivered all 100 reports at 10 Hz and all 500 at 50 Hz to an in-memory sink. Hardware, native OS delivery and Switch Control remain unverified.
 
 **TypeScript forwarding (Dec 12).** The public TypeScript textToForward helper preserves the certified text at handling time when an input object is reused. The replay example marked only the certified prefix for sending and withheld text at a zero limit. The loopback Edge example rendered five generated decisions and the segment boundary. Only a full commit and one certified prefix contributed text. The SDK suite passed 80 tests. Native OS delivery remains outside this check.
+
+**P3-03 Android and macOS (2026-12-15).** After the target continuity fix in 73316973, the dedicated Android emulator runner and windowless macOS test passed independent review. Only generated and static Windows checks ran. Native execution remains pending.
+
+**P3-03 Linux IBus (2026-12-15).** The manual-only Linux IBus workflow in 73316973 passed local review. Native execution remains unverified.
 
 **P3-03 macOS adapter (2026-12-15).** Still `in_progress`. Commit `0ca84da5` requires consent for the focused widget before the macOS adapter delivers text. Review found a duplicate binding, which was fixed. All 53 generated CPU cases passed. Independent review passed 41 checks and additional probes. Native macOS delivery and the remaining platform checks still need evidence.
 
@@ -1380,7 +1396,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-33 tSSS for the MEG preset
 - **Gap:** 341 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P4-28.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The dfc482dc update to docs/signal-processing.md clarifies the sensor geometry needed for spatial separation and the causal limits of windowed tSSS. Public MEG data testing remains pending.
 - **Priority:** low.
 - **Serves:** MEG labs.
 - **Depends on:** P4-28; MEG data with sensor geometry; CPU.
@@ -1452,7 +1468,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-41 Line flag: wrong line_hz on weak-mains sEMG is caught in only 13 % of blocks
 - **Gap:** 426 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `f2c7966e` meets the documentation criterion in `docs/signal-processing.md`. Verified committed aggregates give a mean flag rate of 13.37% with the wrong notch and 0.13% with the matched notch across three equally weighted KT-sEMG runs. The runs had no independent fault labels.
 - **Priority:** low.
 - **Serves:** EMG device makers.
 - **Depends on:** P4-31 (done); CPU.
@@ -1461,7 +1477,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-42 Robust z-score: Mendeley bulk scale 0.62, not 1
 - **Gap:** 427 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `f2c7966e` meets the documentation criterion in `docs/signal-processing.md`. Verified committed aggregates show a robust bulk scale of 0.62 on the Mendeley file versus the Gaussian reference of 1. The median output standard deviation was 1.10.
 - **Priority:** low.
 - **Serves:** consumer EEG users.
 - **Depends on:** P4-31 (done); CPU.
@@ -1470,7 +1486,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-43 Robust z-score: 2-4 % of samples at the clamp on artifact-heavy EEG
 - **Gap:** 428 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The clamp comparison in dfc482dc passed 16 synthetic tests and review of paired flags. Real evidence of the effect on flags or decoder output and a clamp decision remain open.
 - **Priority:** low.
 - **Serves:** consumer EEG users.
 - **Depends on:** P4-31 (done); CPU.
@@ -2206,7 +2222,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
-- **Status:** `in_progress`. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
+- **Status:** `in_progress` (2026-12-15, dfc482dc). The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected. Earlier record. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
 - **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
@@ -2363,6 +2379,10 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** Review confirmed removal of three more home paths in 9afb7092 from two historical stream scripts. Other historical paths remain open.
+- **2026-12-15, 9afb7092.** Four audit and reader scripts now use portable paths in 15 more places. Five tests passed. Independent review confirmed the syntax comparisons. Other historical paths still need review.
+- **Records cleanup.** Personal home paths in the progress records now use the portable `<user>` placeholder. Historical files elsewhere still need review.
+- **2026-12-15.** Commit `ea419951` made 14 paths portable across seven analysis modules. Five tests and an AST review passed. Other historical paths remain open.
 - **2026-12-15.** Commit `4b2326f9` made paths portable in three historical analysis scripts without changing formulas. All 15 tests and independent review passed. Other historical paths still need review.
 - **2026-12-15.** In `597b1b1b`, path cleanup in four historical utilities passed tests. Other historical paths still need review.
 - **2026-12-15.** Commit `a6a4d05a` made paths portable in 12 historical README guides. Syntax checks covered 58 references. Other tracked paths still need review.
@@ -2427,7 +2447,8 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 
 #### P8-18 Internal codes in public docs outside the benchmark
 - **Gap:** 502 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-75). Follow-up of P8-17.
-- **Status:** `in_progress` (2026-12-15). On 2026-12-15 the project widened checks to maintained public wording, including charts and 404 pages. Commit `597b1b1b` removed the demo ID label. Commit `9bd8993c` extended visible label checks to experiment names. Eleven tests passed and 141 files were clean. Eight labels improved, 65 targets stayed unchanged and all 36 devices were reproduced. Hosted CI is pending.
+- **Status:** `done` (2026-12-15). The 2026-12-15 decision extends checks to maintained public wording, including charts, 404 pages and experiment labels. Main run 49683988302 at `e9f94158` includes `597b1b1b` and `9bd8993c`. Hygiene job 153040427812 passed the wording check at step 8. The two guides replaced M4-13 and D-02 with descriptions. Only RC4 Appendix C.2 names G-2, G-3, G-4, G-12 and G-13 in the spec README and G-1 in the Rust README are exceptions for these hits.
+- **Local checks.** Eleven tests passed and 141 files were clean. Eight labels improved, 65 targets stayed unchanged and all 36 devices were reproduced.
 - **Priority:** low.
 - **Serves:** outside readers (public wording).
 - **Depends on:** CPU; text only.
@@ -2794,7 +2815,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Gap:** 211 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P12-02, P12-06.
 - **Status:** `externally_blocked`.
 - **Serves:** research labs.
-- **Depends on:** pre-registration `29c1dc9`; the user downloads the BrainGate drag-and-drop data by hand (Dryad doi:10.5061/dryad.98sf7m0v1, CC0, about 8.2 GB; a login is needed) into `C:\Users\zhang\bci-data\raw\braingate-dragdrop\`; CPU.
+- **Depends on:** pre-registration `29c1dc9`; the user downloads the BrainGate drag-and-drop data by hand (Dryad doi:10.5061/dryad.98sf7m0v1, CC0, about 8.2 GB; a login is needed) into `C:\Users\<user>\bci-data\raw\braingate-dragdrop\`; CPU.
 - **Source:** frontier plan (user "go", 2026-11-23), direction 5. Pre-registration `29c1dc9` ([plan](../../experiments/2026-11-23-certified-click-rate/plan.md); the plan said "proposed P12-07" (corrected to P12-08 on 2026-11-24), but P12-07 is already "tests with real assistive devices", so this item is P12-08). Public click decoders give no false-click rate and no bound.
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
@@ -3020,12 +3041,12 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Priority:** medium.
 - **Serves:** benchmark users.
 - **Depends on:** E2 end (`user_check` is frozen while E2 runs).
-- **Source:** `d6b93e4`: the `user_check` fix is frozen until E2 ends; the patch is outside the repo at `C:\Users\zhang\fidetype-post-e2\label-null-control\` (`post-e2.patch`, `APPLY-AFTER-E2.txt`).
+- **Source:** `d6b93e4`: the `user_check` fix is frozen until E2 ends; the patch is outside the repo at `C:\Users\<user>\fidetype-post-e2\label-null-control\` (`post-e2.patch`, `APPLY-AFTER-E2.txt`).
 - **Done when:** after E2 ends, the patch is applied and committed, the tests pass, and the label-null control is rerun if the patch changes a number.
 
 #### P13-29 Per-file checksums for the emg2qwerty extracted files
 - **Gap:** 355 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-07.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The opt-in generator in dfc482dc for per-file checksums from a verified archive passed 24 synthetic checks and independent verification. The manifest from the actual emg2qwerty archive remains pending.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-07 (done); local emg2qwerty copy; CPU.
@@ -3034,7 +3055,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-30 Compare the B2T '25 zip with the Dryad checksum
 - **Gap:** 356 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-07.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `dfc482dc` records the official Dryad checksum alongside the local one. File 4150350 in version 374060 matches both the SHA-256 and size (11,051,034,483 bytes). Two tests and independent review passed.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-07 (done); the Dryad file listing; CPU, download of metadata only.
@@ -4218,7 +4239,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Priority:** medium.
 - **Serves:** drop-in trust users; the F1 loop.
 - **Depends on:** P14-109 (done); E2 ends (trust modules frozen while it runs; gap 209 = P15-49); CPU.
-- **Source:** `f0712e2` / `0cacaf7` (P14-109): a 34-line local patch (`C:\Users\zhang\fidetype-post-e2\feedback-join\post-e2.patch`, not committed) adds `input_ref=` to `TrustGuard.decide` in `src/fidetype/trust/dropin.py`, so drop-in decisions can carry the hypothesis ref. It waits because E2 imports the trust modules.
+- **Source:** `f0712e2` / `0cacaf7` (P14-109): a 34-line local patch (`C:\Users\<user>\fidetype-post-e2\feedback-join\post-e2.patch`, not committed) adds `input_ref=` to `TrustGuard.decide` in `src/fidetype/trust/dropin.py`, so drop-in decisions can carry the hypothesis ref. It waits because E2 imports the trust modules.
 - **Done when:** after E2 ends, the patch is applied (or redone), tests pass and the docs mention `input_ref=`; or a dated note drops it as not needed.
 
 #### P14-125 Typing page: the page JavaScript test skips on macOS (Chrome not found)
@@ -4259,7 +4280,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-129 Accept audit: no mode weights or limits accepts by the bound
 - **Gap:** 438 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). The dated rationale in `docs/typing-ui.md` (`6bcc8bbc`, 2026-12-15) meets the documentation alternative. Prompt copying can hide errors seen in free typing. The aggregate bound cannot identify wrong accepts, so weighting or capping them could still teach the guard its own errors. D-19 keeps the bound descriptive and excludes silent and explicit accepts from normal calibration. Export and downstream checks passed 70 focused checks and independent re-review. The research override requires literal Boolean true. Coordinated edits cannot be authenticated. P14-126 remains open.
 - **Priority:** medium.
 - **Serves:** the F1 loop; recalibration.
 - **Depends on:** P14-110; D-19; CPU.
@@ -4277,7 +4298,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-131 Accept audit: server test with a real live source
 - **Gap:** 440 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `6bcc8bbc` tests the real typing server with a BrainFlow synthetic board and generated decoder. HTTP answers produced two sure links and one missed wrong commit. Calibration was refused. Five author and three independent runs passed. CI rejects missing or skipped tests. Hosted Linux remains unverified.
 - **Priority:** medium.
 - **Serves:** end users.
 - **Depends on:** P14-110; a live LSL outlet in CI (pylsl) or a BrainFlow synthetic board; CPU.
@@ -4632,7 +4653,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-25 E1 readout with the same character LM
 - **Gap:** 91 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P15-08). Follow-up of P15-08.
 - **Status:** `done` (2026-11-20; pre-registration `885f9c5`, code `29798a7`, results `44c2d8a`, [results](../../experiments/2026-11-20-p15-25-e1-same-lm/results.md)). F (Tatoeba 6-gram, w 0.5, beta 1, beam 8, fixed in advance) on all 41 E1a runs; C0 exact (greedy edits equal on every sentence). H1 still **fails** (0 / 3; T better than E at 3, 10, 30 min); H2, H3 fail; H4 partial -> fail (30 min: Δ 0.075 < spread 0.077); V1 pass (0.271); C1 pass; C2 fails (0.811 vs 0.887). Full data: E 0.395 -> **0.271**, T 0.805 -> 0.783 (new H5 E beats T at all: pass, robust); R-ball-s0 0.305 -> **0.173**. L1 (LM helps decoders that read the signal) pass. FL (research-only lexicon) gives the same verdicts except H3 partial. F is primary (licence-clean; CER, not guarded commits), FL secondary: a stated deviation from the note below. New gaps 143 = [P15-38](#p15-38-e1-lm-readout-with-the-willett-texts-blocked-from-the-lm), 144 = [P14-48](#p14-48-willett-hw-with-the-same-lm-readout-and-a-no-signal-gate).
-- **Depends on:** P15-08 E1a (weights local in `C:/Users/zhang/bci-data/derived/p15-08/runs/`); a licence-clean character LM and CTC beam search (P11-07, gap 87); CPU.
+- **Depends on:** P15-08 E1a (weights local in `C:/Users/<user>/bci-data/derived/p15-08/runs/`); a licence-clean character LM and CTC beam search (P11-07, gap 87); CPU.
 - **Source:** [E1a plan](../../experiments/2026-11-19-p15-08-e1-cross-body/plan.md#deviations-from-the-roadmap-item): the roadmap and the north star ask for "greedy CER and CER with the same character LM" (the same-LM rule), so that a gain cannot come from English character statistics alone. E1a reads out greedy CTC only, because no licence-clean character LM exists yet.
 - **Done when:** every E1a arm and budget is re-scored with one character LM and one beam setting (fixed before the re-score), and the H1-H4 rules of the E1a plan are evaluated again on the LM CER next to the greedy CER.
 - **Note (2026-11-20, P11-14):** use the P11-07 in-beam decoder FL (w 0.25, beta 1, lam 8, beam 8) for the LM CER, and the P11-14 confidence L-FL if any part commits under a guard: it gives the highest certified EMG value (6.80 [4.49, 9.63] with one calibration draw; 5.00 [0.00, 9.55] once the calibration draw is counted, P11-17). FL uses a research-only lexicon term; decoder F (licence-clean LM only, w 0.5) is the clean alternative (L-F 7.02, not the selected arm). Neither meets the 50 ms CPU budget yet (gaps 122, 125).
@@ -4682,7 +4703,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-33 E1 low-data recipe that reads the target signal before more source arms
 - **Gap:** 120 of the [open-gap list](open-gaps.md) (added 2026-11-19 by P15-08 E1a). Follow-up of P15-08.
 - **Status:** `in_progress` (partial, 2026-11-20: val-C2 pass, test C2 and V1 fail; see Result). **Update 2026-12-03 (R-69, D-10): Plan B (`c724b8c`): R reads at 12 sentences per session (C2(R) passes on all seeds), but test CER is about 0.67, on FALCON-H2 data. The done-when (Willett E1a, 30 min) is not met; the gap stays open.** **Update 2026-11-28 (R-45): needs an owner decision; P15-54 adds evidence.** P15-54 plan section 9 says that R reading the signal at 12 and 24 sentences per session meets this gap; both pass there (C2 for R on all seeds; `31b9911`). But this done-when is worded for the Willett E1a setup (30 min, rerun of E1a H1-H4). Not closed.
-- **Depends on:** P15-08 E1a (done part; local weights and cache in `C:/Users/zhang/bci-data/derived/p15-08/`); GPU.
+- **Depends on:** P15-08 E1a (done part; local weights and cache in `C:/Users/<user>/bci-data/derived/p15-08/`); GPU.
 - **Source:** [E1a results](../../experiments/2026-11-19-p15-08-e1-cross-body/results.md): C2 fails (label-deranged E at 30 min 0.836 vs normal 0.810) and the time-shuffled CER equals the normal CER at 30 min for every arm, so with ≤ 100 labelled minutes no arm reads the implant signal with the E1a recipe. Random init is unstable (R-b10-s1 1.839, R-all-s1 0.920). A KT-sEMG arm run with the same recipe would hit the same floor.
 - **Done when:** a pre-registered pilot on the val block only (no test) picks a low-data recipe (for example frozen trunk + stem-only or low-LR fine-tuning, longer schedules, Willett-style synthetic sentences) under which at least one arm passes C2 at 30 min; then E1a's H1-H4 are rerun with that recipe (same splits, 2+ seeds) before the KT-sEMG arm.
 - **Result (2026-11-20, [results](../../experiments/2026-11-20-p15-33-low-data-recipe/results.md)): partial, gap stays open.** Pre-registration `a2906d8`. Val-only search (recipes A-D x arms R, E, 30 min, seed 0) selected **A** (full fine-tune + strong regularisation and augmentation): arm E val CER 0.769, deranged 0.871 vs needed 0.869 (pass by 0.002); B / C (frozen trunk) and D (low LR) had no eligible arm. Test grid with A: **C2 fails** (deranged E 30 min 0.847 vs needed 0.873; normal 0.773); **V1 fails** (best at all = E 0.713 > 0.50; A over-regularises at full data, R 0.976); so **H1-H4 are inconclusive** (raw wins H1 1, H2 2, H3 1, H4 2). C1 pass. Descriptive: E at 3 / 10 / 30 min 0.858 / 0.780 / 0.766 (E1a 0.957 / 0.884 / 0.812); E time-shuffled at 30 min 0.92 vs 0.77 normal. GPU 8.75 h (≤ 10 h). New gaps 139 = [P15-35](#p15-35-e1-synthetic-sentence-augmentation-for-the-minutes-scale-recipe-test-c2), 140 = [P15-36](#p15-36-e1-budget-matched-recipe-so-that-v1-and-h1-h4-are-valid).
@@ -4700,7 +4721,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Gap:** 139 of the [open-gap list](open-gaps.md) (added 2026-11-20 by P15-33). Follow-up of P15-33.
 - **Status:** `done` (2026-11-21). Gap 139 closed. (attempt 1 pre-registration `218d889`, results `6cf8466`; attempt 2 = P15-35b pre-registration `3a95935`, results `e9699a7`, [results](../../experiments/2026-11-21-p15-35b-synthetic-on-top/results.md)): the val-only rule picked F-R20 (forced cut, 20 % of the batch items replaced by synthetic sentences, 4,000 steps, arm E). F-R20 is the only candidate that passes val-C2 with the margin (deranged 0.897 vs needed 0.875). Test C2 passes: deranged 0.877 vs needed 0.847 (normal 0.747). The control A4K (recipe A, 4,000 steps, no synthetic items) has normal val 0.738 but fails val-C2 with the margin (0.859 < 0.868). Seed 1 was skipped by the pre-set GPU-clock rule (6.20 h > 6.0 h). GPU 6.20 h (+ about 0.15 h smoke runs). Evidence 2026-11-22 (P15-36, results `01ee3b9`): the seed-1 F-R20 C2 run passes (deranged 0.870 vs needed 0.803, normal 0.703), so no separate replication gap is needed.
 - **History:** P15-35 attempt 1 (2026-11-21, pre-registration `218d889`, results `6cf8466`): no synthetic candidate eligible on val (best E U50 0.813 vs recipe A 0.769), `no_recipe`, no test readout; 1.08 GPU h. Attempt 2 = P15-35b (pre-registration `3a95935`: synthetic sentences on top of recipe A, 4,000 steps, arm E, GPU cap 8.0 h) runs since 2026-11-21. Paused at the user's request at 15:49:08 on 2026-11-21 (`latest.pt` at step 1347 of arm F-R20/E-b30-s0; arm F+100 finished all 4000 steps; 2.54 GPU h so far); exact resume. Resumed at 16:16 on 2026-11-21 after the user allowed the GPU again (exactly at step 1347); at 17:30 arm F+50/E-b30-s0-labelshuf, step 2500 / 4000, 3.78 GPU h.
-- **Depends on:** P15-33 (done part; local weights in `C:/Users/zhang/bci-data/derived/p15-33/`); GPU.
+- **Depends on:** P15-33 (done part; local weights in `C:/Users/<user>/bci-data/derived/p15-33/`); GPU.
 - **Source:** P15-33 ([results](../../experiments/2026-11-20-p15-33-low-data-recipe/results.md)): recipe A passed val-C2 by 0.002 only (0.871 vs 0.869); on test the deranged run is 0.847 vs needed 0.873 (normal 0.773), so C2 fails at 30 min.
 - **Done when:** a pre-registered val-only pilot adds Willett-style synthetic sentences (character snippets of the budget sentences, cut at character times from a forced alignment of the budget data only, spliced into new sentences) and passes val-C2 with a margin set in advance; then test C2 passes at 30 min for at least one arm.
 
@@ -4742,7 +4763,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-38 E1 LM readout with the Willett texts blocked from the LM
 - **Gap:** 143 of the [open-gap list](open-gaps.md) (added 2026-11-20 by P15-25). Follow-up of P15-25.
 - **Status:** `done` (2026-11-20; pre-registration and code `1dd2a1a`, results `fe3e564`, [results](../../experiments/2026-11-20-p15-38-e1-lm-willett-blocked/results.md)). Done 2026-11-20: the Tatoeba 6-gram rebuilt with all 907 Willett texts blocked (LM0 recipe check exact; LMa / LMb 0). F re-score of the 41 E1a runs: no verdict changes (H1 fail, H4 fail, H5 pass robust, V1 pass 0.273); max per-run CER change 0.0015; E full data 0.271 -> 0.273, R-ball-s0 0.1734 -> 0.1743. emg2qwerty: no Willett text overlaps; the P11-11 LM already blocks the EMG test texts, so no EMG re-measure. The `willett-hw` readout with this LM is gap 146 = [P14-50](#p14-50-willett-blocked-tatoeba-lm-as-the-willett-hw-lm-readout).
-- **Depends on:** P15-25 (done; log-probs local in `C:/Users/zhang/bci-data/derived/p15-25/lp/`); the P11-11 LM build rule (`stage_lm`); CPU.
+- **Depends on:** P15-25 (done; log-probs local in `C:/Users/<user>/bci-data/derived/p15-25/lp/`); the P11-11 LM build rule (`stage_lm`); CPU.
 - **Source:** P15-25 ([results](../../experiments/2026-11-20-p15-25-e1-same-lm/results.md)): 13 of 80 Willett test sentences (5 of 47 unique texts), 9 of 106 val and 97 of 781 pool sentences occur in the Tatoeba English export. The P11-11 LM blocked only emg2qwerty texts. The arm comparison is fair (same LM for all), but the absolute LM CER can be optimistic.
 - **Done when:** the Tatoeba 6-gram is rebuilt with every Willett sentence blocked (exact and containment, the P11-11 rule), the 41 E1a runs are re-scored with decoder F, and the change of each H verdict and of the full-data E / R CER is reported.
 
@@ -4750,7 +4771,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Gap:** 184 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P15-36). Follow-up of P15-36, P15-08.
 - **Status:** `done` (2026-11-22; negative result). Gap 184 closed. (plan `043486f` 09:31:48, code `8f70f1e` 09:34:55, results `02aa679` 21:43:59, [results](../../experiments/2026-11-22-p15-41-more-seeds/results.md)): seeds 2-4 of F-R20 (arms E and T) at 3 / 10 / 30 min, pooled with seeds 0-1 of P15-36. H1 fails on 5 seeds (paired t): E vs T at 10 min d = 0.038 [−0.004, 0.081], at 30 min −0.002 [−0.034, 0.031]. The 3-min win (0.095 [0.066, 0.124], 5 / 5 seeds) has no valid control. C2 (arm E, 10 min, deranged labels) fails on seeds 2, 3 and 4 (seed 4: deranged 0.787 = normal 0.789), so H1 is flagged invalid and minutes-scale H1 is "not supported". H2-H4 were left out by the plan (R / S cost) and move to gap 185 (P15-42). GPU 7.82 h of the 8.0 h cap, one launch 09:35:12-17:24:15. P15-08 stays `in_progress`.
 - **Follow-ups:** gap 194 = [P15-43](#p15-43-c2-budget-range-of-the-f-r20-recipe) (C2 budget range); gap 195 = [P15-44](#p15-44-control_flags-label-in-the-p15-41-script) (`control_flags` label, low priority); H2-H4 go to gap 185 = [P15-42](#p15-42-better-forced-aligners-for-arms-r-and-s).
-- **Depends on:** P15-36 (done; local weights in `C:/Users/zhang/bci-data/derived/p15-36/`); GPU.
+- **Depends on:** P15-36 (done; local weights in `C:/Users/<user>/bci-data/derived/p15-36/`); GPU.
 - **Source:** P15-36 (2026-11-22, results `01ee3b9`, [results](../../experiments/2026-11-22-p15-36-budget-matched/results.md)): H1 wins at 3 min only. At 10 and 30 min E beats T on average (0.777 vs 0.783, 0.725 vs 0.743), but by less than the seed spread (0.042, 0.044). Two seeds give a weak spread estimate.
 - **Done when:** a pre-registered run with 3-5 seeds of F-R20 at 3 / 10 / 30 min (arms R, T, E, S) re-evaluates H1-H4 with the E1a rule; optionally F-R20 at 100 min checks the recipe boundary.
 
@@ -4790,7 +4811,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Gap:** 198 of the [open-gap list](open-gaps.md) (added 2026-11-23 by P15-43). Follow-up of P15-43.
 - **Status:** `todo`. Medium priority.
 - **Serves:** research labs.
-- **Depends on:** P15-43 (done; local per-sentence outputs in `C:/Users/zhang/bci-data/derived/p15-43/`); GPU for the extra deranged runs; CPU for the bootstrap. Medium priority.
+- **Depends on:** P15-43 (done; local per-sentence outputs in `C:/Users/<user>/bci-data/derived/p15-43/`); GPU for the extra deranged runs; CPU for the bootstrap. Medium priority.
 - **Source:** P15-43 (2026-11-23, results `a98964c`, [results](../../experiments/2026-11-23-p15-43-c2-30min/results.md)): the C2 margins are near the threshold on every seed (fails −0.011 to −0.033; passes +0.030 and +0.067). One deranged run per seed cannot separate a true gap of about 0.08-0.10 from a gap of 0.10 or more.
 - **Done when:** a pre-registered C2 rule uses several deranged runs per seed (the number fixed in the plan) and a paired sentence bootstrap CI of the deranged − normal test CER gap, with a pass rule stated before any number. It is applied to at least one E1 budget and reports pass or fail per seed with the CI. Later E1 checks use this rule.
 - **Full-data follow-up (2026-11-23):** [P15-50](#p15-50-f3-at-full-data-with-tuned-arms-and-repeated-deranged-controls) (gap 210, pre-registration `29c1dc9`): tuned R+ / E+ arms, K and I trunk arms, 3 deranged runs per seed.
@@ -4986,7 +5007,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-70 More seeds for E vs R at 12 sentences per session
 - **Gap:** 263 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `done`. **Done 2026-12-03 (R-69): results `c724b8c`, wording fixes `b4f5831`. E vs R INC in both groups (d about 0); C2(E) fails on most seeds: E-inconclusive-noread; R-reads. Follow-ups P15-90, P2-67.** **Update 2026-12-02 (R-65):** the orchestrator set `approved` true after E2 ended (`20a0e6c`; user approval 2026-11-28). The GPU queue started Plan B 2026-12-02 14:55:54 (pid 41412; log `C:\Users\zhang\bci-data\derived\f3-emg-seeds\run.log`). First run F/R-b12-s40 done (test CER 0.6196); about 0.34 s/step. Expected about 7.6 GPU h (caps 6 h group F, 11 h total). **Update 2026-11-29 (R-49):** runner `2e723bc` (12 CPU tests, incl. an end-to-end tiny run with pause / resume; no GPU run). GPU queue entry `p15-70-emg-seeds` (`8d867eb`), `approved` false. The user approved the GPU run on 2026-11-28; the orchestrator sets `approved` true only after E2 ends. About 7.6 GPU h expected. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
+- **Status:** `done`. **Done 2026-12-03 (R-69): results `c724b8c`, wording fixes `b4f5831`. E vs R INC in both groups (d about 0); C2(E) fails on most seeds: E-inconclusive-noread; R-reads. Follow-ups P15-90, P2-67.** **Update 2026-12-02 (R-65):** the orchestrator set `approved` true after E2 ended (`20a0e6c`; user approval 2026-11-28). The GPU queue started Plan B 2026-12-02 14:55:54 (pid 41412; log `C:\Users\<user>\bci-data\derived\f3-emg-seeds\run.log`). First run F/R-b12-s40 done (test CER 0.6196); about 0.34 s/step. Expected about 7.6 GPU h (caps 6 h group F, 11 h total). **Update 2026-11-29 (R-49):** runner `2e723bc` (12 CPU tests, incl. an end-to-end tiny run with pause / resume; no GPU run). GPU queue entry `p15-70-emg-seeds` (`8d867eb`), `approved` false. The user approved the GPU run on 2026-11-28; the orchestrator sets `approved` true only after E2 ends. About 7.6 GPU h expected. Started 2026-11-28: another agent writes the pre-registration. **Update 2026-11-28: plan written** ([Plan B](../../experiments/2026-11-28-f3-emg-vs-scratch-seeds/plan.md), commit `d7b699b`: plan, outcome-rule functions and CPU tests; 15 CPU tests across Plans A and B). No runner code yet, no GPU run, not queued. Next: the runner, then the user's run approval. The per-session-input-layer EMG trunk (P15-67) is kept out of Plan B. No fresh FALCON-H2 session supports budget 24: only 8 sessions have 34 or more trials, and P15-54 used all 8.
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration (being written by another agent, 2026-11-28); the local GPU.
 - **Source:** P15-54 results (`31b9911`): at 12 sentences per session E beats R on seeds 0 and 1 by +0.088 and loses on seed 2 (-0.027); C2(E, 12) fails on seed 2 only (2 of 3). With 3 seeds there is no verdict. Started 2026-11-28: another agent writes the plan.
@@ -5098,7 +5119,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Priority:** high (first step after E2).
 - **Serves:** the E2 result.
 - **Depends on:** P15-49 (runs); CPU, read-only on the E2 output.
-- **Source:** `0294071` report: the post-E2 RUNBOOK (`C:\Users\zhang\fidetype-post-e2\RUNBOOK.md`, 18 steps) names an E2 analysis command that nobody has run yet.
+- **Source:** `0294071` report: the post-E2 RUNBOOK (`C:\Users\<user>\fidetype-post-e2\RUNBOOK.md`, 18 steps) names an E2 analysis command that nobody has run yet.
 - **Done when:** the analysis command runs on a copy of the partial E2 output (or a fixture) without error, and the RUNBOOK names the verified command.
 
 #### P15-83 Feed the typing-page labels into a learner (F1)
@@ -5633,7 +5654,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P18-10 Make main CI green before release
 - **Gap:** 518 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records). Follow-up of P2-31.
-- **Status:** `todo`. End-of-roadmap item. **Progress 2026-12-13:** `00cdc335` (2026-12-12) fixes the four remaining failures of the tests workflow. The macOS fix is not verified. The item is done only when CI shows every job green on `main`.
+- **Status:** `in_progress` (2026-12-15). Fixes in 6bcc8bbc address the ACK closure race and guard against invalid welcome and ACK messages. All 58 focused checks and both independent sets (33 and 12) passed locally. The WebSocket typing fix passed 672 independent comparisons. Isolated mypy reported zero new and zero stale diagnostics against the 855-entry baseline. Hosted verification remains open. End-of-roadmap item. **Progress 2026-12-13:** `00cdc335` (2026-12-12) fixes the four remaining failures of the tests workflow. The macOS fix is not verified. The item is done only when CI shows every job green on `main`.
 - **Priority:** high (for the end phase).
 - **Serves:** maintainers, release managers, outside contributors.
 - **Depends on:** owner decision D-32 (2026-12-08): red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap, before the next release. CPU.
@@ -5647,6 +5668,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
   - E. engineering-queue.html link: already fixed by `07270238`.
   - F. macOS conformance is red since about 2026-12-07. The earlier cause is not identified.
   - G. Flaky: `tests/test_typing_ui_dwell.py` `headless_page` port timeout.
+  - H. Unresolved. Hosted run 49674783070, job 153008256675, reported exit 3 at `tests/test_site_how_to.py:117` on `6bc87c64`. This is the first observation here. The introducing commit is unknown.
+  - I. MNE Raw replay failed before tests during locked dependency sync (run 49686313547, job 153048410193, `206604b7`). The `arrow` and `grpc` extras added in `1b1d0b8d` are missing from `uv.lock`. The failure remains open. Keep locked sync enabled. The owner has ruled out running uv.
+  - J. Main run 49676233515 on `2da98403` timed out on Ubuntu desktop keyboard and Windows local voice correction tests. The browser navigation fix preserved the original assertions. Three local browser tests and two independent checks passed. Hosted verification remains pending. Windows keyboard and preview timeouts also appeared in runs 49683988302 and 49678071694. The shared helper change in 6bcc8bbc covers these cases. Hosted verification is outstanding.
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 

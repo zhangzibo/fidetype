@@ -18,6 +18,18 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+### D-47 Retrospective evidence for the five combined patches
+
+**Open, 2026-12-15.** [P2-53, gap 373](roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches) required a successful full-suite branch run before the five changes landed on main. The visible history search found only main pushes among 172 runs before the first combined workflow and 66 tests runs in the wider search. A deleted or external run cannot be ruled out.
+
+The clip bounds and test pin landed in `ed4232c9`, the label null control in `357e3627`, typing helpers in `28b41bf6` and device registration in `f62d1605`. The first combined main run 46986163790 failed overall with macOS conformance cancelled. The three later runs at `20a0e6cf`, `6620a374` and `f80abce0`, respectively, each had 17 shard summaries with zero failures and some skips. The separate local total of 2,621 passed and 13 skipped has no pre-landing branch receipt.
+
+**2026-12-15 update.** Commit `2a5ad626` records the missing pre-landing evidence in the engineering queue. Policy review passed. P2-53 remains externally blocked until the owner decides whether to accept the later runs.
+
+**Recommended option A.** Explicitly accept retrospective regression coverage from main runs 46989812159, 46992296364 and 46998832807 for this item. Record the exception and the date. Keep the original requirement visible and state that the timing was never verified.
+
+**Option B.** Keep the item blocked until a contemporaneous branch SHA and CI run establish that all five changes passed together before landing. A new run cannot establish that timing.
+
 ### D-45 Ranking partial leaderboard entries
 
 **Open, 2026-12-15.** [P6-07, gap 30](roadmap-standard.md#p6-07-rule-can-partial-coverage-entries-rank-against-full-ones). A smaller subset can be easier. Equal counts alone do not establish equal coverage.

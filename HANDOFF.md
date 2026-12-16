@@ -6,6 +6,76 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 19:04 (D-42 Codex breadth, publication)
+
+- **The owner lifted the Git hold.** The orchestrator pushed nine reviewed commits after `206604b7`. Local main and origin/main both point to `2a5ad626`. Dashboard shows 665/842 countable tasks done.
+- **P13-30 (gap 356) closed** in `dfc482dc`. The registry records the matching Dryad and local SHA-256 values. The paired replay and clamp tools still need real evidence.
+- **P14-129 (gap 438) and P14-131 (gap 440) closed** in `6bcc8bbc`. The dated guide explains why the audit bound remains descriptive under D-19. The real typing server passed the synthetic-board check. Hosted Linux remains unverified.
+- **Other published work.** `ea419951` and `9afb7092` made historical paths portable. `f2c7966e` documents signal limits. `a0fe7b60` updates SDK stream readers, profiles and the 854-entry type baseline. `73316973` covers editor adapters and Maven. `6eff744a` covers checkpoints and Windows retries. Native execution, hardware and hosted checks remain open where specified in the tracker.
+- **P2-53 remains externally blocked.** `2a5ad626` records the missing pre-landing receipt. [D-47](wiki/questions/decision-queue.md#d-47-retrospective-evidence-for-the-five-combined-patches) awaits the owner. Earlier hold and local-only entries below are historical.
+
+## Update 2026-12-15 18:31 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. All four items remain open. Dashboard shows 662/842 countable tasks done.
+- P2-45 has 7/10 qualifying runs. P18-10 still needs hosted verification of the shared browser helper for Windows keyboard and preview timeouts.
+- P3-03 passed independent review after the target continuity fix. Native Android and macOS evidence is pending. P8-12 removed three home paths in two historical stream scripts.
+
+## Update 2026-12-15 18:20 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. Dashboard shows 662/842 countable tasks done.
+- **P2-56 closed (gap 378).** Main run 49682670237 at `73ebdfc7` includes `ac0959bb` and passed 39/39 jobs. All 12 local action pin tests passed.
+- **P2-57 closed (gap 412).** The slowest Ubuntu pytest job fell from 979 s in run 49676776452 (`a6a4d05a`) to 753 s in run 49683988302 (`e9f94158`, including `8bd466bb`). All six candidate jobs passed. The reduction was 226 s (23.1%). File inventories and case counts showed no unexplained loss. Two individual shards slowed. This single comparison spans other changes and runner variability. It cannot establish causation, a sustained gain or whole-workflow speedup.
+- **P2-45 remains open.** Two of ten full green post-fix Windows runs are confirmed (49676776452 and 49682670237). Eight more are needed. Count runs, not shards.
+- **P3-03 remains open.** The manual-only Linux IBus workflow passed local review. Native execution remains unverified.
+- **P2-53 remains externally blocked.** Policy review passed. D-47 remains open pending the owner decision on retrospective evidence. The pre-landing receipt remains unverified.
+
+## Update 2026-12-15 18:12 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. Local head `f2c7966e`. Dashboard shows 660/842 countable tasks done.
+- **P2-51 and P8-18 closed.** Run 49683988302 at `e9f94158` passed the typecheck and wording jobs. The hosted baseline is 855 diagnostics. The uncommitted local baseline is 854. These receipts cover individual jobs.
+- **P2-63 closed.** Run 49676776452 at `a6a4d05a` verified the three pinned dataset IDs on Ubuntu, Windows and macOS.
+- **P1-05 remains open.** Four in-process and eight gRPC probes passed locally. The SDK guide clarifies the experimental status.
+- **[D-47 awaits the owner](wiki/questions/decision-queue.md#d-47-retrospective-evidence-for-the-five-combined-patches).** P2-53 is externally blocked. Three successful main runs establish retrospective coverage. The required combined branch result before landing remains unverified.
+
+## Update 2026-12-15 17:56 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. All four items remain open. Dashboard shows 657/843 countable tasks done.
+- **P1-01 and P2-01.** GEN-7 reader and CLI checks passed locally. Single-stream validators still reject multiple streams. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
+- **P2-51.** Local mypy matched 854 known diagnostics with zero new or stale entries.
+- **P18-10, gap 518.** Run 49676233515 timed out on Ubuntu keyboard and Windows voice correction tests. The navigation fix passed local checks. Hosted verification is pending.
+
+## Update 2026-12-15 17:36 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. Local head `f2c7966e`. Both items remain open and uncommitted. Dashboard shows 657/843 countable tasks done. This pass started no jobs.
+- **P2-27 (gap 284).** Fresh-process CPU restart tests passed independent review for P11-01, E1 text, P15-33 and A1. On the generated fixture, restoring the Torch RNG state reproduced the uninterrupted epoch-2 loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints warn and retain prior behavior. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
+- **P8-12 (gap 457).** Four audit and reader scripts now use portable paths in 15 more places. Five tests and independent syntax comparisons passed.
+
+## Update 2026-12-15 17:20 (D-42 Codex breadth, local only)
+
+- Git writes remain on hold. Local head `f2c7966e`. Both items remain in progress and uncommitted. Dashboard shows 657/843 countable tasks done. This records pass started no jobs.
+- **P14-131 (gap 440).** Five author and three independent server runs passed with a synthetic board. Calibration was refused after a missed wrong commit. Hosted Linux remains unverified.
+- **P6-17 (gap 451).** The paired replay CLI passed offline review. Real measurements remain open. Decision time excludes acquisition and OS typing.
+- **P8-12 remains open.** Personal home paths in the progress records now use the portable `<user>` placeholder. Historical files elsewhere still need review.
+
+## Update 2026-12-15 17:13 (D-42 Codex breadth, local only)
+
+- **Git writes remain on hold.** Local head `f2c7966e`. No closures. Dashboard shows 657/843 countable tasks done. No jobs started in this pass.
+- **P2-06.** Hosted run 49686313744 at `206604b7` passed both installed C consumers. Maven checks passed locally. The workflow remains unstaged and hosted Maven is pending.
+- **P18-10, gap 518 (I).** MNE Raw replay stopped before tests in locked sync. The lockfile lacks the `arrow` and `grpc` extras. Keep locked sync enabled and do not run uv.
+- **P13-29.** The opt-in generator passed synthetic checks and independent verification. The actual archive manifest is pending.
+- **P2-10.** Python 3.15 CI remains blocked on the h5py 3.16.0 wheel for `cp315`.
+
+## Update 2026-12-15 16:54 (D-42 Codex breadth, local only)
+
+- **Git writes on hold.** Automatic review rejected the local P2-24 commit citing a prior Git hold. Do not retry Git writes until resolved. Local head `f2c7966e` and `ea419951` remain unpushed. The local tracking ref for main is `206604b7`. Dashboard shows 657/844 countable tasks done. This pass started no jobs.
+- **P4-41 and P4-42 closed locally** under their documentation criteria in `f2c7966e`. The guide records the 13.37% weak-mains flag rate with a wrong notch and the 0.62 Mendeley robust bulk scale. P8-12 remains open after 14 path updates in seven modules (`ea419951`).
+- **Unstaged work remains open.** P4-43 passed synthetic checks and paired flag review. Real evidence remains pending. The P2-24 retry race fix for P14-65 passed local checks. The onset cache freeze remains in force.
+- **P18-10, gap 518.** Unresolved. Hosted run 49674783070, job 153008256675, reported exit 3 at `tests/test_site_how_to.py:117` on `6bc87c64`. This is the first observation here. The introducing commit is unknown.
+- **Local only, all items below remain open.** P13-30 matched the official Dryad size and SHA-256. P14-129 passed export and downstream checks for both accept types. Coordinated changes cannot be authenticated. The audit unlock stays off.
+- **P2-18 and P2-27.** The mock gfx1101 probe passed. Real hardware and the Toronto wrapper remain outstanding. Three F3 trainers passed synthetic resume checks in fresh processes. M4-13 stays frozen. CG and E2 passed independent cold reviews of fresh-process restart tests with CPU PyTorch. CG used generated FB fixtures and E2 used generated frozen-arm fixtures.
+- **P18-10 local checks.** ACK closure and invalid welcome and ACK fixes passed 58 focused checks and 33 plus 12 independent checks. The WebSocket typing fix passed 672 independent comparisons. Isolated mypy reported zero new and zero stale diagnostics against the 855-entry baseline. Hosted verification remains pending.
+- **P4-33 and P13-29 remain open.** The signal-processing guide clarifies spatial geometry and windowed tSSS limits. Per-file checksum tooling is underway. Neither item has been tested on actual data.
+
 ## Update 2026-12-15 16:44 (D-42 Codex breadth)
 
 - Head `c23df50d`. Dashboard shows 655/844 countable tasks done. No jobs started in this pass.
