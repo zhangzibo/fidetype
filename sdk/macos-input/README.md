@@ -38,4 +38,14 @@ The adapter uses the ordered callback mode of `OsTextExporter` (named `windows-t
 
 Run `python -I -B -m pytest -q -p no:cacheprovider sdk/macos-input/test_imk_bridge.py` in the CPU environment. The tests use generated decisions, the real Collector exporter, a synthetic Foundation range and a recording client.
 
-A deployable native input method app and macOS platform tests remain outstanding. Verify native selector and range bridging in a disposable editor, field-level eligibility, selection replacement, stale delivery across focus changes, secure fields, deactivation and client disconnect before claiming native delivery.
+### Opt-in macOS editor check
+
+On macOS with PyObjC Foundation and AppKit available, run this from the checkout in a fresh process.
+
+```sh
+FIDETYPE_TEST_MACOS_EDITOR=1 python -I -B -m pytest -q -rs -p no:cacheprovider sdk/macos-input/test_native_editor.py
+```
+
+The test gives the bridge a disposable `NSTextView` with no window. It checks that a commit replaces only the selection and that a fresh commit through the old callback leaves the text unchanged after deactivation. The test uses no system input method and requests no system focus change.
+
+The test skips outside macOS or without opt-in. A skip gives no native evidence. A pass covers direct insertion in this process. InputMethodKit callbacks, real focus transitions, secure fields, disconnects and deployment still need separate verification.

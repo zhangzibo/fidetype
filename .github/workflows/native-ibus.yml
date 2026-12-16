@@ -1,0 +1,76 @@
+name: Private native IBus loopback
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OMP_NUM_THREADS: "1"
+      HIP_VISIBLE_DEVICES: "-1"
+      CUDA_VISIBLE_DEVICES: "-1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the matching Ubuntu Python and IBus packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dbus-daemon ibus ibus-data gir1.2-ibus-1.0 \
+            python3-gi python3-numpy python3-pytest python3-venv
+      - name: Run generated fixtures on a private bus
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/ibus.XXXXXXXX")
+          mkdir "$work/home"
+          /usr/bin/python3 -I -B -m venv --without-pip --system-site-packages "$work/venv"
+          python="$work/venv/bin/python"
+          # The isolated scenario changes directory and receives no PYTHONPATH.
+          site=$("$python" -I -B -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          printf '%s\n' "$GITHUB_WORKSPACE/src" > "$site/fidetype-checkout.pth"
+          env -i HOME="$work/home" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$work/no-session" \
+            DBUS_SYSTEM_BUS_ADDRESS="unix:path=$work/no-system" \
+            IBUS_ADDRESS="unix:path=$work/no-ibus" GSETTINGS_BACKEND=memory \
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HIP_VISIBLE_DEVICES=-1 CUDA_VISIBLE_DEVICES=-1 \
+            PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 FIDETYPE_TEST_NATIVE_IBUS=1 "$python" -I -B - <<'PY'
+          import shutil
+          import sys
+          from pathlib import Path
+
+          import gi
+          import pytest
+          import fidetype
+
+          gi.require_version("IBus", "1.0")
+          from gi.repository import Gio, GLib, IBus
+
+          assert sys.platform == "linux" and sys.version_info >= (3, 12)
+          assert Path(fidetype.__file__).resolve() == Path("src/fidetype/__init__.py").resolve()
+          assert IBus.Engine.find_property("has-focus-id") is not None
+          assert shutil.which("dbus-daemon") and shutil.which("ibus-daemon")
+
+          suite = "sdk/linux-ibus/test_native_ibus.py"
+          required = {"test_private_native_ibus", "test_timeout_reaps_regrouped_children"}
+
+          class Outcomes:
+              def pytest_runtest_logreport(self, report):
+                  if report.skipped:
+                      pytest.exit("Unexpected native suite skip", returncode=1)
+                  if report.when == "call" and report.passed:
+                      required.discard(report.nodeid.split("::")[-1])
+
+          status = pytest.main(["-q", "-rs", "--noconftest", "-p", "no:cacheprovider", suite],
+                               plugins=[Outcomes()])
+          if status:
+              sys.exit(status)
+          if required:
+              sys.exit("Missing native test passes: " + ", ".join(sorted(required)))
+          PY

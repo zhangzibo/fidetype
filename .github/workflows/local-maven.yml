@@ -1,0 +1,67 @@
+name: Local Maven consumer
+
+on:
+  push:
+    paths: &inputs
+      - 'sdk/kotlin/src/**'
+      - 'sdk/kotlin/package_jvm.py'
+      - 'sdk/kotlin/package.pom'
+      - 'sdk/kotlin/package-test/**'
+      - 'sdk/c/**'
+      - 'sdk/rust/**'
+      - 'LICENSE'
+      - '.github/workflows/local-maven.yml'
+  pull_request:
+    paths: *inputs
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: Build the matching native library
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/fidetype-native
+        run: cargo +stable build --locked --lib --manifest-path sdk/c/Cargo.toml
+      - name: Build the local Maven package and run its offline consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          work=$(mktemp -d "$RUNNER_TEMP/fidetype-maven.XXXXXXXX")
+          cd "$work"
+          export TMPDIR="$work"
+          native="$RUNNER_TEMP/fidetype-native/debug"
+          test -s "$native/libfidetype_c.so"
+          mkdir deps
+
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 "$1" -o "$2"
+            echo "$3  $2" | sha256sum --check -
+          }
+          fetch https://github.com/JetBrains/kotlin/releases/download/v2.1.20/kotlin-compiler-2.1.20.zip \
+            kotlin.zip a118197b0de55ffab2bc8d5cd03a5e39033cfb53383d6931bc761dec0784891a
+          fetch https://services.gradle.org/distributions/gradle-9.0.0-bin.zip \
+            gradle.zip 8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b
+          central=https://repo.maven.apache.org/maven2
+          fetch "$central/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar" \
+            deps/kotlin-stdlib-2.1.20.jar 1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a
+          fetch "$central/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar" \
+            deps/jna-5.17.0.jar b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0
+          unzip -q kotlin.zip
+          unzip -q gradle.zip
+
+          sdk="$GITHUB_WORKSPACE/sdk/kotlin"
+          repo=$(python3 -I "$sdk/package_jvm.py" --kotlinc "$work/kotlinc/bin/kotlinc" \
+            --stdlib "$work/deps/kotlin-stdlib-2.1.20.jar" --jna "$work/deps/jna-5.17.0.jar")
+          cp -R "$sdk/package-test" consumer
+          gradle-9.0.0/bin/gradle --offline --no-daemon --max-workers=1 \
+            -g "$work/gradle-home" -p "$work/consumer" \
+            "-PsdkRepo=$repo" "-PdependencyDir=$work/deps" "-PnativeDir=$native" run

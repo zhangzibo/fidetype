@@ -27,3 +27,33 @@ gradle -p sdk/kotlin/ime -PfidetypeAbi=x86_64 -PfidetypeJniLibs="$out/jni" assem
 The default ABI is `arm64-v8a` (Rust target `aarch64-linux-android`). Gradle packages the selected core and JNA's matching dispatcher from the 5.17.0 AAR. For an offline build, `-PfidetypeJnaDir` can point to a directory containing the official `jna-5.17.0.aar` and desktop `jna-5.17.0.jar`.
 
 For `testDebugUnitTest`, give the host JVM a matching desktop core through its library search path or `jna.library.path`. Robolectric exercises the IME callback and `BaseInputConnection` with a process-owned field on a simulated API 34 framework. On a dedicated API 34 emulator, the instrumentation runner is `org.fidetype.ime.test/androidx.test.runner.AndroidJUnitRunner`. System-mediated IME selection, focus transitions and device delivery have separate commissioning checks.
+
+### Run OwnedEditorTest on a disposable emulator
+
+Use a fresh API 34 Android Virtual Device (AVD) with no accounts or personal input.
+Boot only that AVD and disconnect all other devices. Check its name in Device
+Manager and its serial and transport ID with `adb devices -l`. Use current Android
+SDK Platform Tools on PATH and a local ADB server. Have the SDK, Gradle dependencies
+and matching native core ready for an offline build.
+
+Keep one uninterrupted ADB server and emulator boot for the whole run. Do not
+restore snapshots or reconnect devices. The command checks the sole online
+target, AVD, transport and kernel boot ID immediately before and after each
+install and the test. A failed check stops the run. These checks cannot lock
+the target during a command or undo an install.
+
+From the repository root, substitute your serial, AVD name and primary ABI
+(`x86_64` or `arm64-v8a`). This command includes the Gradle assembly step above.
+
+```sh
+python3 -I sdk/kotlin/ime/run_owned_editor.py --disposable-emulator \
+  --serial emulator-5554 --avd Fidetype_API_34 --abi x86_64 --jni "$out/jni"
+```
+
+The command checks the target again after assembly, refuses existing IME packages
+from this module, and installs both debug APKs on the selected [ADB transport](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md).
+It runs [one instrumentation method](https://developer.android.com/studio/test/command-line),
+`OwnedEditorTest#privateCommandEditsOnlyTheArmedField`. A skip, missing result or
+unexpected test fails the command. The test uses generated decisions and a field
+inside the test process. It leaves system IME selection unchanged. Discard the
+AVD after use, including after failures. Installed APKs can remain on it.
