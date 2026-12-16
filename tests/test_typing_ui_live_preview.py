@@ -23,7 +23,9 @@ def test_live_guesses_on_page_before_final_decision(tmp_path, monkeypatch):
     start = SyntheticSource.start
 
     def start_after_browser(source):
-        assert ready.wait(20)
+        # Browser startup alone can take 30 s. The page checks bound setup
+        # and the finally block releases this thread even on setup failure.
+        ready.wait()
         start(source)
 
     monkeypatch.setattr(SyntheticSource, "start", start_after_browser)
@@ -53,7 +55,8 @@ def test_live_guesses_on_page_before_final_decision(tmp_path, monkeypatch):
                     }).observe(document.querySelector('#live-guess'), {childList:true});
                 """)
                 ready.set()
-                wait_for(lambda: js("guesses.length >= 2"))
+                wait_for(lambda: server.source_error or js("guesses.length >= 2"))
+                assert not server.source_error, server.source_error
                 assert "not typed" in js("document.querySelector('#cand-h').textContent")
                 assert js("document.querySelector('#text').textContent") == "Nothing typed yet."
                 assert not js("document.querySelector('#entries .card, [data-focus^=speak-]') !== null")
