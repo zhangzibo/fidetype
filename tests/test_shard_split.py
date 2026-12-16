@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+import conftest
 from conftest import DEFAULT_SECONDS_PER_TEST, assign_shards, load_weights, parse_shard
 
 TESTS = Path(__file__).parent
@@ -37,12 +39,34 @@ def test_assign_balances_lpt() -> None:
 
 
 def test_real_suite_split_covers_every_file() -> None:
-    files = sorted(f"tests/{p.name}" for p in TESTS.glob("test_*.py"))
+    files = sorted(conftest.suite_file_keys(TESTS))
     known = load_weights()
     weights = {f: known.get(f, DEFAULT_SECONDS_PER_TEST) for f in files}
     a = assign_shards(weights, 2)
     assert sorted(a) == files
     assert {1, 2} == set(a.values())
+
+
+def test_missing_weights_warn_without_losing_tests(tmp_path, monkeypatch):
+    tests = tmp_path / "tests"
+    (tests / "nested").mkdir(parents=True)
+    (tests / "nested" / "optional_test.py").write_text("raise AssertionError\n", encoding="utf-8")
+    monkeypatch.setattr(conftest, "WEIGHTS_PATH", tests / "shard_weights.json")
+    monkeypatch.setattr(conftest, "load_weights", lambda: {"tests/test_known.py": 0.75})
+    nodeids = ["tests/test_known.py::test_a", "tests\\test_new.py::test_b", "tests\\test_new.py::test_c"]
+    selected = []
+    for k in (1, 2):
+        config = SimpleNamespace(_fidetype_shard=(k, 2), getoption=lambda _: False,
+                                 hook=SimpleNamespace(pytest_deselected=lambda items: None))
+        items = [SimpleNamespace(nodeid=nodeid) for nodeid in reversed(nodeids)]
+        conftest.pytest_collection_modifyitems(config, items)
+        selected.append(sorted(item.nodeid for item in items))
+        messages = []
+        conftest.pytest_terminal_summary(SimpleNamespace(write_line=messages.append), 0, config)
+        assert len(messages) == 1 and messages[0].startswith("::warning::")
+        assert messages[0].endswith("tests/nested/optional_test.py, tests/test_new.py")
+    # Two collected cases weigh 1.0 s together, so the new file goes first.
+    assert selected == [nodeids[1:], nodeids[:1]]
 
 
 def test_weights_table_is_usable() -> None:

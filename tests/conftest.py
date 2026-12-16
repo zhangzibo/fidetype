@@ -3,8 +3,8 @@
 `pytest --shard K/N` runs only shard K of N (1-based). Each test file goes to exactly one shard, so module-scoped
 fixtures still run once. The split is deterministic: files are sorted by weight (heaviest first, then by name) and
 each file goes to the shard with the smallest total weight so far (LPT greedy). The weight of a file is its time in
-seconds from `tests/shard_weights.json` (measured on CI). A file that is not in the table gets
-`DEFAULT_SECONDS_PER_TEST` per test.
+seconds from `tests/shard_weights.json` (see its measurement sources and estimates). Missing files
+produce a warning in sharded runs and still get `DEFAULT_SECONDS_PER_TEST` per collected test.
 
 `pytest --file-durations` prints the time of each test file at the end (setup + call + teardown). Use it to refresh
 `tests/shard_weights.json` when the split gets unbalanced.
@@ -58,6 +58,12 @@ def _file_key(item: pytest.Item) -> str:
     return item.nodeid.split("::", 1)[0].replace("\\", "/")
 
 
+def suite_file_keys(directory: Path) -> set[str]:
+    """Include modules skipped before collection, without importing them."""
+    return {p.relative_to(directory.parent).as_posix()
+            for pattern in ("test_*.py", "*_test.py") for p in directory.rglob(pattern) if p.is_file()}
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     group = parser.getgroup("fidetype-shard")
     group.addoption("--shard", default=None, metavar="K/N", help="run only shard K of N (whole test files)")
@@ -80,6 +86,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
     counts: dict[str, int] = defaultdict(int)
     for item in items:
         counts[_file_key(item)] += 1
+    missing = (suite_file_keys(WEIGHTS_PATH.parent) | counts.keys()) - known.keys()
+    config._fidetype_missing_weights = sorted(missing)  # type: ignore[attr-defined]
     weights = {f: known.get(f, DEFAULT_SECONDS_PER_TEST * c) for f, c in counts.items()}
     mapping = assign_shards(weights, n)
     keep = [it for it in items if mapping[_file_key(it)] == k]
@@ -105,6 +113,13 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):  # type
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config: pytest.Config) -> None:  # type: ignore[no-untyped-def]
+    # A terminal summary remains visible under the CI flags (-q -rs), even for skipped modules.
+    missing = getattr(config, "_fidetype_missing_weights", [])
+    if missing:
+        names = ", ".join(missing).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        terminalreporter.write_line(
+            "::warning::Missing entries in tests/shard_weights.json (using per-test estimates where collected): "
+            + names)
     if not config.getoption("--file-durations"):
         return
     seconds = config._fidetype_file_seconds  # type: ignore[attr-defined]
