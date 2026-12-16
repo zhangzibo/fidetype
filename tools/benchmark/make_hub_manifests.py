@@ -13,24 +13,134 @@ Inputs (all local, read only):
 - KT-sEMG: the Dataverse per-file MD5 list. The tool writes our SHA-256 and the upstream MD5, and stops on an
   MD5 difference.
 - emg2qwerty: the ``tar -tvzf`` listing of the archive (names and sizes; no per-file checksum is published).
+  The standalone emg2qwerty command checks the local compressed archive against the registry, then
+  streams it again to hash the exact files in the extracted manifest. It extracts nothing to disk.
+  Once hashes exist, the listing-only build refuses to replace them.
 
     python -I tools/benchmark/make_hub_manifests.py hash --root <data root> --out hashes.jsonl <rel path> ...
     python -I tools/benchmark/make_hub_manifests.py build --hashes hashes.jsonl --root <data root>
+    python -I tools/benchmark/make_hub_manifests.py emg2qwerty --archive <local.tar.gz>
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
+import re
 import sys
+import tarfile
+import tempfile
 import time
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "src" / "fidetype" / "benchmark" / "hub" / "manifests"
 SCHEMA = "fidetype.hub.manifest/0.1"
+EMG_ROOT = "emg2qwerty-data-2021-08"
+EMG_MANIFEST = "emg2qwerty-2021-08.json"
+
+
+def _emg_pin() -> dict:
+    registry = json.loads((OUT.parent / "datasets-0.1.json").read_text(encoding="utf-8"))
+    entry, = (d for d in registry["datasets"] if d["id"] == "emg2qwerty")
+    archive, = (f for f in entry["forms"] if f["form"] == "tar.gz")
+    extracted, = (f for f in entry["forms"] if f["form"] == "extracted")
+    pin, = archive["files"]
+    if (registry["schema"] != "fidetype.hub.registry/0.1" or entry["version"] != "2021-08"
+            or extracted["manifest"] != f"manifests/{EMG_MANIFEST}"
+            or pin["name"] != EMG_ROOT + ".tar.gz" or type(pin["bytes"]) is not int or pin["bytes"] <= 0
+            or not re.fullmatch("[0-9a-f]{64}", pin["sha256"])):
+        raise ValueError("invalid emg2qwerty registry pin")
+    return pin
+
+
+class _DigestReader:
+    """Hash the compressed bytes actually consumed, including the gzip trailer."""
+
+    def __init__(self, raw):
+        self.raw = raw
+        self.digest = hashlib.sha256()
+
+    def read(self, size):
+        block = self.raw.read(size)
+        self.digest.update(block)
+        return block
+
+
+def _emg_members(raw, expected: dict[str, dict]) -> None:
+    seen = set()
+    with gzip.GzipFile(fileobj=raw, mode="rb") as gz, tarfile.open(fileobj=gz, mode="r|", bufsize=1 << 20) as tar:
+        for member in tar:
+            if member.isdir() and member.name == EMG_ROOT and not member.size:
+                continue
+            prefix = EMG_ROOT + "/"
+            name = member.name.removeprefix(prefix)
+            if (member.name != prefix + name or name not in expected or name in seen
+                    or member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE) or member.issparse()):
+                raise ValueError("unexpected, duplicate or non-regular emg2qwerty member")
+            row = expected[name]
+            if member.size != row["bytes"]:
+                raise ValueError("emg2qwerty member size mismatch")
+            with tar.extractfile(member) as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            if row.get("sha256") is not None and row["sha256"] != digest:
+                raise ValueError("existing emg2qwerty member SHA-256 differs")
+            row["sha256"] = digest
+            seen.add(name)
+        if seen != expected.keys():
+            raise ValueError("missing emg2qwerty archive members")
+        # Read through tar's buffer, not just gzip's. Reject a second archive after the end marker.
+        while padding := tar.fileobj.read(1 << 20):
+            if padding.strip(b"\0"):
+                raise ValueError("unexpected data after emg2qwerty tar members")
+
+
+def hash_emg_archive(archive: Path) -> None:
+    """Upgrade only the registered extracted manifest. Never materialize a dataset file."""
+    pin = _emg_pin()
+    target = OUT / EMG_MANIFEST
+    original = target.read_bytes()
+    manifest = json.loads(original)
+    files = manifest["files"]
+    expected = {row["name"]: row for row in files}
+    if (manifest["schema"] != SCHEMA or manifest["dataset"] != "emg2qwerty"
+            or manifest["version"] != "2021-08" or manifest["form"] != "extracted"
+            or not files or len(expected) != len(files) or manifest["n_files"] != len(files)
+            or type(manifest["n_files"]) is not int or type(manifest["total_bytes"]) is not int
+            or any(name in (".", "..") or not re.fullmatch(r"[^/\\:\0]+", name)
+                   or type(row["bytes"]) is not int or row["bytes"] < 0 for name, row in expected.items())
+            or manifest["total_bytes"] != sum(row["bytes"] for row in files)):
+        raise ValueError("invalid emg2qwerty extracted manifest")
+
+    with archive.open("rb") as raw:
+        if os.fstat(raw.fileno()).st_size != pin["bytes"]:
+            raise ValueError("emg2qwerty archive size mismatch")
+        if hashlib.file_digest(raw, "sha256").hexdigest() != pin["sha256"]:
+            raise ValueError("emg2qwerty archive SHA-256 mismatch")
+        raw.seek(0)
+        reader = _DigestReader(raw)
+        _emg_members(reader, expected)
+        if reader.digest.hexdigest() != pin["sha256"] or raw.tell() != pin["bytes"]:
+            raise ValueError("emg2qwerty archive changed during verification")
+
+    manifest.pop("note", None)
+    manifest["checksums"] = ("Per-file SHA-256 computed locally from the registry-verified "
+                             f"{pin['name']} (archive SHA-256 {pin['sha256']}).")
+    pending = tempfile.NamedTemporaryFile(dir=OUT, delete=False)
+    path = Path(pending.name)
+    try:
+        with pending:
+            pending.write((json.dumps(manifest, indent=0, ensure_ascii=False) + "\n").encode())
+        if target.read_bytes() != original or _emg_pin() != pin:
+            raise ValueError("emg2qwerty manifest or pin changed during verification")
+        path.replace(target)
+    finally:
+        path.unlink(missing_ok=True)
+    print(f"wrote {EMG_MANIFEST}: {len(files)} verified file hashes")
 
 
 def hash_files(root: Path, rels: list[str], out: Path, rate_mb: float = 120.0) -> None:
@@ -72,6 +182,8 @@ def _rows(hashes: Path) -> dict[str, dict]:
 
 
 def _write(name: str, head: dict, files: list[dict]) -> None:
+    if name == EMG_MANIFEST:
+        _guard_listing_build()
     m = {"schema": SCHEMA, **head, "n_files": len(files), "total_bytes": sum(f["bytes"] for f in files),
          "files": files}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -79,7 +191,15 @@ def _write(name: str, head: dict, files: list[dict]) -> None:
     print(f"wrote {name}: {len(files)} files, {m['total_bytes']:,} bytes")
 
 
+def _guard_listing_build() -> None:
+    current = OUT / EMG_MANIFEST
+    if current.exists() and any(row.get("sha256") is not None
+                                for row in json.loads(current.read_bytes())["files"]):
+        raise SystemExit("build would discard emg2qwerty hashes; refusing the sizes-only rebuild")
+
+
 def build(hashes: Path, root: Path) -> None:
+    _guard_listing_build()
     rows = _rows(hashes)
     # SpanishBCBL: the MEG files of the pinned snapshot (upstream LFS SHA-256, checked against our hashes)
     up = {}
@@ -125,7 +245,7 @@ def build(hashes: Path, root: Path) -> None:
         if len(parts) >= 6 and parts[0].startswith("-") and parts[5].startswith("emg2qwerty-data-2021-08/"):
             files.append({"name": parts[5].split("/", 1)[1], "bytes": int(parts[2]), "sha256": None})
     files.sort(key=lambda f: f["name"])
-    _write("emg2qwerty-2021-08.json", {
+    _write(EMG_MANIFEST, {
         "dataset": "emg2qwerty", "version": "2021-08", "form": "extracted",
         "source": "https://fb-ctrl-oss.s3.amazonaws.com/emg2qwerty/emg2qwerty-data-2021-08.tar.gz (tar -tvzf)",
         "note": "No per-file checksum is published. The sizes come from the archive listing. Check the archive "
@@ -144,9 +264,16 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build")
     b.add_argument("--hashes", required=True)
     b.add_argument("--root", required=True)
+    e = sub.add_parser("emg2qwerty", help="verify the pinned tar.gz and upgrade only the extracted manifest")
+    e.add_argument("--archive", required=True, type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "hash":
         hash_files(Path(a.root), a.paths, Path(a.out), a.rate_mb)
+    elif a.cmd == "emg2qwerty":
+        try:
+            hash_emg_archive(a.archive)
+        except (OSError, EOFError, ValueError, KeyError, TypeError, tarfile.TarError, zlib.error) as exc:
+            ap.error(f"emg2qwerty verification failed: {exc}")
     else:
         build(Path(a.hashes), Path(a.root))
     return 0

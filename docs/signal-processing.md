@@ -292,8 +292,24 @@ For each channel, count values at either limit after warm-up and divide by the n
 - A gap resets the filters. After the gap, the filters show a short start transient again.
 - The presets have not run live on real devices. The project has no EEG or EMG hardware. The tests use synthetic signals, the BrainFlow fake board and scripted LSL streams. The presets ran offline on public recordings (see [Checked on real recordings](#checked-on-real-recordings)).
 - The thresholds of the artifact flags are checked on a few public recordings, not tuned on labelled artifacts.
-- The `meg` preset has no tSSS (it needs the whole recording and MNE).
 - No pretrained decoder uses a preset yet.
+
+### MEG noise removal
+
+The `meg` preset uses `info` to read channel units. It does not build a spatial filter.
+[Signal-space separation (SSS)](https://mne.tools/stable/auto_tutorials/preprocessing/60_maxwell_filtering_sss.html)
+can use a fixed projection on each sample, but building it requires sensor positions and
+orientations that the stream may lack. Temporal SSS (tSSS) also compares signals across
+a time window. The offline MEG pipeline uses 10-second windows by default. Earlier samples
+depend on later samples in the window, so the causal preset cannot reproduce that result
+as samples arrive.
+
+For offline processing, keep the original MEG channels and sensor geometry. Mark bad
+channels before calling [MNE's `maxwell_filter`](https://mne.tools/stable/generated/mne.preprocessing.maxwell_filter.html).
+The pipeline uses head coordinates and fits the origin automatically, so retain the
+device-to-head transform and head digitization points. For Neuromag systems, use matching
+fine calibration and cross-talk files when available. Set `st_duration=10.0` for tSSS
+or `st_duration=None` for spatial SSS alone.
 
 ## See also
 

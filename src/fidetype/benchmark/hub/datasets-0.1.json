@@ -54,7 +54,9 @@
               "bytes": 11051034483,
               "sha256": "fb828fa7ef937aca405d6912addc876f6747f75a8a1711f6d2052aacf34ec5b5",
               "md5": "36fab40bd4748afca6a4d81cf7dd5456",
-              "note": "SHA-256 and MD5 of a copy downloaded from Dryad on 2026-11-13 (Dryad change log: file added 2025-07-03); computed 2026-11-30"
+              "dryad_sha256": "fb828fa7ef937aca405d6912addc876f6747f75a8a1711f6d2052aacf34ec5b5",
+              "dryad_metadata": "https://datadryad.org/api/v2/files/4150350",
+              "note": "Dryad added this ZIP on 2025-07-03. The project computed SHA-256 and MD5 on 2026-11-30 from a copy downloaded on 2026-11-13. On 2026-12-15 the filename, byte count and SHA-256 in Dryad version 374060 matched the project record."
             }
           ]
         }

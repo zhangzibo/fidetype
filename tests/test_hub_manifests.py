@@ -31,7 +31,12 @@ def test_no_form_is_left_without_a_checksum_or_manifest():
 def test_b2t25_hdf5_zip_has_a_checksum():
     d = hub.get_dataset("brain-to-text-25")
     (z,) = next(f for f in d["forms"] if f["form"] == "hdf5")["files"]
-    assert z["bytes"] == 11051034483 and len(z["sha256"]) == 64
+    assert z["name"] == "t15_copyTask_neuralData.zip"
+    assert z["bytes"] == 11051034483
+    assert z["sha256"] == "fb828fa7ef937aca405d6912addc876f6747f75a8a1711f6d2052aacf34ec5b5"
+    assert z["md5"] == "36fab40bd4748afca6a4d81cf7dd5456"
+    assert z["dryad_metadata"] == "https://datadryad.org/api/v2/files/4150350"
+    assert z["dryad_sha256"] == z["sha256"]
 
 
 @pytest.mark.parametrize("dataset,form,n", [("spanishbcbl", "fif", 315), ("kt-semg", "files", 88),

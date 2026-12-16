@@ -47,6 +47,12 @@ The EMG choice is Toronto sEMG (decision Q1, 2026-11-18). KT-sEMG (CC BY 4.0) be
 | `kt-semg` | CC BY 4.0 | `kt-semg` | 88 files, per-file manifest (SHA-256 and the Dataverse MD5) |
 | `emg2qwerty` | CC BY-NC-SA 4.0, **research only** | `emg2qwerty` | the archive (SHA-256), and a manifest of the 1,136 extracted files (sizes only: no per-file checksum is published) |
 
+For Brain-to-Text '25, the [Dryad file record](https://datadryad.org/api/v2/files/4150350) in
+[version 374060](https://datadryad.org/api/v2/versions/374060/files) lists
+`t15_copyTask_neuralData.zip` (11,051,034,483 bytes). Its SHA-256 matches the project's
+recorded SHA-256 for the whole ZIP. The registry keeps the source digest in `dryad_sha256`.
+`hub verify` uses the project's `sha256`. The MD5 comes from the project copy.
+
 ## 3. Dataset registry
 
 ### 3.1 Files
