@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -125,6 +126,77 @@ def test_exact_resume_with_strong_aug(tmp_path):
     la = (tmp_path / "straight" / "metrics.jsonl").read_text().splitlines()
     lb = (tmp_path / "resumed" / "metrics.jsonl").read_text().splitlines()
     assert la == lb
+
+
+def _restart_worker(root: Path, cache: Path, phase: str):
+    torch.set_num_threads(1)
+    ctx = small_ctx(root, cache)
+    store = R8.WillettStore(cache)
+    rec = p33.recipe_from(ctx.raw, "A")
+    assert rec.chan_drop > 0 and rec.stretch_hi > rec.stretch_lo
+    augment = p33.augment
+    calls = 0
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        batch = augment(*args, **kwargs)
+        calls += 1
+        # Between validations, so a stale step-3 checkpoint cannot pass.
+        if phase == "pause" and calls == 4:
+            (ctx.out / "pause").touch()
+        return batch
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(p33, "augment", counted)
+        try:
+            p33.train_run(ctx, store, rec, "R", "0.2", 0, False, root / "run", do_test=True)
+        except p33.Paused:
+            assert phase == "pause" and calls == 4
+            raise SystemExit(p33.PAUSED)
+    assert calls == {"control": 6, "resume": 2}[phase]
+
+
+def test_strong_aug_pause_in_fresh_processes(tmp_path):
+    cache = make_cache(tmp_path)
+    control, restart = tmp_path / "control", tmp_path / "restart"
+
+    def launch(root, phase, expected):
+        root.mkdir(exist_ok=True)
+        worker = (
+            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); sys.path.append(sys.argv[5]); "
+            "from test_p33 import _restart_worker; "
+            "_restart_worker(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", worker, str(HERE), str(root), str(cache), phase,
+             str(Path(torch.__file__).resolve().parents[1])],
+            cwd=root, timeout=120,
+            env=dict(os.environ, HIP_VISIBLE_DEVICES="-1", CUDA_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1"),
+        )
+        assert proc.returncode == expected, phase
+
+    launch(control, "control", 0)
+    launch(restart, "pause", 3)
+    run = restart / "run"
+    latest = run / "latest.pt"
+    ck = torch.load(latest, map_location="cpu", weights_only=True)
+    assert ck["step"] == 4 and ck["model"] and ck["opt"]["state"]
+    assert ck["best_step"] == 3
+    metrics = run / "metrics.jsonl"
+    assert json.loads(metrics.read_text()) == {"step": 3, "val_cer": ck["best_cer"]}
+    assert not any((run / name).exists() for name in ("final.pt", "result.json", "DONE.json"))
+    (restart / "out" / "pause").unlink()
+    launch(restart, "resume", 0)
+    assert not latest.exists() and (run / "DONE.json").is_file()
+    assert "resume at step 4" in (restart / "out" / "run.log").read_text(encoding="utf-8")
+    assert [json.loads(line)["step"] for line in metrics.read_text().splitlines()] == [3, 6]
+    baseline = control / "run"
+    for name in ("metrics.jsonl", "result.json"):
+        assert (run / name).read_bytes() == (baseline / name).read_bytes()
+    for name in ("best.pt", "final.pt"):
+        actual, expected = [torch.load(d / name, map_location="cpu", weights_only=True)
+                            for d in (run, baseline)]
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
 
 
 def test_cpu_smoke_search_select_grid_summary(tmp_path):

@@ -41,7 +41,9 @@ import sys  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
+from contextlib import contextmanager, suppress  # noqa: E402
 from pathlib import Path  # noqa: E402
+from tempfile import NamedTemporaryFile  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -120,13 +122,43 @@ def _default(o):
     return str(o)
 
 
+def _publish(tmp: Path, dst: Path) -> None:
+    """Retry only the rename of a completed file, for at most 7.15 s of backoff."""
+    # A generic PermissionError can also mean a permanent permissions problem.
+    delays = (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 2.0, 2.0)
+    for attempt, delay in enumerate(delays, 1):
+        try:
+            os.replace(tmp, dst)
+            return
+        except OSError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            print(f"[atomic] replace {dst.name}: retry {attempt} in {delay:.2f} s "
+                  f"(WinError {exc.winerror})", file=sys.stderr, flush=True)
+            time.sleep(delay)
+    os.replace(tmp, dst)  # Propagate the final error unchanged.
+
+
+@contextmanager
+def _staged_save(dst: Path, suffix: str):
+    """Reserve a distinct sibling for each writer, including during backoff."""
+    with NamedTemporaryFile(dir=dst.parent, prefix=dst.name + ".", suffix=suffix, delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        yield tmp
+        _publish(tmp, dst)
+    except BaseException:
+        with suppress(OSError):  # Preserve the original write or replace error.
+            tmp.unlink()
+        raise
+
+
 def save_json(obj, p: Path) -> None:
     rp = Path(p).resolve()
     assert OWN.resolve() in rp.parents or RES.resolve() in rp.parents or CACHE.resolve() in rp.parents, p
     rp.parent.mkdir(parents=True, exist_ok=True)
-    tmp = rp.with_suffix(rp.suffix + ".tmp")
-    tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=_default) + "\n", encoding="utf-8")
-    tmp.replace(rp)
+    with _staged_save(rp, ".tmp") as tmp:
+        tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=_default) + "\n", encoding="utf-8")
 
 
 def load_json(p: Path):
@@ -171,9 +203,8 @@ def pool_rng(key: str, kind: str) -> np.random.Generator:
 
 
 def save_lps(name: str, arrs: list[np.ndarray]) -> None:
-    tmp = OWN / f"{name}.tmp.npz"
-    np.savez(tmp, *arrs)
-    os.replace(tmp, OWN / f"{name}.npz")
+    with _staged_save(OWN / f"{name}.npz", ".tmp.npz") as tmp:
+        np.savez(tmp, *arrs)
 
 
 def load_lps(name: str) -> list[np.ndarray]:
@@ -498,6 +529,11 @@ def willett_texts() -> list[str]:
     return sorted(raw_n | meta_n), len(raw), len(raw_n), len(meta_n - raw_n)  # type: ignore[return-value]
 
 
+def _save_lm(lm, dst: Path) -> None:
+    with _staged_save(dst, ".tmp.npz") as tmp:
+        lm.save(tmp)
+
+
 def build_lm(block: set[str], dst: Path, task: str) -> dict:
     from fidetype.lm.ngram import CharNgramLM, exclude_sentences
     from fidetype.streams import corpus
@@ -523,9 +559,7 @@ def build_lm(block: set[str], dst: Path, task: str) -> dict:
                        f"containment both ways for texts of >= {LM_BLOCK_MIN_LEN} chars)" if block else ""),
                    task=task)
     lm.train(train, normalize=False)
-    tmp = dst.with_suffix(".tmp.npz")
-    lm.save(tmp)
-    os.replace(tmp, dst)
+    _save_lm(lm, dst)
     rep = {"n_tatoeba_unique": n_all, "n_kept_after_corpus_py": len(kept0), "n_block": len(block),
            "n_long_block": len(longt), "n_removed_by_block": len(kept0) - len(kept), "n_train": len(train),
            "n_heldout": len(heldout), "ppl_heldout_2000": lm.perplexity(heldout[:2000], normalize=False),

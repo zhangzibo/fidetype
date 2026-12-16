@@ -23,6 +23,7 @@ wait for a commit + push. Derived outputs only go to --out (default C:/Users/zha
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -156,6 +157,50 @@ def val_units(c: Ctx) -> tuple[np.ndarray, np.ndarray]:
     return D.train_units(tr, vi), gal
 
 
+def _training_rng(device) -> dict:
+    """Dropout uses the process generators. Batch order is seeded separately per epoch."""
+    import torch
+
+    rng = {"device": str(device), "cpu": torch.get_rng_state()}
+    if device.type == "cuda":  # PyTorch uses the same API for ROCm.
+        rng["cuda"] = torch.cuda.get_rng_state(device)
+    return rng
+
+
+def _rng_digest(rng: dict) -> str:
+    h = hashlib.sha256(rng["device"].encode())
+    for key in ("cpu", "cuda"):
+        if key in rng:
+            h.update(rng[key].cpu().numpy().tobytes())
+    return h.hexdigest()
+
+
+def _restore_training_rng(ck: dict, device, out: Path) -> None:
+    import torch
+
+    if "rng" not in ck and "rng_sha256" not in ck:
+        log(out, "WARNING: legacy checkpoint has no Torch RNG state; continuing with startup RNG. "
+                 "Dropout may differ from uninterrupted training.")
+        return
+    rng = ck.get("rng")
+    if not isinstance(rng, dict) or rng.get("device") != str(device):
+        raise ValueError("missing RNG state or different training device")
+    expected = _training_rng(device)
+    if rng.keys() != expected.keys():
+        raise ValueError("invalid checkpoint RNG fields")
+    for key in ("cpu", "cuda"):
+        if key in rng:
+            value = rng[key]
+            if (not isinstance(value, torch.Tensor) or value.dtype != torch.uint8
+                    or value.shape != expected[key].shape or not value.is_contiguous()):
+                raise ValueError(f"invalid {key} RNG state")
+    if ck.get("rng_sha256") != _rng_digest(rng):
+        raise ValueError("checkpoint RNG checksum mismatch")
+    torch.set_rng_state(rng["cpu"].cpu())
+    if device.type == "cuda":
+        torch.cuda.set_rng_state(rng["cuda"].cpu(), device=device)
+
+
 def st_train(c: Ctx, device_name: str, cfg: dict) -> None:
     import torch
 
@@ -167,6 +212,8 @@ def st_train(c: Ctx, device_name: str, cfg: dict) -> None:
     device = _device(device_name)
     torch.manual_seed(cfg["seed"])
     model = M.ATMS().to(device)
+    # Resolve an implicit accelerator index from the model that runs dropout.
+    training_device = next(model.parameters()).device
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     state = {"epoch": 0, "best_val": -1.0, "best_epoch": 0, "history": []}
     if (d / "latest.pt").exists():
@@ -174,6 +221,7 @@ def st_train(c: Ctx, device_name: str, cfg: dict) -> None:
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = ck["state"]
+        _restore_training_rng(ck, training_device, c.out)
         log(c.out, f"sub-{c.s:02d} resume after epoch {state['epoch']}")
     tr = c.eeg("train")
     fit = c.idx["fit"]
@@ -215,7 +263,9 @@ def st_train(c: Ctx, device_name: str, cfg: dict) -> None:
             state["best_val"], state["best_epoch"] = top1, ep
             torch.save({"model": model.state_dict(), "epoch": ep}, d / "best.pt.tmp")
             replace_retry(d / "best.pt.tmp", d / "best.pt")
-        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state}, d / "latest.pt.tmp")
+        rng = _training_rng(training_device)
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "state": state,
+                    "rng": rng, "rng_sha256": _rng_digest(rng)}, d / "latest.pt.tmp")
         replace_retry(d / "latest.pt.tmp", d / "latest.pt")
         log(c.out, f"sub-{c.s:02d} epoch {ep} loss {tot / max(nb, 1):.4f} val_top1 {top1:.4f} "
                    f"best {state['best_val']:.4f}@{state['best_epoch']}")

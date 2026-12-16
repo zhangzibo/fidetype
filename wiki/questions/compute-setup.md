@@ -3,7 +3,7 @@ title: Compute setup (GPU training on Windows with ROCm)
 type: question
 tags: [compute, rocm, gpu, latency, cpu-isolation, parallel]
 sources: []
-updated: 2026-11-29
+updated: 2026-12-15
 ---
 
 # Compute setup: GPU training on Windows with ROCm
@@ -89,6 +89,35 @@ The training model is a small Conv1d + Transformer encoder (2 Conv1d layers, 4 T
 An earlier run in the same venv gave 14.30 ms (9.6 TFLOPS) fp32, 2.66 ms (51.7 TFLOPS) bf16 and a 9.2 ms training step. The repo test suite (41 tests) also passes in this venv.
 
 > **Our take:** The first step took about 1 s here, not 4.9 s. The likely cause is a warm file cache: the kernel files were read shortly before. Expect a few seconds in a cold process.
+
+### BatchNorm on Windows ROCm (2026-12-15)
+
+On 2026-11-27 the [A1 run](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md)
+stopped on its first forward pass. MIOpen could not compile a BatchNorm kernel
+on the local `gfx1101` setup (`miopenStatusUnknownError`). The
+[model](../../experiments/2026-11-24-a1-things-eeg2-image-gate/a1model.py)
+uses `BatchNorm2d`. The [runner](../../experiments/2026-11-24-a1-things-eeg2-image-gate/a1run.py)
+set `torch.backends.cudnn.enabled = False` to use native PyTorch kernels
+(`5f51e28`). This evidence applies to that build and workload.
+
+The [smoke test](../../tools/env/gpu_smoke.py) now checks this workaround
+when Windows PyTorch reports HIP and architecture `gfx1101`. It disables
+MIOpen only for a small fp32 training-mode `BatchNorm2d` check, then restores
+the previous setting even on failure. It checks the output and the input,
+weight and bias gradients against known values. It leaves the existing
+bf16 training check unchanged. Other targets report that this check was
+not performed.
+
+The [synthetic CPU tests](../../tools/env/test_gpu_smoke.py) use NumPy and a
+stand-in backend. The November smoke results above predate this check.
+An approved hardware smoke on the target build remains pending. A pass
+would verify only the fallback. The probe never tries the failing MIOpen
+path and cannot establish whether a newer build fixes it.
+
+Before reusing the [Toronto trainer](../../experiments/2026-11-11-emg-toronto/train.py)
+on this GPU, review its `BatchNorm1d` path separately. It can select the GPU
+and has no explicit MIOpen override. The A1 failure does not establish that
+this different workload fails.
 
 ## Caveats
 

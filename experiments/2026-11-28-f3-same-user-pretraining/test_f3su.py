@@ -298,7 +298,27 @@ def records(out: Path) -> dict:
     return rec
 
 
-def test_end_to_end_stop_resume_exact(tmp_path):
+def _restart_case(out, phase):
+    f3su.RESULTS = out / "unused-public"
+    f3su.p1554_p = lambda: None  # Exclude the historical comparison from synthetic summaries.
+    env = tiny_env(out, fake_store())
+    if phase == "pretrain":
+        env.stop_after = 1
+    elif phase == "target":
+        # Finish the remaining pretraining updates, then stop in the first target.
+        env.stop_after = len(env.cfg["pretrain"]["order"]) * env.extra["pretrain_steps"]
+    assert f3su.run_all(env) == 0 and (out / "DONE").exists()
+
+
+def test_pretrain_and_target_fresh_interpreter(tmp_path):
+    from f3_restart_test import compare_restart
+
+    full, resumed = compare_restart(_restart_case, tmp_path, ("pretrain", "target"))
+    assert records(full) == records(resumed)
+
+
+def test_end_to_end_stop_resume_exact(tmp_path, monkeypatch):
+    monkeypatch.setattr(f3su, "p1554_p", lambda: None)
     st = fake_store()
     full = tiny_env(tmp_path / "full", st)
     assert f3su.run_all(full) == 0 and (full.out / "DONE").exists()

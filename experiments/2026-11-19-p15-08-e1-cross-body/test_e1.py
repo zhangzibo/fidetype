@@ -7,6 +7,7 @@ Run (repo root):
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 import sys
 from pathlib import Path
@@ -245,6 +246,88 @@ def fake_text_sampler(c: e1.TextCfg) -> R.TextSampler:
     return R.TextSampler(labs, n, c)
 
 
+def _text_restart_child(root, phase):
+    """Rebuild the tiny model and generated sampler in each interpreter."""
+    torch.set_num_threads(1)
+    ctx = small_ctx(root)
+    make_optim = R.make_optim
+    restored = []
+    updates = 0
+
+    def observe(model, wd, lr):
+        opt = make_optim(model, wd, lr)
+
+        def after_load(optimizer):
+            saved = torch.load(ctx.out / "text/latest.pt", map_location="cpu", weights_only=True)
+            torch.testing.assert_close(model.state_dict(), saved["model"], rtol=0, atol=0)
+            torch.testing.assert_close(optimizer.state_dict(), saved["opt"], rtol=0, atol=0)
+            restored.append(saved["step"])
+
+        def after_step(optimizer, args, kwargs):
+            nonlocal updates
+            updates += 1
+            if phase == "pause" and updates == 3:
+                (ctx.out / "pause").touch(exist_ok=False)
+            if phase == "control" and updates == 3:
+                torch.save({"model": model.state_dict(), "opt": optimizer.state_dict(), "step": updates},
+                           root / "midpoint.pt")
+
+        opt.register_load_state_dict_post_hook(after_load)
+        opt.register_step_post_hook(after_step)
+        return opt
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(R, "make_optim", observe)
+        try:
+            result = R.stage_text(ctx, fake_text_sampler(ctx.tx))
+        except R.Paused:
+            assert phase == "pause"
+        else:
+            assert phase != "pause" and result["steps"] == 6 and result["skipped"] == 0
+    assert restored == ([3] if phase == "resume" else [])
+    assert updates == (6 if phase == "control" else 3)
+    assert not torch.cuda.is_initialized()
+
+
+def test_stage_text_fresh_process_resume(tmp_path, monkeypatch):
+    for key in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
+        monkeypatch.setenv(key, "-1")
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+
+    def launch(root, phase):
+        child = multiprocessing.get_context("spawn").Process(target=_text_restart_child, args=(root, phase))
+        child.start()
+        child.join(120)
+        if child.is_alive():
+            child.kill()
+            child.join()
+            child.close()
+            pytest.fail(f"text {phase} timed out")
+        code = child.exitcode
+        child.close()
+        assert code == 0, phase
+
+    def load(path):
+        return torch.load(path, map_location="cpu", weights_only=True)
+
+    control, split = tmp_path / "control", tmp_path / "split"
+    stage = split / "out/text"
+    launch(control, "control")
+    launch(split, "pause")
+    assert not (stage / "DONE.json").exists() and not (stage / "final.pt").exists()
+    saved = load(stage / "latest.pt")
+    assert saved["opt"]["state"] and all(s["step"].item() == 3 for s in saved["opt"]["state"].values())
+    torch.testing.assert_close(saved, load(control / "midpoint.pt"), rtol=0, atol=0)
+    (split / "out/pause").unlink()
+    launch(split, "resume")
+    assert not (stage / "latest.pt").exists()
+    assert (split / "out/run.log").read_text(encoding="utf-8").count("[text] resume at step 3") == 1
+    torch.testing.assert_close(load(stage / "final.pt"), load(control / "out/text/final.pt"), rtol=0, atol=0)
+    for root in (control, split):
+        done = json.loads((root / "out/text/DONE.json").read_text(encoding="utf-8"))
+        assert done["steps"] == 6 and done["skipped"] == 0
+
+
 def test_prep_reads_fake_mat(tmp_path):
     for i in range(2):
         write_fake_session(tmp_path / "raw" / f"t5.2020.01.0{i}" / "sentences.mat", i)
@@ -265,7 +348,7 @@ def test_cpu_smoke_full_pipeline_and_exact_resume(tmp_path):
     store = R.WillettStore(ctx.cache)
     torch.manual_seed(5)
     torch.save({"model": e1.XBody(SMALL, "text").state_dict()}, ctx.e_ckpt)
-    # Text pretraining with a pause after 3 steps, then resume to the end.
+    # A pre-existing pause marker stops text pretraining after the first update.
     sampler = fake_text_sampler(ctx.tx)
     (ctx.out / "pause").write_text("x")
     with pytest.raises(R.Paused):

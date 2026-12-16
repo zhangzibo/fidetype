@@ -288,6 +288,20 @@ def _tiny_env(tmp_path, st):
     return env
 
 
+def _restart_case(out, phase):
+    env = _tiny_env(out, _fake_store())
+    f3s.target_run(env, {"stage": "s2", "arm": "R", "budget": 3, "seed": 0, "j": None,
+                        "lr": 1e-3, "sessions": ["20220101", "20220102"], "dir": "s2/a"})
+
+
+def test_target_fresh_interpreter(tmp_path):
+    from f3_restart_test import compare_restart
+
+    full, resumed = compare_restart(_restart_case, tmp_path)
+    results = [json.loads((p / "s2/a/result.json").read_text(encoding="utf-8")) for p in (full, resumed)]
+    assert results[0] == results[1] and results[0]["steps"] == 4
+
+
 def test_target_run_pause_resume_exact(tmp_path):
     st = _fake_store()
     spec = {"stage": "s2", "arm": "R", "budget": 3, "seed": 0, "j": None, "lr": 1e-3,

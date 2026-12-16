@@ -7,6 +7,7 @@ Run (repo root): set HIP_VISIBLE_DEVICES=-1 and CUDA_VISIBLE_DEVICES=-1, then
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 import sys
 from pathlib import Path
@@ -237,6 +238,85 @@ def test_pause_file(cache, tmp_path):
     o = tmp_path / "o"; o.mkdir(); (o / "pause").write_text("")
     rc = TR.main(["generic", "--cache", str(cache), "--out", str(o), "--config", str(cfgp), "--device", "cpu", "--no-budget"])
     assert rc == TR.PAUSED and torch.load(o / "generic" / "latest.pt", weights_only=True)["step"] == 1
+
+
+def _generic_child(cache, cfg, out, phase):
+    """Observe the real optimizer at restore and count updates in this interpreter."""
+    torch.set_num_threads(1)
+    make_optim = TR.make_optim
+    restored, updates = [], []
+
+    def observe(model, config):
+        opt = make_optim(model, config)
+
+        def after_load(optimizer):
+            ck = torch.load(out / "generic/latest.pt", map_location="cpu", weights_only=True)
+            torch.testing.assert_close(model.state_dict(), ck["model"], rtol=0, atol=0)
+            torch.testing.assert_close(optimizer.state_dict(), ck["opt"], rtol=0, atol=0)
+            restored.append(ck["step"])
+
+        opt.register_load_state_dict_post_hook(after_load)
+        opt.register_step_post_hook(lambda *_: updates.append(1))
+        return opt
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(TR, "make_optim", observe)
+        rc = TR.main(["generic", "--cache", str(cache), "--out", str(out), "--config", str(cfg),
+                      "--device", "cpu", "--no-budget"])
+    assert restored == ([1] if phase == "resume" else [])
+    assert len(updates) == {"control": 6, "pause": 1, "resume": 5}[phase]
+    assert not torch.cuda.is_initialized()
+    raise SystemExit(rc)
+
+
+def test_generic_fresh_process_resume(cache, tmp_path, monkeypatch):
+    for key in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
+        monkeypatch.setenv(key, "-1")
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+    cfg = _tiny_config(tmp_path / "tiny.json", steps=6)
+    control, split = tmp_path / "control", tmp_path / "split"
+
+    def launch(out, phase, expected):
+        child = multiprocessing.get_context("spawn").Process(target=_generic_child, args=(cache, cfg, out, phase))
+        child.start()
+        child.join(120)
+        if child.is_alive():
+            child.kill()
+            child.join()
+            child.close()
+            pytest.fail(f"generic {phase} timed out")
+        code = child.exitcode
+        child.close()
+        assert code == expected, phase
+
+    def load(out, filename):
+        return torch.load(out / "generic" / filename, map_location="cpu", weights_only=True)
+
+    launch(control, "control", 0)
+    split.mkdir()
+    marker = split / "pause"
+    marker.touch()
+    launch(split, "pause", 3)
+    paused = load(split, "latest.pt")
+    assert paused["step"] == 1 and not (split / "generic/DONE.json").exists()
+    assert paused["opt"]["state"] and all(s["step"].item() == 1 for s in paused["opt"]["state"].values())
+    marker.unlink()
+    launch(split, "resume", 0)
+
+    for filename in ("latest.pt", "best.pt"):
+        torch.testing.assert_close(load(split, filename), load(control, filename), rtol=0, atol=0)
+
+    def results(out):
+        stage = out / "generic"
+        done = json.loads((stage / "DONE.json").read_text(encoding="utf-8"))
+        assert done["steps"] == 6 and done["skipped"] == 0
+        metrics = [json.loads(line) for line in (stage / "metrics.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert [row["step"] for row in metrics] == [3, 6]
+        for row in metrics:
+            row.pop("time")
+        return done, metrics
+
+    assert results(split) == results(control)
 
 
 def test_smoke_all_stages(cache, tmp_path):

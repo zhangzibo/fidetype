@@ -197,11 +197,26 @@ def _tiny_env(out: Path, ckpt: Path) -> f3s.Env:
 
 
 def _fake_ckpt(tmp_path) -> Path:
-    torch.manual_seed(123)
-    m = f3s.Net(TINY, {"h2": (8, 1)}, per_session=False, vocab=98)
     p = tmp_path / "fake_e.pt"
-    torch.save({"model": m.state_dict()}, p)
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(123)
+        m = f3s.Net(TINY, {"h2": (8, 1)}, per_session=False, vocab=98)
+        torch.save({"model": m.state_dict()}, p)
     return p
+
+
+def test_fake_ckpt_preserves_cpu_rng(tmp_path, monkeypatch):
+    before = torch.get_rng_state()
+    _fake_ckpt(tmp_path)
+    assert torch.equal(torch.get_rng_state(), before)
+
+    def fail_save(*args):
+        raise OSError("checkpoint write failed")
+
+    monkeypatch.setattr(torch, "save", fail_save)
+    with pytest.raises(OSError, match="checkpoint write failed"):
+        _fake_ckpt(tmp_path)
+    assert torch.equal(torch.get_rng_state(), before)
 
 
 def _records(out: Path) -> dict:
@@ -241,6 +256,25 @@ def test_conditional_c2_log_on_resume(tmp_path, monkeypatch):
     attempts.clear()
     messages.clear()
     assert B.run_group(env, "F", "core") and not attempts and not messages
+
+
+def _restart_case(out, phase):
+    B.RESULTS = out / "unused-public"
+    env = _tiny_env(out, out.parent / "fake_e.pt")
+    assert B.run_all(env) == 0 and (out / "DONE").exists()
+
+
+def test_plan_b_fresh_interpreter(tmp_path):
+    from f3_restart_test import compare_restart
+
+    _fake_ckpt(tmp_path)
+    full, resumed = compare_restart(_restart_case, tmp_path)
+    expected = _records(full)
+    assert "O/R-b12-s40-d0" in expected and expected == _records(resumed)
+    summaries = [json.loads((p / "summary.json").read_text(encoding="utf-8")) for p in (full, resumed)]
+    for summary in summaries:
+        summary.pop("time")
+    assert summaries[0] == summaries[1]
 
 
 def test_end_to_end_and_pause_resume_exact(tmp_path, monkeypatch):

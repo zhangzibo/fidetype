@@ -4,7 +4,8 @@ Usage: <venv>\\Scripts\\python.exe tools/env/gpu_smoke.py
 
 The script checks that torch sees the AMD GPU, that GEMM works in fp32
 and bf16, that a small training loop runs in bf16 autocast, and that the
-fidetype package imports. It exits with code 1 if one check fails.
+fidetype package imports. On Windows ROCm gfx1101 it also checks the
+BatchNorm2d workaround. It exits with code 1 if one check fails.
 """
 
 import platform
@@ -17,6 +18,42 @@ FAILURES: list[str] = []
 def fail(msg: str) -> None:
     print(f"FAIL: {msg}")
     FAILURES.append(msg)
+
+
+def check_batchnorm(torch, dev, arch: str) -> None:
+    """Check the native fallback only on the Windows ROCm architecture seen in A1."""
+    if (sys.platform != "win32" or not getattr(torch.version, "hip", None)
+            or arch.split(":", 1)[0] != "gfx1101"):
+        print("BatchNorm2d workaround not checked (requires Windows ROCm gfx1101)")
+        return
+
+    # A1 (5f51e28) hit miopenStatusUnknownError on the first forward pass.
+    # Do not try the failing kernel first or change the existing training check.
+    backend = torch.backends.cudnn
+    previous = backend.enabled
+    try:
+        backend.enabled = False
+        layer = torch.nn.BatchNorm2d(2).to(dev).train()
+        # Each channel has population variance 1. The channel means are 0 and 2.
+        x = torch.tensor([[[[-1., 1.]], [[1., 3.]]]] * 2, device=dev,
+                         dtype=torch.float32, requires_grad=True)
+        y = layer(x)
+        y[0, :, 0, 0].sum().backward()
+        torch.cuda.synchronize()
+        # Ignoring epsilon changes these references by less than 1e-5.
+        for name, actual, expected in (
+            ("output", y, [[[[-1., 1.]], [[-1., 1.]]]] * 2),
+            ("input gradient", x.grad, [[[[v, 0.]], [[v, 0.]]] for v in (0.5, -0.5)]),
+            ("weight gradient", layer.weight.grad, [-1., -1.]),
+            ("bias gradient", layer.bias.grad, [1., 1.]),
+        ):
+            if actual is None or not torch.isfinite(actual).all():
+                raise RuntimeError(f"missing or non-finite {name}")
+            torch.testing.assert_close(actual.detach().cpu(), torch.tensor(expected, dtype=torch.float32),
+                                       rtol=0, atol=1e-5)
+    finally:
+        backend.enabled = previous
+    print("BatchNorm2d fp32 forward and backward OK (MIOpen disabled for this check)")
 
 
 def main() -> int:
@@ -126,7 +163,13 @@ def main() -> int:
     print(f"peak memory allocated (training): "
           f"{torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
 
-    # 3. The repo package must import.
+    # 3. Exercise the Windows ROCm BatchNorm workaround separately.
+    try:
+        check_batchnorm(torch, dev, getattr(props, "gcnArchName", "") or "")
+    except Exception as e:  # noqa: BLE001
+        fail(f"BatchNorm2d: {e!r}")
+
+    # 4. The repo package must import.
     try:
         import fidetype
         print(f"import fidetype OK: version {fidetype.__version__} "

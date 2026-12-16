@@ -732,3 +732,91 @@ def test_resume_in_a_new_process_loads_the_word_route_first(tmp_path, monkeypatc
     with pytest.raises(OSError):
         e2.Run.resume(fake)
     assert ctx.tap.inner is not None and ctx.tap(None) == "route"
+
+
+def _restart_route(lp):
+    # The two generated phrases have different first letters.
+    return [{"text": text, "score": float(lp[0, VOCAB.index(text[0])])} for text in PHRASES[:2]]
+
+
+def _restart_worker(root, phase):
+    """Exercise Run.run and its real guard, updater, ledger and checkpoint on two frozen-arm blocks."""
+    from types import SimpleNamespace
+
+    os.environ["OMP_NUM_THREADS"] = "1"
+    torch.set_num_threads(1)
+    out = root / "run"
+    size = CFG["loop"]["n_phase_a"] + CFG["loop"]["n_check"] + 2
+    rng = np.random.default_rng(17)
+    items = [{"id": f"generated-{i}", "si": 0, "part": "train", "i": i, "n_bins": 100,
+              "text": PHRASES[i % 2], "ph": [1], "lp": _fake_logits(PHRASES[i % 2], rng)}
+             for i in range(2 * size)]
+    sessions = [e2.SessionSpec(0, i * size, (i + 1) * size, f"block-{i}") for i in range(2)]
+
+    # No real store, dictionary, fitted model or external word decoder.
+    ctx = e2.Ctx.__new__(e2.Ctx)
+    ctx.cfg, ctx.out, ctx.dev, ctx.log = CFG, root, "cpu", e2.Log(root / "run.log")
+    ctx.store = SimpleNamespace(items=lambda si: items, X=lambda item: item["lp"])
+    ctx.model = SimpleNamespace(named_parameters=lambda: [])
+    ctx.keys, ctx.base_last, ctx.null_trials = [], 0, 4
+    ctx.tap = e2.NBestTap()
+    e2.word_route = lambda: _restart_route
+    e2.log_probs = lambda model, batch, get, dev: [get(item) for item in batch]
+    if phase != "resume":
+        texts = PHRASES[:2] * 40
+        guard = e2.ft.calibrate([_fake_logits(text, rng) for text in texts], texts, vocab=VOCAB, blank="_",
+                                decode_fn=e2.NBestTap(_restart_route), null_trials=ctx.null_trials)
+        (root / "guard").mkdir()
+        guard.save(root / "guard/start_guard.json")
+
+    run = e2.Run(ctx, "generated", "F", "U1", 0, {}, sessions, out)
+    assert ctx.tap.inner is None
+    try:
+        result = run.run(stop_after=1 if phase == "pause" else None)
+    except e2.Paused:
+        assert phase == "pause" and run.done == ["block-0"]
+        raise SystemExit(3) from None
+    assert result["sessions"] == ["block-0", "block-1"] and result["p5"]["ledger_verify_ok"]
+    assert result["n_proposals"] == 2 and result["p2b"]["items"] == 4
+    assert ctx.tap.inner is _restart_route and ctx.tap.n_calls > 0
+
+
+def test_replay_stops_and_resumes_in_fresh_interpreters(tmp_path, monkeypatch):
+    import multiprocessing
+
+    for key in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
+        monkeypatch.setenv(key, "-1")
+    monkeypatch.setenv("OMP_NUM_THREADS", "1")
+
+    def launch(root, phase, expected):
+        proc = multiprocessing.get_context("spawn").Process(target=_restart_worker, args=(root, phase))
+        proc.start()
+        proc.join(120)
+        if proc.is_alive():
+            proc.kill()
+            proc.join()
+            proc.close()
+            pytest.fail(f"{phase} timed out")
+        code = proc.exitcode
+        proc.close()
+        assert code == expected
+
+    control, restart = tmp_path / "control", tmp_path / "restart"
+    launch(control, "control", 0)
+    launch(restart, "pause", 3)
+    out = restart / "run"
+    assert (out / "LATEST").read_text(encoding="utf-8") == "ckpt-001"
+    assert not (out / "result.json").exists() and not (out / "items/block-1.jsonl").exists()
+    # A restart from scratch cannot pass by regenerating the first block.
+    (restart / "guard/start_guard.json").unlink()
+    (out / "ledger.jsonl").write_bytes(b"incomplete next session")
+    launch(restart, "resume", 0)
+    assert (out / "LATEST").read_text(encoding="utf-8") == "ckpt-002"
+    assert "resume after 1 sessions" in (restart / "run.log").read_text(encoding="utf-8")
+    for block in ("block-0", "block-1"):
+        path = Path("items") / f"{block}.jsonl"
+        assert (control / "run" / path).read_bytes() == (out / path).read_bytes()
+    results = [e2.read_json(root / "run/result.json") for root in (control, restart)]
+    for result in results:
+        result.pop("time")
+    assert results[0] == results[1]

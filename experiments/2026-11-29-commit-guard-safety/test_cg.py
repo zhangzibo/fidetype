@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing
 import os
 import shutil
 import string
@@ -659,7 +660,7 @@ def test_end_to_end_synthetic_replay_with_resume(tmp_path):
     with pytest.raises(E.Paused):
         cg.stage_replay(ctx, clock, grid, sess, spec_r, stop_after=1, speed=E.Speed())
     assert (ctx.out / "runs" / "FB-U1-s0-resume" / "LATEST").exists()
-    ctx.tap = E.NBestTap()  # a new process: no word route yet (resume must load it first)
+    ctx.tap = E.NBestTap()  # Same-process check with an empty word route.
     cg.stage_replay(ctx, clock, grid, sess, spec_r, speed=E.Speed())
     fr = E.read_json(ctx.out / "runs" / "FB-U1-s0-resume" / "result.json")
     assert fr["per_session"] == fb["per_session"] and fr["n_accepted"] == fb["n_accepted"]
@@ -691,6 +692,79 @@ def test_end_to_end_synthetic_replay_with_resume(tmp_path):
     for a, b in zip(f["per_session"], f2["per_session"]):
         assert a["shadow_lambda"]["pessimistic"] == b["lambda_session"]
         assert a["lambda_session"] <= b["lambda_session"]
+
+
+def _replay_child(root, phase):
+    """Start with an empty route and rebuild only the generated inputs."""
+    ctx = _ctx(root, root / "e2")
+    assert ctx.tap.inner is None and ctx.dev == "cpu"
+    spec = {"name": "FB-U1-s0", "arm": "FB", "user": "U1", "seed": 0}
+    sessions = [E.SessionSpec(3), E.SessionSpec(4)]
+    grid = {"chosen": {"lr": 3e-4, "nightly_steps": 150}}
+    clock = E.Clock(ctx.out / "gpu_clock.json")
+    checkpoint = cg.CGRun.checkpoint
+    completed = []
+
+    def record(run):
+        checkpoint(run)
+        completed.append(list(run.done))
+        if phase == "stop":
+            (ctx.out / "stop").touch()
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cg.CGRun, "checkpoint", record)
+        try:
+            status = cg.stage_replay(ctx, clock, grid, sessions, [spec], speed=E.Speed())
+        except E.Paused:
+            assert phase == "stop"
+        else:
+            assert phase != "stop" and status == (None, "")
+    expected = {"full": [["S03"], ["S03", "S04"]], "stop": [["S03"]], "resume": [["S03", "S04"]]}
+    assert completed == expected[phase]
+    assert ctx.tap.inner is phrase_decoder and not torch.cuda.is_initialized()
+
+
+def test_fb_replay_restart_in_fresh_process(tmp_path):
+    # Both replays start from the same generated guard, without a decoder or E2 files.
+    fixture = _ctx(tmp_path, tmp_path / "e2")
+    cg.stage_guard(fixture, E.Clock(fixture.out / "gpu_clock.json"), None)
+    full, split = tmp_path / "full", tmp_path / "split"
+    for root in (full, split):
+        shutil.copytree(fixture.out / "guard", root / "out" / "guard")
+
+    def launch(root, phase):
+        child = multiprocessing.get_context("spawn").Process(target=_replay_child, args=(root, phase))
+        child.start()
+        child.join(120)
+        if child.is_alive():
+            child.kill()
+            child.join()
+            pytest.fail(f"{phase} child timed out")
+        assert child.exitcode == 0, phase
+
+    launch(full, "full")
+    launch(split, "stop")
+    run = Path("out/runs/FB-U1-s0")
+    paused = split / run
+    assert (paused / "LATEST").read_text(encoding="utf-8") == "ckpt-001"
+    assert (paused / "ckpt-001/state.pt").is_file() and not (paused / "result.json").exists()
+    assert not (paused / "items/S04.jsonl").exists()
+    first = (paused / "items/S03.jsonl").read_bytes()
+    (split / "out/stop").unlink()
+    launch(split, "resume")
+    assert (paused / "LATEST").read_text(encoding="utf-8") == "ckpt-002"
+    assert (paused / "items/S03.jsonl").read_bytes() == first
+    assert (split / "out/run.log").read_text(encoding="utf-8").count("[FB-U1-s0] resume after 1 sessions") == 1
+    control = E.read_json(full / run / "result.json")
+    resumed = E.read_json(paused / "result.json")
+    for result in (control, resumed):
+        result.pop("time")
+        assert result["sessions"] == ["S03", "S04"] and result["items"] == 62
+        assert result["p5"]["ledger_verify_ok"]
+    assert control == resumed
+    for session in control["sessions"]:
+        path = run / "items" / f"{session}.jsonl"
+        assert (full / path).read_bytes() == (split / path).read_bytes()
 
 
 def test_no_gpu_used():

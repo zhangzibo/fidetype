@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing
 import os
 import pickle
+import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -301,11 +304,159 @@ def test_model_shapes_and_one_step():
     assert float(M.atm_loss(net, net(x, sub), img, txt).detach()) < float(l0.detach())
 
 
+def _generated_context(out):
+    import a1run as R
+
+    rng = np.random.default_rng(123)
+    names = [f"concept{i:03d}" for i in range(202)]
+    eeg = rng.standard_normal((202, 4, 63, 250), dtype=np.float32)
+    return SimpleNamespace(
+        s=1, out=out, dir=R.sub_dir(out, 1), dry=False, eeg={"train": eeg}.__getitem__,
+        idx={"fit": np.arange(2), "val": np.arange(2, 10)}, train_concepts=names,
+        split=SimpleNamespace(val=names[2:]), cid=np.arange(202),
+        img_tr=rng.standard_normal((202, 1024), dtype=np.float32),
+        txt_tr=rng.standard_normal((202, 1024), dtype=np.float32),
+    )
+
+
+def _train_worker(out):
+    import torch
+
+    import a1model as M
+    import a1run as R
+
+    # Only the generated data and run size differ. Observe the RNG immediately
+    # before each stochastic training forward, excluding validation.
+    R.Ctx = lambda *_: _generated_context(out)
+    R.CFG = dict(R.CFG, epochs=2, batch=4)
+    starts = []
+
+    def observe(model, inputs):
+        if isinstance(model, M.ATMS) and model.training:
+            starts.append(torch.get_rng_state())
+
+    torch.nn.modules.module.register_module_forward_pre_hook(observe)
+    code = R.main(["train", "--subjects", "1", "--device", "cpu", "--out", str(out), "--raw", str(out)])
+    torch.save(starts, out / f"starts-{code}.pt")
+    sys.exit(code)
+
+
+def _train_process(out, expected):
+    proc = multiprocessing.get_context("spawn").Process(target=_train_worker, args=(out,))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("OMP_NUM_THREADS", "1")
+        mp.setenv("HIP_VISIBLE_DEVICES", "-1")
+        mp.setenv("CUDA_VISIBLE_DEVICES", "-1")
+        proc.start()
+    proc.join(90)
+    if proc.is_alive():
+        proc.kill()
+        proc.join()
+        pytest.fail("generated A1 training timed out")
+    assert proc.exitcode == expected
+
+
+def test_fresh_process_dropout_resume_and_legacy(tmp_path):
+    torch = pytest.importorskip("torch")
+    import a1run as R
+
+    def load(path):
+        return torch.load(path, weights_only=True, map_location="cpu")
+
+    full, resumed, legacy = (tmp_path / n for n in ("full", "resumed", "legacy"))
+    _train_process(full, 0)
+    starts = load(full / "starts-0.pt")
+    assert len(starts) == 4 and not torch.equal(starts[0], starts[2])
+    resumed.mkdir()
+    (resumed / "pause").touch()
+    _train_process(resumed, 3)
+    d = resumed / "sub-01"
+    assert not (d / "train_done.json").exists()
+    ck = load(d / "latest.pt")
+    assert ck["state"]["epoch"] == 1 and ck["opt"]["state"]
+    torch.testing.assert_close(load(resumed / "starts-3.pt"), starts[:2])
+    assert torch.equal(ck["rng"]["cpu"], starts[2])
+
+    # A pre-change checkpoint has exactly these three fields.
+    old = R.sub_dir(legacy, 1)
+    torch.save({k: ck[k] for k in ("model", "opt", "state")}, old / "latest.pt")
+    shutil.copyfile(d / "best.pt", old / "best.pt")
+    (resumed / "pause").unlink()
+    _train_process(resumed, 0)
+    assert "resume after epoch 1" in (resumed / "a1.log").read_text()
+    torch.testing.assert_close(load(resumed / "starts-0.pt"), starts[2:])
+    control = full / "sub-01"
+    for filename in ("best.pt", "latest.pt", "train_done.json"):
+        pair = []
+        for folder in (control, d):
+            path = folder / filename
+            record = load(path) if path.suffix == ".pt" else json.loads(path.read_text())
+            for epoch in record.get("state", record).get("history", []):
+                epoch.pop("minutes")
+            pair.append(record)
+        if filename == "latest.pt":
+            assert pair[0].pop("rng_sha256") == pair[1].pop("rng_sha256")
+            assert pair[0]["rng"].pop("device") == pair[1]["rng"].pop("device") == "cpu"
+        torch.testing.assert_close(*pair, rtol=0, atol=0)
+
+    _train_process(legacy, 0)
+    assert "legacy checkpoint has no Torch RNG state" in (legacy / "a1.log").read_text()
+    torch.testing.assert_close(load(legacy / "starts-0.pt"), starts[:2])
+    assert load(old / "latest.pt")["state"]["epoch"] == 2
+
+
+def test_bad_resume_does_not_replace_checkpoints(tmp_path):
+    torch = pytest.importorskip("torch")
+    import a1run as R
+
+    rng = torch.get_rng_state()
+    cudnn_enabled = torch.backends.cudnn.enabled
+    try:
+        c = _generated_context(tmp_path)
+        cfg = dict(R.CFG, epochs=2, batch=4)
+        (tmp_path / "stop").touch()
+        with pytest.raises(R.Stop):
+            R.st_train(c, "cpu", cfg)
+        (tmp_path / "stop").unlink()
+        latest = c.dir / "latest.pt"
+        ck = torch.load(latest, weights_only=True)
+        ck["rng"]["cpu"][0] ^= 1
+        torch.save(ck, latest)
+        before = {p.name: p.read_bytes() for p in c.dir.iterdir()}
+        with pytest.raises(ValueError, match="RNG checksum"):
+            R.st_train(c, "cpu", cfg)
+        assert {p.name: p.read_bytes() for p in c.dir.iterdir()} == before
+    finally:
+        torch.set_rng_state(rng)
+        torch.backends.cudnn.enabled = cudnn_enabled
+
+
+def test_rng_fields_and_accelerator_selection(tmp_path, monkeypatch):
+    torch = pytest.importorskip("torch")
+    import a1run as R
+
+    # Device descriptors and stand-in bytes only. Never initialize an accelerator.
+    device = torch.device("cuda:1")
+    accelerator = torch.arange(16, dtype=torch.uint8)
+    restored = []
+    monkeypatch.setattr(torch.cuda, "get_rng_state", lambda dev: {device: accelerator.clone()}[dev])
+    monkeypatch.setattr(torch.cuda, "set_rng_state", lambda state, device: restored.append((device, state)))
+    rng = R._training_rng(device)
+    ck = {"rng": rng, "rng_sha256": R._rng_digest(rng)}
+    for bad in ({"rng": rng}, {"rng_sha256": ck["rng_sha256"]}, dict(ck, rng=None),
+                dict(ck, rng=dict(rng, device="cuda:0")), dict(ck, rng=dict(rng, cuda=accelerator.float())),
+                dict(ck, rng=dict(rng, cpu=rng["cpu"][:-1])), dict(ck, rng=dict(rng, cuda=None)),
+                dict(ck, rng={k: v for k, v in rng.items() if k != "cuda"})):
+        with pytest.raises(ValueError, match="RNG"):
+            R._restore_training_rng(bad, device, tmp_path)
+    assert not restored
+    R._restore_training_rng(ck, device, tmp_path)
+    assert len(restored) == 1 and restored[0][0] == device and torch.equal(restored[0][1], accelerator)
+
+
 # --- runner stages on synthetic score files -----------------------------------------------------------------------
 
 def test_gate_and_evaluate_stages_end_to_end(tmp_path, monkeypatch):
-    from types import SimpleNamespace
-
     import a1run as R
 
     rng = np.random.default_rng(11)
