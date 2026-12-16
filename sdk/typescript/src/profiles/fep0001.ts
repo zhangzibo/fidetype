@@ -127,6 +127,7 @@ export function tdFormatErrors(e: Record<string, unknown>): string[] {
   const n = has(e, "_line") ? e._line : "?";
   const errs: string[] = [];
   const newer = isNewerMinor(get(e, "spec_version")); // VER-8: unknown enum values of a newer minor version are allowed
+  if (has(e, "profile") && typeof e.profile !== "string") errs.push("profile must be a string");
   if (typeof get(e, "is_final") !== "boolean") errs.push("is_final must be a boolean");
   const action = get(e, "action");
   if (!enumOk(action, TRUST_ACTIONS, newer)) errs.push(`action ${repr(action)} is not one of ${repr(TRUST_ACTIONS)}`);

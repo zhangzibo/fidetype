@@ -323,6 +323,46 @@ fn td(extra: &str) -> Map {
 }
 
 #[test]
+fn decision_profile_versions() {
+    use fidetype::profiles::{fep0001, fep0003, fep0005};
+
+    for version in [None, Some("0.1"), Some("1.0"), Some("1.1")] {
+        let mut event = td(r#""seq":0,"utterance":0,"is_final":true,"action":"COMMIT","shown":["ab"]"#);
+        if let Some(v) = version {
+            event.insert("spec_version", Value::str(v));
+        }
+        let wire = |e: &Map| fidetype::json::dump_json(&Value::Obj(e.clone())).unwrap();
+        let name = "decisions.jsonl";
+        for value in [None, Some("text")] {
+            if let Some(p) = value {
+                event.insert("profile", Value::str(p));
+            }
+            let summary = fep0001::consume(name, wire(&event).as_bytes()).unwrap();
+            assert_eq!(summary.get("acted").as_arr().unwrap()[0].as_str(), Some("ab"));
+        }
+        for bad in ["null", "false", "1", "[]", "{}"] {
+            event.insert("profile", parse_json(bad).unwrap());
+            let err = fep0001::consume(name, wire(&event).as_bytes()).unwrap_err();
+            assert_eq!(err.check_id, "FEP1-TD-FORMAT");
+            assert!(err.message.contains("line 1: profile must be a string"));
+        }
+        event.insert("profile", Value::str("gesture"));
+        let log = wire(&event);
+        let newer = version == Some("1.1");
+        assert_eq!(fep0003::consume(name, log.as_bytes()).is_ok(), newer);
+        assert_eq!(fep0005::consume(name, log.as_bytes()).is_ok(), newer);
+        let decision = DecisionTracker::new().push(&event);
+        assert_eq!(decision.kind, if newer { DecisionKind::Unknown } else { DecisionKind::Invalid });
+        assert!(!decision.forward && decision.committed.is_none());
+        if newer {
+            assert_eq!(decision.profile, "gesture");
+            let summary = fep0001::consume(name, log.as_bytes()).unwrap();
+            assert!(summary.get("acted").as_arr().unwrap().is_empty());
+        }
+    }
+}
+
+#[test]
 fn decision_tracker_rules() {
     let evs = vec![
         td(r#""seq":0,"utterance":0,"is_final":false,"action":"COMMIT","shown":["he"]"#),

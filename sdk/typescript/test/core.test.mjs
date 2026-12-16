@@ -313,6 +313,36 @@ test("readLines reads a web ReadableStream", async () => {
 
 const td = (o) => ({ type: "trust_decision", session: "u1", seq: 0, utterance: 0, is_final: true, action: "COMMIT", shown: ["ab"], p_top1: 0.93, score_semantics: "calibrated_prob", ...o });
 
+test("Decision profile types and unknown strings follow the decision version", () => {
+  const wire = (event) => enc.encode(JSON.stringify(event));
+  const name = "decisions.jsonl";
+  for (const version of [undefined, "0.1", "1.0", "1.1"]) {
+    const event = td(version === undefined ? {} : { spec_version: version });
+    for (const text of [event, { ...event, profile: "text" }]) {
+      assert.deepEqual(sdk.fep0001.consume(name, wire(text)).acted, ["ab"]);
+    }
+    for (const profile of [null, false, 1, [], {}]) {
+      const bytes = wire({ ...event, profile });
+      assert.throws(() => sdk.fep0001.consume(name, bytes), (e) =>
+        e.checkId === "FEP1-TD-FORMAT" && e.message.includes("line 1: profile must be a string"));
+    }
+    const unknown = { ...event, profile: "gesture" };
+    const newer = version === "1.1";
+    for (const checker of [sdk.fep0003, sdk.fep0005]) {
+      if (newer) checker.consume(name, wire(unknown));
+      else assert.throws(() => checker.consume(name, wire(unknown)), sdk.StreamRejected);
+    }
+    const [decision] = sdk.handleDecisions([unknown]);
+    assert.equal(decision.kind, newer ? "unknown" : "invalid");
+    assert.equal(decision.forward, false);
+    assert.equal(decision.committed, null);
+    if (newer) {
+      assert.equal(decision.profile, "gesture");
+      assert.deepEqual(sdk.fep0001.consume(name, wire(unknown)).acted, []);
+    }
+  }
+});
+
 test("DecisionTracker: act only on final COMMIT (rule 1)", () => {
   const out = sdk.handleDecisions([
     td({ seq: 0, is_final: false, action: "COMMIT" }),

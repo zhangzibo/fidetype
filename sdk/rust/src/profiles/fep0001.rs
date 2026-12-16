@@ -228,6 +228,9 @@ pub fn td_format_errors(e: &Map) -> Vec<String> {
     let n = line_of(e);
     let mut errs: Vec<String> = Vec::new();
     let newer = newer_minor(e.get("spec_version")); // VER-8: unknown enum values of a newer minor version are allowed
+    if e.has("profile") && !e.get("profile").is_str() {
+        errs.push("profile must be a string".into());
+    }
     if !matches!(e.get("is_final"), Value::Bool(_)) {
         errs.push("is_final must be a boolean".into());
     }
