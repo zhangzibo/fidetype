@@ -22,6 +22,7 @@ Pick your role. Each path needs no hardware: the first steps use synthetic or pu
 |---|---|
 | [Concepts](concepts.md) | The NTS data model, profiles, bindings, the trust layer, conformance, the Collector |
 | [Stream compatibility](stream-compatibility.md) | Choose a wire version and transport, represent decoder outputs, and check what a consumer can act on |
+| [Standards and privacy for neural input](standards-and-privacy.md) | Where decoded output fits alongside recording standards, recommended privacy defaults and the scope of state laws |
 | [Glossary](glossary.md) | Every term in plain words, and the status levels |
 | [Maturity levels](maturity-levels.md) | The measurable checks for Beta, Release Candidate and Stable, and which checks each component meets today |
 | [Versioning and deprecation](versioning.md) | What a version number promises, and how a public name is deprecated and removed |
