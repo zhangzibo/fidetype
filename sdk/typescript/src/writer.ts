@@ -14,7 +14,7 @@
 
 import { NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, VOCAB, VOCAB_TYPES } from "./constants.js";
 import { itemEvidenceErrors } from "./evidence.js";
-import { dumpJson } from "./json.js";
+import { dumpJson, isIntAt, isObj } from "./json.js";
 
 export interface WriterOptions {
   source: string;
@@ -50,6 +50,31 @@ const round = (x: number, d: number): number => {
 function num(x: unknown, name: string): number {
   if (typeof x !== "number" || !Number.isFinite(x)) throw new RangeError(`${name} must be a finite number`);
   return x;
+}
+
+// HYP-5. Check the original span objects so isIntAt retains parsed float-literal metadata.
+function checkHypothesis(ev: Record<string, unknown>): void {
+  if (ev.revision_of !== undefined && ev.revision_of !== null && typeof ev.revision_of !== "string") {
+    throw new RangeError("revision_of must be a string or null");
+  }
+  for (const key of ["t_start", "t_end"]) if (ev[key] !== undefined) num(ev[key], key);
+  if (!Array.isArray(ev.nbest)) throw new RangeError("nbest must be a list");
+  for (const item of ev.nbest) {
+    if (!isObj(item)) throw new RangeError("each n-best item must be an object");
+    if (item.spans === undefined) continue;
+    if (!Array.isArray(item.spans)) throw new RangeError("spans must be a list");
+    for (const span of item.spans) {
+      if (!isObj(span)) throw new RangeError("each spans entry must be an object");
+      for (const key of ["char_start", "char_end"]) {
+        if (span[key] !== undefined && (!isIntAt(span, key) || (span[key] as number) < 0)) {
+          throw new RangeError(`spans.${key} must be a nonnegative safe integer`);
+        }
+      }
+      for (const key of ["t_start", "t_end", "score"]) {
+        if (span[key] !== undefined) num(span[key], `spans.${key}`);
+      }
+    }
+  }
 }
 
 export class NtsWriter {
@@ -90,9 +115,27 @@ export class NtsWriter {
     this.write(head);
   }
 
-  private write(ev: Record<string, unknown>): void {
+  private write(ev: Record<string, unknown>, hypothesisId?: string): void {
     if (this.ended) throw new Error("the stream has ended");
-    this.sink(dumpJson(ev));
+    const hypothesis = ev.type === "hypothesis";
+    const checkWire = hypothesis || typeof ev.toJSON === "function";
+    if (hypothesis) checkHypothesis(ev);
+    const line = dumpJson(ev);
+    // Boxed primitives and toJSON can change the shape. Check the exact line sent to the sink.
+    if (checkWire) {
+      const wire: unknown = JSON.parse(line);
+      if (hypothesis && (!isObj(wire) || wire.type !== "hypothesis")) {
+        throw new RangeError("expected a serialized hypothesis");
+      }
+      if (isObj(wire) && wire.type === "hypothesis") checkHypothesis(wire);
+    }
+    // Serialization can call back into the writer. Reserve only after validation.
+    if (this.ended) throw new Error("the stream has ended");
+    if (hypothesisId !== undefined) {
+      if (this.ids.has(hypothesisId)) throw new RangeError(`hypothesis id '${hypothesisId}' is already used`);
+      this.ids.add(hypothesisId);
+    }
+    this.sink(line);
   }
 
   /** Write any other event (an object with a string `type`) as it is. With an empty vocab, a `frame` event is refused (HDR-12). */
@@ -145,7 +188,7 @@ export class NtsWriter {
 
   /** Write a text n-best list (spec 3.6). Items are best first. Returns the hypothesis id. */
   hypothesis(nbest: (NbestItem | [string, number] | string)[], opts: {
-    isFinal: boolean; id?: string; revisionOf?: string; scoreSemantics?: string; tStart?: number; tEnd?: number;
+    isFinal: boolean; id?: string; revisionOf?: string | null; scoreSemantics?: string; tStart?: number; tEnd?: number;
   }): string {
     const sem = opts.scoreSemantics ?? "none";
     if (!(SCORE_SEMANTICS as readonly string[]).includes(sem)) throw new RangeError(`scoreSemantics must be one of ${SCORE_SEMANTICS.join(", ")}`);
@@ -165,12 +208,11 @@ export class NtsWriter {
     if (!items.length) throw new RangeError("nbest must not be empty");
     const id = opts.id ?? `h${this.ids.size + 1}`;
     if (this.ids.has(id)) throw new RangeError(`hypothesis id '${id}' is already used`);
-    this.ids.add(id);
     const ev: Record<string, unknown> = { type: "hypothesis", id, is_final: Boolean(opts.isFinal), score_semantics: sem, nbest: items };
     if (opts.revisionOf !== undefined) ev.revision_of = opts.revisionOf;
     if (opts.tStart !== undefined) ev.t_start = num(opts.tStart, "tStart");
     if (opts.tEnd !== undefined) ev.t_end = num(opts.tEnd, "tEnd");
-    this.write(ev);
+    this.write(ev, id);
     return id;
   }
 

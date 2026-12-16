@@ -38,7 +38,7 @@ from typing import IO, Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from fidetype.streams.spec import NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream
+from fidetype.streams.spec import MAX_JSON_INT, NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream
 from fidetype.streams.vocab import VOCAB
 
 __all__ = ["StreamWriter", "hypothesis_event", "make_stream", "stream_meta", "write_stream"]
@@ -174,6 +174,37 @@ def _num(x: Any, name: str) -> float:
     return v
 
 
+def _check_hypothesis_fields(ev: Mapping[str, Any]) -> None:
+    """Check HYP-5 without normalizing the values used in event hashes."""
+    revision = ev.get("revision_of")
+    if revision is not None and not isinstance(revision, str):
+        raise ValueError("revision_of must be a string or null")
+    items = ev.get("nbest", ())
+    if not isinstance(items, (list, tuple)):
+        raise ValueError("nbest must be a list")
+    for i, item in enumerate(items):
+        if not isinstance(item, Mapping) or "spans" not in item:
+            continue
+        spans = item["spans"]
+        if not isinstance(spans, list):
+            raise ValueError(f"nbest[{i}].spans must be a list")
+        for j, span in enumerate(spans):
+            path = f"nbest[{i}].spans[{j}]"
+            if not isinstance(span, dict):
+                raise ValueError(f"{path} must be an object")
+            for key in ("char_start", "char_end"):
+                if key in span:
+                    value = span[key]
+                    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_JSON_INT:
+                        raise ValueError(f"{path}.{key} must be an integer in [0, {MAX_JSON_INT}]")
+            for key in ("t_start", "t_end", "score"):
+                if key in span:
+                    value = span[key]
+                    if (isinstance(value, bool) or not isinstance(value, (int, float))
+                            or isinstance(value, float) and not math.isfinite(value)):
+                        raise ValueError(f"{path}.{key} must be a finite number")
+
+
 def hypothesis_event(
     nbest: Sequence[Mapping[str, Any] | tuple[str, float] | str],
     *,
@@ -221,6 +252,7 @@ def hypothesis_event(
         ev["t_start"] = _num(t_start, "t_start")
     if t_end is not None:
         ev["t_end"] = _num(t_end, "t_end")
+    _check_hypothesis_fields(ev)
     return ev
 
 
@@ -315,6 +347,11 @@ class StreamWriter:
             raise ValueError("an event needs a string type")
         if ev["type"] == "frame" and self.V == 0:
             raise ValueError(_EMPTY_VOCAB_FRAME)
+        if ev["type"] == "hypothesis":
+            _check_hypothesis_fields(ev)
+            for key in ("t_start", "t_end"):
+                if key in ev:
+                    _num(ev[key], key)
         self._write(dict(ev))
 
     # --- events ---------------------------------------------------------------

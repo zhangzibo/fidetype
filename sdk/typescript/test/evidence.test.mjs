@@ -1,7 +1,59 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { fep0001, NtsWriter, StreamEventError, validateNtsStream } from "@fidetype/sdk";
+import { fep0001, NtsWriter, parseJson, StreamEventError, validateNtsStream } from "@fidetype/sdk";
+
+test("writer checks hypothesis revisions and spans before emitting or reserving an id", () => {
+  const lines = [];
+  const writer = new NtsWriter(line => lines.push(line), { source: "generated", vocab: [], blank_id: null });
+  const item = { text: "a", score: 0 };
+  const base = { type: "hypothesis", id: "h1", is_final: true, score_semantics: "none" };
+  for (const [revisionOf, spans] of [
+    [3, []], [false, []], [null, null], [null, {}], [null, Array(1)], [null, [null]], [null, [[]]],
+    ...[{ char_start: -1 }, { char_end: false }, { char_start: 1.5 }, parseJson('{"char_end":1.0}'),
+      { char_start: 2 ** 53 }, { char_end: 2 ** 53 }, { t_start: "0" }, { t_end: null },
+      { score: Infinity }, { score: true }].map(span => ["h0", [{}, span]]),
+  ]) {
+    const nbest = [item, { ...item, spans }];
+    assert.throws(() => writer.hypothesis(nbest, { isFinal: true, revisionOf }), RangeError);
+    assert.throws(() => writer.event({ ...base, nbest, revision_of: revisionOf }), RangeError);
+    assert.equal(lines.length, 1);
+  }
+  const spans = [{}, { char_start: 0, char_end: 2 ** 53 - 1, t_start: 0, t_end: 0.5, score: -1, extra: true }];
+  const nbest = [{ ...item, spans }, { ...item, spans: [] }, { ...item, spans: undefined }];
+  assert.equal(writer.hypothesis(nbest, { isFinal: true, revisionOf: null }), "h1");
+  const next = { ...base, id: "h2", nbest, revision_of: "h1" };
+  writer.event(next);
+  assert.deepEqual(lines.slice(1), [JSON.stringify({ ...base, nbest, revision_of: null }), JSON.stringify(next)]);
+});
+
+for (const method of ["hypothesis", "event"]) {
+  test(`writer ${method} validates the serialized span and emits that exact line once`, () => {
+    const lines = [];
+    const writer = new NtsWriter(line => lines.push(line), { source: "generated", vocab: [], blank_id: null });
+    const base = { type: "hypothesis", id: "h1", is_final: true, score_semantics: "none" };
+    function send(span) {
+      const nbest = [{ text: "a", score: 0, spans: [span] }];
+      if (method === "hypothesis") return writer.hypothesis(nbest, { isFinal: true });
+      writer.event({ ...base, nbest });
+    }
+    let calls = 0;
+    for (const span of [new Date(0), Object(1), Object(false), Object("a"),
+      { toJSON() { calls++; return { char_start: -1 }; } }]) {
+      assert.throws(() => send(span), /spans/);
+      assert.equal(lines.length, 1);
+    }
+    assert.equal(calls, 1);
+    calls = 0;
+    const valid = { char_start: 0, char_end: 1, extra: true };
+    const result = send({ toJSON() { return ++calls === 1 ? valid : null; } });
+    assert.equal(calls, 1);
+    if (method === "hypothesis") assert.equal(result, "h1");
+    assert.deepEqual(lines.slice(1), [
+      JSON.stringify({ ...base, nbest: [{ text: "a", score: 0, spans: [valid] }] }),
+    ]);
+  });
+}
 
 async function live(bytes) {
   const hypotheses = [];

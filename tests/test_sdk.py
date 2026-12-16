@@ -14,6 +14,7 @@ import pytest
 import fidetype
 from fidetype import cli, demo
 from fidetype.streams.simulator import NoisyDecoderSimulator, SimConfig
+from fidetype.writer import hypothesis_event
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -169,6 +170,70 @@ def test_gen7_file_replay_and_explicit_stream_restart(tmp_path):
     direct = layer()
     assert sum(d.final for event in events for d in direct.push(event)) == 1
     assert sum(d.final for d in fidetype.replay(events, layer())) == 1
+
+
+@pytest.mark.parametrize("field,value", [
+    ("revision_of", 3), ("revision_of", False),
+    ("spans", None), ("spans", {}), ("spans", ()), ("spans", [1]),
+    ("spans", [{}, {"char_start": -1}]), ("spans", [{"char_end": 1.0}]),
+    ("spans", [{"char_start": 2**53}]), ("spans", [{"char_end": 2**53}]),
+    ("spans", [{"char_start": True}]), ("spans", [{"t_start": "0"}]),
+    ("spans", [{"t_end": None}]), ("spans", [{"score": False}]),
+    ("spans", [{"score": float("nan")}]), ("spans", [{"t_end": float("inf")}]),
+])
+def test_writer_rejects_invalid_hypothesis_before_write(field, value):
+    buf = io.StringIO()
+    writer = fidetype.StreamWriter(buf, vocab=[], blank_id=None, source="generated")
+    header = buf.getvalue()
+    args = dict(id="h1", is_final=True, score_semantics="none",
+                nbest=[{"text": "a", "score": 0.0}, {"text": "b", "score": -1.0}])
+    if field == "revision_of":
+        args[field] = value
+    else:
+        args["nbest"][1][field] = value
+    record = {"type": "hypothesis", **args}
+    with pytest.raises(ValueError, match=field):
+        hypothesis_event(**args)
+    with pytest.raises(ValueError, match=field):
+        writer.hypothesis(**args)
+    for write in (writer.write_hypothesis, writer.event):
+        with pytest.raises(ValueError, match=field):
+            write(record)
+    assert buf.getvalue() == header
+    assert writer.hypothesis(["corrected"], is_final=True) == "h1"
+
+
+@pytest.mark.parametrize("offset", [0, 2**53 - 1])
+def test_writer_preserves_span_offset_boundaries(offset):
+    spans = [{"char_start": offset, "char_end": offset}]
+    args = dict(id="h1", is_final=True, score_semantics="none",
+                nbest=[{"text": "a", "score": 0.0, "spans": spans}])
+    expected = json.dumps({"type": "hypothesis", **args})
+    record = hypothesis_event(**args)
+    assert json.dumps(record) == expected
+    for method in ("hypothesis", "write_hypothesis", "event"):
+        buf = io.StringIO()
+        writer = fidetype.StreamWriter(buf, vocab=[], blank_id=None, source="generated")
+        if method == "hypothesis":
+            writer.hypothesis(**args)
+        else:
+            getattr(writer, method)(record)
+        assert buf.getvalue().splitlines()[1:] == [expected]
+
+
+def test_writer_preserves_hypothesis_bytes_with_spans():
+    buf = io.StringIO()
+    writer = fidetype.StreamWriter(buf, vocab=[], blank_id=None, source="generated")
+    spans = [{}, {"char_start": 0, "char_end": 1, "t_start": 0, "t_end": 0.5,
+                  "score": -1, "extension": "kept"}]
+    expected = {"type": "hypothesis", "id": "h2", "is_final": True, "score_semantics": "none",
+                "nbest": [{"text": "a", "score": 0.0, "spans": spans}], "revision_of": "h1"}
+    line = json.dumps(expected)
+    record = hypothesis_event(expected["nbest"], id="h2", is_final=True, revision_of="h1")
+    assert json.dumps(record) == line
+    writer.write_hypothesis(record)
+    writer.event(dict(expected, id="h3", revision_of=None))
+    assert buf.getvalue().splitlines()[1:] == [line, json.dumps(dict(expected, id="h3", revision_of=None))]
 
 
 def test_hypothesis_route_with_writer():

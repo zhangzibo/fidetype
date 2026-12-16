@@ -94,6 +94,41 @@ fn num(x: f64, name: &str) -> Result<f64, Error> {
     }
 }
 
+// HYP-5. Only raw events can carry revision_of or spans in this writer.
+fn check_hypothesis(ev: &Map) -> Result<(), Error> {
+    if let Some(revision) = ev.get_opt("revision_of") {
+        if !revision.is_null() && !revision.is_str() {
+            return Err(usage("revision_of must be a string or null"));
+        }
+    }
+    for key in ["t_start", "t_end"] {
+        if ev.has(key) && !ev.get(key).is_fin_num() {
+            return Err(usage(format!("{key} must be a finite number")));
+        }
+    }
+    let items = ev.get("nbest").as_arr().ok_or_else(|| usage("nbest must be a list"))?;
+    for item in items {
+        let item = item.as_obj().ok_or_else(|| usage("each n-best item must be an object"))?;
+        let Some(spans) = item.get_opt("spans") else { continue };
+        for span in spans.as_arr().ok_or_else(|| usage("spans must be a list"))? {
+            let span = span.as_obj().ok_or_else(|| usage("each spans entry must be an object"))?;
+            for key in ["char_start", "char_end"] {
+                if let Some(value) = span.get_opt(key) {
+                    if !value.is_int() || value.as_f64().is_some_and(|x| x < 0.0) {
+                        return Err(usage(format!("spans.{key} must be a nonnegative safe integer")));
+                    }
+                }
+            }
+            for key in ["t_start", "t_end", "score"] {
+                if span.has(key) && !span.get(key).is_fin_num() {
+                    return Err(usage(format!("spans.{key} must be a finite number")));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn round(x: f64, d: i32) -> f64 {
     let f = libm::pow(10.0, d as f64);
     libm::round(x * f) / f
@@ -180,6 +215,9 @@ impl<S: FnMut(&str)> NtsWriter<S> {
         }
         if self.vocab.is_empty() && ev.get("type").as_str() == Some("frame") {
             return Err(usage(EMPTY_VOCAB_FRAME));
+        }
+        if ev.get("type").as_str() == Some("hypothesis") {
+            check_hypothesis(ev)?;
         }
         self.write(&Value::Obj(ev.clone()))
     }
