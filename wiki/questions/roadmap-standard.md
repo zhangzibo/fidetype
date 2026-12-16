@@ -107,7 +107,7 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 **P1-01 and P2-01 (2026-12-15).** Local rechecks passed for malformed decision profiles in Rust and TypeScript (`db70d749`), sparse rest mass (`0f97e804`) and HYP-5 writers (`c6fcd70c`) after fixes for all-rest input, integer handling and TypeScript serialization.
 
-**Unpublished follow-up for P1-01 and P2-01.** Local Python, TypeScript and Rust fixes for full-width sparse rows in files and streams passed review after corrections to precision, header isolation and mixed rows. Rust uses a conservative fallback for ambiguous rows in caller-built raw streams. Publication and broader criteria remain pending.
+**SDK follow-up for P1-01 and P2-01.** Local Python, TypeScript and Rust fixes for full-width sparse rows in files and streams passed review after corrections to precision, header isolation and mixed rows. Rust uses a conservative fallback for ambiguous rows in caller-built raw streams. The fixes reached main in 3c7fa58a. Broader criteria remain open.
 
 **P1-01 (2026-12-15, a0fe7b60).** Under GEN-7, Python, Rust and TypeScript event readers stop at the first end, reject invalid prefixes and honor header resets. Single-stream validators still reject multiple streams by design. Nine Rust and 14 TypeScript focused tests passed. The mixed UTF-8 fix passed re-review.
 
@@ -352,7 +352,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
 
 #### P2-01 Python SDK 1.0
-- **Local follow-up.** The full-width sparse reader fixes passed review. See P1-01 above. Publication remains pending.
+- **2026-12-15.** Commit 4f957afd reached main. Python, Rust and TypeScript writers reject frame times that collide after rounding to nine decimal places. Python also rejects invalid signal-quality units. Python and TypeScript guard against reentrant frame writes from callbacks. Independent review passed after the TypeScript reentry finding was fixed.
+- **SDK follow-up.** The full-width sparse reader fixes passed review and reached main in 3c7fa58a. See P1-01 above.
 - **2026-12-15.** See the P1-01 rechecks for profiles, sparse rest mass and HYP-5 writers through `c6fcd70c`.
 - **Status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remain open.
 - **2026-12-15, a0fe7b60.** The Python GEN-7 reader stops at the first end, rejects invalid prefixes and honors header resets. For JSONL files and stdin, `nts-conform check` separates streams before the first end and reports each independently. Checks passed across 24 focused tests, 36 kit cases and 162 report comparisons, plus independent rechecks. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
@@ -703,7 +704,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-45 test_gpu_queue PermissionError on Windows CI
 - **Gap:** 331 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `in_progress` (2026-12-15). Windows run 46593810157, job 142457867961, failed on a startup read of `sup.json`. Commit `2da98403` bounds retries for that read in the Windows test. Two focused checks and ten independent probes passed. Ten clean Windows runs predate the fix. 7/10 successful main runs after 2da98403 are confirmed, each with eight passing Windows jobs (49676776452, 49678308514, 49679235068, 49680905930, 49681461138, 49682670237, 49686313315). Three more runs are needed.
+- **Status:** `done` (2026-12-15). Windows run 46593810157, job 142457867961, failed on a startup read of `sup.json`. Commit `2da98403` bounds retries for that read in the Windows test. Two focused checks and ten independent probes passed. Ten clean Windows runs predate the fix. 10 Windows CI runs show no failure. All eight Windows pytest jobs passed in each of ten main runs descended from 2da98403. Eight workflows passed in full (49676776452, 49678308514, 49679235068, 49680905930, 49681461138, 49682670237, 49686313315, 49709061909). Both additional runs included test_gpu_queue.py on both Python versions. Run 49677680126 at 18c52a0e recorded 11.6/10.9 s (macOS cancelled). Run 49706925550 at 43187adf recorded 12.1/14.7 s (Rust and TypeScript parity failed). This count makes no claim of ten consecutive runs or ten fully green workflows.
 - **Priority:** low.
 - **Serves:** contributors (stable CI).
 - **Depends on:** CI; CPU.
@@ -1086,6 +1087,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - Components have unit tests and a pipeline integration test in CI.
 
 **Effort:** 30–50 agent-days; about 8 h user testing on the PC. **Depends on:** P2 (Python and Rust), P5 trust API.
+
+**2026-12-15, local only.** The macOS input controller now revokes the old field before client lookup can trigger a callback. Review and 45 local tests passed. Native macOS verification remains pending.
 
 **Exporter status (2026-12-12).** P3-03 remains `in_progress`. Windows TSF reached a process-owned editor (6166ae8), and Android IME passed simulated API 34 checks (7644dde). Linux IBus passed 20 synthetic checks. Native Android, IBus and Apple BCI HID delivery remain open. Arrow IPC and Parquet passed real-reader checks on generated decisions. Opt-in local OTLP passed review. Independent review passed for the macOS InputMethodKit bridge after both focus fixes. Twelve generated CPU tests and four independent probes covered focus loss and replacement during activation and insertion. Revoked bindings delivered nothing. A fresh binding delivered one committed prefix to the replacement test client. Native macOS editor delivery remains unverified. The updated Collector guide describes host integration and its verified scope. [Collector guide](../../docs/collector.md). The offline Apple HID button-report bridge passed independent review after fixes to input score semantics and numeric and timing checks. All 62 synthetic CPU tests passed. The application callback received next/previous press and release reports. The Apple pointer bridge passed 52 synthetic checks. Independent ten-second timing probes delivered all 100 reports at 10 Hz and all 500 at 50 Hz to an in-memory sink. Hardware, native OS delivery and Switch Control remain unverified.
 
@@ -2387,6 +2390,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15, local only.** The historical path fixes in `retro_check.py` and `analyse.py` passed one generated test and static cold review.
 - **2026-12-15.** Local review passed for 13 portable paths across three historical analysis scripts in `c2ae4871`. Commit `e73cc8b1` resolves offer-control recheck paths from the configured data root.
 - **2026-12-15.** Review confirmed removal of three more home paths in 9afb7092 from two historical stream scripts. Other historical paths remain open.
 - **2026-12-15, 9afb7092.** Four audit and reader scripts now use portable paths in 15 more places. Five tests passed. Independent review confirmed the syntax comparisons. Other historical paths still need review.
@@ -5680,7 +5684,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
   - H. Unresolved. Hosted run 49674783070, job 153008256675, reported exit 3 at `tests/test_site_how_to.py:117` on `6bc87c64`. This is the first observation here. The introducing commit is unknown.
   - I. MNE Raw replay failed before tests during locked dependency sync (run 49686313547, job 153048410193, `206604b7`). The `arrow` and `grpc` extras added in `1b1d0b8d` are missing from `uv.lock`. The failure remains open. Keep locked sync enabled. The owner has ruled out running uv.
   - J. Main run 49676233515 on `2da98403` timed out on Ubuntu desktop keyboard and Windows local voice correction tests. The browser navigation fix preserved the original assertions. Three local browser tests and two independent checks passed. Hosted verification remains pending. Windows keyboard and preview timeouts also appeared in runs 49683988302 and 49678071694. The shared helper change in 6bcc8bbc covers these cases. Hosted verification is outstanding.
-  - K. Main run 49706552283 failed Rust parity (153116699788), TypeScript parity (153116699609) and two Windows jobs (153116700068 and 153116700240). The exact failing parity mutant was reproduced and the fix in `db70d749` passed local rechecks. Commit `d6524074` waits for browser readiness before sending live previews. One local headless test passed. Both parity checks passed at `f1455f00` in run 49709061909 (jobs 153126576560 and 153126576729). Hosted verification of the browser fix remains pending.
+  - K. Main run 49706552283 failed Rust parity (153116699788), TypeScript parity (153116699609) and two Windows jobs (153116700068 and 153116700240). The exact failing parity mutant was reproduced and the fix in `db70d749` passed local rechecks. Commit `d6524074` waits for browser readiness before sending live previews. One local headless test passed. Both parity checks passed at `f1455f00` in run 49709061909 (jobs 153126576560 and 153126576729). Hosted verification of the browser fix remains pending. Main run 49710412811 at a0ce18d0 failed in job 153134188545. The WebSocket pipeline test reported a producer error at tests/test_collector_pipeline.py:408 (expected producer_errors == []). The WebSocket fix for delayed cumulative acknowledgements was pushed in aefd27d5. Hosted run 49717439494 was queued at the last check.
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 
