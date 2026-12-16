@@ -1,6 +1,8 @@
 """Plot M1-C training curves (val CER and val keystroke-head accuracy) for several runs.
 
-    python plot_curves.py results/curves.png C:/Users/zhang/bci-data/runs/m1c-r0-baseline ...
+PowerShell example:
+    $BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+    python plot_curves.py results/curves.png "$BciData/runs/m1c-r0-baseline" "$BciData/runs/m1c-r1-small"
 """
 
 from __future__ import annotations

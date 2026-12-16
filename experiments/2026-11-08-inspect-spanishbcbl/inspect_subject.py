@@ -3,8 +3,9 @@
 Usage:
     python inspect_subject.py <data_root> <subject_folder> [--out <dir>]
 
-Example:
-    python inspect_subject.py C:/Users/zhang/bci-data/SpanishBCBL 25_12032
+PowerShell example (set $SubjectFolder to the folder name first):
+    $BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+    python inspect_subject.py "$BciData/SpanishBCBL" "$SubjectFolder"
 
 The script reads the raw .fif files and the .mat logs. It never writes data
 files. It writes only a report (results.md) and small PNG plots (results/).

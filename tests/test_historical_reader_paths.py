@@ -66,6 +66,31 @@ def test_historical_reader_defaults(tmp_path, monkeypatch, setting):
     assert qc["CACHE"] == root / "cache/spanishbcbl/v1"
     assert qc["cache_path"](["relative/cache"]) == Path("relative/cache")
 
+
+@pytest.mark.parametrize("setting", [None, "", "configured root", "~/custom root"])
+def test_m1c_summary_paths(tmp_path, monkeypatch, setting):
+    import argparse
+
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+    parse = declarations("2026-11-08-m1c-decoder-aux/summarize.py", {"summary_args"},
+                         argparse=argparse)["summary_args"]
+    names = ["generated-a", "generated-b"]
+    assert parse(names) == (root / "runs", root / "streams", names)
+    for explicit in (tmp_path / "custom root", Path("relative root")):
+        args = [names[0], "--data-root", str(explicit), names[1]]
+        assert parse(args) == (explicit / "runs", explicit / "streams", names)
+
+
 def test_replay_entry_cache_isolation(tmp_path, monkeypatch):
     replay = tmp_path / "experiments/2026-11-13-m4-06-real-replay"
     common = replay.parent / "2026-11-12-paper1-r1-analyses"

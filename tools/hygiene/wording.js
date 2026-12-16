@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Public-wording check for the user-facing Markdown pages, tutorial scripts and generated leaderboard pages.
+// Public-wording check for reader guides, tutorials, site sources and package descriptions.
 //
 //   node tools/hygiene/wording.js            report every internal id found in the public pages
 //   node tools/hygiene/wording.js --ci       the same, but exit 1 if there is a finding (CI job "hygiene")
@@ -26,28 +26,51 @@ const EXEMPT = new Set([
   'docs/publishing-checklist.md',
   'docs/RELEASING.md',
 ]);
-const EXTRA = ['README.md', 'benchmark/README.md', 'spec/README.md',
-  'sdk/typescript/README.md', 'sdk/rust/README.md'];
+// Maintained guides and site inputs. Versioned standards, design records and the
+// private wiki are outside this reader-facing set.
+const EXTRA = ['README.md', 'RESEARCH.md', 'LICENSE-WEIGHTS.md', 'benchmark/README.md', 'benchmark/submissions/README.md',
+  'spec/README.md', 'demo/index.html', 'tools/site/build.js', 'tools/site/search.js',
+  'tools/site/numbers.json', 'tools/site/recovery.js',
+  'sdk/kotlin/ime/README.md', 'sdk/c/packaging/consumer/README.md',
+  'sdk/csharp/PACKAGE.md', 'sdk/linux-ibus/native-test.md', 'sdk/macos-input/controller.md',
+  'examples/adapter-quickstarts/consumer-devices.md',
+  'pyproject.toml', 'sdk/csharp/src/Fidetype.csproj'];
+
+// NTS 1.0 RC4 Appendix C.2 names these conformance gaps. Other pages, including
+// the leaderboard, get no exemption for the same spelling.
+const STANDARD_IDS = new Map([
+  ['spec/README.md', new Set(['G-2', 'G-3', 'G-4', 'G-12', 'G-13'])],
+  ['sdk/rust/README.md', new Set(['G-1'])],
+]);
 
 const RULES = [
   [/\bP\d{1,2}-\d+[a-z]?\b/g, 'roadmap task code'],
   [/\bgaps? \d+/gi, 'gap number'],
   [/\btcfg-[0-9a-f]{6,}/g, 'calibration-run id'],
   [/\buser decisions?\b/gi, '"user decision" text'],
-];
-// Extra rule for the generated leaderboard pages only (benchmark/site/): model codes (M4-13), owner decisions
-// (D-04), gap ids (G-13a) and records passes (R-73). Other pages still use "G-N" for spec guarantees.
-const BOARD_RULES = [
   [/\b(?:M\d{1,2}-\d+[a-z]?|[DGR]-\d+[a-z]?)\b/g, 'model, decision, gap or records code'],
 ];
 
+function children(dir, pattern) {
+  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .filter(f => f.isFile() && pattern.test(f.name)).map(f => dir + '/' + f.name).sort();
+}
+
 function defaultFiles() {
-  const docs = fs.readdirSync(path.join(ROOT, 'docs'))
-    .filter((f) => f.endsWith('.md')).map((f) => 'docs/' + f)
-    .filter((f) => !EXEMPT.has(f));
-  const tut = fs.readdirSync(path.join(ROOT, 'tutorials'))
-    .filter((f) => /^\d\d_.*\.py$/.test(f)).map((f) => 'tutorials/' + f);
-  return [...EXTRA, ...docs, ...tut, ...boardPages()].filter((f) => fs.existsSync(path.join(ROOT, f)));
+  const docs = children('docs', /\.md$/).filter(f => !EXEMPT.has(f));
+  const tut = children('tutorials', /^(?:\d\d_.*\.py|.*\.md)$/);
+  const guides = [];
+  for (const dir of ['sdk', 'examples']) {
+    for (const child of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      if (!child.isDirectory() || /^(?:archive|private|node_modules|\.)/.test(child.name)) continue;
+      const base = dir + '/' + child.name;
+      guides.push(base + '/README.md');
+      if (dir === 'sdk') guides.push(base + '/package.json', base + '/Cargo.toml');
+    }
+  }
+  return [...EXTRA, ...docs, ...tut, ...guides, ...children('spec/reference', /\.md$/),
+    ...children('tools/site/templates', /\.(?:html|js)$/), ...boardPages()]
+    .filter(f => fs.existsSync(path.join(ROOT, f)));
 }
 
 // The generated leaderboard pages. The site publishes them (benchmark/leaderboard.html, benchmark/tracks/,
@@ -65,19 +88,62 @@ function boardPages() {
 
 // Remove markdown link targets "](...)" so that file names of linked records do not count.
 function stripTargets(line) {
-  return line.replace(/\]\([^)]*\)/g, ']()').replace(/<a [^>]*href="[^"]*"[^>]*>/g, '');
+  return line.replace(/\]\((?:<[^>]*>|(?:[^()\s]|\([^()]*\))*)/g, '](')
+    .replace(/<[a-z][^>]*>/gi, tag =>
+      tag.replace(/(\s(?:href|src|id)\s*=\s*)(?:"[^"]*"|'[^']*')/gi, '$1""'));
 }
 
-function check(rel) {
+function checkText(rel, text) {
   const out = [];
-  const lines = fs.readFileSync(path.resolve(ROOT, rel), 'utf8').split(/\r?\n/);
-  const rules = /(^|\/)benchmark\/site\//.test(rel.replace(/\\/g, '/')) ? [...RULES, ...BOARD_RULES] : RULES;
+  const file = path.relative(ROOT, path.resolve(ROOT, rel.replace(/\\/g, '/'))).split(path.sep).join('/');
+  // Preserve source line numbers while skipping unrelated package metadata.
+  let offset = 0;
+  if (file.endsWith('/package.json') || file.endsWith('.csproj')) {
+    const json = file.endsWith('/package.json');
+    const field = json ? /"description"\s*:/.exec(text) : /<Description>([\s\S]*?)<\/Description>/i.exec(text);
+    if (!field) return out;
+    offset = text.slice(0, field.index).split('\n').length - 1;
+    text = json ? JSON.parse(text).description || '' : field[1];
+  }
+  if (file.startsWith('tools/site/templates/') && file.endsWith('.html')) {
+    text = text.replace(/<!--[\s\S]*?-->/g, s => s.replace(/[^\n]/g, ''));
+  }
+  if (file === 'demo/index.html') {
+    // Only the embedded decision log is machine input. Check all displayed text.
+    text = text.replace(/<script type="application\/json" id="log">[\s\S]*?<\/script>/g, s => s.replace(/[^\n]/g, ''));
+  }
+  if (file === 'tools/site/numbers.json') {
+    // Keep the strings displayed by homeAndHow, preserving their source lines.
+    // Evidence quotes, source paths and chart lookup keys are not display text.
+    const field = /("(?:value|label|sub|verdict)"\s*:\s*)?("(?:[^"\\]|\\.)*")/g;
+    text = text.replace(field, (_, key, value) => key
+      ? key.replace(/[^\n]/g, '') + JSON.parse(value).replace(/[\r\n]/g, ' ') : '');
+  }
+  let delimiter;
+  const lines = text.split(/\r?\n/);
   lines.forEach((raw, i) => {
-    const line = stripTargets(raw);
-    for (const [re, why] of rules) {
+    if (file.endsWith('.toml')) {
+      if (!delimiter) {
+        const field = /^\s*description\s*=\s*("""|'''|"|')/.exec(raw);
+        if (!field) return;
+        delimiter = field[1];
+        raw = raw.slice(field[0].length);
+      }
+      if (delimiter.startsWith('"')) raw = raw.replace(/\\["\\]/g, ' ');
+      const end = raw.indexOf(delimiter);
+      if (end !== -1) {
+        raw = raw.slice(0, end);
+        delimiter = undefined;
+      }
+    }
+    if (file.endsWith('.js') && /^\s*\/\//.test(raw)) return;
+    const line = file === 'tools/site/numbers.json' ? raw : stripTargets(raw);
+    for (const [re, why] of RULES) {
       re.lastIndex = 0;
       let m;
-      while ((m = re.exec(line)) !== null) out.push({ rel, line: i + 1, text: m[0], why });
+      while ((m = re.exec(line)) !== null) {
+        if (!STANDARD_IDS.get(file)?.has(m[0])) out.push({ rel, line: offset + i + 1, text: m[0], why });
+      }
     }
   });
   return out;
@@ -91,7 +157,7 @@ function main() {
   const list = files.length ? files.map((f) => f.replace(/\\/g, '/')) : defaultFiles();
   let total = 0;
   for (const rel of list) {
-    const found = check(rel);
+    const found = checkText(rel, fs.readFileSync(path.resolve(ROOT, rel), 'utf8'));
     total += found.length;
     if (count) { if (found.length) console.log(`${String(found.length).padStart(4)}  ${rel}`); continue; }
     for (const f of found) console.log(`${f.rel}:${f.line}: ${f.why}: ${f.text}`);
@@ -104,4 +170,5 @@ function main() {
   if (ci && total) process.exit(1);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { checkText, defaultFiles };

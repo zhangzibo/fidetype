@@ -1,6 +1,8 @@
 """Plot the training curves of a ConvCTC run (metrics.jsonl) to a small PNG.
 
-    python plot_curves.py C:/Users/zhang/bci-data/runs/<run> results/<run>-curves.png
+PowerShell example (set $RunName to the run folder name first):
+    $BciData = if ($env:FIDETYPE_BCI_DATA) { $env:FIDETYPE_BCI_DATA } else { Join-Path $HOME 'bci-data' }
+    python plot_curves.py "$BciData/runs/$RunName" "results/$RunName-curves.png"
 """
 
 from __future__ import annotations

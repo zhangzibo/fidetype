@@ -1,17 +1,34 @@
 """Build the M1-C run table (markdown) and example decodes from the run and stream folders.
 
-    python summarize.py m1c-r0-baseline m1c-r1-small ...  > results/table.md
+    python summarize.py m1c-r0-baseline m1c-r1-small > results/table.md
+
+Use --data-root DIR to select the parent of runs and streams. Otherwise use
+FIDETYPE_BCI_DATA or the bci-data folder in the current user's home directory.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
 
-RUNS = Path("C:/Users/zhang/bci-data/runs")
-STREAMS = Path("C:/Users/zhang/bci-data/streams")
+
+def summary_args(argv: list[str]) -> tuple[Path, Path, list[str]]:
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--data-root", type=Path, help="parent of the runs and streams folders")
+    parser.add_argument("names", nargs="*")
+    args = parser.parse_intermixed_args(argv)
+    root = args.data_root
+    if root is None:
+        configured = os.environ.get("FIDETYPE_BCI_DATA")
+        root = Path(configured).expanduser() if configured else Path.home() / "bci-data"
+    return root / "runs", root / "streams", args.names
+
+
+RUNS, STREAMS, _names = summary_args(sys.argv[1:] if __name__ == "__main__" else [])
 
 
 def _t(line: str) -> datetime:
@@ -98,4 +115,4 @@ def main(names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main(_names)
