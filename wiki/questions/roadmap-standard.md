@@ -321,7 +321,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Status (2026-11-14):** three SDKs exist and give the same verdicts: Python `fidetype` ([Python SDK](../concepts/python-sdk.md)), TypeScript `@fidetype/sdk` ([TypeScript SDK](../concepts/typescript-sdk.md)) and Rust `fidetype` ([Rust SDK](../concepts/rust-sdk.md)). All three are **ready to publish, not published** (P2-06 code part): complete registry metadata, one version source each, changelogs, `twine check` / `npm pack` / `cargo publish --dry-run` clean, CI job `packaging` (and `rust-msrv`) on every push. All three names were free on 2026-11-14. The release process, semver policy and SDK-to-spec version rules are in [docs/RELEASING.md](../../docs/RELEASING.md); the manual-only release workflow (trusted publishing) is `.github/workflows/release.yml` (moved from `docs/` on 2026-11-18); the step-by-step guide for the first release is [docs/publishing-checklist.md](../../docs/publishing-checklist.md) (P2-08). Publishing waits for the user (P2-07: accounts, trusted publishers). Not started: C core, C#, Kotlin, WASM. The package names differ from the table below (`@fidetype/sdk`, crate `fidetype`).
 
-**P2-06 packaging (2026-12-12).** Python, TypeScript and Rust shipped 0.1.0 on Nov 21. The C ABI, C# SDK and Kotlin SDK exist. Packaging for vcpkg/Conan, NuGet and Maven is in progress. Registry accounts remain under P2-07. The local Kotlin Maven JAR and POM passed an offline consumer check on Windows x64. The guide now resolves the native directory before switching projects. NuGet native-library selection passed on .NET 6. Actual .NET 8 SDK pack, restore and execution remain pending. All 43 C source files staged for vcpkg and Conan matched revision 1e944799. CMake target checks passed. Builds and consumer runs through the actual package managers remain pending. The cached Windows package passed four standalone C consumer checks, including runtime ABI and prefix refusal.
+**P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted package manager runs are pending. Hosted run 49680905653 passed the separate local NuGet consumer check.
+
+**P2-06 packaging (2026-12-12).** Python, TypeScript and Rust shipped 0.1.0 on Nov 21. The C ABI, C# SDK and Kotlin SDK exist. Packaging for vcpkg/Conan, NuGet and Maven is in progress. Registry accounts remain under P2-07. The local Kotlin Maven JAR and POM passed an offline consumer check on Windows x64. The guide now resolves the native directory before switching projects. NuGet native-library selection passed on .NET 6. At that time, .NET 8 SDK pack, restore and execution were pending. All 43 C source files staged for vcpkg and Conan matched revision 1e944799. CMake target checks passed. Builds and consumer runs through the actual package managers remain pending. The cached Windows package passed four standalone C consumer checks, including runtime ABI and prefix refusal.
 
 Conan 2.35.0 completed a local recipe export. All 43 exported source files matched 1e944799. The new NuGet workflow passed static review. Actual Conan and vcpkg builds and .NET 8 pack, restore and consumer execution remain unverified.
 
@@ -1271,7 +1273,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-20 Sample Index check on Ganglion
 - **Gap:** 168 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P4-18). Follow-up of P4-18.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` (2026-12-15). Commit `26e7a77d` checks Ganglion sample indices against the [OpenBCI GUI packet tracker](https://github.com/OpenBCI/OpenBCI_GUI/blob/master/OpenBCI_GUI/PacketLossTracker.pde#L219-L265). The firmware and accelerometer settings determine the sequence, so callers must specify the mode. A gap of one or more whole cycles is indistinguishable from continuity. Independent verification passed 28 synthetic tests and 80,200 transitions. No real recording was used. Low priority.
 - **Depends on:** P4-18 (done); a real or documented Ganglion GUI file. CPU.
 - **Source:** P4-18 (2026-11-21, commit `300d44f`): the packet-drop check knows the Sample Index rule for Cyton (step 1, wrap 0-255) and Cyton + Daisy (step 2) only. No Ganglion file was read.
 - **Done when:** a real or documented Ganglion GUI file gives the index rule, and drops are detected with a test.
@@ -1301,7 +1303,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-24 Frames-route trust decisions over LSL on real streams
 - **Gap:** 187 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-21). Follow-up of P4-21.
-- **Status:** `in_progress` (2026-12-15). In `16bbf8d7`, 37 generated tests passed after fixes to fault serialization and strict completion checks on timeout. Transport, in-process and batch decisions matched across 816 synthetic trials. The tests recorded 1,632 inlet closures. Real-stream parity remains unverified. Low priority.
+- **Status:** `in_progress` (2026-12-15). In `16bbf8d7`, 37 generated tests passed after fixes to fault serialization and strict completion checks on timeout. Transport, in-process and batch decisions matched across 816 synthetic trials. The tests recorded 1,632 inlet closures. Commit `c821f9e2` passed 78 synthetic cases after review fixes for checking the pinned configuration and closing partially opened inlets. Real-stream parity remains unverified. Low priority.
 - **Depends on:** P4-21 (done); the M4-06 decode function (fresh decodes); CPU. Low priority.
 - **Source:** P4-21 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-21-lsl-replay/results.md)): part B checks the `double64` frames transport only (bit-equal); the trust decisions over LSL used the hypothesis route only.
 - **Done when:** real B2T '25 frame streams sent over LSL give trust decisions equal to the in-process frames route (and the batch harness) on every trial, with 0 faults.
@@ -2122,7 +2124,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). The offline aggregate coverage comparator in `c23df50d` passed 41 synthetic tests. Independent CLI review covered all seven supported tracks. D-45 awaits the owner. Ranking policy and existing eligibility are unchanged.
 - **Depends on:** P6-02 (done); P9 governance (who decides benchmark rules).
 - **Source:** Commit `5133e04` (P6-02: the scorer accepts a declared subset and the board marks it `[partial: n/N units]`, but no rule says how such entries rank).
 - **Gap detail:** The v0.2 scorer accepts a declared subset (`coverage.subset`) and the board marks the entry `[partial: n/N units]`. No rule says whether a partial entry can rank next to full ones. A subset can be easier than the full test set.
@@ -2155,7 +2157,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-11 Text-overlap rule for tracks whose sentences repeat by design
 - **Gap:** 174 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P6-10). Follow-up of P6-10.
-- **Status:** `todo`.
+- **Status:** `externally_blocked` (2026-12-15). Awaiting the owner decision on D-46. The proposal warns about identical text on distinct trials where repetition is intentional and separates unseen-text evaluation. Existing eligibility is unchanged.
 - **Depends on:** P6-10 (done); P9 governance (who decides benchmark rules).
 - **Source:** P6-10 (commit `ddb0be3`, [results](../../experiments/2026-11-21-p6-10-overlap-check/results.md)): on b2t25-t15, 428 of 816 test sentences occur in HDF5 train. M4-12 / M4-13 overlap by text on 16 / 103 units, and a P6-09 retrain would still overlap on about 428 units.
 - **Done when:** the benchmark rule says whether same-sentence / other-trial overlap disqualifies, only warns, or needs a track variant; the scorer applies that rule per track; and the M4 entries are re-marked to match. P6-09 depends on this item.

@@ -18,6 +18,26 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+### D-45 Ranking partial leaderboard entries
+
+**Open, 2026-12-15.** [P6-07, gap 30](roadmap-standard.md#p6-07-rule-can-partial-coverage-entries-rank-against-full-ones). A smaller subset can be easier. Equal counts alone do not establish equal coverage.
+
+The offline comparator in `c23df50d` passed 41 synthetic tests and independent CLI review across seven tracks. It does not change ranking or eligibility.
+
+**Recommended option A.** For future submissions, rank partial entries only within a group proven to use exactly the same test units on the same track and split. Require matching unit identities. Show coverage and list entries without proof unranked. Keep full-set scores separate.
+
+**Option B.** List all partial entries unranked. This is simpler but prevents direct comparisons even on identical subsets.
+
+### D-46 Repeated text on distinct trials
+
+**Open, 2026-12-15.** [P6-11, gap 174](roadmap-standard.md#p6-11-text-overlap-rule-for-tracks-whose-sentences-repeat-by-design). Should identical text on different training and test trials affect eligibility?
+
+**Recommended option A.** Where the track intentionally repeats prompts, warn and report text overlap on distinct trials. Keep the restriction on reusing the same trial. Use a separate unseen-text track for claims about new sentences.
+
+**Option B.** Require text-disjoint splits for all future eligible submissions. This would exclude distinct trials on tracks designed to repeat prompts.
+
+**Process for D-45 and D-46.** Each choice awaits the owner. Apply any approved rule prospectively and preserve existing eligibility. Under [GOVERNANCE section 3](../../GOVERNANCE.md#3-decision-process), propose each rule in an issue or PR for seven-day consensus. An unresolved objection can go to a seven-day vote. Record any vote there. The founder breaks ties at this stage. These queue entries start no consensus period.
+
 ### D-43 Commit extent proposal and RC5 follow-up
 
 **Open, 2026-12-15.** D-18 selected option A. The RC4 tag exists. The independently reviewed [FEP-0013 draft](../proposals/0013-commit-extent.md) in `a6a4d05a` proposes three optional typed fields. It makes no normative change. P1-17 and P1-26 remain open.

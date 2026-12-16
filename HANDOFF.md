@@ -6,6 +6,14 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 16:44 (D-42 Codex breadth)
+
+- Head `c23df50d`. Dashboard shows 655/844 countable tasks done. No jobs started in this pass.
+- **P4-20 closed** against the documented Ganglion index rules. Independent checks passed 28 synthetic tests and 80,200 transitions. The caller must specify the mode. Whole-cycle losses cannot be detected from indices alone.
+- **[D-45 and D-46](wiki/questions/decision-queue.md#open) await the owner.** P6-07 has a reviewed offline coverage comparator (`c23df50d`). P6-11 awaits a rule for repeated text on distinct trials. Ranking and eligibility are unchanged.
+- **P4-24 remains open.** The 78 synthetic cases passed after review fixes in `c821f9e2`. Real streams remain unverified.
+- **P2-06 remains open.** The relocated C consumer passed offline in `12495299`. Hosted vcpkg and Conan runs are pending. Run 49680905653 verified the local NuGet consumer separately.
+
 ## Update 2026-12-15 16:29 (D-42 Codex breadth)
 
 - Head `16bbf8d7`. Dashboard shows 654/845 countable tasks done. This records pass started no jobs.
