@@ -57,6 +57,56 @@ For a large change, open an issue or a Discussion first. Then the maintainers ca
 - CI has no GPU and no datasets. Tests that need them must skip cleanly when they are not available.
 - Tests must be fast. Use small synthetic data or the noisy-decoder simulator.
 
+### macOS runner shortages (2026-12-15)
+
+The [tests workflow](.github/workflows/tests.yml) runs two jobs on
+`macos-latest`. The `conformance-os` job appears as `conformance (macos-latest)`
+and includes the macOS Python suite. The `c-api-cmake` job tests the Release
+configuration on macOS. Both feed `all-green`. A manual retry lets a maintainer
+check why a job stopped and limits demand on scarce runners.
+
+1. **Identify the run.** Use `gh run view RUN_ID --json workflowName,event,headSha,attempt,status,conclusion,jobs,url`.
+   Confirm the workflow is `tests` and the run has finished. Match the full SHA
+   to the revision under review. For a PR, confirm the run belongs to its
+   current checks. Compare the run's head SHA with the PR head and verify the
+   [merge commit GitHub tested](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)
+   in the checkout log against the current PR merge ref. Record both SHAs.
+   For a push, match the pushed commit. If the revision changed, follow its
+   own run. If you cannot verify the revision, stop.
+2. **Require evidence.** Retry only a cancelled macOS job whose annotation
+   confirms GitHub could not assign a runner, such as “not acquired by Runner”.
+   Confirm no build or test step started. Queue time or cancellation alone
+   is insufficient. Exclude superseded PR runs, manual cancellations and
+   timeouts after startup. Check every other job. Only the affected legs and
+   their dependent `all-green` may be red. Investigate code, test, setup or
+   configuration failures directly. Never retry them automatically.
+3. **Retry one job at a time.** A maintainer may request **one retry per
+   affected macOS leg per tested SHA**, at most two requests across all runs
+   for that SHA. Check the record first. Use the cancelled job's
+   [databaseId](https://cli.github.com/manual/gh_run_rerun) from the latest
+   attempt. Confirm the ID belongs to that run before using
+   `gh run rerun --job JOB_ID`. GitHub also runs
+   [dependent jobs](https://docs.github.com/en/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run).
+   Wait for the result and recheck the SHA before any second request.
+   Never rerun the whole workflow, all failed jobs or `all-green` alone
+   under this policy.
+4. **Record the outcome.** In the PR or the maintainer's CI log, retain the
+   original red result. Record the UTC time, full tested SHA, run and job
+   links, attempt numbers, capacity evidence and remaining retry count.
+   Append each retry result and the final `all-green` conclusion.
+
+| Evidence | How to report it |
+|---|---|
+| A required check reports an actual error | **Failed.** Track the error even if another job lacked a runner. |
+| A required result is missing, cancelled, unexplained or still unavailable at the ceiling | **Inconclusive.** Keep CI blocked and ask a maintainer to investigate. A capacity cancellation alone gives no verdict on the code. |
+| Both macOS legs passed on the exact tested revision and all required checks, including `all-green`, succeeded | **Passed.** Retain the earlier attempts in the record. |
+
+Local checks and a green run on another SHA cannot replace missing results.
+Keep branch protections and the workflow's existing skip rules intact.
+For a [release](docs/publishing-checklist.md#c-release-commit-and-tags-15-min),
+require the full green suite on the exact release commit, including both
+macOS jobs and packaging. A records-only skip cannot qualify a release.
+
 ### Type checks
 
 Run these commands from the repository root with Python 3.12, Node 24 and

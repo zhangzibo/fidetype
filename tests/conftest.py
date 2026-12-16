@@ -3,8 +3,8 @@
 `pytest --shard K/N` runs only shard K of N (1-based). Each test file goes to exactly one shard, so module-scoped
 fixtures still run once. The split is deterministic: files are sorted by weight (heaviest first, then by name) and
 each file goes to the shard with the smallest total weight so far (LPT greedy). The weight of a file is its time in
-seconds from `tests/shard_weights.json`. macOS uses its own measured seconds where available and
-falls back to the shared table for other files. Files missing from both applicable tables produce
+seconds from `tests/shard_weights.json`. Linux (Ubuntu CI) and macOS use their own timings where
+available and fall back to the shared table. Files missing from both applicable tables produce
 a warning in sharded runs and still get `DEFAULT_SECONDS_PER_TEST` per collected test.
 
 `pytest --file-durations` prints the time of each test file at the end (setup + call + teardown). Use it to refresh
@@ -54,8 +54,9 @@ def load_weights(path: Path = WEIGHTS_PATH) -> dict[str, float]:
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     seconds = data.get("seconds", {})
-    if sys.platform == "darwin":
-        seconds = seconds | data.get("macos", {}).get("seconds", {})
+    platform = {"darwin": "macos", "linux": "ubuntu"}.get(sys.platform)
+    if platform:
+        seconds = seconds | data.get(platform, {}).get("seconds", {})
     return {str(k): float(v) for k, v in seconds.items()}
 
 
