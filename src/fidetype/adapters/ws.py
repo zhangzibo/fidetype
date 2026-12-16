@@ -1288,6 +1288,7 @@ class WSProducer:
         self.pending: list[dict[str, Any]] = []
         #: Highest ws_seq handed to the socket (events after it are in ``pending``).
         self.sent_upto = 0
+        self._last_is_end = False
         self.reconnects = 0
         self.welcome: dict[str, Any] = {}
 
@@ -1296,29 +1297,59 @@ class WSProducer:
 
         hdrs = {"Authorization": f"Bearer {self.token}"} if self.token else None
         # legacy=True: a long-lived connection object (websockets 17 otherwise expects a context manager).
-        self.conn = connect(self.url, subprotocols=[SUBPROTOCOL], additional_headers=hdrs,
-                            open_timeout=self.open_timeout, max_size=MAX_MESSAGE_BYTES, ssl=self.ssl,
-                            close_timeout=2.0, legacy=True)
+        conn = connect(self.url, subprotocols=[SUBPROTOCOL], additional_headers=hdrs,
+                       open_timeout=self.open_timeout, max_size=MAX_MESSAGE_BYTES, ssl=self.ssl,
+                       close_timeout=2.0, legacy=True)
         ws: dict[str, Any] = {"binding": BINDING_VERSION, "resume": resume}
         if self.stream_id:
             ws["stream_id"] = self.stream_id
-        self.conn.send(dumps({**self.header, "ws": ws}))
-        w = parse_message(self.conn.recv(timeout=self.open_timeout))
-        if w.get("type") == WS_ERROR:
-            raise WSRefused(f"{w.get('code')}: {w.get('detail')}")
-        if w.get("type") != WS_WELCOME:
-            raise WSRefused(f"expected ws_welcome, got {w.get('type')!r}")
+        try:
+            conn.send(dumps({**self.header, "ws": ws}))
+            w = parse_message(conn.recv(timeout=self.open_timeout))
+            if w.get("type") == WS_ERROR:
+                raise WSRefused(f"{w.get('code')}: {w.get('detail')}")
+            if w.get("type") != WS_WELCOME:
+                raise WSRefused(f"expected ws_welcome, got {w.get('type')!r}")
+            if w.get("role", "ingest") != "ingest" or w.get("binding", BINDING_VERSION) not in KNOWN_BINDINGS:
+                raise WSRefused("unexpected welcome role or binding")
+            if w.get("resumed", False) is not resume:
+                raise WSRefused("the server lost the stream state; start a new stream" if resume
+                                else "unexpected resume on a new stream")
+            seq = self._checked_seq(w, new_stream=not resume)
+            window = w.get("window", 4096)
+            if not _is_int(window) or window < 1:
+                raise WSRefused("invalid welcome window")
+        except Exception:
+            conn.close()
+            raise
+        self.conn = conn
         self.welcome = w
-        self.stream_id = w.get("stream_id", self.stream_id)
+        self.stream_id = w["stream_id"]
         if self.window is None:
-            self.window = int(w.get("window", 4096))
-        if resume and not w.get("resumed"):
-            raise WSRefused("the server lost the stream state; start a new stream")
-        self._trim(int(w.get("seq", 0)))
+            self.window = window
+        self._trim(seq)
 
     def connect(self) -> "WSProducer":
         self._connect(resume=False)
         return self
+
+    def _checked_seq(self, msg: dict[str, Any], *, new_stream: bool = False) -> int:
+        sid = msg.get("stream_id")
+        if not isinstance(sid, str) or not 1 <= len(sid) <= MAX_STREAM_ID:
+            raise WSRefused("invalid or missing stream_id")
+        if sid != self.stream_id and not (new_stream and self.stream_id is None):
+            raise WSRefused("unexpected stream_id")
+        # Queued frames already have sequence numbers, but the peer cannot
+        # acknowledge them until they have been handed to the socket.
+        seq = msg.get("seq")
+        if (
+            not isinstance(seq, int)
+            or isinstance(seq, bool)
+            or not self.acked <= seq <= self.sent_upto
+            or (new_stream and seq != 0)
+        ):
+            raise WSRefused("invalid acknowledgement sequence")
+        return seq
 
     def _trim(self, seq: int) -> None:
         self.acked = max(self.acked, seq)
@@ -1329,20 +1360,24 @@ class WSProducer:
         if not isinstance(raw, str):
             return
         m = parse_message(raw)
-        if m.get("type") == WS_ACK and _is_int(m.get("seq")):
-            self._trim(m["seq"])
+        if m.get("type") == WS_ACK:
+            self._trim(self._checked_seq(m))
         elif m.get("type") == WS_ERROR:
             raise WSRefused(f"{m.get('code')}: {m.get('detail')}")
 
     def _pump(self, block: bool) -> None:
-        from websockets.exceptions import ConnectionClosed
+        from websockets.exceptions import ConnectionClosedOK
 
         while True:
             try:
                 raw = self.conn.recv(timeout=0.5 if block else 0)
             except TimeoutError:
                 return
-            except ConnectionClosed:
+            except ConnectionClosedOK:
+                # A bounded server can shut down as soon as it handles end.
+                # Only a fully acknowledged end leaves nothing to resume.
+                if self._last_is_end and self.acked == self.seq and not self.unacked:
+                    return
                 raise
             self._handle_control(raw)
             block = False
@@ -1356,9 +1391,12 @@ class WSProducer:
             evs = [{**e, "ws_t_sent": t} for e in evs]
         if len(evs) == 1:
             self.conn.send(dumps(evs[0]))
+            self.sent_upto = max(self.sent_upto, evs[0]["ws_seq"])
         else:
             for i in range(0, len(evs), 1024):
-                self.conn.send(dumps({"type": WS_BATCH, "events": evs[i:i + 1024]}))
+                chunk = evs[i:i + 1024]
+                self.conn.send(dumps({"type": WS_BATCH, "events": chunk}))
+                self.sent_upto = max(self.sent_upto, chunk[-1]["ws_seq"])
 
     def _with_reconnect(self, fn: Callable[[], None]) -> None:
         from websockets.exceptions import ConnectionClosed, InvalidHandshake
@@ -1370,11 +1408,19 @@ class WSProducer:
                     self._connect(resume=True)
                     self.reconnects += 1
                     self.log(f"resumed stream {self.stream_id} at seq {self.acked}; resending {len(self.unacked)}")
+                    # A broken flush may have delivered complete chunks. Their
+                    # unacknowledged events already belong to the resend below.
+                    self.pending = [e for e in self.pending if e["ws_seq"] > self.sent_upto]
                     resend = [e for e in self.unacked if e["ws_seq"] <= self.sent_upto]
                     if resend:
                         self._transmit(resend)
                 fn()
                 return
+            except WSRefused:
+                if self.conn is not None:
+                    self.conn.close()
+                    self.conn = None
+                raise
             except (ConnectionClosed, OSError, InvalidHandshake, TimeoutError) as e:
                 self.conn = None
                 if time.monotonic() - t0 > self.reconnect_timeout_s:
@@ -1389,6 +1435,7 @@ class WSProducer:
         """
         self.seq += 1
         ev = {**event, "ws_seq": self.seq}
+        self._last_is_end = ev.get("type") == "end"
         self.unacked.append(ev)
         self.pending.append(ev)
         if len(self.pending) >= self.batch or ev.get("type") != "frame":
@@ -1398,7 +1445,6 @@ class WSProducer:
         def go() -> None:
             if self.pending:
                 self._transmit(self.pending)
-                self.sent_upto = self.pending[-1]["ws_seq"]
                 self.pending = []
             self._pump(block=False)
             while self.window is not None and len(self.unacked) >= self.window:

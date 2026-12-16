@@ -231,7 +231,7 @@ Each decision gets one record when it arrives and one more for each of your acti
 
 Options:
 
-- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. **Why:** for an accepted commit, the true text is the guard's own text. A recalibration on it makes the guard more permissive. **Accepts never go to a guard calibration.** So the export refuses `low` (exit code 2), also when the file has check items and the [accept audit](#check-items-and-the-accept-audit) passes. The calibration step (`calibrate_args`) and the feedback join refuse accept rows too. To use accepts for bounds, use `--audit`.
+- `--min-reliability high|medium|low` drops weaker labels. The default is `medium`, so accepts are left out. The calibration export refuses `low` (exit code 2) even when the [accept audit](#check-items-and-the-accept-audit) is informative. To inspect accepts, use `--audit`.
 - `--check-items include|exclude|only` keeps (default), drops, or keeps only the check items.
 - `--include-unknown` keeps decisions without a true text.
 - `--audit` keeps every decision with every label. A commit that got no action stays in, with an unknown label. Use it to audit the data, and for the wrong-commit bound.
@@ -295,7 +295,7 @@ An abstention or an offer with a `sure` link also uses up the check item, becaus
 |---|---|
 | miss rate `m` | wrong commits that you accepted / all wrong commits, on the check items that are used (see below) |
 | `miss.upper` | exact one-sided Clopper-Pearson upper bound of `m` at confidence 1 − δ/2 |
-| `bound.upper` | the audit-corrected bound of the wrong-commit rate of daily use: `min(1, U / (1 − m_upper))`, where `U` is the bound from your feedback alone at confidence 1 − δ/2. Together, it holds with confidence 1 − δ (default δ = 0.1) |
+| `bound.upper` | `min(1, U / (1 − m_upper))`, where `U` is the bound from your feedback alone at confidence 1 − δ/2. The combined confidence of 1 − δ (default δ = 0.1) assumes the checks represent daily use. |
 | `check_links` | Fraction of attached check items with an uncertain link (`uncertain_share`) and the fraction among committed check items (`uncertain_committed_share`). The report includes both numerators and denominators. An empty denominator gives `null`. Historical reports recomputed from feedback use the recorded links. |
 | `bound.vacuous` | true if the bound is 1: the audit says nothing yet |
 | `has_audit_data` | true if at least one check item with a `sure` link has your answer (accept, correct, delete) |
@@ -318,7 +318,17 @@ The inputs are the exact inputs of `audit_corrected_bound` in [`fidetype.trust.l
 2. at least `min_wrong` answered wrong commits on `sure` check items (default 5; `--min-wrong N`);
 3. `bound.upper` < 1.
 
-**The audit does not unlock accepts** (decision of 2026-12-03). A development version after 0.1.0 let a passed audit add accepts to the calibration. This path is removed: `export_calibration` has no `accept_audit` argument, `fidetype.typing_ui.feedback export` has no `--accept-audit` option, and `calibrate_args` and the feedback join refuse every accept row, also with an audit summary on it. The only exception is `unaudited_accepts=True` in Python, for tests and research. Each row then records `export.unaudited_accepts: true`. The command line, the typing page and the app cannot set it. The command line of the feedback join (`python -m fidetype.typing_ui.feedback_join`) refuses every row that records it, also in a hand-edited file.
+**Why the bound is descriptive only (2026-12-15).** When you copy a prompt, you can compare the output with the sentence on screen. In free typing you may miss more errors. Even an `informative` audit can then understate the error rate in daily use. To assess this copy effect, we need to compare missed errors on prompted and freely typed sentences for the same people in the same sessions.
+
+An accept repeats the guard's own text as the intended text. An aggregate bound cannot tell which accepted sentences were wrong. Giving those labels less weight or limiting their number would still let the guard learn from its own errors. Under the decision of 2026-12-03, the audit therefore reports the bound without using it to admit, weight or cap accepts. Explicit and silent accepts stay out of normal guard calibration. A check item can still supply the prompt as the intended text, independently of your answer.
+
+The page and command line have no audit override. By default, `export_calibration` refuses `min_reliability="low"` for calibration. `calibrate_args` and the feedback join reject low-reliability labels with text even if a row carries an audit summary.
+
+Python reserves `unaudited_accepts=True` for tests and research. Only the Boolean `True` enables this override. Values such as `1`, `"true"` and `"false"` cannot enable it. The feedback join command refuses rows marked with that switch.
+
+**Use unmodified feedback and exports.** Before filtering, the exporter checks the action, label source, answer and channel. Raising the reliability of an identifiable explicit or silent accept still leaves it at `low`. The calibration helper and feedback join check exported rows again. A check item can supply its recorded prompt as ground truth even when you accepted the displayed text. Selecting an offer remains a separate action at `medium` reliability.
+
+These consistency checks cannot authenticate a file or detect every coordinated edit. The [offline candidate check](#check-a-candidate-guard-offline) also checks that the feedback label agrees with the recorded page action.
 
 **Test on synthetic data.** A simulated user accepts a wrong commit with a known probability `m`. Each decision has segment times, so the link rule runs as with a live source. In 400 runs per setting, when check items behave like daily use, the upper bound of `m` covered the true `m` in 95.0 % to 100 % of runs (target 95 %), and the audit-corrected bound covered the true wrong-commit rate in 99.5 % to 100 % of runs (target 90 %). When 30 % of the check prompts appeared in the middle of a sentence, the earlier rule (the next decision gets the check item) made the upper bound of `m` cover in 0 % to 0.5 % of runs. The link rule above covered in 100 %, but the uncertain items made the bound wide (vacuous in 12 % to 88 % of runs). Results, also for the settings below: `experiments/2026-12-01-accept-audit/`.
 

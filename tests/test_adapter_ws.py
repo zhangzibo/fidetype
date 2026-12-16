@@ -259,6 +259,122 @@ def test_subscriber_core():
 ws_only = pytest.mark.skipif(not W.websockets_available(), reason="websockets not installed (pip install fidetype[ws])")
 
 
+def _welcome(seq=0, resumed=False, **fields):
+    return {"type": "ws_welcome", "binding": W.BINDING_VERSION, "role": "ingest", "stream_id": "A",
+            "seq": seq, "resumed": resumed, "window": 16, "ack_every": 1, **fields}
+
+
+class _Peer:
+    """A scripted socket. Exhausting the replies models a clean shutdown."""
+
+    def __init__(self, *replies):
+        self.replies = iter(replies)
+        self.sent = []
+        self.closed = False
+
+    def send(self, raw):
+        self.sent.append(json.loads(raw))
+
+    def recv(self, timeout):
+        from websockets.exceptions import ConnectionClosedOK
+
+        reply = next(self.replies, None)
+        if reply is None:
+            raise ConnectionClosedOK(None, None)
+        return W.dumps(reply)
+
+    def close(self):
+        self.closed = True
+
+
+def _producer(monkeypatch, *peers, stream_id="A"):
+    sockets = iter(peers)
+    monkeypatch.setattr("websockets.sync.client.connect", lambda *a, **kw: next(sockets))
+    return W.WSProducer("ws://127.0.0.1/nts", HDR, stream_id=stream_id, stamp=False)
+
+
+@ws_only
+@pytest.mark.parametrize("fields", [
+    {"stream_id": "B", "seq": 1}, {"seq": 1},
+    *({"stream_id": "A", "seq": seq} for seq in (2, -1, True, 1.0, "1", None)),
+])
+def test_producer_refuses_invalid_final_ack(monkeypatch, fields):
+    peer = _Peer(_welcome(), {"type": "ws_ack", **fields})
+    retry = _Peer(_welcome(0, True), {"type": "ws_ack", "stream_id": "A", "seq": 1})
+    p = _producer(monkeypatch, peer, retry).connect()
+    with pytest.raises(W.WSRefused):
+        p.send({"type": "end"})
+    assert p.acked == 0 and list(p.unacked) == [{"type": "end", "ws_seq": 1}]
+    p.close()
+    assert retry.sent[1:] == [{"type": "end", "ws_seq": 1}]
+    assert p.acked == p.reconnects == 1 and not p.unacked
+
+
+@ws_only
+@pytest.mark.parametrize("fields", [
+    {"stream_id": "B"}, {"stream_id": None}, {"seq": 2}, {"seq": True}, {"seq": "1"},
+    {"resumed": False}, {"resumed": 1}, {"window": 0},
+])
+def test_producer_refuses_invalid_resume_before_trimming(monkeypatch, fields):
+    welcome = _welcome()
+    bad = _Peer({**_welcome(1, True), **fields})
+    retry = _Peer(_welcome(0, True), {"type": "ws_ack", "stream_id": "A", "seq": 1})
+    p = _producer(monkeypatch, _Peer(welcome), bad, retry).connect()
+    with pytest.raises(W.WSRefused):
+        p.send({"type": "end"})
+    assert p.conn is None and bad.closed and p.reconnects == 0
+    assert p.welcome == welcome and p.stream_id == "A" and p.window == 16 and p.acked == 0
+    assert list(p.unacked) == [{"type": "end", "ws_seq": 1}]
+    p.close()
+    assert retry.sent[0]["ws"]["stream_id"] == "A" and retry.sent[0]["ws"]["resume"]
+    assert retry.sent[1:] == [{"type": "end", "ws_seq": 1}]
+    assert p.reconnects == p.acked == 1 and not p.unacked
+
+
+@ws_only
+@pytest.mark.parametrize("fields", [{"stream_id": "B"}, {"stream_id": ""}, {"seq": 1}, {"resumed": True}])
+def test_producer_refuses_invalid_first_welcome(monkeypatch, fields):
+    peer = _Peer(_welcome(**fields))
+    p = _producer(monkeypatch, peer)
+    with pytest.raises(W.WSRefused):
+        p.connect()
+    assert peer.closed and p.conn is None and p.stream_id == "A"
+    assert p.window is None and not p.welcome and p.acked == 0
+
+
+@ws_only
+def test_producer_pending_batch_cannot_be_acknowledged(monkeypatch):
+    peer = _Peer(_welcome())
+    p = _producer(monkeypatch, peer, stream_id=None).connect()
+    assert p.stream_id == "A"
+    p.batch = 2
+    p.send({"type": "frame"})
+    with pytest.raises(W.WSRefused):
+        p._handle_control(W.dumps({"type": "ws_ack", "stream_id": "A", "seq": 1}))
+    assert p.acked == p.sent_upto == 0 and list(p.unacked) == p.pending == [{"type": "frame", "ws_seq": 1}]
+
+
+@ws_only
+def test_producer_resume_after_partial_batch(monkeypatch):
+    class Interrupted(_Peer):
+        def send(self, raw):
+            if len(self.sent) == 2:  # Header and the first chunk reached the peer.
+                raise OSError("interrupted second chunk")
+            super().send(raw)
+
+    first = Interrupted(_welcome())
+    retry = _Peer(_welcome(1024, True), {"type": "ws_ack", "stream_id": "A", "seq": 1025})
+    p = _producer(monkeypatch, first, retry).connect()
+    p.batch = 1025
+    for _ in range(1024):
+        p.send({"type": "frame"})
+    p.send({"type": "end"})
+    p.close()
+    assert first.sent[1]["events"][-1]["ws_seq"] == 1024
+    assert retry.sent[1:] == [{"type": "end", "ws_seq": 1025}]
+    assert p.acked == 1025 and p.reconnects == 1 and not p.unacked
+
+
 class Live:
     def __init__(self, ingest=None, decode=greedy_nbest, **settings):
         self.layer = _layer(decode)

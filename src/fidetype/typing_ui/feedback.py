@@ -467,6 +467,17 @@ def _nbest(shown: Mapping[str, Any]) -> list[str]:
     return out
 
 
+def _accept_label(action: Any, source: Any, label: Mapping[str, Any]) -> bool:
+    """Recognize explicit and silent accepts independently of the recorded reliability."""
+    channel, answer = label.get("channel"), label.get("answer")
+    if action == "accepted" or channel in ("explicit-accept", "silent") or answer == "silent":
+        return True
+    if action == "none" and source == USER_FEEDBACK:
+        return True
+    # An offer choice also answers "accept", but selects a candidate.
+    return answer == "accept" and action != "chose_offer" and channel != "offer-choice"
+
+
 def _check_of(r: Mapping[str, Any]) -> dict[str, Any] | None:
     c = r.get("check")
     if isinstance(c, Mapping) and isinstance(c.get("truth"), str) and c.get("source") == PROMPTED_TRUTH:
@@ -483,7 +494,8 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
     ``min_reliability``: drop labels below this level (``high``, ``medium``, ``low``). The default ``medium``
     keeps chosen offers, which can be near matches. Use ``"high"`` to exclude those labels. The default
     drops accepts: their true text is the guard's own text, so a recalibration on them makes the guard more
-    permissive. ``"low"`` (keep accepts) raises :class:`AcceptAuditError`: accepts never go to a calibration.
+    permissive. Identifiable accepts stay low even if the recorded reliability was raised.
+    ``"low"`` (keep accepts) raises :class:`AcceptAuditError`: accepts never go to a calibration.
     ``include_unknown``: keep decisions without a true text (``text``
     None). ``silent_as_accept``: read a full commit that the user left alone as accepted (``channel``
     ``silent``, reliability ``low``, so it needs ``min_reliability="low"``); label_sources calls this a silent
@@ -492,7 +504,8 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
     without an action stays in with ``wrong`` None. The rows are not a random sample (:data:`SELECTION_WARNING`).
 
     ``unaudited_accepts=True`` (tests and research only; Python only, the command line and the page cannot set
-    it) allows ``min_reliability="low"``. Each row then records ``export.unaudited_accepts`` True, so
+    it) allows ``min_reliability="low"``. Only the Boolean ``True`` opts in. Each row then records
+    ``export.unaudited_accepts`` True, so
     :func:`calibrate_args` and the feedback join let those rows through and a reader of the rows can see the
     choice. ``audit`` rows keep accepts for bounds, not for calibration: :func:`calibrate_args` refuses them.
 
@@ -504,11 +517,12 @@ def export_calibration(source: str | os.PathLike[str] | Iterable[Mapping[str, An
     if audit:
         min_reliability = "low"
     keeps_accepts = min_reliability == "low" and not audit
-    if min_reliability in RELIABILITY[:3] and keeps_accepts and not unaudited_accepts:
+    mark_unaudited = keeps_accepts and unaudited_accepts is True
+    if keeps_accepts and not mark_unaudited:
         raise AcceptAuditError(ACCEPTS_REFUSED)
     return _export_rows(source, min_reliability=min_reliability, include_unknown=include_unknown,
                         silent_as_accept=silent_as_accept, audit=audit, check_items=check_items,
-                        mark_unaudited=keeps_accepts and bool(unaudited_accepts))
+                        mark_unaudited=mark_unaudited)
 
 
 def _export_rows(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *, min_reliability: str,
@@ -540,6 +554,9 @@ def _export_rows(source: str | os.PathLike[str] | Iterable[Mapping[str, Any]], *
         if silent_as_accept and r.get("action") == "none" and kind == "full" and shown.get("committed") is not None:
             lab = label_for(kind, "accepted", committed=shown.get("committed"))
             lab.update(channel="silent", answer="silent")
+        # Cap the user's label before filtering. A separate prompt can still supply truth below.
+        if lab.get("reliability") in ("high", "medium") and _accept_label(r.get("action"), lab.get("source"), lab):
+            lab["reliability"] = "low"
         rel = lab.get("reliability", "none")
         known = rel in RELIABILITY and RELIABILITY.index(rel) <= cut
         if not known:
@@ -602,13 +619,20 @@ def accept_rows_problem(rows: Iterable[Mapping[str, Any]]) -> str | None:
     """Why accept rows may not go to a calibration, or None if they may (the gate of :func:`calibrate_args` and
     :func:`fidetype.typing_ui.feedback_join.join`).
 
-    A row with reliability ``low`` (an accept, or a silent accept) and a true text never passes (decision D-19),
-    also if its ``export`` carries an accept audit. The only exception is the test and research switch:
+    Reject low-reliability text and recognizable accepts even after a reliability edit (decision D-19).
+    A check item can supply its own prompt as the text. The only override is the test and research switch:
     ``export.unaudited_accepts`` True. Rows without a true text are not used, so they pass.
     """
     for r in rows:
-        if not isinstance(r, Mapping) or r.get("text") is None or r.get("reliability") != "low":
+        if not isinstance(r, Mapping) or r.get("text") is None:
             continue
+        if r.get("reliability") != "low":
+            if not _accept_label(r.get("action"), r.get("label_source"), r):
+                continue
+            prompt = r.get("prompt")
+            if (r.get("label_source") == PROMPTED_TRUTH and r.get("check_item") is not None
+                    and isinstance(prompt, str) and _norm(prompt) == r["text"]):
+                continue
         ex = r.get("export") if isinstance(r.get("export"), Mapping) else {}
         if ex.get("unaudited_accepts") is True:
             continue

@@ -91,7 +91,8 @@ def test_how_to_recipes(tmp_path):
     assert run(*producer, check=False).returncode != 0
 
 
-def test_websocket_recipe(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("close_after_ack", [False, True])
+def test_websocket_recipe(tmp_path, monkeypatch, capsys, close_after_ack):
     from fidetype.adapters import ws
     from fidetype.cli import main
 
@@ -103,8 +104,10 @@ def test_websocket_recipe(tmp_path, monkeypatch, capsys):
     assert main(generate[1:]) == 0
     capsys.readouterr()
     listening = Queue()
+    stderr = ws._stderr
 
     def log(message):
+        stderr(message)
         if message.startswith("listening on "):
             listening.put(message.split()[2])
 
@@ -114,7 +117,27 @@ def test_websocket_recipe(tmp_path, monkeypatch, capsys):
         url = listening.get(timeout=8)
         assert replay[replay.index("--url") + 1] == "ws://127.0.0.1:8765/nts"
         replay[replay.index("--url") + 1] = url + "/nts"
+        if close_after_ack:
+            # Force server shutdown between the final ACK and the next recv.
+            # The initial header is part of the handshake, outside ws_seq.
+            events = Path(replay[3]).read_text(encoding="utf-8").splitlines()
+            assert json.loads(events[-1])["type"] == "end"
+            final_seq = len(events) - 1
+            handle = ws.WSProducer._handle_control
+            observed = []
+
+            def handle_control(producer, raw):
+                handle(producer, raw)
+                if producer.acked == final_seq:
+                    observed.append(producer.acked)
+                    assert server.result(timeout=15) == 0
+
+            monkeypatch.setattr(ws.WSProducer, "_handle_control", handle_control)
         assert main(replay[1:]) == 0
         assert server.result(timeout=15) == 0
-    decisions = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+        if close_after_ack:
+            assert observed == [final_seq]
+    captured = capsys.readouterr()
+    assert ", 0 reconnects (pass 1)" in captured.err
+    decisions = [json.loads(line) for line in captured.out.splitlines()]
     assert any(d["type"] == "trust_decision" and d["is_final"] for d in decisions)

@@ -18,9 +18,7 @@ def test_local_voice_and_correction_keyboard(tmp_path, monkeypatch):
     checked = []
 
     def browser(url):
-        with headless_page(tmp_path / "browser", "about:blank") as command:
-            command("Page.enable")
-            command("Page.addScriptToEvaluateOnNewDocument", source="""
+        voices_script = """
                 window.spoken = [];
                 window.voices = [{name:'remote', localService:false, default:true, lang:'en'}];
                 Object.defineProperty(window, 'speechSynthesis', {value:{
@@ -28,8 +26,8 @@ def test_local_voice_and_correction_keyboard(tmp_path, monkeypatch):
                     speak: u => spoken.push([u.voice.name, u.text])
                 }});
                 Object.defineProperty(window, 'SpeechSynthesisUtterance', {value:class {}});
-            """)
-            command("Page.navigate", url=url)
+            """
+        with headless_page(tmp_path / "browser", url, init_script=voices_script) as command:
             command("Page.bringToFront")
             command("Emulation.setDeviceMetricsOverride", width=320, height=740, deviceScaleFactor=1, mobile=False)
 

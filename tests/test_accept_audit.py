@@ -438,6 +438,111 @@ def test_export_refuses_accepts_without_an_audit(tmp_path, capsys):
         F.calibrate_args(F.export_calibration(plain, audit=True))
 
 
+def test_page_computes_accept_reliability_from_the_action(tmp_path):
+    """A decoder cannot promote an accept by attaching its own feedback label."""
+    path = tmp_path / "page.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    try:
+        page = TypingSession(feedback=writer)
+        event = _commit("open the door", 0, label={"reliability": "high"}, reliability="high")
+        page.act("accept", page.add_decision(event).id)
+    finally:
+        writer.close()
+
+    assert F.export_calibration(path) == []
+    row, = F.export_calibration(path, audit=True)
+    assert row["action"] == "accepted" and row["reliability"] == "low"
+    with pytest.raises(F.AcceptAuditError):
+        F.calibrate_args([row])
+
+
+@pytest.mark.parametrize("level", ["medium", "high"])
+@pytest.mark.parametrize("action,channel,answer", [
+    ("accepted", "explicit-accept", "accept"),
+    ("none", "silent", "silent"),
+    ("accepted", None, None),
+    (None, "explicit-accept", None),
+    (None, "silent", None),
+    (None, None, "accept"),
+    (None, None, "silent"),
+    ("none", None, None),
+])
+def test_elevated_accept_stays_out_of_export_and_join(tmp_path, action, channel, answer, level):
+    from fidetype.typing_ui import feedback_join as J
+
+    record, = F.current_records(F.read_records(_escape_file(tmp_path)))
+    record["action"] = action
+    record["label"].update(reliability=level, channel=channel, answer=answer)
+    assert F.export_calibration([record]) == []
+    assert F.export_calibration([record], min_reliability="high") == []
+    unknown, = F.export_calibration([record], include_unknown=True)
+    assert unknown["text"] is None and unknown["feedback_wrong"] is None
+    audit, = F.export_calibration([record], audit=True)
+    assert audit["reliability"] == "low" and audit["text"] == "hello"
+    assert record["label"]["reliability"] == level
+
+    # An export can also be edited after the cut. Check both consumers before lookup.
+    edited = dict(audit, reliability=level)
+    store = tmp_path / "empty.jsonl"
+    store.write_text("", encoding="utf-8")
+    for row in (edited, dict(edited, reliability=None)):
+        with pytest.raises(F.AcceptAuditError):
+            F.calibrate_args([row])
+        with pytest.raises(F.AcceptAuditError):
+            J.join([row], J.nbest_store_source(store))
+
+    research = F.export_calibration([record], min_reliability="low", unaudited_accepts=True)
+    assert research[0]["reliability"] == "low"
+    assert F.calibrate_args(research)[1] == ["hello"]
+
+
+def test_prompted_truth_survives_elevated_accept(tmp_path):
+    path = tmp_path / "prompt.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    try:
+        clock = Clock()
+        page = TypingSession(feedback=writer, clock=clock)
+        page.start_check("open the door")
+        page.act("accept", _decide(page, clock, "open the floor", 0).id)
+    finally:
+        writer.close()
+    record, = F.current_records(F.read_records(path))
+    record["label"]["reliability"] = "high"
+    row, = F.export_calibration([record])
+    assert row["label_source"] == F.PROMPTED_TRUTH and row["reliability"] == "high"
+    assert row["feedback_wrong"] is None and row["truth_wrong"] == 1
+    assert F.calibrate_args([row])[1] == ["open the door"]
+    for edited in (dict(row, text="open the floor"), dict(row, check_item=None, prompt=None)):
+        with pytest.raises(F.AcceptAuditError):
+            F.calibrate_args([edited])
+
+
+def test_silent_accept_alone_cannot_supply_calibration_text(tmp_path):
+    """A silent accept has no explicit accept action. Both gates must still reject it."""
+    from fidetype.typing_ui import feedback_join as J
+
+    path = tmp_path / "silent.jsonl"
+    writer = F.FeedbackWriter(path, fsync=False)
+    try:
+        page = TypingSession(feedback=writer)
+        page.add_decision(_commit("open the door", 0))
+    finally:
+        writer.close()
+
+    assert F.export_calibration(path) == []
+    rows = F.export_calibration(path, audit=True, silent_as_accept=True)
+    row, = rows
+    assert row["action"] == "none" and row["channel"] == "silent"
+    assert row["text"] == "open the door" and row["reliability"] == "low"
+    assert row["export"]["unaudited_accepts"] is False
+    with pytest.raises(F.AcceptAuditError):
+        F.calibrate_args(rows, lookup=lambda _: pytest.fail("lookup ran before the accept check"))
+    store = tmp_path / "store.jsonl"
+    store.write_text("", encoding="utf-8")
+    with pytest.raises(F.AcceptAuditError):
+        J.join(rows, J.nbest_store_source(store))
+
+
 def test_passed_audit_does_not_add_accepts_to_calibration(tmp_path, capsys):
     """D-19: a passed (informative) accept audit never lets accepts into a guard calibration."""
     from fidetype.typing_ui import feedback_join as J
@@ -540,6 +645,20 @@ def test_app_and_cli_cannot_set_unaudited_accepts(tmp_path, capsys):
     store.write_text("", encoding="utf-8")
     assert J.main([str(marked), "--nbest-store", str(store)]) == 2
     assert "unaudited_accepts" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flag", [1, "true", "false", [True], {"enabled": True}, False, None])
+def test_research_opt_in_requires_boolean_true(tmp_path, flag):
+    plain = _escape_file(tmp_path)
+    with pytest.raises(F.AcceptAuditError):
+        F.export_calibration(plain, min_reliability="low", unaudited_accepts=flag)
+    assert F.export_calibration(plain, unaudited_accepts=flag) == []
+    row, = F.export_calibration(plain, audit=True, unaudited_accepts=flag)
+    assert row["export"]["unaudited_accepts"] is False
+    # Hand-edited export flags must obey the same rule as the Python argument.
+    row["export"]["unaudited_accepts"] = flag
+    with pytest.raises(F.AcceptAuditError):
+        F.calibrate_args([row])
 
 
 def test_escape_is_recorded_in_the_rows(tmp_path):

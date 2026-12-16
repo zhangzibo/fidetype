@@ -219,7 +219,7 @@ jobs:
           exit $rc
 
   # P14-04 / P4-02: `fidetype live` end to end on the real BrainFlow Synthetic board and a real pylsl loopback
-  # (synthetic recording). Only tests/test_live.py runs here, so other LSL tests stay out of this job.
+  # (synthetic recording). The typing check requires the BrainFlow extra installed here.
   live:
     needs: changes
     if: needs.changes.outputs.run == 'true'
@@ -232,6 +232,22 @@ jobs:
           enable-cache: true
       - run: uv sync --extra dev --extra lsl --extra brainflow
       - run: uv run python -c "import pylsl, brainflow; print('pylsl', pylsl.library_version())"
+      - name: Require the synthetic board typing check to pass
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/typing-live-checks.xml"
+          .venv/bin/python -I -m pytest -q -rs tests/test_typing_live_checks.py --junitxml="$report"
+          .venv/bin/python -I - "$report" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          if not any(c.get("name") == "test_brainflow_check_answers_and_accept_gate" for c in cases):
+              sys.exit("The BrainFlow typing check was not collected")
+          if any(c.find("skipped") is not None for c in cases):
+              sys.exit("The BrainFlow typing check must run without skips")
+          PY
       - run: uv run pytest -q tests/test_live.py tests/test_live_reconnect.py tests/test_live_onset.py tests/test_how_to_devices.py -rs
       # P7-06: our own LSL outlets and WebSocket producer / decisions channel, recorded on loopback with
       # nts-conform capture; the captures and their received streams must reach NTS Trust-ready with the binding.

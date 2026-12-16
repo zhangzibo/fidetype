@@ -5,7 +5,6 @@ import os
 import subprocess
 import sys
 import time
-import urllib.request
 from contextlib import contextmanager
 
 import pytest
@@ -26,7 +25,7 @@ def wait_for(check, timeout=10):
 
 
 @contextmanager
-def headless_page(tmp_path, url):
+def headless_page(tmp_path, url, *, init_script=None):
     ws = pytest.importorskip("websockets.sync.client")
     browser = _browser()
     if not browser:
@@ -39,31 +38,64 @@ def headless_page(tmp_path, url):
             "--remote-debugging-port=0", f"--user-data-dir={tmp_path}"]
     if sys.platform.startswith("linux"):
         args.append("--no-sandbox")
-    proc = subprocess.Popen([*args, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = subprocess.Popen([*args, "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         port_file = tmp_path / "DevToolsActivePort"
 
-        def port_number():
+        def browser_endpoint():
             if proc.poll() is not None:
                 pytest.fail("Headless browser exited before opening its debugging port")
             try:
-                return port_file.read_text().splitlines()[0]
-            except (OSError, IndexError):
+                port, path = port_file.read_text().splitlines()[:2]
+            except (OSError, ValueError):
                 return None
+            if port.isdigit() and path.startswith("/devtools/browser/"):
+                return f"ws://127.0.0.1:{port}{path}"
 
-        # A cold Chromium process can take longer to start on a shared CI runner.
-        port = wait_for(port_number, timeout=30)
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=5) as response:
-            target = next(t for t in json.load(response) if t["type"] == "page")
-        with ws.connect(target["webSocketDebuggerUrl"]) as client:
+        # The port can appear before the startup tab or its renderer is ready.
+        # Use the browser endpoint to create our own tab within the startup budget.
+        startup = time.monotonic() + 30
+        endpoint = wait_for(browser_endpoint, timeout=30)
+        with ws.connect(endpoint, proxy=None, open_timeout=max(0, startup - time.monotonic())) as client:
+            session = None
+            loaded = set()
+            request_id = 0
+
+            def receive(deadline):
+                reply = json.loads(client.recv(timeout=max(0, deadline - time.monotonic())))
+                if reply.get("sessionId") == session and reply.get("method") == "Page.lifecycleEvent":
+                    event = reply["params"]
+                    if event["name"] == "load":
+                        loaded.add(event["loaderId"])
+                return reply
+
             def command(method, **params):
-                client.send(json.dumps({"id": 1, "method": method, "params": params}))
+                nonlocal request_id
+                request_id += 1
+                msg = {"id": request_id, "method": method, "params": params}
+                if session is not None:
+                    msg["sessionId"] = session
+                client.send(json.dumps(msg))
+                deadline = startup if startup is not None else time.monotonic() + 5
                 while True:
-                    reply = json.loads(client.recv(timeout=5))
-                    if reply.get("id") == 1:
+                    reply = receive(deadline)
+                    if reply.get("id") == request_id:
                         assert "error" not in reply, reply
                         return reply["result"]
 
+            target = command("Target.createTarget", url="about:blank")["targetId"]
+            session = command("Target.attachToTarget", targetId=target, flatten=True)["sessionId"]
+            command("Page.enable")
+            command("Page.setLifecycleEventsEnabled", enabled=True)
+            if init_script is not None:
+                command("Page.addScriptToEvaluateOnNewDocument", source=init_script)
+            nav = command("Page.navigate", url=url)
+            assert "errorText" not in nav, nav
+            # The load event may arrive before the navigate reply. Ignore the
+            # initial blank document and any other loader on the same target.
+            while nav["loaderId"] not in loaded:
+                receive(startup)
+            startup = None
             yield command
     finally:
         proc.terminate()
