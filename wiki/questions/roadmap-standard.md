@@ -105,6 +105,10 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 **P1-05 SDK review (2026-12-12).** The experimental Python SDK in-process binding passed 17 focused generated cases. Before delivery, send rejects out-of-range n-best scores and nested non-string keys and wakes the waiting reader with StreamLost. The byte limit applies to queue admission. Encoding may allocate additional memory. Standard adoption and broader transport criteria remain open. [Binding guide](../../docs/inprocess.md).
 
+**P1-01 and P2-01 (2026-12-15).** Local rechecks passed for malformed decision profiles in Rust and TypeScript (`db70d749`), sparse rest mass (`0f97e804`) and HYP-5 writers (`c6fcd70c`) after fixes for all-rest input, integer handling and TypeScript serialization.
+
+**Unpublished follow-up for P1-01 and P2-01.** Local Python, TypeScript and Rust fixes for full-width sparse rows in files and streams passed review after corrections to precision, header isolation and mixed rows. Rust uses a conservative fallback for ambiguous rows in caller-built raw streams. Publication and broader criteria remain pending.
+
 **P1-01 (2026-12-15, a0fe7b60).** Under GEN-7, Python, Rust and TypeScript event readers stop at the first end, reject invalid prefixes and honor header resets. Single-stream validators still reject multiple streams by design. Nine Rust and 14 TypeScript focused tests passed. The mixed UTF-8 fix passed re-review.
 
 **P1-01 (2026-12-08).** 5010076e checks n-best evidence in TypeScript and Rust. The native C consumer passed. Remaining schema and version criteria stay open.
@@ -325,7 +329,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Status (2026-11-14):** three SDKs exist and give the same verdicts: Python `fidetype` ([Python SDK](../concepts/python-sdk.md)), TypeScript `@fidetype/sdk` ([TypeScript SDK](../concepts/typescript-sdk.md)) and Rust `fidetype` ([Rust SDK](../concepts/rust-sdk.md)). All three are **ready to publish, not published** (P2-06 code part): complete registry metadata, one version source each, changelogs, `twine check` / `npm pack` / `cargo publish --dry-run` clean, CI job `packaging` (and `rust-msrv`) on every push. All three names were free on 2026-11-14. The release process, semver policy and SDK-to-spec version rules are in [docs/RELEASING.md](../../docs/RELEASING.md); the manual-only release workflow (trusted publishing) is `.github/workflows/release.yml` (moved from `docs/` on 2026-11-18); the step-by-step guide for the first release is [docs/publishing-checklist.md](../../docs/publishing-checklist.md) (P2-08). Publishing waits for the user (P2-07: accounts, trusted publishers). Not started: C core, C#, Kotlin, WASM. The package names differ from the table below (`@fidetype/sdk`, crate `fidetype`).
 
-**P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted Local C packages run 49686313744 at `206604b7` built both vcpkg and Conan packages and ran their installed consumers. The `local-maven.yml` workflow in 73316973 passed independent static review. All 12 pin tests and the local Windows consumer passed. The official ZIP pins were verified. Hosted Maven remains pending. Hosted run 49680905653 passed the separate local NuGet consumer check.
+**P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted Local C packages run 49686313744 at `206604b7` built both vcpkg and Conan packages and ran their installed consumers. The `local-maven.yml` workflow in 73316973 passed independent static review. All 12 pin tests and the local Windows consumer passed. The official ZIP pins were verified. The readiness guide in `f1455f00` distinguishes package checks from registry publication. Hosted run 49706552207 at `2a5ad626` passed both Maven package consumer builds. The remaining non-primary registry publication flows are unimplemented and unauthorized. Hosted run 49680905653 passed the separate local NuGet consumer check.
 
 **P2-06 packaging (2026-12-12).** Python, TypeScript and Rust shipped 0.1.0 on Nov 21. The C ABI, C# SDK and Kotlin SDK exist. Packaging for vcpkg/Conan, NuGet and Maven is in progress. Registry accounts remain under P2-07. The local Kotlin Maven JAR and POM passed an offline consumer check on Windows x64. The guide now resolves the native directory before switching projects. NuGet native-library selection passed on .NET 6. At that time, .NET 8 SDK pack, restore and execution were pending. All 43 C source files staged for vcpkg and Conan matched revision 1e944799. CMake target checks passed. Builds and consumer runs through the actual package managers remain pending. The cached Windows package passed four standalone C consumer checks, including runtime ABI and prefix refusal.
 
@@ -348,6 +352,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
 
 #### P2-01 Python SDK 1.0
+- **Local follow-up.** The full-width sparse reader fixes passed review. See P1-01 above. Publication remains pending.
+- **2026-12-15.** See the P1-01 rechecks for profiles, sparse rest mass and HYP-5 writers through `c6fcd70c`.
 - **Status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remain open.
 - **2026-12-15, a0fe7b60.** The Python GEN-7 reader stops at the first end, rejects invalid prefixes and honors header resets. For JSONL files and stdin, `nts-conform check` separates streams before the first end and reports each independently. Checks passed across 24 focused tests, 36 kit cases and 162 report comparisons, plus independent rechecks. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
 - **Done when:** The Python SDK meets the 1.0 requirements for the full event model, writer, reader and generated semantic convention constants.
@@ -1084,6 +1090,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 **Exporter status (2026-12-12).** P3-03 remains `in_progress`. Windows TSF reached a process-owned editor (6166ae8), and Android IME passed simulated API 34 checks (7644dde). Linux IBus passed 20 synthetic checks. Native Android, IBus and Apple BCI HID delivery remain open. Arrow IPC and Parquet passed real-reader checks on generated decisions. Opt-in local OTLP passed review. Independent review passed for the macOS InputMethodKit bridge after both focus fixes. Twelve generated CPU tests and four independent probes covered focus loss and replacement during activation and insertion. Revoked bindings delivered nothing. A fresh binding delivered one committed prefix to the replacement test client. Native macOS editor delivery remains unverified. The updated Collector guide describes host integration and its verified scope. [Collector guide](../../docs/collector.md). The offline Apple HID button-report bridge passed independent review after fixes to input score semantics and numeric and timing checks. All 62 synthetic CPU tests passed. The application callback received next/previous press and release reports. The Apple pointer bridge passed 52 synthetic checks. Independent ten-second timing probes delivered all 100 reports at 10 Hz and all 500 at 50 Hz to an in-memory sink. Hardware, native OS delivery and Switch Control remain unverified.
 
 **TypeScript forwarding (Dec 12).** The public TypeScript textToForward helper preserves the certified text at handling time when an input object is reused. The replay example marked only the certified prefix for sending and withheld text at a zero limit. The loopback Edge example rendered five generated decisions and the segment boundary. Only a full commit and one certified prefix contributed text. The SDK suite passed 80 tests. Native OS delivery remains outside this check.
+
+**P3-03 Windows (2026-12-15).** Windows consent and deactivation changes in `e240e654` passed the native windowless check. A standard editor test remains pending.
 
 **P3-03 Android and macOS (2026-12-15).** After the target continuity fix in 73316973, the dedicated Android emulator runner and windowless macOS test passed independent review. Only generated and static Windows checks ran. Native execution remains pending.
 
@@ -2379,6 +2387,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** Local review passed for 13 portable paths across three historical analysis scripts in `c2ae4871`. Commit `e73cc8b1` resolves offer-control recheck paths from the configured data root.
 - **2026-12-15.** Review confirmed removal of three more home paths in 9afb7092 from two historical stream scripts. Other historical paths remain open.
 - **2026-12-15, 9afb7092.** Four audit and reader scripts now use portable paths in 15 more places. Five tests passed. Independent review confirmed the syntax comparisons. Other historical paths still need review.
 - **Records cleanup.** Personal home paths in the progress records now use the portable `<user>` placeholder. Historical files elsewhere still need review.
@@ -2821,7 +2830,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 
 #### P12-09 Guard for actions
 - **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
 - **Priority:** medium.
 - **Serves:** people who connect a BCI to an LLM agent; safety reviewers.
 - **Depends on:** CPU; the EEG Motor Movement/Imagery data set (EEGMMI, public on PhysioNet; check the licence before use); the conformal toolkit. [P18-06](#p18-06-commands-and-cursor-under-a-no-false-action-guarantee) (parked) is the general wrong-action bound. This item is one experiment on the threat model only.
@@ -4298,7 +4307,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-131 Accept audit: server test with a real live source
 - **Gap:** 440 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P14-110.
-- **Status:** `done` (2026-12-15). Commit `6bcc8bbc` tests the real typing server with a BrainFlow synthetic board and generated decoder. HTTP answers produced two sure links and one missed wrong commit. Calibration was refused. Five author and three independent runs passed. CI rejects missing or skipped tests. Hosted Linux remains unverified.
+- **Status:** `done` (2026-12-15). Commit `6bcc8bbc` tests the real typing server with a BrainFlow synthetic board and generated decoder. HTTP answers produced two sure links and one missed wrong commit. Calibration was refused. Five author and three independent runs passed. CI rejects missing or skipped tests. Hosted Linux job 153116699627 passed the live server check.
 - **Priority:** medium.
 - **Serves:** end users.
 - **Depends on:** P14-110; a live LSL outlet in CI (pylsl) or a BrainFlow synthetic board; CPU.
@@ -5671,6 +5680,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
   - H. Unresolved. Hosted run 49674783070, job 153008256675, reported exit 3 at `tests/test_site_how_to.py:117` on `6bc87c64`. This is the first observation here. The introducing commit is unknown.
   - I. MNE Raw replay failed before tests during locked dependency sync (run 49686313547, job 153048410193, `206604b7`). The `arrow` and `grpc` extras added in `1b1d0b8d` are missing from `uv.lock`. The failure remains open. Keep locked sync enabled. The owner has ruled out running uv.
   - J. Main run 49676233515 on `2da98403` timed out on Ubuntu desktop keyboard and Windows local voice correction tests. The browser navigation fix preserved the original assertions. Three local browser tests and two independent checks passed. Hosted verification remains pending. Windows keyboard and preview timeouts also appeared in runs 49683988302 and 49678071694. The shared helper change in 6bcc8bbc covers these cases. Hosted verification is outstanding.
+  - K. Main run 49706552283 failed Rust parity (153116699788), TypeScript parity (153116699609) and two Windows jobs (153116700068 and 153116700240). The exact failing parity mutant was reproduced and the fix in `db70d749` passed local rechecks. Commit `d6524074` waits for browser readiness before sending live previews. One local headless test passed. Both parity checks passed at `f1455f00` in run 49709061909 (jobs 153126576560 and 153126576729). Hosted verification of the browser fix remains pending.
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 

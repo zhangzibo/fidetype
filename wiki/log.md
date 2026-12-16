@@ -3116,3 +3116,14 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - `73316973` added native editor checks and Maven packaging. `6eff744a` updated restart and save handling.
 - `dfc482dc` closed P13-30 (gap 356) with matching Dryad and local archive metadata. It also added replay and clamp tools. `9afb7092` removed more personal home paths.
 - `2a5ad626` recorded the pre-landing evidence requirement. D-47 remains open and P2-53 remains externally blocked.
+
+## [2026-12-15] lint | Nine commits published to main (43187adf..a0ce18d0) and hosted checks
+- Automatic approval review blocked publication of the seven records after `a0ce18d0`, citing earlier no-write instructions. Publication remains on hold until resolved.
+- P1-01 and P2-01 remain open. Local Python, TypeScript and Rust fixes for full-width sparse rows in files and streams passed review after corrections to precision, header isolation and mixed rows. Rust uses a conservative fallback for ambiguous rows in caller-built raw streams. Publication and broader criteria remain pending.
+- P1-01 and P2-01. Local rechecks passed for malformed decision profiles in Rust and TypeScript (`db70d749`), sparse rest mass (`0f97e804`) and HYP-5 writers (`c6fcd70c`) after fixes for all-rest input, integer handling and TypeScript serialization.
+- P3-03. Windows consent and deactivation changes in `e240e654` passed the native windowless check. A standard editor test remains pending.
+- P8-12. Local review passed for 13 portable paths across three historical analysis scripts in `c2ae4871`. Commit `e73cc8b1` resolves offer-control recheck paths from the configured data root.
+- P2-06. The readiness guide in `f1455f00` distinguishes package checks from registry publication. Hosted run 49706552207 at `2a5ad626` passed both Maven package consumer builds. The remaining non-primary registry publication flows are unimplemented and unauthorized.
+- P14-131. Hosted Linux job 153116699627 passed the live server check.
+- P18-10. Main run 49706552283 failed Rust parity (153116699788), TypeScript parity (153116699609) and two Windows jobs (153116700068 and 153116700240). The exact failing parity mutant was reproduced and the fix in `db70d749` passed local rechecks. Commit `d6524074` waits for browser readiness before sending live previews. One local headless test passed. Both parity checks passed at `f1455f00` in run 49709061909 (jobs 153126576560 and 153126576729). Hosted verification of the browser fix remains pending.
+- P12-09 (gap 530) is in progress. Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
