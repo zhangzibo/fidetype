@@ -205,6 +205,9 @@ class NeuralTextStream:
 
     # --- checks -----------------------------------------------------------
 
+    def _row_log_mass(self) -> np.ndarray:
+        return _logsumexp_rows(self.log_probs)
+
     def validate(self) -> None:
         """Check shapes, normalisation, times and fields.
 
@@ -239,7 +242,7 @@ class NeuralTextStream:
         if T > 1 and not np.all(np.diff(ft) > 0):
             raise ValueError("frame_times must increase strictly")
         if T > 0:
-            lse = _logsumexp_rows(lp)
+            lse = self._row_log_mass()
             bad = np.abs(lse) > NORM_TOL
             if bad.any():
                 t = int(np.argmax(bad))

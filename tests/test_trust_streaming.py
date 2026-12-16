@@ -503,6 +503,114 @@ def test_cli_replay(setup, tmp_path, capsys):
     assert "shown" not in lines[0]
 
 
+@pytest.mark.parametrize("temperature", [1.0, 2.0])
+@pytest.mark.parametrize("incremental", [False, True])
+def test_all_rest_frame_abstains_until_boundary(temperature, incremental):
+    ledger = ProvenanceLedger(text_mode="hash")
+    cfg = FrozenTrustConfig(frame_temperature=temperature, policy_class="always_commit")
+    chunks = []
+
+    class Decoder:
+        def push_frames(self, chunk):
+            chunks.append(chunk)
+
+        def finalize(self, stream):
+            return greedy_nbest(stream)
+
+    layer = StreamingTrustLayer(cfg, ledger=ledger, decode_fn=None if incremental else greedy_nbest,
+                                incremental=(lambda _: Decoder()) if incremental else None)
+    layer.push(dict(type="header", spec_version="1.0", vocab=["", "a"], vocab_type="char", blank_id=0))
+    empty = dict(type="frame", t=0, top_ids=[0, 1], top_log_probs=[None, None], rest_log_prob=0)
+    valid = dict(type="frame", log_probs=[None, 0])
+    with np.errstate(invalid="raise", divide="raise"):
+        assert layer.push(empty) == []
+        first, = layer.push({"type": "segment_end"})
+        assert not chunks
+        assert layer.push(dict(valid, t=1)) == []
+        assert layer.push(dict(empty, t=2)) == []
+        assert layer.push(dict(valid, t=3)) == []
+        mixed, = layer.push({"type": "segment_end"})
+        assert len(chunks) == int(incremental)
+        assert layer.push(dict(valid, t=4)) == []
+        recovered, = layer.push({"type": "end"})
+    for result, count in ((first, 1), (mixed, 3)):
+        assert result.final and result.action == Action.ABSTAIN and not result.shown
+        assert result.guard is None and not result.inputs.texts
+        event = result.to_event()
+        assert event["p_top1"] is None and event["guard_risk"] is None
+        assert event["input"]["frame_range"] == [0, count]
+        assert event["input"]["stream_sha256"]
+        json.dumps(event, allow_nan=False)
+    assert recovered.final and recovered.inputs.texts == ("a",)
+    decisions = [e["body"] for e in ledger.entries if e["kind"] == "decision"]
+    assert len(decisions) == 3 and verify(ledger.entries).ok
+    for entry in decisions[:2]:
+        assert "p_top1" not in entry["scores"] and "guard_risk" not in entry["scores"]
+
+
+@pytest.mark.parametrize("temperature", [1.0, 2.0])
+def test_full_sparse_final_delivery(temperature):
+    from fidetype.streams.spec import NeuralTextStream
+
+    seen = []
+
+    def decode(stream):
+        stream.validate()
+        seen.append(stream)
+        return greedy_nbest(stream)
+
+    layer = StreamingTrustLayer(FrozenTrustConfig(frame_temperature=temperature), decode_fn=decode)
+    layer.push(dict(type="header", spec_version="1.0", vocab=["", "a"], vocab_type="char", blank_id=0))
+    half = math.log(0.5)
+    sparse = dict(type="frame", t=0, top_ids=[0, 1], top_log_probs=[None, half], rest_log_prob=half)
+    with pytest.raises(StreamEventError):
+        layer.push(dict(sparse, top_log_probs=[None, 0]))
+    assert layer.push(sparse) == []
+    final, = layer.push({"type": "segment_end"})
+    assert final.final and final.inputs.texts == ("a",)
+    assert np.allclose(seen[0].log_probs, [[-math.inf, half if temperature == 1.0 else 0.0]])
+
+    # The identical token values without sparse mass must still fail on all dense paths.
+    with pytest.raises(ValueError, match="log-sum-exp"):
+        NeuralTextStream(np.array([[-math.inf, half]]), np.array([0]), ["", "a"])
+    with pytest.raises(StreamEventError, match="log-sum-exp"):
+        layer.push(dict(sparse, t=1, log_probs=[None, half]))
+    with pytest.raises(StreamEventError, match="log-sum-exp"):
+        layer.push_frames([1], [[-math.inf, half]])
+    layer.push_frames([1], [[0, -math.inf]])
+    layer.push(dict(sparse, t=2))
+    final, = layer.push({"type": "end"})
+    assert final.final and len(seen) == 2
+    assert np.array_equal(seen[1].log_probs[0], [0, -math.inf])
+    assert np.array_equal(seen[1].log_probs[1], seen[0].log_probs[0])
+    seen[0].validate()
+
+
+def test_frame_row_full_sparse_counts_rest_without_redistributing_it():
+    from fidetype.trust.streaming import StreamEventError, frame_row
+
+    frame = {"top_ids": [1, 0], "top_log_probs": [0, None]}
+    for rest in (0, math.nan, math.inf, math.log(0.002)):
+        with pytest.raises(StreamEventError):
+            frame_row(frame | {"rest_log_prob": rest}, 2)
+    for rest in (None, math.log(0.0005)):
+        assert np.array_equal(frame_row(frame | {"rest_log_prob": rest}, 2), [-math.inf, 0])
+    half = math.log(0.5)
+    normalized = frame | {"top_log_probs": [half, None], "rest_log_prob": half}
+    assert np.array_equal(frame_row(normalized, 2), [-math.inf, half])
+
+
+def test_frame_row_partial_sparse_spreads_rest_only_over_missing_tokens():
+    from fidetype.trust.streaming import StreamEventError, frame_row
+
+    frame = {"top_ids": [1], "top_log_probs": [math.log(0.5)], "rest_log_prob": math.log(0.5)}
+    assert np.allclose(np.exp(frame_row(frame, 3)), [0.25, 0.5, 0.25])
+    rest_only = {"top_ids": [], "top_log_probs": [], "rest_log_prob": 0}
+    assert np.allclose(np.exp(frame_row(rest_only, 2)), [0.5, 0.5])
+    with pytest.raises(StreamEventError):
+        frame_row(rest_only, 0)
+
+
 def test_frame_row_dense_frame_with_sparse_keys():
     """NTS 1.0 RC4 amendment (gap G-13 a, option A2): the dense form wins; the sparse keys keep their types."""
     from fidetype.trust.streaming import StreamEventError, frame_row

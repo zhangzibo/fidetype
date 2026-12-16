@@ -214,6 +214,7 @@ class StreamDecision:
 
     def to_event(self, include_text: bool = True) -> dict[str, Any]:
         """The decision as a ``trust_decision`` JSON event (FEP-0001)."""
+        no_mass = self.provenance.get("input", {}).get("no_token_mass", False)
         ev: dict[str, Any] = {
             "type": TRUST_DECISION,
             "session": self.session_id,
@@ -222,10 +223,10 @@ class StreamDecision:
             "is_final": self.final,
             "action": self.decision.action.value,
             "reason": self.decision.reason,
-            "p_top1": _json_num(self.inputs.p_top1),
+            "p_top1": None if no_mass else _json_num(self.inputs.p_top1),
             "score_semantics": "calibrated_prob",
             "set_size": self.inputs.set_size,
-            "guard_risk": _json_num(self.inputs.guard_risk),
+            "guard_risk": None if no_mass else _json_num(self.inputs.guard_risk),
             "attempt": self.attempt,
             "final_attempt": self.final_attempt,
             "config_id": self.provenance.get("config_id"),
@@ -305,6 +306,8 @@ class _Session:
     header: dict[str, Any] | None = None
     V: int = 0
     rows: list[np.ndarray] = field(default_factory=list)
+    sparse_rest: dict[int, float] = field(default_factory=dict)
+    no_token_mass: bool = False
     times: list[float] = field(default_factory=list)
     last_t: float = -math.inf
     hyp: dict[str, Any] | None = None
@@ -343,6 +346,8 @@ class _Session:
 
     def reset_utterance(self) -> None:
         self.rows = []
+        self.sparse_rest = {}
+        self.no_token_mass = False
         self.times = []
         self.hyp = None
         self.hyp_nbest = None
@@ -393,11 +398,17 @@ def _lp(x: Any) -> float:
 
 def frame_row(event: dict[str, Any], V: int) -> np.ndarray:
     """The dense float64 row of a dense or sparse frame event (spec 3.3, 6.2)."""
+    return _frame_with_rest(event, V)[0]
+
+
+def _frame_with_rest(event: dict[str, Any], V: int) -> tuple[np.ndarray, float | None]:
+    unassigned = None
     if "log_probs" in event:
         lp = event["log_probs"]
         if not isinstance(lp, list):
             raise StreamEventError("log_probs is not a list")
         row = np.array([_lp(x) for x in lp], dtype=np.float64)
+        mass = row
         try:  # FRM-2 / GEN-11 (RC4 amendment, G-13 a): sparse keys on a dense frame keep their types
             dense_sparse_keys_check(event)
         except TypeError as e:
@@ -409,23 +420,42 @@ def frame_row(event: dict[str, Any], V: int) -> np.ndarray:
         if any(isinstance(i, bool) or not isinstance(i, int) or not 0 <= i < V for i in ids) or len(set(ids)) != len(ids):
             raise StreamEventError("top_ids must be unique integers in 0..V-1")
         rest = _lp(event.get("rest_log_prob"))
+        # FRM-3/5: count rest once, even when k == V leaves no slot for it in the dense row.
+        mass = np.array([_lp(x) for x in vals] + [rest], dtype=np.float64)
         row = np.full(V, -math.inf)
         k = len(ids)
         if V > k and rest > -math.inf:
             row[:] = rest - math.log(V - k)
-        for i, x in zip(ids, vals):
-            row[i] = _lp(x)
+        elif V == k and rest > -math.inf:
+            unassigned = rest
+        row[ids] = mass[:-1]
     else:
         raise StreamEventError("frame has neither log_probs nor top_ids")
     if row.shape[0] != V:
         raise StreamEventError(f"frame has {row.shape[0]} log-probabilities, vocab has {V}")
-    if np.isnan(row).any() or np.isposinf(row).any():
+    if np.isnan(mass).any() or np.isposinf(mass).any():
         raise StreamEventError("log_probs must not contain NaN or +inf")
-    m = row.max() if V else -math.inf
-    lse = m + math.log(np.exp(row - m).sum()) if math.isfinite(m) else -math.inf
+    m = mass.max() if V else -math.inf
+    lse = m + math.log(np.exp(mass - m).sum()) if math.isfinite(m) else -math.inf
     if not abs(lse) <= NORM_TOL:
         raise StreamEventError(f"frame log_probs must log-sum-exp to 0 (got {lse:.4g})")
-    return row
+    return row, unassigned
+
+
+class _SparseStream(NeuralTextStream):
+    """FRM-5 keeps full-width rest mass out of the decoder's token columns."""
+
+    def __init__(self, *, sparse_rest: dict[int, float] | None = None, **kwargs: Any) -> None:
+        # Temperature scaling uses dataclasses.replace with new normalized rows.
+        # Only the original stream has the separate wire mass.
+        self._rest = dict(sparse_rest or {})
+        super().__init__(**kwargs)
+
+    def _row_log_mass(self) -> np.ndarray:
+        mass = super()._row_log_mass()
+        for index, rest in self._rest.items():
+            mass[index] = np.logaddexp(mass[index], rest)
+        return mass
 
 
 def nbest_from_hypothesis(event: dict[str, Any]) -> NBest:
@@ -706,7 +736,8 @@ class StreamingTrustLayer:
             raise StreamEventError("frame needs a finite numeric t")
         if not t > s.last_t:
             raise StreamEventError(f"frame t {t} does not increase (last {s.last_t}; spec 6.2 rule 4)")
-        return self._frame_value(s, float(t), frame_row(ev, s.V), t0)
+        row, rest = _frame_with_rest(ev, s.V)
+        return self._frame_value(s, float(t), row, t0, rest)
 
     def push_frames(self, times: Any, rows: Any, session_id: str = "default") -> list[StreamDecision]:
         """Consume ``n`` dense frames at once (P3-12): the same result as ``n`` ``frame`` events.
@@ -753,7 +784,8 @@ class StreamingTrustLayer:
             s.n_events += 1
         return out
 
-    def _frame_value(self, s: _Session, t: float, row: np.ndarray, t0: float) -> list[StreamDecision]:
+    def _frame_value(self, s: _Session, t: float, row: np.ndarray, t0: float,
+                     rest: float | None = None) -> list[StreamDecision]:
         """One checked frame row at time ``t`` (shared by :meth:`push` and :meth:`push_frames`)."""
         s.last_t = float(t)
         if s.overflow:
@@ -769,9 +801,18 @@ class StreamingTrustLayer:
             out = [self._emit(s, d, PolicyInputs((), 0.0, ()), None, True, self._final_attempt(s, None), "frames",
                               {"kind": "frames", "frame_range": [0, len(s.rows)], "overflow": True}, t0, None)]
             s.rows, s.times = [], []
+            s.sparse_rest = {}
             return out
+        if rest is not None:
+            s.sparse_rest[len(s.rows)] = rest
+            # FRM-5 leaves no token to scale or decode when all mass is rest.
+            # Keep the segment for provenance, but never decode around the gap.
+            if np.isneginf(row).all():
+                s.no_token_mass = True
         s.rows.append(row)
         s.times.append(float(t))
+        if s.no_token_mass:
+            return []
         if self.incremental is not None:
             s.inc_pending.append(row)
             if len(s.inc_pending) >= self.streaming.incremental_chunk_frames:
@@ -843,7 +884,7 @@ class StreamingTrustLayer:
         """The buffered frames of the utterance as a NeuralTextStream (as the reference consumer builds it)."""
         h = s.header or {}
         lp = np.stack(s.rows) if s.rows else np.zeros((0, s.V))
-        return NeuralTextStream(
+        fields: dict[str, Any] = dict(
             log_probs=lp,
             frame_times=np.array(s.times, dtype=np.float64),
             vocab=list(h["vocab"]),
@@ -855,6 +896,9 @@ class StreamingTrustLayer:
             frame_period=h.get("frame_period"),
             latency=h.get("latency"),
         )
+        if s.sparse_rest:
+            return _SparseStream(sparse_rest=s.sparse_rest, **fields)
+        return NeuralTextStream(**fields)
 
     def _inc_flush(self, s: _Session) -> None:
         """Push the pending rows to the utterance's incremental decoder (as one chunk)."""
@@ -875,12 +919,21 @@ class StreamingTrustLayer:
     def _decide_frames(self, s: _Session, final: bool, final_attempt: bool, t0: float) -> list[StreamDecision]:
         ref: dict[str, Any] = {"kind": "frames", "frame_range": [0, len(s.rows)],
                                "t_range": [s.times[0], s.times[-1]]}
-        if self.incremental is not None:
+        if self.incremental is not None and not s.no_token_mass:
             self._inc_flush(s)
             ref["decoder_mode"] = "incremental"
             if not final:
                 return [self._decide_nbest(s, s.inc.partial(), False, final_attempt, "frames", ref, t0, None)]
         raw_stream = self.stream_of(s)
+        if final and self.streaming.fingerprint_streams:
+            from fidetype.trust.provenance import stream_fingerprint
+
+            ref["stream_sha256"] = stream_fingerprint(raw_stream)
+        if s.no_token_mass:
+            ref["no_token_mass"] = True
+            decision = Decision(Action.ABSTAIN, (), "sparse frame has no token mass")
+            return [self._emit(s, decision, PolicyInputs((), 0.0, ()), None, final, final_attempt,
+                               "frames", ref, t0, None, raw_stream)]
         fs = self.components.frame_scaler
         stream = fs.transform_stream(raw_stream) if fs.temperature != 1.0 else raw_stream
         if self.incremental is not None:
@@ -888,10 +941,6 @@ class StreamingTrustLayer:
         else:
             assert self.decode_fn is not None
             nb = self.decode_fn(stream)
-        if final and self.streaming.fingerprint_streams:
-            from fidetype.trust.provenance import stream_fingerprint
-
-            ref["stream_sha256"] = stream_fingerprint(raw_stream)
         return [self._decide_nbest(s, nb, final, final_attempt, "frames", ref, t0, raw_stream)]
 
     def analyze(self, raw: NBest) -> tuple[PolicyInputs, GuardScore]:
@@ -1094,7 +1143,8 @@ class StreamingTrustLayer:
         else:
             kw["stream_id"] = ref.get("hypothesis_sha256")
         e = self.ledger.record_decision(
-            context_id=s.ledger_context, decision=d, inputs=inputs, attempt=s.attempt, final_attempt=final_attempt,
+            context_id=s.ledger_context, decision=d, inputs=None if ref.get("no_token_mass") else inputs,
+            attempt=s.attempt, final_attempt=final_attempt,
             item_ref=f"{s.id}/utt-{s.utterance}",
             scores={"commit_threshold": _json_num(threshold) if threshold is not None else None,
                     "route": ref.get("kind")},
