@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 16:29 (D-42 Codex breadth)
+
+- Head `16bbf8d7`. Dashboard shows 654/845 countable tasks done. This records pass started no jobs.
+- **P4-23 and P4-24 remain open.** In `4b2326f9`, both CLI roles completed 816 simulated paced trials without faults. The 12 ms delay was injected. In `16bbf8d7`, all three frame paths agreed on 816 synthetic trials. Real two-host latency and real-stream parity still need verification.
+- **P8-12 remains open.** Three historical analysis scripts now use portable paths in `4b2326f9`. Formulas stayed unchanged. All 15 tests and independent review passed.
+- **P2-60 and P2-75 closed** under the [manual fallback policy](CONTRIBUTING.md#macos-runner-shortages-2026-12-15). Confirm capacity loss on the exact tested revision. Retry each affected macOS leg once at most, with two requests total per SHA. Preserve the original red result. Releases require full success on the exact release commit.
+- **P2-57 remains in progress.** Held-out Ubuntu replay projects a median critical path of 898.0 seconds versus 1014.2 seconds. Hosted runtime improvement still needs measurement.
+- **P2-55 is blocked.** Windows denied pruning nine stale metadata entries. Both checkouts remain intact. The owner can schedule a quiet maintenance window to retry Git's normal prune and verify both checkouts, or defer cleanup.
+
 ## Update 2026-12-15 16:21 (D-42 Codex breadth)
 
 - Head `3191b61f`. Dashboard shows 652/846 countable tasks done. This records pass started no jobs.

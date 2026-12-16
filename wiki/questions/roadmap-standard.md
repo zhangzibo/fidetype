@@ -778,7 +778,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-55 Leftover .git/worktrees admin folders removed
 - **Gap:** 375 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-36.
-- **Status:** `todo`.
+- **Status:** `externally_blocked` (2026-12-15). Windows denied `git worktree prune` on nine stale metadata-only directories. The old `ORIG_HEAD` values were already ancestors. Both current checkouts remain intact. No manual deletion occurred. Await an owner maintenance window for a normal prune and verification.
 - **Priority:** low.
 - **Serves:** the project (clean repo).
 - **Depends on:** CPU; may need a restart or a closed OneDrive lock.
@@ -796,7 +796,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-57 CI: shorten the Ubuntu jobs, the next critical path
 - **Gap:** 412 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Commit `8bd466bb` uses median hosted Ubuntu timings from 24 jobs for 246 files plus eight fallback weights. Eleven tests passed. Review checked 508 generated cases per OS covering 254 files. Held-out replay projected a median critical path of 898.0 seconds versus 1014.2 seconds previously. The final table had a worst historical max/min ratio of 1.103. Hosted runtime improvement remains unverified.
 - **Priority:** low.
 - **Serves:** the project (CI speed).
 - **Depends on:** P2-31 (done); CI.
@@ -823,7 +823,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-60 CI: macOS runner shortage cancels jobs at random
 - **Gap:** 415 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). The [contributor policy](../../CONTRIBUTING.md#macos-runner-shortages-2026-12-15) in `8bd466bb` limits runner demand. Verify the exact tested SHA and confirmed runner unavailability before any build or test started. Allow one manual retry per affected macOS job, at most two requests across all runs for that SHA. Retain the original red result. Missing results remain inconclusive and block CI. Actual errors count as failures. A release requires full success on its exact commit, including both macOS jobs, packaging and `all-green`.
 - **Priority:** medium.
 - **Serves:** the project (green main).
 - **Depends on:** CI; GitHub runner supply (outside our control).
@@ -959,7 +959,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-75 CI: macOS runner capacity can cancel the c-api-cmake job
 - **Gap:** 481 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P2-68.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). The macOS `c-api-cmake` job follows the same rule as conformance. The [contributor policy](../../CONTRIBUTING.md#macos-runner-shortages-2026-12-15) in `8bd466bb` limits runner demand. Verify the exact tested SHA and confirmed runner unavailability before any build or test started. Allow one manual retry per affected macOS job, at most two requests across all runs for that SHA. Retain the original red result. Missing results remain inconclusive and block CI. Actual errors count as failures. A release requires full success on its exact commit, including both macOS jobs, packaging and `all-green`.
 - **Priority:** low.
 - **Serves:** the project (stable CI).
 - **Depends on:** P2-68 (done); CI.
@@ -1294,14 +1294,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-23 NTS over LSL across two hosts with a paced latency run
 - **Gap:** 186 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-21). Follow-up of P4-21.
-- **Status:** `in_progress` (2026-12-15). Work started on the two-host LSL hypothesis harness. Decision parity, zero faults and paced real-stream latency measurements on two hosts remain unverified. Low priority.
+- **Status:** `in_progress` (2026-12-15). In `4b2326f9`, 23 synthetic tests passed. Both CLI roles ran through 816 simulated paced trials with no faults. The harness recovered the injected 12 ms delay. Actual two-host latency remains unmeasured. Low priority.
 - **Depends on:** P4-21 (done); a second machine on the same network; CPU. Low priority.
 - **Source:** P4-21 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-21-lsl-replay/results.md)): one machine, localhost, unpaced replay. The clock correction between hosts and the real-time latency are not tested.
 - **Done when:** the P4-21 hypothesis route runs between two hosts with the same pass checks (decisions = in-process on every trial, 0 faults), and a paced (real-time) replay of real streams reports the end-to-end latency (median, p95) against the collector latency budget.
 
 #### P4-24 Frames-route trust decisions over LSL on real streams
 - **Gap:** 187 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-21). Follow-up of P4-21.
-- **Status:** `in_progress` (2026-12-15). Work started on the LSL frames harness. Real frame streams must still demonstrate decision parity with both the in-process and batch routes and zero faults. Low priority.
+- **Status:** `in_progress` (2026-12-15). In `16bbf8d7`, 37 generated tests passed after fixes to fault serialization and strict completion checks on timeout. Transport, in-process and batch decisions matched across 816 synthetic trials. The tests recorded 1,632 inlet closures. Real-stream parity remains unverified. Low priority.
 - **Depends on:** P4-21 (done); the M4-06 decode function (fresh decodes); CPU. Low priority.
 - **Source:** P4-21 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-21-lsl-replay/results.md)): part B checks the `double64` frames transport only (bit-equal); the trust decisions over LSL used the hypothesis route only.
 - **Done when:** real B2T '25 frame streams sent over LSL give trust decisions equal to the in-process frames route (and the batch harness) on every trial, with 0 faults.
@@ -2361,6 +2361,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-15.** Commit `4b2326f9` made paths portable in three historical analysis scripts without changing formulas. All 15 tests and independent review passed. Other historical paths still need review.
 - **2026-12-15.** In `597b1b1b`, path cleanup in four historical utilities passed tests. Other historical paths still need review.
 - **2026-12-15.** Commit `a6a4d05a` made paths portable in 12 historical README guides. Syntax checks covered 58 references. Other tracked paths still need review.
 - **2026-12-15.** In `eae5caa7`, seven historical tests now use portable paths. Five isolated guard cases passed. Independent re-review passed after fixes. Other historical paths still need individual review.
