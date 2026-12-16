@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-15 16:21 (D-42 Codex breadth)
+
+- Head `3191b61f`. Dashboard shows 652/846 countable tasks done. This records pass started no jobs.
+- **P2-59 and P2-58 closed.** All 254 files have weights (`2743bd2c`). With macOS weights (`3191b61f`), both replay load ratios met the 1.10 target (1.014 and 1.090). These are estimates from file timings.
+- **P1-24 and P10-01 closed** in `3191b61f`. The dated control label guide distinguishes RC4 from the draft proposal. Six posts and seven contact notes are drafts only. No outreach occurred.
+- **P4-47 remains open.** The corrected guide preserves uncertainty about KT-sEMG voltage units. The loader scale is unchanged. P4-23 and P4-24 harness work started. Both still require real-stream evidence.
+
 ## Update 2026-12-15 16:13 (D-42 Codex breadth)
 
 - Head `9bd8993c`. Dashboard shows 648/846 countable tasks done. This records pass started no jobs.

@@ -276,7 +276,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-24 FEP-0005 field table: description of id
 - **Gap:** 409 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P1-18.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). The dated note in `docs/stream-compatibility.md` (`3191b61f`) directs readers to RC4 section 7.4.3. The optional `control.id` string may repeat. Accepted FEPs remain historical records. FEP-0005 is formally Draft. Vectors C27 through C29 were checked.
 - **Priority:** low.
 - **Serves:** implementers.
 - **Depends on:** P1-18 (done); CPU.
@@ -805,7 +805,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-58 CI: macOS shard weights from a macOS run
 - **Gap:** 413 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `3191b61f` uses 246 macOS file timings from run 49664006505, job 152971522278, and eight fallback weights. The maximum to minimum shard load ratio fell from 1.345 to 1.014 on replay of run 49663792696 and from 1.304 to 1.090 on run 49478254502. Both met the 1.10 target. These ratios compare sums of file timings. Wall-clock performance was not measured. Ten review tests passed.
 - **Priority:** low.
 - **Serves:** the project (CI speed).
 - **Depends on:** P2-31 (done); CI.
@@ -814,7 +814,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-59 CI: weights for the 6 test files without them
 - **Gap:** 414 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P2-31.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-15). Commit `2743bd2c` gives all 254 test files weights and warns when a file lacks one. Six tests and 30 probes passed, including the missing-weight warning.
 - **Priority:** low.
 - **Serves:** the project (CI speed).
 - **Depends on:** P2-31 (done); CI.
@@ -1294,14 +1294,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-23 NTS over LSL across two hosts with a paced latency run
 - **Gap:** 186 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-21). Follow-up of P4-21.
-- **Status:** `todo`. Low priority.
+- **Status:** `in_progress` (2026-12-15). Work started on the two-host LSL hypothesis harness. Decision parity, zero faults and paced real-stream latency measurements on two hosts remain unverified. Low priority.
 - **Depends on:** P4-21 (done); a second machine on the same network; CPU. Low priority.
 - **Source:** P4-21 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-21-lsl-replay/results.md)): one machine, localhost, unpaced replay. The clock correction between hosts and the real-time latency are not tested.
 - **Done when:** the P4-21 hypothesis route runs between two hosts with the same pass checks (decisions = in-process on every trial, 0 faults), and a paced (real-time) replay of real streams reports the end-to-end latency (median, p95) against the collector latency budget.
 
 #### P4-24 Frames-route trust decisions over LSL on real streams
 - **Gap:** 187 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P4-21). Follow-up of P4-21.
-- **Status:** `todo`. Low priority.
+- **Status:** `in_progress` (2026-12-15). Work started on the LSL frames harness. Real frame streams must still demonstrate decision parity with both the in-process and batch routes and zero faults. Low priority.
 - **Depends on:** P4-21 (done); the M4-06 decode function (fresh decodes); CPU. Low priority.
 - **Source:** P4-21 (2026-11-22, results `bd597d7`, [results](../../experiments/2026-11-22-p4-21-lsl-replay/results.md)): part B checks the `double64` frames transport only (bit-equal); the trust decisions over LSL used the hypothesis route only.
 - **Done when:** real B2T '25 frame streams sent over LSL give trust decisions equal to the in-process frames route (and the batch harness) on every trial, with 0 faults.
@@ -1504,7 +1504,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-47 KT-sEMG unit: confirm mV
 - **Gap:** 432 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `in_progress` (2026-12-15). Commit `3191b61f` corrected `docs/signal-processing.md`. Neither the KT-sEMG dataset description nor the paper abstract establishes the voltage unit. The loader preserves the stored scale. Confirmation of the unit or a documented conversion is still required.
 - **Priority:** low.
 - **Serves:** EMG users.
 - **Depends on:** P4-31 (done); CPU.
@@ -2504,6 +2504,10 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 
 ## P10. Adoption plan
 **Goal:** decoders and devices outside the project emit NeuralTextStream. This is the success metric ([playbook](open-source-playbook.md#success-metrics)).
+
+#### P10-01 Draft launch posts and contact notes
+- **Status:** `done` (2026-12-15). Commit `3191b61f` contains six draft posts and seven contact notes. All seven links were checked. No outreach occurred. The owner decides whether to send or publish.
+- **Done when:** Launch posts and contact notes are ready for the owner to review.
 
 ### Order
 | Step | Action | Who | State |
