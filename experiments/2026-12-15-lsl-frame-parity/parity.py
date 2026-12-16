@@ -21,7 +21,7 @@ REASONS = frozenset({
     "unexpected_event", "extra_frame", "frame_time", "frame_value", "premature_decision",
     "missing_end", "decision_count", "final", "poll_budget", "timeout", "binding",
     "incomplete_transport", "transport_count", "manifest", "duplicate_batch",
-    "duplicate_file", "coverage",
+    "duplicate_file", "coverage", "reference", "decoder_provenance", "consumers", "send_count", "cleanup",
 })
 
 
@@ -153,7 +153,7 @@ def batch_key(config, decode, stream):
     return pipe.policy.decide(analysis.inputs, final_attempt=True), analysis.inputs, analysis.guard.risk
 
 
-def compare(manifest, batch_streams, event_files, config, decoder_factory, transport):
+def compare(manifest, batch_streams, event_files, config, decoder_factory, transport, *, check_batch=None):
     """Join independent batch streams and NTS event sequences by (session, trial index).
 
     manifest is the complete ordered list of expected keys. transport(events) returns a
@@ -190,6 +190,9 @@ def compare(manifest, batch_streams, event_files, config, decoder_factory, trans
         stage = "batch"
         try:
             batch = batch_key(config, decoder_factory(), stream)
+            if check_batch is not None:
+                require(check_batch(key, batch) is True, "reference")
+                totals["reference"] += 1
             stage = "in_process"
             local = CheckedLayer(config, decoder_factory(), stream, transported=False)
             decisions = [d for e in events for d in local.push(e, sid)]
