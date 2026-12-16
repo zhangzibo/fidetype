@@ -4,7 +4,7 @@
  */
 
 import { EVENT_TYPES, HEADER_KNOWN, TIMED_TYPES, TIMING_KEYS, JSONL_HEADER_REQUIRED, NPZ_KNOWN, NPZ_NO_BLANK, NPZ_REQUIRED } from "./constants.js";
-import { decodeUtf8, has, isBlank, isIntAt, isObj, markFloat, parseJson, pyLines } from "./json.js";
+import { has, isBlank, isIntAt, isObj, markFloat, parseJson } from "./json.js";
 import { NpyArray, NpyPickleError, readNpz } from "./npz.js";
 
 export interface NdArray {
@@ -74,27 +74,64 @@ function lpValue(x: unknown): number {
   return x;
 }
 
+/** @internal Split before decoding so a damaged tail cannot hide an end event. */
+export function* byteParts(bytes: Uint8Array): Generator<Uint8Array> {
+  let start = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] !== 10 && bytes[i] !== 13) continue;
+    if (bytes[i] === 13 && bytes[i + 1] === 10) i++;
+    yield bytes.subarray(start, i + 1);
+    start = i + 1;
+  }
+  if (start < bytes.length) yield bytes.subarray(start);
+}
+
+/** @internal Match Python bytes.splitlines(). Unicode separators can occur inside JSON strings. */
+export function* fileLines(input: string | Uint8Array): Generator<string | TypeError> {
+  if (typeof input === "string") {
+    yield* input.split(/\r\n|\r|\n/);
+    return;
+  }
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  for (const part of byteParts(input)) {
+    let text: string;
+    try {
+      text = decoder.decode(part);
+    } catch (e) {
+      yield e as TypeError;
+      continue;
+    }
+    yield text.replace(/\r\n?$|\n$/, "");
+  }
+}
+
 /** Read a JSON Lines stream (spec 6.2) without validation. */
 export function readJsonlRaw(bytes: Uint8Array): RawStream {
   const raw = emptyRaw("jsonl");
-  let text: string;
-  try {
-    text = decodeUtf8(bytes);
-  } catch (e) {
-    raw.parsed = false;
-    raw.issues.push({ checkId: "NTS-PARSE", clause: "6.2", message: `cannot read the file as UTF-8: ${errMsg(e)}` });
-    return raw;
-  }
   const objs: [number, unknown][] = [];
-  pyLines(text).forEach((line, k) => {
-    if (isBlank(line)) return;
+  let ended = false;
+  let n = 0;
+  for (const line of fileLines(bytes)) {
+    n++;
+    if (typeof line === "string" && isBlank(line)) continue;
+    if (ended) {
+      raw.linesAfterEnd++;
+      continue;
+    }
+    if (typeof line !== "string") {
+      raw.parsed = false;
+      raw.issues.push({ checkId: "NTS-PARSE", clause: "6.2", message: `cannot read the file as UTF-8: ${errMsg(line)}` });
+      return raw;
+    }
     try {
-      objs.push([k + 1, parseJson(line)]);
+      const obj = parseJson(line);
+      ended = isObj(obj) && obj.type === "end";
+      objs.push([n, obj]);
     } catch (e) {
       raw.parsed = false;
-      raw.issues.push({ checkId: "NTS-PARSE", clause: "6.2", message: `line ${k + 1} is not a JSON value: ${errMsg(e)}` });
+      raw.issues.push({ checkId: "NTS-PARSE", clause: "6.2", message: `line ${n} is not a JSON value: ${errMsg(e)}` });
     }
-  });
+  }
   if (!raw.parsed) return raw;
   if (!objs.length) {
     raw.parsed = false;
@@ -124,10 +161,6 @@ export function readJsonlRaw(bytes: Uint8Array): RawStream {
   const times: number[] = [];
   let stackable = true;
   for (const [n, obj] of objs.slice(1)) {
-    if (raw.hasEnd) {
-      raw.linesAfterEnd++;
-      continue;
-    }
     if (!isObj(obj) || typeof obj.type !== "string") {
       raw.issues.push({ checkId: "NTS-JSONL-FRAME", clause: "6.2", message: `line ${n} is not an event object with a string type` });
       stackable = false;

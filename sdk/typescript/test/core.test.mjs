@@ -192,6 +192,94 @@ test("StreamValidator: trust_decision in an input stream is refused (TD-4, TD-14
   assert.ok(sdk.TD_INPUT_MESSAGE.includes("TD-4"));
 });
 
+test("GEN-7 file tail is counted without parsing", () => {
+  const text = sdk.toJsonl({ source: "gen7" }, (w) => w.frame(0, { probs: row(28, 1) }));
+  const header = text.split("\n")[0];
+  const tail = text + "\n" + header + "\r\n   \n{bad";
+  const raw = sdk.readJsonlRaw(enc.encode(tail));
+  assert.ok(raw.parsed && raw.hasEnd);
+  assert.equal(raw.linesAfterEnd, 2);
+  assert.equal(sdk.loadStream("x.jsonl", enc.encode(tail)).summary.n_frames, 1);
+  assert.deepEqual(sdk.parseNtsText(tail), sdk.parseNtsText(text));
+  const bad = header + "\n{bad\n" + text;
+  assert.throws(() => sdk.parseNtsText(bad), /line 2/);
+  assert.throws(() => sdk.loadStream("x.jsonl", enc.encode(bad)), sdk.StreamRejected);
+});
+
+test("GEN-7 invalid UTF-8 is ignored only after end", async () => {
+  const text = sdk.toJsonl({ source: "gen7" }, (w) => w.frame(0, { probs: row(28, 1) }));
+  const bytes = Uint8Array.of(...enc.encode(text + "\r\n"), 255, 10);
+  assert.equal(sdk.loadStream("x.jsonl", bytes).summary.n_frames, 1);
+  assert.deepEqual(sdk.parseNtsText(bytes), sdk.parseNtsText(text));
+  const kinds = [];
+  for await (const e of sdk.readNtsEvents([bytes])) kinds.push(e.type);
+  assert.deepEqual(kinds, ["header", "frame", "end"]);
+  const bad = Uint8Array.of(255, 10, ...bytes);
+  assert.throws(() => sdk.loadStream("x.jsonl", bad), sdk.StreamRejected);
+  assert.throws(() => sdk.parseNtsText(bad), TypeError);
+  await assert.rejects(sdk.readNtsEvents([bad]).next(), TypeError);
+});
+
+test("GEN-7 only CR, LF and CRLF end file records", async () => {
+  const label = "a\u2028b\u2029c\u0085d";
+  const text = sdk.toJsonl({ source: "gen7" }, (w) => w.frame(0, { probs: row(28, 1) })).trimEnd();
+  for (const sep of ["\r", "\n", "\r\n"]) {
+    const input = text.replace("gen7", label).split("\n").join(sep) + sep + "{bad";
+    assert.ok(input.includes(label));
+    assert.equal(sdk.loadStream("x.jsonl", enc.encode(input)).summary.n_frames, 1);
+    assert.deepEqual(sdk.parseNtsText(input), sdk.parseNtsText(enc.encode(input)));
+    const events = [];
+    for await (const e of sdk.readNtsEvents([enc.encode(input)])) events.push(e);
+    assert.deepEqual(events, sdk.parseNtsText(input));
+  }
+  for (const sep of ["\u2028", "\u2029", "\u0085", "\v"]) {
+    const prefix = text + sep;
+    assert.throws(() => sdk.parseNtsText(prefix + "{bad"), sdk.StreamEventError);
+    for (const bad of [enc.encode(prefix + "{bad"), Uint8Array.of(...enc.encode(prefix), 255)]) {
+      assert.throws(() => sdk.parseNtsText(bad));
+      assert.throws(() => sdk.loadStream("x.jsonl", bad), sdk.StreamRejected);
+    }
+  }
+});
+
+test("GEN-7 incomplete UTF-8 cannot cross a nonempty text chunk", async () => {
+  const text = sdk.toJsonl({ source: "gen7" }, (w) => w.frame(0, { probs: row(28, 1) })).trimEnd();
+  const beforeEnd = text.lastIndexOf("\n") + 1;
+  async function validate(chunks) {
+    const kinds = [];
+    for await (const r of sdk.validateNtsStream(chunks)) kinds.push(r.result.kind);
+    return kinds;
+  }
+  for (const cut of [beforeEnd, text.length]) {
+    const bytes = enc.encode(text.slice(0, cut));
+    const rest = text.slice(cut) + "\n";
+    await assert.rejects(validate([Uint8Array.of(...bytes, 0xc3), rest]), TypeError);
+    assert.deepEqual(await validate([bytes, rest]), ["header", "frame", "end"]);
+  }
+  const split = enc.encode(text.replace("gen7", "\u00e9"));
+  const cut = split.indexOf(0xc3) + 1;
+  assert.ok(cut > 0);
+  assert.deepEqual(await validate([split.slice(0, cut), "", split.slice(cut)]), ["header", "frame", "end"]);
+});
+
+test("GEN-7 event readers reset before end and stop at end", async () => {
+  const text = sdk.toJsonl({ source: "gen7" }, (w) => w.frame(0, { probs: row(28, 1) }));
+  const first = text.split("\n").slice(0, 2).join("\n");
+  const input = first + "\n" + text + "\n" + first + "\n{bad\n";
+  const kinds = [];
+  async function* chunks() {
+    yield enc.encode(input);
+    assert.fail("read past end");
+  }
+  for await (const r of sdk.validateNtsStream(chunks())) kinds.push(r.result.kind);
+  assert.deepEqual(kinds, ["header", "frame", "header", "frame", "end"]);
+  assert.deepEqual(sdk.parseNtsText(input).map(e => e.type), kinds);
+  assert.throws(() => sdk.loadStream("x.jsonl", enc.encode(first + "\n" + text)), sdk.StreamRejected);
+  await assert.rejects(async () => {
+    for await (const _ of sdk.readNtsEvents([first + "\n{bad\n" + text])) { /* drain */ }
+  }, /line 3/);
+});
+
 test("readNtsEvents splits lines across chunk borders (UTF-8 too)", async () => {
   const text = '{"type":"header","spec_version":"0.1","vocab":["é","b"],"vocab_type":"char","blank_id":null}\r\n{"type":"end"}\n';
   const bytes = enc.encode(text);

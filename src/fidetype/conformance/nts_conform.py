@@ -6,6 +6,8 @@ Sub-commands::
         Producer check. FILE is a stream file (.jsonl, .npz), a decision log (.jsonl),
         an LSL or WebSocket capture (scenario .json), an LSL stream info (.xml), a
         directory of them, or "-" (JSON Lines or NPZ on stdin, for a live capture).
+        Each JSON Lines header before the first end starts an independent target.
+        Multiple targets use #stream-1, #stream-2, ... with original line numbers.
         The tool detects the wire form, runs every suite profile that applies and
         prints one line per rule: PASS / FAIL / WARN, the rule ids (spec Appendix C),
         the check id, the location (line, frame, step) and the message.
@@ -61,6 +63,7 @@ from typing import Any, Callable, Sequence
 from fidetype.conformance.checks import ADVISORY, LEVEL_ORDER, LEVELS, CheckResult
 from fidetype.conformance.levels import BINDINGS, PROFILES, consumer_level, coverage, producer_level
 from fidetype.conformance.levels import LEVELS as IMPL_LEVELS
+from fidetype.streams.spec import is_newer_minor
 
 TOOL_VERSION = "0.2.0"  # 0.2.0: levels (P7-02)
 REPORT_SCHEMA = "fidetype.nts-conform.report/1"
@@ -111,16 +114,32 @@ def detect(path: Path) -> tuple[str, list[str]]:
         raise InputError(f"{path}: a .json target must be an LSL or WebSocket capture (lsl-scenario/1 or ws-scenario/1)")
     if suf not in (".jsonl", ".ndjson"):
         raise InputError(f"{path}: unknown wire form (use .jsonl, .ndjson, .npz, .json or .xml)")
-    objs = [o for o in _jsonl_objects(path) if o is not None]
+    return _detect_events(_jsonl_objects(path))
+
+
+def _detect_events(objs: Sequence[Any]) -> tuple[str, list[str]]:
     dicts = [o for o in objs if isinstance(o, dict)]
     first = dicts[0] if dicts else {}
-    types = {o.get("type") for o in dicts}
+    types = {o["type"] for o in dicts if isinstance(o.get("type"), str)}
     if first.get("type") != "header" and "header" not in types and "trust_decision" in types:
-        kinds = {o.get("profile", "text") for o in dicts if o.get("type") == "trust_decision"}
+        kinds = set()
+        unknown_current = False
+        for event in dicts:
+            if event.get("type") != "trust_decision":
+                continue
+            profile = event.get("profile", "text")
+            if not isinstance(profile, str):
+                kinds.add("text")  # FEP-0001 reports the type error.
+                continue
+            kinds.add(profile)
+            if profile not in PROFILES and not is_newer_minor(event.get("spec_version")):
+                unknown_current = True
         profs = []
         if kinds & {"text"} or not kinds <= {"intent", "control"}:
             profs.append("fep-0001")
-        if "intent" in kinds:
+        # FEP-0003 checks PRF-4. FEP-0005 already applies that check to
+        # non-control decisions, and FEP-0003 alone would reject control.
+        if "intent" in kinds or (unknown_current and "control" not in kinds):
             profs.append("fep-0003")
         if "control" in kinds:
             profs.append("fep-0005")
@@ -265,8 +284,6 @@ def _run_profile(profile: str, path: Path) -> list[CheckResult]:
 
 def conform_file(path: str | Path, level: str = "core", profiles: Sequence[str] | None = None) -> TargetResult:
     """Run the producer checks of every applicable profile on one file."""
-    from fidetype.conformance.rules import rules_for
-
     p = Path(path)
     if not p.is_file():
         raise InputError(f"no such file: {p}")
@@ -275,14 +292,20 @@ def conform_file(path: str | Path, level: str = "core", profiles: Sequence[str] 
     tr = TargetResult(str(path), form, profs, level)
     if form in ("jsonl-stream", "jsonl-decision-log"):
         tr.covers = sorted(coverage(form, _jsonl_objects(p)), key=list(PROFILES).index)
+    return _checked_target(tr, lambda prof: _run_profile(prof, p))
+
+
+def _checked_target(tr: TargetResult, checks: Callable[[str], list[CheckResult]]) -> TargetResult:
+    from fidetype.conformance.rules import rules_for
+
     seen: set[tuple[str, str]] = set()
-    for prof in profs:
-        for c in _run_profile(prof, p):
-            if c.check_id.endswith("-V01-CORE") and "v0.1" in profs:
+    for prof in tr.profiles:
+        for c in checks(prof):
+            if c.check_id.endswith("-V01-CORE") and "v0.1" in tr.profiles:
                 continue  # the base profile already reports these checks one by one
             if c.status == "fail" and c.level != ADVISORY and c.outcome != "warn":
                 tr.fail_levels.append(c.level)
-            out = _outcome(c, level)
+            out = _outcome(c, tr.level)
             if out == "skip":
                 tr.skipped += 1
                 continue
@@ -311,11 +334,46 @@ def _expand(targets: Sequence[str]) -> list[Path]:
     return out
 
 
-def _stdin_file(tmp: Path) -> Path:
-    data = sys.stdin.buffer.read()
-    f = tmp / ("stdin.npz" if data[:2] == b"PK" else "stdin.jsonl")
-    f.write_bytes(data)
-    return f
+def _check_jsonl(data: bytes, source: str, level: str, profiles: Sequence[str] | None) -> list[TargetResult]:
+    """Check each header-led stream in memory, including its own profile evidence."""
+    from fidetype.conformance.checks import run_checks
+    from fidetype.conformance.io import _assemble_jsonl, _jsonl_parts
+    from fidetype.conformance.profiles import get_profile
+
+    targets = []
+    for raw, objects, errors in _jsonl_parts(data, source, split_headers=True):
+        events = [{**obj, "_line": line} for line, obj in objects
+                  if isinstance(obj, dict) and isinstance(obj.get("type"), str)]
+        form, auto = _detect_events(events)
+        tr = TargetResult(source, form, list(profiles or auto), level)
+        tr.covers = sorted(coverage(form, events), key=list(PROFILES).index)
+        core = run_checks(_assemble_jsonl(raw, objects)) if form == "jsonl-stream" or "v0.1" in tr.profiles else []
+
+        checks = {"v0.1": core}
+        for profile in tr.profiles:
+            if profile == "v0.1":
+                continue
+            if profile not in ("fep-0001", "fep-0003", "fep-0005"):
+                raise InputError(f"{profile} requires a transport capture")
+            module = get_profile(profile).module
+            results = module.check_events(events, errors)
+            # Mirror the profile check_file wrapper when the base checks are not
+            # reported individually (e.g. --profile fep-0001).
+            if "v0.1" not in tr.profiles:
+                cid = next(row[0] for row in module.CHECKS if row[0].endswith("-V01-CORE"))
+                if module.stream_kind(events) == "input" and not errors:
+                    fails = [f"{r.check_id}: {r.message}" for r in core if r.outcome == "fail" and r.blocks("core")]
+                    check = module._res(cid, fails, "v0.1 core passed")
+                else:
+                    check = module._res(cid, None, skipped="not an input stream")
+                results.insert(2, check)
+            checks[profile] = results
+
+        targets.append(_checked_target(tr, checks.__getitem__))
+    if len(targets) > 1:
+        for number, target in enumerate(targets, 1):
+            target.target = f"{source}#stream-{number}"
+    return targets
 
 
 def build_report(results: list[TargetResult], level: str, claim: Sequence[str] | None = None) -> dict[str, Any]:
@@ -545,13 +603,24 @@ def run_kit(kit: str | Path | None = None, profile: str | None = None,
 
 
 def cmd_check(a: argparse.Namespace) -> int:
-    with tempfile.TemporaryDirectory() as tmp:
-        paths = [_stdin_file(Path(tmp)) if t == "-" else None for t in a.targets]
-        files = []
-        for t, p in zip(a.targets, paths):
-            files += [p] if p is not None else _expand([t])
-        results = [conform_file(f, a.level, a.profile) for f in files]
-        rep = build_report(results, a.level, a.claim)
+    results: list[TargetResult] = []
+    for target in a.targets:
+        if target == "-":
+            data = sys.stdin.buffer.read()
+            if data.startswith(b"PK"):
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "stdin.npz"
+                    path.write_bytes(data)
+                    results.append(conform_file(path, a.level, a.profile))
+            else:
+                results.extend(_check_jsonl(data, "stdin.jsonl", a.level, a.profile))
+            continue
+        for path in _expand([target]):
+            if path.suffix.lower() in (".jsonl", ".ndjson") and path.is_file():
+                results.extend(_check_jsonl(path.read_bytes(), str(path), a.level, a.profile))
+            else:
+                results.append(conform_file(path, a.level, a.profile))
+    rep = build_report(results, a.level, a.claim)
     if a.json:
         _write_json(rep, a.json)
     print(report_text(results, a.verbose, rep["producer"]), file=sys.stderr if a.json == "-" else sys.stdout)
@@ -677,7 +746,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     profiles = ("v0.1", *PROFILE_NAMES)
     p = argparse.ArgumentParser(prog="nts-conform", description="NTS conformance kit runner (NTS 1.0 RC4 draft)")
     sub = p.add_subparsers(dest="cmd_name", required=True)
-    c = sub.add_parser("check", help="producer check of files or captures: per-rule report")
+    c = sub.add_parser("check", help="producer check of files or captures: per-rule report",
+                       description="Check each JSON Lines stream independently through the first end event.")
     c.add_argument("targets", nargs="+", help='file, directory, or "-" for stdin')
     c.add_argument("--level", choices=LEVELS, default="core", help="failures below this level are FAIL, above are WARN")
     c.add_argument("--profile", action="append", choices=profiles, help="run only these suite profiles (repeatable)")

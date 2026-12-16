@@ -41,7 +41,11 @@ with grpc.insecure_channel("127.0.0.1:50051") as channel:
 
 Producers that already emit protobuf can pass an ordered list such as `serve --events header.pb hypothesis.pb end.pb`. Each file holds one serialized NTS `Event`. This route carries text, intent, control and extension envelopes without a JSON conversion. In Python, `serve(event_source)` in [replay.py](replay.py) also accepts a factory that returns a fresh iterator of typed events per subscription. Put the generated bindings on the import path first. Use finite or promptly yielding sources so disconnect and shutdown can finish.
 
-Supply complete, valid NTS inputs and keep them stable for the duration of the replay. A source error can end an RPC after earlier events have arrived. Consumers must check the final RPC status before treating a replay as complete. A fresh call starts over.
+## Detect an incomplete replay
+
+Supply complete, valid NTS inputs and keep them stable during replay. For [JSON Lines files](../../docs/stream-compatibility.md), `fidetype.open_stream` ignores lines after the first `end`. A typed `ReplayStub.Subscribe` call can still deliver another message or raise `grpc.RpcError` after `end`.
+
+To follow the [collector receiver](../../src/fidetype/collector/grpc_receiver.py), hold back `end` until iteration finishes successfully. Only then pass it to the trust layer to finalize the open segment. If the RPC fails, `end` is missing, or any message follows `end`, the collector reports `lost`. In a custom consumer using `fidetype.TrustLayer`, call [`layer.abort_utterance(session_id)`](../../src/fidetype/trust/streaming.py) on loss to discard the unfinished segment. A fresh subscription starts over.
 
 The listener binds IPv4 loopback. Other processes on the host can subscribe. Use generated or otherwise shareable examples. The [Collector gRPC receiver](../../docs/collector.md#read-a-local-grpc-replay) subscribes to this service. This prototype has no client authentication, encryption or resume cursor. Remote use and a standard wire binding remain open. [Current RC transport status](../../spec/nts-1.0-rc4.md)
 

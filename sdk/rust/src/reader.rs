@@ -7,26 +7,42 @@ use alloc::vec::Vec;
 use alloc::format;
 
 use crate::error::Error;
-use crate::json::{decode_utf8, is_blank, parse_json, py_lines, Map};
+use crate::json::{decode_utf8, is_blank, parse_json, Map};
 use crate::validate::{check_event_object, PushResult, StreamValidator};
 
 /// Parse a complete JSON Lines text into events (each must be an object with a string `type`).
 pub fn parse_nts_text(text: &str) -> Result<Vec<Map>, Error> {
+    parse_nts_bytes(text.as_bytes())
+}
+
+// Match Python bytes.splitlines(): CR, LF and CRLF only. Unicode separators
+// can be part of a JSON string. Keep UTF-8 errors local to each record.
+pub(crate) fn file_lines(bytes: &[u8]) -> impl Iterator<Item = Result<&str, Error>> {
+    let mut after_cr = false;
+    bytes.split_inclusive(|b| matches!(b, b'\r' | b'\n')).filter_map(move |part| {
+        let skip = after_cr && part == b"\n";
+        after_cr = part.ends_with(b"\r");
+        (!skip).then(|| decode_utf8(part).map(|s| s.trim_end_matches(['\r', '\n'])))
+    })
+}
+
+/// Parse complete JSON Lines bytes (strict UTF-8 through the end event).
+pub fn parse_nts_bytes(bytes: &[u8]) -> Result<Vec<Map>, Error> {
     let mut out = Vec::new();
-    for (k, line) in py_lines(text).into_iter().enumerate() {
+    for (k, line) in file_lines(bytes).enumerate() {
+        let line = line?;
         if is_blank(line) {
             continue;
         }
         let v = parse_json(line).map_err(|e| Error::event(format!("line {}: not JSON: {}", k + 1, e.message)))?;
         let ev = check_event_object(v).map_err(|_| Error::event(format!("line {}: not an object with a string type", k + 1)))?;
+        let end = ev.get("type").as_str() == Some("end");
         out.push(ev);
+        if end {
+            break;
+        }
     }
     Ok(out)
-}
-
-/// Parse complete JSON Lines bytes (strict UTF-8).
-pub fn parse_nts_bytes(bytes: &[u8]) -> Result<Vec<Map>, Error> {
-    parse_nts_text(decode_utf8(bytes)?)
 }
 
 /// Split a byte stream into lines (`\n`, `\r\n` or `\r`). UTF-8 is decoded
@@ -134,8 +150,14 @@ impl EventReader {
     /// Add a chunk of bytes.
     pub fn push(&mut self, chunk: &[u8]) -> Result<Vec<(Map, PushResult)>, Error> {
         let mut out = Vec::new();
-        for l in self.lines.push(chunk)? {
-            self.line(&l, &mut out)?;
+        // GEN-7: stop before decoding any later line, even in this chunk.
+        for part in chunk.split_inclusive(|b| matches!(b, b'\r' | b'\n')) {
+            if self.validator.ended {
+                break;
+            }
+            for l in self.lines.push(part)? {
+                self.line(&l, &mut out)?;
+            }
         }
         Ok(out)
     }

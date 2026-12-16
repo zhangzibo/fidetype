@@ -196,6 +196,8 @@ def td_format_errors(e: dict[str, Any]) -> list[str]:
     n = e.get("_line", "?")
     errs = []
     newer = is_newer_minor(e.get("spec_version"))  # VER-8: unknown enum values of a newer minor version are allowed
+    if "profile" in e and not isinstance(e["profile"], str):
+        errs.append("profile must be a string")
     if not isinstance(e.get("is_final"), bool):
         errs.append("is_final must be a boolean")
     if not enum_ok(e.get("action"), ACTIONS, newer):

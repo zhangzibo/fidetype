@@ -8,7 +8,8 @@ use alloc::format;
 
 use crate::constants::{EVENT_TYPES, HEADER_KNOWN, TIMED_TYPES, TIMING_KEYS, JSONL_HEADER_REQUIRED, NPZ_KNOWN, NPZ_NO_BLANK, NPZ_REQUIRED};
 use crate::error::Error;
-use crate::json::{decode_utf8, is_blank, num_text, parse_json, py_lines, repr, str_list, Map, Value};
+use crate::json::{is_blank, num_text, parse_json, repr, str_list, Map, Value};
+use crate::reader::file_lines;
 use crate::npz::{read_npz, Cell, NpyArray, NpyError, NpyKind};
 
 /// An n-dimensional float64 array (row-major).
@@ -114,21 +115,33 @@ pub(crate) fn lp_value(x: &Value) -> Result<f64, String> {
 /// Read a JSON Lines stream (spec 6.2) without validation.
 pub fn read_jsonl_raw(bytes: &[u8]) -> RawStream {
     let mut raw = RawStream::empty(Format::Jsonl);
-    let text = match decode_utf8(bytes) {
-        Ok(t) => t,
-        Err(e) => {
-            raw.parsed = false;
-            raw.issue("NTS-PARSE", "6.2", format!("cannot read the file as UTF-8: {}", e.message));
-            return raw;
-        }
-    };
     let mut objs: Vec<(usize, Value)> = Vec::new();
-    for (k, line) in py_lines(text).into_iter().enumerate() {
+    let mut ended = false;
+    for (k, line) in file_lines(bytes).enumerate() {
+        let line = match line {
+            Ok(t) => t,
+            Err(_) if ended => {
+                raw.lines_after_end += 1;
+                continue;
+            }
+            Err(e) => {
+                raw.parsed = false;
+                raw.issue("NTS-PARSE", "6.2", format!("cannot read the file as UTF-8: {}", e.message));
+                return raw;
+            }
+        };
         if is_blank(line) {
             continue;
         }
+        if ended {
+            raw.lines_after_end += 1;
+            continue;
+        }
         match parse_json(line) {
-            Ok(v) => objs.push((k + 1, v)),
+            Ok(v) => {
+                ended = v.get("type").as_str() == Some("end");
+                objs.push((k + 1, v));
+            }
             Err(e) => {
                 raw.parsed = false;
                 raw.issue("NTS-PARSE", "6.2", format!("line {} is not a JSON value: {}", k + 1, e.message));
@@ -166,10 +179,6 @@ pub fn read_jsonl_raw(bytes: &[u8]) -> RawStream {
     let mut times: Vec<f64> = Vec::new();
     let mut stackable = true;
     for (n, obj) in it {
-        if raw.has_end {
-            raw.lines_after_end += 1;
-            continue;
-        }
         let mut obj = match obj {
             Value::Obj(m) if m.get("type").is_str() => m,
             _ => {

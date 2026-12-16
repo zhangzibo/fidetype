@@ -1147,7 +1147,7 @@ class StreamingTrustLayer:
 def iter_events(path: str | PathLike[str]) -> Iterator[dict[str, Any]]:
     """Yield the events of a stream file in order.
 
-    JSON Lines (spec 6.2): one event per non-blank line, as written.
+    JSON Lines: one event per non-blank line through the first end (GEN-7).
     NPZ (spec 6.1): a header, one frame event per row, then ``end``.
     """
     p = Path(path)
@@ -1165,10 +1165,18 @@ def iter_events(path: str | PathLike[str]) -> Iterator[dict[str, Any]]:
             yield {"type": "frame", "t": float(t), "log_probs": [None if v == -math.inf else float(v) for v in row]}
         yield {"type": "end"}
         return
-    with p.open("r", encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                yield parse_event(line)
+    # Decode one line at a time so UTF-8 read-ahead cannot reject an ignored suffix.
+    with p.open("rb") as f:
+        for chunk in f:
+            for data in chunk.splitlines():  # also accept bare CR as in text mode
+                line = data.decode("utf-8")
+                if not line.strip():
+                    continue
+                event = parse_event(line)
+                if event["type"] == "end":
+                    yield event
+                    return
+                yield event
 
 
 def replay(

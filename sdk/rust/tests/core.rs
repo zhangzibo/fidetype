@@ -184,6 +184,75 @@ fn streaming_validator_refuses_trust_decision_in_input() {
 }
 
 #[test]
+fn gen7_file_tail() {
+    let text = sample_stream();
+    let header = text.lines().next().unwrap();
+    let clean = parse_nts_text(&text).unwrap();
+    let tail = format!("{text}\n{header}\r\n   \n{{bad");
+    let raw = fidetype::raw::read_jsonl_raw(tail.as_bytes());
+    assert!(raw.parsed && raw.has_end);
+    assert_eq!(raw.lines_after_end, 2);
+    assert!(load_stream("x.jsonl", tail.as_bytes()).is_ok());
+    assert_eq!(parse_nts_text(&tail).unwrap().len(), clean.len());
+    assert!(parse_nts_text(&format!("{header}\n{{bad\n{text}")).is_err());
+    assert!(load_stream("x.jsonl", format!("{header}\n{{bad\n{text}").as_bytes()).is_err());
+}
+
+#[test]
+fn gen7_invalid_utf8_only_ignored_after_end() {
+    let text = sample_stream();
+    let mut bytes = format!("{text}\r\n").into_bytes();
+    bytes.extend_from_slice(b"\xff\n");
+    assert!(load_stream("x.jsonl", &bytes).is_ok());
+    assert_eq!(fidetype::reader::parse_nts_bytes(&bytes).unwrap().len(), 8);
+    assert_eq!(EventReader::new().push(&bytes).unwrap().len(), 8);
+    let bad = [b"\xff\n".as_slice(), &bytes].concat();
+    assert!(load_stream("x.jsonl", &bad).is_err());
+    assert!(fidetype::reader::parse_nts_bytes(&bad).is_err());
+    assert!(EventReader::new().push(&bad).is_err());
+}
+
+#[test]
+fn gen7_only_physical_line_breaks_end_records() {
+    let label = "a\u{2028}b\u{2029}c\u{85}d";
+    let text = sample_stream().replacen("acme-decoder", label, 1);
+    assert!(text.contains(label));
+    for sep in ["\r", "\n", "\r\n"] {
+        let input = text.trim_end().replace('\n', sep) + sep + "{bad";
+        assert!(load_stream("x.jsonl", input.as_bytes()).is_ok());
+        assert_eq!(parse_nts_text(&input).unwrap().len(), 8);
+        let mut reader = EventReader::new();
+        assert_eq!(reader.push(input.as_bytes()).unwrap().len(), 8);
+    }
+    for sep in ["\u{2028}", "\u{2029}", "\u{85}", "\x0b"] {
+        let prefix = format!("{}{sep}", sample_stream().trim_end());
+        let malformed = format!("{prefix}{{bad");
+        assert!(parse_nts_text(&malformed).is_err());
+        for bad in [malformed.into_bytes(), [prefix.as_bytes(), b"\xff"].concat()] {
+            assert!(fidetype::reader::parse_nts_bytes(&bad).is_err());
+            assert!(load_stream("x.jsonl", &bad).is_err());
+        }
+    }
+}
+
+#[test]
+fn gen7_event_boundary() {
+    let text = sample_stream();
+    let first = text.lines().take(2).collect::<Vec<_>>().join("\n");
+    let input = format!("{first}\n{text}\n{first}\n{{bad\n");
+    let mut reader = EventReader::new();
+    let events = reader.push(input.as_bytes()).unwrap();
+    assert_eq!(events.len(), 10);
+    assert_eq!(events.last().unwrap().1.kind(), "end");
+    assert!(reader.push(text.as_bytes()).unwrap().is_empty());
+    assert!(reader.finish().unwrap().is_empty());
+    assert_eq!(parse_nts_text(&input).unwrap().len(), 10);
+    // The single-stream API must not combine the two clocks.
+    assert!(load_stream("x.jsonl", format!("{first}\n{text}").as_bytes()).is_err());
+    assert!(EventReader::new().push(format!("{first}\n{{bad\n{text}").as_bytes()).is_err());
+}
+
+#[test]
 fn event_reader_across_chunks() {
     let text = sample_stream().replace('\n', "\r\n");
     let bytes = text.as_bytes();

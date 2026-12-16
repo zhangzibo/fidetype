@@ -76,6 +76,101 @@ def test_stream_writer_live_and_checks(tmp_path):
     assert fidetype.validate(p).passes("core")
 
 
+_HEADER = {"type": "header", "spec_version": "1.0", "vocab": ["_", "a"], "vocab_type": "char",
+           "blank_id": 0, "source": "generated", "meta": {}}
+_FRAME = {"type": "frame", "t": 0, "log_probs": [0, None]}
+_END = {"type": "end"}
+
+
+def _jsonl(*events):
+    return b"".join(json.dumps(event).encode() + b"\r\n" for event in events)
+
+
+@pytest.mark.parametrize("suffix", [_jsonl(dict(_FRAME, t=1)), b"{", b"\xff", b'{"type":"frame","t":NaN}'])
+def test_gen7_ignore_suffix_before_parsing(tmp_path, suffix):
+    from fidetype.conformance.io import read_jsonl
+
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(_jsonl(_HEADER, _FRAME, _END) + b" \t\n" + suffix + b"\n" + _jsonl(_END))
+    assert list(fidetype.open_stream(path)) == [_HEADER, _FRAME, _END]
+    assert fidetype.read_stream(path).frame_times.tolist() == [0]
+    raw = read_jsonl(path)
+    assert raw.has_end and raw.lines_after_end == 2
+    report = fidetype.validate(path)
+    assert report.passes("core")
+    assert any(r.check_id == "NTS-JSONL-END" and r.outcome == "warn" for r in report.results)
+
+
+@pytest.mark.parametrize("suffix, count", [(b"", 0), (b"\xff\n", 1)])
+def test_gen7_unicode_blank_suffix_advisory(tmp_path, suffix, count):
+    from fidetype.conformance.io import load_stream, read_jsonl
+
+    path = tmp_path / "generated.jsonl"
+    blanks = "\u00a0\n\t\u2003\u3000\r\n".encode("utf-8")
+    path.write_bytes(_jsonl(_HEADER) + blanks + _jsonl(_FRAME, _END) + blanks + suffix)
+    assert list(fidetype.open_stream(path)) == [_HEADER, _FRAME, _END]
+    assert read_jsonl(path).lines_after_end == count
+    assert ("NTS-JSONL-END" in load_stream(path).warnings) == bool(count)
+
+
+def test_gen7_header_transition_distinct_clocks_and_vocabularies(tmp_path):
+    first = [_HEADER, _FRAME]
+    second = [dict(_HEADER, vocab=["_", "a", "b"]), dict(_FRAME, log_probs=[None, None, 0]), _END]
+    path = tmp_path / "generated.jsonl"
+    for events in (first, second):
+        path.write_bytes(_jsonl(*events))
+        assert fidetype.validate(path).passes("core")
+        assert fidetype.read_stream(path).log_probs.shape == (1, len(events[0]["vocab"]))
+
+    path.write_bytes(_jsonl(*first, *second))
+    assert list(fidetype.open_stream(path)) == first + second
+    # The single-stream loader cannot return both vocabularies and clock origins.
+    with pytest.raises(fidetype.StreamRejected):
+        fidetype.read_stream(path)
+
+
+def test_gen7_optional_end_and_nested_type(tmp_path):
+    path = tmp_path / "generated.ndjson"
+    header = dict(_HEADER, meta={"custom.note": {"type": "end"}})
+    path.write_bytes(_jsonl(header, _FRAME).rstrip())
+    assert list(fidetype.open_stream(path)) == [header, _FRAME]
+    assert fidetype.read_stream(path).frame_times.tolist() == [0]
+
+
+@pytest.mark.parametrize("bad", [b"{", b"\xff", b'{"type":"frame","t":NaN}'])
+def test_gen7_malformed_before_end_still_rejected(tmp_path, bad):
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(_jsonl(_HEADER, _FRAME) + bad + b"\n" + _jsonl(_END))
+    with pytest.raises((fidetype.StreamEventError, UnicodeDecodeError)):
+        list(fidetype.open_stream(path))
+    with pytest.raises(fidetype.StreamRejected):
+        fidetype.read_stream(path)
+
+
+def test_gen7_file_replay_and_explicit_stream_restart(tmp_path):
+    def layer():
+        return fidetype.StreamingTrustLayer(demo.load_config(), streaming=fidetype.StreamingConfig(max_attempts=1))
+
+    hyp = {"type": "hypothesis", "id": "h", "is_final": True, "score_semantics": "none",
+           "nbest": [{"text": "a", "score": -1.0}]}
+    second = [dict(_HEADER, source="second"), hyp, _END]
+    events = [_HEADER, _END, *second]
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(_jsonl(*events))
+    assert list(fidetype.open_stream(path)) == [_HEADER, _END]
+    assert fidetype.replay(path, layer()) == []
+
+    # A header before end still starts a new stream on the event route.
+    path.write_bytes(_jsonl(_HEADER, *second))
+    assert list(fidetype.open_stream(path)) == [_HEADER, *second]
+    assert sum(d.final for d in fidetype.replay(path, layer())) == 1
+
+    # Direct callers can deliberately reuse the layer for another stream.
+    direct = layer()
+    assert sum(d.final for event in events for d in direct.push(event)) == 1
+    assert sum(d.final for d in fidetype.replay(events, layer())) == 1
+
+
 def test_hypothesis_route_with_writer():
     buf = io.StringIO()
     w = fidetype.StreamWriter(buf, source="t", meta={})

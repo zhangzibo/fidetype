@@ -156,6 +156,185 @@ def test_cli_check_stdin(monkeypatch, capsys):
     assert "stdin.jsonl" in capsys.readouterr().out
 
 
+def _lines(*events):
+    return b"".join((e if isinstance(e, bytes) else json.dumps(e).encode()) + b"\n" for e in events)
+
+
+@pytest.mark.parametrize("profile", [[], {}, None, False, 1])
+def test_invalid_decision_profile_is_a_reported_failure(tmp_path, monkeypatch, capsys, profile):
+    # Valid apart from profile, even when newer minor versions allow unknown string values.
+    event = {"type": "trust_decision", "spec_version": "1.1", "profile": profile,
+             "is_final": True, "action": "ABSTAIN", "score_semantics": "none", "p_top1": None}
+    data = _lines(event)
+    path = tmp_path / "decisions.jsonl"
+    path.write_bytes(data)
+    for source in (str(path), "-"):
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data)))
+        assert NC.main(["check", source, "--json", "-"]) == 1
+        report = json.loads(capsys.readouterr().out)
+        (target,) = report["targets"]
+        assert not report["ok"] and target["verdict"] == "fail"
+        assert target["form"] == "jsonl-decision-log" and target["covers"] == []
+        assert any(r["check"] == "FEP1-TD-FORMAT" and r["outcome"] == "fail" and r["location"] == "line 1"
+                   and "profile must be a string" in r["message"] for r in target["results"])
+    direct = NC.conform_file(path)
+    assert direct.fails and not direct.covers
+
+
+@pytest.mark.parametrize("version, accepted", [(None, False), ("0.1", False), ("1.0", False),
+                                               ("1.1", True), ("1.10", True)])
+def test_unknown_decision_profile_version(tmp_path, monkeypatch, capsys, version, accepted):
+    event = {"type": "trust_decision", "profile": "gesture", "is_final": True,
+             "action": "ABSTAIN", "score_semantics": "none", "p_top1": None}
+    if version is not None:
+        event["spec_version"] = version
+    path = tmp_path / "decision.jsonl"
+    data = _lines(event)
+    path.write_bytes(data)
+    for source in (str(path), "-"):
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data)))
+        assert NC.main(["check", source, "--json", "-"]) == (0 if accepted else 1)
+        (target,) = json.loads(capsys.readouterr().out)["targets"]
+        assert target["ok"] is accepted and target["covers"] == []
+        if not accepted:
+            assert target["rules"]["PRF-4"] == "fail"
+            assert any(r["location"] == "line 1" and r["check"] == "FEP3-TD-FORMAT"
+                       and r["outcome"] == "fail" for r in target["results"])
+    assert NC.conform_file(path).ok_core is accepted
+
+
+def test_mixed_profile_versions_use_each_decisions_own_version(tmp_path):
+    idx = write_kit(tmp_path)
+    entries = {e["id"]: tmp_path / e["path"] for e in idx["entries"]}
+    future = {"type": "trust_decision", "profile": "gesture", "spec_version": "1.1",
+              "is_final": True, "action": "ABSTAIN", "score_semantics": "none", "p_top1": None}
+    current = dict(future, spec_version="1.0")
+    path = tmp_path / "mixed.jsonl"
+    for key, name in (("K16", "text"), ("K21", "intent"), ("K25", "control")):
+        data = entries[key].read_bytes()
+        path.write_bytes(data + _lines(future))
+        valid = NC.conform_file(path)
+        assert valid.ok_core and valid.covers == [name]
+        path.write_bytes(data + _lines(future, current))
+        invalid = NC.conform_file(path)
+        assert not invalid.ok_core and invalid.covers == [name]
+        assert [r.location for r in invalid.fails] == ["line 4"]
+
+
+def test_mixed_decision_profile_coverage(tmp_path, capsys):
+    idx = write_kit(tmp_path)
+    entries = {e["id"]: tmp_path / e["path"] for e in idx["entries"]}
+    intent = entries["K21"].read_bytes()
+    text = json.loads(entries["K16"].read_bytes().splitlines()[0])
+    text["session"] = "separate"
+    path = tmp_path / "mixed.jsonl"
+    for event in (text, dict(text, profile="text")):
+        path.write_bytes(_lines(event) + intent)
+        assert NC.main(["check", str(path), "--json", "-"]) == 0
+        (target,) = json.loads(capsys.readouterr().out)["targets"]
+        assert target["covers"] == ["text", "intent"]
+    path.write_bytes(_lines(dict(text, profile={})) + intent)
+    assert NC.main(["check", str(path), "--json", "-"]) == 1
+    (target,) = json.loads(capsys.readouterr().out)["targets"]
+    assert target["covers"] == ["intent"] and target["profiles"] == ["fep-0001", "fep-0003"]
+
+
+_HEADER = {"type": "header", "spec_version": "1.0", "vocab": ["_", "a"], "vocab_type": "char",
+           "blank_id": 0, "source": "generated", "meta": {}}
+_FRAME = {"type": "frame", "t": 0, "log_probs": [0, None]}
+_NEXT = dict(_HEADER, vocab=["_", "a", "b"])
+_WIDE = dict(_FRAME, log_probs=[None, None, 0])
+_END = {"type": "end"}
+
+
+@pytest.mark.parametrize("stdin", [False, True])
+def test_gen7_independent_targets_and_suffix(tmp_path, monkeypatch, capsys, stdin):
+    from fidetype import StreamRejected, read_stream
+
+    data = _lines(_HEADER, _FRAME, {"type": "segment_end"}, _NEXT, _WIDE, _END,
+                  _HEADER, {"type": "intent"}, b"{", b"\xff", b"[" * 5000, "\u00a0".encode())
+    if stdin:
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data)))
+        monkeypatch.setattr(Path, "write_bytes", lambda *args: pytest.fail("unexpected stdin spool"))
+        source, label = "-", "stdin.jsonl"
+    else:
+        path = tmp_path / "generated.ndjson"
+        path.write_bytes(data)
+        source = label = str(path)
+        with pytest.raises(StreamRejected):
+            read_stream(path)
+    assert NC.main(["check", source, "--json", "-"]) == 0
+    output = capsys.readouterr()
+    report = json.loads(output.out)
+    first, second = report["targets"]
+    assert report["ok"] and all(t["ok"] for t in (first, second))
+    assert first["covers"] == ["text"] and second["covers"] == []
+    for i, target in enumerate((first, second), 1):
+        assert target["target"] == f"{label}#stream-{i}" and target["target"] in output.err
+        assert target["profiles"] == ["v0.1", "fep-0001"]
+    warnings = [r for t in (first, second) for r in t["results"]
+                if r["check"] == "NTS-JSONL-END" and r["outcome"] == "warn"]
+    assert len(warnings) == 1 and warnings[0]["message"].startswith("5 line(s)")
+
+
+@pytest.mark.parametrize("profile", [[], ["--profile", "fep-0001"], ["--profile", "v0.1"]])
+def test_gen7_failure_survives_good_last_stream(tmp_path, capsys, profile):
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(_lines(_HEADER, dict(_FRAME, log_probs=[0, 0]), _NEXT, _WIDE, _HEADER, _FRAME))
+    assert NC.main(["check", str(path), "--json", "-", *profile]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert not report["ok"] and not report["producer"]["levels"]["core"]
+    assert [t["ok"] for t in report["targets"]] == [False, True, True]
+    assert any("NTS-NORM" in (r["check"] + r["message"]) for r in report["targets"][0]["results"])
+
+
+def test_gen7_evidence_and_line_numbers_survive_split(monkeypatch, capsys):
+    hyp = {"type": "hypothesis", "id": "h", "is_final": True, "score_semantics": "none",
+           "nbest": [{"text": "a", "score": -1, "char_confidences": [2]}]}
+    data = _lines(_HEADER, _FRAME, b"", _NEXT, _WIDE, hyp, _HEADER, _FRAME, _END)
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(data)))
+    assert NC.main(["check", "-", "--json", "-"]) == 1
+    a, b, c = json.loads(capsys.readouterr().out)["targets"]
+    assert a["ok"] and c["ok"] and not b["ok"]
+    assert b["covers"] == ["text"] and not a["covers"] and not c["covers"]
+    assert any(r["check"] == "FEP1-EVIDENCE" and r["location"] == "line 6 nbest[0]"
+               and r["outcome"] == "fail" for r in b["results"])
+
+
+@pytest.mark.parametrize("bad", [b"{", b"\xff", b"NaN", {"type": "trust_decision"}])
+def test_gen7_no_prefix_loss(tmp_path, capsys, bad):
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(_lines(_HEADER, _FRAME, bad, _NEXT, _WIDE, _END))
+    assert NC.main(["check", str(path), "--json", "-"]) == 1
+    first, second = json.loads(capsys.readouterr().out)["targets"]
+    assert not first["ok"] and second["ok"]
+
+
+def test_gen7_generated_kit_jsonl_parity(tmp_path):
+    idx = write_kit(tmp_path)
+    for item in idx["entries"]:
+        path = tmp_path / item["path"]
+        if path.suffix == ".jsonl":
+            for profiles in (None, [item["profile"]]):
+                (actual,) = NC._check_jsonl(path.read_bytes(), str(path), "core", profiles)
+                assert actual.to_dict() == NC.conform_file(path, profiles=profiles).to_dict(), item["id"]
+
+
+def test_gen7_profile_declarations_do_not_cross_headers(tmp_path, capsys):
+    idx = write_kit(tmp_path)
+    item = next(e for e in idx["entries"] if e["id"] == "K19")
+    header, intent, _, end = (json.loads(line) for line in (tmp_path / item["path"]).read_bytes().splitlines())
+    path = tmp_path / "mixed.jsonl"
+    # Reuse an ID in a fresh stream, then omit the declaration from the last one.
+    path.write_bytes(_lines(header, intent, _HEADER, _FRAME, header, intent, _HEADER, _FRAME, intent, end))
+    assert NC.main(["check", str(path), "--json", "-"]) == 1
+    targets = json.loads(capsys.readouterr().out)["targets"]
+    assert [t["ok"] for t in targets] == [True, True, True, False]
+    assert [t["covers"] for t in targets] == [["intent"], [], ["intent"], ["intent"]]
+    assert any(r["check"] == "FEP3-INTENT" and r["location"] == "line 9" and r["outcome"] == "fail"
+               for r in targets[-1]["results"])
+
+
 def test_cli_check_directory(capsys):
     assert NC.main(["check", str(KIT / "fep-0004")]) == 1  # K30 is a reject entry
     assert "2/3 targets pass" in capsys.readouterr().out

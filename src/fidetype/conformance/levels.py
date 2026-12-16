@@ -139,14 +139,16 @@ def consumer_level(rows: Sequence[dict[str, Any]], profiles: Sequence[str] = tup
 def coverage(form: str, objs: Sequence[Any]) -> set[str]:
     """The output profiles that one producer target covers (CNF-5, NTS Full)."""
     dicts = [o for o in objs if isinstance(o, dict)]
-    types = {o.get("type") for o in dicts}
     out: set[str] = set()
     if form == "jsonl-decision-log":
-        kinds = {o.get("profile", "text") for o in dicts if o.get("type") == "trust_decision"}
-        out |= {k for k in kinds if k in PROFILES}
+        for event in dicts:
+            profile = event.get("profile", "text")
+            if event.get("type") == "trust_decision" and isinstance(profile, str) and profile in PROFILES:
+                out.add(profile)
         return out
     if form != "jsonl-stream":
         return out
+    types = {o["type"] for o in dicts if isinstance(o.get("type"), str)}
     hdr = next((o for o in dicts if o.get("type") == "header"), {})
     if types & {"hypothesis", "segment_end"}:
         out.add("text")

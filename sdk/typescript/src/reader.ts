@@ -4,7 +4,8 @@
  * message queue, a Node file stream). Browser safe.
  */
 
-import { decodeUtf8, isBlank, isObj, parseJson, pyLines } from "./json.js";
+import { isBlank, isObj, parseJson } from "./json.js";
+import { byteParts, fileLines } from "./raw.js";
 import { PushResult, StreamEventError, StreamValidator } from "./validate.js";
 
 export type ByteOrText = Uint8Array | string;
@@ -12,19 +13,22 @@ export type ChunkSource = AsyncIterable<ByteOrText> | Iterable<ByteOrText> | Rea
 
 /** Parse a complete JSON Lines text into events (each must be an object with a string `type`). */
 export function parseNtsText(text: string | Uint8Array): Record<string, unknown>[] {
-  const s = typeof text === "string" ? text : decodeUtf8(text);
   const out: Record<string, unknown>[] = [];
-  pyLines(s).forEach((line, k) => {
-    if (isBlank(line)) return;
+  let n = 0;
+  for (const line of fileLines(text)) {
+    n++;
+    if (typeof line !== "string") throw line;
+    if (isBlank(line)) continue;
     let ev: unknown;
     try {
       ev = parseJson(line);
     } catch (e) {
-      throw new StreamEventError(`line ${k + 1}: not JSON: ${(e as Error).message}`);
+      throw new StreamEventError(`line ${n}: not JSON: ${(e as Error).message}`);
     }
-    if (!isObj(ev) || typeof ev.type !== "string") throw new StreamEventError(`line ${k + 1}: not an object with a string type`);
+    if (!isObj(ev) || typeof ev.type !== "string") throw new StreamEventError(`line ${n}: not an object with a string type`);
     out.push(ev);
-  });
+    if (ev.type === "end") break;
+  }
   return out;
 }
 
@@ -49,19 +53,22 @@ async function* chunksOf(src: ChunkSource): AsyncGenerator<ByteOrText> {
 export async function* readLines(src: ChunkSource): AsyncGenerator<string> {
   const dec = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   let buf = "";
+  let afterCR = false;
   for await (const chunk of chunksOf(src)) {
-    buf += typeof chunk === "string" ? chunk : dec.decode(chunk, { stream: true });
-    let m: RegExpExecArray | null;
-    const re = /\r\n|\n|\r(?!$)/g;
-    let last = 0;
-    while ((m = re.exec(buf)) !== null) {
-      yield buf.slice(last, m.index);
-      last = m.index + m[0].length;
+    // A nonempty text chunk cannot complete a pending UTF-8 byte sequence.
+    if (typeof chunk === "string" && chunk.length) dec.decode();
+    for (const part of typeof chunk === "string" ? [chunk] : byteParts(chunk)) {
+      let text = typeof part === "string" ? part : dec.decode(part, { stream: true });
+      if (!text) continue;
+      if (afterCR && text.startsWith("\n")) text = text.slice(1);
+      afterCR = text.endsWith("\r");
+      const lines = text.split(/\r\n|\n|\r/);
+      lines[0] = buf + lines[0];
+      buf = lines.pop()!;
+      yield* lines;
     }
-    buf = buf.slice(last);
   }
   buf += dec.decode();
-  if (buf.endsWith("\r")) buf = buf.slice(0, -1);
   if (buf) yield buf;
 }
 
@@ -78,7 +85,9 @@ export async function* readNtsEvents(src: ChunkSource): AsyncGenerator<Record<st
       throw new StreamEventError(`line ${n}: not JSON: ${(e as Error).message}`);
     }
     if (!isObj(ev) || typeof ev.type !== "string") throw new StreamEventError(`line ${n}: not an object with a string type`);
+    const end = ev.type === "end";
     yield ev;
+    if (end) return;
   }
 }
 

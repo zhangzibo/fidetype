@@ -26,7 +26,7 @@ import zipfile
 from dataclasses import dataclass, field
 from os import PathLike
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import numpy as np
 
@@ -233,26 +233,69 @@ def _lp_value(x: Any) -> float:
 def read_jsonl(path: str | PathLike[str]) -> RawStream:
     """Read a JSON Lines stream (spec 6.2) without validation.
 
+    This single-stream reader reports a second header before ``end`` as
+    an issue. For header transitions, ``fidetype.open_stream`` yields each
+    header. The nts-conform check command validates each stream separately.
+
     Unknown event types are counted and ignored (6.2 rule 5). Sparse
     frames are kept in ``sparse_frames`` and also expanded to dense rows
     as spec 3.3 says (rest mass spread uniformly).
     """
-    raw = RawStream(format="jsonl", path=str(path))
     try:
-        text = Path(path).read_bytes().decode("utf-8")
-    except (OSError, UnicodeDecodeError) as e:
-        raw.parsed = False
+        data = Path(path).read_bytes()
+    except OSError as e:
+        raw = RawStream(format="jsonl", path=str(path), parsed=False)
         raw.issues.append(Issue("NTS-PARSE", "6.2", f"cannot read the file as UTF-8: {e}"))
         return raw
+    raw, objs, _ = next(_jsonl_parts(data, str(path), split_headers=False))
+    return _assemble_jsonl(raw, objs)
+
+
+def _jsonl_parts(data: bytes, source: str, *, split_headers: bool) -> Iterator[
+    tuple[RawStream, list[tuple[int, Any]], list[str]]
+]:
+    """Keep physical line numbers and parse errors with their stream.
+
+    Only a header-led input has stream boundaries. Never split a decision
+    log or discard a malformed prefix to make a later header look valid.
+    """
+    raw = RawStream(format="jsonl", path=source)
     objs: list[tuple[int, Any]] = []
-    for n, line in enumerate(text.splitlines(), start=1):
-        if not line.strip():
-            continue  # blank lines: see the spec ambiguity list (A4)
+    profile_errors: list[str] = []
+    is_input = False
+    for n, encoded in enumerate(data.splitlines(), start=1):
+        if raw.has_end:
+            # GEN-7: recognize Unicode whitespace without rejecting malformed suffix bytes.
+            if encoded.decode("utf-8", errors="replace").strip():
+                raw.lines_after_end += 1
+            continue
         try:
-            objs.append((n, json.loads(line, parse_constant=_reject_constant, parse_int=json_int)))
-        except ValueError as e:
+            line = encoded.decode("utf-8")
+            if not line.strip():
+                continue
+            event = json.loads(line, parse_constant=_reject_constant, parse_int=json_int)
+        except (ValueError, RecursionError) as e:
             raw.parsed = False
             raw.issues.append(Issue("NTS-PARSE", "6.2", f"line {n} is not a JSON value: {e}"))
+            profile_errors.append(f"line {n}: not JSON: {e}")
+            continue
+        kind = event.get("type") if isinstance(event, dict) else None
+        if not objs:
+            is_input = kind == "header"
+        elif split_headers and is_input and kind == "header":
+            yield raw, objs, profile_errors
+            raw = RawStream(format="jsonl", path=source)
+            objs, profile_errors = [], []
+        elif kind == "end" and (is_input or not split_headers):
+            raw.has_end = True
+        if not isinstance(kind, str):
+            profile_errors.append(f"line {n}: not an object with a string type")
+        objs.append((n, event))
+    yield raw, objs, profile_errors
+
+
+def _assemble_jsonl(raw: RawStream, objs: list[tuple[int, Any]]) -> RawStream:
+    """Build frame arrays using only this stream's header."""
     if not raw.parsed:
         return raw
     if not objs:
@@ -278,16 +321,12 @@ def read_jsonl(path: str | PathLike[str]) -> RawStream:
     times: list[float] = []
     stackable = True
     for n, obj in objs[1:]:
-        if raw.has_end:
-            raw.lines_after_end += 1
-            continue
         if not isinstance(obj, dict) or not isinstance(obj.get("type"), str):
             raw.issues.append(Issue("NTS-JSONL-FRAME", "6.2", f"line {n} is not an event object with a string type"))
             stackable = False
             continue
         typ = obj["type"]
         if typ == "end":
-            raw.has_end = True
             continue
         if typ == "header":
             raw.issues.append(Issue("NTS-JSONL-HEADER", "6.2.1", f"line {n}: a second header"))
@@ -309,6 +348,7 @@ def read_jsonl(path: str | PathLike[str]) -> RawStream:
             raw.issues.append(Issue("NTS-JSONL-FRAME", "6.2.2", f"line {n}: frame without a numeric t"))
             stackable = False
             continue
+        row: np.ndarray | None
         try:
             if "log_probs" in obj:
                 lp = obj["log_probs"]

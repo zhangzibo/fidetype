@@ -42,6 +42,12 @@ In Python, pass ordered input events to `TrustLayer.push` to apply a configured 
 | Threads in one Python process | Experimental `InProcessStream` transports ordered input events through a bounded queue. On loss the reader gets `StreamLost`; abort the affected open utterance. [In-process API](inprocess.md) |
 | Local protobuf replay | Experimental gRPC serves typed events to loopback subscribers. Check final RPC status. Each subscription starts from the beginning. RC4 defines neither a standard gRPC service nor an in-process binding. [Replay API and service limits](../sdk/grpc/README.md) |
 
+## Handle stream boundaries in JSON Lines
+
+When reading events with Python’s `fidetype.open_stream(path)`, TypeScript’s `readNtsEvents` or Rust’s `reader::EventReader`, treat each new `header` before `end` as the start of a new stream with its own clock and vocabulary. The readers stop at the first `end` and ignore all later lines, including an appended `header`. See [RC4 section 4.1, GEN-7](../spec/nts-1.0-rc4.md#41-json-encoding-all-json-forms) and [section 4.4](../spec/nts-1.0-rc4.md#44-end-and-stream-boundaries).
+
+Run `nts-conform check capture.jsonl` to check a JSON Lines file or `nts-conform check -` to read JSON Lines from standard input. The CLI checks each stream independently up to the first `end`. If a new `header` appears before `end`, the report lists separate results for each stream (`#stream-1`, `#stream-2`, and so on). Python’s `check_file`, TypeScript’s `checkStream` and Rust’s `check_stream` check one stream per file and flag a second `header` before `end`. Use a separate file for each stream with these APIs.
+
 ## Try a 1.0 file through the in-process API
 
 This example writes three generated events to a temporary file, checks core conformance and consumes the same events in order. The queue can hold the entire example. For a longer stream, run producer and consumer concurrently.
