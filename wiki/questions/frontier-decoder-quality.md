@@ -62,7 +62,7 @@ All rows use methods fixed before M4-13 existed (pre-registration `97a2fc4` for 
 
 ## What changed in the library
 - No trust method changed. The decoder module `fidetype.decoders.lookahead_gru` is unchanged; only the training recipe changed.
-- Checkpoints and log-probs stay outside the repo (`C:/Users/zhang/bci-data/derived/`).
+- Checkpoints and log-probs stay outside the repo (`<bci-data>/derived/`).
 
 ## Limits
 - One participant, one seed, one training run each. No run-to-run spread.

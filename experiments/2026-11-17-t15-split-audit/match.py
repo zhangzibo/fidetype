@@ -9,7 +9,7 @@ HDF5 test trials have no sentence label; they match on (date, frames) only.
 M4 parts (experiments/2026-11-13-m4-01-02-lookahead/prep.py): train = HDF5 train; val_select = HDF5 val
 with an even index in sorted key order; val_eval = odd index; HDF5 test is not used by any M4 decoder.
 
-Writes per-trial rows (hashed ids, no text) to C:/Users/zhang/bci-data/derived/t15-split-audit/ and
+Writes per-trial rows (hashed ids, no text) to <bci-data>/derived/t15-split-audit/ and
 prints counts. Usage:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- \\
       .venv\\Scripts\\python.exe -I experiments/2026-11-17-t15-split-audit/match.py
@@ -20,6 +20,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -33,9 +34,10 @@ import h5py  # noqa: E402
 from fidetype.adapters.b2t25 import PATCH_SIZE, PATCH_STRIDE, load_copytask, normalize_words  # noqa: E402
 from fidetype.benchmark.prepare import b2t25_trials  # noqa: E402
 
-PKL = Path("C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl")
-H5 = Path("C:/Users/zhang/bci-data/brain-to-text-25/neural/extracted/hdf5_data_final")
-OUT = Path("C:/Users/zhang/bci-data/derived/t15-split-audit")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+PKL = DATA_ROOT / "brain-to-text-25/t15_copyTask.pkl"
+H5 = DATA_ROOT / "brain-to-text-25/neural/extracted/hdf5_data_final"
+OUT = DATA_ROOT / "derived/t15-split-audit"
 
 
 def h(s: str) -> str:

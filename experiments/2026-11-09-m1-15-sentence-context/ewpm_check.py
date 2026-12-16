@@ -11,10 +11,11 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 spec = importlib.util.spec_from_file_location("m2ow", REPO / "experiments/2026-11-08-m2-offer-words/run.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.streams.spec import NeuralTextStream
 RUN = sys.argv[1] if len(sys.argv) > 1 else "r1"
 OUTDIR = sys.argv[2] if len(sys.argv) > 2 else "ewpm"
-ROOT = Path(f"C:/Users/zhang/bci-data/streams/m1-15-sentence-context-{RUN}")
+ROOT = Path(data_directory("streams", f"m1-15-sentence-context-{RUN}"))
 m.OUT = Path(__file__).resolve().parent / "results" / OUTDIR; m.OUT.mkdir(parents=True, exist_ok=True)
 def load_split(split):
     rows = [json.loads(x) for x in (ROOT / split / "labels.jsonl").read_text(encoding="utf-8").splitlines() if x]

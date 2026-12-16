@@ -91,6 +91,41 @@ def test_m1c_summary_paths(tmp_path, monkeypatch, setting):
         assert parse(args) == (explicit / "runs", explicit / "streams", names)
 
 
+@pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
+def test_historical_stream_analysis_paths(tmp_path, monkeypatch, setting):
+    """Only evaluate assignments, before either analysis can open data or write results."""
+    monkeypatch.chdir(tmp_path)
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    if setting == "absolute":
+        setting = str(tmp_path / "configured root")
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+
+    check = "2026-11-09-m1-15-sentence-context/ewpm_check.py"
+    for args, run, output in [([], "r1", "ewpm"), (["r2"], "r2", "ewpm"),
+                              (["full-r1", "custom output"], "full-r1", "custom output")]:
+        monkeypatch.setattr(sys, "argv", [check, *args])
+        paths = declarations(check, {"RUN", "OUTDIR", "ROOT"})
+        assert paths["ROOT"] == root / "streams" / f"m1-15-sentence-context-{run}"
+        assert paths["OUTDIR"] == output
+
+    analysis = "2026-11-11-m1-09-async-full/analysis/analyse.py"
+    source = tmp_path / "checkout" / "experiments" / analysis
+    paths = declarations(analysis, {"S", "CACHE", "OUT"}, __file__=str(source))
+    assert paths["S"] == root / "streams"
+    assert paths["CACHE"] == root / "cache/spanishbcbl/v1"
+    assert paths["OUT"] == source.parent
+    assert not root.exists()
+
+
 @pytest.mark.parametrize("script", ["analyse.py", "extra.py", "leak.py"])
 @pytest.mark.parametrize("setting", [None, "", "configured [root]", "~/custom root", "explicit"])
 def test_sentence_context_reader_paths(tmp_path, monkeypatch, script, setting):
@@ -183,6 +218,44 @@ def test_paper1_analysis_paths(tmp_path, monkeypatch, setting):
     assert caches["TAB4"] == caches["CACHE4"] / "splits"
     tables = declarations(r4 + "split-tables/run.py", {"TAB"}, Q=SimpleNamespace(CACHE4=caches["CACHE4"]))
     assert tables["TAB"] == caches["TAB4"]
+    assert not root.exists()
+
+
+@pytest.mark.parametrize("setting", [None, "", "relative [root]", "~/custom root", "absolute"])
+def test_audit_intent_and_cache_paths(tmp_path, monkeypatch, setting):
+    """Evaluate only path assignments. None of these scripts needs to run."""
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.chdir(tmp_path)
+    if setting == "absolute":
+        setting = str(tmp_path / "configured root")
+    if setting is None:
+        monkeypatch.delenv("FIDETYPE_BCI_DATA", raising=False)
+    else:
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+    root = home / "bci-data"
+    if setting:
+        root = home / "custom root" if setting.startswith("~") else Path(setting)
+
+    t15 = "2026-11-17-t15-split-audit/"
+    shared = {"DATA_ROOT", "PKL", "H5", "OUT"}
+    audit = declarations(t15 + "audit.py", shared | {"DER", "R4_SPLITS"})
+    match = declarations(t15 + "match.py", shared)
+    assert audit["PKL"] == match["PKL"] == root / "brain-to-text-25/t15_copyTask.pkl"
+    assert audit["H5"] == match["H5"] == root / "brain-to-text-25/neural/extracted/hdf5_data_final"
+    assert audit["DER"] == root / "derived"
+    assert audit["OUT"] == match["OUT"] == root / "derived/t15-split-audit"
+    assert audit["R4_SPLITS"] == root / "cache/paper1-r4/splits-b2t-200.json"
+
+    intent = declarations("2026-11-13-p12-intent-events/eval_intents.py",
+                          {"DATA_ROOT", "CACHE", "RUNS", "CTRL"})
+    assert intent["CACHE"] == root / "cache/toronto-semg/v1"
+    assert intent["RUNS"] == root / "runs/emg-toronto"
+    assert intent["CTRL"] == root / "runs/p12-intent"
+    scan = declarations("2026-11-13-m2-18-empty-commits/scan_caches.py", {"DATA_ROOT", "CACHES"})
+    assert scan["CACHES"] == [root / "cache/paper1-r3", root / "cache/paper1-r4"]
     assert not root.exists()
 
 

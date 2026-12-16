@@ -5,7 +5,7 @@ Two data sources:
 A. **Toronto sEMG typing, recast as a 27-way key-choice intent** (Achituve
    et al. 2025, CC BY 4.0). Each key press is one decision unit: "which of
    27 keys did the user mean". We reuse the per-press logits of the M6-07
-   CNN decoders (``C:/Users/zhang/bci-data/runs/emg-toronto/<run>/preds.npz``,
+   CNN decoders (``<bci-data>/runs/emg-toronto/<run>/preds.npz``,
    derived data outside the repo). Risk classes are a fixed, arbitrary
    declaration made before any result: ``key.a``-``key.e`` irreversible
    (think "send", "call", "delete"), ``key.space`` safe, the other 21 keys
@@ -74,9 +74,10 @@ from fidetype.trust.intent import (  # noqa: E402
 )
 from fidetype.trust.intent_sim import demo_vocabulary, shuffled_control, simulate_trials, uniform_control  # noqa: E402
 
-CACHE = Path("C:/Users/zhang/bci-data/cache/toronto-semg/v1")
-RUNS = Path("C:/Users/zhang/bci-data/runs/emg-toronto")
-CTRL = Path("C:/Users/zhang/bci-data/runs/p12-intent")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+CACHE = DATA_ROOT / "cache/toronto-semg/v1"
+RUNS = DATA_ROOT / "runs/emg-toronto"
+CTRL = DATA_ROOT / "runs/p12-intent"
 OUT = HERE / "results"
 SEED = 20261113
 DELTA = 0.1

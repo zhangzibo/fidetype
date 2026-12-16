@@ -11,6 +11,7 @@ derived/t15-split-audit/audit.json (counts only) and prints it. Repo copy: resul
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -25,10 +26,12 @@ import numpy as np  # noqa: E402
 from fidetype.benchmark.hallucination import trial_hash  # noqa: E402
 from fidetype.benchmark.tracks import id_hash  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+R4_SPLITS = DATA_ROOT / "cache/paper1-r4/splits-b2t-200.json"
+DER = DATA_ROOT / "derived"
 OUT = DER / "t15-split-audit"
-H5 = Path("C:/Users/zhang/bci-data/brain-to-text-25/neural/extracted/hdf5_data_final")
-PKL = Path("C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl")
+H5 = DATA_ROOT / "brain-to-text-25/neural/extracted/hdf5_data_final"
+PKL = DATA_ROOT / "brain-to-text-25/t15_copyTask.pkl"
 
 
 def h5_index():
@@ -205,7 +208,7 @@ def main() -> None:
     # 8. Paper 1 re-splits: word-decoder tune trials (positions in fit + test) inside each re-split test set
     rs = {}
     for name, sp in (("r3_50", REPO / "experiments/2026-11-12-paper1-r3-analyses/repeated-splits/results/splits-b2t.json"),
-                     ("r4_200", Path("C:/Users/zhang/bci-data/cache/paper1-r4/splits-b2t-200.json"))):
+                     ("r4_200", R4_SPLITS)):
         if not sp.exists():
             rs[name] = "split file not present"
             continue

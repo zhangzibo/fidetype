@@ -10,12 +10,13 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "src"))
+from fidetype.decoders._paths import data_directory  # noqa: E402
 from fidetype.streams.vocab import normalize_text  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
-S = Path("C:/Users/zhang/bci-data/streams")
+S = Path(data_directory("streams"))
 EXP = REPO / "experiments"
-CACHE = Path("C:/Users/zhang/bci-data/cache/spanishbcbl/v1")
+CACHE = Path(data_directory("cache", "spanishbcbl", "v1"))
 # Same rule as M1-15 analysis/analyse.py: a test sentence is "close" if a train sentence (non-practice) is within CER 0.25.
 from fidetype.eval.metrics import cer  # noqa: E402
 
