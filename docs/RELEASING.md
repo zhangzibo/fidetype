@@ -109,7 +109,7 @@ The workflow is [.github/workflows/release.yml](../.github/workflows/release.yml
 
 What the workflow does:
 - It checks out the tag. It checks that the tag version equals the package version.
-- It builds and checks the package (the same steps as the CI job `packaging`).
+- It builds and checks the selected package. The separate CI checks in section 6 also test clean installs for Python and TypeScript.
 - The publish job runs in the protected environment, so you must approve it.
 - Python: `pypa/gh-action-pypi-publish` with OIDC (`id-token: write`), with attestations. npm: `npm publish --provenance`. crates.io: `rust-lang/crates-io-auth-action` gets a short-lived token through OIDC, then `cargo publish`.
 
@@ -126,4 +126,18 @@ cd sdk/rust && cargo publish --locked
 ```
 
 ## 6. CI guard
-The job `packaging` in [.github/workflows/tests.yml](../.github/workflows/tests.yml) runs on every push and pull request. It builds the Python sdist and wheel, runs `twine check --strict`, installs the wheel in a clean venv and runs the CLI; runs `npm pack --dry-run` and checks the tarball file list; runs `cargo package --list` and `cargo publish --dry-run --locked`. The job `rust-msrv` builds the crate with its `rust-version`. So packaging cannot break silently. None of these jobs publish anything.
+
+### Package readiness
+
+On pushes and pull requests, change filters select the checks below. None upload packages to a registry. The manual [release workflow](../.github/workflows/release.yml) supports only the first three packages and requires the tag and approval checks in section 4 for publication.
+
+| SDK and deliverable | CI check and local commands | Manual release target |
+|---|---|---|
+| Python `fidetype` sdist and wheel | [Packaging](../.github/workflows/tests.yml) runs `twine check --strict` on both and tests the CLI from a clean wheel install. | `testpypi` for TestPyPI or `pypi` for PyPI |
+| TypeScript `@fidetype/sdk` tarball | [Packaging](../.github/workflows/tests.yml) runs `npm pack`, checks the contents and tests imports and conformance in a clean project. | `publish` for npm |
+| Rust `fidetype` crate | [Packaging](../.github/workflows/tests.yml) runs `cargo package --list --locked` and `cargo publish --dry-run --locked`. The `rust-msrv` job checks the minimum Rust version. | `publish` for crates.io |
+| C ABI headers, static and shared libraries, CMake targets | [Local C packages](../.github/workflows/local-c-packages.yml) runs an installed C consumer on Linux x64 for each [vcpkg overlay and Conan 2 recipe](../sdk/c/README.md#local-vcpkg-overlay-or-conan-2-package). | Local only |
+| C# `Fidetype` managed NuGet package (`.nupkg`) | [Local NuGet consumer](../.github/workflows/local-nuget.yml) runs `dotnet pack`, restores from local feeds and runs a [clean consumer](../sdk/csharp/README.md#test-the-local-nuget-package). | Local only |
+| Kotlin/JVM `org.fidetype:fidetype-jvm` thin JAR and POM | [Local Maven consumer](../.github/workflows/local-maven.yml) builds a temporary repository with `package_jvm.py` and runs a [Gradle consumer offline](../sdk/kotlin/README.md#build-and-consume-a-local-maven-package). | Local only |
+
+Use section 2, step 5 for the first three dry runs. For local packages, follow the linked SDK commands. Both the C# and Kotlin consumers need a separate `fidetype_c` shared library built from the same checkout for the target OS and process architecture.
