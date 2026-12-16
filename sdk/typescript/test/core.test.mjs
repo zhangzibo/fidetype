@@ -105,6 +105,46 @@ test("NtsWriter output is accepted by the reference consumer", () => {
   assert.equal(sdk.fep0001.consume("x.jsonl", enc.encode(text)).segments, 1);
 });
 
+test("NtsWriter blocks reentrant frames and allows retry after sink failure", () => {
+  const times = [];
+  const failure = new Error("sink failed");
+  let fail = true;
+  const frame = (t) => w.frame(t, { probs: [1, 0] });
+  const w = new sdk.NtsWriter((line) => {
+    const event = JSON.parse(line);
+    if (event.type !== "frame") return;
+    if (fail) throw failure;
+    times.push(event.t);
+    if (times.length === 1) {
+      assert.throws(() => frame(1.0000000004), /reentrant/);
+      assert.throws(() => frame(2), /reentrant/);
+    }
+  }, { source: "s", vocab: ["_", "a"] });
+  assert.throws(() => frame(1.0000000001), (err) => err === failure);
+  assert.equal(w.nFrames, 0);
+  fail = false;
+  frame(1.0000000001);
+  frame(2);
+  assert.throws(() => frame(1.5), /increase strictly/);
+  assert.deepEqual(times, [1, 2]);
+  assert.equal(w.nFrames, 2);
+});
+
+test("NtsWriter checks serialized frame times before output", () => {
+  const lines = [];
+  const w = new sdk.NtsWriter((line) => lines.push(line), { source: "s", vocab: ["_", "a"] });
+  const frame = (t) => w.frame(t, { probs: [1, 0] });
+  frame(1.0000000001);
+  assert.throws(() => frame(1.0000000004), /increase strictly/);
+  assert.throws(() => frame(Number.MAX_VALUE), /finite/);
+  frame(1.0000000006);
+  assert.equal(w.nFrames, 2);
+  assert.deepEqual(lines.slice(1), [
+    '{"type":"frame","t":1,"log_probs":[0,null]}',
+    '{"type":"frame","t":1.000000001,"log_probs":[0,null]}',
+  ]);
+});
+
 test("NtsWriter refuses bad input", () => {
   const w = new sdk.NtsWriter(() => {}, { source: "s" });
   assert.throws(() => w.frame(0, { probs: row(28, 1, 0.5).map((x) => x * 2) }), /sum to 1/);

@@ -46,6 +46,7 @@ __all__ = ["StreamWriter", "hypothesis_event", "make_stream", "stream_meta", "wr
 SCORE_SEMANTICS = ("calibrated_prob", "uncalibrated_prob", "power", "strength", "none")
 MODALITIES = ("meg", "eeg", "emg", "ecog", "intracortical", "fnirs", "other")
 SEGMENT_UNITS = ("utterance", "word", "trial")
+SQ_UNITS = ("index", "snr_db", "impedance_ohm", "other")
 #: Header keys that the writer sets itself; ``extra_header`` must not hold them.
 HEADER_KEYS = ("type", "spec_version", "vocab", "vocab_type", "blank_id", "source", "frame_period", "latency", "meta")
 _EMPTY_VOCAB_FRAME = "a stream with an empty vocab must not have frames (HDR-12)"
@@ -315,6 +316,7 @@ class StreamWriter:
             self._f = target
             self._own = False
         self._last_t = -math.inf
+        self._writing_frame = False
         self._ids: set[str] = set()
         self._ended = False
         self.n_frames = 0
@@ -365,6 +367,16 @@ class StreamWriter:
         tolerance. Times must increase strictly. With an empty vocab every
         frame is refused (HDR-12).
         """
+        # A custom sink can call back before the timestamp and count advance.
+        if self._writing_frame:
+            raise ValueError("reentrant frame write")
+        self._writing_frame = True
+        try:
+            self._write_frame(t, log_probs, probs, logits)
+        finally:
+            self._writing_frame = False
+
+    def _write_frame(self, t: float, log_probs: Any, probs: Any, logits: Any) -> None:
         if self.V == 0:
             raise ValueError(_EMPTY_VOCAB_FRAME)
         given = [x is not None for x in (log_probs, probs, logits)]
@@ -393,12 +405,13 @@ class StreamWriter:
         total = m + math.log(float(np.sum(np.exp(fin - m))))
         if abs(total) > NORM_TOL:
             raise ValueError(f"the frame does not sum to 1 (logsumexp = {total:.3g}); use logits= for raw scores")
-        t = _num(t, "t")
+        # Compare the timestamps that readers see on the wire.
+        t = round(_num(t, "t"), 9)
         if t <= self._last_t:
             raise ValueError("frame times must increase strictly (spec 2)")
-        self._last_t = t
-        self._write({"type": "frame", "t": round(t, 9),
+        self._write({"type": "frame", "t": t,
                      "log_probs": [None if v == -math.inf else round(float(v), 6) for v in row]})
+        self._last_t = t
         self.n_frames += 1
 
     def frames(self, times: Iterable[float], log_probs: Any) -> None:
@@ -459,6 +472,8 @@ class StreamWriter:
 
     def signal_quality(self, t: float, value: float, unit: str = "index") -> None:
         """Write a signal-quality event (spec 3.9). ``index`` values are in [0, 1]."""
+        if not isinstance(unit, str) or unit not in SQ_UNITS:
+            raise ValueError(f"unit must be one of {SQ_UNITS}")
         v = _num(value, "value")
         if unit == "index" and not 0.0 <= v <= 1.0:
             raise ValueError("an index value must be in [0, 1]")

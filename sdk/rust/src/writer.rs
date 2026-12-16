@@ -245,14 +245,14 @@ impl<S: FnMut(&str)> NtsWriter<S> {
         if libm::fabs(total) > NORM_TOL {
             return Err(usage(format!("the frame does not sum to 1 (logsumexp = {}); use logits for raw scores", total)));
         }
-        num(t, "t")?;
+        let t = num(round(t, 9), "t")?;
         if t <= self.last_t {
             return Err(usage("frame times must increase strictly (spec 2)"));
         }
-        self.last_t = t;
         let lp: Vec<Value> = row.iter().map(|&v| if v == f64::NEG_INFINITY { Value::Null } else { Value::float(round(v, 6)) }).collect();
-        let ev = Map::from_pairs([("type", Value::str("frame")), ("t", Value::float(round(t, 9))), ("log_probs", Value::Arr(lp))]);
+        let ev = Map::from_pairs([("type", Value::str("frame")), ("t", Value::float(t)), ("log_probs", Value::Arr(lp))]);
         self.write(&Value::Obj(ev))?;
+        self.last_t = t;
         self.n_frames += 1;
         Ok(())
     }

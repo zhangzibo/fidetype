@@ -155,6 +155,67 @@ def test_make_stream_normalize_logits():
     np.testing.assert_allclose(np.exp(s.log_probs).sum(axis=1), 1.0, atol=1e-5)
 
 
+def test_writer_checks_serialized_frame_times(tmp_path):
+    path = tmp_path / "frames.jsonl"
+    with fidetype.open_stream(path, "w", source="generated", vocab=["_", "a"]) as w:
+        w.frame(1.0000000001, probs=[1, 0])
+        with pytest.raises(ValueError, match="increase strictly"):
+            w.frame(1.0000000004, probs=[1, 0])
+        assert w.n_frames == 1
+        w.frame(1.0000000006, probs=[0, 1])
+    assert path.read_text().splitlines()[1:3] == [
+        '{"type": "frame", "t": 1.0, "log_probs": [0.0, null]}',
+        '{"type": "frame", "t": 1.000000001, "log_probs": [null, 0.0]}',
+    ]
+    assert fidetype.validate(path).passes("core")
+
+
+def test_writer_rejects_reentrant_frames_and_recovers():
+    class Sink(io.StringIO):
+        callback = None
+
+        def write(self, line):
+            callback, self.callback = self.callback, None
+            if callback:
+                callback()
+            return super().write(line)
+
+    sink = Sink()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:
+        def nested():
+            for t in (1.0000000004, 2):
+                with pytest.raises(ValueError, match="reentrant"):
+                    w.frame(t, probs=[1, 0])
+
+        sink.callback = nested
+        w.frame(1.0000000001, probs=[1, 0])
+        # Propagate a nested failure before the sink accepts the outer line.
+        sink.callback = lambda: w.frame(3, probs=[1, 0])
+        with pytest.raises(ValueError, match="reentrant"):
+            w.frame(1.5, probs=[0, 1])
+        assert w.n_frames == 1
+        with pytest.raises(ValueError, match="increase strictly"):
+            w.frame(1, probs=[1, 0])
+        w.frame(1.5, probs=[0, 1])
+        assert w.n_frames == 2
+    assert [json.loads(line)["t"] for line in sink.getvalue().splitlines()[1:-1]] == [1, 1.5]
+
+
+def test_writer_checks_signal_quality_units(tmp_path):
+    path = tmp_path / "quality.jsonl"
+    with fidetype.open_stream(path, "w", source="generated", vocab=["_", "a"]) as w:
+        w.frame(0, probs=[1, 0])
+        for unit in ("db", "", None, ["index"]):
+            with pytest.raises(ValueError, match="unit"):
+                w.signal_quality(0, 0.5, unit)
+        w.signal_quality(0, 0.5)
+        w.signal_quality(1, -3, "snr_db")
+        w.signal_quality(2, 500, "impedance_ohm")
+        w.signal_quality(3, 2, "other")
+    assert len(path.read_text().splitlines()) == 7
+    assert fidetype.validate(path).passes("core")
+
+
 def test_stream_writer_live_and_checks(tmp_path):
     st = _sim()
     meta = fidetype.stream_meta(modality="eeg", decoder_name="t", decoder_version="1")

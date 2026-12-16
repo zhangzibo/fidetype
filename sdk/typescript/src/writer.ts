@@ -82,6 +82,7 @@ export class NtsWriter {
   readonly V: number;
   nFrames = 0;
   private lastT = -Infinity;
+  private writingFrame = false;
   private ids = new Set<string>();
   private ended = false;
 
@@ -152,6 +153,7 @@ export class NtsWriter {
    * increase strictly. With an empty vocab every frame is refused (HDR-12).
    */
   frame(t: number, values: { logProbs?: ArrayLike<number>; probs?: ArrayLike<number>; logits?: ArrayLike<number> }): void {
+    if (this.writingFrame) throw new Error("reentrant frame write");
     if (this.V === 0) throw new RangeError(EMPTY_VOCAB_FRAME);
     const given = [values.logProbs, values.probs, values.logits].filter((x) => x !== undefined).length;
     if (given !== 1) throw new RangeError("give exactly one of logProbs, probs or logits");
@@ -173,11 +175,16 @@ export class NtsWriter {
     const m = Math.max(...fin);
     const total = m + Math.log(fin.reduce((s, v) => s + Math.exp(v - m), 0));
     if (Math.abs(total) > NORM_TOL) throw new RangeError(`the frame does not sum to 1 (logsumexp = ${total}); use logits for raw scores`);
-    num(t, "t");
-    if (t <= this.lastT) throw new RangeError("frame times must increase strictly (spec 2)");
-    this.lastT = t;
-    this.write({ type: "frame", t: round(t, 9), log_probs: row.map((v) => (v === -Infinity ? null : round(v, 6))) });
-    this.nFrames++;
+    const timestamp = num(round(num(t, "t"), 9), "t");
+    if (timestamp <= this.lastT) throw new RangeError("frame times must increase strictly (spec 2)");
+    this.writingFrame = true;
+    try {
+      this.write({ type: "frame", t: timestamp, log_probs: row.map((v) => (v === -Infinity ? null : round(v, 6))) });
+      this.lastT = timestamp;
+      this.nFrames++;
+    } finally {
+      this.writingFrame = false;
+    }
   }
 
   /** Write many frames: `times` (T) and T rows. */

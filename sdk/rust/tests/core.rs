@@ -57,6 +57,25 @@ fn writer_output_is_accepted_and_trust_ready() {
 }
 
 #[test]
+fn writer_checks_serialized_frame_times() {
+    let mut lines = Vec::new();
+    let mut o = WriterOptions::new("s");
+    o.vocab = Some(vec!["_".into(), "a".into()]);
+    let mut w = NtsWriter::new(|l: &str| lines.push(l.to_string()), o).unwrap();
+    let row = &[1.0, 0.0];
+    w.frame_probs(1.0000000001, row).unwrap();
+    assert!(w.frame_probs(1.0000000004, row).unwrap_err().message.contains("increase strictly"));
+    assert!(w.frame_probs(f64::MAX, row).unwrap_err().message.contains("finite"));
+    w.frame_probs(1.0000000006, row).unwrap();
+    assert_eq!(w.n_frames, 2);
+    drop(w);
+    assert_eq!(&lines[1..], &[
+        r#"{"type":"frame","t":1.0,"log_probs":[0.0,null]}"#,
+        r#"{"type":"frame","t":1.000000001,"log_probs":[0.0,null]}"#,
+    ]);
+}
+
+#[test]
 fn writer_refuses_bad_input() {
     let mut lines = Vec::new();
     let mut w = NtsWriter::new(|l: &str| lines.push(l.to_string()), opts()).unwrap();
