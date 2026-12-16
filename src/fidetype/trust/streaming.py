@@ -147,7 +147,7 @@ from typing import Any, Callable, Iterable, Iterator, Literal, Sequence
 
 import numpy as np
 
-from fidetype.streams.spec import (NORM_TOL, VOCAB_TYPES, NeuralTextStream, dense_sparse_keys_check,
+from fidetype.streams.spec import (NORM_TOL, VOCAB_TYPES, NeuralTextStream, _SparseStream, dense_sparse_keys_check,
                                    is_supported_spec_version)
 from fidetype.trust.conformal import PredictionSet
 from fidetype.trust.declaration import DECLARATION_KEY, compare_declaration, validate_declaration
@@ -440,22 +440,6 @@ def _frame_with_rest(event: dict[str, Any], V: int) -> tuple[np.ndarray, float |
     if not abs(lse) <= NORM_TOL:
         raise StreamEventError(f"frame log_probs must log-sum-exp to 0 (got {lse:.4g})")
     return row, unassigned
-
-
-class _SparseStream(NeuralTextStream):
-    """FRM-5 keeps full-width rest mass out of the decoder's token columns."""
-
-    def __init__(self, *, sparse_rest: dict[int, float] | None = None, **kwargs: Any) -> None:
-        # Temperature scaling uses dataclasses.replace with new normalized rows.
-        # Only the original stream has the separate wire mass.
-        self._rest = dict(sparse_rest or {})
-        super().__init__(**kwargs)
-
-    def _row_log_mass(self) -> np.ndarray:
-        mass = super()._row_log_mass()
-        for index, rest in self._rest.items():
-            mass[index] = np.logaddexp(mass[index], rest)
-        return mass
 
 
 def nbest_from_hypothesis(event: dict[str, Any]) -> NBest:

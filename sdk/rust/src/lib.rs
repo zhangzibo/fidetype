@@ -84,8 +84,9 @@ pub struct StreamReport {
 /// Check a stream file (the v0.1 suite) at `level`. `name` gives the format by
 /// its extension (`.npz`, `.jsonl`, `.ndjson`, `.json`).
 pub fn check_stream(name: &str, bytes: &[u8], level: Level) -> Result<StreamReport, Error> {
-    let raw = raw::read_raw(name, bytes)?;
-    let results = checks::run_checks(&raw);
+    let mut rests = alloc::vec::Vec::new();
+    let raw = raw::read_indexed(name, bytes, &mut rests)?;
+    let results = checks::run_indexed(&raw, Some(&rests));
     let failures: alloc::vec::Vec<_> = results
         .iter()
         .filter(|r| r.status == Status::Fail && checks::blocks(r.level, level))

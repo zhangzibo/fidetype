@@ -5,7 +5,7 @@
 //! Levels: `core` (MUST rules; a consumer MUST reject a stream that fails
 //! one), `trust-ready`, `provenance`, and `advisory` (a warning only).
 
-use alloc::collections::BTreeSet;
+use alloc::collections::{BTreeMap, BTreeSet};
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
@@ -17,7 +17,7 @@ use crate::constants::{
 };
 use crate::error::Error;
 use crate::json::{num_text, py_eq, py_in, py_space, py_split, py_strip, repr, str_in, str_list, Map, Value};
-use crate::raw::{read_raw, Format, NdArray, RawStream};
+use crate::raw::{read_indexed, Format, NdArray, RawStream};
 
 /// A check level.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -608,7 +608,70 @@ pub fn row_lse(data: &[f64], t: usize, v: usize) -> Vec<f64> {
     out
 }
 
+// A full-width expansion only permutes the top values. RawStream retains the
+// values but not the token ids, so compare exact multisets before f32 rounding.
+fn row_key(values: &[f64]) -> Vec<u64> {
+    let mut bits: Vec<_> = values.iter().map(|x| x.to_bits()).collect();
+    bits.sort_unstable();
+    bits
+}
+
+fn add_rest(top: f64, rest: f64) -> f64 {
+    top.max(rest) + libm::log1p(libm::exp(-libm::fabs(top - rest)))
+}
+
+type RestRows<'a> = Option<&'a [(usize, f64)]>;
+
+fn frame_lse(raw: &RawStream, data: &[f64], t: usize, v: usize, indexed: RestRows<'_>) -> Vec<f64> {
+    let mut mass = row_lse(data, t, v);
+    if let Some(rows) = indexed {
+        for &(i, rest) in rows {
+            mass[i] = add_rest(mass[i], rest);
+        }
+        return mass;
+    }
+    // A caller-provided RawStream lacks source positions. Keep each group's
+    // sparse records and candidate rows in stream order.
+    let Some(original) = &raw.log_probs else { return mass };
+    let mut groups = BTreeMap::<_, (Vec<f64>, Vec<usize>)>::new();
+    for f in &raw.sparse_frames {
+        let (Some(vals), Some(rest)) = (&f.vals, f.rest) else { continue };
+        if vals.len() == v && rest.is_finite() {
+            groups.entry(row_key(vals)).or_default().0.push(rest);
+        }
+    }
+    if v == 0 || groups.is_empty() {
+        return mass;
+    }
+    for (i, row) in original.data.chunks_exact(v).take(t).enumerate() {
+        if let Some((_, rows)) = groups.get_mut(&row_key(row)) {
+            rows.push(i);
+        }
+    }
+    for (rests, rows) in groups.into_values() {
+        if rows.len() == rests.len() {
+            for (i, rest) in rows.into_iter().zip(rests) {
+                mass[i] = add_rest(mass[i], rest);
+            }
+        } else {
+            // A matching permutation may be dense. Require both the token-only
+            // lower bound and the largest possible corrected upper bound.
+            let largest = rests.into_iter().fold(f64::NEG_INFINITY, f64::max);
+            for i in rows {
+                if mass[i] >= -NORM_TOL {
+                    mass[i] = add_rest(mass[i], largest);
+                }
+            }
+        }
+    }
+    mass
+}
+
 fn c_norm(raw: &RawStream) -> Out {
+    check_norm(raw, None)
+}
+
+fn check_norm(raw: &RawStream, indexed: RestRows<'_>) -> Out {
     let lp = match lp2d(raw) {
         Some(lp) => lp,
         None => return skip("no 2-D log_probs"),
@@ -620,7 +683,7 @@ fn c_norm(raw: &RawStream) -> Out {
     if lp.data.iter().any(|x| x.is_nan() || *x == f64::INFINITY) {
         return skip("non-finite values (reported by NTS-LP-FINITE)");
     }
-    let lse = row_lse(&lp.data, t, v);
+    let lse = frame_lse(raw, &lp.data, t, v, indexed);
     let bad_rows: Vec<usize> = lse.iter().enumerate().filter(|(_, x)| !(libm::fabs(**x) <= NORM_TOL)).map(|(i, _)| i).collect();
     if let Some(&b0) = bad_rows.first() {
         return bad(format!("{} row(s) not normalised; frame {} gives log-sum-exp {}", bad_rows.len(), b0, fmt4(lse[b0])));
@@ -1571,6 +1634,10 @@ static REGISTRY: &[CheckDef] = &[
 
 /// Run every check that applies to the format of `raw`.
 pub fn run_checks(raw: &RawStream) -> Vec<CheckResult> {
+    run_indexed(raw, None)
+}
+
+pub(crate) fn run_indexed(raw: &RawStream, indexed: RestRows<'_>) -> Vec<CheckResult> {
     let mut out = Vec::new();
     for c in REGISTRY {
         if let Some(f) = c.only {
@@ -1580,6 +1647,8 @@ pub fn run_checks(raw: &RawStream) -> Vec<CheckResult> {
         }
         let (status, message) = if !raw.parsed && c.id != "NTS-PARSE" && c.id != "NTS-JSONL-HEADER" {
             (Status::Skip, "the file did not parse".to_string())
+        } else if c.id == "NTS-NORM" && indexed.is_some() {
+            check_norm(raw, indexed)
         } else {
             (c.f)(raw)
         };
@@ -1664,12 +1733,18 @@ pub struct ConsumedStream {
 /// return a rejection with the first failing clause. `name` gives the format
 /// by its extension (`.npz`, `.jsonl`).
 pub fn load_stream(name: &str, bytes: &[u8]) -> Result<ConsumedStream, Error> {
-    consume_raw(read_raw(name, bytes)?)
+    let mut rests = Vec::new();
+    let raw = read_indexed(name, bytes, &mut rests)?;
+    consume_indexed(raw, Some(&rests))
 }
 
 /// The reference consumer on a raw stream.
 pub fn consume_raw(raw: RawStream) -> Result<ConsumedStream, Error> {
-    let results = run_checks(&raw);
+    consume_indexed(raw, None)
+}
+
+fn consume_indexed(raw: RawStream, indexed: RestRows<'_>) -> Result<ConsumedStream, Error> {
+    let results = run_indexed(&raw, indexed);
     for r in &results {
         if r.status == Status::Fail && blocks(r.level, Level::Core) {
             return Err(Error::rejected(format!("[{}, spec {}] {}", r.id, r.clause, r.message), &r.clause, &r.id));
@@ -1685,7 +1760,7 @@ pub fn consume_raw(raw: RawStream) -> Result<ConsumedStream, Error> {
         return Err(Error::rejected("log_probs must not contain NaN or +inf", "5.2.2", ""));
     }
     if t > 0 {
-        let lse = row_lse(&f32s, t, v);
+        let lse = frame_lse(&raw, &f32s, t, v, indexed);
         if let Some((i, x)) = lse.iter().enumerate().find(|(_, x)| libm::fabs(**x) > NORM_TOL) {
             return Err(Error::rejected(
                 format!("log_probs rows must log-sum-exp to 0 (tol {}); frame {} gives {}", NORM_TOL, i, num_text(*x)),

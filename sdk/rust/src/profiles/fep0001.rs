@@ -10,11 +10,11 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::format;
 
-use crate::checks::{blocks, run_checks, CheckResult, Level, Status};
+use crate::checks::{blocks, run_indexed, CheckResult, Level, Status};
 use crate::constants::{DECLARATION_KEY, SCORE_SEMANTICS, SEGMENT_UNITS, TRUST_ACTIONS};
 use crate::error::Error;
 use crate::json::{cp_len, enum_ok, is_blank, newer_minor, num_text, repr, str_list, Map, Value};
-use crate::raw::read_jsonl_raw;
+use crate::raw::read_jsonl_indexed;
 
 use super::common::{etype, line_of, make_res, read_events, reject_on_failure, stream_kind, tuple_key, CheckMeta, StreamKind, TargetReport};
 
@@ -508,7 +508,9 @@ pub fn check_events(events: &[Map], parse_errors: Vec<String>) -> Vec<CheckResul
 
 /// v0.1 core failures of a JSON Lines input stream (as `fidetype.conformance.check_file`).
 pub fn v01_core_failures(bytes: &[u8]) -> Vec<String> {
-    run_checks(&read_jsonl_raw(bytes))
+    let mut rests = Vec::new();
+    let raw = read_jsonl_indexed(bytes, &mut rests);
+    run_indexed(&raw, Some(&rests))
         .into_iter()
         .filter(|r| r.status == Status::Fail && blocks(r.level, Level::Core))
         .map(|r| format!("{}: {}", r.id, r.message))

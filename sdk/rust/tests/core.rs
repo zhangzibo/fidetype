@@ -593,6 +593,126 @@ fn fep0005_safety_ctl_s7_and_engaged_after() {
 }
 
 #[test]
+fn frame_row_sparse_info_remains_constructible() {
+    use fidetype::raw::SparseFrameInfo;
+    let info = SparseFrameInfo { line: 2, rest: None, vals: None };
+    let SparseFrameInfo { line, rest, vals } = info;
+    assert_eq!((line, rest, vals), (2, None, None));
+}
+
+#[test]
+fn frame_row_permutations_cannot_rescue_dense_mass_at_tolerance() {
+    use fidetype::checks::{consume_raw, run_checks, Status};
+    use fidetype::raw::read_jsonl_raw;
+
+    let header = r#"{"type":"header","spec_version":"1.0","vocab":["_","a","b","c","d","e","f","g","h","i","j","k"],"vocab_type":"char","blank_id":0}"#;
+    // Both rows have the same multiset, but summation in token order puts
+    // the dense row just outside the tolerance. Only the sparse row has rest.
+    let x = "-0.6941471805599462";
+    let ys = ["-37.294147180559946"; 10].join(",");
+    let dense = |t| format!(r#"{{"type":"frame","t":{t},"log_probs":[{x},{x},{ys}]}}"#);
+    let sparse = |t| format!(
+        r#"{{"type":"frame","t":{t},"top_ids":[0,1,2,3,4,5,6,7,8,9,10,11],"top_log_probs":[{x},{ys},{x}],"rest_log_prob":-6.907755278982137}}"#
+    );
+    for (frames, invalid_row) in [
+        (sparse(0), None),
+        (dense(0), Some(0)),
+        (format!("{}\n{}", dense(0), sparse(1)), Some(0)),
+        (format!("{}\n{}", sparse(0), dense(1)), Some(1)),
+    ] {
+        let text = format!("{header}\n{frames}\n{{\"type\":\"end\"}}\n");
+        let bytes = text.as_bytes();
+        let raw = read_jsonl_raw(bytes);
+        let results = run_checks(&raw);
+        let norm = results.iter().find(|r| r.id == "NTS-NORM").unwrap();
+        let report = check_stream("test.jsonl", bytes, Level::Core).unwrap();
+        let file = load_stream("test.jsonl", bytes);
+        let parsed = consume_raw(raw);
+        if let Some(index) = invalid_row {
+            assert_eq!(norm.status, Status::Fail);
+            assert!(report.failures.iter().any(|r| r.id == "NTS-NORM"));
+            for error in [file.unwrap_err(), parsed.unwrap_err()] {
+                assert_eq!(error.check_id, "NTS-NORM");
+                assert!(error.message.contains(&format!("frame {index} gives")), "{error:?}");
+            }
+        } else {
+            assert!(report.ok, "{:?}", report.failures);
+            assert_eq!(file.unwrap().log_probs.data, parsed.unwrap().log_probs.data);
+        }
+    }
+}
+
+#[test]
+fn frame_row_rest_is_independent_of_header_and_cannot_cover_an_extra_dense_row() {
+    use fidetype::checks::consume_raw;
+    use fidetype::raw::read_jsonl_raw;
+
+    let header = r#"{"type":"header","spec_version":"1.0","vocab":["_","a"],"vocab_type":"char","blank_id":0}"#;
+    let dense = r#"{"type":"frame","t":0,"log_probs":[0,null]}"#;
+    let rest = r#"{"type":"frame","t":1,"top_ids":[1,0],"top_log_probs":[null,null],"rest_log_prob":0}"#;
+    let input = |second: &str| format!("{header}\n{second}\n{rest}\n{{\"type\":\"end\"}}\n");
+    let mut a = read_jsonl_raw(input(dense).as_bytes());
+    let mut b = read_jsonl_raw(input("").as_bytes());
+    assert_eq!(a.sparse_frames[0].line, 3);
+    assert_eq!(b.sparse_frames[0].line, 3);
+    assert!(fidetype::json::py_eq(&Value::Obj(a.header.clone()), &Value::Obj(b.header.clone())));
+    assert_eq!(format!("{:?}", a.header), format!("{:?}", b.header));
+    core::mem::swap(&mut a.header, &mut b.header);
+    let neg = f64::NEG_INFINITY;
+    let stream = consume_raw(a.clone()).unwrap();
+    assert_eq!(stream.log_probs.data, [0., neg, neg, neg]);
+    assert!(!format!("{:?}", stream.header).contains("sparse_rows"));
+    assert_eq!(consume_raw(b.clone()).unwrap().log_probs.data, [neg, neg]);
+
+    // The extra dense row has the very same values as the sparse expansion.
+    let invalid = input(r#"{"type":"frame","t":0,"log_probs":[null,null]}"#);
+    assert_eq!(load_stream("frames.jsonl", invalid.as_bytes()).unwrap_err().check_id, "NTS-NORM");
+    let mut bad = read_jsonl_raw(invalid.as_bytes());
+    bad.header = b.header;
+    assert_eq!(consume_raw(bad).unwrap_err().check_id, "NTS-NORM");
+
+    // Two genuine sparse occurrences each contribute their own rest mass.
+    let twice = input(&rest.replace("\"t\":1", "\"t\":0"));
+    assert_eq!(load_stream("frames.jsonl", twice.as_bytes()).unwrap().log_probs.data, [neg; 4]);
+}
+
+#[test]
+fn frame_row_sparse_rest_counts_once_without_changing_full_width_decoder_values() {
+    let header = r#"{"type":"header","spec_version":"1.0","vocab":["_","a"],"vocab_type":"char","blank_id":0}"#;
+    let dense = r#"{"type":"frame","t":0,"log_probs":[0,null],"top_ids":[1,0],"top_log_probs":[0,null],"rest_log_prob":0}"#;
+    let sparse = r#"{"type":"frame","t":1,"top_ids":[1,0],"top_log_probs":[-0.6931471805599453,null],"rest_log_prob":-0.6931471805599453}"#;
+    let all_rest = r#"{"type":"frame","t":2,"top_ids":[1,0],"top_log_probs":[null,null],"rest_log_prob":0}"#;
+    let partial = r#"{"type":"frame","t":3,"top_ids":[],"top_log_probs":[],"rest_log_prob":0}"#;
+    let load = |frames: &[&str]| {
+        let text = format!("{header}\n{dense}\n\n{{\"type\":\"segment_end\"}}\n{}\n{{\"type\":\"end\"}}\n", frames.join("\n\n"));
+        let raw = fidetype::raw::read_jsonl_raw(text.as_bytes());
+        let cloned = fidetype::checks::consume_raw(raw.clone());
+        assert_eq!(cloned.is_ok(), load_stream("frames.jsonl", text.as_bytes()).is_ok());
+        cloned
+    };
+    let mut validator = StreamValidator::new();
+    validator.push_text(header).unwrap();
+    let mut push = |line: &str| validator.push_text(line).map(|result| match result {
+        PushResult::Frame { row, .. } => row,
+        _ => panic!("expected a frame"),
+    });
+    let neg = f64::NEG_INFINITY;
+    let half = -core::f64::consts::LN_2;
+    assert_eq!(push(dense).unwrap(), [0., neg]);
+    for bad in [sparse.replace("[-0.6931471805599453,", "[0,"), sparse.replace(":-0.6931471805599453", ":null")] {
+        assert!(push(&bad).is_err());
+        assert!(load(&[&bad]).is_err());
+    }
+    assert_eq!(push(sparse).unwrap(), [neg, half]);
+    assert_eq!(push(all_rest).unwrap(), [neg, neg]);
+    assert_eq!(push(partial).unwrap(), [half, half]);
+    let stored = load(&[sparse, all_rest, partial]).unwrap();
+    let rounded = half as f32 as f64;
+    assert_eq!(stored.log_probs.data, [0., neg, neg, rounded, neg, neg, rounded, rounded]);
+    assert!(fidetype::validate::frame_row(parse_json(partial).unwrap().as_obj().unwrap(), 0).is_err());
+}
+
+#[test]
 fn frame_row_dense_frame_with_sparse_keys() {
     // NTS 1.0 RC4 amendment (gap G-13 a, option A2): the dense form wins; the sparse keys keep their types.
     let base = r#""type": "frame", "t": 0.0, "log_probs": [-0.6931471805599453, -0.6931471805599453]"#;

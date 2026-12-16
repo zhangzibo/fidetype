@@ -37,7 +37,7 @@ from typing import Any, Callable, Iterable
 import numpy as np
 
 from fidetype.conformance.io import TIMING_KEYS, RawStream, _MissingMeta
-from fidetype.streams.spec import NORM_TOL, VOCAB_TYPES, enum_ok, is_newer_minor, is_supported_spec_version
+from fidetype.streams.spec import NORM_TOL, VOCAB_TYPES, _logsumexp_rows, enum_ok, is_newer_minor, is_supported_spec_version
 from fidetype.streams.vocab import VOCAB as CHAR_B2Q_28
 
 LEVELS = ("core", "trust-ready", "provenance")
@@ -483,10 +483,7 @@ def c_norm(raw: RawStream) -> tuple[str, str]:
         return bad(f"{lp.shape[0]} row(s) not normalised; frame 0 gives log-sum-exp -inf (vocab is empty)")
     if np.isnan(lp).any() or np.isposinf(lp).any():
         return skip("non-finite values (reported by NTS-LP-FINITE)")
-    m = lp.max(axis=1, keepdims=True)
-    m_safe = np.where(np.isfinite(m), m, 0.0)
-    with np.errstate(divide="ignore"):
-        lse = np.log(np.exp(lp - m_safe).sum(axis=1)) + m_safe[:, 0]
+    lse = _logsumexp_rows(lp, raw._sparse_rest)
     badrows = np.where(~(np.abs(lse) <= NORM_TOL))[0]
     if badrows.size:
         t = int(badrows[0])

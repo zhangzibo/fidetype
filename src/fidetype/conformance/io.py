@@ -30,7 +30,8 @@ from typing import Any, Iterator
 
 import numpy as np
 
-from fidetype.streams.spec import NPZ_NO_BLANK, NeuralTextStream, dense_sparse_keys_check, json_int
+from fidetype.streams.spec import (NORM_TOL, NPZ_NO_BLANK, NeuralTextStream, _SparseStream,
+                                   _logsumexp_rows, dense_sparse_keys_check, json_int)
 
 #: NPZ keys that spec 6.1 marks "Required: Yes".
 NPZ_REQUIRED = ("version", "log_probs", "frame_times", "vocab", "blank_id", "source", "meta_json")
@@ -89,6 +90,7 @@ class RawStream:
     issues: list[Issue] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
     sparse_frames: list[dict[str, Any]] = field(default_factory=list)
+    _sparse_rest: dict[int, float] = field(default_factory=dict, init=False)
     #: The latency fields (5.2) of every event of TIMED_TYPES, with ``_line`` (JSON Lines only).
     timed: list[dict[str, Any]] = field(default_factory=list)
     npz_keys: list[str] = field(default_factory=list)
@@ -126,13 +128,17 @@ def from_stream(stream: NeuralTextStream) -> RawStream:
         header["frame_period"] = stream.frame_period
     if stream.latency is not None:
         header["latency"] = stream.latency
-    return RawStream(
+    raw = RawStream(
         format="object",
         header=header,
-        log_probs=np.asarray(stream.log_probs, dtype=np.float64),
+        log_probs=(stream._wire_probs() if isinstance(stream, _SparseStream)
+                   else np.asarray(stream.log_probs, dtype=np.float64)),
         frame_times=np.asarray(stream.frame_times, dtype=np.float64),
         npz_dtypes={"log_probs": str(stream.log_probs.dtype), "frame_times": str(stream.frame_times.dtype)},
     )
+    if isinstance(stream, _SparseStream):
+        raw._sparse_rest = stream._rest.copy()
+    return raw
 
 
 def _scalar(a: np.ndarray) -> Any:
@@ -357,7 +363,7 @@ def _assemble_jsonl(raw: RawStream, objs: list[tuple[int, Any]]) -> RawStream:
                 row = np.array([_lp_value(x) for x in lp], dtype=np.float64)
                 dense_sparse_keys_check(obj)
             elif "top_ids" in obj or "top_log_probs" in obj:
-                row = _sparse_row(obj, V, n, raw)
+                row = _sparse_row(obj, V, n, raw, len(rows))
             else:
                 raise TypeError("frame has neither log_probs nor top_ids/top_log_probs")
         except (TypeError, ValueError) as e:
@@ -380,11 +386,11 @@ def _assemble_jsonl(raw: RawStream, objs: list[tuple[int, Any]]) -> RawStream:
     return raw
 
 
-def _sparse_row(obj: dict, V: int | None, n: int, raw: RawStream) -> np.ndarray | None:
+def _sparse_row(obj: dict, V: int | None, n: int, raw: RawStream, index: int = 0) -> np.ndarray | None:
     ids = obj.get("top_ids")
     vals = obj.get("top_log_probs")
     rest = obj.get("rest_log_prob", None)
-    info = {"_line": n, "top_ids": ids, "top_log_probs": vals, "rest_log_prob": rest}
+    info = {"_line": n, "_index": index, "top_ids": ids, "top_log_probs": vals, "rest_log_prob": rest}
     raw.sparse_frames.append(info)
     if not isinstance(ids, list) or not isinstance(vals, list) or len(ids) != len(vals):
         raise ValueError("sparse frame needs top_ids and top_log_probs lists of the same length")
@@ -398,6 +404,8 @@ def _sparse_row(obj: dict, V: int | None, n: int, raw: RawStream) -> np.ndarray 
     k = len(ids)
     if V > k and r > -math.inf:
         row[:] = r - math.log(V - k)  # 3.3: spread the rest mass uniformly
+    elif V == k and math.isfinite(r):
+        raw._sparse_rest[index] = r
     for i, x in zip(ids, lv):
         row[i] = x
     info["_rest"] = r
@@ -421,6 +429,23 @@ def read_raw(path: str | PathLike[str]) -> RawStream:
 
 def _json_lp(row: np.ndarray, decimals: int = 6) -> list[float | None]:
     return [None if v == -math.inf else round(float(v), decimals) for v in row]
+
+
+def _precision_rows(raw: RawStream) -> dict[int, dict[str, Any]]:
+    """Retain sparse encoding if float32 or six-decimal dense export would fail FRM-3."""
+    keep: dict[int, dict[str, Any]] = {}
+    if raw.log_probs is None:
+        return keep
+    for frame in raw.sparse_frames:
+        i = frame["_index"]
+        if i in raw._sparse_rest:
+            continue  # already retained for FRM-5
+        row = raw.log_probs[i].astype(np.float32).astype(np.float64)
+        rounded = np.array([_lp_value(value) for value in _json_lp(row)])
+        stages = np.stack([row, rounded, rounded.astype(np.float32)])
+        if np.any(np.abs(_logsumexp_rows(stages)) > NORM_TOL):
+            keep[i] = {key: frame[key] for key in ("top_ids", "top_log_probs", "rest_log_prob")}
+    return keep
 
 
 def write_jsonl(
@@ -450,8 +475,21 @@ def write_jsonl(
     head.update(extra_header or {})
     head["meta"] = stream.meta
     lines = [json.dumps(head, ensure_ascii=False, allow_nan=False)]
-    for t, row in zip(stream.frame_times, stream.log_probs):
-        lines.append(json.dumps({"type": "frame", "t": round(float(t), 9), "log_probs": _json_lp(row)}, allow_nan=False))
+    if isinstance(stream, _SparseStream):
+        stream.validate()
+        rest, rows = stream._rest, stream._wire_probs()
+    else:
+        rest, rows = {}, stream.log_probs
+    for i, (t, row) in enumerate(zip(stream.frame_times, rows)):
+        frame: dict[str, Any] = {"type": "frame", "t": round(float(t), 9)}
+        if isinstance(stream, _SparseStream) and i in stream._wire and np.array_equal(row, stream._original[i]):
+            frame.update(stream._wire[i])
+        elif i in rest:
+            values = [None if x == -math.inf else float(x) for x in row]
+            frame.update(top_ids=list(range(len(row))), top_log_probs=values, rest_log_prob=rest[i])
+        else:
+            frame["log_probs"] = _json_lp(row)
+        lines.append(json.dumps(frame, allow_nan=False))
     for e in events or []:
         lines.append(json.dumps(e, ensure_ascii=False, allow_nan=False))
     if end:
@@ -492,7 +530,7 @@ def load_stream(path: str | PathLike[str]) -> ConsumedStream:
         if r.status == "fail" and r.blocks("core"):
             raise StreamRejected(f"[{r.check_id}, spec {r.clause}] {r.message}", r.clause)
     h = raw.header
-    stream = NeuralTextStream(
+    fields: dict[str, Any] = dict(
         log_probs=raw.log_probs if raw.log_probs is not None else np.zeros((0, len(h["vocab"]))),
         frame_times=raw.frame_times if raw.frame_times is not None else np.zeros(0),
         vocab=list(h["vocab"]),
@@ -504,6 +542,9 @@ def load_stream(path: str | PathLike[str]) -> ConsumedStream:
         frame_period=h.get("frame_period"),
         latency=h.get("latency"),
     )
+    wire = _precision_rows(raw)
+    stream = (_SparseStream(sparse_rest=raw._sparse_rest, sparse_rows=wire, **fields) if raw._sparse_rest or wire
+              else NeuralTextStream(**fields))
     events = [{k: v for k, v in e.items() if k != "_line"} for e in raw.events]
     from fidetype.conformance.report import levels_passed
 

@@ -42,6 +42,12 @@ In Python, pass ordered input events to `TrustLayer.push` to apply a configured 
 | Threads in one Python process | Experimental `InProcessStream` transports ordered input events through a bounded queue. On loss the reader gets `StreamLost`; abort the affected open utterance. [In-process API](inprocess.md) |
 | Local protobuf replay | Experimental gRPC serves typed events to loopback subscribers. Check final RPC status. Each subscription starts from the beginning. RC4 defines neither a standard gRPC service nor an in-process binding. [Replay API and service limits](../sdk/grpc/README.md) |
 
+### Preserve sparse frames in Python
+
+Use JSONL when `top_ids` lists every vocabulary token and `rest_log_prob` is finite. The Python reader counts the rest mass when checking normalization but assigns none of it to token columns. After `fidetype.read_stream()`, `fidetype.write_stream()` refuses NPZ export if it would discard that mass or if float32 conversion would break sparse frame normalization.
+
+In a full-width sparse frame, if every entry in `top_log_probs` is `null` and `rest_log_prob` is `0`, no token has any probability mass. On the frames route, Python's `StreamingTrustLayer` abstains for that segment and resumes decoding with the next segment.
+
 ## Handle stream boundaries in JSON Lines
 
 When reading events with Python’s `fidetype.open_stream(path)`, TypeScript’s `readNtsEvents` or Rust’s `reader::EventReader`, treat each new `header` before `end` as the start of a new stream with its own clock and vocabulary. The readers stop at the first `end` and ignore all later lines, including an appended `header`. See [RC4 section 4.1, GEN-7](../spec/nts-1.0-rc4.md#41-json-encoding-all-json-forms) and [section 4.4](../spec/nts-1.0-rc4.md#44-end-and-stream-boundaries).

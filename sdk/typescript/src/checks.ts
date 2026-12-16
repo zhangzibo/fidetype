@@ -289,13 +289,24 @@ export function rowLse(data: ArrayLike<number>, T: number, V: number): Float64Ar
   return out;
 }
 
+// Only a full-width sparse row has rest mass outside the expanded token columns.
+function frameLse(raw: RawStream, data: ArrayLike<number>, T: number, V: number): Float64Array {
+  const mass = rowLse(data, T, V);
+  for (const { row, vals, rest } of raw.sparseFrames) {
+    if (row === undefined || V === 0 || vals?.length !== V || rest === undefined || rest === -Infinity) continue;
+    const top = mass[row];
+    mass[row] = Math.max(top, rest) + Math.log1p(Math.exp(-Math.abs(top - rest)));
+  }
+  return mass;
+}
+
 check("NTS-NORM", "core", "MUST", "5.2.1", `Each row of log_probs log-sum-exps to 0 (tolerance ${NORM_TOL})`, (raw) => {
   const lp = lp2d(raw);
   if (!lp) return skip("no 2-D log_probs");
   const [T, V] = lp.shape;
   if (T === 0) return ok("no frames");
   for (const x of lp.data) if (Number.isNaN(x) || x === Infinity) return skip("non-finite values (reported by NTS-LP-FINITE)");
-  const lse = rowLse(lp.data, T, V);
+  const lse = frameLse(raw, lp.data, T, V);
   const badRows: number[] = [];
   lse.forEach((x, t) => {
     if (!(Math.abs(x) <= NORM_TOL)) badRows.push(t);
@@ -884,7 +895,7 @@ export function consumeRaw(raw: RawStream): ConsumedStream {
   const f32 = Float64Array.from(lp.data, (x) => Math.fround(x));
   if (f32.some((x) => Number.isNaN(x) || x === Infinity)) throw new StreamRejected("log_probs must not contain NaN or +inf", "5.2.2");
   if (T > 0) {
-    const lse = rowLse(f32, T, V);
+    const lse = frameLse(raw, f32, T, V);
     const t = lse.findIndex((x) => Math.abs(x) > NORM_TOL);
     if (t >= 0) throw new StreamRejected(`log_probs rows must log-sum-exp to 0 (tol ${NORM_TOL}); frame ${t} gives ${lse[t]}`, "5.2.1");
   }

@@ -130,13 +130,16 @@ def dense_sparse_keys_check(obj: dict) -> None:
             raise TypeError("dense frame: rest_log_prob must be a number or null (FRM-2, GEN-11)")
 
 
-def _logsumexp_rows(x: np.ndarray) -> np.ndarray:
-    """Return the log-sum-exp of each row. Rows of only -inf give -inf."""
-    x64 = x.astype(np.float64)
+def _logsumexp_rows(x: np.ndarray, sparse_rest: dict[int, float] | None = None) -> np.ndarray:
+    """Count full-width sparse rest mass once, outside the token columns (FRM-3/5)."""
+    x64 = x.astype(np.float64, copy=False)
     m = np.max(x64, axis=1, keepdims=True)
     m_safe = np.where(np.isfinite(m), m, 0.0)
     with np.errstate(divide="ignore"):
         out = np.log(np.sum(np.exp(x64 - m_safe), axis=1)) + m_safe[:, 0]
+    if sparse_rest:
+        for index, rest in sparse_rest.items():
+            out[index] = np.logaddexp(out[index], rest)
     return out
 
 
@@ -302,3 +305,35 @@ class NeuralTextStream:
                 frame_period=float(z["frame_period"]) if "frame_period" in z.files else None,
                 latency=float(z["latency"]) if "latency" in z.files else None,
             )
+
+
+class _SparseStream(NeuralTextStream):
+    """FRM-5 keeps full-width rest mass out of the decoder's token columns."""
+
+    def __init__(self, *, sparse_rest: dict[int, float] | None = None,
+                 sparse_rows: dict[int, dict[str, Any]] | None = None, **kwargs: Any) -> None:
+        # Temperature scaling uses dataclasses.replace with new normalized rows.
+        # Only the original stream has the separate wire mass.
+        self._rest = dict(sparse_rest or {})
+        self._wire = sparse_rows or {}
+        # Keep the decoder's float32 contract. At the tolerance boundary its
+        # rounded columns alone cannot establish the original frame's mass.
+        self._original = {i: kwargs["log_probs"][i].copy() for i in self._rest.keys() | self._wire.keys()}
+        super().__init__(**kwargs)
+
+    def _wire_probs(self) -> np.ndarray:
+        rows = self.log_probs.astype(np.float64)
+        for i, original in self._original.items():
+            if i < len(rows) and np.array_equal(rows[i], original.astype(np.float32)):
+                rows[i] = original
+        return rows
+
+    def _row_log_mass(self) -> np.ndarray:
+        return _logsumexp_rows(self._wire_probs(), self._rest)
+
+    def to_npz(self, path: str | PathLike[str]) -> None:
+        if self._rest:
+            raise ValueError("NPZ cannot preserve sparse rest mass. Use JSONL instead.")
+        if self._wire and not np.all(np.abs(_logsumexp_rows(self.log_probs)) <= NORM_TOL):
+            raise ValueError("NPZ float32 would lose sparse frame precision. Use JSONL instead.")
+        super().to_npz(path)

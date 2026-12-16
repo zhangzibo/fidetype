@@ -54,6 +54,102 @@ def test_make_write_read_validate(tmp_path):
         fidetype.validate(fidetype.make_stream(st.log_probs, source="t"), level="trust-ready")
 
 
+def _sparse_file(tmp_path, *frames):
+    path = tmp_path / "generated.jsonl"
+    header = dict(type="header", spec_version="1.0", vocab=["", "a"], vocab_type="char",
+                  blank_id=0, source="generated", meta={})
+    rows = [dict(type="frame", t=i, **fields) for i, fields in enumerate(frames)]
+    path.write_text("".join(json.dumps(e) + "\n" for e in [header, *rows, {"type": "end"}]), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("full_width", [True, False])
+def test_sparse_precision_at_float32_boundary(tmp_path, full_width):
+    from fidetype.conformance.io import load_stream
+
+    top, rest = -1.2049728042259362, -0.35767494383873244
+    frame = dict(top_ids=[1, 0] if full_width else [1],
+                 top_log_probs=[top, None] if full_width else [top], rest_log_prob=rest)
+    path = _sparse_file(tmp_path, frame)
+    assert fidetype.validate(path, level="core").passes("core")
+    for stream in (fidetype.read_stream(path), load_stream(path).stream):
+        stream.validate()
+        assert stream.log_probs.dtype == np.float32
+        assert fidetype.validate(stream, level="core").passes("core")
+        out = fidetype.write_stream(stream, tmp_path / "copy.jsonl")
+        wire = json.loads(out.read_text(encoding="utf-8").splitlines()[1])
+        assert wire["top_log_probs"][wire["top_ids"].index(1)] == top
+        assert wire["rest_log_prob"] == rest
+        assert np.array_equal(fidetype.read_stream(out).log_probs, stream.log_probs)
+        with pytest.raises(ValueError, match="NPZ"):
+            fidetype.write_stream(stream, tmp_path / "copy.npz")
+        stream.log_probs[0, 1] = -2
+        with pytest.raises(ValueError, match="log-sum-exp"):
+            stream.validate()
+        assert not fidetype.validate(stream).passes("core")
+        with pytest.raises(ValueError, match="log-sum-exp"):
+            fidetype.write_stream(stream, out)
+    frame["top_log_probs"][0] -= 1e-8
+    with pytest.raises(fidetype.StreamRejected):
+        fidetype.read_stream(_sparse_file(tmp_path, frame))
+
+
+def test_sparse_precision_at_jsonl_boundary(tmp_path):
+    half = float(np.log(0.5))
+    partial = dict(top_ids=[1], top_log_probs=[-3.913022955428146], rest_log_prob=-0.021202657317519465)
+    path = _sparse_file(tmp_path, dict(top_ids=[1, 0], top_log_probs=[half, None], rest_log_prob=half),
+                        partial, dict(log_probs=[half, half]))
+    stream = fidetype.read_stream(path)
+    out = fidetype.write_stream(stream, tmp_path / "copy.jsonl")
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert rows[2] == dict(type="frame", t=1, **partial)
+    assert rows[3]["log_probs"] == [round(half, 6)] * 2
+    assert fidetype.validate(out, level="core").passes("core")
+    assert np.array_equal(fidetype.read_stream(out).log_probs[:2], stream.log_probs[:2])
+
+
+def test_full_sparse_file_preserves_rest_and_all_rest(tmp_path):
+    from fidetype.conformance.io import load_stream
+
+    half = float(np.log(0.5))
+    path = _sparse_file(tmp_path,
+                        dict(log_probs=[0, None]),
+                        dict(top_ids=[1, 0], top_log_probs=[half, None], rest_log_prob=half),
+                        dict(top_ids=[0], top_log_probs=[half], rest_log_prob=half),
+                        dict(top_ids=[0, 1], top_log_probs=[None, None], rest_log_prob=0))
+    expected = np.array([[0, -np.inf], [-np.inf, half], [half, half], [-np.inf, -np.inf]], dtype=np.float32)
+    assert fidetype.validate(path, level="core").passes("core")
+    stream = fidetype.read_stream(path)
+    for item in (stream, load_stream(path).stream):
+        item.validate()
+        assert fidetype.validate(item, level="core").passes("core")
+        assert np.array_equal(item.log_probs, expected)
+
+    out = fidetype.write_stream(stream, tmp_path / "copy.jsonl")
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()][1:-1]
+    assert [i for i, row in enumerate(rows) if "rest_log_prob" in row] == [1, 3]
+    assert rows[1]["rest_log_prob"] == half and rows[3]["rest_log_prob"] == 0
+    assert "log_probs" not in rows[1] and "log_probs" not in rows[3]
+    assert np.allclose(fidetype.read_stream(out).log_probs, expected)
+    npz = tmp_path / "existing.npz"
+    npz.write_bytes(b"unchanged")
+    with pytest.raises(ValueError, match="sparse rest mass"):
+        fidetype.write_stream(stream, npz)
+    assert npz.read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize("fields", [
+    dict(log_probs=[None, -0.7], top_ids=[0, 1], top_log_probs=[None, None], rest_log_prob=0),
+    dict(log_probs=[None, None]),
+    dict(top_ids=[0, 1], top_log_probs=[None, 0], rest_log_prob=0),
+])
+def test_full_sparse_file_never_excuses_invalid_mass(tmp_path, fields):
+    path = _sparse_file(tmp_path, dict(top_ids=[0, 1], top_log_probs=[None, None], rest_log_prob=0), fields)
+    assert not fidetype.validate(path).passes("core")
+    with pytest.raises(fidetype.StreamRejected, match="NTS-NORM"):
+        fidetype.read_stream(path)
+
+
 def test_make_stream_normalize_logits():
     s = fidetype.make_stream(np.random.default_rng(0).normal(size=(5, len(fidetype.VOCAB))), normalize=True)
     np.testing.assert_allclose(np.exp(s.log_probs).sum(axis=1), 1.0, atol=1e-5)

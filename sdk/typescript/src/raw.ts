@@ -20,6 +20,8 @@ export interface Issue {
 
 export interface SparseFrameInfo {
   line: number;
+  /** Zero-based frame index from the reader. Without it, validation uses the expanded row alone. */
+  row?: number;
   top_ids: unknown;
   top_log_probs: unknown;
   rest_log_prob: unknown;
@@ -206,7 +208,7 @@ export function readJsonlRaw(bytes: Uint8Array): RawStream {
         const bad = denseSparseKeysError(obj);
         if (bad !== null) throw new TypeError(bad);
       } else if (has(obj, "top_ids") || has(obj, "top_log_probs")) {
-        row = sparseRow(obj, V, n, raw);
+        row = sparseRow(obj, V, n, rows.length, raw);
       } else {
         throw new TypeError("frame has neither log_probs nor top_ids/top_log_probs");
       }
@@ -264,11 +266,11 @@ export function denseSparseKeysError(obj: Record<string, unknown>): string | nul
   return null;
 }
 
-function sparseRow(obj: Record<string, unknown>, V: number | null, n: number, raw: RawStream): Float64Array | null {
+function sparseRow(obj: Record<string, unknown>, V: number | null, n: number, index: number, raw: RawStream): Float64Array | null {
   const ids = has(obj, "top_ids") ? obj.top_ids : null;
   const vals = has(obj, "top_log_probs") ? obj.top_log_probs : null;
   const rest = has(obj, "rest_log_prob") ? obj.rest_log_prob : null;
-  const info: SparseFrameInfo = { line: n, top_ids: ids, top_log_probs: vals, rest_log_prob: rest };
+  const info: SparseFrameInfo = { line: n, row: index, top_ids: ids, top_log_probs: vals, rest_log_prob: rest };
   raw.sparseFrames.push(info);
   if (!Array.isArray(ids) || !Array.isArray(vals) || ids.length !== vals.length) {
     throw new RangeError("sparse frame needs top_ids and top_log_probs lists of the same length");

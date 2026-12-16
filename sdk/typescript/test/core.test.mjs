@@ -26,9 +26,13 @@ test("README writer quick start compiles and emits a complete stream", () => {
     const source = "const rowOf28Probabilities = Array<number>(28).fill(1 / 28);\n" +
       example[1] + '\nconsole.log(JSON.stringify(lines.map(line => JSON.parse(line).type)));\n';
     writeFileSync(join(dir, "guide.mts"), source);
+    writeFileSync(join(dir, "sparse.mts"), [
+      'import type { RawStream } from "@fidetype/sdk";',
+      'const frame: RawStream["sparseFrames"][number] = { line: 2, top_ids: [], top_log_probs: [], rest_log_prob: 0 };',
+    ].join("\n"));
     const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
     execFileSync(process.execPath, [tsc, "--strict", "--target", "ES2022", "--module", "NodeNext",
-      "--skipLibCheck", "guide.mts"], { cwd: dir });
+      "--skipLibCheck", "guide.mts", "sparse.mts"], { cwd: dir });
     const stdout = execFileSync(process.execPath, ["guide.mjs"], { cwd: dir, encoding: "utf8" });
     assert.deepEqual(JSON.parse(stdout), ["header", "frame", "hypothesis", "segment_end", "end"]);
   } finally {
@@ -539,6 +543,37 @@ test("validateEventSchema dispatches by type and profile", () => {
   assert.ok(sdk.validateEventSchema(td({ shown: [] })).some((e) => e.path === "/shown"));
   assert.ok(sdk.validateEventSchema({ type: "header", spec_version: "0.1", vocab: [], vocab_type: "char", blank_id: null, decode_declaration: { decoder: "" } })
     .some((e) => e.path === "/decode_declaration/decoder"));
+});
+
+test("frameRow: sparse rest counts once without changing full-width decoder values", () => {
+  const header = { type: "header", spec_version: "1.0", vocab: ["_", "a"], vocab_type: "char", blank_id: 0 };
+  const half = Math.log(0.5);
+  const sparse = { type: "frame", t: 1, top_ids: [1, 0], top_log_probs: [half, null], rest_log_prob: half };
+  const dense = { ...sparse, t: 0, log_probs: [0, null], rest_log_prob: 0 };
+  const allRest = { ...sparse, t: 2, top_log_probs: [null, null], rest_log_prob: 0 };
+  const partial = { ...sparse, t: 3, top_ids: [], top_log_probs: [], rest_log_prob: 0 };
+  const bytes = (...frames) => enc.encode([header, ...frames, { type: "end" }]
+    .map(x => JSON.stringify(x)).join("\n\n") + "\n");
+  const load = (...frames) => sdk.loadStream("frames.jsonl", bytes(...frames));
+  const v = new sdk.StreamValidator();
+  v.push(header);
+  assert.deepEqual([...v.push(dense).row], [0, -Infinity]);
+  for (const bad of [{ ...sparse, top_log_probs: [0, null] }, { ...sparse, rest_log_prob: null }]) {
+    assert.throws(() => v.push(bad), /log-sum-exp/);
+    assert.throws(() => load(dense, bad), sdk.StreamRejected);
+  }
+  assert.deepEqual([...v.push(sparse).row], [-Infinity, half]);
+  assert.deepEqual([...v.push(allRest).row], [-Infinity, -Infinity]);
+  assert.deepEqual([...v.push(partial).row], [half, half]);
+  const mixed = bytes(dense, { type: "segment_end" }, sparse, allRest, partial);
+  const raw = sdk.readJsonlRaw(mixed);
+  const expected = [0, -Infinity, -Infinity, half, -Infinity, -Infinity, half, half].map(Math.fround);
+  assert.deepEqual([...sdk.loadStream("frames.jsonl", mixed).logProbs.data], expected);
+  assert.deepEqual([...sdk.consumeRaw(raw).logProbs.data], expected);
+  // Legacy callers without row positions still get dense normalization, never a guessed index.
+  delete raw.sparseFrames[0].row;
+  assert.throws(() => sdk.consumeRaw(raw), sdk.StreamRejected);
+  assert.throws(() => sdk.frameRow(partial, 0), sdk.StreamEventError);
 });
 
 test("frameRow: a dense frame with sparse keys (RC4 amendment, G-13 a, option A2)", () => {

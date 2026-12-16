@@ -114,6 +114,11 @@ pub(crate) fn lp_value(x: &Value) -> Result<f64, String> {
 
 /// Read a JSON Lines stream (spec 6.2) without validation.
 pub fn read_jsonl_raw(bytes: &[u8]) -> RawStream {
+    read_jsonl_indexed(bytes, &mut Vec::new())
+}
+
+// Keep positions local to the file check. Public RawStream has no frame index.
+pub(crate) fn read_jsonl_indexed(bytes: &[u8], rests: &mut Vec<(usize, f64)>) -> RawStream {
     let mut raw = RawStream::empty(Format::Jsonl);
     let mut objs: Vec<(usize, Value)> = Vec::new();
     let mut ended = false;
@@ -236,7 +241,7 @@ pub fn read_jsonl_raw(bytes: &[u8]) -> RawStream {
                 _ => Err("log_probs is not a list".to_string()),
             }
         } else if obj.has("top_ids") || obj.has("top_log_probs") {
-            sparse_row(&obj, v_len, n, &mut raw)
+            sparse_row(&obj, v_len, n, &mut raw, rows.len(), rests)
         } else {
             Err("frame has neither log_probs nor top_ids/top_log_probs".to_string())
         };
@@ -301,7 +306,10 @@ pub fn dense_sparse_keys_error(obj: &Map) -> Option<String> {
     None
 }
 
-fn sparse_row(obj: &Map, v: Option<usize>, n: usize, raw: &mut RawStream) -> Result<Option<Vec<f64>>, String> {
+fn sparse_row(
+    obj: &Map, v: Option<usize>, n: usize, raw: &mut RawStream,
+    index: usize, rests: &mut Vec<(usize, f64)>,
+) -> Result<Option<Vec<f64>>, String> {
     let idx = raw.sparse_frames.len();
     raw.sparse_frames.push(SparseFrameInfo { line: n, rest: None, vals: None });
     let (ids, vals) = match (obj.get("top_ids"), obj.get("top_log_probs")) {
@@ -331,6 +339,9 @@ fn sparse_row(obj: &Map, v: Option<usize>, n: usize, raw: &mut RawStream) -> Res
     }
     for (j, id) in ids.iter().enumerate() {
         row[id.as_f64().unwrap_or(0.0) as usize] = lv[j];
+    }
+    if k == v && v > 0 && r.is_finite() {
+        rests.push((index, r));
     }
     raw.sparse_frames[idx].rest = Some(r);
     raw.sparse_frames[idx].vals = Some(lv);
@@ -487,11 +498,15 @@ pub fn read_npz_raw(bytes: &[u8]) -> RawStream {
 
 /// Read a stream file by its name: `.npz`, or `.jsonl` / `.ndjson` / `.json`.
 pub fn read_raw(name: &str, bytes: &[u8]) -> Result<RawStream, Error> {
+    read_indexed(name, bytes, &mut Vec::new())
+}
+
+pub(crate) fn read_indexed(name: &str, bytes: &[u8], rests: &mut Vec<(usize, f64)>) -> Result<RawStream, Error> {
     let lower = name.to_lowercase();
     let suf = lower.rfind('.').map(|i| &lower[i..]).unwrap_or("");
     match suf {
         ".npz" => Ok(read_npz_raw(bytes)),
-        ".jsonl" | ".ndjson" | ".json" => Ok(read_jsonl_raw(bytes)),
+        ".jsonl" | ".ndjson" | ".json" => Ok(read_jsonl_indexed(bytes, rests)),
         _ => Err(Error::value(format!("unknown stream file type '{}' (use .npz or .jsonl)", suf))),
     }
 }

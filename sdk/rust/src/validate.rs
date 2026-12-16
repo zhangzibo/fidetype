@@ -38,6 +38,7 @@ fn lp(x: &Value) -> Result<f64, Error> {
 
 /// The dense float64 row of a dense or sparse frame event (spec 3.3, 6.2). Errors on a bad row.
 pub fn frame_row(event: &Map, v: usize) -> Result<Vec<f64>, Error> {
+    let mut sparse_mass = Vec::new();
     let row: Vec<f64> = if event.has("log_probs") {
         match event.get("log_probs") {
             Value::Arr(a) => {
@@ -69,8 +70,12 @@ pub fn frame_row(event: &Map, v: usize) -> Result<Vec<f64>, Error> {
             row.iter_mut().for_each(|x| *x = fill);
         }
         for (j, id) in ids.iter().enumerate() {
-            row[id.as_f64().unwrap_or(0.0) as usize] = lp(&vals[j])?;
+            let value = lp(&vals[j])?;
+            sparse_mass.push(value);
+            row[id.as_f64().unwrap_or(0.0) as usize] = value;
         }
+        // FRM-3/5: rest counts once, even when every token already has a value.
+        sparse_mass.push(rest);
         row
     } else {
         return Err(Error::event("frame has neither log_probs nor top_ids"));
@@ -78,11 +83,15 @@ pub fn frame_row(event: &Map, v: usize) -> Result<Vec<f64>, Error> {
     if row.len() != v {
         return Err(Error::event(format!("frame has {} log-probabilities, vocab has {}", row.len(), v)));
     }
-    if row.iter().any(|x| x.is_nan() || *x == f64::INFINITY) {
+    if v == 0 {
+        return Err(Error::event("a frame requires a nonempty vocabulary"));
+    }
+    let mass = if sparse_mass.is_empty() { &row } else { &sparse_mass };
+    if mass.iter().any(|x| x.is_nan() || *x == f64::INFINITY) {
         return Err(Error::event("log_probs must not contain NaN or +inf"));
     }
-    let m = row.iter().fold(f64::NEG_INFINITY, |a, &b| a.max(b));
-    let lse = if m.is_finite() { m + libm::log(row.iter().map(|&x| libm::exp(x - m)).sum::<f64>()) } else { f64::NEG_INFINITY };
+    let m = mass.iter().fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+    let lse = if m.is_finite() { m + libm::log(mass.iter().map(|&x| libm::exp(x - m)).sum::<f64>()) } else { f64::NEG_INFINITY };
     if !(libm::fabs(lse) <= NORM_TOL) {
         return Err(Error::event(format!("frame log_probs must log-sum-exp to 0 (got {})", num_text(lse))));
     }

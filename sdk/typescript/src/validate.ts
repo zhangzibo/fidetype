@@ -42,10 +42,12 @@ function lp(x: unknown): number {
 /** The dense float64 row of a dense or sparse frame event (spec 3.3, 6.2). Throws on a bad row. */
 export function frameRow(event: Record<string, unknown>, V: number): Float64Array {
   let row: Float64Array;
+  let mass: Float64Array;
   if (has(event, "log_probs")) {
     const v = event.log_probs;
     if (!Array.isArray(v)) throw new StreamEventError("log_probs is not a list");
     row = Float64Array.from(v.map(lp));
+    mass = row;
     const bad = denseSparseKeysError(event); // FRM-2 / GEN-11 (RC4 amendment, G-13 a)
     if (bad !== null) throw new StreamEventError(bad);
   } else if (has(event, "top_ids")) {
@@ -58,21 +60,25 @@ export function frameRow(event: Record<string, unknown>, V: number): Float64Arra
       throw new StreamEventError("top_ids must be unique integers in 0..V-1");
     }
     const rest = lp(get(event, "rest_log_prob"));
+    // FRM-3/5: rest counts once, even when every token already has a value.
+    mass = new Float64Array(vals.length + 1);
+    mass[vals.length] = rest;
     row = new Float64Array(V).fill(-Infinity);
     const k = ids.length;
     if (V > k && rest > -Infinity) row.fill(rest - Math.log(V - k));
     ids.forEach((id, j) => {
-      row[id as number] = lp(vals[j]);
+      row[id as number] = mass[j] = lp(vals[j]);
     });
   } else throw new StreamEventError("frame has neither log_probs nor top_ids");
   if (row.length !== V) throw new StreamEventError(`frame has ${row.length} log-probabilities, vocab has ${V}`);
-  if (row.some((x) => Number.isNaN(x) || x === Infinity)) throw new StreamEventError("log_probs must not contain NaN or +inf");
+  if (V === 0) throw new StreamEventError("a frame requires a nonempty vocabulary");
+  if (mass.some((x) => Number.isNaN(x) || x === Infinity)) throw new StreamEventError("log_probs must not contain NaN or +inf");
   let m = -Infinity;
-  for (const x of row) m = Math.max(m, x);
+  for (const x of mass) m = Math.max(m, x);
   let lse = -Infinity;
   if (Number.isFinite(m)) {
     let s = 0;
-    for (const x of row) s += Math.exp(x - m);
+    for (const x of mass) s += Math.exp(x - m);
     lse = m + Math.log(s);
   }
   if (!(Math.abs(lse) <= NORM_TOL)) throw new StreamEventError(`frame log_probs must log-sum-exp to 0 (got ${lse})`);
