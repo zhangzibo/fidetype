@@ -24,13 +24,17 @@ Make the repository's [document.py](../sdk/windows-tsf/document.py) available to
 ```python
 from document import DocumentConsumer
 
-with DocumentConsumer(separator=" ") as sink:
+with DocumentConsumer(separator=" ", field_is_eligible=editor.check_field_and_consent) as sink:
     with open("out/decisions.jsonl", encoding="utf-8") as records:
         def insert_records(context_address, write_cookie):
             sink.replay(records, context_address, write_cookie)
 
         edit_document(insert_records)  # run synchronously before closing the file
 ```
+
+Here `editor.check_field_and_consent(context_address)` is a host callback. Return exactly `True` only while the original field owns focus, accepts ordinary editable text and has current consent. Reject password, sensitive and unknown fields. The consumer checks at batch entry and around native interface lookup for each insertion. Keep the check synchronous and free of side effects. Omitting the callback leaves field checks entirely to the host.
+
+Create the consumer on the owning thread. Call `sink.deactivate()` immediately on blur, field change, opt-out or disconnect, even if focus may return before the next check. Deactivation, context manager exit and a failed field check permanently revoke delivery. Denial, stale callbacks and off-thread delivery raise `PermissionError`. A callback exception propagates. Discard queued work and use a fresh consumer and source session after renewed consent.
 
 For live input, the host can queue small batches of Collector `(source, event)` pairs and call `sink.deliver(batch, context_address, write_cookie)` inside each writable edit session. Pass a live, borrowed `ITfContext*` address as a Python integer. The consumer releases the insertion interface and returned range on that thread. The host controls the document selection and caret. [Microsoft insertion reference](https://learn.microsoft.com/en-us/windows/win32/api/msctf/nf-msctf-itfinsertatselection-inserttextatselection)
 

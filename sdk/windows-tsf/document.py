@@ -8,12 +8,13 @@ from __future__ import annotations
 import ctypes
 import json
 import sys
+import threading
 from uuid import UUID
 
 from fidetype.collector.exporters import OsTextExporter
 
 
-def insert_at_selection(context: int, edit_cookie: int, text: str) -> None:
+def insert_at_selection(context: int, edit_cookie: int, text: str, *, before_insert=None) -> None:
     """Insert via ITfInsertAtSelection on the caller's borrowed ITfContext."""
     if sys.platform != "win32":
         raise OSError("Windows TSF requires Windows")
@@ -40,6 +41,9 @@ def insert_at_selection(context: int, edit_cookie: int, text: str) -> None:
         insert = method(interface, 3, hresult, ctypes.c_uint32, ctypes.c_uint32,
                         ctypes.c_wchar_p, ctypes.c_long, pointer)
         result = pointer()
+        # COM interface lookup may have reentered the host.
+        if before_insert is not None:
+            before_insert()
         check(insert(interface, edit_cookie, 0, text, cch, ctypes.byref(result)))
         if result:
             method(result, 2, ctypes.c_ulong)(result)
@@ -50,21 +54,51 @@ def insert_at_selection(context: int, edit_cookie: int, text: str) -> None:
 class DocumentConsumer:
     """One document and one replay lifetime. The app owns the TSF edit session."""
 
-    def __init__(self, *, separator=" ", audit_path=None, decision_tracker=None):
+    def __init__(self, *, separator=" ", audit_path=None, decision_tracker=None,
+                 field_is_eligible=None):
+        if field_is_eligible is not None and not callable(field_is_eligible):
+            raise TypeError("field_is_eligible must be callable")
+        self._owner = threading.current_thread()
+        self._eligible = field_is_eligible
+        self._revoked = False
         self._target = None
         self._tracker = decision_tracker
         self.exporter = OsTextExporter("document", lambda _: None, backend="windows-tsf",
                                        separator=separator, path=audit_path, on_type=self._insert)
 
     def __enter__(self):
+        self._check_active()
         self.exporter.start()
         return self
 
     def __exit__(self, *exc):
+        self.deactivate()
         self.exporter.stop()
 
+    def deactivate(self):
+        """Permanently revoke pending delivery on blur, opt-out or disconnect."""
+        self._revoked = True
+
+    def _check_active(self):
+        if self._revoked or threading.current_thread() is not self._owner:
+            raise PermissionError("delivery requires an active consumer on its owning thread")
+
+    def _check_field(self):
+        self._check_active()
+        if self._eligible is not None:
+            try:
+                allowed = self._eligible(self._target[0])
+            except BaseException:
+                self.deactivate()
+                raise
+            if allowed is not True:
+                self.deactivate()
+                raise PermissionError("document field is no longer eligible")
+            self._check_active()
+
     def _insert(self, text, event):
-        insert_at_selection(*self._target, text)
+        self._check_field()
+        insert_at_selection(*self._target, text, before_insert=self._check_field)
 
     def deliver(self, items, context: int, edit_cookie: int) -> None:
         """Deliver Collector (source, decision) items while this write cookie is valid."""
@@ -89,10 +123,12 @@ class DocumentConsumer:
         return {**event, "shown": []}
 
     def _deliver(self, items, context, edit_cookie):
+        self._check_active()
         if self._target is not None:
             raise RuntimeError("reentrant document delivery")
         self._target = (context, edit_cookie)
         try:
+            self._check_field()
             self.exporter.deliver(items)
         finally:
             self._target = None

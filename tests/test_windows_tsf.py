@@ -29,6 +29,49 @@ def event(unit, seq, **changes):
                  "action": "COMMIT", "is_final": True, "shown": ["generated"]}, **changes)
 
 
+def test_closed_and_off_thread_callbacks_cannot_insert(monkeypatch):
+    consumer = load("document_consumer", SDK / "document.py")
+    calls = []
+    monkeypatch.setattr(consumer, "insert_at_selection", lambda *a, **kw: calls.append(a))
+    with consumer.DocumentConsumer() as sink:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with pytest.raises(PermissionError):
+                pool.submit(sink.deliver, [("in", event(0, 0))], 1, 2).result()
+        sink.deliver([("in", event(0, 0))], 1, 2)
+    with pytest.raises(PermissionError):
+        sink.replay([json.dumps(event(1, 1))], 1, 2)
+    assert calls == [(1, 2, "generated")]
+
+
+@pytest.mark.parametrize("denial", [False, None, 1, "error", "blur"])
+def test_field_revocation_is_permanent(monkeypatch, denial):
+    consumer = load("document_consumer", SDK / "document.py")
+    monkeypatch.setattr(consumer, "insert_at_selection", lambda *a, **kw: pytest.fail("unexpected write"))
+    allowed = True
+
+    def eligible(context):
+        assert context == 123
+        if allowed == "error":
+            raise RuntimeError("field unavailable")
+        if allowed == "blur":
+            sink.deactivate()
+            return True
+        return allowed
+
+    def records():
+        nonlocal allowed
+        allowed = denial
+        yield json.dumps(event(0, 0))
+
+    with consumer.DocumentConsumer(field_is_eligible=eligible) as sink:
+        with pytest.raises(RuntimeError if denial == "error" else PermissionError):
+            sink.replay(records(), 123, 2)
+        allowed = True
+        with pytest.raises(PermissionError):
+            sink.deliver([("in", event(1, 1))], 123, 3)
+        assert sink.exporter.stats()["typed"] == 0
+
+
 def test_tsf_filter_and_error_retry():
     calls = []
     def insert(text, ev):
@@ -114,6 +157,22 @@ def run_document(tmp_path):
     host = load("owned_store", SDK / "tests/owned_store.py")
     consumer = load("document_consumer", SDK / "document.py")
     source, output = tmp_path / "source.jsonl", tmp_path / "decisions.jsonl"
+    with host.document() as (owned, edit):
+        def check_batch(ctx, cookie):
+            # The host withdraws consent as soon as the first insertion lands.
+            def eligible(target):
+                return target == ctx and not owned.data
+
+            audit_path = tmp_path / "guarded.jsonl"
+            with consumer.DocumentConsumer(field_is_eligible=eligible, audit_path=audit_path) as guarded:
+                with pytest.raises(PermissionError):
+                    guarded.deliver([("in", event(0, 0)), ("in", event(1, 1))], ctx, cookie)
+                assert guarded.exporter.stats()["typed"] == 1
+            assert len(audit_path.read_text(encoding="utf-8").splitlines()) == 1
+            assert owned.data.decode("utf-16-le") == "generated"
+
+        edit(check_batch)
+
     prefix = event(2, 2, shown=["seed private-tail"], n_words_committed=1, complete=False)
     rows = [event(0, 0, action="OFFER"), event(1, 1, is_final=False), prefix, prefix,
             event(3, 3, n_words_committed="invalid"), event(4, 10, action="ABSTAIN"),
