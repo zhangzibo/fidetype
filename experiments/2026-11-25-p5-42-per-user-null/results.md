@@ -79,6 +79,7 @@ The done-when is met. One pre-registered synthetic rule (C) failed; it shows a l
 - p_user has a floor of 1 / 201 = 0.005 (200 runs).
 
 ## Files
+- [P5-45 follow-up on small-sample coverage limits](coverage-limits.md) (post hoc, aggregate counts only).
 - `results/synth.json`: all synthetic runs and rule results.
 - `results/e2q.json`: emg2qwerty aggregates (no per-user value).
 - Local only: `C:/Users/zhang/bci-data/derived/p5-42/` (per-arm records with per-user tables, logs, library copy).
