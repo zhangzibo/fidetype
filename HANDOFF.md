@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 (depth lane: owner decisions)
+
+- **Owner: "go with recommendation".** D-27 follow-up, D-38, D-43, D-44, D-45, D-46, D-47 and D-49 are decided, each with its recommended option. Read the exact conditions in the [decision queue](wiki/questions/decision-queue.md#decided) before you act.
+- **For the Codex lane:** D-43 to D-47, D-38 and the D-27 follow-up unblock breadth items. Their roadmap and tracker statuses are not updated yet. D-44 still needs hosted CI and the review first.
+- **Preprint 1 (Claude):** D-49 is in the draft and in the harness. P19-25 (intended vs unintended output) is new. Next: adapters for handwriting, face EMG and T15.
+
 ## Update 2026-12-16 18:39 (records R-91)
 
 - Main at 380b5642. Ten reviewed roadmap IDs closed. The tracker now has 677 of 842 countable tasks done, up from 667. Nine gaps closed. The completed_batches list is unchanged.
@@ -105,7 +111,7 @@ Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to
 - **P13-30 (gap 356) closed** in `dfc482dc`. The registry records the matching Dryad and local SHA-256 values. The paired replay and clamp tools still need real evidence.
 - **P14-129 (gap 438) and P14-131 (gap 440) closed** in `6bcc8bbc`. The dated guide explains why the audit bound remains descriptive under D-19. The real typing server passed the synthetic-board check. Hosted Linux remains unverified.
 - **Other published work.** `ea419951` and `9afb7092` made historical paths portable. `f2c7966e` documents signal limits. `a0fe7b60` updates SDK stream readers, profiles and the 854-entry type baseline. `73316973` covers editor adapters and Maven. `6eff744a` covers checkpoints and Windows retries. Native execution, hardware and hosted checks remain open where specified in the tracker.
-- **P2-53 remains externally blocked.** `2a5ad626` records the missing pre-landing receipt. [D-47](wiki/questions/decision-queue.md#d-47-retrospective-evidence-for-the-five-combined-patches) awaits the owner. Earlier hold and local-only entries below are historical.
+- **P2-53 remains externally blocked.** `2a5ad626` records the missing pre-landing receipt. [D-47](wiki/questions/decision-queue.md#decided) awaits the owner. Earlier hold and local-only entries below are historical.
 
 ## Update 2026-12-15 18:31 (D-42 Codex breadth, local only)
 
@@ -128,7 +134,7 @@ Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to
 - **P2-51 and P8-18 closed.** Run 49683988302 at `e9f94158` passed the typecheck and wording jobs. The hosted baseline is 855 diagnostics. The uncommitted local baseline is 854. These receipts cover individual jobs.
 - **P2-63 closed.** Run 49676776452 at `a6a4d05a` verified the three pinned dataset IDs on Ubuntu, Windows and macOS.
 - **P1-05 remains open.** Four in-process and eight gRPC probes passed locally. The SDK guide clarifies the experimental status.
-- **[D-47 awaits the owner](wiki/questions/decision-queue.md#d-47-retrospective-evidence-for-the-five-combined-patches).** P2-53 is externally blocked. Three successful main runs establish retrospective coverage. The required combined branch result before landing remains unverified.
+- **[D-47 awaits the owner](wiki/questions/decision-queue.md#decided).** P2-53 is externally blocked. Three successful main runs establish retrospective coverage. The required combined branch result before landing remains unverified.
 
 ## Update 2026-12-15 17:56 (D-42 Codex breadth, local only)
 
@@ -331,7 +337,7 @@ At `1e944799`, 176 distinct pytest cases and nine offline LSL checks passed acro
 ## Update 2026-12-12 19:30 PST (Rust quickstart, concept routes and word-LM ties)
 
 - **P8-01.** T14 Rust quickstart review passed. The public writer example produced a two-frame stream and reached Trust-ready validation in 11.36 seconds on Windows GNU with an installed toolchain and offline cache. For T15, a separate 439-file local build checked the concepts index and eight concept guide routes. The wording check passed across 91 files. These checks cover additions made after the combined preview. Hosted verification remains open. Verified `docs/getting-started.md` at `d0cd6b515d3b` and `sdk/rust/examples/first_stream.rs` at `4cae05522569` against `p801-rust-start-review.md`.
-- **P19-01 and P15-103.** D-38 awaits an owner decision on the common word-LM tie rule before either exposure arm is used with actual evidence. The current selector stops both arms if either has tied maxima. The proposed lower-weight tie break is pending review. Real paired fits, registration and admission remain open. [Decision options](wiki/questions/decision-queue.md#d-38-common-word-lm-tie-rule).
+- **P19-01 and P15-103.** D-38 awaits an owner decision on the common word-LM tie rule before either exposure arm is used with actual evidence. The current selector stops both arms if either has tied maxima. The proposed lower-weight tie break is pending review. Real paired fits, registration and admission remain open. [Decision options](wiki/questions/decision-queue.md#decided).
 
 ## Update 2026-12-12 19:24 PST (local rustdoc link check and bindings status)
 

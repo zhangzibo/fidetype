@@ -72,7 +72,7 @@ def test_pooled_equal_effects_and_errors():
     assert r["se"] == pytest.approx(0.02 / np.sqrt(6))
     assert r["lower_one_sided"] == pytest.approx(0.1 - 2.015048 * 0.02 / np.sqrt(6), abs=1e-6)
     with pytest.raises(ValueError):
-        S.pooled([0.1, 0.2], [0.0, 0.1])
+        S.pooled([0.1, 0.2], [0.0, 0.1], min_se=0.0)
 
 
 def test_jobs_and_counts_cover_every_cell():
@@ -104,9 +104,9 @@ def _blank_null():
 
 def test_clip_removes_the_blank_output_artefact():
     d, fl, rl, cl = _blank_null()
-    raw = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200)
+    raw = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200, clip=False)
     assert raw["delta"] == pytest.approx(0.1 / 0.4 - 0.1 / 0.6)  # positive although no null output has text
-    clipped = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200, clip=True)
+    clipped = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200)
     assert clipped["delta"] == 0 and clipped["se"] == 0 and clipped["p_one_sided"] == 1
 
 
@@ -119,5 +119,6 @@ def test_clip_keeps_shares_above_zero():
 
 def test_pooled_min_se():
     with pytest.raises(ValueError):
-        S.pooled([0.0, 0.1], [0.0, 0.04])
+        S.pooled([0.0, 0.1], [0.0, 0.04], min_se=0.0)
     assert S.pooled([0.0, 0.1], [0.0, 0.04], min_se=0.01) == S.pooled([0.0, 0.1], [0.01, 0.04])
+    assert S.pooled([0.0, 0.1], [0.0, 0.04]) == S.pooled([0.0, 0.1], [0.01, 0.04])  # the registered default

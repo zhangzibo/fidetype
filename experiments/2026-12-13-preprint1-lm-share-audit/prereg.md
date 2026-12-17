@@ -2,7 +2,7 @@
 
 # Preprint 1: signal vs language-model share audit across production decoders (pre-registration, DRAFT)
 
-**Status: DRAFT, NOT FROZEN.** Written 2026-12-15. Roadmap item P19-21 (gap 542). Plan: [plan.md](plan.md). Owner answers: D-40 and D-48 (plan §7). This file becomes binding only when it is frozen: a commit hash for the code, a SHA-256 of this file in `prereg.md.sha256`, and a dated freeze line at the top (plan §6c item 8). Until then every rule here can change. After the freeze, a change needs a dated amendment committed before the affected run.
+**Status: DRAFT, NOT FROZEN.** Written 2026-12-15. Roadmap item P19-21 (gap 542). Plan: [plan.md](plan.md). Owner answers: D-40 and D-48 (plan §7), D-49 (section 5a). This file becomes binding only when it is frozen: a commit hash for the code, a SHA-256 of this file in `prereg.md.sha256`, and a dated freeze line at the top (plan §6c item 8). Until then every rule here can change. After the freeze, a change needs a dated amendment committed before the affected run.
 
 Values marked **TBD** must be filled before the freeze. Section 13 lists them.
 
@@ -31,7 +31,7 @@ For a brain- or body-to-text decoder with a language-model (LM) stage: how much 
 
 ### 2a. Primary
 
-**H1 (pooled LM contrast: all LM stages against none).** Over the primary dataset family (section 3), the random-effects mean of Δ = `lm_share`(L3) − `lm_share`(L0) is above 0.
+**H1 (pooled LM contrast: all LM stages against none).** Over the primary dataset family (section 3), the random-effects mean of Δ = max(0, `lm_share`(L3)) − max(0, `lm_share`(L0)) is above 0 (section 5a).
 - Test: the one-sided 95 % lower bound of the pooled Δ is above 0 (section 8).
 - Reading (D-48 Q14): H1 is about the **language model stages together** (n-gram LM plus LLM). It is not a claim about the LLM alone. S11 and S12 split Δ into the two steps. On dev items the LLM changed the CER of D-E2Q and D-SB by less than 0.004 ([pilot.md](pilot.md)).
 - The test is one-sided (D-48 Q12). The two-sided 95 % interval is reported next to it.
@@ -53,8 +53,8 @@ For a brain- or body-to-text decoder with a language-model (LM) stage: how much 
 | S8 | Context dependence (`contextswap`) | tool `context_dependence`; required for D-SB (adapter review L6) |
 | S9 | Output-length random-text null share | tool output-length null |
 | S10 | Metric comparison: shares by char accuracy, word accuracy, BLEU-1 and retrieval | tool metrics |
-| S11 | n-gram step | `lm_share`(Lb) − `lm_share`(L0); Lb = the tier whose n-best L3 rescores (L2 for D-T12, else L1 where section 3c says so) |
-| S12 | LLM step | `lm_share`(L3) − `lm_share`(Lb). S11 + S12 = Δ. Both are always shown next to H1 and H2 |
+| S11 | n-gram step | `lm_share`(Lb) − `lm_share`(L0), clipped as in section 5a; Lb = the tier whose n-best L3 rescores (L2 for D-T12, else L1 where section 3c says so) |
+| S12 | LLM step | `lm_share`(L3) − `lm_share`(Lb), clipped as in section 5a. S11 + S12 = Δ. Both are always shown next to H1 and H2 |
 
 ### 2c. Exploratory (labelled as such)
 
@@ -117,18 +117,18 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 | `s_floor` | score of a deranged reference (the tool's floor, the `shuffled` derangement) |
 | G | s(real) − `s_floor` |
 | share(c) | (s(c) − `s_floor`) / G |
-| `lm_share` (primary) | max over {`zeroed`, `noise`, `lengthswap`} of share(c) (tool headline). Not clipped: negative values stay |
+| `lm_share` (primary) | max over {`zeroed`, `noise`, `lengthswap`} of share(c) (tool headline). Tables show it unclipped; Δ uses max(0, `lm_share`) |
 | Signal share | 1 − `lm_share` |
 | Prior share P | share(`lengthswap`) |
 | Duration share D | share(`noise`) − share(`lengthswap`) |
-| Δ (primary contrast) | `lm_share`(L3) − `lm_share`(L0), per dataset |
+| Δ (primary contrast) | max(0, `lm_share`(L3)) − max(0, `lm_share`(L0)), per dataset (section 5a) |
 | Signal uplift | s(real) − max over signal-free c of s(c) |
 
-### 5a. Proposed change: count a share below 0 as 0 in Δ (D-49, OPEN, owner decision)
+### 5a. A share below 0 counts as 0 in Δ (D-49, approved 2026-12-16)
 
 **Problem, found on dev items.** Without signal, the D-E2Q decoder prints nothing at L0 (and 4 characters in total at L1). A blank output scores 0, which is below the floor (0.113), so its share is negative: −`s_floor`/G. When the LM improves the **real** output, G grows and this negative share moves toward 0. Δ is then positive although the LM wrote no text. On dev, D-E2Q gives Δ(L1 − L0) = +0.024 with a one-sided lower bound of +0.006: a pass with no LM text in the null outputs.
 
-| Simulated case: no LM text in any dataset | H1 pass rate, rule as drafted | H1 pass rate, proposed rule |
+| Simulated case: no LM text in any dataset | H1 pass rate, first draft | H1 pass rate, this rule |
 |---|---|---|
 | 2 of 6 datasets print nothing without signal | 0.33 | 0.00 |
 | 4 of 6 | 0.71 | 0.00 |
@@ -136,7 +136,7 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 
 (3,000 draws; artefact 0.017 and standard error 0.011 per blank dataset, as on dev; standard error 0.04 for the others.)
 
-**Proposal.** Δ = max(0, `lm_share`(L3)) − max(0, `lm_share`(L0)), in the point estimate and in every bootstrap draw. The same rule holds for S11 and S12. The unclipped shares stay in every table. In the pooled test a standard error below 0.01 is raised to 0.01, because a blank dataset has Δ = 0 with a standard error of 0.
+**Rule.** Δ = max(0, `lm_share`(L3)) − max(0, `lm_share`(L0)), in the point estimate and in every bootstrap draw. The same rule holds for S11 and S12. The unclipped shares stay in every table. In the pooled test a standard error below 0.01 is raised to 0.01, because a blank dataset has Δ = 0 with a standard error of 0.
 
 **Effect on dev:** D-E2Q Δ goes from +0.017 to 0.000. D-SB stays at +0.037 (standard error 0.039). The change works against H1, not for it.
 
@@ -176,7 +176,7 @@ No item is excluded after its real or null score is seen.
 |---|---|
 | Resampling | cluster bootstrap over the unit of section 3a; 10,000 draws; seed 0; the same draws for every condition and tier of a dataset |
 | Per-dataset test (H2) | one-sided 95 % lower bound of Δ from the percentile interval; Holm over the primary family at α = 0.05 |
-| Pooled test (H1) | random-effects mean of the per-dataset Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval with k − 1 degrees of freedom and the variance factor floored at 1; per-dataset variance = bootstrap variance of Δ). Pass: one-sided 95 % lower bound > 0. Sensitivity: the fixed-effect inverse-variance mean |
+| Pooled test (H1) | random-effects mean of the per-dataset Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval with k − 1 degrees of freedom and the variance factor floored at 1; per-dataset variance = bootstrap variance of Δ, with a minimum standard error of 0.01). Pass: one-sided 95 % lower bound > 0. Sensitivity: the fixed-effect inverse-variance mean |
 | Secondaries | unadjusted 95 % percentile intervals; labelled descriptive |
 | Group check | person and session enter only as bootstrap clusters; no claim depends on person or session identity |
 | Null variance | spread of `lm_share` over the K seeds, per dataset and tier |
@@ -225,7 +225,7 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 
 | # | Item | Status 2026-12-16 |
 |---|---|---|
-| 0 | Section 5a: count shares below 0 as 0 in Δ (D-49) | open, owner decision. Built and tested as an option (`clip`, `min_se`) |
+| 0 | Section 5a: count shares below 0 as 0 in Δ (D-49) | done (D-49). The harness reports the clipped contrast as primary and the unclipped one next to it |
 | 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | part done: cluster bootstrap, K seeds, tier harness and pooled test in `harness/` with tests. Per-word attribution and the cold review are todo |
 | 2 | E2 overlap report and the primary item set per dataset | todo |
 | 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |

@@ -14,84 +14,9 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-16. D-48 (owner: "yeah, lets continue"): preprint 1 answers Q9-Q14. Before that, 2026-12-14. D-42 (owner): lane split. Claude does depth items only; Codex does all breadth items. Positioning goal: be the field's yardstick, not plumbing; drive the BCI conversation. Before that, 2026-12-13. D-41 (owner: "sure"): amendment 1 to check 3 of the P19-11 T15 control. D-40 (owner: "do recommended yes"): preprint 1 plan answers. D-39 (owner: "yes"): the research niche is faithful decoding (signal vs language-model share, also for a new person); finish the whole roadmap, depth and showcase items first, breadth last; review the remaining breadth at a checkpoint after the P19-05 result and the preprint 1 experiments. Before that, 2026-12-11. D-36 and D-37 (owner: "yes" to both): the P19-05 pre-registration takes the recommended answers (Q1 yes, Q2 core only with a 10 GPU-hour cap, Q3 yes, Q4 yes), and the owner still gives a final GPU OK after the preconditions; the P19-09 Gaddy path first runs a CPU stall check (done, `2b90b503`), then the GPU front end (about 5 GPU h). Earlier the same day, D-35 (owner: "do all recommended"): the five weaker landscape-scan directions are parked; the Gaddy download is approved; the P19-05 GPU run is approved in principle (pre-registration first, then the owner gives the final OK); P19-11 waits for the P19-05 result; D-26 to D-31 take the recommended options. D-01, D-02 and D-15 still wait on the owner. Earlier, 2026-12-10, D-34: six directions from the landscape scan join the roadmap (P19-05 to P19-11, P12-09, P8-20, P18-11; gaps 523-532). 2026-12-08, D-32: red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap ([P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release)). The D-23 core scope and 15-hour admission cap still apply.
+**Last decision day:** 2026-12-16. D-27 follow-up, D-38, D-43 to D-47 and D-49 (owner: "go with recommendation"): the recommended option for each. D-48 (owner: "yeah, lets continue"): preprint 1 answers Q9-Q14. Before that, 2026-12-14. D-42 (owner): lane split. Claude does depth items only; Codex does all breadth items. Positioning goal: be the field's yardstick, not plumbing; drive the BCI conversation. Before that, 2026-12-13. D-41 (owner: "sure"): amendment 1 to check 3 of the P19-11 T15 control. D-40 (owner: "do recommended yes"): preprint 1 plan answers. D-39 (owner: "yes"): the research niche is faithful decoding (signal vs language-model share, also for a new person); finish the whole roadmap, depth and showcase items first, breadth last; review the remaining breadth at a checkpoint after the P19-05 result and the preprint 1 experiments. Before that, 2026-12-11. D-36 and D-37 (owner: "yes" to both): the P19-05 pre-registration takes the recommended answers (Q1 yes, Q2 core only with a 10 GPU-hour cap, Q3 yes, Q4 yes), and the owner still gives a final GPU OK after the preconditions; the P19-09 Gaddy path first runs a CPU stall check (done, `2b90b503`), then the GPU front end (about 5 GPU h). Earlier the same day, D-35 (owner: "do all recommended"): the five weaker landscape-scan directions are parked; the Gaddy download is approved; the P19-05 GPU run is approved in principle (pre-registration first, then the owner gives the final OK); P19-11 waits for the P19-05 result; D-26 to D-31 take the recommended options. D-01, D-02 and D-15 still wait on the owner. Earlier, 2026-12-10, D-34: six directions from the landscape scan join the roadmap (P19-05 to P19-11, P12-09, P8-20, P18-11; gaps 523-532). 2026-12-08, D-32: red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap ([P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release)). The D-23 core scope and 15-hour admission cap still apply.
 
 ## Open
-
-### D-49 Preprint 1: count a language-model share below zero as zero
-
-Asked 2026-12-16 ([P19-21](roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets)). The main measure as drafted can rise when no language-model text exists. A decoder that prints nothing without signal scores below the chance floor, so its share is negative. That share moves toward 0 when the language model improves the real output. In simulation the main test then passes in 33 % to 93 % of the runs with no language-model text. Evidence and the exact rule: [pre-registration draft](../../experiments/2026-12-13-preprint1-lm-share-audit/prereg.md), section 5a.
-
-- **A (recommended):** count a share below 0 as 0 in the main contrast, with a minimum standard error of 0.01 in the pooled test. Unclipped shares stay in the tables. Power falls if two or more decoders print nothing.
-- **B:** keep the measure as drafted and only state the problem.
-
-### D-47 Retrospective evidence for the five combined patches
-
-**Open, 2026-12-15.** [P2-53, gap 373](roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches) required a successful full-suite branch run before the five changes landed on main. The visible history search found only main pushes among 172 runs before the first combined workflow and 66 tests runs in the wider search. A deleted or external run cannot be ruled out.
-
-The clip bounds and test pin landed in `ed4232c9`, the label null control in `357e3627`, typing helpers in `28b41bf6` and device registration in `f62d1605`. The first combined main run 46986163790 failed overall with macOS conformance cancelled. The three later runs at `20a0e6cf`, `6620a374` and `f80abce0`, respectively, each had 17 shard summaries with zero failures and some skips. The separate local total of 2,621 passed and 13 skipped has no pre-landing branch receipt.
-
-**2026-12-15 update.** Commit `2a5ad626` records the missing pre-landing evidence in the engineering queue. Policy review passed. P2-53 remains externally blocked until the owner decides whether to accept the later runs.
-
-**Recommended option A.** Explicitly accept retrospective regression coverage from main runs 46989812159, 46992296364 and 46998832807 for this item. Record the exception and the date. Keep the original requirement visible and state that the timing was never verified.
-
-**Option B.** Keep the item blocked until a contemporaneous branch SHA and CI run establish that all five changes passed together before landing. A new run cannot establish that timing.
-
-### D-45 Ranking partial leaderboard entries
-
-**Open, 2026-12-15.** [P6-07, gap 30](roadmap-standard.md#p6-07-rule-can-partial-coverage-entries-rank-against-full-ones). A smaller subset can be easier. Equal counts alone do not establish equal coverage.
-
-The offline comparator in `c23df50d` passed 41 synthetic tests and independent CLI review across seven tracks. It does not change ranking or eligibility.
-
-**Recommended option A.** For future submissions, rank partial entries only within a group proven to use exactly the same test units on the same track and split. Require matching unit identities. Show coverage and list entries without proof unranked. Keep full-set scores separate.
-
-**Option B.** List all partial entries unranked. This is simpler but prevents direct comparisons even on identical subsets.
-
-### D-46 Repeated text on distinct trials
-
-**Open, 2026-12-15.** [P6-11, gap 174](roadmap-standard.md#p6-11-text-overlap-rule-for-tracks-whose-sentences-repeat-by-design). Should identical text on different training and test trials affect eligibility?
-
-**Recommended option A.** Where the track intentionally repeats prompts, warn and report text overlap on distinct trials. Keep the restriction on reusing the same trial. Use a separate unseen-text track for claims about new sentences.
-
-**Option B.** Require text-disjoint splits for all future eligible submissions. This would exclude distinct trials on tracks designed to repeat prompts.
-
-**Process for D-45 and D-46.** Each choice awaits the owner. Apply any approved rule prospectively and preserve existing eligibility. Under [GOVERNANCE section 3](../../GOVERNANCE.md#3-decision-process), propose each rule in an issue or PR for seven-day consensus. An unresolved objection can go to a seven-day vote. Record any vote there. The founder breaks ties at this stage. These queue entries start no consensus period.
-
-### D-43 Commit extent proposal and RC5 follow-up
-
-**Open, 2026-12-15.** D-18 selected option A. The RC4 tag exists. The independently reviewed [FEP-0013 draft](../proposals/0013-commit-extent.md) in `a6a4d05a` proposes three optional typed fields. It makes no normative change. P1-17 and P1-26 remain open.
-
-**Recommended option A.** Authorize a public PR containing only the proposal under `spec/feps/`. Only after acceptance, authorize a second PR for RC5 covering the specification, registry, schema and proto, reference implementation, generated docs, conformance tests and changelog. This follows [CONTRIBUTING](../../CONTRIBUTING.md#8-spec-changes-feps). A tag or release needs a separate decision.
-
-**Option B.** Keep the draft internal and defer both PRs.
-
-### D-44 Delivery of generated SDK references
-
-**Open, 2026-12-15.** The hosted check for P8-01 and P8-05 found five generated references missing. Ordinary automatic Pages delivery from main remains unchanged. The local navigation and search checks in `18c52a0e` cover the archived specification.
-
-**Implementation (2026-12-15).** `8c090e7a` added the optional combined build. The owner variable `FIDETYPE_PAGES_SDK_REFERENCE` is unset. Review verified 447 ordinary paths and five rejection cases. Hosted CI is pending.
-
-**Recommended option A.** Authorize setting `FIDETYPE_PAGES_SDK_REFERENCE` to `true` after hosted CI passes and review confirms all five generated references, existing routes, search and redirects. Check the hosted routes after activation.
-
-**Option B.** Keep the current automatic Pages build and review the combined references in preview only.
-
-### D-27 follow-up on mixed-text preparation
-
-**Open, 2026-12-12.** D-27 selected route 2, an isolated preparer running the registered writer under its agreed read limits. That decision stands. The source text metadata mixes partitions. The reviewed projection candidate begins after extraction and accepts only ordered train and val_select counts, known masks and permitted texts. The owner has two options for this alternative.
-
-- **Permit an independently curated projection.** Name an authorized curator and define the mixed-source read boundary. Require the curator to attest complete and faithful extraction from one stable source version, check original stamps before and after extraction, and authenticate the receipt digest through an independent channel. Limit downstream delivery to the two registered private outputs.
-- **Keep preparation paused.** Retain the selected route and wait for an isolated implementation that enforces its existing limits. Independent projection attestation applies only if the alternative is chosen.
-
-Recommendation: keep preparation paused until the owner explicitly accepts a curator and source boundary or the selected route can be implemented under its existing authorization. The generated parity receipt supplies no authority to open mixed metadata. [Projection contract](../../experiments/2026-11-23-t15-calibration-holdout/private-split-candidate.md).
-
-### D-38 Common word-LM tie rule
-
-**Open, 2026-12-12.** P19-01 and P15-103 need one prospective rule for both counterbalanced exposure arms. At the selected checkpoint, the objective counts exact top-1 sentences on each arm's complete visible roster at weights 0, 0.5, 1 and 2. The checkpoint already uses the earliest strictly best epoch. If multiple weights share the best count in either arm, the current adapter exits 2 with `Pending selection` and saves neither winner. [Selection procedure](../../experiments/2026-12-07-precision-transfer/fit-counterbalanced.md)
-
-- **Option A (recommended).** Before either arm uses real evidence, fix the same rule for both arms: select the lowest weight among those tied for the maximum. This gives a reproducible choice and uses the least word-LM influence among equally accurate candidates on the selection roster.
-- **Option B.** Require a unique maximum in both arms. If either arm ties, leave the pair unselected and record that the comparison cannot proceed.
-
-The recommendation awaits owner review. The existing objective, weight grid, checkpoint rule and study criteria remain in force.
 
 The items below still wait for the owner.
 
@@ -161,6 +86,14 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 | D-41 | 2026-12-13 | P19-11 T15 branch control stopped with C-X at S31: one GPU-vs-CPU n-best flip (0.613 vs 0.550, both below the 0.90 floor); check 3 applies the s_1 bound to every item, so its 1 % top-1 budget can never be used. Amend check 3? | Approved. Owner: "sure". Dated amendment 1 in `experiments/2026-12-13-p19-11-t15-control-repro-amendment/`: reproduced items (same top-1 and offered list) keep max |Δs_1| ≤ 2e-3; flips count against the existing 1 % budget; flips are reported. No rule, threshold, floor or label changes. Disclosed: S27-S30 had 0 commits each before the fault; no control label was computed. The runner change gets a code review; the rerun uses a new folder and the faulted run stays on record. Owner decision. | 2026-12-13 |
 | D-42 | 2026-12-14 | Lanes and positioning. Which agent does which work, and what is Fidetype for in the field? | Decided by the owner (2026-12-14). (1) **Lane split:** Claude agents work on depth items only. Codex does all breadth items. This replaces the D-33 rule that only one agent slot always works on depth, and it makes the two-lane order of [D-39](#decided) strict. See the [work order](roadmap-standard.md#work-order-d-39-2026-12-13). (2) **Positioning goal:** Fidetype is the field's yardstick (it measures how faithful a decoder is), not plumbing; it drives the BCI conversation. (3) **Direction:** a future phase [P20 Beyond text](roadmap-standard.md#p20-beyond-text-added-2026-12-15-starts-at-the-d-39-checkpoint) (brain-to-image, video and music with a truth meter; live demos; partner work) starts at the D-39 checkpoint. Tier 2 needs one consumer EEG or EMG device (owner spending decision, not yet made). Recorded 2026-12-15. Owner decision. | 2026-12-14 |
 | D-48 | 2026-12-16 | [P19-21](roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets) preprint 1: questions Q9-Q14 ([plan](../../experiments/2026-12-13-preprint1-lm-share-audit/plan.md), section 7b) | Approved as recommended. Owner: "yeah, lets continue". Q9 no GPU refit, the SpanishBCBL timing-only null is reported as not measured; Q10 the 16 emg2qwerty `generic_test` sessions, at most 1,000 prompts; Q11 30-50 CPU h; Q12 the main test stays one-sided; Q13 reused data is labelled "seen before, fresh for this question"; Q14 the main claim is about the language model stages together, and the n-gram and LLM steps are reported separately | 2026-12-16 |
+| D-27 follow-up | 2026-12-12 | Mixed-text preparation: permit a curated projection, or keep it paused? | Keep preparation paused (Owner: "go with recommendation"). Route 2 of D-27 stands. It resumes only with an isolated implementation inside its existing limits. [Projection contract](../../experiments/2026-11-23-t15-calibration-holdout/private-split-candidate.md) | 2026-12-16 |
+| D-38 | 2026-12-12 | Common word-LM tie rule for both counterbalanced exposure arms (P19-01, P15-103) | Option A (Owner: "go with recommendation"). The same rule for both arms, fixed before either arm uses real evidence: among the weights tied for the most exact top-1 sentences, select the lowest. Weight grid, checkpoint rule and criteria do not change. [Selection procedure](../../experiments/2026-12-07-precision-transfer/fit-counterbalanced.md) | 2026-12-16 |
+| D-43 | 2026-12-15 | Commit extent proposal ([FEP-0013 draft](../proposals/0013-commit-extent.md)) and RC5 | Option A (Owner: "go with recommendation"). One public PR that contains only the proposal under `spec/feps/`. After acceptance, a second PR for RC5 ([CONTRIBUTING](../../CONTRIBUTING.md#8-spec-changes-feps)). A tag or release needs a separate decision | 2026-12-16 |
+| D-44 | 2026-12-15 | Delivery of the generated SDK references (P8-01, P8-05) | Option A (Owner: "go with recommendation"). Set `FIDETYPE_PAGES_SDK_REFERENCE` to `true` only **after** hosted CI passes and a review confirms all five references, the existing routes, search and redirects. Check the hosted routes afterwards | 2026-12-16 |
+| D-45 | 2026-12-15 | Ranking partial leaderboard entries ([P6-07, gap 30](roadmap-standard.md#p6-07-rule-can-partial-coverage-entries-rank-against-full-ones)) | Option A (Owner: "go with recommendation"). Rank a partial entry only within a group proven to use exactly the same test units on the same track and split. Show coverage; entries without proof stay unranked; full-set scores stay separate. Future submissions only. Propose the rule in an issue or PR for the seven-day consensus ([GOVERNANCE](../../GOVERNANCE.md#3-decision-process), section 3) | 2026-12-16 |
+| D-46 | 2026-12-15 | Repeated text on distinct trials ([P6-11, gap 174](roadmap-standard.md#p6-11-text-overlap-rule-for-tracks-whose-sentences-repeat-by-design)) | Option A (Owner: "go with recommendation"). Where a track repeats prompts by design, warn and report the text overlap. Reuse of the same trial stays restricted. A separate unseen-text track carries claims about new sentences. Future submissions only; same consensus process as D-45 | 2026-12-16 |
+| D-47 | 2026-12-15 | Retrospective evidence for the five combined patches ([P2-53, gap 373](roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches)) | Option A (Owner: "go with recommendation"). Main runs 46989812159, 46992296364 and 46998832807 are accepted as retrospective regression coverage for this item. The exception is dated 2026-12-16. The original requirement stays visible, and its timing was never verified | 2026-12-16 |
+| D-49 | 2026-12-16 | [P19-21](roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets) preprint 1: count a language-model share below zero as zero ([draft](../../experiments/2026-12-13-preprint1-lm-share-audit/prereg.md), section 5a) | Option A (Owner: "go with recommendation"). Shares below 0 count as 0 in the main contrast, with a minimum standard error of 0.01 in the pooled test. Unclipped shares stay in the tables | 2026-12-16 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
 

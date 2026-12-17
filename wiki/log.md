@@ -2932,7 +2932,7 @@ External post-E2 bundle at verified handoff (SHA-256 of original bytes). Patch r
 ## [2026-12-12] setup | Rust first stream, concept routes and prospective tie decision
 
 - P8-01 passed local Rust quickstart review. A separate 439-file build checked the concepts index and eight guides. The 91-file wording check passed. Hosted verification remains pending.
-- Opened D-38 for a common word-LM tie rule before future use in either counterbalanced arm. P19-01 and P15-103 remain in progress. [Decision options](questions/decision-queue.md#d-38-common-word-lm-tie-rule).
+- Opened D-38 for a common word-LM tie rule before future use in either counterbalanced arm. P19-01 and P15-103 remain in progress. [Decision options](questions/decision-queue.md#decided).
 
 ## [2026-12-12] setup | Local SDK binding and counterbalanced selector rechecks
 
