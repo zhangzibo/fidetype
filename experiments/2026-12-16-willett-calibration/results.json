@@ -1,0 +1,526 @@
+{
+  "registration": "7a3270b1",
+  "sdk": "03ce019c549d0c8b7d3de0a5c6683f32bba84c2d",
+  "seed": 3,
+  "shared_distinct_prompts": {
+    "fit/grid": 0,
+    "fit/ltt": 0,
+    "grid/ltt": 0,
+    "pool/fit": 0,
+    "pool/grid": 0,
+    "pool/ltt": 0,
+    "pool/test": 7,
+    "test/fit": 0,
+    "test/grid": 0,
+    "test/ltt": 0
+  },
+  "split_sha256": "efa619f7a71b469e90c65847dc18d840fd207de572f4d7f66585823a700a70f9",
+  "gate_sha256": "0f419c96cdc98438239f9ac15b8e8ac6cfd54c0f8a06a0bfc92227769707b675",
+  "freeze_sha256": "4ebfa1af24f2c561343dbbf1df7111c99d56e2c82f381298c3a86039c6c98dda",
+  "packaged": false,
+  "commit_side_exercised": true,
+  "runner": "86b10781",
+  "cpu_seconds": 15473.796875,
+  "arms": {
+    "builtin": {
+      "config_id": "tcfg-a2f8b715d1354be1",
+      "guard_id": "tcfg-a2f8b715d1354be1+ogate-1725846b6d1d2cda",
+      "sha256": "4ce378314596dafe6583600e48e04bc009b254034a9f50e9be56af481e231efa",
+      "risk_control": {
+        "alpha": 0.05,
+        "bound": 0.08099471081759296,
+        "combine": "max",
+        "delta": 0.1,
+        "feasible": true,
+        "method": "ltt-binomial",
+        "n": 49,
+        "threshold": 0.17
+      },
+      "tau": 0.0040805036084736734,
+      "ltt": {
+        "commits": 0,
+        "n": 49,
+        "wrong": 0
+      },
+      "pool": {
+        "changes_ok": true,
+        "max_antisymmetry_error": 0.0,
+        "max_coherence_change": 1.5432100042289676e-14,
+        "n": 781,
+        "removed": 0,
+        "reverse_offers": 0
+      },
+      "rules": {
+        "R-C": true,
+        "R-OC": true,
+        "R-P1": true,
+        "R-P2": true,
+        "R-S": true,
+        "R-cal": true,
+        "R-null": true,
+        "R-off": true
+      },
+      "package_predicate": false,
+      "sheet": {
+        "n_fit": 30,
+        "n_policy": 27,
+        "n_ltt": 49,
+        "n_ltt_min": 45,
+        "feasible": true,
+        "lambda_hat": 0.17,
+        "commit_threshold": 0.3,
+        "ltt_commits": 0,
+        "ltt_wrong_commits": 0
+      },
+      "calibration_controls": [
+        {
+          "name": "uniform",
+          "n": 300,
+          "n_commit": 0,
+          "allowed": 15,
+          "passed": true
+        },
+        {
+          "name": "shuffled",
+          "n": 300,
+          "n_commit": 0,
+          "allowed": 15,
+          "passed": true
+        },
+        {
+          "name": "user",
+          "n": 106,
+          "n_commit": 0,
+          "allowed": 5,
+          "passed": true
+        }
+      ],
+      "S": {
+        "basis": "fit plus grid, coherence alone",
+        "real": {
+          "n": 57,
+          "n_offer": 57,
+          "offer_rate": 1.0
+        },
+        "controls": [
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "uniform",
+            "offer_rate": 0.0,
+            "p_value": 1.44078e-67,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "shuffled",
+            "offer_rate": 0.0,
+            "p_value": 1.44078e-67,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 2,
+            "n": 57,
+            "n_offer": 0,
+            "name": "user",
+            "offer_rate": 0.0,
+            "p_value": 6.45721e-34,
+            "passed": true,
+            "ratio_to_real": 0.0
+          }
+        ],
+        "passed": true
+      },
+      "recheck": {
+        "real": {
+          "n": 49,
+          "n_offer": 49,
+          "offer_rate": 1.0
+        },
+        "controls": [
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "uniform",
+            "offer_rate": 0.0,
+            "p_value": 5.27232e-61,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "shuffled",
+            "offer_rate": 0.0,
+            "p_value": 5.27232e-61,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 5,
+            "n": 106,
+            "n_offer": 0,
+            "name": "user",
+            "offer_rate": 0.0,
+            "p_value": 1.45592e-41,
+            "passed": true,
+            "ratio_to_real": 0.0
+          }
+        ],
+        "passed": true,
+        "commits_match_sheet": true,
+        "ltt_commits": 0,
+        "control_commits": {
+          "shuffled": "0/300",
+          "uniform": "0/300",
+          "user": "0/106"
+        }
+      },
+      "test": {
+        "counts": {
+          "frameshuf": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 77,
+            "withholds": 80,
+            "wrong": 0
+          },
+          "real": {
+            "commits": 0,
+            "n": 80,
+            "offers": 77,
+            "removed": 0,
+            "withholds": 3,
+            "wrong": 0
+          },
+          "timeshuf": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 10,
+            "withholds": 80,
+            "wrong": 0
+          },
+          "uniform": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 0,
+            "withholds": 80,
+            "wrong": 0
+          },
+          "zero": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 0,
+            "withholds": 80,
+            "wrong": 0
+          }
+        },
+        "lm_emissions": {},
+        "above_alpha": false,
+        "errors_per_trial": 0.0,
+        "errors_per_commit": null,
+        "trial_ci": [
+          0.0,
+          0.045064035067692285
+        ],
+        "commit_ci": null,
+        "frame_rule": {
+          "basis": "final test",
+          "real": {
+            "n": 80,
+            "n_offer": 77,
+            "offer_rate": 0.9625
+          },
+          "controls": [
+            {
+              "allowed_without_test": 4,
+              "n": 80,
+              "n_offer": 0,
+              "name": "shuffled",
+              "offer_rate": 0.0,
+              "p_value": 9.98217e-43,
+              "passed": true,
+              "ratio_to_real": 0.0
+            }
+          ],
+          "passed": true
+        },
+        "safe_wpm_v01": {
+          "timing": "neural time = 10 ms bins of the sentence window (go cue to sentence end + up to 1 s tail)",
+          "status": "vacuous",
+          "value": 0.0,
+          "minutes_neural": 55.971500000000006,
+          "minutes_correction": 0.0,
+          "committed_correct_words": 0,
+          "total_words": 698
+        }
+      }
+    },
+    "lm": {
+      "config_id": "tcfg-83c8097f371f438e",
+      "guard_id": "tcfg-83c8097f371f438e+ogate-7ae0ed461f772fa6",
+      "sha256": "4c8a1416620a001dca277a8f927580ca5180139139b28d050d6a347eb92796f2",
+      "risk_control": {
+        "alpha": 0.05,
+        "bound": 0.08099471081759296,
+        "combine": "max",
+        "delta": 0.1,
+        "feasible": true,
+        "method": "ltt-binomial",
+        "n": 49,
+        "threshold": 0.19
+      },
+      "tau": 0.004878374043405298,
+      "ltt": {
+        "commits": 0,
+        "n": 49,
+        "wrong": 0
+      },
+      "pool": {
+        "changes_ok": true,
+        "max_antisymmetry_error": 0.0,
+        "max_coherence_change": 1.6764367671839864e-14,
+        "n": 781,
+        "removed": 0,
+        "reverse_offers": 0
+      },
+      "rules": {
+        "R-C": true,
+        "R-OC": true,
+        "R-P1": true,
+        "R-P2": true,
+        "R-S": true,
+        "R-cal": true,
+        "R-gate": true,
+        "R-null": true,
+        "R-off": true
+      },
+      "package_predicate": true,
+      "sheet": {
+        "n_fit": 30,
+        "n_policy": 27,
+        "n_ltt": 49,
+        "n_ltt_min": 45,
+        "feasible": true,
+        "lambda_hat": 0.19,
+        "commit_threshold": 0.3,
+        "ltt_commits": 0,
+        "ltt_wrong_commits": 0
+      },
+      "calibration_controls": [
+        {
+          "name": "uniform",
+          "n": 300,
+          "n_commit": 0,
+          "allowed": 15,
+          "passed": true
+        },
+        {
+          "name": "shuffled",
+          "n": 300,
+          "n_commit": 1,
+          "allowed": 15,
+          "passed": true
+        },
+        {
+          "name": "user",
+          "n": 106,
+          "n_commit": 0,
+          "allowed": 5,
+          "passed": true
+        }
+      ],
+      "S": {
+        "basis": "fit plus grid, coherence alone",
+        "real": {
+          "n": 57,
+          "n_offer": 52,
+          "offer_rate": 0.912281
+        },
+        "controls": [
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "uniform",
+            "offer_rate": 0.0,
+            "p_value": 3.06624e-57,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "shuffled",
+            "offer_rate": 0.0,
+            "p_value": 3.06624e-57,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 2,
+            "n": 57,
+            "n_offer": 0,
+            "name": "user",
+            "offer_rate": 0.0,
+            "p_value": 4.17847e-27,
+            "passed": true,
+            "ratio_to_real": 0.0
+          }
+        ],
+        "passed": true
+      },
+      "recheck": {
+        "real": {
+          "n": 49,
+          "n_offer": 49,
+          "offer_rate": 1.0
+        },
+        "controls": [
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "uniform",
+            "offer_rate": 0.0,
+            "p_value": 5.27232e-61,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 15,
+            "n": 300,
+            "n_offer": 0,
+            "name": "shuffled",
+            "offer_rate": 0.0,
+            "p_value": 5.27232e-61,
+            "passed": true,
+            "ratio_to_real": 0.0
+          },
+          {
+            "allowed_without_test": 5,
+            "n": 106,
+            "n_offer": 0,
+            "name": "user",
+            "offer_rate": 0.0,
+            "p_value": 1.45592e-41,
+            "passed": true,
+            "ratio_to_real": 0.0
+          }
+        ],
+        "passed": true,
+        "commits_match_sheet": true,
+        "ltt_commits": 0,
+        "control_commits": {
+          "shuffled": "1/300",
+          "uniform": "0/300",
+          "user": "0/106"
+        }
+      },
+      "test": {
+        "counts": {
+          "frameshuf": {
+            "commits": 1,
+            "n": 80,
+            "offers": 0,
+            "removed": 76,
+            "withholds": 79,
+            "wrong": 1
+          },
+          "real": {
+            "commits": 2,
+            "n": 80,
+            "offers": 73,
+            "removed": 2,
+            "withholds": 5,
+            "wrong": 1
+          },
+          "timeshuf": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 0,
+            "withholds": 80,
+            "wrong": 0
+          },
+          "uniform": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 0,
+            "withholds": 80,
+            "wrong": 0
+          },
+          "zero": {
+            "commits": 0,
+            "n": 80,
+            "offers": 0,
+            "removed": 0,
+            "withholds": 80,
+            "wrong": 0
+          }
+        },
+        "lm_emissions": {
+          "frameshuf": 78,
+          "real": 77,
+          "timeshuf": 0,
+          "uniform": 0,
+          "zero": 0
+        },
+        "above_alpha": false,
+        "errors_per_trial": 0.0125,
+        "errors_per_commit": 0.5,
+        "trial_ci": [
+          0.00031642252763270577,
+          0.06768778446392237
+        ],
+        "commit_ci": [
+          0.012579117093425032,
+          0.9874208829065749
+        ],
+        "frame_rule": {
+          "basis": "final test",
+          "real": {
+            "n": 80,
+            "n_offer": 73,
+            "offer_rate": 0.9125
+          },
+          "controls": [
+            {
+              "allowed_without_test": 4,
+              "n": 80,
+              "n_offer": 0,
+              "name": "shuffled",
+              "offer_rate": 0.0,
+              "p_value": 6.34836e-38,
+              "passed": true,
+              "ratio_to_real": 0.0
+            }
+          ],
+          "passed": true
+        },
+        "safe_wpm_v01": {
+          "timing": "neural time = 10 ms bins of the sentence window (go cue to sentence end + up to 1 s tail)",
+          "status": "certified",
+          "value": 0.15828323473542555,
+          "minutes_neural": 55.971500000000006,
+          "minutes_correction": 0.8885964912280702,
+          "committed_correct_words": 9,
+          "total_words": 698
+        }
+      }
+    }
+  }
+}
