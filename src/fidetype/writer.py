@@ -384,8 +384,8 @@ class StreamWriter:
             raise ValueError("give exactly one of log_probs, probs or logits")
         if logits is not None:
             row = np.asarray(logits, dtype=np.float64)
-            m = np.max(row)
-            row = row - m - math.log(float(np.sum(np.exp(row - m))))
+            max_logit = np.max(row)
+            row = row - max_logit - math.log(float(np.sum(np.exp(row - max_logit))))
         elif probs is not None:
             pr = np.asarray(probs, dtype=np.float64)
             if np.any(pr < 0) or np.any(pr > 1 + NORM_TOL):

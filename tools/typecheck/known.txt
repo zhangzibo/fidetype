@@ -851,4 +851,3 @@ src/fidetype/utils/parallel.py pmap 1032953f8472acc33dad:20 [call-overload] "No 
 src/fidetype/utils/parallel.py pmap b92f4cc132bcb551dcdd:31 [index] "Invalid index type \"int\" for \"_Environ[str]\"; expected type \"str\""
 src/fidetype/utils/parallel.py pmap c19d7ebb1120bddc392e:12 [assignment] "Incompatible types in assignment (expression has type \"str\", variable has type \"int\")"
 src/fidetype/utils/torch_save.py save_checkpoint 96cc4a58f847d49e29ae:0 [import-not-found] "Cannot find implementation or library stub for module named \"torch\""
-src/fidetype/writer.py StreamWriter.frame b1b879237a570439dfc1:12 [assignment] "Incompatible types in assignment (expression has type \"float\", variable has type \"float64\")"
