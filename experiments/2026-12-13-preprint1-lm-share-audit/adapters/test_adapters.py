@@ -483,3 +483,28 @@ def test_hw_loader_refuses_test_blocks_before_any_read(tmp_path):
     with pytest.raises(ValueError, match="equals the test block"):
         HW.load_items(["t5.2019.05.08", "t5.2019.11.25"], "val", root=tmp_path, splits=sp)
     assert HW.block_of("val", 0, sp) == 3 and HW.block_of("test", 0, sp, allow_test=True) == 9
+
+
+# ---------------------------------------------------------------------------
+# D-GE
+# ---------------------------------------------------------------------------
+
+
+def test_ge_loader_refuses_the_test_split():
+    GE = _load("ge")
+    rows = [{"split": s, "group": "g", "session": "1", "text": t} for s, t in
+            (("dev", "a"), ("dev", " "), ("dev", "b"), ("dev", "c"), ("test", "d"))]
+    assert [r["text"] for r in GE.select_rows(rows, limit_per_session=2)] == ["a", "b"]
+    with pytest.raises(ValueError, match="after the freeze"):
+        GE.select_rows(rows, "test")
+    with pytest.raises(ValueError, match="after the freeze"):
+        GE.load_items("test")
+    assert len(GE.select_rows(rows, "test", allow_test=True)) == 1
+
+
+def test_ge_l0_has_no_corpus_statistic():
+    GE = _load("ge")
+    s = {"word_decoder": {"lm_weight": 2.0, "unigram_weight": 1.0, "word_bonus": 0.0}, "fallback_min_count": 5}
+    l0 = GE.tier_settings(s, "L0")
+    assert l0["word_decoder"]["lm_weight"] == l0["word_decoder"]["unigram_weight"] == 0 == l0["fallback_min_count"]
+    assert GE.tier_settings(s, "L1") == s

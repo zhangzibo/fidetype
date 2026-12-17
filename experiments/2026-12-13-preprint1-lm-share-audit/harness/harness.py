@@ -1,7 +1,7 @@
 r"""Tier harness of the preprint 1 audit: every condition, K null seeds, tiers L0 / L1 / L3. CPU only.
 
 This is the dev-item version (pilot E3b: run times, RAM, the spread over seeds). It reads ``generic_val`` (D-E2Q)
-and ``val`` (D-SB, D-HW) only; the loaders refuse test items. Conditions come from the public tool
+and ``val`` (D-SB, D-HW) and ``dev`` (D-GE) only; the loaders refuse test items. Conditions come from the public tool
 (``fidetype.benchmark.no_brain.iter_conditions``), so the signals equal those of ``fidetype audit no-brain``.
 
 Stages (each resumes from its JSON-lines file):
@@ -35,10 +35,10 @@ from pilot_llm_weight import log, peak_rss_mb, read_jsonl  # noqa: E402
 K = 5  # null seeds of noise and lengthswap
 SEEDED = ("noise", "lengthswap")
 ONCE = ("real", "zeroed")
-LANG = {"e2q": "en", "sb": "es", "hw": "en"}
+LANG = {"e2q": "en", "sb": "es", "hw": "en", "ge": "en"}
 #: pilot.md section 1. ``None``: not selected yet; the score stage then selects it on the real dev rows.
-WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": None}
-PER_CLUSTER = {"e2q": 10, "sb": 3}
+WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": None}
+PER_CLUSTER = {"e2q": 10, "sb": 3, "ge": 15}
 TIERS = ("L0", "L1", "L3")
 
 
@@ -61,6 +61,12 @@ def dev_items(ds: str):
 
         ad = W.WillettAdapter.load()
         xs, refs, ctx, _ = W.load_items(ad.sessions, "val")
+        return ad, xs, refs, ctx, ctx
+    if ds == "ge":
+        import ge as GE
+
+        ad = GE.GaddyAdapter.load()
+        xs, refs, ctx, _ = GE.load_items("dev", PER_CLUSTER[ds])
         return ad, xs, refs, ctx, ctx
     import sb_meg as M
 
@@ -242,7 +248,7 @@ def stage_score(ds: str, out: Path) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("stage", choices=["decode", "llm", "score"])
-    p.add_argument("ds", choices=["e2q", "sb", "hw"])
+    p.add_argument("ds", choices=["e2q", "sb", "hw", "ge"])
     p.add_argument("--out", type=Path, default=C.data_root() / "derived/preprint1-e3b")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
