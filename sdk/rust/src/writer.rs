@@ -134,6 +134,39 @@ fn round(x: f64, d: i32) -> f64 {
     libm::round(x * f) / f
 }
 
+// Frame rows contain at least one finite score. Zero probabilities contribute
+// exp(-inf) = 0 to the sum.
+fn frame_total(scores: impl Iterator<Item = f64> + Clone) -> f64 {
+    let max = scores.clone().fold(f64::NEG_INFINITY, f64::max);
+    max + libm::log(scores.map(|v| libm::exp(v - max)).sum::<f64>())
+}
+
+fn frame_values(row: &[f64], total: f64) -> Result<Vec<Value>, Error> {
+    let readable = |values: &[f64]| {
+        libm::fabs(frame_total(values.iter().map(|&v| v as f32 as f64))) <= NORM_TOL
+    };
+    let mut values: Vec<_> = row.iter().map(|&v| {
+        // Scaling by 1e6 can overflow. Only an actual -inf should become null.
+        let rounded = round(v, 6);
+        if rounded.is_finite() { rounded } else { v }
+    }).collect();
+    // Keep the usual JSON spelling if both the wire and float32 rows pass.
+    if libm::fabs(frame_total(values.iter().copied())) > NORM_TOL || !readable(&values) {
+        values.copy_from_slice(row);
+        if !readable(row) {
+            // Move all scores inward by half a rounding unit, preserving ratios.
+            let shift = libm::copysign(5e-7, total);
+            for v in &mut values {
+                *v -= shift;
+            }
+            if libm::fabs(frame_total(values.iter().copied())) > NORM_TOL || !readable(&values) {
+                return Err(usage("the frame loses normalization in float32"));
+            }
+        }
+    }
+    Ok(values.into_iter().map(|v| if v == f64::NEG_INFINITY { Value::Null } else { Value::float(v) }).collect())
+}
+
 /// The JSON Lines writer. `S` receives each line (without the line end).
 pub struct NtsWriter<S: FnMut(&str)> {
     sink: S,
@@ -236,12 +269,10 @@ impl<S: FnMut(&str)> NtsWriter<S> {
         if row.iter().any(|v| v.is_nan() || *v == f64::INFINITY) {
             return Err(usage("log-probabilities must not be NaN or +inf"));
         }
-        let fin: Vec<f64> = row.iter().copied().filter(|v| v.is_finite()).collect();
-        if fin.is_empty() {
+        if !row.iter().any(|v| v.is_finite()) {
             return Err(usage("a frame needs at least one finite log-probability"));
         }
-        let m = fin.iter().fold(f64::NEG_INFINITY, |a, &b| a.max(b));
-        let total = m + libm::log(fin.iter().map(|&v| libm::exp(v - m)).sum::<f64>());
+        let total = frame_total(row.iter().copied());
         if libm::fabs(total) > NORM_TOL {
             return Err(usage(format!("the frame does not sum to 1 (logsumexp = {}); use logits for raw scores", total)));
         }
@@ -249,7 +280,7 @@ impl<S: FnMut(&str)> NtsWriter<S> {
         if t <= self.last_t {
             return Err(usage("frame times must increase strictly (spec 2)"));
         }
-        let lp: Vec<Value> = row.iter().map(|&v| if v == f64::NEG_INFINITY { Value::Null } else { Value::float(round(v, 6)) }).collect();
+        let lp = frame_values(row, total)?;
         let ev = Map::from_pairs([("type", Value::str("frame")), ("t", Value::float(t)), ("log_probs", Value::Arr(lp))]);
         self.write(&Value::Obj(ev))?;
         self.last_t = t;

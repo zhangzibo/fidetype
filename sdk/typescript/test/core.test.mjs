@@ -105,6 +105,39 @@ test("NtsWriter output is accepted by the reference consumer", () => {
   assert.equal(sdk.fep0001.consume("x.jsonl", enc.encode(text)).segments, 1);
 });
 
+test("NtsWriter preserves finite log scores when six-decimal scaling overflows", () => {
+  const text = sdk.toJsonl({ source: "generated", vocab: ["_", "a", "b", "c"] }, (w) => {
+    w.frame(0, { logProbs: [0, -1e303, -Number.MAX_VALUE, -Infinity] });
+  });
+  const frame = JSON.parse(text.split("\n")[1]);
+  assert.deepEqual(frame.log_probs, [0, -1e303, -Number.MAX_VALUE, null]);
+});
+
+test("NtsWriter preserves dense normalization in JSON and float32 at both limits", () => {
+  const near = -Math.log(2) + 0.0009999;
+  const text = sdk.toJsonl({ source: "generated", vocab: ["_", "a"] }, (w) => {
+    assert.throws(() => w.frame(0, { logProbs: [0.0010001, -Infinity] }), /does not sum/);
+    w.frame(0, { logProbs: [near, near] });
+    w.frame(1, { logProbs: [0.001, -Infinity] });
+    w.frame(2, { logProbs: [-0.001, -Infinity] });
+    w.frame(3, { probs: [0.5, 0.5] });
+  });
+  const validator = new sdk.StreamValidator();
+  const lines = text.trimEnd().split("\n");
+  for (const line of lines) validator.push(line);
+  const rows = lines.map(JSON.parse).filter((e) => e.type === "frame").map((e) => e.log_probs);
+  assert.deepEqual(rows[0], [near, near]);
+  assert.deepEqual(rows[3], [-0.693147, -0.693147]);
+  const bytes = enc.encode(text);
+  assert.equal(sdk.checkStream("frames.jsonl", bytes, "core").ok, true);
+  const data = sdk.loadStream("frames.jsonl", bytes).logProbs.data;
+  for (const [i, value] of [[1, 0.001], [2, -0.001]]) {
+    assert.equal(rows[i][1], null);
+    assert.equal(data[2 * i + 1], -Infinity);
+    assert.ok(Math.abs(data[2 * i] - value) <= 5e-7);
+  }
+});
+
 test("NtsWriter blocks reentrant frames and allows retry after sink failure", () => {
   const times = [];
   const failure = new Error("sink failed");

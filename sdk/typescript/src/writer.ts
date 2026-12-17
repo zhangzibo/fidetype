@@ -47,6 +47,34 @@ const round = (x: number, d: number): number => {
   return Math.round(x * f) / f;
 };
 
+function logMass(row: number[]): number {
+  let max = -Infinity;
+  for (const v of row) max = Math.max(max, v);
+  return max + Math.log(row.reduce((sum, v) => sum + Math.exp(v - max), 0));
+}
+
+function frameValues(row: number[], total: number): (number | null)[] {
+  // Keep the usual six decimals only if both the wire and reader rows pass.
+  const normalized = (values: number[]) => Math.abs(logMass(values)) <= NORM_TOL;
+  let values = row.map((v) => {
+    const rounded = round(v, 6);
+    // Scaling by 1e6 can overflow even when the original score is finite.
+    return Number.isFinite(rounded) ? rounded : v;
+  });
+  if (!normalized(values) || !normalized(values.map(Math.fround))) {
+    values = row;
+    if (!normalized(row.map(Math.fround))) {
+      // Move the whole distribution inward by half a rounding unit.
+      const shift = Math.sign(total) * 5e-7;
+      values = row.map((v) => v - shift);
+      if (!normalized(values) || !normalized(values.map(Math.fround))) {
+        throw new RangeError("the frame loses normalization in float32");
+      }
+    }
+  }
+  return values.map((v, i) => (row[i] === -Infinity ? null : v));
+}
+
 function num(x: unknown, name: string): number {
   if (typeof x !== "number" || !Number.isFinite(x)) throw new RangeError(`${name} must be a finite number`);
   return x;
@@ -172,14 +200,13 @@ export class NtsWriter {
     if (row.some((v) => Number.isNaN(v) || v === Infinity)) throw new RangeError("log-probabilities must not be NaN or +inf");
     const fin = row.filter((v) => Number.isFinite(v));
     if (!fin.length) throw new RangeError("a frame needs at least one finite log-probability");
-    const m = Math.max(...fin);
-    const total = m + Math.log(fin.reduce((s, v) => s + Math.exp(v - m), 0));
+    const total = logMass(fin);
     if (Math.abs(total) > NORM_TOL) throw new RangeError(`the frame does not sum to 1 (logsumexp = ${total}); use logits for raw scores`);
     const timestamp = num(round(num(t, "t"), 9), "t");
     if (timestamp <= this.lastT) throw new RangeError("frame times must increase strictly (spec 2)");
     this.writingFrame = true;
     try {
-      this.write({ type: "frame", t: timestamp, log_probs: row.map((v) => (v === -Infinity ? null : round(v, 6))) });
+      this.write({ type: "frame", t: timestamp, log_probs: frameValues(row, total) });
       this.lastT = timestamp;
       this.nFrames++;
     } finally {

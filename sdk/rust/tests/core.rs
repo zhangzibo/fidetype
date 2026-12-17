@@ -57,6 +57,52 @@ fn writer_output_is_accepted_and_trust_ready() {
 }
 
 #[test]
+fn writer_preserves_dense_normalization_at_precision_limits() {
+    let mut o = WriterOptions::new("generated");
+    o.vocab = Some(vec!["_".into(), "a".into()]);
+    let near = -std::f64::consts::LN_2 + 0.0009999;
+    let text = to_jsonl(o, |w| {
+        assert!(w.frame_log_probs(0.0, &[0.0010001, f64::NEG_INFINITY]).is_err());
+        w.frame_log_probs(0.0, &[near, near])?;
+        w.frame_log_probs(1.0, &[0.001, f64::NEG_INFINITY])?;
+        w.frame_log_probs(2.0, &[-0.001, f64::NEG_INFINITY])?;
+        w.frame_probs(3.0, &[0.5, 0.5])
+    }).unwrap();
+    let report = check_stream("frames.jsonl", text.as_bytes(), Level::Core).unwrap();
+    assert!(report.ok, "{:?}", report.failures);
+    let lines: Vec<_> = text.lines().collect();
+    assert_eq!(lines.len(), 6);
+    let first = parse_json(lines[1]).unwrap();
+    let pair = first.get("log_probs").as_arr().unwrap();
+    assert_eq!([pair[0].as_f64(), pair[1].as_f64()], [Some(near); 2]);
+    for (line, limit) in [(lines[2], 0.001), (lines[3], -0.001)] {
+        let frame = parse_json(line).unwrap();
+        let values = frame.get("log_probs").as_arr().unwrap();
+        let score = values[0].as_f64().unwrap();
+        assert_eq!(score, limit - 5e-7_f64.copysign(limit));
+        let decoded = score as f32 as f64;
+        assert!((decoded - limit).abs() <= 5e-7);
+        assert!(decoded.abs() <= 0.001);
+        assert!(matches!(values[1], Value::Null));
+    }
+    assert_eq!(lines[4], r#"{"type":"frame","t":3.0,"log_probs":[-0.693147,-0.693147]}"#);
+}
+
+#[test]
+fn writer_preserves_finite_scores_when_rounding_overflows() {
+    let mut o = WriterOptions::new("generated");
+    o.vocab = Some(vec!["_".into(), "a".into(), "b".into(), "c".into()]);
+    let text = to_jsonl(o, |w| {
+        w.frame_log_probs(0.0, &[0.0, -1e303, -f64::MAX, f64::NEG_INFINITY])
+    }).unwrap();
+    let frame = parse_json(text.lines().nth(1).unwrap()).unwrap();
+    let values = frame.get("log_probs").as_arr().unwrap();
+    assert_eq!(values[1].as_f64(), Some(-1e303));
+    assert_eq!(values[2].as_f64(), Some(-f64::MAX));
+    assert!(matches!(values[3], Value::Null));
+}
+
+#[test]
 fn writer_checks_serialized_frame_times() {
     let mut lines = Vec::new();
     let mut o = WriterOptions::new("s");
