@@ -1,0 +1,118 @@
+name: SDK release candidates
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed main commit (full lowercase SHA)
+        required: true
+        type: string
+      version:
+        description: C version (managed packages retain the -local suffix)
+        required: true
+        type: string
+      approve_candidate:
+        description: Approve a temporary Actions artifact only. No publication.
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: github.repository == 'zhangzibo/fidetype' && github.ref == 'refs/heads/main' && inputs.approve_candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      REVISION: ${{ inputs.revision }}
+      VERSION: ${{ inputs.version }}
+      OMP_NUM_THREADS: '1'
+      HIP_VISIBLE_DEVICES: '-1'
+      CUDA_VISIBLE_DEVICES: '-1'
+      CARGO_BUILD_JOBS: '1'
+      RUSTUP_TOOLCHAIN: '1.100.0'
+      VCPKG_DISABLE_METRICS: '1'
+      VCPKG_FORCE_SYSTEM_BINARIES: '1'
+      VCPKG_ROOT: ${{ github.workspace }}/.ci-vcpkg
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.10'
+      - name: Require the approved commit and exact versions
+        run: |
+          set -euo pipefail
+          [[ "$REVISION" == "$GITHUB_SHA" ]]
+          python -I -B tools/packaging/candidate.py preflight "$REVISION" "$VERSION"
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: microsoft/vcpkg
+          ref: ef7dbf94b9198bc58f45951adcf1f041fcbc5ea0
+          path: .ci-vcpkg
+          persist-credentials: false
+      - name: Prepare hosted build tools and dependencies
+        run: |
+          set -euo pipefail
+          python -I -m pip install cmake==3.31.6 ninja==1.11.1.4 pytest==8.3.5 conan==2.35.0 PyYAML==6.0.2
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+          cargo fetch --locked --manifest-path sdk/c/Cargo.toml --target x86_64-unknown-linux-gnu
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          mkdir "$RUNNER_TEMP/sdk-build"
+          cd "$RUNNER_TEMP/sdk-build"
+          echo '{"sdk":{"version":"8.0.100","rollForward":"latestFeature"}}' > global.json
+          [[ "$(dotnet --version)" == 8.0.* ]]
+          mkdir dependencies
+          for spec in netstandard.library/2.0.3 microsoft.netcore.platforms/1.1.0; do
+            package="${spec%/*}.${spec#*/}.nupkg"
+            curl --fail --silent --show-error --retry 3 \
+              "https://api.nuget.org/v3-flatcontainer/$spec/$package" -o "dependencies/$package"
+          done
+          mkdir deps
+
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 "$1" -o "$2"
+            echo "$3  $2" | sha256sum --check -
+          }
+          fetch https://github.com/JetBrains/kotlin/releases/download/v2.1.20/kotlin-compiler-2.1.20.zip \
+            kotlin.zip a118197b0de55ffab2bc8d5cd03a5e39033cfb53383d6931bc761dec0784891a
+          fetch https://services.gradle.org/distributions/gradle-9.0.0-bin.zip \
+            gradle.zip 8fad3d78296ca518113f3d29016617c7f9367dc005f932bd9d93bf45ba46072b
+          central=https://repo.maven.apache.org/maven2
+          fetch "$central/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.jar" \
+            deps/kotlin-stdlib-2.1.20.jar 1bcc74e8ce84e2c25eaafde10f1248349cce3062b6e36978cbeec610db1e930a
+          fetch "$central/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar" \
+            deps/jna-5.17.0.jar b3a9408e7c51e08ef0e3bfcc08f443f6ec0f6191ba8cd7c18d53d2b22e5bdbc0
+          unzip -q kotlin.zip
+          unzip -q gradle.zip
+      - name: Run offline packaging tests
+        run: python -I -B -m pytest -q --noconftest -p no:cacheprovider tools/packaging
+      - name: Build, test installed consumers and verify the candidate
+        env:
+          CARGO_NET_OFFLINE: 'true'
+          TMPDIR: ${{ runner.temp }}/sdk-build
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          cargo build --offline --locked --release --lib --manifest-path sdk/c/Cargo.toml \
+            --target-dir "$TMPDIR/native"
+          python -I -B tools/packaging/candidate.py build "$REVISION" "$VERSION" \
+            --folder "$RUNNER_TEMP/sdk-candidate"
+      - name: Retain the verified bundle for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sdk-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sdk-candidate/
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 14

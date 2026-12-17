@@ -56,14 +56,40 @@ additional registries.
 The [roadmap](../../wiki/questions/roadmap-standard.md) records hosted
 local consumer passes for C (49686313744), NuGet (49680905653) and Maven
 (49706552207). The [manual release workflow](../../.github/workflows/release.yml)
-still targets only the first three SDKs. P2-06 remains open for the missing
-release CI paths for vcpkg, Conan, NuGet and Maven. This audit provides
-local artifact evidence only. Registry publication and compatibility-matrix
-entries remain broader SDK phase exit requirements.
+still targets only the first three SDKs. The separate [candidate workflow](../../.github/workflows/sdk-candidates.yml)
+prepares the four other packages for review. Registry publication and
+compatibility-matrix entries remain broader SDK phase exit requirements.
+
+## Four-manager candidate
+
+[candidate.py](candidate.py) uses only the standard library for preflight
+and offline verification. See [release instructions](../../docs/RELEASING.md#review-a-four-manager-candidate)
+for the approval boundary and digest check. Use the same full checkout
+with Git available and a writable system temporary directory outside it.
+Verification regenerates the two recipe archives from local Git objects
+and checks the managed package layouts without running packaged code.
+
+The build mode is for the trusted Linux x64 job. It requires the workflow's
+fresh external scratch directory, prepared toolchains, dependency feeds
+and matching native library. It runs the installed C consumer once per
+manager and compares the tested source and recipe bytes with a fresh
+stage. The vcpkg ZIP contains the overlay port and the Conan ZIP contains
+the local recipe. Both include the staged sibling crates and Cargo lock.
+The job keeps the .NET consumer's tested feed package and the exact JAR
+and POM used by the offline Gradle consumer. It copies only these five
+payloads. It checks the final inventory again before upload. The two C
+deliverables are source recipes. The installed build trees stay temporary.
+The package audit above remains available for inspecting those trees.
+
+Tool preparation uses the network on hosted CI. The managed SDKs retain
+their preview versions. This job does not sign packages, submit ports,
+create accounts or authorize publication.
 
 ## Generated checks
 
 With the CPU masks above, run
-`.venv\Scripts\python.exe -I -B -m pytest -q --noconftest -p no:cacheprovider tools/packaging/test_audit_local.py`.
+`.venv\Scripts\python.exe -I -B -m pytest -q --noconftest -p no:cacheprovider tools/packaging`.
+The workflow test uses PyYAML. The candidate tests stage committed C
+sources under TEMP and use test doubles for the build tools.
 The fixtures use inert binary prefixes, generated archives and checked-in
 text. A passing test run makes no claim about an actual release build.

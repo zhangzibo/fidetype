@@ -136,8 +136,24 @@ On pushes and pull requests, change filters select the checks below. None upload
 | Python `fidetype` sdist and wheel | [Packaging](../.github/workflows/tests.yml) runs `twine check --strict` on both and tests the CLI from a clean wheel install. | `testpypi` for TestPyPI or `pypi` for PyPI |
 | TypeScript `@fidetype/sdk` tarball | [Packaging](../.github/workflows/tests.yml) runs `npm pack`, checks the contents and tests imports and conformance in a clean project. | `publish` for npm |
 | Rust `fidetype` crate | [Packaging](../.github/workflows/tests.yml) runs `cargo package --list --locked` and `cargo publish --dry-run --locked`. The `rust-msrv` job checks the minimum Rust version. | `publish` for crates.io |
-| C ABI headers, static and shared libraries, CMake targets | [Local C packages](../.github/workflows/local-c-packages.yml) runs an installed C consumer on Linux x64 for each [vcpkg overlay and Conan 2 recipe](../sdk/c/README.md#local-vcpkg-overlay-or-conan-2-package). | Local only |
-| C# `Fidetype` managed NuGet package (`.nupkg`) | [Local NuGet consumer](../.github/workflows/local-nuget.yml) runs `dotnet pack`, restores from local feeds and runs a [clean consumer](../sdk/csharp/README.md#test-the-local-nuget-package). | Local only |
-| Kotlin/JVM `org.fidetype:fidetype-jvm` thin JAR and POM | [Local Maven consumer](../.github/workflows/local-maven.yml) builds a temporary repository with `package_jvm.py` and runs a [Gradle consumer offline](../sdk/kotlin/README.md#build-and-consume-a-local-maven-package). | Local only |
+| C ABI headers, static and shared libraries, CMake targets | [Local C packages](../.github/workflows/local-c-packages.yml) runs an installed C consumer on Linux x64 for each [vcpkg overlay and Conan 2 recipe](../sdk/c/README.md#local-vcpkg-overlay-or-conan-2-package). | Candidate recipes only |
+| C# `Fidetype` managed NuGet package (`.nupkg`) | [Local NuGet consumer](../.github/workflows/local-nuget.yml) runs `dotnet pack`, restores from local feeds and runs a [clean consumer](../sdk/csharp/README.md#test-the-local-nuget-package). | Candidate package only |
+| Kotlin/JVM `org.fidetype:fidetype-jvm` thin JAR and POM | [Local Maven consumer](../.github/workflows/local-maven.yml) builds a temporary repository with `package_jvm.py` and runs a [Gradle consumer offline](../sdk/kotlin/README.md#build-and-consume-a-local-maven-package). | Candidate repository only |
 
 Use section 2, step 5 for the first three dry runs. For local packages, follow the linked SDK commands. Both the C# and Kotlin consumers need a separate `fidetype_c` shared library built from the same checkout for the target OS and process architecture.
+
+### Review a four-manager candidate
+
+The [SDK release candidates workflow](../.github/workflows/sdk-candidates.yml) is manual only. A maintainer must select `main` in the project repository, supply the reviewed full commit SHA and C version (currently `0.1.0`), and approve creating a temporary candidate. The SHA must match the selected main revision. The managed packages keep their `-local` suffix.
+
+The Linux x64 job prepares its tools, builds the packages and runs all four consumers. A failure blocks the whole upload. A successful run retains one immutable Actions artifact for up to 14 days. Its name includes the commit, run ID and attempt. Reruns have distinct names. The bundle contains a vcpkg overlay ZIP, a Conan 2 recipe ZIP, the Maven repository with its JAR and POM, the NuGet package and `candidate.json`. Build the matching native library separately for managed applications.
+
+To check a download offline, use a clean checkout at the reviewed commit. Extract the Actions bundle to a fresh directory outside the checkout. Leave the two recipe ZIPs intact. Set `$revision` to that full SHA, `$folder` to the directory containing `candidate.json`, and `$digest` to the **candidate.json SHA-256 printed by the trusted build step**. The outer Actions archive has a different digest.
+
+```powershell
+.venv\Scripts\python.exe -I -B tools/packaging/candidate.py verify $revision 0.1.0 --folder $folder --sha256 $digest
+```
+
+The [offline verifier](../tools/packaging/README.md) checks the manifest, every payload digest, recipe sources, versions and managed package layouts. Check the originating run and commit independently. A checksum alone cannot authenticate a publisher.
+
+**Approval stops at the review artifact.** Registry accounts, credentials, public coordinates, signing and publication require separate owner approval. This workflow has read-only repository permissions. It creates no tags or releases and has no registry upload step.
