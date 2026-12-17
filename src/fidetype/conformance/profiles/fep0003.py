@@ -194,6 +194,9 @@ def td_intent_format_errors(e: dict[str, Any]) -> list[str]:
         x.append(f"intent action {e.get('action')!r} is not one of {list(INTENT_ACTIONS)}")
     if e.get("action") == "COMMIT" and not isinstance(e.get("intent"), str):
         x.append("a COMMIT needs the committed intent (rule 3)")
+    if (e.get("spec_version", "0.1") != "0.1" and e.get("action") == "COMMIT"
+            and e.get("confirmed_via") == "feedback" and e.get("p_top1") is not None):
+        x.append("an explicit feedback COMMIT requires null p_top1 (NTS 7.3.5)")
     if "intent" in e and not isinstance(e["intent"], str):
         x.append("intent must be a string")
     if "offered" in e and not (isinstance(e["offered"], list) and all(isinstance(i, str) for i in e["offered"])):
@@ -256,25 +259,34 @@ def td_final_errors(events: list[dict[str, Any]]) -> list[str]:
     return errs
 
 
-def safety_errors(events: list[dict[str, Any]]) -> list[str]:
+def safety_errors(events: list[dict[str, Any]], *, check_history: bool = True) -> list[str]:
     """Section 6: null, threshold, confirmation and undo rules on final intent decisions."""
     errs = []
     offers: dict[tuple[str, int], list[str]] = {}
     used: set[tuple[str, int]] = set()
     commits: dict[tuple[str, int], str] = {}
+    previous: dict[str, int] = {}
     for e in events:
         if not _is_intent(e) or e.get("is_final") is not True:
             continue
         n, sid, unit = e.get("_line", "?"), e.get("session", ""), e.get("unit")
+        if not isinstance(sid, str) or not _int(unit):
+            continue  # Reported by the format check.
+        prior = previous.get(sid)
+        previous[sid] = unit
         act = e.get("action")
-        if act == "OFFER" and isinstance(e.get("offered"), list):
-            offers[(sid, unit)] = list(e["offered"])
+        if act == "OFFER" and e.get("confirm_required") is True and isinstance(e.get("offered"), list):
+            offers[(sid, unit)] = [iid for iid in e["offered"] if e.get("intent", iid) == iid]
+        p, thr = e.get("p_top1"), e.get("threshold")
+        tolerance = 1e-12 if e.get("spec_version", "0.1") == "0.1" else 0.0
+        below = _num(p) and _num(thr) and p < thr - tolerance
+        if act == "OFFER" and e.get("confirm_required") is True and below:
+            errs.append(f"line {n}: armed OFFER below its threshold (INT-S3)")
         if act != "COMMIT":
             continue
         if e.get("role") == "null":
             errs.append(f"line {n}: COMMIT of a null intent (rule 1)")
-        p, thr = e.get("p_top1"), e.get("threshold")
-        if e.get("confirmed_via") != "feedback" and _num(p) and _num(thr) and p < thr - 1e-12:
+        if e.get("confirmed_via") != "feedback" and below:
             errs.append(f"line {n}: COMMIT with p_top1 {p} below its threshold {thr} (rule 3)")
         sem = (e.get("input") or {}).get("score_semantics") if isinstance(e.get("input"), dict) else None
         if sem in ("none", "power", "strength") and e.get("confirmed_via") != "feedback":
@@ -283,13 +295,19 @@ def safety_errors(events: list[dict[str, Any]]) -> list[str]:
             ref = e.get("confirmation_of")
             if not _int(ref):
                 errs.append(f"line {n}: irreversible COMMIT without confirmation_of (rule 4)")
+            elif not check_history:
+                pass  # A single exported event has no log to resolve the reference against.
             elif (sid, ref) not in offers or e.get("intent") not in offers[(sid, ref)]:
-                errs.append(f"line {n}: confirmation_of {ref} is not an earlier final OFFER of {e.get('intent')!r} (rule 4)")
+                errs.append(f"line {n}: confirmation_of {ref} is not an earlier armed OFFER of {e.get('intent')!r} (INT-S4)")
             elif (sid, ref) in used:
                 errs.append(f"line {n}: OFFER unit {ref} is confirmed twice (rule 4)")
+            elif ref != prior:
+                errs.append(f"line {n}: OFFER unit {ref} expired before confirmation (INT-S4)")
             else:
                 used.add((sid, ref))
-        if "undo_of" in e:
+        if e.get("role") == "undo" and not _int(e.get("undo_of")):
+            errs.append(f"line {n}: undo COMMIT without undo_of (INT-S5)")
+        if check_history and _int(e.get("undo_of")):
             tgt = commits.get((sid, e["undo_of"]))
             if tgt is None:
                 errs.append(f"line {n}: undo_of {e['undo_of']} is not an earlier final COMMIT (rule 5)")

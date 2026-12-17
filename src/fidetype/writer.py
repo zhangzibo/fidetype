@@ -6,10 +6,10 @@ Two ways to produce a stream:
   ``(T, V)`` matrix of per-frame CTC log-probabilities (for example the
   output of a CTC decoder after ``log_softmax``). Save it with
   :func:`write_stream` (``.jsonl`` or ``.npz``).
-- :class:`StreamWriter` writes JSON Lines (spec v0.1, section 6.2) one
+- :class:`StreamWriter` writes JSON Lines (0.1 or NTS 1.0) one
   event at a time: a header, then ``frame`` / ``hypothesis`` /
   ``signal_quality`` / ``segment_end`` events, then ``end``. Use it for a
-  live decoder. Every event is checked before it is written.
+  live decoder. Use the conformance suite for profile and whole-log rules.
 
 :func:`stream_meta` builds the ``meta`` keys (spec section 4) that the
 conformance levels ``trust-ready`` and ``provenance`` ask for.
@@ -38,7 +38,7 @@ from typing import IO, Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from fidetype.streams.spec import MAX_JSON_INT, NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream, _logsumexp_rows
+from fidetype.streams.spec import MAX_JSON_INT, NORM_TOL, SPEC_VERSION, NeuralTextStream, _logsumexp_rows, json_int
 from fidetype.streams.vocab import VOCAB
 
 __all__ = ["StreamWriter", "hypothesis_event", "make_stream", "stream_meta", "write_stream"]
@@ -129,6 +129,7 @@ def make_stream(
     vocab_type: str = "char",
     latency: float | None = None,
     normalize: bool = False,
+    spec_version: str = SPEC_VERSION,
 ) -> NeuralTextStream:
     """Build a :class:`NeuralTextStream` from a ``(T, V)`` log-probability matrix.
 
@@ -136,6 +137,8 @@ def make_stream(
     ``normalize=True`` each row goes through ``log_softmax`` first (use it
     for raw logits). The result is validated (spec section 2).
     """
+    head = _build_header(vocab, blank_id, source, meta, vocab_type, frame_period, latency, spec_version)
+    _check_header(head)
     lp = np.asarray(log_probs, dtype=np.float64)
     if lp.ndim != 2:
         raise ValueError(f"log_probs must be 2-D (T, V), got shape {lp.shape}")
@@ -145,9 +148,9 @@ def make_stream(
     if frame_times is None:
         frame_times = t0 + frame_period * np.arange(lp.shape[0])
     return NeuralTextStream(
-        log_probs=lp, frame_times=np.asarray(frame_times, dtype=np.float64), vocab=list(vocab),
+        log_probs=lp, frame_times=np.asarray(frame_times, dtype=np.float64), vocab=head["vocab"],
         blank_id=blank_id, source=source, meta=dict(meta or {}), vocab_type=vocab_type,
-        frame_period=frame_period, latency=latency,
+        frame_period=frame_period, latency=latency, version=spec_version,
     )
 
 
@@ -173,6 +176,91 @@ def _num(x: Any, name: str) -> float:
     if not math.isfinite(v):
         raise ValueError(f"{name} must be finite")
     return v
+
+
+def _build_header(
+    vocab: Sequence[str], blank_id: int | None, source: str, meta: Mapping[str, Any] | None,
+    vocab_type: str, frame_period: float | None, latency: float | None, spec_version: str,
+    extra_header: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    vocab = list(vocab)
+    if not vocab and blank_id is not None:
+        raise ValueError("blank_id must be null when vocab is empty (HDR-6, HDR-12)")
+    if blank_id is not None and (isinstance(blank_id, bool) or not isinstance(blank_id, (int, np.integer))):
+        raise ValueError("blank_id must be an integer or null")
+    if meta is not None and not isinstance(meta, Mapping):
+        raise ValueError("meta must be an object")
+    extra = dict(extra_header or {})
+    clash = [k for k in HEADER_KEYS if k in extra]
+    if clash:
+        raise ValueError(f"extra_header must not set {clash[0]!r} (the writer sets it)")
+    head: dict[str, Any] = {"type": "header", "spec_version": spec_version, "vocab": vocab,
+                            "vocab_type": vocab_type, "blank_id": None if blank_id is None else int(blank_id),
+                            "source": source}
+    if frame_period is not None:
+        head["frame_period"] = _num(frame_period, "frame_period")
+    if latency is not None:
+        head["latency"] = _num(latency, "latency")
+    head.update(extra)
+    head["meta"] = dict(meta or {})
+    return head
+
+
+def _check_header(header: dict[str, Any]) -> None:
+    """Apply the reader's header rules before opening a file for writing."""
+    from fidetype.conformance import checks
+    from fidetype.conformance.io import JSONL_HEADER_REQUIRED, RawStream
+    from fidetype.conformance.profiles import fep0001, fep0003, fep0005
+
+    for key in JSONL_HEADER_REQUIRED:
+        if key not in header:
+            raise ValueError(f"header needs {key}")
+    if header["spec_version"] not in ("0.1", "1.0"):
+        raise ValueError("spec_version must be '0.1' or '1.0'")
+    vocab = header["vocab"]
+    if not isinstance(vocab, list) or not all(isinstance(v, str) for v in vocab) or len(set(vocab)) != len(vocab):
+        raise ValueError("vocab must be a list of unique strings")
+    raw = RawStream("jsonl", header=header)
+    for check in (checks.c_vocab_type, checks.c_blank, checks.c_source, checks.c_frame_period,
+                  checks.c_latency, checks.c_clock, checks.c_vocab_id, checks.c_meta_obj,
+                  checks.c_meta_types, checks.c_lookahead):
+        status, message = check(raw)
+        if status == checks.FAIL:
+            raise ValueError(message)
+
+    events = [dict(header, _line=1)]
+    errors = (fep0001.declaration_errors(events) + fep0003.decl_errors(events)
+              + fep0003.vocab_errors(events) + fep0005.decl_errors(events))
+    if errors:
+        raise ValueError("; ".join(errors))
+
+
+def _check_event_fields(ev: dict[str, Any]) -> None:
+    """Reuse the core checks on the JSON representation, without changing the event."""
+    from fidetype.conformance import checks
+    from fidetype.conformance.io import TIMED_TYPES, TIMING_KEYS, RawStream
+
+    kind = ev["type"]
+    if kind == "trust_decision":
+        raise ValueError("trust_decision belongs in a separate, headerless decision log (TD-4)")
+    check = {"decision": checks.c_evt_decision, "pointer": checks.c_evt_pointer,
+             "signal_quality": checks.c_evt_sq, "hypothesis": checks.c_evt_hyp}.get(kind)
+    timed = kind in TIMED_TYPES and any(key in ev for key in TIMING_KEYS)
+    if check is None and not timed:
+        return
+    events = [dict(ev, _line=1)]
+    raw = RawStream("jsonl", events=events, timed=events if timed else [])
+    for rule in (check, checks.c_evt_timing if timed else None):
+        if rule is not None:
+            status, message = rule(raw)
+            if status == checks.FAIL:
+                raise ValueError(message)
+    if kind == "hypothesis":
+        from fidetype.conformance.profiles.fep0001 import declaration_errors, evidence_errors
+
+        errors = evidence_errors(events) + declaration_errors(events)
+        if errors:
+            raise ValueError("; ".join(errors))
 
 
 def _frame_values(row: np.ndarray, total: float) -> list[float | None]:
@@ -231,6 +319,7 @@ def hypothesis_event(
     id: str,
     revision_of: str | None = None,
     score_semantics: str = "none",
+    score_range: tuple[float, float] | list[float] | None = None,
     t_start: float | None = None,
     t_end: float | None = None,
 ) -> dict[str, Any]:
@@ -243,11 +332,15 @@ def hypothesis_event(
         raise ValueError(f"score_semantics must be one of {SCORE_SEMANTICS}")
     if not isinstance(id, str) or not id:
         raise ValueError("a hypothesis needs a string id")
+    if not isinstance(is_final, (bool, np.bool_)):
+        raise ValueError("is_final must be a boolean")
     items: list[dict[str, Any]] = []
     for it in nbest:
         if isinstance(it, str):
             d: dict[str, Any] = {"text": it, "score": 0.0}
         elif isinstance(it, tuple):
+            if len(it) != 2 or not isinstance(it[0], str):
+                raise ValueError("each n-best pair needs a string text and a score")
             d = {"text": it[0], "score": _num(it[1], "score")}
         else:
             d = dict(it)
@@ -255,8 +348,10 @@ def hypothesis_event(
                 raise ValueError("each n-best item needs a string text")
             d["score"] = _num(d.get("score", 0.0), "score")
             cc = d.get("char_confidences")
-            if cc is not None:
-                cc = [float(c) for c in cc]
+            if "char_confidences" in d:
+                if not isinstance(cc, (list, tuple, np.ndarray)):
+                    raise ValueError("char_confidences must be a list of numbers")
+                cc = [_num(c, "char_confidences") for c in cc]
                 if len(cc) != len(d["text"]) or any(not 0.0 <= c <= 1.0 for c in cc):
                     raise ValueError("char_confidences needs one value in [0, 1] per character")
                 d["char_confidences"] = cc
@@ -265,6 +360,8 @@ def hypothesis_event(
         raise ValueError("nbest must not be empty")
     ev: dict[str, Any] = {"type": "hypothesis", "id": id, "is_final": bool(is_final),
                           "score_semantics": score_semantics, "nbest": items}
+    if score_range is not None:
+        ev["score_range"] = [_num(x, "score_range") for x in score_range]
     if revision_of is not None:
         ev["revision_of"] = revision_of
     if t_start is not None:
@@ -272,6 +369,7 @@ def hypothesis_event(
     if t_end is not None:
         ev["t_end"] = _num(t_end, "t_end")
     _check_hypothesis_fields(ev)
+    _check_event_fields(ev)
     return ev
 
 
@@ -290,7 +388,9 @@ class StreamWriter:
     HDR-12). Then ``blank_id`` must be ``None`` (HDR-6), and the writer
     refuses every frame. ``extra_header`` adds header keys (for example
     ``clock_domain`` or ``decode_declaration``) before ``meta``; it must not
-    hold a key that the writer sets itself.
+    hold a key that the writer sets itself. Set ``spec_version="1.0"`` to
+    produce 1.0 headers. The default remains 0.1. Trust decisions go
+    in a separate headerless log (TD-4).
     """
 
     def __init__(
@@ -306,24 +406,20 @@ class StreamWriter:
         meta: Mapping[str, Any] | None = None,
         extra_header: Mapping[str, Any] | None = None,
         flush: bool = True,
+        spec_version: str = SPEC_VERSION,
     ) -> None:
-        vocab = list(vocab)
-        if not all(isinstance(v, str) for v in vocab) or len(set(vocab)) != len(vocab):
-            raise ValueError("vocab must be a list of unique strings")
-        if vocab_type not in VOCAB_TYPES:
-            raise ValueError(f"vocab_type must be one of {VOCAB_TYPES}")
-        if not vocab and blank_id is not None:
-            raise ValueError("blank_id must be null when vocab is empty (HDR-6, HDR-12)")
-        if blank_id is not None and not 0 <= int(blank_id) < len(vocab):
-            raise ValueError("blank_id is out of range")
-        if not source:
-            raise ValueError("source must not be empty")
-        extra = dict(extra_header or {})
-        clash = [k for k in HEADER_KEYS if k in extra]
-        if clash:
-            raise ValueError(f"extra_header must not set {clash[0]!r} (the writer sets it)")
-        self.vocab = vocab
-        self.V = len(vocab)
+        head = _build_header(vocab, blank_id, source, meta, vocab_type, frame_period, latency,
+                             spec_version, extra_header)
+        # Validate a detached wire snapshot before truncating an existing file.
+        line = json.dumps(head, ensure_ascii=False, allow_nan=False) + "\n"
+        self._header = json.loads(line, parse_int=json_int)
+        _check_header(self._header)
+        self._intent_ids: set[str] = set()
+        self._last_control: dict[str, Any] | None = None
+        self._writing_control = False
+        self.spec_version = spec_version
+        self.vocab = list(self._header["vocab"])
+        self.V = len(self.vocab)
         self._flush = flush
         if isinstance(target, (str, PathLike)):
             self.path: Path | None = Path(target)
@@ -334,74 +430,140 @@ class StreamWriter:
             self._f = target
             self._own = False
         self._last_t = -math.inf
+        self._segment_t = -math.inf
+        self._pending_boundary = False
         self._writing_frame = False
         self._pending_writes = 0
         self._ids: set[str] = set()
         self._ended = False
         self.n_frames = 0
-        head: dict[str, Any] = {"type": "header", "spec_version": SPEC_VERSION, "vocab": vocab,
-                                "vocab_type": vocab_type, "blank_id": None if blank_id is None else int(blank_id),
-                                "source": source}
-        if frame_period is not None:
-            head["frame_period"] = _num(frame_period, "frame_period")
-        if latency is not None:
-            head["latency"] = _num(latency, "latency")
-        head.update(extra)
-        head["meta"] = dict(meta or {})
-        self._write(head)
+        self._write(self._header, line=line)
 
     # --- low level ------------------------------------------------------------
 
-    def _write(self, ev: dict[str, Any], *, frame_time: float | None = None) -> None:
+    def _check_raw_event(self, ev: dict[str, Any]) -> float | None:
+        """Validate one serialized input event and return its frame time, if any."""
+        _check_event_fields(ev)
+        if ev["type"] == "header":
+            _check_header(ev)
+        elif ev["type"] == "frame":
+            from fidetype.trust.streaming import frame_row
+
+            if self._writing_frame:
+                raise ValueError("reentrant frame write")
+            if not self.V:
+                raise ValueError(_EMPTY_VOCAB_FRAME)
+            frame_time = _num(ev.get("t"), "t")
+            frame_row(ev, self.V)
+            return frame_time
+        elif ev["type"] == "segment_end":
+            if "t" in ev and _num(ev["t"], "t") < self._segment_t:
+                raise ValueError("segment_end precedes the last frame (SEG-4)")
+            if ev.get("unit", "utterance") not in SEGMENT_UNITS:
+                raise ValueError(f"unit must be one of {SEGMENT_UNITS}")
+            if "reason" in ev and not isinstance(ev["reason"], str):
+                raise ValueError("segment_end reason must be a string (SEG-6)")
+        elif ev["type"] in ("intent", "intent_feedback", "control", "control_enable", "pointer"):
+            from fidetype.conformance.profiles import fep0003, fep0005
+
+            events = [self._header]
+            if self._last_control is not None and ev["type"] == "control":
+                events.append(self._last_control)
+            events.append(dict(ev, _line=len(events) + 1))
+            errors = (fep0003.intent_errors(events) + fep0003.feedback_errors(events)
+                      + fep0005.control_errors(events) + fep0005.enable_errors(events))
+            if errors:
+                raise ValueError("; ".join(errors))
+        return None
+
+    def _write(self, ev: dict[str, Any], *, frame_time: float | None = None,
+               raw: bool = False, line: str | None = None) -> None:
         if self._ended:
             raise ValueError("the stream has ended")
-        line = json.dumps(ev, ensure_ascii=False, allow_nan=False) + "\n"
+        if self._pending_boundary:
+            raise ValueError("reentrant write during a stream boundary")
+        if line is None:
+            line = json.dumps(ev, ensure_ascii=False, allow_nan=False) + "\n"
         # Serialization can call back into the writer before we reserve the line.
         if self._ended:
             raise ValueError("the stream has ended")
-        hypothesis_id = ev.get("id") if ev["type"] == "hypothesis" else None
-        if isinstance(hypothesis_id, str):
-            if hypothesis_id in self._ids:
-                raise ValueError(f"hypothesis id {hypothesis_id!r} is already used")
-            self._ids.add(hypothesis_id)
+        if raw:
+            ev = json.loads(line, parse_int=json_int)
+            frame_time = self._check_raw_event(ev)
+        if frame_time is not None and frame_time <= self._last_t:
+            raise ValueError("frame times must increase strictly (TIM-2)")
+        boundary = ev["type"] in ("header", "segment_end")
+        if (ev["type"] == "header" and self._pending_writes) or (boundary and self._writing_frame):
+            raise ValueError("reentrant stream boundary during a pending write")
+        control = ev["type"] == "control" and ev.get("source", "decoder") == "decoder"
+        if control and self._writing_control:
+            raise ValueError("reentrant control write")
+        ids = self._intent_ids if ev["type"] == "intent" else self._ids
+        event_id = ev.get("id") if ev["type"] in ("hypothesis", "intent") else None
+        if isinstance(event_id, str):
+            if event_id in ids:
+                raise ValueError(f"{ev['type']} id {event_id!r} is already used")
+            ids.add(event_id)
         ending = ev["type"] == "end"
         if ending:
             if self._pending_writes:
                 raise ValueError("reentrant end during a pending write")
             self._ended = True
         self._pending_writes += 1
+        self._pending_boundary = boundary
+        if control:
+            self._writing_control = True
+        if raw and frame_time is not None:
+            self._writing_frame = True
         try:
             self._f.write(line)
         except BaseException:
-            if isinstance(hypothesis_id, str):
-                self._ids.remove(hypothesis_id)
+            if isinstance(event_id, str):
+                ids.remove(event_id)
             if ending:
                 self._ended = False
             raise
         finally:
+            if control:
+                self._writing_control = False
             self._pending_writes -= 1
+            self._pending_boundary = False
+            if raw and frame_time is not None:
+                self._writing_frame = False
         # A flush failure cannot undo a line the sink already accepted.
         if frame_time is not None:
-            self._last_t = frame_time
+            self._last_t = self._segment_t = frame_time
             self.n_frames += 1
+        elif control:
+            self._last_control = ev
+        elif boundary:
+            self._segment_t = -math.inf
+            if ev["type"] == "header":
+                self._header = ev
+                self._last_control = None
+                self._intent_ids.clear()
+                self.vocab = list(ev["vocab"])
+                self.V = len(self.vocab)
+                self.spec_version = ev["spec_version"]
+                self._last_t = -math.inf
+                self.n_frames = 0
+                self._ids.clear()
         if self._flush:
             self._f.flush()
 
     def event(self, ev: Mapping[str, Any]) -> None:
         """Write any other event (a dict with ``type``) as it is.
 
-        With an empty vocab, a ``frame`` event is refused (HDR-12).
+        Raw frames share the typed frame clock and count. A new header
+        resets the vocabulary, clock, count and hypothesis IDs (GEN-7).
+        Use the conformance suite for whole-stream validation.
         """
+        ev = dict(ev)
         if not isinstance(ev.get("type"), str):
             raise ValueError("an event needs a string type")
-        if ev["type"] == "frame" and self.V == 0:
-            raise ValueError(_EMPTY_VOCAB_FRAME)
         if ev["type"] == "hypothesis":
             _check_hypothesis_fields(ev)
-            for key in ("t_start", "t_end"):
-                if key in ev:
-                    _num(ev[key], key)
-        self._write(dict(ev))
+        self._write(ev, raw=True)
 
     # --- events ---------------------------------------------------------------
 
@@ -454,8 +616,6 @@ class StreamWriter:
             raise ValueError(f"the frame does not sum to 1 (logsumexp = {total:.3g}); use logits= for raw scores")
         # Compare the timestamps that readers see on the wire.
         t = round(_num(t, "t"), 9)
-        if t <= self._last_t:
-            raise ValueError("frame times must increase strictly (spec 2)")
         self._write({"type": "frame", "t": t, "log_probs": _frame_values(row, total)}, frame_time=t)
 
     def frames(self, times: Iterable[float], log_probs: Any) -> None:
@@ -475,6 +635,7 @@ class StreamWriter:
         id: str | None = None,
         revision_of: str | None = None,
         score_semantics: str = "none",
+        score_range: tuple[float, float] | list[float] | None = None,
         t_start: float | None = None,
         t_end: float | None = None,
     ) -> str:
@@ -483,6 +644,7 @@ class StreamWriter:
         Each item is a dict (``text``, ``score`` and the optional FEP-0001
         keys ``char_confidences``, ``logp_acoustic``, ``logp_lm``), a
         ``(text, score)`` pair or a plain string (score 0). Best first.
+        Supply ``score_range=(min, max)`` for power or strength scores.
         The record is built by :func:`hypothesis_event`; to know the exact
         record before it is written (for example to hash it), build it with
         that function and write it with :meth:`write_hypothesis`.
@@ -493,7 +655,7 @@ class StreamWriter:
                 number += 1
             id = f"h{number}"
         ev = hypothesis_event(nbest, is_final=is_final, id=id, revision_of=revision_of,
-                              score_semantics=score_semantics, t_start=t_start, t_end=t_end)
+                              score_semantics=score_semantics, score_range=score_range, t_start=t_start, t_end=t_end)
         return self.write_hypothesis(ev)
 
     def write_hypothesis(self, ev: Mapping[str, Any]) -> str:
@@ -505,7 +667,7 @@ class StreamWriter:
         """
         if ev.get("type") != "hypothesis" or not isinstance(ev.get("id"), str):
             raise ValueError("not a hypothesis record")
-        known = ("nbest", "is_final", "id", "revision_of", "score_semantics", "t_start", "t_end")
+        known = ("nbest", "is_final", "id", "revision_of", "score_semantics", "score_range", "t_start", "t_end")
         if any(k not in (*known, "type") for k in ev):
             raise ValueError("the hypothesis record has an unknown key")
         rebuilt = hypothesis_event(**{k: ev[k] for k in known if k in ev})
@@ -536,7 +698,7 @@ class StreamWriter:
             if unit not in SEGMENT_UNITS:
                 raise ValueError(f"unit must be one of {SEGMENT_UNITS}")
             ev["unit"] = unit
-        self._write(ev)
+        self.event(ev)
 
     def end(self) -> None:
         """Write the ``end`` event. Later writes raise an error."""

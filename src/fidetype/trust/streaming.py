@@ -212,7 +212,7 @@ class StreamDecision:
     def shown(self) -> tuple[str, ...]:
         return self.decision.shown_candidates
 
-    def to_event(self, include_text: bool = True) -> dict[str, Any]:
+    def to_event(self, include_text: bool = True, *, spec_version: str | None = None) -> dict[str, Any]:
         """The decision as a ``trust_decision`` JSON event (FEP-0001)."""
         no_mass = self.provenance.get("input", {}).get("no_token_mass", False)
         ev: dict[str, Any] = {
@@ -236,6 +236,14 @@ class StreamDecision:
         for k in ("input", "t_signal_end", "latency_s", "ledger_decision_id", "declaration"):
             if k in self.provenance:
                 ev[k] = self.provenance[k]
+        if spec_version is not None:
+            from fidetype.decision_log import versioned_event
+
+            # Validate the actual commit before applying privacy redaction (TD-9).
+            ev["shown"] = list(self.decision.shown_candidates)
+            ev = versioned_event(ev, spec_version)
+            if not include_text:
+                del ev["shown"]
         return ev
 
 
@@ -1270,6 +1278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("replay", help="replay stream files; print trust_decision events as JSON Lines")
     r.add_argument("files", nargs="+")
+    r.add_argument("--spec-version", choices=("0.1", "1.0"), help="version for every output decision")
     r.add_argument("--config", required=True, help="FrozenTrustConfig JSON file")
     r.add_argument("--decoder", choices=("none", "greedy", "demo"), default="none",
                    help="frame decoder: none (hypothesis route), greedy (CTC greedy, frame route) or demo "
@@ -1285,9 +1294,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         dec = None
     layer = StreamingTrustLayer.from_file(a.config, decode_fn=dec, incremental=inc,
                                           streaming=StreamingConfig(max_attempts=a.max_attempts))
+    from fidetype.decision_log import replay_lines
+
     for i, fp in enumerate(a.files):
-        for d in replay(fp, layer, session_id=f"file-{i}"):
-            sys.stdout.write(json.dumps(d.to_event(include_text=not a.no_text), ensure_ascii=False) + "\n")
+        records = (d.to_event(include_text=not a.no_text, spec_version=a.spec_version)
+                   for d in replay(fp, layer, session_id=f"file-{i}"))
+        try:
+            for line in replay_lines(records, checked=a.spec_version is not None):
+                sys.stdout.write(line + "\n")
+        except ValueError as e:
+            print(f"{fp}: {e}", file=sys.stderr)
+            return 1
     return 0
 
 

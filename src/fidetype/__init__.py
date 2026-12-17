@@ -52,6 +52,8 @@ _LAZY: dict[str, tuple[str, str]] = {
     "BLANK_ID": ("fidetype.streams.vocab", "BLANK_ID"),
     "make_stream": ("fidetype.writer", "make_stream"),
     "write_stream": ("fidetype.writer", "write_stream"),
+    "write_decisions": ("fidetype.decision_log", "write_decisions"),
+    "read_decisions": ("fidetype.decision_log", "read_decisions"),
     "StreamWriter": ("fidetype.writer", "StreamWriter"),
     "stream_meta": ("fidetype.writer", "stream_meta"),
     "open_stream": ("fidetype.api", "open_stream"),
@@ -98,6 +100,7 @@ def __dir__() -> list[str]:
 if TYPE_CHECKING:  # pragma: no cover - static names for type checkers and IDEs
     from fidetype.api import calibrate, greedy_decoder, open_stream, read_stream, validate
     from fidetype.conformance.io import StreamRejected
+    from fidetype.decision_log import read_decisions, write_decisions
     from fidetype.streams.spec import SPEC_VERSION, NeuralTextStream
     from fidetype.streams.vocab import BLANK_ID, VOCAB
     from fidetype.trust.frozen import FrozenTrustConfig

@@ -140,6 +140,7 @@ def segment_errors(events: list[dict[str, Any]]) -> list[str]:
                 errs.append(f"line {n}: segment_end unit {e['unit']!r} is not one of {list(SEGMENT_UNITS)}")
             if "reason" in e and not isinstance(e["reason"], str):
                 errs.append(f"line {n}: segment_end reason must be a string (SEG-6)")
+            last_frame_t = -math.inf  # SEG-4 compares only against frames of this segment.
     return errs
 
 

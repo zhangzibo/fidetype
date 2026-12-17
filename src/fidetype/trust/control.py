@@ -471,7 +471,7 @@ class ControlDecision:
     def acts(self) -> bool:
         return self.action == "COMMIT"
 
-    def to_event(self) -> dict[str, Any]:
+    def to_event(self, *, spec_version: str | None = None) -> dict[str, Any]:
         r6 = lambda x: round(float(x), 6)  # noqa: E731
         ev: dict[str, Any] = {
             "type": TRUST_DECISION, "profile": PROFILE, "session": self.session_id, "seq": self.seq,
@@ -492,6 +492,10 @@ class ControlDecision:
         for k in ("config_id", "input", "latency_s"):
             if k in self.provenance:
                 ev[k] = self.provenance[k]
+        if spec_version is not None:
+            from fidetype.decision_log import versioned_event
+
+            ev = versioned_event(ev, spec_version)
         return ev
 
 
@@ -565,6 +569,8 @@ class ControlTrustLayer:
             raise ControlEventError(f"{typ!r} event before a header with a control_declaration")
         if s.ended:
             return []
+        if typ == TRUST_DECISION:
+            raise ControlEventError("trust_decision in an input stream (TD-4, TD-14)")
         if typ == CONTROL:
             return self._control(s, ev, t0)
         if typ == "pointer":
@@ -766,24 +772,30 @@ def main(argv: Sequence[str] | None = None) -> int:
     import argparse
     import sys
 
-    def iter_events(path: str):
-        with open(path, encoding="utf-8") as fh:
-            for line in fh:
-                if line.strip():
-                    yield json.loads(line)
+    from fidetype.trust.streaming import iter_events
 
     ap = argparse.ArgumentParser(prog="fidetype control", description="FEP-0005 control trust layer")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("replay", help="run the control trust layer on JSON Lines streams; print trust_decision lines")
+    r.add_argument("--spec-version", choices=("0.1", "1.0"), help="version for every output decision")
     r.add_argument("--config", required=True, help="control trust configuration (JSON, ccfg-...)")
     r.add_argument("streams", nargs="+")
     a = ap.parse_args(list(argv) if argv is not None else None)
     cfg = ControlTrustConfig.load(a.config)
+    from fidetype.decision_log import replay_lines
+
     rc = 0
+    sessions: set[str] = set()
     for path in a.streams:
         try:
-            for d in replay(cfg, iter_events(path), session_id=Path(path).stem):
-                print(json.dumps(d.to_event(), ensure_ascii=False))
+            session = Path(path).stem
+            if a.spec_version is not None and session in sessions:
+                raise ValueError("duplicate replay session would restart seq (TD-5)")
+            sessions.add(session)
+            records = (d.to_event(spec_version=a.spec_version)
+                       for d in replay(cfg, iter_events(path), session_id=session))
+            for line in replay_lines(records, checked=a.spec_version is not None):
+                print(line)
         except (ControlEventError, ValueError) as e:
             print(f"{path}: {e}", file=sys.stderr)
             rc = 1

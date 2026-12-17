@@ -26,6 +26,22 @@ DecodeFn = Callable[["NeuralTextStream"], "NBest"]
 __all__ = ["calibrate", "greedy_decoder", "open_stream", "read_stream", "validate"]
 
 
+def _input_events(path: str | PathLike[str]) -> Iterator[dict[str, Any]]:
+    from fidetype.trust.streaming import StreamEventError, iter_events
+
+    # A headerless decision log is a separate wire form (TD-4, TD-14).
+    events = iter_events(path)
+    for number, event in enumerate(events, 1):
+        if number == 1 and event["type"] == "trust_decision":
+            from fidetype.decision_log import checked_records
+
+            yield from checked_records([event, *events])
+            return
+        if event["type"] == "trust_decision":
+            raise StreamEventError("trust_decision in an input stream (TD-4)")
+        yield event
+
+
 @overload
 def open_stream(path: str | PathLike[str], mode: Literal["r"] = "r") -> Iterator[dict[str, Any]]: ...
 @overload
@@ -38,15 +54,14 @@ def open_stream(path: str | PathLike[str], mode: str = "r", **header: Any) -> An
     - ``mode="r"`` (default): return an iterator over the events of a
       ``.jsonl`` file (one dict per line) or an ``.npz`` file (a header,
       one ``frame`` per row, then ``end``). Feed the events to
-      :meth:`StreamingTrustLayer.push`.
+      :meth:`StreamingTrustLayer.push`. A headerless decision log is
+      validated in full before its first record is returned.
     - ``mode="w"``: return a :class:`~fidetype.writer.StreamWriter`. The
       keyword arguments go to its constructor (``vocab``, ``source``,
       ``meta``, ``frame_period``, ...). Use it in a ``with`` block.
     """
     if mode == "r":
-        from fidetype.trust.streaming import iter_events
-
-        return iter_events(path)
+        return _input_events(path)
     if mode == "w":
         from fidetype.writer import StreamWriter
 

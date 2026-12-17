@@ -69,6 +69,22 @@ decision_input = {INPUT_STREAM_ID: meta[META_STREAM_ID]}
 
 Pass `meta` to `open_stream(..., "w", meta=meta, source="example")`. Each constant is the exact string key inside its JSON object. For example, `META_STREAM_ID` is `"stream.id"` in `header.meta`, while `INPUT_STREAM_ID` is `"stream_id"` in `trust_decision.input`. Use `DECLARATION_` constants for `trust_decision.declaration`. See the [registry](../spec/semconv/registry.md) for the allowed values.
 
+### Write a versioned stream and inspect decisions
+
+In the source checkout, pass `spec_version="1.0"` to the stream writer to
+emit a 1.0 header. Omitting the argument keeps the legacy default.
+
+Keep trust decisions in a separate JSON Lines file without a stream header.
+Given a sequence of text, intent or control decisions in emission order,
+use `fidetype.write_decisions(decisions, path, spec_version="1.0")`.
+This checks the complete log before writing. Records with a conflicting
+version are rejected. Use `fidetype.read_decisions(path)` to inspect the
+validated records. Both operations hold the log in memory.
+
+Reading a log does not authorize actions. It includes provisional records
+and can contain private text. Keep it local and use the decision tracker
+for live actions.
+
 ### Optional features
 
 - Record a user's explicit replacement for a delivered text segment with [private local corrections](local-corrections.md).

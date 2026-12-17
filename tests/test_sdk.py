@@ -208,6 +208,192 @@ class _CallbackSink(io.StringIO):
         super().flush()
 
 
+@pytest.mark.parametrize("kwargs", [
+    {"spec_version": "1.1"}, {"blank_id": True}, {"latency": -1},
+    {"frame_period": 0}, {"extra_header": {"clock_domain": "unknown-clock"}},
+])
+def test_invalid_header_preserves_destination(tmp_path, kwargs):
+    path = tmp_path / "generated.jsonl"
+    path.write_bytes(b"existing")
+    with pytest.raises(ValueError):
+        fidetype.StreamWriter(path, source="generated", vocab=["_", "a"], **kwargs)
+    assert path.read_bytes() == b"existing"
+
+
+@pytest.mark.parametrize("suffix", [".npz", ".jsonl"])
+def test_sdk_version_round_trip(tmp_path, suffix):
+    path = tmp_path / ("generated" + suffix)
+    stream = fidetype.make_stream([[0.]], vocab=["_"], spec_version="1.0")
+    fidetype.write_stream(stream, path)
+    assert fidetype.read_stream(path).version == "1.0"
+
+
+@pytest.mark.parametrize("kwargs", [{"blank_id": True}, {"source": ""}, {"latency": -1}])
+def test_sdk_batch_header_checks_before_coercion(kwargs):
+    with pytest.raises(ValueError):
+        fidetype.make_stream([[0., -np.inf]], vocab=["_", "a"], **kwargs)
+
+
+def test_sdk_newer_minor_reader_preserves_unknown_values(tmp_path):
+    path = tmp_path / "future.jsonl"
+    header = dict(type="header", spec_version="1.3", vocab=["_"], vocab_type="future",
+                  blank_id=0, meta={"custom.counter": 7})
+    events = [header, dict(type="future.event"), dict(type="frame", t=1, log_probs=[0]), dict(type="end")]
+    path.write_text("\n".join(map(json.dumps, events)), encoding="utf8")
+    assert list(fidetype.open_stream(path)) == events
+    assert fidetype.read_stream(path).vocab_type == "future"
+
+
+def test_writer_version_and_decision(tmp_path):
+    sink = io.StringIO()
+    with fidetype.open_stream(sink, "w", source="generated", vocab=["_"], spec_version="1.0") as w:
+        decision = dict(type="trust_decision", action="ABSTAIN", p_top1=None,
+                        is_final=True, score_semantics="none")
+        for bad in (decision, dict(decision, spec_version="1.0")):
+            with pytest.raises(ValueError, match="TD-4"):
+                w.event(bad)
+    header, end = map(json.loads, sink.getvalue().splitlines())
+    assert header["spec_version"] == "1.0"
+    assert end == {"type": "end"}
+    path = tmp_path / "generated.jsonl"
+    for rows in ([header, decision, end], [header, header, decision]):
+        path.write_text("\n".join(map(json.dumps, rows)), encoding="utf8")
+        with pytest.raises(ValueError, match="TD-4"):
+            list(fidetype.open_stream(path))
+    path.write_text("\n".join(map(json.dumps, [header, end, decision])), encoding="utf8")
+    assert list(fidetype.open_stream(path)) == [header, end]
+    path.write_text(json.dumps(decision), encoding="utf8")
+    assert list(fidetype.open_stream(path)) == [decision]
+
+
+def test_writer_raw_clock_segments_and_reset():
+    from fidetype.conformance.profiles.fep0001 import segment_errors
+
+    sink = io.StringIO()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:
+        header = json.loads(sink.getvalue())
+        assert header["spec_version"] == "0.1"
+        w.event(dict(type="frame", t=2, top_ids=[0, 1], top_log_probs=[None, None], rest_log_prob=0))
+        assert w.n_frames == 1
+        with pytest.raises(ValueError, match="strictly"):
+            w.frame(2, [0, -np.inf])
+        with pytest.raises(ValueError, match="SEG-4"):
+            w.segment_end(1)
+        w.segment_end(2)
+        w.event(dict(type="segment_end", t=1))  # Empty segment has no last frame.
+        w.frame(3, [0, -np.inf])
+        with pytest.raises(ValueError, match="strictly"):
+            w.event(dict(type="frame", t=3, log_probs=[0, None]))
+        assert w.n_frames == 2
+        w.hypothesis(["a"], id="same", is_final=True)
+        w.event(dict(header, vocab=["_"], spec_version="1.0"))
+        assert (w.n_frames, w.V, w.spec_version) == (0, 1, "1.0")
+        w.frame(0, [0])
+        w.hypothesis(["b"], id="same", is_final=True)
+    events = [dict(json.loads(line), _line=i) for i, line in enumerate(sink.getvalue().splitlines(), 1)]
+    assert not segment_errors(events)
+
+
+@pytest.mark.parametrize("event", [
+    dict(type="header", spec_version="1.0"),
+    dict(type="frame", t=2, log_probs=[0, 0]),
+    dict(type="frame", t=True, log_probs=[0, None]),
+    dict(type="frame", t=2, log_probs=[0, None], t_decoded=2, t_emitted=1),
+    dict(type="frame", t=2, top_ids=[0, 0], top_log_probs=[0, None]),
+    dict(type="segment_end", reason=1),
+    dict(type="signal_quality", t=1, value=0, unit="invalid"),
+    dict(type="pointer", t=1, mode="absolute", dims=1, values=[0], absent=1),
+    dict(type="decision", score=True),
+    dict(type="hypothesis", id="h1", is_final=True, nbest=[]),
+])
+def test_invalid_raw_event_never_delivered(event):
+    sink = io.StringIO()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:
+        before = sink.getvalue()
+        with pytest.raises(ValueError):
+            w.event(event)
+        assert sink.getvalue() == before and w.n_frames == 0
+        assert w.hypothesis(["a"], is_final=True) == "h1"
+
+
+def test_raw_frame_delivery_and_boundary_guards():
+    sink = _CallbackSink()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_"]) as w:
+        header = json.loads(sink.getvalue())
+        frame = dict(type="frame", t=1, log_probs=[0])
+
+        def refuse():
+            for event in (header, frame, {"type": "segment_end"}):
+                with pytest.raises(ValueError, match="reentrant"):
+                    w.event(event)
+            raise OSError("rejected")
+
+        sink.on_write = refuse
+        with pytest.raises(OSError):
+            w.event(frame)
+        assert w.n_frames == 0
+        def fail_flush():
+            raise OSError("flush")
+
+        sink.on_flush = fail_flush
+        with pytest.raises(OSError):
+            w.event(frame)
+        assert w.n_frames == 1
+        with pytest.raises(ValueError, match="strictly"):
+            w.frame(1, [0])
+
+
+def test_profile_headers_and_event_order():
+    sink = _CallbackSink()
+    declaration = dict(vocab_id="intent.test", vocab_version="1", intents=[
+        dict(id="intent.rest", risk="safe", role="null"), dict(id="intent.next", risk="safe")])
+    intent = dict(type="intent", id="i", t=1, is_final=True, score_semantics="calibrated_prob",
+                  candidates=[dict(intent="intent.next", score=0.9)])
+    control = dict(type="control", t=1, tick=0, values=[1, 2], std=[1, 1])
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_"], spec_version="1.0") as w:
+        header = json.loads(sink.getvalue())
+        for ev in (intent, control, dict(header, intent_declaration={}),
+                   dict(header, control_declaration={}), dict(type="control_enable", t=1, enabled=1)):
+            with pytest.raises(ValueError):
+                w.event(ev)
+        w.event(dict(header, intent_declaration=declaration))
+        with pytest.raises(ValueError):
+            w.event(dict(intent, candidates=[dict(intent="unknown", score=0.9)]))
+        w.event(intent)
+        with pytest.raises(ValueError, match="already used"):
+            w.event(intent)
+        w.event(dict(header, intent_declaration=declaration))
+        w.event(intent)
+        ctl = dict(dims=2, quantity="velocity", units="mm/s", frame="workspace", rate_hz=50,
+                   uncertainty="std", axes=["x", "y"], max_speed=400, latency_s=0.1, window_s=0.2)
+        w.event(dict(header, control_declaration=ctl))
+
+        def refuse():
+            with pytest.raises(ValueError, match="reentrant"):
+                w.event(dict(control, t=2, tick=1))
+            raise OSError("rejected")
+
+        sink.on_write = refuse
+        with pytest.raises(OSError):
+            w.event(control)
+        w.event(control)
+        for ev in (dict(control, t=2), dict(control, tick=1)):
+            with pytest.raises(ValueError, match="increase"):
+                w.event(ev)
+        w.event(dict(control, t=2, tick=1))
+        w.event(dict(header, control_declaration=ctl))
+        w.event(control)
+
+
+def test_hypothesis_score_range():
+    sink = io.StringIO()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_"]) as w:
+        with pytest.raises(ValueError):
+            w.hypothesis(["a"], is_final=True, score_semantics="power")
+        w.hypothesis([("a", 2)], is_final=True, score_semantics="power", score_range=(0, 3))
+    assert json.loads(sink.getvalue().splitlines()[1])["score_range"] == [0, 3]
+
+
 def test_writer_rejects_reentrant_frames_and_recovers():
     sink = _CallbackSink()
     with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:

@@ -909,6 +909,7 @@ def c_evt_pointer(raw: RawStream) -> tuple[str, str]:
         if "absent" in e and not (isinstance(e["absent"], list) and len(e["absent"]) == d
                                   and all(isinstance(a, bool) for a in e["absent"])):
             errs.append(f"line {n}: absent must be a list of {d} booleans (PTR-1)")
+            continue  # An invalid mask cannot be used to select absolute positions below.
         errs += [f"line {n}: {x}" for x in _score_errors(e, need_semantics=False, newer=_newer(raw))]
         vals = e.get("values")
         if not (isinstance(vals, list) and len(vals) == d and all(_is_num(x) for x in vals)):

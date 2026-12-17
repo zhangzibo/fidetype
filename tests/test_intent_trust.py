@@ -235,6 +235,102 @@ def test_confirmation_by_feedback_and_selection():
         lay.push({"type": "intent_feedback", "ref_unit": 0, "outcome": "maybe"}, "s")
 
 
+@pytest.mark.parametrize("score,cancel", [(0.99, True), (0.85, False), (0.99, False)])
+def test_irreversible_selection_requires_current_arm(tmp_path, score, cancel):
+    import fidetype
+    from fidetype.trust.intent import replay
+
+    path = tmp_path / "generated.jsonl"
+    iid = "intent.call-caregiver"
+    with fidetype.open_stream(path, "w", source="test", spec_version="1.0", vocab=list(V.ids),
+                              vocab_type="command", blank_id=None, extra_header={DECLARATION_KEY: V.to_declaration()}) as w:
+        w.event(intent_ev(iid, score))
+        if cancel:
+            w.event(dict(type="intent_feedback", ref_unit=0, outcome="cancelled"))
+        w.event(dict(type="intent_feedback", ref_unit=0, outcome="selected", intent=iid))
+    ds = replay(cfg(fit={"no_signal_reference": 4}), fidetype.open_stream(path))
+    assert ds[0].action == "OFFER" and ds[0].confirm_required == (score >= 0.95)
+    assert [d.intent for d in ds if d.acts] == ([iid] if score >= 0.95 and not cancel else [])
+    log = fidetype.write_decisions(ds, tmp_path / "decisions.jsonl", spec_version="1.0")
+    rows = fidetype.read_decisions(log)
+    assert list(fidetype.open_stream(log)) == rows
+    if len(ds) == 2:
+        assert rows[1]["p_top1"] is None and rows[1]["confirmed_via"] == "feedback"
+
+
+@pytest.mark.parametrize("outcome", ["confirmed", "selected"])
+def test_feedback_rechecks_latest_quality_and_consumes_arm(tmp_path, outcome):
+    import fidetype
+    from fidetype.trust.intent import replay
+
+    config = cfg(fit={"no_signal_reference": 2}, min_signal_quality=0.5)
+    iid = "intent.call-caregiver"
+    feedback = dict(type="intent_feedback", ref_unit=0, outcome=outcome, source="switch")
+    if outcome == "selected":
+        feedback["intent"] = iid
+    path = tmp_path / "generated.jsonl"
+    with fidetype.open_stream(path, "w", source="test", spec_version="1.0", vocab=list(V.ids),
+                              vocab_type="command", blank_id=None, extra_header={DECLARATION_KEY: V.to_declaration()}) as w:
+        w.signal_quality(0, 1)
+        w.event(intent_ev(iid))
+        w.signal_quality(0.1, 0)
+        w.signal_quality(0.2, 12, "snr_db")  # Only index updates the minimum-quality check.
+        w.event(feedback)
+        w.signal_quality(0.3, 1)
+        w.event(feedback)  # Recovery cannot revive the consumed offer.
+        w.event(intent_ev(iid, n=1))
+        w.event(feedback)  # Stale feedback cannot consume the new arm.
+        w.signal_quality(1.1, 0.5)
+        w.event(dict(feedback, ref_unit=1))
+    rows = replay(config, fidetype.open_stream(path))
+    assert [d.action for d in rows] == ["OFFER", "OFFER", "COMMIT"]
+    assert rows[-1].confirmation_of == 1 and rows[-1].p_top1 is None
+    assert rows[-1].to_event(spec_version="1.0")["confirmed_via"] == "feedback"
+
+
+def test_quality_veto_also_consumes_ordinary_selection():
+    layer = IntentTrustLayer(cfg(min_signal_quality=0.5))
+    offer = dict(intent_ev("intent.select"), candidates=[
+        {"intent": "intent.select", "score": 0.5}, {"intent": "intent.next", "score": 0.45}])
+    selection = dict(type="intent_feedback", ref_unit=0, outcome="selected", intent="intent.select")
+    low = dict(type="signal_quality", t=1, value=0.49, unit="index")
+    rows = push_all(layer, [header(spec_version="1.0"), offer, low, selection,
+                            dict(low, t=2, value=0.9), selection])
+    assert len(rows) == 1 and rows[0].action == "OFFER" and "intent.select" in rows[0].offered
+
+
+@pytest.mark.parametrize("count", [None, 0, True, -1])
+def test_missing_no_signal_fit_prevents_versioned_arm(count):
+    config = cfg(fit={"no_signal_reference": count})
+    arm = intent_ev("intent.call-caregiver")
+    legacy = push_all(IntentTrustLayer(config), [header(), arm])[0]
+    assert legacy.to_event()["confirm_required"]
+    with pytest.raises(ValueError, match="INT-S7"):
+        legacy.to_event(spec_version="1.0")
+    ds = push_all(IntentTrustLayer(config), [header(spec_version="1.0"), arm,
+                  dict(type="intent_feedback", ref_unit=0, outcome="confirmed")])
+    assert len(ds) == 1 and ds[0].action == "ABSTAIN" and "INT-S7" in ds[0].reason
+
+
+def test_intent_rejects_decision_injection(tmp_path, capsys):
+    h, injected, valid = header(spec_version="1.0"), {"type": "trust_decision"}, intent_ev("intent.select")
+    layer = IntentTrustLayer(cfg())
+    layer.push(h)
+    with pytest.raises(IntentEventError, match="TD-14"):
+        layer.push(injected)
+    first = layer.push(valid)[0]
+    assert first.seq == first.unit == 0
+    layer.push({"type": "end"})
+    assert layer.push(injected) == []
+    cfg().save(tmp_path / "c.json")
+    path = tmp_path / "injected.jsonl"
+    path.write_text("\n".join(map(json.dumps, [h, injected, valid, {"type": "end"}])), encoding="utf-8")
+    args = ["intent", "replay", "--spec-version", "1.0", "--config", str(tmp_path / "c.json"), str(path)]
+    assert fidetype_cli(args) == 1
+    result = capsys.readouterr()
+    assert not result.out and "TD-14" in result.err
+
+
 def test_undo_and_irreversible_blocks_undo():
     lay = IntentTrustLayer(cfg())
     ds = push_all(lay, [header(), intent_ev("intent.select", n=0), intent_ev("intent.undo", n=1)])
@@ -321,6 +417,12 @@ def test_cli_intent_replay_and_validate(tmp_path, capsys):
     assert fidetype_cli(["intent", "replay", "--config", str(tmp_path / "c.json"), str(s)]) == 0
     line = json.loads(capsys.readouterr().out.strip().splitlines()[0])
     assert line["profile"] == "intent" and line["intent"] == "intent.select" and "shown" not in line
+    assert "spec_version" not in line
+    args = ["intent", "replay", "--spec-version", "1.0", "--config", str(tmp_path / "c.json"), str(s)]
+    assert fidetype_cli(args) == 0
+    versioned = json.loads(capsys.readouterr().out.splitlines()[0])
+    assert versioned.pop("latency_s") >= 0 and line.pop("latency_s") >= 0
+    assert versioned == dict(line, spec_version="1.0")
     assert fidetype_cli(["validate", "--profile", "fep-0003", str(s)]) == 0
     assert fidetype_cli(["conformance", "--profile", "fep-0003"]) == 0
 

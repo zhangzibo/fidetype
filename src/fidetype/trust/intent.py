@@ -822,8 +822,17 @@ class IntentDecision:
         """True if a bridge may actuate this decision (final COMMIT)."""
         return self.final and self.action == "COMMIT" and self.intent is not None
 
-    def to_event(self) -> dict[str, Any]:
+    def to_event(self, *, spec_version: str | None = None) -> dict[str, Any]:
         """The decision as a ``trust_decision`` JSON event (FEP-0003 section 5). Never carries ``shown``."""
+        if spec_version is not None and (self.action == "COMMIT" or self.confirm_required):
+            for key in ("p_top1", "threshold"):
+                value = getattr(self, key)
+                if value is not None and (not _num(value) or not 0 <= value <= 1):
+                    raise ValueError(f"{key} must be finite and in [0, 1] (INT-S3)")
+            if spec_version == "1.0" and (self.confirm_required or self.risk_class == "irreversible"):
+                count = self.provenance.get("no_signal_reference")
+                if not _int(count) or count <= 0:
+                    raise ValueError("irreversible decisions require a fitted no-signal reference (INT-S7)")
         ev: dict[str, Any] = {
             "type": TRUST_DECISION,
             "profile": PROFILE,
@@ -853,6 +862,15 @@ class IntentDecision:
         for k in ("config_id", "vocab_id", "input", "latency_s"):
             if k in self.provenance:
                 ev[k] = self.provenance[k]
+        if spec_version is not None:
+            from fidetype.decision_log import versioned_event
+
+            # Rounding the score alone can reverse an INT-S3 threshold comparison.
+            if (spec_version == "1.0" and self.p_top1 is not None and self.threshold is not None
+                    and ev["p_top1"] is not None
+                    and (self.p_top1 < self.threshold) != (ev["p_top1"] < self.threshold)):
+                ev["p_top1"] = float(self.p_top1)
+            ev = versioned_event(ev, spec_version)
         return ev
 
 
@@ -942,6 +960,8 @@ class IntentTrustLayer:
         if s.ended:
             s.stats["ignored_events"] += 1
             return []
+        if typ == TRUST_DECISION:
+            raise IntentEventError("trust_decision in an input stream (TD-4, TD-14)")
         if typ == INTENT:
             return self._intent(s, ev, alloc, t0)
         if typ == INTENT_FEEDBACK:
@@ -1050,6 +1070,10 @@ class IntentTrustLayer:
     def _emit(self, s: _ISession, alloc: Callable[[], int], t0: float, final: bool, ref: dict[str, Any] | None,
               **kw: Any) -> IntentDecision:
         prov = {"config_id": self.config.config_id, "latency_s": round(max(0.0, self.clock() - t0), 6)}
+        # Configuration evidence stays off the wire. The versioned producer
+        # checks it even when replaying an older input stream.
+        if kw.get("confirm_required") or kw.get("risk_class") == "irreversible":
+            prov["no_signal_reference"] = self.config.fit.get("no_signal_reference")
         if self.vocab.vocab_id:
             prov["vocab_id"] = self.vocab.vocab_id
         if ref is not None:
@@ -1078,6 +1102,14 @@ class IntentTrustLayer:
         p_cal = calibrate(p, self.config.temperature)
         ch = self.policy.decide(p_cal, prob_semantics=prob, quality=s.quality, declared_risk=s.declared,
                                 calibrated=True)
+        if (s.header or {}).get("spec_version", "0.1") != "0.1" and ch.risk_class == "irreversible":
+            count = self.config.fit.get("no_signal_reference")
+            if ch.action == "COMMIT" or (ch.confirm_required and (not _int(count) or count <= 0)):
+                if final:
+                    s.pending = None
+                return [self._emit(s, alloc, t0, final, ref, action="ABSTAIN", p_top1=ch.p_top1,
+                                   risk_class=ch.risk_class, threshold=ch.threshold,
+                                   reason="irreversible intent requires an arm and no-signal fit (INT-S4, INT-S7)")]
         t = float(t) if _num(t) else None
         if not final:  # a provisional preview: never an action, no state change
             return [self._emit(s, alloc, t0, False, ref, action=ch.action, p_top1=ch.p_top1, risk_class=ch.risk_class,
@@ -1162,6 +1194,7 @@ class IntentTrustLayer:
                     s.stats["undone"] += 1
             return []
         if outcome == "cancelled":
+            s.offers.pop(ref_unit, None)
             if s.pending is not None and s.pending[0] == ref_unit:
                 s.pending = None
             return []
@@ -1170,16 +1203,27 @@ class IntentTrustLayer:
             s.stats["ignored_events"] += 1
             return []
         offered = s.offers.pop(ref_unit)
-        iid = ev.get("intent") if outcome == "selected" else (s.pending[1] if s.pending and s.pending[0] == ref_unit else None)
+        armed = None
+        if s.pending is not None and s.pending[0] == ref_unit:
+            armed = s.pending[1]
+            s.pending = None
+        # Check the latest index after consuming the matching offer and arm.
+        # A later quality recovery cannot authorize a retry of this feedback.
+        minimum = self.config.min_signal_quality
+        if minimum is not None and s.quality is not None and s.quality < minimum:
+            s.stats["ignored_events"] += 1
+            return []
+        iid = ev.get("intent") if outcome == "selected" else armed
         if iid is None or iid not in offered:
             s.stats["ignored_events"] += 1
             return []
         if self._role(iid) == "null":
             return []
-        if s.pending is not None and s.pending[0] == ref_unit:
-            s.pending = None
         risk = self.config.risk_of(iid, s.declared.get(iid))
         if risk == "irreversible":
+            if armed != iid:
+                s.stats["ignored_events"] += 1
+                return []
             s.stats["confirmed"] += 1
         d = self._emit(s, alloc, t0, True, ref, action="COMMIT", p_top1=None, risk_class=risk, threshold=None,
                        reason=f"explicit {outcome} by {ev.get('source', 'user')}", intent=iid, role=self._role(iid),
@@ -1214,17 +1258,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fidetype intent", description="FEP-0003 intent trust layer")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("replay", help="run the intent trust layer on JSON Lines streams; print trust_decision lines")
+    r.add_argument("--spec-version", choices=("0.1", "1.0"), help="version for every output decision")
     r.add_argument("--config", required=True, help="intent trust configuration (JSON, icfg-...)")
     r.add_argument("streams", nargs="+")
     r.add_argument("--finals-only", action="store_true")
     a = ap.parse_args(list(argv) if argv is not None else None)
     cfg = IntentTrustConfig.load(a.config)
+    from fidetype.decision_log import replay_lines
+
     rc = 0
+    sessions: set[str] = set()
     for path in a.streams:
         try:
-            for d in replay(cfg, iter_events(path), session_id=Path(path).stem):
-                if d.final or not a.finals_only:
-                    print(json.dumps(d.to_event(), ensure_ascii=False))
+            session = Path(path).stem
+            if a.spec_version is not None and session in sessions:
+                raise ValueError("duplicate replay session would restart seq (TD-5)")
+            sessions.add(session)
+            records = (d.to_event(spec_version=a.spec_version)
+                       for d in replay(cfg, iter_events(path), session_id=session) if d.final or not a.finals_only)
+            for line in replay_lines(records, checked=a.spec_version is not None):
+                print(line)
         except (IntentEventError, ValueError) as e:
             print(f"{path}: {e}", file=sys.stderr)
             rc = 1

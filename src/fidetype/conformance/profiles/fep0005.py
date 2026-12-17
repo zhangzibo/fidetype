@@ -255,7 +255,7 @@ def engaged_after(e: dict[str, Any], stop_eng: int | None) -> tuple[bool, int | 
     if is_unknown(e.get("state"), STATES) or is_unknown(e.get("action"), ACTIONS):
         return False, stop_eng  # VER-8: an unknown state or action is a no-motion decision; not engaged, latch kept
     if e.get("state") == "stop":
-        return False, eng if _int(eng) else -1
+        return False, max(stop_eng if stop_eng is not None else -1, eng if _int(eng) else -1)
     if not _int(eng) or eng < 1 or "not_engaged" in reasons or "disengaged" in reasons:
         return False, stop_eng
     if stop_eng is not None and eng <= stop_eng:
@@ -263,26 +263,31 @@ def engaged_after(e: dict[str, Any], stop_eng: int | None) -> tuple[bool, int | 
     return True, None
 
 
-def safety_errors(events: list[dict[str, Any]]) -> list[str]:
-    errs = f3.safety_errors([e for e in events if not _is_control(e)])
-    stopped: dict[str, int | None] = {}
+def safety_errors(events: list[dict[str, Any]], *, check_history: bool = True) -> list[str]:
+    errs = f3.safety_errors([e for e in events if not _is_control(e)], check_history=check_history)
+    stopped: dict[str, int] = {}
     # CTL-S7: session -> engaged after its last control decision. Absent = no control decision yet (no check).
     engaged: dict[str, bool] = {}
-    s7_stop: dict[str, int | None] = {}
     for e in events:
         if e.get("type") != "trust_decision":
             continue
         sid, n = e.get("session", ""), e.get("_line", "?")
+        if not isinstance(sid, str):
+            continue  # Reported by the format check.
         if not _is_control(e):
             if (f3._is_intent(e) and e.get("is_final") is True and e.get("action") == "COMMIT"
                     and engaged.get(sid) is False):
                 errs.append(f"line {n}: intent COMMIT while the control is not engaged (rule 7)")
             continue
-        engaged[sid], s7_stop[sid] = engaged_after(e, s7_stop.get(sid))
+        # Keep the highest stop counter even across a re-engagement. A stale
+        # counter cannot authorize either motion (CTL-S5) or a click (CTL-S7).
+        engaged[sid], latch = engaged_after(e, stopped.get(sid))
+        if latch is not None:
+            stopped[sid] = latch
         vel = e.get("velocity")
         if not (isinstance(vel, list) and all(_num(v) for v in vel)):
             continue
-        sp = math.sqrt(sum(float(v) ** 2 for v in vel))
+        sp = math.hypot(*vel)
         act, st, eng = e.get("action"), e.get("state"), e.get("engagement")
         reasons = e.get("reasons") if isinstance(e.get("reasons"), list) else []
         if act == "ABSTAIN" and sp != 0.0:
@@ -297,16 +302,13 @@ def safety_errors(events: list[dict[str, Any]]) -> list[str]:
                 errs.append(f"line {n}: speed {sp:.6g} above v_max {e['v_max']} (rule 3)")
             if sp == 0.0:
                 errs.append(f"line {n}: a COMMIT with zero velocity (use hold) (rule 1)")
-            if stopped.get(sid) is not None and eng == stopped[sid]:
+            stop = stopped.get(sid)
+            if stop is not None and _int(eng) and eng <= stop:
                 errs.append(f"line {n}: motion after a stop without a new engagement (rule 5)")
             if "raw" in e and isinstance(e["raw"], list) and all(_num(v) for v in e["raw"]) and _num(e.get("gain")):
-                rs = math.sqrt(sum(float(v) ** 2 for v in e["raw"]))
-                if rs > 0 and e.get("authority", 1.0) == 1.0 and sp > rs * (1 + SPEED_TOL) + SPEED_TOL:
+                rs = math.hypot(*e["raw"])
+                if e.get("authority", 1.0) == 1.0 and sp > rs * (1 + SPEED_TOL) + SPEED_TOL:
                     errs.append(f"line {n}: output faster than the decoder output at full authority (rule 6)")
-        if st == "stop":
-            stopped[sid] = eng if _int(eng) else -1
-        elif act == "COMMIT" and _int(eng) and stopped.get(sid) is not None and eng != stopped[sid]:
-            stopped[sid] = None
     return errs
 
 

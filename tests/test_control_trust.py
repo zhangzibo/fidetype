@@ -309,8 +309,42 @@ def test_cli_replay_and_profile(tmp_path, capsys):
     assert fidetype_cli(["control", "replay", "--config", str(tmp_path / "c.json"), str(s)]) == 0
     lines = [json.loads(x) for x in capsys.readouterr().out.strip().splitlines()]
     assert [x["state"] for x in lines] == ["attenuate", "attenuate"] and lines[0]["profile"] == "control"
+    assert all("spec_version" not in x for x in lines)
+    args = ["control", "replay", "--spec-version", "1.0", "--config", str(tmp_path / "c.json"), str(s)]
+    assert fidetype_cli(args + [str(s)]) == 1
+    result = capsys.readouterr()
+    assert "TD-5" in result.err
+    versioned = [json.loads(x) for x in result.out.splitlines()]
+    for event in lines + versioned:
+        assert event.pop("latency_s") >= 0
+    assert versioned == [dict(x, spec_version="1.0") for x in lines]
     assert fidetype_cli(["validate", "--profile", "fep-0005", str(s)]) == 0
     assert fidetype_cli(["conformance", "--profile", "fep-0005"]) == 0
+
+
+def test_control_rejects_injection_and_ignores_suffix(tmp_path, capsys):
+    from fidetype.cli import main
+
+    h, injected = dict(header(), spec_version="1.0"), {"type": "trust_decision"}
+    layer = ControlTrustLayer(cfg())
+    layer.push(h)
+    layer.push(enable())
+    with pytest.raises(ControlEventError, match="TD-14"):
+        layer.push(injected)
+    assert layer.push(ctl(0))[0].seq == 0
+    layer.push({"type": "end"})
+    assert layer.push(injected) == []
+    cfg().save(tmp_path / "c.json")
+    path = tmp_path / "generated.jsonl"
+    args = ["control", "replay", "--spec-version", "1.0", "--config", str(tmp_path / "c.json"), str(path)]
+    events = [h, enable(), ctl(0), {"type": "end"}]
+    path.write_text("\n".join(map(json.dumps, [h, injected, *events[1:]])), encoding="utf-8")
+    assert main(args) == 1
+    result = capsys.readouterr()
+    assert not result.out and "TD-14" in result.err
+    path.write_bytes("\n".join(map(json.dumps, events)).encode() + b"\n\xff{")
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out.splitlines()[0])["tick"] == 0
 
 
 def test_ctl_s7_intent_commit_needs_an_engaged_control():
