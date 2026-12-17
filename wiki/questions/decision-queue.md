@@ -18,6 +18,13 @@ Status values: `open` (waits for the user), `waiting` (waits for a precondition 
 
 ## Open
 
+### D-49 Preprint 1: count a language-model share below zero as zero
+
+Asked 2026-12-16 ([P19-21](roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets)). The main measure as drafted can rise when no language-model text exists. A decoder that prints nothing without signal scores below the chance floor, so its share is negative. That share moves toward 0 when the language model improves the real output. In simulation the main test then passes in 33 % to 93 % of the runs with no language-model text. Evidence and the exact rule: [pre-registration draft](../../experiments/2026-12-13-preprint1-lm-share-audit/prereg.md), section 5a.
+
+- **A (recommended):** count a share below 0 as 0 in the main contrast, with a minimum standard error of 0.01 in the pooled test. Unclipped shares stay in the tables. Power falls if two or more decoders print nothing.
+- **B:** keep the measure as drafted and only state the problem.
+
 ### D-47 Retrospective evidence for the five combined patches
 
 **Open, 2026-12-15.** [P2-53, gap 373](roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches) required a successful full-suite branch run before the five changes landed on main. The visible history search found only main pushes among 172 runs before the first combined workflow and 66 tests runs in the wider search. A deleted or external run cannot be ruled out.

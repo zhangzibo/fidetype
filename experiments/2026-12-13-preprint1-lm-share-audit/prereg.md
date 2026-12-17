@@ -19,6 +19,7 @@ Values marked **TBD** must be filled before the freeze. Section 13 lists them.
 | D-E2Q | the P11-01 / P11-07 headline results on `generic_test` and personal test sessions (raw keys, mean over users); no audit | the audit asks a new question on items that have scored the decoder before: disclosed second use |
 | D-SB | the M1-15 full-r1 test result (`cer_target`, mean over participants); no audit | disclosed second use |
 | Dev and train items | adapter smoke checks (6 items each, 2026-12-13 and 2026-12-15); L3 weight pilot on `generic_val` prompts (D-E2Q) and `val` sentences (D-SB), [pilot.md](pilot.md) | no test item read |
+| Dev items, full tier harness | E3b, 2026-12-16: 160 `generic_val` prompts (D-E2Q) and 57 `val` sentences (D-SB), shares and contrasts of every tier. They led to the proposal in section 5a | no test item read |
 
 No test item has been read under this plan or its adapters. Every dataset in the minimal paper has scored its decoder before. So **no dataset is fully fresh**: by D-40 Q2, results are labelled per dataset, and confirmatory language is used only where section 6 marks the items fresh for this question.
 
@@ -101,7 +102,7 @@ L3 runs at the selected weight even when that weight is worse than L1 on dev (ad
 | `real`, `zeroed`, `noise`, `phase`, `shuffled`, `lengthswap` | every dataset | tool default |
 | `contextswap` | datasets with a context (D-T15, D-T12, D-SB) | |
 | output-length random-text null | every dataset | tool |
-| K-seed nulls | every dataset: K = 5 seeds (**TBD** from E3b) for `noise` and `lengthswap`, scores averaged per item | needs E1 |
+| K-seed nulls | every dataset: K = 5 seeds (E3b: on 57 D-SB dev items the share of one seed has a standard deviation of 0.012 to 0.045; D-E2Q has none, its null outputs are blank) for `noise` and `lengthswap`, scores averaged per item | needs E1 |
 | `timing-only` (P6-15 method; decoder refit on noise with the same event times) | D-SB sync | **Not measured** (D-48 Q9). The full-r1 refit is a GPU training run and is not approved for this paper. The D-SB row reports "timing-only: not measured", and the duration part rests on `lengthswap` only |
 | `free-context` | D-POD only | conditional row |
 
@@ -122,6 +123,24 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 | Duration share D | share(`noise`) − share(`lengthswap`) |
 | Δ (primary contrast) | `lm_share`(L3) − `lm_share`(L0), per dataset |
 | Signal uplift | s(real) − max over signal-free c of s(c) |
+
+### 5a. Proposed change: count a share below 0 as 0 in Δ (D-49, OPEN, owner decision)
+
+**Problem, found on dev items.** Without signal, the D-E2Q decoder prints nothing at L0 (and 4 characters in total at L1). A blank output scores 0, which is below the floor (0.113), so its share is negative: −`s_floor`/G. When the LM improves the **real** output, G grows and this negative share moves toward 0. Δ is then positive although the LM wrote no text. On dev, D-E2Q gives Δ(L1 − L0) = +0.024 with a one-sided lower bound of +0.006: a pass with no LM text in the null outputs.
+
+| Simulated case: no LM text in any dataset | H1 pass rate, rule as drafted | H1 pass rate, proposed rule |
+|---|---|---|
+| 2 of 6 datasets print nothing without signal | 0.33 | 0.00 |
+| 4 of 6 | 0.71 | 0.00 |
+| 6 of 6 | 0.93 | 0.00 |
+
+(3,000 draws; artefact 0.017 and standard error 0.011 per blank dataset, as on dev; standard error 0.04 for the others.)
+
+**Proposal.** Δ = max(0, `lm_share`(L3)) − max(0, `lm_share`(L0)), in the point estimate and in every bootstrap draw. The same rule holds for S11 and S12. The unclipped shares stay in every table. In the pooled test a standard error below 0.01 is raised to 0.01, because a blank dataset has Δ = 0 with a standard error of 0.
+
+**Effect on dev:** D-E2Q Δ goes from +0.017 to 0.000. D-SB stays at +0.037 (standard error 0.039). The change works against H1, not for it.
+
+**Cost: power.** With mean Δ = 0.10 in the datasets that do print text, a spread of 0.05 and standard errors of 0.04, the power is 0.94 with no blank dataset, 0.84 with one and 0.37 with two.
 
 ## 6. Item sets and exposure
 
@@ -162,7 +181,7 @@ No item is excluded after its real or null score is seen.
 | Group check | person and session enter only as bootstrap clusters; no claim depends on person or session identity |
 | Null variance | spread of `lm_share` over the K seeds, per dataset and tier |
 
-Power: **TBD** (`harness/power.py`, with the standard errors of the dev run; written before any test read). First simulation with assumed standard errors (six datasets at 0.05 each, 2,000 draws): the false-positive rate is 0.014 to 0.037. With a spread between datasets of 0.05, the power is 0.42 for a mean Δ of 0.05 and 0.92 for 0.10.
+Power: **TBD** for the full family (`harness/power.py`; written before any test read). Measured on dev: the standard error of Δ is 0.011 for D-E2Q (160 items, 16 sessions) and 0.039 for D-SB (57 items, 19 participants). The other four datasets are not measured. First simulation with assumed standard errors (six datasets at 0.05 each, 2,000 draws): the false-positive rate is 0.014 to 0.037. With a spread between datasets of 0.05, the power is 0.42 for a mean Δ of 0.05 and 0.92 for 0.10.
 
 ## 9. Decision rules (plan §3e)
 
@@ -180,7 +199,7 @@ Every outcome is published.
 
 | Rule | Value |
 |---|---|
-| CPU cap per dataset | 2 × the E3b estimate (**TBD**); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
+| CPU cap per dataset | 2 × the E3b estimate (about 3 CPU h for D-E2Q and 17 CPU h for D-SB, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`. **TBD** for the others); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
 | Total CPU cap | 50 CPU h (D-48 Q11) |
 | Memory | stop and resume later if free RAM falls below 2 GiB; no change of settings to save memory after the freeze |
 | GPU | none in the minimal paper (D-40 Q3) |
@@ -206,14 +225,15 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 
 | # | Item | Status 2026-12-16 |
 |---|---|---|
+| 0 | Section 5a: count shares below 0 as 0 in Δ (D-49) | open, owner decision. Built and tested as an option (`clip`, `min_se`) |
 | 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | part done: cluster bootstrap, K seeds, tier harness and pooled test in `harness/` with tests. Per-word attribution and the cold review are todo |
 | 2 | E2 overlap report and the primary item set per dataset | todo |
 | 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |
-| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB running since 2026-12-16 (`harness/run_e3b.ps1`). T15, HW and GE need adapters first |
+| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). T15, HW and GE need adapters first |
 | 5 | D-E2Q audit item set (Q10) | done (D-48) |
 | 6 | Exposure labels for D-E2Q and D-SB (section 6) | done (D-48) |
 | 7 | Adapter loader guards (re-review N1) | done 2026-12-16 |
-| 8 | Power simulation (section 8) | todo |
+| 8 | Power simulation (section 8) | part done: two of six standard errors measured |
 | 9 | One-sided H1 vs two-sided, given E0 (Gorenshtein 2026 found no LM-scale trend) | done (D-48): one-sided |
 | 10 | SpanishBCBL timing-only GPU refit (Q9) | done (D-48): not measured |
 | 11 | Code commit hash and SHA-256 of this file | at the freeze |

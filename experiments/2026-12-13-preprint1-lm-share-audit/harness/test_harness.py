@@ -92,3 +92,32 @@ def test_jobs_and_counts_cover_every_cell():
     assert H.edit_counts(rows, llm, refs, 0.0, 2)["L3"]["real"].sum() == 0
     with pytest.raises(SystemExit):
         H.edit_counts(rows[:-1], llm, refs, 0.5, 2)
+
+
+def _blank_null():
+    """A decoder that prints nothing without signal in both tiers; the LM only improves the real output."""
+    n = 60
+    mk = lambda real: {"real": np.full((1, n), real), "zeroed": np.full((1, n), 10.0),  # noqa: E731
+                       "noise": np.full((5, n), 10.0), "lengthswap": np.full((5, n), 10.0)}
+    return {"L0": mk(5.0), "L3": mk(3.0)}, np.full((1, n), 9.0), np.full(n, 10.0), [i // 6 for i in range(n)]
+
+
+def test_clip_removes_the_blank_output_artefact():
+    d, fl, rl, cl = _blank_null()
+    raw = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200)
+    assert raw["delta"] == pytest.approx(0.1 / 0.4 - 0.1 / 0.6)  # positive although no null output has text
+    clipped = S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200, clip=True)
+    assert clipped["delta"] == 0 and clipped["se"] == 0 and clipped["p_one_sided"] == 1
+
+
+def test_clip_keeps_shares_above_zero():
+    d, fl, rl, cl = _data()
+    d["L0"] = {**d["L0"], "zeroed": np.full((1, 60), 8.5)}
+    a, b = (S.contrast(d, fl, rl, cl, "L3", "L0", n_boot=200, clip=c) for c in (False, True))
+    assert a == b
+
+
+def test_pooled_min_se():
+    with pytest.raises(ValueError):
+        S.pooled([0.0, 0.1], [0.0, 0.04])
+    assert S.pooled([0.0, 0.1], [0.0, 0.04], min_se=0.01) == S.pooled([0.0, 0.1], [0.01, 0.04])

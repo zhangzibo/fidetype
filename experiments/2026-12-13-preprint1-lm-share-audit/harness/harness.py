@@ -207,6 +207,8 @@ def stage_score(ds: str, out: Path) -> None:
            "llm_weight": WEIGHT[ds], "floor": float(S.scores(floor, ref_len, one)[0]), "tiers": tiers,
            "contrasts": [S.contrast(data, floor, ref_len, cl, a, b) for a, b in
                          (("L3", "L0"), ("L1", "L0"), ("L3", "L1"))],
+           "contrasts_clipped": [S.contrast(data, floor, ref_len, cl, a, b, clip=True) for a, b in
+                                 (("L3", "L0"), ("L1", "L0"), ("L3", "L1"))],
            "seconds_per_decode": {n: float(np.mean(v)) for n, v in sec.items()}, "seconds_by_condition": by,
            "cpu_hours": (sum(map(sum, (r["t"] for r in rows))) + sum(r["t"] for r in llm)) / 3600}
     (out / f"{ds}-report.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")

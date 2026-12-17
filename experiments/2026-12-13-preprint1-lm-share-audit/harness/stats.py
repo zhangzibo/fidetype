@@ -47,13 +47,22 @@ def lm_share(tier: Mapping[str, np.ndarray], floor_edits: np.ndarray, ref_len: n
 
 
 def contrast(data: Mapping[str, Mapping[str, np.ndarray]], floor_edits: np.ndarray, ref_len: np.ndarray,
-             clusters: Sequence[Any], hi: str, lo: str, n_boot: int = 10_000, seed: int = 0) -> dict[str, Any]:
-    """``lm_share(hi) - lm_share(lo)`` with the same cluster draws for both tiers."""
+             clusters: Sequence[Any], hi: str, lo: str, n_boot: int = 10_000, seed: int = 0,
+             clip: bool = False) -> dict[str, Any]:
+    """``lm_share(hi) - lm_share(lo)`` with the same cluster draws for both tiers.
+
+    ``clip`` counts a share below 0 (a null output that scores worse than unrelated text, for example a blank)
+    as 0. Without it a decoder that prints nothing without signal gets a positive contrast as soon as the LM
+    improves the real output: the negative share shrinks when the gap G grows.
+    """
     n = len(ref_len)
     w = cluster_draws(clusters, n_boot, seed)
     one = np.ones((1, n))
     p = {t: lm_share(data[t], floor_edits, ref_len, one) for t in (hi, lo)}
     b = {t: lm_share(data[t], floor_edits, ref_len, w) for t in (hi, lo)}
+    if clip:
+        for r in (*p.values(), *b.values()):
+            r["lm_share"] = np.maximum(r["lm_share"], 0.0)  # NaN stays NaN
     d = b[hi]["lm_share"] - b[lo]["lm_share"]
     good = d[np.isfinite(d)]
     gap_ok = all(np.percentile(b[t]["gap"], 2.5) > EPS for t in (hi, lo))
@@ -76,15 +85,16 @@ def holm(p: Mapping[str, float]) -> dict[str, float]:
     return out
 
 
-def pooled(delta: Sequence[float], se: Sequence[float], alpha: float = 0.05) -> dict[str, float]:
+def pooled(delta: Sequence[float], se: Sequence[float], alpha: float = 0.05, min_se: float = 0.0) -> dict[str, float]:
     """Random-effects mean: DerSimonian-Laird tau^2, Hartung-Knapp-Sidik-Jonkman standard error, t(k - 1).
 
     The HKSJ factor is floored at 1 (the modified form), so the interval is never narrower than the plain
-    random-effects interval with the t quantile.
+    random-effects interval with the t quantile. ``min_se`` raises smaller standard errors to that value: a clipped
+    contrast of a decoder that prints nothing without signal is exactly 0 with a standard error of 0.
     """
     from scipy.stats import t as tdist
 
-    y, v = np.asarray(delta, dtype=float), np.asarray(se, dtype=float) ** 2
+    y, v = np.asarray(delta, dtype=float), np.maximum(np.asarray(se, dtype=float), min_se) ** 2
     k = len(y)
     if k < 2 or np.any(v <= 0):
         raise ValueError("the pooled test needs 2 or more datasets with a positive variance")
