@@ -7,7 +7,7 @@
   --ft-withheld: #6b6760; --ft-withheld-bg: #efeee9;
   --ft-radius: .5rem;
   background: var(--ft-bg); color: var(--ft-text); border: 1px solid var(--ft-line); border-radius: .75rem;
-  padding: 1rem; font: inherit; line-height: 1.5;
+  padding: 1rem; font: inherit; line-height: 1.5; min-inline-size: 0; overflow-wrap: anywhere;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .ft-typing {
@@ -34,13 +34,13 @@
 .ft-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ft-preview { border: 1px dashed var(--ft-line); border-radius: var(--ft-radius); padding: .5rem .75rem; margin: 0 0 .75rem; }
-.ft-preview ul { margin: .25rem 0 0; padding-left: 1.25rem; color: var(--ft-muted); font-style: italic; }
-.ft-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.ft-card { border: 1px solid var(--ft-line); border-left: 6px solid var(--ft-line); border-radius: var(--ft-radius); padding: .5rem .75rem; }
-.ft-card.ft-full { border-left-color: var(--ft-full); }
-.ft-card.ft-prefix { border-left-color: var(--ft-partial); border-style: dashed; border-left-style: solid; }
-.ft-card.ft-offer { border-left-color: var(--ft-offer); }
-.ft-card.ft-withheld { border-left-color: var(--ft-withheld); }
+.ft-preview ul { margin: .25rem 0 0; padding-inline-start: 1.25rem; color: var(--ft-muted); font-style: italic; }
+.ft-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.ft-card { border: 1px solid var(--ft-line); border-inline-start-width: 6px; border-radius: var(--ft-radius); padding: .5rem .75rem; }
+.ft-card.ft-full { border-inline-start-color: var(--ft-full); }
+.ft-card.ft-prefix { border-inline-start-color: var(--ft-partial); border-style: dashed; border-inline-start-style: solid; }
+.ft-card.ft-offer { border-inline-start-color: var(--ft-offer); }
+.ft-card.ft-withheld { border-inline-start-color: var(--ft-withheld); }
 .ft-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ft-badge { font-weight: 600; border-radius: 999px; padding: .05rem .6rem; font-size: .95rem; }
 .ft-full .ft-badge { color: var(--ft-full); background: var(--ft-full-bg); }
@@ -53,8 +53,23 @@
 .ft-choices, .ft-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .ft-typing button { font: inherit; min-height: 44px; min-width: 44px; padding: .4rem .9rem; border-radius: var(--ft-radius);
   border: 1px solid var(--ft-line); background: transparent; color: var(--ft-text); cursor: pointer; }
-.ft-typing .ft-choice { border-color: var(--ft-offer); }
-.ft-num { display: inline-block; min-width: 1.5em; font-weight: 700; color: var(--ft-offer); }
+.ft-typing button { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+.ft-typing .ft-choice { border-color: var(--ft-offer); display: flex; align-items: baseline; text-align: start; gap: .25em; }
+.ft-num { flex: none; min-inline-size: 1.5em; direction: ltr; unicode-bidi: isolate; white-space: nowrap;
+  font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ft-offer); }
+.ft-actions { align-items: end; }
+.ft-actions label { flex: 1 1 15rem; min-inline-size: 0; }
+.ft-actions input { display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; margin-block-start: .25rem;
+  font: inherit; padding: .4rem .6rem; border: 1px solid var(--ft-muted); border-radius: var(--ft-radius);
+  color: var(--ft-text); background: var(--ft-bg); }
 .ft-typing :focus-visible { outline: 3px solid var(--ft-focus); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .ft-typing, .ft-card, .ft-preview, .ft-partial { border-color: CanvasText; }
+  .ft-typing .ft-badge { color: CanvasText; background: Canvas; border: 1px solid CanvasText; }
+  .ft-typing button, .ft-typing .ft-choice { color: ButtonText; background: ButtonFace; border-color: ButtonText; }
+  .ft-num { color: ButtonText; }
+  .ft-actions input { color: FieldText; background: Field; border-color: FieldText; }
+  .ft-typing :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+}
 @media (prefers-reduced-motion: no-preference) { .ft-typing button { transition: background-color .1s; } }
 .ft-typing button:hover { background: var(--ft-offer-bg); }

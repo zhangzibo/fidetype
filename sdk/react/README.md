@@ -149,7 +149,9 @@ The component aims at WCAG 2.2 level AA.
 
 - A polite live region (`role="status"`, `aria-live="polite"`) announces each new decision and each action, for example "Typed: hello world" or "Not sure. 2 choices to choose from. Nothing typed."
 - Actions use native buttons. Use <kbd>Tab</kbd> to move, and <kbd>Enter</kbd> or <kbd>Space</kbd> to press.
-- In a group of choices, the keys <kbd>1</kbd> … <kbd>9</kbd> pick a choice, and <kbd>Escape</kbd> dismisses the offer.
+- While focus is in a choice group, press <kbd>1</kbd> through <kbd>9</kbd> to pick the matching choice or <kbd>Escape</kbd> to dismiss the offer.
+- In the correction field, press <kbd>Escape</kbd> alone to clear the draft or <kbd>Enter</kbd> to save it.
+- These shortcuts ignore repeated key presses from holding a key down and pause while you compose text with an input method editor (IME).
 - After an action, the focus moves to the decision, so keyboard users keep their place.
 - Buttons are at least 44 × 44 CSS pixels. Focus has a visible outline.
 - A partial sentence has the text "(partial)" for screen readers, in addition to the dashed line.

@@ -35,8 +35,8 @@ function App() {
   box.state = s;
   return h("main", null,
     h("h1", null, "Fidetype typing component demo"),
-    h(FidetypeTyping, { state: s }),
-    h("p", { "data-demo": "app-text" }, "Text for your app: ", s.text || "(none)"));
+    h(FidetypeTyping, { state: s, showCorrection: new URLSearchParams(location.search).has("showCorrection") }),
+    h("p", { "data-demo": "app-text", style: { overflowWrap: "anywhere" } }, "Text for your app: ", s.text || "(none)"));
 }
 
 window.ftDemo = {

@@ -14,7 +14,7 @@ test("optional correction saves only on request and undo restores the choice", (
   fireEvent.click(screen.getByRole("button", { name: /1 yes/ }));
   const input = screen.getByRole("textbox", { name: "Correction for decision 1" });
   fireEvent.change(input, { target: { value: " " } });
-  fireEvent.click(screen.getByRole("button", { name: "Save correction" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save correction for decision 1" }));
   fireEvent.change(input, { target: { value: "yes  please" } });
   push(commit(2, "thanks"));
   fireEvent.keyDown(input, { key: "Enter", isComposing: true });
@@ -28,8 +28,8 @@ test("optional correction saves only on request and undo restores the choice", (
   assert.equal(document.activeElement, card);
   assert.equal(input.value, "");
   fireEvent.change(input, { target: { value: "later" } });
-  fireEvent.click(within(card).getByRole("button", { name: "Save correction" }));
-  const undo = () => fireEvent.click(within(card).getByRole("button", { name: "Undo" }));
+  fireEvent.click(within(card).getByRole("button", { name: "Save correction for decision 1" }));
+  const undo = () => fireEvent.click(within(card).getByRole("button", { name: "Undo for decision 1" }));
   undo();
   assert.equal(box.state.text, "yes  please thanks");
   undo();
@@ -57,6 +57,103 @@ function setup(props = {}) {
   const textEl = () => r.container.querySelector('[data-ft="text"]');
   return { ...r, box, push, textEl };
 }
+
+test("offer shortcuts ignore composition, IME key code 229 and repeats", () => {
+  const { push, box } = setup();
+  push(offer(1, ["one", "two"]));
+  const choice = screen.getByRole("button", { name: "2 two" });
+  for (const key of ["1", "Escape"]) {
+    for (const guard of [{ isComposing: true }, { keyCode: 229 }, { repeat: true }]) {
+      assert.equal(fireEvent.keyDown(choice, { key, ...guard }), true);
+      assert.equal(box.feedback.length, 0);
+      assert.equal(box.state.entries[0].state, "new");
+    }
+  }
+  fireEvent.keyDown(choice, { key: "2" });
+  assert.equal(box.state.text, "two");
+});
+
+test("plain Escape clears only the draft and repeated Enter cannot submit a correction or its form", () => {
+  const actions = [], keys = [];
+  let submits = 0;
+  render(h("form", {
+    onKeyDown: (ev) => keys.push(ev.key),
+    onSubmit: (ev) => { ev.preventDefault(); submits++; },
+  }, h(FidetypeTyping, {
+    decisions: [commit(1, "original")], showCorrection: true, onFeedback: f => actions.push(f),
+  })));
+  const input = screen.getByRole("textbox", { name: "Correction for decision 1" });
+  const save = screen.getByRole("button", { name: "Save correction for decision 1" });
+  input.focus();
+  fireEvent.change(input, { target: { value: "draft" } });
+  for (const guard of [{ isComposing: true }, { keyCode: 229 }]) {
+    for (const key of ["Escape", "Enter"]) assert.equal(fireEvent.keyDown(input, { key, ...guard }), true);
+  }
+  for (const guard of [{ repeat: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }, { shiftKey: true }]) {
+    fireEvent.keyDown(input, { key: "Escape", ...guard });
+  }
+  keys.length = 0;
+  for (const target of [input, save]) {
+    assert.equal(fireEvent.keyDown(target, { key: "Enter", repeat: true }), false);
+  }
+  assert.equal(input.value, "draft");
+  assert.equal(fireEvent.keyDown(input, { key: "Escape" }), false);
+  assert.equal(input.value, "");
+  assert.equal(document.activeElement, input);
+  assert.deepEqual(keys, []);
+  assert.deepEqual(actions, []);
+  assert.equal(submits, 0);
+  assert.equal(document.querySelector('[data-ft="text"]').textContent, "original ");
+  assert.equal(fireEvent.keyDown(input, { key: "Escape" }), true);
+  assert.deepEqual(keys, ["Escape"]);
+});
+
+test("action names and choice groups identify the decision without renaming numbered choices", () => {
+  const { push } = setup({ showCorrection: true });
+  push(commit(1, "same"), commit(2, "same"), offer(3, ["yes", "no"]), offer(4, ["yes", "no"]));
+  const action = (label, id) => {
+    const button = screen.getByRole("button", { name: `${label} for decision ${id}` });
+    assert.equal(button.textContent, label);
+    assert.equal(button.closest("li").dataset.ftEntry, String(id));
+    return button;
+  };
+  for (const id of [1, 2]) {
+    action("Save correction", id);
+    action("Remove", id);
+    fireEvent.click(action("Mark as right", id));
+  }
+  for (const id of [3, 4]) {
+    const group = screen.getByRole("group", { name: `Choices for decision ${id}. Press a number key to choose.` });
+    const button = within(group).getByRole("button", { name: "1 yes" });
+    assert.equal(button.getAttribute("aria-keyshortcuts"), "1");
+    fireEvent.click(action("Dismiss", id));
+  }
+  for (const id of [1, 2, 3, 4]) action("Undo", id);
+});
+
+test("mixed-direction text is isolated without changing transcript spaces or choice order", () => {
+  const { push, container, textEl } = setup({ showCorrection: true });
+  container.dir = "rtl";
+  const first = "مرحبا 123", choices = ["שלום  42", "hello", "مرحبا"];
+  push(commit(1, first), offer(2, choices), td({ utterance: 3, is_final: false, action: "OFFER", shown: ["تجربة"] }));
+  assert.equal(container.querySelector(".ft-preview li bdi").textContent, "تجربة");
+  assert.equal(container.querySelector(".ft-ctext bdi").textContent, first);
+  const buttons = within(screen.getByRole("group")).getAllByRole("button");
+  assert.deepEqual(buttons.map(b => b.querySelector("bdi").textContent), choices);
+  buttons.forEach((b, i) => {
+    assert.equal(b.firstElementChild.dir, "ltr");
+    assert.equal(b.textContent, `${i + 1} ${choices[i]}`);
+  });
+  fireEvent.click(buttons[0]);
+  assert.equal(textEl().textContent, `${first} ${choices[0]} `);
+  assert.deepEqual(Array.from(textEl().querySelectorAll("bdi"), b => b.textContent), [first, choices[0]]);
+  const input = screen.getByRole("textbox", { name: "Correction for decision 2" });
+  assert.equal(input.dir, "auto");
+  fireEvent.change(input, { target: { value: "نعم  yes" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  assert.equal(input.closest("li").querySelector(".ft-muted bdi").textContent, "نعم  yes");
+  assert.equal(textEl().textContent, `${first} نعم  yes `);
+});
 
 test("a commit is typed at once and announced in a polite live region", () => {
   const { push, textEl, box } = setup();
@@ -157,17 +254,17 @@ test("a prefix commit is marked partial; accept, remove and undo give feedback",
   assert.match(container.textContent, /First 2 of 4 words/);
   assert.match(container.textContent, /\(partial\)/);
   assert.equal(box.state.text, "please call");
-  fireEvent.click(screen.getByRole("button", { name: "Accept as it is" }));
+  fireEvent.click(screen.getByRole("button", { name: "Accept as it is for decision 1" }));
   assert.equal(box.state.entries[0].state, "accepted");
   assert.equal(container.querySelector(".ft-partial"), null);
-  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove for decision 1" }));
   assert.equal(box.state.text, "");
-  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Undo for decision 1" }));
   assert.equal(box.state.text, "please call");
   assert.equal(box.state.entries[0].state, "accepted"); // undo goes back one step
-  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  fireEvent.click(screen.getByRole("button", { name: "Undo for decision 1" }));
   assert.equal(box.state.entries[0].state, "new");
-  assert.equal(screen.queryByRole("button", { name: "Undo" }), null);
+  assert.equal(screen.queryByRole("button", { name: "Undo for decision 1" }), null);
   assert.deepEqual(box.feedback.map((f) => [f.op, f.state, f.session, f.utterance]),
     [["accept", "accepted", "s", 1], ["veto", "vetoed", "s", 1], ["undo", "accepted", "s", 1], ["undo", "new", "s", 1]]);
   assert.equal(box.feedback[1].text, "please call");

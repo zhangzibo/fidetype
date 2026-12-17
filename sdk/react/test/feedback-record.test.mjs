@@ -21,7 +21,10 @@ function example() {
   const r = render(h(FidetypeTyping, { decisions: [first, second], showCorrection: true,
     onFeedbackRecord: row => rows.push(row), onFeedback: f => events.push(f) }));
   const card = id => within(r.container.querySelector(`[data-ft-entry="${id}"]`));
-  const click = (id, name) => fireEvent.click(card(id).getByRole("button", { name }));
+  const click = (id, label) => {
+    const name = typeof label === "string" ? `${label} for decision ${id}` : label;
+    fireEvent.click(card(id).getByRole("button", { name }));
+  };
   click(1, "Mark as right");
   click(1, "Remove");
   click(1, "Undo");
@@ -65,7 +68,7 @@ test("prefix and withheld corrections use the original shown words and decision 
   function save(id, text) {
     const card = within(r.container.querySelector(`[data-ft-entry="${id}"]`));
     fireEvent.change(card.getByRole("textbox"), { target: { value: text } });
-    fireEvent.click(card.getByRole("button", { name: "Save correction" }));
+    fireEvent.click(card.getByRole("button", { name: `Save correction for decision ${id}` }));
     return records.at(-1);
   }
   const extended = save(1, "go now");

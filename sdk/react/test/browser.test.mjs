@@ -77,11 +77,11 @@ const js = (v) => JSON.stringify(v);
 const ev = (expr) => b.evaluate(expr);
 
 /** Load a fresh demo page (new React state) and wait until the component has rendered. */
-async function load({ scheme = "light", width = null } = {}) {
+async function load({ scheme = "light", width = null, showCorrection = false } = {}) {
   await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
   if (width) await b.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: true });
   else await b.send("Emulation.clearDeviceMetricsOverride");
-  await b.navigate(server.url);
+  await b.navigate(showCorrection ? server.url + "?showCorrection" : server.url);
   await b.waitFor(`!!window.ftDemo && !!document.querySelector(".ft-typing h2")`, "the rendered component");
   const hasStyles = await ev(`!!getComputedStyle(document.querySelector(".ft-typing")).getPropertyValue("--ft-bg").trim()`);
   assert.ok(hasStyles, "the component stylesheet is applied");
@@ -170,7 +170,7 @@ test("an offer is never typed without a click; a real click picks it; focus move
   await load();
   await push(`push(m.offer(1, ["I need water", "I need a walk"]))`, cardCount(1), "the offer card");
   assert.match(await live(), /Not sure\. 2 choices to choose from\. Nothing typed\./);
-  assert.deepEqual(await ev(`Array.from(document.querySelectorAll(".ft-choice"), choice => choice.innerText.trim())`),
+  assert.deepEqual(await ev(`Array.from(document.querySelectorAll(".ft-choice"), choice => choice.textContent.trim())`),
     ["1 I need water", "2 I need a walk"]);
   await scan("light: offer shown");
   // Later decisions, hovering and focusing the choices do not type the offer.
@@ -355,6 +355,80 @@ test("a decision that arrives during a click never types a choice the user did n
   assert.equal(s.text, "blue a new sentence up more");
   assert.deepEqual(s.feedback.map((f) => [f.op, f.text]), [["choose", "blue"], ["choose", "up"]]);
   await noPageErrors();
+});
+
+test("long suggestions, previews and real corrections fit narrow LTR and RTL cards", browserTest, async () => {
+  await load({ width: 320, showCorrection: true });
+  const long = "abcdefghij".repeat(12);
+  const rtl = "مرحبا".repeat(20);
+  const choices = [long, rtl, ...Array.from({ length: 8 }, (_, i) => "item" + i)];
+  await push(`push(m.commit(1, "short")); push(m.offer(2, ${js(choices)})); push(m.preview(3, [${js(long)}]))`,
+    `document.querySelectorAll(".ft-choice").length === 10 && !!document.querySelector(".ft-preview li")`);
+  const id = await newest("full");
+  const input = `document.querySelector('[data-ft-entry="${id}"] input')`;
+  assert.equal(await ev(`${input}.labels[0].textContent.trim()`), `Correction for decision ${id}`);
+  const offer = await newest("offer");
+  assert.ok(await ev(`document.querySelector(".ft-choices").getAttribute("aria-label")
+    .includes("decision ${offer}")`));
+  const fits = () => ev(`Array.from(document.querySelectorAll(
+    ".ft-typing, .ft-card, .ft-choice, .ft-preview, .ft-actions, .ft-text, .ft-ctext, .ft-card .ft-muted"
+  )).every(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().width <= innerWidth)`);
+  for (const dir of ["ltr", "rtl"]) {
+    await ev(`document.querySelector(".ft-typing").dir = ${js(dir)}`);
+    assert.ok(await fits(), dir);
+    assert.ok(await ev("document.documentElement.scrollWidth <= innerWidth"), dir);
+    assert.ok(await ev(`Array.from(document.querySelectorAll(".ft-typing input, .ft-typing button")).every(el => {
+      const r = el.getBoundingClientRect();
+      return r.height >= 44 && r.width >= 44;
+    })`), "touch targets");
+    const isRTL = dir === "rtl";
+    assert.ok(await ev(`Array.from(document.querySelectorAll(".ft-choice")).every((choice, i) => {
+      const num = choice.querySelector(".ft-num");
+      const n = num.getBoundingClientRect(), text = choice.querySelector("bdi").getBoundingClientRect();
+      return num.textContent === String(i + 1) && getComputedStyle(num).direction === "ltr" &&
+        (${isRTL} ? text.right <= n.left : n.right <= text.left) &&
+        getComputedStyle(choice.querySelector("bdi")).direction === (i === 1 ? "rtl" : "ltr");
+    })`), `numbers stay on the ${dir} leading edge while suggestions use their own direction`);
+    assert.ok(await ev(`(() => {
+      const card = getComputedStyle(document.querySelector(".ft-card"));
+      const list = getComputedStyle(document.querySelector(".ft-preview ul"));
+      return card.border${isRTL ? "Right" : "Left"}Width === "6px" &&
+        parseFloat(list.padding${isRTL ? "Right" : "Left"}) > 0;
+    })()`), "card edge and preview indentation follow direction");
+  }
+  await click(input);
+  await b.send("Input.insertText", { text: rtl });
+  await b.waitFor(`${input}.value === ${js(rtl)}`, "the correction draft");
+  assert.ok(await fits(), "the input stays inside its card");
+  await key("Enter");
+  await b.waitFor(`ftDemo.text === ${js(rtl)}`, "the saved correction");
+  assert.ok(await fits(), "saved correction wraps in the text and card");
+  assert.ok(await ev("document.documentElement.scrollWidth <= innerWidth"), "saved correction fits the demo page");
+  await noPageErrors();
+});
+
+test("forced colors retain keyboard focus and visible control boundaries", browserTest, async () => {
+  await load({ width: 320, showCorrection: true });
+  try {
+    await b.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] });
+    await b.waitFor('matchMedia("(forced-colors: active)").matches', "forced colors");
+    await push('push(m.offer(1, ["one", "two"]))', cardCount(1));
+    await ev(`document.querySelector(".ft-choice").focus(); true`);
+    for (const selector of [".ft-choice", "input"]) {
+      await key("Tab");
+      assert.ok(await ev(`(() => {
+        const el = document.activeElement, style = getComputedStyle(el);
+        return el.matches(${js(selector)} + ":focus-visible") && style.outlineStyle === "solid" &&
+          parseFloat(style.outlineWidth) >= 3 && style.outlineColor !== style.backgroundColor &&
+          style.color !== style.backgroundColor && parseFloat(style.borderInlineStartWidth) > 0;
+      })()`), `visible focus on ${selector}`);
+    }
+    assert.equal(await ev('getComputedStyle(document.querySelector(".ft-badge")).borderStyle'), "solid");
+    await noPageErrors();
+  } finally {
+    await b.send("Emulation.setEmulatedMedia", { features: [] });
+    await b.send("Emulation.clearDeviceMetricsOverride");
+  }
 });
 
 test("WCAG scan: all four kinds in dark mode and at phone width", browserTest, async () => {
