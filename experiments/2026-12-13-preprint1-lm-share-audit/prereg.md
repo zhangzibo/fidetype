@@ -1,8 +1,10 @@
 > **Internal working notes for the AI-assisted workflow. Not user documentation.** To use Fidetype, start at the [README](../../README.md).
 
-# Preprint 1: signal vs language-model share audit across production decoders (pre-registration, DRAFT)
+# Preprint 1: signal vs language-model share audit across production decoders (pre-registration, FROZEN)
 
-**Status: DRAFT, NOT FROZEN.** Written 2026-12-15. Roadmap item P19-21 (gap 542). Plan: [plan.md](plan.md). Owner answers: D-40 and D-48 (plan §7), D-49 (section 5a). This file becomes binding only when it is frozen: a commit hash for the code, a SHA-256 of this file in `prereg.md.sha256`, and a dated freeze line at the top (plan §6c item 8). Until then every rule here can change. After the freeze, a change needs a dated amendment committed before the affected run.
+**FROZEN 2026-12-17.** The owner approved this text on 2026-12-17. The code is the code at commit `34f200d6` (the reviewed code of `23b12f1d` plus file-save safety changes in `src/fidetype/data/preprocess.py` and `src/fidetype/decoders/dataset.py` that do not change any output). The SHA-256 of this file is in `prereg.md.sha256`, and `freeze.json` holds the SHA-256 of this file, the code and the outside inputs (`harness.code_hashes`). No audit item was read before the freeze. Any change from now on needs a dated amendment, committed before the affected run.
+
+**Status before the freeze: DRAFT.** Written 2026-12-15. Roadmap item P19-21 (gap 542). Plan: [plan.md](plan.md). Owner answers: D-40 and D-48 (plan §7), D-49 (section 5a). This file becomes binding only when it is frozen: a commit hash for the code, a SHA-256 of this file in `prereg.md.sha256`, and a dated freeze line at the top (plan §6c item 8). Until then every rule here can change. After the freeze, a change needs a dated amendment committed before the affected run.
 
 Values marked **TBD** must be filled before the freeze. Section 13 lists them.
 
