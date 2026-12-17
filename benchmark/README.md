@@ -63,6 +63,12 @@ committed on 0/880 trials and offered text on all 880. Always commit failed
 the 5% limit with 880/880 commits. The [aggregate cards](../experiments/2026-12-17-input-controls/t12-controls.json)
 include the shuffled and zero-input results for both policies. Rankings stay unchanged.
 
+The separate [Willett handwriting v2 audit](../experiments/2026-12-17-input-controls/results.md#willett-handwriting-v2)
+covers 27 of 254 sentences held out by both splits. The guard offered text
+on 24 real trials, abstained on all shuffled and zero-input trials and
+never committed. The [aggregate card](../experiments/2026-12-17-input-controls/willett-controls.json)
+applies only to v2. The published RNN still uses output-level stand-ins.
+
 ### Train / test overlap check
 
 Declare the data that your decoder, its tuning and its calibration used in the `training_data` field of `submission.json`. The scorer compares it with the scored units by id, by the committed B2T '25 HDF5 map, and by sentence text. The card gets an `overlap_check` block: `pass`, `overlap` or `not checked` (no declaration). An overlap gives a warning, and the board marks the entry `[TRAIN/TEST OVERLAP]`. Rules: [docs/benchmark-submission.md](../docs/benchmark-submission.md#train--test-overlap-check). The B2T '25 HDF5 trials to leave out for `b2t25-t15`: [docs/benchmark-tracks.md](../docs/benchmark-tracks.md#train--test-overlap-b2t25-t15-and-the-hdf5-files).

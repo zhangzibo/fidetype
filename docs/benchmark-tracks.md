@@ -18,7 +18,7 @@ This page defines the seven benchmark tracks of the Fidetype open benchmark. Eac
 |---|---|---|---|---|---|---|
 | `b2t25-t15` | intracortical speech | Brain-to-Text '25, T15 copy task | CC0 1.0 | 816 trials | cal 812 | day |
 | `b2t24-t12` | intracortical speech | Brain-to-Text '24 competitionData, T12 | CC0 1.0 | 880 trials ([neural input controls](../experiments/2026-12-17-input-controls/results.md)) | train 7900, cal 880 (holdout 1200: no labels, not scored) | session |
-| `willett-hw` | intracortical handwriting | Willett 2021, T5 sentences | CC0 1.0 | 254 trials (81 with RNN output) | train 527, val 62, cal 124 | session |
+| `willett-hw` | intracortical handwriting | Willett 2021, T5 sentences | CC0 1.0 | 254 trials (81 with published RNN output and output-level controls, 27 with [separate v2 neural input controls](../experiments/2026-12-17-input-controls/results.md#willett-handwriting-v2)) | train 527, val 62, cal 124 | session |
 | `toronto-semg` | forearm sEMG | Toronto typing gestures | CC BY 4.0 | 551 composed sentences (490 recordings) | train 985 rec., cal 493 rec. / 570 sentences | participant |
 | `kt-semg` | forearm sEMG | KT-sEMG (Nokia) | CC BY 4.0 | 172 typing bursts in 6 runs | train 20 runs, cal 3 runs / 89 bursts | run |
 | `spanishbcbl-meg` | MEG | SpanishBCBL | CC BY-NC 4.0, **research only** | 637 trials | train 4026, val 437 | sentence x participant |
