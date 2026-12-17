@@ -37,7 +37,7 @@ SEEDED = ("noise", "lengthswap")
 ONCE = ("real", "zeroed")
 LANG = {"e2q": "en", "sb": "es", "hw": "en", "ge": "en", "t12": "en", "t15": "en"}
 #: pilot.md section 1. ``None``: not selected yet; the score stage then selects it on the real dev rows.
-WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": 1.0, "t12": 0.5, "t15": None}
+WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": 1.0, "t12": 0.5, "t15": 2.0}
 PER_CLUSTER = {"e2q": 10, "sb": 3, "ge": 15, "t12": 8, "t15": 3}
 #: The tier whose n-best L3 rescores (Lb of prereg.md S11 and S12).
 BASE = {"t12": "L2", "t15": "L2"}
