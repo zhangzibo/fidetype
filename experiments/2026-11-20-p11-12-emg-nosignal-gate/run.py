@@ -1,7 +1,7 @@
 """P11-12: an acoustic no-signal gate for the P11-11 EMG intended-text guard. CPU only.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt files stay
-in C:/Users/zhang/bci-data/derived/p11-12/. The P11-09 and P11-11 files are read only (prompts, log-probs, beam
+in <bci-data>/derived/p11-12/. The P11-09 and P11-11 files are read only (prompts, log-probs, beam
 cache, LM, lexicon, tuned (w, c)). The repo gets aggregates only (no per-user value, no text, no id).
 
 Stages (repo root):
@@ -35,7 +35,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-12"  # the only place this task writes per-prompt files
 OUT = HERE / "results"
 EXP1111 = REPO / "experiments" / "2026-11-19-p11-11-emg-nonvacuous"

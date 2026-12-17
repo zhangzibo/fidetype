@@ -1,7 +1,7 @@
 """P11-16: P11-14 confidence signals for EMG word-prefix commits. CPU only.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt files stay
-in C:/Users/zhang/bci-data/derived/p11-16/. The P11-07, P11-09, P11-11, P11-12, P11-14 and P11-17 files are read
+in <bci-data>/derived/p11-16/. The P11-07, P11-09, P11-11, P11-12, P11-14 and P11-17 files are read
 only. The repo gets aggregates and per-draw counts only (no per-user value, no text, no id).
 
 Stages (repo root; launch.py runs them detached):
@@ -46,7 +46,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-16"  # the only place this task writes per-prompt files
 P1114 = DER / "p11-14"  # READ ONLY (feat.pkl memo for C0a, model-L-FL.json for LS-FL)
 P1112 = DER / "p11-12"  # READ ONLY (arm X decisions and sheet for C0b)

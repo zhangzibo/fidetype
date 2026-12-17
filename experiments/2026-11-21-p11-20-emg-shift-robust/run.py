@@ -1,7 +1,7 @@
 """P11-20: shift-robust calibration for the EMG L-FL guard (margin from sessions a -> b). CPU only.
 
 Pre-registration: plan.md (this folder, commit 20b5993). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0.
-Per-prompt files and log-probs stay in C:/Users/zhang/bci-data/derived/p11-20/. The P11-01, P11-09, P11-11, P11-14,
+Per-prompt files and log-probs stay in <bci-data>/derived/p11-20/. The P11-01, P11-09, P11-11, P11-14,
 P11-17 and P11-18 files are read only. The repo gets aggregates and per-draw counts only (no per-user value, no
 text, no id).
 
@@ -40,12 +40,13 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-20"  # the only place this task writes per-prompt files
 P1118D = DER / "p11-18"  # READ ONLY (feat-w*.pkl memos, draw-P*.json)
 P1109D = DER / "p11-09"  # READ ONLY (lp/u0-s0-real.npy for C2)
 P1101 = DER / "p11-01-emg-decoder"  # READ ONLY (splits, feature cache, labels, personal weights)
-E2Q_DATA = Path("C:/Users/zhang/bci-data/raw/emg2qwerty/extracted/emg2qwerty-data-2021-08")  # READ ONLY
+E2Q_DATA = DATA_ROOT / "raw" / "emg2qwerty" / "extracted" / "emg2qwerty-data-2021-08"  # READ ONLY
 EXP1101 = REPO / "experiments" / "2026-11-16-p11-01-emg-decoder"
 EXP1118 = REPO / "experiments" / "2026-11-21-p11-18-emg-above-alpha"
 OUT = Path(os.environ.get("P1120_OUT", str(HERE / "results")))

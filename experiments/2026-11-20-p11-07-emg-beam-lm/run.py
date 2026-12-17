@@ -1,7 +1,7 @@
 """P11-07: character LM inside the CTC beam for the P11-01 emg2qwerty personalised decoders.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt and
-per-session files stay in C:/Users/zhang/bci-data/derived/p11-07/. The P11-01, P11-09, P11-11 and P11-12 files
+per-session files stay in <bci-data>/derived/p11-07/. The P11-01, P11-09, P11-11 and P11-12 files
 are read only. The repo gets aggregates only (no per-user value, no text, no id).
 
 Stages (repo root; launch.py runs them detached):
@@ -46,7 +46,8 @@ sys.path.insert(0, str(HERE))
 
 import lmbeam as LB  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-07"  # the only place this task writes per-prompt / per-session files
 P1101 = DER / "p11-01-emg-decoder"  # READ ONLY
 P1109 = DER / "p11-09"  # READ ONLY

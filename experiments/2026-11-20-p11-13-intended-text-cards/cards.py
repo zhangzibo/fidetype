@@ -1,7 +1,7 @@
 """P11-13: declared-subset emg2qwerty score cards (target ``intended_text``) for the P11-12 arms S and SL. CPU only.
 
 RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Inputs are READ ONLY: the cached P11-12 decisions and guard
-status files (``C:/Users/zhang/bci-data/derived/p11-12/``) and the local track truth
+status files (``<bci-data>/derived/p11-12/``) and the local track truth
 (``derived/p6-02-scorer/truth/emg2qwerty.jsonl``). Submission folders and scratch cards go to
 ``derived/p11-13/`` (local only, never in git). The repo gets the two score cards (aggregates only).
 
@@ -31,7 +31,8 @@ sys.path.insert(0, str(REPO / "src"))
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
 from fidetype.benchmark import scorecard as SC  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 P1112 = DER / "p11-12"  # READ ONLY
 P1111 = DER / "p11-11"  # READ ONLY (hashes of the LM, lexicon and tuned (w, c) only)
 OWN = DER / "p11-13"

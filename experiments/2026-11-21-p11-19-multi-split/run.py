@@ -1,7 +1,7 @@
 """P11-19: multi-split (Bonferroni + selection, J = 3) EMG L-FL sentence guard on top of the P11-23 margin. CPU only.
 
 Pre-registration: plan.md (this folder, commit c71c9bc). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0.
-Per-prompt files stay in C:/Users/zhang/bci-data/derived/p11-19/. All other derived folders are read only. The repo
+Per-prompt files stay in <bci-data>/derived/p11-19/. All other derived folders are read only. The repo
 gets aggregates and per-draw pooled counts only (no per-user value, no text, no id).
 
     run.py worker 1 <w> <n>  X1' draws XF01 (= P11-23 S01) and XF13 (= P11-23 S13), fresh memo (amendment 1)
@@ -38,7 +38,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = Path(os.environ.get("P1119_OWN", str(DER / "p11-19")))  # the only place this task writes per-prompt files
 P1123D = DER / "p11-23"  # READ ONLY (margin.json, feat-w*.pkl, draw-S*.json)
 EXP1123 = REPO / "experiments" / "2026-11-21-p11-23-shift-margin-steps"

@@ -3,7 +3,7 @@
 Adapted from the P11-13 card script (same scorer, same card convention). Plan rule: a card for the primary arm only.
 
 RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Inputs are READ ONLY: the cached P11-14 decisions and guard
-status files (``C:/Users/zhang/bci-data/derived/p11-14/``) and the local track truth
+status files (``<bci-data>/derived/p11-14/``) and the local track truth
 (``derived/p6-02-scorer/truth/emg2qwerty.jsonl``). Submission folders and scratch cards go to
 ``derived/p11-14/cardwork/`` (local only, never in git). The repo gets the score card (aggregates only).
 
@@ -33,7 +33,8 @@ sys.path.insert(0, str(REPO / "src"))
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
 from fidetype.benchmark import scorecard as SC  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 P1114 = DER / "p11-14"  # READ ONLY here (decisions, guard status)
 P1111 = DER / "p11-11"  # READ ONLY (hashes of the LM and lexicon only)
 OWN = DER / "p11-14" / "cardwork"

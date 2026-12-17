@@ -1,7 +1,7 @@
 """P11-18: why 22.5 % of the EMG L-FL calibration draws are above alpha. CPU only.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt files stay
-in C:/Users/zhang/bci-data/derived/p11-18/. The P11-09, P11-11, P11-12, P11-14 and P11-17 files are read only.
+in <bci-data>/derived/p11-18/. The P11-09, P11-11, P11-12, P11-14 and P11-17 files are read only.
 The repo gets aggregates and per-draw counts only (no per-user value, no text, no id).
 
     run.py worker <w> <n_workers>   jobs z0, P01..P40, E01..E40 (interleaved); worker w takes job i if i % n == w
@@ -34,7 +34,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-18"  # the only place this task writes per-prompt files
 P1117D = DER / "p11-17"  # READ ONLY (feat.pkl memo)
 P1114D = DER / "p11-14"  # READ ONLY
