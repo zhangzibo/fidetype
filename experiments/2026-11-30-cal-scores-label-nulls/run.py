@@ -58,7 +58,8 @@ import numpy as np  # noqa: E402
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "cal-scores-label-nulls"  # the only folder this script writes per-item files to
 OUT = HERE / "results"
 V02 = REPO / "benchmark" / "results" / "v0.2"

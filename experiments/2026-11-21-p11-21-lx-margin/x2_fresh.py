@@ -5,7 +5,7 @@
 <code_root> holds the code to test (``src/`` and the P11-16 / P11-14 runners), for example the run snapshot or the
 P11-20 snapshot. The analyser is the P11-16 ``A16`` class with an EMPTY memo (no load, no save): every window is
 decoded again. Windows: the 203 a / b windows where this item's memo and the P11-23 memo differ, plus 100 other a / b
-windows (``default_rng(2121).choice``). Output: C:/Users/zhang/bci-data/derived/p11-21/x2-fresh-<tag>.json
+windows (``default_rng(2121).choice``). Output: <bci-data>/derived/p11-21/x2-fresh-<tag>.json
 (counts only). The P11-20 and P11-23 files are read only.
 """
 
@@ -26,7 +26,8 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
 import numpy as np  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-21"
 TOL = 1e-9
 

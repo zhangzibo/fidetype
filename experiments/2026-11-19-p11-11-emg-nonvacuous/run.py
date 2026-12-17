@@ -1,7 +1,7 @@
 """P11-11: a non-vacuous certified safe WPM for the P11-01 emg2qwerty EMG decoder. CPU only.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt files stay
-in C:/Users/zhang/bci-data/derived/p11-11/. The P11-09 files (prompts, log-probs) are read only. The repo gets
+in <bci-data>/derived/p11-11/. The P11-09 files (prompts, log-probs) are read only. The repo gets
 aggregates only (no per-user value, no text, no id).
 
 Stages (repo root; launch.py runs them detached through the isolation runner):
@@ -43,11 +43,12 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-11"  # the only place this task writes per-prompt files
 P1109 = DER / "p11-09"  # READ ONLY: prompts.json, lp/
 P1101 = DER / "p11-01-emg-decoder"  # READ ONLY: key labels of the track-train sessions
-E2Q_DATA = Path("C:/Users/zhang/bci-data/raw/emg2qwerty/extracted/emg2qwerty-data-2021-08")  # READ ONLY
+E2Q_DATA = DATA_ROOT / "raw" / "emg2qwerty" / "extracted" / "emg2qwerty-data-2021-08"  # READ ONLY
 TRUTH = DER / "p6-02-scorer" / "truth" / "emg2qwerty.jsonl"  # READ ONLY
 EXP1109 = REPO / "experiments" / "2026-11-19-p11-09-emg-trust"
 EXPLM = REPO / "experiments" / "2026-11-08-lm-beam"

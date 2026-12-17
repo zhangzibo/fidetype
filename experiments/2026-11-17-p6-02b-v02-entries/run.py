@@ -21,7 +21,7 @@ Stages (repo root; heavy ones through the CPU isolation wrapper):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- \\
       .venv\\Scripts\\python.exe -I experiments/2026-11-17-p6-02b-v02-entries/run.py b2t meg toronto t15-m4-12 score table
 
-Per-unit files (submissions with text, truth): C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/ only.
+Per-unit files (submissions with text, truth): <bci-data>/derived/p6-02b-v02-entries/ only.
 Repo: score cards (aggregates, no text) in benchmark/results/v0.2/ and results/*.json.
 """
 
@@ -56,7 +56,8 @@ from fidetype.benchmark import scorecard as SC  # noqa: E402
 from fidetype.benchmark import tracks as TR  # noqa: E402
 from fidetype.benchmark.scoring import to_jsonable  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p6-02b-v02-entries"  # the only place this task writes per-unit files
 assert OWN.name == "p6-02b-v02-entries"
 OWN.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 """P11-28: safety headroom of the EMG BX3 guard (40 new draws + the 40 P11-19 draws). CPU only.
 
 Pre-registration: plan.md (this folder, commit 84d465f). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0.
-Per-prompt files stay in C:/Users/zhang/bci-data/derived/p11-28/. derived/p11-19 and derived/p11-23 are read only.
+Per-prompt files stay in <bci-data>/derived/p11-28/. derived/p11-19 and derived/p11-23 are read only.
 The repo gets aggregates and per-draw pooled counts only (no per-user value, no text, no id).
 
     run.py worker 1 <w> <n>  X1' (XF01, XF13 = P11-23 S01 / S13) and X5 (R-k01-j2, R-k13-j3 = P11-19 split guards)
@@ -36,7 +36,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = Path(os.environ.get("P1128_OWN", str(DER / "p11-28")))  # the only place this task writes per-prompt files
 P1119D = DER / "p11-19"  # READ ONLY (split-k*-j*.json, split-XF*.json)
 P1123D = DER / "p11-23"  # READ ONLY (draw-S*.json)

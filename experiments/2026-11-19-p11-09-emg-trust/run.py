@@ -1,7 +1,7 @@
 """P11-09: trust config + real-time collector replay for the P11-01 emg2qwerty EMG decoder. CPU only.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-prompt files
-(windows, truths, decisions, collector outputs) stay in C:/Users/zhang/bci-data/derived/p11-09/. The repo gets
+(windows, truths, decisions, collector outputs) stay in <bci-data>/derived/p11-09/. The repo gets
 aggregates only (no per-user value, no text, no id).
 
 Stages (repo root; launch.py runs them detached through the isolation runner):
@@ -43,10 +43,11 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-09"  # the only place this task writes per-prompt files
 P1101 = DER / "p11-01-emg-decoder"  # READ ONLY: feature cache, splits, personal weights, NTS streams
-E2Q_DATA = Path("C:/Users/zhang/bci-data/raw/emg2qwerty/extracted/emg2qwerty-data-2021-08")  # READ ONLY
+E2Q_DATA = DATA_ROOT / "raw" / "emg2qwerty" / "extracted" / "emg2qwerty-data-2021-08"  # READ ONLY
 TRUTH = DER / "p6-02-scorer" / "truth" / "emg2qwerty.jsonl"  # READ ONLY: the track truth file (P6-02)
 EXP1101 = REPO / "experiments" / "2026-11-16-p11-01-emg-decoder"
 OUT = HERE / "results"

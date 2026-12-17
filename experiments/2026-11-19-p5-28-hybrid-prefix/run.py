@@ -10,7 +10,7 @@ Stages (one process per stage, background class, 4 threads):
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-19-p5-28-hybrid-prefix/run.py evaluate
-Per-trial files (with text): C:/Users/zhang/bci-data/derived/p5-28/ only. Repo: aggregates + guard file (no text).
+Per-trial files (with text): <bci-data>/derived/p5-28/ only. Repo: aggregates + guard file (no text).
 """
 
 from __future__ import annotations
@@ -41,7 +41,8 @@ from fidetype.trust import hybrid_commit as H  # noqa: E402
 from fidetype.trust import stream_commit as S  # noqa: E402
 from fidetype.trust.commit_score import LearnedCommitScore  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-28"  # the only place this task writes per-trial files
 assert OWN.name == "p5-28"
 P527_DIR = REPO / "experiments/2026-11-18-p5-27-streaming-prefix"

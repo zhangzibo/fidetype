@@ -1,8 +1,8 @@
 """Pooled-guard check: can the B1 base-rate failure happen in our pooled text guards? CPU only.
 
 Pre-registration: plan.md (this folder, commit 8dde818). Diagnostic only: no shipped guard, card or published
-number changes. Reads C:/Users/zhang/bci-data/derived/ (read only; never p15-50) and the Spanish BCBL val/test
-labels.jsonl (subject ids only). Writes only C:/Users/zhang/bci-data/derived/pooled-guard-check/. The repo gets
+number changes. Reads <bci-data>/derived/ (read only; never p15-50) and the Spanish BCBL val/test
+labels.jsonl (subject ids only). Writes only <bci-data>/derived/pooled-guard-check/. The repo gets
 aggregates only (no per-user value for emg2qwerty, no text, no id).
 
 The library code is a clean copy of src/ at commit 8dde818 (``SNAP``), because other agents edit the working tree.
@@ -39,14 +39,15 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "pooled-guard-check"  # the only place this task writes
 SNAP = OWN / "src-8dde818"
 OUT = HERE / "results"
 EXP1112 = REPO / "experiments" / "2026-11-20-p11-12-emg-nosignal-gate"
 EXP1114 = REPO / "experiments" / "2026-11-20-p11-14-emg-lm-confidence"
 MEG_ITEMS = REPO / "experiments" / "2026-11-11-g1-async-meg-trust" / "results" / "items-meg-async.json"
-MEG_STREAMS = Path("C:/Users/zhang/bci-data/streams/m1-09-r4b-full-medium")  # labels.jsonl only (subject ids)
+MEG_STREAMS = DATA_ROOT / "streams" / "m1-09-r4b-full-medium"  # labels.jsonl only (subject ids)
 SUB_B = DER / "p6-02b-v02-entries"
 SUB_A = DER / "p6-02-scorer"
 

@@ -1,7 +1,7 @@
 """P11-21: calibration-inclusive lower end above 3.09 for the EMG LX-FL prefix guard. CPU only.
 
 Pre-registration: plan.md (this folder, commit 95b1a91). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0.
-Per-prompt and per-user files stay in C:/Users/zhang/bci-data/derived/p11-21/. Every other derived folder is read
+Per-prompt and per-user files stay in <bci-data>/derived/p11-21/. Every other derived folder is read
 only. The repo gets aggregates, per-draw pooled counts and unlabelled spread statistics only.
 
     run.py worker 1 <w> <n>  X1 reproduction draws (P11-16 k01, k07) + stage 1: A01..A40 (a -> b), B01..B40 (b -> a)
@@ -39,7 +39,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-21"  # the only place this task writes per-prompt files
 P1116D = DER / "p11-16"  # READ ONLY (feat.pkl, draw-k01.json, draw-k07.json)
 P1120D = DER / "p11-20"  # READ ONLY (prompts-ab.json, lp/)

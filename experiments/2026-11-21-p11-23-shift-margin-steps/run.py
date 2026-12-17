@@ -1,7 +1,7 @@
 """P11-23: robustness of the EMG shift margin across session steps (a -> b, b -> a, leave-one-user-out). CPU only.
 
 Pre-registration: plan.md (this folder, commit a03b20c). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0.
-Per-prompt and per-user files stay in C:/Users/zhang/bci-data/derived/p11-23/. The P11-01, P11-09, P11-11, P11-14,
+Per-prompt and per-user files stay in <bci-data>/derived/p11-23/. The P11-01, P11-09, P11-11, P11-14,
 P11-17, P11-18 and P11-20 files are read only. The repo gets aggregates, per-draw pooled counts and unlabelled spread
 statistics only (no per-user value, no text, no id).
 
@@ -39,7 +39,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p11-23"  # the only place this task writes per-prompt files
 P1120D = DER / "p11-20"  # READ ONLY (lp/, prompts-ab.json, feat-w*.pkl, draw-M*.json, draw-S*.json, margin.json)
 P1118D = DER / "p11-18"  # READ ONLY (draw-P*.json)
