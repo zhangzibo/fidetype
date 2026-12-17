@@ -327,6 +327,49 @@ Scripts that use it (`--workers N`, default auto):
 
 Measured speed-ups (2026-11-14, while 3-5 other jobs used the background class and only 4-7 GB RAM was free, so the auto sizing chose 2-4 workers): T15 6 fits 255 -> 120 s (2.1x, 2 workers); split tables 16-table subset 208 -> 71 s (2.9x, 4 workers), full 300 guard-on tables about 6,600 -> 1,958 s (about 3.4x, 4 workers); M4-06 uncached replay 158 -> 85 s (1.9x, 2 workers). On a free machine expect more (8 background CPUs = 4 cores with SMT); not measured. Full checks: [M0-24 results](../../experiments/2026-11-14-m0-24-parallel/results.md).
 
+## Linux CI and Python 3.15 (2026-12-16)
+
+**h5py 3.16.0 still blocks the wheel-based Python 3.15 test setup.** The
+[pytest job](../../.github/workflows/tests.yml) selects the development
+extra. In [pyproject.toml](../../pyproject.toml), `dev` includes
+`emg2qwerty`, which requires `h5py>=3.10`. The [lockfile](../../uv.lock)
+selects 3.16.0. Linux pytest currently covers Python 3.12, 3.13 and 3.14
+with two shards each. The version classifiers also stop at 3.14.
+
+| Wheel inventory checked | Wheels | CPython 3.15 interpreter tag | Compatible candidates |
+|---|---:|---:|---:|
+| Locked h5py wheel URLs | 32 | 0 | 0 |
+| [PyPI 3.16.0 release](https://pypi.org/project/h5py/3.16.0/#files) | 47 | 0 | 0 |
+
+PyPI listed 48 files including one source archive. The audit checked
+the published filenames against standard CPython 3.15.2 on Linux x86-64,
+using glibc 2.39 as a reference target. It checks the full
+[compatibility tag](https://packaging.pypa.io/en/stable/tags.html),
+including older compatible `abi3` and generic Python wheels. A free-threaded
+`cp315-cp315t` wheel would fail the standard interpreter's ABI check.
+The result does not establish whether a source build works.
+
+Run the [offline audit](../../tools/env/audit_cp315.py) from the repository
+root with the CPU environment and its existing `packaging` dependency.
+For the second command, save the [release JSON](https://pypi.org/pypi/h5py/3.16.0/json)
+as a local metadata file outside the repository and set `$releaseJson` to its path.
+
+```powershell
+$env:HIP_VISIBLE_DEVICES = '-1'
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:OMP_NUM_THREADS = '1'
+.venv\Scripts\python.exe -I -B tools/env/audit_cp315.py
+Get-Content -Raw -Encoding UTF8 -LiteralPath $releaseJson | .venv\Scripts\python.exe -I -B tools/env/audit_cp315.py --pypi-json
+.venv\Scripts\python.exe -I -B -m pytest -q -p no:cacheprovider tools/env/test_audit_cp315.py
+```
+
+The audit reads metadata only. The PyPI mode checks the locked release,
+excludes yanked files and applies each wheel's Python version constraint.
+Use `--glibc-minor N` to check another glibc 2.N target. Exit 1 means
+no candidate, 2 means invalid input and 0 means a candidate exists.
+This records the blocker under [P2-10](roadmap-standard.md#p2-10-python-315-in-the-ci-matrix).
+Python 3.15 support still needs a successful Linux pytest run and the 3.15 classifier.
+
 ## Related pages
 - [Architecture](architecture.md): the decoders that we train on this GPU.
 - [Project plan](project-plan.md)
