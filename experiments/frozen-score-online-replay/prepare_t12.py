@@ -194,9 +194,22 @@ def store_candidate(out, data, *, verify):
             path.unlink(missing_ok=True)
 
 
+def private_directory(root, scratch):
+    """Keep optional scratch outside both the source tree and the repository."""
+    if scratch is None:
+        return root / "derived/p5-25"
+    path = scratch.resolve(strict=True)
+    temp = Path(tempfile.gettempdir()).resolve()
+    require(path.is_dir() and path != temp and path.is_relative_to(temp)
+            and not path.is_relative_to(root) and not path.is_relative_to(HERE.parents[1]),
+            "scratch must be a private TEMP subdirectory outside the data root and repo")
+    return path
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, required=True, help="private BCI data root")
+    p.add_argument("--scratch", type=Path, help="existing private TEMP subdirectory for the projection")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true", help="reconstruction only; supplies no admission")
     mode.add_argument("--admit", action="store_true", help="check an independently authenticated attestation")
@@ -209,7 +222,7 @@ def main():
         p.error("attestation arguments require --admit")
     proof = attestation(args.attestation, args.attestation_sha256) if args.admit else None
     root = args.data_root.resolve()
-    out = root / "derived/p5-25/t12-candidate.json"
+    out = private_directory(root, args.scratch) / "t12-candidate.json"
     require(not out.resolve().is_relative_to(HERE.parents[1]) and out.resolve() == out and not out.is_symlink(),
             "output must be in private storage")
     score_hash = hashlib.sha256()

@@ -22,7 +22,7 @@ from fidetype.trust.policy import Action, DecisionPolicy, PolicyConfig, PolicyIn
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import replay
-from prepare_t12 import EVIDENCE_FIELDS, PROTOCOL, pool_bins, read, require, store_candidate
+from prepare_t12 import EVIDENCE_FIELDS, PROTOCOL, pool_bins, private_directory, read, require, store_candidate
 
 PREP = HERE.parent / "2026-11-13-m4-01-02-lookahead/results/prep.json"
 ARCHIVE = "brain-to-text-25/neural/t15_copyTask_neuralData.zip"
@@ -97,7 +97,7 @@ def validation_trials(archive, member_name, cache_path, session, scratch):
                 yield i, position, truth, bins
 
 
-def project(root):
+def project(root, scratch=None):
     derived = root / "derived"
     cache = derived / "m4-01-02-lookahead"
     roster = read(PREP)["sessions"]
@@ -139,7 +139,8 @@ def project(root):
                 n = session["n_val_eval"]
                 if not n:
                     continue
-                trials = validation_trials(archive, members[s], cache / (s + ".npz"), session, root)
+                trials = validation_trials(archive, members[s], cache / (s + ".npz"), session,
+                                           root if scratch is None else scratch)
                 for i, position, truth, bins in trials:
                     cache_key = f"{s}|val_eval|{i}|L0.npy"
                     require(cache_key in remaining, "decoder row missing or wrong split/lookahead")
@@ -166,6 +167,7 @@ def project(root):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", type=Path, required=True)
+    p.add_argument("--scratch", type=Path, help="existing private TEMP subdirectory for projection and HDF5 scratch")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--verify", action="store_true")
     mode.add_argument("--admit", action="store_true")
@@ -192,10 +194,11 @@ def main(argv=None):
     elif args.attestation or args.attestation_sha256:
         p.error("attestation arguments require --admit")
     root = args.data_root.resolve()
-    out = root / "derived/p5-25/t15-candidate.json"
+    directory = private_directory(root, args.scratch)
+    out = directory / "t15-candidate.json"
     require(not out.resolve().is_relative_to(HERE.parents[1]) and out.resolve() == out and not out.is_symlink(),
             "output must be in private storage")
-    projection, scores = project(root)
+    projection, scores = project(root, directory if args.scratch is not None else None)
     data = json.dumps(projection, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     digest = hashlib.sha256(data).hexdigest()
     if proof is not None:

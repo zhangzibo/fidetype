@@ -68,6 +68,28 @@ def source(tmp_path, monkeypatch):
     return root
 
 
+def test_temp_projection_and_hdf5(source, tmp_path, monkeypatch):
+    scratch = tmp_path / "projection"
+    scratch.mkdir()
+    monkeypatch.setattr(prep.tempfile, "tempdir", str(tmp_path))
+    temporary = prep.tempfile.TemporaryFile
+    seen = []
+
+    def checked(*args, **kwargs):
+        seen.append(Path(kwargs["dir"]))
+        return temporary(*args, **kwargs)
+
+    monkeypatch.setattr(prep.tempfile, "TemporaryFile", checked)
+    args = ["--data-root", str(source), "--scratch", str(scratch)]
+    prep.main(args)
+    prep.main([*args, "--verify"])
+    assert seen and set(seen) == {scratch.resolve()}
+    assert list(scratch.iterdir()) == [scratch / "t15-candidate.json"]
+    assert not (source / "derived/p5-25").exists()
+    with pytest.raises(ValueError, match="private TEMP"):
+        prep.main(["--data-root", str(source), "--scratch", str(source)])
+
+
 def test_candidate_and_independent_admission(source, tmp_path):
     args = ["--data-root", str(source)]
     prep.main(args)

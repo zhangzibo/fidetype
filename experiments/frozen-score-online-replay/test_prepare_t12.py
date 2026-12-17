@@ -69,6 +69,21 @@ def source(tmp_path, monkeypatch):
     return root
 
 
+def test_temp_projection(source, tmp_path, monkeypatch):
+    scratch = tmp_path / "projection"
+    scratch.mkdir()
+    monkeypatch.setattr(prep.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", [*sys.argv, "--scratch", str(scratch)])
+    prep.main()
+    candidate = scratch / "t12-candidate.json"
+    assert candidate.is_file() and not (source / "derived/p5-25").exists()
+    monkeypatch.setattr(sys, "argv", [*sys.argv, "--verify"])
+    prep.main()
+    for bad in (source, source / "derived", tmp_path, tmp_path.parent):
+        with pytest.raises(ValueError, match="private TEMP"):
+            prep.private_directory(source.resolve(), bad)
+
+
 def test_candidate_and_verify(source, monkeypatch):
     prep.main()
     path = source / "derived/p5-25/t12-candidate.json"

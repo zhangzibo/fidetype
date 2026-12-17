@@ -1,5 +1,14 @@
 # Preparing the T15 replay projection
 
+**Read-only sources (2026-12-17).** For the separately authorized private
+preparation, append `--scratch <private-TEMP-subdirectory>` to every
+command below, including verification and admission. Create a fresh
+directory outside the data root and checkout first. This routes both the
+temporary validation member and `t15-candidate.json` there. The examples
+without that option describe the historical layout. The separate D-27
+holdout stays paused and out of scope. The independent verifier must
+still authenticate all 701 ordered scores.
+
 The [registered protocol](plan.md) at `43c88bacf8870c8c65b276fef3fc046e81d83e71` requires 701 T15 validation-evaluation trials from the learned sentence guard. **Admission is pending.** The public records identify sources and aggregate checks. Their presence and authenticity in any particular private installation have to be verified separately. The D-27 split/tune permission applies to a different study. A separately authorized preparer must handle the evaluation inputs. [Access decision](../../wiki/questions/decision-queue.md) · [T12 admission](t12-inputs.md)
 
 | Historical source under the private data root | Check |

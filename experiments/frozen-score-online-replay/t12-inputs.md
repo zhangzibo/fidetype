@@ -1,5 +1,12 @@
 # Preparing the T12 replay projection
 
+**Read-only sources (2026-12-17).** For the authorized private preparation,
+append `--scratch <private-TEMP-subdirectory>` to every command below,
+including verification and admission. Create a fresh directory outside the
+data root and checkout first. This routes `t12-candidate.json` there.
+The examples without that option describe the historical layout. The
+independent verifier must still authenticate all 400 ordered scores.
+
 The [registered replay](plan.md) uses the learned sentence guard and the 400 test trials in the [confirmatory roster](../2026-11-13-confirmatory-t12-v2/results/prep.json). This importer reads private T12 source files locally. Run it only with authorization to join the historical scores and references. The two decision archives contain private text.
 
 | Source under the private data root | Use |
