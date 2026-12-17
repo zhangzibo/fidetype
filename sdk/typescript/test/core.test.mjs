@@ -138,6 +138,160 @@ test("NtsWriter preserves dense normalization in JSON and float32 at both limits
   }
 });
 
+test("NtsWriter accepts only defined signal quality units", () => {
+  const lines = [];
+  const w = new sdk.NtsWriter((line) => lines.push(JSON.parse(line)), { source: "generated" });
+  for (const unit of ["unknown", "", "INDEX", null]) {
+    assert.throws(() => w.signalQuality(0, 0.5, unit), /unit/);
+  }
+  assert.throws(() => w.signalQuality(0, 2), /index/);
+  w.signalQuality(0, 0.5);
+  w.signalQuality(1, -5, "snr_db");
+  w.signalQuality(2, 100, "impedance_ohm");
+  w.signalQuality(3, 2, "other");
+  assert.deepEqual(lines.slice(1).map((e) => e.unit), ["index", "snr_db", "impedance_ohm", "other"]);
+});
+
+test("NtsWriter keeps the default hypothesis sequence and skips occupied ids", () => {
+  const ids = [];
+  const w = new sdk.NtsWriter((line) => {
+    const e = JSON.parse(line);
+    if (e.type === "hypothesis") ids.push(e.id);
+  }, { source: "generated" });
+  const send = (id) => w.hypothesis(["a"], { isFinal: true, id });
+  assert.equal(send("h2"), "h2");
+  assert.equal(send(), "h3");
+  assert.throws(() => send("h2"), /already used/);
+  assert.equal(send(), "h4");
+  assert.equal(send("custom"), "custom");
+  assert.equal(send(), "h5");
+  assert.deepEqual(ids, ["h2", "h3", "h4", "custom", "h5"]);
+});
+
+test("NtsWriter shares serialized hypothesis ids across raw and typed writes", () => {
+  const raw = (id) => ({
+    type: "hypothesis", id, is_final: true, score_semantics: "none", nbest: [{ text: "a", score: 0 }],
+  });
+  const ids = [];
+  const w = new sdk.NtsWriter((line) => {
+    const event = JSON.parse(line);
+    if (event.type !== "hypothesis") return;
+    assert.throws(() => w.event(raw(event.id)), /already used/);
+    ids.push(event.id);
+  }, { source: "generated" });
+  const send = (id) => w.hypothesis(["a"], { isFinal: true, id });
+  w.event(raw("h2"));
+  assert.equal(send(), "h3");
+  assert.throws(() => send("h2"), /already used/);
+  assert.throws(() => w.event(raw("h3")), /already used/);
+  assert.throws(() => w.event({ ...raw("free"), toJSON: () => raw("h2") }), /already used/);
+  let calls = 0;
+  w.event({ ...raw("h2"), toJSON: () => raw(++calls === 1 ? "h4" : "wrong") });
+  assert.equal(calls, 1);
+  assert.throws(() => send("h4"), /already used/);
+  assert.equal(send(), "h5");
+  assert.equal(send("free"), "free");
+  assert.deepEqual(ids, ["h2", "h3", "h4", "h5", "free"]);
+});
+
+test("NtsWriter reserves hypothesis ids during callbacks and releases failed writes", () => {
+  const failure = new Error("sink failed");
+  const delivered = [];
+  const send = (id) => w.hypothesis(["a"], { isFinal: true, id });
+  let fail = true;
+  const w = new sdk.NtsWriter((line) => {
+    const e = JSON.parse(line);
+    if (e.type !== "hypothesis") return;
+    assert.throws(() => send(e.id), /already used/);
+    if (fail) throw failure;
+    delivered.push(e.id);
+  }, { source: "generated" });
+  assert.throws(() => send(), (err) => err === failure);
+  assert.throws(() => send("custom"), (err) => err === failure);
+  fail = false;
+  assert.equal(send(), "h1");
+  assert.equal(send("custom"), "custom");
+  assert.throws(() => send("custom"), /already used/);
+  assert.deepEqual(delivered, ["h1", "custom"]);
+});
+
+test("NtsWriter refuses terminal writes until all nonterminal sink calls return", () => {
+  const delivered = [];
+  const w = new sdk.NtsWriter((line) => {
+    const { type } = JSON.parse(line);
+    if (type === "hypothesis") {
+      assert.throws(() => w.end(), /delivery/);
+      w.signalQuality(0, 0.5);
+      assert.throws(() => w.event({ type: "end" }), /delivery/);
+    }
+    if (type === "signal_quality") {
+      assert.throws(() => w.event({ type: "custom", toJSON: () => ({ type: "end" }) }), /delivery/);
+    }
+    delivered.push(type);
+  }, { source: "generated" });
+  w.hypothesis(["a"], { isFinal: true });
+  w.end();
+  assert.deepEqual(delivered, ["header", "signal_quality", "hypothesis", "end"]);
+});
+
+test("NtsWriter releases the delivery guard when a nested end aborts the sink", () => {
+  const delivered = [];
+  const w = new sdk.NtsWriter((line) => {
+    const { type } = JSON.parse(line);
+    if (type === "hypothesis") w.end();
+    delivered.push(type);
+  }, { source: "generated" });
+  assert.throws(() => w.hypothesis(["a"], { isFinal: true }), /delivery/);
+  w.end();
+  assert.deepEqual(delivered, ["header", "end"]);
+});
+
+test("NtsWriter closes during end delivery and retries a failed end", () => {
+  const failure = new Error("sink failed");
+  const delivered = [];
+  let attempts = 0;
+  const w = new sdk.NtsWriter((line) => {
+    const { type } = JSON.parse(line);
+    if (type === "end") {
+      attempts++;
+      assert.ok(attempts <= 2);
+      w.end();
+      assert.throws(() => w.segmentEnd(), /ended/);
+      assert.throws(() => w.event({ type: "custom" }), /ended/);
+      assert.throws(() => w.hypothesis(["a"], { isFinal: true }), /ended/);
+      if (attempts === 1) throw failure;
+    }
+    delivered.push(type);
+  }, { source: "generated" });
+  assert.throws(() => w.end(), (err) => err === failure);
+  w.segmentEnd();
+  w.end();
+  w.end();
+  assert.throws(() => w.signalQuality(0, 0.5), /ended/);
+  assert.equal(attempts, 2);
+  assert.deepEqual(delivered, ["header", "segment_end", "end"]);
+});
+
+test("NtsWriter uses the serialized type for raw end events", () => {
+  for (const end of [{ type: "end" }, { type: "custom", toJSON: () => ({ type: "end" }) }]) {
+    const types = [];
+    const w = new sdk.NtsWriter((line) => {
+      const { type } = JSON.parse(line);
+      types.push(type);
+      if (type === "end") {
+        assert.equal(types.length, 3);
+        w.end();
+        assert.throws(() => w.segmentEnd(), /ended/);
+      }
+    }, { source: "generated" });
+    w.event({ type: "end", toJSON: () => ({ type: "segment_end" }) });
+    w.event(end);
+    w.end();
+    assert.throws(() => w.event({ type: "custom" }), /ended/);
+    assert.deepEqual(types, ["header", "segment_end", "end"]);
+  }
+});
+
 test("NtsWriter blocks reentrant frames and allows retry after sink failure", () => {
   const times = [];
   const failure = new Error("sink failed");

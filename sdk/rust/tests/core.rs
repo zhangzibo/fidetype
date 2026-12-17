@@ -103,6 +103,99 @@ fn writer_preserves_finite_scores_when_rounding_overflows() {
 }
 
 #[test]
+fn writer_signal_quality_accepts_only_spec_units() {
+    let text = to_jsonl(opts(), |w| {
+        w.frame_log_probs(0.0, &row(0))?;
+        for unit in ["", "db", "INDEX", "snr_db "] {
+            assert_eq!(w.signal_quality(0.0, 0.5, unit).unwrap_err().kind, ErrorKind::Usage);
+        }
+        assert!(w.signal_quality(0.0, 1.1, "index").is_err());
+        w.signal_quality(0.0, 0.5, "index")?;
+        w.signal_quality(1.0, -3.0, "snr_db")?;
+        w.signal_quality(2.0, 500.0, "impedance_ohm")?;
+        w.signal_quality(3.0, 2.0, "other")
+    }).unwrap();
+    assert_eq!(text.lines().count(), 7);
+    let report = check_stream("quality.jsonl", text.as_bytes(), Level::Core).unwrap();
+    assert!(report.ok, "{:?}", report.failures);
+}
+
+#[test]
+fn writer_hypothesis_ids_skip_used_defaults() {
+    let text = to_jsonl(opts(), |w| {
+        let items = [NbestItem::new("a", -1.0)];
+        assert!(w.hypothesis(&items, true, None, "none", Some((0.0, f64::NAN))).is_err());
+        let mut emit = |id: Option<&str>| w.hypothesis(&items, true, id, "none", None);
+        assert_eq!(emit(Some("h2"))?, "h2");
+        assert_eq!(emit(None)?, "h3");
+        for used in ["h2", "h3"] {
+            assert_eq!(emit(Some(used)).unwrap_err().kind, ErrorKind::Usage);
+        }
+        assert_eq!(emit(None)?, "h4");
+        Ok(())
+    }).unwrap();
+    let events: Vec<_> = text.lines().map(|line| parse_json(line).unwrap()).collect();
+    let ids: Vec<_> = events.iter().filter_map(|e| e.get("id").as_str()).collect();
+    assert_eq!(ids, ["h2", "h3", "h4"]);
+
+    to_jsonl(opts(), |w| {
+        for (id, expected) in [
+            (None, "h1"), (None, "h2"), (Some("custom"), "custom"), (None, "h4"),
+            (Some("h8"), "h8"), (Some("h7"), "h7"), (None, "h9"),
+        ] {
+            assert_eq!(w.hypothesis(&[NbestItem::new("a", -1.0)], true, id, "none", None)?, expected);
+        }
+        Ok(())
+    }).unwrap();
+}
+
+#[test]
+fn writer_raw_and_typed_hypotheses_share_ids() {
+    let text = to_jsonl(opts(), |w| {
+        let mut raw = Map::from_pairs([
+            ("type", Value::str("hypothesis")), ("id", Value::str("h2")),
+            ("is_final", Value::Bool(true)), ("score_semantics", Value::str("none")),
+            ("nbest", parse_json(r#"[{"text":"a","score":-1.0}]"#).unwrap()),
+        ]);
+        let items = [NbestItem::new("a", -1.0)];
+        let mut invalid = raw.clone();
+        invalid.insert("revision_of", Value::Bool(false));
+        assert!(w.event(&invalid).is_err());
+        let mut unserializable = raw.clone();
+        unserializable.insert("extra", Value::float(f64::NAN));
+        assert!(w.event(&unserializable).is_err());
+        w.event(&raw)?;
+        assert_eq!(w.hypothesis(&items, true, None, "none", None)?, "h3");
+        assert_eq!(w.hypothesis(&items, true, Some("h2"), "none", None).unwrap_err().kind, ErrorKind::Usage);
+        assert_eq!(w.event(&raw).unwrap_err().kind, ErrorKind::Usage);
+        raw.insert("id", Value::str("h3"));
+        assert_eq!(w.event(&raw).unwrap_err().kind, ErrorKind::Usage);
+        w.hypothesis(&items, true, Some("custom"), "none", None)?;
+        raw.insert("id", Value::str("custom"));
+        assert_eq!(w.event(&raw).unwrap_err().kind, ErrorKind::Usage);
+        Ok(())
+    }).unwrap();
+    assert_eq!(text.lines().count(), 5);
+}
+
+#[test]
+fn writer_raw_end_is_terminal_after_success() {
+    let text = to_jsonl(opts(), |w| {
+        let end = Map::from_pairs([("type", Value::str("end"))]);
+        let mut invalid = end.clone();
+        invalid.insert("extra", Value::float(f64::NAN));
+        assert!(w.event(&invalid).is_err());
+        w.frame_log_probs(0.0, &row(0))?;
+        w.event(&end)?;
+        assert!(w.event(&end).is_err());
+        assert!(w.frame_log_probs(1.0, &row(1)).is_err());
+        w.end()
+    }).unwrap();
+    assert_eq!(text.lines().count(), 3);
+    assert_eq!(text.lines().last(), Some(r#"{"type":"end"}"#));
+}
+
+#[test]
 fn writer_checks_serialized_frame_times() {
     let mut lines = Vec::new();
     let mut o = WriterOptions::new("s");

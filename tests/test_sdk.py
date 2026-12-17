@@ -191,27 +191,35 @@ def test_writer_checks_serialized_frame_times(tmp_path):
     assert fidetype.validate(path).passes("core")
 
 
+class _CallbackSink(io.StringIO):
+    on_write = None
+    on_flush = None
+
+    def write(self, line):
+        callback, self.on_write = self.on_write, None
+        if callback:
+            callback()
+        return super().write(line)
+
+    def flush(self):
+        callback, self.on_flush = self.on_flush, None
+        if callback:
+            callback()
+        super().flush()
+
+
 def test_writer_rejects_reentrant_frames_and_recovers():
-    class Sink(io.StringIO):
-        callback = None
-
-        def write(self, line):
-            callback, self.callback = self.callback, None
-            if callback:
-                callback()
-            return super().write(line)
-
-    sink = Sink()
+    sink = _CallbackSink()
     with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:
         def nested():
             for t in (1.0000000004, 2):
                 with pytest.raises(ValueError, match="reentrant"):
                     w.frame(t, probs=[1, 0])
 
-        sink.callback = nested
+        sink.on_write = nested
         w.frame(1.0000000001, probs=[1, 0])
         # Propagate a nested failure before the sink accepts the outer line.
-        sink.callback = lambda: w.frame(3, probs=[1, 0])
+        sink.on_write = lambda: w.frame(3, probs=[1, 0])
         with pytest.raises(ValueError, match="reentrant"):
             w.frame(1.5, probs=[0, 1])
         assert w.n_frames == 1
@@ -220,6 +228,123 @@ def test_writer_rejects_reentrant_frames_and_recovers():
         w.frame(1.5, probs=[0, 1])
         assert w.n_frames == 2
     assert [json.loads(line)["t"] for line in sink.getvalue().splitlines()[1:-1]] == [1, 1.5]
+
+
+@pytest.mark.parametrize("raw", [False, True])
+def test_writer_rejects_end_while_sink_write_is_pending(raw):
+    sink = _CallbackSink()
+    w = fidetype.StreamWriter(sink, source="generated")
+    end = (lambda: w.event({"type": "end"})) if raw else w.end
+    sink.on_write = end
+    with pytest.raises(ValueError, match="reentrant"):
+        w.hypothesis(["a"], is_final=True)
+
+    def nested():
+        w.segment_end()
+        # Returning from the inner write must leave the outer guard active.
+        with pytest.raises(ValueError, match="reentrant"):
+            end()
+
+    sink.on_write = nested
+    assert w.hypothesis(["a"], is_final=True) == "h1"
+    end()
+    assert [json.loads(line)["type"] for line in sink.getvalue().splitlines()] == [
+        "header", "segment_end", "hypothesis", "end"
+    ]
+
+
+def test_writer_counts_accepted_frame_before_flush():
+    sink = _CallbackSink()
+    with fidetype.StreamWriter(sink, source="generated", vocab=["_", "a"]) as w:
+        def fail_flush():
+            assert w.n_frames == 1
+            raise OSError("flush failed")
+
+        sink.on_flush = fail_flush
+        with pytest.raises(OSError, match="flush failed"):
+            w.frame(1, probs=[1, 0])
+        with pytest.raises(ValueError, match="increase strictly"):
+            w.frame(1, probs=[1, 0])
+        w.frame(2, probs=[0, 1])
+        assert w.n_frames == 2
+    assert [json.loads(line)["t"] for line in sink.getvalue().splitlines()[1:-1]] == [1, 2]
+
+
+def test_writer_skips_reserved_hypothesis_ids():
+    sink = io.StringIO()
+    with fidetype.StreamWriter(sink, source="generated") as w:
+        assert w.hypothesis(["a"], is_final=True, id="h2") == "h2"
+        assert w.hypothesis(["b"], is_final=True) == "h3"
+        with pytest.raises(ValueError, match="already used"):
+            w.hypothesis(["c"], is_final=True, id="h2")
+        assert w.hypothesis(["d"], is_final=True) == "h4"
+    assert [json.loads(line)["id"] for line in sink.getvalue().splitlines()[1:-1]] == ["h2", "h3", "h4"]
+
+
+def test_writer_shares_ids_and_end_with_raw_events():
+    sink = io.StringIO()
+    with fidetype.StreamWriter(sink, source="generated") as w:
+        w.event(hypothesis_event(["a"], is_final=True, id="h3"))
+        w.event(hypothesis_event(["b"], is_final=True, id="h4"))
+        assert w.hypothesis(["c"], is_final=True) == "h5"
+        with pytest.raises(ValueError, match="already used"):
+            w.event(hypothesis_event(["d"], is_final=True, id="h5"))
+        w.event({"type": "end"})
+        with pytest.raises(ValueError, match="ended"):
+            w.segment_end()
+    assert len(sink.getvalue().splitlines()) == 5
+
+
+@pytest.mark.parametrize("failure", ["on_write", "on_flush"])
+def test_writer_hypothesis_reservation_during_sink_failure(failure):
+    sink = _CallbackSink()
+    w = fidetype.StreamWriter(sink, source="generated")
+    record = hypothesis_event(["a"], is_final=True, id="h1")
+
+    def fail():
+        with pytest.raises(ValueError, match="already used"):
+            w.write_hypothesis(record)
+        with pytest.raises(ValueError, match="already used"):
+            w.event(record)
+        raise OSError("sink failure")
+
+    setattr(sink, failure, fail)
+    with pytest.raises(OSError, match="sink failure"):
+        w.hypothesis(["a"], is_final=True)
+    if failure == "on_write":
+        assert w.write_hypothesis(record) == "h1"
+    with pytest.raises(ValueError, match="already used"):
+        w.write_hypothesis(record)
+    assert w.hypothesis(["b"], is_final=True) == "h2"
+    w.end()
+    assert [json.loads(line)["id"] for line in sink.getvalue().splitlines()[1:-1]] == ["h1", "h2"]
+
+
+@pytest.mark.parametrize("failure", ["on_write", "on_flush"])
+def test_writer_end_blocks_callbacks_and_retries_only_before_delivery(failure):
+    sink = _CallbackSink()
+    w = fidetype.StreamWriter(sink, source="generated")
+
+    def fail():
+        w.end()
+        with pytest.raises(ValueError, match="ended"):
+            w.segment_end()
+        with pytest.raises(ValueError, match="ended"):
+            w.hypothesis(["late"], is_final=True)
+        raise OSError("sink failure")
+
+    setattr(sink, failure, fail)
+    with pytest.raises(OSError, match="sink failure"):
+        w.end()
+    if failure == "on_write":
+        assert w.hypothesis(["retry"], is_final=True) == "h1"
+    else:
+        with pytest.raises(ValueError, match="ended"):
+            w.segment_end()
+    w.end()
+    w.close()
+    types = [json.loads(line)["type"] for line in sink.getvalue().splitlines()]
+    assert types == (["header", "hypothesis", "end"] if failure == "on_write" else ["header", "end"])
 
 
 def test_writer_checks_signal_quality_units(tmp_path):

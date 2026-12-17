@@ -20,7 +20,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::format;
 
-use crate::constants::{NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, VOCAB, VOCAB_TYPES};
+use crate::constants::{NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, SQ_UNITS, VOCAB, VOCAB_TYPES};
 use crate::error::{Error, ErrorKind};
 use crate::json::{dump_json, Map, Value};
 use crate::profiles::fep0001::item_evidence_errors;
@@ -174,7 +174,7 @@ pub struct NtsWriter<S: FnMut(&str)> {
     pub n_frames: usize,
     last_t: f64,
     ids: BTreeSet<String>,
-    n_hyp: usize,
+    last_auto_id: usize,
     ended: bool,
 }
 
@@ -226,7 +226,7 @@ impl<S: FnMut(&str)> NtsWriter<S> {
             head.insert(k, v.clone());
         }
         head.insert("meta", Value::Obj(opts.meta.clone()));
-        let mut w = NtsWriter { sink, vocab, n_frames: 0, last_t: f64::NEG_INFINITY, ids: BTreeSet::new(), n_hyp: 0, ended: false };
+        let mut w = NtsWriter { sink, vocab, n_frames: 0, last_t: f64::NEG_INFINITY, ids: BTreeSet::new(), last_auto_id: 0, ended: false };
         w.write(&Value::Obj(head))?;
         Ok(w)
     }
@@ -241,18 +241,32 @@ impl<S: FnMut(&str)> NtsWriter<S> {
     }
 
     /// Write any other event (an object with a string `type`) as it is.
+    /// String hypothesis IDs share the typed writer's namespace. An `end` closes the stream.
     /// With an empty vocab, a `frame` event is refused (HDR-12).
     pub fn event(&mut self, ev: &Map) -> Result<(), Error> {
-        if !ev.get("type").is_str() {
-            return Err(usage("an event needs a string type"));
-        }
-        if self.vocab.is_empty() && ev.get("type").as_str() == Some("frame") {
+        let kind = ev.get("type").as_str().ok_or_else(|| usage("an event needs a string type"))?;
+        if self.vocab.is_empty() && kind == "frame" {
             return Err(usage(EMPTY_VOCAB_FRAME));
         }
-        if ev.get("type").as_str() == Some("hypothesis") {
+        let id = if kind == "hypothesis" {
             check_hypothesis(ev)?;
+            ev.get("id").as_str()
+        } else {
+            None
+        };
+        if let Some(s) = id {
+            if self.ids.contains(s) {
+                return Err(usage(format!("hypothesis id '{}' is already used", s)));
+            }
         }
-        self.write(&Value::Obj(ev.clone()))
+        self.write(&Value::Obj(ev.clone()))?;
+        if let Some(s) = id {
+            self.ids.insert(s.to_string());
+        }
+        if kind == "end" {
+            self.ended = true;
+        }
+        Ok(())
     }
 
     /// Write one frame of natural-log probabilities at time `t` (seconds).
@@ -345,13 +359,22 @@ impl<S: FnMut(&str)> NtsWriter<S> {
             }
             items.push(Value::Obj(d));
         }
+        let mut last_auto_id = self.last_auto_id;
         let id = match id {
+            Some(s) if self.ids.contains(s) => return Err(usage(format!("hypothesis id '{}' is already used", s))),
             Some(s) => s.to_string(),
-            None => format!("h{}", self.n_hyp + 1),
+            None => {
+                // Start at the event number, without rescanning previously skipped ids.
+                last_auto_id = last_auto_id.max(self.ids.len());
+                loop {
+                    last_auto_id += 1;
+                    let candidate = format!("h{}", last_auto_id);
+                    if !self.ids.contains(&candidate) {
+                        break candidate;
+                    }
+                }
+            }
         };
-        if self.ids.contains(&id) {
-            return Err(usage(format!("hypothesis id '{}' is already used", id)));
-        }
         let mut ev = Map::from_pairs([
             ("type", Value::str("hypothesis")),
             ("id", Value::Str(id.clone())),
@@ -365,12 +388,15 @@ impl<S: FnMut(&str)> NtsWriter<S> {
         }
         self.write(&Value::Obj(ev))?;
         self.ids.insert(id.clone());
-        self.n_hyp += 1;
+        self.last_auto_id = last_auto_id;
         Ok(id)
     }
 
     /// Write a signal-quality event (spec 3.9). `index` values are in [0, 1].
     pub fn signal_quality(&mut self, t: f64, value: f64, unit: &str) -> Result<(), Error> {
+        if !SQ_UNITS.contains(&unit) {
+            return Err(usage(format!("unit must be one of {}", SQ_UNITS.join(", "))));
+        }
         num(value, "value")?;
         if unit == "index" && !(value >= 0.0 && value <= 1.0) {
             return Err(usage("an index value must be in [0, 1]"));

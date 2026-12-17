@@ -12,7 +12,7 @@
  * ```
  */
 
-import { NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, VOCAB, VOCAB_TYPES } from "./constants.js";
+import { NORM_TOL, SCORE_SEMANTICS, SEGMENT_UNITS, SPEC_VERSION, SQ_UNITS, VOCAB, VOCAB_TYPES } from "./constants.js";
 import { itemEvidenceErrors } from "./evidence.js";
 import { dumpJson, isIntAt, isObj } from "./json.js";
 
@@ -113,6 +113,7 @@ export class NtsWriter {
   private writingFrame = false;
   private ids = new Set<string>();
   private ended = false;
+  private deliveryDepth = 0;
 
   constructor(private readonly sink: (line: string) => void, opts: WriterOptions) {
     const vocab = [...(opts.vocab ?? VOCAB)];
@@ -144,27 +145,45 @@ export class NtsWriter {
     this.write(head);
   }
 
-  private write(ev: Record<string, unknown>, hypothesisId?: string): void {
+  private write(ev: Record<string, unknown>): void {
     if (this.ended) throw new Error("the stream has ended");
     const hypothesis = ev.type === "hypothesis";
-    const checkWire = hypothesis || typeof ev.toJSON === "function";
+    let hypothesisId: string | undefined;
+    let ending = ev.type === "end";
+    const checkWire = hypothesis || "toJSON" in ev;
     if (hypothesis) checkHypothesis(ev);
     const line = dumpJson(ev);
     // Boxed primitives and toJSON can change the shape. Check the exact line sent to the sink.
     if (checkWire) {
       const wire: unknown = JSON.parse(line);
+      ending = isObj(wire) && wire.type === "end";
       if (hypothesis && (!isObj(wire) || wire.type !== "hypothesis")) {
         throw new RangeError("expected a serialized hypothesis");
       }
-      if (isObj(wire) && wire.type === "hypothesis") checkHypothesis(wire);
+      if (isObj(wire) && wire.type === "hypothesis") {
+        checkHypothesis(wire);
+        if (typeof wire.id === "string") hypothesisId = wire.id;
+      }
     }
     // Serialization can call back into the writer. Reserve only after validation.
     if (this.ended) throw new Error("the stream has ended");
+    if (ending && this.deliveryDepth > 0) throw new Error("cannot end the stream during sink delivery");
     if (hypothesisId !== undefined) {
       if (this.ids.has(hypothesisId)) throw new RangeError(`hypothesis id '${hypothesisId}' is already used`);
       this.ids.add(hypothesisId);
     }
-    this.sink(line);
+    // A synchronous sink may call back into this writer before it returns.
+    if (ending) this.ended = true;
+    this.deliveryDepth++;
+    try {
+      this.sink(line);
+    } catch (error) {
+      if (hypothesisId !== undefined) this.ids.delete(hypothesisId);
+      if (ending) this.ended = false;
+      throw error;
+    } finally {
+      this.deliveryDepth--;
+    }
   }
 
   /** Write any other event (an object with a string `type`) as it is. With an empty vocab, a `frame` event is refused (HDR-12). */
@@ -240,19 +259,25 @@ export class NtsWriter {
       return d;
     });
     if (!items.length) throw new RangeError("nbest must not be empty");
-    const id = opts.id ?? `h${this.ids.size + 1}`;
+    let id = opts.id;
+    if (id == null) {
+      let next = this.ids.size + 1;
+      while (this.ids.has(`h${next}`)) next++;
+      id = `h${next}`;
+    }
     if (this.ids.has(id)) throw new RangeError(`hypothesis id '${id}' is already used`);
     const ev: Record<string, unknown> = { type: "hypothesis", id, is_final: Boolean(opts.isFinal), score_semantics: sem, nbest: items };
     if (opts.revisionOf !== undefined) ev.revision_of = opts.revisionOf;
     if (opts.tStart !== undefined) ev.t_start = num(opts.tStart, "tStart");
     if (opts.tEnd !== undefined) ev.t_end = num(opts.tEnd, "tEnd");
-    this.write(ev, id);
+    this.write(ev);
     return id;
   }
 
   /** Write a signal-quality event (spec 3.9). `index` values are in [0, 1]. */
   signalQuality(t: number, value: number, unit = "index"): void {
     num(value, "value");
+    if (!(SQ_UNITS as readonly string[]).includes(unit)) throw new RangeError(`unit must be one of ${SQ_UNITS.join(", ")}`);
     if (unit === "index" && !(value >= 0 && value <= 1)) throw new RangeError("an index value must be in [0, 1]");
     this.write({ type: "signal_quality", t: num(t, "t"), value, unit });
   }
@@ -270,10 +295,7 @@ export class NtsWriter {
 
   /** Write the `end` event. Later writes throw. */
   end(): void {
-    if (!this.ended) {
-      this.write({ type: "end" });
-      this.ended = true;
-    }
+    if (!this.ended) this.write({ type: "end" });
   }
 }
 

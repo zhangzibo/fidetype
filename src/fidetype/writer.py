@@ -335,6 +335,7 @@ class StreamWriter:
             self._own = False
         self._last_t = -math.inf
         self._writing_frame = False
+        self._pending_writes = 0
         self._ids: set[str] = set()
         self._ended = False
         self.n_frames = 0
@@ -351,10 +352,38 @@ class StreamWriter:
 
     # --- low level ------------------------------------------------------------
 
-    def _write(self, ev: dict[str, Any]) -> None:
+    def _write(self, ev: dict[str, Any], *, frame_time: float | None = None) -> None:
         if self._ended:
             raise ValueError("the stream has ended")
-        self._f.write(json.dumps(ev, ensure_ascii=False, allow_nan=False) + "\n")
+        line = json.dumps(ev, ensure_ascii=False, allow_nan=False) + "\n"
+        # Serialization can call back into the writer before we reserve the line.
+        if self._ended:
+            raise ValueError("the stream has ended")
+        hypothesis_id = ev.get("id") if ev["type"] == "hypothesis" else None
+        if isinstance(hypothesis_id, str):
+            if hypothesis_id in self._ids:
+                raise ValueError(f"hypothesis id {hypothesis_id!r} is already used")
+            self._ids.add(hypothesis_id)
+        ending = ev["type"] == "end"
+        if ending:
+            if self._pending_writes:
+                raise ValueError("reentrant end during a pending write")
+            self._ended = True
+        self._pending_writes += 1
+        try:
+            self._f.write(line)
+        except BaseException:
+            if isinstance(hypothesis_id, str):
+                self._ids.remove(hypothesis_id)
+            if ending:
+                self._ended = False
+            raise
+        finally:
+            self._pending_writes -= 1
+        # A flush failure cannot undo a line the sink already accepted.
+        if frame_time is not None:
+            self._last_t = frame_time
+            self.n_frames += 1
         if self._flush:
             self._f.flush()
 
@@ -427,9 +456,7 @@ class StreamWriter:
         t = round(_num(t, "t"), 9)
         if t <= self._last_t:
             raise ValueError("frame times must increase strictly (spec 2)")
-        self._write({"type": "frame", "t": t, "log_probs": _frame_values(row, total)})
-        self._last_t = t
-        self.n_frames += 1
+        self._write({"type": "frame", "t": t, "log_probs": _frame_values(row, total)}, frame_time=t)
 
     def frames(self, times: Iterable[float], log_probs: Any) -> None:
         """Write many frames: ``times`` (T) and a ``(T, V)`` matrix."""
@@ -461,7 +488,10 @@ class StreamWriter:
         that function and write it with :meth:`write_hypothesis`.
         """
         if id is None:
-            id = f"h{len(self._ids) + 1}"
+            number = len(self._ids) + 1
+            while f"h{number}" in self._ids:
+                number += 1
+            id = f"h{number}"
         ev = hypothesis_event(nbest, is_final=is_final, id=id, revision_of=revision_of,
                               score_semantics=score_semantics, t_start=t_start, t_end=t_end)
         return self.write_hypothesis(ev)
@@ -481,11 +511,8 @@ class StreamWriter:
         rebuilt = hypothesis_event(**{k: ev[k] for k in known if k in ev})
         if rebuilt != dict(ev):
             raise ValueError("the hypothesis record is not the one hypothesis_event() builds for its fields")
-        if ev["id"] in self._ids:
-            raise ValueError(f"hypothesis id {ev['id']!r} is already used")
-        self._ids.add(ev["id"])
         self._write(rebuilt)
-        return ev["id"]
+        return rebuilt["id"]
 
     def signal_quality(self, t: float, value: float, unit: str = "index") -> None:
         """Write a signal-quality event (spec 3.9). ``index`` values are in [0, 1]."""
@@ -515,7 +542,6 @@ class StreamWriter:
         """Write the ``end`` event. Later writes raise an error."""
         if not self._ended:
             self._write({"type": "end"})
-            self._ended = True
 
     def close(self) -> None:
         """Write ``end`` (if not written) and close a file that this writer opened."""

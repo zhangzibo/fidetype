@@ -460,6 +460,8 @@ def write_jsonl(
     ``events`` are written after the frames (each a dict with ``type``).
     ``-inf`` becomes ``null`` (6.2 rule 3).
     """
+    from fidetype.writer import _frame_values
+
     head: dict[str, Any] = {
         "type": "header",
         "spec_version": stream.version,
@@ -480,15 +482,20 @@ def write_jsonl(
         rest, rows = stream._rest, stream._wire_probs()
     else:
         rest, rows = {}, stream.log_probs
+    rounded = [round(float(t), 9) for t in stream.frame_times]
     for i, (t, row) in enumerate(zip(stream.frame_times, rows)):
-        frame: dict[str, Any] = {"type": "frame", "t": round(float(t), 9)}
+        # Keep every member of a tie at full precision, including the first.
+        collision = (i > 0 and rounded[i] == rounded[i - 1]) or (
+            i + 1 < len(rounded) and rounded[i] == rounded[i + 1]
+        )
+        frame: dict[str, Any] = {"type": "frame", "t": float(t) if collision else rounded[i]}
         if isinstance(stream, _SparseStream) and i in stream._wire and np.array_equal(row, stream._original[i]):
             frame.update(stream._wire[i])
         elif i in rest:
             values = [None if x == -math.inf else float(x) for x in row]
             frame.update(top_ids=list(range(len(row))), top_log_probs=values, rest_log_prob=rest[i])
         else:
-            frame["log_probs"] = _json_lp(row)
+            frame["log_probs"] = _frame_values(row, float(_logsumexp_rows(row[None, :])[0]))
         lines.append(json.dumps(frame, allow_nan=False))
     for e in events or []:
         lines.append(json.dumps(e, ensure_ascii=False, allow_nan=False))
