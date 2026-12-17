@@ -3,7 +3,7 @@ title: Long-term roadmap — Fidetype as a full neural input standard
 type: question
 tags: [planning, roadmap, north-star, frontier, write-side, affect, memory, standard, spec, sdk, collector, adapters, benchmark, conformance, governance, adoption, intent, cursor, benchmark-hub, value-first, toolkit, daily-use, aac-app, privacy, federated-learning, emg-hardware, foundation-model, multilingual, regulatory]
 sources: [case-study-opentelemetry, case-study-langchain, case-study-sglang, neural-input-landscape-2026, brain2qwerty-code]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Long-term roadmap: Fidetype as a full neural input standard
@@ -3018,7 +3018,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-23 Design decision: per-user p-value for small users in the label-null control
 - **Gap:** 349 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [47a01174](../../experiments/2026-11-30-cal-scores-label-nulls/results.md#small-groups-p13-23)). Keep groups intact and compare pooled counts with size-matched random groupings. Report aggregate support and screen out individual tests below 20 assignments. No individual verdicts.
 - **Priority:** medium.
 - **Serves:** benchmark users (trust in the cards).
 - **Depends on:** P13-17 (done); a design decision (orchestrator, with the critique step).
@@ -3036,8 +3036,8 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-25 Standing rule: pre-registered group tests compare against random groupings of the same sizes
 - **Gap:** 351 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `in_progress`.
-- **Update (2026-12-12).** The preregistration template and critique checklist in experiments/README.md now require a size-preserving random-group comparison for group-identity claims. Gap 351 awaits application in the next eligible preregistered group test. [Template and checklist](../../experiments/README.md).
+- **Status:** `done` (2026-12-16, [c323ab0f](../../experiments/2026-12-16-small-group-resolution/results.md)). Following independent critique, plan 97de5293 applied the size-preserving rule. The synthetic test compared each of 210 placements with all 2,520 labeled groupings of sizes 2, 3 and 5. Conditional power was 208/2,758 (limited-power). Independent reproduction passed.
+- **Update (2026-12-12).** The preregistration template and critique checklist in experiments/README.md now require a size-preserving random-group comparison for group-identity claims. At that date gap 351 awaited the next eligible preregistered group test. [Template and checklist](../../experiments/README.md).
 - **Priority:** high.
 - **Serves:** every pre-registered experiment.
 - **Depends on:** CPU (writing).
@@ -3091,7 +3091,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-31 B2T '25 fallback loss under the label nulls
 - **Gap:** 357 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [47a01174](../../experiments/2026-11-30-cal-scores-label-nulls/results.md#b2t-25-fallback-loss-p13-31)). The producer disables word offers, so fallback loss stays zero under relabeling for both B2T decoders. The control checks the policy and recomputes the product.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-17 (done); CPU.
@@ -4352,11 +4352,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-134 LM readout gate is blind to frame-shuffled input
 - **Gap:** 461 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-49, P14-58, P14-65.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [f6e755e5](../../docs/pretrained-results.md)). Documentation option. The bare gated LM emitted on 77/80 real and 77/80 frame-shuffled inputs. Equal counts do not prove invariance. Frame order can affect peak, kps and log_n_keys. The corrected guides and manifest supersede that explanation in the unchanged pinned card. No gate change.
 - **Priority:** medium.
 - **Serves:** app developers who use the bare LM readout.
 - **Depends on:** CPU; a new pre-registration (the rule R-gate of P14-65 does not change).
-- **Source:** P14-65 test (`results/test-lm.json`, `readout.per_input.frameshuf`): the gated readout gates 3 / 80 and emits 77 / 80, the same as on real input. The five C5 features (peak, neg_entropy, nb_share, kps, log_n_keys) ignore the frame order. R-gate tests real, time-shuffled, zero and uniform input only. Only the guard's offer gates stop it (0 / 80 offers). Review note `experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md`.
+- **Source:** P14-65 test (`results/test-lm.json`, `readout.per_input.frameshuf`): the gated readout gates 3 / 80 and emits 77 / 80, the same as on real input. The original review described the five C5 features (peak, neg_entropy, nb_share, kps, log_n_keys) as insensitive to frame order. The correction above supersedes that explanation. R-gate tests real, time-shuffled, zero and uniform input only. Only the guard's offer gates stop it (0 / 80 offers). Review note `experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md`.
 - **Done when:** a pre-registered change adds an order-sensitive feature (or the coherence / direction gate) to the readout gate, and the gated readout emits on frame-shuffled test input <= 4 / 80 with real gated <= 4 / 80; or the docs and the card state the limit of the bare readout.
 
 #### P14-135 willett-hw v2 guards commit 0, so their commit-side safety rules are vacuous
@@ -4476,7 +4476,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P15-57** | Periodic literature check (open gap 233, [details](#p15-57-periodic-literature-check)) | all | P15-10 |
 | **P15-58** | FALCON EvalAI submission (open gap 234, [details](#p15-58-falcon-evalai-submission)) | F3 | P15-54 |
 | **P15-59** | Power of the E2 check block (open gap 236, [details](#p15-59-power-of-the-e2-check-block)) | F1 | P15-49 |
-| **P15-60** | Sentence-repeat correlation in the T15 LTT part (open gap 237, [details](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part)) | F1 / F2 | P15-48 |
+| **P15-60** | Sentence-repeat correlation in the T15 LTT part (closed gap 237, [details](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part)) | F1 / F2 | P15-48 |
 | **P15-61** | Real-system estimate of the noticing-rate lower bound (open gap 238, [details](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound)) | F1 | P15-49, P15-04 |
 
 #### P15-00 North star and P15 scope
@@ -4950,7 +4950,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-60 Sentence-repeat correlation in the T15 LTT part
 - **Gap:** 237 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the T15 hold-out amendment agent (P15-48)). Follow-up of P15-48.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [25c197dc](../../experiments/2026-11-23-t15-calibration-holdout/results/prompt-repeat-bound.md)). The repeat bound assumes independent groups and common marginal risk. Generated arm A at 5.01% risk passed with probability 11.02% versus 9.40% under independence. This is sensitivity evidence only.
 - **Serves:** research labs.
 - **Depends on:** P15-48 code (`d0a6a29`); CPU.
 - **Source:** P15-48 amendment 1 (`98db2e2`) and code (`d0a6a29`): the group-aware split keeps sentence groups inside one calibration part, but the LTT part still has about 932 distinct sentences per 1,008 items. So its items are not fully independent.
@@ -4986,7 +4986,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-64 T15 M4-12 guard commits more on degraded inputs
 - **Gap:** 245 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [726f5419](../../docs/t15-signal-check-card.md)). Numerical limitation and public card. Of 701 trials, the guard committed on 2 original, 17 truncated and 6 noise-mixed inputs. The set-size check and both policy risk cutoffs blocked zero. The flags allow 0 to 17 and 0 to 6 prior rejections per active check. No causal attribution or fix. Both verdicts remain insufficient evidence.
 - **Serves:** research labs.
 - **Depends on:** P15-56 (done, `ce15bfa`); the local P15-56 caches; CPU.
 - **Source:** P15-56 results (`ce15bfa`), post hoc: T15 M4-12 `p14-03-guard` has 2 real commits, but 17 on `truncated_25` and 6 on `noise_mix_25` (3 wrong). The numbers are small (insufficient evidence), but the direction is wrong for a guard.
@@ -5002,7 +5002,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-66 F3 outcome-table coverage for every tested arm
 - **Gap:** 259 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `todo`. **Update 2026-11-28:** addressed for Plans A and B (`d7b699b`) by enumeration tests (every input maps to exactly one named label). It stays open until the check is the standard for future pre-registrations (done-when unchanged).
+- **Status:** `done` (2026-12-16, [cb42c959](../../experiments/README.md#outcome-tables-for-future-f3-transfer-studies)). Future F3 plans must name every negative arm, report D-core and D-all and enumerate every H, neg and C2 combination. The checker rejects malformed scopes and integer flags. All 26 CPU tests passed after review fixes. **Update 2026-11-28:** addressed for Plans A and B (`d7b699b`) by enumeration tests (every input maps to exactly one named label). At that date the gap remained open pending a standard for future pre-registrations.
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); CPU. Applies to the next F3 pre-registration.
 - **Source:** P15-54 results (`31b9911`, [results](../../experiments/2026-11-25-f3-small-data-falcon/results.md)): the label is the fallback "none (C2 partly invalid)". The pre-registered table has no label for neg(M) (label C covers only E and I) and none for "the core arms meet D, an extended arm blocks it". The fallback text names only one of the two causes. This is a coverage gap of the table, not a runner error.
@@ -5245,7 +5245,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-93 ACI threshold almost never binds
 - **Gap:** 506 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-76). Follow-up of P15-81.
-- **Status:** `todo`. **R-77:** the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (section 3f) makes ACI a monitor only, with a dated decision note (2026-12-04): ACI never sets the live threshold; the ACI identity G1 stays a code check. The gap closes when the plan is approved and the runner carries it out.
+- **Status:** `done` (2026-12-16, [380b5642](aci-threshold-review.md)). The 2026-12-04 decision removed ACI from the live threshold. All eight completed T15 runs and both T12 seeds under D-23 passed the monitor checks. For the earlier FB-U1 seeds, 608 and 636 items are drift estimates. Both final thresholds were zero. First hitting times are unknown. **R-77:** the pre-registration `experiments/2026-12-04-commit-guard-v2/plan.md` (section 3f) makes ACI a monitor only, with a dated decision note (2026-12-04): ACI never sets the live threshold; the ACI identity G1 stays a code check. The gap closes when the plan is approved and the runner carries it out.
 - **Priority:** medium.
 - **Serves:** the guard design (one fewer idle part).
 - **Depends on:** P15-81 (done); CPU.
@@ -5484,7 +5484,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-16 Set-informativeness rule against every null type
 - **Gap:** 253 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16, [cb42c959](beyond-words.md#set-informativeness-for-future-gates)). Starting with A1b, require smaller sets on real inputs than on each None, including N1, N2 and N3. Justify exemptions before the run. A1 retains outcome B.
 - **Serves:** research labs.
 - **Depends on:** A1 (done, `d58ccb1`); text only (plan rules); CPU.
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 5 and follow-up 3): rule (iii) used N1 only. Against N2 and N3, subject 2 fails (one-sided Wilcoxon p = 1.0 and 1.0): the time-reversed and noise nulls give smaller mean sets (47.09, 47.88) than real EEG (48.64).
@@ -5534,7 +5534,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P17-07** | Federated and self-supervised adaptation from daily use | P17-06, P18-04 | todo |
 | **P17-08** | Hosted hub and leaderboard service: build and staging (not published) | P13-03, P13-08, P13-10, P6-03 | parked |
 | **P17-09** | Hosted hub launch (user-owned) | P17-08, accounts and domain | **externally blocked** |
-| **P17-10** | Regulatory map for a daily-use AAC BCI (desk study) | P17-01 (scope) | todo |
+| **P17-10** | Regulatory map for a daily-use AAC BCI (desk study) | P17-01 (scope) | done (3b945553) |
 | **P17-11** | Clinical study or regulatory filing | P17-10, P17-04, partners, legal review | **externally blocked** |
 
 #### P17-00 Roadmap scope: add P17 and P18
@@ -5591,6 +5591,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the user makes the service public and the first outside submission is scored (see P6-04). **`externally_blocked`** (the user publishes).
 
 #### P17-10 Regulatory map for a daily-use AAC BCI
+- **Status:** `done` (2026-12-16, [3b945553](aac-regulatory-map.md)). The map covers US federal, California, Colorado and EU rules, claim limits and filing evidence. The FDA link was corrected. Legal review remains with the owner. No approval is implied.
 - **Goal:** know which rules apply before any clinical claim.
 - **Deliverable:** a wiki question page: medical-device rules (for example FDA, EU MDR) and neural-data laws, per jurisdiction; wellness versus medical claims; the evidence a filing needs.
 - **Depends on:** P17-01 (product scope).

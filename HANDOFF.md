@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:39 (records R-91)
+
+- Main at 380b5642. Ten reviewed roadmap IDs closed. The tracker now has 677 of 842 countable tasks done, up from 667. Nine gaps closed. The completed_batches list is unchanged.
+- Standing owner preference. A batch means ten distinct roadmap IDs closed only after each meets its done-when criterion. Substeps receive no credit.
+- P15-60 (25c197dc) bounded repeat sensitivity under stated assumptions. P13-23 and P13-31 (47a01174) recorded the small-group screen and fallback loss checks. P13-25 applied the group rule in plan 97de5293 and result c323ab0f. Independent reproduction confirmed limited power.
+- P15-66 and P16-16 (cb42c959) set future F3 and all-null rules. The malformed scope and Boolean flag fixes passed review and 26 tests. P14-134 (f6e755e5) corrected the frame-order claim in the documentation and manifest. The pinned card is unchanged.
+- P17-10 (3b945553) mapped AAC claims and corrected the FDA link. Legal review remains with the owner. P15-64 (726f5419) documented the degraded-input counts without causal attribution or a fix. P15-93 (380b5642) verified the dated removal of ACI from live thresholds and distinguished drift estimates from observations.
+- No new gaps or decisions from these closures. Existing job instructions and freezes remain in force. See the [log](wiki/log.md) for the evidence.
+
 ## Update 2026-12-16 18:19 (records R-90)
 
 - Main at 332cfaef. The rebuilt dashboard shows 59 completed steps and 7 roadmap tasks finished in the last 24 hours.

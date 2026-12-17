@@ -3189,3 +3189,16 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P8-12 remains open. Commit 332cfaef reduced home-path matches from 23 lines to zero across ten EMG trust and benchmark scripts. All 80 generated CPU cases passed across 20 scripts, including 40 new cases. Independent review passed.
 - The tracker now lists 59 distinct completed steps across ten commits. Task totals remain 667/842.
+
+## [2026-12-16] lint | R-91 Ten reviewed roadmap closures
+
+- Ten reviewed roadmap IDs closed. The tracker now has 677 of 842 countable tasks done, up from 667. Nine gaps closed. The completed_batches list is unchanged. Standing owner preference. A batch means ten distinct roadmap IDs closed only after each meets its done-when criterion. Substeps receive no credit.
+- P15-60 (25c197dc, gap 237) bounded repeat sensitivity under independent groups and common marginal risk. In the generated arm A example the pass probability rose from 9.40% to 11.02% at 5.01% risk. The analysis gives no empirical hold-out verdict.
+- P13-23 and P13-31 (47a01174, gaps 349 and 357) retain intact groups, screen individual tests at 20 assignments and verify why B2T fallback loss stays zero. Ten CPU tests and 120 probes passed.
+- P15-66 and P16-16 (cb42c959, gaps 259 and 253) require complete future F3 labels with both D flags and separate set comparisons against every required null. Review caught malformed scope lists and integer flags. The fixes passed re-review and 26 CPU tests. Earlier verdicts stand.
+- P14-134 (f6e755e5, gap 461) used the documentation option. The guides and manifest correct the frame-order explanation. Equal 77/80 emissions do not prove invariant features. The pinned card and gate are unchanged.
+- P17-10 (3b945553) added the US and EU AAC regulatory map and corrected the FDA link. The owner still handles legal review.
+- P13-25 (gap 351) applied the group rule in plan 97de5293 after independent critique. The synthetic test (c323ab0f) covered 210 placements and 2,520 size-preserving groupings per placement. Independent reproduction confirmed limited power (208/2,758).
+- P15-64 (726f5419, gap 245) documented the numerical limit and published the card. The guard made 2 original, 17 truncated and 6 noise-mixed commits. Three checks blocked zero items. The flags cannot identify a causal gate. No fix is claimed.
+- P15-93 (380b5642, gap 506) documented the dated ACI removal and D-23 replay checks across eight T15 runs and both T12 seeds. Review corrected the distinction between estimated time to zero and observed final thresholds.
+- All ten passed review after corrections. Both new question pages are indexed. No new gaps or owner decisions.
