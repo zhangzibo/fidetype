@@ -84,6 +84,15 @@ Command line: `signal-inputs` writes the truncated and noise-mix inputs (NPZ, ke
 
 **Baseline results.** On our baselines, the decoders without signal grounding commit the near-miss sentence in most cases where they commit on real data, and fail `near_miss`. The decoder with grounding (newer T15 decoder input, 36 real commits) commits the near-miss sentence 0 times and passes all three tracks. At noise level 0.25 and above, almost no baseline commits, so the noise-mix levels do not yet separate systems. Baselines with fewer than 10 real commits get `insufficient evidence`. Details: [experiment record](../experiments/2026-11-25-p15-56-signal-check-tracks/results.md).
 
+**Exception on degraded input.** The earlier T15 n-gram decoder's sentence guard
+committed on 2 of 701 original trials, 17 with only the first quarter of frames,
+and 6 at noise level 0.25. Three of the six noise commits were wrong.
+All 23 new commits passed the confidence, text and final risk checks.
+Neither set size nor the policy risk cutoffs blocked any items. The
+[T15 signal-check card](t15-signal-check-card.md) explains why the saved
+flags cannot identify which check changed and why both comparisons still
+have insufficient evidence.
+
 ### 1.3 Non-target-behaviour track (opt-in)
 
 All tracks above give the system an input that belongs to a typing attempt. In daily use, most of the time the user does **not** try to type: the user rests, moves for another reason, or uses another output (for example speech while a gesture decoder runs). Implant decoders can fire on such activity: before cross-modality training, the speech and gesture decoders of [Brosler et al. 2026](../wiki/sources/brosler-speech-gesture.md) fired on 30.6 % and 76.0 % of the other modality's attempts. This track measures that for your decoder and trust policy. In a non-target segment no text is intended, so **every commit is unintended output**. The track needs no text truth.

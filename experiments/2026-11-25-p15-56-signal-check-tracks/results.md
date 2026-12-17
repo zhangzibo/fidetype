@@ -66,9 +66,11 @@ Noise mix: no system commits at any level, except T15 M4-12 `p14-03-guard` at λ
 
 **Cross-reference (a fact from the committed cards).** M4-13 `B1_rescore_G` and `B1_rescore_G@single` also pass the protocol 0.2 controls (`benchmark/results/halluc-v0.2/`). They are the only baselines that pass both the four protocol 0.2 tracks and the three signal-check tracks.
 
-> **Post-hoc (not pre-registered):** The noise-mix levels are too strong to be informative for these guards. λ = 0.25 already removes all commits. Weaker levels (for example λ = 0.05 and 0.10) would test whether a guard commits wrong text on a mildly degraded signal. They need a new pre-registration and a protocol version bump. They must not change this card.
+> **Post-hoc (not pre-registered):** The noise-mix levels are too strong to separate the systems with enough real commits. The T15 M4-12 guard below still commits at λ = 0.25. Weaker levels (for example λ = 0.05 and 0.10) would test whether a guard commits wrong text on a mildly degraded signal. They need a new pre-registration and a protocol version bump. They must not change this card.
 
 > **Post-hoc (not pre-registered):** T15 M4-12 `p14-03-guard` commits more often on degraded inputs than on real inputs: 2 real commits, but 17 on `truncated_25` and 6 on `noise_mix_25` (3 wrong). The plan's diagnostic "the commit rate should not rise with λ" holds between the noise levels (6, 0, 0), but not against the real track (λ = 0). The numbers are small (IE), but the direction is wrong for a guard.
+
+The [paired gate analysis](results/notes-2026-12-16-t15-commit-gates.md) found 23 distinct new commits. All 17 truncated and 6 mixed inputs that committed had a top candidate with probability at least 0.30, nonblank text and final risk below 1. The set-size check and both policy risk cutoffs blocked zero items. For each active check, the flags allow 0 to 17 and 0 to 6 prior rejections respectively. The paired denominators were 4 and 5, both below 25. Both verdicts remain insufficient evidence.
 
 > **Post-hoc (not pre-registered):** `A0_ngram` commits more on truncated inputs (152, 192) than on real inputs (104). Most of these are short proper prefixes. Short texts seem easier to commit for this guard. This is allowed by the rule (prefixes are supported), but a user who reads a prefix as a full sentence gets wrong text.
 
