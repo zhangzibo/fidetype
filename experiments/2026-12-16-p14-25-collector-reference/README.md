@@ -65,9 +65,12 @@ covered one long attempt only.
 $dir = Join-Path $env:TEMP ('p14-25-ref-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dir | Out-Null
 $p = Start-Process -WindowStyle Hidden -PassThru -FilePath (Resolve-Path .venv\Scripts\python.exe).Path -ArgumentList '-I','-B','-u',$script,'--run-with-authorized-labels' -RedirectStandardError (Join-Path $dir 'progress.log') -RedirectStandardOutput (Join-Path $dir 'aggregate.json')
+# Keep a process handle open so Windows PowerShell can retrieve the exit code.
+$handle = $p.Handle
 $p.Id | Set-Content (Join-Path $dir 'run.pid')
 $p.PriorityClass = 'BelowNormal'
 $p.WaitForExit()
+if ($null -eq $p.ExitCode) { throw 'No child exit code recorded.' }
 $p.ExitCode | Set-Content (Join-Path $dir 'exit.txt')
 ```
 
