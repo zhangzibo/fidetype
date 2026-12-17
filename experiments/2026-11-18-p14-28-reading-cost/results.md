@@ -7,6 +7,35 @@ updated: 2026-11-18
 
 # P14-28: reading cost per commit and minimum prefix length (results)
 
+## Checking time search (2026-12-16)
+
+P14-29 asks how long AAC or BCI users take to verify committed text.
+We searched the web for “Koester Levine 1994 word prediction model”,
+“Koester Levine 1996 word prediction search time spinal cord injury”,
+“AAC eye gaze typing verification time checking text”, “BCI speech decoding
+confirmation time reviewing sentence ALS” and “BCI speller error monitoring
+latency”. We looked for a time from display of committed text to completion
+of checking, separate from composing, selecting and correcting the text.
+
+| Source screened | What it measures | Reason for exclusion |
+|---|---|---|
+| [Word prediction feature, 1996, p. 8](https://kpronline.com/files/KOESTER-LEVINE-Effect-of-a-word-prediction-feature-on-user-performance.pdf#page=8) | Prediction list search and item selection | Choosing a candidate precedes the commit. Only indexed excerpts were accessible. We could not verify the 1994 full text. |
+| [Feedback and dwell time in eye typing](https://www.yorku.ca/mack/uais2006.html) | Gaze dwell settings and typing performance | A dwell threshold selects a key. It does not measure subsequent checking. |
+| [Intracortical speech and cursor control](https://www.nature.com/articles/s41591-026-04414-6) | Displayed words and user ratings of sentence correctness | A correctness rating alone gives no start and end timestamps for checking. |
+| [Error detection in a P300 speller](https://pubmed.ncbi.nlm.nih.gov/26302518/) | Detection and automatic correction of errors | Classifier performance does not time the user's verification. |
+
+We found no eligible duration in the material reviewed. This targeted search cannot exclude unpublished measurements or results in inaccessible text.
+
+**Reading the table again.** Keep the 0.5 s plus 0.3 s per word assumption.
+At minimum prefix length one, the model gives a prefix advantage of 2.07
+safe WPM [1.70, 2.43] over whole sentences. Charging a flat 3 s instead
+leaves 1.82 [1.47, 2.17]. The 5.99 s break-even value is a flat cost
+against the 4.02 reference. It is neither a measured tolerance nor the
+crossover between the two guards. The interval does not cover uncertainty
+about real checking behaviour. Historical results and defaults are unchanged.
+
+## Original analysis
+
 Pre-registration: [plan.md](plan.md), commit `691d743` (scorer options, tests, plan and [`run.py`](run.py) in the same commit; pushed before the run). Aggregates: [`results/results.json`](results/results.json); log: [`results/run.log`](results/run.log). Per-cell tables (no text): `C:\Users\zhang\bci-data\derived\p14-28\` (local only).
 
 > **SENSITIVITY ANALYSIS, NOT A NEW TEST.** The script re-scores the fixed P5-24 per-trial decisions (no fitting, no new decisions, no new calibration). The P5-24 verdict does not change. The metric is the **proposed** safe-wpm/0.2 (not adopted). v0.1 numbers do not change.
