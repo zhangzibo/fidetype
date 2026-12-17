@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -146,3 +147,118 @@ def test_four_tiers_keep_l1_apart_from_the_l3_base():
             llm.append({"c": c, "seed": s, "item": 0, "logp": [-9.0, 0.0], "t": 0})
     d = H.edit_counts(rows, llm, ["abc"], 1.0, 2, H.tiers_of("t15"))
     assert [d[t]["real"][0, 0] for t in ("L0", "L1", "L2", "L3")] == [3, 2, 1, 0]
+
+
+# ---------------------------------------------------------------------------
+# fixes of the 2026-12-17 review and the audit mode
+# ---------------------------------------------------------------------------
+
+
+def test_two_way_draws_multiply_and_widen():
+    cl, st = ["p1", "p1", "p2", "p2"], ["s1", "s2", "s1", "s2"]
+    w = S.cluster_draws(cl, 400, second=st)
+    assert (w == S.cluster_draws(cl, 400) * S.cluster_draws(st, 400, 1)).all()
+
+
+def test_blank_floor_raises_only_a_negative_floor():
+    d, fl, rl, _ = _data()
+    one = np.ones((1, 60))
+    assert S.lm_share(d["L3"], fl, rl, one, True)["gap"] == S.lm_share(d["L3"], fl, rl, one)["gap"]
+    neg = np.full((1, 60), 11.0)  # more edits than characters: a floor of -0.1
+    assert S.lm_share(d["L3"], neg, rl, one, True)["gap"][0] == pytest.approx(0.8)
+
+
+def test_a_torn_line_is_cut_before_the_resume(tmp_path):
+    p = tmp_path / "x.jsonl"
+    p.write_bytes(b'{"a": 1}\n{"a": 2}\n{"a": ')
+    with H.open_append(p) as f:
+        f.write('{"a": 3}\n')
+    assert [r["a"] for r in H.read_jsonl(p)] == [1, 2, 3]
+
+
+def test_llm_rows_must_match_their_nbest():
+    rows = [{"c": "real", "seed": 0, "item": 0, "nbest": [{"text": "a", "score": 0.0}]}]
+    ok = [{"c": "real", "seed": 0, "item": 0, "h": H.nbest_hash(rows[0]["nbest"]), "logp": [0.0]}]
+    H.check_llm_rows(rows, ok, True)
+    H.check_llm_rows(rows, [{**ok[0], "h": None}], False)
+    for bad, strict in (([{**ok[0], "h": "0" * 16}], False), ([{**ok[0], "h": None}], True)):
+        with pytest.raises(SystemExit):
+            H.check_llm_rows(rows, bad, strict)
+
+
+def test_the_audit_needs_a_matching_freeze(tmp_path, monkeypatch):
+    exp = tmp_path / "experiments" / "e"
+    (exp / "harness").mkdir(parents=True)
+    (exp / "prereg.md").write_text("rules\n")
+    monkeypatch.setattr(H, "HERE", exp / "harness")
+    monkeypatch.setattr(H, "audit_items", lambda ds: pytest.fail("audit items were opened"))
+    for stage in (H.stage_decode, H.stage_llm, H.stage_score):
+        with pytest.raises(SystemExit, match="not frozen"):
+            stage("hw", tmp_path, "audit")
+    (exp / "freeze.json").write_text(json.dumps({"sha256": H.code_hashes()}))
+    H.check_freeze()
+    (exp / "prereg.md").write_bytes(b"rules\r\n")  # line ends do not count
+    H.check_freeze()
+    (exp / "prereg.md").write_text("other rules\n")
+    with pytest.raises(SystemExit, match="differ"):
+        H.stage_decode("hw", tmp_path, "audit")
+
+
+def test_cpu_cap_stops_the_dataset(tmp_path):
+    b = H.Budget("hw", tmp_path, "audit")
+    b.add(3600)
+    with pytest.raises(SystemExit, match="cap"):
+        b.add(2 * 3600 * H.EST_H["hw"])
+    assert (tmp_path / "hw-CAP").is_file()
+    H.Budget("hw", tmp_path, "dev").add(1e9)
+
+
+def test_prompt_draw():
+    assert H.draw_prompts(5) == set(range(5))
+    d = H.draw_prompts(3000)
+    assert len(d) == 1000 and max(d) < 3000 and d == H.draw_prompts(3000)
+
+
+def test_extra_conditions_use_the_context_of_the_other_item():
+    xs = [np.full((4 + i, 2), i, np.float32) for i in range(4)]
+    got = {(c, s) for c, s, _, _ in H.jobs(xs, list("abcd"), 2, H.extra_of("hw", "audit"))}
+    assert {("phase", 0), ("shuffled", 0), ("contextswap", 0), ("noise", 1)} <= got and ("phase", 1) not in got
+    assert "contextswap" not in H.extra_of("e2q", "audit") and H.extra_of("hw", "dev") == ()
+
+
+def _report(delta, se, p=0.001, share=(0.2, 0.3), stable=True, items=80):
+    c = {"hi": "L3", "lo": "L0", "delta": delta, "se": se, "p_one_sided": p, "stable": stable,
+         "lower95_one_sided": delta - 1.645 * se, "ci95": [delta - 1.96 * se, delta + 1.96 * se]}
+    return {"primary_items": items, "contrasts": [c], "intervals": {"L3": {"lm_share": {"ci95": list(share)}}}}
+
+
+def test_family_readings_and_exclusions():
+    six = "abcdef"
+    f = S.family({k: _report(0.1, 0.01) for k in six}, six)
+    assert f["h1"]["pass"] and f["reading"] == "H1 passes" and all(v["h2"] for v in f["datasets"].values())
+    f = S.family({k: _report(0.0, 0.02, 0.5) for k in six}, six)
+    assert "material" in f["reading"] and f["material"] == list(six)
+    assert "claim false" in S.family({k: _report(0.0, 0.02, 0.5, (0, 0.05)) for k in six}, six)["reading"]
+    assert S.family({k: _report(0.0, 0.02, 0.5, (0, 0.2)) for k in six}, six)["reading"] == "inconclusive"
+    assert "lower" in S.family({k: _report(-0.1, 0.01, 1.0) for k in six}, six)["reading"]
+    r = {"a": _report(0.1, 0.01), "b": _report(0.1, 0.01, stable=False), "c": _report(0.1, 0.01, items=49)}
+    f = S.family(r, "abcd")
+    assert set(f["excluded"]) == {"b", "c", "d"} and "no pooled test" in f["reading"]
+
+
+def test_tool_report_from_stored_text():
+    import secondary as T
+
+    xs, refs = NB.demo_set(12)
+    demo = next(iter(NB.demo_decoders().values()))
+    dec = lambda x: NB.read_output(demo(x))[0]  # noqa: E731 - the text only
+    rows, llm, perm = [], [], NB.derangement(refs, 0)
+    ctx = list(range(12))
+    streams, _ = NB.iter_conditions(xs, refs, seed=0)
+    for c, st in streams.items():
+        for j, x in enumerate(st):
+            t = dec(x)
+            rows.append({"c": c, "seed": 0, "item": j, "L0": t, "nbest": [{"text": t, "score": 0.0}]})
+            llm.append({"c": c, "seed": 0, "item": j, "logp": [0.0]})
+    want = NB.run_audit(lambda x, context: dec(x), xs, refs, contexts=ctx, n_boot=20, pipeline="L3")
+    assert T.tool_report(rows, llm, refs, [len(x) for x in xs], 0.5, "L3", 20) == want and perm

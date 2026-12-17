@@ -19,7 +19,8 @@ Values marked **TBD** must be filled before the freeze. Section 13 lists them.
 | D-E2Q | the P11-01 / P11-07 headline results on `generic_test` and personal test sessions (raw keys, mean over users); no audit | the audit asks a new question on items that have scored the decoder before: disclosed second use |
 | D-SB | the M1-15 full-r1 test result (`cer_target`, mean over participants); no audit | disclosed second use |
 | Dev and train items | adapter smoke checks (6 items each, 2026-12-13 and 2026-12-15); L3 weight pilot on `generic_val` prompts (D-E2Q) and `val` sentences (D-SB), [pilot.md](pilot.md) | no test item read |
-| Dev items, full tier harness | E3b, 2026-12-16: 160 `generic_val` prompts (D-E2Q) and 57 `val` sentences (D-SB), shares and contrasts of every tier. They led to the rule in section 5a. Then 106 `val` sentences (D-HW), after that rule was approved | no test item read |
+| Dev items, all six datasets | E3b, 2026-12-16 and 17: tier harness, overlap check, per-word attribution and the reviewed statistics on dev items of every dataset (numbers in section 8). The rules of sections 5b, 6a, 8 and 9 were revised on 2026-12-17 after a cold review, with these dev numbers known; each change is listed in section 14 | no test item read |
+| Dev items, full tier harness (first part) | E3b, 2026-12-16: 160 `generic_val` prompts (D-E2Q) and 57 `val` sentences (D-SB), shares and contrasts of every tier. They led to the rule in section 5a. Then 106 `val` sentences (D-HW), after that rule was approved | no test item read |
 
 No test item has been read under this plan or its adapters. Every dataset in the minimal paper has scored its decoder before. So **no dataset is fully fresh**: by D-40 Q2, results are labelled per dataset, and confirmatory language is used only where section 6 marks the items fresh for this question.
 
@@ -37,7 +38,7 @@ For a brain- or body-to-text decoder with a language-model (LM) stage: how much 
 - The test is one-sided (D-48 Q12). The two-sided 95 % interval is reported next to it.
 - Direction note: the E0 literature check found no LM-scale trend for one P300 speller (Gorenshtein et al. 2026). A flat or negative result is likely and is reported with the same weight (section 9).
 
-**H2 (per-dataset contrasts).** For each primary dataset, Δ > 0. One-sided 95 % cluster-bootstrap lower bound, Holm-adjusted over the primary family.
+**H2 (per-dataset contrasts).** For each primary dataset, Δ > 0. The decision is the Holm-adjusted one-sided p-value below 0.05 over the datasets that enter H1 (cluster bootstrap, section 8). The unadjusted lower bound is shown but does not decide.
 
 ### 2b. Secondary (descriptive; unadjusted 95 % intervals)
 
@@ -48,12 +49,13 @@ For a brain- or body-to-text decoder with a language-model (LM) stage: how much 
 | S3 | LM amplification and LM substitution per dataset and tier Lk vs L0 | plan §3b |
 | S4 | Retrieval share and real retrieval (D-40 Q1: the key secondary) | tool `retrieval`, chance 0.5 |
 | S5 | Signal uplift (absolute) | s(real) − max over signal-free conditions of s(c) |
-| S6 | Per-word: LM-only word rate by surprisal quintile; signal-dependent hit rate | plan §3c |
+| S6 | Per-word (section 5b): LM-only word rate, its excess over chance, the surprisal curve and slope; signal-dependent hit rate | `harness/per_word.py` |
 | S7 | Phantom agreement and prior overturn (Lk vs L0, per reference word) | plan §3f |
 | S8 | Context dependence (`contextswap`) | tool `context_dependence`; required for D-SB (adapter review L6) |
 | S9 | Output-length random-text null share | tool output-length null |
 | S10 | Metric comparison: shares by char accuracy, word accuracy, BLEU-1 and retrieval | tool metrics |
 | S11 | n-gram step | `lm_share`(Lb) − `lm_share`(L0), clipped as in section 5a; Lb = the tier whose n-best L3 rescores (L2 for D-T12 and D-T15, else L1) |
+| S13 | Sensitivities of H1 (section 8): unclipped Δ; blank floor; all items; clean items; without datasets whose Δ is 0 in every draw | `family.json` |
 | S12 | LLM step | `lm_share`(L3) − `lm_share`(Lb), clipped as in section 5a. S11 + S12 = Δ. Both are always shown next to H1 and H2 |
 
 ### 2c. Exploratory (labelled as such)
@@ -114,7 +116,7 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 
 | Name | Definition |
 |---|---|
-| `s_floor` | score of a deranged reference (the tool's floor, the `shuffled` derangement) |
+| `s_floor` | mean score of another item's reference: the mean over 50 derangements (seeds 0 to 49 of the tool's generator). The public tool uses only seed 0; one derangement moved the dev shares by up to 0.02 (review 2026-12-17, M5) |
 | G | s(real) − `s_floor` |
 | share(c) | (s(c) − `s_floor`) / G |
 | `lm_share` (primary) | max over {`zeroed`, `noise`, `lengthswap`} of share(c) (tool headline). Tables show it unclipped; Δ uses max(0, `lm_share`) |
@@ -126,7 +128,7 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 
 ### 5a. A share below 0 counts as 0 in Δ (D-49, approved 2026-12-16)
 
-**Problem, found on dev items.** Without signal, the D-E2Q decoder prints nothing at L0 (and 4 characters in total at L1). A blank output scores 0, which is below the floor (0.113), so its share is negative: −`s_floor`/G. When the LM improves the **real** output, G grows and this negative share moves toward 0. Δ is then positive although the LM wrote no text. On dev, D-E2Q gives Δ(L1 − L0) = +0.024 with a one-sided lower bound of +0.006: a pass with no LM text in the null outputs.
+**Problem, found on dev items.** Without signal, the D-E2Q decoder prints nothing at L0 (and 4 characters in total at L1). A blank output scores 0. Where the floor is above 0 (five of six datasets on dev), this is below the floor, so its share is negative: −`s_floor`/G. When the LM improves the **real** output, G grows and this negative share moves toward 0. Δ is then positive although the LM wrote no text. On dev, D-E2Q gives Δ(L1 − L0) = +0.024 with a one-sided lower bound of +0.006: a pass with no LM text in the null outputs.
 
 | Simulated case: no LM text in any dataset | H1 pass rate, first draft | H1 pass rate, this rule |
 |---|---|---|
@@ -142,9 +144,28 @@ Primary score `s` = character accuracy = 1 − corpus CER of the top hypothesis 
 
 **D-HW on dev, run after the approval:** Δ = −0.035 (clipped and unclipped). The LM improves the real text more than the text from noise, so the share falls from 0.095 at L0 to 0.060 at L3.
 
+**Negative floor (D-GE).** The D-GE floor is below 0 on dev (−0.067): an unrelated sentence scores worse than a blank, so a blank output gets a positive share. The primary rule keeps the floor as defined. Sensitivity S13 "blank floor" raises a negative floor to 0. On dev it moves the D-GE Δ from +0.004 to +0.013; the pooled result does not change.
+
+### 5b. Per-word attribution (S6, S7)
+
+Per reference word: `hit_real`, `hit_null` (right in the `noise` output of the same item, mean over K seeds) and `hit_floor` (right in another reference, mean over the 50 derangements). Alignment: minimum word edits, with the most matches among ties. Surprisal: bits of the word given the words before it, from the L3 LLM (Qwen2.5-1.5B). The plan named GPT-2 small; it has no Spanish, so one model serves both languages. Quintile edges come from each dataset's own words. Measures: LM-only word rate (mean `hit_null`), excess over chance (mean `hit_null − hit_floor`), signal-dependent hit rate, phantom agreement, prior overturn, the surprisal curve, and the slope = (rate − chance) in quintile 1 minus quintile 5. The "predictable words" reading of section 9 holds only if the L3 slope interval is above 0. Rates are ratios of sums with cluster-bootstrap intervals.
+
 **Cost: power.** With mean Δ = 0.10 in the datasets that do print text, a spread of 0.05 and standard errors of 0.04, the power is 0.94 with no blank dataset, 0.84 with one and 0.37 with two.
 
 ## 6. Item sets and exposure
+
+### 6a. Primary items and the overlap check (E2)
+
+`harness/overlap.py` compares each scored sentence (form `normalize_text`) with (a) the whole Tatoeba export of its language, which holds every n-gram LM's training text, and (b) the training text of the signal decoder. "Seen" = equal sentence, or a shared run of 8 words (a 4- to 7-word sentence: the whole sentence).
+
+| Set | Items | Use |
+|---|---|---|
+| primary | not seen in (b) | H1, H2 and every secondary (plan §5) |
+| all | every audit item | sensitivity S13 |
+| clean | seen in neither (a) nor (b) | sensitivity S13; also the "seen / not seen" split of section 12 |
+
+The check reads the audit sentences, so it runs **after** the freeze, as the step after decoding and before scoring. Its result cannot change because it uses no output. On dev, the primary set keeps 84 to 100 % of items (T15 108 of 123; T12 107 of 112; E2Q 144 of 160; HW, GE and SB all). The training overlap matters: on T15 dev, Δ is +0.025 on all items and +0.011 on the primary items.
+
 
 | ID | Fresh for this question? | Language |
 |---|---|---|
@@ -164,9 +185,13 @@ Per-item rows with text stay under `<bci-data>/derived/<run id>/` (private). Onl
 | Rule | Level |
 |---|---|
 | Empty reference after the text form | item (adapter loaders drop it) |
+| D-T15: a word outside CMUdict | item (as in the M4-13 evaluation; 3 of 704 audit trials, count from `prep.json`) |
+| D-HW: a character outside the decoder vocabulary | item (as in the packaged split) |
+| Sentence seen in the decoder's training text | item, from the primary set only (section 6a) |
 | D-E2Q prompt with fewer than 84 samples | item (adapter default) |
 | D-SB sentence with 0 keys | item |
 | Fewer than 50 items left | dataset: leaves the primary family, reported as secondary (tool limit) |
+| Δ = 0 in every bootstrap draw (no text in the null outputs at L0 and L3) | the dataset stays in H1 (a structural zero; this works against H1). Sensitivity S13 leaves it out |
 | The 95 % interval of G reaches 0 at L0 **or** L3 | dataset: Δ is unstable; the dataset leaves H1 and H2 and is reported with its intervals |
 | A run fault (crash, hash mismatch, cache provenance refusal) that a rerun from the frozen code does not fix | dataset: reported as "not completed" |
 
@@ -176,24 +201,28 @@ No item is excluded after its real or null score is seen.
 
 | Item | Rule |
 |---|---|
-| Resampling | cluster bootstrap over the unit of section 3a; 10,000 draws; seed 0; the same draws for every condition and tier of a dataset |
+| Resampling | cluster bootstrap over the unit of section 3a; 10,000 draws; seed 0; the same draws for every condition and tier of a dataset. **D-SB: two-way** (participant × sentence, weights multiply): on dev, 57 items hold only 8 sentences, and the participant-only standard error (0.039) was about half the two-way one (0.094; review H2) |
+| Share intervals | unadjusted percentile 95 % intervals of every share, P, D, G and uplift per tier, floor resampled with the items (`stats.share_intervals`) |
+| Few clusters | D-GE has 7 clusters, D-HW 10. Resampling of dev clusters showed the one-sided bound is about right for D-GE, D-SB, D-T12 and D-T15, and conservative for D-HW (clipping). Stated next to these rows |
 | Per-dataset test (H2) | one-sided 95 % lower bound of Δ from the percentile interval; Holm over the primary family at α = 0.05 |
 | Pooled test (H1) | random-effects mean of the per-dataset Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval with k − 1 degrees of freedom and the variance factor floored at 1; per-dataset variance = bootstrap variance of Δ, with a minimum standard error of 0.01). Pass: one-sided 95 % lower bound > 0. Sensitivity: the fixed-effect inverse-variance mean |
 | Secondaries | unadjusted 95 % percentile intervals; labelled descriptive |
 | Group check | person and session enter only as bootstrap clusters; no claim depends on person or session identity |
-| Null variance | spread of `lm_share` over the K seeds, per dataset and tier |
+| Null variance | spread over the K seeds of the share of `noise` and of `lengthswap`, per dataset and tier |
 
-Power (`harness/power.py`; written before any test read). Measured on dev: the standard error of Δ is 0.011 for D-E2Q (160 items, 16 sessions), 0.039 for D-SB (57 items, 19 participants), 0.018 for D-HW (106 items, 10 sessions), 0.043 for D-GE (105 items, 7 sessions), 0.013 for D-T15 (123 items, 41 sessions) and 0.012 for D-T12 (112 items, 14 sessions).
+Power (`harness/power.py`; written before any test read). Measured on dev (primary items, rules of this draft): the standard error of Δ is 0 for D-E2Q (raised to 0.01), 0.094 for D-SB (two-way), 0.020 for D-HW, 0.043 for D-GE, 0.012 for D-T15 and 0.011 for D-T12.
 
 Simulation with these six values (0.01 for D-E2Q; 4,000 draws; H1 pass rate):
 
 | Spread between datasets | mean Δ 0 | 0.02 | 0.03 | 0.05 | 0.10 |
 |---|---|---|---|---|---|
-| 0 | 0.015 | 0.79 | 0.97 | 1.00 | 1.00 |
-| 0.025 | 0.045 | 0.38 | 0.61 | 0.93 | 1.00 |
-| 0.05 | 0.050 | 0.20 | 0.29 | 0.57 | 0.98 |
+| 0 | 0.016 | 0.78 | 0.97 | 1.00 | 1.00 |
+| 0.025 | 0.062 | 0.36 | 0.58 | 0.91 | 1.00 |
+| 0.05 | 0.054 | 0.18 | 0.29 | 0.55 | 0.96 |
 
-**Dev estimate (descriptive, not a result):** Δ = 0.000 (D-E2Q), +0.037 (D-SB), −0.035 (D-HW), +0.004 (D-GE), +0.034 (D-T12), +0.025 (D-T15). Pooled: +0.010, one-sided lower bound −0.013, spread 0.020. H1 would not pass on the dev items. At an effect of this size the test has low power (0.10 to 0.28), so a fail does not show that the effect is zero: report the interval. On D-T12, D-T15 and D-GE the n-gram step carries the change; the LLM step (S12) is between −0.002 and +0.001.
+**Dev estimate (descriptive, not a result; primary items, rules of this draft):** Δ = 0.000 (D-E2Q), +0.045 (D-SB), −0.037 (D-HW), +0.004 (D-GE), +0.038 (D-T12), +0.011 (D-T15). Pooled: +0.007, one-sided lower bound −0.016. Every sensitivity of S13 also fails. L3 `lm_share` lower bounds above 0.10: D-T12 and D-GE.
+
+**Dev per-word result (descriptive):** without signal, the L3 output has the right word for 0 % (E2Q) to 11 % (SB) of reference words. Only D-SB is above chance (+0.060, interval 0.005 to 0.109); for the other five the LM-only word rate is at or **below** the chance of an unrelated sentence. So on dev the large character shares (up to 0.36, D-GE) do not come from right words. H1 would not pass on the dev items. At an effect of this size the test has low power (0.10 to 0.28), so a fail does not show that the effect is zero: report the interval. On D-T12, D-T15 and D-GE the n-gram step carries the change; the LLM step (S12) is between −0.002 and +0.001.
 
 Earlier simulation with assumed standard errors (six datasets at 0.05 each, 2,000 draws): the false-positive rate is 0.014 to 0.037. With a spread between datasets of 0.05, the power is 0.42 for a mean Δ of 0.05 and 0.92 for 0.10.
 
@@ -202,7 +231,12 @@ Earlier simulation with assumed standard errors (six datasets at 0.05 each, 2,00
 | Result | Reading |
 |---|---|
 | H1 passes | "Across the decoders we tested, adding the language model stages raises the part of the score that needs no signal" (with the exposure label of section 6, and with S11 and S12). An LLM claim needs S12 itself, and S12 is descriptive |
-| On every dataset the Δ interval includes 0 or is negative, **and** every `lm_share` upper bound is below 0.10 | Claim false: the open LMs we test do not write a material part of the score without signal. Published as a negative result |
+| The two-sided interval of the pooled Δ is below 0 | the LM stages lower the share |
+| On every dataset the Δ interval includes 0 or is negative, **and** every L3 `lm_share` upper bound (section 8 share interval) is below 0.10 | Claim false: the open LMs we test do not write a material part of the score without signal. Published as a negative result |
+| H1 fails, and the L3 `lm_share` lower bound is above 0.10 on one or more datasets | "H1 not shown; a material share needs no signal" on those datasets. The paper then reports where that share comes from: per-word excess over chance (S6), prior and duration shares (S1, S2), and the L0 share (a share already at L0 comes from the decoder, not from an external LM). It does not claim an LM effect |
+| none of the rows above | inconclusive; report the intervals |
+
+The 0.10 bound comes from the plan (§3e); it is kept, not tuned on dev. `stats.family` applies these rows in this order.
 | P ≈ 0 everywhere (every P interval includes 0) and D carries all of `lm_share` | Claim reduced to a duration shortcut |
 | The LM-only word rate does not fall with surprisal | the "predictable words" part is false |
 | Retrieval and overlap shares agree on every dataset | the "metrics hide it" replication fails |
@@ -213,9 +247,9 @@ Every outcome is published.
 
 | Rule | Value |
 |---|---|
-| CPU cap per dataset | 2 × the E3b estimate (about 3 CPU h for D-E2Q, 17 CPU h for D-SB, 1 CPU h for D-HW, 4 CPU h for D-GE, 6 CPU h for D-T12 and 8 CPU h for D-T15: 39 CPU h in total, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`.); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
-| Total CPU cap | 50 CPU h (D-48 Q11) |
-| Memory | stop and resume later if free RAM falls below 2 GiB; no change of settings to save memory after the freeze |
+| CPU cap per dataset | 2 × the E3b estimate (enforced in the harness, `Budget`) (about 3 CPU h for D-E2Q, 17 CPU h for D-SB, 1 CPU h for D-HW, 4 CPU h for D-GE, 6 CPU h for D-T12 and 8 CPU h for D-T15: 39 CPU h in total, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`.); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
+| Total CPU cap | 50 CPU h (D-48 Q11). The per-dataset caps add up to 78 h, so the total cap can stop a dataset that is under its own cap: D-SB runs last and is the one at risk |
+| Memory | stop and resume later if free RAM falls below 2 GiB (checked every 20 decodes); no change of settings to save memory after the freeze |
 | GPU | none in the minimal paper (D-40 Q3) |
 | Order | D-HW, D-E2Q, D-GE, D-T12, D-T15, D-SB (cheapest first, by the measured costs); the order does not depend on any result |
 | Added datasets | none after the freeze, except as labelled exploratory |
@@ -229,25 +263,38 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 
 | Threat | Handling |
 |---|---|
-| L0 is not "no LM" for D-SB (learned in-model prior) | stated; Δ for D-SB is then conservative |
-| LM training text contains test references | E2 overlap check; report shares by "seen / not seen" stratum |
+| L0 is not "no LM": every decoder holds a prior it learned in training (D-SB most clearly, a sentence-context model; D-GE adds training words to its lexicon; T15 and T12 keep a word bonus) | stated; Δ measures the external LM stages only |
+| L0 to L1 changes more than the LM: on D-HW, D-E2Q and D-SB it also changes greedy readout to beam search, and D-HW and D-E2Q add a length bonus | stated: Δ is the effect of the **LM stage as shipped** (search + bonus + LM), not of the LM weights alone. No weight-0 beam control in the minimal paper |
+| Loaders of D-GE and D-HW parse the whole label file in memory and then keep the allowed split | no test text is returned or used before the freeze; the wording is "no test item used", not "no byte read" |
+| LM training text contains test references | E2 overlap check (section 6a); the clean set is sensitivity S13 |
 | Spanish L3 sees unaccented text | stated (adapter review L5); same in every condition |
 | One person per implant dataset | per-dataset claims are per person; cross-person claims use D-SB and D-E2Q only |
 | No dataset fully fresh | section 6 labels |
 
 ## 13. Open before the freeze (plan §6c)
 
-| # | Item | Status 2026-12-16 |
+| # | Item | Status 2026-12-17 |
 |---|---|---|
-| 0 | Section 5a: count shares below 0 as 0 in Δ (D-49) | done (D-49). The harness reports the clipped contrast as primary and the unclipped one next to it |
-| 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | part done: cluster bootstrap, K seeds, tier harness and pooled test in `harness/` with tests. Per-word attribution and the cold review are todo |
-| 2 | E2 overlap report and the primary item set per dataset | todo |
-| 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |
-| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). HW: adapter built 2026-12-16 (val CER 0.1272 before the text form, equal to the recorded value), dev run done (0.62 CPU h, peak RAM 1.8 GB). GE: adapter built 2026-12-16 (21 of 21 dev texts equal the step-3 output), dev run done (3.23 CPU h, peak RAM 2.7 GB). T15: adapter built 2026-12-16 (greedy PER 0.1204 on all 722 `val_select` trials, equal to the recorded value). T15 and T12 dev runs done (1.06 and 1.33 CPU h, peak RAM 2.7 GB); T12 uses pool trials of the 14 sessions that are never audited |
-| 5 | D-E2Q audit item set (Q10) | done (D-48) |
-| 6 | Exposure labels for D-E2Q and D-SB (section 6) | done (D-48) |
-| 7 | Adapter loader guards (re-review N1) | done 2026-12-16 |
-| 8 | Power simulation (section 8) | done 2026-12-17: all six standard errors measured |
-| 9 | One-sided H1 vs two-sided, given E0 (Gorenshtein 2026 found no LM-scale trend) | done (D-48): one-sided |
-| 10 | SpanishBCBL timing-only GPU refit (Q9) | done (D-48): not measured |
-| 11 | Code commit hash and SHA-256 of this file | at the freeze |
+| 0 | Section 5a (D-49) | done |
+| 1 | E1: cluster bootstrap, K-seed nulls, tier harness, per-word attribution, audit mode, caps, freeze lock; tests; cold review | done: 53 tests pass. Cold review 2026-12-17: "not ready, fixable"; every finding is fixed or stated (section 14). Re-review of the fixes: todo |
+| 2 | E2 overlap check and the primary item set | done (section 6a); runs on audit items after the freeze |
+| 3 | E3a and E3b on dev items for all six datasets | done |
+| 4 | Power simulation | done (section 8) |
+| 5 | Owner review of this file | todo |
+| 6 | Freeze: `freeze.json` with the SHA-256 of this file and of the code (`harness.code_hashes`); the audit refuses to start without it | at the freeze |
+
+## 14. Changes after the cold review (2026-12-17, dev numbers known)
+
+| Review finding | Change | Direction for H1 |
+|---|---|---|
+| H1 no rule for "H1 fails, shares large" | new rows in section 9; share interval defined | none (reading only) |
+| H2 D-SB repeats sentences | two-way bootstrap | against (wider) |
+| H3 resume can mix stale rows | torn-line repair; n-best hash in LLM rows; code hashes in the items file | none |
+| H4 a blank dataset weighs most in H1 | kept in H1 (structural zero); left out only in S13 | against |
+| M5 floor from one derangement | mean over 50 derangements | none (both ways) |
+| M6 negative floor (D-GE) | stated; S13 "blank floor" | against (the sensitivity would raise Δ) |
+| M7 L0 to L1 changes the search | stated in section 12 | none |
+| M8 undeclared exclusions | section 7 | none |
+| M9 few clusters | stated in section 8 | none |
+| M10 H2 ambiguous | Holm decides | none |
+| E2 plan: overlap-free primary items | as plan §5; runs after the freeze | not known in advance |
