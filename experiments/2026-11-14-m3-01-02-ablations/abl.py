@@ -36,7 +36,8 @@ sys.path.insert(0, str(R4))
 import common4 as Q  # noqa: E402
 
 K, C = Q.K, Q.C
-CACHE5 = Path("C:/Users/zhang/bci-data/cache/m3-02-ablations")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+CACHE5 = DATA_ROOT / "cache" / "m3-02-ablations"
 CACHE5.mkdir(parents=True, exist_ok=True)
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)

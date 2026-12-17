@@ -12,7 +12,7 @@ CNN on its own predict windows:
    temporal shape of the muscle activity (the "frame-shuffled" control).
 
 CPU only (the GPU is in use by another job): 2 threads, below-normal priority.
-Output (outside the repo, derived data): ``C:/Users/zhang/bci-data/runs/p12-intent/<run>_controls.npz``.
+Output (outside the repo, derived data): ``<bci-data>/runs/p12-intent/<run>_controls.npz``.
 
 Run (repo root)::
 
@@ -44,7 +44,8 @@ if sys.platform == "win32":
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 TRAIN = REPO / "experiments" / "2026-11-11-emg-toronto" / "train.py"
-OUT = Path("C:/Users/zhang/bci-data/runs/p12-intent")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+OUT = DATA_ROOT / "runs" / "p12-intent"
 SEED = 20261113
 
 

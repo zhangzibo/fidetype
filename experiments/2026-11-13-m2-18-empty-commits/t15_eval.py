@@ -17,7 +17,7 @@ Checks: the refitted test wrong-commit rates must equal Paper 1 Tab. 1
 (ours A 0.0245, ours B 0.0515, published A 0.0294, published B 0.0306).
 
 Writes results/t15.json and results/t15.md (counts only; no text, no signals). Decodes
-are read from the Paper 1 caches; new decodes go to C:/Users/zhang/bci-data/cache/m2-18.
+are read from the Paper 1 caches; new decodes go to <bci-data>/cache/m2-18.
 Run (repo root, CPU, about 10 min serial):
   .venv\\Scripts\\python.exe -I experiments/2026-11-13-m2-18-empty-commits/t15_eval.py [--workers N] [--out DIR]
 The six fits run in parallel with fidetype.utils.parallel.pmap (M0-24); --workers 1 = serial.
@@ -54,9 +54,10 @@ from fidetype.utils.parallel import add_workers_arg, in_worker, pmap  # noqa: E4
 
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
-CACHE = Path("C:/Users/zhang/bci-data/cache/m2-18")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+CACHE = DATA_ROOT / "cache" / "m2-18"
 CACHE.mkdir(parents=True, exist_ok=True)
-R4_MAIN = Path("C:/Users/zhang/bci-data/cache/paper1-r4/decode-b2t-words-main.pkl")
+R4_MAIN = DATA_ROOT / "cache" / "paper1-r4" / "decode-b2t-words-main.pkl"
 LOGF = OUT / "t15.log"
 PAPER_TAB1 = {("ours", "alternate"): 0.0245, ("ours", "chrono"): 0.0515,
               ("published", "alternate"): 0.0294, ("published", "chrono"): 0.0306}

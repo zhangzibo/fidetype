@@ -15,7 +15,7 @@ removes from the TRAINING slice only:
   of the 551 sEMG test sentences (they come from the held-out slice, so exact
   matches are already excluded) or of a sEMG fit sentence.
 
-Outputs (outside the repo, C:/Users/zhang/bci-data/lm/): eng_tatoeba_6gram_mkn_noB2T.npz,
+Outputs (outside the repo, <bci-data>/lm/): eng_tatoeba_6gram_mkn_noB2T.npz,
 eng_tatoeba_word_counts_noB2T.json, eng_tatoeba_6gram_mkn_noEMG.npz.
 Report (committed, counts and up to 10 Tatoeba examples): results/build_report.json.
 
@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import bz2
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -43,8 +44,9 @@ from fidetype.streams.vocab import normalize_text  # noqa: E402
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
 C.Log.path = OUT / "build.log"
-LM_DIR = Path("C:/Users/zhang/bci-data/lm")
-CORPUS = Path("C:/Users/zhang/bci-data/corpora/tatoeba/eng_sentences.tsv.bz2")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+LM_DIR = DATA_ROOT / "lm"
+CORPUS = DATA_ROOT / "corpora" / "tatoeba" / "eng_sentences.tsv.bz2"
 SEED, N_HELDOUT, MAX_TRAIN, ORDER = 20261108, 5000, 600_000, 6
 MAX_CER = 0.25
 

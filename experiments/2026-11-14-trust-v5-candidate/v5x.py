@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -33,7 +34,8 @@ from fidetype.trust import recipe_v5 as V  # noqa: E402
 from fidetype.trust.content import CommitGate  # noqa: E402
 from fidetype.trust.policy import DEFAULT_GRID, DecisionPolicy, PolicyConfig  # noqa: E402
 
-CACHE6 = Path("C:/Users/zhang/bci-data/cache/trust-v5")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+CACHE6 = DATA_ROOT / "cache" / "trust-v5"
 CACHE6.mkdir(parents=True, exist_ok=True)
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)

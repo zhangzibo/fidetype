@@ -24,6 +24,7 @@ Run (repo root):
 from __future__ import annotations
 
 import argparse
+import os
 import pickle
 import sys
 import time
@@ -35,7 +36,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import abl as A  # noqa: E402
 
 C, K, Q = A.C, A.K, A.Q
-STREAMS = Path("C:/Users/zhang/bci-data/streams")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+STREAMS = DATA_ROOT / "streams"
 RUNS = ("m1-09-r4b-full-medium", "m1-09-r4b-full-medium-s1", "m1-09-r4b-full-medium-s2", "m1-09-r4b-full", "m1-09-r5-medium")
 VAL_A_SENTENCES = 6  # Paper 1 (r1 baselines/config.json: meg_val_a_sentences)
 SPLIT_SEED = 0  # Paper 1 (r1 baselines/config.json: seed)
