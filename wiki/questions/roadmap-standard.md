@@ -105,6 +105,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 **P1-05 SDK review (2026-12-12).** The experimental Python SDK in-process binding passed 17 focused generated cases. Before delivery, send rejects out-of-range n-best scores and nested non-string keys and wakes the waiting reader with StreamLost. The byte limit applies to queue admission. Encoding may allocate additional memory. Standard adoption and broader transport criteria remain open. [Binding guide](../../docs/inprocess.md).
 
+**P1-01 (2026-12-16).** In 5d4b6837 the Rust and TypeScript writers preserve normalization through JSON rounding and float32 conversion. Review found that scaling finite scores could overflow. Both writers now keep the original score in that case. Independent review passed after the fix. All 90 Rust tests, the no_std check, and TypeScript builds and tests passed locally. Python, Rust and TypeScript produced identical parsed values for the extreme-score sample. P1-01 remains open.
+
 **P1-01 and P2-01 (2026-12-15).** Local rechecks passed for malformed decision profiles in Rust and TypeScript (`db70d749`), sparse rest mass (`0f97e804`) and HYP-5 writers (`c6fcd70c`) after fixes for all-rest input, integer handling and TypeScript serialization.
 
 **SDK follow-up for P1-01 and P2-01.** Local Python, TypeScript and Rust fixes for full-width sparse rows in files and streams passed review after corrections to precision, header isolation and mixed rows. Rust uses a conservative fallback for ambiguous rows in caller-built raw streams. The fixes reached main in 3c7fa58a. Broader criteria remain open.
@@ -2393,6 +2395,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-16.** In 98ea3363 four scripts now use the configured data root for collector replay, learned confidence, prefix commits and streaming prefixes. Independent review confirmed that path suffixes and pins stayed intact. Four generated tests passed for unset, empty, tilde and absolute roots. P8-12 remains open.
 - **2026-12-16.** Reviewed path fixes reached main in c90ea9a9 (overlap and commit analyses), 49d3193f (seven Nov 12-14 analyses) and cb91c50a (beam retuning and word offers). The two Nov 8 runners and their test were recovered from files filled with NUL bytes. Recheck passed for unset, empty, tilde and absolute roots after the fallback fix.
 - **Inventory.** At fc486dc2 the home-path matcher found 544 tracked files with 1,263 matching lines and none in src/fidetype or sdk. Preserve results and provenance in 181 reports and logs, 58 configurations and 95 protocols (691 lines total). The incremental CI guard leaves historical matches in place. The other matches cover 207 code and launcher files (554 lines), two scheduling records (17) and one diagnosis (1). The working-tree scan could not read commit-guard-v2/results/t12.json. Counts use the committed tree.
 - **2026-12-15.** Local review passed for 13 portable paths across three historical analysis scripts in `c2ae4871`. Commit `e73cc8b1` resolves offer-control recheck paths from the configured data root.

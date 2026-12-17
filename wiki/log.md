@@ -3156,3 +3156,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P2-32 and gap 295 closed in c40ff8ee. Windows saved a minidump after the Dec 15 crash. The page file and dump settings passed inspection. Windows Error Reporting named rtwlane613. Earlier crashes remain unexplained.
 - P8-12 remains open. e975406a replaced 13 hard-coded paths in six personal replay and benchmark scripts. Independent review and four tests passed for unset, empty, tilde and absolute data roots.
 - P2-01 remains open. 2c5eabb8 keeps Python StreamWriter frames normalized after JSON rounding and float32 conversion. Independent review, 35 focused tests and 200 generated boundary frames passed.
+
+## [2026-12-16] lint | R-85 writer precision and collector replay paths
+
+- P1-01 remains open. In 5d4b6837 the Rust and TypeScript writers preserve normalization through JSON rounding and float32 conversion. Review found that scaling finite scores could overflow. Both writers now keep the original score in that case. Independent review passed after the fix. All 90 Rust tests, the no_std check, and TypeScript builds and tests passed locally. Python, Rust and TypeScript produced identical parsed values for the extreme-score sample.
+- P8-12 remains open. In 98ea3363 four scripts now use the configured data root for collector replay, learned confidence, prefix commits and streaming prefixes. Independent review confirmed that path suffixes and pins stayed intact. Four generated tests passed for unset, empty, tilde and absolute roots.
+- Hosted run 49944117904 was still queued at this update.
