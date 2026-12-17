@@ -9,7 +9,8 @@
 | **Type** | Spec change (optional application-side convention) |
 | **Affects** | Consumers of [NTS 1.0 RC4](../nts-1.0-rc4.md) text decisions (§6.1). Related rules include TD-1, TD-4 and INT-F2. |
 | **Created** | 2026-12-08 |
-| **Decision** | The maintainer accepted the optional SDK convention. The seven-day objection window for the 2026-12-08 proposal runs through 2026-12-15. See the [decision record](../../wiki/questions/decision-queue.md#decided) and [governance process](../../GOVERNANCE.md#3-decision-process). |
+| **Decision** | The maintainer [accepted the optional SDK convention](../../wiki/questions/decision-queue.md#decided) at Development stability only. RC4 INT-F2 still forbids free text in intent feedback. |
+| **Public review** | The [proposal](https://github.com/zhangzibo/fidetype/commit/6d59c80f1f77ae6b70b6493d563b50307be029b3) reached main on 2026-12-08. The [seven-day objection window](../../GOVERNANCE.md#3-decision-process) closed on 2026-12-15. A check of public issues, pull requests, discussions and commit comments on 2026-12-16 found no maintainer objection. |
 
 ## Summary
 
