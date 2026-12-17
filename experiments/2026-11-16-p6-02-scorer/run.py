@@ -16,7 +16,7 @@ Stages (run from the repo root, heavy ones through the CPU isolation wrapper):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- \\
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p6-02-scorer/run.py truth-b2t24-t12 t12 score
 
-Per-unit files (submissions with text, truth): C:/Users/zhang/bci-data/derived/p6-02-scorer/ only.
+Per-unit files (submissions with text, truth): <bci-data>/derived/p6-02-scorer/ only.
 Repo: score cards (aggregates, no text) in benchmark/results/v0.2/ and results/*.json.
 """
 
@@ -45,7 +45,8 @@ from fidetype.benchmark import scorecard as SC  # noqa: E402
 from fidetype.benchmark import tracks as TR  # noqa: E402
 from fidetype.benchmark.scoring import to_jsonable  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p6-02-scorer"  # the only place this task writes per-unit files
 assert OWN.name == "p6-02-scorer"
 OWN.mkdir(parents=True, exist_ok=True)
@@ -56,10 +57,10 @@ LOGF = OWN / "run.log"
 SEED = 0
 ALPHA, DELTA = 0.05, 0.1
 DATA = {
-    "b2t24-t12": Path("C:/Users/zhang/bci-data/raw/b2t24/extracted/competitionData"),
-    "willett-hw": Path("C:/Users/zhang/bci-data/raw/willett-handwriting/extracted/handwritingBCIData"),
-    "kt-semg": Path("C:/Users/zhang/bci-data/raw/kt-semg"),
-    "emg2qwerty": Path("C:/Users/zhang/bci-data/raw/emg2qwerty/extracted/emg2qwerty-data-2021-08"),
+    "b2t24-t12": DATA_ROOT / "raw" / "b2t24" / "extracted" / "competitionData",
+    "willett-hw": DATA_ROOT / "raw" / "willett-handwriting" / "extracted" / "handwritingBCIData",
+    "kt-semg": DATA_ROOT / "raw" / "kt-semg",
+    "emg2qwerty": DATA_ROOT / "raw" / "emg2qwerty" / "extracted" / "emg2qwerty-data-2021-08",
 }
 
 

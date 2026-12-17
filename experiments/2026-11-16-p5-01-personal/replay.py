@@ -1,7 +1,7 @@
 """P5-01 part R: T12 multi-day replay of drift-triggered, gated re-calibration (plan.md, part R).
 
     python -I replay.py           -> results/replay.json, results/permutation.json
-                                     per-item decisions: C:/Users/zhang/bci-data/derived/p5-01-personal/
+                                     per-item decisions: <bci-data>/derived/p5-01-personal/
 
 Reads decoded outputs of the F1 / E2 pilot (read only; no new decoding, no text field is read).
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import pickle
 import sys
 import time
@@ -25,10 +26,11 @@ from fidetype.trust.adaptive import GuardedUpdateLoop  # noqa: E402
 from fidetype.trust.drift import ConformalDriftTest, RiskDriftTest  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
-PILOT = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot/replay/frozen")
-GATED = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot-gated/replay/frozen")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+PILOT = DATA_ROOT / "derived" / "f1-e2-pilot" / "replay" / "frozen"
+GATED = DATA_ROOT / "derived" / "f1-e2-pilot-gated" / "replay" / "frozen"
 NULLS = REPO / "experiments/2026-11-16-f1-e2-selfimprove-pilot/results/rerun-gated/arms/frozen.json"
-OWN = Path("C:/Users/zhang/bci-data/derived/p5-01-personal")
+OWN = DATA_ROOT / "derived" / "p5-01-personal"
 OUT = HERE / "results"
 DAYS = list(range(8, 24))
 ALPHA, DELTA, N_CHECK = 0.05, 0.1, 48

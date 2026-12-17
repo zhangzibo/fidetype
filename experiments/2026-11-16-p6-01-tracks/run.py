@@ -2,7 +2,7 @@
 
 CPU only. Reads the inputs of earlier experiments (read only) and writes:
 
-- per-trial files (no text): ``C:/Users/zhang/bci-data/derived/p6-01-tracks/``
+- per-trial files (no text): ``<bci-data>/derived/p6-01-tracks/``
 - aggregates: ``results/*.json`` next to this file
 
 Stages
@@ -55,8 +55,9 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 OUT = HERE / "results"
-DER = Path("C:/Users/zhang/bci-data/derived/p6-01-tracks")
-TRUTH_DIR = Path("C:/Users/zhang/bci-data/benchmark")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived" / "p6-01-tracks"
+TRUTH_DIR = DATA_ROOT / "benchmark"
 RESULTS_V01 = REPO / "benchmark" / "results" / "v0.1"
 LOG = OUT / "run.log"
 

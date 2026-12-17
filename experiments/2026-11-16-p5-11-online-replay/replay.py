@@ -5,8 +5,8 @@ Run (repo root):
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p5-11-online-replay/replay.py t12 t15
 
 Inputs (read only): the P14-03 data loaders and decode_fn (as in P5-02), the P5-02 per-item files
-(C:/Users/zhang/bci-data/derived/p5-02-precision/items-*.json) for the item-level check, and the P15-04
-summary. Per-item outputs (no text): C:/Users/zhang/bci-data/derived/p5-11-online-replay/ only.
+(<bci-data>/derived/p5-02-precision/items-*.json) for the item-level check, and the P15-04
+summary. Per-item outputs (no text): <bci-data>/derived/p5-11-online-replay/ only.
 Repo: results/summary.json (aggregates).
 """
 
@@ -34,7 +34,8 @@ import fidetype.trust as ft  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 SRC = DER / "p5-02-precision"  # read only
 OWN = DER / "p5-11-online-replay"
 assert OWN.name == "p5-11-online-replay"

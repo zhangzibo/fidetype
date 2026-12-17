@@ -33,7 +33,7 @@ from fidetype.trust.personal import PersonalTrust, UserProfile  # noqa: E402
 spec = importlib.util.spec_from_file_location("p5_01_replay", HERE / "replay.py")
 R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
-R.OWN = Path("C:/Users/zhang/bci-data/derived/p5-10-personal-guard-risk")  # never the P5-01 folder
+R.OWN = R.DATA_ROOT / "derived" / "p5-10-personal-guard-risk"  # never the P5-01 folder
 OUT = HERE / "results"
 
 

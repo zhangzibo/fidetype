@@ -6,7 +6,7 @@ loaders and the user's decode_fn are imported from the P14-03 run.py (read only,
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p5-02-precision/run.py t15 t12
-Per-trial outputs: C:/Users/zhang/bci-data/derived/p5-02-precision/ only. Repo: aggregates only.
+Per-trial outputs: <bci-data>/derived/p5-02-precision/ only. Repo: aggregates only.
 """
 
 from __future__ import annotations
@@ -35,7 +35,8 @@ from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.trust import precision_bound as P  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-02-precision"  # the only place this task writes per-trial files
 assert OWN.name == "p5-02-precision"
 OWN.mkdir(parents=True, exist_ok=True)
