@@ -5795,6 +5795,7 @@ Current depth and showcase queue, in order:
 | **P19-22** | Error/surprise signal pilot on Podcast ECoG (gap 543) | Podcast ECoG download, pre-registration | todo |
 | **P19-23** | Optional: MEG-MASC subset download (gap 544) | owner decision | todo |
 | **P19-24** | Wiki: research briefings 2026-12-13 ingested (gap 545) | none | done |
+| **P19-25** | Did the user mean it? Intended vs unintended output (gap 546) | P19-21, dataset check, pre-registration | todo |
 
 #### P19-01 Works on a new person
 - **December 12 batch.** The shared precision-transfer caller passed its generated ownership and feedback checks under P15-103. New-person evidence still requires eligible participants, attested assignment and paired fits. D-38 remains open.
@@ -6018,12 +6019,23 @@ Current depth and showcase queue, in order:
 - **Status:** `done` (2026-12-13). Briefings: `references/briefings/2026-12-13-landscape-and-error-signals.md` (`11c2df8d`) and `references/briefings/2026-12-13-ubm-datasets-for-niche.md` (`179cfbd8`). Wiki ingest `b6b98c92`: sources [Goldstein 2022](../sources/goldstein-2022-shared-computational-principles.md), [Goldstein 2025](../sources/goldstein-2025-conversation-embedding.md), [Zada 2025](../sources/zada-2025-podcast-ecog.md), [Kunz 2025](../sources/kunz-2025-inner-speech.md), [Hou](../sources/hou-error-encoding.md) (full text); concept [error-related potentials](../concepts/error-related-potentials.md); entities [Podcast ECoG](../entities/podcast-ecog-dataset.md), [MEG-MASC](../entities/meg-masc-dataset.md), [Nieuwland 2018](../entities/nieuwland-2018-dataset.md).
 - **Done when:** the briefings are committed and the wiki pages, index and log are updated.
 
+#### P19-25 Did the user mean it? Intended vs unintended output
+- **Gap:** 546 of the [open-gap list](open-gaps.md) (added 2026-12-16; owner: "yes lets add that").
+- **Status:** `todo`. Starts after the P19-21 experiments.
+- **Priority:** high. Depth lane.
+- **Depends on:** [P19-21](#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets); a check of public data that has both intended and unintended activity (licence, size, owner OK above 50 GB); a pre-registration.
+- **Question:** faithful output has two sides. The language model must not invent words, and the decoder must not send words that the user did not mean to send. The audit covers the first side. This item covers the second.
+- **Source:** [Kunz 2025](../sources/kunz-2025-inner-speech.md) (some uninstructed inner speech can be decoded; a motor-intent dimension and a keyword unlock control it); [Brosler 2026](../sources/brosler-speech-gesture.md) (gesture attempts decoded as speech).
+- **Related:** [P12-09](#p12-09-guard-for-actions) (confirmation for actions) and [P18-06](#p18-06-commands-and-cursor-under-a-no-false-action-guarantee) (parked; wrong-action bound). Those items are about actions. This item is about text.
+- **Plan:** first a short data check. Then measure how often the guard commits text on unintended activity. Then test whether an intent score from the signal lowers that rate.
+- **Done when:** a pre-registered run on at least one public dataset reports the rate of unintended commits and the loss of intended commits, with intervals and a null control; or the data check says that no public dataset can answer the question.
+
 ### Exit criteria
 - P19-01 to P19-04 are done.
 - P19-05 to P19-11 are done, or each has a pre-registered result that says why not.
 - P19-12 to P19-15 are done.
 - P19-16 to P19-20 are done, or each has a pre-registered result that says why not.
-- P19-21 and P19-22 are done, or each has a pre-registered result that says why not. P19-23 has an owner decision. P19-24 is done.
+- P19-21 and P19-22 are done, or each has a pre-registered result that says why not. P19-23 has an owner decision. P19-24 is done. P19-25 is done, or has a result that says why not.
 
 ## P20. Beyond text (added 2026-12-15, starts at the D-39 checkpoint)
 **Goal:** take the faithful-decoding yardstick past text. Each new output (image, video, music, state) gets a "truth meter": a measure of how much of the output comes from the brain signal and how much comes from the generator or the language model.
