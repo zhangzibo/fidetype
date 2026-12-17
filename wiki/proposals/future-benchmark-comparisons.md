@@ -1,0 +1,65 @@
+---
+title: Future benchmark comparisons on matching units
+type: overview
+tags: [benchmark, governance]
+sources: []
+updated: 2026-12-16
+---
+
+# Future benchmark comparisons on matching units
+
+**Draft only.** [D-45 and D-46](../questions/decision-queue.md#decided)
+select the proposal. Adoption still needs an issue or PR and the
+[seven-day consensus process](../../GOVERNANCE.md#3-decision-process).
+No review period has started through this note. Existing submissions,
+including the two M4 entries, retain their original scores and labels.
+
+## Proposed rules
+
+- Show covered and total units for every supported submission. Compare
+  full coverage separately. Rank partial entries only against peers with
+  exactly the same scored units on the same track, split and target.
+  Equal counts, equal reasons for a subset and a nonempty intersection
+  are insufficient. Never recompute scores on an intersection.
+- Restrict reuse of a test trial for training, tuning or calibration.
+  Hold possible matches for review. For a track that repeats prompts by
+  design, show a warning and the number of units with repeated text when
+  the trial checks establish distinct trials. The initial proposal covers
+  [the B2T '25 copy task](../../docs/benchmark-tracks.md#train--test-overlap-b2t25-t15-and-the-hdf5-files).
+  Other tracks get no automatic exemption.
+- Reserve claims about new sentences for a separate unseen-text track.
+  It needs a defined split and complete text checks. A warning on the
+  ordinary track cannot support that claim.
+
+## Private offline preview
+
+Use only original trusted scoring inputs for proposed future submissions.
+Run the [preview](../../tools/benchmark/preview_rules.py) with one
+`--future` pair per candidate. A dash instead of a folder leaves that row
+unranked. No official scorer, board or result file consumes this output.
+
+```powershell
+.venv\Scripts\python.exe -I -B tools/benchmark/preview_rules.py --future a.json folder-a --future b.json folder-b
+```
+
+The report uses input positions. Group numbers apply only within one
+invocation. Eligible peers sort by descending eWPM with equal scores
+sharing a rank (1, 1, 3). Singletons, missing scores, failed or missing
+controls and uncertain evidence get no rank. These conservative preview
+choices do not settle other eligibility rules. Use `--unseen-text` in a
+separate invocation to preview the stricter screen. It creates no track
+and cannot establish external text disjointness.
+
+The tool uses the [reviewed comparator](../../tools/benchmark/compare-coverage.md)
+for context and complete real-output keys, including prompt indices.
+It trusts the scorer's overlap report and checks inline declarations.
+An explicit text-hash list needs corresponding trial IDs for the same use.
+The HDF5 map must report strict and possible trial checks alongside text.
+Unresolved sources and declarations requiring a private auxiliary file
+stay unranked. Counts by kind can overlap. Never add them to estimate
+distinct units. Inconsistent evidence can stop the preview with exit 2.
+
+The v0.2 cards do not cryptographically bind rows or declarations. This
+tool cannot detect a substituted folder with matching metadata or an
+omitted training source. Keep inputs private and verify provenance before
+comparison. The output includes no unit keys, hashes, paths or free text.
