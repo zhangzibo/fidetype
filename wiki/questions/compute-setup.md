@@ -138,6 +138,55 @@ The [bf16 allocation failure](../../experiments/2026-11-28-training-speed-bench/
 occurred with the native GRU and asynchronous feed. Its cause remains
 unresolved. The fp32 results do not validate bf16 training.
 
+## Windows Inductor preflight (P2-29, 2026-12-16)
+
+**Keep P2-29 open.** Defer the GPU Inductor benchmark on this unchanged
+environment. The [speed audit, item 9](../../experiments/2026-11-28-training-speed-bench/audit.md)
+found no importable Triton. A fresh [CPU inventory](../../tools/env/audit_rocm_compile.py)
+returned `incomplete` (exit 1). It reads files without running the target
+interpreter, loading DLLs or importing target packages.
+
+```powershell
+$env:HIP_VISIBLE_DEVICES='-1'
+$env:CUDA_VISIBLE_DEVICES='-1'
+$env:OMP_NUM_THREADS='1'
+.venv\Scripts\python.exe -I -B tools/env/audit_rocm_compile.py C:\venvs\fidetype-rocm
+```
+
+- **Installed.** Python 3.12 excludes system packages. The torch wheel is
+  `2.9.1+rocm7.2.1`, tagged `cp312-cp312-win_amd64`. All four ROCm packages
+  above match 7.2.1. Torch metadata requires `rocm[libraries]==7.2.1` and
+  declares no Triton dependency. No `triton` directory or provider was found.
+  The bundled `aotriton_v2.dll` and gfx11 attention images do not supply
+  the Python compiler.
+- **Why the benchmark stops here.** In this wheel, `torch/utils/_triton.py`
+  checks for the Python package before checking devices. GPU scheduling in
+  `torch/_inductor/scheduler.py` (lines 4583–4590) raises when that check
+  fails. Eager fallback would not measure compiled GPU kernels.
+- **Architecture.** The SDK contains `amdhip64_7.dll`, HIP headers and
+  `oclc_isa_version_1101.bc`. The installed Inductor helper
+  `torch/_inductor/runtime/triton_compat.py:cc_warp_size` uses 32 lanes for
+  HIP gfx11. These files cannot establish whether a candidate loads its
+  native extension, selects HIP on `gfx1101` with wave size 32, links the
+  correct runtime and generates working kernels.
+
+The separate [Windows Triton project](https://github.com/triton-lang/triton-windows)
+reports RDNA 3 support. The reported inspection of the
+[3.5.1.post24 distribution](https://pypi.org/project/triton-windows/3.5.1.post24/)
+found AMD backend files in the CPython 3.12 Windows wheel. That is a plausible
+candidate. No incompatibility with this pin has been demonstrated. The missing
+local package explains the deferral but does not justify closing the
+[alternative branch](roadmap-standard.md#p2-29-torchcompile-once-triton-exists-for-windows-rocm).
+
+Use `--wheel <local.whl>` for a separate archive inventory. Exit 0 means
+only that the installed layout matches the static checks. A wheel alone
+cannot change the installed verdict. Exit 2 indicates invalid input.
+Before timing, verify the target and actual Inductor kernel execution in
+an isolated matching setup. Compare against eager on identical batches
+with the [gradient and 200-step loss checks](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-miopen-gru.md).
+Report compile overhead separately from steady-state speed. No runtime,
+training or speed claim follows from this inventory.
+
 ## Caveats
 
 - **torch is pinned at 2.9.1.** AMD publishes the Windows wheels for each ROCm release. A new torch version needs a new AMD wheel set.
