@@ -100,6 +100,14 @@ Each stream reaches the conformance level `provenance`. Its `meta` has `decoder.
 
 `willett-hw` also has an **opt-in LM readout**: `m.text(stream, readout="lm")`. It is a CTC prefix beam search (beam 8 with a Tatoeba 6-gram character LM, weight 0.5, length bonus 1; `fidetype.pretrained.lmreadout`, NumPy) after a no-signal gate (see below). `m.lm_readout()` returns the readout object (`text`, `nbest`, `decode_fn`). The LM file `eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz` (every Willett text blocked from it) is the only LM of the readout, so it is the default. It is local only (manifest role `text`, SHA-256 checked; model folder or `<cache>/text/`): its build blocklist holds research-only emg2qwerty texts, so we do not release the file.
 
+### Using the language model with `willett-hw-v2`
+
+Treat text from `m.text(stream, readout="lm")` as a suggestion. **The no-signal gate did not reliably detect shuffled decoder frames in an offline test.** The readout returned text for 77 of 80 real inputs and 77 of 80 inputs with shuffled decoder frames. Some of the gate's five features can change when shuffling splits or joins runs of the same predicted token.
+
+For an app that displays choices, use `m.guard(readout="lm")` with the default offer gates and respect `WITHHOLD`. The guard offered choices on 75 of 80 real inputs and 0 of 80 frame-shuffled inputs. It never committed text. These counts describe one participant.
+
+Run `fidetype decoders info willett-hw-v2` to see the model card. See the [test controls](pretrained-results.md#willett-hw-v2) and [release card limits](../release/weights/willett-hw-v2.model-card.md#limits).
+
 ## The trust guard
 
 `m.guard()` loads the [trust configuration](glossary.md#trust-configuration) that we calibrated for the model (`fidetype.trust.load`). The guard input differs per model. So use one call for every model: `m.decide(stream)` (the default guard is built at the first call and then kept; pass `guard=` to use your own, and `utterance_id=` for the audit log). `m.guard_input(stream)` gives the guard input, so `m.decide(stream)` is `m.guard().decide(m.guard_input(stream))`. The guarantee holds only for the decoder and the text decoder that the configuration was calibrated with. `print(m.guard().sheet)` shows the guarantee sheet, with the `config_id` of the configuration.

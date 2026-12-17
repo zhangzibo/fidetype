@@ -89,11 +89,15 @@ Version 2 of the `willett-hw` decoder: the same model and data split, a tuned tr
 | Opt-in LM readout | character error rate 0.0821 with its no-signal gate (3 of 80 real inputs stopped), 0.0780 without the gate |
 | Guards | two guards (without LM, and on the LM readout), each with the offer gates `coherence` and `lm_beam_direction >= 0`. Offer only: 40 calibration items are fewer than the 45 that alpha 0.05 needs, so no commit threshold is certified. Test: 0 commits; offers 77 / 80 (guard without LM) and 75 / 80 (LM guard); safe WPM 0 (vacuous) |
 | Controls | commits 0 on every null input, so the commit-side checks pass trivially and show nothing yet. Offers with the gates: time-shuffled, zero, uniform, frame-shuffled and time-reversed input 0 / 80 each, for both guards. Offer null control (validation): **pass only with the offer gates**. Each guard file's own sheet (no offer gate) says **FAILED**: frame-shuffled frames get an offer on 297 / 300 (guard without LM) and 296 / 300 (LM guard), real 40 / 40. So use a guard with its offer gates on (the default); with `offer_gate=False` its offers do not depend on the signal |
-| Known gap | the no-signal gate of the LM readout does not catch frame-shuffled decoder frames (text on 77 / 80, as on real input). Only the guards' offer gates stop them |
+| Bare LM readout | The no-signal gate stopped 3 / 80 inputs in each condition. The readout emitted text on 77 / 80 real inputs and 77 / 80 frame-shuffled inputs. The gate did not reliably detect this shuffle. The LM guard with offer gates enabled offered choices on 75 / 80 real inputs and 0 / 80 frame-shuffled inputs. |
 | Configuration | manifest `src/fidetype/pretrained/manifests/willett-hw-v2.json`; guards `willett-hw-v2.guard.json` and `willett-hw-v2.lm.guard.json` (release files) |
 | Limits | one participant, 10 sessions; the split of version 1 (score it only on its own test blocks); the guards need the local LM file |
 
-Details: [pre-registration](../experiments/2026-11-29-p14-65-willett-hw-v2/plan.md), [results](../experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json), [review notes](../experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md).
+**Frame order matters.** The readout returned no text on time-shuffled, zero or uniform input (0 / 80 each). Those controls and real input formed the pre-registered readout check. Shuffling the decoder frames was a separate test. Passing the readout check gives no assurance that the frames are in order.
+
+Equal totals do not show that the gate made the same decision on each pair. Shuffling can split or join runs of the same predicted token. This can change three of the five [gate features](../src/fidetype/pretrained/lmreadout.py) (`peak`, `kps` and `log_n_keys`).
+
+See the [readout guide](pretrained-decoders.md#using-the-language-model-with-willett-hw-v2), [model card limits](../release/weights/willett-hw-v2.model-card.md#limits), [pre-registration](../experiments/2026-11-29-p14-65-willett-hw-v2/plan.md), [results](../experiments/2026-11-29-p14-65-willett-hw-v2/results/results.json), [LM test counts](../experiments/2026-11-29-p14-65-willett-hw-v2/results/test-lm.json) and [review notes](../experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-02-review.md).
 
 ## `kt-semg-lda`
 
