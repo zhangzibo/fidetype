@@ -3,7 +3,7 @@ title: Compute setup (GPU training on Windows with ROCm)
 type: question
 tags: [compute, rocm, gpu, latency, cpu-isolation, parallel]
 sources: []
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Compute setup: GPU training on Windows with ROCm
@@ -102,7 +102,8 @@ set `torch.backends.cudnn.enabled = False` to use native PyTorch kernels
 
 The [smoke test](../../tools/env/gpu_smoke.py) now checks this workaround
 when Windows PyTorch reports HIP and architecture `gfx1101`. It disables
-MIOpen only for a small fp32 training-mode `BatchNorm2d` check, then restores
+MIOpen for small fp32 training checks of `BatchNorm2d` and both Toronto
+`BatchNorm1d` input ranks, then restores
 the previous setting even on failure. It checks the output and the input,
 weight and bias gradients against known values. It leaves the existing
 bf16 training check unchanged. Other targets report that this check was
@@ -114,10 +115,28 @@ An approved hardware smoke on the target build remains pending. A pass
 would verify only the fallback. The probe never tries the failing MIOpen
 path and cannot establish whether a newer build fixes it.
 
-Before reusing the [Toronto trainer](../../experiments/2026-11-11-emg-toronto/train.py)
-on this GPU, review its `BatchNorm1d` path separately. It can select the GPU
-and has no explicit MIOpen override. The A1 failure does not establish that
-this different workload fails.
+The [Toronto trainer](../../experiments/2026-11-11-emg-toronto/train.py)
+also disables MIOpen during training on Windows ROCm gfx1101 and restores
+the prior setting on exit. CPU training and other GPUs keep their settings.
+This precaution does not establish that the original Toronto workload fails.
+
+## T15 GRU training on the RX 7800 XT
+
+**Decision, 2026-12-16. Stop repeating MIOpen GRU attempts on the two
+tested Windows builds.** The pinned PyTorch 2.9.1 + ROCm 7.2.1 build
+failed the gradient check during kernel compilation. The separate
+2026-11-28 nightly probe hit another compiler error. Neither established
+a passing training curve. WSL2 with Linux ROCm remains untested here.
+
+Keep the synchronous fp32 hybrid GRU for the tested workload. In the
+same benchmark run it took 0.734 s/step against 1.248 for native. Both
+hybrid and fused passed the numerical checks. Reconsider MIOpen when
+a materially different supported stack is available for the same checks.
+See the [decision and acceptance criteria](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-miopen-gru.md).
+
+The [bf16 allocation failure](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-bf16-oom.md)
+occurred with the native GRU and asynchronous feed. Its cause remains
+unresolved. The fp32 results do not validate bf16 training.
 
 ## Caveats
 

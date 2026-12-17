@@ -32,6 +32,7 @@ import math
 import os
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 os.environ.setdefault("TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL", "1")
@@ -262,6 +263,28 @@ def run_one(name: str, sp, X: torch.Tensor, y: np.ndarray, files, file_idx, dev)
     return m
 
 
+@contextmanager
+def _batchnorm_backend(dev):
+    """Use native BatchNorm on the Windows ROCm target affected in A1."""
+    if (dev.type != "cuda" or sys.platform != "win32"
+            or not getattr(torch.version, "hip", None)):
+        yield
+        return
+    props = torch.cuda.get_device_properties(dev)
+    if (getattr(props, "gcnArchName", "") or "").split(":", 1)[0] != "gfx1101":
+        yield
+        return
+
+    backend = torch.backends.cudnn
+    previous = backend.enabled
+    try:
+        backend.enabled = False
+        log("MIOpen disabled for BatchNorm1d on Windows ROCm gfx1101")
+        yield
+    finally:
+        backend.enabled = previous
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="xsession,xsession_linear,xsession_permuted,calib_a,calib_b,xsubject_f0,xsubject_f1,xsubject_f2,xsubject_f3")
@@ -270,7 +293,7 @@ def main() -> None:
     RUNS.mkdir(parents=True, exist_ok=True)
     (RUNS / "pid.txt").write_text(str(os.getpid()))
     dev = torch.device("cuda" if torch.cuda.is_available() and not a.cpu else "cpu")
-    with keep_awake(log):
+    with keep_awake(log), _batchnorm_backend(dev):
         Xn, y, file_idx, files = load()
         sp, fold_of = splits(files, file_idx)
         (RUNS / "splits.json").write_text(json.dumps({"xsubject_fold_of": fold_of,

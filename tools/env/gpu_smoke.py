@@ -5,7 +5,7 @@ Usage: <venv>\\Scripts\\python.exe tools/env/gpu_smoke.py
 The script checks that torch sees the AMD GPU, that GEMM works in fp32
 and bf16, that a small training loop runs in bf16 autocast, and that the
 fidetype package imports. On Windows ROCm gfx1101 it also checks the
-BatchNorm2d workaround. It exits with code 1 if one check fails.
+BatchNorm1d and BatchNorm2d workaround. It exits with code 1 if one check fails.
 """
 
 import platform
@@ -24,7 +24,7 @@ def check_batchnorm(torch, dev, arch: str) -> None:
     """Check the native fallback only on the Windows ROCm architecture seen in A1."""
     if (sys.platform != "win32" or not getattr(torch.version, "hip", None)
             or arch.split(":", 1)[0] != "gfx1101"):
-        print("BatchNorm2d workaround not checked (requires Windows ROCm gfx1101)")
+        print("BatchNorm2d and BatchNorm1d workaround not checked (requires Windows ROCm gfx1101)")
         return
 
     # A1 (5f51e28) hit miopenStatusUnknownError on the first forward pass.
@@ -33,27 +33,44 @@ def check_batchnorm(torch, dev, arch: str) -> None:
     previous = backend.enabled
     try:
         backend.enabled = False
-        layer = torch.nn.BatchNorm2d(2).to(dev).train()
-        # Each channel has population variance 1. The channel means are 0 and 2.
-        x = torch.tensor([[[[-1., 1.]], [[1., 3.]]]] * 2, device=dev,
-                         dtype=torch.float32, requires_grad=True)
-        y = layer(x)
-        y[0, :, 0, 0].sum().backward()
-        torch.cuda.synchronize()
-        # Ignoring epsilon changes these references by less than 1e-5.
-        for name, actual, expected in (
-            ("output", y, [[[[-1., 1.]], [[-1., 1.]]]] * 2),
-            ("input gradient", x.grad, [[[[v, 0.]], [[v, 0.]]] for v in (0.5, -0.5)]),
-            ("weight gradient", layer.weight.grad, [-1., -1.]),
-            ("bias gradient", layer.bias.grad, [1., 1.]),
-        ):
-            if actual is None or not torch.isfinite(actual).all():
-                raise RuntimeError(f"missing or non-finite {name}")
-            torch.testing.assert_close(actual.detach().cpu(), torch.tensor(expected, dtype=torch.float32),
-                                       rtol=0, atol=1e-5)
+        # A1 image features, Toronto convolution features and Toronto log-RMS.
+        _check_layer(torch, dev, torch.nn.BatchNorm2d(2), 4)
+        _check_layer(torch, dev, torch.nn.BatchNorm1d(2), 3)
+        _check_layer(torch, dev, torch.nn.BatchNorm1d(2, affine=False), 2)
     finally:
         backend.enabled = previous
-    print("BatchNorm2d fp32 forward and backward OK (MIOpen disabled for this check)")
+    print("BatchNorm2d and BatchNorm1d fp32 forward and backward OK (MIOpen disabled for this check)")
+
+
+def _check_layer(torch, dev, layer, rank):
+    # Each channel has population variance 1. The channel means are 0 and 2.
+    layer = layer.to(dev).train()
+    if rank == 2:
+        values = [[-1., 1.], [1., 3.]] * 2
+        output = [[-1., -1.], [1., 1.]] * 2
+        gradient = [[v, v] for v in (0.5, 0., -0.5, 0.)]
+    elif rank == 3:
+        values = [[[-1., 1.], [1., 3.]]] * 2
+        output = [[[-1., 1.], [-1., 1.]]] * 2
+        gradient = [[[v, 0.], [v, 0.]] for v in (0.5, -0.5)]
+    else:
+        values = [[[[-1., 1.]], [[1., 3.]]]] * 2
+        output = [[[[-1., 1.]], [[-1., 1.]]]] * 2
+        gradient = [[[[v, 0.]], [[v, 0.]]] for v in (0.5, -0.5)]
+    x = torch.tensor(values, device=dev, dtype=torch.float32, requires_grad=True)
+    y = layer(x)
+    y[(0, slice(None)) + (0,) * (rank - 2)].sum().backward()
+    torch.cuda.synchronize()
+    checks = [("output", y, output), ("input gradient", x.grad, gradient)]
+    if layer.affine:
+        checks.extend([("weight gradient", layer.weight.grad, [-1., -1.]),
+                       ("bias gradient", layer.bias.grad, [1., 1.])])
+    # Ignoring epsilon changes these references by less than 1e-5.
+    for name, actual, expected in checks:
+        if actual is None or not torch.isfinite(actual).all():
+            raise RuntimeError(f"missing or non-finite rank-{rank} {name}")
+        torch.testing.assert_close(actual.detach().cpu(), torch.tensor(expected, dtype=torch.float32),
+                                   rtol=0, atol=1e-5)
 
 
 def main() -> int:
@@ -167,7 +184,7 @@ def main() -> int:
     try:
         check_batchnorm(torch, dev, getattr(props, "gcnArchName", "") or "")
     except Exception as e:  # noqa: BLE001
-        fail(f"BatchNorm2d: {e!r}")
+        fail(f"BatchNorm: {e!r}")
 
     # 4. The repo package must import.
     try:
