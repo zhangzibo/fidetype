@@ -6,6 +6,22 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 14:04 (records R-97, first pass)
+
+- First pass from about 13:36 PST through `3bb27727`, after `9ad24b81`. Three closures move the tracker from 726 to 729 of 845 countable tasks, leaving 116. New starts are estimates. Finishes use Git times.
+- P14-133 and P14-135 (`c3af4ac2`, 13:38:10 PST). The registered 30/27/49 split met the alternative LTT minimum. Both guards were feasible with zero LTT commits. On 80 test sentences the built-in guard committed zero and the LM committed twice, once wrongly. The LM also made one wrong commit on 80 frame shuffles within the allowed four. Decoder selection reused validation, tests were previously inspected and prompts overlapped. P14-47 numerical result only. The existing offer-only release stays unchanged.
+- P2-06 (`a7053979`, 13:56:29 PST). Manual CI builds and verifies vcpkg, Conan, NuGet and Maven candidates. No dispatch or publication. P2-07 registry arrangements are separate.
+- P5-25 `91b5829a` isolates the two private projections. P5-26 `3bb27727` checks roster and eligibility. Real verification and replay remain open. Mixed-text approval applies only to these two tasks. D-27 preparation for P15-48 remains paused.
+- P6-15 `5cdaa663` checked KT, Toronto and original MEG cohort metadata. Fits remain open. P6-06 `f7a9ff4d` and `24d82446` registered and implemented input controls. The 27 held-out handwriting overlaps cannot replace the original RNN. Results pending.
+- P2-24 1566ad03 (14:05:48 PST) adds bounded Windows replacement retries to six save paths across four historical runners. All 17 generated CPU review tests passed. Shared parallel and preprocessing changes must wait because P5-29 pins the entire src tree. The onset cache remains frozen under P4-12.
+- P5-25 T12 matched 320 of 400 trials through the last checkpoint. The resource monitor stopped verification at 14:02 PST without logging which limit fired. No attestation or retry. A coordinated restart must check all 400 from scratch. T15 lacks an authenticated full matrix or ordered score digest. Different synthetic final frames produced the same historical digest. Exact agreement on all 701 outputs remains required. Neither replay ran.
+- P4-12 The d6d14290 fit exited 0. The monitor reported INCOMPLETE after an unidentified job member remained at exit. Shutdown was confirmed. Independent verification of the fit digest, gate, bindings and budget passed. The frozen fit is accepted under the plan despite the monitor exception. Keep the original INCOMPLETE marker. Do not refit. See `$env:TEMP/p412review97.txt` for the receipt and remaining budget. Held-out testing has not started and requires separate authorization. F1, precision and CER remain open.
+- P11-15 `dfcf4189` and `174c2904` blocked by load. Monitor stopped at 13:50 PST before any arm.
+- P5-29 `a5f8c8b0` started at 13:57:26 PST under the reviewed supervisor after eight input pins passed. Calibration active at 14:04 PST. No outcome yet.
+- Keep P5-29 inputs, runner and dependencies frozen until release. No timing overlap. The revised supervisor owns the job after review identified a PID stop risk. It enforces one CPU worker with both GPU masks set to -1, a 4 GiB peak limit and a 2.5 GiB reserve.
+- Check `Get-Content "$env:TEMP/p529-97.txt" -Tail 6`. Set `$root=Join-Path $env:TEMP 'p529-reviewed-f3f05042473c488bb02702b5cf88ba71'`. Read `Get-Content "$root/monitor.log" -Tail 4` and `Get-Content "$root/progress.log" -Tail 3`.
+- Stop with `New-Item -ItemType File -Path "$root/STOP"` and verify supervisor shutdown. Never stop by PID. No partial resume. Recoordinate a full restart with the verified pair in `$env:TEMP/p529-final97.txt`, fresh private scratch, the same pins and masks, single-thread BLAS, at least 6 GiB free and the reserve above combined demand.
+
 ## Update 2026-12-17 00:01 (records R-96)
 
 - Batch started at 22:53 PST on 2026-12-16. Main at `12922f6a`. Ten reviewed closures since `03ce019c` move the tracker from 716 to 726 of 845 countable tasks, leaving 119. Finish times use Git commits. New starts are estimates from registration or batch start. CI queued. GPU idle. P15-62 still needs approval.
