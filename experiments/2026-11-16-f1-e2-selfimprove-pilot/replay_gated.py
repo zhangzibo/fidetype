@@ -253,10 +253,7 @@ def run_arm(arm: str, trunk, ck, route) -> None:
         S["days"].append(summ)
         with open(st_dir / f"records-S{si:02d}.pkl", "wb") as f:  # per-trial: derived only
             pickle.dump(recs, f)
-        tmp = st_dir / "state.tmp"
-        with open(tmp, "wb") as f:
-            pickle.dump(S, f)
-        tmp.replace(sf)
+        R.save_state(S, sf)
         C.log(logf, f"{arm} S{si}: n {summ['n']} PER_C {summ['ph_ed_c'] / max(1, summ['ph_n_c']):.4f} "
                     f"commits {summ['commits']} wrong {summ['wrong_commits']:.0f} lam {extra['lambda_active']} "
                     f"active {active} accepted {rec1.accepted} live {live} null {extra['null_raw']} "

@@ -103,6 +103,16 @@ def load_module(name: str, path: Path):
     return m
 
 
+# E2Q imports fidetype from its own snapshot. Keep that package name free.
+_atomic = load_module("_cal_scores_atomic", REPO / "src/fidetype/utils/atomic.py")
+
+
+def save_record(path: Path, rec: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
+    _atomic.replace_retry(tmp, path)
+
+
 def jnum(x: float) -> float | str:
     x = float(x)
     return x if math.isfinite(x) else ("inf" if x > 0 else "-inf")
@@ -126,9 +136,7 @@ def save_items(gid: str, rec: dict) -> None:
            "note": "salted hashes only (unit h, group g; salt of the track split file); no text, no plain id; "
                    "score -inf = cannot commit at any threshold; fallback = loss of the commit_p = inf decision",
            **rec, "score": [jnum(x) for x in rec["score"]]}
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
-    tmp.replace(p)
+    save_record(p, rec)
     log(f"{gid}: stored {n} calibration items -> {p.name}")
 
 
@@ -833,9 +841,7 @@ def stage_e2q_groupctl(worker: int = 0, n_workers: int = 1) -> None:
                        ltt_commits=int(sh.ltt_commits), ltt_wrong=int(sh.ltt_wrong_commits), n_ltt=int(sh.n_ltt),
                        certified=bool(math.isfinite(thr) and sh.ltt_commits >= 1))
         rec["seconds"] = round(time.time() - t0, 1)
-        tmp = f.with_suffix(".tmp")
-        tmp.write_text(json.dumps(rec) + "\n", encoding="utf-8")
-        tmp.replace(f)
+        save_record(f, rec)
         log(f"e2q-groupctl w{worker} {a} grouping {j}: {rec['status']} commits {rec['ltt_commits']} ({rec['seconds']} s)")
 
 

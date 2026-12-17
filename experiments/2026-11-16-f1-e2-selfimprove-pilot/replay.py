@@ -25,6 +25,7 @@ from fidetype.eval.ewpm import SentenceRecord, summarize
 from fidetype.interact.simulated_user import SimulatedUser, UserConfig
 from fidetype.trust import FeedbackUser, GuardedUpdateLoop
 from fidetype.trust.policy import Action, Decision
+from fidetype.utils.atomic import replace_retry
 
 ROOT = Path(os.environ.get("F1E2_ROOT", str(C.OWN / "replay")))  # override: smoke tests only
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -133,6 +134,13 @@ def day_summary(recs: list[dict], extra: dict) -> dict:
         s["label_sources"][r["source"]] = s["label_sources"].get(r["source"], 0) + 1
     s.update(extra)
     return s
+
+
+def save_state(state, path: Path) -> None:
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("wb") as f:
+        pickle.dump(state, f)
+    replace_retry(tmp, path)
 
 
 def run_arm(arm: str, trunk, ck, route) -> None:
@@ -268,10 +276,7 @@ def run_arm(arm: str, trunk, ck, route) -> None:
         S["days"].append(summ)
         with open(st_dir / f"records-S{si:02d}.pkl", "wb") as f:  # per-trial: derived only
             pickle.dump(recs, f)
-        tmp = st_dir / "state.tmp"
-        with open(tmp, "wb") as f:
-            pickle.dump(S, f)
-        tmp.replace(sf)
+        save_state(S, sf)
         C.log(logf, f"{arm} S{si}: n {summ['n']} PER_C {summ['ph_ed_c'] / max(1, summ['ph_n_c']):.4f} "
                     f"commits {summ['commits']} wrong {summ['wrong_commits']:.0f} silent {summ['silent']} "
                     f"lam {extra['lambda_session']} alarm {extra['alarm']} null {extra['null']} ({summ['seconds']:.0f}s)")

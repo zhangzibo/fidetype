@@ -43,6 +43,7 @@ import b1data as D  # noqa: E402
 import b1feat as FT  # noqa: E402
 import b1gate as G  # noqa: E402
 from scipy import stats  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 
 RAW = Path(r"C:\Users\zhang\bci-data\raw\penn-ram-fr1")
 OUT = Path(r"C:\Users\zhang\bci-data\derived\b1-penn-ram-fr1")
@@ -76,7 +77,7 @@ class Ctx:
 def jdump(obj, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, sort_keys=True, default=_jdefault), encoding="utf-8")
-    os.replace(tmp, path)
+    replace_retry(tmp, path)
 
 
 def _jdefault(o):
@@ -174,6 +175,12 @@ class CMReader:
         return self.mm[k].astype(np.float64) * self.gain[k] + self.offset[k]
 
 
+def save_features(outp: Path, **arrays) -> None:
+    part = outp.with_suffix(".part.npz")
+    np.savez(part, **arrays)
+    replace_retry(part, outp)
+
+
 def feat_name(rank: int, ses: int) -> str:
     return f"r{rank:02d}_ses{ses}.npz"
 
@@ -228,10 +235,8 @@ def session_features(raw_files: str, out: str, subject: str, rank: int, ses: int
         except OSError:
             pass
     rd.close()
-    part = outp.with_suffix(".part.npz")
-    np.savez(part, labels=np.array(rd.labels), y=w.recalled, lst=w.lst, sp=w.serialpos, fs=fs,
-             a0=np.array([a0w, a0r]), n_dropped_range=int((~valid).sum()), **z)
-    os.replace(part, outp)
+    save_features(outp, labels=np.array(rd.labels), y=w.recalled, lst=w.lst, sp=w.serialpos, fs=fs,
+                  a0=np.array([a0w, a0r]), n_dropped_range=int((~valid).sum()), **z)
     return f"feat {outp.name}: {len(idx)} words, {nc} ch, {int((~valid).sum())} words out of range, {time.time() - t0:.0f} s"
 
 
