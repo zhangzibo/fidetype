@@ -339,6 +339,8 @@ class GuaranteeSheet:
                 f"{h['n_certified']} certified ({h['n_order']} ordering + {h['n_test']} test items)",
                 f"  grounding          {h.get('grounding') or 'none'}",
             ]
+            if h.get("strict_evidence"):
+                lines.append("  strict evidence    a unique aligned acoustic peak per lexical label")
         if self.precision:
             q = self.precision
             cutoff_name = "learned sentence score" if q.get("score") == "learned" else "commit_p"
@@ -590,6 +592,19 @@ class _Codec:
     input_scale: str = "auto"
     #: Word list of the built-in decoder (logits only; None = no lexicon).
     lexicon: tuple[str, ...] | None = None
+    # Reconstructed from the calibrated recipe on load.
+    strict_evidence: bool = False
+
+    def check_frames(self, x: Any) -> None:
+        if self.strict_evidence:
+            from fidetype.trust.halluc_bound import _unverified_frames
+
+            if _unverified_frames(x):
+                raise ValueError("strict_evidence rejects masked or unsupported acoustic frames")
+            a = np.asarray(x)
+            if (a.ndim != 2 or not a.size or a.shape[1] != len(self.vocab.tokens)
+                    or a.dtype.kind not in "iuf" or not np.isfinite(a).all()):
+                raise ValueError("strict_evidence requires a nonempty, finite numeric (T, V) matrix")
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {"kind": self.kind, "decoder": dict(self.decoder)}
@@ -617,6 +632,7 @@ class _Codec:
     def stream(self, x: Any, input_scale: str | None = None) -> NeuralTextStream:
         from fidetype.adapters.ctc_logits import DecoderInfo, from_array
 
+        self.check_frames(x)
         dec = DecoderInfo(modality=self.decoder["modality"], name=self.decoder["name"],
                           version=self.decoder["version"], causal=False)
         return from_array(x, self.vocab, dec, frame_period=self.frame_period,
@@ -710,7 +726,16 @@ class TrustGuard:
         frames = codec.kind == "logits"
         #: P15-06 commit grounding gate (:class:`~fidetype.trust.halluc_bound.HallucGate`) and its statistics
         #: (:class:`~fidetype.trust.halluc_bound.CommitGrounding`). None: off (P14-03 behaviour).
-        self.halluc_gate = None if halluc_gate is None or halluc_gate.is_off else halluc_gate
+        strict = config.recipe.get("halluc_bound", {}).get("strict_evidence", False)
+        if not isinstance(strict, bool):
+            raise ValueError("strict_evidence must be boolean")
+        self._strict_evidence = strict
+        if strict and (halluc_gate is None or grounding is None or not frames
+                       or grounding.blank != codec.vocab.blank_id):
+            raise ValueError("strict_evidence requires a logits grounding gate with matching blank")
+        if strict:
+            self._codec = replace(codec, strict_evidence=True)
+        self.halluc_gate = halluc_gate if strict or (halluc_gate is not None and not halluc_gate.is_off) else None
         self.grounding = grounding
         if self.halluc_gate is not None and (grounding is None or not frames):
             raise ValueError("a commit grounding gate needs grounding= and logits input")
@@ -769,6 +794,8 @@ class TrustGuard:
         def capture(stream: NeuralTextStream) -> NBest:
             # the frame-calibrated log-probabilities that the decoder sees (the grounding gate reads them)
             self._last_lp = np.asarray(stream.log_probs, dtype=np.float64)
+            if self._codec.strict_evidence:
+                self._last_lp = self._last_lp.copy()
             nb = decode(stream)
             self._last_nb = nb
             return nb
@@ -897,6 +924,8 @@ class TrustGuard:
         return dict(json.loads(evidence.decision), offer_display_order=order)
 
     def _run_layer(self, layer: Any, events: Sequence[Mapping[str, Any]]) -> Any:
+        if self._strict_evidence:
+            self._last_lp = None
         layer.new_item("default")
         out = []
         for ev in events:
@@ -1124,6 +1153,13 @@ class TrustGuard:
             return None
         text = sd.decision.shown_candidates[0] if sd.decision.shown_candidates else ""
         lp = self._last_lp
+        if self._strict_evidence:
+            if lp is None:
+                return "no frames"
+            st = self.grounding.stats(lp, text, strict_evidence=True)
+            if not math.isfinite(st.sentence_deficit) or not math.isfinite(st.max_word_deficit):
+                return "no positive acoustic evidence"
+            return self.halluc_gate.violation(st)
         st = self.grounding.stats(lp, text) if lp is not None else None
         return "no frames" if st is None else self.halluc_gate.violation(st)
 
@@ -1537,6 +1573,7 @@ class GuardSession:
 
         if self._closed:
             raise RuntimeError("this session has ended")
+        self._g._codec.check_frames(chunk)
         a = np.asarray(chunk)
         if a.ndim != 2 or a.shape[1] != self._V:
             raise ValueError(f"a chunk must be (n, {self._V}), got shape {a.shape}")
@@ -1636,6 +1673,9 @@ def load(path: str | PathLike[str], decode_fn: UserDecodeFn | None = None, *,
         raise ValueError(f"this guard was calibrated with your own decoder ({saved}); pass decode_fn= "
                          "(the same function), or the guarantee does not apply")
     sheet = GuaranteeSheet.from_dict(d["sheet"]) if d.get("sheet") else None
+    if sheet is not None and (sheet.halluc or {}).get("strict_evidence", False) != (
+            config.recipe.get("halluc_bound", {}).get("strict_evidence", False)):
+        raise ValueError("strict_evidence mismatch between guarantee sheet and config")
     gate = None
     if d.get("halluc_gate"):
         from fidetype.trust.halluc_bound import HallucGate
@@ -1757,6 +1797,7 @@ def calibrate(
     seed: int = 0,
     audit_text: bool = True,
     grounding: Any = None,
+    strict_evidence: bool = False,
     llm: Any = None,
     halluc_alpha: float = 0.01,
     halluc_delta: float | None = None,
@@ -1908,6 +1949,11 @@ def calibrate(
     audit_text
         Keep the shown text in the audit log (default True). False keeps
         only actions, scores and hashes.
+    strict_evidence
+        With grounding and logits, require varying frames and a unique acoustic
+        peak on the CTC alignment of every lexical label before a sentence commit.
+        This veto is independent of the LM and relative deficit thresholds.
+        It checks model scores only and cannot establish the signal's origin.
     grounding, llm, halluc_alpha, halluc_delta, fluent_threshold, halluc_grid, halluc_select
         Optional hallucination bound (P15-06, :mod:`fidetype.trust.halluc_bound`).
         Off by default: with ``grounding=None`` and ``llm=None`` nothing
@@ -2077,6 +2123,8 @@ def calibrate(
     if decode_fn is not None and lexicon is not None:
         raise ValueError("lexicon is for the built-in decoder; put the lexicon into your own decode_fn")
     halluc_on = grounding is not None or llm is not None
+    if not isinstance(strict_evidence, bool) or (strict_evidence and grounding is None):
+        raise ValueError("strict_evidence must be boolean and requires grounding= when enabled")
     if grounding is not None and kind != "logits":
         raise ValueError("grounding is for logits input only (it needs the frames)")
     if halluc_on:
@@ -2154,7 +2202,9 @@ def calibrate(
             cv = load_vocab(vocab, blank, word_delimiter=word_delimiter)
         else:
             cv = vocab_from_list(list(vocab), blank, word_delimiter=word_delimiter)
-        codec = _Codec("logits", dec_meta, cv, float(frame_period), input_scale, lex)
+        codec = _Codec("logits", dec_meta, cv, float(frame_period), input_scale, lex, strict_evidence)
+        if strict_evidence and _as_commit_grounding(grounding).blank != cv.blank_id:
+            raise ValueError("strict_evidence requires grounding with matching blank")
         streams = [codec.stream(x) for x in inputs]
         decode = _decode_fn_for(decode_fn, lex)
     else:
@@ -2323,7 +2373,7 @@ def calibrate(
                               _as_commit_grounding(grounding), llm, float(halluc_alpha), h_delta,
                               fluent_threshold, halluc_grid, rng_controls, null_trials, rate, null_inputs,
                               halluc_select, target_precision=float(target_precision) if prec_on else None,
-                              delta_p=p_delta if prec_on else None)
+                              delta_p=p_delta if prec_on else None, strict_evidence=strict_evidence)
     elif prec_on:
         guard = _precision_bound(guard, sheet, inputs, texts, order, n_fit, n_pol, kind, decode_fn, audit_text,
                                  float(target_precision), p_delta, precision_grid, rng_controls, null_trials, rate,
@@ -2633,7 +2683,8 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
                   fluent_threshold: float | None, halluc_grid: Mapping[str, Sequence[float]] | None,
                   rng_controls: np.random.Generator, null_trials: int, rate: float,
                   null_inputs: _NullInputs | None, select: str = "fewest_halluc", *,
-                  target_precision: float | None = None, delta_p: float | None = None) -> TrustGuard:
+                  target_precision: float | None = None, delta_p: float | None = None,
+                  strict_evidence: bool = False) -> TrustGuard:
     """The P15-06 step of :func:`calibrate`: joint LTT of (commit_p, tau_commit, tau_word); a new guard.
 
     With ``target_precision`` (P5-02), the precision risk is a third risk of the same joint test, at level
@@ -2669,7 +2720,10 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         lp = g0._last_lp
         st = H.GroundingStats(0.0, ())
         if grounding is not None:
-            st = grounding.stats(lp, r0.text) if lp is not None else None
+            if strict_evidence:
+                st = grounding.stats(lp, r0.text, strict_evidence=True) if lp is not None else None
+            else:
+                st = grounding.stats(lp, r0.text) if lp is not None else None
             if st is None:
                 st = H.UNGROUNDED
         wrong = _bound_wrong(g0, r0.text, t)
@@ -2677,7 +2731,8 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         fb = g_inf._decide_quiet(x)
         fb_top = fb.choices[0] if fb.choices else ""
         fb_wrong = fb.raw_action == "OFFER_WORDS" and _bound_wrong(g_inf, fb_top, t)
-        return H.ItemStats(True, score, wrong, fluent, fb_wrong, st)
+        eligible = not strict_evidence or (math.isfinite(st.sentence_deficit) and math.isfinite(st.max_word_deficit))
+        return H.ItemStats(eligible, score, wrong, fluent, fb_wrong, st)
 
     o_items = [item(int(i)) for i in order[n_fit:n_fit + n_pol]]
     t_items = [item(int(i)) for i in order[n_fit + n_pol:]]
@@ -2717,6 +2772,8 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         info["score"] = "learned"
     recipe["halluc_bound"] = {k: info[k] for k in ("loss", "fluent_threshold", "alpha_h", "delta_h", "method",
                                                    "grounding", "selected", "select")}
+    if strict_evidence:
+        recipe["halluc_bound"]["strict_evidence"] = info["strict_evidence"] = True
     prec_info = None
     if joint_p:
         prec_info = _joint_precision_info(res, float(target_precision), float(delta_h), c0, frozen.config_id,
@@ -2727,7 +2784,7 @@ def _halluc_bound(guard: TrustGuard, sheet: GuaranteeSheet, inputs: Sequence[Any
         info["target_precision"] = float(target_precision)
         recipe["precision_bound"] = {k: prec_info[k] for k in ("target_precision", "delta_p", "method", "selected")}
     final = _bound_config(guard, sel.commit_p, recipe)
-    gate = None if sel.gate.is_off or grounding is None else sel.gate
+    gate = sel.gate if strict_evidence or (grounding is not None and not sel.gate.is_off) else None
     new = TrustGuard(final, codec, None, user_fn, audit_text, halluc_gate=gate,
                      grounding=grounding if gate is not None else None)
     # in-sample LTT check and null controls of the final guard (same control inputs as before)

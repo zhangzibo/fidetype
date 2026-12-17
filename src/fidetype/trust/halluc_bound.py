@@ -70,6 +70,7 @@ Licence: our own code, Apache-2.0.
 from __future__ import annotations
 
 import math
+from collections import UserList, deque
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
@@ -154,6 +155,19 @@ class GroundingStats:
 UNGROUNDED = GroundingStats(math.inf, (math.inf,))
 
 
+def _unverified_frames(x: Any, depth: int = 0) -> bool:
+    """Reject hidden masks and opaque array conversions before coercion.
+
+    Only inspect known containers. A custom __array__ can discard a mask
+    independently of what iteration exposes. A matrix has at most two levels.
+    """
+    if type(x) in (np.ndarray, np.memmap, np.ma.MaskedArray):
+        return bool(np.ma.is_masked(x)) or x.dtype.kind not in "iuf"
+    if type(x) in (list, tuple, deque, UserList, range):
+        return depth >= 2 or any(_unverified_frames(row, depth + 1) for row in x)
+    return type(x) not in (float, int) and not isinstance(x, (np.integer, np.floating))
+
+
 class CommitGrounding:
     """Sentence and word evidence statistics of a text (module docstring, item 1).
 
@@ -210,12 +224,25 @@ class CommitGrounding:
             out.append((list(s), widx))
         return out
 
-    def stats(self, log_probs: np.ndarray, text: str) -> GroundingStats:
-        """:class:`GroundingStats` of ``text`` on ``log_probs`` (``(T, V)``; rows are log-softmaxed)."""
+    def stats(self, log_probs: np.ndarray, text: str, *, strict_evidence: bool = False) -> GroundingStats:
+        """Score text against frames. In strict mode every lexical CTC occurrence
+        needs a distinct aligned frame where its label beats every alternative,
+        including blank. An unsupported alignment returns UNGROUNDED.
+        """
+        if strict_evidence:
+            if _unverified_frames(log_probs):
+                return UNGROUNDED
+            x = np.asarray(log_probs)
+            if (x.ndim != 2 or min(x.shape) < 2 or x.dtype.kind not in "iuf"
+                    or not np.isfinite(x).all() or not 0 <= self.blank < x.shape[1]
+                    or not text.strip()):
+                return UNGROUNDED
         lp = log_softmax_rows(log_probs)
+        if strict_evidence and (not np.isfinite(lp).all() or np.max(np.ptp(lp, axis=0)) <= 1e-6):
+            return UNGROUNDED
         T = max(1, lp.shape[0])
         alts = self._word_sequences(" ".join(str(text).split()))
-        if alts is None:
+        if alts is None or (strict_evidence and not self._valid_labels(alts, text, lp.shape[1])):
             return UNGROUNDED
         ll = ctc_log_likelihood_many(lp, [a for a, _ in alts], self.blank)
         j = int(np.argmax(ll))
@@ -226,6 +253,8 @@ class CommitGrounding:
         else:
             at = " ".join(str(self.anchor_fn(np.asarray(log_probs))).split())  # the input as given (cache keys)
             aa = self._word_sequences(at)
+            if strict_evidence and (not aa or not self._valid_labels(aa, at, lp.shape[1])):
+                return UNGROUNDED
             a_ll = ctc_log_likelihood_many(lp, [a for a, _ in aa], self.blank) if aa else np.array([-np.inf])
             anchor = float(np.max(a_ll))
             if not math.isfinite(anchor):  # no anchor text: fall back to the best path
@@ -238,6 +267,18 @@ class CommitGrounding:
         _, path = ctc_viterbi_states(lp, labels, self.blank)
         if path.size == 0:
             return UNGROUNDED
+        if strict_evidence:
+            # Odd states are individual label occurrences, even for repeated labels.
+            # Count peaks on the acoustic alignment only, without any LM scores.
+            top_two = np.partition(lp, -2, axis=1)[:, -2:]
+            peaks = top_two[:, 1] - top_two[:, 0] > 1e-6
+            supported = set()
+            for t in np.flatnonzero(peaks & (path % 2 == 1)):
+                k = int(path[t] // 2)
+                if lp[t, labels[k]] == top_two[t, 1]:
+                    supported.add(k)
+            if any(k not in supported for k, word in enumerate(widx) if word >= 0):
+                return UNGROUNDED
         best = lp.max(axis=1)
         sums = np.zeros(n_words)
         cnts = np.zeros(n_words)
@@ -250,6 +291,15 @@ class CommitGrounding:
                     cnts[k] += 1
         wd = tuple(float(sums[k] / cnts[k]) if cnts[k] else math.inf for k in range(n_words))
         return GroundingStats(float(sent), wd)
+
+    def _valid_labels(self, alts: list[tuple[list[int], list[int]]], text: str, width: int) -> bool:
+        words = set(range(len(text.split())))
+        return bool(words and alts) and all(
+            {w for w in indices if w >= 0} == words
+            and all(isinstance(i, (int, np.integer)) and not isinstance(i, bool)
+                    and 0 <= i < width and i != self.blank for i in labels)
+            for labels, indices in alts
+        )
 
 
 # ---------------------------------------------------------------------------
