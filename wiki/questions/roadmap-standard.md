@@ -356,11 +356,12 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
 
 #### P2-01 Python SDK 1.0
-- **2026-12-16, 84ce7591.** Python JSONL export preserves dense normalization and distinct frame times. The writer blocks end during a pending write and retains accepted frame times and counts if flush fails. Independent review passed after both fixes. All 50 focused Python writer cases and 14 export checks passed locally. P2-01 remains open.
+- **Status:** `done` (2026-12-16, [71b88781](../../docs/sdks.md#write-a-versioned-stream-and-inspect-decisions)). Versioned 1.0 Python streams retain the legacy default. Checked decision logs cover text, intent and control. Review findings on cancellation, quality, invalid scores and replay were fixed. Local CPU checks passed 296, skipped two for jsonschema and deselected seven. Focused re-review passed 68. With jsonschema isolated in TEMP, all 184 tests in test_intent_trust.py, test_control_trust.py, test_sdk_decisions.py and test_sdk.py passed with zero skips, including both previously skipped checks. No release. Hosted CI queued.
+- **2026-12-16, 84ce7591.** Python JSONL export preserves dense normalization and distinct frame times. The writer blocks end during a pending write and retains accepted frame times and counts if flush fails. Independent review passed after both fixes. All 50 focused Python writer cases and 14 export checks passed locally. P2-01 remained open at that point.
 - **2026-12-15.** Commit 4f957afd reached main. Python, Rust and TypeScript writers reject frame times that collide after rounding to nine decimal places. Python also rejects invalid signal-quality units. Python and TypeScript guard against reentrant frame writes from callbacks. Independent review passed after the TypeScript reentry finding was fixed.
 - **SDK follow-up.** The full-width sparse reader fixes passed review and reached main in 3c7fa58a. See P1-01 above.
 - **2026-12-15.** See the P1-01 rechecks for profiles, sparse rest mass and HYP-5 writers through `c6fcd70c`.
-- **Status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remain open.
+- **Earlier status:** `in_progress` (2026-12-15). Commit `bc5b7704` added 58 generated Python semantic convention keys. Generator parity and 332 uses in vectors were verified. After the YAML workflow coverage fix, 129 local tests passed with no skips. Both SDK guide examples passed (stream round trip and semantic convention keys). Hosted CI verification and the full Python SDK 1.0 requirements remained open at that point.
 - **2026-12-15, a0fe7b60.** The Python GEN-7 reader stops at the first end, rejects invalid prefixes and honors header resets. For JSONL files and stdin, `nts-conform check` separates streams before the first end and reports each independently. Checks passed across 24 focused tests, 36 kit cases and 162 report comparisons, plus independent rechecks. Standalone checks return structured failure reports for malformed profile values. Unknown profile strings fail when the version is omitted or set to 0.1 or 1.0. Newer minor versions ignore unknown strings without crediting profile coverage. Independent review passed 72 malformed-value comparisons and 144 enum comparisons.
 - **Done when:** The Python SDK meets the 1.0 requirements for the full event model, writer, reader and generated semantic convention constants.
 
@@ -395,7 +396,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-10 Python 3.15 in the CI matrix
 - **Gap:** 64 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P2-09). Follow-up of P2-09.
-- **Status:** `externally_blocked`. The 2026-12-15 PyPI check found no `cp315` wheel for h5py 3.16.0. Python 3.15 CI still awaits that external dependency.
+- **Status:** `done` 2026-12-16 ([1471930f](compute-setup.md)). Named blocker alternative only. The h5py 3.16.0 PyPI release has 47 wheels among 48 files and no cp315 wheel. A free-threaded ABI cannot substitute for standard Linux CPython 3.15. CI and classifiers remain through 3.14. No 3.15 support claim.
+- **Earlier status:** The 2026-12-15 PyPI check found no `cp315` wheel for h5py 3.16.0. Python 3.15 CI still awaits that external dependency.
 - **Depends on:** h5py wheels for CPython 3.15 (outside the project).
 - **Source:** P2-09: Python 3.15.2 is out. h5py 3.16.0 (dev extra `[emg2qwerty]`) has no cp315 wheel in `uv.lock`; the other locked packages have one or are pure Python.
 - **Done when:** the `pytest` job runs on Linux with Python 3.15 (green), and the classifiers list 3.15; or a note says which package still blocks it.
@@ -565,6 +567,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 #### P2-29 torch.compile once triton exists for Windows ROCm
 - **Gap:** 289 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
 - **Status:** `externally_blocked`. It waits for outside people; it never counts as late.
+- **Partial evidence (2026-12-16):** [61381317](compute-setup.md#windows-inductor-preflight-p2-29-2026-12-16) found no Python Triton provider in the Windows ROCm environment. The CPU preflight returned incomplete. Compiled GPU throughput, gradients and loss remain untested.
 - **Priority:** low.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** AMD (or PyTorch) ships triton for ROCm on Windows (outside people).
@@ -785,7 +788,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-53 Full test suite on the combined live patches
 - **Gap:** 373 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-38.
-- **Status:** `externally_blocked` (2026-12-15). All five patch effects landed by `f62d1605`. Three later main runs passed the combined suite (46989812159, 46992296364 and 46998832807). Policy review passed for 2a5ad626. D-47 remains open pending the owner decision on retrospective evidence. The pre-landing receipt remains unverified.
+- **Status:** `done` 2026-12-16 ([38003fa9](decision-queue.md)). D-47 owner exception for these five patches only. The owner accepted passing main runs 46989812159, 46992296364 and 46998832807 after landing at or before f62d1605. Pre-landing branch CI remains unverified. The original timing rule stands for other work.
+- **Earlier status:** (2026-12-15). All five patch effects landed by `f62d1605`. Three later main runs passed the combined suite (46989812159, 46992296364 and 46998832807). Policy review passed for 2a5ad626. At that time D-47 awaited the owner decision on retrospective evidence. The pre-landing receipt remains unverified.
 - **Historical evidence.** The clip bounds and test pin landed in `ed4232c9`, the label null control in `357e3627`, typing helpers in `28b41bf6` and device registration in `f62d1605`. The first combined main run 46986163790 failed overall with macOS conformance cancelled. The three later runs at `20a0e6cf`, `6620a374` and `f80abce0`, respectively, each had 17 shard summaries with zero failures and some skips. The separate local total of 2,621 passed and 13 skipped has no pre-landing branch receipt.
 - **Priority:** medium.
 - **Serves:** the post-E2 RUNBOOK.
@@ -804,7 +808,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-55 Leftover .git/worktrees admin folders removed
 - **Gap:** 375 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P2-36.
-- **Status:** `externally_blocked` (2026-12-15). Windows denied `git worktree prune` on nine stale metadata-only directories. The old `ORIG_HEAD` values were already ancestors. Both current checkouts remain intact. No manual deletion occurred. Await an owner maintenance window for a normal prune and verification.
+- **Status:** `externally_blocked` (2026-12-15). Windows denied `git worktree prune` on nine stale metadata-only directories. The old `ORIG_HEAD` values were already ancestors. Both current checkouts remain intact. No manual deletion occurred. At that time a maintenance window was pending.
+- **Partial evidence (2026-12-16):** The approved normal `git worktree prune` was attempted. Windows denied removal of all nine stale entries. Both live worktrees were preserved. No manual change was made. Cleanup and verification remain pending.
 - **Priority:** low.
 - **Serves:** the project (clean repo).
 - **Depends on:** CPU; may need a restart or a closed OneDrive lock.
@@ -2585,6 +2590,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 - **EMG decoders:** a causal ConvCTC on KT-sEMG and Toronto (clean); emg2qwerty for research.
 - **Cross-subject pretraining** (MEG and EMG), then per-user fine-tuning.
 - **LLM priors** with hallucination guards: an LM that helps but cannot commit text without neural evidence.
+  - **P11-03:** `done` 2026-12-16 ([63e93c16](p11-decoder-evidence.md)). The opt-in guard requires a unique aligned acoustic peak for each lexical label occurrence. The LM resolved a supported homophone in generated tests. All 48 checks passed, and masked inputs passed re-review after two findings were fixed. Historical guards are unchanged. Benefit on recorded signals remains unmeasured for this option.
 - **Results for papers:** P11 files results in `experiments/` and the wiki. Paper 1, Paper 2 and a spec / benchmark paper draw on them later in the PUB track.
 
 ### Exit criteria
@@ -3061,6 +3067,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Depends on:** P13-17 (done); the S-T15 build-step outputs; CPU.
 - **Source:** `d6b93e4`: the S-T15 grid `commit_p` value is unknown, so the S-T15 nulls cannot use the grid floor as for Toronto and S-T12.
 - **Done when:** the S-T15 grid commit_p is recovered from the build step (or rebuilt) and recorded; the S-T15 nulls are rerun with it if it changes the commit step.
+- **Partial evidence:** 2026-12-16 ([f824b76a](../../experiments/2026-11-30-cal-scores-label-nulls/notes-2026-12-16-st15-grid.md)). The grid candidates 0.30, 0.40 and 0.50 all leave the 60 reported NX, NW and NP thresholds unchanged. The original commit_p remains unidentified. No rerun.
 
 #### P13-28 Apply the user_check patch of the label-null control after E2
 - **Gap:** 354 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
@@ -4451,7 +4458,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P15-18** | Pilots store per-item null-control outputs (open gap 13, [details](#p15-18-pilots-store-per-item-null-control-outputs)) | all | — |
 | **P15-19** | Show usefulness on stronger decoders (P5-01, P15-02, P5-02, P15-06) (open gap 14, [details](#p15-19-show-usefulness-on-stronger-decoders-p5-01-p15-02-p5-02-p15-06)) | all | M4-13 rerun queue, P11-01 |
 | **P15-20** | Hallucination split halluc-v0.1 (T15): exact trial-index rule (open gap 34, [details](#p15-20-hallucination-split-halluc-v01-t15-exact-trial-index-rule)) | F2 | P15-07 |
-| **P15-21** | Hallucination benchmark: absolute bound on unsupported swapped commits next to the ratio rule (open gap 52, [details](#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule)) | F2 | P15-15, P15-16 |
+| **P15-21** | Hallucination benchmark: absolute bound on unsupported swapped commits next to the ratio rule (closed gap 52, [details](#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule)) | F2 | P15-15, P15-16 |
 | **P15-23** | Update gate refuses a challenger without champion outputs (open gap 71, [details](#p15-23-update-gate-refuses-a-challenger-without-champion-outputs)) | F1 | P15-13 |
 | **P15-24** | Same-decoder re-calibrations under the default-deny gate (open gap 72, [details](#p15-24-same-decoder-re-calibrations-under-the-default-deny-gate)) | F1 | P15-13, P5-01 |
 | **P15-25** | E1 readout with the same character LM (open gap 91, [details](#p15-25-e1-readout-with-the-same-character-lm)) | F3 | P15-08 (E1a), P11-07 |
@@ -4546,12 +4553,14 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Note (2026-11-22, P15-41, results `02aa679`):** H1 fails on 5 seeds at 10 and 30 min (d = 0.038 [−0.004, 0.081] and −0.002 [−0.034, 0.031]); the 3-min win has no valid control; C2 at 10 min fails on seeds 2-4. So at minutes scale there is no valid evidence that EMG pretraining beats text pretraining. P15-08 stays `in_progress` (the KT-sEMG arm is missing). Follow-up: gap 194 = [P15-43](#p15-43-c2-budget-range-of-the-f-r20-recipe).
 - **Note (2026-11-23, P15-43, results `a98964c`):** C2 passes on every seed at none of 3 / 10 / 30 min (100 min not tested). So minutes-scale E1 is "no valid test" with F-R20: the P15-41 30-min null and the 3-min win are both invalid. F3 rests on the full-data result only (E 0.395, V1). P15-08 stays `in_progress` (the KT-sEMG arm is missing). Follow-ups: gaps 197-199 = [P15-45](#p15-45-c2-at-the-full-data-budget-of-e1), [P15-46](#p15-46-stronger-c2-readout-with-repeated-deranged-runs), [P15-47](#p15-47-100-min-c2-with-an-f-r20-recipe).
 - **Full-data follow-up (2026-11-23):** [P15-50](#p15-50-f3-at-full-data-with-tuned-arms-and-repeated-deranged-controls) (gap 210, pre-registration `29c1dc9`): tuned R+ / E+ arms, K and I trunk arms, 3 deranged runs per seed.
+- **Partial evidence:** 2026-12-16 ([e6e2a3d3](../../experiments/2026-11-19-p15-08-e1-cross-body/results/notes-2026-12-16-transfer-comparison.md)). The secondary seed-spread rule passed at 3 and 100 minutes. Both intervals include zero and primary H1 won at 0 of 3 budgets. The percentage grid and clean KT-sEMG initialization remain missing.
 
 #### P15-09 New-modality benchmark and reverse transfer
 - **Goal:** a public test of "new sensor or new user with minutes of data".
 - **Deliverable:** benchmark tracks with fixed data budgets (for example 2, 5, 10 minutes) for a new user and a new modality; the reverse direction E1b (pretrain on Willett + T15, fine-tune on KT-sEMG or one emg2qwerty user); clean and research tracks kept apart.
 - **Depends on:** P15-08.
 - **Done when:** the tracks and baselines exist, and the confound "cross-person vs cross-modality" is stated next to each result.
+- **Partial evidence:** 2026-12-16 ([e6e2a3d3](../../experiments/2026-11-19-p15-08-e1-cross-body/results/notes-2026-12-16-transfer-comparison.md)). Existing held-out-user and new-modality baselines confound person and sensor changes. Paired fixed-minute tracks and the E1b reverse-transfer baseline remain missing.
 
 #### P15-10 Focused literature check
 - **Goal:** make sure that each novelty claim is true before we state it in public.
@@ -4648,9 +4657,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** The rule text and docs/hallucination-benchmark.md state the index exactly (for example "i = position inside the session's val_eval list; the HDF5 val index is 2i + 1"), or protocol 0.2 uses ids that name the HDF5 file index. The split verify command still passes; a test rebuilds the ids from the rule.
 
 #### P15-21 Hallucination benchmark: absolute bound on unsupported swapped commits next to the ratio rule
-- **December 12 batch.** Seven checks include the pinned table of 42 public cards (19 patterns). At fixed activity m=18, independent reciprocal blocks with shared signs at P(S)/P(R)=1/2 give a pooled relative-gate pass probability of 0.143068, versus 0.032648 for IID rows and 0.026012 requiring both directions. R is a real commit and S an unsupported swapped commit judged against the source trial. The odd-count extension assumes an independent singleton. The public counts do not identify historical error. Registration and eligible cohort evidence remain open.
+- **December 12 batch.** Seven checks include the pinned table of 42 public cards (19 patterns). At fixed activity m=18, independent reciprocal blocks with shared signs at P(S)/P(R)=1/2 give a pooled relative-gate pass probability of 0.143068, versus 0.032648 for IID rows and 0.026012 requiring both directions. R is a real commit and S an unsupported swapped commit judged against the source trial. The odd-count extension assumes an independent singleton. The public counts do not identify historical error. At that time registration and eligible cohort evidence remained open.
 - **Gap:** 52 of the [open-gap list](open-gaps.md) (added 2026-11-17 from P15-15). Follow-up of P15-15.
-- **Status:** `in_progress`. `5b3dec5`. The scorer verifies chronological source and reciprocal donor assignments before applying the prospective absolute and ratio bounds. The protocol and generated checks supply no new real-cohort verdict.
+- **Status:** `done` 2026-12-16 ([c5308984](../../experiments/2026-12-07-halluc-swap-03/registered-error-results.md)). Registration 22bd2680 preceded the independently reproduced exact checks of the proposed 0.3 reciprocal absolute and ratio gates. Across 42 public cards (19 patterns), the largest one-adverse-direction relative bound was 0.049985604 and the largest absolute upper-miss union bound on the risk grid was 0.042423090. Both are below 0.05 under the registered block independence and directional assumptions. Historical independence is unknown. No cohort verdict or change to 0.1 or 0.2.
+- **Earlier status:** `5b3dec5`. The scorer verifies chronological source and reciprocal donor assignments before applying the prospective absolute and ratio bounds. The protocol and generated checks supply no new real-cohort verdict.
 - **Depends on:** P15-15 (done); P15-16 (the hole matters only for a system that commits often).
 - **Source:** P15-15 results, 2026-11-17 ([results](../../experiments/2026-11-17-p15-15-halluc-0.2/results.md)).
 - **Gap detail:** the 0.2 swapped rule bounds P(swapped commit) / P(real commit) <= 0.5. A system that commits on most real items can pass it with a high absolute rate of unsupported swapped commits. The test also treats the pairs as independent, but the language trial of swapped item j is real item perm[j].
@@ -4845,7 +4855,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-47 100-min C2 with an F-R20 recipe
 - **Gap:** 199 of the [open-gap list](open-gaps.md) (added 2026-11-23 by P15-43). Follow-up of P15-43, P15-36.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([fe66863d](../../experiments/2026-11-23-p15-43-c2-30min/notes-2026-12-16-100min-c2.md)). Numerical alternative. Decline a stand-alone five-seed extension at about 6.3 GPU hours for one derangement per seed. Similar time buys two more controls per seed at 30 minutes. No qualifying 100-minute F-R20 C2 result exists in the records checked. Whether 100 minutes is the smallest passing budget remains undetermined.
+- **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** P15-43 (done); a new, pre-registered F-R20 recipe choice at 100 min; about 12 GPU h. Low priority.
 - **Source:** P15-43 (2026-11-23, results `a98964c`, [results](../../experiments/2026-11-23-p15-43-c2-30min/results.md)): 100 min was not tested, because no F-R20 100-min recipe exists. E1a already reported C2 failing at <= 100 min with its own recipe. Gaps 197 and 198 give more information per GPU hour.
@@ -5096,7 +5107,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-77 Speed recipe for new GRU trainings
 - **Gap:** 279 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([048a2473](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-combined-recipe.md)). Numerical alternative. Decline the combined comparison for now. The optimistic two-fit estimate is 50.63 training hours with four later full hybrid fits to recover the cost and 25% fewer nominal examples in the candidate. Batch 96 and bf16 lack usable checks. No combined validation, PER match or adoption.
 - **Priority:** medium.
 - **Serves:** research labs; new GPU training runs.
 - **Depends on:** P2-22 (bf16), P15-76 (step budget), P2-19 (no-sync feed, optional); a new pre-registration; the local GPU. New runs only.
@@ -5114,7 +5125,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-79 Causal-conv model vs GRU for speech-implant decoding
 - **Gap:** 286 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48, P15-54.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([ee042adb](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-t15-conv-replacement.md)). Numerical alternative. Retain the GRU. The 10,000 T15 arm I updates cover at most 1.97% of estimated M4-13 input exposure. Even perfect packing needs 508,567 updates to match that budget, with native break-even near 0.287 seconds per update. No T15 source PER or head-to-head speed result supports replacement.
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** a new pre-registration; T15 data (local); the local GPU. New experiment only.
@@ -5445,6 +5456,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P16-11 B1b memory-state gate with per-subject targets
 - **Gap:** 220 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the B1 result (P16-06)). Follow-up of P16-06.
 - **Status:** `todo`.
+- **Partial evidence:** 2026-12-16 ([22ad1f26](../../experiments/2026-11-24-b1-memory-state-gate/notes-2026-12-16-per-user-feasibility.md)). B1 has 99 sessions for 30 people versus 120 needed for four separate roles each. A within-person comparison remains possible. The aggregates cannot establish compatible donors for the across-person null. B1 outcome C stands and the B1b study remains open.
 - **Serves:** research labs.
 - **Depends on:** P16-06 (done, B1 results `994212f`); the local Penn RAM FR1 data (CC0, 56.8 GB; keep or delete is an open user question); a new pre-registration; CPU.
 - **Source:** B1 results (`994212f`, section "Possible next step"): the pooled target `b_order + 0.10` lets words of high-recall subjects pass with no word-level signal (per-subject Platt intercept). B1b changes only the target: `tau+` per subject from its own order-word rate, or a gate on the within-subject excess. It keeps the B1 nulls and adds one: labels permuted across subjects of the same base-rate stratum. The B1 numbers must not be used to tune it.
@@ -5481,6 +5493,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** A1 (done, `d58ccb1`); a new pre-registration first; THINGS-EEG2 data (local, CC BY 4.0); GPU.
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), follow-up 1): outcome B. At 4-trial units on a 200-way task, the gate makes 0 commits and 0 offers, so A1 cannot test whether the bound transfers to new concepts. Options to pre-register: more trials per unit (for example 20 or 80), a smaller gallery (for example 2-way or 10-way), or a coarser label (super-category).
 - **Done when:** a pre-registered A1b run on an easier decision gives a commit rate above 0 and reports the wrong-commit rate on new concepts, with the A1 nulls (N1 trial-shuffled, N2 time-reversed, N3 spectrum-matched noise); or numbers say why not.
+- **Partial evidence:** 2026-12-16 ([2243dfc4](../../experiments/2026-11-24-a1-things-eeg2-image-gate/notes-2026-12-16-easier-galleries.md)). Smaller-gallery rank bounds address forced choice only. Commit rates, errors among commits and N1-N3 behavior still require a registered test on new concepts.
 
 #### P16-16 Set-informativeness rule against every null type
 - **Gap:** 253 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
@@ -5492,7 +5505,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-17 Cal-to-test shift study for the A1 gate
 - **Gap:** 254 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([74f096f6](../../experiments/2026-11-24-a1-things-eeg2-image-gate/notes-2026-12-16-coverage-shift.md)). Numerical alternative. A1 coverage was 84.625% and 88.975%. Both partitions average four trials per input, but calibration has 10 images per concept with four presentations each and test has one with 80. Concept, presentation and gallery changes cannot be separated here. Test-like recalibration remains feasible and unrun. Outcome B stands.
 - **Serves:** research labs.
 - **Depends on:** A1 (done, `d58ccb1`); a new pre-registration; the local A1 score files or a GPU run.
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), post-hoc note 4 and follow-up 4): test coverage is 0.846 (subject 1) and 0.890 (subject 2) at the nominal level 0.90. Subject 1 is 5 points below the nominal level. Cal concepts come from the training partition, test concepts from the test partition (the exchangeability caveat of the plan).

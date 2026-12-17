@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>175 engineering or unassessed items among 207 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>166 engineering or unassessed items among 198 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li>No eligible ready steps.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
 <details><summary>Ready for scoping (0)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody></tbody></table></details>
-<details><summary>Active in tracker (23)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
+<details><summary>Active in tracker (22)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-24-trainers-retry-osreplace-saves-on-windows">P2-24</a><br>high</td><td><details><summary>Trainers must retry os.replace saves on Windows (&quot;Access is denied&quot; while any process holds the target open)</summary>
 <p>Inventory the remaining new-run writers for logged Windows replacement retries. Check existing fixes and live claims before assigning a held-target regression.</p><p>Completion criterion &middot; the save helper of every trainer and runner for new runs retries os.replace with a short back-off and logs each retry; a CPU test holds the target open and checks that the save succeeds after the handle closes; the experiments README states the rule.</p>
 
 </details></td><td>Read-only inventory of remaining new-run save helpers, including CG2 harm-model, marker and terminal writes plus the onset tuning-feature cache. Check active imports before editing.</td><td>in_progress<br>engineering</td></tr>
@@ -78,10 +78,6 @@
 <p>P5-01 (personal trust), P15-02 (update loop), P5-02 (precision and online guards) and P15-06 (hallucination bound) are rerun on the M4-13 decoder and on the P11 decoders. Each rerun reports a useful operating point (commits that are mostly right, with the bound kept) or a stated null result. The current decoders are too weak (top-1 almost never right), so the safety results exist but the usefulness does not.</p>
 
 <p>Tracker note &middot; The four reviewed adapters passed 87 generated CPU cases: 29 M4-13 personal, 19 P11 personal, 23 P11 precision and 16 P11 hallucination-bound. The final two counts replace the initial 17 and 9. P15-19 remains in progress. Measured reruns still require admitted decoder outputs, independent control provenance and reporting a useful operating point or a stated null for each outstanding method. This batch adds no registration or measured evidence.</p></details></td><td>M4-13 rerun queue, P11-01.</td><td>in_progress<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-21-hallucination-benchmark-absolute-bound-on-unsupported-swapped-commits-next-to-the-ratio-rule">P15-21</a><br>unspecified</td><td><details><summary>Hallucination benchmark: absolute bound on unsupported swapped commits next to the ratio rule</summary>
-<p>a pre-registered protocol version adds an absolute upper bound on the unsupported swapped-commit rate next to the ratio rule (or a written result shows why the ratio rule is enough), and a simulation or permutation check shows the pair-independence assumption keeps the error at most alpha on the committed outcome patterns. Old protocol results stay readable.</p>
-
-<p>Tracker note &middot; Seven checks include the pinned table of 42 public cards (19 patterns). At fixed activity m=18, independent reciprocal blocks with shared signs at P(S)/P(R)=1/2 give a pooled relative-gate pass probability of 0.143068, versus 0.032648 for IID rows and 0.026012 requiring both directions. R is a real commit and S an unsupported swapped commit judged against the source trial. The odd-count extension assumes an independent singleton. The public counts do not identify historical error. Registration and eligible cohort evidence remain open.</p></details></td><td>P15-15 (done); P15-16 (the hole matters only for a system that commits often).</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-01-works-on-a-new-person">P19-01</a><br>unspecified</td><td><details><summary>Works on a new person (open gap 519)</summary>
 <p>per-person calibration works with little data, and guard precision is proven on held-out participants (not new seeds).</p>
 
@@ -98,7 +94,7 @@
 <p>the manifest carries a SHA-256 per extracted file (computed from the verified archive), and hub verify checks it.</p>
 
 <p>Tracker note &middot; 2026-12-15. The opt-in generator in dfc482dc for per-file checksums from a verified archive passed 24 synthetic checks and independent verification. The manifest from the actual emg2qwerty archive remains pending. Open gap 355 (registered 2026-12-01 by records R-60). Follow-up of P13-07. Priority: low. Serves: benchmark users. Depends on: P13-07 (done); local emg2qwerty copy; CPU. Source: a8613ec (P13-07): the emg2qwerty manifest of 1,136 extracted files has sizes only (no published per-file checksum); only the archive has a SHA-256. Done when: the manifest carries a SHA-256 per extracted file (computed from the verified archive), and hub ver</p></details></td><td>P13-07 (done); local emg2qwerty copy; CPU.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (152)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (144)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -162,10 +158,6 @@
 <p>when the resources stay above the start thresholds for a set number of checks, the queue removes only a pause file that it wrote itself and the job resumes from its checkpoint; each step is logged; CPU tests with fakes.</p>
 
 </details></td><td>Required tracker items still open: P2-38.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-53-full-test-suite-on-the-combined-live-patches">P2-53</a><br>medium</td><td><details><summary>Full test suite on the combined live patches (open gap 373)</summary>
-<p>All five patches landed. The verified combined suite runs followed the landing. Review any earlier branch evidence against the original criterion.</p><p>Completion criterion &middot; the full suite passes on a branch with all 5 patches applied (CI run id recorded) before the RUNBOOK applies them to main.</p>
-<p>Completion gate &middot; Wait for the pre-landing branch CI run ID showing the full suite passed with all five patches, or an owner decision on accepting retrospective evidence.</p>
-</details></td><td>Tracker records an external blocker. Wait for the pre-landing branch CI run ID showing the full suite passed with all five patches, or an owner decision on accepting retrospective evidence.</td><td>externally_blocked<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p4-32-signal-processing-presets-on-real-devices">P4-32</a><br>medium</td><td><details><summary>Signal-processing presets on real devices (open gap 340)</summary>
 <p>Apply the presets and check physical signal metadata.</p><p>Completion criterion &middot; each consumer preset runs live on a real device through LSL or BrainFlow; flags and output are checked; results recorded. externally_blocked; it never counts as late.</p>
 <p>Completion gate &middot; Real devices and P4-06.</p>
@@ -234,10 +226,6 @@
 <p>a pre-registered validation run with a shorter cosine budget (for example 57,500 steps with a full anneal) reports val PER and wall time against the 115,000-step M4-13 run, and a rule for the step budget of new runs is written.</p>
 
 </details></td><td>a new pre-registration; the local GPU. New runs only: no running job or pre-registered plan changes without an amendment before its start.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-77-speed-recipe-for-new-gru-trainings">P15-77</a><br>medium</td><td><details><summary>Speed recipe for new GRU trainings (fused GRU + bf16 + fewer steps + larger batch): validate before use</summary>
-<p>a pre-registered validation run of the combined recipe reports val PER and wall time against the M4-13 recipe, names the effect of each part (or of the parts that were tested), and the recipe is written down for new runs; or numbers say why not.</p>
-
-</details></td><td>P2-22 (bf16), P15-76 (step budget), P2-19 (no-sync feed, optional); a new pre-registration; the local GPU. New runs only.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p19-10-frozen-ubm-front-end-on-spanishbcbl">P19-10</a><br>medium</td><td><details><summary>Frozen UBM front end on SpanishBCBL (U1) and new-person curve (U2) (open gap 528)</summary>
 <p>a pre-registered run reports U1 (CER against the raw-MEG baseline, with the timing-only null) and U2 (the curve against k); or numbers say why not.</p>
 
@@ -298,18 +286,10 @@
 <p>Draft keys and producer conformance evidence from observed sensor metadata.</p><p>Completion criterion &middot; A FEP defines eeg. and / or fnirs. keys from the evidence of a real producer (a public dataset adapter or a device adapter that fills them). The registry, the three SDK validators, the vectors and the semconv CI check include them. Externally blocked until such a dataset or adapter exists.</p>
 <p>Completion gate &middot; A real eligible producer and reviewed semantic conventions.</p>
 </details></td><td>Tracker records an external blocker. A real eligible producer and reviewed semantic conventions.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-01-python-sdk-10">P2-01</a><br>unspecified</td><td><details><summary>Python SDK 1.0 (fidetype): full event model, writer/reader, generated semconv constants</summary>
-<p>The Python SDK meets the 1.0 requirements for the full event model, writer, reader and generated semantic convention constants.</p>
-
-</details></td><td>Resolve the remaining 1.0 spec and SDK surface before a release.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-reference-sdks">P2-06</a><br>unspecified</td><td><details><summary>Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</summary>
 <p>Verify the remaining native and managed package routes in release CI.</p><p>Completion criterion &middot; Packaging + release CI: PyPI, crates.io, npm, vcpkg/Conan, NuGet, Maven</p>
 <p>Completion gate &middot; SDK availability, registry access and release authority.</p>
 <p>Tracker note &middot; 2026-12-15. The readiness guide in f1455f00 distinguishes package checks from registry publication. Hosted run 49706552207 at 2a5ad626 passed both Maven package consumer builds. The remaining non-primary registry publication flows are unimplemented and unauthorized.</p></details></td><td>SDK availability, registry access and release authority.</td><td>in_progress<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p2-10-python-315-in-the-ci-matrix">P2-10</a><br>unspecified</td><td><details><summary>Python 3.15 in the CI matrix (gap 64)</summary>
-<p>Add and exercise the Python 3.15 matrix entry.</p><p>Completion criterion &middot; the pytest job runs on Linux with Python 3.15 (green), and the classifiers list 3.15; or a note says which package still blocks it.</p>
-<p>Completion gate &middot; Compatible dependencies, including h5py cp315 wheels.</p>
-</details></td><td>Tracker records an external blocker. Compatible dependencies, including h5py cp315 wheels.</td><td>externally_blocked<br>mixed</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p2-18-miopen-batchnorm-kernel-on-gfx1101">P2-18</a><br>unspecified</td><td><details><summary>Environment note: the MIOpen BatchNorm kernel does not compile on this ROCm build (gfx1101)</summary>
 <p>the compute-setup page and the GPU smoke test (tools/env/gpu_smoke.py) record the problem and check the workaround; every GPU wrapper with BatchNorm sets it; or a newer ROCm build fixes it and the smoke test shows that.</p>
 
@@ -390,10 +370,6 @@
 <p>Cross-subject pretraining (MEG, EMG) + per-user fine-tune</p>
 
 </details></td><td>Eligible MEG/EMG inputs, disjoint subjects and registered training capacity.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p11-research-track-in-parallel">P11-03</a><br>unspecified</td><td><details><summary>LLM priors with hallucination guards</summary>
-<p>LLM priors with hallucination guards</p>
-
-</details></td><td>Eligible decoder outputs, local language prior and registered grounding controls.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p11-06-licence-clean-causal-convctc-on-kt-semg-and-toronto">P11-06</a><br>unspecified</td><td><details><summary>Licence-clean causal ConvCTC on KT-sEMG + Toronto (product-usable EMG decoder) (gap 86)</summary>
 <p>A causal CTC decoder trained only on CC BY data (KT-sEMG, Toronto sEMG) is evaluated on their held-out splits (plan with criteria before training; no lookahead or a declared bounded lookahead), outputs NTS streams at level trust-ready, and its weights carry a licence flag that allows product use.</p>
 
@@ -498,10 +474,6 @@
 <p>a pre-registered C2 rule uses several deranged runs per seed (the number fixed in the plan) and a paired sentence bootstrap CI of the deranged − normal test CER gap, with a pass rule stated before any number. It is applied to at least one E1 budget and reports pass or fail per seed with the CI. Later E1 checks use this rule.</p>
 
 </details></td><td>P15-43 (done; local per-sentence outputs in &lt;user-home&gt;/bci-data/derived/p15-43/); GPU for the extra deranged runs; CPU for the bootstrap. Medium priority.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-47-100-min-c2-with-an-f-r20-recipe">P15-47</a><br>unspecified</td><td><details><summary>C2 at 100 min with an F-R20 recipe (low priority; keep open) (open gap 199)</summary>
-<p>a pre-registered F-R20 recipe at 100 min reports C2 on all 5 seeds (pass or fail per seed), or numbers say why not (for example the GPU cost). The result says whether 100 min is the smallest budget where C2 passes on every seed.</p>
-
-</details></td><td>P15-43 (done); a new, pre-registered F-R20 recipe choice at 100 min; about 12 GPU h. Low priority.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p15-48-t15-calibration-hold-out-retrain">P15-48</a><br>unspecified</td><td><details><summary>T15 decoder with a large calibration hold-out, for a calibration-inclusive safe-WPM lower end above gaze typing (4.0153) (open gap 208)</summary>
 <p>the pre-registered run reports the calibration-inclusive safe-WPM v0.2 interval (K = 120) and whether its lower end is above 4.0153, or numbers say why not.</p>
 
@@ -546,10 +518,6 @@
 <p>a pre-registered A1b run on an easier decision gives a commit rate above 0 and reports the wrong-commit rate on new concepts, with the A1 nulls (N1 trial-shuffled, N2 time-reversed, N3 spectrum-matched noise); or numbers say why not.</p>
 
 </details></td><td>A1 (done, d58ccb1); a new pre-registration first; THINGS-EEG2 data (local, CC BY 4.0); GPU.</td><td>todo<br>engineering</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p16-17-cal-to-test-shift-study-for-the-a1-gate">P16-17</a><br>unspecified</td><td><details><summary>A1 image gate: cal-to-test shift study (concept shift vs repetition-count effects)</summary>
-<p>a pre-registered study measures coverage with calibration data that look like the test partition (for example some test images held out for calibration) and separates concept shift from repetition-count effects; or numbers say why not.</p>
-
-</details></td><td>A1 (done, d58ccb1); a new pre-registration; the local A1 score files or a GPU run.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p17-02-multi-week-home-use-of-the-app-with-real-users">P17-02</a><br>unspecified</td><td><details><summary>Multi-week home use of the app with real users (ethics approval, volunteers)</summary>
 <p>Collect and report the registered home-use metrics.</p><p>Completion criterion &middot; at least 5 users use the app for at least 2 weeks each, with consent. A results page reports safe WPM, the measured wrong-commit rate against the bound, and use time per user (aggregates only). externally_blocked (ethics approval, volunteers).</p>
 <p>Completion gate &middot; Approved protocol, eligible app and consented users.</p>
@@ -698,10 +666,6 @@
 <p>Check the upstream bridge example against Asterics Grid.</p><p>Completion criterion &middot; the Asterics Grid maintainers accept an example or docs link, or decline it (recorded).</p>
 <p>Completion gate &middot; Upstream maintainer acceptance.</p>
 </details></td><td>Tracker records an external blocker. Upstream maintainer acceptance.</td><td>externally_blocked<br>mixed</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md#p15-79-causal-conv-model-vs-gru-for-speech-implant-decoding">P15-79</a><br>low</td><td><details><summary>Possible later experiment: can the causal-conv model replace the GRU for speech-implant decoding?</summary>
-<p>a pre-registered experiment compares a causal-conv decoder with the M4-13 GRU on T15 (val PER, test PER after the selection, wall time) and states whether the conv model can replace the GRU; or numbers say why not.</p>
-
-</details></td><td>a new pre-registration; T15 data (local); the local GPU. New experiment only.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p18-11-cross-body-model-design-note-on-the-ubm-code">P18-11</a><br>low</td><td><details><summary>Cross-body model design note on the UBM code (open gap 532)</summary>
 <p>a wiki design note says how P18-04 could reuse the UBM MIT code (architecture, what we would train, which licence-clean data, a compute estimate), what we cannot reuse (the NC weights in anything we ship), and whether P18-04 should change its scope. The owner reviews the note.</p>
 

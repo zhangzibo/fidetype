@@ -6,6 +6,18 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 21:12 (records R-94)
+
+- Main at `71b88781`. Nine distinct reviewed closures take the tracker from 697/843 to 706/845, leaving 139 countable tasks. P2-10 and P2-53 moved from externally blocked to done and now count. No substep credit.
+- P2-01 (`71b88781`). Versioned 1.0 Python streams retain the legacy default. Checked decision logs cover text, intent and control. Review findings on cancellation, quality, invalid scores and replay were fixed. Local CPU checks passed 296, skipped two for jsonschema and deselected seven. Focused re-review passed 68. With jsonschema isolated in TEMP, all 184 tests in test_intent_trust.py, test_control_trust.py, test_sdk_decisions.py and test_sdk.py passed with zero skips, including both previously skipped checks. No release. Hosted CI queued.
+- P2-10 (`1471930f`) used the named-blocker alternative. The 47 h5py 3.16.0 wheels lack cp315 support. Python 3.15 CI remains pending. P2-53 (`38003fa9`) used the D-47 exception for these five patches only. The owner accepted three passing main runs after landing. Pre-landing CI remains unverified.
+- P11-03 (`63e93c16`) added opt-in aligned support for each lexical label occurrence. The LM disambiguated a generated homophone. All 48 checks passed, with masked inputs re-reviewed after two fixes. Benefit on recorded signals remains unmeasured for the strict option.
+- P15-21 registered the reciprocal swap checks at `22bd2680` before `c5308984`. Independent reproduction verified exact checks across 42 cards and 19 patterns. Relative and absolute error bounds stayed below 0.05 under the registered assumptions. Historical independence remains unknown.
+- Four numerical decisions. P15-47 (`fe66863d`) declined an estimated 6.3-hour five-seed extension. The smallest passing budget remains unknown. P15-77 (`048a2473`) declined combined GRU validation at an illustrative 50.63 hours and four later fits to repay it. P15-79 (`ee042adb`) retained the GRU. Arm I covered at most 1.97% of the estimated input budget and reported no T15 PER. P16-17 (`74f096f6`) found the A1 design cannot separate concept and repetition effects. No new training or recalibration.
+- Still open. P15-08 and P15-09 (`e6e2a3d3`) lack the clean arm, matched tracks and reverse comparison. P13-27 (`f824b76a`) narrowed the grid to three values that leave 60 thresholds unchanged. P16-15 (`2243dfc4`) bounded forced choice only. P16-11 (`22ad1f26`) has 99 sessions against 120 for four separate roles. Within-person comparisons remain possible.
+- P2-29 (`61381317`) found no Python Triton provider in the Windows ROCm preflight. No compiled benchmark ran. P2-55 remains blocked after the approved normal prune. Windows denied all nine stale removals. Both live worktrees remain intact with no manual changes.
+- The queue freeze remains in force. `p15-62` stays disabled. GPU and real-data work remain pending. No new gaps or owner decisions.
+
 ## Update 2026-12-16 20:37 (records R-93)
 
 - Main at bd7cf8b2. Ten reviewed items closed, taking the count from 687 to 697 of 843 countable tasks. 146 remain. The four partial items below stay open.
