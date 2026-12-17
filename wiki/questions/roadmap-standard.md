@@ -105,6 +105,8 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 **P1-05 SDK review (2026-12-12).** The experimental Python SDK in-process binding passed 17 focused generated cases. Before delivery, send rejects out-of-range n-best scores and nested non-string keys and wakes the waiting reader with StreamLost. The byte limit applies to queue admission. Encoding may allocate additional memory. Standard adoption and broader transport criteria remain open. [Binding guide](../../docs/inprocess.md).
 
+**P1-01 (2026-12-16, 84ce7591).** Python, Rust and TypeScript now skip used hypothesis IDs, including IDs from raw events. Rust and TypeScript validate signal-quality units. Python and TypeScript release IDs when delivery fails and guard against terminal callbacks. Local checks passed for 94 Rust tests, the no_std build, 102 TypeScript tests and TypeScript type checks. Independent review passed. P1-01 remains open.
+
 **P1-01 (2026-12-16).** In 5d4b6837 the Rust and TypeScript writers preserve normalization through JSON rounding and float32 conversion. Review found that scaling finite scores could overflow. Both writers now keep the original score in that case. Independent review passed after the fix. All 90 Rust tests, the no_std check, and TypeScript builds and tests passed locally. Python, Rust and TypeScript produced identical parsed values for the extreme-score sample. P1-01 remains open.
 
 **P1-01 and P2-01 (2026-12-15).** Local rechecks passed for malformed decision profiles in Rust and TypeScript (`db70d749`), sparse rest mass (`0f97e804`) and HYP-5 writers (`c6fcd70c`) after fixes for all-rest input, integer handling and TypeScript serialization.
@@ -354,6 +356,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - C# and Kotlin may wrap the C core or Rust (choose by a small FEP).
 
 #### P2-01 Python SDK 1.0
+- **2026-12-16, 84ce7591.** Python JSONL export preserves dense normalization and distinct frame times. The writer blocks end during a pending write and retains accepted frame times and counts if flush fails. Independent review passed after both fixes. All 50 focused Python writer cases and 14 export checks passed locally. P2-01 remains open.
 - **2026-12-15.** Commit 4f957afd reached main. Python, Rust and TypeScript writers reject frame times that collide after rounding to nine decimal places. Python also rejects invalid signal-quality units. Python and TypeScript guard against reentrant frame writes from callbacks. Independent review passed after the TypeScript reentry finding was fixed.
 - **SDK follow-up.** The full-width sparse reader fixes passed review and reached main in 3c7fa58a. See P1-01 above.
 - **2026-12-15.** See the P1-01 rechecks for profiles, sparse rest mass and HYP-5 writers through `c6fcd70c`.
