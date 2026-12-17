@@ -71,7 +71,7 @@ EXIT_STATUS = {2: "refused", 3: "paused", 4: "waiting_at_gate", 5: "data_stop"}
 STOP_STATES = {"waiting_at_gate", "refused", "paused", "data_stop", "failed", "killed", "ended_without_done",
                "launch_error", "timed_out", "cancelled"}
 JOB_KEYS = {"id", "approved", "command", "cwd", "log", "mode", "done_marker", "fail_marker", "pid_file",
-            "gate_files", "note", "output_dir", "pause_file", "prune", "auto_restart", "timeout_s"}
+            "gate_files", "note", "output_dir", "output_dirs", "pause_file", "prune", "auto_restart", "timeout_s"}
 
 GIB = 1 << 30  # "GB" in this file = 2^30 bytes, as Windows Explorer shows it
 #: Resource guard defaults. The queue file can override each key in its "resources" object.
@@ -492,25 +492,32 @@ def ram_floor(cfg: dict, total: float, prefix: str) -> float:
     return max(float(cfg[f"{prefix}_ram_floor_gb"]), float(cfg[f"{prefix}_ram_floor_frac"]) * total)
 
 
-def check_disks(cfg: dict, out_dir: Path, probe, prefix: str) -> list[tuple[str, str]]:
+def check_disks(cfg: dict, out_dir: Path, probe, prefix: str, *, extra_dirs=(), readings=None) -> list[tuple[str, str]]:
     """[(code, message)] of each disk below its floor (prefix 'start' or 'watch'). An unreadable disk counts as
     below the floor."""
     bad = []
-    for code, path, key in (("out_disk", out_dir, f"{prefix}_out_disk_floor_gb"),
-                            ("system_disk", system_drive(cfg), f"{prefix}_system_disk_floor_gb")):
-        floor = float(cfg[key])
+    disks = [("out_disk", path) for path in dict.fromkeys((out_dir, *extra_dirs))]
+    disks.append(("system_disk", system_drive(cfg)))
+    for code, path in disks:
+        floor = float(cfg[f"{prefix}_{code}_floor_gb"])
         free = probe.disk_free_gb(path)
+        if readings is not None:
+            value = None if free is None else round(free, 2)
+            if code == "out_disk":
+                readings.setdefault("output_free_gb", {})[str(path)] = value
+            readings.setdefault(f"{code}_free_gb", value)
         if free is None:
             bad.append((code, f"cannot read the free space of {path}"))
         elif free < floor:
             what = "output disk" if code == "out_disk" else "system disk"
-            bad.append((code, f"free space on the {what} {drive_name(path)} is {free:.1f} GB < {floor:g} GB"))
+            where = f"{drive_name(path)} ({path})" if extra_dirs and code == "out_disk" else drive_name(path)
+            bad.append((code, f"free space on the {what} {where} is {free:.1f} GB < {floor:g} GB"))
     return bad
 
 
-def check_start_resources(cfg: dict, out_dir: Path, probe) -> list[tuple[str, str]]:
+def check_start_resources(cfg: dict, out_dir: Path, probe, *, extra_dirs=()) -> list[tuple[str, str]]:
     """[(code, message)] of each failed pre-start check (disks and RAM); [] if a start may go ahead."""
-    bad = check_disks(cfg, out_dir, probe, "start")
+    bad = check_disks(cfg, out_dir, probe, "start", extra_dirs=extra_dirs)
     r = probe.ram_gb()
     if r is None:
         bad.append(("ram", "cannot read the available RAM"))
@@ -533,9 +540,11 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
     cfg.update(spec.get("resources") or {})
     state_dir = Path(state_dir or spec.get("state_dir") or Path(run).parent.parent)
     out_dir = Path(spec.get("output_dir") or state_dir)
-    low = [(c, m) for c, m in check_disks(cfg, out_dir, probe, "watch") if not m.startswith("cannot read")]
-    r = probe.ram_gb()
     reading = {"time": now()}
+    disks = check_disks(cfg, out_dir, probe, "watch", extra_dirs=tuple(map(Path, spec.get("output_dirs", ()))),
+                        readings=reading)
+    low = [(c, m) for c, m in disks if not m.startswith("cannot read")]
+    r = probe.ram_gb()
     if r is not None:
         avail, total = r
         floor = ram_floor(cfg, total, "watch")
@@ -543,9 +552,6 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
         wst["ram_low"] = int(wst.get("ram_low", 0)) + 1 if avail < floor else 0
         if wst["ram_low"] >= int(cfg["watch_ram_consecutive"]):
             low.append(("ram", f"available RAM is {avail:.1f} GB < {floor:.1f} GB on {wst['ram_low']} checks"))
-    for code, path in (("out_disk_free_gb", out_dir), ("system_disk_free_gb", system_drive(cfg))):
-        v = probe.disk_free_gb(path)
-        reading[code] = None if v is None else round(v, 2)
     if low:
         request_resource_pause(low, spec, cfg, wst, state_dir, still_current)
     try:
@@ -604,9 +610,11 @@ def prune_errors(pc: dict | None) -> list[str]:
         errs.append("'prune.dry_run' must be true or false")
     if pc.get("enabled"):
         pat = pc.get("pattern")
-        if not isinstance(pat, str) or not pat or "/" in pat or "\\" in pat or _broad(pat):
+        if (not isinstance(pat, str) or not pat.strip() or "\0" in pat
+                or "/" in pat or "\\" in pat or _broad(pat)):
             errs.append("'prune.pattern' must be a file-name pattern with a literal part, for example 'ckpt_*.pt'")
-        if not isinstance(pc.get("dir"), str) or not pc.get("dir"):
+        folder = pc.get("dir")
+        if not isinstance(folder, str) or not folder.strip() or "\0" in folder:
             errs.append("'prune.dir' (the checkpoint folder) is required")
     kl = pc.get("keep_last", 3)
     if not isinstance(kl, int) or isinstance(kl, bool) or kl < 1:
@@ -772,6 +780,24 @@ def start_watchdog(run: Path, spec: dict) -> threading.Event:
 # Queue
 # ---------------------------------------------------------------------------------------------------------------
 
+def warn_missing_guards(q: dict) -> None:
+    """Report incomplete declarations on stderr without changing admission or JSON output."""
+    for job in q["jobs"]:
+        if not job["approved"]:
+            continue
+        missing = [key for key in ("output_dir", "pause_file") if not job.get(key)]
+        # The bounded comparison and fixed-name checkpoint pair have no rotating series.
+        if job["id"] not in ("p2-67-plan-b-resume-01", "p19-09-gaddy-f1g"):
+            prune = job.get("prune") or {}
+            if not prune.get("enabled"):
+                missing.append("prune")
+            elif "keep_last" not in prune:
+                missing.append("prune.keep_last")
+        if missing:
+            print(f"warning: approved job {job['id']} missing guard declarations: {', '.join(missing)}",
+                  file=sys.stderr)
+
+
 def validate_queue(q: dict) -> list[str]:
     errs = []
     if not isinstance(q, dict) or not isinstance(q.get("jobs"), list):
@@ -813,8 +839,13 @@ def validate_queue(q: dict) -> list[str]:
         if not isinstance(j.get("auto_restart", True), bool):
             errs.append(f"{where}: 'auto_restart' must be true or false")
         for k in ("output_dir", "pause_file"):
-            if k in j and not (isinstance(j[k], str) and j[k]):
+            if k in j and not (isinstance(j[k], str) and j[k].strip() and "\0" not in j[k]):
                 errs.append(f"{where}: '{k}' must be a path")
+        if "output_dirs" in j:
+            paths = j["output_dirs"]
+            if not (isinstance(paths, list) and paths and
+                    all(isinstance(p, str) and p.strip() and "\0" not in p for p in paths)):
+                errs.append(f"{where}: 'output_dirs' must be a non-empty list of paths")
         errs += [f"{where}: {e}" for e in prune_errors(j.get("prune"))]
     g = q.get("guard_pid_files", [])
     if not isinstance(g, list) or not all(isinstance(x, str) for x in g):
@@ -877,6 +908,7 @@ class Runner:
         errs = validate_queue(self.queue)
         if errs:
             raise SystemExit("queue file errors:\n  " + "\n  ".join(errs))
+        warn_missing_guards(self.queue)
         self.state = self.load_state()
         self.res = resources_cfg(self.queue)
 
@@ -901,6 +933,9 @@ class Runner:
             if f is not None:
                 return f.parent
         return self.path(j["log"], j).parent
+
+    def extra_output_dirs(self, j: dict) -> list[Path]:
+        return [self.path(p, j) for p in j.get("output_dirs", [])]
 
     def pause_file(self, j: dict) -> Path:
         return self.path(j["pause_file"], j) if j.get("pause_file") else self.output_dir(j) / "pause"
@@ -1021,7 +1056,7 @@ class Runner:
             if busy:
                 self._wait_key = "blocked|gpu_busy"
                 return "wait", j, busy
-            bad = check_start_resources(self.res, self.output_dir(j), self.probe)
+            bad = check_start_resources(self.res, self.output_dir(j), self.probe, extra_dirs=self.extra_output_dirs(j))
             if bad:
                 self._wait_key = "blocked|" + ",".join(c for c, _ in bad)  # the reason, not the changing numbers
                 return "wait", j, "start checks failed: " + "; ".join(m for _, m in bad)
@@ -1095,6 +1130,8 @@ class Runner:
                 "mode": j.get("mode", "foreground"), "state_dir": str(self.state_dir),
                 "output_dir": str(self.output_dir(j)), "pause_file": str(self.pause_file(j)),
                 "resources": self.res, "prune": j.get("prune")}
+        if j.get("output_dirs"):
+            spec["output_dirs"] = [str(p) for p in self.extra_output_dirs(j)]
         if "timeout_s" in j:
             spec["timeout_s"] = j["timeout_s"]
         write_json(run / "job.json", spec)
@@ -1416,6 +1453,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "validate":
         q = read_json(Path(a.queue))
         errs = ["file not found"] if q is None else validate_queue(q)
+        if not errs:
+            warn_missing_guards(q)
         print("ok" if not errs else "\n".join(errs))
         return 0 if not errs else 2
     rn = Runner(Path(a.queue), Path(a.state_dir), Path(a.repo))

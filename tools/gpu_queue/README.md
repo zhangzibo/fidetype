@@ -79,14 +79,35 @@ On macOS the guard estimates available RAM from the free and inactive page count
 | `log_max_mb`, `log_backups` | 100, 5 | Log rotation at 100 MB, 5 old files kept (see below). |
 | `max_auto_restarts` | 1 | Automatic restarts of a `killed` job. |
 
-**Output disk.** The disk of the job's `output_dir`. If the job has no `output_dir`, the runner uses the folder of `pid_file`, then of `done_marker`, then of `fail_marker`, then of `log`. The runner follows junctions and links: if `~/bci-data` is a junction to another disk, the guards check that disk. A folder that does not exist yet is on the disk of its nearest existing parent.
+**Output disks.** Set `output_dir` to the primary output folder. For additional disks, add a non-empty list of folder paths, for example `"output_dirs": ["D:/scratch/cache", "E:/scratch/exports"]`. Relative paths use the job's `cwd`. The start check and watchdog apply the output floor to each folder, plus the separate system floor. The supervisor saves the paths at launch. Extra folders never change the pause marker or the scope of pruning.
+
+If a job omits `output_dir`, the primary folder comes from `pid_file`, then `done_marker`, then `fail_marker`, then `log`. The runner follows junctions and links. A folder that does not exist yet uses its nearest existing parent. An unreadable disk blocks a start. During a run the watchdog records an unavailable reading as `null` and requests a disk pause only for measured low space. Its `watchdog.json` records `output_free_gb` by folder and retains `out_disk_free_gb` for the primary folder.
+
+### Job declarations
+
+`validate` and the queue runner warn on standard error for every approved job missing `output_dir`, `pause_file` or an enabled prune declaration with explicit `keep_last`. An enabled policy also requires a directory and a file pattern. Missing declarations do not change approval or the fallback paths. Invalid fields fail validation. Configure the pause file in a directory the job creates before it starts work.
+
+Paths below are relative to `~/bci-data/derived/`. A pause entry of `pause` means `<output_dir>/pause`. Dry runs report candidates and leave files intact. This table describes the job contracts independently of approval.
+
+| Job | Output folder | Pause file | Pruning |
+|---|---|---|---|
+| `p15-62` | `p15-62` | `pause` | Dry run |
+| `p15-70-emg-seeds` | `f3-emg-seeds` | `pause` | Dry run |
+| `f3-same-user` | `f3-same-user` | `pause` | Dry run |
+| `p15-cg-commit-guard` | `p15-cg` | `pause` | Dry run |
+| `p15-cg2` | `p15-cg2` | `pause` | Dry run |
+| `p19-05-multi-person` | `p19-05-multi-person` | `pause` | Dry run |
+| `p2-67-plan-b-resume-01` | `p2-67-plan-b-resume-01` | `gpu-queue/logs/p2-67-plan-b-resume-01.cancel` | Off. One bounded comparison with a cancellation marker and no rotating series. |
+| `p19-09-gaddy-f1g` | `2026-12-11-gaddy-emg-path/gpu-f1g` | `pause` | Off. The trainer replaces fixed `ckpt.pt` and `best.pt` files. |
+
+Only the final two jobs are exempt from the pruning warning. Both still need explicit output and pause paths.
 
 ### Start checks
 
 Before a start, all of these must pass:
 
 1. No other GPU job runs (guard pid files and job pid files).
-2. Free space on the output disk >= `start_out_disk_floor_gb`.
+2. Free space on each output disk >= `start_out_disk_floor_gb`.
 3. Free space on the system disk >= `start_system_disk_floor_gb`.
 4. Available RAM >= max(`start_ram_floor_gb`, `start_ram_floor_frac` x total RAM).
 
@@ -135,7 +156,7 @@ The command stays in the foreground. It stops when the process exits, the PID fi
 
 ### Checkpoint pruning
 
-Pruning is off for every job. A job turns it on with a `"prune"` object:
+Pruning defaults to off. A job can enable a dry run with a `"prune"` object.
 
 ```json
 "prune": {
@@ -160,6 +181,9 @@ Rules:
 - While the job runs, the watchdog runs a prune pass every `interval_s` seconds. `gpu_queue.py prune ID` runs one pass by hand.
 
 ### Log rotation
+
+See [job-owned logs](job-logs.md) for the files each command writes,
+the limits on growth and the reason each job needs no additional rotation.
 
 `actions.log` and `status.log` rotate when they reach `log_max_mb`: `x.log` becomes `x.log.1`, and so on, up to `log_backups` old files. The job log in `gpu-queue/logs/` rotates the same way, before each start (the supervisor holds it open while the job runs). If a rotation fails (for example another process holds the file open), the file stays as it is.
 
@@ -203,7 +227,7 @@ A job is `killed` when it ends without a clean exit code: no exit code (the PC r
   - `foreground`: the command is the job. The supervisor waits for it.
   - `detached`: the command is a launcher that starts a detached run and prints `... pid N` (for example `launch.py` of P15-54). The supervisor opens a handle to pid N and waits on it. Thus it gets the real exit code of the run.
 - A relative `cwd` or `gate_files` path starts at the repo root. A relative marker path starts at `cwd`.
-- `output_dir`, `pause_file`, `auto_restart` and `prune` are optional (see [Resource guards](#resource-guards)).
+- Declare `output_dir`, `pause_file` and the applicable `prune` policy before approval. `output_dirs` and `auto_restart` are optional. See [Job declarations](#job-declarations).
 
 ## How a job starts
 
@@ -247,4 +271,4 @@ With one job in the file, `--job` is optional. Exit codes: 0 ok, 1 timeout or er
 
 ## Tests
 
-`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). `tests/test_gpu_guards.py` tests the resource guards, pruning, log rotation and the restart cap with fake disk and RAM readings. The tests use the CPU only and take a few seconds.
+`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). `tests/test_gpu_guards.py` tests the resource guards, pruning, log rotation and the restart cap with fake disk and RAM readings. `tests/test_gpu_output_guards.py` checks declaration warnings and multiple output disks with a simulated supervisor. The tests use the CPU only and take a few seconds.
