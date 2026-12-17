@@ -58,9 +58,17 @@ Timing: measured per unit on all four tracks (T12 20 ms bins; Willett go cue to 
 - T12 decoder checkpoint was chosen by early stopping on the track `cal` split (open split, allowed); the guard is calibrated on the same split.
 - The T12 and Willett controls are decoder-output stand-ins (shuffled frames, uniform probabilities), not neural input passed through the decoder again. The manifests say so.
 - Willett covers 81 of 254 test trials (published RNN output only on closed-loop trials): marked `[partial]`.
-- KT-sEMG cal has 89 bursts: the LTT split gets 34 items, fewer than the 45 needed at alpha 0.05. No LTT guard can commit on this track with the cal split alone (CRC or a larger cal set is needed).
+- KT-sEMG has too few bursts for the published LTT allocation. See the [calibration audit](#kt-semg-calibration-audit-2026-12-16) for other allocations.
 - EMG baselines use oracle key timing; not conformant with the track task (no key times at test). P11-01 (continuous decoder) has no outputs yet.
 - The T12 stage peaked at about 2.08 GB RSS (word LM of the P14-03 recipe), slightly above the 2 GB target.
+
+## KT-sEMG calibration audit (2026-12-16)
+
+The [saved guard](results/guard-kt.json) used 22 fit, 33 policy and 34 LTT bursts. Its infinite threshold explains zero commits. The exact zero-loss p-value falls from 0.104674 at 44 to 0.099440 at 45 (target 0.05, delta 0.10). The default rounded split first reaches 45 at 120 total bursts (30/45/45). With 89, a new independent split could instead reserve 22/22/45.
+
+The [track table](../../docs/benchmark-tracks.md#kt-semg-calibration-limits-v02) gives the alternative limits. With 67 non-fit bursts and a frozen scoring rule, LTT passes zero wrong commits (p = 0.032172) and fails one (0.145622). Using the 33 policy bursts again requires removing their influence on the tested score, gate and order. A later threshold may only tighten the certified rule. CRC allows zero errors on 34 (1/35) or up to two on 67 (3/68). Even with all 89 reserved, LTT allows one (0.059166) and fails two (0.172077), while CRC allows three (4/90). With only three whole runs neither check passes even at zero losses. Run clustering for the score intervals does not validate burst independence.
+
+These are feasibility calculations. The saved zero losses at the never-commit threshold do not give the loss curve at finite thresholds. A new calibration needs eligible scores and exact-match flags per burst or sufficient cumulative counts for the fixed thresholds. No variant was scored. In [run.py](run.py), `write_always_commit` takes the first choice from each of the same rows. Its [card](../../benchmark/results/v0.2/kt-semg__lda-oracle__always-commit.json) records 172 wrong out of 172. Any subset of m of those first choices therefore makes m errors and earns zero correct bursts. This limits useful throughput on those predictions, without ruling out a different decoder or a low-coverage risk certificate.
 
 ## Rerun (repo root)
 

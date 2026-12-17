@@ -46,6 +46,22 @@ T15, T12 and T5 are the codes of participants with intracortical implants ([T12,
 
 > **Our take:** test data always comes later in time than training data (later days, sessions, runs or recordings), except in SpanishBCBL, which splits by sentence. This is on purpose: a real user meets drift.
 
+## KT-sEMG calibration limits (v0.2)
+
+The [oracle-timed guard](../benchmark/results/v0.2/kt-semg__lda-oracle__guard.json) used 22 bursts for fitting, 33 for policy selection and 34 for Learn then Test (LTT). It made **0 commits in 172 test bursts**. Its safe WPM is vacuous. The [always-commit entry](../benchmark/results/v0.2/kt-semg__lda-oracle__always-commit.json) got **0 of the same 172 first choices exactly right**. Selecting a subset of those choices cannot produce a correct burst on this test.
+
+Let `k` count wrong commits across **all n** calibration bursts used for the risk check. Offers and abstentions have zero loss here. At a 5% target, exact binomial LTT requires `Pr[Binomial(n, 0.05) ≤ k] ≤ 0.10` at each step in a fixed sequence. Even with zero errors, `0.95^34 = 0.174825`. The minimum is 45 bursts. Conformal risk control (CRC) bounds expected loss using `(k + 1)/(n + 1) ≤ 0.05`. It needs at least 19 bursts and gives no 90% confidence claim.
+
+| Risk check | Largest passing k for LTT | Largest passing k for CRC |
+|---|---:|---:|
+| 34 bursts (published allocation) | None | 0 |
+| 67 bursts (all 89 minus 22 fit) | 0 | 2 |
+| 89 bursts (all fitting done elsewhere) | 1 | 3 |
+
+Only the 34-burst LTT result was measured. A new 67-burst check would need a score and gate fixed before using those bursts, including the 33 previously used for policy selection. The public counts lack the losses by threshold. Passing a count limit alone does not establish that a guard can commit.
+
+These calculations assume independent, identically distributed bursts for binomial LTT and exchangeable bursts for CRC. The three calibration runs do not establish either assumption. Even using all three runs as the units, the best zero-loss values are 0.857375 for binomial LTT on binary run losses and 0.25 for CRC on bounded run losses. Both fail their respective limits. A run-level target also differs from pooled burst risk.
+
 ## What every entry reports
 
 | Item | Rule |
