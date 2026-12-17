@@ -6,6 +6,17 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:59 (records R-92)
+
+- Main at 6daa9ecc. Ten distinct reviewed IDs closed, from 677 to 687 of 843 countable tasks. Claude added P19-25 (ee41573f), raising the denominator from 842. No substeps counted.
+- P5-45 (5c2f534b) quantified the shared-grid limit of 2, 8 and 8 test commits. Alternative thresholds remain untested. P11-22 (b201b7f6) needs at least 8 exceedances in 40 more draws under the proposed test. No new draws or firm duplicates verdict.
+- P11-29 (847bdfe3) accounted for all 1,135 sessions. No fresh BX3 test remains in the split. P11-15 is partial and open. The batch p95 of 64.82 ms does not decide streaming latency.
+- P15-16 (7fdf5c55) found 13 control passes in 21 rows but no advance useful-rate threshold. Await a prospective test of grounded T15 M4-13 with learned confidence. P15-61 (ffb36e7f) tested a spontaneous notice bound in simulation only.
+- P15-74 and P15-75 (dc8364a3) closed by decision notes. No Plan A cell triggered the drift study. One source seed supports only the fixed-checkpoint comparison.
+- P15-78 and P15-80 (127d6160) retained the indexed day layer without a grouped benchmark and verified the prior synchronous hybrid registration (a7cc7da7). P15-48 results remain outstanding.
+- P15-90 (353c1ad7) requires matched C2 for every future E0 fit in the new plan. Seven rules tests and a generated resume replay passed review. The original torch tests were unavailable on recheck. No retrospective control for seed 51. P15-67 remains open.
+- P4-47 remains unresolved. The KT-sEMG voltage unit is unconfirmed. No GPU runs in this batch. Queue entry `p15-62` remains disabled. Hosted CI queued at handoff. No new gaps or decisions from this batch.
+
 ## Update 2026-12-16 (depth lane: owner decisions)
 
 - **Owner: "go with recommendation".** D-27 follow-up, D-38, D-43, D-44, D-45, D-46, D-47 and D-49 are decided, each with its recommended option. Read the exact conditions in the [decision queue](wiki/questions/decision-queue.md#decided) before you act.

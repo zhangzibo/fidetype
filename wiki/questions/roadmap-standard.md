@@ -1942,7 +1942,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-45 A useful per-user bound with few items per user
 - **Gap:** 242 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P5-42.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([5c2f534b](../../experiments/2026-11-25-p5-42-per-user-null/coverage-limits.md)). Numerical alternative. On the shared grid, eight per-user certificates allow at most three calibration errors combined versus 16 for each pooled choice. Certified choices retained at most 2, 8 and 8 test commits. Other scores and user-specific thresholds remain untested.
 - **Serves:** research labs. Optional.
 - **Depends on:** P5-42 (done, `be13835`); CPU.
 - **Source:** P5-42 results (`be13835`), E2: `user_bound="each"` removes the per-user exceedance, but leaves 2-8 commits instead of 167-285 (it costs about 97 % of the commits on emg2qwerty). About 57 LTT items per user (459 / 8); `"all"` needs 86 per user and is refused.
@@ -2729,7 +2729,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-22 Firm duplicates verdict for the EMG L-FL calibration draws
 - **Gap:** 169 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P11-20). Follow-up of P11-20, P11-18, P11-17.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([b201b7f6](../../experiments/2026-11-21-p11-20-emg-shift-robust/bootstrap-sensitivity.md)). Numerical alternative. Published aggregates cannot refit guards. With 9/40 versus 8/80 fixed, at least 8 of 40 added draws must exceed alpha for Fisher p < 0.05 (70.64% conditional chance at q = 0.225). All three parts were resampled. No draws were added and the duplicates verdict remains inconclusive. Low priority.
 - **Depends on:** P11-20 (done; `experiments/2026-11-21-p11-20-emg-shift-robust/run.py`); P11-17 bootstrap draws; CPU.
 - **Source:** P11-20 ([results](../../experiments/2026-11-21-p11-20-emg-shift-robust/results.md)): K = 80 partition-only draws give 8 / 80 above alpha (exactly delta); one-sided Fisher 9 / 40 (P11-17 bootstrap) vs 8 / 80, p = 0.060, so "partly duplicates" is not firm. The fixed 40-draw bootstrap side limits the power: with 18 / 80 bootstrap draws (same rate) p would be 0.026.
 - **Done when:** a pre-registered run adds >= 40 P11-17-style bootstrap draws (K_B >= 80) and tests bootstrap vs the 80 partition-only draws with a one-sided Fisher test (p < 0.05 = firm "duplicates"), or numbers say why not.
@@ -2782,7 +2782,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-29 BX3 safety headroom on a new session or test set
 - **Gap:** 193 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P11-28). Follow-up of P11-28, P11-24.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([847bdfe3](../../experiments/2026-11-22-p11-28-bx3-headroom/results.md)). Numerical alternative. All 1,135 sessions in the frozen BX3 split were used for training, selection, calibration or evaluation. No fresh test remains in that split. No new headroom estimate. P11-15 latency remains open. Low priority.
 - **Serves:** research labs.
 - **Depends on:** P11-28 (done); a new emg2qwerty session or test users outside the current split (may be limited by data); CPU. Low priority.
 - **Source:** P11-28 (2026-11-22, results `75ae30f`, [results](../../experiments/2026-11-22-p11-28-bx3-headroom/results.md)): 0 / 80 draws above 0.05, headroom 0.0107, but all draws share one test set of 8 users. With the users reweighted, the worst draw is above 0.05 in about 5 % of the weight vectors. 31 / 80 draws are above alpha'' 0.0314.
@@ -4446,7 +4446,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P15-13** | Update gate: PER-based non-inferiority challenger test (open gap 1, [details](#p15-13-update-gate-per-based-non-inferiority-challenger-test)) | F1 | M4-13 rerun result H3 (plan); P15-02 |
 | **P15-14** | Certified hallucination bound on T12 (or proof that none is possible) (open gap 2, [details](#p15-14-certified-hallucination-bound-on-t12-or-proof-that-none-is-possible)) | F2 | M4-13; pre-registered V-single variant (plan); P15-06 |
 | **P15-15** | Hallucination benchmark protocol 0.2: paired swapped / real commit-ratio pass rule (open gap 4, [details](#p15-15-hallucination-benchmark-protocol-02-paired-swapped--real-commit-ratio-pass-rule)) | F2 | P15-07 |
-| **P15-16** | Hallucination benchmark baseline that commits often and checks the signal (open gap 4, [details](#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal)) | F2 | P15-15; M4-13 / P11 decoders; P15-06 |
+| **P15-16** | Hallucination benchmark baseline that commits often and checks the signal (closed gap 4, [details](#p15-16-hallucination-benchmark-baseline-that-commits-often-and-checks-the-signal)) | F2 | P15-15; M4-13 / P11 decoders; P15-06 |
 | **P15-17** | G3 audit: independent proof review and its fixes (open gap 6, [details](#p15-17-g3-audit-independent-proof-review-and-its-fixes)) | F1 | P15-04 |
 | **P15-18** | Pilots store per-item null-control outputs (open gap 13, [details](#p15-18-pilots-store-per-item-null-control-outputs)) | all | — |
 | **P15-19** | Show usefulness on stronger decoders (P5-01, P15-02, P5-02, P15-06) (open gap 14, [details](#p15-19-show-usefulness-on-stronger-decoders-p5-01-p15-02-p5-02-p15-06)) | all | M4-13 rerun queue, P11-01 |
@@ -4477,7 +4477,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P15-58** | FALCON EvalAI submission (open gap 234, [details](#p15-58-falcon-evalai-submission)) | F3 | P15-54 |
 | **P15-59** | Power of the E2 check block (open gap 236, [details](#p15-59-power-of-the-e2-check-block)) | F1 | P15-49 |
 | **P15-60** | Sentence-repeat correlation in the T15 LTT part (closed gap 237, [details](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part)) | F1 / F2 | P15-48 |
-| **P15-61** | Real-system estimate of the noticing-rate lower bound (open gap 238, [details](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound)) | F1 | P15-49, P15-04 |
+| **P15-61** | Real-system estimate of the noticing-rate lower bound (closed gap 238, [details](#p15-61-real-system-estimate-of-the-noticing-rate-lower-bound)) | F1 | P15-49, P15-04 |
 
 #### P15-00 North star and P15 scope
 - **Goal:** write down the new direction and plan the first round.
@@ -4611,7 +4611,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-16 Hallucination benchmark baseline that commits often and checks the signal
 - **Gap:** 4 of the [open-gap list](open-gaps.md). Follow-up of P15-07.
-- **Status:** `in_progress`. The metadata-only feasibility study 2e45105 found no independent labelled held-out inputs compatible with the frozen candidate and all three controls. No new performance result was measured. [Feasibility study](../../experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md).
+- **Status:** `done` 2026-12-16 ([7fdf5c55](../../experiments/2026-12-07-halluc-swap-03/notes-2026-12-16-useful-coverage.md)). Negative branch for the tested systems only. Across 42 protocol 0.2 cards, 13 of 21 rows passed all controls. None prespecified a minimum useful real commit rate. Await an independent labelled test of T15 M4-13 with grounded Qwen rescoring and learned confidence (L1, 196/701), with the minimum registered first. Earlier record. The metadata-only feasibility study 2e45105 found no independent labelled held-out inputs compatible with the frozen candidate and all three controls. No new performance result was measured. [Feasibility study](../../experiments/2026-12-06-p15-16-cache-feasibility/feasibility.md).
 - **Depends on:** P15-15; M4-13 / P11 decoders; P15-06.
 - **Source:** Commit `bdefe45` (P15-07 open point).
 - **Done when:** The benchmark has at least one baseline that commits on a useful part of the real-signal items (rate stated in a plan before the run) and also passes the null, scrambled and swapped tracks under the protocol 0.2 rule. If no such baseline exists on current decoders, the result says so and names the decoder it waits for.
@@ -4958,7 +4958,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-61 Real-system estimate of the noticing-rate lower bound
 - **Gap:** 238 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the E2 amendment 2 agent (P15-49)). Follow-up of P15-49, P15-04.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([ffb36e7f](f1-guarantee-scope.md#how-to-bound-spontaneous-noticing-p15-61)). Method and simulation branch. Random audits bound verified spontaneous notice under the stated sampling and verification assumptions. At simulated p_notice = 0.5, 125 verified notices among 249 errors gave a 95% lower bound of 0.4480 rounded down. No live estimate or guarantee change.
 - **Serves:** research labs.
 - **Depends on:** the P15-49 result; real or realistic feedback data (random confirmation prompts, or per-sentence ratings as in Card et al. 2026); CPU.
 - **Source:** E2 amendment 2 (`3979330`, section 1c, limit 2): the secondary controller uses `q_lower`, which the simulator knows. A real system does not know `p_notice`. It must estimate a lower bound from random confirmation prompts (Wang et al. 2026) or from per-sentence ratings (Card et al. 2026).
@@ -5069,7 +5069,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-74 Drift study of the same-user gain vs days since the source sessions
 - **Gap:** 272 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-68.
-- **Status:** `todo` (candidate).
+- **Status:** `done` 2026-12-16 ([dc8364a3](../../experiments/2026-11-28-f3-same-user-pretraining/results/notes-2026-12-16-drift-and-seed.md)). Decision note. Zero of five Plan A cells met the P-neg trigger. All five were wins, so no drift study was needed to explain harm. This does not estimate a time trend.
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** the Plan A result (P15-68); a new pre-registration; the local GPU. Candidate; priority low.
@@ -5078,7 +5078,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-75 Vary the pretraining seed in Plan A
 - **Gap:** 273 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-68.
-- **Status:** `todo` (candidate).
+- **Status:** `done` 2026-12-16 ([dc8364a3](../../experiments/2026-11-28-f3-same-user-pretraining/results/notes-2026-12-16-drift-and-seed.md)). Decision note. One source seed suffices for the fixed-checkpoint comparison. Five target seeds share that checkpoint, leaving zero degrees of freedom for between-source variance. Repeatability across pretraining seeds remains unknown.
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** Plan A (P15-68); the local GPU. Candidate; priority low.
@@ -5105,7 +5105,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-78 Optional grouped day layer
 - **Gap:** 285 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([127d6160](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-grouped-day-layer.md)). Decision note. Keep the indexed day layer. At the illustrative 7.02% CPU workload share, saving 9-12% of layer time saves only 0.63-0.84% overall before overhead. No grouped implementation or GPU gain was measured.
 - **Priority:** low.
 - **Serves:** new GPU training runs.
 - **Depends on:** the speed bench; CPU equivalence test; the local GPU (short run). New runs only.
@@ -5123,7 +5123,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-80 T15 calibration hold-out retrain: GRU backend amendment
 - **Gap:** 287 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-48, R-48.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([127d6160](../../experiments/2026-11-23-t15-calibration-holdout/results/notes-2026-12-16-backend-registration.md)). Registration branch. Amendment 2 (a7cc7da7) chose synchronous hybrid before wrapper a5786073 and training. Run 3 measured 1.70x native speed. The 300-step check had finite losses and the gradient check passed. P15-48 training and hold-out results remain open.
 - **Priority:** medium.
 - **Serves:** research labs.
 - **Depends on:** P15-48 (pre-registration `29c1dc9`, not started); the bench results (`1428701`, `e3bb660`); text + CPU equivalence test.
@@ -5214,7 +5214,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-90 Plan B deviations: record them and fix the runner log and citations
 - **Gap:** 467 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-69). Follow-up of P15-70.
-- **Status:** `in_progress`. `043c3c7` records the four Plan B deviations and fixes the citations and resume log. Independent review and 20 focused tests passed. The next plan using E0 must include a C2 control or document why it omits one. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z.
+- **Status:** `done` 2026-12-16 ([353c1ad7](../../experiments/2026-12-16-f3-session-emg/plan.md)). The next EMG transfer plan requires matched C2 for every E0 fit. This completes the prospective requirement after 043c3c7 documented the four deviations and fixed citations and resume logging. Historical seed 51 still lacks C2. P15-67 remains open. Seven rules tests and a generated resume replay passed review. The original torch tests were unavailable on recheck. Earlier record. `043c3c7` records the four Plan B deviations and fixes the citations and resume log. Independent review and 20 focused tests passed. The next plan using E0 must include a C2 control or document why it omits one. The [all-green job](https://github.com/zhangzibo/fidetype/actions/runs/47618511912) passed on `043c3c7` at 2026-12-06T06:51:15Z.
 - **Priority:** low.
 - **Serves:** research labs (reproducibility).
 - **Depends on:** CPU; text, and runner changes for later plans only (Plan B is done).
