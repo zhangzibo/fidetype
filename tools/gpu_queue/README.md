@@ -31,7 +31,7 @@ python tools/gpu_queue/gpu_queue.py prune ID              # checkpoint pruning o
 1. It reads the queue and the state.
 2. If a job runs, it does nothing more.
 3. If the job ended, it records the new status from the exit code (table below).
-4. If a job is in a stop state, it stops. A human must act.
+4. A stop state holds the queue. Only an opted-in [watchdog pause](#optional-watchdog-recovery) can clear automatically.
 5. Else it finds the first job that is not `done`. It starts the job only if all the rules below pass.
 
 ## Exit codes
@@ -42,12 +42,12 @@ python tools/gpu_queue/gpu_queue.py prune ID              # checkpoint pruning o
 | 0, but the `done_marker` file does not exist | `ended_without_done` | Stop. |
 | 4 | `waiting_at_gate` | Stop. A human checks and commits the gate file, then runs `requeue`. |
 | 2 | `refused` | Stop. |
-| 3 | `paused` | Stop. |
+| 3 | `paused` | Stop. An opted-in watchdog pause can recover after consecutive start checks. |
 | 5 | `data_stop` | Stop. |
 | Another code, and the `fail_marker` file exists | `failed` | Stop. |
 | Another code, or no exit code (the process was killed, or the PC restarted) | `killed` | One automatic restart, then stop (see below). |
 
-A stop state stops the full queue. Only `requeue` clears it. The next tick then starts the same job again (the job resumes from its checkpoint).
+A stop state stops the full queue. Use `requeue` for manual recovery. The next tick can then start the same job again from its checkpoint.
 
 ## Rules for a start
 
@@ -122,7 +122,19 @@ While a job runs, a thread in its supervisor process checks the disks and the RA
 Below a watch floor, the watchdog writes the job's pause file once. The job stops at its next checkpoint and exits with code 3 (`paused`). The watchdog records a `watchdog_pause` action and a `PAUSE_REQUEST` line. It never kills, signals or reprioritises a process.
 
 - The pause file is `pause_file` of the job. The default is `<output dir>/pause`, the file that the E2-pattern runners and `pause.py` use.
-- After the pause, make free space, remove the pause file, then run `requeue`. The launchers refuse to start while a pause file exists.
+- For manual recovery, restore resources, check why the job paused, remove the pause file when safe, then run `requeue`. The launchers refuse to start while a pause file exists.
+
+#### Optional watchdog recovery
+
+Set `"watchdog_resume_checks": 3` on an approved cooperative job to require three consecutive healthy ticks. The field is optional and accepts integers of at least 2. Declare `pause_file` and `output_dir` explicitly. Use a dedicated pause path and a command that already resumes its checkpoint and respects pause and stop markers. Jobs with `timeout_s` cannot opt in.
+
+The watchdog creates the marker exclusively and records its identity, contents and a fingerprint of the job settings in `runs/<run>/watchdog-pause.json`. Recovery requires a verified worker exit 3 (`source: process`) and a receipt for this attempt. A launcher exit or unknown source requires manual recovery. The tick that records the exit can count as the first check. Each recovery tick checks queue order, approval, gates, PID guards, all output disks, the system disk and RAM. Failed checks before removal reset the count. Status and dry runs never advance it.
+
+At the required count the runner verifies the receipt again, removes only the matching watchdog marker and repeats start checks under the tick lock. The saved state stays paused until the unchanged command starts. A failed final check, including an invalid reading or a new operator pause, leaves the job paused for manual recovery even if the opt-in is later removed.
+
+Missing or changed receipts, edited or replaced markers, changed job or resource settings and stop, done or failure markers also require manual recovery. To hold a watchdog-paused job, write a separate `stop` marker beside the pause file before the next tick. Asking for a pause when the file already exists can leave that file unchanged.
+
+Follow `watchdog_recovery_armed`, `watchdog_recovery_check` (count and reason), `watchdog_resume_request`, `watchdog_requeued` or `watchdog_resume_blocked` in `actions.log`. The existing start event records the next attempt.
 
 #### Watch a job that was already running
 
@@ -148,6 +160,8 @@ The command stays in the foreground. It stops when the process exits, the PID fi
 | `WAIT` | Another wait (not approved, gate file). |
 | `HALT` | A job is in a stop state. |
 | `PAUSE_REQUEST` | The watchdog wrote the pause file. |
+| `PAUSED` | The queue will check the watchdog receipt and start conditions. |
+| `REQUEUE` | The watchdog pause cleared. Normal admission applies again. |
 | `LOW` | A watch floor is reached, but the job has no pause file. A human must act. |
 | `RESTART` | Automatic restart of a killed job. |
 | `STOPPED` | The job ended in a stop state, or failed again after its restart. |
@@ -193,7 +207,7 @@ A job is `killed` when it ends without a clean exit code: no exit code (the PC r
 
 - The first time, the runner sets the job back to `pending` (`RESTART` line). The next tick starts it again after the start checks pass. The job resumes from its checkpoint.
 - If it is `killed` again, the queue stops (`STOPPED` line). A human must act, then run `requeue`. `requeue` and a clean end reset the count.
-- A job turns this off with `"auto_restart": false`. Exit codes 2 to 5, `failed`, `ended_without_done` and `launch_error` never restart.
+- A job turns this off with `"auto_restart": false`. The killed-job rule excludes exit codes 2 to 5, `failed`, `ended_without_done` and `launch_error`. [Watchdog recovery](#optional-watchdog-recovery) is a separate opt-in for exit 3.
 
 ## Queue entry
 
@@ -271,4 +285,4 @@ With one job in the file, `--job` is optional. Exit codes: 0 ok, 1 timeout or er
 
 ## Tests
 
-`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). `tests/test_gpu_guards.py` tests the resource guards, pruning, log rotation and the restart cap with fake disk and RAM readings. `tests/test_gpu_output_guards.py` checks declaration warnings and multiple output disks with a simulated supervisor. The tests use the CPU only and take a few seconds.
+`tests/test_gpu_queue.py` and `tests/test_gpu_pause.py` use fake jobs (small scripts that exit with a given code). `tests/test_gpu_guards.py` tests the resource guards, pruning, log rotation and the restart cap with fake disk and RAM readings. `tests/test_gpu_output_guards.py` checks declaration warnings and multiple output disks with a simulated supervisor. `tests/test_gpu_queue_watchdog_resume.py` checks recovery counters, marker races and checkpoint continuation with CPU fakes.

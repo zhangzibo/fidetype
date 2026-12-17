@@ -22,7 +22,8 @@ Rules (see README.md):
   * Exit code 0 (and the ``done_marker`` file, if the job names one) -> done; the next job may start.
   * Exit code 4 -> ``waiting_at_gate``; 2 -> ``refused``; 3 -> ``paused``; 5 -> ``data_stop``; another code ->
     ``failed`` (the ``fail_marker`` file exists) or ``killed``; the job ended with no exit code -> ``killed``.
-    All of these stop the queue, with one exception: a ``killed`` job (also after a machine restart) goes back to
+    A verified watchdog pause can opt into recovery after consecutive healthy ticks.
+    Otherwise these stop the queue, except that a ``killed`` job (also after a machine restart) goes back to
     ``pending`` at most ``max_auto_restarts`` times (default 1); the job resumes from its checkpoint. A second
     failure stops the queue. The runner never commits anything.
   * A job starts only when the ``gate_files`` of every job before it are committed and on origin/main, and its own
@@ -58,10 +59,12 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 # The isolated supervisor also works without an installed fidetype package.
 replace_retry = runpy.run_path(str(ROOT / "src/fidetype/utils/atomic.py"))["replace_retry"]
+recovery = SimpleNamespace(**runpy.run_path(str(Path(__file__).with_name("watchdog_resume.py"))))
 DEFAULT_QUEUE = Path(__file__).resolve().with_name("queue.json")
 DEFAULT_STATE = Path.home() / "bci-data" / "derived" / "gpu-queue"
 LOCK_STALE_S = 600
@@ -71,7 +74,8 @@ EXIT_STATUS = {2: "refused", 3: "paused", 4: "waiting_at_gate", 5: "data_stop"}
 STOP_STATES = {"waiting_at_gate", "refused", "paused", "data_stop", "failed", "killed", "ended_without_done",
                "launch_error", "timed_out", "cancelled"}
 JOB_KEYS = {"id", "approved", "command", "cwd", "log", "mode", "done_marker", "fail_marker", "pid_file",
-            "gate_files", "note", "output_dir", "output_dirs", "pause_file", "prune", "auto_restart", "timeout_s"}
+            "gate_files", "note", "output_dir", "output_dirs", "pause_file", "prune", "auto_restart", "timeout_s",
+            recovery.KEY}
 
 GIB = 1 << 30  # "GB" in this file = 2^30 bytes, as Windows Explorer shows it
 #: Resource guard defaults. The queue file can override each key in its "resources" object.
@@ -553,7 +557,7 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
         if wst["ram_low"] >= int(cfg["watch_ram_consecutive"]):
             low.append(("ram", f"available RAM is {avail:.1f} GB < {floor:.1f} GB on {wst['ram_low']} checks"))
     if low:
-        request_resource_pause(low, spec, cfg, wst, state_dir, still_current)
+        request_resource_pause(low, spec, cfg, wst, state_dir, still_current, run)
     try:
         write_json(Path(run) / "watchdog.json", {**reading, "low": [m for _, m in low]}, timeout_s=0.1)
     except OSError:
@@ -561,7 +565,7 @@ def watch_once(run: Path, spec: dict, probe, wst: dict, state_dir: Path | None =
     return low
 
 
-def request_resource_pause(low, spec, cfg, wst, state_dir, still_current):
+def request_resource_pause(low, spec, cfg, wst, state_dir, still_current, run):
     jid = spec.get("id")
     why = "; ".join(m for _, m in low)
     pf = Path(spec["pause_file"]) if spec.get("pause_file") else None
@@ -573,11 +577,10 @@ def request_resource_pause(low, spec, cfg, wst, state_dir, still_current):
         return
     if not pf.exists() and (still_current is None or still_current()):
         try:
-            with pf.open("x", encoding="utf-8") as f:
-                f.write(f"{now()} gpu-queue watchdog: {why}\n")
+            recovery.write_pause(run, spec, f"{now()} gpu-queue watchdog: {why}\n")
         except FileExistsError:
             return  # Another observer or the operator already requested the pause.
-        except OSError as ex:
+        except (OSError, ValueError) as ex:
             append_action(state_dir, cfg, "watchdog_error", job=jid, why=f"cannot write {pf}: {ex!r}")
             status_line(state_dir, cfg, "ERROR", jid, f"{why}; cannot write the pause file {pf}: {ex!r}")
             return
@@ -838,6 +841,8 @@ def validate_queue(q: dict) -> list[str]:
                 errs.append(f"{where}: 'timeout_s' requires foreground mode")
         if not isinstance(j.get("auto_restart", True), bool):
             errs.append(f"{where}: 'auto_restart' must be true or false")
+        if error := recovery.policy_error(j):
+            errs.append(f"{where}: {error}")
         for k in ("output_dir", "pause_file"):
             if k in j and not (isinstance(j[k], str) and j[k].strip() and "\0" not in j[k]):
                 errs.append(f"{where}: '{k}' must be a path")
@@ -998,6 +1003,7 @@ class Runner:
         if act:
             js = self.jstate(cur["id"])
             js.update(status=new, last_exit=code, ended=ex.get("ended", now()))
+            recovery.arm(js, run, ex.get("source"))
             self.state["current"] = None
             self.log("ended", job=cur["id"], status=new, exit=code, source=ex.get("source"))
             if new == DONE:
@@ -1005,6 +1011,9 @@ class Runner:
                 self.status_line("ENDED", cur["id"], "done")
             elif new == "killed":
                 self.restart_policy(cur["id"], j, js, code)
+            elif recovery.STATE in js:
+                self.log("watchdog_recovery_armed", job=cur["id"], run=str(run))
+                self.status_line("PAUSED", cur["id"], "checking watchdog receipt and start conditions")
             else:
                 self.status_line("STOPPED", cur["id"], f"ended as '{new}' (exit {code}): a human must act, "
                                                        f"then run 'requeue {cur['id']}'")
@@ -1039,6 +1048,8 @@ class Runner:
                 before.append(j)
                 continue
             if st in STOP_STATES:
+                if st == "paused" and recovery.STATE in self.state["jobs"][j["id"]]:
+                    return "halt", j, f"job {j['id']} is paused for watchdog recovery checks"
                 return "halt", j, f"job {j['id']} is '{st}': a human must act, then run 'requeue {j['id']}'"
             if not j["approved"]:
                 return "wait", j, f"next job {j['id']} is not approved"
@@ -1060,6 +1071,21 @@ class Runner:
             if bad:
                 self._wait_key = "blocked|" + ",".join(c for c, _ in bad)  # the reason, not the changing numbers
                 return "wait", j, "start checks failed: " + "; ".join(m for _, m in bad)
+            # The helper's private admission preview still has the verified pause.
+            # On real admission, also catch a new operator pause after requeue.
+            if recovery.KEY in j and recovery.STATE not in self.state["jobs"].get(j["id"], {}):
+                pause = self.pause_file(j)
+                for marker in (pause, pause.with_name("stop"), self.output_dir(j) / "stop",
+                               self.path(j.get("done_marker"), j), self.path(j.get("fail_marker"), j)):
+                    if marker is None:
+                        continue
+                    try:
+                        marker.lstat()
+                    except FileNotFoundError:
+                        continue
+                    except OSError as exc:
+                        return "wait", j, f"cannot check marker {marker}: {exc}"
+                    return "wait", j, f"blocking marker {marker}"
             return "start", j, "approved, rules pass"
         return "idle", None, "no job left in the queue"
 
@@ -1134,6 +1160,7 @@ class Runner:
             spec["output_dirs"] = [str(p) for p in self.extra_output_dirs(j)]
         if "timeout_s" in j:
             spec["timeout_s"] = j["timeout_s"]
+        recovery.prepare(spec, j)
         write_json(run / "job.json", spec)
         rotate(Path(spec["log"]), int(float(self.res["log_max_mb"]) * 1024 * 1024), int(self.res["log_backups"]))
         sup_out = open(run / "supervisor.out", "ab")
@@ -1208,6 +1235,12 @@ class Runner:
                 self.state["jobs"].setdefault(self.state["current"]["id"], {})["status"] = DONE
                 self.state["current"] = None
             act, j, why = self.next_action()
+            if (not dry_run and act == "halt" and j is not None
+                    and recovery.STATE in self.state["jobs"].get(j["id"], {})):
+                if recovery.advance(self, j):
+                    self.start(j)
+                    return 0
+                act, j, why = self.next_action()
             if act == "start":
                 if dry_run:
                     self.say(f"would start {j['id']}: {why}")
@@ -1299,6 +1332,7 @@ class Runner:
         if st not in STOP_STATES:
             self.say(f"job {jid} is '{st}': only a stop state can be requeued")
             return 2
+        self.jstate(jid).pop(recovery.STATE, None)
         self.jstate(jid).update(status=PENDING, auto_restarts=0)
         self.log("requeued", job=jid, previous=st, note=note)
         self.save()
