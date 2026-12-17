@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from collections import defaultdict
 from dataclasses import asdict, replace
@@ -47,8 +48,9 @@ from fidetype.trust.types import from_lm_hypotheses
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
-STREAM_ROOT = Path("C:/Users/zhang/bci-data/streams/keystroke-sync-2026-11-08")
-SPA_LM = Path("C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+STREAM_ROOT = DATA / "streams" / "keystroke-sync-2026-11-08"
+SPA_LM = DATA / "lm" / "spa_tatoeba_6gram_mkn.npz"
 SEED = 0
 MAX_WRONG_COMMIT = 0.05
 B = 1000

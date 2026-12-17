@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -39,7 +40,8 @@ from fidetype.streams.vocab import VOCAB
 
 HERE = Path(__file__).parent
 OUT = HERE / "results"
-LM_DIR = Path("C:/Users/zhang/bci-data/lm")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+LM_DIR = DATA / "lm"
 SIM_SEED = {"best": 101, "median": 102, "worst": 103}  # as in the lm-beam experiment
 KS = (1, 5, 10, 20)
 OLD = {"beam": 16, "prune_topk": 10, "prune_logp": -6.0, "insertion_bonus": 2.0, "lm_weight": 1.0}
