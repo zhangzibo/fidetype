@@ -143,6 +143,12 @@ def card(stem: str) -> dict:
 # --- B2T '25 ours / published CRC, LTT ------------------------------------------------------------------
 
 
+def check_b2t_fallback(loss: np.ndarray, n: int, *, offer_words: bool) -> None:
+    """Check the M2-13 fixed-loss invariant before using a B2T calibration table."""
+    if offer_words is not False or loss.shape != (n,) or np.any(loss != 0):
+        raise ValueError("B2T fixed fallback requires offer_words=False and zero loss on every item")
+
+
 def stage_b2t() -> None:
     from fidetype.benchmark import tracks as TR
     from fidetype.trust.risk_control import crc_threshold, ltt_threshold
@@ -166,6 +172,7 @@ def stage_b2t() -> None:
         fi, te = d["fit"], d["test"]
         assert len(fi["score"]) == len(fit) and d["days_fit"] == [t.post_implant_day for t in fit]
         s, c, f = (np.array([fnum(x) for x in fi[k]]) for k in ("score", "loss_c", "loss_f"))
+        check_b2t_fallback(f, len(s), offer_words=fi["policy_config"]["offer_words"])
         st, ct = np.array([fnum(x) for x in te["score"]]), np.array([float(x) for x in te["loss_c"]])
         for meth in ("crc", "ltt"):
             gid = f"S-B2T-{'pub' if tag == 'published' else 'ours'}-{meth}"
@@ -182,6 +189,7 @@ def stage_b2t() -> None:
                                        "(fit half = track cal split)",
                              "group_unit": "day", "h": h, "g": g, "score": s.tolist(),
                              "wrong": [bool(x > 0) for x in c], "fallback": f.tolist(), "fallback_kind": "loss",
+                             "offer_words": fi["policy_config"]["offer_words"],
                              "shipped_threshold": jnum(lam), "reproduction": repro})
             log(f"{gid}: lambda {lam} test {repro['test_commits']}/{repro['test_wrong']} "
                 f"card {repro['card_commits']}/{repro['card_wrong']} reproduces {repro['reproduces_card']}")
@@ -517,12 +525,15 @@ class GuardData:
         self.s = np.array([fnum(x) for x in d["score"]])
         self.w = np.array(d["wrong"], bool)
         self.users = np.array(d["g"])
-        self.loss_kind = d["fallback_kind"] == "loss"
-        if self.loss_kind:
-            self.f_loss, self.o = np.array(d["fallback"], float), np.zeros(len(self.s), bool)
+        if d["fallback_kind"] == "loss":
+            # The four historical M2-13 exports predate storage of the offer flag.
+            if not gid.startswith("S-B2T-"):
+                raise ValueError("unknown policy for stored fallback losses")
+            check_b2t_fallback(np.array(d["fallback"], float), len(self.s), offer_words=d.get("offer_words", False))
+            self.o = np.zeros(len(self.s), bool)
         else:
             self.o = np.array(d["fallback"], bool)
-            self.f_loss = (self.w & self.o).astype(float)
+        self.f_loss = (self.w & self.o).astype(float)
         self.comm = np.isfinite(self.s)
         self.right = self.comm & ~self.w
         self.run = step_fn(step)
@@ -537,7 +548,7 @@ class GuardData:
 
     def relabel(self, lab: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         w2 = np.where(self.comm, ~lab, self.w)
-        f2 = self.f_loss if self.loss_kind else (w2 & self.o).astype(float)
+        f2 = (w2 & self.o).astype(float)
         return w2, f2
 
     def null_run(self, kind: str, rng: np.random.Generator, floor: float, users: np.ndarray | None = None) -> dict:
@@ -661,6 +672,26 @@ def ltt_label_blind_cap(n: int, alpha: float = ALPHA, delta: float = DELTA) -> i
     return k
 
 
+def within_group_support(users: np.ndarray, comm: np.ndarray, right: np.ndarray) -> dict:
+    """Count groups with enough distinct NW labelings for a one-sided exact p <= .05."""
+    # Keep the groups intact. This screen does not filter the pooled rank test.
+    minimum = 20
+    empty = insufficient = eligible = 0
+    for group in np.unique(users):
+        mask = comm & (users == group)
+        n = int(mask.sum())
+        k = int(right[mask].sum())
+        if not n:
+            empty += 1
+        elif math.comb(n, k) < minimum:
+            insufficient += 1
+        else:
+            eligible += 1
+    return {"minimum_labelings": minimum, "no_committable": empty,
+            "below_minimum": insufficient, "meets_minimum": eligible,
+            "scope": "pooled only; no individual p-values or verdicts"}
+
+
 def group_control(G: GuardData, floor: float) -> dict:
     code = NULL_CODE["NW"]
     nw_real = [G.null_run("NW", G.rng(seed, code), floor)["commits"] for seed in SEEDS]
@@ -684,6 +715,7 @@ def group_control(G: GuardData, floor: float) -> dict:
             "committable_per_group": {"min": int(sizes.min()), "median": float(np.median(sizes)),
                                       "max": int(sizes.max()), "groups_of_1": int(np.sum(sizes == 1)),
                                       "groups_of_2": int(np.sum(sizes == 2))},
+            "within_group_support": within_group_support(G.users, G.comm, G.right),
             "nw_fixed_share": nw_fixed_share(G.users, G.comm),
             "nw_real_mean": m_real, "nw_random_groups_mean": float(np.mean(means)),
             "nw_random_groups_mean_p5_p95": [float(np.percentile(means, 5)), float(np.percentile(means, 95))],

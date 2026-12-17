@@ -94,9 +94,51 @@ Random groups of these sizes certify no more than NP (no group-size effect), and
 
 An independent review of the first version found that (1) the S-T15 R2 failure comes from group size, (2) the S-T12 R2 failure appears only below the shipped threshold, because `run.py` applied the grid floor only to Toronto, (3) R2 cannot test group identity with small groups, and (4) the page did not say that these nulls are not pre-registered. All four are confirmed and fixed above. One detail differs from the review: the review measured the S-T12 session effect with a Mann-Whitney test over runs of one fixed grouping (which reads any grouping-specific shift as significant). The rank test against random groupings gives p 0.068: no significant session effect even below the shipped threshold.
 
+## Interpretation policy for future controls (2026-12-16)
+
+### Small groups (P13-23)
+
+Keep every participant, day or session intact in NW. Pool the **commit count** across
+groups and compare it with random groupings of the same sizes. Merging small groups
+before shuffling would exchange labels across their boundaries and lose their base rates.
+Report no individual verdicts. The historical `p_identity` ranks the whole grouping.
+The library's `p_user` also uses a pooled count, but compares the real count with NW.
+Neither is a p-value for an individual. This experiment did not calculate individual p-values.
+
+For future score-level controls, `groupctl` reports `within_group_support` as aggregate
+counts only. A group with no committable items is outside the test. Among the others,
+require at least 20 distinct within-group binary labelings before considering an
+individual test. With *n* committable items and *k* correct labels, NW has exactly
+*C(n,k)* equally likely assignments. A nonrandomized one-sided exact permutation
+p-value including ties cannot be smaller than *1/C(n,k)*. Fewer than 20 cannot reach
+0.05. Six items split 3/3 just meet the minimum. Even 19 split 18/1 do not.
+This is a resolution screen only. Ties, power and multiple comparisons still matter.
+It does not change the pooled 0.01 rule or remove any group from either comparison.
+
+### B2T '25 fallback loss (P13-31)
+
+For the four S-B2T guards the stored fallback loss can stay fixed. At producer
+commit `2b655053`, [stage_b2t and item_table](../2026-11-11-m2-13-conformal/run.py)
+use the default word-offer setting for both decoders. [HarnessConfig and the fit](../../src/fidetype/eval/harness.py)
+leave `offer_words=False` and pass no word grid. The [default grid and policy](../../src/fidetype/trust/policy.py)
+cannot enable or emit `OFFER_WORDS` in this configuration. The ordinary `OFFER` action
+does not count as a word offer.
+
+[commit_calibration_data](../../src/fidetype/trust/risk_control.py) defines fallback loss as
+`wrong AND (action at commit_p = infinity is OFFER_WORDS)`. Its second factor is
+always false here. Thus NX, NW and NP give zero on every item for CRC and LTT,
+whatever the new wrong label. Observing zero losses alone would not prove this
+if word offers were possible. Future exports check the fitted policy and every loss.
+The legacy S-B2T caches rely on that producer's policy and must also have zero loss.
+The control recomputes the product on relabeling. Other recipes use their stored offer flags.
+
+Both decisions are prospective. The historical tables, p-values and original verdicts
+remain descriptive records of the post-hoc analysis. No new run or retrospective
+individual claim supports either decision.
+
 ## Limits
 
-- B2T '25: the items files keep the fallback loss, not the OFFER_WORDS flag, so the fallback loss stays as stored under the nulls (the same simplification as the SpanishBCBL nulls of the pooled-guard check).
+- The fixed-loss argument applies only to the two S-B2T decoder recipes above. It does not establish the same property for SpanishBCBL.
 - Toronto and the guards: the policy grid is not refit under the nulls (see above). Where the grid value does not bind on the real labels (S-T15), it is not known and not used as a floor.
 - The shuffled-group control is post-hoc and score level only (except E-S / E-SL, which use full recalibrations).
 - The per-item files are local only. The data licences (CC0 1.0, CC BY 4.0) would allow committing them; they hold no text.
