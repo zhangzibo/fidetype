@@ -1,5 +1,7 @@
 # T15 calibration hold-out
 
+See the [backend registration review](results/notes-2026-12-16-backend-registration.md) for the pre-training decision and wrapper checks.
+
 ## Calibration split and repeated prompts
 
 The [crossing audit](results/crossing-audit.json) found zero sentence groups shared across calibration parts in each of 120 group-aware draws per arm. Repeats remain within the Learn then Test (LTT) part.

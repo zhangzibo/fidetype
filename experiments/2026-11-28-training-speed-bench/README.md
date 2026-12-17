@@ -165,6 +165,8 @@ The dry run hides the GPU (`HIP_VISIBLE_DEVICES=-1`; an empty string does not hi
 
 ## Results (GPU, 2026-11-28, RX 7800 XT, torch 2.9.1+rocm7.2.1)
 
+Follow-up decision on the [grouped day layer](results/notes-2026-12-16-grouped-day-layer.md). The note separates the generated CPU timing from these GPU results.
+
 s/step = median over 25-step windows, first window excluded. Batch 64, 2,034 trials.
 
 **Run 1** (22:20-22:40, all variants, `derived/speed-bench/`):
