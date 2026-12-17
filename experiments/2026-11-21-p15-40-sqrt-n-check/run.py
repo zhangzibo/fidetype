@@ -251,10 +251,16 @@ def parts_for(jb: dict, pool: int) -> tuple[list[np.ndarray], dict]:
     return parts, {"regroup_attempt": attempt, "n_distinct_sample": int(len(set(smp.tolist())))}
 
 
-def save_json(path: Path, obj: dict) -> None:
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj), encoding="utf-8")
-    tmp.replace(path)
+    tmp.write_text(text, encoding="utf-8")
+    replace_retry(tmp, path, log=log)
+
+
+def save_json(path: Path, obj: dict) -> None:
+    save_text(path, json.dumps(obj))
 
 
 def run_draw(u: SimpleNamespace, jb: dict) -> dict:
@@ -484,7 +490,7 @@ def stage_analyse() -> dict:
     log(f"code checks: C1 {c1}, C2 {c2}, failed {bad[:5]}")
     if not (x1["pass"] and c1 and c2):
         out["verdict"] = "not decided: a code check fails"
-        (OUT / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+        save_text(OUT / "results.json", json.dumps(out, indent=1, default=str) + "\n")
         return out
     # cell summaries
     vals: dict = {"d1": {}, "d2": {}}
@@ -539,7 +545,7 @@ def stage_analyse() -> dict:
     out["cells"] = summ
     if not c3:
         out["verdict"] = "not decided: C3 fails"
-        (OUT / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+        save_text(OUT / "results.json", json.dumps(out, indent=1, default=str) + "\n")
         return out
     rng = np.random.default_rng(SEED_FIT)
     fits: dict = {}
@@ -590,7 +596,7 @@ def stage_analyse() -> dict:
                        "n_star_A": fits["d1"].get("n_star_A"), "decided": fits["d2"]["decided"]}
     from fidetype.benchmark.scoring import to_jsonable
 
-    (OUT / "results.json").write_text(json.dumps(to_jsonable(out), indent=1, default=str) + "\n", encoding="utf-8")
+    save_text(OUT / "results.json", json.dumps(to_jsonable(out), indent=1, default=str) + "\n")
     log(f"analyse: headline {out['headline']}")
     return out
 

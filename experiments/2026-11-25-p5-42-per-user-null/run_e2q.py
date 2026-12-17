@@ -20,6 +20,7 @@ os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import argparse  # noqa: E402
+from functools import cache  # noqa: E402
 import importlib.util  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
@@ -51,10 +52,20 @@ def out_path(p: Path) -> Path:
     return p
 
 
+@cache
+def _publisher():
+    # The scoring snapshot may predate atomic.py. Load only the checkout's
+    # standalone filesystem helper without importing or replacing its SDK.
+    spec = importlib.util.spec_from_file_location("_publication", REPO / "src/fidetype/utils/atomic.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def save_json(obj: object, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    _publisher().replace_retry(tmp, path, log=log)
 
 
 def log(*a: object) -> None:

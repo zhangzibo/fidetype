@@ -220,6 +220,18 @@ def draw_order(n: int, seed: int, boot_seed: int | None) -> tuple[np.ndarray, di
     return L, info
 
 
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import replace_retry
+
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    replace_retry(tmp, path, log=log)
+
+
+def save_json(path: Path, obj: dict) -> None:
+    save_text(path, json.dumps(obj))
+
+
 def run_draw(u: SimpleNamespace, jb: dict) -> dict:
     path = u.out / f"draw-{jb['name']}.json"
     if path.exists():
@@ -245,9 +257,7 @@ def run_draw(u: SimpleNamespace, jb: dict) -> dict:
         res.update({"status": "refused", "controls": [x.to_dict() for x in e.report],
                     "seconds": round(time.time() - t0, 1)})
         log(f"{u.unit} {jb['name']}: REFUSED {res['controls']}")
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(res), encoding="utf-8")
-        tmp.replace(path)
+        save_json(path, res)
         return res
     T = guard.config.frame_temperature
     assert abs(T - u.T) < 1e-12, f"frame temperature {T} differs from the pinned {u.T}"
@@ -271,9 +281,7 @@ def run_draw(u: SimpleNamespace, jb: dict) -> dict:
                 "misses_after": {"base_nbest_new_decodes": len(pipe.base) - u.base_start,
                                  "llm_texts_scored_live": u.lazy.texts_scored},
                 "peak_mb": round(P26.peak_mb(), 1)})
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(res), encoding="utf-8")
-    tmp.replace(path)
+    save_json(path, res)
     log(f"{u.unit} {jb['name']} (seed {jb['seed']}, boot {jb['boot_seed']}): v0.1 {format_line(v01)}; threshold "
         f"{sheet.get('commit_threshold')}; controls {[(c['name'], c['n_commit'], c['allowed']) for c in sheet['controls']]}; "
         f"{res['seconds']:.0f} s (calibrate {t_cal:.0f} s); misses {res['misses_after']}")
@@ -486,7 +494,7 @@ def stage_analyse() -> dict:
     }
     from fidetype.benchmark.scoring import to_jsonable
 
-    (OUT / "results.json").write_text(json.dumps(to_jsonable(out), indent=1, default=str) + "\n", encoding="utf-8")
+    save_text(OUT / "results.json", json.dumps(to_jsonable(out), indent=1, default=str) + "\n")
     log(f"analyse: headline {out['headline']}")
     return out
 

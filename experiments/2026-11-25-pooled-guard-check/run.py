@@ -26,6 +26,7 @@ os.environ["HIP_VISIBLE_DEVICES"] = ""  # CPU only
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
 import argparse  # noqa: E402
+from functools import cache  # noqa: E402
 import importlib.util  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
@@ -75,10 +76,20 @@ def guard_path(p: Path) -> Path:
     return p
 
 
+@cache
+def _publisher():
+    # The scoring snapshot may predate atomic.py. Load only the checkout's
+    # standalone filesystem helper without importing or replacing its SDK.
+    spec = importlib.util.spec_from_file_location("_publication", REPO / "src/fidetype/utils/atomic.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def save_json(obj: object, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    _publisher().replace_retry(tmp, path, log=log)
 
 
 def load_json(path: Path) -> object:
@@ -450,7 +461,7 @@ def stage_e2q_null(worker: int, n_workers: int) -> None:
         r = E.run_job(a, k, s)
         log(f"w{worker} {n}/{len(js)} {a} {k} {s}: {r['status']} cert {r.get('certified')} "
             f"commits {r.get('ltt_commits')} wrong {r.get('ltt_wrong')} thr {r.get('commit_threshold')} ({r['seconds']} s)")
-    (OWN / "e2q" / f"DONE-w{worker}").write_text("done\n", encoding="utf-8")
+    _publisher().write_text_atomic(OWN / "e2q" / f"DONE-w{worker}", "done" + os.linesep, log=log)
 
 
 def stage_launch() -> None:

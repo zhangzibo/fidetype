@@ -383,7 +383,7 @@ def stage_select() -> dict:
     from fidetype.benchmark.scoring import to_jsonable
 
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "selection.json").write_text(json.dumps(to_jsonable(out), indent=1) + "\n", encoding="utf-8")
+    save_text(OUT / "selection.json", json.dumps(to_jsonable(out), indent=1) + "\n")
     for r in rows:
         log(f"select {r['arm']}: predicted {r['pred_mean']:.3f} [{r['pred_lower']:.3f}, {r['pred_upper']:.3f}]; "
             f"SD {r['sd_between_pairs']:.3f}; zero fraction {r['zero_fraction']:.3f}")
@@ -473,10 +473,16 @@ def control_inputs(xs: list, seed: int, n_trials: int, V: int, scale: str):
     return uni, shu
 
 
-def save_json(path: Path, obj: dict) -> None:
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj), encoding="utf-8")
-    tmp.replace(path)
+    tmp.write_text(text, encoding="utf-8")
+    replace_retry(tmp, path, log=log)
+
+
+def save_json(path: Path, obj: dict) -> None:
+    save_text(path, json.dumps(obj))
 
 
 def run_draw(u: SimpleNamespace, jb: dict) -> dict:
@@ -759,11 +765,11 @@ def stage_analyse() -> dict:
     log(f"code checks: {chk}")
     if not x4.get("reproduces") or not all(chk[c] for c in ("C1", "C2", "C3", "C4")):
         out["verdict"] = "not decided: a code check fails"
-        (OUT / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+        save_text(OUT / "results.json", json.dumps(out, indent=1, default=str) + "\n")
         return out
     if any(d is None for d in draws):
         out["verdict"] = f"not decided: only {sum(d is not None for d in draws)} of {K_DRAWS} draws"
-        (OUT / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+        save_text(OUT / "results.json", json.dumps(out, indent=1, default=str) + "\n")
         return out
     rows0 = z0["A0"]["rows"]
     nw, nc = lengths(rows0)
@@ -858,7 +864,7 @@ def stage_analyse() -> dict:
                        "criterion_met": m["verdict"] == "clearly above after calibration uncertainty"}
     from fidetype.benchmark.scoring import to_jsonable
 
-    (OUT / "results.json").write_text(json.dumps(to_jsonable(out), indent=1, default=str) + "\n", encoding="utf-8")
+    save_text(OUT / "results.json", json.dumps(to_jsonable(out), indent=1, default=str) + "\n")
     log(f"analyse: headline {out['headline']}; projection {out['projection']}")
     return out
 
