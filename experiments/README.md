@@ -21,12 +21,27 @@ For a replay that tests errors on committed text, register a minimum number of c
 
 - **Question and claim.** What effect will this experiment test? Name the primary outcome, eligible units, split, comparison and denominator.
 - **Design and controls.** Link the exact configuration. Specify the assignment or sampling procedure, controls, seeds and stopping rules.
+- **Set informativeness for image and other beyond-words gates, starting with A1b.** Register the paired unit, set-size summary, one-sided test and pass threshold before the run. Require smaller prediction sets on real inputs than on each null separately (`real < null`). Include N1 (trial-shuffled), N2 (time-reversed), N3 (spectrum-matched noise) and any additional registered nulls. Record the reason for any exemption in the plan before the run. Report each comparison. Claim informative sets only if every required comparison passes.
 - **Group effects, when applicable.** If the claim depends on the identity of users, days or sessions, name the grouping unit and eligible items. Compare the observed grouping with random groupings of those same items that preserve every observed group size. Specify which units may exchange labels and which splits, pairs or blocks must stay intact. State the statistic, number of draws (or exact enumeration), seed, direction of the test and decision rule. Apply the same fitting and scoring procedure to each grouping. A pooled comparison may also be reported.
 - **Verdict and reproduction.** Specify the pass, fail and inconclusive cases, the command to reproduce the comparison and the aggregates to save. Commit the plan before inspecting results.
+
+### Outcome tables for future F3 transfer studies
+
+Before any run, register the core transfer arms and each permitted set of tested arms, including optional extensions. Name the comparator, budgets, seeds and decision rules for each hypothesis (H), negative transfer against the comparator (neg) and label-derangement control (C2). Give each tested transfer arm its own neg rule. List which H rules and C2 checks apply to each scope. Justify any control exemption. Distinguish a skipped arm from a failed check. Give missing evidence and unstable runs explicit outcomes before evaluating the Boolean table.
+
+Report **D-core** and **D-all** separately, even when the sets coincide. D holds in a scope exactly when no applicable H passes, no arm meets its neg rule and every required C2 check passes. Report both flags alongside the study verdict. D alone does not establish equivalence.
+
+Use one coverage label per combination. If D-all holds, use `D`. Otherwise list every passing `H(name)`, every `neg(arm)` and every `C2-fail(name)` in that order, in registration order within each group. Join them with ` + `. Prefix `D-core-only + ` when only the core meets D. For example, an extended arm X can produce `D-core-only + neg(X) + C2-fail(X)`. A gain elsewhere must never hide a negative result.
+
+Commit a CPU test of the plan's actual labeling function. Use the [coverage checker](../tools/f3_outcomes/f3_outcomes.py) and [generated examples](../tools/f3_outcomes/test_f3_outcomes.py). Define each `Scope(arms, hypotheses, controls)` with ordered tuples of unique identifiers. Pass the core scope, the full tested scope and the function to `check_table`. The function receives both scopes and three sets of names for passing H, neg and C2 decisions. It returns `Outcome(label, d_core, d_all)`. Use separate names for independent budget checks. For each permitted roster, verify exactly `2 ** (number of H rules + number of transfer arms + number of C2 checks)` rows, including conflicting flags. Enumerate any additional verdict inputs separately and check that every registered verdict is reachable.
+
+Run the generated reference cases with `<cpu-python> -I -m pytest -q tools/f3_outcomes`. Record the plan-specific test command and row counts in the pre-registration. This rule applies prospectively. The [earlier fallback verdict](2026-11-25-f3-small-data-falcon/results.md) stands. The [same-user](2026-11-28-f3-same-user-pretraining/plan.md) and [EMG](2026-11-28-f3-emg-vs-scratch-seeds/plan.md) plans illustrate exhaustive tests of study-specific verdicts.
 
 ## Pre-run critique checklist
 
 - Can a reviewer reproduce the primary comparison and its decision from the registered configuration?
+- For a beyond-words gate, does the plan test `real < null` separately for N1, N2, N3 and each additional null, with any exemption justified in advance? A failed or missing required comparison blocks the claim even if the pooled result passes. See the [A1 evidence and future rule](../wiki/questions/beyond-words.md#set-informativeness-for-future-gates).
+- For F3, does the CPU test cover every registered roster and H, neg and C2 combination exactly once, name each negative arm and check both D flags? Resolve missing or ambiguous labels before running the study.
 - For a group-identity claim, does each random draw retain the roster and group sizes, respect the design's exchangeability restrictions, and recompute the same statistic? Does the verdict compare the real statistic with that reference distribution? A pooled null alone cannot distinguish group identity from group size.
 - If groups enter only as bootstrap clusters or reporting strata, is the claim limited to the contrast actually tested?
 

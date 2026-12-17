@@ -3,7 +3,7 @@ title: Beyond words - affect, memory state and images from body signals
 type: question
 tags: [affect, emotion, memory, image-decoding, eeg, ieeg, fmri, meg, datasets, licence, null-controls, trust-layer, p16]
 sources: []
-updated: 2026-11-28
+updated: 2026-12-16
 ---
 
 # Beyond words: what can a body signal tell besides words?
@@ -123,6 +123,12 @@ Pre-registered outcome **C (not safe)** ([B1 results](../../experiments/2026-11-
 Every test input gets ABSTAIN. The safety result is **vacuous**: a gate that never commits cannot be wrong. Post hoc ([results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), notes 1-6): the temperature sits at the search bound `T_MIN = 0.05`, but the bound did not cause outcome B; against N2 and N3, subject 2 does not have smaller sets than the nulls.
 
 > **Our take:** at 4 trials per input, EEG image identity is too weak for a 90 % precision COMMIT over 200 images. The useful output at this signal level is a set (about 45-49 of 200 images, with the true image 85-89 % of the time). Next steps: A1b on an easier decision ([P16-15](roadmap-standard.md#p16-15-a1b-image-gate-on-an-easier-decision)), a lower temperature bound ([P5-46](roadmap-standard.md#p5-46-lower-temperature-search-bound-for-cosine-similarity-logits)), the set rule against every null ([P16-16](roadmap-standard.md#p16-16-set-informativeness-rule-against-every-null-type)) and a cal-to-test shift study ([P16-17](roadmap-standard.md#p16-17-cal-to-test-shift-study-for-the-a1-gate)).
+
+### Set informativeness for future gates
+
+Starting with A1b, the [pre-registration template](../../experiments/README.md#pre-registration-template) requires image and other beyond-words gates to show smaller prediction sets on real inputs than on **each** null separately. Register the paired unit, set-size summary, one-sided test and pass threshold in advance. Report `real < N1` (trial-shuffled), `real < N2` (time-reversed), `real < N3` (spectrum-matched noise) and the same comparison for each additional null. Record a reason in the plan before the run for any exemption. Every required comparison must pass. A pooled result cannot substitute for a failed or missing comparison.
+
+The [A1 plan](../../experiments/2026-11-24-a1-things-eeg2-image-gate/plan.md) tested set size against N1 alone. In the [post-hoc checks](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), subject 2 had mean set sizes of 48.64 on real inputs, 47.09 on N2 and 47.88 on N3. These checks motivate the future rule. A1 retains its registered outcome B.
 
 ### Image data and licences
 | Dataset | Licence / terms | Size | Note |
