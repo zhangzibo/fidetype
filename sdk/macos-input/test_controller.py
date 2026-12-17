@@ -357,6 +357,46 @@ def test_replacement_during_selector_lookup_revokes_before_insert(controller):
     assert not original.writes
 
 
+@pytest.mark.parametrize("lookup", ["mismatch", "error", "queued delivery", "nested focus"])
+def test_same_client_focus_revokes_before_imk_lookup(controller, lookup):
+    ctrl = controller
+    client = ctrl.target
+    ctrl.activateServer_(None)
+    old = ctrl.field_focused(client)
+    stale = bind(ctrl, old)
+    original = ctrl.client
+    nested = []
+
+    def resolve():
+        ctrl.client = original
+        if lookup == "mismatch":
+            return Client()
+        if lookup == "error":
+            raise RuntimeError("client unavailable")
+        if lookup == "nested focus":
+            nested.append(ctrl.field_focused(client))
+        else:
+            stale([item(0)])
+        return client
+
+    ctrl.client = resolve
+    if lookup == "queued delivery":
+        current = ctrl.field_focused(client)
+    else:
+        with pytest.raises(RuntimeError if lookup == "error" else ValueError):
+            ctrl.field_focused(client)
+    stale([item(1)])
+    assert not client.writes
+    with pytest.raises(ValueError):
+        bind(ctrl, old, session="retry")
+    if lookup == "nested focus":
+        current = nested[0]
+    elif lookup != "queued delivery":
+        current = ctrl.field_focused(client)
+    bind(ctrl, current, session="fresh")([item(2, session="fresh")])
+    assert client.writes == [("one two", (999, 999))]
+
+
 def test_late_focus_and_blur_preserve_current_consent(controller):
     ctrl = controller
     old = ctrl.target

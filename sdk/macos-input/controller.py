@@ -103,11 +103,13 @@ def controller_class():
             """Called by the host's widget observer. Return a fresh, unbound token."""
             if current_thread() is not main_thread():
                 raise RuntimeError("focus changes require the main thread")
-            generation = self._generation
-            if (active is not self or client is None or client is not self._target
-                    or self.client() is not client or self._generation is not generation):
+            if active is not self or client is None or client is not self._target:
                 raise ValueError("active client required")
+            # IMK client lookup can fail or dispatch a queued delivery synchronously.
             self._revoke_field()
+            generation = self._generation
+            if self.client() is not client or self._generation is not generation:
+                raise ValueError("active client required")
             if self._bridge is None:
                 self._bridge = InputBridge()
             proxy = _FocusedClient(client)
