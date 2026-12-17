@@ -2399,6 +2399,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-16.** P8-12 remains open. Commit 437b7e09 removed 21 lines containing local home paths from ten EMG analysis scripts. All 40 generated CPU path checks and independent static review passed.
 - **2026-12-16.** P8-12 remains open. Commit c3f6d94a removed 27 lines matching the local path check across ten scripts. These cover four latency and streaming scripts, three guard scripts and three benchmark and scoring scripts. All 16 generated CPU path checks and independent static review passed. Verification ran no experiment scripts and accessed no experiment data.
 - **2026-12-16.** In 98ea3363 four scripts now use the configured data root for collector replay, learned confidence, prefix commits and streaming prefixes. Independent review confirmed that path suffixes and pins stayed intact. Four generated tests passed for unset, empty, tilde and absolute roots. P8-12 remains open.
 - **2026-12-16.** Reviewed path fixes reached main in c90ea9a9 (overlap and commit analyses), 49d3193f (seven Nov 12-14 analyses) and cb91c50a (beam retuning and word offers). The two Nov 8 runners and their test were recovered from files filled with NUL bytes. Recheck passed for unset, empty, tilde and absolute roots after the fallback fix.

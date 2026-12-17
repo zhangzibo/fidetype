@@ -91,12 +91,53 @@ const recentFinishes = new Set(tasks.filter(task => {
   return task.status === 'done' && cutoff < finish && finish <= nowDate.getTime();
 }).map(task => task.id));
 
+const git = (...args) => execFileSync('git', args, {
+  cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024,
+  env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_CEILING_DIRECTORIES: path.dirname(ROOT) },
+}).trim();
+
+function completedSteps() {
+  if (!Array.isArray(data.completed_batches)) return '';
+  const parents = new Set(tasks.map(task => task.id));
+  const groups = new Map();
+  let history, count = 0;
+  for (const batch of data.completed_batches) {
+    if (!Array.isArray(batch?.steps) || typeof batch.finished_at !== 'string' ||
+        typeof batch.commit !== 'string' || !/^[a-f0-9]{7,40}$/i.test(batch.commit)) continue;
+    const finish = recordedFinish(batch.finished_at);
+    if (!(cutoff < finish && finish <= nowDate.getTime())) continue;
+    // Resolve abbreviations once against local history. A plausible hash alone is not evidence.
+    if (!history) {
+      try {
+        history = git('rev-list', '--timestamp', 'HEAD').split(/\r?\n/).map(line => line.split(' '));
+      } catch {
+        return '';
+      }
+    }
+    const prefix = batch.commit.toLowerCase();
+    const matches = history.filter(([, hash]) => hash.startsWith(prefix));
+    if (matches.length !== 1 || Number(matches[0][0]) * 1000 > nowDate.getTime()) continue;
+    const commit = matches[0][1];
+    for (const step of batch.steps) {
+      if (step?.status !== 'done' || typeof step.parent !== 'string' || !step.parent.trim() ||
+          !parents.has(step.parent) || typeof step.title !== 'string' || !step.title.trim()) continue;
+      if (!groups.has(commit)) groups.set(commit, new Map());
+      const group = groups.get(commit);
+      const title = step.title.trim();
+      const key = JSON.stringify([step.parent, title]);
+      if (group.has(key)) continue;
+      group.set(key, `<li>${esc(step.parent)} &middot; ${esc(title)} &middot; done</li>`);
+      count++;
+    }
+  }
+  if (!count) return '';
+  const batches = Array.from(groups, ([commit, steps]) =>
+    `<code title="${commit}">${commit.slice(0, 8)}</code><ul>${[...steps.values()].join('')}</ul>`);
+  return `<div class="work-mix"><details><summary>${count} ${count === 1 ? 'step' : 'steps'} done in committed batches</summary>${batches.join('')}</details></div>\n      `;
+}
+
 function countAddedTasks() {
   const trackerPath = 'wiki/progress/tracker.json';
-  const git = (...args) => execFileSync('git', args, {
-    cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 32 * 1024 * 1024,
-    env: { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_CEILING_DIRECTORIES: path.dirname(ROOT) },
-  }).trim();
   try {
     const [head, headTime] = git('log', '-1', '--format=%H %ct', 'HEAD').split(' ');
     if (Number(headTime) * 1000 > nowDate.getTime()) return null;
@@ -532,7 +573,7 @@ ${reviewReady.length ? `        <ul>${reviewReady.map(task => `<li>${esc(task.id
       </details></div>
       <h2>Last 24 hours</h2>
       <div><span title="Recorded finishes only. Done tasks without a valid finish time are excluded."><strong>${recentFinishes.size}</strong> tasks finished</span> &middot; ${added === null ? 'Tasks added unavailable (local tracker history)' : `<span title="Task IDs present now and absent at the cutoff"><strong>${added}</strong> tasks added</span>`}</div>
-      <p>Snapshot built <time datetime="${snapshot}">${esc(localBuildTime)}</time>.</p>
+      ${completedSteps()}<p>Snapshot built <time datetime="${snapshot}">${esc(localBuildTime)}</time>.</p>
     </div>
     ${data.focus ? `<section class="focus"><h2>Current focus</h2><p>${esc(data.focus)}</p></section>` : ''}
     <h2>Roadmap categories</h2>

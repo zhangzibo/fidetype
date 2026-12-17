@@ -21,6 +21,24 @@ The static page shows a snapshot of the working tracker after the fragment merge
 - **Tasks finished** counts recorded finishes. A task must be `done` and its `finished_at` must fall within the window. A backfilled task uses its recorded finish time. Missing, date-only and invalid times are excluded. Timestamps marked approximate retain that precision. Explicit offsets take precedence. Legacy date-times without an offset use the tracker's documented UTC−8.
 - **Tasks added** counts current task IDs absent from the last first-parent Git snapshot at or before the cutoff, using committer time. This includes uncommitted additions and externally blocked tasks. If the tracker first entered Git during the window, all current IDs count. A never-versioned tracker or insufficient local history makes additions unavailable. A shallow clone can supply additions if it reaches the cutoff.
 
+**Steps done in committed batches** appears in a separate collapsed list when at least one step qualifies. Steps never change task totals, bars or parent status. The optional top-level `completed_batches` field in the tracker takes this form.
+
+```json
+{
+  "completed_batches": [
+    {
+      "commit": "a1b2c3d4",
+      "finished_at": "2026-12-16T10:30:00-08:00",
+      "steps": [
+        { "parent": "P1-01", "title": "Check frame timestamps", "status": "done" }
+      ]
+    }
+  ]
+}
+```
+
+Use the work commit's full hash or a unique prefix of at least seven hex digits. The commit must be reachable from local HEAD by build time. Missing history can hide steps. The batch finish uses the same time rules as task finishes. Each step needs an existing parent task ID, a nonblank title and status `done`. The list groups steps by commit and counts each commit, parent and trimmed title combination once.
+
 Each category bar and the overall bar give every task equal width. The percentage is the number done divided by all tasks in the bar. Light blue shows recorded finishes in the last 24 hours. Dark blue shows all other completions, including undated ones. The remaining colors show open tasks by work type. The shared key gives overall counts. Hover over a segment or read a bar's accessible value for its counts.
 
 For a repeatable build, set `PROGRESS_NOW` to an ISO timestamp with a UTC offset and use a working tracker from that time. A checkout whose HEAD is newer than that time shows additions as unavailable. Run `node tools/progress/test-rolling.js` for the focused checks.

@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:12 (records R-89)
+
+- Main at 437b7e09. The dashboard passed independent review and rolling-window tests. The rebuilt page shows 49 steps under Last 24 hours.
+- For future batches, mark each verified step done in `completed_batches` after its commit. Use the format in [the progress guide](tools/progress/README.md). Count a finished parent as a roadmap closure only once.
+- P8-12 remains open. Commit 437b7e09 removed 21 lines containing local home paths from ten EMG analysis scripts. All 40 generated CPU path checks and independent static review passed.
+- The tracker now lists 49 distinct completed steps across nine commits. P2-32 already counts as a completed task and is excluded from the step list. Task totals remain 667/842.
+
 ## Update 2026-12-16 18:07 (records R-88)
 
 - Main at c3f6d94a. Dashboard unchanged at 667/842 countable tasks done.

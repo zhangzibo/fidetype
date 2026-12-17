@@ -14,7 +14,7 @@ const repo = path.join(temp, 'history.git');
 const env = { ...process.env, HIP_VISIBLE_DEVICES: '-1', CUDA_VISIBLE_DEVICES: '-1', OMP_NUM_THREADS: '1' };
 const git = (...args) => execFileSync('git', args, { cwd: temp, env, stdio: 'pipe' });
 const row = (id, status, finished_at = null) => ({ id, status, finished_at, milestone: 'R', title: id });
-const tracker = tasks => JSON.stringify({ milestones: [{ id: 'R', name: 'Research' }], tasks });
+const tracker = (tasks, completed_batches) => JSON.stringify({ milestones: [{ id: 'R', name: 'Research' }], tasks, completed_batches });
 // The window crosses the Pacific fall clock change.
 const end = '2026-11-01T12:00:00-08:00';
 const cutoff = Date.parse(end) / 1000 - 86400;
@@ -38,8 +38,8 @@ function checkBar(page, label, earlier, recent, unfinished, blocked = 0) {
   assert.ok(bar.includes(`aria-valuetext="${done} of ${total} tasks done. Other done: ${earlier}, Finished in last 24 hours: ${recent}, Engineering: 0, Both: 0, Outside action: 0, Other project work: 0, Unclassified: ${unfinished}${blocked ? `, Externally blocked (not counted): ${blocked}` : ''}."`));
 }
 
-function render(gitDir, tasks, now = end) {
-  fs.writeFileSync(path.join(dir, 'tracker.json'), tracker(tasks));
+function render(gitDir, tasks, now = end, batches) {
+  fs.writeFileSync(path.join(dir, 'tracker.json'), tracker(tasks, batches));
   execFileSync(process.execPath, [builder], {
     cwd: temp, env: { ...env, TZ: 'America/Los_Angeles', GIT_DIR: gitDir, PROGRESS_NOW: now, PROGRESS_NO_MERGE: '1' },
   });
@@ -74,12 +74,53 @@ try {
   checkBar(page, 'Standards &amp; SDKs', 2, 1, 0);
   assert.equal(page.match(/class="segments"/g).length, 3);
   assert.equal(page.match(/class="bar-legend"/g).length, 1);
+  const hash = rev => git('--git-dir', repo, 'rev-parse', rev).toString().trim();
+  const head = hash('HEAD'), previous = hash('HEAD^');
+  const step = { parent: 'reopen', title: 'Check <one> & "two"', status: 'done' };
+  const batch = { commit: head, finished_at: end, steps: [step] };
+  const excluded = [
+    null, {}, { ...batch, steps: null }, { ...batch, commit: null },
+    ...['', 'HEAD', 'uncommitted', 'deadbeef', '0'.repeat(40), '<script>'].map(commit => ({ ...batch, commit })),
+    ...[null, [end], 'bad', '2026-11-01', '2026-10-31T20:00:00Z', '2026-11-01T20:00:00.001Z']
+      .map(finished_at => ({ ...batch, finished_at })),
+    { ...batch, steps: [null, {}, { ...step, parent: 'missing' }, { ...step, status: 'in_progress' },
+      { ...step, title: '  ' }, { ...step, title: 1 }] },
+  ];
+  assert.equal(render(repo, working, end, excluded), page);
+  assert.equal(render(repo, working, end, {}), page);
+  const batches = [...excluded, batch,
+    { ...batch, commit: head.slice(0, 7).toUpperCase(), steps: [step, { ...step, parent: 'old' }] },
+    { ...batch, commit: previous, finished_at: '2026-10-31T12:00:01' },
+  ];
+  const withSteps = render(repo, working, end, batches);
+  const block = withSteps.match(/<div class="work-mix"><details><summary>3 steps done in committed batches<\/summary>.*?<\/details><\/div>/)?.[0];
+  assert.ok(block);
+  assert.ok(withSteps.indexOf(block) > withSteps.indexOf('<h2>Last 24 hours</h2>'));
+  assert.equal(withSteps.replace(block + '\n      ', ''), page);
+  for (const commit of [head, previous]) {
+    assert.equal(block.split(`<code title="${commit}">${commit.slice(0, 8)}</code>`).length, 2);
+  }
+  assert.equal(block.match(/<li>reopen &middot; Check &lt;one&gt; &amp; &quot;two&quot; &middot; done<\/li>/g).length, 2);
+  assert.ok(block.includes('<li>old &middot; Check &lt;one&gt;'));
+  assert.doesNotMatch(block, /<one>/);
+  assert.match(render(repo, working, end, [batch]), /<summary>1 step done in committed batches/);
+  const futureRepo = path.join(temp, 'future.git');
+  createHistory(futureRepo, [[cutoff, before], [cutoff + 86401, committed]]);
+  const futureCommit = git('--git-dir', futureRepo, 'rev-parse', 'HEAD').toString().trim();
+  const futurePage = render(futureRepo, working, end, [{ ...batch, commit: futureCommit }]);
+  assert.doesNotMatch(futurePage, /done in committed batches/);
+  // A real commit on an unmerged branch is not part of HEAD's history.
+  execFileSync('git', ['--git-dir', repo, 'fast-import', '--quiet'], {
+    cwd: temp, env, input: `commit refs/heads/side\ncommitter Fixture <> ${cutoff + 2} +0000\ndata 1\nx\n\n`,
+  });
+  assert.equal(render(repo, working, end, [{ ...batch, commit: hash('side') }]), page);
   assert.match(render(repo, before), /<strong>0<\/strong> tasks finished.*<strong>0<\/strong> tasks added/);
   const backfilled = render(repo, [row('to-close', 'done', '2026-10-30T10:00:00-08:00'),
     row('undated', 'done'), row('date-only', 'done', '2026-11-01'), row('invalid', 'done', 'bad')]);
   checkBar(backfilled, 'Overall completion', 4, 0, 0);
   assert.match(render(repo, working, new Date(cutoff * 1000).toISOString()), unknown);
   const noGit = render(path.join(temp, 'unavailable.git'), working);
+  assert.equal(render(path.join(temp, 'unavailable.git'), working, end, [batch]), noGit);
   assert.match(noGit, unknown);
   assert.match(noGit, /<strong>2<\/strong> tasks finished/);
 
