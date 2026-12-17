@@ -1,0 +1,214 @@
+{
+  "registration": "ea2f2987",
+  "people": [
+    {
+      "cutoff": 0.2657180336233108,
+      "conditions": {
+        "test": {
+          "commits": {
+            "count": 103,
+            "total": 4000,
+            "rate": 0.02575,
+            "cp_upper": 0.030261018660119158,
+            "pair_upper": 0.04025
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 103,
+            "rate": 0.0,
+            "cp_upper": 0.02866588810363698,
+            "pair_upper": 0.0
+          },
+          "failures": [
+            "selection below 5%"
+          ]
+        },
+        "N1": {
+          "commits": {
+            "count": 4,
+            "total": 4000,
+            "rate": 0.001,
+            "cp_upper": 0.0022869059176987535,
+            "pair_upper": 0.00175
+          },
+          "wrong": {
+            "count": 3,
+            "total": 4000,
+            "rate": 0.00075,
+            "cp_upper": 0.001937262583140124,
+            "pair_upper": 0.0015
+          },
+          "conditional": {
+            "count": 3,
+            "total": 4,
+            "rate": 0.75,
+            "cp_upper": 0.9872585449014338,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        },
+        "N2": {
+          "commits": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 0,
+            "rate": null,
+            "cp_upper": 1.0,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        },
+        "N3": {
+          "commits": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 0,
+            "rate": null,
+            "cp_upper": 1.0,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        }
+      },
+      "passed": false
+    },
+    {
+      "cutoff": 0.2634947737416097,
+      "conditions": {
+        "test": {
+          "commits": {
+            "count": 92,
+            "total": 4000,
+            "rate": 0.023,
+            "cp_upper": 0.02729278868721366,
+            "pair_upper": 0.0375
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 92,
+            "rate": 0.0,
+            "cp_upper": 0.03203786317545172,
+            "pair_upper": 0.0
+          },
+          "failures": [
+            "selection below 5%"
+          ]
+        },
+        "N1": {
+          "commits": {
+            "count": 1,
+            "total": 4000,
+            "rate": 0.00025,
+            "cp_upper": 0.0011854112621515049,
+            "pair_upper": 0.00075
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 1,
+            "rate": 0.0,
+            "cp_upper": 0.95,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        },
+        "N2": {
+          "commits": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "wrong": {
+            "count": 0,
+            "total": 4000,
+            "rate": 0.0,
+            "cp_upper": 0.0007486526880177799,
+            "pair_upper": 0.0
+          },
+          "conditional": {
+            "count": 0,
+            "total": 0,
+            "rate": null,
+            "cp_upper": 1.0,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        },
+        "N3": {
+          "commits": {
+            "count": 4,
+            "total": 4000,
+            "rate": 0.001,
+            "cp_upper": 0.0022869059176987535,
+            "pair_upper": 0.002
+          },
+          "wrong": {
+            "count": 3,
+            "total": 4000,
+            "rate": 0.00075,
+            "cp_upper": 0.001937262583140124,
+            "pair_upper": 0.0015
+          },
+          "conditional": {
+            "count": 3,
+            "total": 4,
+            "rate": 0.75,
+            "cp_upper": 0.9872585449014338,
+            "pair_upper": 1.0
+          },
+          "failures": []
+        }
+      },
+      "passed": false
+    }
+  ],
+  "passed": false
+}
