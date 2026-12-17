@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:19 (records R-90)
+
+- Main at 332cfaef. The rebuilt dashboard shows 59 completed steps and 7 roadmap tasks finished in the last 24 hours.
+- P8-12 remains open. Commit 332cfaef reduced home-path matches from 23 lines to zero across ten EMG trust and benchmark scripts. All 80 generated CPU cases passed across 20 scripts, including 40 new cases. Independent review passed.
+- The tracker now lists 59 distinct completed steps across ten commits. Task totals remain 667/842.
+
 ## Update 2026-12-16 18:12 (records R-89)
 
 - Main at 437b7e09. The dashboard passed independent review and rolling-window tests. The rebuilt page shows 49 steps under Last 24 hours.

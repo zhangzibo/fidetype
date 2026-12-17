@@ -3184,3 +3184,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P8-12 remains open. Commit 437b7e09 removed 21 lines containing local home paths from ten EMG analysis scripts. All 40 generated CPU path checks and independent static review passed.
 - The tracker now lists 49 distinct completed steps across nine commits. P2-32 already counts as a completed task and is excluded from the step list. Task totals remain 667/842.
+
+## [2026-12-16] lint | R-90 EMG trust and benchmark paths
+
+- P8-12 remains open. Commit 332cfaef reduced home-path matches from 23 lines to zero across ten EMG trust and benchmark scripts. All 80 generated CPU cases passed across 20 scripts, including 40 new cases. Independent review passed.
+- The tracker now lists 59 distinct completed steps across ten commits. Task totals remain 667/842.
