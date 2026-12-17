@@ -3,7 +3,7 @@ title: "F1 guarantee scope: what the online wrong-commit bound covers with shown
 type: question
 tags: [trust, risk-control, online, bandit-feedback, aci, guarantee, silent-errors, f1, p15]
 sources: [adaptive-conformal-inference, rolling-risk-control, conformal-risk-control, conformal-beyond-exchangeability, ocp-corrupted-feedback, decaying-step-ocp, card-2026-home-use, hou-error-encoding, kotte-crc-feasibility]
-updated: 2026-11-29
+updated: 2026-12-16
 ---
 
 # F1 guarantee scope (P15-04)
@@ -62,7 +62,35 @@ Notation: score `s_t`, top-1 error `c_t` ∈ {0, 1}, threshold `λ_t`, commit if
 | **Wrong labels** (the user accepts a wrong offer: `p_sloppy`) | The label itself is wrong | Measured in the P15-01 simulator, not bounded |
 | **Fluent-wrong LLM text** | A different loss | [P15-06](roadmap-standard.md#p15-06-risk-controlled-hallucination-bound) |
 
-> **Theory for the silent-error row (2026-11-24):** [Wang, Zecchin & Simeone 2026](../sources/ocp-corrupted-feedback.md) show that flipped feedback adds a miscoverage term linear in the flip rate (2p for i.i.d. flips), which does not shrink with T. Our flips are one-sided (a missed wrong commit reads as right), so E[observed] = q · E[true] with q = `q_notice`; when ACI binds, the true rate tends to α / q (our arithmetic). Fixes: a target α · q̂ with a lower bound q̂ on the noticing rate, or explicit per-sentence ratings as in [Card et al. 2026](../sources/card-2026-home-use.md) (q close to 1), or later neural error signals ([Hou et al. 2025](../sources/hou-error-encoding.md)). For the "one session" row, a decaying step size gives near-target coverage at each time on stable data ([Angelopoulos, Barber & Bates 2024](../sources/decaying-step-ocp.md)).
+> **Theory for the silent-error row (2026-11-24):** [Wang, Zecchin & Simeone 2026](../sources/ocp-corrupted-feedback.md) show that flipped feedback adds a miscoverage term linear in the flip rate (2p for i.i.d. flips), which does not shrink with T. Our flips are one-sided (a missed wrong commit reads as right), so E[observed] = q · E[true] with q = `q_notice`; when ACI binds, the true rate tends to α / q (our arithmetic). Fixes: a target α · q̂ with a lower bound q̂ on the noticing rate, or explicit per-sentence ratings as in [Card et al. 2026](../sources/card-2026-home-use.md) (a rating alone cannot establish spontaneous notice), or later neural error signals ([Hou et al. 2025](../sources/hou-error-encoding.md)). For the "one session" row, a decaying step size gives near-target coverage at each time on stable data ([Angelopoulos, Barber & Bates 2024](../sources/decaying-step-ocp.md)).
+
+## How to bound spontaneous noticing (P15-61)
+
+**Target.** For one fixed user, policy, task mix and feedback window, let `p_notice` be the probability that the user notices a wrong delivered commit before the deadline, without a cue. A correct answer after a prompt cannot establish prior notice. A spontaneous correction can verify notice even if other noticed errors leave no trace. [E2](../../experiments/2026-12-02-e2-analysis/results.md) had zero phase-C commits in all 24 runs. It gives no estimate.
+
+> **Our take:** Use a separate, randomized audit. The following is a proposed protocol tested on simulated data only. No live policy or safety guarantee changes.
+
+1. Before observing outcomes, fix a block of N consecutive delivered commits, sample size n, window in milliseconds, error definition and verification rules. Include partial commits and silent outcomes. Assign each delivery one immutable index from 0 to N−1. Draw n indices uniformly without replacement with one independent random seed. Record the seed and indices, conceal the selection and never redraw. Do not select on confidence, corrections, replies or available labels. An incomplete block cannot support a positive claim.
+2. Freeze timestamped, unaided feedback for the full window. Reveal the audit only afterwards. For each sampled commit, have an independent adjudicator blinded to feedback compare the original output to independently recorded intent, such as a locked copy target. Mark ambiguous intent unknown. Never use the correction or prompted agreement as ground truth.
+3. For a confirmed error, count one success only if independent review verifies an explicit error report or correction tied to that delivery **before** the deadline and any prompt. Require a shared clock and first prompt at or after the deadline. Missing times, ties with the deadline, earlier cues, uncertain reports or a reply alone earn zero. A missing row or unknown truth counts as a possible error with zero successes. Only confirmed correct commits leave the denominator.
+4. Score once. Do not stop on a favorable bound, replace missing cases or pick the best subgroup. For an unsupported sampling or verification assumption, report no positive bound.
+
+**Why this works.** Assume independent, identically distributed commit/error and notice pairs, independent sampling, correct resolved verdicts and no false verification. Conditional on the true number M of sampled errors, the actual notice count K is binomial with parameters M and `p_notice`. The verified count k cannot exceed K. Confirmed errors plus unknowns give m ≥ M. The [one-sided Clopper–Pearson lower endpoint](../../src/fidetype/utils/binomial.py) increases with successes and decreases with trials at fixed successes. Thus using k and m is conservative even if missingness depends on notice. For k > 0 solve `Pr[Bin(m, L) ≥ k] = 0.05`. Otherwise return zero, including when there are no errors. Coverage is at least 95% over repeated fixed audits under these assumptions. Randomizing indices alone cannot repair session dependence, learning from prompts, drift or a biased delivery log.
+
+**Scope.** L bounds a probability. It does not bound the realized share in the next batch. [E2 amendment 2 §1c](../../experiments/2026-11-23-e2-self-teaching-t15/amendment-2.md#1c-new-secondary-controller-shadow) used a simulator probability to set a lower quantile for a fixed error count. For an independent future batch with a fixed positive error count J and unchanged independent notice coins, a separate lower prediction limit is `binom.ppf(0.01, J, L) / J`. The combined failure budget is at most 0.05 + 0.01 = 0.06. This does not cover adaptive stopping, a changed policy or unreported notices missing from controller feedback. Do not substitute L for a live guarantee or infer that requesting ratings makes notice certain.
+
+**Reproduce.** The [audit tool](../../tools/notice_bound/notice_bound.py) takes only indices, verdicts and timings. Call `Audit(population=N, size=n, window_ms=5000, seed=seed).draw()` and use the same audit's `score(findings)`. Each `Finding` carries the index, `wrong` (true, false or unknown), verification flag and notice and prompt times since delivery. Keep the unrounded `p_notice_lower` for calculations.
+
+The [generated tests](../../tools/notice_bound/test_notice_bound.py) use 2,000 simulated commits, error probability 0.25, outcome seed 81 and sample seed 73. The 1,000 sampled commits include 249 errors. With full verification, the single-draw results are as follows.
+
+| Known p_notice | Verified notices | 95% lower bound, rounded down |
+|---:|---:|---:|
+| 0 | 0 | 0 |
+| 0.5 | 125 | 0.4480 |
+| 0.9 | 217 | 0.8312 |
+| 1 | 249 | 0.9880 |
+
+The tests also sum the exact binomial probability of undercoverage for 20 errors at 101 probabilities from 0 to 1. None exceeds 5%. Run `.venv\Scripts\python.exe -I -B -m pytest -p no:cacheprovider -q tools/notice_bound/test_notice_bound.py` with the CPU masks in [AGENTS.md](../../AGENTS.md).
 
 ## Exchangeable vs adversarial data
 
