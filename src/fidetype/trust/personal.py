@@ -92,6 +92,7 @@ import datetime as _dt
 import hashlib
 import hmac
 import json
+import logging
 import math
 import os
 import tempfile
@@ -302,14 +303,21 @@ class UserProfile:
 
     def save(self, path: str | os.PathLike[str]) -> Path:
         """Write the profile as JSON (atomic replace). Refuses text-like keys."""
+        from fidetype.utils.atomic import replace_retry
+
         p = Path(path)
+        # The default log includes the filename and OS error, which can identify the user.
+        def log_retry(message: str) -> None:
+            if message.startswith(f"[atomic] replace {p}: retry "):
+                logging.getLogger(__name__).warning("Retrying user profile save after file contention")
+
         data = json.dumps(self.to_dict(), indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
         p.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix=p.name + ".", suffix=".tmp", dir=str(p.parent))
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
                 f.write(data)
-            os.replace(tmp, p)
+            replace_retry(tmp, p, log=log_retry)
         except BaseException:
             if os.path.exists(tmp):
                 os.unlink(tmp)

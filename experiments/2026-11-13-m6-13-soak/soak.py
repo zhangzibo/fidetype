@@ -112,10 +112,21 @@ def load_state() -> dict[str, Any]:
 
 
 def save_state(st: dict[str, Any]) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     p = RUN_DIR / "state.json"
+
+    def log_retry(message: str) -> None:
+        # Never forward filenames or OS details, or log after a successful rename.
+        if message.startswith(f"[atomic] replace {p}: retry "):
+            try:
+                log("Retrying soak state save after file contention")
+            except (OSError, ValueError):
+                pass  # A broken pipe or closed stderr must not interrupt publication.
+
     tmp = p.with_suffix(".tmp")
     tmp.write_text(json.dumps(st, indent=2), encoding="utf-8")
-    os.replace(tmp, p)
+    replace_retry(tmp, p, log=log_retry)
 
 
 def kill_pid(pid: int) -> None:
