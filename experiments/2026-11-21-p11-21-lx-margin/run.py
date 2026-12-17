@@ -82,10 +82,12 @@ def own(*parts: str) -> Path:
 
 
 def save_json(obj: object, path: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=_js) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 def _js(o: object) -> object:
@@ -276,11 +278,13 @@ def make_analyser(w: int):
                 self.memo.update(pickle.load(fh))
 
         def save(self) -> None:
+            from fidetype.utils.atomic import replace_retry
+
             f = own(f"feat-w{w}.pkl")
             tmp = f.with_suffix(".tmp")
             with open(tmp, "wb") as fh:
                 pickle.dump(self.memo, fh, protocol=4)
-            os.replace(tmp, f)
+            replace_retry(tmp, f, log=log)
             self.dirty = 0
 
     an = Mine()

@@ -202,12 +202,26 @@ def _mmap_npz_member(npz_path: Path, member: str, mmap_dir: Path | None, rel: st
         raise ValueError(f"{npz_path} is compressed; give mmap_dir to extract it")
     out = Path(mmap_dir) / (rel[: -len(".npz")] + f".{member}.npy")
     if not out.exists() or out.stat().st_mtime < npz_path.stat().st_mtime:
+        from tempfile import NamedTemporaryFile
+
+        from fidetype.utils.atomic import replace_retry
+
         out.parent.mkdir(parents=True, exist_ok=True)
         with np.load(npz_path, allow_pickle=False) as z:
             arr = z[member]
-        tmp = out.with_suffix(".tmp.npy")
-        np.save(tmp, arr)
-        tmp.replace(out)
+        # Concurrent loaders must never write into another loader's staged array.
+        fh = NamedTemporaryFile(dir=out.parent, suffix=".tmp.npy", delete=False)
+        tmp = Path(fh.name)
+        try:
+            with fh:
+                np.save(fh, arr)
+            replace_retry(tmp, out)
+        except BaseException:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
     return np.load(out, mmap_mode="r")
 
 

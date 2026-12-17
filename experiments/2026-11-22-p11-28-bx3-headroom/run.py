@@ -88,10 +88,12 @@ def load_json(path: Path) -> object:
 
 
 def save_json(obj: object, path: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 # --- pure helpers (tested on synthetic data) --------------------------------------------------------
