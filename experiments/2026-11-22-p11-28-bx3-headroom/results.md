@@ -7,6 +7,34 @@ updated: 2026-11-22
 
 # P11-28: safety headroom of the EMG BX3 guard (results)
 
+## P11-29 follow-up, 2026-12-16
+
+**No fresh evaluation session remains for the frozen BX3 pipeline in this split.**
+The [decoder split table](../2026-11-16-p11-01-emg-decoder/plan.md) and
+[`make_splits`](../2026-11-16-p11-01-emg-decoder/prep.py) account for
+all 1,135 sessions. The [track mapping](../2026-11-21-p11-20-emg-shift-robust/plan.md)
+distinguishes decoder validation from guard calibration.
+
+| Sessions | Prior use | Why they cannot supply a fresh test |
+|---:|---|---|
+| 1,036 | Generic training, 100 users | All sessions from the other users entered the training split. |
+| 67 | Personal training, 8 users | The personalized decoder fits these earlier sessions. |
+| 16 | Two validation sessions per test user | Checkpoint selection used them. They also supplied sessions a and b for shift analysis. |
+| 8 | First decoder test session per user | Guard calibration used these sessions. |
+| 8 | Last decoder test session per user | The original BX3 evaluation used these sessions. |
+
+This leaves zero untouched users out of 108 and zero later sessions for the
+eight test users. Changing the bootstrap seed or weighting the eight users
+again cannot add an independent test session. A new split would need a new
+fit that excludes the reserved users before training and selection.
+
+The original 0 exceedances in 80 draws describe one shared test set.
+There are **no new draws** on a fresh set. The new-set exceedance count,
+CP95 bound and quantile headroom are therefore unavailable. This resolves
+the data-availability question only. Transfer to another session is untested.
+
+## Original study
+
 Pre-registration: [plan.md](plan.md), commit `84d465f`. It was committed and pushed before any number was computed. Code and synthetic tests: `a8877bf` ([run.py](run.py), [launch.py](launch.py), [test_p11_28.py](test_p11_28.py)). Amendment 1 (X5 model digest descriptive): `bf06ee9`, written before any phase-2 split guard or arm number existed. Aggregates and per-draw pooled counts: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt files are local only, in `C:\Users\zhang\bci-data\derived\p11-28\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id. **Metric version: `safe-wpm/0.1` (adopted).** For sentence commits it equals the proposed v0.2. The calibration-inclusive interval (`docs/safe-wpm.md` section 6b) is a proposed reporting addition. It is not adopted.

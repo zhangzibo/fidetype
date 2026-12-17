@@ -2,7 +2,7 @@
 title: P11-14 guard confidence for the in-beam LM EMG decoder - results
 type: experiment
 task: P11-14
-updated: 2026-11-20
+updated: 2026-12-16
 ---
 
 # P11-14: a guard confidence for the in-beam LM decoder (results)
@@ -96,6 +96,24 @@ New declared-subset card (P11-13 convention): `benchmark/results/v0.2/emg2qwerty
 
 ## Note for P15-25 (gap 91)
 P15-25 should use the P11-07 in-beam decoder FL with the P11-14 confidence L-FL for certified commits. It is the most accurate decoder (top-1 intended exact 32.4 % gated) and now also gives the highest certified value. Limits that carry over: the 50 ms CPU budget is not met (gap 37 / P3-12, gap 122). The L features need the no-LM 64-best beam as well, which adds work at the window end (decision p95 65 ms offline with a memoised decode; P3-12 must count it).
+
+## P11-15 cost bounds (2026-12-16, retrospective)
+
+**Gap 125 remains open.** The recorded batch path exceeds the budget even before adding work. The later streaming measurements bound the time available for extra work, but do not settle whether L-FL fits.
+
+The [P3-12 rule](../2026-11-20-p3-12-emg-latency-budget/plan.md) requires CPU class `timing`. Decision time D runs from the start of processing the last chunk through the guard decision. Its p95 must be at most 50 ms over 1,221 evaluation windows. The separate chunk p95 must be at most 40 ms. With [linear percentiles](../2026-11-21-p3-13-streaming-crt-loop/run.py), the decision p95 is the 1,160th sorted time (1 + 0.95 × 1,220). At most 61 windows may exceed 50 ms.
+
+| Committed measurement | Decision p95 | What it measures |
+|---|---:|---|
+| [P11-14 L-FL](results/results.json), `arms.L-FL.decide_s` | 64.82 ms | 0.06482 s, median 0.02545 s. [Background class, two threads](plan.md). [Timed call](run.py) to `g.decide(x)` with memoised analysis on real windows. This excludes preparation of the second beam and exact CTC scores. |
+| [P3-12 N FL@B8](../2026-11-20-p3-12-emg-latency-budget/results/latency.json) | 6.39 ms | Incremental arm S, model cost stand-in. Chunk p95 3.48 ms. |
+| [P3-13 streaming loop](../2026-11-21-p3-13-streaming-crt-loop/results/latency.json) | 8.02 ms | Arm S with per-user models. Maximum D 13.7471 ms. Chunk p95 4.94 ms over 212,805 chunks. |
+
+**Bounds on the recorded samples.** Adding nonnegative serial work to each unchanged P11-14 time cannot lower its p95. That path already misses by 14.82 ms. This is not a lower bound for a new implementation. [P3-12 profiling](../2026-11-20-p3-12-emg-latency-budget/results.md) shows why moving frame processing out of the final call changes the timing.
+
+For an unchanged P3-13 baseline B and extra serial end work X on the same windows, `p95(X) <= p95(B + X) <= max(B) + p95(X)`. Thus an extra p95 of at most **36.25 ms** suffices for the decision budget, while more than **50 ms** fails. The difference **41.98 ms** (50 minus 8.02) applies to a constant addition. It is not a budget for an arbitrary p95. The two slowest sets of windows need not coincide.
+
+Neither bound places the [second beam and exact rescoring](plan.md) on either side of the limit. The [later arm S result](../2026-11-21-p3-13-streaming-crt-loop/results.md) was 3.37 certified safe WPM v0.1, below the L-FL interval of 4.49–9.63 around 6.80. That interval measures value, not latency. Arm S did not test a cheaper L-FL competitor set. The [P11-15 comparison](../../wiki/questions/roadmap-standard.md#p11-15-latency-cost-of-the-p11-14-confidence) still needs full L-FL timing and a pre-registered cheaper set tested for both timing and certified value.
 
 ## New gaps
 | Gap | Item | What |
