@@ -1,4 +1,12 @@
 {
+ "amendments": [
+  {
+   "date": "2026-12-17",
+   "file": "harness/run_audit.ps1",
+   "id": "A1",
+   "see": "amendments.md"
+  }
+ ],
  "code_commit": "34f200d6",
  "frozen": "2026-12-17",
  "sha256": {
@@ -18,7 +26,7 @@
   "harness/overlap.py": "017e310e4b103871d365397a3699d7bbefa9bdd68a0b957734452b13f3027ba0",
   "harness/per_word.py": "d2fc5bd2dc233bf2e93d4ca36218fb1fc6ff445ae421c3f75a1308f5eeb4685f",
   "harness/power.py": "062f6cf2dc74ea481b4ff26cf08df8cc47bfa0d6fc7f71b9f790fc780869bbe5",
-  "harness/run_audit.ps1": "08d4cc66a9124f6842021c642ef339da059cad09c26237e927888a0f59f27458",
+  "harness/run_audit.ps1": "c62de21478b2bab3db0249caf5e269f8a225b38c5c8930f7178545026441c807",
   "harness/run_e3b.ps1": "4c9d672bd774dff4aece924bf5e46c88e522807f8646d560e341f1c7926520da",
   "harness/secondary.py": "142885f3af4d610be49fa9506b82936f94aa33eea166a81fa1082284590c0293",
   "harness/stats.py": "68c607be0acf94fc557048651f83907b1b435db9165afa8507889b789fab322f",

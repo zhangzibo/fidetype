@@ -25,7 +25,7 @@ function Invoke-Step([string]$Py, [string]$Name, [string[]]$Arguments) {
     $p = Start-Process -FilePath $Py -ArgumentList (@('-I') + $Arguments + @('--part', 'audit')) -NoNewWindow -Wait -PassThru `
         -RedirectStandardOutput (Join-Path $Out "$Name.out") -RedirectStandardError (Join-Path $Out "$Name.err")
     if ($p.ExitCode -eq 75) {
-        "$(Get-Date -Format s) PAUSED in $Name: free memory below 2 GiB; launch again to resume" | Add-Content -Encoding utf8 $Log
+        "$(Get-Date -Format s) PAUSED in ${Name}: free memory below 2 GiB; launch again to resume" | Add-Content -Encoding utf8 $Log
         'memory' | Out-File -Encoding ascii (Join-Path $Out 'PAUSED')
         exit 75
     }
