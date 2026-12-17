@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 16:52 (records R-84)
+
+- Main at 2c5eabb8. Dashboard at 667/842 countable tasks done.
+- P2-32 and gap 295 closed in c40ff8ee. Windows saved a minidump after the Dec 15 crash. The page file and dump settings passed inspection. Windows Error Reporting named rtwlane613. Earlier crashes remain unexplained.
+- P8-12 remains open. e975406a replaced 13 hard-coded paths in six personal replay and benchmark scripts. Independent review and four tests passed for unset, empty, tilde and absolute data roots.
+- P2-01 remains open. 2c5eabb8 keeps Python StreamWriter frames normalized after JSON rounding and float32 conversion. Independent review, 35 focused tests and 200 generated boundary frames passed.
+
 ## Update 2026-12-16 16:44 (records R-83)
 
 - Main at fc486dc2. Dashboard unchanged at 666/842 countable tasks done.
