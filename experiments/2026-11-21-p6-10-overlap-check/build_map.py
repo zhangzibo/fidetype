@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -34,8 +35,9 @@ from fidetype.benchmark import overlap as OV  # noqa: E402
 from fidetype.benchmark import tracks as TR  # noqa: E402
 from fidetype.benchmark.prepare import b2t25_trials  # noqa: E402
 
-PKL = Path("C:/Users/zhang/bci-data/brain-to-text-25/t15_copyTask.pkl")
-H5 = Path("C:/Users/zhang/bci-data/brain-to-text-25/neural/extracted/hdf5_data_final")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+PKL = DATA_ROOT / "brain-to-text-25" / "t15_copyTask.pkl"
+H5 = DATA_ROOT / "brain-to-text-25" / "neural" / "extracted" / "hdf5_data_final"
 OUT = REPO / "src/fidetype/benchmark/splits/overlap-maps/b2t25-t15__b2t25-hdf5.json"
 DAY_OFFSET = 197  # audit: 1,436 sentence matches agree on it
 FRAME_OK = {-17, -16, -15, -14}  # audit: pkl frames - frames(n_time_steps) on unique text matches

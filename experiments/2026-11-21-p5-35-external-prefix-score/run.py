@@ -1,8 +1,8 @@
 """P5-35: reproduce the P11-16 LX-FL prefix guard through the native ``calibrate(prefix_score=...)`` path. CPU only.
 
 RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. The P11-16 code and its derived files
-(C:/Users/zhang/bci-data/derived/p11-16/) are read only: the window memo is loaded, never saved. The guard file
-goes to C:/Users/zhang/bci-data/derived/p5-35/ (outside the repo). The repo gets counts only (results.json).
+(<bci-data>/derived/p11-16/) are read only: the window memo is loaded, never saved. The guard file
+goes to <bci-data>/derived/p5-35/ (outside the repo). The repo gets counts only (results.json).
 
 Steps:
   1. Load the frozen LX-FL model of P11-16 (model fitted on the fit + policy-grid items of the seed split).
@@ -40,7 +40,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 EXP1116 = REPO / "experiments" / "2026-11-21-p11-16-emg-prefix-confidence"
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 P1116 = DER / "p11-16"  # READ ONLY
 OWN = DER / "p5-35"  # guard file only
 ARM = "LX-FL"

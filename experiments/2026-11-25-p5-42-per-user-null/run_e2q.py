@@ -2,7 +2,7 @@
 
 Pre-registration: plan.md (this folder, commit ad51861), rules E0-E2. CPU only. Reads (read only) the files that
 the pooled-guard check reads (its E2Q loader: derived/p11-11, p11-12, p11-14 and the P11 experiment modules).
-Never derived/p15-50. Writes only C:/Users/zhang/bci-data/derived/p5-42/ and, for the repo, results/e2q.json with
+Never derived/p15-50. Writes only <bci-data>/derived/p5-42/ and, for the repo, results/e2q.json with
 aggregates only (no per-user value: emg2qwerty is research-only data; no text, no id).
 
 The library is a clean copy of src/ at the code commit (``--snap``), because other agents edit the working tree.
@@ -31,7 +31,8 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-42"  # the only place this task writes outside the repo
 OUT = HERE / "results"
 PGC = REPO / "experiments" / "2026-11-25-pooled-guard-check" / "run.py"

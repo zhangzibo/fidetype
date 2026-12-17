@@ -2,7 +2,7 @@
 log-probs.
 
 Pre-registration: plan.md (this folder). RESEARCH ONLY: emg2qwerty data is CC BY-NC-SA 4.0. Per-window files stay
-in C:/Users/zhang/bci-data/derived/p3-13/. The P11-01, P11-07, P11-09, P11-11, P11-12 and P3-12 files are read
+in <bci-data>/derived/p3-13/. The P11-01, P11-07, P11-09, P11-11, P11-12 and P3-12 files are read
 only. CPU only (NumPy; no torch here).
 
 Stages (repo root; launch.py runs them detached, each under the isolation runner):
@@ -38,7 +38,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p3-13"  # the only place this task writes per-window files
 P1101 = DER / "p11-01-emg-decoder"  # READ ONLY
 P1107 = DER / "p11-07"  # READ ONLY

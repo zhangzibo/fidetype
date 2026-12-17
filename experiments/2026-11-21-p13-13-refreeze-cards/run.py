@@ -42,10 +42,11 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 ap = argparse.ArgumentParser()
 ap.add_argument("--repo", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--derived", default="C:/Users/zhang/bci-data/derived/p13-13")
+ap.add_argument("--derived", default=str(DATA_ROOT / "derived" / "p13-13"))
 ap.add_argument("stages", nargs="+")
 A = ap.parse_args()
 
@@ -59,7 +60,8 @@ CONFIGS.mkdir(parents=True, exist_ok=True)
 STAGES = DER_OWN / "stages"
 STAGES.mkdir(parents=True, exist_ok=True)
 LOGF = DER_OWN / "refreeze.log"
-SUBS = Path("C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/submissions")  # READ ONLY
+ENTRIES = DATA_ROOT / "derived" / "p6-02b-v02-entries"
+SUBS = ENTRIES / "submissions"  # READ ONLY
 V01 = REPO / "benchmark" / "results" / "v0.1"
 V02 = REPO / "benchmark" / "results" / "v0.2"
 P602B = "experiments/2026-11-17-p6-02b-v02-entries/run.py"
@@ -424,7 +426,7 @@ def stage_toronto() -> dict:
 
     t0 = time.time()
     track = "toronto-semg"
-    truth = SC.read_truth(Path("C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/truth") / f"{track}.jsonl",
+    truth = SC.read_truth(ENTRIES / "truth" / f"{track}.jsonl",
                           track)  # read only
     by_pt = {(r["group"], r["text"]): k for k, r in truth.items()}
     tm = load_module("toronto_trust", REPO / "experiments/2026-11-11-emg-toronto/trust.py")

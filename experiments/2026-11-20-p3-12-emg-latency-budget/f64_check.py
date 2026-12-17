@@ -10,14 +10,21 @@ results.md). CPU, 1 thread, about 1 min.
 import os
 os.environ["OMP_NUM_THREADS"] = "1"
 import sys, json, numpy
-sys.path.insert(0, "C:/Users/zhang/OneDrive/Documents/GitHub/stealth-project/src")
+from pathlib import Path
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src"))
 import fidetype.pretrained._crt as C
-D="C:/Users/zhang/bci-data/derived/p11-07/"
-g=json.load(open(D+"modellat-gpu.json")); mc=g["model_cfg"]
-z=numpy.load(D+"modellat-params-u0.npz"); p={k:numpy.asarray(z[k]) for k in z.files}
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
+D = DER / "p11-07"
+MODEL_CONFIG = D / "modellat-gpu.json"
+MODEL_PARAMS = D / "modellat-params-u0.npz"
+g=json.load(open(MODEL_CONFIG)); mc=g["model_cfg"]
+z=numpy.load(MODEL_PARAMS); p={k:numpy.asarray(z[k]) for k in z.files}
 kw=dict(ring_k=mc["ring_k"],kernel=mc["kernel"],dilations=tuple(mc["dilations"]))
 import glob
-files=sorted(glob.glob("C:/Users/zhang/bci-data/derived/p11-01-emg-decoder/sessions/*.feat.npy"))[:6]
+SESSIONS = DER / "p11-01-emg-decoder" / "sessions"
+files = sorted(glob.glob(os.path.join(glob.escape(str(SESSIONS)), "*.feat.npy")))[:6]
 class NP:
     float32 = numpy.float64
     def __getattr__(self, k): return getattr(numpy, k)

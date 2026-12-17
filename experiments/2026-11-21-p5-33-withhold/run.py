@@ -8,7 +8,7 @@ Stages (CPU only; run through ``python -m fidetype.utils.isolation run --class b
   t15-eval     re-check the gated t15 guard (recheck_offer_control) and decide val_eval (+ nulls)
   kt-eval      re-check the gated kt guard
 
-Per-item files go to C:/Users/zhang/bci-data/derived/p5-33/ (local only). results/ holds counts only.
+Per-item files go to <bci-data>/derived/p5-33/ (local only). results/ holds counts only.
 """
 from __future__ import annotations
 
@@ -21,7 +21,8 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 import numpy as np  # noqa: E402
 
 if sys.platform == "win32":
@@ -31,9 +32,9 @@ if sys.platform == "win32":
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
 REPO = HERE.parents[1]
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-33"
-PRE = Path("C:/Users/zhang/bci-data/pretrained")
+PRE = Path(os.environ["FIDETYPE_PRETRAINED_DIR"] or DATA_ROOT / "pretrained").expanduser()
 LM_PATH = PRE / "text" / "eng_tatoeba_6gram_mkn.npz"
 LM_NAME = "eng_tatoeba_6gram_mkn.npz"
 SEL_SEED, EVAL_SEED = 3305, 3306
@@ -108,7 +109,7 @@ def kt_data():
     from fidetype.live.sources import ArraySource
 
     model = load_model(PRE / "kt-semg-lda" / "kt-semg-lda.model.json")
-    runs = Bd._kt_runs("C:/Users/zhang/bci-data/raw/kt-semg")
+    runs = Bd._kt_runs(str(DATA_ROOT / "raw" / "kt-semg"))
     by_id = {r["id"]: r for rs in runs.values() for r in rs}
     nbs, texts, pools = [], [], []
     for rid in ["run14", "run15", "run16", "run19", "run22", "run23"]:

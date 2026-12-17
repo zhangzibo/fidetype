@@ -5,17 +5,20 @@ The calibration inputs and decode_fn are rebuilt exactly as in experiments/2026-
 """
 import ctypes
 import os
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
 import json
 import time
 from pathlib import Path
+
+if "FIDETYPE_PRETRAINED_DIR" not in os.environ:
+    DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+    os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 
 import numpy as np
 
 ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL
 
 HERE = Path(__file__).resolve().parent / "results"
-REPO = Path(r"C:\Users\zhang\OneDrive\Documents\GitHub\stealth-project")
+REPO = Path(__file__).resolve().parents[2]
 
 
 def main() -> None:

@@ -1,11 +1,11 @@
 """P3-13: export the eight P11-01 per-user CRT weights (best.pt) to NumPy arrays for fidetype.pretrained._crt.
 
-Runs in the torch venv (C:/venvs/fidetype-rocm) on the CPU only: it loads the state dicts (map_location cpu) and
-writes C:/Users/zhang/bci-data/derived/p3-13/params-u{i}.npz (local only: research-only weights, never committed)
+Runs in the torch venv on the CPU only: it loads the state dicts (map_location cpu) and
+writes <bci-data>/derived/p3-13/params-u{i}.npz (local only: research-only weights, never committed)
 plus params.json (sha256 of each best.pt; the P11-09 infer stage checked the same files against the P11-01 NTS
 stream headers). No model is run here.
 
-    C:/venvs/fidetype-rocm/Scripts/python.exe -I experiments/2026-11-21-p3-13-streaming-crt-loop/export_params.py
+    <torch-python> -I experiments/2026-11-21-p3-13-streaming-crt-loop/export_params.py
 """
 
 from __future__ import annotations
@@ -22,8 +22,10 @@ from pathlib import Path  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-P1101 = Path("C:/Users/zhang/bci-data/derived/p11-01-emg-decoder")  # READ ONLY
-OWN = Path("C:/Users/zhang/bci-data/derived/p3-13")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
+P1101 = DER / "p11-01-emg-decoder"  # READ ONLY
+OWN = DER / "p3-13"
 
 
 def sha256_file(p: Path) -> str:
