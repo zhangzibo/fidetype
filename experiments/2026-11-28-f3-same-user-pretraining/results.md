@@ -49,6 +49,8 @@ HA4 and HA5 held in all three valid cells. In this recipe, the comparisons with 
 
 ## Descriptive results and limits
 
+See the [follow-up on the drift trigger and pretraining seed](results/notes-2026-12-16-drift-and-seed.md) for the scope of the fixed-checkpoint result.
+
 On F/12, P had lower seed-mean CER in each session. Its CER ranged from 0.2026 to 0.2484 and showed no monotonic pattern over the five lags. Its mean word error rate (WER) was 0.7303, compared with 0.9967 for R and 1.4013 for PD. WER remains high even in the primary win. [Aggregate results](results/summary.json)
 
 | Days since last source session, F/12 | R CER / WER | P CER / WER | PD CER / WER |
