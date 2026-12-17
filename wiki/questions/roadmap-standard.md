@@ -586,12 +586,15 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-32 PC stability: crash dumps and suspects
 - **Gap:** 295 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-52). Follow-up of R-56.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). The first completion condition was met.
 - **Priority:** medium (long GPU jobs run 24/7 on this PC).
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** the user (system settings, BIOS, installed software); no change while E2 runs.
 - **Source:** PC crash 2026-11-29 21:46: bugcheck 0x139 (KERNEL_SECURITY_CHECK_FAILURE, P1=2); the dump creation failed; no WHEA errors. Earlier crash 2026-11-08 (0x1000007E). Suspects: the AMD driver under 24/7 load, ASUS Armoury Crate, Riot Vanguard, RAM EXPO. The cause cannot be proved without a dump. E2 lost about 20 h of idle time (it resumed from its checkpoint).
 - **Done when:** crash dumps are known to work (page file and dump settings checked) and the next crash, if any, gives a dump that names the driver; or the suspects are tested one by one with the user and the result is recorded.
+- On 2026-12-16, a read-only check showed `CrashDumpEnabled=3` and `LogEvent=1`. Windows managed the page file automatically and had allocated 24,576 MiB.
+- After the 2026-12-15 reboot, System event 1001 reported bugcheck `0x139` (first parameter `2`) and a saved minidump, `121526-17859-01.dmp`. Application event 1001 from Windows Error Reporting (WER) named `rtwlane613!phl_parse_per_sta_profile_ie` for the same dump. Wi-Fi was up after restart with driver version `6001.19.138.0`.
+- The driver attribution relies solely on the WER event. The earlier crashes remain unexplained. The restart does not establish long-term stability.
 
 #### P2-33 Trust-core parity vectors confirmed on Linux CI
 - **Gap:** 300 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P5-05.
