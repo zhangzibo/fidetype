@@ -139,6 +139,8 @@ def load_items(root: str | Path, part: str = "train", sessions: Sequence[str] | 
 
     ``part="train"``: decoder training and validation blocks (smoke checks only); ``sessions`` or ``role``
     select sessions (default: all 24).
+    ``part="pool"``: dev items for the harness pilot: the 480 test-file trials of the 14 ``fit_a`` + ``calibration``
+    sessions. They selected the L3 weight and calibrated the guard, so they are never audit items.
     ``part="test"``: the audit set. It needs ``role="test"`` and reads only the 10 test-role sessions (400
     trials); ``sessions`` must be ``None`` or a subset of them. The 480 test-file trials of the ``fit_a`` and
     ``calibration`` sessions are refused: they selected the L3 weight and calibrated the T12 guard. Eight of the
@@ -150,9 +152,10 @@ def load_items(root: str | Path, part: str = "train", sessions: Sequence[str] | 
     from fidetype.pretrained import load_manifest
     from fidetype.pretrained.readers import read_b2t24_session
 
-    if part not in ("train", "test"):
-        raise ValueError("part must be 'train' or 'test'")
+    if part not in ("train", "test", "pool"):
+        raise ValueError("part must be 'train', 'pool' or 'test'")
     root = Path(root)
+    folder = "test" if part == "pool" else part
     if part == "test":
         if role != "test":
             raise ValueError("part='test' needs role='test' (only the 10 test-role sessions, 400 trials)")
@@ -164,13 +167,18 @@ def load_items(root: str | Path, part: str = "train", sessions: Sequence[str] | 
         if held and not allow_p19_05_hold:
             raise ValueError(f"{len(held)} session(s) are under the P19-05 D1 label hold; "
                              "pass allow_p19_05_hold=True only after checking that hold")
+    elif part == "pool":
+        allowed = role_sessions("fit_a") + role_sessions("calibration")
+        names = list(sessions) if sessions is not None else allowed
+        if role is not None or not set(names) <= set(allowed):
+            raise ValueError("part='pool' reads only the fit_a and calibration sessions (no role argument)")
     elif role is not None:
         names = role_sessions(role) if sessions is None else [s for s in sessions if s in role_sessions(role)]
     else:
         names = list(sessions) if sessions is not None else list(load_manifest(MODEL).architecture["sessions"])
     xs, refs, ctx, keys = [], [], [], []
     for s in names:
-        p = root / part / f"{s}.mat"
+        p = root / folder / f"{s}.mat"
         if not p.is_file():
             continue
         for it in read_b2t24_session(p, limit=limit_per_session):

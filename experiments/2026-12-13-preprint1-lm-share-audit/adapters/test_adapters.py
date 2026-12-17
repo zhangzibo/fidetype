@@ -508,3 +508,57 @@ def test_ge_l0_has_no_corpus_statistic():
     l0 = GE.tier_settings(s, "L0")
     assert l0["word_decoder"]["lm_weight"] == l0["word_decoder"]["unigram_weight"] == 0 == l0["fallback_min_count"]
     assert GE.tier_settings(s, "L1") == s
+
+
+# ---------------------------------------------------------------------------
+# D-T15 and the D-T12 dev pool
+# ---------------------------------------------------------------------------
+
+
+def test_t15_loader_reads_only_the_even_trials(tmp_path, monkeypatch):
+    pytest.importorskip("h5py")
+    import h5py
+
+    from fidetype.pretrained import readers as R
+
+    T15 = _load("t15")
+    lex = tmp_path / "cmudict.dict"
+    lex.write_text("red R EH1 D\nred(2) R IY1 D\nblue B L UW1 # note\n", encoding="utf-8")
+    d = tmp_path / "x" / "t15.2023.08.13"
+    d.mkdir(parents=True)
+    labels = ["Red.", "blue", "red zzz", "red", "Blue red", "red red"]  # index 2: not in the lexicon
+    with h5py.File(d / "data_val.hdf5", "w") as f:
+        for i, t in enumerate(labels):
+            g = f.create_group(f"trial_{i:04d}")
+            g["input_features"] = np.full((20, 4), i, np.float32)
+            g.attrs["sentence_label"] = t
+    seen, real = [], R.read_b2t25_hdf5
+    monkeypatch.setattr(R, "read_b2t25_hdf5", lambda p, limit=None, indices=None:
+                        seen.extend(indices) or real(p, limit, indices))
+    s = ["t15.2023.08.11", "t15.2023.08.13"]  # the first one has no validation file
+    with pytest.raises(ValueError, match="after the freeze"):
+        T15.load_items(s, lex, "val_eval", root=tmp_path)
+    assert seen == []
+    xs, refs, ctx, _ = T15.load_items(s, lex, root=tmp_path)
+    assert refs == ["red", "blue red"] and seen == [0, 2, 4] and ctx == [s[1]] * 2
+    assert [int(x[0, 0]) for x in xs] == [0, 4]
+    assert T15.load_items(s, lex, root=tmp_path, limit_per_session=1)[1] == ["red"]
+    assert T15.part_indices("val_eval", 6, allow_test=True) == [1, 3, 5]
+
+
+def test_t15_needs_an_llm_weight(t12):
+    _, a = t12
+    b = _load("t15").T15Adapter(a.model, a.text_files, a.settings)
+    assert b.TIERS == ("L0", "L1", "L2", "L3") and b.l3_base == "L2"
+    with pytest.raises(ValueError, match="weight"):
+        b.make_decode("L3")
+
+
+def test_t12_pool_never_opens_an_audit_session(tmp_path):
+    T12 = _load("t12")
+    audit = T12.role_sessions("test")
+    with pytest.raises(ValueError, match="pool"):
+        T12.load_items(tmp_path, "pool", [audit[0]])
+    with pytest.raises(ValueError, match="pool"):
+        T12.load_items(tmp_path, "pool", role="test")
+    assert not set(audit) & set(T12.role_sessions("fit_a") + T12.role_sessions("calibration"))

@@ -14,6 +14,7 @@ Written 2026-12-13 for [plan.md](../plan.md) section 6c item 6 (owner answers: D
 | `sb_meg.py` | D-SB: M1-15 full-r1 sentence-context keystroke decoder (our own code; nothing from Brain2Qwerty) + `RETUNED` beam with the Spanish char LM; timing-only input generator and roster |
 | `hw.py` | D-HW: `willett-hw` causal TCN character decoder + packaged char-LM beam without its no-signal gate. Added 2026-12-16, after the reviews above; not yet reviewed |
 | `ge.py` | D-GE: Gaddy silent EMG, front end F1g + B0 text decoder, without the guard. Torch environment. Added 2026-12-16; not yet reviewed |
+| `t15.py` | D-T15: `t15-m4-13` GRU-CTC phoneme decoder + the tiers of `t12.py`. Reads only even `val` trials before the freeze. Added 2026-12-16; not yet reviewed |
 | `test_adapters.py` | 18 tests on generated models, LMs and signals |
 | `smoke.py` | Smoke checks on 6 train or dev items per adapter; aggregate JSON (no text) to `<bci-data>/derived/2026-12-13-preprint1-adapters/` |
 

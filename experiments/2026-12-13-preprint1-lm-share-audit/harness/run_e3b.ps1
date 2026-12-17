@@ -1,10 +1,10 @@
-# Pilot E3b: tier harness on dev items for one data set (e2q, sb, hw or ge), three stages, with resume.
+# Pilot E3b: tier harness on dev items for one data set (e2q, sb, hw, ge, t12 or t15), three stages, with resume.
 # Launch detached (repo root):
 #   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','experiments\2026-12-13-preprint1-lm-share-audit\harness\run_e3b.ps1','-Ds','e2q'
 # Check:  Get-Content <bci-data>\derived\preprint1-e3b\<ds>-run.log -Tail 5   (done when <ds>-DONE exists)
 # Stop:   Stop-Process -Id (Get-Content <bci-data>\derived\preprint1-e3b\<ds>-run.pid)
 # Resume: launch again; each stage skips the items in its checkpoint file.
-param([Parameter(Mandatory = $true)][ValidateSet('e2q', 'sb', 'hw', 'ge')][string]$Ds)
+param([Parameter(Mandatory = $true)][ValidateSet('e2q', 'sb', 'hw', 'ge', 't12', 't15')][string]$Ds)
 
 $ErrorActionPreference = 'Stop'
 $Repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')

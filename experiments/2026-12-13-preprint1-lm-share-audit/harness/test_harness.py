@@ -134,3 +134,15 @@ def test_weight_curve_uses_real_rows_only():
            {"c": "noise", "seed": 0, "item": 0, "logp": [0.0, -99.0]}]
     c = H.weight_curve(rows, llm, refs)
     assert c[0.0] == c[0.1] == 0.5 and c[0.5] == c[2.0] == 0.0
+
+
+def test_four_tiers_keep_l1_apart_from_the_l3_base():
+    assert H.tiers_of("t15") == ("L0", "L1", "L2", "L3") and H.tiers_of("hw") == ("L0", "L1", "L3")
+    rows, llm = [], []
+    for c, n in (("real", 1), ("zeroed", 1), ("noise", 2), ("lengthswap", 2)):
+        for s in range(n):
+            rows.append({"c": c, "seed": s, "item": 0, "L0": "", "L1": "a", "t": [0, 0, 0, 0],
+                         "nbest": [{"text": "ab", "score": 0.0}, {"text": "abc", "score": -1.0}]})
+            llm.append({"c": c, "seed": s, "item": 0, "logp": [-9.0, 0.0], "t": 0})
+    d = H.edit_counts(rows, llm, ["abc"], 1.0, 2, H.tiers_of("t15"))
+    assert [d[t]["real"][0, 0] for t in ("L0", "L1", "L2", "L3")] == [3, 2, 1, 0]

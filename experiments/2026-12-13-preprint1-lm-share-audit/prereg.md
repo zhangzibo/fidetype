@@ -53,7 +53,7 @@ For a brain- or body-to-text decoder with a language-model (LM) stage: how much 
 | S8 | Context dependence (`contextswap`) | tool `context_dependence`; required for D-SB (adapter review L6) |
 | S9 | Output-length random-text null share | tool output-length null |
 | S10 | Metric comparison: shares by char accuracy, word accuracy, BLEU-1 and retrieval | tool metrics |
-| S11 | n-gram step | `lm_share`(Lb) − `lm_share`(L0), clipped as in section 5a; Lb = the tier whose n-best L3 rescores (L2 for D-T12, else L1 where section 3c says so) |
+| S11 | n-gram step | `lm_share`(Lb) − `lm_share`(L0), clipped as in section 5a; Lb = the tier whose n-best L3 rescores (L2 for D-T12 and D-T15, else L1) |
 | S12 | LLM step | `lm_share`(L3) − `lm_share`(Lb), clipped as in section 5a. S11 + S12 = Δ. Both are always shown next to H1 and H2 |
 
 ### 2c. Exploratory (labelled as such)
@@ -87,9 +87,9 @@ A dataset leaves the primary family only by the exclusion rules of section 7. Th
 | ID | L0 | L1 | L2 | L3 (Qwen2.5-1.5B Q4_K_M, SHA-256 `6a1a2eb6…407e`, 1 thread) |
 |---|---|---|---|---|
 | D-T12 | phoneme beam + lexicon, LM and unigram weights 0, fallback over all words | packaged `phoneme-words-v1` | `+word3` (beta 2.0) | L2 10-best, weight **0.5** (P15-05) |
-| D-T15 | **TBD** (plan E5: as D-T12 by analogy) | **TBD** | word trigram as in `t12-v2` | **TBD** |
+| D-T15 | as D-T12, with the packaged `t15-m4-13` settings (`adapters/t15.py`) | packaged `phoneme-words-v1` | the `t12-v2` word trigram (beta 2.0), not tuned on T15 | L2 10-best; weight **TBD**: lowest CER on 123 `val_select` trials, P15-05 grid (run started 2026-12-16). The P15-05 weight 1.0 is not reused: it came from another decoder and an n-best without the trigram |
 | D-HW | greedy | packaged beam 8 + char 6-gram with the Willett texts blocked, w 0.5, bonus 1, **no gate** (`adapters/hw.py`) | — | L1 8-best; weight **0.1** (106 `val` sentences: CER 0.1231 at 0.1 and at 0.5, tie to the smaller; 0.1260 at L1) |
-| D-GE | B0 with char-LM weight 0, unigram weight 0 and fallback over all words, as D-T12 (corrected 2026-12-16: the draft left the unigram prior on) | B0, lm_weight 2.0, word bonus 0 | — | L1 10-best; weight **TBD**: lowest dev CER, P15-05 grid (run started 2026-12-16) |
+| D-GE | B0 with char-LM weight 0, unigram weight 0 and fallback over all words, as D-T12 (corrected 2026-12-16: the draft left the unigram prior on) | B0, lm_weight 2.0, word bonus 0 | — | L1 10-best; weight **1.0** (105 dev recordings: CER 0.4218 vs 0.4233 at L1; the curve is flat, 0.4218 to 0.4233) |
 | D-E2Q | greedy CTC | readout F (w 0.5, bonus 1, beam 8, prune −8), `noE2Q` char 6-gram | — | L1 8-best, weight **0.1** ([pilot.md](pilot.md); lowest grid value, dev CER 0.5532 vs 0.5514 at L1) |
 | D-SB | greedy per key (no external LM; learned in-model prior stated) | `RETUNED` beam 256 + Spanish char 6-gram, w 1.25 | — | L1 20-best (Spanish prefix), weight **0.25** ([pilot.md](pilot.md); dev CER 0.4612 vs 0.4643 at L1) |
 
@@ -183,7 +183,7 @@ No item is excluded after its real or null score is seen.
 | Group check | person and session enter only as bootstrap clusters; no claim depends on person or session identity |
 | Null variance | spread of `lm_share` over the K seeds, per dataset and tier |
 
-Power: **TBD** for the full family (`harness/power.py`; written before any test read). Measured on dev: the standard error of Δ is 0.011 for D-E2Q (160 items, 16 sessions) 0.039 for D-SB (57 items, 19 participants) and 0.018 for D-HW (106 items, 10 sessions). The other three datasets are not measured. First simulation with assumed standard errors (six datasets at 0.05 each, 2,000 draws): the false-positive rate is 0.014 to 0.037. With a spread between datasets of 0.05, the power is 0.42 for a mean Δ of 0.05 and 0.92 for 0.10.
+Power: **TBD** for the full family (`harness/power.py`; written before any test read). Measured on dev: the standard error of Δ is 0.011 for D-E2Q (160 items, 16 sessions) 0.039 for D-SB (57 items, 19 participants) and 0.018 for D-HW (106 items, 10 sessions) and 0.043 for D-GE (105 items, 7 sessions). D-T15 and D-T12 are not measured yet. First simulation with assumed standard errors (six datasets at 0.05 each, 2,000 draws): the false-positive rate is 0.014 to 0.037. With a spread between datasets of 0.05, the power is 0.42 for a mean Δ of 0.05 and 0.92 for 0.10.
 
 ## 9. Decision rules (plan §3e)
 
@@ -201,7 +201,7 @@ Every outcome is published.
 
 | Rule | Value |
 |---|---|
-| CPU cap per dataset | 2 × the E3b estimate (about 3 CPU h for D-E2Q, 17 CPU h for D-SB and 1 CPU h for D-HW, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`. **TBD** for the others); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
+| CPU cap per dataset | 2 × the E3b estimate (about 3 CPU h for D-E2Q, 17 CPU h for D-SB, 1 CPU h for D-HW and 4 CPU h for D-GE, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`. **TBD** for the others); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
 | Total CPU cap | 50 CPU h (D-48 Q11) |
 | Memory | stop and resume later if free RAM falls below 2 GiB; no change of settings to save memory after the freeze |
 | GPU | none in the minimal paper (D-40 Q3) |
@@ -231,11 +231,11 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 | 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | part done: cluster bootstrap, K seeds, tier harness and pooled test in `harness/` with tests. Per-word attribution and the cold review are todo |
 | 2 | E2 overlap report and the primary item set per dataset | todo |
 | 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |
-| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). HW: adapter built 2026-12-16 (val CER 0.1272 before the text form, equal to the recorded value), dev run done (0.62 CPU h, peak RAM 1.8 GB). GE: adapter built 2026-12-16 (21 of 21 dev texts equal the step-3 output), dev run started. T15 needs an adapter first |
+| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). HW: adapter built 2026-12-16 (val CER 0.1272 before the text form, equal to the recorded value), dev run done (0.62 CPU h, peak RAM 1.8 GB). GE: adapter built 2026-12-16 (21 of 21 dev texts equal the step-3 output), dev run done (3.23 CPU h, peak RAM 2.7 GB). T15: adapter built 2026-12-16 (greedy PER 0.1204 on all 722 `val_select` trials, equal to the recorded value). T15 and T12 dev runs started; T12 uses pool trials of the 14 sessions that are never audited |
 | 5 | D-E2Q audit item set (Q10) | done (D-48) |
 | 6 | Exposure labels for D-E2Q and D-SB (section 6) | done (D-48) |
 | 7 | Adapter loader guards (re-review N1) | done 2026-12-16 |
-| 8 | Power simulation (section 8) | part done: three of six standard errors measured |
+| 8 | Power simulation (section 8) | part done: four of six standard errors measured |
 | 9 | One-sided H1 vs two-sided, given E0 (Gorenshtein 2026 found no LM-scale trend) | done (D-48): one-sided |
 | 10 | SpanishBCBL timing-only GPU refit (Q9) | done (D-48): not measured |
 | 11 | Code commit hash and SHA-256 of this file | at the freeze |

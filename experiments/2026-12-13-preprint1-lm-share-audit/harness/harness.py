@@ -1,12 +1,12 @@
-r"""Tier harness of the preprint 1 audit: every condition, K null seeds, tiers L0 / L1 / L3. CPU only.
+r"""Tier harness of the preprint 1 audit: every condition, K null seeds, tiers L0 to L3 (L2 for T12 and T15). CPU only.
 
 This is the dev-item version (pilot E3b: run times, RAM, the spread over seeds). It reads ``generic_val`` (D-E2Q)
-and ``val`` (D-SB, D-HW) and ``dev`` (D-GE) only; the loaders refuse test items. Conditions come from the public tool
+and ``val`` (D-SB, D-HW) ``dev`` (D-GE), ``pool`` (D-T12) and ``val_select`` (D-T15) only; the loaders refuse test items. Conditions come from the public tool
 (``fidetype.benchmark.no_brain.iter_conditions``), so the signals equal those of ``fidetype audit no-brain``.
 
 Stages (each resumes from its JSON-lines file):
 
-1. ``decode <ds>``: model + L0 text + L1 n-best -> ``<ds>-decode.jsonl`` (private: texts). ``sb``: torch environment.
+1. ``decode <ds>``: model + L0 text + base n-best (L1, or L2 for T12 and T15) -> ``<ds>-decode.jsonl`` (private: texts). ``sb``: torch environment.
 2. ``llm <ds>``: Qwen log-probs of the n-best -> ``<ds>-llm.jsonl`` (private: texts).
 3. ``score <ds>``: edit counts ``<ds>-counts.npz`` and the report ``<ds>-report.json`` (aggregates, no text).
 """
@@ -35,11 +35,20 @@ from pilot_llm_weight import log, peak_rss_mb, read_jsonl  # noqa: E402
 K = 5  # null seeds of noise and lengthswap
 SEEDED = ("noise", "lengthswap")
 ONCE = ("real", "zeroed")
-LANG = {"e2q": "en", "sb": "es", "hw": "en", "ge": "en"}
+LANG = {"e2q": "en", "sb": "es", "hw": "en", "ge": "en", "t12": "en", "t15": "en"}
 #: pilot.md section 1. ``None``: not selected yet; the score stage then selects it on the real dev rows.
-WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": None}
-PER_CLUSTER = {"e2q": 10, "sb": 3, "ge": 15}
-TIERS = ("L0", "L1", "L3")
+WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": 1.0, "t12": 0.5, "t15": None}
+PER_CLUSTER = {"e2q": 10, "sb": 3, "ge": 15, "t12": 8, "t15": 3}
+#: The tier whose n-best L3 rescores (Lb of prereg.md S11 and S12).
+BASE = {"t12": "L2", "t15": "L2"}
+
+
+def base_of(ds: str) -> str:
+    return BASE.get(ds, "L1")
+
+
+def tiers_of(ds: str) -> tuple[str, ...]:
+    return ("L0", "L1", "L2", "L3") if base_of(ds) == "L2" else ("L0", "L1", "L3")
 
 
 def dev_items(ds: str):
@@ -67,6 +76,20 @@ def dev_items(ds: str):
 
         ad = GE.GaddyAdapter.load()
         xs, refs, ctx, _ = GE.load_items("dev", PER_CLUSTER[ds])
+        return ad, xs, refs, ctx, ctx
+    if ds == "t12":
+        import t12 as T12
+
+        ad = T12.T12Adapter.load(C.data_root() / "pretrained")
+        root = C.data_root() / "raw/b2t24/extracted/competitionData"
+        xs, refs, ctx, _ = T12.load_items(root, "pool", limit_per_session=PER_CLUSTER[ds])
+        return ad, xs, refs, ctx, ctx
+    if ds == "t15":
+        import t15 as T15
+
+        ad = T15.T15Adapter.load()
+        xs, refs, ctx, _ = T15.load_items(ad.model.manifest.architecture["sessions"], ad.text_files["lexicon"],
+                                          "val_select", limit_per_session=PER_CLUSTER[ds])
         return ad, xs, refs, ctx, ctx
     import sb_meg as M
 
@@ -118,10 +141,16 @@ def stage_decode(ds: str, out: Path) -> None:
             t2 = time.perf_counter()
             l1 = ad.nbest(lp, "L1")
             t3 = time.perf_counter()
+            row = {"c": c, "seed": seed, "item": j, "L0": C.collapse(l0[0]["text"]) if l0 else "",
+                   "t": [round(t1 - t0, 4), round(t2 - t1, 4), round(t3 - t2, 4)]}
+            base = l1
+            if base_of(ds) == "L2":
+                base = ad.nbest(lp, "L2")
+                row["L1"] = C.collapse(l1[0]["text"]) if l1 else ""
+                row["t"].append(round(time.perf_counter() - t3, 4))
+            row["nbest"] = [{"text": d["text"], "score": float(d["score"])} for d in base]
             ad.cache.clear()
-            f.write(json.dumps({"c": c, "seed": seed, "item": j, "L0": C.collapse(l0[0]["text"]) if l0 else "",
-                                "nbest": [{"text": d["text"], "score": float(d["score"])} for d in l1],
-                                "t": [round(t1 - t0, 4), round(t2 - t1, 4), round(t3 - t2, 4)]}) + "\n")
+            f.write(json.dumps(row) + "\n")
             f.flush()
             done.add((c, seed, j))
             if len(done) % 100 == 0:
@@ -166,18 +195,20 @@ def l3_text(nbest: list[dict], logp: list[float], weight: float) -> str:
     return C.collapse(r[0]["text"]) if r else ""
 
 
-def edit_counts(rows: list[dict], llm: list[dict], refs: list[str], weight: float, k: int):
+def edit_counts(rows: list[dict], llm: list[dict], refs: list[str], weight: float, k: int,
+                tiers: tuple[str, ...] = ("L0", "L1", "L3")):
     """``tier -> condition -> (seeds, items)`` edits. Every cell must exist."""
     from fidetype.benchmark.no_brain import _norm
     from fidetype.eval.metrics import edit_distance
 
     logp = {(r["c"], r["seed"], r["item"]): r["logp"] for r in llm}
-    data = {t: {c: np.full((k if c in SEEDED else 1, len(refs)), np.nan) for c in (*ONCE, *SEEDED)} for t in TIERS}
+    data = {t: {c: np.full((k if c in SEEDED else 1, len(refs)), np.nan) for c in (*ONCE, *SEEDED)} for t in tiers}
     for r in rows:
         key = (r["c"], r["seed"], r["item"])
         nb = r["nbest"]
-        hyp = {"L0": r["L0"], "L1": C.collapse(nb[0]["text"]) if nb else "", "L3": l3_text(nb, logp[key], weight)}
-        for t in TIERS:
+        top = C.collapse(nb[0]["text"]) if nb else ""
+        hyp = {"L0": r["L0"], "L1": r.get("L1", top), "L2": top, "L3": l3_text(nb, logp[key], weight)}
+        for t in tiers:
             data[t][r["c"]][r["seed"], r["item"]] = edit_distance(_norm(refs[r["item"]]), _norm(hyp[t]))
     if any(np.isnan(a).any() for d in data.values() for a in d.values()):
         raise SystemExit("missing cells: run the decode and llm stages to the end first")
@@ -185,7 +216,7 @@ def edit_counts(rows: list[dict], llm: list[dict], refs: list[str], weight: floa
 
 
 def weight_curve(rows: list[dict], llm: list[dict], refs: list[str]) -> dict[float, float]:
-    """Corpus CER of L3 on the ``real`` dev rows for every weight of the grid (and 0 = L1, for information)."""
+    """Corpus CER of L3 on the ``real`` dev rows for every weight of the grid (and 0 = the base tier, for information)."""
     from fidetype.benchmark.no_brain import _norm
     from fidetype.eval.metrics import edit_distance
 
@@ -207,7 +238,9 @@ def stage_score(ds: str, out: Path) -> None:
     weight = WEIGHT[ds]
     if weight is None:  # lowest dev CER; ties: the smaller weight. Weight 0 is not a candidate.
         weight = min(C.LLM_WEIGHT_GRID, key=lambda w: (curve[w], w))
-    data = edit_counts(rows, llm, refs, weight, k)
+    data = edit_counts(rows, llm, refs, weight, k, tiers_of(ds))
+    lb = base_of(ds)
+    pairs = (("L3", "L0"), (lb, "L0"), ("L3", lb))
     ref_len = np.array([len(r) for r in refs], dtype=float)
     perm = derangement(refs, 0)
     floor = np.array([edit_distance(refs[j], refs[perm[j]]) for j in range(len(refs))], dtype=float)[None]
@@ -216,13 +249,13 @@ def stage_score(ds: str, out: Path) -> None:
              **{f"{t}|{c}": a for t, d in data.items() for c, a in d.items()})
     one = np.ones((1, len(refs)))
     tiers = {}
-    for t in TIERS:
+    for t in tiers_of(ds):
         sh = S.lm_share(data[t], floor, ref_len, one)
         per_seed = [float(S.lm_share({c: a[[s]] if c in SEEDED else a for c, a in data[t].items()}, floor, ref_len,
                                      one)["lm_share"][0]) for s in range(k)]
         tiers[t] = {"real_char_accuracy": float(S.scores(data[t]["real"], ref_len, one)[0]),
                     **{n: float(v[0]) for n, v in sh.items()}, "lm_share_per_seed": per_seed}
-    sec = {"model": [], "L0": [], "L1": []}
+    sec = {n: [] for n in ("model", "L0", "L1", *(("L2",) if lb == "L2" else ()))}
     for r in rows:
         for n, v in zip(sec, r["t"]):
             sec[n].append(v)
@@ -232,13 +265,11 @@ def stage_score(ds: str, out: Path) -> None:
         by[c] = {"decode": float(np.mean([sum(r["t"]) for r in d])),
                  "llm": float(np.mean([r["t"] for r in llm if r["c"] == c])),
                  "nbest_len": float(np.mean([len(r["nbest"]) for r in d]))}
-    doc = {"dataset": ds, "items": len(refs), "clusters": len(ids), "k": k, "item_source": "dev items only",
+    doc = {"dataset": ds, "items": len(refs), "clusters": len(ids), "k": k, "item_source": "dev items only", "l3_base": lb,
            "llm_weight": weight, "llm_weight_selected_here": WEIGHT[ds] is None,
            "dev_cer_by_llm_weight": {str(w): v for w, v in curve.items()}, "floor": float(S.scores(floor, ref_len, one)[0]), "tiers": tiers,
-           "contrasts": [S.contrast(data, floor, ref_len, cl, a, b, clip=True) for a, b in
-                         (("L3", "L0"), ("L1", "L0"), ("L3", "L1"))],
-           "contrasts_unclipped": [S.contrast(data, floor, ref_len, cl, a, b, clip=False) for a, b in
-                                   (("L3", "L0"), ("L1", "L0"), ("L3", "L1"))],
+           "contrasts": [S.contrast(data, floor, ref_len, cl, a, b, clip=True) for a, b in pairs],
+           "contrasts_unclipped": [S.contrast(data, floor, ref_len, cl, a, b, clip=False) for a, b in pairs],
            "seconds_per_decode": {n: float(np.mean(v)) for n, v in sec.items()}, "seconds_by_condition": by,
            "cpu_hours": (sum(map(sum, (r["t"] for r in rows))) + sum(r["t"] for r in llm)) / 3600}
     (out / f"{ds}-report.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
@@ -248,7 +279,7 @@ def stage_score(ds: str, out: Path) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("stage", choices=["decode", "llm", "score"])
-    p.add_argument("ds", choices=["e2q", "sb", "hw", "ge"])
+    p.add_argument("ds", choices=sorted(LANG))
     p.add_argument("--out", type=Path, default=C.data_root() / "derived/preprint1-e3b")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
