@@ -58,7 +58,9 @@ Let `k` count wrong commits across **all n** calibration bursts used for the ris
 | 67 bursts (all 89 minus 22 fit) | 0 | 2 |
 | 89 bursts (all fitting done elsewhere) | 1 | 3 |
 
-Only the 34-burst LTT result was measured. A new 67-burst check would need a score and gate fixed before using those bursts, including the 33 previously used for policy selection. The public counts lack the losses by threshold. Passing a count limit alone does not establish that a guard can commit.
+**Why changing the threshold alone cannot help this baseline.** A [read-only check](../experiments/2026-12-16-kt-certification/results.md) lowered the first-choice confidence threshold to zero while keeping the saved guard fixed. All 34 risk-check bursts produced offers. Their guard-risk scores ranged from 0.7982 to 0.8860, above the 0.10 ceiling for a commit. Raising the confidence threshold cannot undo that veto. The SDK's CRC rule tests the distinct eligible scores and the never-commit threshold. With no eligible scores, only the latter remains. It passes at 1/35 but commits nothing. The published LTT guard has no passing threshold.
+
+This rules out a nonvacuous certificate for the current oracle-timed LDA guard with these two procedures and this allocation. It does not rule out a different decoder, gate or calibration design. A 67-burst LTT check would need the score, gate and testing order fixed independently of those bursts, including the 33 previously used for policy selection. Neither larger allocation in the table was evaluated.
 
 These calculations assume independent, identically distributed bursts for binomial LTT and exchangeable bursts for CRC. The three calibration runs do not establish either assumption. Even using all three runs as the units, the best zero-loss values are 0.857375 for binomial LTT on binary run losses and 0.25 for CRC on bounded run losses. Both fail their respective limits. A run-level target also differs from pooled burst risk.
 

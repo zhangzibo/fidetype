@@ -284,7 +284,7 @@
   "gaze_chars_per_min": 20.0
  },
  "notes": [
-  "2026-12-16 calibration audit (docs/benchmark-tracks.md): 22 fit + 33 policy + 34 LTT. Even zero losses need 45 LTT bursts at alpha 0.05 and delta 0.1. CRC on 34 or fixed-score LTT on all 67 non-fit bursts could pass with zero losses. Neither variant was run. The paired always-commit card has 0 correct first choices in 172 bursts, so filtering those choices cannot yield a correct commit on this test.",
+  "2026-12-16 calibration audit (docs/benchmark-tracks.md). No nonvacuous certificate for this fixed guard and allocation. After 22 fit and 33 policy bursts, 34 remain for LTT, below the zero-loss minimum of 45. At confidence threshold zero, all 34 exceed the 0.10 guard-risk ceiling. The SDK CRC check therefore has only the never-commit threshold. The paired baseline has 0 correct first choices in 172 test bursts. Other gates, allocations and decoders remain open.",
   "Oracle key timing from the key log (the decoder is told when a key is pressed). Not a track-conformant key detector; reference only.",
   "Key track: one character per key, so CER = key error rate.",
   "2026-11-25: the scope line now says that the bound covers the pool of all runs, not each run (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
