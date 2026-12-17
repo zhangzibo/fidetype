@@ -42,6 +42,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
+from fidetype.utils.atomic import replace_retry, write_text_atomic  # noqa: E402
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -83,10 +84,22 @@ def own(*parts: str) -> Path:
     return p
 
 
+def save_array(path: Path, array: np.ndarray) -> None:
+    tmp = path.with_suffix(".tmp.npy")
+    np.save(tmp, array)
+    replace_retry(tmp, path, log=log)
+
+
+def save_artifact(obj, path: Path) -> None:
+    tmp = path.with_suffix(".tmp" + path.suffix)
+    obj.save(tmp)
+    replace_retry(tmp, path, log=log)
+
+
 def save_json(obj: object, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 def load_json(path: Path) -> object:
@@ -198,21 +211,17 @@ def stage_infer() -> dict:
             if not diffs or max(pdiffs) > 1e-3 or min(agree) < 1.0:
                 raise SystemExit(f"p11-09: CPU log-probs of {tag} differ from the P11-01 streams: prob {pdiffs}, "
                                  f"argmax agreement {agree}")
-            tmp = f_real.with_name(f_real.stem + ".tmp.npy")
-            np.save(tmp, lp.astype(np.float32))
-            os.replace(tmp, f_real)
+            save_array(f_real, lp.astype(np.float32))
             seed = int(hashlib.sha256(f"{HASH_SALT}|shuffle|{s['session']}".encode()).hexdigest()[:8], 16)
             perm = np.random.default_rng(seed).permutation(len(feat))
             lp_sh = E.session_log_probs(m, feat[perm], "cpu")
             del feat, perm
-            tmp = f_shuf.with_name(f_shuf.stem + ".tmp.npy")
-            np.save(tmp, A.merge_to_key_ctc(lp_sh, store.vocab))
-            os.replace(tmp, f_shuf)
+            save_array(f_shuf, A.merge_to_key_ctc(lp_sh, store.vocab))
             del lp_sh
             if not f_zero.exists():  # zero EMG: every band at log(0 + log_eps); steady-state output row
                 x = np.full((2000, E.N_CH, E.N_BANDS), np.log(store.index["log_eps"]), np.float32)
                 z = E.session_log_probs(m, x, "cpu")
-                np.save(f_zero, z[-1].astype(np.float32))
+                save_array(f_zero, z[-1].astype(np.float32))
         info["sessions"][tag] = {"frames": int(len(lp)), "max_abs_diff_vs_p1101": max(diffs),
                                  "max_abs_prob_diff_vs_p1101": max(pdiffs), "argmax_agreement_min": min(agree),
                                  "n_checked": len(diffs),
@@ -361,7 +370,7 @@ def stage_guards(rows: list[dict], arms: tuple[str, ...] = ARMS) -> dict:
             rec.update(status="refused", reason=str(e)[:2000])
             log(f"guards {arm}: REFUSED ({time.time() - t0:.0f} s): {e}")
         else:
-            g.save(f)
+            save_artifact(g, f)
             sh = g.sheet.to_dict()
             rec.update(status="guard", config_id=g.config_id, sheet=sh)
             OUT.mkdir(exist_ok=True)
@@ -650,7 +659,7 @@ def stage_replay(rows: list[dict], n: int = REPLAY_PROMPTS) -> dict:
         idx = pick_even(len(ev), per)
         g = load_guard(own("guard-P.json"))
         prof = UserProfile.new(f"p11-09-u{u}", g, salt="fidetype-p11-09", consent_ref="public-dataset-research-only")
-        prof.save(own("replay", f"profile-u{u}.json"))
+        save_artifact(prof, own("replay", f"profile-u{u}.json"))
         evs, texts, info = replay_events(ev, idx, W, user_weights_sha(u))
         log(f"replay user {users.index(u) + 1}/{len(users)}: {info['prompts']} prompts, {info['frames']} frames, "
             f"{info['stream_seconds']} s at real time (WebSocket)")
@@ -757,7 +766,7 @@ def stage_cards() -> list[str]:
         if errs:
             raise SystemExit(f"p11-09: recipe of {name}: {errs}")
         f = REPO / "benchmark" / "results" / "v0.2" / f"{name}.json"
-        f.write_text(card_json(card), encoding="utf-8", newline="\n")
+        write_text_atomic(f, card_json(card), log=log)
         out.append(str(f))
         log(f"cards: wrote {f.name}")
     return out
@@ -791,7 +800,7 @@ def main() -> int:
             if st & {"replay", "all"}:
                 stage_replay(rows, a.replay_prompts)
             if "all" in st:
-                (OWN / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+                write_text_atomic(OWN / "DONE", time.strftime("%Y-%m-%d %H:%M:%S") + os.linesep, log=log)
                 log("all: DONE")
     finally:
         keep_awake(False)

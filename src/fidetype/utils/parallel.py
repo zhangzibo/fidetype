@@ -56,9 +56,11 @@ import pickle
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Iterator, Sequence
+from uuid import uuid4
 
 from fidetype.utils import isolation as iso
+from fidetype.utils.atomic import replace_retry
 
 WORKERS_ENV = "FIDETYPE_WORKERS"
 WORKER_ENV = "FIDETYPE_PMAP_WORKER"  # set to "1" inside pmap workers
@@ -174,6 +176,27 @@ def add_workers_arg(parser: Any, default: int | None = None) -> None:
 
 # --------------------------------------------------------------------------- shared arrays
 
+@contextlib.contextmanager
+def publication_lock(target: Path) -> Iterator[None]:
+    """Exclude competing publishers for a manifest or multi-file commit.
+
+    Keep the lock file so all writers use the same inode. The OS drops
+    the byte lock on close or process death. Fail before staging on contention.
+    """
+    lock = target.with_name("." + target.name + ".lock")
+    with lock.open("a+b") as fh:
+        if os.name == "nt":
+            import msvcrt
+
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
 def save_shared(arrays: dict[str, Any], directory: str | Path) -> Path:
     """Write NumPy arrays as ``<name>.npy`` files, for :func:`load_shared` with memory mapping."""
     import numpy as np
@@ -183,9 +206,9 @@ def save_shared(arrays: dict[str, Any], directory: str | Path) -> Path:
     for k, v in arrays.items():
         if not k.isidentifier():
             raise ValueError(f"array name must be an identifier: {k!r}")
-        tmp = d / f"{k}.tmp.npy"
+        tmp = d / f"{k}.{uuid4().hex}.tmp.npy"
         np.save(tmp, np.asarray(v), allow_pickle=False)
-        os.replace(tmp, d / f"{k}.npy")
+        replace_retry(tmp, d / f"{k}.npy")
     return d
 
 
@@ -205,13 +228,16 @@ class _Checkpoint:
         self.dir.mkdir(parents=True, exist_ok=True)
         man = {"schema": CHECKPOINT_SCHEMA, "n_items": n_items, "chunksize": chunksize, "key": key, "label": label}
         mp_ = self.dir / "manifest.json"
-        if mp_.exists():
-            old = json.loads(mp_.read_text(encoding="utf-8"))
-            if {k: old.get(k) for k in ("n_items", "chunksize", "key")} != {k: man[k] for k in ("n_items", "chunksize", "key")}:
-                raise ValueError(f"checkpoint {self.dir} belongs to another run (manifest {old}); "
-                                 "use a new directory or delete it")
-        else:
-            mp_.write_text(json.dumps(man, indent=1), encoding="utf-8")
+        with publication_lock(mp_):
+            if mp_.exists():
+                old = json.loads(mp_.read_text(encoding="utf-8"))
+                if {k: old.get(k) for k in ("n_items", "chunksize", "key")} != {k: man[k] for k in ("n_items", "chunksize", "key")}:
+                    raise ValueError(f"checkpoint {self.dir} belongs to another run (manifest {old}); "
+                                     "use a new directory or delete it")
+            else:
+                tmp = mp_.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(man, indent=1), encoding="utf-8")
+                replace_retry(tmp, mp_)
 
     def path(self, k: int) -> Path:
         return self.dir / f"chunk-{k:06d}.pkl"
@@ -229,9 +255,9 @@ class _Checkpoint:
 
     def save(self, k: int, results: list) -> None:
         p = self.path(k)
-        tmp = p.with_suffix(".tmp")
+        tmp = p.with_suffix(f".{uuid4().hex}.tmp")
         tmp.write_bytes(pickle.dumps(results, protocol=pickle.HIGHEST_PROTOCOL))
-        os.replace(tmp, p)
+        replace_retry(tmp, p)
 
 
 def _default_key(items: Sequence[Any], seed: int | None, fn: Callable) -> str:

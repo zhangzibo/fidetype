@@ -42,11 +42,14 @@ import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Sequence
+from uuid import uuid4
 
 import numpy as np
 
 from fidetype.data import spanishbcbl as sb
 from fidetype.streams.vocab import normalize_text
+from fidetype.utils.atomic import replace_retry
+from fidetype.utils.parallel import publication_lock
 
 PIPELINE_NAME = "spanishbcbl-preproc"
 PIPELINE_REVISION = 1  # Increase when the code changes the output.
@@ -274,9 +277,9 @@ def write_index(cache_root: str | Path) -> dict[str, Any]:
             }
         )
     index = {"schema": SIDECAR_SCHEMA, "updated": time.strftime("%Y-%m-%d %H:%M:%S"), "blocks": blocks}
-    tmp = root / "_index.json.tmp"
+    tmp = root / f"_index.json.{uuid4().hex}.tmp"
     tmp.write_text(json.dumps(index, indent=1), encoding="utf-8")
-    os.replace(tmp, root / "_index.json")
+    replace_retry(tmp, root / "_index.json")
     return index
 
 
@@ -376,6 +379,13 @@ def _choose_log(events, first_samp, sfreq, spec: sb.BlockSpec, data_root: Path, 
     if best is None:
         raise RuntimeError(f"no log could be aligned for {spec.key}")
     return best
+
+
+def _still_staged(path: Path, staged: os.stat_result) -> bool:
+    try:
+        return bool(staged.st_ino) and os.path.samestat(staged, path.stat())
+    except OSError:
+        return False
 
 
 def process_block(
@@ -501,22 +511,38 @@ def process_block(
 
     npz_path, js_path = cache_paths(cache_root, spec)
     npz_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_npz = npz_path.with_name(npz_path.stem + ".tmp.npz")
-    np.savez(
-        tmp_npz,
-        data=data.astype(np.float16),
-        sfreq=np.float64(cfg.sfreq_out),
-        ch_names=np.array(ch_names),
-        ch_types=np.array(ch_types),
-        ch_pos=ch_pos,
-    )
-    os.replace(tmp_npz, npz_path)
-    tick("write")
-    sidecar["qc"]["timings_s"] = timings
-    sidecar["qc"]["peak_memory_gb"] = peak_memory_gb()
-    tmp_js = js_path.with_suffix(".json.tmp")
-    tmp_js.write_text(json.dumps(sidecar, indent=1), encoding="utf-8")
-    os.replace(tmp_js, js_path)  # The sidecar is written last: it marks the block as done.
+    with publication_lock(js_path):
+        tmp_npz = npz_path.with_name(npz_path.stem + ".tmp.npz")
+        np.savez(
+            tmp_npz,
+            data=data.astype(np.float16),
+            sfreq=np.float64(cfg.sfreq_out),
+            ch_names=np.array(ch_names),
+            ch_types=np.array(ch_types),
+            ch_pos=ch_pos,
+        )
+        # A cached sidecar marks a complete pair. Retire it before replacing
+        # the data so an interrupted refresh cannot certify the new NPZ.
+        tmp_js = js_path.with_suffix(".json.tmp")
+        backup = js_path.with_suffix(f".json.{uuid4().hex}.previous") if js_path.is_file() else None
+        staged = tmp_npz.stat()
+        if backup is not None:
+            replace_retry(js_path, backup)
+        try:
+            replace_retry(tmp_npz, npz_path)
+        except OSError:
+            # A success log can fail after os.replace has consumed the source.
+            # Restore only while the original staging file is still present.
+            if backup is not None and _still_staged(tmp_npz, staged):
+                replace_retry(backup, js_path)
+            raise
+        if backup is not None:
+            backup.unlink()
+        tick("write")
+        sidecar["qc"]["timings_s"] = timings
+        sidecar["qc"]["peak_memory_gb"] = peak_memory_gb()
+        tmp_js.write_text(json.dumps(sidecar, indent=1), encoding="utf-8")
+        replace_retry(tmp_js, js_path)  # The sidecar is written last: it marks the block as done.
     return {"key": spec.key, "qc": qc, "n_segments": len(segs), "n_times": n_times}
 
 

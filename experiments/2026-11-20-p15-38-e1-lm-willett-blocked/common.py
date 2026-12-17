@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -56,12 +55,14 @@ def log(*a: object) -> None:
 
 
 def save_json(obj: object, path: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     rp = Path(path).resolve()
     assert OWN.resolve() in rp.parents or OUT.resolve() in rp.parents, path  # never write to P15-25 or elsewhere
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 def load_json(path: Path) -> object:

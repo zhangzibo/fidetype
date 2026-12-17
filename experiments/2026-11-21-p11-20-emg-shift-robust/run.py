@@ -40,6 +40,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
+from fidetype.utils.atomic import replace_retry  # noqa: E402
+
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
 OWN = DER / "p11-20"  # the only place this task writes per-prompt files
@@ -81,10 +83,16 @@ def own(*parts: str) -> Path:
     return p
 
 
+def save_array(path: Path, array: np.ndarray) -> None:
+    tmp = path.with_suffix(".tmp.npy")
+    np.save(tmp, array)
+    replace_retry(tmp, path, log=log)
+
+
 def save_json(obj: object, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 def load_json(path: Path) -> object:
@@ -253,9 +261,7 @@ def stage_infer() -> int:
             t0 = time.time()
             with torch.no_grad():
                 lp = E.session_log_probs(model(s["i"]), np.asarray(store.feat(s["session"])), "cpu")
-            tmp = f.with_name(f.stem + ".tmp.npy")
-            np.save(tmp, lp.astype(np.float32))
-            os.replace(tmp, f)
+            save_array(f, lp.astype(np.float32))
             info["sessions"][tag] = {"frames": int(len(lp)), "seconds": round(time.time() - t0, 1)}
             save_json(info, own("infer.json"))
             log(f"infer {tag}: {len(lp)} frames ({time.time() - t0:.0f} s)")
@@ -361,7 +367,7 @@ def make_analyser(w: int):
             tmp = f.with_suffix(".tmp")
             with open(tmp, "wb") as fh:
                 pickle.dump(self.memo, fh, protocol=4)
-            os.replace(tmp, f)
+            replace_retry(tmp, f, log=log)
             self.dirty = 0
 
     an = Memo()

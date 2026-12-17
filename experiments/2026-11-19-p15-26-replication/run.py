@@ -45,6 +45,7 @@ import fidetype.trust as ft  # noqa: E402
 from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.benchmark.safe_wpm import format_line  # noqa: E402
 from fidetype.lm.llm import CachedRewriter, CachedScorer, lattice_words  # noqa: E402
+from fidetype.utils.atomic import replace_retry  # noqa: E402
 
 DER = K.DER
 SMOKE = os.environ.get("P1526_SMOKE", "0") == "1"
@@ -103,6 +104,29 @@ def log(*a) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with open(LOGF, "a", encoding="utf-8") as f:
         f.write(line + "\n")
+
+
+def save_text(path: Path, text: str) -> None:
+    # Preserve Path.write_text's native newline translation.
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    replace_retry(tmp, path, log=log)
+
+
+def save_artifact(obj, path: Path) -> None:
+    tmp = path.with_suffix(".tmp" + path.suffix)
+    obj.save(tmp)
+    replace_retry(tmp, path, log=log)
+
+
+def save_records(path: Path, recs) -> None:
+    tmp = path.with_suffix(".jsonl.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        for r in recs:
+            f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
+                                "language": r.language_trial, "action": r.action, "text": r.text,
+                                "truth": r.truth}) + "\n")
+    replace_retry(tmp, path, log=log)
 
 
 def load_module(name: str, path: Path):
@@ -207,7 +231,7 @@ def merged_llm_cache(dst: Path, sources: list[Path]) -> int:
             con.execute("DETACH DATABASE s")
         con.commit()
         con.close()
-        tmp.replace(dst)
+        replace_retry(tmp, dst, log=log)
     con = sqlite3.connect(f"file:{dst.as_posix()}?mode=ro", uri=True)
     n = con.execute("SELECT COUNT(*) FROM scores").fetchone()[0]
     con.close()
@@ -218,7 +242,10 @@ def make_pipe(name: str, own: Path, dec, cache: Path, base_seed: Path | None):
     """A P15-05 Pipeline whose base n-best cache lives in ``own`` (seeded from ``base_seed`` once)."""
     own.mkdir(parents=True, exist_ok=True)
     if base_seed is not None and not (own / f"base-nbest-{name}.pkl").exists():
-        shutil.copy2(base_seed, own / f"base-nbest-{name}.pkl")
+        dst = own / f"base-nbest-{name}.pkl"
+        tmp = dst.with_suffix(".pkl.tmp")
+        shutil.copy2(base_seed, tmp)
+        replace_retry(tmp, dst, log=log)
     F.OWN = own  # the P15-05 Pipeline keeps its base n-best cache in F.OWN
     lazy = LazyLLM()
     sc = CachedScorer(lazy, F.DiskDict(cache, "scores"))
@@ -253,7 +280,7 @@ def run_arm(u: SimpleNamespace, name: str) -> dict:
     except ft.NullControlError as e:
         log(f"{u.name} {name}: REFUSED {[x.to_dict() for x in e.report]}")
         res = {"status": "refused", "controls": [x.to_dict() for x in e.report], "message": str(e)}
-        done.write_text(json.dumps(res), encoding="utf-8")
+        save_text(done, json.dumps(res))
         return res
     T = guard.config.frame_temperature
     log(f"{u.name} {name}: calibrated {guard.config_id} in {time.time() - t0:.0f} s; frame T {T:.6f}; threshold "
@@ -287,11 +314,11 @@ def run_arm(u: SimpleNamespace, name: str) -> dict:
     fluent = [lp / max(1, len(t.split())) >= u.fluent_thr for lp, t in zip(lps, wrong_texts)]
     pipe.scorer.store.flush()
     pipe.save_base()
-    guard.save(guard_path(u, name))
+    save_artifact(guard, guard_path(u, name))
     res = {"status": "ok", "config_id": guard.config_id, "sheet": guard.sheet.to_dict(), "rows": rows,
            "frame_temperature": T, "fluent_wrong_commits": int(sum(fluent)), "n_wrong_commit_texts": len(wrong_texts),
            "seconds": round(time.time() - t0, 1), "misses_after": misses(u), "peak_mb": round(peak_mb(), 1)}
-    done.write_text(json.dumps(res), encoding="utf-8")
+    save_text(done, json.dumps(res))
     log(f"{u.name} {name}: decided {len(rows)} in {time.time() - t0:.0f} s total; fluent-wrong "
         f"{res['fluent_wrong_commits']}; peak {peak_mb():.0f} MB")
     return res
@@ -355,11 +382,7 @@ def run_halluc(u: SimpleNamespace, names: list[str]) -> dict:
         pipe.scorer.score(committed)  # fill the fluency table (lazy LLM on a miss)
         pipe.scorer.store.flush()
         pipe.save_base()
-        with open(u.own / f"halluc-records-{name}.jsonl", "w", encoding="utf-8") as f:
-            for r in recs:
-                f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
-                                    "language": r.language_trial, "action": r.action, "text": r.text,
-                                    "truth": r.truth}) + "\n")
+        save_records(u.own / f"halluc-records-{name}.jsonl", recs)
         sw = [r for r in recs if r.track == "swapped"]
         sw_unsup = sum(1 for r in sw if r.committed and norm(r.text) != norm(r.truth))
         row = {"status": "ok", "guard_config_id": guard.config_id,
@@ -376,8 +399,8 @@ def run_halluc(u: SimpleNamespace, names: list[str]) -> dict:
                                       "unit": u.name, "seed": F.SEED})
             card = HB.score_outcomes(oc, alpha_wrong=0.05, alpha_fluent=0.01)
             stem = f"{u.dataset}--p15-26-{u.name}-{name}--{mode}"
-            (hdir / f"{stem}.outcomes.json").write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
-            (hdir / f"{stem}.card.json").write_text(json.dumps(card, indent=1, default=str) + "\n", encoding="utf-8")
+            save_text(hdir / f"{stem}.outcomes.json", json.dumps(oc, indent=0) + "\n")
+            save_text(hdir / f"{stem}.card.json", json.dumps(card, indent=1, default=str) + "\n")
             swc = card["tracks"]["swapped"]
             row[mode] = {"summary": HB.summary_line(card), "controls_verdict": card.get("controls_verdict"),
                          "swapped_verdict": swc.get("verdict"), "paired": swc.get("paired"),
@@ -390,7 +413,7 @@ def run_halluc(u: SimpleNamespace, names: list[str]) -> dict:
     out["misses_after"] = misses(u)
     from fidetype.benchmark.scoring import to_jsonable
 
-    path.write_text(json.dumps(to_jsonable(out), default=str), encoding="utf-8")
+    save_text(path, json.dumps(to_jsonable(out), default=str))
     return out
 
 
@@ -488,7 +511,7 @@ def t15_unit(name: str) -> dict:
         prep = json.loads(prep_path.read_text(encoding="utf-8"))
     else:
         prep = F.stage_prep("t15", pipe, (cx, ct, cph))
-        prep_path.write_text(json.dumps(prep), encoding="utf-8")
+        save_text(prep_path, json.dumps(prep))
     u.fluent_thr = prep["fluent_logp_per_word"]
     res: dict = {}
     # 2. R1' first: its guard fixes the frame temperature T of the draw (fitted inside calibrate)
@@ -503,7 +526,7 @@ def t15_unit(name: str) -> dict:
     else:
         gp = F.stage_ground_prep("t15", pipe, (cx, ct, cph), u.T)
         pipe.save_base()
-        gp_path.write_text(json.dumps(gp), encoding="utf-8")
+        save_text(gp_path, json.dumps(gp))
     pipe.grounding.tau, pipe.lam, pipe.frame_T = gp["tau"], gp["llm_weight"], u.T
     pipe.fluent_thr = u.fluent_thr
     extra["pipeline_values"] = {"frame_temperature": u.T, "tau": gp["tau"], "llm_weight": gp["llm_weight"],
@@ -758,7 +781,7 @@ def stage_unit(name: str):
         out = t12_unit() if name == "t12" else t15_unit(name)
         from fidetype.benchmark.scoring import to_jsonable
 
-        path.write_text(json.dumps(to_jsonable(out), default=str), encoding="utf-8")
+        save_text(path, json.dumps(to_jsonable(out), default=str))
         return out
     return f
 
@@ -792,7 +815,7 @@ def main() -> None:
             allr["fidetype_version"] = FT_VERSION
             allr["plan"] = PLAN
             allr.setdefault("stages", {})[st] = {"seconds": round(time.time() - t0, 1), "result": out}
-            path.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
+            save_text(path, json.dumps(to_jsonable(allr), indent=1, default=str) + "\n")
             log(f"stage {st} done in {time.time() - t0:.0f} s; peak {peak_mb():.0f} MB")
 
 

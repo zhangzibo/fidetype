@@ -42,6 +42,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
+from fidetype.utils.atomic import replace_retry, write_text_atomic  # noqa: E402
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -91,10 +92,16 @@ def own(*parts: str) -> Path:
     return p
 
 
+def save_artifact(obj, path: Path) -> None:
+    tmp = path.with_suffix(".tmp" + path.suffix)
+    obj.save(tmp)
+    replace_retry(tmp, path, log=log)
+
+
 def save_json(obj: object, path: Path) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path, log=log)
 
 
 def load_json(path: Path) -> object:
@@ -225,7 +232,7 @@ class Decoder:
         tmp = f.with_suffix(".tmp")
         with open(tmp, "wb") as fh:
             pickle.dump(self.cache, fh, protocol=4)
-        os.replace(tmp, f)
+        replace_retry(tmp, f, log=log)
 
     def load_lm_lex(self) -> None:
         from fidetype.lm.ngram import CharNgramLM
@@ -356,7 +363,7 @@ def stage_lm(rows: list[dict]) -> dict:
                              f"(exact; containment both ways for texts of >= {LM_BLOCK_MIN_LEN} chars)",
                    task="P11-11")
     lm.train(train, normalize=False)
-    lm.save(f)
+    save_artifact(lm, f)
     rep = {"n_targets": len(targets), "n_long_targets": len(longt), "n_removed_extra": n_removed,
            "n_train": len(train), "n_heldout": len(heldout),
            "ppl_heldout_2000": lm.perplexity(heldout[:2000], normalize=False),
@@ -529,7 +536,7 @@ def stage_guards(rows: list[dict], tune: dict, arms: tuple[str, ...] = ARMS) -> 
             rec.update(status="refused", reason=str(e)[:2000])
             log(f"guards {arm}: REFUSED ({time.time() - t0:.0f} s): {e}")
         else:
-            g.save(own(f"guard-{arm}.json"))
+            save_artifact(g, own(f"guard-{arm}.json"))
             sh = g.sheet.to_dict()
             rec.update(status="guard", config_id=g.config_id, sheet=sh)
             save_json({"config_id": g.config_id, "sheet": sh, **RESEARCH}, OUT / f"guard-{arm}.json")
@@ -761,7 +768,7 @@ def main() -> int:
         if "score" in st:
             stage_score(rows, tune)
         if "all" in a.stages:
-            (OWN / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+            write_text_atomic(OWN / "DONE", time.strftime("%Y-%m-%d %H:%M:%S") + os.linesep, log=log)
             log("all: DONE")
     finally:
         keep_awake(False)
