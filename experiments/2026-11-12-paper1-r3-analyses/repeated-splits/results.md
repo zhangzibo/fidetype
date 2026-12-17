@@ -1,5 +1,7 @@
 # R3 item 1 (+ item 8): repeated deployment splits
 
+> **[2026-12-16 re-split check](../../2026-12-16-p14-22-resplit/results.md).** Replayed all 250 original splits before redirecting 8/50 per B2T decoder. None of 80 policy checks or 272 changed aggregate means reached the original half-width. The historical numbers below remain as recorded.
+
 Review items: stats review M5 (top priority), M1(b, c), M2; editor M5(b, c). Script: [run.py](run.py). Config: [config.json](config.json). Numbers: [results/repeated_splits.json](results/repeated_splits.json) (aggregates, per-day), [results/per_split.json](results/per_split.json) (every split), [results/splits-b2t.json](results/splits-b2t.json) (B2T assignments + temperatures), [results/tables.md](results/tables.md).
 
 ## What we did

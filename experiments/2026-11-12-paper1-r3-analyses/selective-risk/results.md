@@ -1,5 +1,7 @@
 # R3 item 2: selective-risk controllers (error among commits)
 
+> **[2026-12-16 re-split check](../../2026-12-16-p14-22-resplit/results.md).** None of 57 changed means reached the original half-width. At β = 0.20 on our decoder, LTT-sel now commits in 0/50 splits, so error among commits is undefined. SGR and joint each commit in 1/50. The blanket statement below about no commits on our decoder applies only through β = 0.10 for these repeated splits.
+
 Review items: editor M3 (major), Fig. 4c comment; stats review §8 (D-M2). Script: [run.py](run.py). Config: [config.json](config.json). Numbers: [results/selective_risk.json](results/selective_risk.json), [results/tables.md](results/tables.md). Repeated-split numbers come from `repeated-splits`.
 
 ## What we did

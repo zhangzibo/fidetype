@@ -1,5 +1,7 @@
 # Draft v3: derived numbers (M3-18)
 
+> **[2026-12-16 re-split check](../../2026-12-16-p14-22-resplit/results.md).** LTT max minus no commit now averages +0.11354 eWPM (ours) and +0.51220 (published), positive in 50/50 splits for both. None of 15 changed means reached the original paired half-width.
+
 Script: [run.py](run.py) (CPU, seconds). Input: `../repeated-splits/results/per_split.json` (committed). Output: [results/v3_derived.json](results/v3_derived.json), [results/tables.md](results/tables.md).
 
 ## What we did

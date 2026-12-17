@@ -1,5 +1,7 @@
 # v4-derived: small extra numbers for draft v4
 
+> **[2026-12-16 re-split check](../../2026-12-16-p14-22-resplit/results.md).** The guard controls use fixed split A. Both guard-on test rows matched from saved tables. Commit rates and one-sided limits matched the counts in all 40 cells. This check did not regenerate the streams or re-evaluate the control decisions.
+
 Task: M3-21 (Paper 1 revision round 4 -> draft v4). CPU only. Item tables come from the R4 cache (outside the repo); no signals or texts are written here.
 
 ## 1. Frozen v4 configuration on the control streams ([guard_controls.py](guard_controls.py))

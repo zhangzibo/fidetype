@@ -1,5 +1,7 @@
 # R3 item 3: deployable rule rows and the attribution of 0.059 → 0.0245
 
+> **[2026-12-16 re-split check](../../2026-12-16-p14-22-resplit/results.md).** These fixed rows do not use the repeated-split loader. All eight rows including bootstrap intervals matched from saved item tables. The full-fit and fit-A endpoints matched. The two cross-over refits per split were outside this table-only check.
+
 Review items: editor M1, M2; stats review M2, M3, m5, m18. Script: [run.py](run.py). Numbers: [results/deployable.json](results/deployable.json), [results/tables.md](results/tables.md).
 
 ## What we did
