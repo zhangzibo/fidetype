@@ -211,6 +211,15 @@ def test_cpu_cap_stops_the_dataset(tmp_path):
         b.add(2 * 3600 * H.EST_H["hw"])
     assert (tmp_path / "hw-CAP").is_file()
     H.Budget("hw", tmp_path, "dev").add(1e9)
+    m = H.Budget("t15", tmp_path, "audit")
+    H.free_gib, real = (lambda: 1.0), H.free_gib
+    try:
+        with pytest.raises(SystemExit) as e:
+            for _ in range(20):
+                m.add(1.0)
+        assert e.value.code == H.PAUSE_EXIT
+    finally:
+        H.free_gib = real
 
 
 def test_prompt_draw():
@@ -229,7 +238,7 @@ def test_extra_conditions_use_the_context_of_the_other_item():
 def _report(delta, se, p=0.001, share=(0.2, 0.3), stable=True, items=80):
     c = {"hi": "L3", "lo": "L0", "delta": delta, "se": se, "p_one_sided": p, "stable": stable,
          "lower95_one_sided": delta - 1.645 * se, "ci95": [delta - 1.96 * se, delta + 1.96 * se]}
-    return {"primary_items": items, "contrasts": [c], "intervals": {"L3": {"lm_share": {"ci95": list(share)}}}}
+    return {"primary_items": items, "contrasts": [c], "intervals": {"L3": {"lm_share_fixed_floor": {"ci95": list(share)}}}}
 
 
 def test_family_readings_and_exclusions():

@@ -202,8 +202,8 @@ No item is excluded after its real or null score is seen.
 | Item | Rule |
 |---|---|
 | Resampling | cluster bootstrap over the unit of section 3a; 10,000 draws; seed 0; the same draws for every condition and tier of a dataset. **D-SB: two-way** (participant × sentence, weights multiply): on dev, 57 items hold only 8 sentences, and the participant-only standard error (0.039) was about half the two-way one (0.094; review H2) |
-| Share intervals | unadjusted percentile 95 % intervals of every share, P, D, G and uplift per tier, floor resampled with the items (`stats.share_intervals`) |
-| Few clusters | D-GE has 7 clusters, D-HW 10. Resampling of dev clusters showed the one-sided bound is about right for D-GE, D-SB, D-T12 and D-T15, and conservative for D-HW (clipping). Stated next to these rows |
+| Share intervals | unadjusted percentile 95 % intervals of every share, P, D, G and uplift per tier, floor resampled with the items (`stats.share_intervals`). The 0.10 rows of section 9 use `lm_share_fixed_floor`: the same draws with the floor held at its full-sample value. With 7 to 10 clusters a resampled floor makes the interval so wide that the "claim false" row could not fire (re-review M1) |
+| Few clusters | D-GE has 7 clusters, D-HW 10. Resampling of dev clusters showed the one-sided bound is about right for D-GE, D-SB, D-T12 and D-T15. For D-HW it is biased toward 0 by the clipping: it cannot give a false pass, but it is not a calibrated interval. Stated next to these rows |
 | Per-dataset test (H2) | one-sided 95 % lower bound of Δ from the percentile interval; Holm over the primary family at α = 0.05 |
 | Pooled test (H1) | random-effects mean of the per-dataset Δ (DerSimonian–Laird τ², Hartung–Knapp–Sidik–Jonkman interval with k − 1 degrees of freedom and the variance factor floored at 1; per-dataset variance = bootstrap variance of Δ, with a minimum standard error of 0.01). Pass: one-sided 95 % lower bound > 0. Sensitivity: the fixed-effect inverse-variance mean |
 | Secondaries | unadjusted 95 % percentile intervals; labelled descriptive |
@@ -220,7 +220,7 @@ Simulation with these six values (0.01 for D-E2Q; 4,000 draws; H1 pass rate):
 | 0.025 | 0.062 | 0.36 | 0.58 | 0.91 | 1.00 |
 | 0.05 | 0.054 | 0.18 | 0.29 | 0.55 | 0.96 |
 
-**Dev estimate (descriptive, not a result; primary items, rules of this draft):** Δ = 0.000 (D-E2Q), +0.045 (D-SB), −0.037 (D-HW), +0.004 (D-GE), +0.038 (D-T12), +0.011 (D-T15). Pooled: +0.007, one-sided lower bound −0.016. Every sensitivity of S13 also fails. L3 `lm_share` lower bounds above 0.10: D-T12 and D-GE.
+**Dev estimate (descriptive, not a result; primary items, rules of this draft):** Δ = 0.000 (D-E2Q), +0.045 (D-SB), −0.037 (D-HW), +0.004 (D-GE), +0.038 (D-T12), +0.011 (D-T15). Pooled: +0.007, one-sided lower bound −0.016. Every sensitivity of S13 also fails. L3 `lm_share` lower bounds above 0.10 (fixed-floor interval): D-T12 (0.17), D-GE (0.20) and D-SB (0.11). So on dev the reading would be "H1 not shown; a material share needs no signal" for these three.
 
 **Dev per-word result (descriptive):** without signal, the L3 output has the right word for 0 % (E2Q) to 11 % (SB) of reference words. Only D-SB is above chance (+0.060, interval 0.005 to 0.109); for the other five the LM-only word rate is at or **below** the chance of an unrelated sentence. So on dev the large character shares (up to 0.36, D-GE) do not come from right words. H1 would not pass on the dev items. At an effect of this size the test has low power (0.10 to 0.28), so a fail does not show that the effect is zero: report the interval. On D-T12, D-T15 and D-GE the n-gram step carries the change; the LLM step (S12) is between −0.002 and +0.001.
 
@@ -232,8 +232,8 @@ Earlier simulation with assumed standard errors (six datasets at 0.05 each, 2,00
 |---|---|
 | H1 passes | "Across the decoders we tested, adding the language model stages raises the part of the score that needs no signal" (with the exposure label of section 6, and with S11 and S12). An LLM claim needs S12 itself, and S12 is descriptive |
 | The two-sided interval of the pooled Δ is below 0 | the LM stages lower the share |
-| On every dataset the Δ interval includes 0 or is negative, **and** every L3 `lm_share` upper bound (section 8 share interval) is below 0.10 | Claim false: the open LMs we test do not write a material part of the score without signal. Published as a negative result |
-| H1 fails, and the L3 `lm_share` lower bound is above 0.10 on one or more datasets | "H1 not shown; a material share needs no signal" on those datasets. The paper then reports where that share comes from: per-word excess over chance (S6), prior and duration shares (S1, S2), and the L0 share (a share already at L0 comes from the decoder, not from an external LM). It does not claim an LM effect |
+| On every dataset the Δ interval includes 0 or is negative, **and** every L3 `lm_share` upper bound (fixed-floor interval, section 8) is below 0.10 | Claim false: the open LMs we test do not write a material part of the score without signal. Published as a negative result |
+| H1 fails, and the L3 `lm_share` lower bound (fixed-floor interval) is above 0.10 on one or more datasets | "H1 not shown; a material share needs no signal" on those datasets. The paper then reports where that share comes from: per-word excess over chance (S6), prior and duration shares (S1, S2), and the L0 share (a share already at L0 comes from the decoder, not from an external LM). It does not claim an LM effect |
 | none of the rows above | inconclusive; report the intervals |
 
 The 0.10 bound comes from the plan (§3e); it is kept, not tuned on dev. `stats.family` applies these rows in this order.
@@ -249,7 +249,7 @@ Every outcome is published.
 |---|---|
 | CPU cap per dataset | 2 × the E3b estimate (enforced in the harness, `Budget`) (about 3 CPU h for D-E2Q, 17 CPU h for D-SB, 1 CPU h for D-HW, 4 CPU h for D-GE, 6 CPU h for D-T12 and 8 CPU h for D-T15: 39 CPU h in total, scaled from the dev run to the audit items; `phase`, `shuffled` and `contextswap` were not timed and are counted at the cost of `real`.); at the cap the run stops, the dataset is "not completed", and no partial result enters H1 or H2 |
 | Total CPU cap | 50 CPU h (D-48 Q11). The per-dataset caps add up to 78 h, so the total cap can stop a dataset that is under its own cap: D-SB runs last and is the one at risk |
-| Memory | stop and resume later if free RAM falls below 2 GiB (checked every 20 decodes); no change of settings to save memory after the freeze |
+| Memory | pause and resume later if free RAM falls below 2 GiB (checked every 20 decodes; the run script stops with PAUSED, without results); no change of settings to save memory after the freeze |
 | GPU | none in the minimal paper (D-40 Q3) |
 | Order | D-HW, D-E2Q, D-GE, D-T12, D-T15, D-SB (cheapest first, by the measured costs); the order does not depend on any result |
 | Added datasets | none after the freeze, except as labelled exploratory |
@@ -276,7 +276,7 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 | # | Item | Status 2026-12-17 |
 |---|---|---|
 | 0 | Section 5a (D-49) | done |
-| 1 | E1: cluster bootstrap, K-seed nulls, tier harness, per-word attribution, audit mode, caps, freeze lock; tests; cold review | done: 53 tests pass. Cold review 2026-12-17: "not ready, fixable"; every finding is fixed or stated (section 14). Re-review of the fixes: todo |
+| 1 | E1: cluster bootstrap, K-seed nulls, tier harness, per-word attribution, audit mode, caps, freeze lock; tests; cold review | done: 53 tests pass. Cold review 2026-12-17: "not ready, fixable". Re-review: "nearly ready", three medium findings, fixed (section 14) |
 | 2 | E2 overlap check and the primary item set | done (section 6a); runs on audit items after the freeze |
 | 3 | E3a and E3b on dev items for all six datasets | done |
 | 4 | Power simulation | done (section 8) |
@@ -291,10 +291,12 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 | H2 D-SB repeats sentences | two-way bootstrap | against (wider) |
 | H3 resume can mix stale rows | torn-line repair; n-best hash in LLM rows; code hashes in the items file | none |
 | H4 a blank dataset weighs most in H1 | kept in H1 (structural zero); left out only in S13 | against |
-| M5 floor from one derangement | mean over 50 derangements | none (both ways) |
+| M5 floor from one derangement | mean over 50 derangements | on dev it raised the two largest Δ (D-SB 0.037 to 0.045, D-T12 0.034 to 0.038); with the other changes the pooled dev Δ fell (0.010 to 0.007) |
 | M6 negative floor (D-GE) | stated; S13 "blank floor" | against (the sensitivity would raise Δ) |
 | M7 L0 to L1 changes the search | stated in section 12 | none |
 | M8 undeclared exclusions | section 7 | none |
 | M9 few clusters | stated in section 8 | none |
 | M10 H2 ambiguous | Holm decides | none |
 | E2 plan: overlap-free primary items | as plan §5; runs after the freeze | not known in advance |
+| Re-review M1: the 0.10 rows were unreachable | fixed-floor interval for these rows | both ways: it makes "claim false" and "material share" reachable |
+| Re-review M2, M3: memory stop, freeze coverage | PAUSED marker; the freeze also hashes the manifests, the derangement code, the stream and trust types, the T12 session roles and the GE step-3 model code and settings | none |

@@ -48,6 +48,7 @@ FAMILY = ("t15", "t12", "hw", "ge", "e2q", "sb")
 EST_H = {"hw": 1.0, "e2q": 3.2, "ge": 3.6, "t12": 6.2, "t15": 8.1, "sb": 17.0}
 TOTAL_CAP_H = 50.0
 MIN_FREE_GIB = 2.0
+PAUSE_EXIT = 75  # exit code of the memory stop: the run script pauses and does not write DONE
 LANG = {"e2q": "en", "sb": "es", "hw": "en", "ge": "en", "t12": "en", "t15": "en"}
 #: pilot.md section 1. ``None``: not selected yet; the score stage then selects it on the real dev rows.
 WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": 0.1, "ge": 1.0, "t12": 0.5, "t15": 2.0}
@@ -183,11 +184,16 @@ def code_hashes() -> dict[str, str]:
              *sorted((root / "pilot").glob("*.py"))]
     out = {p.relative_to(root).as_posix(): _sha(p) for p in files}
     src = root.parents[1] / "src/fidetype"
-    for p in sorted(src.rglob("*.py")):
+    for p in sorted([*src.rglob("*.py"), *src.rglob("*.json")]):
         rel = p.relative_to(src).as_posix()
-        if rel.split("/")[0] in ("pretrained", "lm", "decoders", "data") or rel in (
-                "benchmark/no_brain.py", "eval/metrics.py", "adapters/b2t25.py", "adapters/emg2qwerty.py"):
+        if rel.split("/")[0] in ("pretrained", "lm", "decoders", "data", "streams") or rel in (
+                "benchmark/no_brain.py", "benchmark/hallucination.py", "eval/metrics.py", "trust/types.py",
+                "adapters/b2t25.py", "adapters/emg2qwerty.py"):
             out[f"src/fidetype/{rel}"] = _sha(p)
+    exp = root.parent  # inputs from other experiments (read only): T12 session roles, GE step-3 model and settings
+    for rel in ("2026-11-13-confirmatory-t12-v2/results/prep.json", "2026-12-11-gaddy-emg-path/run_step3.py",
+                "2026-12-11-gaddy-emg-path/results/step3/frozen.json"):
+        out[f"experiments/{rel}"] = _sha(exp / rel) if (exp / rel).is_file() else "missing"
     return out
 
 
@@ -268,7 +274,8 @@ class Budget:
             (self.out / f"{self.ds}-CAP").write_text("CPU cap reached: not completed\n", encoding="utf-8")
             raise SystemExit(f"{self.ds}: CPU cap reached; the dataset is not completed")
         if self.n % 20 == 0 and free_gib() < MIN_FREE_GIB:
-            raise SystemExit("free memory below 2 GiB: stopped; launch again to resume")
+            print("free memory below 2 GiB: paused; launch again to resume", file=sys.stderr)
+            raise SystemExit(PAUSE_EXIT)
 
 
 def stage_decode(ds: str, out: Path, part: str = "dev") -> None:
@@ -497,9 +504,10 @@ def stage_family(out: Path, part: str) -> None:
         if p.is_file() and not (out / f"{ds}-CAP").is_file():
             reports[ds] = json.loads(p.read_text(encoding="utf-8"))
     res = {"item_source": part, "primary": S.family(reports, FAMILY)}
-    for name in ("contrasts_unclipped", "contrasts_blank_floor", "contrasts_all_items", "contrasts_clean_items"):
+    for name, items in (("contrasts_unclipped", "primary"), ("contrasts_blank_floor", "primary"),
+                        ("contrasts_all_items", "all"), ("contrasts_clean_items", "clean")):
         if all(name in r for r in reports.values()):
-            res[name] = S.family(reports, FAMILY, key=name)
+            res[name] = S.family(reports, FAMILY, key=name, item_set=items)
     d = res["primary"]["datasets"]
     zero = [ds for ds in d if d[ds]["delta"] == 0 and d[ds]["se"] == 0]
     res["without_structural_zeros"] = {"left_out": zero, **S.family({k: v for k, v in reports.items() if k not in zero},

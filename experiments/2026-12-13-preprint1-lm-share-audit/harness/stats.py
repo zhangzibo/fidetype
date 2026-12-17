@@ -103,6 +103,14 @@ def share_intervals(tier: Mapping[str, np.ndarray], floor_edits: np.ndarray, ref
                 "signal_uplift": scores(tier["real"], ref_len, weights) - null}
 
     p, b = all_of(np.ones((1, len(ref_len)))), all_of(w)
+    # The bound of the section 9 rows: the floor held at its full-sample value (with 7 to 10 clusters a resampled
+    # floor makes the interval too wide for the 0.10 rule to be reachable; re-review M1).
+    fixed = np.full(len(w), float(scores(floor_edits, ref_len, np.ones((1, len(ref_len))))[0]))
+    gap = scores(tier["real"], ref_len, w) - fixed
+    ok = gap > EPS
+    b["lm_share_fixed_floor"] = np.where(ok, (np.max(np.stack([scores(tier[c], ref_len, w) for c in SIGNAL_FREE]), 0)
+                                              - fixed) / np.where(ok, gap, 1.0), np.nan)
+    p["lm_share_fixed_floor"] = p["lm_share"]
     out = {}
     for k, v in b.items():
         good = v[np.isfinite(v)]
@@ -147,7 +155,7 @@ def pooled(delta: Sequence[float], se: Sequence[float], alpha: float = 0.05, min
 
 
 def family(reports: Mapping[str, Mapping[str, Any]], expected: Sequence[str], *, key: str = "contrasts",
-           min_items: int = 50, alpha: float = 0.05) -> dict[str, Any]:
+           min_items: int = 50, alpha: float = 0.05, item_set: str = "primary") -> dict[str, Any]:
     """H1, H2 and the reading of prereg.md section 9 from the per-dataset reports. ``key``: which contrast list."""
     out: dict[str, Any] = {"excluded": {}, "datasets": {}}
     for ds in expected:
@@ -156,7 +164,7 @@ def family(reports: Mapping[str, Mapping[str, Any]], expected: Sequence[str], *,
             out["excluded"][ds] = "not completed"
             continue
         c = next(x for x in r[key] if (x["hi"], x["lo"]) == ("L3", "L0"))
-        if r["primary_items"] < min_items:
+        if r.get("item_sets", {}).get(item_set, r["primary_items"]) < min_items:
             out["excluded"][ds] = f"fewer than {min_items} items"
         elif not c["stable"] or "se" not in c:
             out["excluded"][ds] = "the interval of real minus floor reaches 0"
@@ -169,7 +177,7 @@ def family(reports: Mapping[str, Mapping[str, Any]], expected: Sequence[str], *,
         d[ds] |= {"p_holm": p, "h2": p < alpha}
     out["h1"] = pooled([v["delta"] for v in d.values()], [v["se"] for v in d.values()], alpha)
     out["h1"]["pass"] = out["h1"]["lower_one_sided"] > 0
-    share = {ds: reports[ds]["intervals"]["L3"]["lm_share"]["ci95"] for ds in d}
+    share = {ds: reports[ds]["intervals"]["L3"]["lm_share_fixed_floor"]["ci95"] for ds in d}
     out["material"] = sorted(ds for ds, ci in share.items() if ci[0] > 0.10)
     small = all(ci[1] < 0.10 for ci in share.values())
     if out["h1"]["pass"]:

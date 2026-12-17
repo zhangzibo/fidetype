@@ -3,6 +3,7 @@
 #   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','experiments\2026-12-13-preprint1-lm-share-audit\harness\run_audit.ps1'
 # Check:  Get-Content <bci-data>\derived\preprint1-audit\run.log -Tail 5   (done when DONE exists)
 # Stop:   Stop-Process -Id (Get-Content <bci-data>\derived\preprint1-audit\run.pid)   (also its python child)
+# A memory stop writes PAUSED and ends the run without family.json or DONE.
 # Resume: launch again; finished rows are skipped. A data set with a <ds>-CAP file is skipped for good.
 $ErrorActionPreference = 'Stop'
 $Repo = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
@@ -23,9 +24,15 @@ function Invoke-Step([string]$Py, [string]$Name, [string[]]$Arguments) {
     "$(Get-Date -Format s) start $Name" | Add-Content -Encoding utf8 $Log
     $p = Start-Process -FilePath $Py -ArgumentList (@('-I') + $Arguments + @('--part', 'audit')) -NoNewWindow -Wait -PassThru `
         -RedirectStandardOutput (Join-Path $Out "$Name.out") -RedirectStandardError (Join-Path $Out "$Name.err")
+    if ($p.ExitCode -eq 75) {
+        "$(Get-Date -Format s) PAUSED in $Name: free memory below 2 GiB; launch again to resume" | Add-Content -Encoding utf8 $Log
+        'memory' | Out-File -Encoding ascii (Join-Path $Out 'PAUSED')
+        exit 75
+    }
     if ($p.ExitCode -ne 0) { "$(Get-Date -Format s) FAULT in $Name (exit $($p.ExitCode))" | Add-Content -Encoding utf8 $Log }
     return $p.ExitCode -eq 0
 }
+Remove-Item (Join-Path $Out 'PAUSED') -ErrorAction SilentlyContinue
 
 foreach ($Ds in 'hw', 'e2q', 'ge', 't12', 't15', 'sb') {
     if (Test-Path (Join-Path $Out "$Ds-CAP")) { continue }
