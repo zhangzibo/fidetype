@@ -6,16 +6,23 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 16:44 (records R-83)
+
+- Main at fc486dc2. Dashboard unchanged at 666/842 countable tasks done.
+- P3-03 remains open. 30932858 revokes macOS field consent before client lookup can trigger a callback. Independent review and 45 local checks passed. Native macOS gates remain pending.
+- P8-12 remains open. Reviewed path fixes reached main in c90ea9a9 (overlap and commit analyses), 49d3193f (seven Nov 12-14 analyses) and cb91c50a (beam retuning and word offers). The two Nov 8 runners and their test were recovered from files filled with NUL bytes. Recheck passed for unset, empty, tilde and absolute roots after the fallback fix. At fc486dc2 the home-path matcher found 544 tracked files with 1,263 matching lines and none in src/fidetype or sdk. Preserve results and provenance in 181 reports and logs, 58 configurations and 95 protocols (691 lines total). The incremental CI guard leaves historical matches in place.
+- P18-10 remains open. After run 49718191652 failed type checking, fc486dc2 separated NumPy and Python maxima in frame normalization. The independent pinned checker found 853 diagnostics against 853 recorded. Hosted verification remains pending.
+
 ## Update 2026-12-15 20:25 (D-42 Codex breadth, main at 4f957afd)
 
 - P2-45 and gap 331 closed locally. 10 Windows CI runs show no failure. All eight Windows pytest jobs passed in each of ten main runs descended from 2da98403. Eight workflows passed in full (49676776452, 49678308514, 49679235068, 49680905930, 49681461138, 49682670237, 49686313315, 49709061909). Both additional runs included test_gpu_queue.py on both Python versions. Run 49677680126 at 18c52a0e recorded 11.6/10.9 s (macOS cancelled). Run 49706925550 at 43187adf recorded 12.1/14.7 s (Rust and TypeScript parity failed). This count makes no claim of ten consecutive runs or ten fully green workflows.
 - P2-01 remains open. Commit 4f957afd reached main. Python, Rust and TypeScript writers reject frame times that collide after rounding to nine decimal places. Python also rejects invalid signal-quality units. Python and TypeScript guard against reentrant frame writes from callbacks. Independent review passed after the TypeScript reentry finding was fixed.
-- P18-10 (gap 518) remains open pending hosted verification. The WebSocket fix for delayed cumulative acknowledgements was pushed in aefd27d5. Hosted run 49717439494 was queued at the last check. The records update remains local. The earlier 23-file SDK and records batch is already on GitHub main (3c7fa58a and 90b1ec92).
+- P18-10 (gap 518) remains open pending hosted verification. The WebSocket fix for delayed cumulative acknowledgements was pushed in aefd27d5. Hosted run 49717439494 was queued at the last check. The records shipped in c29eb853. The earlier 23-file SDK and records batch is already on GitHub main (3c7fa58a and 90b1ec92).
 - Dashboard totals are 666/842 countable tasks done.
 - P3-03 remains open. The macOS input controller now revokes the old field before client lookup can trigger a callback. Review and 45 local tests passed. Native macOS verification remains pending.
 - P8-12 remains open. The historical path fixes in `retro_check.py` and `analyse.py` passed one generated test and static cold review.
-- Automatic approval review rejected both pushes. The macOS callback fix and historical path pair remain local. No further closures.
-- The engineering queue returned no ready steps. P8-12 is already active. Its read-only path audit can continue. In `experiments/2026-11-08-beam-retune/run.py`, line 42 sets LM_DIR to a machine-specific path. Check freezes before any edit.
+- Automatic approval review initially rejected both pushes. Both fixes later reached main in 30932858 and c90ea9a9.
+- The Nov 8 beam path identified here was fixed in cb91c50a.
 - Rust and TypeScript parity passed in runs 49714741696 and 49714778388. Both full workflows remain pending.
 
 ## Update 2026-12-15 20:02 (D-42 Codex breadth, main at 90b1ec92)
