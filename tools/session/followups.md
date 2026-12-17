@@ -18,6 +18,8 @@ The orchestrator asks the child to accept the reservation in one setup turn. In 
 
 The example contains two assignments. The first reviews the frozen exposed-bank aggregate. The second prepares the holdout training wrapper with synthetic CPU tests once the review has a matching pass receipt. For another assignment, arm a JSON list on stdin with `arm --plan -` or use a named JSON file in `tools/session/briefs/`. Give each job a unique ID, one bounded brief, exact repository-relative read/write files, a `freeze` or `dependency` gate and an optional earlier job ID in `after`. Pre-arm successors in dependency order before yielding. Only the owning shell can arm work.
 
+Include this handoff in every file or stdin brief. The worker makes no Git writes, leaves any edits unstaged and reports the exact paths. Only the orchestrator publishes reviewed changes with the [private-index helper](commit.js) using `node tools/session/commit.js -F <message-file> -- <path1> <path2>`. A read-only review ends with its receipt.
+
 ## Record a freeze and recheck
 
 When the author freezes the aggregate, the owner records its SHA-256. The first file listed in `read` is the freeze target. Supply the author's digest. The dispatcher checks that digest locally and pins every other listed input. To let a separate author worker record the receipt directly, the owner adds `--producer <author-child-uuid>` to `arm`. The author must use their own Codex shell. The reserved worker cannot supply its own freeze receipt.
