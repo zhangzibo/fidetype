@@ -292,7 +292,9 @@ Cards: [`benchmark/results/halluc-v0.2/`](../benchmark/results/halluc-v0.2/), re
 | T12 (400) | `p15-05-B0_rescore` | 15 | 15 | 14 / 14 / 1 | 29 | fail | pass → **fail** |
 | T12 (400) | `p15-06-B1_rescore_G` | 0 | 0 | 0 / 0 / 0 | 0 | insufficient evidence | pass → **insufficient evidence** |
 
-Both fluency modes give the same verdicts (the commit flags do not depend on fluency). No baseline passes under 0.2: none commits often **and** checks the signal. A baseline that does both is open work.
+Both fluency modes give the same verdicts. None of the six rows above passes all three controls. The [full audit of 42 public cards](../experiments/2026-12-07-halluc-swap-03/notes-2026-12-16-useful-coverage.md) found 13 passes across 21 system and evaluation combinations, including two descriptive prefix results. None of the tested systems had a minimum useful real commit rate specified before evaluation.
+
+The next candidate is the T15 sentence decoder with Qwen2.5-1.5B-Instruct rescoring, CTC grounding and learned commit confidence. It committed on 196 of 701 real trials and passed all three controls. A prospective test needs a minimum useful rate set in advance and an independent labelled evaluation set.
 
 ### 5.2 Protocol 0.1 (old; kept for reference)
 
