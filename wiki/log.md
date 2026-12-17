@@ -3174,3 +3174,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P2-66 follow-up aa29b4a3 shipped ten React typing improvements. Shortcuts ignore IME composition and key repeats. Escape clears a correction draft. Action names and choice groups identify the decision. Mixed-direction text and narrow layouts keep choice numbers readable.
 - All 46 tests passed, including Python feedback export and Chromium checks for right-to-left layouts, forced colors and a 320 px viewport. axe found no automated violations across 12 states. Manual color contrast checks remain.
 - Independent recheck passed after fixes to the RTL assertion and wrapping of the demo text echo.
+
+## [2026-12-16] lint | R-88 Portable paths in ten experiment scripts
+
+- P8-12 remains open. Commit c3f6d94a removed 27 lines matching the local path check across ten scripts. These cover four latency and streaming scripts, three guard scripts and three benchmark and scoring scripts.
+- All 16 generated CPU path checks and independent static review passed. Verification ran no experiment scripts and accessed no experiment data.

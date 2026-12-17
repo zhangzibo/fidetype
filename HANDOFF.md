@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:07 (records R-88)
+
+- Main at c3f6d94a. Dashboard unchanged at 667/842 countable tasks done.
+- P8-12 remains open. Commit c3f6d94a removed 27 lines matching the local path check across ten scripts. These cover four latency and streaming scripts, three guard scripts and three benchmark and scoring scripts.
+- All 16 generated CPU path checks and independent static review passed. Verification ran no experiment scripts and accessed no experiment data.
+
 ## Update 2026-12-16 18:02 (records R-87)
 
 - Main at aa29b4a3. Dashboard unchanged at 667/842 countable tasks done. P2-66 stays done with caveats.
