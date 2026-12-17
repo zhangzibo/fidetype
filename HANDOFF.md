@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 15:33 (records R-101)
+
+- P13-24 at 34f200d6. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed. No rank verdict. Still 732/845 done.
+- Keep the R-100 freeze and exclusive CPU slot. Monitor 15116 and initial S worker 21388. The 18-hour cap falls at 09:32 PST on Dec 18. Use the same $r and $d below. Check `Get-Content "$r/monitor-002-35d0197c6e8143de95508a5529952f60.log" -Tail 5` and `Get-Content "$r/002/S/stage.log" -Tail 2`. Substitute SL after transition. Require EXTENSION COMPLETE, 002/complete.json and bound receipts before review.
+- Stop with `New-Item -ItemType File -Path "$d/STOP"`. Confirm shutdown before any recovery. Use the R-100 procedure with attempt 2 for receipt validation. Only after investigation and authorization use ResumeReviewed -Attempt 3. Never reuse a claim.
+- The local tracker contained only zero bytes. Preserved a private backup and restored the committed copy before updating records.
+
 ## Update 2026-12-17 15:05 (records R-100)
 
 - One reviewed closure since `c5316c62` through `b4bbb455`. The [dashboard](wiki/progress/index.html) count moves from 731 to 732 of 845 countable tasks done, leaving 113.

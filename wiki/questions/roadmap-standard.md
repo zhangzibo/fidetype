@@ -3050,7 +3050,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-24 Full rank test for E-S and E-SL
 - **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `in_progress`. 2026-12-16 ([b9530874](../../experiments/2026-12-16-es-rank/plan.md), 23:18:28 PST). All 122 verification comparisons matched. On 2026-12-17 at 15:04:10 PST the reviewed supervisor started attempt 001 at b4bbb455 and verified the S worker. All six wrapper hashes, 147 input pins and 122 verification receipts matched. The serial S, SL and summary stages have exclusive CPU use. Allow an estimated 12.58 hours plus overhead, with an 18-hour cap per invocation. No rank result yet.
+- **Status:** `in_progress`. 2026-12-16 ([b9530874](../../experiments/2026-12-16-es-rank/plan.md), 23:18:28 PST). All 122 verification comparisons matched. On 2026-12-17 at 15:04:10 PST the reviewed supervisor started attempt 001 at b4bbb455 and verified the S worker. All six wrapper hashes, 147 input pins and 122 verification receipts matched. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed. The serial S, SL and summary stages have exclusive CPU use. Allow an estimated 12.58 hours plus overhead, with an 18-hour cap per invocation. No rank result yet.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-17 (done); about 20 CPU-h per arm.
