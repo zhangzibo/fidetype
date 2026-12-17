@@ -125,6 +125,8 @@ These checks used the calibration and test score files after the outcome was kno
 
 ## Follow-up candidates (not part of A1; each needs its own plan)
 
+[2026-12-16 follow-up decisions on NICE and the cost of decoder-level R2](notes-2026-12-16-fallback-and-r2.md)
+
 1. **A1b: an easier decision.** Options to pre-register: more trials per unit (for example 20 or 80), a smaller gallery (for example 2-way or 10-way), or a coarser label (super-category). Each one makes commits possible and tests the transfer question that A1 could not test.
 2. **Temperature search bound.** `T_MIN = 0.05` in `fidetype.trust.calibration` is too high for cosine-similarity logits. A later change should allow a lower bound (or fit a scale on the logits) and add a test. This is a library issue, not an A1 rule change.
 3. **Rule (iii) with all nulls.** Future plans should require real < null for every null type, not only N1.
