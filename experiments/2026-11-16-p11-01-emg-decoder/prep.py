@@ -14,7 +14,7 @@ Output (one set of files per session in ``<out>/sessions/``):
 - ``<name>.lab.npz``   key_frame (int64, the first frame whose window ends at or after key-down),
   key_tok (int16, token id, see VOCAB), prompt_lo / prompt_hi (int64 frame range of each text
   prompt), feat_sum / feat_sq (float64 (32, 12), for global normalisation statistics).
-- ``<name>.done.json`` marker + counts. A session with a marker is skipped on a re-run (resume).
+- ``<name>.done.json`` marker + counts. Resume checks the marker and both payloads before skipping.
 
 Commands (repo root):
   python -I experiments/2026-11-16-p11-01-emg-decoder/prep.py splits <data> <out>
@@ -29,16 +29,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
+import math
 import shutil
 import sys
 import time
 import traceback
+import zipfile
 from pathlib import Path
 
 import numpy as np
 
 from fidetype.adapters import emg2qwerty as e2q
+from fidetype.utils.atomic import replace_retry
 
 FS = 2000
 WIN = 64  # 32 ms window
@@ -168,12 +170,63 @@ def session_labels(sess: e2q.Session, nf: int) -> dict[str, np.ndarray | int]:
     }
 
 
+def _publish_text(path: Path, text: str) -> None:
+    tmp = path.with_suffix(".tmp" + path.suffix)
+    tmp.write_text(text, encoding="utf-8")
+    replace_retry(tmp, path)
+
+
+def _completed(folder: Path, stem: str) -> dict | None:
+    """Validate the legacy marker and payload structure without loading the feature matrix."""
+    try:
+        rec = json.loads((folder / f"{stem}.done.json").read_bytes())
+        if not isinstance(rec, dict) or rec.get("session") != stem or not isinstance(rec.get("user"), str):
+            return None
+        for key in ("n_samples", "n_frames", "n_keys", "n_prompts", "dropped_keys"):
+            if type(rec.get(key)) is not int or rec[key] < 0:
+                return None
+        seconds = rec.get("seconds")
+        if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0:
+            return None
+        nf = rec["n_frames"]
+        if nf != n_frames(rec["n_samples"]):
+            return None
+        with (folder / f"{stem}.feat.npy").open("rb") as f:
+            if np.lib.format.read_magic(f) != (1, 0):
+                return None
+            shape, _, dtype = np.lib.format.read_array_header_1_0(f)
+            if shape != (nf, N_CH, N_BANDS) or dtype != np.float16:
+                return None
+            if f.tell() + nf * BYTES_PER_FRAME != f.seek(0, 2):
+                return None
+        with zipfile.ZipFile(folder / f"{stem}.lab.npz") as z:
+            for key in ("key_frame", "key_tok", "prompt_lo", "prompt_hi", "feat_sum", "feat_sq"):
+                if key.startswith("feat_"):
+                    expected = (N_CH, N_BANDS)
+                else:
+                    expected = (rec["n_keys"] if key.startswith("key_") else rec["n_prompts"],)
+                with z.open(key + ".npy") as member:
+                    if np.lib.format.read_array(member, allow_pickle=False).shape != expected:
+                        return None
+        return rec
+    except (FileNotFoundError, EOFError, ValueError, KeyError, OverflowError, zipfile.BadZipFile):
+        return None
+
+
+def _retire(marker: Path) -> None:
+    if marker.exists():
+        replace_retry(marker, marker.with_name(marker.name + ".invalid"))
+
+
 def process_one(path: str, out_dir: str) -> dict:
     p, out = Path(path), Path(out_dir) / "sessions"
     stem = p.stem
     done = out / f"{stem}.done.json"
-    if done.exists():
-        return json.loads(done.read_text(encoding="utf-8"))
+    completed = _completed(out, stem)
+    if completed is not None:
+        return completed
+    _retire(out.parent / "DONE")
+    _retire(done)
     t_start = time.time()
     with e2q.Session(p) as sess:
         tmp_feat = out / f"{stem}.feat.tmp.npy"
@@ -182,12 +235,12 @@ def process_one(path: str, out_dir: str) -> dict:
         tmp_lab = out / f"{stem}.lab.tmp.npz"
         np.savez(tmp_lab, key_frame=lab["key_frame"], key_tok=lab["key_tok"], prompt_lo=lab["prompt_lo"],
                  prompt_hi=lab["prompt_hi"], feat_sum=s1, feat_sq=s2)
-        os.replace(tmp_feat, out / f"{stem}.feat.npy")
-        os.replace(tmp_lab, out / f"{stem}.lab.npz")
+        replace_retry(tmp_feat, out / f"{stem}.feat.npy")
+        replace_retry(tmp_lab, out / f"{stem}.lab.npz")
         rec = {"session": stem, "user": sess.user, "n_samples": sess.n_samples, "n_frames": nf,
                "n_keys": int(len(lab["key_tok"])), "dropped_keys": int(lab["dropped_keys"]),
                "n_prompts": int(len(lab["prompt_lo"])), "seconds": round(time.time() - t_start, 1)}
-    done.write_text(json.dumps(rec), encoding="utf-8")
+    _publish_text(done, json.dumps(rec))
     return rec
 
 
@@ -253,7 +306,7 @@ def cmd_splits(a: argparse.Namespace) -> int:
     sp = make_splits(rows)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "splits.json").write_text(json.dumps(sp, indent=1), encoding="utf-8")
+    _publish_text(out / "splits.json", json.dumps(sp, indent=1))
     print(json.dumps(sp["counts"]))
     return 0
 
@@ -283,7 +336,9 @@ def cmd_features(a: argparse.Namespace) -> int:
         paths = paths[: a.limit]
     for t in (out / "sessions").glob("*.tmp.*"):
         t.unlink()  # partial files of an interrupted run
-    todo = [p for p in paths if not (out / "sessions" / f"{p.stem}.done.json").exists()]
+    todo = [p for p in paths if _completed(out / "sessions", p.stem) is None]
+    if todo:
+        _retire(out / "DONE")
     _log(out, f"start: {len(paths)} sessions, {len(todo)} to do, estimate {need / 1e9:.1f} GB, free {free / 1e9:.1f} GB, workers {a.workers}")
     n_ok = n_err = 0
     t0 = time.time()
@@ -321,13 +376,22 @@ def cmd_features(a: argparse.Namespace) -> int:
     _log(out, f"end: ok {n_ok}, errors {n_err}, stopped {stopped}, {(time.time() - t0) / 60:.1f} min")
     if not stopped and n_err == 0 and not a.limit:
         cmd_index(a)
-        (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"), encoding="utf-8")
+        _publish_text(out / "DONE", time.strftime("%Y-%m-%dT%H:%M:%S"))
     return 0 if n_err == 0 else 1
 
 
 def cmd_index(a: argparse.Namespace) -> int:
     out = Path(a.out)
-    recs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((out / "sessions").glob("*.done.json"))]
+    folder = out / "sessions"
+    stems = {p.name.removesuffix(suffix) for suffix in (".done.json", ".feat.npy", ".lab.npz")
+             for p in folder.glob("*" + suffix)}
+    recs = []
+    for stem in sorted(stems, key=lambda name: name + ".done.json"):
+        rec = _completed(folder, stem)
+        if rec is None:
+            _retire(out / "DONE")
+            raise ValueError("incomplete session cache; run features before indexing")
+        recs.append(rec)
     s1 = np.zeros((N_CH, N_BANDS)); s2 = np.zeros((N_CH, N_BANDS))
     sp = json.loads((out / "splits.json").read_text(encoding="utf-8")) if (out / "splits.json").exists() else None
     train = set(sp["generic_train"]) if sp else {r["session"] for r in recs}
@@ -339,14 +403,16 @@ def cmd_index(a: argparse.Namespace) -> int:
             n += r["n_frames"]
     mean = s1 / max(n, 1)
     std = np.sqrt(np.maximum(s2 / max(n, 1) - mean ** 2, 1e-8))
-    np.savez(out / "norm_generic_train.npz", mean=mean.astype(np.float32), std=std.astype(np.float32), n_frames=n)
+    tmp = out / "norm_generic_train.tmp.npz"
+    np.savez(tmp, mean=mean.astype(np.float32), std=std.astype(np.float32), n_frames=n)
+    replace_retry(tmp, out / "norm_generic_train.npz")
     idx = {"vocab": VOCAB, "fs": FS, "win": WIN, "hop": HOP, "band_edges": list(BAND_EDGES), "log_eps": LOG_EPS,
            "sessions": recs,
            "totals": {"sessions": len(recs), "frames": int(sum(r["n_frames"] for r in recs)),
                       "keys": int(sum(r["n_keys"] for r in recs)),
                       "dropped_keys": int(sum(r["dropped_keys"] for r in recs)),
                       "bytes": int(sum((out / "sessions" / f"{r['session']}.feat.npy").stat().st_size for r in recs))}}
-    (out / "index.json").write_text(json.dumps(idx, indent=1), encoding="utf-8")
+    _publish_text(out / "index.json", json.dumps(idx, indent=1))
     print(json.dumps(idx["totals"]))
     return 0
 

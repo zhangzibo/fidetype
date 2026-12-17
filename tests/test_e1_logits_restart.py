@@ -21,6 +21,83 @@ SCRIPT = (Path(__file__).resolve().parents[1] / "experiments" /
 RUNS = ["R-b30-s0", "E-ball-s1", "E-b30-s0-labelshuf"]
 
 
+@pytest.fixture
+def exporter(monkeypatch):
+    # The script prepends its own directory and imports a module named common.
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.delitem(sys.modules, "common", raising=False)
+    spec = importlib.util.spec_from_file_location("generated_logits", SCRIPT)
+    runner = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(runner)
+        yield runner
+    finally:
+        sys.modules.pop("common", None)
+
+
+def test_reader_conflicts_preserve_publication_order(exporter, tmp_path, monkeypatch, capsys):
+    payload = tmp_path / "test.npy"
+    metadata = tmp_path / "test.json"
+    done = tmp_path / "DONE.json"
+    payload.write_bytes(b"old")
+    expected = np.arange(6).reshape(2, 3)
+    replace = os.replace
+    attempts = []
+
+    def conflict(src, dst):
+        first = dst not in attempts
+        attempts.append(dst)
+        assert not done.exists()
+        if dst == payload:
+            assert payload.read_bytes() == b"old" and not metadata.exists()
+        else:
+            np.testing.assert_array_equal(np.load(payload), expected)
+            assert metadata.exists() == (dst == done)
+        if first:
+            # A new marker has no target yet. Hold its staged source instead.
+            with (dst if dst == payload else src).open("rb"):
+                if os.name == "nt":
+                    return replace(src, dst)
+                raise PermissionError("generated reader conflict")
+        return replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", conflict)
+    exporter.save_split(tmp_path, "test", [expected], [4], 9)
+    exporter.C.save_json({"step": 9}, done)
+    assert attempts == [payload, payload, metadata, metadata, done, done]
+    assert capsys.readouterr().err.count("retry 1 in") == 3
+    assert np.load(payload).dtype == np.float32
+    assert json.loads(metadata.read_bytes()) == {"offsets": [0, 2], "idx": [4], "step": 9}
+    assert json.loads(done.read_bytes()) == {"step": 9}
+
+
+@pytest.mark.parametrize("blocked", ["test.npy", "test.json"])
+def test_failed_publication_stays_resumable(exporter, tmp_path, monkeypatch, blocked):
+    from fidetype.utils import atomic
+
+    replace = os.replace
+    clock = SimpleNamespace(now=0)
+    clock.monotonic = lambda: clock.now
+    clock.sleep = lambda _: setattr(clock, "now", 61)
+
+    def conflict(src, dst):
+        if dst.name == blocked:
+            raise PermissionError("still open")
+        return replace(src, dst)
+
+    data = [np.ones((2, 3))]
+    with monkeypatch.context() as patch:
+        patch.setattr(atomic, "time", clock)
+        patch.setattr(os, "replace", conflict)
+        with pytest.raises(PermissionError, match="still open"):
+            exporter.save_split(tmp_path, "test", data, [1], 3)
+    assert (tmp_path / "test.npy").exists() == (blocked == "test.json")
+    assert not (tmp_path / "test.json").exists()
+    exporter.save_split(tmp_path, "test", data, [1], 3)
+    assert json.loads((tmp_path / "test.json").read_bytes())["step"] == 3
+    np.testing.assert_array_equal(np.load(tmp_path / "test.npy"), data[0])
+
+
 def _child(root, stop_after):
     spec = importlib.util.spec_from_file_location("generated_logits", SCRIPT)
     runner = importlib.util.module_from_spec(spec)

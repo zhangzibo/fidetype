@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -66,10 +65,12 @@ def forward_set(torch, model, store, idx: list[int], device: str, max_frames: in
 
 
 def save_split(d: Path, split: str, arrs: list[np.ndarray], idx: list[int], step: int) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     off = np.concatenate([[0], np.cumsum([len(a) for a in arrs])]).astype(np.int64)
     tmp = d / f"{split}.tmp.npy"
     np.save(tmp, np.concatenate(arrs, axis=0).astype(np.float32))
-    os.replace(tmp, d / f"{split}.npy")
+    replace_retry(tmp, d / f"{split}.npy")
     C.save_json({"offsets": off.tolist(), "idx": list(map(int, idx)), "step": int(step)}, d / f"{split}.json")
 
 
