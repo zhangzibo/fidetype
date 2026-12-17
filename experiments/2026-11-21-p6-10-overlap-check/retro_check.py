@@ -7,7 +7,7 @@ the experiment pages (``DECL`` below, with the reason). It then runs
 
 - full-coverage entries: every test unit of the committed split;
 - partial entries (M4-12, M4-13 on b2t25-t15): the unit keys of the local submission folder
-  (``C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/submissions``).
+  (``derived/p6-02b-v02-entries/submissions`` under FIDETYPE_BCI_DATA or ~/bci-data).
 
 No truth is read, so declared text hashes are not compared. The committed map still gives the text
 check for the B2T '25 HDF5 partitions. The cards are not changed. Output (counts only, no hashes):
@@ -29,9 +29,10 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.benchmark import overlap as OV  # noqa: E402
 from fidetype.benchmark import tracks as TR  # noqa: E402
+from fidetype.decoders._paths import data_directory  # noqa: E402
 
 RESULTS = REPO / "benchmark/results/v0.2"
-SUBS = Path("C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/submissions")
+SUBS = Path(data_directory("derived", "p6-02b-v02-entries", "submissions"))
 
 #: Our reading of each entry family's training data: (match on the card file name, declaration, basis).
 M4 = {"sources": [

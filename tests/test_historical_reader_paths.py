@@ -34,6 +34,29 @@ def declarations(script, names, **inputs):
     return scope
 
 
+def test_historical_benchmark_readers(tmp_path, monkeypatch):
+    home = tmp_path / "generated home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    for setting in ("", str(tmp_path / "custom root")):
+        monkeypatch.setenv("FIDETYPE_BCI_DATA", setting)
+        root = Path(setting) if setting else home / "bci-data"
+        check = declarations("2026-11-21-p6-10-overlap-check/retro_check.py", {"SUBS"})
+        assert check["SUBS"] == root / "derived/p6-02b-v02-entries/submissions"
+
+        helper = SimpleNamespace(t15_keys=lambda path, sessions, part: (path, sessions, part),
+                                 t15_durations=lambda keys: keys)
+        analysis = declarations("2026-11-24-p14-63-multi-commit-decision/analyse.py",
+                                {"DER", "durations"}, REPO=tmp_path, json=json,
+                                load_module=lambda name, path: helper)
+        derived = root / "derived"
+        sessions = derived / "m4-01-02-lookahead/sessions.json"
+        sessions.parent.mkdir(parents=True)
+        sessions.write_text('["fixture"]', encoding="utf-8")
+        logits = derived / "m4-13/logprobs-m4-13-long0-val_eval.npz"
+        assert analysis["durations"]() == (logits, ["fixture"], "val_eval")
+        assert helper.DER == derived
+
+
 @pytest.mark.parametrize("setting", [None, "", "override"])
 def test_historical_reader_defaults(tmp_path, monkeypatch, setting):
     home = tmp_path / "generated home"

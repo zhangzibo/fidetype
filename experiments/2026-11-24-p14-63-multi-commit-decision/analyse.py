@@ -36,8 +36,9 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.benchmark.safe_wpm import (READ_S_PER_COMMIT, READ_S_PER_WORD, CorrectionRule,  # noqa: E402
                                          prefix_outcome, safe_wpm)
+from fidetype.decoders._paths import data_directory  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = Path(data_directory("derived"))
 OUT = Path(__file__).resolve().parent / "results.json"
 B, SEED = 2000, 0
 C, W = READ_S_PER_COMMIT, READ_S_PER_WORD
@@ -82,6 +83,7 @@ def scan_cards() -> dict:
 
 def durations() -> list[float]:
     p1405 = load_module("p1405run", REPO / "experiments/2026-11-16-p14-05-safe-wpm/run.py")
+    p1405.DER = DER  # Read duration arrays from the same root as the session list.
     sessions = json.loads((DER / "m4-01-02-lookahead" / "sessions.json").read_text(encoding="utf-8"))
     keys = p1405.t15_keys(DER / "m4-13" / "logprobs-m4-13-long0-val_eval.npz", sessions, "val_eval")
     return p1405.t15_durations(keys)
