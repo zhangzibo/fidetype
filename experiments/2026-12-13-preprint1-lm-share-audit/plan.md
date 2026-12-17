@@ -326,6 +326,8 @@ The owner accepted every recommended answer ([decision queue](../../wiki/questio
 | Q12 | H1 is one-sided (§3d: lower bound of L3 − L0 > 0). After E0 a flat or negative contrast is likely. Keep one-sided, or test two-sided? | Keep one-sided as the primary (it answers "does a stronger LM add signal-free score?"), and report the two-sided interval next to it. Decide before the freeze |
 | Q13 | Exposure labels: no dataset is fully fresh. May D-E2Q and D-SB test items count as "fresh for the audit question" (no audit has read them; the decoder headline has)? | Yes, with the label stated; else every result is descriptive ([prereg.md](prereg.md) §6) |
 
+**Answered 2026-12-16 (D-48).** The owner accepted every recommendation in this table ("yeah, lets continue"). Q14 was asked on the same day after the [pilot](pilot.md): the LLM changed almost nothing on D-E2Q and D-SB, so H1 is worded as a language model effect, and the n-gram step and the LLM step are reported separately (prereg S11 and S12).
+
 Related: [no-brain audit docs](../../docs/no-brain-audit.md), [hallucination benchmark](../../docs/hallucination-benchmark.md), [E3 write-up](../../wiki/questions/frontier-e3-hallucination.md), [P19-05 results](../2026-12-11-multi-person-decoder/results.md), [UBM dataset briefing](../../references/briefings/2026-12-13-ubm-datasets-for-niche.md).
 
 ---
