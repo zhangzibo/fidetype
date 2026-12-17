@@ -2777,12 +2777,12 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-27 Native n-best score differences in the P11-20 / P11-23 analyser memos
 - **Gap:** 180 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P11-21). Follow-up of P11-21, P11-20, P11-23.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` (2026-12-16) ([47235dad](../../experiments/2026-12-16-p11-27-memo/results.md) at 22:00:15 PST). Guard renormalization, float32 rounding and the first writer of a shared cache key explain all 203/2,442 X2 window mismatches (1,043/11,689 ranks, zero residual). Independent replay and 10 tests passed. Native scores only. No downstream decision claim. Low priority.
 - **Depends on:** P11-21 (done; `experiments/2026-11-21-p11-21-lx-margin/x2_fresh.py`); the P11-20 / P11-23 analyser memos; CPU.
-- **Source:** P11-21 (2026-11-21, results `ecbc7b1`, [results](../../experiments/2026-11-21-p11-21-lx-margin/results.md)): check X2 found 203 of 2,442 session a / b windows whose native n-best scores in the P11-20 / P11-23 analyser memos differ by up to 8e-5 from fresh decodes (fresh decodes match under both the current code and the P11-20 code snapshot `d3511df`). The cause is not known.
+- **Source:** P11-21 (2026-11-21, results `ecbc7b1`, [results](../../experiments/2026-11-21-p11-21-lx-margin/results.md)): check X2 found 203 of 2,442 session a / b windows whose native n-best scores in the P11-20 / P11-23 analyser memos differ by up to 8e-5 from fresh decodes (fresh decodes match under both the current code and the P11-20 code snapshot `d3511df`). The cause was unknown then.
 - **Done when:** the cause is found, or the memos are rebuilt and the P11-20 / P11-23 draws are shown to be unchanged.
-- **Evidence (2026-11-22, P11-19, results `749f192`):** memo-vs-fresh differences also occur in track val / test windows and between processes (signals up to 3e-8, native scores up to 3.8e-5). They changed no action in check X1' (2 x 3 x 1,221 actions). This item stays open.
-- **Evidence (2026-11-22, P11-28, results `75ae30f`):** fresh decodes in different processes give L-model parameters that differ by about 1e-8 (at most 9.7e-9) between memo and fresh decode, so the model digests differ; check X5 shows no decision change (0 differing actions in 2 split guards). This item stays open.
+- **Evidence (2026-11-22, P11-19, results `749f192`):** memo-vs-fresh differences also occur in track val / test windows and between processes (signals up to 3e-8, native scores up to 3.8e-5). They changed no action in check X1' (2 x 3 x 1,221 actions). The item remained open at that point.
+- **Evidence (2026-11-22, P11-28, results `75ae30f`):** fresh decodes in different processes give L-model parameters that differ by about 1e-8 (at most 9.7e-9) between memo and fresh decode, so the model digests differ; check X5 shows no decision change (0 differing actions in 2 split guards). The item remained open at that point.
 
 #### P11-28 Safety headroom of the EMG BX3 guard
 - **Gap:** 183 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P11-19). Follow-up of P11-19.
@@ -3177,7 +3177,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 | **P14-22** | R3-level analyses on the re-split tables with per-fit word settings (gap 51, done 2026-12-16, [details](#p14-22-r3-level-analyses-on-the-re-split-tables-with-per-fit-word-settings)) | P14-19 | research labs, reviewers |
 | **P14-23** | T15 safe WPM above the no-BCI reference with our causal decoder (gap 53, done 2026-11-19 by P15-22: 4.91 [4.25, 5.57] safe WPM v0.1, [details](#p14-23-t15-safe-wpm-above-the-no-bci-reference-with-our-causal-decoder)) | P14-05, M4-13 | research labs, BCI companies |
 | **P14-24** | F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8 (open gap 62, [details](#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8)) | P14-21 | research labs, reviewers |
-| **P14-25** | P3-08 collector replays with edit penalty 8 and a keep-awake (open gap 63, [details](#p14-25-p3-08-collector-replays-with-edit-penalty-8-and-a-keep-awake)) | P14-21 | research labs, reviewers |
+| **P14-25** | P3-08 collector replays with edit penalty 8 and a keep-awake (gap 63, done 2026-12-16, [details](#p14-25-p3-08-collector-replays-with-edit-penalty-8-and-a-keep-awake)) | P14-21 | research labs, reviewers |
 | **P14-30** | Clean-machine README test of the pretrained decoders (P14-01 done criterion) (open gap 98, [details](#p14-30-clean-machine-readme-test-of-the-pretrained-decoders-p14-01-done-criterion)) | P14-01 | small teams, research labs |
 | **P14-31** | Packaged trust config for t12-v2 (word trigram LM in the text decoder) (open gap 99, [details](#p14-31-packaged-trust-config-for-t12-v2-word-trigram-lm-in-the-text-decoder)) | P14-01 | small teams, research labs |
 | **P14-32** | Toronto sEMG key-press CNN in the pretrained registry (open gap 100, [details](#p14-32-toronto-semg-key-press-cnn-in-the-pretrained-registry)) | P14-01 | small teams, research labs |
@@ -3430,7 +3430,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-25 P3-08 collector replays with edit penalty 8 and a keep-awake
 - **Gap:** 63 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P14-21). Follow-up of P14-21.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16) (004fe9ec at 21:50:43, [bdbacf83](../../experiments/2026-12-16-p14-25-collector-reference/results.md) at 22:16:26 PST). R6 review passed. With keep-awake, M4-13 reproduced 16 commits, 104 offers and 3 wrong in 120 decisions. Edit 8 gave 18 commits and 4 wrong. M4-12 committed zero at both settings, so conditional error was undefined. None of five comparisons reached its registered Wilson half-width. The terminal max_streams record and complete aggregate after validation and cleanup establish completion. Empty exit.txt left the child exit code unknown.
 - **Depends on:** P14-21 (done). CPU, about 2 h real time (3 replays of 37 min).
 - **Source:** P14-21: the edit-12 reference replay of M4-13 was cut by machine sleep (27 of 120 decisions, bench `duration` stop), so the edit-8 replays were not used. The prep reproduced exactly.
 - **Done when:** the M4-13 reference replay reproduces 16 COMMIT / 104 OFFER / 3 wrong with a keep-awake held, and the edit-8 replays of M4-13 and M4-12 are compared with the P14-15 rule (the P14-21 queue outputs in `derived/p14-21/r6-*` may be reused).
