@@ -13,7 +13,7 @@ Stages (one process per stage, background class, 4 threads):
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-18-p5-27-streaming-prefix/run.py views
-Per-trial files (with text): C:/Users/zhang/bci-data/derived/p5-27/ only. Repo: aggregates + guard files (no text).
+Per-trial files (with text): <bci-data>/derived/p5-27/ only. Repo: aggregates + guard files (no text).
 """
 
 from __future__ import annotations
@@ -45,7 +45,8 @@ from fidetype.benchmark.safe_wpm import (CorrectionRule, format_line, prefix_out
 from fidetype.trust import stream_commit as S  # noqa: E402
 from fidetype.trust.commit_score import monotone_prefix_scores  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-27"  # the only place this task writes per-trial files
 assert OWN.name == "p5-27"
 VIEWS = OWN / "views"

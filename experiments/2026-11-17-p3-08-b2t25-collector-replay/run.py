@@ -27,7 +27,7 @@ log-probs and the CPU decode of val_select by the trust-reruns queue: see
 experiments/2026-11-17-trust-reruns-m4-13/common.py).
 
 Writes per-trial files (n-best texts, truths, decisions, collector outputs) only to
-``C:/Users/zhang/bci-data/derived/p3-08-collector-replay/<decoder>/``. The repo gets aggregates only:
+``<bci-data>/derived/p3-08-collector-replay/<decoder>/``. The repo gets aggregates only:
 ``results/<decoder>-summary.json`` (latency, decision counts, conformance levels; no text, no trial id).
 """
 
@@ -55,7 +55,8 @@ sys.path.insert(0, str(REPO / "src"))
 from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN_ROOT = DER / "p3-08-collector-replay"  # the only place this task writes per-trial files
 D_IN = DER / "m4-01-02-lookahead"  # READ ONLY: texts, sessions
 OUT = HERE / "results"

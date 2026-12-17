@@ -11,7 +11,7 @@ commit_unit="prefix", P5-24). Same data, split, seed, alpha, delta and controls.
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-18-p5-24-prefix-commits/run.py t15
-Per-trial files (with text): C:/Users/zhang/bci-data/derived/p5-24/ only. Repo: aggregates + guard files (no text).
+Per-trial files (with text): <bci-data>/derived/p5-24/ only. Repo: aggregates + guard files (no text).
 """
 
 from __future__ import annotations
@@ -46,7 +46,8 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
     safe_wpm,
 )
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p5-24"  # the only place this task writes per-trial files
 assert OWN.name == "p5-24"
 OUT = HERE / "results"
