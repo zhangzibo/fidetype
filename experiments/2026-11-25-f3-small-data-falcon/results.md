@@ -122,6 +122,14 @@ Pre-registered reading: fewer than 3 of 10 S1 runs untrained → **go**. Pilot G
 - Stage-0 overlap (counts only, plan 4.3): 1 test sentence has a text that also occurs in the train pool at budget 24; 0 at budgets 3, 6 and 12.
 - Run order and gates worked as planned: `selection.json` and `selection-ext.json` were committed and pushed before stage 2 and the extended stage read any test number.
 
+### Retrospective CPU smoke2 check (2026-12-16, passed on resume)
+
+The full smoke2 check was still outstanding when the pilot and main run began. The retry used the runner, configuration and four imported experiment files verified against `0f1562c`, PyTorch 2.9.1+cpu, one thread and the default smoke settings in a temporary workspace. It reused prepared derived caches. It did not repeat raw preparation. An initial bootstrap could not load the CPU package and exited before entering the runner.
+
+The monitored retry completed the smoke pilot, I pretraining and core selection. At 215.8 s the memory guard requested a pause with 6.761 GiB free. The runner saved `latest.pt` at step 3 of `s2/I-b3-s0-d0` and exited 3 at 217.3 s. The monitor had measured the launcher’s memory. After switching the monitor to the Python worker, the unchanged runner logged a resume at that same step. It finished in another 235.9 s with peak worker memory 2.964 GiB, exit 0, `ALL DONE`, a `DONE` marker and summary status `done`. All 42 distinct stage-2 runs completed on attempt 0 at three steps each (19 core, 23 extended).
+
+The smoke summary returned **N** because no arm passed C2 at 24. This checks execution through the outcome rules. Cropped inputs, three steps, one stage-2 seed, disabled commit gates and the smoke training margin cannot establish model quality or exercise the real re-seed rule. The check came after the main run and cannot satisfy the original pre-launch timing. The main outcome **none (C2 partly invalid)** stands.
+
 ## What this means for F3 ("small-data adaptation from cross-body pretraining")
 **What the result says (facts):**
 - In the regime where the literature predicts a transfer gain (< 200 target sentences, trainable per-session input layers; [Levin et al. 2026](../../wiki/sources/levin-cross-brain-transfer.md)), no trunk from another body signal (E), another person and task (I) or another species (M) gave a valid gain over from-scratch training at 15, 60 or 120 train sentences in total.
