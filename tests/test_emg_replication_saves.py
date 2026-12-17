@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import pickle
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -22,6 +23,43 @@ SCRIPTS = {
     "blocked": "2026-11-20-p15-38-e1-lm-willett-blocked/common.py",
     "replication": "2026-11-19-p15-26-replication/run.py",
 }
+
+
+def test_read_only_helpers_keep_historical_sdk(tmp_path):
+    """The rank replay imports both helpers with an SDK predating utils.atomic."""
+    sdk = tmp_path / "snapshot" / "fidetype"
+    for package in (sdk, sdk / "adapters", sdk / "utils"):
+        package.mkdir(parents=True)
+        (package / "__init__.py").touch()
+    (sdk / "adapters" / "emg2qwerty.py").write_text(
+        'LICENCE = "fixture"\nKEY_VOCAB = ["Backspace", "Enter"]\ndef key_chars(): return ["b", "e"]\n',
+        encoding="utf-8",
+    )
+    # A fresh process excludes the SDK imported by pytest during collection.
+    probe = """
+import importlib.util
+import sys
+from pathlib import Path
+
+snapshot = Path("snapshot").resolve()
+sys.path.insert(0, str(snapshot))
+import fidetype
+
+spec = importlib.util.spec_from_file_location("p1111run", sys.argv[1])
+beam = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(beam)
+trust = beam.p1109()
+assert Path(trust.__file__).resolve() == Path(sys.argv[2])
+assert beam.A is trust.A and trust.A.LICENCE == "fixture"
+assert importlib.util.find_spec("fidetype.utils.atomic") is None
+for name, module in sys.modules.items():
+    if name == "fidetype" or name.startswith("fidetype."):
+        assert Path(module.__file__).resolve().is_relative_to(snapshot)
+"""
+    env = dict(os.environ, FIDETYPE_BCI_DATA=str(tmp_path), HIP_VISIBLE_DEVICES="-1",
+               CUDA_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    subprocess.run([sys.executable, "-I", "-B", "-c", probe, ROOT / SCRIPTS["beam"], ROOT / SCRIPTS["trust"]],
+                   cwd=tmp_path, env=env, check=True, timeout=30)
 
 
 @pytest.fixture

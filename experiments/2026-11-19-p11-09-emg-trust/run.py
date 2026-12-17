@@ -42,7 +42,6 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.adapters import emg2qwerty as A  # noqa: E402
-from fidetype.utils.atomic import replace_retry, write_text_atomic  # noqa: E402
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -85,18 +84,24 @@ def own(*parts: str) -> Path:
 
 
 def save_array(path: Path, array: np.ndarray) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     tmp = path.with_suffix(".tmp.npy")
     np.save(tmp, array)
     replace_retry(tmp, path, log=log)
 
 
 def save_artifact(obj, path: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     tmp = path.with_suffix(".tmp" + path.suffix)
     obj.save(tmp)
     replace_retry(tmp, path, log=log)
 
 
 def save_json(obj: object, path: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8", newline="\n")
     replace_retry(tmp, path, log=log)
@@ -724,6 +729,7 @@ def stage_replay(rows: list[dict], n: int = REPLAY_PROMPTS) -> dict:
 def stage_cards() -> list[str]:
     """Copy the two declared-subset score cards into benchmark/results/v0.2/ with a full rerun recipe."""
     from fidetype.benchmark.hub.recipe import card_json, check_recipe
+    from fidetype.utils.atomic import write_text_atomic
 
     st = load_json(own("guard-P.status.json"))
     out = []
@@ -800,6 +806,8 @@ def main() -> int:
             if st & {"replay", "all"}:
                 stage_replay(rows, a.replay_prompts)
             if "all" in st:
+                from fidetype.utils.atomic import write_text_atomic
+
                 write_text_atomic(OWN / "DONE", time.strftime("%Y-%m-%d %H:%M:%S") + os.linesep, log=log)
                 log("all: DONE")
     finally:
