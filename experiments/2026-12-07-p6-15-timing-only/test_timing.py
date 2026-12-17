@@ -21,6 +21,7 @@ def load_module(name, path):
 
 HERE = Path(__file__).resolve().parent
 runner = load_module("timing_runner", HERE / "run.py")
+bindings = load_module("live_bindings", HERE / "live_bindings.py")
 
 
 def test_overlap_and_paired_cluster_denominator():
@@ -73,6 +74,27 @@ def test_meg_cli_keeps_aligned_test_keys(tmp_path, capsys):
     other = json.loads(capsys.readouterr().out)
     assert other["real_correct"] < card["real_correct"]
     assert other["timing_only_correct"] == card["timing_only_correct"]
+    # Two independently fitted recording IDs of the same person form one bootstrap unit.
+    for row in rows:
+        path = (tmp_path / row["npz"]).with_suffix(".json")
+        sidecar = json.loads(path.read_bytes())
+        path.write_text(json.dumps(dict(sidecar, participant="shared")))
+    runner.main(["spanishbcbl-sync-lr", "--data", str(tmp_path)])
+    grouped = json.loads(capsys.readouterr().out)
+    assert grouped["clusters"] == 1 and grouped["paired_cluster_ci95"] is None
+    for field in ("n", "real_correct", "timing_only_correct"):
+        assert grouped[field] == other[field]
+
+
+@pytest.mark.parametrize("track,text,n", [("kt-semg", "KeyA ? KeyB", 2), ("toronto-semg", "a b", 3)])
+def test_binding_checks_actual_labels_and_group(track, text, n):
+    unit = tracks.LocalUnit("segment", "generated", "group", text if track == "kt-semg" else text+"|detail", "test", {})
+    key = tracks.id_hash(track, unit.id)
+    row = dict(text=text, group="group")
+    assert bindings.verify_truth(track, [unit], {key: row}) == dict(units=1, keys=n, clusters=1)
+    for bad in ({}, {key: dict(row, text=text[::-1])}, {key: dict(row, group="wrong")}):
+        with pytest.raises(ValueError):
+            bindings.verify_truth(track, [unit], bad)
 
 
 def test_eeg_cli_actual_speller_folds(tmp_path, capsys, monkeypatch):

@@ -46,12 +46,11 @@ def historical_order():
     return sorted(paths)
 
 
-def build(cache, output):
+def select(cache):
+    """Validate the original roster in memory, without creating a private index."""
     cache = cache.resolve(strict=True)
-    output = output.resolve()
-    if (output == REPO or REPO in output.parents or output == cache or cache in output.parents
-            or REPO in cache.parents or cache == REPO):
-        raise ValueError("use a private cache and a separate fresh output outside the checkout")
+    if REPO in cache.parents or cache == REPO:
+        raise ValueError("use a private cache outside the checkout")
     expected = historical_order()
     expected_set = set(expected)
     index = cache / "_index.json"
@@ -95,7 +94,15 @@ def build(cache, output):
         if any(metadata[k] != v for k, v in identity.items()):
             raise ValueError("sidecar identity mismatch")
         blocks.append({"subject": subject, "npz": str(cache / name), "noise_ordinal": ordinal})
-    document = {"historical_report_blob": REPORT_BLOB, "blocks": blocks}
+    return {"historical_report_blob": REPORT_BLOB, "blocks": blocks}
+
+
+def build(cache, output):
+    cache = cache.resolve(strict=True)
+    output = output.resolve()
+    if output == REPO or REPO in output.parents or output == cache or cache in output.parents:
+        raise ValueError("use a private cache and a separate fresh output outside the checkout")
+    document = select(cache)
     output.mkdir(mode=0o700, exist_ok=False)
     partial = output / "_index.json.tmp"
     try:

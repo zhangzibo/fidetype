@@ -52,8 +52,11 @@ def fixture(tmp_path, monkeypatch):
 
 def test_cli_restricts_expanded_index_and_preserves_noise_ordinals(fixture):
     cache, out, groups, rows = fixture
+    selected = builder.select(cache)
+    assert not out.exists()
     builder.main(["--cache", str(cache), "--output", str(out)])
     doc = json.loads((out / "_index.json").read_bytes())
+    assert doc == selected
     assert doc["historical_report_blob"] == builder.REPORT_BLOB
     expected = [r for r in rows if r["subject"] in groups]
     assert doc["blocks"] == [

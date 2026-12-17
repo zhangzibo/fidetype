@@ -25,16 +25,20 @@ def meg(root):
             raise ValueError("duplicate recording in MEG index")
         seen.add(path)
         by_subject[row["subject"]].append((ordinal, path))
-    counts = []
+    counts = defaultdict(lambda: np.zeros(3, dtype=np.int64))
     for subject, blocks in by_subject.items():
         arms = [[], []]
+        people = set()
         for ordinal, path in blocks:
             block = load_cached_block(path)
             if block.sidecar["subject"] != subject:
                 raise ValueError("MEG index and block disagree on participant")
+            people.add(block.sidecar.get("participant", subject))
             channels, samples = block.data.shape
             for trials, signal in zip(arms, (block.data, noise_samples(ordinal, 0, samples, channels).T)):
                 trials.extend(trials_from_segments(signal, block.sfreq, block.sidecar))
+        if len(people) != 1 or not all(people):
+            raise ValueError("inconsistent MEG participant")
         correct = []
         for trials in arms:
             train = [t for t in trials if t.split == "train" and not t.is_training and t.n_keys]
@@ -44,8 +48,8 @@ def meg(root):
             folds = np.repeat(np.arange(len(train)), [t.n_keys for t in train])
             model, _ = fit_logreg_cv(x, y, folds, seed=0)
             correct.append(sum(int(np.sum(model.predict(t.features) == t.labels)) for t in test))
-        counts.append((sum(t.n_keys for t in test), *correct))
-    return counts
+        counts[people.pop()] += (sum(t.n_keys for t in test), *correct)
+    return [tuple(map(int, row)) for row in counts.values()]
 
 
 def emg_session(path, ordinal, *, test, on_prompt=None):
