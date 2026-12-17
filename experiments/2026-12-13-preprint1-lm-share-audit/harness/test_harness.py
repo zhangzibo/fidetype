@@ -122,3 +122,15 @@ def test_pooled_min_se():
         S.pooled([0.0, 0.1], [0.0, 0.04], min_se=0.0)
     assert S.pooled([0.0, 0.1], [0.0, 0.04], min_se=0.01) == S.pooled([0.0, 0.1], [0.01, 0.04])
     assert S.pooled([0.0, 0.1], [0.0, 0.04]) == S.pooled([0.0, 0.1], [0.01, 0.04])  # the registered default
+
+
+def test_weight_curve_uses_real_rows_only():
+    refs = ["ab", "cd"]
+    nb = [{"text": "xx", "score": 0.0}, {"text": "ab", "score": -1.0}]
+    nb2 = [{"text": "cd", "score": 0.0}]
+    rows = [{"c": "real", "seed": 0, "item": 0, "nbest": nb}, {"c": "real", "seed": 0, "item": 1, "nbest": nb2},
+            {"c": "noise", "seed": 0, "item": 0, "nbest": nb}]
+    llm = [{"c": "real", "seed": 0, "item": 0, "logp": [-4.0, 0.0]}, {"c": "real", "seed": 0, "item": 1, "logp": [0.0]},
+           {"c": "noise", "seed": 0, "item": 0, "logp": [0.0, -99.0]}]
+    c = H.weight_curve(rows, llm, refs)
+    assert c[0.0] == c[0.1] == 0.5 and c[0.5] == c[2.0] == 0.0

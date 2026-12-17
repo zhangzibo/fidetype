@@ -429,3 +429,57 @@ def test_sb_items_audit_and_timing_only(sb, tmp_path):
     block = noise_samples(ordinal, 0, n_t, n_ch).T
     want = cut_windows(block, np.asarray(seg.key_abs), -20, 50)
     np.testing.assert_array_equal(ds[0]["x"].numpy(), want)
+
+
+# ---------------------------------------------------------------------------
+# D-HW
+# ---------------------------------------------------------------------------
+
+
+class _FakeHwModel:
+    """Frames of one-hot columns -> sharp log-probs over a small vocabulary; the context shifts nothing."""
+
+    weights_sha256 = "0" * 64
+
+    def log_probs(self, x, session):
+        assert session is not None
+        lp = np.full(x.shape, -12.0)
+        lp[np.arange(len(x)), x.argmax(1)] = -0.01
+        return lp
+
+
+def _hw_adapter():
+    from fidetype.pretrained.lmreadout import LmReadout
+
+    HW = _load("hw")
+    vocab = ["", "a", "b", " "]
+    return HW, HW.WillettAdapter(_FakeHwModel(), LmReadout(vocab, None, {"beam": 4, "n_best": 4}, gate=None))
+
+
+def test_hw_tiers():
+    _, a = _hw_adapter()
+    x = np.eye(4)[[1, 1, 0, 2, 0, 3, 3, 0, 1]]
+    assert a.decode(x, "s", tier="L0") == a.decode(x, "s", tier="L1") == "ab a"
+    with pytest.raises(ValueError):
+        a.decode(x, "s", tier="L2")
+    with pytest.raises(ValueError, match="weight"):
+        a.decode(x, "s", tier="L3")
+    a.llm = FakeScorer("zzz")
+    assert a.decode(x, "s", tier="L3", llm_weight=0.5) == "ab a"
+
+
+def test_hw_refuses_a_gated_readout():
+    HW, a = _hw_adapter()
+    a.readout.gate = object()
+    with pytest.raises(ValueError, match="before any guard"):
+        HW.WillettAdapter(a.model, a.readout)
+
+
+def test_hw_loader_refuses_test_blocks_before_any_read(tmp_path):
+    HW, _ = _hw_adapter()
+    sp = {"val_blocks": {"0": 3, "1": 5}, "test_blocks": {"0": 9, "1": 5}}
+    with pytest.raises(ValueError, match="after the freeze"):
+        HW.load_items(["t5.2019.05.08"], "test", root=tmp_path, splits=sp)
+    with pytest.raises(ValueError, match="equals the test block"):
+        HW.load_items(["t5.2019.05.08", "t5.2019.11.25"], "val", root=tmp_path, splits=sp)
+    assert HW.block_of("val", 0, sp) == 3 and HW.block_of("test", 0, sp, allow_test=True) == 9

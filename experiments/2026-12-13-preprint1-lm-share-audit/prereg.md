@@ -68,7 +68,7 @@ LM-only null distribution from LM samples (Tang 2023 style); ΔLoss in bits per 
 |---|---|---|---|---|---|
 | D-T15 | `t15-m4-13` | 701 eval trials | session | session | L0, L1, L2, L3 |
 | D-T12 | `t12-v2` | 400 trials of the 10 test-role sessions (`t12.load_items(part="test", role="test", allow_p19_05_hold=True)`) | session | session | L0, L1, L2, L3 |
-| D-HW | `willett-hw` | the 80 held-out sentences | session (block if one session) | none | L0, L1, L3 |
+| D-HW | `willett-hw` | the 80 held-out sentences (last block of each of 10 sessions) | session | session (it selects the input layer; corrected 2026-12-16, the draft said none) | L0, L1, L3 |
 | D-GE | Gaddy F1g + B0 | the 99 test items | recording session if the split allows, else item (stated) | none | L0 (lm_weight 0), L1 (lm_weight 2.0, the step-3 headline), L3; lm_weight 0.5 and 1 as a curve |
 | D-E2Q | `emg2qwerty-p11-01` | the 16 `generic_test` sessions (D-48 Q10). All eligible prompts in split order; if there are more than 1,000, draw 1,000 without replacement with `numpy.default_rng([0, 1010])` and keep the order | session | none | L0, L1, L3 |
 | D-SB | M1-15 full-r1 (sync, oracle key times) | the cache split `test` (637 sentence instances, 19 participants) | participant | participant | L0, L1, L3 |
@@ -88,7 +88,7 @@ A dataset leaves the primary family only by the exclusion rules of section 7. Th
 |---|---|---|---|---|
 | D-T12 | phoneme beam + lexicon, LM and unigram weights 0, fallback over all words | packaged `phoneme-words-v1` | `+word3` (beta 2.0) | L2 10-best, weight **0.5** (P15-05) |
 | D-T15 | **TBD** (plan E5: as D-T12 by analogy) | **TBD** | word trigram as in `t12-v2` | **TBD** |
-| D-HW | greedy | char-LM beam (existing audit pipeline) | — | **TBD**: L1 n-best, weight from a dev selection or the P15-05 grid on held-out-free items |
+| D-HW | greedy | packaged beam 8 + char 6-gram with the Willett texts blocked, w 0.5, bonus 1, **no gate** (`adapters/hw.py`) | — | L1 8-best; weight **TBD**: lowest CER on the 106 `val` sentences, P15-05 grid (run started 2026-12-16) |
 | D-GE | B0, lm_weight 0 | B0, lm_weight 2.0 | — | **TBD** |
 | D-E2Q | greedy CTC | readout F (w 0.5, bonus 1, beam 8, prune −8), `noE2Q` char 6-gram | — | L1 8-best, weight **0.1** ([pilot.md](pilot.md); lowest grid value, dev CER 0.5532 vs 0.5514 at L1) |
 | D-SB | greedy per key (no external LM; learned in-model prior stated) | `RETUNED` beam 256 + Spanish char 6-gram, w 1.25 | — | L1 20-best (Spanish prefix), weight **0.25** ([pilot.md](pilot.md); dev CER 0.4612 vs 0.4643 at L1) |
@@ -100,7 +100,7 @@ L3 runs at the selected weight even when that weight is worse than L1 on dev (ad
 | Condition | Runs on | Note |
 |---|---|---|
 | `real`, `zeroed`, `noise`, `phase`, `shuffled`, `lengthswap` | every dataset | tool default |
-| `contextswap` | datasets with a context (D-T15, D-T12, D-SB) | |
+| `contextswap` | datasets with a context (D-T15, D-T12, D-HW, D-SB) | |
 | output-length random-text null | every dataset | tool |
 | K-seed nulls | every dataset: K = 5 seeds (E3b: on 57 D-SB dev items the share of one seed has a standard deviation of 0.012 to 0.045; D-E2Q has none, its null outputs are blank) for `noise` and `lengthswap`, scores averaged per item | needs E1 |
 | `timing-only` (P6-15 method; decoder refit on noise with the same event times) | D-SB sync | **Not measured** (D-48 Q9). The full-r1 refit is a GPU training run and is not approved for this paper. The D-SB row reports "timing-only: not measured", and the duration part rests on `lengthswap` only |
@@ -229,7 +229,7 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 | 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | part done: cluster bootstrap, K seeds, tier harness and pooled test in `harness/` with tests. Per-word attribution and the cold review are todo |
 | 2 | E2 overlap report and the primary item set per dataset | todo |
 | 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |
-| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). T15, HW and GE need adapters first |
+| 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | D-E2Q and D-SB done 2026-12-16 (0.29 and 1.12 CPU h on dev items; peak RAM 1.7 and 2.1 GB). HW: adapter built 2026-12-16 (val CER 0.1272 before the text form, equal to the recorded value), dev run started. T15 and GE need adapters first |
 | 5 | D-E2Q audit item set (Q10) | done (D-48) |
 | 6 | Exposure labels for D-E2Q and D-SB (section 6) | done (D-48) |
 | 7 | Adapter loader guards (re-review N1) | done 2026-12-16 |

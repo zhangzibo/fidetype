@@ -1,7 +1,7 @@
 r"""Tier harness of the preprint 1 audit: every condition, K null seeds, tiers L0 / L1 / L3. CPU only.
 
 This is the dev-item version (pilot E3b: run times, RAM, the spread over seeds). It reads ``generic_val`` (D-E2Q)
-and ``val`` (D-SB) only; the loaders refuse test items. Conditions come from the public tool
+and ``val`` (D-SB, D-HW) only; the loaders refuse test items. Conditions come from the public tool
 (``fidetype.benchmark.no_brain.iter_conditions``), so the signals equal those of ``fidetype audit no-brain``.
 
 Stages (each resumes from its JSON-lines file):
@@ -35,8 +35,9 @@ from pilot_llm_weight import log, peak_rss_mb, read_jsonl  # noqa: E402
 K = 5  # null seeds of noise and lengthswap
 SEEDED = ("noise", "lengthswap")
 ONCE = ("real", "zeroed")
-LANG = {"e2q": "en", "sb": "es"}
-WEIGHT = {"e2q": 0.1, "sb": 0.25}  # pilot.md section 1
+LANG = {"e2q": "en", "sb": "es", "hw": "en"}
+#: pilot.md section 1. ``None``: not selected yet; the score stage then selects it on the real dev rows.
+WEIGHT = {"e2q": 0.1, "sb": 0.25, "hw": None}
 PER_CLUSTER = {"e2q": 10, "sb": 3}
 TIERS = ("L0", "L1", "L3")
 
@@ -55,6 +56,12 @@ def dev_items(ds: str):
             refs += r
             cl += [stem] * len(x)
         return E.Emg2QwertyAdapter.load(C.data_root() / "pretrained"), xs, refs, None, cl
+    if ds == "hw":
+        import hw as W
+
+        ad = W.WillettAdapter.load()
+        xs, refs, ctx, _ = W.load_items(ad.sessions, "val")
+        return ad, xs, refs, ctx, ctx
     import sb_meg as M
 
     ad = M.SpanishSyncAdapter.load()
@@ -171,6 +178,18 @@ def edit_counts(rows: list[dict], llm: list[dict], refs: list[str], weight: floa
     return data
 
 
+def weight_curve(rows: list[dict], llm: list[dict], refs: list[str]) -> dict[float, float]:
+    """Corpus CER of L3 on the ``real`` dev rows for every weight of the grid (and 0 = L1, for information)."""
+    from fidetype.benchmark.no_brain import _norm
+    from fidetype.eval.metrics import edit_distance
+
+    logp = {r["item"]: r["logp"] for r in llm if r["c"] == "real"}
+    real = [r for r in rows if r["c"] == "real"]
+    chars = sum(len(_norm(refs[r["item"]])) for r in real)
+    return {w: sum(edit_distance(_norm(refs[r["item"]]), _norm(l3_text(r["nbest"], logp[r["item"]], w)))
+                   for r in real) / chars for w in (0.0, *C.LLM_WEIGHT_GRID)}
+
+
 def stage_score(ds: str, out: Path) -> None:
     from fidetype.benchmark.no_brain import _norm, derangement
     from fidetype.eval.metrics import edit_distance
@@ -178,7 +197,11 @@ def stage_score(ds: str, out: Path) -> None:
     meta = json.loads((out / f"{ds}-items.json").read_text(encoding="utf-8"))
     refs, cl, k = [_norm(r) for r in meta["refs"]], meta["clusters"], meta["k"]
     rows, llm = read_jsonl(out / f"{ds}-decode.jsonl"), read_jsonl(out / f"{ds}-llm.jsonl")
-    data = edit_counts(rows, llm, refs, WEIGHT[ds], k)
+    curve = weight_curve(rows, llm, refs)
+    weight = WEIGHT[ds]
+    if weight is None:  # lowest dev CER; ties: the smaller weight. Weight 0 is not a candidate.
+        weight = min(C.LLM_WEIGHT_GRID, key=lambda w: (curve[w], w))
+    data = edit_counts(rows, llm, refs, weight, k)
     ref_len = np.array([len(r) for r in refs], dtype=float)
     perm = derangement(refs, 0)
     floor = np.array([edit_distance(refs[j], refs[perm[j]]) for j in range(len(refs))], dtype=float)[None]
@@ -204,7 +227,8 @@ def stage_score(ds: str, out: Path) -> None:
                  "llm": float(np.mean([r["t"] for r in llm if r["c"] == c])),
                  "nbest_len": float(np.mean([len(r["nbest"]) for r in d]))}
     doc = {"dataset": ds, "items": len(refs), "clusters": len(ids), "k": k, "item_source": "dev items only",
-           "llm_weight": WEIGHT[ds], "floor": float(S.scores(floor, ref_len, one)[0]), "tiers": tiers,
+           "llm_weight": weight, "llm_weight_selected_here": WEIGHT[ds] is None,
+           "dev_cer_by_llm_weight": {str(w): v for w, v in curve.items()}, "floor": float(S.scores(floor, ref_len, one)[0]), "tiers": tiers,
            "contrasts": [S.contrast(data, floor, ref_len, cl, a, b, clip=True) for a, b in
                          (("L3", "L0"), ("L1", "L0"), ("L3", "L1"))],
            "contrasts_unclipped": [S.contrast(data, floor, ref_len, cl, a, b, clip=False) for a, b in
@@ -218,7 +242,7 @@ def stage_score(ds: str, out: Path) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("stage", choices=["decode", "llm", "score"])
-    p.add_argument("ds", choices=["e2q", "sb"])
+    p.add_argument("ds", choices=["e2q", "sb", "hw"])
     p.add_argument("--out", type=Path, default=C.data_root() / "derived/preprint1-e3b")
     a = p.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
