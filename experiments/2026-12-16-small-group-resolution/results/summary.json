@@ -1,0 +1,115 @@
+{
+  "design": {
+    "sizes": [
+      2,
+      3,
+      5
+    ],
+    "errors": 4,
+    "screen_min": 20,
+    "alpha": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "odds_ratio": 8,
+    "target_power": {
+      "numerator": 4,
+      "denominator": 5
+    },
+    "score_scale": 3000
+  },
+  "checks": {
+    "enumeration": true,
+    "screen": true,
+    "frequencies": true,
+    "scale": true,
+    "tails": true,
+    "rates": true
+  },
+  "placements": 210,
+  "assignments_per_placement": 2520,
+  "max_support": [
+    2,
+    3,
+    10
+  ],
+  "tails": [
+    {
+      "score": 100,
+      "extreme_count": 2520,
+      "placement_count": 60,
+      "alternative_weight": 480,
+      "reject": false
+    },
+    {
+      "score": 1300,
+      "extreme_count": 1800,
+      "placement_count": 30,
+      "alternative_weight": 240,
+      "reject": false
+    },
+    {
+      "score": 1600,
+      "extreme_count": 1440,
+      "placement_count": 60,
+      "alternative_weight": 60,
+      "reject": false
+    },
+    {
+      "score": 2100,
+      "extreme_count": 720,
+      "placement_count": 20,
+      "alternative_weight": 160,
+      "reject": false
+    },
+    {
+      "score": 2800,
+      "extreme_count": 480,
+      "placement_count": 15,
+      "alternative_weight": 960,
+      "reject": false
+    },
+    {
+      "score": 3600,
+      "extreme_count": 300,
+      "placement_count": 10,
+      "alternative_weight": 640,
+      "reject": false
+    },
+    {
+      "score": 4800,
+      "extreme_count": 180,
+      "placement_count": 10,
+      "alternative_weight": 10,
+      "reject": false
+    },
+    {
+      "score": 5200,
+      "extreme_count": 60,
+      "placement_count": 3,
+      "alternative_weight": 192,
+      "reject": true
+    },
+    {
+      "score": 5700,
+      "extreme_count": 24,
+      "placement_count": 2,
+      "alternative_weight": 16,
+      "reject": true
+    }
+  ],
+  "min_p": {
+    "numerator": 24,
+    "denominator": 2520
+  },
+  "type_i": {
+    "numerator": 5,
+    "denominator": 210
+  },
+  "power": {
+    "numerator": 208,
+    "denominator": 2758
+  },
+  "verdict": "limited-power",
+  "reason": null
+}
