@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 15:40 (depth lane: preprint 1 audit running)
+
+- P19-21: the owner approved the pre-registration. Frozen at `11777ba7` (code `34f200d6`, 82 hashes in `freeze.json`). Amendment A1 (`f6d98572`, [amendments.md](experiments/2026-12-13-preprint1-lm-share-audit/amendments.md)) fixed a parse error in `run_audit.ps1` before any step ran.
+- **Active job: the preprint 1 audit**, started 2026-12-17 15:35. About 39 CPU h, cap 50. Order: hw, e2q, ge, t12, t15, sb, then family. Output: `D:\bci-data\derived\preprint1-audit`.
+  - Check: `Get-Content D:\bci-data\derived\preprint1-audit\run.log -Tail 5`. It is done when `DONE` exists. `PAUSED` means a memory stop.
+  - Stop: `Stop-Process -Id (Get-Content D:\bci-data\derived\preprint1-audit\run.pid)`, then stop its python child (`harness.py ... --part audit`).
+  - Resume: run the launch line again (`Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','experiments\2026-12-13-preprint1-lm-share-audit\harness\run_audit.ps1'`). Finished rows are skipped.
+  - **Do not edit** any file that `harness.code_hashes()` covers during the run: prereg.md, the experiment's adapters/harness/pilot, and `src/fidetype/{pretrained,lm,decoders,data,streams}`. A change breaks the lock and stops the later steps. A needed change is a dated amendment in amendments.md.
+
 ## Update 2026-12-17 15:33 (records R-101)
 
 - P13-24 at 34f200d6. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed. No rank verdict. Still 732/845 done.
