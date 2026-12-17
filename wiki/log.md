@@ -3168,3 +3168,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - Commit 84ce7591 shipped ten SDK fixes in one batch.
 - P1-01 remains open. Python, Rust and TypeScript now skip used hypothesis IDs, including IDs from raw events. Rust and TypeScript validate signal-quality units. Python and TypeScript release IDs when delivery fails and guard against terminal callbacks. Local checks passed for 94 Rust tests, the no_std build, 102 TypeScript tests and TypeScript type checks.
 - P2-01 remains open. Python JSONL export preserves dense normalization and distinct frame times. The writer blocks end during a pending write and retains accepted frame times and counts if flush fails. Independent review passed after both fixes. All 50 focused Python writer cases and 14 export checks passed locally.
+
+## [2026-12-16] lint | R-87 React typing usability and accessibility
+
+- P2-66 follow-up aa29b4a3 shipped ten React typing improvements. Shortcuts ignore IME composition and key repeats. Escape clears a correction draft. Action names and choice groups identify the decision. Mixed-direction text and narrow layouts keep choice numbers readable.
+- All 46 tests passed, including Python feedback export and Chromium checks for right-to-left layouts, forced colors and a 320 px viewport. axe found no automated violations across 12 states. Manual color contrast checks remain.
+- Independent recheck passed after fixes to the RTL assertion and wrapping of the demo text echo.

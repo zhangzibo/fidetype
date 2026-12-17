@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 18:02 (records R-87)
+
+- Main at aa29b4a3. Dashboard unchanged at 667/842 countable tasks done. P2-66 stays done with caveats.
+- P2-66 follow-up aa29b4a3 shipped ten React typing improvements. Shortcuts ignore IME composition and key repeats. Escape clears a correction draft. Action names and choice groups identify the decision. Mixed-direction text and narrow layouts keep choice numbers readable.
+- All 46 tests passed, including Python feedback export and Chromium checks for right-to-left layouts, forced colors and a 320 px viewport. axe found no automated violations across 12 states. Manual color contrast checks remain.
+- Independent recheck passed after fixes to the RTL assertion and wrapping of the demo text echo.
+
 ## Update 2026-12-16 17:54 (records R-86)
 
 - Main at 84ce7591 with ten SDK fixes in one batch. Dashboard unchanged at 667/842 countable tasks done.
