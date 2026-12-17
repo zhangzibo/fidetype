@@ -155,6 +155,27 @@ def test_make_stream_normalize_logits():
     np.testing.assert_allclose(np.exp(s.log_probs).sum(axis=1), 1.0, atol=1e-5)
 
 
+def test_writer_preserves_dense_normalization_at_precision_limits(tmp_path):
+    path = tmp_path / "frames.jsonl"
+    near = -np.log(2) + 0.0009999
+    with fidetype.open_stream(path, "w", source="generated", vocab=["_", "a"]) as writer:
+        with pytest.raises(ValueError, match="does not sum"):
+            writer.frame(0, [0.0010001, -np.inf])
+        writer.frame(0, [near, near])
+        writer.frame(1, [0.001, -np.inf])
+        writer.frame(2, [-0.001, -np.inf])
+        writer.frame(3, probs=[0.5, 0.5])
+
+    frames = [e["log_probs"] for e in fidetype.open_stream(path) if e["type"] == "frame"]
+    assert frames[0] == [near, near]
+    assert frames[1][1] is frames[2][1] is None
+    assert frames[3] == [round(-np.log(2), 6)] * 2
+    assert fidetype.validate(path, level="core").passes("core")
+    stream = fidetype.read_stream(path)
+    stream.validate()
+    np.testing.assert_allclose(stream.log_probs[1:3, 0], [0.001, -0.001], atol=5e-7, rtol=0)
+
+
 def test_writer_checks_serialized_frame_times(tmp_path):
     path = tmp_path / "frames.jsonl"
     with fidetype.open_stream(path, "w", source="generated", vocab=["_", "a"]) as w:

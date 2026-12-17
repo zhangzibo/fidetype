@@ -38,7 +38,7 @@ from typing import IO, Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
-from fidetype.streams.spec import MAX_JSON_INT, NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream
+from fidetype.streams.spec import MAX_JSON_INT, NORM_TOL, SPEC_VERSION, VOCAB_TYPES, NeuralTextStream, _logsumexp_rows
 from fidetype.streams.vocab import VOCAB
 
 __all__ = ["StreamWriter", "hypothesis_event", "make_stream", "stream_meta", "write_stream"]
@@ -173,6 +173,24 @@ def _num(x: Any, name: str) -> float:
     if not math.isfinite(v):
         raise ValueError(f"{name} must be finite")
     return v
+
+
+def _frame_values(row: np.ndarray, total: float) -> list[float | None]:
+    """Keep six decimals when both JSON and the reader's float32 row stay valid."""
+    rounded = [round(float(v), 6) for v in row]
+    values = np.asarray(rounded)
+    with np.errstate(over="ignore"):
+        stages = np.stack((values, values.astype(np.float32)))
+        if np.any(np.abs(_logsumexp_rows(stages)) > NORM_TOL):
+            values = row
+            # Even full precision can land just outside tolerance in float32.
+            # Shift all finite scores together by at most half a rounding unit.
+            if abs(_logsumexp_rows(row.astype(np.float32)[None, :])[0]) > NORM_TOL:
+                values = row - math.copysign(5e-7, total)
+            stages = np.stack((values, values.astype(np.float32)))
+            if np.any(np.abs(_logsumexp_rows(stages)) > NORM_TOL):
+                raise ValueError("the frame loses normalization in float32")
+    return [None if v == -math.inf else float(v) for v in values]
 
 
 def _check_hypothesis_fields(ev: Mapping[str, Any]) -> None:
@@ -409,8 +427,7 @@ class StreamWriter:
         t = round(_num(t, "t"), 9)
         if t <= self._last_t:
             raise ValueError("frame times must increase strictly (spec 2)")
-        self._write({"type": "frame", "t": t,
-                     "log_probs": [None if v == -math.inf else round(float(v), 6) for v in row]})
+        self._write({"type": "frame", "t": t, "log_probs": _frame_values(row, total)})
         self._last_t = t
         self.n_frames += 1
 
