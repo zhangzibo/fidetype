@@ -1,0 +1,227 @@
+{
+  "always_commit": {
+    "actions": {
+      "real": {
+        "abstain": 0,
+        "commit": 880,
+        "offer": 0
+      },
+      "shuffled": {
+        "abstain": 0,
+        "commit": 880,
+        "offer": 0
+      },
+      "zeros": {
+        "abstain": 0,
+        "commit": 880,
+        "offer": 0
+      }
+    },
+    "cer": {
+      "ci": [
+        0.28094746496811424,
+        0.32869364301765847
+      ],
+      "value": 0.3042671614100185
+    },
+    "ci": {
+      "B": 2000,
+      "level": 0.95,
+      "method": "percentile cluster bootstrap",
+      "seed": 0,
+      "unit": "group",
+      "unit_name": "session"
+    },
+    "controls": {
+      "basis": {
+        "shuffled": "Normalized neural rows permuted within trial before GRU preprocessing.",
+        "zeros": "Zero normalized neural features before GRU preprocessing."
+      },
+      "null_commit": {
+        "commit_rate_zeros": 1.0,
+        "max": 0.05,
+        "status": "fail"
+      },
+      "passed": false,
+      "shuffled": {
+        "cer_control": 0.7816944959802102,
+        "cer_gap": 0.4774273345701917,
+        "cer_gap_ci": [
+          0.45161849793211906,
+          0.5016034709095482
+        ],
+        "status": "pass"
+      },
+      "zeros": {
+        "cer_control": 0.8210193168176362,
+        "cer_gap": 0.5167521554076175,
+        "cer_gap_ci": [
+          0.47491283445358523,
+          0.5570675824391271
+        ],
+        "status": "pass"
+      }
+    },
+    "coverage": {
+      "n_covered": 880,
+      "n_scored_units": 880,
+      "partial": false
+    },
+    "entry_id": "b2t24-t12/T12 v2 CPU neural controls/always commit top-1",
+    "status": "scored: controls failed",
+    "track": "b2t24-t12"
+  },
+  "cer_change": 0.0,
+  "cpu_variant_requires_review": false,
+  "disagreements": {
+    "action": 0,
+    "candidates": 0,
+    "offer_size": 0,
+    "top1": 0
+  },
+  "guard": {
+    "actions": {
+      "real": {
+        "abstain": 0,
+        "commit": 17,
+        "offer": 863
+      },
+      "shuffled": {
+        "abstain": 0,
+        "commit": 1,
+        "offer": 879
+      },
+      "zeros": {
+        "abstain": 0,
+        "commit": 0,
+        "offer": 880
+      }
+    },
+    "cer": {
+      "ci": [
+        0.28094746496811424,
+        0.32869364301765847
+      ],
+      "value": 0.3042671614100185
+    },
+    "ci": {
+      "B": 2000,
+      "level": 0.95,
+      "method": "percentile cluster bootstrap",
+      "seed": 0,
+      "unit": "group",
+      "unit_name": "session"
+    },
+    "controls": {
+      "basis": {
+        "shuffled": "Normalized neural rows permuted within trial before GRU preprocessing.",
+        "zeros": "Zero normalized neural features before GRU preprocessing."
+      },
+      "null_commit": {
+        "commit_rate_zeros": 0.0,
+        "max": 0.05,
+        "status": "pass"
+      },
+      "passed": true,
+      "shuffled": {
+        "cer_control": 0.7816944959802102,
+        "cer_gap": 0.4774273345701917,
+        "cer_gap_ci": [
+          0.45161849793211906,
+          0.5016034709095482
+        ],
+        "status": "pass"
+      },
+      "zeros": {
+        "cer_control": 0.8210193168176362,
+        "cer_gap": 0.5167521554076175,
+        "cer_gap_ci": [
+          0.47491283445358523,
+          0.5570675824391271
+        ],
+        "status": "pass"
+      }
+    },
+    "coverage": {
+      "n_covered": 880,
+      "n_scored_units": 880,
+      "partial": false
+    },
+    "entry_id": "b2t24-t12/T12 v2 CPU neural controls/drop-in guard (P14-03 recipe)",
+    "status": "scored",
+    "track": "b2t24-t12"
+  },
+  "max_abs_error": 0.0014910697937011719,
+  "reference": {
+    "actions": {
+      "real": {
+        "abstain": 0,
+        "commit": 17,
+        "offer": 863
+      },
+      "shuffled": {
+        "abstain": 0,
+        "commit": 2,
+        "offer": 878
+      },
+      "zeros": {
+        "abstain": 0,
+        "commit": 0,
+        "offer": 880
+      }
+    },
+    "cer": {
+      "ci": [
+        0.28094746496811424,
+        0.32869364301765847
+      ],
+      "value": 0.3042671614100185
+    },
+    "ci": {
+      "B": 2000,
+      "level": 0.95,
+      "method": "percentile cluster bootstrap",
+      "seed": 0,
+      "unit": "group",
+      "unit_name": "session"
+    },
+    "controls": {
+      "basis": {
+        "shuffled": "decoder output level: the frames of each test log-prob matrix permuted in time (seeded by the unit hash); the neural input was not re-decoded",
+        "zeros": "decoder output level: uniform log-probs of the same length (no-signal stand-in); the GRU was not run on zero input"
+      },
+      "null_commit": {
+        "commit_rate_zeros": 0.0,
+        "max": 0.05,
+        "status": "pass"
+      },
+      "passed": true,
+      "shuffled": {
+        "cer_control": 0.8839899596202118,
+        "cer_gap": 0.5797227982101931,
+        "cer_gap_ci": [
+          0.5488815876811944,
+          0.6113015190605636
+        ],
+        "status": "pass"
+      },
+      "zeros": {
+        "cer_control": 0.9036341809451053,
+        "cer_gap": 0.5993670195350868,
+        "cer_gap_ci": [
+          0.576835629494063,
+          0.6202084970037157
+        ],
+        "status": "pass"
+      }
+    },
+    "coverage": {
+      "n_covered": 880,
+      "n_scored_units": 880,
+      "partial": false
+    },
+    "entry_id": "b2t24-t12/t12-v2 GRU + word LM (ours)/drop-in guard (P14-03 recipe)",
+    "status": "scored",
+    "track": "b2t24-t12"
+  }
+}

@@ -57,6 +57,12 @@ python -m fidetype.benchmark score <track> <submission> --truth truth.jsonl --ou
 
 The score card holds [CER / WER](../docs/glossary.md#cer-wer) (key error rate on key tracks), [eWPM](../docs/glossary.md#ewpm) next to the no-BCI reference, [safe WPM](../docs/glossary.md#safe-wpm) at [alpha](../docs/glossary.md#alpha-delta) with its certification status, wrong-commit rate, error among commits and commit rate, all with cluster-bootstrap CIs over the track CI unit, plus the control results. Exit code 0 only if the shuffled, zeros and null-commit (<= 5 %) controls pass. Baseline score cards: [`results/v0.2/`](results/v0.2/). All seven v0.2 tracks have entries: the four new tracks, and b2t25-t15, toronto-semg and spanishbcbl-meg (the v0.1 decoders and policies rerun in the v0.2 format, same numbers where the definitions agree; [details](../experiments/2026-11-17-p6-02b-v02-entries/results.md)).
 
+The [T12 v2 neural input audit](../experiments/2026-12-17-input-controls/results.md)
+supplements the original output-level controls. On zero input the guard
+committed on 0/880 trials and offered text on all 880. Always commit failed
+the 5% limit with 880/880 commits. The [aggregate cards](../experiments/2026-12-17-input-controls/t12-controls.json)
+include the shuffled and zero-input results for both policies. Rankings stay unchanged.
+
 ### Train / test overlap check
 
 Declare the data that your decoder, its tuning and its calibration used in the `training_data` field of `submission.json`. The scorer compares it with the scored units by id, by the committed B2T '25 HDF5 map, and by sentence text. The card gets an `overlap_check` block: `pass`, `overlap` or `not checked` (no declaration). An overlap gives a warning, and the board marks the entry `[TRAIN/TEST OVERLAP]`. Rules: [docs/benchmark-submission.md](../docs/benchmark-submission.md#train--test-overlap-check). The B2T '25 HDF5 trials to leave out for `b2t25-t15`: [docs/benchmark-tracks.md](../docs/benchmark-tracks.md#train--test-overlap-b2t25-t15-and-the-hdf5-files).
