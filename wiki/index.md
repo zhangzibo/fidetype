@@ -18,6 +18,7 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 
 ## Proposals
 
+- [Future benchmark comparisons on matching units](proposals/future-benchmark-comparisons.md). Draft coverage and repeated-prompt rules for future submissions. Consensus pending.
 - [FEP-0013 - Commit extent on text trust decisions](proposals/0013-commit-extent.md). Reviewed draft for RC5. Owner approval to submit it is pending.
 
 ## Diagrams

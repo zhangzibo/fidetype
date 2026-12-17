@@ -333,6 +333,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 **Status (2026-11-14):** three SDKs exist and give the same verdicts: Python `fidetype` ([Python SDK](../concepts/python-sdk.md)), TypeScript `@fidetype/sdk` ([TypeScript SDK](../concepts/typescript-sdk.md)) and Rust `fidetype` ([Rust SDK](../concepts/rust-sdk.md)). All three are **ready to publish, not published** (P2-06 code part): complete registry metadata, one version source each, changelogs, `twine check` / `npm pack` / `cargo publish --dry-run` clean, CI job `packaging` (and `rust-msrv`) on every push. All three names were free on 2026-11-14. The release process, semver policy and SDK-to-spec version rules are in [docs/RELEASING.md](../../docs/RELEASING.md); the manual-only release workflow (trusted publishing) is `.github/workflows/release.yml` (moved from `docs/` on 2026-11-18); the step-by-step guide for the first release is [docs/publishing-checklist.md](../../docs/publishing-checklist.md) (P2-08). Publishing waits for the user (P2-07: accounts, trusted publishers). Not started: C core, C#, Kotlin, WASM. The package names differ from the table below (`@fidetype/sdk`, crate `fidetype`).
 
+**P2-06 packaging (2026-12-16).** Still `in_progress`. [4dc089e4](../../tools/packaging/README.md) Offline artifact audit covers vcpkg, Conan, Maven and NuGet. All 26 generated checks passed after CMake comment and ZIP directory fixes. Release CI for these four remains open. No publication.
+
 **P2-06 packaging (2026-12-15).** Still `in_progress`. In `12495299`, a fresh offline Release build and a relocated C consumer passed ABI and generated-frame checks. Eight tests and four independent checks passed. The new vcpkg and Conan CI workflow passed 19 offline checks and seven independent checks. Hosted Local C packages run 49686313744 at `206604b7` built both vcpkg and Conan packages and ran their installed consumers. The `local-maven.yml` workflow in 73316973 passed independent static review. All 12 pin tests and the local Windows consumer passed. The official ZIP pins were verified. The readiness guide in `f1455f00` distinguishes package checks from registry publication. Hosted run 49706552207 at `2a5ad626` passed both Maven package consumer builds. The remaining non-primary registry publication flows are unimplemented and unauthorized. Hosted run 49680905653 passed the separate local NuGet consumer check.
 
 **P2-06 packaging (2026-12-12).** Python, TypeScript and Rust shipped 0.1.0 on Nov 21. The C ABI, C# SDK and Kotlin SDK exist. Packaging for vcpkg/Conan, NuGet and Maven is in progress. Registry accounts remain under P2-07. The local Kotlin Maven JAR and POM passed an offline consumer check on Windows x64. The guide now resolves the native directory before switching projects. NuGet native-library selection passed on .NET 6. At that time, .NET 8 SDK pack, restore and execution were pending. All 43 C source files staged for vcpkg and Conan matched revision 1e944799. CMake target checks passed. Builds and consumer runs through the actual package managers remain pending. The cached Windows package passed four standalone C consumer checks, including runtime ABI and prefix refusal.
@@ -545,6 +547,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the [compute-setup](compute-setup.md) page states the rule; every README, plan and launcher that wants CPU only uses `-1` (or checks that `torch.cuda.is_available()` is False); a hygiene check or test finds no empty value in a CPU-only command.
 
 #### P2-27 Dry-run resume tests in a new process
+- **Partial 2026-12-16.** [64c215b8](../../tests/test_e1_logits_restart.py) Generated E1 logits tests cover fresh-process resume after one and two completed models. Resumed files matched uninterrupted outputs byte for byte. Other restart paths including frozen M4-13 remain open.
 - **2026-12-15, 6eff744a.** Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 strong augmentation and A1. New A1 checkpoints preserve the Torch RNG state. On a generated fixture, the resumed epoch-2 loss matched the uninterrupted loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints emit a warning and retain prior behavior. All 23 tests passed. An independent recheck confirmed restoration of test RNG and backend settings. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
 - **Status:** `in_progress` (2026-12-15). Three F3 trainers passed fresh-process resume tests on synthetic inputs. Independent recheck of random number generator state passed. The changes landed in 6eff744a. M4-13 remains frozen. CG and E2 passed independent cold reviews of fresh-process restart tests with CPU PyTorch. CG used generated FB fixtures and E2 used generated frozen-arm fixtures. 2693837c adds fresh-process pause and resume tests for the F3 stage-1 selection fit and stage-2 deranged fit. Both restored the real trainer and AdamW state after update two and matched the uninterrupted four-update control on generated trials. This extends F3 arm I (bfdf4fc9) and the holdout test (cf9a1d0b). Standalone M4-13 and remaining uncovered stop/resume paths keep gap 284 open. M4-12 passed both fresh-process CPU rechecks on generated inputs (deterministic and stochastic). Stale periodic resume exited before changing any run file. A valid restart reproduced the uninterrupted mean training loss. GPU continuity remains untested. M4-13 remains frozen and still diverges on stochastic resume. [Resume review](../../experiments/2026-11-14-m4-12-decoder-retrain/results/notes-2026-12-12-resume-review.md)
@@ -652,7 +655,8 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-38 Each GPU queue job declares output_dir, pause_file and its prune settings
 - **Gap:** 324 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `in_progress`. **Update 2026-12-01 (R-61):** `0294071` sets `output_dir`, `pause_file` (`<out>/pause`) and a dry-run `prune` block on all 3 queue jobs (Plan B `p15-70-emg-seeds`, Plan A `f3-same-user`, commit guard `p15-cg-commit-guard`); test `tests/test_gpu_queue_job_guards.py`. Not done: the queue does not yet refuse or warn about a job without these fields; the README has no per-job list. All jobs stay `approved: false`. The scheduled task `fidetype-gpu-queue` runs a tick every 30 min.
+- **Status:** `done` (2026-12-16). [c8dd7713](../../tools/gpu_queue/README.md#job-declarations) Documented per-job output, pause and prune settings. Validation and the runner warn about missing declarations on approved jobs. Tests cover missing and invalid fields. Approval is unchanged.
+- **Earlier status:** **Update 2026-12-01 (R-61):**
 - **Priority:** high (the watchdog pause and the pruning act on no job until this is done; first automatic GPU run).
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); CPU; queue.json edits must respect the E2 freeze.
@@ -661,7 +665,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-39 Automatic resume after a watchdog pause
 - **Gap:** 325 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [ba372b4f](../../tools/gpu_queue/README.md#optional-watchdog-recovery) Opt-in recovery requires an attempt-specific watchdog receipt, verified worker exit 3 and consecutive healthy checks. It removes only its own pause. Initial review failed on final admission and launcher exits. Failed final checks now retain a manual pause and launcher exits cannot arm recovery. All 42 fake tests and eight independent probes passed.
 - **Priority:** medium.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); P2-38; CPU.
@@ -670,7 +674,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-40 Rotation of the files that GPU jobs write themselves
 - **Gap:** 326 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [c8dd7713](../../tools/gpu_queue/job-logs.md) Used the documentation alternative. The tested inventory explains log handling and why separate rotation is unnecessary for each of eight commands, including disabled entries. No new rotation of job-owned files.
 - **Priority:** low.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); P2-38; CPU.
@@ -688,7 +692,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-42 Free-disk checks for more than one output disk per job
 - **Gap:** 328 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P2-34.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [c8dd7713](../../tools/gpu_queue/README.md) Optional output_dirs adds folders to the primary output_dir. Start and watchdog checks cover each output disk and the system floor. Tests cover multiple paths. Pause and pruning scope stay unchanged.
 - **Priority:** low.
 - **Serves:** every long GPU job on this machine.
 - **Depends on:** P2-34 (done for code); P2-38; CPU.
@@ -2165,7 +2169,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
-- **Status:** `in_progress` (2026-12-15). The offline aggregate coverage comparator in `c23df50d` passed 41 synthetic tests. Independent CLI review covered all seven supported tracks. D-45 awaits the owner. Ranking policy and existing eligibility are unchanged.
+- **Status:** `in_progress` (2026-12-16). [84954519](../../wiki/proposals/future-benchmark-comparisons.md) D-45 selected separate full coverage and matched-unit partial rankings. The opt-in offline preview requires identical scored units. Adoption awaits an issue or PR and seven-day consensus. Existing rankings stay unchanged.
+- **Earlier status:** (2026-12-15). The offline aggregate coverage comparator in
 - **Depends on:** P6-02 (done); P9 governance (who decides benchmark rules).
 - **Source:** Commit `5133e04` (P6-02: the scorer accepts a declared subset and the board marks it `[partial: n/N units]`, but no rule says how such entries rank).
 - **Gap detail:** The v0.2 scorer accepts a declared subset (`coverage.subset`) and the board marks the entry `[partial: n/N units]`. No rule says whether a partial entry can rank next to full ones. A subset can be easier than the full test set.
@@ -2198,7 +2203,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-11 Text-overlap rule for tracks whose sentences repeat by design
 - **Gap:** 174 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P6-10). Follow-up of P6-10.
-- **Status:** `externally_blocked` (2026-12-15). Awaiting the owner decision on D-46. The proposal warns about identical text on distinct trials where repetition is intentional and separates unseen-text evaluation. Existing eligibility is unchanged.
+- **Status:** `externally_blocked` (2026-12-16). [84954519](../../wiki/proposals/future-benchmark-comparisons.md) D-46 selected restrictions for same-trial reuse and warnings for verified different-trial repeats on the proposed copy track. The offline preview reserves unseen-text claims for a separate track. Adoption awaits an issue or PR and seven-day consensus. M4 labels stay unchanged.
+- **Earlier status:** (2026-12-15). Awaiting the owner decision on D-46. The proposal warns about identical text on distinct trials where repetition is intentional and separates unseen-text evaluation. Existing eligibility is unchanged.
 - **Depends on:** P6-10 (done); P9 governance (who decides benchmark rules).
 - **Source:** P6-10 (commit `ddb0be3`, [results](../../experiments/2026-11-21-p6-10-overlap-check/results.md)): on b2t25-t15, 428 of 816 test sentences occur in HDF5 train. M4-12 / M4-13 overlap by text on 16 / 103 units, and a P6-09 retrain would still overlap on about 428 units.
 - **Done when:** the benchmark rule says whether same-sentence / other-trial overlap disqualifies, only warns, or needs a track variant; the scorer applies that rule per track; and the M4 entries are re-marked to match. P6-09 depends on this item.
@@ -3052,7 +3058,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-26 Toronto label nulls after a grid refit
 - **Gap:** 352 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [88349246](../../experiments/2026-11-30-cal-scores-label-nulls/results.md#toronto-without-a-grid-floor-2026-12-16) Removed the floor for both Toronto guards. T-CAL moved from 3 commits (0 wrong) to 19 (6 wrong), T-XS from 2 (1 wrong) to 8 (6 wrong). Each null certified on 20/20 seeds per guard. Both passed via the NP exception and R2. Neither grouping stood out among 500 matched groupings. This gives no evidence of useful discrimination.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-17 (done); a refit of the Toronto grid; CPU.
@@ -3061,13 +3067,13 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-27 S-T15 grid commit_p recovered
 - **Gap:** 353 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [9abe1d64](../../experiments/2026-11-30-cal-scores-label-nulls/notes-2026-12-16-st15-rebuild.md) Independent CPU rebuild with da2981a0 recovered commit_p 0.40 (18.78500777 eWPM, 11/231 wrong). LTT restored the frozen 0.51 policy. All 60 nulls and archived group checks reproduced. Identity p = 259/501 and R2 false alarms = 91%. The overall null check still fails. Historical asset byte identity is unverified.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-17 (done); the S-T15 build-step outputs; CPU.
 - **Source:** `d6b93e4`: the S-T15 grid `commit_p` value is unknown, so the S-T15 nulls cannot use the grid floor as for Toronto and S-T12.
 - **Done when:** the S-T15 grid commit_p is recovered from the build step (or rebuilt) and recorded; the S-T15 nulls are rerun with it if it changes the commit step.
-- **Partial evidence:** 2026-12-16 ([f824b76a](../../experiments/2026-11-30-cal-scores-label-nulls/notes-2026-12-16-st15-grid.md)). The grid candidates 0.30, 0.40 and 0.50 all leave the 60 reported NX, NW and NP thresholds unchanged. The original commit_p remains unidentified. No rerun.
+- **Earlier partial evidence:** 2026-12-16 ([f824b76a](../../experiments/2026-11-30-cal-scores-label-nulls/notes-2026-12-16-st15-grid.md)). The grid candidates 0.30, 0.40 and 0.50 all leave the 60 reported NX, NW and NP thresholds unchanged. That audit did not identify the winner or rerun the nulls.
 
 #### P13-28 Apply the user_check patch of the label-null control after E2
 - **Gap:** 354 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
@@ -3168,7 +3174,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 | **P14-18** | M4-x word-level results with word settings tuned without val_eval trials (T15) (gap 44, done 2026-11-17: effect, all changes favour edit 8, follow-up P14-21; [details](#p14-18-m4-x-word-level-results-with-word-settings-tuned-without-val_eval-trials-t15)) | P14-15 | research labs, reviewers |
 | **P14-19** | Re-split published-gate rows, forward chain and downstream tables with per-fit word settings (gap 45, done 2026-11-17: re-split rows no effect, forward-chain prefix 0 corrected, follow-up P14-22; [details](#p14-19-re-split-published-gate-rows-forward-chain-and-downstream-tables-with-per-fit-word-settings)) | P14-15 | research labs, reviewers |
 | **P14-21** | M4-x / M2-19 / P15-05..07 / P5-02 rows with the T15 word decoder tuned without val_eval (edit penalty 8) (gap 50, done 2026-11-18: effect on trust commit counts, no guarantee breaks, M4-13 safe WPM 2.28, follow-ups P14-24, P14-25; [details](#p14-21-m4-x-rows-with-the-t15-word-decoder-tuned-without-val_eval-edit-penalty-8)) | P14-18 | research labs, reviewers |
-| **P14-22** | R3-level analyses on the re-split tables with per-fit word settings (open gap 51, [details](#p14-22-r3-level-analyses-on-the-re-split-tables-with-per-fit-word-settings)) | P14-19 | research labs, reviewers |
+| **P14-22** | R3-level analyses on the re-split tables with per-fit word settings (gap 51, done 2026-12-16, [details](#p14-22-r3-level-analyses-on-the-re-split-tables-with-per-fit-word-settings)) | P14-19 | research labs, reviewers |
 | **P14-23** | T15 safe WPM above the no-BCI reference with our causal decoder (gap 53, done 2026-11-19 by P15-22: 4.91 [4.25, 5.57] safe WPM v0.1, [details](#p14-23-t15-safe-wpm-above-the-no-bci-reference-with-our-causal-decoder)) | P14-05, M4-13 | research labs, BCI companies |
 | **P14-24** | F2 and M4-13 trust-rerun rows with word-decoder edit penalty 8 (open gap 62, [details](#p14-24-f2-and-m4-13-trust-rerun-rows-with-word-decoder-edit-penalty-8)) | P14-21 | research labs, reviewers |
 | **P14-25** | P3-08 collector replays with edit penalty 8 and a keep-awake (open gap 63, [details](#p14-25-p3-08-collector-replays-with-edit-penalty-8-and-a-keep-awake)) | P14-21 | research labs, reviewers |
@@ -3402,7 +3408,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-22 R3-level analyses on the re-split tables with per-fit word settings
 - **Gap:** 51 of the [open-gap list](open-gaps.md) (added 2026-11-17 by P14-19). Follow-up of P14-19.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [348de748](../../experiments/2026-12-16-p14-22-resplit/results.md) Reproduced 250 original splits, then redirected 8/50 per B2T decoder. No crossing in 80 policy checks or 272, 57 and 15 changed means in repeated splits, selective risk and v3 respectively. Fixed deployable and guard rows matched. The 40 control cells received arithmetic checks only. No new decodes, attribution refits or control streams.
 - **Depends on:** P14-19 (done). CPU only (no new decodes: the rebuilt tables exist in `derived/p14-18-19/tables`).
 - **Source:** P14-19 ([results](../../experiments/2026-11-17-p14-18-19-followups/results.md)): the R4 analyses, M3-01/02, trust v5 and A2 were rerun; the R3 `repeated-splits` analyze (full output), `selective-risk`, `deployable-rule`, `v3-derived` and R4 `v4-derived` guard controls read the same tables but were not rerun. Paper 1 Fig. `fig:deploy`a uses the corrected forward chain.
 - **Done when:** these analyses are rerun with the redirected loader of P14-19, compared with the P14-15 rule, and their pages (and the paper correction note, if needed) carry dated notes.
@@ -5488,7 +5494,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-15 A1b image gate on an easier decision
 - **Gap:** 251 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P16-07.
-- **Status:** `todo`.
+- **Status:** `done` (2026-12-16). [065f0bc7](../../experiments/2026-12-16-a1b-paired-gallery/results.md) Registered at ea2f2987. Two-image EEG decisions on new concepts gave 103/4,000 and 92/4,000 commits (2.575% and 2.30%), both below the 5% target. Zero observed wrong commits in each arm. Both passed conditional error checks and N1, N2 and N3. Low selection alone failed.
 - **Serves:** research labs.
 - **Depends on:** A1 (done, `d58ccb1`); a new pre-registration first; THINGS-EEG2 data (local, CC BY 4.0); GPU.
 - **Source:** A1 results (`d58ccb1`, [results](../../experiments/2026-11-24-a1-things-eeg2-image-gate/results.md), follow-up 1): outcome B. At 4-trial units on a 200-way task, the gate makes 0 commits and 0 offers, so A1 cannot test whether the bound transfers to new concepts. Options to pre-register: more trials per unit (for example 20 or 80), a smaller gallery (for example 2-way or 10-way), or a coarser label (super-category).

@@ -6,6 +6,19 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 21:50 (records R-95)
+
+- Main at `9abe1d64`. Eight reviewed closures since `aa012fdf` bring the interim tracker from 706 to 714 of 845 countable tasks, leaving 131. Hosted CI pending. GPU idle. Queue freeze unchanged and `p15-62` disabled.
+- P13-26 (`88349246`). Without the floor Toronto T-CAL committed 19 times (6 wrong) and T-XS 8 times (6 wrong). All three nulls certified on 20/20 seeds per guard. The NP exception and R2 gave a pass without useful discrimination.
+- P16-15 (registration `ea2f2987`, results `065f0bc7`). Two-image EEG selection was 103/4,000 and 92/4,000, both below 5%. Neither arm had an observed wrong commit. Both passed the conditional error checks and N1-N3.
+- P2-38, P2-40 and P2-42 (`c8dd7713`). Approved jobs with incomplete declarations trigger warnings. The log inventory covers eight commands under the documentation alternative. Start and watchdog checks cover all declared output disks.
+- P14-22 (`348de748`). The original 250 records matched. Redirecting eight splits per B2T decoder crossed no original half-width in repeated splits, selective risk or v3. The two fixed-fit analyses received saved-table and count checks only. No new decodes.
+- P2-39 (`ba372b4f`). Opt-in watchdog recovery now requires verified worker exit 3 and healthy checks. First review failed on launcher exits and final admission. Both fixes passed 42 fake tests and eight independent probes. The sandbox blocked dummy termination in the timeout test. That test passed in isolation outside the sandbox.
+- P13-27 (`9abe1d64`). Independent rebuild recovered the S-T15 grid floor 0.40 (18.785 eWPM, 11/231 wrong). LTT restored the shipped 0.51. The 60 nulls and group checks reproduced. The overall null check still fails. Historical asset byte identity remains unverified.
+- Other failed reviews resolved. P2-38 now rejects blank or NUL prune fields (20 focused tests). P2-06 rejects commented-out CMake targets and ZIP directories with payloads (26 generated tests).
+- Partial only. P2-06 (`4dc089e4`) passed 26 offline package tests. Four release CI paths remain open. P6-07 and P6-11 (`84954519`) preview matched coverage and repeated-prompt rules. D-45 and D-46 selected the draft. Consensus and adoption remain pending. P2-27 (`64c215b8`) matched uninterrupted E1 logits files on fresh-process restarts after one and two models. Other paths remain open.
+- P14-25 is running on CPU in `$env:TEMP/p14-25-ref-20261216-2138`. At 600 seconds it reported 36 decisions. Check `progress.log` and `exit.txt` as documented in the [attempt README](experiments/2026-12-16-p14-25-collector-reference/README.md#check-and-stop). Stop only with the scratch STOP marker identified by the first log line. No mid-stream resume or automatic retry. A new attempt requires separate authorization and starts from the first event.
+
 ## Update 2026-12-16 21:12 (records R-94)
 
 - Main at `71b88781`. Nine distinct reviewed closures take the tracker from 697/843 to 706/845, leaving 139 countable tasks. P2-10 and P2-53 moved from externally blocked to done and now count. No substep credit.
