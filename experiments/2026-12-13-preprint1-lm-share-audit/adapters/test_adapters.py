@@ -256,6 +256,26 @@ def test_intended_text():
     assert e2qm.intended_text("Hi, Bob") == "Hi, Bob"
 
 
+def test_e2q_loader_refuses_closed_sessions(tmp_path):
+    e2qm = _load("e2q")
+    splits = {"generic_train": ["tr"], "generic_val": ["va"], "generic_test": ["te"], "personal": {}}
+    for bad in (["tr"], ["va", "unknown"]):
+        with pytest.raises(ValueError, match="refused"):
+            e2qm.load_items(tmp_path, bad, splits=splits, allow_test=True)
+    with pytest.raises(ValueError, match="allow_test"):
+        e2qm.load_items(tmp_path, ["va", "te"], splits=splits)
+    e2qm.check_sessions(["va"], splits)
+    e2qm.check_sessions(["va", "te"], splits, allow_test=True)
+
+
+def test_sb_loader_refuses_test_split():
+    sbm = _load("sb_meg")
+    with pytest.raises(ValueError, match="allow_test"):
+        sbm.load_items("test", subject_map={})
+    with pytest.raises(ValueError, match="split must be"):
+        sbm.load_items("Test", subject_map={}, allow_test=True)
+
+
 def test_e2q_tiers(e2q):
     _, a = e2q
     rng = np.random.default_rng(2)

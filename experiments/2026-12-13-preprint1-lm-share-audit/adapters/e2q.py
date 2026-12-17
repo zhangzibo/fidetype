@@ -21,8 +21,9 @@ space runs collapse); upper case and punctuation are kept.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -32,6 +33,8 @@ except ImportError:
     import common as C  # type: ignore[no-redef]
 
 MODEL = "emg2qwerty-p11-01"
+#: P11-01 session split, relative to <bci-data>.
+SPLITS_FILE = "derived/p11-01-emg-decoder/splits.json"
 LM_FILE = "pretrained/text/eng_tatoeba_6gram_mkn_noE2Q.npz"  # relative to <bci-data>
 #: Frozen SHA-256 of the L1 char LM, checked before it is loaded.
 LM_SHA256 = "7c4f133c1eb5b46d67d185eb61b6ec282b009b652112591274c3c865757a06b8"
@@ -110,14 +113,32 @@ class Emg2QwertyAdapter(C.Adapter):
         raise ValueError(tier)
 
 
+def check_sessions(sessions: Sequence[str], splits: Mapping[str, Any] | None = None, *, allow_test: bool = False) -> None:
+    """Refuse every session that is not open for the audit (re-review N1).
+
+    ``generic_val`` is always open. ``generic_test`` needs ``allow_test=True`` (the pre-registered audit only,
+    after the freeze). All other sessions (decoder training, personal, unknown) are refused.
+    """
+    if splits is None:
+        splits = json.loads((C.data_root() / SPLITS_FILE).read_text(encoding="utf-8"))
+    rest = set(sessions) - set(splits["generic_val"])
+    test = rest & set(splits["generic_test"])
+    if rest - test:
+        raise ValueError(f"{len(rest - test)} session(s) are not in generic_val or generic_test; refused")
+    if test and not allow_test:
+        raise ValueError(f"{len(test)} generic_test session(s); pass allow_test=True only after the freeze")
+
+
 def load_items(root: str | Path, sessions: Sequence[str], limit_per_session: int | None = None,
-               min_samples: int = 84) -> tuple[list[np.ndarray], list[str], list[str]]:
+               min_samples: int = 84, *, splits: Mapping[str, Any] | None = None,
+               allow_test: bool = False) -> tuple[list[np.ndarray], list[str], list[str]]:
     """Prompts of emg2qwerty session files: ``(xs, refs, keys)``. ``refs`` in intended-text form.
 
     ``sessions``: session stems (``<root>/<stem>.hdf5``). Use ``generic_val`` sessions of the P11-01 split for
     smoke checks and the pilot; the audit sample is named in the pre-registration. Prompts with an empty
-    intended text or fewer than ``min_samples`` samples are dropped.
+    intended text or fewer than ``min_samples`` samples are dropped. :func:`check_sessions` runs before any read.
     """
+    check_sessions(sessions, splits, allow_test=allow_test)
     from fidetype.pretrained.readers import read_emg2qwerty_session
 
     xs, refs, keys = [], [], []

@@ -57,3 +57,7 @@ Six items give no stable share; the numbers show only that every tier and condit
 - The M1-09 asynchronous SpanishBCBL adapter (not built).
 - Any test item, and the T15 adapter (out of scope).
 - Peak RAM of a full-size audit run (E3b).
+
+## Update 2026-12-16
+
+N1 is fixed: both loaders refuse test reads without `allow_test=True`, and the E2Q loader refuses every session outside `generic_val` and `generic_test`. Each loader has a test. N2 is stated in prereg.md section 3c.

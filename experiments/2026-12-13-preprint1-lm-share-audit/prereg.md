@@ -85,8 +85,8 @@ A dataset leaves the primary family only by the exclusion rules of section 7. Th
 | D-T15 | **TBD** (plan E5: as D-T12 by analogy) | **TBD** | word trigram as in `t12-v2` | **TBD** |
 | D-HW | greedy | char-LM beam (existing audit pipeline) | — | **TBD**: L1 n-best, weight from a dev selection or the P15-05 grid on held-out-free items |
 | D-GE | B0, lm_weight 0 | B0, lm_weight 2.0 | — | **TBD** |
-| D-E2Q | greedy CTC | readout F (w 0.5, bonus 1, beam 8, prune −8), `noE2Q` char 6-gram | — | L1 8-best, weight **from [pilot.md](pilot.md)** |
-| D-SB | greedy per key (no external LM; learned in-model prior stated) | `RETUNED` beam 256 + Spanish char 6-gram, w 1.25 | — | L1 20-best (Spanish prefix), weight **from [pilot.md](pilot.md)** |
+| D-E2Q | greedy CTC | readout F (w 0.5, bonus 1, beam 8, prune −8), `noE2Q` char 6-gram | — | L1 8-best, weight **0.1** ([pilot.md](pilot.md); lowest grid value, dev CER 0.5532 vs 0.5514 at L1) |
+| D-SB | greedy per key (no external LM; learned in-model prior stated) | `RETUNED` beam 256 + Spanish char 6-gram, w 1.25 | — | L1 20-best (Spanish prefix), weight **0.25** ([pilot.md](pilot.md); dev CER 0.4612 vs 0.4643 at L1) |
 
 L3 runs at the selected weight even when that weight is worse than L1 on dev (adapter re-review N2). The full lm_weight curve is reported where the decoder has one (plan §5).
 
@@ -204,11 +204,11 @@ The frozen code commit, this file and its SHA-256, per-dataset aggregate reports
 |---|---|---|
 | 1 | E1 tool extensions (cluster bootstrap, K-seed nulls, tier harness, per-word attribution) with tests and a cold review | todo |
 | 2 | E2 overlap report and the primary item set per dataset | todo |
-| 3 | E3a L3 weights for D-E2Q and D-SB | running ([pilot.md](pilot.md)) |
+| 3 | E3a L3 weights for D-E2Q and D-SB | done 2026-12-15 ([pilot.md](pilot.md)) |
 | 4 | E3b run times, RAM, K on dev items with the extended tool; T15, HW and GE tier settings | todo |
 | 5 | D-E2Q audit item set (Q10) | owner |
 | 6 | Exposure labels for D-E2Q and D-SB (section 6) | owner |
-| 7 | Adapter loader guards (re-review N1) | todo |
+| 7 | Adapter loader guards (re-review N1) | done 2026-12-16 |
 | 8 | Power simulation (section 8) | todo |
 | 9 | One-sided H1 vs two-sided, given E0 (Gorenshtein 2026 found no LM-scale trend) | owner; the plan says one-sided |
 | 10 | SpanishBCBL timing-only GPU refit (Q9) | owner; default "not measured" |

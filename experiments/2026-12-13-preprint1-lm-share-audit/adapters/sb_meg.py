@@ -168,13 +168,18 @@ class SpanishSyncAdapter(C.Adapter):
 
 def load_items(split: str = "val", *, cache_root: str | Path | None = None, subject_map: dict[str, int],
                limit: int | None = None, dataset_cls: Any = None, mmap_dir: str | Path | None = None,
-               **dataset_kw: Any) -> tuple[list[np.ndarray], list[str], list[str], list[str]]:
+               allow_test: bool = False, **dataset_kw: Any) -> tuple[list[np.ndarray], list[str], list[str], list[str]]:
     """Sentences of one cache split: ``(xs, refs, participants, keys)``.
 
-    ``split``: ``train`` or ``val`` for smoke checks and the pilot; ``test`` only for the pre-registered audit.
+    ``split``: ``train`` or ``val`` for smoke checks and the pilot; ``test`` only for the pre-registered audit,
+    and it needs ``allow_test=True`` (re-review N1).
     ``subject_map``: the checkpoint's participant map. ``dataset_cls``: ``KeySentences`` (default) or
     :class:`TimingOnlySentences`.
     """
+    if split not in ("train", "val", "test"):
+        raise ValueError("split must be 'train', 'val' or 'test'")
+    if split == "test" and not allow_test:
+        raise ValueError("split='test' needs allow_test=True; use it only after the freeze")
     from fidetype.decoders.sentence_context import KeySentences
 
     cls = dataset_cls or KeySentences

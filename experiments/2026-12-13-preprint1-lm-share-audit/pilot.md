@@ -6,9 +6,26 @@ Written 2026-12-15. Plan [§4 E3](plan.md) (split into E3a and E3b on 2026-12-15
 
 ## 1. Status
 
-**Running** (launched 2026-12-15 14:03, detached). Chosen weights: **not yet known**. When both `<ds>-DONE` markers exist, copy `selected_llm_weight`, `grid_corpus_cer`, `l1_corpus_cer_reference` and the cost fields from `<bci-data>/derived/preprint1-pilot/{e2q,sb}-select.json` into this section and into prereg.md §3c.
+**Done** (2026-12-15: D-SB 15:08, D-E2Q 15:22). The weights below are fixed for the audit. Copied from `<bci-data>/derived/preprint1-pilot/{e2q,sb}-select.json`.
 
-Cost estimate before the launch (dry check, 3 + 2 items): D-E2Q about 3.4 s per prompt (model 0.43 s, L1 0.03 s, Qwen 8-best 2.96 s); D-SB about 10–15 s per sentence (Qwen 20-best). D-SB 437 sentences: about 1.2–1.8 h. D-E2Q: about 1 h for about 1,000 prompts (exact count when stage 1 ends). Total about 2–3 CPU h, below 4 h; run detached because it is longer than 15 min. Peak RSS of the SB n-best stage: 2,080 MB.
+| | D-E2Q | D-SB |
+|---|---|---|
+| Dev items | 2,442 prompts, 16 sessions | 437 sentences, 19 participants |
+| **Selected LLM weight** | **0.1** (the lowest grid value) | **0.25** |
+| L1 corpus CER (reference, not used in the rule) | 0.5514 | 0.4643 |
+| L3 CER at w 0.1 | **0.5532** | 0.4626 |
+| L3 CER at w 0.25 | 0.5546 | **0.4612** |
+| L3 CER at w 0.5 | 0.5568 | 0.4623 |
+| L3 CER at w 1 | 0.5594 | 0.4621 |
+| L3 CER at w 2 | 0.5620 | 0.4624 |
+| L3 at the selected weight vs L1 | **0.0018 worse** | 0.0031 better |
+| Mean n-best length | 6.3 | 20.0 |
+| LLM time per item | 1.62 s | 8.73 s |
+| CPU hours | 1.32 | 1.08 |
+
+> **Our take:** On these two decoders the LLM changes almost nothing. On D-E2Q it makes the dev CER slightly worse at every weight, and the rule picked the edge of the grid. These are point values with no interval. The L3 − L0 contrast on D-E2Q and D-SB may therefore measure mostly the character LM (L1 − L0), not the LLM. The LLM can only reorder the L1 n-best, so it cannot add new text. The owner must see this before the freeze.
+
+Cost estimate before the launch (kept for the record) (dry check, 3 + 2 items): D-E2Q about 3.4 s per prompt (model 0.43 s, L1 0.03 s, Qwen 8-best 2.96 s); D-SB about 10–15 s per sentence (Qwen 20-best). D-SB 437 sentences: about 1.2–1.8 h. D-E2Q: about 1 h for about 1,000 prompts (exact count when stage 1 ends). Total about 2–3 CPU h, below 4 h; run detached because it is longer than 15 min. Peak RSS of the SB n-best stage: 2,080 MB.
 
 ## 2. Rule (fixed in the script before the run)
 
