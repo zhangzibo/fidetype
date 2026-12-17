@@ -305,6 +305,9 @@ For each channel, count values at either limit after warm-up and divide by the n
 The [SpanishBCBL validation](../experiments/2026-12-01-p4-31-preset-validation/results.md)
 checked the causal preset on 450 seconds of public MEG from three participants.
 It measured channel flags, scaling and filter response with no spatial separation.
+In a separate [startup check](../experiments/2026-12-01-p4-31-preset-validation/meg-prefix-results.md),
+replacing the fourth second with zeros left all 900 earlier output rows and
+nine completed flag reports unchanged. This check used fixed two-second chunks.
 
 The `meg` preset uses `info` to read channel units. It does not build a spatial filter.
 [Signal-space separation (SSS)](https://mne.tools/stable/auto_tutorials/preprocessing/60_maxwell_filtering_sss.html)
