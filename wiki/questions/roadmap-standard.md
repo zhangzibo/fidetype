@@ -1488,7 +1488,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-40 Line-noise flag: check the residual threshold on labelled mains faults
 - **Gap:** 425 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `done`. 2026-12-17 (plan and code 034a052e, [results 12922f6a](../../experiments/2026-12-16-mains-faults/results.md), 00:01:42 PST). Keep the research EEG threshold at 0.5. Deliberate digital 60 Hz injections on 13 continuous bigP3BCI recordings tested the flag with the notch at 60 Hz. Both thresholds flagged 0/29,536 untouched channel-seconds. Only the varying 500 microvolt condition supplied large residuals after onset. Lowering the threshold to 0.25 reduced paired misses there from 26.53% to 5.58% but added 4,494 warnings in the first second after offset. Physical fault performance remains unknown. Cold replay matched all 144 paired rows.
 - **Priority:** medium.
 - **Serves:** small teams, device makers.
 - **Depends on:** P4-31 (done); recordings with known mains faults; CPU.
@@ -1515,7 +1515,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-43 Robust z-score: 2-4 % of samples at the clamp on artifact-heavy EEG
 - **Gap:** 428 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `in_progress` (2026-12-15). The clamp comparison in dfc482dc passed 16 synthetic tests and review of paired flags. Real evidence of the effect on flags or decoder output and a clamp decision remain open.
+- **Status:** `done`. 2026-12-16 ([8ced410e](../../experiments/2026-12-15-preset-limits/clamp-results.md), 23:40:09 PST). Keep the +/-5 clamp. It changed 1,706/48,000 GUI and 5,270/230,000 Mendeley values. Upstream flags and scaler stayed identical. A separate output observer added 32/192 and 104/1,840 clipped channel-seconds. These are not fault labels.
+- **Earlier status:** `in_progress` (2026-12-15). The clamp comparison in dfc482dc passed 16 synthetic tests and review of paired flags. Real evidence of the effect on flags or decoder output and a clamp decision remain open.
 - **Priority:** low.
 - **Serves:** consumer EEG users.
 - **Depends on:** P4-31 (done); CPU.
@@ -1524,7 +1525,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-44 eeg-research preset: check on artifact-heavy data
 - **Gap:** 429 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
-- **Status:** `todo`.
+- **Status:** `done`. 2026-12-16 ([3c76866a](../../experiments/2026-12-16-research-eeg/results.md), 23:44:21 PST). Nine of 13 bigP3BCI files met the high-swing proxy (any channel at least 200 microvolts in at least 10% of measured seconds). With CAR, robust scaling improved bulk scale in 6/9 but median clamp fraction rose from .189% to 1.252%. Keep plain z-score with CAR as default. No known mains labels for P4-40.
 - **Priority:** low.
 - **Serves:** research labs.
 - **Depends on:** P4-31 (done); a public artifact-heavy research-grade EEG recording; CPU.
@@ -1605,7 +1606,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-53 P300 demo: lag control at 22 of 23 at 7 sequences (thin margin)
 - **Gap:** 494 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo` 2026-12-16 ([fbd16e29](../../experiments/2026-12-08-p300-sequence-shuffle/notes-2026-12-16-lag.md)). Correction to the original report. At 22/468, 23 still passes and 24 fails. Only one delay and seed were measured at seven sequences. The multi-lag or multi-seed interval remains missing.
+- **Status:** `done`. 2026-12-16 ([d6df7e0a](../../experiments/2026-12-16-p300-lags/results.md), 23:49:23 PST). At seven sequences, calibration lags 1 to 6 gave 22, 14, 10, 19, 12 and 14 commits per 468. All passed the inclusive 23 limit. Participant bootstrap upper endpoints exceed 23 at lags 1 and 4 and for the maximum (13 to 36). Fragile margin. No test rerun.
+- **Earlier status:** `todo` 2026-12-16 ([fbd16e29](../../experiments/2026-12-08-p300-sequence-shuffle/notes-2026-12-16-lag.md)). Correction to the original report. At 22/468, 23 still passes and 24 fails. Only one delay and seed were measured at seven sequences. The multi-lag or multi-seed interval remains missing.
 - **Priority:** medium.
 - **Serves:** research labs, users (a robust gate).
 - **Depends on:** P4-49 (done with caveats); CPU.
@@ -2153,7 +2155,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-05 KT-sEMG calibration large enough for a certified guard
 - **Gap:** 25 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-01, P6-02.
-- **Status:** `todo` 2026-12-16 ([4be36454](../../docs/benchmark-tracks.md#kt-semg-calibration-limits-v02)). The guard had 34 LTT bursts against 45 required and 0/172 test commits. The baseline had 0/172 exact first choices. Alternative arithmetic is documented. No new qualifying guard or split ran.
+- **Status:** `done`. 2026-12-16 ([d366bec2](../../experiments/2026-12-16-kt-certification/results.md), 23:01:59 PST). Option (c) for the present KT-sEMG v0.2 oracle-timed LDA guard. Even zero errors in 34 give minimum LTT p = 0.17482461 above .10 (45 needed). Removing the confidence floor yielded 34 offers and zero eligible commits. CRC also fails. No new split or certified guard.
+- **Earlier status:** `todo` 2026-12-16 ([4be36454](../../docs/benchmark-tracks.md#kt-semg-calibration-limits-v02)). The guard had 34 LTT bursts against 45 required and 0/172 test commits. The baseline had 0/172 exact first choices. Alternative arithmetic is documented. No new qualifying guard or split ran.
 - **Depends on:** P6-01 (done), P6-02 (done); P11-01 (a stronger decoder makes commits possible).
 - **Source:** Commit `5133e04` (P6-02: KT-sEMG cal split has 89 bursts; the LTT half gets 34 items, 45 are needed at alpha 0.05, so no LTT guard can commit).
 - **Gap detail:** The KT-sEMG cal split (89 bursts, 3 runs) gives the LTT step only 34 items. At alpha 0.05 LTT needs at least 45 items even with zero losses, so every LTT guard on this track is vacuous by construction.
@@ -2683,7 +2686,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-15 Latency cost of the P11-14 confidence
 - **Gap:** 125 of the [open-gap list](open-gaps.md) (added 2026-11-20 by P11-14). Follow-up of P11-14, P3-12.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 2026-12-16 ([dfcf4189](../../experiments/2026-12-16-confidence-cost/plan.md), 23:00:35 PST). Timing harness 174c2904 prepared. Isolated timing has not launched.
 - **Depends on:** P11-14 (done); P3-12 (gap 122); CPU.
 - **Source:** P11-14 ([results](../../experiments/2026-11-20-p11-14-emg-lm-confidence/results.md)): the learned confidence L-FL needs a second beam (no LM, beam 64) and an exact CTC re-scoring of about 70 key sequences per window. The offline decision time with a memoised decode is p50 25 ms, p95 65 ms; the end-of-window cost of the second beam and the re-scoring was not measured.
 - **Done when:** the end-of-window cost of the L-FL confidence is measured on the 1,221 evaluation windows (CPU, class `timing`), and a pre-registered cheaper competitor set (for example the in-beam beam at a larger width only, or the no-LM beam run in streaming form) is tested for the same certified value (within the CI) under the P3-12 50 ms rule; or the result states with numbers why not.
@@ -2802,7 +2805,7 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-30 Timing-leak check of the M1 async MEG decoder
 - **Gap:** 269 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of M1-09, P6-15.
-- **Status:** `todo`.
+- **Status:** `done`. 2026-12-16 ([4a48c0c4](../../experiments/2026-12-16-async-timing/results.md), 23:35:29 PST). Frozen MEG replay on 637 trials from 19 people. Mean trial CER was .506304 with signal and .746704 with timing and noise. Paired difference 24.04 points (95% interval 20.53 to 28.17), zero exact in both. CPU strings differed from archive on 108 trials. No historical checkpoint digest. Timing shortcuts remain possible.
 - **Priority:** medium (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** the M1 async ConvCTC recipe and the local SpanishBCBL cache; P6-15 (the timing-only null); CPU or the local GPU.
@@ -3039,7 +3042,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-24 Full rank test for E-S and E-SL
 - **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 2026-12-16 ([b9530874](../../experiments/2026-12-16-es-rank/plan.md), 23:18:28 PST). All 122 verification comparisons matched. The estimated 12.58-hour extension is pending. No full rank result.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-17 (done); about 20 CPU-h per arm.
@@ -3332,7 +3335,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-12 Willett-hw: word LM for exact-sentence commits and full test coverage
 - **Gap:** 26 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P14-10, P6-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 2026-12-16 ([9d162eee](../../experiments/2026-12-16-willett-word-lm/results.md), 23:53:12 PST). Partial coverage (81/254). The frozen word unigram raised exact matches from 3/81 to 10/81 and reduced CER from 8.015% to 6.807%. Calibration refused the guard. Near-uniform frames triggered 256/300 candidate commits and shuffled frames 123/300, both above the 15/300 cap. Refusal is neither certification nor a vacuous guard. Test commits remain unknown.
 - **Depends on:** P6-02 (done); a word LM (for example the Tatoeba word LM of the T12 v2 recipe, or the published 50k-word n-gram); P15-08 (Willett decoder of our own, for full coverage). 2026-11-19: P14-33 (done) packages one, `willett-hw` (greedy CER 0.305, local weights). Its training pool holds 193 of the 254 track test trials, so full coverage needs a retrain on the track train split (or a scoring on the P14-33 test blocks).
 - **Source:** Commit `5133e04` (P6-02: 3 of 81 raw RNN sentences exactly right; the built-in word-list beam keeps no candidate on 59 of 81 trials; published RNN output covers only 81 of 254 test trials).
 - **Gap detail:** The Willett entry uses the published real-time RNN output. Without a word LM only 3 of 81 sentences are exactly right, so the guard finds no certified threshold. The published output exists for only 81 of the 254 test trials (closed-loop trials), so the entry is partial.
@@ -4356,7 +4359,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-133 New pre-registration for P14-47 with 120 or more val sentences
 - **Gap:** 460 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of P14-47, P14-65.
-- **Status:** `todo`.
+- **Status:** `in_progress`. 2026-12-16 ([7a3270b1](../../experiments/2026-12-16-willett-calibration/plan.md), 23:01:27 PST). Whole-block calibration in progress with runner 86b10781. Await results and review.
 - **Priority:** medium.
 - **Serves:** research labs.
 - **Depends on:** a split design with 120 or more val sentences (Willett handwriting has 106 now); maybe a decoder retrain on the new split (GPU or CPU, cost stated in the plan).
@@ -5011,7 +5014,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-65 Rerun the full P15-54 CPU smoke2 test
 - **Gap:** 256 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-40). Follow-up of P15-54.
-- **Status:** `todo`.
+- **Status:** `done`. 2026-12-16 ([739530f1](../../experiments/2026-11-25-f3-small-data-falcon/results.md), 23:20:46 PST). Retrospective CPU smoke2 on six files from 0f1562c resumed at step 3 and finished 42/42 (19 core, 23 extension), exit 0. N at 24 is a smoke result only. Relaxed checks and disabled gates cannot restore prelaunch evidence or change the main verdict of none (C2 partly invalid).
 - **Serves:** research labs.
 - **Depends on:** P15-54 code (`0f1562c`); CPU, after the P15-54 GPU job ends (do not touch the experiment folder while the job runs).
 - **Source:** P15-54 amendment 2 (`cfbd128`, code `0f1562c`, 2026-11-27): the full CPU smoke2 run was stopped by low system memory, and the plan says to rerun it before the GPU launch. The pilot and the main run started on 2026-11-27 without this rerun. The rerun is still owed.
@@ -5383,6 +5386,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a documented method (for example a bootstrap over calibration redraws, or a cross-fit of calibration and evaluation) gives safe WPM entries an interval that includes the calibration draw; `docs/safe-wpm.md` says which interval a leaderboard entry reports; the P15-22 / P15-26 T15 headline is restated with it.
 
 #### P16-01 Literature review: write-side BCI for mood and memory
+- **Status:** `done`. 2026-12-16 ([cb7c0e01](write-side-evidence.md), 23:37:09 PST). Ten source pages distinguish a personal responsive DBS case from conventional sham evidence and short-term recall effects from durable benefit. Participant overlap limits affect decoding claims. Research questions only. D-35 parks remain.
 - **Note (2026-12-11, D-35):** emotion decoding is parked. This later literature review is the only emotion item that stays on the roadmap (status `todo`, later).
 - **Serves:** the project (decision input); research labs.
 - **Goal:** know what works, what does not work and what is unknown before we plan anything.
@@ -5399,6 +5403,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the licence check is in `references/README.md`; accuracy, abstention rate and the wrong-label rate with intervals are reported on at least one public dataset, with a cross-subject split and null controls; the limits (labels are self-reports, lab stimuli) are stated.
 
 #### P16-03 Ethics and safety page for write-side BCI
+- **Status:** `done`. 2026-12-16 ([c8a8c447](write-side-ethics.md), 23:44:28 PST). Eight source pages support the consent, agency, coercion, dual use, privacy and oversight review. It separates project safeguards from legal duties. P16-04 links here and stays parked. No authorization for P16-05.
 - **Serves:** the project; any future partner.
 - **Goal:** write down the risks before any design is final.
 - **Deliverable:** a wiki page on consent (and consent that changes over time), identity and agency (a changed mood can change the person who consents), mood manipulation and coercion, dual use (for example interrogation or advertising), data protection for neural data, and the legal status of stimulation devices. It states the conditions under which P16-05 may start.
@@ -5406,6 +5411,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the page exists, cites its sources, and P16-04 links to it.
 
 #### P16-04 Design study: closed loop "detect state → stimulate → verify"
+- **Safety prerequisite (2026-12-16):** See [write-side ethics and safety](write-side-ethics.md) (P16-03). D-35 still parks this work. The review gives no permission to start a study.
 - **Status:** `parked`. Parked 2026-12-11 (D-35): weaker after landscape scan. Earlier status: `todo`. Reason: it needs the parked state detection (P16-02).
 - **Serves:** research labs; the project (decision input for P16-05).
 - **Goal:** describe what a closed-loop system needs, and how Fidetype guarantees could apply to stimulation decisions.
@@ -5461,7 +5467,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-11 B1b memory-state gate with per-subject targets
 - **Gap:** 220 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the B1 result (P16-06)). Follow-up of P16-06.
-- **Status:** `todo`.
+- **Status:** `done`. 2026-12-16 ([3c76866a](../../experiments/2026-12-16-b1b/results.md), 23:44:21 PST). B1b outcome B with a behaviour qualifier. Gate commitments b6185b5a preceded scoring. Mean within-person AUC .5743 (95% interval .5472 to .6008). G+ certified nobody and flagged 0/7,200, so wrong-flag rate is undefined. N1 and N6 each certified in 0/20 draws. N6 matched 26/30 people (6,276 words). B0 flagged 84 with 38 wrong. Reused cohort. B1 C stands.
 - **Partial evidence:** 2026-12-16 ([22ad1f26](../../experiments/2026-11-24-b1-memory-state-gate/notes-2026-12-16-per-user-feasibility.md)). B1 has 99 sessions for 30 people versus 120 needed for four separate roles each. A within-person comparison remains possible. The aggregates cannot establish compatible donors for the across-person null. B1 outcome C stands and the B1b study remains open.
 - **Serves:** research labs.
 - **Depends on:** P16-06 (done, B1 results `994212f`); the local Penn RAM FR1 data (CC0, 56.8 GB; keep or delete is an open user question); a new pre-registration; CPU.

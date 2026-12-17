@@ -48,6 +48,24 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 ## Sources
 | Page | Summary | Date |
 |---|---|---|
+| [Active control for emotion-region feedback](sources/affective-feedback-control.md) | Comparator choice in emotion feedback | 2026-12-16 |
+| [Real-time fMRI feedback and depressive symptoms](sources/amygdala-neurofeedback.md) | Symptom outcomes and control limits | 2026-12-16 |
+| [California privacy definition of neural data](sources/california-neural-data.md) | Scope of the state privacy definition | 2026-12-16 |
+| [Closed-loop stimulation and word recall](sources/closed-loop-word-recall.md) | Recall effects during a word-list task | 2026-12-16 |
+| [Sham comparison for conventional depression DBS](sources/depression-dbs-sham.md) | Active versus sham evidence | 2026-12-16 |
+| [Participant overlap in EEG affect recognition](sources/eeg-affect-leakage.md) | Why participant splits matter | 2026-12-16 |
+| [EU classification of nonmedical brain stimulation equipment](sources/eu-brain-stimulation-class.md) | Scope of the nonmedical device rule | 2026-12-16 |
+| [EU medical device clinical investigations](sources/eu-device-investigations.md) | Requirements for clinical investigation | 2026-12-16 |
+| [EU General Data Protection Regulation and neural data](sources/eu-personal-data.md) | Personal data and special categories | 2026-12-16 |
+| [Declaration of Helsinki on medical research](sources/helsinki-2024.md) | Consent and independent review | 2026-12-16 |
+| [US HIPAA Privacy Rule coverage](sources/hipaa-privacy.md) | Covered entities and protected information | 2026-12-16 |
+| [Category-specific memory and delayed recognition](sources/hippocampal-category-recall.md) | Limits of category-specific recognition | 2026-12-16 |
+| [Model-based hippocampal memory encoding](sources/hippocampal-encoding.md) | Memory encoding experiments in clinical cohorts | 2026-12-16 |
+| [Word recall after traumatic brain injury](sources/memory-recall-tbi.md) | Evidence in the injury subgroup | 2026-12-16 |
+| [Restoring Active Memory programme](sources/ram-programme.md) | Programme goals and reported studies | 2026-12-16 |
+| [Personalized closed-loop DBS for depression](sources/responsive-dbs-depression.md) | Single-case evidence and limits | 2026-12-16 |
+| [UNESCO Recommendation on the Ethics of Neurotechnology](sources/unesco-neurotechnology.md) | International ethics guidance | 2026-12-16 |
+| [US investigational device rules](sources/us-device-investigations.md) | Risk and oversight for device studies | 2026-12-16 |
 | [Brain2Qwerty v1](sources/brain2qwerty-v1.md) | Nature Neuro 2026. Keystroke-locked MEG/EEG typing decoding: 29% CER (MEG), 65% (EEG) | 2026-06 |
 | [Brain2Qwerty v2](sources/brain2qwerty-v2.md) | Meta preprint. Continuous MEG → CTC → NeuroLLM: 39% WER, log-linear data scaling | 2026-06 |
 | [Brain2Qwerty code](sources/brain2qwerty-code.md) | facebookresearch/brain2qwerty. CC BY-NC. v1 reproducible, v2 not (embargoed data) | 2026-11 |
@@ -185,6 +203,8 @@ To see all diagrams, open [diagrams/index.html](diagrams/index.html) in a browse
 ## Questions
 | Page | Summary |
 |---|---|
+| [When could write-side BCI research be ethically justified?](questions/write-side-ethics.md) | Consent, agency and oversight before any partner study. P16-04 stays parked. |
+| [What does write-side BCI evidence establish for mood and memory?](questions/write-side-evidence.md) | Evidence limits for mood, memory and affect decoding |
 | [Research directions](questions/research-directions.md) | What this project could do without hardware. Candidate directions and the reading queue |
 | [Direction decision](questions/direction-decision.md) | 2026-11-07: we chose trustworthy neural text entry. Evidence, licence trap, rejected options. 2026-11-11 note: scope includes intent beyond text and a benchmark hub; priorities unchanged. 2026-11-15: north star decision (frontier route) |
 | [Architecture](questions/architecture.md) | Six-layer design, NeuralTextStream, open-core split, code layout, roadmap |
