@@ -2,6 +2,32 @@
 
 **Status:** done (CPU only, no GPU, no new decoder run). Revised 2026-12-01 after an independent review: shuffled-group control added, the S-T15 and S-T12 safety findings withdrawn (see [Revision of 2026-12-01](#revision-of-2026-12-01)). Script: [`run.py`](run.py). Aggregates: [`results/summary.json`](results/summary.json).
 
+## Toronto without a grid floor (2026-12-16)
+
+For P13-26 we reran the two Toronto guards with the grid floor removed.
+This post-hoc check uses the stored calibration scores. It changes no
+published policy. The columns below count calibration decisions only.
+
+| Guard | Shipped commits (wrong) | No-floor threshold | No-floor commits (wrong) | Median commits NX / NW / NP | NW vs NP p | NX vs NP p | Group identity p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T-CAL | 3 (0) | 0.448029 | 19 (6) | 8.5 / 9.5 / 8 | 0.0378 | 0.5439 | 0.2535 |
+| T-XS | 2 (1) | 0.203592 | 8 (6) | 6 / 7 / 6 | 0.0595 | 0.8920 | 0.4531 |
+
+All three nulls certified on 20 of 20 seeds per guard. Both fail R1,
+invoke the NP reference exception and pass R2 at 0.01. Removing the floor
+changes the counts substantially. The pass still gives no evidence of
+useful discrimination. For T-CAL, random groups of the same sizes also
+shift the counts against NP (size p = 4.21e-9). For T-XS the size p is
+0.2067. Neither real grouping stands out among 500 size-matched groupings.
+
+To reproduce, load [run.py](run.py) with the CPU interpreter. For each
+of `GuardData("T-CAL")` and `GuardData("T-XS")`, call `null_block` and
+`group_control` first with the stored floor and then with `-math.inf`.
+Use the same floor for the real-label threshold step. The rerun matched
+the [archived aggregates](results/summary.json) for both variants,
+including every original group-control field. We used the floor-removal
+option and did not refit the policy grid.
+
 ## Why
 
 The [pooled-guard check](../2026-11-25-pooled-guard-check/results.md) ran the label nulls NX, NW and NP only on emg2qwerty and SpanishBCBL. The Toronto, T15, T12 and B2T '25 cards got a per-group breakdown only, because their calibration-item scores were not stored. This run rebuilds these scores from local outputs that already exist, stores them, and runs the nulls with the rules R1, R1-ref and R2 of the [plan](../2026-11-25-pooled-guard-check/plan.md).
