@@ -3149,7 +3149,7 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P3-03 remains open. 30932858 revokes macOS field consent before client lookup can trigger a callback. Independent review and 45 local checks passed. Native macOS gates remain pending.
 - P8-12 remains open. Reviewed path fixes reached main in c90ea9a9 (overlap and commit analyses), 49d3193f (seven Nov 12-14 analyses) and cb91c50a (beam retuning and word offers). The two Nov 8 runners and their test were recovered from files filled with NUL bytes. Recheck passed for unset, empty, tilde and absolute roots after the fallback fix. At fc486dc2 the home-path matcher found 544 tracked files with 1,263 matching lines and none in src/fidetype or sdk. Preserve results and provenance in 181 reports and logs, 58 configurations and 95 protocols (691 lines total). The incremental CI guard leaves historical matches in place.
-- P18-10 remains open. After run 49718191652 failed type checking, fc486dc2 separated NumPy and Python maxima in frame normalization. The independent pinned checker found 853 diagnostics against 853 recorded. Hosted verification remains pending.
+- P18-10 remains open. After run 49718191652 failed type checking, fc486dc2 separated NumPy and Python maxima in frame normalization. The independent pinned checker found 853 diagnostics against 853 recorded. GitHub typecheck passed on fc486dc2 in run 49944117904 (job 153949252687, 35 seconds). P18-10 remains open for the broader CI criteria.
 
 ## [2026-12-16] lint | R-84 crash dumps, replay paths and Python frame precision
 
@@ -3161,4 +3161,4 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P1-01 remains open. In 5d4b6837 the Rust and TypeScript writers preserve normalization through JSON rounding and float32 conversion. Review found that scaling finite scores could overflow. Both writers now keep the original score in that case. Independent review passed after the fix. All 90 Rust tests, the no_std check, and TypeScript builds and tests passed locally. Python, Rust and TypeScript produced identical parsed values for the extreme-score sample.
 - P8-12 remains open. In 98ea3363 four scripts now use the configured data root for collector replay, learned confidence, prefix commits and streaming prefixes. Independent review confirmed that path suffixes and pins stayed intact. Four generated tests passed for unset, empty, tilde and absolute roots.
-- Hosted run 49944117904 was still queued at this update.
+- GitHub typecheck passed on fc486dc2 in run 49944117904 (job 153949252687, 35 seconds). P18-10 remains open for the broader CI criteria.
