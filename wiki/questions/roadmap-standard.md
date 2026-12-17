@@ -267,7 +267,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-22 NTS proposal for a text-feedback event
 - **Gap:** 398 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-62). Follow-up of P14-71.
-- **Status:** `in_progress`. Development status alignment committed. Check objections after the Dec 15 window before closing gap 398. 7e78b939, 3042b6eb.
+- **Status:** `done` 2026-12-16 ([57ef21a1](../../spec/feps/0011-local-text-corrections.md)). FEP 0011 accepted at Development stability only. No maintainer objection was found after the December 15 deadline. Local corrections remain optional and RC4 intent feedback still forbids free text. Earlier record. Development status alignment committed. Check objections after the Dec 15 window before closing gap 398. 7e78b939, 3042b6eb.
 - **Earlier evidence:** D-28 and D-35 record explicit acceptance of FEP-0011 on Dec 11 for optional SDK use at Development stability only. The aligned status documents are Check for objections after the window ends Dec 15 before closing gap 398. RC4 INT-F2 still forbids free text in intent feedback. [Accepted proposal](../../spec/feps/0011-local-text-corrections.md).
 - **Integration review (Dec 12).** The shared TypeScript browser and Node entries rebuilt with textToForward. All ten explicit local-corrections tests passed against those entries. The Development status alignment is committed and the objection window runs through Dec 15.
 - **SDK review (Dec 12).** The optional FEP-0011 Python SDK passed independent review and 58 synthetic tests after fixes for grant expiry and malformed decisions on first delivery and replay. The tests used generated inputs only. TypeScript private corrections passed independent review on both public entries with 10 focused tests. The browser entry ran in a Node VM. Cross-realm byte views decoded correctly and sparse candidate lists were rejected.
@@ -462,7 +462,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-18 MIOpen BatchNorm kernel on gfx1101
 - **Gap:** 249 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P16-07, M0-14.
-- **Status:** `in_progress` (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
+- **Status:** `in_progress` 2026-12-16 ([6b9fc4d2](../questions/compute-setup.md)). Toronto now restores the MIOpen setting after training. Both BatchNorm trainers are covered. The gfx1101 hardware smoke remains pending. Earlier record. (2026-12-15). The 6eff744a mock gfx1101 probe passed 18 synthetic tests and 14 independent checks. Real hardware verification and the Toronto wrapper remain open.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** CPU and a short GPU smoke.
 - **Source:** A1 fix (`5f51e28`): the MIOpen BatchNorm kernel does not compile on gfx1101; any BatchNorm model needs `torch.backends.cudnn.enabled = False`.
@@ -489,7 +489,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-21 MIOpen GRU on Windows ROCm
 - **Gap:** 276 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P2-18, R-48.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([6b9fc4d2](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-miopen-gru.md)). Stop GRU retries on the two tested Windows builds after both compiler failures. Synchronous hybrid passed at 1.70 times native throughput. No MIOpen pass or WSL test.
 - **Priority:** medium.
 - **Serves:** contributors with AMD GPUs.
 - **Depends on:** a supported setup: WSL2 + Linux ROCm, or a later nightly build; the speed bench grad and loss-curve checks.
@@ -498,7 +498,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 
 #### P2-22 bf16 out-of-memory error in the speed bench
 - **Gap:** 277 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-48.
-- **Status:** `todo`.
+- **Status:** `todo` 2026-12-16 ([6b9fc4d2](../../experiments/2026-11-28-training-speed-bench/results/notes-2026-12-16-bf16-oom.md)). The failed bf16 variant used native GRU with asynchronous input. Cause unproven. A fresh synchronous hybrid or fused run with timing, peak memory and curve check remains outstanding.
 - **Priority:** medium.
 - **Serves:** contributors with AMD GPUs; new GPU training runs.
 - **Depends on:** the speed bench; a fresh process with a sync feed; the local GPU (short run).
@@ -631,7 +631,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 #### P2-36 Process: each parallel agent commits through a private git index
 - **December 12 review.** The sole-publisher helper has recorded race coverage. Closure needs qualifying two-agent commit evidence or an explicitly revised criterion. [Review](../progress/private-index-review.md).
 - **Gap:** 322 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of R-59.
-- **Status:** `in_progress`. **Update 2026-12-01 (R-60):** IN PROGRESS. Agents now commit through a private GIT_INDEX_FILE (documented commands in the briefs and on the cycle page). Not clean yet: `65fb6ab` was made from a stale private index and deleted fidetype.signal (restored `1effcec`); `c2750e0` carried another agent's docs-index line. Rule now: pull, build a fresh private index immediately before the commit, check `git diff --cached --stat HEAD` for unintended deletions. Follow-ups: gaps 335 = P2-49 (helper with deletion check), 336 = P2-50 (shared index files). Earlier: `todo`.
+- **Status:** `done` 2026-12-16 ([194d9135](../progress/private-index-review.md)). Two concurrent publishing sessions used the private-index helper across eight commits. The 28 distinct paths were disjoint between publishers. Each session retains one publisher. Earlier record. **Update 2026-12-01 (R-60):** IN PROGRESS. Agents now commit through a private GIT_INDEX_FILE (documented commands in the briefs and on the cycle page). Not clean yet: `65fb6ab` was made from a stale private index and deleted fidetype.signal (restored `1effcec`); `c2750e0` carried another agent's docs-index line. Rule now: pull, build a fresh private index immediately before the commit, check `git diff --cached --stat HEAD` for unintended deletions. Follow-ups: gaps 335 = P2-49 (helper with deletion check), 336 = P2-50 (shared index files). Earlier: `todo`.
 - **Priority:** high.
 - **Serves:** the project (clean history).
 - **Depends on:** CPU.
@@ -1596,7 +1596,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P4-53 P300 demo: lag control at 22 of 23 at 7 sequences (thin margin)
 - **Gap:** 494 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-72). Follow-up of P4-49.
-- **Status:** `todo`.
+- **Status:** `todo` 2026-12-16 ([fbd16e29](../../experiments/2026-12-08-p300-sequence-shuffle/notes-2026-12-16-lag.md)). Correction to the original report. At 22/468, 23 still passes and 24 fails. Only one delay and seed were measured at seven sequences. The multi-lag or multi-seed interval remains missing.
 - **Priority:** medium.
 - **Serves:** research labs, users (a robust gate).
 - **Depends on:** P4-49 (done with caveats); CPU.
@@ -1901,7 +1901,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-40 Built-in direction gate on clean held-out data
 - **Gap:** 201 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the gap 181 decision). Follow-up of P5-36, P5-37.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([809a3de9](../../experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-16-certification-limits.md)). The original built-in direction gate has zero unused eligible sentences among 1,000. Both counts were 1/781 on training data and 1/80 retrospectively. The [model card](../../src/fidetype/pretrained/manifests/willett-hw.json) distinguishes v2 and leaves both fresh-data limits unverified. Earlier record. Low priority.
 - **Serves:** research labs, small teams.
 - **Depends on:** a held-out block (retrain the built-in `willett-hw` decoder with a held-out block; GPU, days) or new public T5 handwriting data. Low priority.
 - **Source:** user decision 2026-11-23 (option C, gap 181 closed): the built-in guard passed the fixed threshold 0 only on the 781 decoder-seen pool sentences (P5-37, results `2451892`: `rev_out` offers 1 / 781, real offers removed 1 / 781). This is accepted as weakly tested. The model card says "tested on training data only".
@@ -2144,7 +2144,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 
 #### P6-05 KT-sEMG calibration large enough for a certified guard
 - **Gap:** 25 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-01, P6-02.
-- **Status:** `todo`.
+- **Status:** `todo` 2026-12-16 ([4be36454](../../docs/benchmark-tracks.md#kt-semg-calibration-limits-v02)). The guard had 34 LTT bursts against 45 required and 0/172 test commits. The baseline had 0/172 exact first choices. Alternative arithmetic is documented. No new qualifying guard or split ran.
 - **Depends on:** P6-01 (done), P6-02 (done); P11-01 (a stronger decoder makes commits possible).
 - **Source:** Commit `5133e04` (P6-02: KT-sEMG cal split has 89 bursts; the LTT half gets 34 items, 45 are needed at alpha 0.05, so no LTT guard can commit).
 - **Gap detail:** The KT-sEMG cal split (89 bursts, 3 runs) gives the LTT step only 34 items. At alpha 0.05 LTT needs at least 45 items even with zero losses, so every LTT guard on this track is vacuous by construction.
@@ -3182,7 +3182,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 | **P14-44** | Pretrained API newcomer ergonomics (gap 129, done 2026-11-20, [details](#p14-44-pretrained-api-newcomer-ergonomics)) | P14-43 | small teams, newcomers |
 | **P14-45** | TrustGuard decisions to safe WPM in one call (gap 130, done 2026-11-20, [details](#p14-45-trustguard-decisions-to-safe-wpm-in-one-call)) | P14-43 | research labs, small teams |
 | **P14-46** | Benchmark glue for custom splits and pretrained decoders (gap 131, done 2026-11-20, [details](#p14-46-benchmark-glue-for-custom-splits-and-pretrained-decoders)) | P14-43 | research labs, small teams |
-| **P14-47** | Certified, non-vacuous trust guard for `willett-hw` (commits > 0) (open gap 138, [details](#p14-47-certified-non-vacuous-trust-guard-for-willett-hw-commits--0)) | P14-41 | research labs |
+| **P14-47** | Certified, non-vacuous trust guard for `willett-hw` (commits > 0) (gap 138, done 2026-12-16 by numerical evidence, [details](#p14-47-certified-non-vacuous-trust-guard-for-willett-hw-commits--0)) | P14-41 | research labs |
 | **P14-48** | `willett-hw` with the same-LM readout and a no-signal gate (gap 144, done 2026-11-21, [details](#p14-48-willett-hw-with-the-same-lm-readout-and-a-no-signal-gate)) | P14-33, P15-25 | research labs |
 | **P14-49** | No-signal gate for `willett-hw` that stops time-shuffled input (gap 145, done 2026-11-21, [details](#p14-49-no-signal-gate-for-willett-hw-that-stops-time-shuffled-input)) | P14-48, P11-12 | research labs |
 | **P14-50** | Willett-blocked Tatoeba LM as the `willett-hw` LM readout (gap 146, done 2026-11-21, [details](#p14-50-willett-blocked-tatoeba-lm-as-the-willett-hw-lm-readout)) | P14-48, P15-38 | research labs |
@@ -3444,7 +3444,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-29 Measured checking time per commit for AAC and BCI users
 - **Gap:** 77 of the [open-gap list](open-gaps.md) (added 2026-11-18 by P14-28). Follow-up of P14-28.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([71af07df](../../experiments/2026-11-18-p14-28-reading-cost/results.md#checking-time-search-2026-12-16)). The documented search found no eligible direct checking time. The T15 prefix advantage was 2.07 safe WPM under the default assumption and 1.82 at a flat 3 seconds. The default remains an assumption.
 - **Depends on:** full texts of Koester & Levine (1994, 1996) or other AAC timing studies; or a public BCI / AAC dataset with commit and confirm timestamps. CPU, literature.
 - **Source:** P14-28 ([results](../../experiments/2026-11-18-p14-28-reading-cost/results.md)): the published values span about 0.01-1.35 s per commit plus 0.25-0.3 s per word, all from able-bodied users or our own `aac-gaze-v1` assumption. The T12 break-even (2.78 s per commit) is within reach of a slow user.
 - **Done when:** the v0.2 reading cost default cites at least one measured checking time for AAC or BCI users (or states that none exists after a documented search), and the sensitivity table is re-read with it.
@@ -3575,7 +3575,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-47 Certified, non-vacuous trust guard for willett-hw (commits > 0)
 - **Gap:** 138 of the [open-gap list](open-gaps.md) (added 2026-11-20 after P14-41). Follow-up of P14-41.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-16 ([809a3de9](../../experiments/2026-11-29-p14-65-willett-hw-v2/results/notes-2026-12-16-certification-limits.md)). Both releases have 40 LTT items. Even zero losses give 0.128512 above 0.10. Both had zero test commits and vacuous safe WPM. Only 122/720 whole-session size orders reach 45. No such refit ran. P14-133 remains open.
 - **Evidence:** 2026-11-20 (P14-48, results `28870eb`): the LM-readout guard `tcfg-8fa3866deec917f3` is still offer-only (40 < 45 LTT); the offered top-1 improved from 0 / 80 to 12 / 77 exact.
 - **Evidence:** 2026-11-21 (P14-49, results `dcc344b`): the guard on the Willett-blocked LM with gate C5, `tcfg-26ae951a20a0cddd`, is still offer-only (40 < 45 LTT), 0 commits; offered top-1 12 / 77 exact. 2026-11-21 (P5-31, `367ad72`): the dependency P5-31 is now available; both `willett-hw` guards fail the offer null control only on frame-shuffled frames (297 / 300 and 289 / 300); see gap 150 = [P14-54](#p14-54-frame-order-aware-no-signal-gate-or-offer-check-for-willett-hw).
 - **Evidence:** 2026-11-21 (P14-54, results `2c0692f`): both `willett-hw` guards' offer lists now pass the offer null control with the `coherence` offer gate. Still 0 commits, so this item stays open.
@@ -5042,7 +5042,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-71 Backspaces and corrections as free F1 feedback
 - **Gap:** 267 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-49, P11-13.
-- **Status:** `in_progress`. `5943beb`. The forward replay locks predictions before scoring and compares paired correction-marker feedback with seed-matched sham controls. Generated tests passed. The prospective data comparison remains open.
+- **Status:** `done` 2026-12-16 ([14d7b320](../../experiments/2026-12-05-p15-71-backspace-feedback/notes-2026-12-16-feedback-identification.md)). Effective deletions identified errors with precision 204/313 and recall 204/1,697. The offline predictions were never displayed. The archive cannot identify live rejections or learning benefit. The prospective proxy replay remains unrun. Earlier record. `5943beb`. The forward replay locks predictions before scoring and compares paired correction-marker feedback with seed-matched sham controls. Generated tests passed. The prospective data comparison remains open.
 - **Priority:** medium (user approved 2026-11-28).
 - **Serves:** research labs.
 - **Depends on:** emg2qwerty keylogs (CC BY-NC-SA 4.0, research only); the P11 EMG decoder outputs; CPU.
@@ -5349,10 +5349,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P16-04** | Design study: closed loop "detect state → stimulate → verify" (offline / simulation only) | P16-01, P16-02, P16-03 | parked (D-35) |
 | **P16-05** | Any real stimulation work | P16-03, P16-04, partners, ethics approval, hardware | **externally blocked** |
 | **P16-06** | Beyond words: affect and memory-state decoding with the trust layer's signal checks (added 2026-11-23, user request) | research scope (agent runs 2026-11-23), P16-02, trust layer | done 2026-11-25 (negative: B1 outcome C) |
-| **P16-07** | Beyond words: image reconstruction decoding with signal checks (added 2026-11-23, user request) | P16-06 | in progress (scope met; A1 ready, first in the GPU queue) |
-| **P16-08** | A1 leave-one-subject-out on all 10 THINGS-EEG2 subjects (open gap 215, low priority) | P16-07 | todo |
-| **P16-09** | NICE as a fallback decoder for A1 (open gap 216, low priority) | P16-07 | todo |
-| **P16-10** | Per-cluster decoder retraining for the A1 cluster hold-out control R2 (open gap 217, low priority) | P16-07 | todo |
+| **P16-07** | Beyond words: image reconstruction decoding with signal checks (added 2026-11-23, user request) | P16-06 | done 2026-11-27 (A1 outcome B, zero commits) |
+| **P16-08** | A1 leave-one-subject-out on all 10 THINGS-EEG2 subjects (gap 215, low priority) | P16-07 | done 2026-12-16 (cost decision, bd7cf8b2) |
+| **P16-09** | NICE as a fallback decoder for A1 (gap 216, low priority) | P16-07 | done 2026-12-16 (fallback declined, 55c12324) |
+| **P16-10** | Per-cluster decoder retraining for the A1 cluster hold-out control R2 (gap 217, low priority) | P16-07 | done 2026-12-16 (cost decision, 55c12324) |
 | **P16-11** | B1b memory-state gate with per-subject targets (open gap 220) | P16-06 | todo |
 | **P16-12** | Affect read-side plan on Emo-FilM (open gap 228) | P16-06, P16-02 | parked (D-35) |
 | **P16-13** | FACED data licence check (open gap 229) | P16-06 | parked (D-35; was externally blocked) |
@@ -5420,7 +5420,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-08 A1 leave-one-subject-out on all 10 subjects
 - **Gap:** 215 of the [open-gap list](open-gaps.md) (added 2026-11-24 by the A1 prep agent, P16-07). Follow-up of P16-07.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([bd7cf8b2](../../experiments/2026-11-24-a1-things-eeg2-image-gate/notes-2026-12-16-all-ten-loso.md)). Declined the ten-fold transfer study. Training volume is 45 times that of A1, about 65.3 GPU-process hours at proportional cost. Each nine-person fit leaves no independent source users for certification. No transfer performance was measured. Earlier record. Low priority.
 - **Serves:** research labs.
 - **Depends on:** the A1 result (P16-07); about 104 GB of THINGS-EEG2 data at 250 Hz for all 10 subjects (CC BY 4.0); its own pre-registration; GPU.
 - **Source:** A1 prep agent report (2026-11-24, commits `1d8e9b9`, `5e2279e`, `031b053`): A1 uses subjects 1 and 2 only, within-subject. The A1 plan says that leave-one-subject-out is not part of A1 and gets its own plan.
@@ -5428,7 +5428,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-09 NICE as a fallback decoder for A1
 - **Gap:** 216 of the [open-gap list](open-gaps.md) (added 2026-11-24 by the A1 prep agent, P16-07). Follow-up of P16-07.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([55c12324](../../experiments/2026-11-24-a1-things-eeg2-image-gate/notes-2026-12-16-fallback-and-r2.md)). Declined NICE as an A1 fallback. ATM-S passed decoder validity at 17% and 24% against 10%. Neither subject reached useful coverage. Outcome B stands. No NICE comparison ran. Earlier record. Low priority.
 - **Serves:** research labs.
 - **Depends on:** the A1 result (P16-07); an own NICE re-implementation (NICE code is MIT); GPU.
 - **Source:** A1 prep agent report (2026-11-24): A1 uses our ATM-S re-implementation only. The A1 plan names NICE as the fallback decoder for a later run.
@@ -5436,7 +5436,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P16-10 Per-cluster decoder retraining for the A1 cluster hold-out control R2
 - **Gap:** 217 of the [open-gap list](open-gaps.md) (added 2026-11-24 by the A1 prep agent, P16-07). Follow-up of P16-07.
-- **Status:** `todo`. Low priority.
+- **Status:** `done` 2026-12-16 ([55c12324](../../experiments/2026-11-24-a1-things-eeg2-image-gate/notes-2026-12-16-fallback-and-r2.md)). Declined 16 fresh decoder fits. Two cost scenarios estimate 10.16 and 11.61 GPU-process hours. Gate-only R2 had 0/4,000 commits per subject and cannot establish category transfer. Earlier record. Low priority.
 - **Serves:** research labs.
 - **Depends on:** the A1 result (P16-07); GPU (one decoder per held-out cluster).
 - **Source:** A1 plan, control R2 (k-means, k = 8): only the gate is refit per cluster. The decoder is not retrained per cluster (it saw all fit concepts), so R2 tests the gate only.

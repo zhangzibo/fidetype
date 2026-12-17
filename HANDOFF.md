@@ -6,6 +6,17 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-16 20:37 (records R-93)
+
+- Main at bd7cf8b2. Ten reviewed items closed, taking the count from 687 to 697 of 843 countable tasks. 146 remain. The four partial items below stay open.
+- P15-71 (14d7b320) quantified correction markers. Effective deletions identified 204 of 1,697 errors. The offline predictions were never displayed, so the archive cannot measure live rejection or learning gain. The proxy replay remains unrun.
+- P2-21 (6b9fc4d2) stopped MIOpen GRU retries on the two failed Windows builds. Synchronous hybrid passed at 1.70 times native throughput. P2-36 (194d9135) verified private-index publication by two concurrent sessions across eight commits with disjoint paths. Each session keeps one publisher.
+- P1-22 (57ef21a1) recorded Development-only acceptance of FEP 0011 after the objection window. RC4 intent feedback still forbids free text. P14-29 (71af07df) found no direct checking duration in the reviewed sources. The T15 prefix advantage was 2.07 safe WPM under the default assumption and 1.82 at a flat three seconds.
+- P5-40 and P14-47 (809a3de9) closed on numerical evidence. The original direction gate has zero unused eligible sentences. Both packaged versions have 40 LTT items against a minimum of 45, zero commits and vacuous safe WPM. P14-133 remains open for a new registered split.
+- P16-08 (bd7cf8b2) declined ten-fold transfer at an estimated 65.3 GPU-process hours under proportional scaling. P16-09 and P16-10 (55c12324) declined the NICE fallback and 16 cluster retraining fits. The two retraining estimates were 10.16 and 11.61 hours. A1 outcome B stands.
+- Partial work at 6b9fc4d2 covers Toronto BatchNorm for P2-18, pending hardware smoke. P2-22 traced the bf16 failure to a run using native GRU and asynchronous input. The cause is unknown. P4-53 (fbd16e29) corrected the lag cutoff to 23 passing and 24 failing out of 468. The interval across delays or seeds is missing. P6-05 (4be36454) documented 34 LTT bursts against 45 required and 0/172 exact first choices. No alternative guard or split was evaluated.
+- No hardware or real-data runs in this batch. Queue entry `p15-62` remains disabled. Hosted CI queued at handoff. No new owner decisions or gaps.
+
 ## Update 2026-12-16 18:59 (records R-92)
 
 - Main at 6daa9ecc. Ten distinct reviewed IDs closed, from 677 to 687 of 843 countable tasks. Claude added P19-25 (ee41573f), raising the denominator from 842. No substeps counted.
