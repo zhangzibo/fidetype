@@ -12,7 +12,7 @@ Stages:
          sentences), then decisions on the test blocks (real and time-shuffled).
 
 Aggregates go to ``results/results.json`` (no text). Per-sentence records (decoded text, truth) and
-the guard file stay in ``C:\Users\zhang\bci-data\derived\p14-33-willett-hw`` (R-24).
+the guard file stay in ``<bci-data>\derived\p14-33-willett-hw`` (R-24).
 
 Run (repo root)::
 
@@ -31,7 +31,8 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only: the GPU belongs to another job
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
@@ -41,7 +42,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DATA = Path(r"C:\Users\zhang\bci-data")
 RAW = DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 P15 = DATA / "derived/p15-08"
 RUN = P15 / "runs/R-ball-s0"

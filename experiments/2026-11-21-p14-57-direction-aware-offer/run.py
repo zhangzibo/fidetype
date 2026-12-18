@@ -12,7 +12,7 @@ Run (repo root; detached form: launch.py)::
     .venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 2 -- ^
         .venv\Scripts\python.exe -I experiments/2026-11-21-p14-57-direction-aware-offer/run.py all
 
-Per-item records (features, actions; no text) stay in C:\Users\zhang\bci-data\derived\p14-57.
+Per-item records (features, actions; no text) stay in <bci-data>/derived/p14-57.
 """
 
 from __future__ import annotations
@@ -30,7 +30,8 @@ import traceback
 from ctypes import wintypes
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
@@ -40,7 +41,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DATA = Path(r"C:\Users\zhang\bci-data")
+DATA = DATA_ROOT
 RAW = DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 P1441 = DATA / "derived/p14-41"  # read only
 P1455 = DATA / "derived/p14-55"  # read only

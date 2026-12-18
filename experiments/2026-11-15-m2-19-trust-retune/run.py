@@ -13,7 +13,7 @@ tables    results/tables.md
 
 Run (repo root): .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
                  .venv\\Scripts\\python.exe -I experiments/2026-11-15-m2-19-trust-retune/run.py fit eval controls tables
-Per-trial outputs go to C:/Users/zhang/bci-data/derived/m2-19-trust-retune only. The repo gets aggregates + configs.
+Per-trial outputs go to <bci-data>/derived/m2-19-trust-retune only. The repo gets aggregates + configs.
 """
 
 from __future__ import annotations
@@ -54,7 +54,8 @@ from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer  # noq
 
 B = T.B
 DER_IN = T.DERIVED  # M4-01/02 derived inputs: READ ONLY
-OWN = Path("C:/Users/zhang/bci-data/derived/m2-19-trust-retune")  # the only place this task writes per-trial files
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+OWN = DATA_ROOT / "derived/m2-19-trust-retune"  # the only place this task writes per-trial files
 assert OWN.name == "m2-19-trust-retune"
 OWN.mkdir(parents=True, exist_ok=True)
 OUT = HERE / "results"

@@ -12,7 +12,7 @@ Our own code (Apache-2.0). Stages (each one writes a checkpoint in the derived f
   all      every stage, then the DONE file.
 
 Safety: a watcher thread stops the process (exit 3) on the file ``STOP`` in the derived folder or a working set
-above ``RSS_LIMIT_MB``. Text, truth and log-probs stay in ``C:\Users\zhang\bci-data\derived\p14-48``.
+above ``RSS_LIMIT_MB``. Text, truth and log-probs stay in ``<bci-data>\derived\p14-48``.
 
 Run (repo root; the detached form is launch.py)::
 
@@ -34,7 +34,8 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
@@ -44,7 +45,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DATA = Path(r"C:\Users\zhang\bci-data")
 RAW = DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 P15 = DATA / "derived/p15-08"  # read only (splits.json)
 P1441 = DATA / "derived/p14-41"  # read only (log-probs for the check)

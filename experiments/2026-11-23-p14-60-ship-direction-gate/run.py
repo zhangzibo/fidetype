@@ -16,13 +16,15 @@ Stages (``all`` = recheck wiring):
   packaged guards apply the direction gate. The test set was already used (P5-36b), so these counts are not
   evidence for the rule. Output: ``results/wiring.json``.
 
-Log, DONE / FAILED / STOP: C:/Users/zhang/bci-data/derived/p14-60. Our own code (Apache-2.0).
+Log, DONE / FAILED / STOP: <bci-data>/derived/p14-60. Our own code (Apache-2.0).
 """
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = ""
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
@@ -31,7 +33,6 @@ import sys  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
-from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -39,8 +40,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 RES = HERE / "results"
-OWN = Path("C:/Users/zhang/bci-data/derived/p14-60")
-LP = Path("C:/Users/zhang/bci-data/derived/p14-41")  # read only
+OWN = DATA_ROOT / "derived/p14-60"
+LP = DATA_ROOT / "derived/p14-41"  # read only
 CFG = {"builtin": "tcfg-39aac48688b8bd12", "lm": "tcfg-f498c0637536daec"}
 COH = {"builtin": 0.004183090472992479, "lm": 0.003485725778021531}
 BEFORE = {"builtin": "experiments/2026-11-21-p14-54-willett-order-gate/results/recheck-builtin-gated.json",

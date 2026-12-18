@@ -11,7 +11,7 @@ Sets and systems (guards read only; nothing is re-calibrated):
 
 The decoders and the LLM first use the saved caches (read only). New inputs miss them: then the same word decoder
 (CPU) decodes and the same LLM (Qwen2.5-1.5B-Instruct Q4_K_M, llama-cpp-python, CPU) scores. New cache entries go to
-C:/Users/zhang/bci-data/derived/p15-56/ only. A stop loses at most the current system's guard decisions (the caches
+<bci-data>/derived/p15-56/ only. A stop loses at most the current system's guard decisions (the caches
 survive); a rerun skips finished systems.
 
 Run (repo root), detached:
@@ -53,11 +53,12 @@ from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.benchmark import hallucination as HB  # noqa: E402
 from fidetype.streams.spec import NeuralTextStream  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN_ROOT = DER / "p15-56"  # the only derived folder this task writes
 assert OWN_ROOT.name == "p15-56"
 OUT = HERE / "results"
-LLM_PATH = Path("C:/Users/zhang/bci-data/models/qwen2.5-1.5b-instruct-gguf/qwen2.5-1.5b-instruct-q4_k_m.gguf")
+LLM_PATH = DATA_ROOT / "models/qwen2.5-1.5b-instruct-gguf/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 LLM_SHA = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 V01 = REPO / "benchmark/results/halluc-v0.1"
 V02 = REPO / "benchmark/results/halluc-v0.2"

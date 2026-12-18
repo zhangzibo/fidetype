@@ -28,8 +28,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
-RUNS = Path("C:/Users/zhang/bci-data/runs")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
+RUNS = DATA_ROOT / "runs"
 D_IN = DER / "m4-01-02-lookahead"  # READ ONLY: texts, sessions, phonemes
 M413_RUN = RUNS / "m4-13-long0"  # READ ONLY: best.pt
 M413_DONE = RUNS / "m4-13-queue.DONE"  # READ ONLY: the M4-13 queue's finish marker

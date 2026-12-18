@@ -11,7 +11,7 @@ Stages (CPU only; run each in its own process):
   downstream P14-19 step 3: reruns of the downstream analyses with redirected tables; results/p14-19-step3.json.
   queue      all of the above in order, one child process per stage.
 
-Local outputs only: C:/Users/zhang/bci-data/derived/p14-18-19/. Repo: counts, rates and metrics only.
+Local outputs only: <bci-data>/derived/p14-18-19/. Repo: counts, rates and metrics only.
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- \\
       .venv\\Scripts\\python.exe -I experiments/2026-11-17-p14-18-19-followups/run.py --stage queue
 """
@@ -42,12 +42,13 @@ R3 = EXP / "2026-11-12-paper1-r3-analyses"
 R4 = EXP / "2026-11-12-paper1-r4-analyses"
 P1415 = EXP / "2026-11-17-p14-15-retune"
 SMOKE = int(os.environ.get("P1419_SMOKE", "0"))  # > 0: code check on a few trials, separate folder
-DER = Path("C:/Users/zhang/bci-data/derived/p14-18-19")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived/p14-18-19"
 assert DER.name == "p14-18-19"
 if SMOKE:
     DER = DER / "smoke"
 DER.mkdir(parents=True, exist_ok=True)
-DER1415 = Path("C:/Users/zhang/bci-data/derived/p14-15-retune")  # read only
+DER1415 = DATA_ROOT / "derived/p14-15-retune"  # read only
 TABD = DER / "tables"
 FWD = DER / "forward"
 OUT = HERE / "results"
@@ -272,8 +273,8 @@ def stage_rebuild() -> None:
 # ---------------------------------------------------------------------------
 
 M4EXP = {"m412": EXP / "2026-11-14-m4-12-decoder-retrain", "m402": EXP / "2026-11-13-m4-01-02-lookahead"}
-M4CACHE = {"m412": Path("C:/Users/zhang/bci-data/derived/m4-12-decoder-retrain/word-decode-cache.pkl"),
-           "m402": Path("C:/Users/zhang/bci-data/derived/m4-01-02-lookahead/word-decode-cache.pkl")}
+M4CACHE = {"m412": DATA_ROOT / "derived/m4-12-decoder-retrain/word-decode-cache.pkl",
+           "m402": DATA_ROOT / "derived/m4-01-02-lookahead/word-decode-cache.pkl"}
 
 
 def derive_dec(dec, ep: float):

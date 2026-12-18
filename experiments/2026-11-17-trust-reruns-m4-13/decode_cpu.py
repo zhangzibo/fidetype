@@ -35,9 +35,10 @@ import numpy as np  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
-D_IN = Path("C:/Users/zhang/bci-data/derived/m4-01-02-lookahead")  # READ ONLY
-RUNS = Path("C:/Users/zhang/bci-data/runs")  # READ ONLY
-OUT = Path("C:/Users/zhang/bci-data/derived/trust-reruns-m4-13")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+D_IN = DATA_ROOT / "derived/m4-01-02-lookahead"  # READ ONLY
+RUNS = DATA_ROOT / "runs"  # READ ONLY
+OUT = DATA_ROOT / "derived/trust-reruns-m4-13"
 
 
 def save_logprobs(path: Path, arrays: dict) -> None:

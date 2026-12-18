@@ -37,6 +37,8 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+SOAK_DONE = DATA_ROOT / "soak/m6-13/DONE"
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import t15 as T  # noqa: E402
@@ -430,7 +432,7 @@ def stage_emission() -> dict:
 
 
 def soak_finished() -> bool:
-    return Path("C:/Users/zhang/bci-data/soak/m6-13/DONE").exists()
+    return SOAK_DONE.exists()
 
 
 def stage_latency(n_trials: int = 200, force: bool = False) -> dict:

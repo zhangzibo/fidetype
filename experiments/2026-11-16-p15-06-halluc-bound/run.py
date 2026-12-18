@@ -5,9 +5,9 @@ P14-03 guard and then the P15-06 joint Learn then Test of (commit_p, tau_commit,
 final guard decides the 701 held-out val_eval trials, the held-out uniform / shuffled controls (the same seeded
 draws as P15-05) and the swapped-signal control (the same derangement as P15-05).
 
-Caches (read only): C:/Users/zhang/bci-data/derived/f2-e3-llm-grounding/ (base n-best pickle, LLM sqlite). The
+Caches (read only): <bci-data>/derived/f2-e3-llm-grounding/ (base n-best pickle, LLM sqlite). The
 LLM sqlite is copied once to the own folder; new LLM scores (if any) go into the copy only. New base n-best
-entries (if any) go into an own pickle. Per-trial outputs: C:/Users/zhang/bci-data/derived/p15-06-halluc-bound/.
+entries (if any) go into an own pickle. Per-trial outputs: <bci-data>/derived/p15-06-halluc-bound/.
 
     .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
         .venv\\Scripts\\python.exe -I experiments/2026-11-16-p15-06-halluc-bound/run.py explore B1_rescore_G
@@ -57,7 +57,8 @@ from fidetype.trust.grounding import GroundingCheck, lexicon_label_fn  # noqa: E
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 P5 = json.loads((REPO / CFG["p15_05_config"]).read_text(encoding="utf-8"))  # the P15-05 config (read only)
 P5RES = json.loads((REPO / CFG["p15_05_results"]).read_text(encoding="utf-8"))
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 SRC_ROOT = DER / "f2-e3-llm-grounding"  # P15-05 caches: READ ONLY
 OWN_ROOT = DER / "p15-06-halluc-bound"  # the only place this task writes per-trial files and caches
 assert OWN_ROOT.name == "p15-06-halluc-bound" and SRC_ROOT != OWN_ROOT

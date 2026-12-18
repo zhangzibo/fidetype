@@ -15,7 +15,7 @@ Stages:
   compare                  reference checks, CI half-widths, decisions -> results/*.json
   queue                    all of the above in the plan order, one child process each
 
-Local outputs only: C:/Users/zhang/bci-data/derived/p14-21/. Repo: counts, rates and metrics only.
+Local outputs only: <bci-data>/derived/p14-21/. Repo: counts, rates and metrics only.
 """
 
 from __future__ import annotations
@@ -44,7 +44,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 EXP = REPO / "experiments"
 sys.path.insert(0, str(REPO / "src"))
-DER = Path("C:/Users/zhang/bci-data/derived/p14-21")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived/p14-21"
 assert DER.name == "p14-21"
 DER.mkdir(parents=True, exist_ok=True)
 OUT = HERE / "results"

@@ -18,7 +18,7 @@ more labels than frames); this script adds float32 storage, one session at a tim
 
 Safety: a watcher thread stops the process (exit 3) if the file ``STOP`` exists in the derived folder or the
 working set passes ``RSS_LIMIT_MB``. Per-sentence records (decoded text, truth) stay in
-``C:\Users\zhang\bci-data\derived\p14-41``; the repo gets aggregates only.
+``<bci-data>\derived\p14-41``; the repo gets aggregates only.
 
 Run (repo root; the detached form is launch.py)::
 
@@ -40,7 +40,8 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only: the GPU belongs to another job
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
@@ -50,7 +51,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DATA = Path(r"C:\Users\zhang\bci-data")
 RAW = DATA / "raw/willett-handwriting/extracted/handwritingBCIData/Datasets"
 P15 = DATA / "derived/p15-08"  # read only (splits.json)
 OWN = DATA / "derived/p14-41"

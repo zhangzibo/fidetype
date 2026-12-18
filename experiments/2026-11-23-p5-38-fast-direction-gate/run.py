@@ -26,13 +26,15 @@ Stages:
 - ``compare``: ``results/identity-recheck.json`` from the two re-check records per guard (the decision
   sequences must be equal), and the summary ``results/results.json``.
 
-Log, DONE-<stage> / FAILED-<stage> / STOP: C:/Users/zhang/bci-data/derived/p5-38. Our own code (Apache-2.0).
+Log, DONE-<stage> / FAILED-<stage> / STOP: <bci-data>/derived/p5-38. Our own code (Apache-2.0).
 """
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = ""
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
@@ -43,7 +45,6 @@ import sys  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
-from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -51,8 +52,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 RES = HERE / "results"
-OWN = Path("C:/Users/zhang/bci-data/derived/p5-38")
-LP = Path("C:/Users/zhang/bci-data/derived/p14-41")  # read only
+OWN = DATA_ROOT / "derived/p5-38"
+LP = DATA_ROOT / "derived/p14-41"  # read only
 CFG = {"builtin": "tcfg-39aac48688b8bd12", "lm": "tcfg-f498c0637536daec"}
 N_BENCH = 20
 REPS = 3

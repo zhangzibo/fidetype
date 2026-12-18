@@ -13,7 +13,7 @@ Our own code (Apache-2.0). Stages (each one writes a checkpoint in the derived f
   guard_count (only if the plan's last packaging case happens): the guard with the count gate.
 
 Safety: a watcher thread stops the process (exit 3) on the file ``STOP`` in the derived folder or a working set
-above ``RSS_LIMIT_MB``. Text, truth and features stay in ``C:\Users\zhang\bci-data\derived\p14-49``.
+above ``RSS_LIMIT_MB``. Text, truth and features stay in ``<bci-data>/derived/p14-49``.
 
 Run (repo root; the detached form is launch.py)::
 
@@ -35,7 +35,8 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", r"C:\Users\zhang\bci-data\pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
@@ -45,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-DATA = Path(r"C:\Users\zhang\bci-data")
+DATA = DATA_ROOT
 P15 = DATA / "derived/p15-08"  # read only (splits.json, meta.json)
 P1448 = DATA / "derived/p14-48"  # read only (log-probs, items.json, gate.json)
 P1538 = DATA / "derived/p15-38"  # read only (F hyps of R-ball-s0 with the new LM)

@@ -11,7 +11,7 @@ Run (repo root): launch.py (detached), or in the foreground:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-19-p15-22-llm-learned/run.py all
 Smoke test (val_select subsets only; val_eval is never read): P1522_SMOKE=1 run.py smoke
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-22/ only. Repo: aggregates + guard files.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-22/ only. Repo: aggregates + guard files.
 """
 
 from __future__ import annotations

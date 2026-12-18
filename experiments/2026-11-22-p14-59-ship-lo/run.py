@@ -7,14 +7,16 @@ Usage (repo root; CPU only)::
 
 Stages: ``cal`` (re-check 1: calibrate the LM guard with lo_new), ``select`` (re-check 2: coherence threshold on S),
 ``eval`` (re-check 3: recheck_offer_control; test 80 x 5 inputs), ``score`` (rules -> results/results.json), ``all``.
-Each stage writes a checkpoint in C:/Users/zhang/bci-data/derived/p14-59 and is skipped when it is done.
+Each stage writes a checkpoint in <bci-data>/derived/p14-59 and is skipped when it is done.
 Stop: create derived/p14-59/STOP. Our own code (Apache-2.0).
 """
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
-os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", "C:/Users/zhang/bci-data/pretrained")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 os.environ["HIP_VISIBLE_DEVICES"] = ""
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 
@@ -26,7 +28,6 @@ import sys  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
-from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -34,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 RES = HERE / "results"
-DER = Path("C:/Users/zhang/bci-data/derived")
+DER = DATA_ROOT / "derived"
 OWN = DER / "p14-59"
 P1441 = DER / "p14-41"  # read only
 LO_NEW = 0.5659314232741417  # P14-58 results/p58-rule.json

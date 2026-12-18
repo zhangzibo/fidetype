@@ -11,9 +11,9 @@ Stages (one process each):
 Run (repo root), for example:
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-20-p15-34-margin-guard/run.py select
-Per-trial files (with text) and caches: C:/Users/zhang/bci-data/derived/p15-34/ only. Repo: aggregates.
+Per-trial files (with text) and caches: <bci-data>/derived/p15-34/ only. Repo: aggregates.
 Read only: derived/p15-22/, derived/p15-26/ (decoder outputs, LLM scores, P15-22 decisions).
-Stop file: C:/Users/zhang/bci-data/derived/p15-34/STOP (a worker stops after its current draw).
+Stop file: <bci-data>/derived/p15-34/STOP (a worker stops after its current draw).
 """
 
 from __future__ import annotations
