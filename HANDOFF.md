@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 20:33 PST (records R-107)
+
+- Head 25e293b6. First batch 9a51c632 covers P15-67, P15-69, P4-46, P3-11 and P13-32. The second batch covers P15-42, P15-46, P15-76, P15-48, P11-24 and P8-12. All 11 remain open. Unchanged at 736/845 done, 109 remaining.
+- [Review notes](wiki/log.md) include the P15-76 wall-time correction and the withdrawn P11-24 excess-risk claim. No new results or approvals. D-27 remains paused.
+- Preserve the 15:40 preprint freeze and instructions below. No concurrent studies or timing work. Keep R-100 inputs and R-102 recovery safeguards. No P13-24 restart during the audit. Attempt 3 still requires investigation, exclusive CPU coordination and separate approval.
+
 ## Update 2026-12-17 19:14 PST (records R-106)
 
 - Head 9c2e74de. P8-12 (gap 457) remains open. Portable paths cover 23 replay scripts (two docstring-only changes) and the shared trust loader. All 100 generated checks and three independent reviews passed.

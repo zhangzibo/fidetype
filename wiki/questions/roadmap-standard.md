@@ -1183,6 +1183,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 #### P3-11 Collector soak test: 24 h run, reconnects, memory
 - **Gap:** 114 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P3-04, M6-13, M6-15.
 - **Status:** `in_progress`. The Dec 8 registered soak at e95577e8 was interrupted in epoch 1. The Dec 12 15:29 PST handoff recorded all three launch PIDs absent. The last checkpoint (Dec 8, 23:25 PST) still said running and recorded 3,721/8,640 pairs, 41 WebSocket source resumes, 41 WebSocket client resumes and 20 LSL resumes. The lifetime RSS peak and terminal decision, latency and memory gates are unavailable. A fresh uninterrupted attempt requires a reserved timing slot. The read-only inspector passed 27 synthetic tests. Resuming would start another epoch and cannot establish an uninterrupted pass. [Read-only inspection and recovery](../../experiments/2026-12-07-collector-soak/results.md).
+- **R-107 (2026-12-17)** `9a51c632`. Recovery audit checks saved epoch pairs and RSS rows. The uninterrupted registered 24 h run remains.
 - **Depends on:** P3-04 (done); the M6-15 soak harness (done).
 - **Source:** User question (2026-11-19): "is this for every language, all devices, UI, SDK, production integration?" M6-13 (1 h+) and M6-15 (7 h) soak-tested the live path (BrainFlow -> LSL -> trust). No soak test covers the collector (receivers, guard processor, exporters, WebSocket clients that connect and drop).
 - **Done when:** A pre-registered 24 h collector run (replay input over WebSocket and LSL, guard on, file and WebSocket exporters, forced client and source reconnects) meets written criteria: no crash, bounded memory growth, no lost or duplicate decisions, p95 added latency inside the 50 ms budget. A results page gives the check, stop and resume commands.
@@ -1555,6 +1556,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P4-46 hd-emg preset: validate on public high-density EMG data
 - **Gap:** 431 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
 - **Status:** `in_progress`. `1d72e5c` `261e431`. The two high-density EMG reports measure common referencing, including a separate post-warm-up excerpt. Independent clean-channel labels needed for a false-positive estimate remain unavailable.
+- **R-107 (2026-12-17)** `9a51c632`. Scorer counts flags on independently labelled clean channel-seconds. Verified labels, rates and documentation remain.
 - **Priority:** medium.
 - **Serves:** EMG device makers, research labs.
 - **Depends on:** P4-31 (done); a public high-density EMG dataset (download, disk); CPU.
@@ -2450,6 +2452,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **December 12 batch.** Four generated reader checks passed for the three historical scripts. Only the archived default rebases. Explicit paths survive, main and worker use the replay cache, and an unreadable explicit cache stops without replacing it. Remaining historical paths still need disposition.
 - **Gap:** 457 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of the repo hygiene rule.
 - **Status:** `in_progress`. `c9ca0d5`. Five MEG commands resolve their data roots from the environment or home directory and honor explicit overrides. The tracked-path check catches new home paths and checks distributed files. Historical matches outside those packages still require per-file classification and cleanup. A match count alone cannot establish full coverage. Preserve archived result values.
+- **R-107 (2026-12-17)** `25e293b6`. Pilot decoder roots and gated replay overrides passed 20 generated checks. Repository-wide cleanup, end-to-end checks and CI enforcement remain.
 - **Update (2026-12-12).** Portable paths now cover paper build instructions and tool overrides, public setup guides and wiki examples. The paper instructions specify absolute compiler overrides and the LaTeX working directory. Remaining historical paths need individual review.
 - **Review (2026-12-12).** Independent review passed for six tools/benchmark scripts. Three now use portable defaults for six paths, and three update example paths only. Six parser tests verified home fallback, configured roots with spaces and explicit overrides. Remaining tracked paths still need individual review.
 - **Update (2026-12-12).** Independent review passed 66 isolated path comparisons across ten test files and 24 path-selection probes across four data, pretrained and rental tools. The rental speed parser also passed with no home directory in synthetic mode. Other tracked paths still need review.
@@ -2778,7 +2781,8 @@ Also externally blocked: ethics approval, volunteers, user studies, peer review.
 
 #### P11-24 Tell the two EMG shift margins apart on held-out users or new sessions
 - **Gap:** 173 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P11-23). Follow-up of P11-23, P11-20.
-- **Status:** `todo`. May be externally limited by data (held-out users or new sessions outside the current track val / test).
+- **Status:** `in_progress`. May be externally limited by data (held-out users or new sessions outside the current track val / test).
+- **R-107 (2026-12-17)** `25e293b6`. Review rejected an unsupported claim that margins removed excess risk. The scorer now reports exceedance counts. Fixtures cover both historical margin sessions. Re-review passed. A registered independent holdout remains.
 - **Depends on:** P11-23 (done; `experiments/2026-11-21-p11-23-shift-margin-steps/run.py`); held-out-user or new-session EMG data; CPU.
 - **Source:** P11-23 ([results](../../experiments/2026-11-21-p11-23-shift-margin-steps/results.md)): on the current test set both margins (m = 0.0045 of P11-20 and m2 = 0.0185 of P11-23) give 0 / 40 draws above alpha, so this test cannot show that the larger margin is needed.
 - **Done when:** a held-out-user or new-session check of (A2) is pre-registered and run, and it reports which margin keeps the test error at or below alpha.
@@ -3138,7 +3142,8 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-32 Commit the per-item calibration scores
 - **Gap:** 358 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **R-107 (2026-12-17)** `9a51c632`. Read-only score replay covers eight guards. Dataset licence review, notices and approved hashed scores remain.
 - **Priority:** low.
 - **Serves:** benchmark users (reruns without the decoders).
 - **Depends on:** P13-17 (done); a licence check per dataset (the report says the licences allow it); CPU.
@@ -4847,7 +4852,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-42 Better forced aligners for arms R and S
 - **Gap:** 185 of the [open-gap list](open-gaps.md) (added 2026-11-22 by P15-36). Follow-up of P15-36, P15-35.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **R-107 (2026-12-17)** `25e293b6`. R/S library routing supports uniform fallback. Register lag bounds and rerun H2-H4.
 - **Depends on:** P15-36 (done); GPU.
 - **Source:** P15-36 (2026-11-22, results `01ee3b9`, [results](../../experiments/2026-11-22-p15-36-budget-matched/results.md)): the forced-aligner lag hit the 99-frame clip in 6 of 12 R / S libraries, so for R and S the synthetic sentences may be close to noise. H2-H4 win only at 30 min, where R and S are poor and unstable.
 - **Done when:** a pre-registered rule gives R and S usable aligners (lag inside the clip in every library), or uses the uniform cut for weak aligners, and H2-H4 are re-checked under it.
@@ -4879,7 +4885,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-46 Stronger C2 readout with repeated deranged runs
 - **Gap:** 198 of the [open-gap list](open-gaps.md) (added 2026-11-23 by P15-43). Follow-up of P15-43.
-- **Status:** `todo`. Medium priority.
+- **Status:** `in_progress`. Medium priority.
+- **R-107 (2026-12-17)** `25e293b6`. Paired sentence bootstrap reports repeated deranged-minus-normal CER by seed. Register the run count and rule, then apply them to E1.
 - **Serves:** research labs.
 - **Depends on:** P15-43 (done; local per-sentence outputs in `C:/Users/<user>/bci-data/derived/p15-43/`); GPU for the extra deranged runs; CPU for the bootstrap. Medium priority.
 - **Source:** P15-43 (2026-11-23, results `a98964c`, [results](../../experiments/2026-11-23-p15-43-c2-30min/results.md)): the C2 margins are near the threshold on every seed (fails −0.011 to −0.033; passes +0.030 and +0.067). One deranged run per seed cannot separate a true gap of about 0.08-0.10 from a gap of 0.10 or more.
@@ -4900,6 +4907,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Projection review (Dec 12).** On generated inputs, the limited train/val_select projection reproduced both registered writer outputs byte for byte. Six tests covered parity, forbidden fields and binding the projection to original source stamps. The candidate accepts projected bytes and an independently pinned receipt. It cannot extract from mixed metadata, verify source stability across extraction or deliver the trusted private pair. D-27 route 2 remains decided. The alternative contract awaits an explicit decision. [Decision queue](decision-queue.md#decided).
 - **Gap:** 208 of the [open-gap list](open-gaps.md) (added 2026-11-23 by the frontier plan). Follow-up of P15-39, P15-37.
 - **Status:** `in_progress`. 8d94bb3 binds tune keys and decode archives to the registered split and adds the fit, draw and terminal report runners. Generated checks cover the pipeline. The real tune-only smoke, queue admission, registered training and calibration-inclusive safe-WPM interval over 120 draws against 4.0153 remain open. The private split.json and source-bound tune-labels.json were absent at admission. The normal CPU validator refused before decode. Supply the trusted pair or assign an isolated preparer with explicit authority to parse the mixed source. D-27 decided 2026-12-11 (D-35): route 2, a separate isolated CPU preparer runs the registered split writer under the stated read limits. It has not run yet. The protocol prescribes the split procedure and names no preparer. The smoke worker remains tune-only.
+- **R-107 (2026-12-17)** `25e293b6`. Split guard skips excluded strings before decoding. D-27 stays paused pending isolated preparation and the registered holdout run.
 - **Split audit (2026-11-25).** Amendment 1 (`98db2e2`) and `calibrate(groups=)` (`d0a6a29`) apply rules 5 and 6 with the existing `config_id`. The former split crossed about 110 sentence groups per draw in arm A. The amended split crossed zero. Follow-up gap 237 is [P15-60](#p15-60-sentence-repeat-correlation-in-the-t15-ltt-part).
 - **Serves:** research labs.
 - **Depends on:** pre-registration `29c1dc9`; a free GPU (local, or rented once the user approves); CPU for the hold-out rule.
@@ -5056,7 +5064,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-67 EMG trunk with per-session input layers for the F3 small-data test
 - **Gap:** 260 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `todo`. **Update 2026-11-28:** stays open; kept out of Plan B (`d7b699b`).
+- **Status:** `in_progress`. **Update 2026-11-28:** stays open; kept out of Plan B (`d7b699b`).
+- **R-107 (2026-12-17)** `9a51c632`. Session split, retry and arm-specific C2 checks added. Source training and registered E/E0 versus R comparisons remain.
 - **2026-12-17 (R-103).** 353c1ad7 records the prospective session-specific EMG plan with matched E0 controls. It grants no run approval. Training and the E and E0 comparisons against R at 3, 12 and 24 sentences per session with C2 and at least three seeds remain pending. [Prospective plan](../../experiments/2026-12-16-f3-session-emg/plan.md).
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration; emg2qwerty data (CC BY-NC-SA 4.0: research track, local weights only); the local GPU.
@@ -5073,7 +5082,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-69 S1 blank-bias ablation at full schedules
 - **Gap:** 262 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **R-107 (2026-12-17)** `9a51c632`. Full-schedule S1 on/off pairs prepared. Five-seed validation runs, trained rates and CER remain.
 - **Serves:** research labs.
 - **Depends on:** P15-54 code (`0f1562c`); val sessions only; the local GPU.
 - **Source:** P15-54 results (`31b9911`), pilot and limits: with S1 on, 0 of 10 runs did not train (off: 3 of 10), but S1 runs learned more slowly early (val CER at step 400: 0.906-1.000 vs 0.817-0.895 for the bias-off runs that trained). Whether S1 costs final accuracy on the short schedules is not tested.
@@ -5134,7 +5144,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P15-76 Step-budget study for long T15 trainings
 - **Gap:** 278 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of M4-13, R-48.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **R-107 (2026-12-17)** `25e293b6`. Review failed because total wall time could exclude validation. Both curves now require training plus every evaluation. Re-review passed. Registered comparison and budget rule remain.
 - **Priority:** medium.
 - **Serves:** research labs; every long T15 training.
 - **Depends on:** a new pre-registration; the local GPU. New runs only: no running job or pre-registered plan changes without an amendment before its start.
