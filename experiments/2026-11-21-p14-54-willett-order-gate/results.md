@@ -1,6 +1,6 @@
 # P14-54 results: a frame-order-aware offer gate for both `willett-hw` guards (2026-11-21)
 
-Plan: [plan.md](plan.md), pre-registered in `09def1e` (with [run.py](run.py) and the new feature `nb_coherence`) before any feature value was computed on the `willett-hw` data. Code: the P5-33 `fidetype.trust.offer_gate.OfferGate` (reused). Outputs: `results/*.json` (counts and thresholds only). Per-item files and logs stay in `C:\Users\zhang\bci-data\derived\p14-54\` only.
+Plan: [plan.md](plan.md), pre-registered in `09def1e` (with [run.py](run.py) and the new feature `nb_coherence`) before any feature value was computed on the `willett-hw` data. Code: the P5-33 `fidetype.trust.offer_gate.OfferGate` (reused). Outputs: `results/*.json` (counts and thresholds only). Per-item files and logs stay in `<bci-data>\derived\p14-54\` only.
 
 ## Verdict
 

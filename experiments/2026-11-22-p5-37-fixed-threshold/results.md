@@ -9,7 +9,7 @@ updated: 2026-11-23
 
 Roadmap: [P5-37](../../wiki/questions/roadmap-standard.md#p5-37-fixed-threshold-0-rule-for-the-lm_beam_direction-offer-gate) (gap 189). Earlier work: [P5-36b](../2026-11-22-p5-36b-two-direction-lm/results.md) (`dab694f`, `a7bfbc8`).
 
-History: the data audit (`5d74a8e`, 2026-11-22 22:12) found no clean unused `willett-hw` data (section "Data audit" below). The user chose **option A** (the decoder's training pool, bias stated in advance). Pre-registration: [plan.md](plan.md) with [run.py](run.py) and [launch.py](launch.py), commit `d8231f8` (2026-11-22 23:30:42), before any gate number on the pool. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log); audit counts: [results/data-audit.json](results/data-audit.json). Per-item records (actions, coherence, feature values, times; no text) stay in `C:\Users\zhang\bci-data\derived\p5-37\` only.
+History: the data audit (`5d74a8e`, 2026-11-22 22:12) found no clean unused `willett-hw` data (section "Data audit" below). The user chose **option A** (the decoder's training pool, bias stated in advance). Pre-registration: [plan.md](plan.md) with [run.py](run.py) and [launch.py](launch.py), commit `d8231f8` (2026-11-22 23:30:42), before any gate number on the pool. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log); audit counts: [results/data-audit.json](results/data-audit.json). Per-item records (actions, coherence, feature values, times; no text) stay in `<bci-data>\derived\p5-37\` only.
 
 ## Verdict
 

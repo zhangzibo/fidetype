@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P14-48: `willett-hw` with the same-LM readout and a no-signal gate (results)
 
-Pre-registration: [plan.md](plan.md) (commit `59c32ea`, before any real-data result). Code: commit `f14b5b4` ([run.py](run.py), [launch.py](launch.py), `src/fidetype/pretrained/lmreadout.py`, `tests/test_pretrained_lmreadout.py`). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (text, truth, decisions), log-probs and the guard file stay in `C:\Users\zhang\bci-data\derived\p14-48\` only.
+Pre-registration: [plan.md](plan.md) (commit `59c32ea`, before any real-data result). Code: commit `f14b5b4` ([run.py](run.py), [launch.py](launch.py), `src/fidetype/pretrained/lmreadout.py`, `tests/test_pretrained_lmreadout.py`). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (text, truth, decisions), log-probs and the guard file stay in `<bci-data>\derived\p14-48\` only.
 
 Run: 2026-11-20 22:49:52 - 23:09:02, detached, isolation class `background`, 4 threads, CPU only (no GPU). Stages: lp 807 s, gate < 1 s, readout 60 s, guard 152 s, decide 126 s. Peak working set **1,307 MB** (limit 5,500 MB). No stop, no restart.
 
@@ -95,7 +95,7 @@ The P14-41 guard (no LM) offered on 4 / 80 time-shuffled and 77 / 80 frame-shuff
 - `src/fidetype/pretrained/lmreadout.py`: the P11-07 `LMBeam` (method unchanged; test: equal tokens and scores to the experiment file on random inputs, chunked and whole pushes), `NoSignalGate` (the P11-12 fit rule), `LmReadout`, `readout_for`.
 - `XBodyCtcDecoder`: `text(stream, readout="greedy" | "lm")` (greedy stays the default), `lm_readout(gate=None | gate | False)`, `guard(readout="lm")`. `m.decide(stream)` keeps the P14-41 guard.
 - Manifest `willett-hw.json`: a `text` file row for `eng_tatoeba_6gram_mkn_noE2Q.npz` (SHA-256 `7c4f133c...`, 3,348,165 bytes, local only), a second `guard` row (`willett-hw.lm.guard.json`), `licence.text_files` (CC BY 2.0 FR with attribution), and a `readouts.lm` block (settings, gate values and rule, metrics, null controls, a plain warning about the N1 failure, licence, test overlap, trust). A `limits` line names the LM, the overlap and the gate failure.
-- Local files (not in git): `C:\Users\zhang\bci-data\pretrained\text\eng_tatoeba_6gram_mkn_noE2Q.npz`, `C:\Users\zhang\bci-data\pretrained\willett-hw\willett-hw.lm.guard.json`.
+- Local files (not in git): `<bci-data>\pretrained\text\eng_tatoeba_6gram_mkn_noE2Q.npz`, `<bci-data>\pretrained\willett-hw\willett-hw.lm.guard.json`.
 - Check: `load("willett-hw").guard(readout="lm")` loads `tcfg-8fa3866deec917f3`; its decisions and `m.text(stream, readout="lm")` equal the run on the first 10 test sentences (10 / 10 each).
 - Tests: `tests/test_pretrained_lmreadout.py` + `tests/test_pretrained.py`: 24 passed.
 - `docs/pretrained-decoders.md`: the readout, the gate, the licence, the overlap and the second guard.
@@ -122,7 +122,7 @@ None from the plan. Note: the LM is the P15-25 file (13 / 80 test sentences in t
 |---|---|
 | Tests (CPU, seconds) | `.venv\Scripts\python.exe -m pytest -q tests/test_pretrained_lmreadout.py` |
 | All stages, detached (about 20 min CPU) | `.venv\Scripts\python.exe experiments/2026-11-20-p14-48-willett-lm-readout/launch.py` |
-| Check / stop / resume | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p14-48\DONE` exists; stop: create `derived\p14-48\STOP`; resume: delete STOP and launch again (finished stages are skipped) |
+| Check / stop / resume | tail `results/run.log`; done when `<bci-data>\derived\p14-48\DONE` exists; stop: create `derived\p14-48\STOP`; resume: delete STOP and launch again (finished stages are skipped) |
 
 ## Licence
 Willett data CC0 1.0. LM text CC BY 2.0 FR (Tatoeba contributors). Our code Apache-2.0. This commit holds aggregates only: no weights, LM file, log-probs or text.

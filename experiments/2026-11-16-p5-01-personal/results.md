@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # P5-01: per-user profiles, drift detection, gated re-calibration (results)
 
-Plan (pre-registered, committed before any run): [plan.md](plan.md), commit `bec214c`. Code in the same commit: `src/fidetype/trust/drift.py`, `src/fidetype/trust/personal.py`, tests `tests/test_trust_personal.py` (17 tests). Numbers: [results/synth.json](results/synth.json), [results/replay.json](results/replay.json), [results/permutation.json](results/permutation.json). Per-item decisions only in `C:\Users\zhang\bci-data\derived\p5-01-personal\` (not in the repo). User guide: [docs/trust-personalisation.md](../../docs/trust-personalisation.md). CPU only: synthetic sweep 67 s, replay 19 s.
+Plan (pre-registered, committed before any run): [plan.md](plan.md), commit `bec214c`. Code in the same commit: `src/fidetype/trust/drift.py`, `src/fidetype/trust/personal.py`, tests `tests/test_trust_personal.py` (17 tests). Numbers: [results/synth.json](results/synth.json), [results/replay.json](results/replay.json), [results/permutation.json](results/permutation.json). Per-item decisions only in `<bci-data>\derived\p5-01-personal\` (not in the repo). User guide: [docs/trust-personalisation.md](../../docs/trust-personalisation.md). CPU only: synthetic sweep 67 s, replay 19 s.
 
 ## Outcome
 

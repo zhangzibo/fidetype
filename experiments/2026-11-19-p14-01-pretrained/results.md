@@ -7,7 +7,7 @@ updated: 2026-11-19
 
 # P14-01: model-card metrics, rerun with `fidetype.pretrained`
 
-Code: [run.py](run.py). Numbers: `results/results.json`; log: `results/run.log`. Per-trial records (decoded text, truth): `C:\Users\zhang\bci-data\derived\p14-01-pretrained\` only (R-24). CPU only (background class, 4 threads), no GPU.
+Code: [run.py](run.py). Numbers: `results/results.json`; log: `results/run.log`. Per-trial records (decoded text, truth): `<bci-data>\derived\p14-01-pretrained\` only (R-24). CPU only (background class, 4 threads), no GPU.
 
 Each stage loads the model with `fidetype.pretrained.load` (release files from the local cache, SHA-256 and size checked), decodes the **public data files** with `decode_file` (NumPy runtimes, no PyTorch) and recomputes the metric of the model card.
 

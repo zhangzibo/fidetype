@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P15-40: between-draw SD of the calibration-inclusive safe WPM at n = 361 / 481 / 722 (results)
 
-Pre-registration: [plan.md](plan.md), commit `f83397a`, committed and pushed before any number existed. Code and plan addendum (D2 K target 100, D1 K target 40, time limit 8 h): commit `1d64217`, before the main run. Aggregates (no text): [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p15-40\`.
+Pre-registration: [plan.md](plan.md), commit `f83397a`, committed and pushed before any number existed. Code and plan addendum (D2 K target 100, D1 K target 40, time limit 8 h): commit `1d64217`, before the main run. Aggregates (no text): [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `<bci-data>\derived\p15-40\`.
 
 Run details:
 - Smoke (calibration subsets only): 2026-11-21 08:12-08:20.

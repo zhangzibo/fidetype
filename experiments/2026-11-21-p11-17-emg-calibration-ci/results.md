@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P11-17: a safe-WPM interval for the EMG L-FL guard that includes the calibration draw (results)
 
-Pre-registration: [plan.md](plan.md), commit `7922ecf`. It was committed and pushed before any number was computed. Code and synthetic tests: `eecbac8` ([run.py](run.py), [launch.py](launch.py), [test_p11_17.py](test_p11_17.py)). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p11-17\`.
+Pre-registration: [plan.md](plan.md), commit `7922ecf`. It was committed and pushed before any number was computed. Code and synthetic tests: `eecbac8` ([run.py](run.py), [launch.py](launch.py), [test_p11_17.py](test_p11_17.py)). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt decisions (with text) are local only, in `<bci-data>\derived\p11-17\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id.
 
@@ -74,7 +74,7 @@ Consequences:
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-17-emg-calibration-ci/test_p11_17.py` |
 | Full run (detached; about 2.5 h CPU) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-17-emg-calibration-ci/launch.py eecbac8` (needs the P11-14 derived files `feat.pkl`, `model-L-FL.json`, `decisions-L-FL.json`, and the P11-09 / P11-11 / P11-12 inputs) |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-17\DONE` exists; stop the python processes whose command line has `p11-17-emg-calibration-ci` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-17\DONE` exists; stop the python processes whose command line has `p11-17-emg-calibration-ci` |
 
 ## Limits
 - Pinned decoder weights, gate, LM, lexicon and arm choice (plan limit (a)).

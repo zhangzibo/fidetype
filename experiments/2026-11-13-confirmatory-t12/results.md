@@ -81,6 +81,6 @@ The frozen configuration (guard + LTT max, α 0.05, δ 0.1) passed all three saf
 ## Files
 
 - Repo: `PROTOCOL.md`, `config.json`, `t12.py`, `prep.py`, `train_decoder.py`, `decode.py`, `run.py`, `results/`.
-- Outside the repo: `C:\Users\zhang\bci-data\raw\b2t24\` (raw); `C:\Users\zhang\bci-data\derived\2026-11-13-confirmatory-t12\` (normalised features, texts, log-probabilities, test records, provenance ledger `ledger-test.jsonl`); `C:\Users\zhang\bci-data\runs\t12-gru\` (run 1), `...\t12-gru-r2\` (final decoder).
+- Outside the repo: `<bci-data>\raw\b2t24\` (raw); `<bci-data>\derived\2026-11-13-confirmatory-t12\` (normalised features, texts, log-probabilities, test records, provenance ledger `ledger-test.jsonl`); `<bci-data>\runs\t12-gru\` (run 1), `...\t12-gru-r2\` (final decoder).
 
-Rerun (repo root): `.venv\Scripts\python.exe -I experiments/2026-11-13-confirmatory-t12/prep.py`; GPU `C:\Users\zhang\bci-data\runs\t12-queue.ps1` (train + decode); then `run.py --stage decoder`, `--stage trust` (refuses to overwrite `trust.json`), `--stage tables`.
+Rerun (repo root): `.venv\Scripts\python.exe -I experiments/2026-11-13-confirmatory-t12/prep.py`; GPU `<bci-data>\runs\t12-queue.ps1` (train + decode); then `run.py --stage decoder`, `--stage trust` (refuses to overwrite `trust.json`), `--stage tables`.

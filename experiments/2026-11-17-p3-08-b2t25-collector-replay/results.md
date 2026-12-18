@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P3-08: B2T '25 (T15) replay through the collector, latency against the 50 ms budget
 
-Code: [run.py](run.py). Numbers: [`results/m4-12-summary.json`](results/m4-12-summary.json) and [`results/m4-13-summary.json`](results/m4-13-summary.json) (aggregates only: latency, decision counts, conformance levels). Log: `results/run.log`. Per-trial files (n-best texts, truths, decisions, collector outputs): `C:\Users\zhang\bci-data\derived\p3-08-collector-replay\m4-12\` only.
+Code: [run.py](run.py). Numbers: [`results/m4-12-summary.json`](results/m4-12-summary.json) and [`results/m4-13-summary.json`](results/m4-13-summary.json) (aggregates only: latency, decision counts, conformance levels). Log: `results/run.log`. Per-trial files (n-best texts, truths, decisions, collector outputs): `<bci-data>\derived\p3-08-collector-replay\m4-12\` only.
 
 ## Outcome: **PASS**. p95 added latency **2.43 ms** (budget 50 ms); outputs reach producer level **NTS Trust-ready**
 
@@ -52,7 +52,7 @@ The numbers agree with the synthetic `implant-speech` WebSocket bench (p95 1.27 
 
 ## M4-13 replay (2026-11-17)
 
-Same set-up, same 120 `val_eval` trials (default `--trials 120`), with the M4-13 `long0` phoneme log-probs ([M4-13 results](../2026-11-15-m4-13-long-train/results.md)). Prep 4 min CPU; replay 20:37:53-21:14:06 local (2,171 s wall, real time). Summary: [`results/m4-13-summary.json`](results/m4-13-summary.json). Per-trial files: `C:\Users\zhang\bci-data\derived\p3-08-collector-replay\m4-13\` only.
+Same set-up, same 120 `val_eval` trials (default `--trials 120`), with the M4-13 `long0` phoneme log-probs ([M4-13 results](../2026-11-15-m4-13-long-train/results.md)). Prep 4 min CPU; replay 20:37:53-21:14:06 local (2,171 s wall, real time). Summary: [`results/m4-13-summary.json`](results/m4-13-summary.json). Per-trial files: `<bci-data>\derived\p3-08-collector-replay\m4-13\` only.
 
 Trust step: `fidetype.trust.calibrate` on the M4-13 `val_select` 10-best lists (alpha 0.05, delta 0.1, seed 0) gives `tcfg-aee7fe896ecfca23`: lambda_hat 0.74 (feasible), 53 in-sample LTT commits (8 wrong) of 271; null controls uniform 0/300, shuffled 1/200 (allowed 10): pass. The online ACI threshold at the end of the replay is 0.775.
 

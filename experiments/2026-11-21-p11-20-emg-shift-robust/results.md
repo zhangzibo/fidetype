@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P11-20: shift-robust calibration for the EMG L-FL guard (results)
 
-Pre-registration: [plan.md](plan.md), commit `20b5993`. It was committed and pushed before any number was computed. Code and synthetic tests: `d3511df` ([run.py](run.py), [launch.py](launch.py), [test_p11_20.py](test_p11_20.py)). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Log-probs and per-prompt decisions are local only, in `C:\Users\zhang\bci-data\derived\p11-20\`.
+Pre-registration: [plan.md](plan.md), commit `20b5993`. It was committed and pushed before any number was computed. Code and synthetic tests: `d3511df` ([run.py](run.py), [launch.py](launch.py), [test_p11_20.py](test_p11_20.py)). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Log-probs and per-prompt decisions are local only, in `<bci-data>\derived\p11-20\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id.
 
@@ -92,7 +92,7 @@ The [P11-22 sensitivity analysis](bootstrap-sensitivity.md) uses the published c
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-20-emg-shift-robust/test_p11_20.py` |
 | Full run (detached; about 2.5 h CPU: inference 42 min at 4 threads, draws 4 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-20-emg-shift-robust/launch.py d3511df` (needs the torch venv `C:\venvs\fidetype-rocm`, the P11-01 feature cache, labels and personal weights, the raw emg2qwerty HDF5 files, the P11-09 / P11-11 / P11-14 inputs and the P11-18 derived draws and memos) |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-20\DONE` exists; stop the python processes whose command line has `p11-20-emg-shift-robust` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-20\DONE` exists; stop the python processes whose command line has `p11-20-emg-shift-robust` |
 
 ## Limits
 - (a) Assumption (A) is not testable on calibration data alone. Sessions a and b were the checkpoint-selection sessions of the personal models. The two-step gap a -> track val was negative, so the step size changes between sessions.

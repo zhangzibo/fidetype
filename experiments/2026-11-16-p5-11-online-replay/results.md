@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P5-11: online guards through `guard.online(...)` on T12 / T15 (results)
 
-[Plan](plan.md) (committed in `3def17e` before the run). Script: [replay.py](replay.py) (CPU, background class; T12 5.5 min, T15 13.5 min, most of it the rebuild of the base guard and the first decode). Aggregates: [results/summary.json](results/summary.json). Per-item outputs (commit, wrong, threshold; no text): `C:/Users/zhang/bci-data/derived/p5-11-online-replay/`. Reference: [P15-04 results](../2026-11-16-p15-04-bandit/results.md) (controllers driven directly).
+[Plan](plan.md) (committed in `3def17e` before the run). Script: [replay.py](replay.py) (CPU, background class; T12 5.5 min, T15 13.5 min, most of it the rebuild of the base guard and the first decode). Aggregates: [results/summary.json](results/summary.json). Per-item outputs (commit, wrong, threshold; no text): `<bci-data>/derived/p5-11-online-replay/`. Reference: [P15-04 results](../2026-11-16-p15-04-bandit/results.md) (controllers driven directly).
 
 ## Outcome
 

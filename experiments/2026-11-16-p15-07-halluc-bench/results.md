@@ -13,7 +13,7 @@ Date: 2026-11-16. Code: `fidetype.benchmark.hallucination` (protocol `fidetype.h
   - `p15-05-B0_rescore`: P15-05 LLM rescoring (Qwen2.5-1.5B-Instruct Q4_K_M), no grounding.
   - `p15-06-B1_rescore_G`: the P15-06 guard: LLM rescoring + CTC grounding + fluent-wrong bound (joint LTT).
 - Fluency: `llm-table` = the LLM scores in the P15-06 cache with the P15-05 threshold of each set (T15 −7.8817, T12 −8.9165 nats per word; 0 missing scores). `conservative` = every wrong commit counts as fluent.
-- Per-trial records (with texts) stay in `C:/Users/zhang/bci-data/derived/p15-07-halluc-bench/`. The repo has the outcomes (flags) and the score cards in [`benchmark/results/halluc-v0.1/`](../../benchmark/results/halluc-v0.1/) and the summary in [results/results.json](results/results.json).
+- Per-trial records (with texts) stay in `<bci-data>/derived/p15-07-halluc-bench/`. The repo has the outcomes (flags) and the score cards in [`benchmark/results/halluc-v0.1/`](../../benchmark/results/halluc-v0.1/) and the summary in [results/results.json](results/results.json).
 
 ## Score cards
 

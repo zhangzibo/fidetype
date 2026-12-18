@@ -106,8 +106,8 @@ Suggested v5 recipe changes (for a future configuration; **not applied**):
 ## Files and reruns
 
 - [`repro.py`](repro.py): synthetic reproducer (seconds).
-- [`t12_dryrun.py`](t12_dryrun.py) `--stage dryrun` (about 3 min) and `--stage pool` (about 1 min): reads the M3-28 derived files outside the repo (`C:\Users\zhang\bci-data\derived\2026-11-13-confirmatory-t12-v2\`). Writes `results/t12-dryrun.json`, `results/t12-pool-uniform.json`, `results/t12.log` (the log has two dry-run passes: first with gate variants A and C only, then with A, B, C).
-- [`t15_eval.py`](t15_eval.py) (about 5 min with warm caches): reads the Paper 1 decode caches; new decodes go to `C:\Users\zhang\bci-data\cache\m2-18\`. Writes `results/t15.json`, `results/t15.md`, `results/t15.log`.
+- [`t12_dryrun.py`](t12_dryrun.py) `--stage dryrun` (about 3 min) and `--stage pool` (about 1 min): reads the M3-28 derived files outside the repo (`<bci-data>\derived\2026-11-13-confirmatory-t12-v2\`). Writes `results/t12-dryrun.json`, `results/t12-pool-uniform.json`, `results/t12.log` (the log has two dry-run passes: first with gate variants A and C only, then with A, B, C).
+- [`t15_eval.py`](t15_eval.py) (about 5 min with warm caches): reads the Paper 1 decode caches; new decodes go to `<bci-data>\cache\m2-18\`. Writes `results/t15.json`, `results/t15.md`, `results/t15.log`.
 - [`scan_caches.py`](scan_caches.py): counts empty / short top-1 texts in the Paper 1 per-temperature caches.
 - All result files hold counts and settings only: no text, no signals.
 

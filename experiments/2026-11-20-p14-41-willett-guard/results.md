@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P14-41: trust guard for `willett-hw` (results)
 
-Pre-registration: [plan.md](plan.md) (commit `4565cc1`, before any real-data guard result). Code: [run.py](run.py), [launch.py](launch.py). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (decisions, decoded text, truth), the log-probs and the guard file stay in `C:\Users\zhang\bci-data\derived\p14-41\` only. CPU only (isolation class `background`, 4 threads, detached, keep-awake). Run 2026-11-20 03:29-04:51.
+Pre-registration: [plan.md](plan.md) (commit `4565cc1`, before any real-data guard result). Code: [run.py](run.py), [launch.py](launch.py). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (decisions, decoded text, truth), the log-probs and the guard file stay in `<bci-data>\derived\p14-41\` only. CPU only (isolation class `background`, 4 threads, detached, keep-awake). Run 2026-11-20 03:29-04:51.
 
 ## Summary
 | Verdict | Result |
@@ -68,7 +68,7 @@ Safe WPM v0.1 (`fidetype.benchmark.safe_wpm`, guarantee and controls from the sh
 > **Our take:** a `willett-hw` guard that can commit needs about 120 or more calibration sentences (45 LTT items) and a decoder that gets a real share of sentences exactly right, for example with a word LM (gap 26 = P14-12) or a stronger decoder (gap 120 = P15-33). The val blocks have only 106 sentences, so a guard on this split will stay offer-only even with a better decoder, unless the split changes.
 
 ## 5. Packaging
-- Release file (as `kt-semg-lda`): `C:\Users\zhang\bci-data\pretrained\willett-hw\willett-hw.guard.json`, local only, not in git, not hosted (gap 98).
+- Release file (as `kt-semg-lda`): `<bci-data>\pretrained\willett-hw\willett-hw.guard.json`, local only, not in git, not hosted (gap 98).
 - `src/fidetype/pretrained/manifests/willett-hw.json`: `guard` file row (SHA-256, size), `trust.config = "file:willett-hw.guard.json"`, `commits: never`, the null-control numbers, and a `trust_note` with the limits.
 - Check: `load("willett-hw").guard()` loads `tcfg-39aac48688b8bd12`; its decisions equal the run on the first 10 test sentences (10 / 10). `tests/test_pretrained.py` 19 passed.
 - `docs/pretrained-decoders.md`: table row and trust-guard section updated.
@@ -81,5 +81,5 @@ Safe WPM v0.1 (`fidetype.benchmark.safe_wpm`, guarantee and controls from the sh
 ## Rerun
 | Step | Command (repo root) |
 |---|---|
-| All stages, detached | `.venv\Scripts\python.exe experiments/2026-11-20-p14-41-willett-guard/launch.py` (DONE file `C:\Users\zhang\bci-data\derived\p14-41\DONE`) |
+| All stages, detached | `.venv\Scripts\python.exe experiments/2026-11-20-p14-41-willett-guard/launch.py` (DONE file `<bci-data>\derived\p14-41\DONE`) |
 | One stage, in the foreground | `.venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-20-p14-41-willett-guard/run.py score` |

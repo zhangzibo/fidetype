@@ -122,19 +122,19 @@ Run the queue (detached; restart-safe, it skips finished runs and resumes the re
 
 ```powershell
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','experiments\2026-11-08-m1c-decoder-aux\run_queue.ps1','-Runs','r2-small-aux0.5,r1-small'
-Get-Content C:\Users\zhang\bci-data\runs\m1c-queue.log -Tail 5
+Get-Content <bci-data>\runs\m1c-queue.log -Tail 5
 ```
 
-Stop: `Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\m1c-queue.pid)`, then stop the python child.
+Stop: `Stop-Process -Id (Get-Content <bci-data>\runs\m1c-queue.pid)`, then stop the python child.
 
 Table and plot (GPU env):
 
 ```bash
 python experiments/2026-11-08-m1c-decoder-aux/summarize.py m1c-r0-baseline m1c-r1-small m1c-r2-small-aux0.5 m1c-r3-small-aux1.0 m1c-r4-pretrain-keys m1c-r4-small-aux0.5-pretrained > experiments/2026-11-08-m1c-decoder-aux/results/table.md
-python experiments/2026-11-08-m1c-decoder-aux/plot_curves.py experiments/2026-11-08-m1c-decoder-aux/results/curves.png C:/Users/zhang/bci-data/runs/m1c-r{0-baseline,1-small,2-small-aux0.5,3-small-aux1.0,4-small-aux0.5-pretrained}
+python experiments/2026-11-08-m1c-decoder-aux/plot_curves.py experiments/2026-11-08-m1c-decoder-aux/results/curves.png <bci-data>/runs/m1c-r{0-baseline,1-small,2-small-aux0.5,3-small-aux1.0,4-small-aux0.5-pretrained}
 ```
 
-Outputs: runs in `C:\Users\zhang\bci-data\runs\m1c-*`, streams and metrics in `C:\Users\zhang\bci-data\streams\m1c-*`. The infer logs are UTF-16 (PowerShell redirect).
+Outputs: runs in `<bci-data>\runs\m1c-*`, streams and metrics in `<bci-data>\streams\m1c-*`. The infer logs are UTF-16 (PowerShell redirect).
 
 ## Next steps
 

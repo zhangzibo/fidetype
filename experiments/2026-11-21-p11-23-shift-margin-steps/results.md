@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P11-23: robustness of the EMG shift margin across session steps (results)
 
-Pre-registration: [plan.md](plan.md), commit `a03b20c`, committed and pushed before any number was computed. Code and synthetic tests: `75e9689` ([run.py](run.py), [launch.py](launch.py), [test_p11_23.py](test_p11_23.py)). Aggregates, per-draw pooled counts and unlabelled spread statistics (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-user and per-prompt files are local only, in `C:\Users\zhang\bci-data\derived\p11-23\`.
+Pre-registration: [plan.md](plan.md), commit `a03b20c`, committed and pushed before any number was computed. Code and synthetic tests: `75e9689` ([run.py](run.py), [launch.py](launch.py), [test_p11_23.py](test_p11_23.py)). Aggregates, per-draw pooled counts and unlabelled spread statistics (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-user and per-prompt files are local only, in `<bci-data>\derived\p11-23\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id. Per-user step sizes are given only as unlabelled spread statistics.
 
@@ -100,7 +100,7 @@ All train sessions of the 8 users (6 to 14 per user, 67 in total) were used to f
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-23-shift-margin-steps/test_p11_23.py` |
 | Full run (detached; about 2.6 h CPU with 2 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-23-shift-margin-steps/launch.py 75e9689` (needs the P11-20 derived log-probs, prompt rows, memos and draws, the P11-18 draws, and the P11-09 / P11-11 / P11-14 inputs) |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-23\DONE` exists; stop the python processes whose command line has `p11-23-shift-margin-steps` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-23\DONE` exists; stop the python processes whose command line has `p11-23-shift-margin-steps` |
 
 ## Limits
 - (a) Only two step directions exist without train or track sessions, both between the same two sessions. The backward step is not a real time step.

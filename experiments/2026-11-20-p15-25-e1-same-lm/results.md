@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P15-25: E1a readout with the same character LM (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (commit `885f9c5`, before any LM result). Code `29798a7`. Aggregates: [results/summary.json](results/summary.json), log `results/run.log`. Log-probs and per-sentence outputs stay local in `C:\Users\zhang\bci-data\derived\p15-25\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (commit `885f9c5`, before any LM result). Code `29798a7`. Aggregates: [results/summary.json](results/summary.json), log `results/run.log`. Log-probs and per-sentence outputs stay local in `<bci-data>\derived\p15-25\`.
 
 Run: 2026-11-20 22:11:40 - 22:28:57 (detached, isolation class `background`). It started after `derived\p3-12\DONE` existed (22:11:01, checked by hand). GPU stage `logits` 22:11-22:15 (207 s, peak 1.9 GB RAM); CPU stages 22:15-22:29 (6 single-thread workers, worker peak 210 MB, main 266 MB). No stop, no restart.
 
@@ -97,7 +97,7 @@ Verdicts on the secondary readouts (descriptive): B0 and FL give the same H1-H6 
 |---|---|
 | Tests (CPU, seconds) | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-20-p15-25-e1-same-lm/test_p15_25.py` |
 | Full run (detached, about 18 min: GPU 4 min + CPU 14 min) | `.venv\Scripts\python.exe experiments/2026-11-20-p15-25-e1-same-lm/launch.py` (refuses while `derived\p3-12\DONE` is missing; finished runs and units are skipped) |
-| Check / stop / resume | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p15-25\DONE` exists; stop: create `derived\p15-25\STOP`; resume: delete STOP and launch again |
+| Check / stop / resume | tail `results/run.log`; done when `<bci-data>\derived\p15-25\DONE` exists; stop: create `derived\p15-25\STOP`; resume: delete STOP and launch again |
 
 ## Licence
 - Willett data: CC0. R-arm log-probs and the F readout of R are clean-track (Tatoeba text CC BY 2.0 FR, attribution: Tatoeba contributors).

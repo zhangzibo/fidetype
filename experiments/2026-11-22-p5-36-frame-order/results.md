@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P5-36: results (2026-11-22)
 
-Pre-registration: [plan.md](plan.md) with [run.py](run.py), the library code and the synthetic tests, commit `a705a75` (09:41), before any real-data number. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (actions, codes, feature values; no text) stay in `C:\Users\zhang\bci-data\derived\p5-36\` only.
+Pre-registration: [plan.md](plan.md) with [run.py](run.py), the library code and the synthetic tests, commit `a705a75` (09:41), before any real-data number. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (actions, codes, feature values; no text) stay in `<bci-data>\derived\p5-36\` only.
 
 ## Verdict
 

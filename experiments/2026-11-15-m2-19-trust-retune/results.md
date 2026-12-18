@@ -14,7 +14,7 @@ Plan (committed before any run): [plan.md](plan.md), commit `0415f4c`. Frozen co
 |---|---|
 | data | Brain-to-Text '25, T15 neural data (CC0), M4-01/02 derived files (read only) |
 | decoders | M4-12 `m4-12-fixed0` (dedicated L 0, primary) and `m4-12-shared` at L 0 (secondary); checkpoints unchanged |
-| new decodes | `val_select` + `val_eval` on the GPU into `C:\Users\zhang\bci-data\derived\m2-19-trust-retune\`. The `val_eval` log-probs are bit-equal to the M4-12 ones (701/701, both models) |
+| new decodes | `val_select` + `val_eval` on the GPU into `<bci-data>\derived\m2-19-trust-retune\`. The `val_eval` log-probs are bit-equal to the M4-12 ones (701/701, both models) |
 | fit data | `val_select` (722 even-index `val` trials): fit-A 371 (positions 0::2 per session), clean cal 351 (1::2) |
 | test data | `val_eval` (701 odd-index `val` trials); not used for any fit |
 | recipe | `paper1_v4_harness_config` (guard on, policy grid on fit-A with plug-in wrong-commit <= 0.05), then LTT on clean cal |

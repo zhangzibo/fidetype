@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # P15-24: does the re-calibration rule let the same decoder re-tune, and does the gate still refuse worse and broken decoders? (results)
 
-Pre-registration: [plan.md](plan.md) (commit `0254ebc`, with the code, before any run on M4-13 data). Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Ledgers: `C:/Users/zhang/bci-data/derived/p15-24/` only. Analysis: rule checks computed from `results.json` and compared with the P15-13 [results.json](../2026-11-18-p15-13-gate-fix/results/results.json).
+Pre-registration: [plan.md](plan.md) (commit `0254ebc`, with the code, before any run on M4-13 data). Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Ledgers: `<bci-data>/derived/p15-24/` only. Analysis: rule checks computed from `results.json` and compared with the P15-13 [results.json](../2026-11-18-p15-13-gate-fix/results/results.json).
 
 Run: 2026-11-18 12:54-14:19 (5,114 s, CPU, background class, 4 threads, peak 1.35 GB), detached. The design is the P15-13 design without change ([P15-13 results](../2026-11-18-p15-13-gate-fix/results.md)): 4 runs = seeds {0, 1} x users {oracle, feedback-r0.3}, 7 blocks of 48 check items + phase C, probe W. The only change in the gate: B4 and B6 (re-calibrations of the live M4-13) are `kind="recalibration"` and use the re-calibration rule (pass on identical top-1, or `P(Bin(48, 0.1) <= w) <= 0.05`, that is `w <= 1`). Plumbing dry run: passed without a code change ([results/dryrun-m4-12](results/dryrun-m4-12/)).
 

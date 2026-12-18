@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # P15-04: online risk control with shown-only feedback - results
 
-[Plan](plan.md) (committed in `d90a49b` before the run). Code: `src/fidetype/trust/bandit_risk.py`; tests `tests/test_trust_bandit_risk.py` (13). Scope of the guarantee: [f1-guarantee-scope](../../wiki/questions/f1-guarantee-scope.md). Run: `replay.py` (CPU, background class, 27 s, no decoding; inputs = P5-02 per-item files, read only). Aggregates: [results/summary.json](results/summary.json). Per-run files only in `C:/Users/zhang/bci-data/derived/p15-04-bandit/`.
+[Plan](plan.md) (committed in `d90a49b` before the run). Code: `src/fidetype/trust/bandit_risk.py`; tests `tests/test_trust_bandit_risk.py` (13). Scope of the guarantee: [f1-guarantee-scope](../../wiki/questions/f1-guarantee-scope.md). Run: `replay.py` (CPU, background class, 27 s, no decoding; inputs = P5-02 per-item files, read only). Aggregates: [results/summary.json](results/summary.json). Per-run files only in `<bci-data>/derived/p15-04-bandit/`.
 
 ## Summary
 

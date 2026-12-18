@@ -32,7 +32,7 @@ The first 20 of the 80 test sentences (real input; all 20 are coherence-gate off
 
 ## Decision identity (cache off vs on)
 
-Compared per decision: action, raw action, text and shown choices (digest), `p_top1` and `guard_risk` (bit patterns), reason (digest), offer-gate reason (digest), and every offer-gate feature, `lm_beam_direction` included (float bit patterns; features collected on every decision). No text is stored. Per-item records: `C:\Users\zhang\bci-data\derived\p5-38\` only.
+Compared per decision: action, raw action, text and shown choices (digest), `p_top1` and `guard_risk` (bit patterns), reason (digest), offer-gate reason (digest), and every offer-gate feature, `lm_beam_direction` included (float bit patterns; features collected on every decision). No text is stored. Per-item records: `<bci-data>\derived\p5-38\` only.
 
 | Set | built-in: equal / n (offers off = on) | LM: equal / n (offers off = on) |
 |---|---|---|

@@ -9,7 +9,7 @@ updated: 2026-11-20
 
 Pre-registration: [plan.md](plan.md) (commit `cfbc26e`; amendment 1 `a3d9f10`, time stamp fix `b32faab`, amendment 2 `eaa8152`, amendment 3 `6d4fdbd`; all before any counted timing). Aggregates: [results/results.json](results/results.json), [results/check.json](results/check.json), [results/latency.json](results/latency.json) (the counted run), [results/latency-run1.json](results/latency-run1.json) (run 1, not clean), [results/latency4.json](results/latency4.json), isolation records `results/iso-*.json`, log [results/run.log](results/run.log).
 
-**RESEARCH ONLY** (emg2qwerty data, CC BY-NC-SA 4.0). Aggregates only: no per-user value, no text, no id. Per-window files: `C:\Users\zhang\bci-data\derived\p3-12\` only. The P11-01, P11-07, P11-09, P11-11 and P11-12 files were read only.
+**RESEARCH ONLY** (emg2qwerty data, CC BY-NC-SA 4.0). Aggregates only: no per-user value, no text, no id. Per-window files: `<bci-data>\derived\p3-12\` only. The P11-01, P11-07, P11-09, P11-11 and P11-12 files were read only.
 
 Runs (local clock): `check` 2026-11-20 05:20-05:28 (background class); `latency` run 1 21:19-21:45 (not clean: foreign load 5.32 % >= 5 %); **`latency2` 21:45-22:10 (clean: foreign load 3.47 %; counted)**; `latency4` 22:10-22:11 (clean); `score` 22:11. CPU only, isolation class timing (cores 8, 10, 12, 14, above-normal priority, 1 BLAS thread). The GPU was not used.
 
@@ -126,7 +126,7 @@ Not used: fallback F1 (beam 4) and F2 (ONNX Runtime / numba). The core stays Num
 | Step | Command (repo root) |
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q tests/test_p3_12_streaming_latency.py` |
-| Full run (detached; about 1 h with a quiet machine) | `.venv\Scripts\python.exe experiments/2026-11-20-p3-12-emg-latency-budget/launch.py`; done when `C:\Users\zhang\bci-data\derived\p3-12\DONE` exists; stop: create `...\p3-12\STOP` |
+| Full run (detached; about 1 h with a quiet machine) | `.venv\Scripts\python.exe experiments/2026-11-20-p3-12-emg-latency-budget/launch.py`; done when `<bci-data>\derived\p3-12\DONE` exists; stop: create `...\p3-12\STOP` |
 | Smoke run (12 windows, not counted) | `.venv\Scripts\python.exe -I experiments/2026-11-20-p3-12-emg-latency-budget/run.py latency --smoke 12` |
 | Float64 check | `.venv\Scripts\python.exe -I experiments/2026-11-20-p3-12-emg-latency-budget/f64_check.py` |
 

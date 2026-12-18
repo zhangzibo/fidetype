@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P11-18: why 22.5 % of the EMG calibration draws are above alpha (results)
 
-Pre-registration: [plan.md](plan.md), commit `6ce4245`. It was committed and pushed before any number was computed. Code and synthetic tests: `7537199` ([run.py](run.py), [launch.py](launch.py), [test_p11_18.py](test_p11_18.py)); launcher newline fix `b70aac7` (no change to run.py). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p11-18\`.
+Pre-registration: [plan.md](plan.md), commit `6ce4245`. It was committed and pushed before any number was computed. Code and synthetic tests: `7537199` ([run.py](run.py), [launch.py](launch.py), [test_p11_18.py](test_p11_18.py)); launcher newline fix `b70aac7` (no change to run.py). Aggregates and per-draw counts (no text): [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt decisions (with text) are local only, in `<bci-data>\derived\p11-18\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id.
 
@@ -87,7 +87,7 @@ Consequences (for the records agent):
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-18-emg-above-alpha/test_p11_18.py` |
 | Full run (detached; about 1 h CPU, 4 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-18-emg-above-alpha/launch.py b70aac7` (needs the P11-14 derived files, the P11-17 `feat.pkl` memo or the P11-14 one, and the P11-09 / P11-11 / P11-12 inputs) |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-18\DONE` exists; stop the python processes whose command line has `p11-18-emg-above-alpha` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-18\DONE` exists; stop the python processes whose command line has `p11-18-emg-above-alpha` |
 
 ## Limits
 - Pinned decoder, gate, LM, lexicon and arm choice, tuned on val prompts; in arm E about half of the held-out prompts are val prompts (plan limit (a)).

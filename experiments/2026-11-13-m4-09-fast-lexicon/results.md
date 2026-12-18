@@ -85,7 +85,7 @@ The first run (default GC; `results/b2t-gc-default.json`) gave push maxima of 30
 
 ## Reproduce
 
-Repo root: `.venv\Scripts\python.exe -I experiments/2026-11-13-m4-09-fast-lexicon/run.py b2t nearest tables` (CPU, about 1 h 15 min). Needs the M4-06 derived streams (`C:\Users\zhang\bci-data\derived\m4-06-real-replay\`). Per-trial outputs and the query list go to `C:\Users\zhang\bci-data\derived\m4-09-fast-lexicon\` (not in the repo).
+Repo root: `.venv\Scripts\python.exe -I experiments/2026-11-13-m4-09-fast-lexicon/run.py b2t nearest tables` (CPU, about 1 h 15 min). Needs the M4-06 derived streams (`<bci-data>\derived\m4-06-real-replay\`). Per-trial outputs and the query list go to `<bci-data>\derived\m4-09-fast-lexicon\` (not in the repo).
 
 ## Next
 

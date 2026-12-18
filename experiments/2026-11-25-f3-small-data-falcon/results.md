@@ -7,7 +7,7 @@ updated: 2026-11-28
 
 # P15-54: F3 at small data on FALCON H2 (results)
 
-Pre-registration: [plan.md](plan.md) (`19ec6c5`). Amendments, both written before any GPU run: [amendment-1.md](amendment-1.md) (`4d31f8e`: session-role fallback, core budgets {3, 12, 24}, outcome details 3.18) and [amendment-2.md](amendment-2.md) (`cfbd128`: stability rules S1-S4 and the val-only pilot). Runner: [f3s.py](f3s.py), [config.json](config.json). Gates: [results/session_roles.json](results/session_roles.json) (`83da5d1`), [results/selection.json](results/selection.json) (`ea1c834`), [results/selection-ext.json](results/selection-ext.json) (`64be04c`). Aggregates: [results/summary.json](results/summary.json). Weights, logs, per-sentence outputs and caches stay local in `C:\Users\zhang\bci-data\derived\p15-54\`.
+Pre-registration: [plan.md](plan.md) (`19ec6c5`). Amendments, both written before any GPU run: [amendment-1.md](amendment-1.md) (`4d31f8e`: session-role fallback, core budgets {3, 12, 24}, outcome details 3.18) and [amendment-2.md](amendment-2.md) (`cfbd128`: stability rules S1-S4 and the val-only pilot). Runner: [f3s.py](f3s.py), [config.json](config.json). Gates: [results/session_roles.json](results/session_roles.json) (`83da5d1`), [results/selection.json](results/selection.json) (`ea1c834`), [results/selection-ext.json](results/selection-ext.json) (`64be04c`). Aggregates: [results/summary.json](results/summary.json). Weights, logs, per-sentence outputs and caches stay local in `<bci-data>\derived\p15-54\`.
 
 ## Short answer
 - **Pre-registered outcome: "none (C2 partly invalid)".** No outcome label of plan 9 applies. This is the fallback label of amendment 1, 3.18.

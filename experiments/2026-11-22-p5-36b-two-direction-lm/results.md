@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P5-36b: results (2026-11-22)
 
-Pre-registration: [plan.md](plan.md) with [run.py](run.py), [launch.py](launch.py), the library code and the synthetic tests, commit `dab694f` (14:17), before any val or test number. Numbers: [results/fit.json](results/fit.json), [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (actions, scores, feature values, times; no text) stay in `C:\Users\zhang\bci-data\derived\p5-36b\` only.
+Pre-registration: [plan.md](plan.md) with [run.py](run.py), [launch.py](launch.py), the library code and the synthetic tests, commit `dab694f` (14:17), before any val or test number. Numbers: [results/fit.json](results/fit.json), [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (actions, scores, feature values, times; no text) stay in `<bci-data>\derived\p5-36b\` only.
 
 ## Verdict
 

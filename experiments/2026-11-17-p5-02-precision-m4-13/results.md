@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # P5-02 rerun on M4-13: "when it types, it is right" - results
 
-Pre-registration: [plan.md](plan.md) (commit `97a2fc4`, before any M4-13 output). Queue: [trust-reruns plan](../2026-11-17-trust-reruns-m4-13/plan.md). Method and code: the [P5-02 run](../2026-11-16-p5-02-precision/results.md), imported unchanged. Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Per-trial files: `C:/Users/zhang/bci-data/derived/p5-02-precision-m4-13/` only.
+Pre-registration: [plan.md](plan.md) (commit `97a2fc4`, before any M4-13 output). Queue: [trust-reruns plan](../2026-11-17-trust-reruns-m4-13/plan.md). Method and code: the [P5-02 run](../2026-11-16-p5-02-precision/results.md), imported unchanged. Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Per-trial files: `<bci-data>/derived/p5-02-precision-m4-13/` only.
 
 Run: queue stage `p5-02`, 2026-11-17 20:21-20:29 (447 s, CPU, background class, 4 threads). Decoder: M4-13 long0 `best.pt` (step 115,000, SHA-256 `8fafe916...`); calibration = val_select (722, CPU decode), held out = val_eval (701, the M4-13 queue's GPU decode). Both log-prob files carry the same checkpoint hash.
 

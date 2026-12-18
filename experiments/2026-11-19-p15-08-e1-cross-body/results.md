@@ -9,7 +9,7 @@ updated: 2026-11-19
 
 See the [December 16 comparison of new-user and new-modality baselines](results/notes-2026-12-16-transfer-comparison.md) for training sources, confounds and the missing reverse direction.
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`60620ab`, before any result). Code `75c92a6`. Aggregates: [results/summary.json](results/summary.json). Weights, per-sentence outputs and the Willett cache stay local in `C:\Users\zhang\bci-data\derived\p15-08\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`60620ab`, before any result). Code `75c92a6`. Aggregates: [results/summary.json](results/summary.json). Weights, per-sentence outputs and the Willett cache stay local in `<bci-data>\derived\p15-08\`.
 
 ## Verdicts (pre-registered rules)
 | Id | Claim | Result | Verdict |

@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # P14-21: results
 
-Pre-registration: [plan.md](plan.md) (commit `095150c`, before any run). Script: [run.py](run.py) (stages `r1`-`r6`, `compare`, `queue`), launcher [launch.py](launch.py). Numbers: [results/p14-21.json](results/p14-21.json) (every metric: committed, edit-12 reference, edit 8, half-width, decision). Local only: `C:\Users\zhang\bci-data\derived\p14-21\` (guards, decisions, n-best caches, score cards, collector outputs, logs). CPU only: one hidden queue, background class, 4 threads, 2026-11-17 21:44 to 2026-11-18 10:06. Without the replays the stages took 2 h. The R6 replays took 13 h, because the machine slept during one of them.
+Pre-registration: [plan.md](plan.md) (commit `095150c`, before any run). Script: [run.py](run.py) (stages `r1`-`r6`, `compare`, `queue`), launcher [launch.py](launch.py). Numbers: [results/p14-21.json](results/p14-21.json) (every metric: committed, edit-12 reference, edit 8, half-width, decision). Local only: `<bci-data>\derived\p14-21\` (guards, decisions, n-best caches, score cards, collector outputs, logs). CPU only: one hidden queue, background class, 4 threads, 2026-11-17 21:44 to 2026-11-18 10:06. Without the replays the stages took 2 h. The R6 replays took 13 h, because the machine slept during one of them.
 
 Setting: the B2T '25 word decoder with lm 1.0, edit 8 and bonus 3. The reference runs use the paper point, edit 12. A wrapper on `PhonemeWordDecoder.__init__` changes only the paper point. Every stage logged one changed decoder, and the built decoder had the requested edit penalty.
 

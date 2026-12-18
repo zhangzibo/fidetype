@@ -7,7 +7,7 @@ updated: 2026-11-15
 
 # M6-13: soak test of the live path (results)
 
-Plan and pass criteria: [plan.md](plan.md) (commit 5b363a5, before the run). Numbers: `results/` (main run) and `results-postfix/` (run after the fixes): `metrics-*.jsonl` (one line per 2-min window), `supervisor.jsonl`, `summary.json`, `tables.md`. Offline memory check: [results/offline-memory.md](results/offline-memory.md). Logs and the received decision logs stay local (`C:\Users\zhang\bci-data\soak\m6-13*\`).
+Plan and pass criteria: [plan.md](plan.md) (commit 5b363a5, before the run). Numbers: `results/` (main run) and `results-postfix/` (run after the fixes): `metrics-*.jsonl` (one line per 2-min window), `supervisor.jsonl`, `summary.json`, `tables.md`. Offline memory check: [results/offline-memory.md](results/offline-memory.md). Logs and the received decision logs stay local (`<bci-data>\soak\m6-13*\`).
 
 Chain: BrainFlow Synthetic board → bridge → LSL → toy signal decoder (`features` / `flat`, no text information) → `StreamingTrustLayer` (incremental demo decoder, M4-09 GC rule, shadow CTC beam + bounded `CharNgramLM`) → `trust_decision` events on LSL → consumer (validates each event). One PC, CPU only. A GPU training job of another task ran at the same time.
 
@@ -25,7 +25,7 @@ The post-fix run is shorter than the plan asked for (2.5 h, not 6-8 h). It check
 
 Plan: [plan-full-rerun.md](plan-full-rerun.md) (commit 89a9d43, before the run): the same harness and the same C1-C10 as [plan.md](plan.md). New: the whole process tree in the **timing** CPU class (CPUs 8, 10, 12, 14, above-normal priority, `--threads 1`), a machine-load record in each supervisor heartbeat, and a `DONE` marker at every exit. Numbers: `results-full/` (`summary.json`, `tables.md`, `metrics-*.jsonl`, `supervisor.jsonl`, `measurement_env.json`).
 
-Four starts before this one died within seconds to 3 min with 0xC000013A (console close). Most likely cause: each start opened a visible console window, and the window was closed. The run that counts started with `launch_detached.py` (CREATE_NO_WINDOW, no window). Logs of the failed starts stay local (`C:\Users\zhang\bci-data\soak\m6-15\failed-start-*`). None of their numbers are used.
+Four starts before this one died within seconds to 3 min with 0xC000013A (console close). Most likely cause: each start opened a visible console window, and the window was closed. The run that counts started with `launch_detached.py` (CREATE_NO_WINDOW, no window). Logs of the failed starts stay local (`<bci-data>\soak\m6-15\failed-start-*`). None of their numbers are used.
 
 **Outside event: the PC slept from 17:57:02 to 21:57:00** (System log: event 187, `StartMenuExperienceHost.exe` called `SetSuspendState`, so Sleep was selected in the Start menu; event 42 sleep, event 107 resume, wake source USB). All processes paused and went on. The supervisor does not count a gap > 60 s as active time, so the run still has 7.00 h of active time. Cycle 2 of the bridge lived 15,539 s (with the sleep) and was then killed as planned.
 

@@ -10,7 +10,7 @@ First test of the NeuralTextStream (NTS) spec and the trust layer on **non-invas
 
 - Code: adapter `src/fidetype/adapters/toronto_semg.py` (own Intan RHD reader, keylog alignment, key-press stream and its CTC form). Tests: `tests/test_adapter_toronto_semg.py` (10). Suite: 249 passed, 4 skipped.
 - Scripts: [prep.py](prep.py) (CPU, 46 s), [train.py](train.py) (GPU, 9 runs, 48 min wall), [launch.ps1](launch.ps1) (detached, AC sleep never → restored to 30 min), [trust.py](trust.py) (CPU, about 20 min). Settings: [config.json](config.json). Tables: [results/tables.md](results/tables.md). Numbers: `results/decoder.json`, `results/trust.json`. Log: `results/run.log` (the lines before "full run" are a smoke test with 8 sentences per participant).
-- Raw data and cache (outside the repo): `C:\Users\zhang\bci-data\raw\toronto-semg\`, `C:\Users\zhang\bci-data\cache\toronto-semg\v1\` (29,824 windows, 639 MB), runs `C:\Users\zhang\bci-data\runs\emg-toronto\`.
+- Raw data and cache (outside the repo): `<bci-data>\raw\toronto-semg\`, `<bci-data>\cache\toronto-semg\v1\` (29,824 windows, 639 MB), runs `<bci-data>\runs\emg-toronto\`.
 - Source page: [wiki/sources/toronto-semg-typing.md](../../wiki/sources/toronto-semg-typing.md). Wiki result: [emg-toronto-trust-result](../../wiki/questions/emg-toronto-trust-result.md).
 
 ## Main finding

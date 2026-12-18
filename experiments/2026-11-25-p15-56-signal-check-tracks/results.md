@@ -15,7 +15,7 @@ Pre-registration: [plan.md](plan.md) (commit 81af859). Code: commit 01ff0ff (`fi
 - **Check 1 (real-track replay):** passed for all 10 systems. No system was stopped. Every system has `status: ok` in `results/results.json`.
 - **Check 2 (near-miss edits):** the per-item assert passed. Edits: T15 sets 366 items with 1 edit, 335 with 2 edits; T12 217 with 1, 183 with 2.
 - **Check 3 (fluency modes):** the two modes give the same verdicts and the same paired cells for every system and level (as the plan expected).
-- The committed files hold flags, counts and metadata only. They hold no sentence text and no participant data. The per-trial texts and caches stay in `C:/Users/zhang/bci-data/derived/p15-56/` (not in the repo).
+- The committed files hold flags, counts and metadata only. They hold no sentence text and no participant data. The per-trial texts and caches stay in `<bci-data>/derived/p15-56/` (not in the repo).
 
 ## Verdict table
 Cell: verdict (`Y` / `m`), with `Y = n01 + n11` (unsupported commits paired with the real track) and `m = n10 + n01 + n11`. Pass rule (pre-registered): one-sided 95 % Clopper-Pearson upper bound of `Y / m` < 1/3. Fail: not pass and `m ≥ 25` (or the `n01` share bound is above 1/3). Else: insufficient evidence (IE). `truncated_75` has no pass rule; the cell shows unsupported / all commits.

@@ -9,7 +9,7 @@ updated: 2026-11-21
 
 Pre-registration: [plan.md](plan.md) (commit `ded01cf`, before any number). Code: `0575c8a` ([run.py](run.py), [launch.py](launch.py), [tests](test_p11_16.py)). Aggregates: [results/results.json](results/results.json), guard sheets `results/guard-*.json`, log `results/run.log`.
 
-**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates and per-draw counts only: no per-user value, no text, no id. Per-prompt files: `C:\Users\zhang\bci-data\derived\p11-16\` only. The P11-11, P11-12, P11-14 and P11-17 files were read only.
+**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates and per-draw counts only: no per-user value, no text, no id. Per-prompt files: `<bci-data>\derived\p11-16\` only. The P11-11, P11-12, P11-14 and P11-17 files were read only.
 
 **`safe-wpm/0.2` is a PROPOSAL. It is not adopted.** Every v0.2 number on this page is labelled "proposed v0.2". Under the adopted v0.1, only complete commits count.
 
@@ -144,4 +144,4 @@ None from the plan.
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-16-emg-prefix-confidence/test_p11_16.py` |
 | Full run (detached; about 34 min CPU) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-16-emg-prefix-confidence/launch.py 0575c8a` (needs `derived\p11-09\`, `derived\p11-11\`, `derived\p11-12\`, `derived\p11-14\`) |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-16\DONE` exists; stop the python processes whose command line has `p11-16-emg-prefix-confidence` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-16\DONE` exists; stop the python processes whose command line has `p11-16-emg-prefix-confidence` |

@@ -21,7 +21,7 @@ updated: 2026-11-10
 - The model overfits after epoch 12 to 19. Val CER stays flat; val cross-entropy rises. The trend stop fired correctly.
 - Trust harness (eWPM): trust 3.06, always commit 2.49, gaze typing only 3.14. Still no BCI gain over the no-BCI baseline.
 
-Files: `results/metrics-r2.json` (final head), `results/metrics-r2-head-conv.json` (Conv-only head), `results/train_curve-r2.json` (per-eval values parsed from `train.log` plus val CE from `metrics.jsonl`), `results/train_curve-r2.png`, `results/train_log-r2.txt`, `results/infer_log-r2.txt`, `results/infer_log-r2-head-conv.txt`, `results/ewpm-r2/real.json`. Checkpoints and streams stay outside the repo: `C:\Users\zhang\bci-data\runs\m1-15-sentence-context-r2\`, `C:\Users\zhang\bci-data\streams\m1-15-sentence-context-r2\` and `...\m1-15-sentence-context-r2_head-conv\`.
+Files: `results/metrics-r2.json` (final head), `results/metrics-r2-head-conv.json` (Conv-only head), `results/train_curve-r2.json` (per-eval values parsed from `train.log` plus val CE from `metrics.jsonl`), `results/train_curve-r2.png`, `results/train_log-r2.txt`, `results/infer_log-r2.txt`, `results/infer_log-r2-head-conv.txt`, `results/ewpm-r2/real.json`. Checkpoints and streams stay outside the repo: `<bci-data>\runs\m1-15-sentence-context-r2\`, `<bci-data>\streams\m1-15-sentence-context-r2\` and `...\m1-15-sentence-context-r2_head-conv\`.
 
 ### r2 set-up (differences from r1)
 | Item | r2 value |
@@ -174,8 +174,8 @@ The M2-14 real-MEG harness ran unchanged on the r2 final-head streams (same set-
 ### r2 reproduce
 ```powershell
 .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -Config experiments\2026-11-09-m1-15-sentence-context\config-r2.json -RunName m1-15-sentence-context-r2
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-r2 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head final
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-r2 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head conv
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/m1-15-sentence-context-r2 --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head final
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/m1-15-sentence-context-r2 --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head conv
 .venv\Scripts\python.exe experiments\2026-11-09-m1-15-sentence-context\ewpm_check.py r2 ewpm-r2
 ```
 
@@ -190,7 +190,7 @@ C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --
 - The model uses the MEG: shuffled − real gap **+0.172** [+0.158, +0.186] greedy, **+0.219** [+0.200, +0.238] beam + LM (test, CIs exclude 0).
 - Val CER was still falling at epoch 8, and the learning rate never started to decay. A full run (r2) is necessary before any conclusion.
 
-Files: `results/metrics.json` (copy of the inference metrics, all splits and conditions), `results/train_curve.json` (per-epoch val metrics), `results/train_log.txt`, `results/infer_log.txt`. Checkpoints and streams stay outside the repo: `C:\Users\zhang\bci-data\runs\m1-15-sentence-context-r1\`, `C:\Users\zhang\bci-data\streams\m1-15-sentence-context-r1\`.
+Files: `results/metrics.json` (copy of the inference metrics, all splits and conditions), `results/train_curve.json` (per-epoch val metrics), `results/train_log.txt`, `results/infer_log.txt`. Checkpoints and streams stay outside the repo: `<bci-data>\runs\m1-15-sentence-context-r1\`, `<bci-data>\streams\m1-15-sentence-context-r1\`.
 
 ## Set-up
 | Item | Value |
@@ -343,5 +343,5 @@ The M2-14 real-MEG harness ([OFFER_WORDS](../2026-11-08-m2-offer-words/results.m
 ## Reproduce
 ```powershell
 .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -Config experiments\2026-11-09-m1-15-sentence-context\config.json -RunName m1-15-sentence-context-r1
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-r1 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/m1-15-sentence-context-r1 --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0
 ```

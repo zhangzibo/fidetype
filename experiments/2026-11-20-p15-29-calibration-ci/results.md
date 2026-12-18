@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P15-29: a safe-WPM interval that includes the calibration draw (results)
 
-Pre-registration: [plan.md](plan.md), commit `d7169cf`. It was committed and pushed before any number was computed. Code: [`run.py`](run.py) and [`launch.py`](launch.py). The library function `fidetype.benchmark.safe_wpm.calibration_draw_interval` and its tests are in commit `8180a30` (smoke run on calibration subsets only; full pytest 1654 passed, 11 skipped). Aggregates (no text): [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p15-29\`.
+Pre-registration: [plan.md](plan.md), commit `d7169cf`. It was committed and pushed before any number was computed. Code: [`run.py`](run.py) and [`launch.py`](launch.py). The library function `fidetype.benchmark.safe_wpm.calibration_draw_interval` and its tests are in commit `8180a30` (smoke run on calibration subsets only; full pytest 1654 passed, 11 skipped). Aggregates (no text): [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `<bci-data>\derived\p15-29\`.
 
 Run details:
 - Time: 2026-11-19 20:16 to 2026-11-20 02:56, detached.

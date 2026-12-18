@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P15-33: a low-data recipe for Willett handwriting (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`a2906d8`, before any result). Amendment 1 (performance only, `415b481`, before any result was read). Aggregates: [results/selection.json](results/selection.json) (val only) and [results/summary.json](results/summary.json). Weights, per-sentence outputs and logs stay local in `C:\Users\zhang\bci-data\derived\p15-33\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`a2906d8`, before any result). Amendment 1 (performance only, `415b481`, before any result was read). Aggregates: [results/selection.json](results/selection.json) (val only) and [results/summary.json](results/summary.json). Weights, per-sentence outputs and logs stay local in `<bci-data>\derived\p15-33\`.
 
 ## Summary
 - **The search selected recipe A** (full fine-tune with strong regularisation and augmentation). It was the only recipe with an arm that passed val-C2: arm E, deranged val CER 0.871 against a threshold of 0.869, so it passed by 0.002.

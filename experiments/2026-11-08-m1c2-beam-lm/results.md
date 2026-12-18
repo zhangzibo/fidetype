@@ -11,14 +11,14 @@ updated: 2026-11-08
 **Answer:** the beam with the RETUNED settings as they are (`lm_weight` 1.25, `insertion_bonus` 1.0) makes the CER worse: test 0.633 (greedy 0.619). With `lm_weight` and `insertion_bonus` tuned on val only, test CER is **0.590** [0.576, 0.604] (paired change vs greedy −0.029 [−0.037, −0.021]). The shuffled-MEG gap stays clearly positive: +0.132 [+0.117, +0.147]. The true sentence is never in the 20-best list.
 
 - Script: [run.py](run.py). Raw numbers: `results/results.json` (all metrics and CIs), `results/grid_val.json` (val grid), `results/per_sentence_cer.json`, log `results/run_log.txt`. Generated table: `results/tables.md`.
-- Control log-probs and decode caches live outside the repo: `C:\Users\zhang\bci-data\streams\m1c2-r4b-controls\`.
+- Control log-probs and decode caches live outside the repo: `<bci-data>\streams\m1c2-r4b-controls\`.
 
 ## Set-up
 
 | Item | Value |
 |---|---|
 | Decoder | M1-C r4b (`m1c-r4-small-aux0.5-pretrained`, `best.pt`, epoch 38), 3.55 M parameters. See [M1-C](../2026-11-08-m1c-decoder-aux/results.md). |
-| Real-MEG streams | The M1-C GPU (bf16) streams, `C:\Users\zhang\bci-data\streams\m1c-r4-small-aux0.5-pretrained\{val,test}`. |
+| Real-MEG streams | The M1-C GPU (bf16) streams, `<bci-data>\streams\m1c-r4-small-aux0.5-pretrained\{val,test}`. |
 | Control streams | CPU fp32 re-run of `best.pt`. Shuffled = the MEG of another segment of the same split, the same seed-0 derangement as `infer.meg_control`. Zeros = all-zero input. A CPU re-run of real MEG gives the same greedy CER as the GPU streams (val 0.605, test 0.619). |
 | Data | The 20 pinned M1-C blocks, 11 subjects. Val 114, test 209 sentences. |
 | LM | 6-gram MKN char LM, Spanish Tatoeba (`spa_tatoeba_6gram_mkn.npz`), the same LM as the keystroke decoder ([M2-10](../2026-11-08-m2-real-keystroke/results.md)). It was trained without the SpanishBCBL sentences. |

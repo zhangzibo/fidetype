@@ -7,7 +7,7 @@ updated: 2026-11-15
 
 # P14-03: held-out wrong-commit of the drop-in API on two public replay sets (results)
 
-Plan (committed before the runs): [plan.md](plan.md), commit `859acb8`. Code: [run.py](run.py). Numbers: `results/results.json`; guard files (no signal, no text): `results/guard-*.json`; log: `results/run.log`. Per-trial decisions and audit logs: `C:\Users\zhang\bci-data\derived\p14-03-replay-validation\` only.
+Plan (committed before the runs): [plan.md](plan.md), commit `859acb8`. Code: [run.py](run.py). Numbers: `results/results.json`; guard files (no signal, no text): `results/guard-*.json`; log: `results/run.log`. Per-trial decisions and audit logs: `<bci-data>\derived\p14-03-replay-validation\` only.
 
 ## Outcome: **pass on both sets** (pre-declared rule)
 

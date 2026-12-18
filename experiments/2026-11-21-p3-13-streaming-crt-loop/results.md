@@ -9,7 +9,7 @@ updated: 2026-11-21
 
 Pre-registration: [plan.md](plan.md) (commit `f7f66b0`, before the counted run). Aggregates: [results/results.json](results/results.json), [results/check.json](results/check.json), [results/latency.json](results/latency.json), isolation record [results/iso-latency.json](results/iso-latency.json), log [results/run.log](results/run.log).
 
-**RESEARCH ONLY** (emg2qwerty data, CC BY-NC-SA 4.0). Aggregates only: no per-user value, no text, no id. Per-window decisions and the exported weights: `C:\Users\zhang\bci-data\derived\p3-13\` only. The P11-01, P11-07, P11-09, P11-11, P11-12 and P3-12 files were read only.
+**RESEARCH ONLY** (emg2qwerty data, CC BY-NC-SA 4.0). Aggregates only: no per-user value, no text, no id. Per-window decisions and the exported weights: `<bci-data>\derived\p3-13\` only. The P11-01, P11-07, P11-09, P11-11, P11-12 and P3-12 files were read only.
 
 Runs (local clock, 2026-11-21): weights export 05:27 (torch venv, CPU); `check` 05:32-06:32 (background class, 2 threads); `latency` 07:29-07:45 (timing class, 1 thread, **clean**: foreign load 4.0 %); `score` 07:45. The driver waited 06:32-07:29 for a quiet machine. CPU only. The GPU was not used.
 
@@ -79,7 +79,7 @@ No code bug was found. No library code changed (`src/` untouched). New experimen
 | Step | Command (repo root) |
 |---|---|
 | Weights export (torch venv, CPU only) | `C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments/2026-11-21-p3-13-streaming-crt-loop/export_params.py` |
-| Full run (detached; about 1 h 20 min plus the wait for a quiet machine) | `.venv\Scripts\python.exe experiments/2026-11-21-p3-13-streaming-crt-loop/launch.py`; done when `C:\Users\zhang\bci-data\derived\p3-13\DONE` exists; stop: create `...\p3-13\STOP` |
+| Full run (detached; about 1 h 20 min plus the wait for a quiet machine) | `.venv\Scripts\python.exe experiments/2026-11-21-p3-13-streaming-crt-loop/launch.py`; done when `<bci-data>\derived\p3-13\DONE` exists; stop: create `...\p3-13\STOP` |
 | Smoke (8 windows, not counted) | `.venv\Scripts\python.exe -I experiments/2026-11-21-p3-13-streaming-crt-loop/run.py check --smoke 8` |
 
 ## Limits

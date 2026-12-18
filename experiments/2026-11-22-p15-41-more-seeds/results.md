@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P15-41: more seeds of F-R20 at 3 / 10 / 30 min (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`043486f`, 09:31:48, before any result). Code `8f70f1e` (09:34:55), before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, libraries, texts, per-sentence outputs and logs stay local in `C:\Users\zhang\bci-data\derived\p15-41\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`043486f`, 09:31:48, before any result). Code `8f70f1e` (09:34:55), before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, libraries, texts, per-sentence outputs and logs stay local in `<bci-data>\derived\p15-41\`.
 
 ## Summary
 - **H1 (primary) fails.** E does not win over T at 10 min or at 30 min on 5 seeds (paired 95 % t interval).

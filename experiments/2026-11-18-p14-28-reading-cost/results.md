@@ -36,7 +36,7 @@ about real checking behaviour. Historical results and defaults are unchanged.
 
 ## Original analysis
 
-Pre-registration: [plan.md](plan.md), commit `691d743` (scorer options, tests, plan and [`run.py`](run.py) in the same commit; pushed before the run). Aggregates: [`results/results.json`](results/results.json); log: [`results/run.log`](results/run.log). Per-cell tables (no text): `C:\Users\zhang\bci-data\derived\p14-28\` (local only).
+Pre-registration: [plan.md](plan.md), commit `691d743` (scorer options, tests, plan and [`run.py`](run.py) in the same commit; pushed before the run). Aggregates: [`results/results.json`](results/results.json); log: [`results/run.log`](results/run.log). Per-cell tables (no text): `<bci-data>\derived\p14-28\` (local only).
 
 > **SENSITIVITY ANALYSIS, NOT A NEW TEST.** The script re-scores the fixed P5-24 per-trial decisions (no fitting, no new decisions, no new calibration). The P5-24 verdict does not change. The metric is the **proposed** safe-wpm/0.2 (not adopted). v0.1 numbers do not change.
 

@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P6-02b: v0.2 entries for the three tracks that had only v0.1 entries (closes gap 31 = P6-08)
 
-Runner: [run.py](run.py). Score cards (aggregates, no text): [`benchmark/results/v0.2/`](../../benchmark/results/v0.2/). Table of all new cards: [results/tables.md](results/tables.md). Stage checks: [results/stages.json](results/stages.json). Submissions (they hold decoded text) and truth files: `C:\Users\zhang\bci-data\derived\p6-02b-v02-entries\` only. CPU only, no GPU. Peak RSS about 0.9 GB.
+Runner: [run.py](run.py). Score cards (aggregates, no text): [`benchmark/results/v0.2/`](../../benchmark/results/v0.2/). Table of all new cards: [results/tables.md](results/tables.md). Stage checks: [results/stages.json](results/stages.json). Submissions (they hold decoded text) and truth files: `<bci-data>\derived\p6-02b-v02-entries\` only. CPU only, no GPU. Peak RSS about 0.9 GB.
 
 ## What was done
 
@@ -119,7 +119,7 @@ Run with the one command above (CPU, background class, 4 threads, 276 s; guard `
 ## Rerun (repo root)
 
 ```bash
-python -m fidetype.benchmark truth b2t25-t15 --data <t15_copyTask.pkl> --out C:/Users/zhang/bci-data/derived/p6-02b-v02-entries/truth/b2t25-t15.jsonl
+python -m fidetype.benchmark truth b2t25-t15 --data <t15_copyTask.pkl> --out <bci-data>/derived/p6-02b-v02-entries/truth/b2t25-t15.jsonl
 python -m fidetype.benchmark truth spanishbcbl-meg --data <cache/spanishbcbl/v1> --out .../truth/spanishbcbl-meg.jsonl
 python -m fidetype.benchmark truth toronto-semg --data <toronto extracted> --cache <cache/toronto-semg/v1> --sentences <eng_tatoeba_heldout.txt> --out .../truth/toronto-semg.jsonl
 .venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-17-p6-02b-v02-entries/run.py toronto b2t meg t15-m4-12 score table

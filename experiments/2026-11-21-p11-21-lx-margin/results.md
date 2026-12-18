@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P11-21: calibration-inclusive lower end above 3.09 for the EMG LX-FL prefix guard (results)
 
-Pre-registration: [plan.md](plan.md), commit `95b1a91`, committed and pushed before any number was computed. Amendment 1 (check X2 -> X2'): commit `99b7eb6`, before any margin, alpha_LX or arm number existed. Code and synthetic tests: `beac437`, `99b7eb6`, `fef0abb` ([run.py](run.py), [launch.py](launch.py), [x2_fresh.py](x2_fresh.py), [test_p11_21.py](test_p11_21.py)). Aggregates, per-draw pooled counts and unlabelled spread statistics: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt and per-user files are local only, in `C:\Users\zhang\bci-data\derived\p11-21\`.
+Pre-registration: [plan.md](plan.md), commit `95b1a91`, committed and pushed before any number was computed. Amendment 1 (check X2 -> X2'): commit `99b7eb6`, before any margin, alpha_LX or arm number existed. Code and synthetic tests: `beac437`, `99b7eb6`, `fef0abb` ([run.py](run.py), [launch.py](launch.py), [x2_fresh.py](x2_fresh.py), [test_p11_21.py](test_p11_21.py)). Aggregates, per-draw pooled counts and unlabelled spread statistics: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt and per-user files are local only, in `<bci-data>\derived\p11-21\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id.
 
@@ -104,7 +104,7 @@ Run details:
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-21-lx-margin/test_p11_21.py` |
 | X2' | `.venv\Scripts\python.exe -I experiments/2026-11-21-p11-21-lx-margin/x2_fresh.py <code root> <run or p1120>` (needs feat-w0.pkl from stage 1) |
 | Full run (detached; about 45 min CPU with 2 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-21-lx-margin/launch.py fef0abb` (needs the P11-16 memo and draws, the P11-20 session a / b log-probs and prompt rows, the P11-23 memos, and the P11-09 / P11-11 / P11-14 inputs). Run the X2' script after stage 1 and before the margin stage. |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-21\DONE` exists; to stop, create `derived\p11-21\STOP` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-21\DONE` exists; to stop, create `derived\p11-21\STOP` |
 
 ## Limits
 - (a) The margin comes from two directions between the same two sessions (a, b). The backward step is not a real time step.

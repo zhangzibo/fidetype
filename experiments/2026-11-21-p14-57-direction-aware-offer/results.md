@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P14-57 / P14-58: results (2026-11-21)
 
-Pre-registration: [plan.md](plan.md) with [run.py](run.py), [launch.py](launch.py) and the library code, commit `e1f8573` (21:14), before any number of this work was computed. Numbers: [results/results.json](results/results.json), [results/p57-selection.json](results/p57-selection.json), [results/p58-rule.json](results/p58-rule.json), the two V re-checks `results/p57-recheck-*.json`; log: [results/run.log](results/run.log). Per-item records (features, actions; no text) stay in `C:\Users\zhang\bci-data\derived\p14-57\` only.
+Pre-registration: [plan.md](plan.md) with [run.py](run.py), [launch.py](launch.py) and the library code, commit `e1f8573` (21:14), before any number of this work was computed. Numbers: [results/results.json](results/results.json), [results/p57-selection.json](results/p57-selection.json), [results/p58-rule.json](results/p58-rule.json), the two V re-checks `results/p57-recheck-*.json`; log: [results/run.log](results/run.log). Per-item records (features, actions; no text) stay in `<bci-data>\derived\p14-57\` only.
 
 ## Verdict
 
@@ -125,7 +125,7 @@ CPU only, isolation class `background`, 2 threads, detached with keep-awake. Par
 | Step | Command (repo root) |
 |---|---|
 | All stages, detached (about 2 h CPU, 2 threads) | `.venv\Scripts\python.exe experiments/2026-11-21-p14-57-direction-aware-offer/launch.py` |
-| Check / done | tail `C:\Users\zhang\bci-data\derived\p14-57\run.log`; done when `derived\p14-57\DONE` exists (`FAILED` on an error) |
+| Check / done | tail `<bci-data>\derived\p14-57\run.log`; done when `derived\p14-57\DONE` exists (`FAILED` on an error) |
 | Stop / resume | create `derived\p14-57\STOP`; resume: delete it and launch again (finished items are skipped) |
 | Scores only | `.venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 2 -- .venv\Scripts\python.exe -I experiments/2026-11-21-p14-57-direction-aware-offer/run.py score` |
 

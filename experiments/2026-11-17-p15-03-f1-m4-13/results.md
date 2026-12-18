@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # P15-03a: does the update gate refuse a worse decoder on real data? (results)
 
-Pre-registration: [plan.md](plan.md) (commit `97a2fc4`, before any M4-13 output). This is the CPU part of [P15-03](../../wiki/questions/roadmap-standard.md#p15-03-e2-full-runs-on-t12-and-t15); the full GPU P15-03 stays open. Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Per-trial records and ledgers: `C:/Users/zhang/bci-data/derived/p15-03-f1-m4-13/` only.
+Pre-registration: [plan.md](plan.md) (commit `97a2fc4`, before any M4-13 output). This is the CPU part of [P15-03](../../wiki/questions/roadmap-standard.md#p15-03-e2-full-runs-on-t12-and-t15); the full GPU P15-03 stays open. Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Per-trial records and ledgers: `<bci-data>/derived/p15-03-f1-m4-13/` only.
 
 Run: queue stage `p15-03`, 2026-11-17 20:29-21:43 (4,436 s, CPU, background class, 4 threads, peak 1.3 GB). Decoders: M4-12 fixed0 (start champion) and M4-13 long0 `best.pt` (step 115,000, SHA-256 `8fafe916...`, same hash for val_select and val_eval); broken = M4-13 with the frames in reverse time order. 4 runs = seeds {0, 1} x users {oracle, feedback-r0.3}; 7 blocks each.
 

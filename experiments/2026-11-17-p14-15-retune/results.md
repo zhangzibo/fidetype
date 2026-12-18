@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P14-15: results
 
-Pre-registration: [plan.md](plan.md) (commit `fc8478c`, before any run). Script: [run.py](run.py). Numbers: [results/tune.json](results/tune.json) (step 1), [results/step2.json](results/step2.json) (step 2), [results/posthoc-forward-chain.json](results/posthoc-forward-chain.json) (post hoc). Local only: `C:\Users\zhang\bci-data\derived\p14-15-retune\` (grid decodes with top-1 texts, 35 rebuilt item tables, logs). CPU only, background class, 4 threads, one process at a time (peak about 1.1 GB).
+Pre-registration: [plan.md](plan.md) (commit `fc8478c`, before any run). Script: [run.py](run.py). Numbers: [results/tune.json](results/tune.json) (step 1), [results/step2.json](results/step2.json) (step 2), [results/posthoc-forward-chain.json](results/posthoc-forward-chain.json) (post hoc). Local only: `<bci-data>\derived\p14-15-retune\` (grid decodes with top-1 texts, 35 rebuilt item tables, logs). CPU only, background class, 4 threads, one process at a time (peak about 1.1 GB).
 
 ## Decision
 - **Paper 1 re-split "B2T ours" rows: no effect** (pre-registered rule). The re-tune inside fit-A changed the setting in 35 of 200 re-splits (8 of the 50 R3 splits). After we rebuilt these 35 splits, **0 of 80** primary metrics changed by their CI half-width or more. The largest change was 0.27 of the half-width.

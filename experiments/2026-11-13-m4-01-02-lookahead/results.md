@@ -10,7 +10,7 @@ updated: 2026-11-14
 Data: Brain-to-Text '25, participant T15, `t15_copyTask_neuralData` (CC0). Settings: [config.json](config.json). Decoder: `fidetype.decoders.lookahead_gru` (our own code, M4-01, commit `25ebb0c`; causality tests in `tests/test_causal_lookahead.py`). Full tables: [results/tables.md](results/tables.md). Numbers: `results/accuracy.json`, `results/emission.json`, `results/latency.json`. Log: `results/run.log`. Wiki page: [lookahead latency vs accuracy](../../wiki/questions/lookahead-latency-accuracy.md).
 
 ## How to run
-1. GPU (`C:\venvs\fidetype-rocm`): `queue.ps1` runs `prep.py`, then `train.py` and `decode.py` for `shared`, `dedicated_0`, `dedicated_25` (about 1 h 50 min per model, 30 epochs). Checkpoints and logits stay in `C:\Users\zhang\bci-data` (not in the repo).
+1. GPU (`C:\venvs\fidetype-rocm`): `queue.ps1` runs `prep.py`, then `train.py` and `decode.py` for `shared`, `dedicated_0`, `dedicated_25` (about 1 h 50 min per model, 30 epochs). Checkpoints and logits stay in `<bci-data>` (not in the repo).
 2. CPU (repo `.venv`), background class:
    `python -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-13-m4-01-02-lookahead/run.py accuracy emission` (about 20 min).
 3. Latency: `.venv\Scripts\python.exe -I experiments/2026-11-13-m4-01-02-lookahead/run.py latency-force` (about 13 min). The stage takes the timing class itself (`isolated("timing")`: cores 8, 10, 12, 14, timing lock, above-normal priority).
@@ -78,8 +78,8 @@ Data: Brain-to-Text '25, participant T15, `t15_copyTask_neuralData` (CC0). Setti
 - **The measurement environment was not clean** by the isolation rule: foreign load on the timing cores 5.77 % (limit 5 %), SMT siblings of the timing cores busy 25.23 %. Other agents ran tests at the same time. An earlier run (before the record fix, kept outside the repo) gave the same picture (bin push p95 2.00 to 2.31 ms, end total p50 85.6 to 108.5 ms). The ms-level numbers are good enough for the conclusion above, but are not a clean benchmark.
 
 ## Deviations from the plan
-1. `latency` was run as `latency-force`. The stage waits for `C:\Users\zhang\bci-data\soak\m6-13\DONE`. The M6-13 soak test is done (HANDOFF, 2026-11-13 23:20) and no soak process runs, but it never wrote that file.
-2. Two bugs in `run.py stage_latency` were fixed before the reported run: (a) the header stream used an all-zero log-prob row, which `NeuralTextStream` refuses (rows must log-sum-exp to 0); now a uniform row. (b) `res["measurement_env"]` was read inside the `isolated()` block, but `isolated()` fills the record on exit; so the first run saved an empty record. That run was repeated; its output is kept at `C:\Users\zhang\bci-data\runs\m4-02-latency-run1-norecord.json`.
+1. `latency` was run as `latency-force`. The stage waits for `<bci-data>\soak\m6-13\DONE`. The M6-13 soak test is done (HANDOFF, 2026-11-13 23:20) and no soak process runs, but it never wrote that file.
+2. Two bugs in `run.py stage_latency` were fixed before the reported run: (a) the header stream used an all-zero log-prob row, which `NeuralTextStream` refuses (rows must log-sum-exp to 0); now a uniform row. (b) `res["measurement_env"]` was read inside the `isolated()` block, but `isolated()` fills the record on exit; so the first run saved an empty record. That run was repeated; its output is kept at `<bci-data>\runs\m4-02-latency-run1-norecord.json`.
 3. The latency stage was not wrapped in `python -m fidetype.utils.isolation run --class timing`, because the stage takes the timing lock itself and a nested lock would block. The timed block runs pinned to the timing cores with the lock held (`timing_lock_held: true` in `latency.json`).
 4. `stage_figure` (right panel) now uses the dedicated L = 0 model as the reference. With the shared model as reference the panel was only the line y = x.
 

@@ -1,6 +1,6 @@
 # P14-04 / P4-02: one-command live decode — results
 
-Date: 2026-11-16/17. Machine: the project PC (Windows 11, CPU only; other agents' CPU jobs ran at the same time, so the latency numbers are under load). Code: `src/fidetype/live/`. Guide: [docs/live-decode.md](../../docs/live-decode.md). Local outputs (not committed): `C:/Users/zhang/bci-data/derived/p14-04-live/`.
+Date: 2026-11-16/17. Machine: the project PC (Windows 11, CPU only; other agents' CPU jobs ran at the same time, so the latency numbers are under load). Code: `src/fidetype/live/`. Guide: [docs/live-decode.md](../../docs/live-decode.md). Local outputs (not committed): `<bci-data>/derived/p14-04-live/`.
 
 ## What was run
 

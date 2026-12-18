@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P14-05: safe WPM at a certified wrong-commit rate (baselines)
 
-Definition: [docs/safe-wpm.md](../../docs/safe-wpm.md) (`safe-wpm/0.1`). Code: [`fidetype.benchmark.safe_wpm`](../../src/fidetype/benchmark/safe_wpm.py), runner [run.py](run.py). Numbers: `results/safe-wpm.json` (aggregates only). Leaderboard column: [benchmark/site/leaderboard.md](../../benchmark/site/leaderboard.md). Per-trial files: `C:\Users\zhang\bci-data\derived\p14-05-safe-wpm\` only. CPU only. No GPU.
+Definition: [docs/safe-wpm.md](../../docs/safe-wpm.md) (`safe-wpm/0.1`). Code: [`fidetype.benchmark.safe_wpm`](../../src/fidetype/benchmark/safe_wpm.py), runner [run.py](run.py). Numbers: `results/safe-wpm.json` (aggregates only). Leaderboard column: [benchmark/site/leaderboard.md](../../benchmark/site/leaderboard.md). Per-trial files: `<bci-data>\derived\p14-05-safe-wpm\` only. CPU only. No GPU.
 
 ## Done-when check
 | Criterion (roadmap P14-05) | Status |
@@ -58,7 +58,7 @@ Stage `t15-m4-12-recompute` runs the M4-13 code path (calibrate on val_select, d
 # M4-13, after runs\m4-13-queue.DONE and the trust-reruns CPU decode of val_select exist (about 6 min CPU)
 .venv\Scripts\python.exe -m fidetype.utils.isolation run --class background --threads 4 -- .venv\Scripts\python.exe -I experiments/2026-11-16-p14-05-safe-wpm/run.py t15-m4-13
 ```
-`tracks` changes only the `safe_wpm` key of each `benchmark/results/v0.1/*.json` and rebuilds `benchmark/site/`. It needs the local truth files (`C:\Users\zhang\bci-data\benchmark\*-truth.jsonl`) and `t15_copyTask.pkl`.
+`tracks` changes only the `safe_wpm` key of each `benchmark/results/v0.1/*.json` and rebuilds `benchmark/site/`. It needs the local truth files (`<bci-data>\benchmark\*-truth.jsonl`) and `t15_copyTask.pkl`.
 
 ## Our take
 > **Our take:** Only the published Card et al. 2024 decoder gives a safe WPM well above gaze typing (12.2-13.4 vs 4.1). Our decoders are at or below the no-BCI level. Their eWPM gain comes from offers that the user must check.

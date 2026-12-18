@@ -247,13 +247,13 @@ The trust policy OFFERs on every trial (rate_offer 1.0; trust_ow 0.998). full-r1
 - Logs: `results/train_log-full-r1.txt`, `results/train_log-r3.txt`, `results/infer_log-full-r1*.txt`, `results/infer_log-r3*.txt`.
 - eWPM: `results/ewpm-full-r1/`, `results/ewpm-r3/` (`real.json` + `ewpm_log.txt`).
 - Leakage and like-for-like analysis: `analysis/*.py`, `results/leakage-analysis-full-r1-r3.json`.
-- Outside the repo: checkpoints `C:\Users\zhang\bci-data\runs\m1-15-sentence-context-{full-r1,r3}\`, streams and per-sentence files `C:\Users\zhang\bci-data\streams\m1-15-sentence-context-{full-r1,r3}[_head-conv]\`.
+- Outside the repo: checkpoints `<bci-data>\runs\m1-15-sentence-context-{full-r1,r3}\`, streams and per-sentence files `<bci-data>\streams\m1-15-sentence-context-{full-r1,r3}[_head-conv]\`.
 
 ## Reproduce
 ```powershell
 .\experiments\2026-11-09-m1-15-sentence-context\launch.ps1 -Config experiments\2026-11-09-m1-15-sentence-context\config-full-r1.json -RunName m1-15-sentence-context-full-r1
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-full-r1 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head final
-C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir C:/Users/zhang/bci-data/runs/m1-15-sentence-context-full-r1 --control --lm C:/Users/zhang/bci-data/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head conv
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/m1-15-sentence-context-full-r1 --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head final
+C:\venvs\fidetype-rocm\Scripts\python.exe -m fidetype.decoders.infer_sentence --run-dir <bci-data>/runs/m1-15-sentence-context-full-r1 --control --lm <bci-data>/lm/spa_tatoeba_6gram_mkn.npz --lm-weights 0.25 0.5 1.0 1.25 2.0 --head conv
 .venv\Scripts\python.exe experiments\2026-11-09-m1-15-sentence-context\ewpm_check.py full-r1 ewpm-full-r1
 # r3: the same with config-r3.json / m1-15-sentence-context-r3 / ewpm_check.py r3 ewpm-r3
 .venv\Scripts\python.exe experiments\2026-11-09-m1-15-sentence-context\analysis\leak.py

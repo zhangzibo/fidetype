@@ -6,7 +6,7 @@ updated: 2026-11-22
 
 # P4-21: real B2T '25 NTS streams over LSL (gap 176)
 
-Plan (committed before the run, `6039ad0`): [plan.md](plan.md). Code: [run.py](run.py). Numbers: [results/results.json](results/results.json). Log: `C:\Users\zhang\bci-data\derived\p4-21\run.log` (not in the repo). CPU only, about 30 s. No training.
+Plan (committed before the run, `6039ad0`): [plan.md](plan.md). Code: [run.py](run.py). Numbers: [results/results.json](results/results.json). Log: `<bci-data>\derived\p4-21\run.log` (not in the repo). CPU only, about 30 s. No training.
 
 Run (repo root): `.venv\Scripts\python.exe -I experiments/2026-11-22-p4-21-lsl-replay/run.py AB`
 

@@ -35,7 +35,7 @@ the data-availability question only. Transfer to another session is untested.
 
 ## Original study
 
-Pre-registration: [plan.md](plan.md), commit `84d465f`. It was committed and pushed before any number was computed. Code and synthetic tests: `a8877bf` ([run.py](run.py), [launch.py](launch.py), [test_p11_28.py](test_p11_28.py)). Amendment 1 (X5 model digest descriptive): `bf06ee9`, written before any phase-2 split guard or arm number existed. Aggregates and per-draw pooled counts: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt files are local only, in `C:\Users\zhang\bci-data\derived\p11-28\`.
+Pre-registration: [plan.md](plan.md), commit `84d465f`. It was committed and pushed before any number was computed. Code and synthetic tests: `a8877bf` ([run.py](run.py), [launch.py](launch.py), [test_p11_28.py](test_p11_28.py)). Amendment 1 (X5 model digest descriptive): `bf06ee9`, written before any phase-2 split guard or arm number existed. Aggregates and per-draw pooled counts: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt files are local only, in `<bci-data>\derived\p11-28\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id. **Metric version: `safe-wpm/0.1` (adopted).** For sentence commits it equals the proposed v0.2. The calibration-inclusive interval (`docs/safe-wpm.md` section 6b) is a proposed reporting addition. It is not adopted.
 
@@ -136,7 +136,7 @@ All draws share one test set (8 users), so U and Q are conditional on it. When t
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-22-p11-28-bx3-headroom/test_p11_28.py` |
 | Full run (detached; about 2.7 h CPU with 2 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-22-p11-28-bx3-headroom/launch.py bf06ee9` (needs the P11-19 and P11-23 derived files and the P11-09 / P11-11 / P11-14 inputs) |
-| Check / stop | tail `results/run.log`. Done when `C:\Users\zhang\bci-data\derived\p11-28\DONE` exists. To stop, create `derived\p11-28\STOP` |
+| Check / stop | tail `results/run.log`. Done when `<bci-data>\derived\p11-28\DONE` exists. To stop, create `derived\p11-28\STOP` |
 
 ## Limits
 - (a) One test set (1,221 prompts, 8 users). U and Q are conditional on it. The cluster bootstrap shows the worst draw above 0.05 in about 5 % of the weight vectors.

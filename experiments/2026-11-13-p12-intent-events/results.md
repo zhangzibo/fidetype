@@ -11,7 +11,7 @@ First test of the FEP-0003 intent profile and the reference intent trust layer (
 - Spec: [FEP-0003](../../spec/feps/0003-intent-events.md). Wiki: [intent-events](../../wiki/concepts/intent-events.md).
 - Scripts: [eval_intents.py](eval_intents.py) (CPU, 347 s, isolation class `background`), [shuffle_control.py](shuffle_control.py) (CPU, 4 s; time-shuffled EMG control).
 - Numbers: `results/summary.json` (aggregates only), all rows in [results/tables.md](results/tables.md). Log: `results/run.log`.
-- Derived control logits (outside the repo): `C:\Users\zhang\bci-data\runs\p12-intent\`.
+- Derived control logits (outside the repo): `<bci-data>\runs\p12-intent\`.
 
 ## Data
 | Source | What | Licence |

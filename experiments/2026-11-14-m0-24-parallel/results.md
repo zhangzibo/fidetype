@@ -9,7 +9,7 @@ updated: 2026-11-14
 
 New helper `fidetype.utils.parallel.pmap` (process pool, spawn, background CPU class, 1 thread per worker, per-item seeds, input order, checkpoints, serial fallback). How to use it: [compute-setup, "Parallel CPU experiments with pmap"](../../wiki/questions/compute-setup.md#parallel-cpu-experiments-with-pmap-2026-11-14-m0-24). Tests: `tests/test_parallel.py` (11, synthetic).
 
-All check outputs are outside the repo: `C:\Users\zhang\bci-data\runs\m0-24-parallel\`. Check scripts: [check_equal.py](check_equal.py), [m302_rows.py](m302_rows.py), [queue_splits.sh](queue_splits.sh).
+All check outputs are outside the repo: `<bci-data>\runs\m0-24-parallel\`. Check scripts: [check_equal.py](check_equal.py), [m302_rows.py](m302_rows.py), [queue_splits.sh](queue_splits.sh).
 
 ## 1. The slow serial loops (before)
 

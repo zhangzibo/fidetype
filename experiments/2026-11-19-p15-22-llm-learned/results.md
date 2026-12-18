@@ -7,7 +7,7 @@ updated: 2026-11-19
 
 # P15-22: LLM rescoring + learned commit confidence (results)
 
-Pre-registration: [plan.md](plan.md), commit `7557b54` (committed and pushed before any stage ran). Code: [`run.py`](run.py) and [`launch.py`](launch.py), commit `9643804` (smoke test on `val_select` subsets only; full pytest 1619 passed, 11 skipped). Aggregates: [`results/results.json`](results/results.json); guard files (configuration + sheet, no text): `results/guard-p15-22-t15-*.json`; hallucination outcome and score-card files (flags only): `results/halluc/`; log: [`results/run.log`](results/run.log). Per-trial decisions and records (with text): `C:\Users\zhang\bci-data\derived\p15-22\` (local only).
+Pre-registration: [plan.md](plan.md), commit `7557b54` (committed and pushed before any stage ran). Code: [`run.py`](run.py) and [`launch.py`](launch.py), commit `9643804` (smoke test on `val_select` subsets only; full pytest 1619 passed, 11 skipped). Aggregates: [`results/results.json`](results/results.json); guard files (configuration + sheet, no text): `results/guard-p15-22-t15-*.json`; hallucination outcome and score-card files (flags only): `results/halluc/`; log: [`results/run.log`](results/run.log). Per-trial decisions and records (with text): `<bci-data>\derived\p15-22\` (local only).
 
 Run: 2026-11-19 12:42-12:47 (detached, background class, 4 threads, CPU only, no GPU), 5 min in total; peak private memory 2.53 GB (the LLM loaded on the CPU for the fluency check of prefix texts only, see "Cache misses").
 

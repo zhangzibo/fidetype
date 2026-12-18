@@ -51,7 +51,7 @@ The design follows the v2 "Encoder Async" ([v2](../../wiki/sources/brain2qwerty-
 
 ## Data
 
-Cache: `C:\Users\zhang\bci-data\cache\spanishbcbl\v1\` (made by M1-A). The split comes from a hash of the target text. Practice trials (`is_training`) are excluded.
+Cache: `<bci-data>\cache\spanishbcbl\v1\` (made by M1-A). The split comes from a hash of the target text. Practice trials (`is_training`) are excluded.
 
 | Run | Subjects | Blocks | Train | Val | Test |
 |---|---|---|---|---|---|
@@ -175,24 +175,24 @@ Launch (detached, hidden window; it outlives the session):
 Check:
 
 ```powershell
-Get-Content C:\Users\zhang\bci-data\runs\<run_name>\status.json
-Get-Content C:\Users\zhang\bci-data\runs\<run_name>\train.log -Tail 5
-Get-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\<run_name>\pid.txt)
+Get-Content <bci-data>\runs\<run_name>\status.json
+Get-Content <bci-data>\runs\<run_name>\train.log -Tail 5
+Get-Process -Id (Get-Content <bci-data>\runs\<run_name>\pid.txt)
 ```
 
-Stop: `Stop-Process -Id (Get-Content C:\Users\zhang\bci-data\runs\<run_name>\pid.txt)`. The last checkpoint is at most 5 minutes old, and every epoch end also writes one.
+Stop: `Stop-Process -Id (Get-Content <bci-data>\runs\<run_name>\pid.txt)`. The last checkpoint is at most 5 minutes old, and every epoch end also writes one.
 
 Resume: `.\experiments\2026-11-08-m1b-decoder\launch.ps1 -RunName <run_name> -Resume`
 
 Inference and metrics (GPU env):
 
 ```bash
-C:/venvs/fidetype-rocm/Scripts/python.exe -m fidetype.decoders.infer --run-dir C:/Users/zhang/bci-data/runs/<run_name>
+C:/venvs/fidetype-rocm/Scripts/python.exe -m fidetype.decoders.infer --run-dir <bci-data>/runs/<run_name>
 ```
 
-This writes `C:\Users\zhang\bci-data\streams\<run_name>\{val,test}\*.npz`, `labels.jsonl`, `metrics.json` and `per_sentence_<split>.jsonl`.
+This writes `<bci-data>\streams\<run_name>\{val,test}\*.npz`, `labels.jsonl`, `metrics.json` and `per_sentence_<split>.jsonl`.
 
-Plot: `python experiments/2026-11-08-m1b-decoder/plot_curves.py C:/Users/zhang/bci-data/runs/<run_name> experiments/2026-11-08-m1b-decoder/results/<run_name>-curves.png`
+Plot: `python experiments/2026-11-08-m1b-decoder/plot_curves.py <bci-data>/runs/<run_name> experiments/2026-11-08-m1b-decoder/results/<run_name>-curves.png`
 
 ## Next steps
 

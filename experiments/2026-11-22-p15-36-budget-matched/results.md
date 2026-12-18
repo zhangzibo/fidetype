@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P15-36: budget-matched recipe for E1 (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`8790238`, before any result). Code and plan addendum 1 (file names only) `81ba625`, before the launch. Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json), [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `C:\Users\zhang\bci-data\derived\p15-36\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`8790238`, before any result). Code and plan addendum 1 (file names only) `81ba625`, before the launch. Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json), [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `<bci-data>\derived\p15-36\`.
 
 ## Summary
 - **The val-only rule chose F-R20 at 3, 10 and 30 min and E1a at 100 min and "all".** This is the same as the roadmap example, so the fixed-rule check (descriptive) gives the same result.

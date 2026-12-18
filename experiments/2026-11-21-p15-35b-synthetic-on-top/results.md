@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P15-35b: synthetic sentences at 30 min, attempt 2 (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`3a95935`, before any result of this attempt). Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json) and [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `C:\Users\zhang\bci-data\derived\p15-35b\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`3a95935`, before any result of this attempt). Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json) and [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `<bci-data>\derived\p15-35b\`.
 
 ## Summary
 - **The selection rule picked F-R20** (forced cut, 20 % of batch items replaced by synthetic sentences, 4,000 steps, arm E). F-R20 was the only candidate that passed val-C2 with the margin of 0.03.

@@ -7,7 +7,7 @@ updated: 2026-11-27
 
 # P15-50: F3 at full data, tuned R+ / E+ arms (results)
 
-Pre-registration: [plan.md](plan.md) (`29c1dc9`, before any run). Run wrapper: [f3.py](f3.py) and [config.json](config.json) (`88a3ab8`, before the launch). Stage-1 selection: [results/selection.json](results/selection.json) (`3bb55f0`, before stage 2 read any test number). Aggregates: [results/summary.json](results/summary.json). Weights, logs and per-sentence outputs stay local in `C:\Users\zhang\bci-data\derived\p15-50\`. The folder has no amendment. `config.json` records two details that the plan did not fix (the output folder name and the I-pretraining batch packing); both were set before any run.
+Pre-registration: [plan.md](plan.md) (`29c1dc9`, before any run). Run wrapper: [f3.py](f3.py) and [config.json](config.json) (`88a3ab8`, before the launch). Stage-1 selection: [results/selection.json](results/selection.json) (`3bb55f0`, before stage 2 read any test number). Aggregates: [results/summary.json](results/summary.json). Weights, logs and per-sentence outputs stay local in `<bci-data>\derived\p15-50\`. The folder has no amendment. `config.json` records two details that the plan did not fix (the output folder name and the I-pretraining batch packing); both were set before any run.
 
 ## Summary
 - **Outcome B** (pre-registered): "A better initialisation than text-only, **not** a cross-body gain over a tuned random init."

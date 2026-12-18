@@ -15,7 +15,7 @@ Run (repo root): `.venv\Scripts\python.exe -I experiments/2026-11-13-m4-06-real-
 2. Froze each pipeline with `FrozenTrustConfig.from_pipeline` and saved it. The two files hold numbers and settings only:
    - [configs/trust-config-b2t25-ours-splitA.json](configs/trust-config-b2t25-ours-splitA.json), `tcfg-f5ca0020b3b8fce2`
    - [configs/trust-config-b2t25-published-splitA.json](configs/trust-config-b2t25-published-splitA.json), `tcfg-ea22af7ec91eea3f`
-3. Wrote the 816 test trials as NTS JSON Lines at full precision (float32 values as the shortest float repr, so JSON → float64 → float32 is exact), plus hypothesis streams (the decoder n-best after the frozen frame temperature, with `char_confidences`, FEP-0001). Files are in `C:\Users\zhang\bci-data\derived\m4-06-real-replay\streams` (not in the repo).
+3. Wrote the 816 test trials as NTS JSON Lines at full precision (float32 values as the shortest float repr, so JSON → float64 → float32 is exact), plus hypothesis streams (the decoder n-best after the frozen frame temperature, with `char_confidences`, FEP-0001). Files are in `<bci-data>\derived\m4-06-real-replay\streams` (not in the repo).
 4. Replayed them through `StreamingTrustLayer` (one session per day, a new header per trial, `max_attempts = 1` as in the harness, a hash-mode provenance ledger). Routes: frames (with the matching decode_fn: `words_fn` or `published_plus_fn`) and hypothesis.
 
 ## Results

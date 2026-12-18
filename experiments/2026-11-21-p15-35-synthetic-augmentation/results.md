@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P15-35: Willett-style synthetic sentences at 30 min (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`218d889`, before any result). Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json) and [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `C:\Users\zhang\bci-data\derived\p15-35\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`218d889`, before any result). Aggregates: [results/selection.json](results/selection.json) (val only), [results/summary.json](results/summary.json) and [results/text_pool_report.json](results/text_pool_report.json) (counts only). Weights, libraries, texts and logs stay local in `<bci-data>\derived\p15-35\`.
 
 ## Summary
 - **No candidate passed. The job stopped after the search with `no_recipe`, as the plan says.** No test-block number was computed.

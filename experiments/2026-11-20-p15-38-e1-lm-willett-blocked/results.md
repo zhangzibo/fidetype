@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P15-38: E1a LM readout with every Willett text blocked from the LM (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (commit `1dd2a1a`, before any re-score result). Aggregates: [results/summary.json](results/summary.json), log `results/run.log`. The new LM, the per-sentence decodes and the blocked texts stay local in `C:\Users\zhang\bci-data\derived\p15-38\`. The P15-25 log-probs and decodes (`derived\p15-25\`) were read only.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (commit `1dd2a1a`, before any re-score result). Aggregates: [results/summary.json](results/summary.json), log `results/run.log`. The new LM, the per-sentence decodes and the blocked texts stay local in `<bci-data>\derived\p15-38\`. The P15-25 log-probs and decodes (`derived\p15-25\`) were read only.
 
 Run: 2026-11-20 22:47:11 - 22:56:04 (detached, isolation class `background`, CPU only, 3 steps). No stop, no restart, no failure. Peak memory: LM build 1.21 GB, decode workers 217 MB, main 333 MB (target < 6 GB met).
 
@@ -119,7 +119,7 @@ P11-07 and P11-14 use the P11-11 LM. That LM already blocks every intended text 
 |---|---|
 | Tests (CPU, seconds) | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-20-p15-38-e1-lm-willett-blocked/test_p15_38.py` |
 | Full run (detached, about 9 min) | `.venv\Scripts\python.exe experiments/2026-11-20-p15-38-e1-lm-willett-blocked/launch.py` (needs the P15-25 log-probs in `derived\p15-25\lp\`; finished stages and units are skipped) |
-| Check / stop / resume | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p15-38\DONE` exists; stop: create `derived\p15-38\STOP`; resume: delete STOP and launch again |
+| Check / stop / resume | tail `results/run.log`; done when `<bci-data>\derived\p15-38\DONE` exists; stop: create `derived\p15-38\STOP`; resume: delete STOP and launch again |
 
 ## Licence
 - LM text: Tatoeba, CC BY 2.0 FR (attribution: Tatoeba contributors). The new LM is built with a blocklist that holds research-only emg2qwerty texts (CC BY-NC-SA 4.0) and CC0 Willett texts. As P11-07 / P11-11, the LM file stays local; the repo has the recipe, the sha256 and the counts only.

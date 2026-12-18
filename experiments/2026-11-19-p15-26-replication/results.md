@@ -7,7 +7,7 @@ updated: 2026-11-19
 
 # P15-26: replication of LLM rescoring + learned commit confidence (results)
 
-Pre-registration: [plan.md](plan.md), commit `39e9419` (committed and pushed before any stage ran). Code: [`run.py`](run.py), [`launch.py`](launch.py), commits `a719794` (stub smoke test on calibration subsets only; full pytest 1626 passed, 11 skipped), `4b7c07c` (launcher runs from a pinned snapshot), `83448eb` (fix in the T12 reference check, reporting only). Aggregates: [`results/results.json`](results/results.json); guard files (configuration + sheet, no text): `results/guard-p15-26-*.json`; hallucination outcome and card files (flags only): `results/halluc/`; log: [`results/run.log`](results/run.log). Per-trial decisions (with text): `C:\Users\zhang\bci-data\derived\p15-26\` (local only).
+Pre-registration: [plan.md](plan.md), commit `39e9419` (committed and pushed before any stage ran). Code: [`run.py`](run.py), [`launch.py`](launch.py), commits `a719794` (stub smoke test on calibration subsets only; full pytest 1626 passed, 11 skipped), `4b7c07c` (launcher runs from a pinned snapshot), `83448eb` (fix in the T12 reference check, reporting only). Aggregates: [`results/results.json`](results/results.json); guard files (configuration + sheet, no text): `results/guard-p15-26-*.json`; hallucination outcome and card files (flags only): `results/halluc/`; log: [`results/run.log`](results/run.log). Per-trial decisions (with text): `<bci-data>\derived\p15-26\` (local only).
 
 Run: 2026-11-19 14:56-18:05, detached, background class, 4 threads, **CPU only (no GPU)**, one process per stage. Peak private memory 2.78 GB (T15 draws) and 3.71 GB (T12). No stage was killed.
 

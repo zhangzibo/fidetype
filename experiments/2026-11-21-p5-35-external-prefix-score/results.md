@@ -9,7 +9,7 @@ updated: 2026-11-21
 
 Code: [run.py](run.py). Counts: [results/results.json](results/results.json). Library: `fidetype.trust.FrozenPrefixScore` ([external_score.py](../../src/fidetype/trust/external_score.py)), `calibrate(..., commit_unit="prefix", prefix_score=)`, `load(..., prefix_score=)`. Docs: [trust-guarantee.md section 10b.1](../../docs/trust-guarantee.md).
 
-**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and `results.json` hold counts only: no text, no per-user value, no id. The P11-16 code and its derived files were read only (the window memo was loaded and never saved). The guard file is in `C:\Users\zhang\bci-data\derived\p5-35\` (not committed).
+**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and `results.json` hold counts only: no text, no per-user value, no id. The P11-16 code and its derived files were read only (the window memo was loaded and never saved). The guard file is in `<bci-data>\derived\p5-35\` (not committed).
 
 Run: 2026-11-21 09:18 to 09:20, CPU only (isolation class `background`, 2 threads). No GPU. Run time 146 s (calibrate 57 s).
 

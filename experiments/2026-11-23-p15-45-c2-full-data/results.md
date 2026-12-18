@@ -7,7 +7,7 @@ updated: 2026-11-23
 
 # P15-45: C2 at the full-data budget of E1 (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`20f9f5b`, before any result). Code `d4f5990`, before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, logs and per-sentence outputs stay local in `C:\Users\zhang\bci-data\derived\p15-45\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`20f9f5b`, before any result). Code `d4f5990`, before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, logs and per-sentence outputs stay local in `<bci-data>\derived\p15-45\`.
 
 ## Summary
 - **Outcome A: C2 passes on all 5 seeds at the full-data budget** (E1a recipe, budget "all", 3,000 steps, arm E).

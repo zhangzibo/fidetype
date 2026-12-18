@@ -95,4 +95,4 @@ A new pre-registration ("B1b") could change only the target: `tau+` per subject 
 ## Files
 - `results/gate.json`: the gate, fitted on cal only, committed before the test step (`d8dd453`).
 - `results/summary.json`: all test aggregates, N1 runs and rule results. No subject code, no per-word or per-channel value.
-- Local only (not committed): per-subject values, features and decoder weights in `C:/Users/zhang/bci-data/derived/b1-penn-ram-fr1/`.
+- Local only (not committed): per-subject values, features and decoder weights in `<bci-data>/derived/b1-penn-ram-fr1/`.

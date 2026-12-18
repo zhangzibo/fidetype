@@ -14,7 +14,7 @@ The code is our own. We read the Brain2Qwerty loader (CC BY-NC) only to learn th
 - CLI: `tools/data/preprocess_spanishbcbl.py`.
 - Tests: `tests/test_data_spanishbcbl.py`.
 - Summary tables: `summarize_cache.py` in this folder. It reads only the sidecars.
-- Cache: `C:\Users\zhang\bci-data\cache\spanishbcbl\v1\` (outside the repo; the data is CC BY-NC).
+- Cache: `<bci-data>\cache\spanishbcbl\v1\` (outside the repo; the data is CC BY-NC).
 
 ## Status (2026-11-08 14:00)
 
@@ -27,9 +27,9 @@ Commands (PowerShell):
 
 ```powershell
 # Check
-Get-Content C:\Users\zhang\bci-data\cache\spanishbcbl\v1\_preprocess.log -Tail 20
+Get-Content <bci-data>\cache\spanishbcbl\v1\_preprocess.log -Tail 20
 # Stop the launcher process tree (its PID is in _preprocess.pid)
-taskkill /T /F /PID (Get-Content C:\Users\zhang\bci-data\cache\spanishbcbl\v1\_preprocess.pid)
+taskkill /T /F /PID (Get-Content <bci-data>\cache\spanishbcbl\v1\_preprocess.pid)
 # Resume or extend (idempotent); run from the repo root
 Start-Process C:\venvs\fidetype-rocm\Scripts\python.exe -ArgumentList 'tools\data\preprocess_spanishbcbl.py','--workers','2','--mem-budget-gb','14' -WindowStyle Hidden
 ```

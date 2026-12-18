@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P15-37: multi-split guards that keep the LTT guarantee, interval over calibration draws (results)
 
-Pre-registration: [plan.md](plan.md) and the theory note [method.md](method.md), commit `4e81f16`. Both were committed and pushed before any number was computed. Code: [`run.py`](run.py), [`launch.py`](launch.py), commit `6de1779` (smoke run on calibration subsets only). Stage S result and the plan addendum that names the primary arm: commit `77c3df6`, before the main run started. Aggregates (no text): [`results/selection.json`](results/selection.json), [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p15-37\`.
+Pre-registration: [plan.md](plan.md) and the theory note [method.md](method.md), commit `4e81f16`. Both were committed and pushed before any number was computed. Code: [`run.py`](run.py), [`launch.py`](launch.py), commit `6de1779` (smoke run on calibration subsets only). Stage S result and the plan addendum that names the primary arm: commit `77c3df6`, before the main run started. Aggregates (no text): [`results/selection.json`](results/selection.json), [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `<bci-data>\derived\p15-37\`.
 
 Run details:
 - Smoke (calibration subsets only): 2026-11-20 23:57 to 2026-11-21 00:21. Checks C1 and C2 passed on the smoke draws.

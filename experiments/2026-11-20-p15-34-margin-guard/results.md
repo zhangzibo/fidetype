@@ -7,7 +7,7 @@ updated: 2026-11-20
 
 # P15-34: a guard with a safety margin, interval over calibration draws (results)
 
-Pre-registration: [plan.md](plan.md), commit `025e928`. It was committed and pushed before any number was computed. Stage S (lever selection on `val_select` only) and the plan addendum that names the four arms are in commit `d7f224b`. Both were committed before the main run started. Code: [`run.py`](run.py), [`launch.py`](launch.py). Aggregates (no text): [`results/selection.json`](results/selection.json), [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `C:\Users\zhang\bci-data\derived\p15-34\`.
+Pre-registration: [plan.md](plan.md), commit `025e928`. It was committed and pushed before any number was computed. Stage S (lever selection on `val_select` only) and the plan addendum that names the four arms are in commit `d7f224b`. Both were committed before the main run started. Code: [`run.py`](run.py), [`launch.py`](launch.py). Aggregates (no text): [`results/selection.json`](results/selection.json), [`results/results.json`](results/results.json). Log: [`results/run.log`](results/run.log). Per-trial decisions (with text) are local only, in `<bci-data>\derived\p15-34\`.
 
 Run details:
 - Stage S: 2026-11-20 05:10-05:15 (248 s, peak 2.52 GB), calibration data only.

@@ -6,7 +6,7 @@ updated: 2026-11-13
 
 # M4-08: decode as the frames arrive
 
-Task M4-08 (follow-up of M4-03 and M4-06). CPU only. Code: [run.py](run.py). Settings: [config.json](config.json). Tables: [results/tables.md](results/tables.md). Numbers: [results/b2t.json](results/b2t.json), [results/synthetic.json](results/synthetic.json). Log: `results/run.log`. Per-trial outputs: `C:\Users\zhang\bci-data\derived\m4-08-incremental` (not in the repo).
+Task M4-08 (follow-up of M4-03 and M4-06). CPU only. Code: [run.py](run.py). Settings: [config.json](config.json). Tables: [results/tables.md](results/tables.md). Numbers: [results/b2t.json](results/b2t.json), [results/synthetic.json](results/synthetic.json). Log: `results/run.log`. Per-trial outputs: `<bci-data>\derived\m4-08-incremental` (not in the repo).
 
 Run (repo root): `.venv\Scripts\python.exe -I experiments/2026-11-13-m4-08-incremental/run.py` (stages `synthetic b2t tables`; about 46 min, most of it the B2T conditions).
 

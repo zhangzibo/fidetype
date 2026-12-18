@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # P5-02: "when it types, it is right" - results
 
-[Plan](plan.md) (written before the runs). Code: `src/fidetype/trust/precision_bound.py`, `fidetype.trust.calibrate(target_precision=)`, tests `tests/test_trust_precision_bound.py`. Run: `run.py t15 t12` (CPU, background class, about 15 min, peak about 0.8 GB). Tables: `report.py`. Per-trial files only in `C:/Users/zhang/bci-data/derived/p5-02-precision/`.
+[Plan](plan.md) (written before the runs). Code: `src/fidetype/trust/precision_bound.py`, `fidetype.trust.calibrate(target_precision=)`, tests `tests/test_trust_precision_bound.py`. Run: `run.py t15 t12` (CPU, background class, about 15 min, peak about 0.8 GB). Tables: `report.py`. Per-trial files only in `<bci-data>/derived/p5-02-precision/`.
 
 ## Summary
 

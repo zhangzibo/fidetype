@@ -115,4 +115,4 @@ uv run python experiments/2026-11-08-m2-offer-words/run.py --part sim    # about
 uv run python experiments/2026-11-08-m2-offer-words/run.py --part tables
 ```
 
-The real part reads the M2-10 streams in `C:\Users\zhang\bci-data\streams\keystroke-sync-2026-11-08` and the Spanish LM in `C:\Users\zhang\bci-data\lm`.
+The real part reads the M2-10 streams in `<bci-data>\streams\keystroke-sync-2026-11-08` and the Spanish LM in `<bci-data>\lm`.

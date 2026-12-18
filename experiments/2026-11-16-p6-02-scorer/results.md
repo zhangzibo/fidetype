@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # P6-02: submission format v0.2, one-command scorer, baselines on 4 new tracks
 
-Format and scorer: [docs/benchmark-submission.md](../../docs/benchmark-submission.md). Code: [`fidetype.benchmark.scorecard`](../../src/fidetype/benchmark/scorecard.py). Runner: [run.py](run.py). Score cards (aggregates, no text): [`benchmark/results/v0.2/`](../../benchmark/results/v0.2/). Table: [results/tables.md](results/tables.md). Submissions (they hold decoded text) and truth files: `C:\Users\zhang\bci-data\derived\p6-02-scorer\` only. CPU only, no GPU.
+Format and scorer: [docs/benchmark-submission.md](../../docs/benchmark-submission.md). Code: [`fidetype.benchmark.scorecard`](../../src/fidetype/benchmark/scorecard.py). Runner: [run.py](run.py). Score cards (aggregates, no text): [`benchmark/results/v0.2/`](../../benchmark/results/v0.2/). Table: [results/tables.md](results/tables.md). Submissions (they hold decoded text) and truth files: `<bci-data>\derived\p6-02-scorer\` only. CPU only, no GPU.
 
 ## Done-when check
 

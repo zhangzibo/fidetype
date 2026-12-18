@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P11-19: multi-split EMG L-FL sentence guard, calibration-inclusive lower end vs no-BCI 3.09 (results)
 
-Pre-registration: [plan.md](plan.md), commit `c71c9bc`, committed and pushed before any number was computed. Amendment 1 (fresh decodes; X2'' -> X2f; new X1'): `445c714`, code `fca492e`. Amendment 2 (X2f descriptive; must-pass reproduction = X1 + X1'): `c3df8ad`. Both amendments were written before any phase-2 split guard, in-sample value or arm number existed. Code and synthetic tests: `1a281e6`, `fca492e`, `c3df8ad` ([run.py](run.py), [launch.py](launch.py), [test_p11_19.py](test_p11_19.py)). Aggregates and per-draw pooled counts: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt files are local only, in `C:\Users\zhang\bci-data\derived\p11-19\`.
+Pre-registration: [plan.md](plan.md), commit `c71c9bc`, committed and pushed before any number was computed. Amendment 1 (fresh decodes; X2'' -> X2f; new X1'): `445c714`, code `fca492e`. Amendment 2 (X2f descriptive; must-pass reproduction = X1 + X1'): `c3df8ad`. Both amendments were written before any phase-2 split guard, in-sample value or arm number existed. Code and synthetic tests: `1a281e6`, `fca492e`, `c3df8ad` ([run.py](run.py), [launch.py](launch.py), [test_p11_19.py](test_p11_19.py)). Aggregates and per-draw pooled counts: [results/results.json](results/results.json). Log: [results/run.log](results/run.log). Per-prompt files are local only, in `<bci-data>\derived\p11-19\`.
 
 **RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page holds pooled aggregates and per-draw counts only: no per-user value, no text, no id.
 
@@ -108,7 +108,7 @@ So the plan's statement holds: at the S2 mean, the within-draw user spread alone
 |---|---|
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-21-p11-19-multi-split/test_p11_19.py` |
 | Full run (detached; about 3.5 h CPU with 2 workers x 1 thread) | `.venv\Scripts\python.exe experiments/2026-11-21-p11-19-multi-split/launch.py c3df8ad` (needs the P11-23 margin, draws and memos, and the P11-09 / P11-11 / P11-14 inputs; the X1 check reads `derived\p11-19\memo-p1123-copy\`) |
-| Check / stop | tail `results/run.log`. Done when `C:\Users\zhang\bci-data\derived\p11-19\DONE` exists. To stop, create `derived\p11-19\STOP` |
+| Check / stop | tail `results/run.log`. Done when `<bci-data>\derived\p11-19\DONE` exists. To stop, create `derived\p11-19\STOP` |
 
 ## Limits
 - (a) The margin m2 comes from two directions between the same two sessions (P11-23). (A2) is an assumption, and one test set checks it. With BX3 the headroom is small: the maximum test rate is 0.0434, and 13 / 40 draws are above 0.0314.

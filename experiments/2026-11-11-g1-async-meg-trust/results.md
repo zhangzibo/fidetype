@@ -16,7 +16,7 @@ Date: 2026-11-11. Tracker: M3-10 (Paper 1 gap G1, also part of G3). CPU only, no
 ## Setting
 | item | value |
 |---|---|
-| Streams | `C:\Users\zhang\bci-data\streams\m1-09-r4b-full-medium\` (val 437 instances / 11 sentences; test 637 instances / 17 sentences / 19 participants). Not in git |
+| Streams | `<bci-data>\streams\m1-09-r4b-full-medium\` (val 437 instances / 11 sentences; test 637 instances / 17 sentences / 19 participants). Not in git |
 | Decoding | M2-14 / M1-15 full-r1 settings, unchanged: `RETUNED` prefix beam, `n_best` 10, `lm_weight` 0.5, Spanish Tatoeba 6-gram char LM, frame confidence. Frame temperature fitted on val: 3.30 |
 | Fit | All parts on val (frame T, sentence T, conformal, policy grid `BASE_GRID`, max wrong-commit 0.05), report on test. User `UserConfig.aac_gaze()` |
 | Policies | always commit LM top-1; trust; trust + OFFER_WORDS; two silent-error-limited variants; OFFER_WORDS always; gaze typing only |

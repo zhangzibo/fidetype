@@ -9,7 +9,7 @@ updated: 2026-11-19
 
 Code: `698bbe8` (scorer target option, tests, docs, [cards.py](cards.py)). Cards and regenerated leaderboard: committed with this page. Aggregates: [results/results.json](results/results.json), log `results/run.log`.
 
-**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates only: no per-user value, no text, no id. The P11-12 decisions and guard files (`C:\Users\zhang\bci-data\derived\p11-12\`) were read only. Submission folders: `C:\Users\zhang\bci-data\derived\p11-13\` only. CPU only; no new decoding: the cards rescore the cached P11-12 decisions.
+**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates only: no per-user value, no text, no id. The P11-12 decisions and guard files (`<bci-data>\derived\p11-12\`) were read only. Submission folders: `<bci-data>\derived\p11-13\` only. CPU only; no new decoding: the cards rescore the cached P11-12 decisions.
 
 ## Outcome
 **The emg2qwerty track now has a versioned scoring target. The P11-12 sentence arm S has its first track score card: certified, safe WPM v0.1 4.10 [1.99, 6.56] (target `intended_text`) vs no-BCI 3.09 on the same target. All three scorer controls pass. Arm SL has a second card: 5.08 [2.54, 7.95]. The track scorer gives the same safe-WPM value, commits, wrong commits, words, correction time and no-BCI reference as P11-12. Only the bootstrap CI differs a little (cluster labels, see below).**

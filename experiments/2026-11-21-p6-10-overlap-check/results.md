@@ -43,5 +43,5 @@ Script: [`retro_check.py`](retro_check.py). Output: [`results/retro-check.json`]
 set OMP_NUM_THREADS=2
 .venv\Scripts\python.exe -I experiments/2026-11-21-p6-10-overlap-check/build_map.py      # 4 s
 .venv\Scripts\python.exe -I experiments/2026-11-21-p6-10-overlap-check/retro_check.py    # 2 s
-.venv\Scripts\python.exe -m fidetype.benchmark overlap-list --hdf5 C:\Users\zhang\bci-data\brain-to-text-25\neural\extracted\hdf5_data_final > leave_out.tsv   # local file
+.venv\Scripts\python.exe -m fidetype.benchmark overlap-list --hdf5 <bci-data>\brain-to-text-25\neural\extracted\hdf5_data_final > leave_out.tsv   # local file
 ```

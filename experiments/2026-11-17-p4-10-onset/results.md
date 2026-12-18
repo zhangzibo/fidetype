@@ -7,7 +7,7 @@ updated: 2026-11-17
 
 # P4-10 results: causal key-onset detectors on KT-sEMG
 
-Pre-registration: [plan.md](plan.md), committed in `c3834c2` before any test run was read. Code: [`src/fidetype/live/onset.py`](../../src/fidetype/live/onset.py), [run.py](run.py). Numbers: [results/results.json](results/results.json), log: [results/run.log](results/run.log). Local outputs (not committed): `C:/Users/zhang/bci-data/derived/p4-10-onset/`. Data: KT-sEMG v1.1, copyright 2021 Nokia, CC BY 4.0. CPU only, 4 threads, background class, RAM < 1.5 GB (streaming CSV reader).
+Pre-registration: [plan.md](plan.md), committed in `c3834c2` before any test run was read. Code: [`src/fidetype/live/onset.py`](../../src/fidetype/live/onset.py), [run.py](run.py). Numbers: [results/results.json](results/results.json), log: [results/run.log](results/run.log). Local outputs (not committed): `<bci-data>/derived/p4-10-onset/`. Data: KT-sEMG v1.1, copyright 2021 Nokia, CC BY 4.0. CPU only, 4 threads, background class, RAM < 1.5 GB (streaming CSV reader).
 
 One deviation from the plan, plumbing only: the first `features --set test` call stopped at once (the feature helper did not pass `context`; step features do not depend on it). Fixed, then the stages ran in plan order. No method changed.
 

@@ -9,7 +9,7 @@ updated: 2026-12-16
 
 Pre-registration: [plan.md](plan.md) (commit `39f6432`, before any real-window computation). Code and amendment 1: `a3d50eb` (before any real-window guard, selection or decision). Card script: `659616f`. Aggregates: [results/results.json](results/results.json), guard sheets `results/guard-*.json`, confidence models `results/model-L-{F,FL}.json`, card check [results/card-results.json](results/card-results.json), log `results/run.log`.
 
-**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates only: no per-user value, no text, no id. Every output carries `data.licence = "CC-BY-NC-SA-4.0"` and `data.research_only = true` (FEP-0010). Per-prompt files: `C:\Users\zhang\bci-data\derived\p11-14\` only. The P11-01, P11-07, P11-09, P11-11 and P11-12 files were read only.
+**RESEARCH ONLY** (emg2qwerty data: CC BY-NC-SA 4.0). This page and the committed files hold pooled aggregates only: no per-user value, no text, no id. Every output carries `data.licence = "CC-BY-NC-SA-4.0"` and `data.research_only = true` (FEP-0010). Per-prompt files: `<bci-data>\derived\p11-14\` only. The P11-01, P11-07, P11-09, P11-11 and P11-12 files were read only.
 
 Run: 2026-11-19 23:22 to 2026-11-20 00:10, CPU only (isolation class `background`, 2 threads, one process, about 200 MB), detached. No GPU.
 
@@ -127,7 +127,7 @@ Neither bound places the [second beam and exact rescoring](plan.md) on either si
 | Tests | `.venv\Scripts\python.exe -m pytest -q experiments/2026-11-20-p11-14-emg-lm-confidence/test_p11_14.py` |
 | Full run (detached; about 48 min CPU) | `.venv\Scripts\python.exe experiments/2026-11-20-p11-14-emg-lm-confidence/launch.py all` (needs `derived\p11-09\` prompts and `lp\`, `derived\p11-11\` LM, lexicon and `nbest.pkl`, `derived\p11-12\gate.json`) |
 | Card | `.venv\Scripts\python.exe -I experiments/2026-11-20-p11-14-emg-lm-confidence/cards.py score cards --code-ref 659616f`, then `python -m fidetype.benchmark leaderboard --results benchmark/results/v0.1 benchmark/results/v0.2 --out benchmark/site` |
-| Check / stop | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p11-14\DONE` exists; stop the python processes whose command line has `p11-14-emg-lm-confidence` |
+| Check / stop | tail `results/run.log`; done when `<bci-data>\derived\p11-14\DONE` exists; stop the python processes whose command line has `p11-14-emg-lm-confidence` |
 
 ## Limits
 - 8 users, one track-test session each. The CIs use the user as the cluster unit, so they are wide.

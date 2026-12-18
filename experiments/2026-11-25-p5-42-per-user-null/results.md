@@ -17,7 +17,7 @@ updated: 2026-11-25
 | code | `41e050b` (`src/fidetype/trust/user_check.py`, `dropin.py`, `tests/test_trust_user_check.py`, `synth.py`, `run_e2q.py`); full suite 2,003 passed, 46 skipped |
 | library for the runs | clean copy of `src/` at `41e050b` (`derived/p5-42/src-41e050b`) |
 | compute | CPU only, 1 thread per process, at most 3 processes; synthetic 17.7 min (2 workers), emg2qwerty 12.4 min (1 process); no GPU; `derived/p15-50` not touched |
-| data written | `C:/Users/zhang/bci-data/derived/p5-42/` only; the repo gets `results/synth.json` (synthetic data) and `results/e2q.json` (aggregates only: no per-user value, no text, no id) |
+| data written | `<bci-data>/derived/p5-42/` only; the repo gets `results/synth.json` (synthetic data) and `results/e2q.json` (aggregates only: no per-user value, no text, no id) |
 | disclosure | before the registered run, one smoke run per case on seed 101 (not a registered seed) was seen. In it case C had the verdict `fail`. No rule, threshold or code changed after it |
 
 ## Design (as built)
@@ -82,4 +82,4 @@ The done-when is met. One pre-registered synthetic rule (C) failed; it shows a l
 - [P5-45 follow-up on small-sample coverage limits](coverage-limits.md) (post hoc, aggregate counts only).
 - `results/synth.json`: all synthetic runs and rule results.
 - `results/e2q.json`: emg2qwerty aggregates (no per-user value).
-- Local only: `C:/Users/zhang/bci-data/derived/p5-42/` (per-arm records with per-user tables, logs, library copy).
+- Local only: `<bci-data>/derived/p5-42/` (per-arm records with per-user tables, logs, library copy).

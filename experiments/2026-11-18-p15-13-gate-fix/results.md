@@ -7,7 +7,7 @@ updated: 2026-11-18
 
 # P15-13: does the default-deny gate refuse worse and broken decoders under partial feedback? (results)
 
-Pre-registration: [plan.md](plan.md) (commit `e788029`, with the code, before any run). Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Ledgers: `C:/Users/zhang/bci-data/derived/p15-13-gate-fix/` only.
+Pre-registration: [plan.md](plan.md) (commit `e788029`, with the code, before any run). Aggregates: [results/results.json](results/results.json), log [results/run.log](results/run.log). Ledgers: `<bci-data>/derived/p15-13-gate-fix/` only.
 
 Run: 2026-11-18 10:02-11:29 (5,271 s, CPU, background class, 4 threads, peak 1.35 GB), detached. Decoders as P15-03a: M4-12 fixed0 (start champion), M4-13 long0 `best.pt`, broken = M4-13 frames in reverse time order. 4 runs = seeds {0, 1} x users {oracle, feedback-r0.3}; 7 blocks each, plus the weak-champion probe W. The two feedback runs took 167 s and 195 s: the word decoder's in-process cache already held the outputs of the same inputs from the oracle run. The cache does not change any output.
 

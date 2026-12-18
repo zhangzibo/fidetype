@@ -46,7 +46,7 @@ P5-38 sample: the first 20 of the 80 test sentences (real input; all 20 are cohe
 
 ## Decision identity (before vs after)
 
-Compared per decision: action, raw action, text and shown choices (digest), `p_top1` and `guard_risk` (bit patterns), reason (digest), offer-gate reason (digest), and every offer-gate feature, `lm_beam_direction` included (float bit patterns; features collected on every decision). No text is stored. Per-item records: `C:\Users\zhang\bci-data\derived\p5-41\` only.
+Compared per decision: action, raw action, text and shown choices (digest), `p_top1` and `guard_risk` (bit patterns), reason (digest), offer-gate reason (digest), and every offer-gate feature, `lm_beam_direction` included (float bit patterns; features collected on every decision). No text is stored. Per-item records: `<bci-data>\derived\p5-41\` only.
 
 | Set | built-in: equal / n (offers before = after) | LM: equal / n (offers before = after) |
 |---|---|---|

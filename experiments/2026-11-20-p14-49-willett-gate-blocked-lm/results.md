@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P14-49 + P14-50: a no-signal gate that stops time-shuffled input, on the Willett-blocked LM (results)
 
-Pre-registration: [plan.md](plan.md) (commit `76747e8`, with the code: [run.py](run.py), [launch.py](launch.py), `src/fidetype/pretrained/lmreadout.py`, tests; before any val or test result). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (text, truth, features, decisions) and the guard file stay in `C:\Users\zhang\bci-data\derived\p14-49\` only.
+Pre-registration: [plan.md](plan.md) (commit `76747e8`, with the code: [run.py](run.py), [launch.py](launch.py), `src/fidetype/pretrained/lmreadout.py`, tests; before any val or test result). Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-sentence records (text, truth, features, decisions) and the guard file stay in `<bci-data>\derived\p14-49\` only.
 
 Run: 2026-11-20 23:52:19 - 23:59:13, detached, isolation class `background`, 4 threads, CPU only (no GPU). Stages: check 1 s, lmval 61 s, select 2 s, readout 47 s, guard 141 s, decide 150 s, score 12 s. Peak working set **1,565 MB** (limit 5,500 MB). No stop, no restart, no failure.
 
@@ -21,7 +21,7 @@ Run: 2026-11-20 23:52:19 - 23:59:13, detached, isolation class `background`, 4 t
 ## Done criteria (plan section 1)
 | Item | Part | Result |
 |---|---|---|
-| P14-50 | B1 manifest LM = `eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz`, `text` row with SHA-256, local read-only file | **met**: SHA-256 `d7f6e829...059261`, 3,348,904 bytes, `C:\Users\zhang\bci-data\pretrained\text\` (read-only, checked) |
+| P14-50 | B1 manifest LM = `eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz`, `text` row with SHA-256, local read-only file | **met**: SHA-256 `d7f6e829...059261`, 3,348,904 bytes, `<bci-data>\pretrained\text\` (read-only, checked) |
 | P14-50 | B2 CER, null controls, guard re-measured | **met** (sections 1-2) |
 | **Gap 146** | | **closes** |
 | P14-49 | N1': time-shuffled, zero, uniform each <= 4 / 80 emit | **met**: 2, 0, 0 |
@@ -110,7 +110,7 @@ Packaged path: `load("willett-hw")` with the manifest default gate gives the run
 ## 4. Packaging (plan section 7: the gate passed)
 - `src/fidetype/pretrained/lmreadout.py`: `posterior_features`, `ScoreGate` (fit rule, `to_dict` / `from_dict`), `gate_from_dict` (count or score kind), `LmReadout` support for a gate that reads the LM length. The P14-48 `NoSignalGate` stays (kind `count`).
 - Manifest `willett-hw.json`: `text` row for the new LM (the old LM row is removed: the API reads only `readouts.lm.lm_file`, so the new LM is the only and default LM); `readouts.lm.gate` = gate C5 (`kind: score`, `feature: logit`) = the default gate of `m.lm_readout()` and `m.text(stream, readout="lm")`; new `guard` row and `readouts.lm.trust` for `willett-hw.lm2.guard.json` (the P14-48 guard row is removed: it was calibrated on the old LM); licence `text_files` note: local only, because the build blocklist holds research-only emg2qwerty texts; `test_overlap`: none; metrics, null controls, warning and the `limits` line updated.
-- Local files (not in git): `C:\Users\zhang\bci-data\pretrained\text\eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz` (read-only copy), `C:\Users\zhang\bci-data\pretrained\willett-hw\willett-hw.lm2.guard.json`.
+- Local files (not in git): `<bci-data>\pretrained\text\eng_tatoeba_6gram_mkn_noE2Q_noWillett.npz` (read-only copy), `<bci-data>\pretrained\willett-hw\willett-hw.lm2.guard.json`.
 - Tests: `tests/test_pretrained_lmreadout.py` (new: features, score-gate fit rule and round trip for four features, the LM-length gate in the readout, gate kinds, the manifest default gate) + `tests/test_pretrained.py`: 32 passed.
 - `docs/pretrained-decoders.md`: the new LM, the gate and the guard.
 
@@ -137,7 +137,7 @@ None from the plan. Note: in this run all six candidates were eligible, so the f
 |---|---|
 | Tests (CPU, seconds) | `.venv\Scripts\python.exe -m pytest -q tests/test_pretrained_lmreadout.py` |
 | All stages, detached (about 7 min CPU; needs `derived\p14-48\lp_*.npz`) | `.venv\Scripts\python.exe experiments/2026-11-20-p14-49-willett-gate-blocked-lm/launch.py` |
-| Check / stop / resume | tail `results/run.log`; done when `C:\Users\zhang\bci-data\derived\p14-49\DONE` exists; stop: create `derived\p14-49\STOP`; resume: delete STOP and launch again (finished stages are skipped) |
+| Check / stop / resume | tail `results/run.log`; done when `<bci-data>\derived\p14-49\DONE` exists; stop: create `derived\p14-49\STOP`; resume: delete STOP and launch again (finished stages are skipped) |
 
 ## Licence
 Willett data CC0 1.0. LM text CC BY 2.0 FR (Tatoeba contributors); the LM build blocklist holds research-only emg2qwerty texts (CC BY-NC-SA 4.0), so the LM file stays local. Our code Apache-2.0. This commit holds aggregates only: no weights, LM file, log-probs or text.

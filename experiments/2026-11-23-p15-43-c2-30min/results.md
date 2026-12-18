@@ -7,7 +7,7 @@ updated: 2026-11-23
 
 # P15-43: C2 budget range of F-R20 (results)
 
-Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`bd673ae`, 2026-11-22 22:11:35, before any result). Code `6235d69` (22:13:35), before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, libraries, texts, per-sentence outputs and logs stay local in `C:\Users\zhang\bci-data\derived\p15-43\`.
+Pre-registration: [plan.md](plan.md) and [config.json](config.json) (`bd673ae`, 2026-11-22 22:11:35, before any result). Code `6235d69` (22:13:35), before the launch. Aggregates: [results/summary.json](results/summary.json). Weights, libraries, texts, per-sentence outputs and logs stay local in `<bci-data>\derived\p15-43\`.
 
 ## Summary
 - **Outcome C of the plan.** C2 passes on every seed at **none** of {3, 10, 30} min.

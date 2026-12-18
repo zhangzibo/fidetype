@@ -7,7 +7,7 @@ updated: 2026-11-19
 
 # P11-01: our own causal CTC decoder on emg2qwerty (results)
 
-Pre-registration: [plan.md](plan.md) (written 2026-11-15, before training). Aggregates: [results/results.json](results/results.json). Raw outputs (weights, per-user values, logs, 2,445 NTS streams) stay local in `C:\Users\zhang\bci-data\derived\p11-01-emg-decoder\train\`. They are not committed (see [Licence](#licence)).
+Pre-registration: [plan.md](plan.md) (written 2026-11-15, before training). Aggregates: [results/results.json](results/results.json). Raw outputs (weights, per-user values, logs, 2,445 NTS streams) stay local in `<bci-data>\derived\p11-01-emg-decoder\train\`. They are not committed (see [Licence](#licence)).
 
 Run: 2026-11-17 17:33 to 2026-11-19 00:22, on one RX 7800 XT (ROCm). It was detached and hidden. The trust-reruns queue released the GPU first.
 

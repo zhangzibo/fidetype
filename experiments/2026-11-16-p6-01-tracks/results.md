@@ -7,7 +7,7 @@ updated: 2026-11-16
 
 # P6-01: benchmark tracks v0.2, exact Toronto safe WPM, null-commit audits
 
-Track definitions and split rules: [docs/benchmark-tracks.md](../../docs/benchmark-tracks.md). Code: [`fidetype.benchmark.tracks`](../../src/fidetype/benchmark/tracks.py). Side jobs: [run.py](run.py) (CPU, background class, 4 threads), [update_results.py](update_results.py). Aggregates: `results/*.json`. Per-trial files (no text): `C:\Users\zhang\bci-data\derived\p6-01-tracks\` only. No GPU.
+Track definitions and split rules: [docs/benchmark-tracks.md](../../docs/benchmark-tracks.md). Code: [`fidetype.benchmark.tracks`](../../src/fidetype/benchmark/tracks.py). Side jobs: [run.py](run.py) (CPU, background class, 4 threads), [update_results.py](update_results.py). Aggregates: `results/*.json`. Per-trial files (no text): `<bci-data>\derived\p6-01-tracks\` only. No GPU.
 
 ## 1. Tracks and splits (committed files: hashes only)
 

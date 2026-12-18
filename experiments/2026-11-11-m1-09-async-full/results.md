@@ -1,6 +1,6 @@
 # M1-09 results: async decoder on the full cache (2026-11-11)
 
-Queue `C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09\` ran from 23:31 on 2026-11-10 to 02:45 on 2026-11-11 ("QUEUE DONE", all exit codes 0, AC sleep restored to 30 min). No suspend gap in any train log. Design: [README.md](README.md). Wiki page: [M1-09 async full result](../../wiki/questions/m1-09-async-full-result.md).
+Queue `<bci-data>\runs\queue-2026-11-11-m1-09\` ran from 23:31 on 2026-11-10 to 02:45 on 2026-11-11 ("QUEUE DONE", all exit codes 0, AC sleep restored to 30 min). No suspend gap in any train log. Design: [README.md](README.md). Wiki page: [M1-09 async full result](../../wiki/questions/m1-09-async-full-result.md).
 
 ## Summary
 - **The async decoder now meets the M1 number.** Medium model, test CER vs target: greedy **0.506** (mean over sentences), **0.495** (mean over the 19 participants); beam + char LM (val-tuned) **0.475** / **0.462**. Brain2Qwerty v2's async encoder on SpanishBCBL: 0.59 ± 0.02.
@@ -121,7 +121,7 @@ On the far sentences of these 209 instances (143): medium − M1-C −0.105 [−
 
 ## 7. r5: longer medium run (M1-26, 2026-11-11)
 - Config `config-r5-medium.json`: medium r4b, init from `m1-09-r4a-full-medium/best.pt`, epochs 200 (cosine over 200), `max_minutes` 180 active, patience 20, EMA trend stop (alpha 0.3, min_delta 0.002).
-- Queue `queue-r5.ps1` (copy that ran: `C:\Users\zhang\bci-data\runs\queue-2026-11-11-m1-09-r5\queue.ps1`) ran from 17:36 to 18:45 ("QUEUE DONE", beam exit code 0, AC sleep restored to 30 min).
+- Queue `queue-r5.ps1` (copy that ran: `<bci-data>\runs\queue-2026-11-11-m1-09-r5\queue.ps1`) ran from 17:36 to 18:45 ("QUEUE DONE", beam exit code 0, AC sleep restored to 30 min).
 - Training: `early_stopped` at epoch 76 (trend stop, 20 evals without a smoothed gain), best epoch 55, best val CER typed 0.4958, 30.4 active min. r4b-full-medium: best val 0.4944 at epoch 79.
 - The cosine span is 200 epochs, so the LR stayed high: 2.09e-04 at epoch 75. r4b-full-medium reached its LR floor (6e-6) at epoch 100. The trend stop fired before the LR decayed.
 
@@ -152,4 +152,4 @@ r5 − r4b-full-medium, paired per sentence (same files, bootstrap over sentence
 ## Files
 - `results/beam-m1-09-r4b-full/`, `results/beam-m1-09-r4b-full-medium/`, `results/beam-m1-09-r5-medium/`: beam tables, val grid, per-sentence CER.
 - `analysis/analyse.py` (writes `analysis/analysis.json`, git-ignored like the M1-15 one; rerun the script to rebuild it).
-- Greedy metrics: `C:\Users\zhang\bci-data\streams\m1-09-r4b-full*\metrics.json`. Runs: `C:\Users\zhang\bci-data\runs\m1-09-*`.
+- Greedy metrics: `<bci-data>\streams\m1-09-r4b-full*\metrics.json`. Runs: `<bci-data>\runs\m1-09-*`.

@@ -7,7 +7,7 @@ updated: 2026-11-21
 
 # P14-55: robustness of the `willett-hw` no-signal gates (results, 2026-11-21)
 
-Pre-registration: [plan.md](plan.md) with [run.py](run.py) and [launch.py](launch.py), commit `34f3553`, before any number of this work was computed. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (features and actions, no text) stay in `C:\Users\zhang\bci-data\derived\p14-55\` only.
+Pre-registration: [plan.md](plan.md) with [run.py](run.py) and [launch.py](launch.py), commit `34f3553`, before any number of this work was computed. Numbers: [results/results.json](results/results.json); log: [results/run.log](results/run.log). Per-item records (features and actions, no text) stay in `<bci-data>\derived\p14-55\` only.
 
 ## Verdict
 
@@ -134,7 +134,7 @@ CPU only, isolation class `background`, 2 threads, detached with keep-awake. Fir
 | Step | Command (repo root) |
 |---|---|
 | All stages, detached (about 1 h CPU with 2 threads) | `.venv\Scripts\python.exe experiments/2026-11-21-p14-55-willett-gate-robustness/launch.py` |
-| Check / done | tail `C:\Users\zhang\bci-data\derived\p14-55\run.log`; done when `derived\p14-55\DONE` exists (`FAILED` on an error) |
+| Check / done | tail `<bci-data>\derived\p14-55\run.log`; done when `derived\p14-55\DONE` exists (`FAILED` on an error) |
 | Stop / resume | create `derived\p14-55\STOP`; resume: delete it and launch again (finished items are skipped) |
 | Scores only | the same `run.py score` under `python -m fidetype.utils.isolation run --class background --threads 2 --` |
 

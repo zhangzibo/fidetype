@@ -9,7 +9,7 @@ updated: 2026-11-21
 
 Gap 85. Code: [run.py](run.py). Counts and ids: [results/results.json](results/results.json). Frozen configs: [results/configs/](results/configs/) (15 files, numbers and settings only). Card writer: `tools/benchmark/add_rerun_recipes.py --refrozen`. Check: `fidetype.benchmark.hub.recipe.config_id_problems`, tests in `tests/test_hub_cli.py`. Design: [hub-design.md section 12.8](../../docs/hub-design.md#128-frozen-configs-for-the-pre-p5-23-trust-cards-p13-13).
 
-This page and `results.json` hold counts, thresholds and ids only: no text, no per-unit data. The build-step files were read only (`C:\Users\zhang\bci-data\derived\p6-02b-v02-entries\`). Logs and per-stage files are in `C:\Users\zhang\bci-data\derived\p13-13\` (not committed). The `spanishbcbl-meg` data is research only (CC BY-NC 4.0).
+This page and `results.json` hold counts, thresholds and ids only: no text, no per-unit data. The build-step files were read only (`<bci-data>\derived\p6-02b-v02-entries\`). Logs and per-stage files are in `<bci-data>\derived\p13-13\` (not committed). The `spanishbcbl-meg` data is research only (CC BY-NC 4.0).
 
 Run: 2026-11-21 15:50 to 16:04, CPU only (isolation class `background`, 2 threads). No GPU. Stage times: meg 171 s, toronto 166 s, b2t 456 s.
 

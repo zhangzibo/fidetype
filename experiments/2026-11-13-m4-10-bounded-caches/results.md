@@ -90,4 +90,4 @@ Repo root, one command per process:
 .venv\Scripts\python.exe -I experiments/2026-11-13-m4-10-bounded-caches/run.py tables
 ```
 
-About 7-10 min per session run and 15 min for `b2t`. The B2T stage needs the M4-06 derived streams. Per-utterance decisions go to `C:\Users\zhang\bci-data\derived\m4-10-bounded-caches\` (not in the repo).
+About 7-10 min per session run and 15 min for `b2t`. The B2T stage needs the M4-06 derived streams. Per-utterance decisions go to `<bci-data>\derived\m4-10-bounded-caches\` (not in the repo).

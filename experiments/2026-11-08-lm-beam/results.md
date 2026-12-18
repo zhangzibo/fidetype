@@ -138,7 +138,7 @@ Findings:
 - The test sentences are held-out Tatoeba sentences. Tatoeba has many near-duplicates ("tom is ..."), so the in-domain LM gain is optimistic. The out-of-domain corpus.py row (0.290 → 0.220) is a more careful estimate.
 - Deletions (a character with no peak) cannot be repaired. The beam can only choose among characters with `log p >= prune_logp` at some frame.
 - The search is pure Python. Beam 64 takes about 0.1 s per sentence; this is acceptable offline but not for very long streams.
-- The SpanishBCBL sidecar JSONs (`C:\Users\zhang\bci-data\cache\spanishbcbl\v1\`) did not exist yet. The blocklist came directly from the 84 experiment logs. Re-run `build_lms.py` when the sidecars exist.
+- The SpanishBCBL sidecar JSONs (`<bci-data>\cache\spanishbcbl\v1\`) did not exist yet. The blocklist came directly from the 84 experiment logs. Re-run `build_lms.py` when the sidecars exist.
 
 ## Reproduce
 

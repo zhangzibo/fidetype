@@ -7,7 +7,7 @@ updated: 2026-11-19
 
 # P14-33: `willett-hw` in the pretrained registry (results)
 
-Code: [run.py](run.py) (stages `numpy`, `torch`, `guard`). Numbers: [results/results.json](results/results.json); log: `results/run.log`. Per-sentence records (decoded text, truth), the saved log-probs and the guard file: `C:\Users\zhang\bci-data\derived\p14-33-willett-hw\` only. Weights: `C:\Users\zhang\bci-data\pretrained\willett-hw\willett-hw.weights.npz` (local only, never committed). CPU only (background class, 4 threads); the GPU is hidden (`HIP_VISIBLE_DEVICES=-1`).
+Code: [run.py](run.py) (stages `numpy`, `torch`, `guard`). Numbers: [results/results.json](results/results.json); log: `results/run.log`. Per-sentence records (decoded text, truth), the saved log-probs and the guard file: `<bci-data>\derived\p14-33-willett-hw\` only. Weights: `<bci-data>\pretrained\willett-hw\willett-hw.weights.npz` (local only, never committed). CPU only (background class, 4 threads); the GPU is hidden (`HIP_VISIBLE_DEVICES=-1`).
 
 ## The model
 | Item | Value |

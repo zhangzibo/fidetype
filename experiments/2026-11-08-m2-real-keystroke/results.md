@@ -7,7 +7,7 @@ C:\venvs\fidetype-rocm\Scripts\python.exe experiments/2026-11-08-m2-real-keystro
 C:\venvs\fidetype-rocm\Scripts\python.exe experiments/2026-11-08-m2-real-keystroke/run.py --stages lm,trust --redo
 ```
 
-Settings: [config.json](config.json). Generated tables: [results/tables.md](results/tables.md). Raw numbers: `results/decoder.json`, `results/lm.json`, `results/trust.json`. Run 1 (LM top-1 commit without frame calibration, n-best 20) is kept in `results/run1-uncalibrated-b/`. Streams: `C:\Users\zhang\bci-data\streams\keystroke-sync-2026-11-08\{val,test}\<subject>\*.npz`, labels in `<split>/labels.jsonl`.
+Settings: [config.json](config.json). Generated tables: [results/tables.md](results/tables.md). Raw numbers: `results/decoder.json`, `results/lm.json`, `results/trust.json`. Run 1 (LM top-1 commit without frame calibration, n-best 20) is kept in `results/run1-uncalibrated-b/`. Streams: `<bci-data>\streams\keystroke-sync-2026-11-08\{val,test}\<subject>\*.npz`, labels in `<split>/labels.jsonl`.
 
 ## Main finding
 On real MEG, the LM beam never finds the true sentence (0 of 209 test trials, also not in the n-best). Always-commit LM top-1 therefore commits a wrong sentence for 100 % of trials, and the text is fluent Spanish in 83 % of them. The trust policy commits 0 % (wrong-commit 1.00 → 0.00) at no measurable speed cost (eWPM 9.61 → 9.70; paired CI of the difference [−0.11, +0.35]). **But the policy does not tell real input from null input. It refuses everything, because no text has enough neural evidence.**

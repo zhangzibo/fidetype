@@ -7,7 +7,7 @@ updated: 2026-11-22
 
 # P14-59: results (2026-11-22)
 
-Pre-registration: [plan.md](plan.md) and [run.py](run.py), commit `dedf60c`, before any number of this work. Numbers: [results/results.json](results/results.json), [results/recheck-lm-gated.json](results/recheck-lm-gated.json), [results/calibration.json](results/calibration.json); log: [results/run.log](results/run.log). Per-item records (actions, features; no text) stay in `C:\Users\zhang\bci-data\derived\p14-59\` only.
+Pre-registration: [plan.md](plan.md) and [run.py](run.py), commit `dedf60c`, before any number of this work. Numbers: [results/results.json](results/results.json), [results/recheck-lm-gated.json](results/recheck-lm-gated.json), [results/calibration.json](results/calibration.json); log: [results/run.log](results/run.log). Per-item records (actions, features; no text) stay in `<bci-data>\derived\p14-59\` only.
 
 ## Verdict
 
