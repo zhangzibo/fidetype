@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-18 11:20 PST (depth lane: P19-17 done, P19-19 queued)
+
+- Done today: P19-22, P19-18, P19-17 (word-level commit: test precision 0.735 at coverage 0.262). D-53: owner approved three GPU runs (P19-19, P19-10, P19-20 front end), one at a time after the preprint 1 audit.
+- Claude now also does breadth items (owner, 2026-12-18).
+- **Queued job: P19-19** (frozen `01363b69`). A detached launcher (`D:\bci-data\derived\p19-19-front-end\launch.ps1`) waits for the audit `DONE`, then runs `run.py train-all` on the GPU: 6 runs, cap 0.75 GPU h each.
+  - Check: `Get-Content D:\bci-data\derived\p19-19-front-end\launch.log`, and `<arm>-s<seed>\run.log`. Done when `TRAIN-DONE` exists; then run `run.py eval` (CPU, 1 thread).
+  - Stop: create a file `stop` in the running `<arm>-s<seed>` folder (checkpoint at the epoch end, exit 3).
+  - Resume: `C:\venvs\fidetype-rocm\Scripts\python.exe -I experiments\2026-12-18-p19-19-front-end\run.py train-all` (skips finished runs; resumes from `ckpt.pt`). Remove the `stop` file first.
+
 ## Update 2026-12-17 23:50 PST (records R-112)
 
 - Head 8ca5fb09. Split twelve outside waits from eleven R-111 parents (gaps 548 to 559, [mapping](wiki/log.md)). Only P9-01 local delivery closed at 6c7fbbbf after review and GitHub registration checks. P9-05 tracks the licence and patent decision. P9-06 tracks hosted DCO evidence independently. 739/846 done, 107 remaining, 71 externally blocked and 28 parked.
