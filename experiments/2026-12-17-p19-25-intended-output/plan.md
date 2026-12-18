@@ -36,6 +36,15 @@ Files of the Kunz record (Dryad API, sizes in MB): `sentenceData` 3,932; `isolat
 | C3 | Labels per trial: attempted, instructed inner, uninstructed (recall, counting), rest | defines intended vs unintended |
 | C4 | Which tasks of T15 are in the record (the paper reports T15 in the counting task, Fig. 5C) | a second participant with our `t15-m4-13` decoder |
 
+**From the paper's methods (2026-12-18, our stored Europe PMC text; no data read):**
+
+| # | What the paper says | Effect |
+|---|---|---|
+| C1 (part) | Per electrode: threshold crossings and spike-band power, in 10 or 20 ms bins; threshold −3.5 or −4.5 × the voltage SD, "varied between individual clinical trial site defaults"; 64 + 64 features per array. T12 has 2 arrays in the analyses | the feature kind matches Brain-to-Text '24. Bin width and threshold per file must still be checked in the headers |
+| C3 (part) | Tasks: isolated and interleaved verbal behaviors (7 single-syllable words; attempted vocalized, attempted mimed, three inner-speech strategies, listening, reading); cued inner-speech sentences; uninstructed 3-element arrow and line recall (T12; T16 replication); conjunctive counting (T15, T16); autobiographical thought prompts; keyword unlock (T12) | the 7-word tasks are single words, not sentences: a sentence decoder may need its lexicon limited to the 7 words |
+| C4 | T15 is in the counting task (Fig. 5C) | T15 counting is the main unintended set for `t15-m4-13`; T12 recall for `t12-v2` |
+| new | Autobiographical thought prompts ("think about your daily morning routine") | free thought: the closest case to private thought. Add as an unintended class if the files hold it |
+
 If C1 fails for every participant we have a decoder for, the study trains no new decoder in this plan: it reports "no decoder of ours fits these data" and stops (roadmap done criterion: "the data check says that no public dataset can answer the question").
 
 ## 4. Draft design (changes after C1–C4)
