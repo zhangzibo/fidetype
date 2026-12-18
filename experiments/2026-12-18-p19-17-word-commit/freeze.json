@@ -2,6 +2,9 @@
  "frozen": "2026-12-18",
  "sha256": {
   "prereg.md": "4530c56f8e99b6f59040822bd9eed1c88afbfa3a021da30c3c55eac242d6a5c9",
-  "run.py": "4a901481deade25ba0521b0889f08ea852ec6e0662ed4b0f43991ed6596839ad"
- }
+  "run.py": "26b1b7360a27aeb6afe8c0755c5e38dd90936a105de46f69f8a773ebaa617d15"
+ },
+ "amendments": [
+  "A1 2026-12-18 (amendments.md)"
+ ]
 }

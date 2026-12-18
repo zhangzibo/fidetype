@@ -66,7 +66,9 @@ def align(a: list[str], b: list[str]) -> list[int | None]:
 def word_conf(nbest: list[dict]) -> tuple[list[str], np.ndarray]:
     if not nbest:
         return [], np.zeros(0)
-    s = np.array([float(d["score"]) for d in nbest])
+    s = np.array([float(d.get("score", -np.inf)) for d in nbest])  # amendment A1
+    if not np.isfinite(s).any():
+        s = np.zeros(len(nbest))
     w = np.exp(s - s.max())
     w /= w.sum()
     top = norm(nbest[0]["text"])
@@ -83,7 +85,9 @@ def word_conf_char(nbest: list[dict]) -> tuple[list[str], np.ndarray]:
     """Primary rule: per word of the top hypothesis, the mean of the decoder's character confidences."""
     if not nbest:
         return [], np.zeros(0)
-    text, cc = nbest[0]["text"], np.asarray(nbest[0]["char_confidences"], dtype=float)
+    text = nbest[0]["text"]
+    # amendment A1: a fallback hypothesis without character confidences commits no word
+    cc = np.asarray(nbest[0].get("char_confidences") or np.zeros(len(text)), dtype=float)
     words, conf, pos = [], [], 0
     for raw in text.split(" "):
         span = cc[pos:pos + len(raw)]
