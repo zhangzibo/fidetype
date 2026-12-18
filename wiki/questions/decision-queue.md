@@ -41,6 +41,14 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 3. Record the model version, source code revision, file sizes, SHA-256 digests and licence in a manifest. Check the destination's per-file limit and available storage for the retained versions before transfer. Verify private visibility and intended access on the actual remote.
 4. Record a backup as verified only after fetching the uploaded files at an immutable revision into an empty directory, matching every checksum, loading the model and reproducing a reference output on generated input. Keep the local copy and record the remote revision and restore result.
 
+### D-52 Second data set for the face-EMG path (open, 2026-12-18)
+
+[P19-20](roadmap-standard.md#p19-20-second-person-or-second-dataset-for-the-emg-path): the only usable multi-speaker set found is CSL-EMG_Array (Uni Bremen, CC BY 4.0, 8 speakers, 8.8 GB; [data check](../../experiments/2026-12-18-p19-20-emg-second-dataset/data-check.md)). Two owner steps: (1) request the download (an e-mail form); (2) approve about 5 GPU h to train a 40-channel front end. Recommended: yes to both, after the preprint 1 audit ends.
+
+### P19-25 waiting note (2026-12-18)
+
+The Kunz inner-speech data (Dryad, CC0, 10.8 GB) need a Dryad account that is at least 3 weeks old: downloads open about 2027-01-08 ([plan](../../experiments/2026-12-17-p19-25-intended-output/plan.md)).
+
 ## Decided
 | # | Date asked | Item | Answer | Date decided |
 |---|---|---|---|---|
