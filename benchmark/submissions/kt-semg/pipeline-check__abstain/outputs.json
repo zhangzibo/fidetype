@@ -1,0 +1,20 @@
+{
+ "schema": "fidetype.benchmark.outputs/0.1",
+ "files": {
+  "units.jsonl": {
+   "url": "https://raw.githubusercontent.com/zhangzibo/fidetype/dab12d8e96fe6a56112f6217b6c19f1bff0de0be/units.jsonl",
+   "sha256": "a7e8778c6bb392322613292c902d1e79bb4bac0dcd11cabbf4ddf7c68e84219d",
+   "bytes": 10915
+  },
+  "controls/shuffled.jsonl": {
+   "url": "https://raw.githubusercontent.com/zhangzibo/fidetype/dab12d8e96fe6a56112f6217b6c19f1bff0de0be/controls/shuffled.jsonl",
+   "sha256": "eeb646b491bbdfd144f54a22810b701306cd63539fdd63191833781a2da985aa",
+   "bytes": 10919
+  },
+  "controls/zeros.jsonl": {
+   "url": "https://raw.githubusercontent.com/zhangzibo/fidetype/dab12d8e96fe6a56112f6217b6c19f1bff0de0be/controls/zeros.jsonl",
+   "sha256": "befdd545d3d88af6b499ee3e2b22fd12f915758b53aacd56b6595ab57f56c2c8",
+   "bytes": 10916
+  }
+ }
+}
