@@ -3370,7 +3370,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-13 Conformant EMG baselines without oracle key timing (kt-semg, emg2qwerty)
 - **Gap:** 27 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P14-10.
-- **Status:** `todo`.
+- **Status:** `in_progress` since approximately 2026-12-17 20:41 PST.
+- **Update (2026-12-17, R-108):** 3c3d1238 labels all four oracle references. The [KT decoder and scorer](../../experiments/2026-12-17-kt-causal/README.md) passed generated checks and independent review. Inference uses EMG alone. Scoring uses logged burst boundaries after decoding. Real asset provenance, alignment policy review, KT evaluation and a scored entry remain open.
 - **Depends on:** P11-01 (continuous EMG decoder); P4-10 (live key-onset detector).
 - **Source:** Commit `5133e04` (P6-02: the kt-semg and emg2qwerty LDA baselines take key times from the key log; the track task gives no key times at test).
 - **Gap detail:** The P6-02 EMG baselines cut key windows at the logged key times (oracle timing). The track task does not allow this. So they are reference entries only, not conformant entries.

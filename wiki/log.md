@@ -3356,3 +3356,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - 25e293b6 adds P15-42 per-library fallback and P15-46 paired sentence intervals. Both need registered use. P15-48 skips excluded strings in memory. D-27 and isolated preparation remain pending.
 - 25e293b6 fixes two failed reviews. P15-76 allowed total wall time to omit validation. Both curves now include every evaluation in the minimum duration (24 budget tests, re-review passed). The budget decision awaits a registered comparison. P11-24 claimed excess risk disappeared without a baseline. It now reports neutral exceedance counts and models both historical margin sessions in fixtures (36 tests, focused re-review passed). Independent holdout evidence remains pending.
 - 25e293b6 passed 20 generated P8-12 pilot path checks. Wider portability and CI enforcement remain open. All 11 items stay open at 736/845 done. Preprint and P13-24 holds continue.
+
+## [2026-12-17] query | KT decoder, scorer and oracle labels (R-108)
+
+- 3c3d1238. P14-13 (gap 27) started around 20:41 PST. All three independent reviews passed after fixes to sample-tick rounding, split order and preset validation. Generated CPU tests passed for decoding (17) and scoring (16).
+- Eleven board checks passed. Four v0.2 labels changed. All 57 rows retained scores, order, IDs and evidence links. The refresh included two earlier KT note revisions. Post-commit leaderboard `--check` confirmed fresh outputs.
+- Still open pending real asset provenance, alignment policy review, KT evaluation and a scored entry. No new result. Count unchanged at 736/845. Preprint and P13-24 holds continue.
