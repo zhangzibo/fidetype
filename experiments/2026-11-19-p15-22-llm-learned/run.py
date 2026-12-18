@@ -128,6 +128,23 @@ def peak_mb() -> float:
 # ---------------------------------------------------------------------------
 
 
+def _publish_cache(tmp: Path, target: Path) -> None:
+    from fidetype.utils.atomic import replace_retry
+
+    retries = 0
+
+    def log_retry(message: str) -> None:
+        nonlocal retries
+        if message.startswith(f"[atomic] replace {target}: retry "):
+            retries += 1
+            try:
+                sys.stderr.write(f"[atomic] cache save: retry {retries}\n")
+            except Exception:
+                pass  # Diagnostics must never change the publication outcome.
+
+    replace_retry(tmp, target, log=log_retry)
+
+
 def prepare_caches() -> dict:
     OWN.mkdir(parents=True, exist_ok=True)
     info = {}
@@ -145,13 +162,15 @@ def prepare_caches() -> dict:
         con.commit()
         con.execute("DETACH DATABASE s6")
         con.close()
-        tmp.replace(db)
+        _publish_cache(tmp, db)
     con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     info["llm_scores_cached"] = con.execute("SELECT COUNT(*) FROM scores").fetchone()[0]
     con.close()
     base = OWN / "base-nbest-t15.pkl"
     if not base.exists():
-        shutil.copy2(SRC5 / "base-nbest-t15.pkl", base)
+        tmp = base.with_suffix(".tmp")
+        shutil.copy2(SRC5 / "base-nbest-t15.pkl", tmp)
+        _publish_cache(tmp, base)
     info["base_nbest_file_bytes"] = base.stat().st_size
     return info
 

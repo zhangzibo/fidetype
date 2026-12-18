@@ -40,6 +40,25 @@ RUNS = Path("C:/Users/zhang/bci-data/runs")  # READ ONLY
 OUT = Path("C:/Users/zhang/bci-data/derived/trust-reruns-m4-13")
 
 
+def save_logprobs(path: Path, arrays: dict) -> None:
+    from fidetype.utils.atomic import replace_retry
+
+    tmp = path.with_name(path.stem + ".tmp.npz")
+    np.savez(tmp, **arrays)
+    retries = 0
+
+    def log_retry(message: str) -> None:
+        nonlocal retries
+        if message.startswith(f"[atomic] replace {path}: retry "):
+            retries += 1
+            try:
+                sys.stderr.write(f"[atomic] logprobs save: retry {retries}\n")
+            except Exception:
+                pass  # Diagnostics must never change the publication outcome.
+
+    replace_retry(tmp, path, log=log_retry)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default="m4-13-long0")
@@ -101,9 +120,7 @@ def main() -> int:
                 nf = model.n_frames(lens).numpy()
                 for r, j in enumerate(idx):
                     out[f"{s}|{a.part}|{items[j][0]}|L{la}"] = lp[r, :int(nf[r])].astype(np.float32)
-        tmp = pf.with_name(pf.stem + ".tmp.npz")
-        np.savez(tmp, **out)
-        tmp.replace(pf)
+        save_logprobs(pf, out)
         n_items += len(out)
         print(f"{time.strftime('%H:%M:%S')} session {si + 1}/{len(sessions)} {s}: {len(out)} items, "
               f"{time.time() - t0:.0f} s", flush=True)
@@ -114,9 +131,7 @@ def main() -> int:
         z = np.load(pf)
         merged.update({k: z[k] for k in z.files})
     dst = a.out / f"logprobs-{a.run}-{a.part}.npz"
-    tmp = dst.with_name(dst.stem + ".tmp.npz")
-    np.savez(tmp, **merged)
-    tmp.replace(dst)
+    save_logprobs(dst, merged)
     meta = {"run": a.run, "checkpoint": str(ck_path), "checkpoint_sha256": sha, "step": step,
             "val_select_per": val_per, "part": a.part, "lookahead_bins": [la], "n_items": len(merged),
             "model_config": cfg.to_dict() if hasattr(cfg, "to_dict") else None, "device": "cpu",

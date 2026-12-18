@@ -120,7 +120,20 @@ class Ctx:
         if self.new:
             tmp = self.cache_path.with_suffix(".tmp")
             tmp.write_bytes(pickle.dumps(self.cache, protocol=pickle.HIGHEST_PROTOCOL))
-            os.replace(tmp, self.cache_path)
+            from fidetype.utils.atomic import replace_retry
+
+            retries = 0
+
+            def log_retry(message: str) -> None:
+                nonlocal retries
+                if message.startswith(f"[atomic] replace {self.cache_path}: retry "):
+                    retries += 1
+                    try:
+                        sys.stderr.write(f"[atomic] cache save: retry {retries}\n")
+                    except Exception:
+                        pass  # Diagnostics must never change the publication outcome.
+
+            replace_retry(tmp, self.cache_path, log=log_retry)
             self.new = 0
 
     def pipe(self) -> TrustPipeline:

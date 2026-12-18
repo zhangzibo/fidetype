@@ -81,7 +81,20 @@ def dump(obj, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(clean(obj), indent=1, default=str), encoding="utf-8")
-    os.replace(tmp, path)
+    from fidetype.utils.atomic import replace_retry
+
+    retries = 0
+
+    def log_retry(message: str) -> None:
+        nonlocal retries
+        if message.startswith(f"[atomic] replace {path}: retry "):
+            retries += 1
+            try:
+                sys.stderr.write(f"[atomic] JSON save: retry {retries}\n")
+            except Exception:
+                pass  # Diagnostics must never change the publication outcome.
+
+    replace_retry(tmp, path, log=log_retry)
 
 
 def load(path: Path):
