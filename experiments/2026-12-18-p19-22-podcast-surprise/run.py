@@ -73,7 +73,7 @@ def words() -> dict[str, np.ndarray]:
 # ---------- features ----------
 def good_channels(sub: str) -> set[str]:
     p = RAW / sub / "ieeg" / f"{sub}_task-podcast_channels.tsv"
-    with open(p, encoding="utf-8") as fh:
+    with open(p, encoding="utf-8-sig") as fh:  # amendment A1: the file starts with a BOM
         return {r["name"] for r in csv.DictReader(fh, delimiter="\t") if r["status"] == "good"}
 
 
