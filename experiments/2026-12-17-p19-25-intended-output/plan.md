@@ -77,7 +77,7 @@ If C1 fails for every participant we have a decoder for, the study trains no new
 
 | Step | Who | Needs |
 |---|---|---|
-| 1 | Owner | log in to Dryad (free ORCID login) and download the minimal set (about 3.1 GB) to `<bci-data>/raw/kunz-inner-speech/`; or decline |
+| 1 | Owner | log in to Dryad (free ORCID login) and download the minimal set (about 3.1 GB) to `<bci-data>/raw/kunz-inner-speech/`. **Blocked until about 2027-01-08:** on 2026-12-18 Dryad answered "This new account is not yet able to download data. Downloads will be enabled within 3 weeks after account creation." |
 | 2 | Claude | read `README.md` and file headers only; answer C1–C4; finish the design |
 | 3 | Claude + reviewer | cold review of the plan, then freeze |
 | 4 | Claude | run on CPU after the preprint 1 audit ends (the CPU is busy until then) |
