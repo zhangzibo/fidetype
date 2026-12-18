@@ -3,7 +3,7 @@ title: Decision queue (key decisions for the user)
 type: question
 tags: [planning, process, decisions, internal]
 sources: []
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 > **Internal working notes for the AI-assisted workflow. Not user documentation.**
@@ -31,6 +31,33 @@ The items below still wait for the owner.
 - D-21 (R-72): gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers); the design review comes first.
 - D-22 (R-72): gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd); in progress (another agent writes it).
 - D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
+
+### D-50 Schema authority at 1.0 Stable (open, 2026-12-17)
+
+[P1-21](roadmap-standard.md#p1-21-decide-whether-the-proto-files-become-normative-before-10-stable).
+Recommend keeping the written specification authoritative for 1.0 and
+both the Protobuf files and the generated JSON Schema informative.
+This preserves the current [status and limits](../../spec/proto/README.md).
+An implementation still needs the cross-event and trust checks.
+
+On December 17 the generated schema matched its source. The local
+lite parity check agreed on all 244 compared cases out of 358 vectors
+and 36 kit cases. It excluded 109 other cases and 41 NPZ cases.
+For example, checking a single object cannot establish ordering across
+an event stream. Neither a schema-only pass nor an excluded case
+establishes full conformance.
+
+Alternatively, propose a normative wire encoding through a FEP. Specify
+the exact authority of each artifact, conflict rules, and independent
+wire round trips first. The owner may also defer this choice until
+the Stable review. No change to RC4.
+
+### D-51 Cross-body design review (open, 2026-12-17)
+
+Review the [architecture, candidate datasets and compute estimate](../concepts/brain-foundation-model.md#cross-body-design-review-p18-11-2026-12-17).
+Recommend retaining the existing scope and keeping training parked.
+The alternative is to revise the design before accepting it. A review
+does not approve training, downloads or weight distribution.
 
 ### D-25 follow-up (open, 2026-12-06)
 

@@ -3,12 +3,16 @@ title: FEP-0013 Commit extent on text trust decisions
 type: overview
 tags: [nts, trust, conformance]
 sources: []
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
-> **Internal working note.** This reviewed draft awaits owner approval to open a public proposal-only PR. Follow the [FEP process](../../CONTRIBUTING.md#8-spec-changes-feps).
+> **Internal working note.** [D-43](../questions/decision-queue.md#decided) selected a proposal-only PR. The draft remains local pending submission. Follow the [FEP process](../../CONTRIBUTING.md#8-spec-changes-feps).
 >
 > After approval, copy only the text from the FEP heading onward to `spec/feps/0013-commit-extent.md`. In link targets, replace `../../spec/feps/` with an empty string, then replace `../../spec/` with `../`. Leave the source and guide links unchanged. Submit the FEP alone. After acceptance, use a second PR for the specification, implementation, tests and changelog.
+
+> **Review scope.** Check the three optional fields, JSON integer syntax and old-log handling. In particular, compare a missing count, an explicit null and a zero count. The first makes no assertion, the second fails the proposed type check and the third passes that check. A zero count does not permit a blank commit. The field proposal leaves the reference consumer unchanged. Do not include the separate consumer examples in this PR.
+>
+> On December 17 the extracted proposal resolved all six relative links at its intended destination. All three JSON Lines examples parsed. This checks the submission format only. The seven-day review period has not started.
 
 # FEP-0013 Commit extent on text trust decisions
 

@@ -3,7 +3,7 @@ title: Future benchmark comparisons on matching units
 type: overview
 tags: [benchmark, governance]
 sources: []
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 # Future benchmark comparisons on matching units
@@ -30,6 +30,36 @@ including the two M4 entries, retain their original scores and labels.
 - Reserve claims about new sentences for a separate unseen-text track.
   It needs a defined split and complete text checks. A warning on the
   ordinary track cannot support that claim.
+
+## Partial ranking discussion draft
+
+**Should future partial entries rank only against peers scored on
+exactly the same units?**
+
+A system that covers fewer units can skip difficult examples. Equal
+coverage percentages alone do not make scores comparable. We propose
+keeping the full leaderboard separate and showing the number of scored
+units and the total beside each partial score.
+
+Consider five submissions for one split with four units. Assume all
+other eligibility checks pass. The letters below are invented.
+
+| Submission | Scored units | Coverage | Proposed comparison |
+|---|---|---|---|
+| A | a, b, c, d | 4/4 | Full leaderboard |
+| B | a, b, c | 3/4 | Compare with C |
+| C | c, a, b | 3/4 | Compare with B |
+| D | a, b, d | 3/4 | No matching peer |
+| E | Unverified | 3/4 claimed | No rank |
+
+The scorer must establish the same track, split, target and exact unit
+set from trusted records. It must reject duplicate unit identifiers.
+Keep identifiers private. Show a group label and coverage only. Never
+rescore a common intersection. Keep existing submissions unchanged.
+
+Reviewers should consider whether a group of two is sufficient and
+whether unmatched scores should appear without a rank. This proposal
+does not change which training data are allowed.
 
 ## Private offline preview
 

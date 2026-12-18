@@ -3,7 +3,7 @@ title: Brain foundation model (one model across people and recording devices)
 type: concept
 tags: [foundation-model, pretraining, cross-person, cross-device, meg, eeg, ieeg, fmri, fnirs, implant, f3]
 sources: [banville2026-universal-brain-model, careil2026-brain-perception-decoder, ndt3, possm, levin-cross-brain-transfer]
-updated: 2026-12-10
+updated: 2026-12-17
 ---
 
 # Brain foundation model
@@ -37,6 +37,62 @@ updated: 2026-12-10
 - **Text transfer across devices is not shown.** UBM's text-type result (MEG typing) is fine-tuned on MEG alone. No study we know shows text decoding transfer from one device to another.
 
 > **Our take (2026-12-10):** the field is expanding here: large shared brain models across people and recording devices, with open code but non-commercial weights. For Fidetype this is a source of ideas and MIT code, and a research-only front end for MEG / EEG. It does not cover spiking implants or EMG, where our trust results live. A licence-clean cross-body model ([P18-04](../questions/roadmap-standard.md#p18-04-cross-body-foundation-model)) would reuse the recipe with our own tokenizers and data. See the [overview](../overview.md).
+
+## Cross-body design review (P18-11, 2026-12-17)
+
+**Keep [P18-04](../questions/roadmap-standard.md#p18-04-cross-body-foundation-model) parked.**
+The [UBM study](../sources/banville2026-universal-brain-model.md) does
+not establish text transfer from EMG to a brain recording. A gain from
+one frozen encoder on one benchmark would support that use alone.
+
+### What to reuse
+
+If the owner reopens the work, start with the masked-patch objective
+and shared encoder interface. Check the licence of each exact file in
+the model and training packages separately. Retain the MIT notice for
+any MIT code used. Keep third-party source outside this repository.
+Exclude the CC BY-NC 4.0 weights from products and from initialization,
+teacher targets and cached features of any model intended for release.
+The published v0.1 weights also differ from the paper's model.
+
+Train four input projections, one small shared transformer and four
+task heads from random initialization. Keep device-specific sample
+rates and masks. Use relative time and local channel identity within
+each device. An electrode on the arm has no brain coordinate. Do not
+align channel numbers across devices. Pretrain on training sessions
+only, then fine-tune on the same labelled minutes as each single-device
+baseline. Hold out whole people where possible. For single-person
+recordings report held-out sessions separately.
+
+| Candidate from the [adapter inventory](../../docs/adapters.json) | Listed data terms | Head |
+|---|---|---|
+| KT-sEMG | CC BY 4.0 | Key |
+| Willett handwriting | CC0 | Character sequence |
+| B2T25 | CC0 | Speech sequence |
+| bigP3BCI | CC BY 4.0 | Target flash |
+
+Before use, verify the exact dataset versions and permitted uses, record
+attribution, and exclude held-out benchmark data. These candidates do
+not authorize a download or release. A flash classification score cannot
+establish text transfer.
+
+### Compute and decision
+
+A sizing example uses 4 million parameters, 128 tokens per window,
+32 windows per update and 10,000 updates. At six operations per parameter
+per token the dense layers need about 983 trillion operations. At an
+assumed sustained 1 TFLOP/s this portion takes about 16.4 minutes.
+Five equal-size fits (one shared and four separate) at three seeds
+would take about 4.1 hours for that portion alone. This is arithmetic,
+not a hardware measurement. It excludes attention over token pairs,
+data preparation, downstream tuning, controls and evaluation.
+
+Keep the original three-of-four criterion. Before training, register
+the splits, metrics, labelled budgets, compute budgets and uncertainty
+rule on the new-modality benchmark. Require shuffled-input and
+deranged-label controls. Report each modality separately. A failed
+control rules out a transfer claim for that modality. This design
+does not start training or change the scope of P18-04.
 
 ## Related
 - [Per-person input layer](per-person-input-layer.md)
