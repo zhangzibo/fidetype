@@ -1985,7 +1985,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-43 Compiled loop for the direction gate
 - **Gap:** 235 of the [open-gap list](open-gaps.md) (added 2026-11-25 by P5-41). Follow-up of P5-41.
-- **Status:** `todo`. User decision 2026-11-29: numba stays deferred (not dropped).
+- **Status:** `done` 2026-12-18: closed by owner decision ([D-56](decision-queue.md#decided)): no compiled loop for now.
 - **Serves:** research labs.
 - **Depends on:** P5-41 (done, `5ed098e`); the user's choice (a new optional dependency); CPU.
 - **Source:** P5-41 results ([results](../../experiments/2026-11-24-p5-41-fast-builtin-direction-gate/results.md)): a further large speed-up needs a compiled loop.
@@ -3213,7 +3213,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-32 Commit the per-item calibration scores
 - **Gap:** 358 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
-- **Status:** `in_progress`.
+- **Status:** `done` 2026-12-18: closed by owner decision ([D-59](decision-queue.md#decided)): per-item scores stay local; only aggregates are public.
 - **R-107 (2026-12-17)** `9a51c632`. Read-only score replay covers eight guards. Dataset licence review, notices and approved hashed scores remain.
 - **Priority:** low.
 - **Serves:** benchmark users (reruns without the decoders).
@@ -3964,7 +3964,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P14-77 Product decision: labelled endings for the prefix remainder
 - **Gap:** 317 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-18: closed by owner decision ([D-57](decision-queue.md#decided)): no labelled endings until real user tests.
 - **Priority:** low.
 - **Serves:** end users.
 - **Depends on:** A user decision (decision queue); user tests (P14-73) would inform it.
