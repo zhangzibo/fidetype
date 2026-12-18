@@ -633,10 +633,7 @@ pub fn acted(decisions: &[Map]) -> (Vec<Value>, Vec<Value>) {
                 ai.push(e.get("intent").clone());
             }
         } else if is_text_decision(e) {
-            at.push(match e.get("shown") {
-                Value::Arr(a) if !a.is_empty() => a[0].clone(),
-                _ => Value::Null,
-            });
+            at.push(super::fep0001::committed_text(e)); // NTS 1.0 RC5, TD-16
         }
     }
     (ai, at)

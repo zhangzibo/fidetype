@@ -12,6 +12,7 @@ const conf = join(here, "..", "..", "..", "spec", "conformance", "fep-0004");
 const td = (wsSeq, seq, utt, final = true, action = "COMMIT", text = "ab") => ({
   type: "trust_decision", session: "s1", seq, utterance: utt, is_final: final, action, shown: [text],
   p_top1: final ? 0.9 : 0.6, score_semantics: "calibrated_prob", set_size: 1, guard_risk: 0.1, ws_seq: wsSeq,
+  n_words_committed: 1, // NTS 1.0 RC5 TD-16: a count to type the text
 });
 const WELCOME = { type: "ws_welcome", binding: "nts-ws/0.1", role: "decisions", seq: 0, first_available: 1 };
 

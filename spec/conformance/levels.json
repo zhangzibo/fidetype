@@ -1,6 +1,6 @@
 {
  "schema": "fidetype.conformance.levels/1",
- "spec": "NTS 1.0 RC4 (draft)",
+ "spec": "NTS 1.0 RC5 (draft)",
  "section": "9.6 (amendment 3)",
  "kit_version": "0.2.0",
  "generator": "nts-conform levels --write",
@@ -179,6 +179,7 @@
      "TD-13",
      "TD-14",
      "TD-15",
+     "TD-16",
      "TD-F1",
      "TD-F2",
      "TD-F3"

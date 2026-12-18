@@ -135,6 +135,13 @@ def test_layer_output_is_a_valid_decision_log():
         assert [r.check_id for r in res if r.status == "fail"] == []
         assert P1.stream_kind(log) == "decisions"
         assert P1.acted_texts(log) == [d.shown[0] for d in ds if d.final and d.action == Action.COMMIT]
+        # NTS 1.0 RC5 (FEP-0013, TD-16): a final COMMIT names its whole-sentence extent; other decisions do not.
+        for d, ev in zip(ds, log):
+            if d.final and d.action == Action.COMMIT:
+                n = len(d.shown[0].split())
+                assert (ev["complete"], ev["n_words_committed"], ev["n_words_top1"]) == (True, n, n)
+            else:
+                assert not {"complete", "n_words_committed", "n_words_top1"} & set(ev)
     assert {(True, Action.ASK), (True, Action.COMMIT), (False, Action.COMMIT)} <= actions
 
 
@@ -339,7 +346,7 @@ def test_td12_blank_candidates_advisory(tmp_path):
 
 def test_cli_profiles(tmp_path, capsys):
     assert cli(["--profile", "fep-0001"]) == 0
-    assert "66/66 golden vectors" in capsys.readouterr().out
+    assert "76/76 golden vectors" in capsys.readouterr().out
     assert cli(["consumer", "--profile", "fep-0002"]) == 0
     assert "FEP-0002 profile fep-0002 consumer conformance: PASS" in capsys.readouterr().out
     vdir = get_profile("fep-0001").vectors_dir()

@@ -28,7 +28,8 @@ from typing import Any, Callable
 
 from fidetype.conformance.checks import FAIL, PASS, SKIP, CheckResult
 from fidetype.conformance.io import StreamRejected
-from fidetype.conformance.profiles.fep0001 import ACTIONS, is_text_decision, read_events, stream_kind, td_format_errors
+from fidetype.conformance.profiles.fep0001 import (ACTIONS, committed_text, is_text_decision, read_events, stream_kind,
+                                                   td_format_errors)
 from fidetype.conformance.report import TargetReport
 from fidetype.conformance.vectors import Vector, _frames, _header, _w_lines
 from fidetype.streams.spec import enum_ok, is_newer_minor, is_unknown
@@ -341,8 +342,7 @@ def acted(decisions: list[dict[str, Any]]) -> tuple[list[str | None], list[str |
             if not unknown_intent_values(e):
                 ai.append(e.get("intent"))
         elif is_text_decision(e):
-            sh = e.get("shown")
-            at.append(sh[0] if isinstance(sh, list) and sh else None)
+            at.append(committed_text(e))  # NTS 1.0 RC5, TD-16
     return ai, at
 
 
@@ -606,7 +606,7 @@ def build_vectors() -> list[Vector]:
         writer=_w_lines([_armed(), _confirmed(confirmed_via="feedback", p_top1=None, threshold=None)]))
     add("D04", "d04-log-mixed-profiles.jsonl", "accept", "7 r2",
         "Text (FEP-0001) and intent decisions in one session share seq; each keeps its own utterance / unit",
-        {"kind": "decisions", "decisions": 4, "intent_decisions": 2, "acted_intents": ["intent.stop"], "acted_texts": ["ab"]},
+        {"kind": "decisions", "decisions": 4, "intent_decisions": 2, "acted_intents": ["intent.stop"], "acted_texts": [None]},
         writer=_w_lines([_text_td(seq=0, is_final=False, action="OFFER"),
                          _td(seq=1, unit=0, intent="intent.stop", risk_class="safe", threshold=0.5, p_top1=0.7),
                          _text_td(seq=2),

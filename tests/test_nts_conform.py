@@ -119,7 +119,7 @@ def test_cli_check_exit_codes_and_json(tmp_path, capsys):
     text = capsys.readouterr().out
     assert "FRM-3" in text and "NTS-NORM" in text and "frame 1" in text
     rep = json.loads(out.read_text(encoding="utf-8"))
-    assert rep["schema"] == NC.REPORT_SCHEMA and rep["ok"] is False and rep["spec"] == "NTS 1.0 RC4 (draft)"
+    assert rep["schema"] == NC.REPORT_SCHEMA and rep["ok"] is False and rep["spec"] == "NTS 1.0 RC5 (draft)"
     t_good, t_bad = rep["targets"]
     assert t_good["verdict"] == "pass" and t_bad["verdict"] == "fail"
     assert t_bad["rules"]["FRM-3"] == "fail"
@@ -520,7 +520,7 @@ def test_reference_consumer_level_is_trust_ready():
     lv = rep["level"]
     assert lv["level"] == "trust-ready" and lv["levels"] == {"core": True, "full": True, "trust-ready": True}
     assert lv["bindings"] == {"nts-lsl/0.1": True, "nts-ws/0.1": True}
-    assert rep["kit_version"] == "0.2.0" and rep["spec"] == "NTS 1.0 RC4 (draft)"
+    assert rep["kit_version"] == "0.2.0" and rep["spec"] == "NTS 1.0 RC5 (draft)"
 
 
 def _verdict_only(path: Path, profile: str) -> None:

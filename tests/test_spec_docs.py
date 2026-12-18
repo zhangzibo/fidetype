@@ -475,7 +475,9 @@ def test_reference_readme_agrees_with_the_proto_status():
     """The proto files are an informative draft (spec/proto/README.md); the reference index must not call them normative."""
     ref = (ROOT / "spec" / "reference" / "README.md").read_text(encoding="utf-8")
     proto = (ROOT / "spec" / "proto" / "README.md").read_text(encoding="utf-8")
-    assert "Informative" in proto and "RC4 text wins" in proto
+    status = next(line for line in proto.splitlines() if line.startswith("| **Status**"))
+    assert "Informative for [NTS 1.0 RC" in status
+    assert "The written specification for the applicable version determines conformance" in status
     row = next(line for line in ref.splitlines() if line.startswith("| Machine-readable sources"))
     assert "Proto and registry: yes" not in row and "informative draft" in row
     assert "1.0 Stable" in ref and "The proto files are the source of the field names" not in ref

@@ -45,7 +45,7 @@ fn v01_vectors() {
 
 #[test]
 fn fep0001_vectors() {
-    run("fep-0001", 66);
+    run("fep-0001", 76);
 }
 
 #[test]

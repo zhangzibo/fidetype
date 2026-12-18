@@ -170,7 +170,7 @@ def _scope(message: str, field: Field) -> tuple[str, str]:
     if message == "IntentCandidate":
         return "7.3.3", "candidate field"
     if message == "TrustDecision" and field.options.get("json_profile"):
-        return {"intent": "7.3.5", "control": "7.4.5"}[field.options["json_profile"]], "field"
+        return {"text": "6.1", "intent": "7.3.5", "control": "7.4.5"}[field.options["json_profile"]], "field"
     return MESSAGES[message].sections[0], "field"
 
 # Enumeration -> (spec section, label of its row in spec 12.3 (12.2 for Profile), part of a "a / b / c" row).

@@ -494,6 +494,8 @@ Fail-safe rule: if the key `complete` is there but is not `true` or `false`, the
 
 **Invalid word count: withhold.** When a word count is set but is not valid (`fidetype.commits.has_invalid_word_count`, TypeScript `hasInvalidWordCount`), nobody knows how many words the guard committed. Type or send no words of that commit, even with `complete: true`. The AAC bridge, the typing page and `@fidetype/react` withhold it.
 
+**No word count: the apps type the whole text.** A decision without `n_words_committed` (an older log, or another producer) is typed whole by the typing page, the AAC bridge, `@fidetype/react` and the SDK `DecisionTracker`. This is a choice for apps. The NTS 1.0 RC5 reference consumer is stricter: rule TD-16 withholds such a commit, and its conformance `acted` list holds null. TD-16 says a bridge SHOULD withhold too. Fidetype trust layers write the count on every final `COMMIT`, so both rules give the same text for their decisions.
+
 A preview (`is_final = false`), an offer and an abstention have no extent (`None`). The NTS rule stays: a consumer acts only on final decisions.
 
 ## Use the page from Python

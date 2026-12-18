@@ -1,7 +1,7 @@
 {
  "schema": "fidetype.conformance.rule-map/1",
- "spec": "NTS 1.0 RC4 (draft)",
- "source": "spec/nts-1.0-rc4.md Appendix C.1",
+ "spec": "NTS 1.0 RC5 (draft)",
+ "source": "spec/nts-1.0-rc5.md Appendix C.1",
  "generator": "nts-conform rules --write",
  "checks": {
   "FEP1-DECL": [
@@ -1821,6 +1821,11 @@
    "checks": [],
    "status": "G-10 (like TD-13)"
   },
+  "TD-16": {
+   "keyword": "MUST / MUST NOT",
+   "checks": [],
+   "status": "T (accept)"
+  },
   "TD-2": {
    "keyword": "—",
    "checks": [],
@@ -2279,7 +2284,7 @@
     ]
    ],
    [
-    "\\b(shown|seq|session|utterance|config_id|input|latency_s|guard_risk|set_size|reason|declaration) must",
+    "\\b(shown|seq|session|utterance|config_id|input|latency_s|guard_risk|set_size|reason|declaration|complete|n_words_committed|n_words_top1) must",
     [
      "TD-F2"
     ]

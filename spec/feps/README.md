@@ -16,3 +16,4 @@ Each proposal records its own status. Start a draft with the [FEP template](0000
 | 0010 | [Data licence keys in the stream and in trust decisions](0010-data-licence-keys.md) |
 | 0011 | [Local text corrections (accepted at Development stability)](0011-local-text-corrections.md) |
 | 0012 | [Spanish character vocabulary and Unicode scalar tokens (Draft)](0012-spanish-character-vocabulary.md) |
+| 0013 | [Commit extent on text trust decisions (accepted, in NTS 1.0 RC5)](0013-commit-extent.md) |

@@ -1,6 +1,6 @@
 """Map conformance check ids to the rule ids of the NTS 1.0 spec (P7-01).
 
-The spec (``spec/nts-1.0-rc4.md``, Appendix C.1) has one row per normative
+The spec (``spec/nts-1.0-rc5.md``, Appendix C.1) has one row per normative
 rule: the rule id, its keyword, the check ids that test it and the vectors.
 This module reads that table and inverts it: check id -> rule ids. The
 ``nts-conform`` report uses the map to name the rules behind each check.
@@ -29,8 +29,8 @@ from pathlib import Path
 from typing import Any
 
 RULE_MAP_SCHEMA = "fidetype.conformance.rule-map/1"
-SPEC_FILE = "nts-1.0-rc4.md"
-SPEC_LABEL = "NTS 1.0 RC4 (draft)"
+SPEC_FILE = "nts-1.0-rc5.md"
+SPEC_LABEL = "NTS 1.0 RC5 (draft)"
 
 _RULE = re.compile(r"\b([A-Z]{2,4}-[A-Z]{0,2}\d+)\b")  # HDR-1, INT-D1, TD-F2, CTL-T5, WS-H2
 _RANGE = re.compile(r"\b([A-Z]{2,4}-[A-Z]{0,2})(\d+)\s*…\s*\1(\d+)\b")  # "INT-D1 … INT-D4"
@@ -68,7 +68,7 @@ REFINE: dict[str, list[tuple[str, list[str]]]] = {
         (r"\(rule 8\)", ["TD-8"]),
         (r"\(rule 9", ["TD-9"]),
         (r"\b(is_final|action|p_top1|score_semantics)\b", ["TD-F1"]),
-        (r"\b(shown|seq|session|utterance|config_id|input|latency_s|guard_risk|set_size|reason|declaration) must",
+        (r"\b(shown|seq|session|utterance|config_id|input|latency_s|guard_risk|set_size|reason|declaration|complete|n_words_committed|n_words_top1) must",
          ["TD-F2"]),
     ],
     "FEP1-TD-FINAL": [

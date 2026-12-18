@@ -221,6 +221,10 @@ def collect(m: Message, ps: ProtoSet, props: dict[str, Any], required: list[str]
 
 
 def _profile_rule(prof: str, props: dict[str, Any], what: str) -> dict[str, Any]:
+    if prof == "text":  # PRF-4: "text" is the default profile (an absent key means text)
+        return {"$comment": f"PRF-5: the text-profile fields {what} only on decisions with profile text or no profile",
+                "if": {"not": {"required": ["profile"], "properties": {"profile": {"not": {"const": "text"}}}}},
+                "then": {"properties": props}}
     return {"$comment": f"PRF-5: the {prof}-profile fields {what} only on decisions with profile {prof}",
             "if": {"required": ["profile"], "properties": {"profile": {"const": prof}}},
             "then": {"properties": props}}

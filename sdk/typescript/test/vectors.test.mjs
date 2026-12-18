@@ -91,13 +91,41 @@ test("the core build is browser safe", () => {
   assert.match(out, /OK/);
 });
 
-test("decision logs: acted texts equal the manifest (FEP-0001 rule 1)", async () => {
+test("decision logs: the reference consumer's acted texts equal the manifest (FEP-0001 rule 1, RC5 TD-16)", () => {
+  const m = JSON.parse(readFileSync(join(conf, "fep-0001", "manifest.json"), "utf8"));
+  for (const v of m.vectors.filter((x) => x.expect === "accept" && x.expected?.kind === "decisions")) {
+    const bytes = readFileSync(join(conf, "fep-0001", v.file));
+    assert.deepEqual(sdk.fep0001.consume(v.file, bytes).acted, v.expected.acted, v.id);
+  }
+});
+
+test("decision logs: the app DecisionTracker follows the app rule (whole text without a count, cut with a count)", async () => {
+  // Product choice (TD-16 is a SHOULD for a bridge when the count is missing): the app keeps the whole shown[0].
+  const words = (t) => t.split(/[\p{White_Space}\x1c-\x1f]+/u).filter(Boolean);
   const m = JSON.parse(readFileSync(join(conf, "fep-0001", "manifest.json"), "utf8"));
   for (const v of m.vectors.filter((x) => x.expect === "accept" && x.expected?.kind === "decisions")) {
     const ds = await node.handleDecisionFile(join(conf, "fep-0001", v.file));
-    const acted = ds.filter((d) => d.kind === "commit").map((d) => d.committed);
-    assert.deepEqual(acted, v.expected.acted, v.id);
     assert.ok(ds.every((d) => !d.errors.length), v.id);
+    const commits = ds.filter((d) => d.kind === "commit");
+    assert.equal(commits.length, v.expected.acted.length, v.id);
+    commits.forEach((d, i) => {
+      const where = `${v.id} commit ${i}`;
+      const sh = d.event.shown;
+      const text = Array.isArray(sh) && typeof sh[0] === "string" ? sh[0] : null;
+      const got = sdk.textToForward(d);
+      const k = d.event.n_words_committed;
+      if (k === undefined) {
+        // Fallback: no count, so the app forwards the whole committed text (none if it is blank or omitted).
+        assert.equal(got, text !== null && words(text).length ? text : null, where);
+        return;
+      }
+      // With a count the app never forwards more than the first k words, and nothing for k = 0.
+      if (k === 0 || text === null) assert.equal(got, null, where);
+      else assert.deepEqual(words(got ?? ""), words(text).slice(0, k), where);
+      // Where the reference consumer acts, the app forwards the same words.
+      const ref = v.expected.acted[i];
+      if (typeof ref === "string") assert.deepEqual(words(got ?? ""), words(ref), where);
+    });
   }
 });
 

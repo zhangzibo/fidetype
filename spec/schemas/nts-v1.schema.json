@@ -4286,6 +4286,55 @@
      }
     },
     {
+     "$comment": "PRF-5: the text-profile fields have these types only on decisions with profile text or no profile",
+     "if": {
+      "not": {
+       "required": [
+        "profile"
+       ],
+       "properties": {
+        "profile": {
+         "not": {
+          "const": "text"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "complete": {
+        "description": "true: the COMMIT covers the whole top candidate; false: only a prefix. TD-F2, TD-16.",
+        "type": "boolean",
+        "x-nts-rules": [
+         "TD-F2",
+         "TD-16"
+        ]
+       },
+       "n_words_committed": {
+        "description": "Number of words committed from the start of the top candidate; integer >= 0. TD-F2, TD-16.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "x-nts-rules": [
+         "TD-F2",
+         "TD-16"
+        ]
+       },
+       "n_words_top1": {
+        "description": "Number of words of the top candidate before the trust layer selects a prefix; integer >= 0. TD-F2, TD-16.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "x-nts-rules": [
+         "TD-F2",
+         "TD-16"
+        ]
+       }
+      }
+     }
+    },
+    {
      "$comment": "VER-7, VER-8: without a newer minor spec_version (absent = 0.1), the enumeration values are known values; a newer minor version may use other strings",
      "if": {
       "required": [

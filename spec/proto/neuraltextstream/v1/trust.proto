@@ -120,6 +120,16 @@ message TrustDecision {
   // Time of a control decision, seconds (7.4.5). On other profiles a custom key (PRF-5; NTS 1.0 RC4).
   optional double t = 18 [(json_profile) = "control"];
 
+  // --- text profile: commit extent (6.1; NTS 1.0 RC5, FEP-0013; Development) ---
+  // Typed only when profile is absent or "text"; on other profiles a custom key (PRF-5).
+
+  // true: the COMMIT covers the whole top candidate; false: only a prefix. TD-F2, TD-16.
+  optional bool complete = 19 [(json_profile) = "text"];
+  // Number of words committed from the start of the top candidate; integer >= 0. TD-F2, TD-16.
+  optional uint64 n_words_committed = 20 [(json_profile) = "text"];
+  // Number of words of the top candidate before the trust layer selects a prefix; integer >= 0. TD-F2, TD-16.
+  optional uint64 n_words_top1 = 21 [(json_profile) = "text"];
+
   // --- intent profile (7.3.5) ---
 
   // Decision unit; integer >= 0. INT-T1, INT-T4.

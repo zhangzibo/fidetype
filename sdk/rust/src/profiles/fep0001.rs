@@ -306,6 +306,21 @@ pub fn td_format_errors(e: &Map) -> Vec<String> {
             errs.push("reason must be a string (TD-F2)".into());
         }
     }
+    if is_text_decision(e) {
+        // NTS 1.0 RC5 (FEP-0013): commit-extent fields of a text decision.
+        if let Some(c) = e.get_opt("complete") {
+            if !matches!(c, Value::Bool(_)) {
+                errs.push("complete must be a boolean (TD-F2)".into());
+            }
+        }
+        for k in EXTENT_COUNTS {
+            if let Some(v) = e.get_opt(k) {
+                if !is_count(v) {
+                    errs.push(format!("{} must be an integer >= 0 (TD-F2)", k));
+                }
+            }
+        }
+    }
     errs.extend(td_version_errors(e));
     errs.into_iter().map(|x| format!("line {}: {}", n, x)).collect()
 }
@@ -464,7 +479,79 @@ pub fn td_final_errors(events: &[Map]) -> Vec<String> {
     errs
 }
 
-/// The texts a bridge may act on: `shown[0]` of each final COMMIT (null if the text is omitted).
+/// Commit-extent counts of a text `trust_decision` (NTS 1.0 RC5, FEP-0013, 6.1).
+pub const EXTENT_COUNTS: [&str; 2] = ["n_words_committed", "n_words_top1"];
+
+/// A word count (NTS 1.0 RC5, FEP-0013): a JSON integer from 0 through 2^53 - 1 (GEN-5, GEN-10).
+fn is_count(v: &Value) -> bool {
+    v.is_int() && v.as_f64().unwrap_or(-1.0) >= 0.0
+}
+
+/// The byte end of each word of `text`: a maximal run of characters that are not white space (spec 1.4).
+fn word_ends(text: &str) -> Vec<usize> {
+    let mut ends = Vec::new();
+    let mut in_word = false;
+    for (i, c) in text.char_indices() {
+        if crate::json::py_space(c) {
+            if in_word {
+                ends.push(i);
+            }
+            in_word = false;
+        } else {
+            in_word = true;
+        }
+    }
+    if in_word {
+        ends.push(text.len());
+    }
+    ends
+}
+
+/// The text a bridge may type for one final text COMMIT (NTS 1.0 RC5, TD-16, FEP-0013), or null (withhold).
+///
+/// `k = n_words_committed` is required. The result is the first `k` words of `shown[0]`: the original
+/// string up to the end of word `k`. Withhold when `shown[0]` is missing or has no word, `k` is missing,
+/// a count or `complete` has a wrong type, `k` is 0 or above the shown word count, the shown word count
+/// is above `n_words_top1`, `complete` is true on a cut text, or `complete` disagrees with `k == n_words_top1`.
+pub fn committed_text(e: &Map) -> Value {
+    let text = match e.get("shown") {
+        Value::Arr(a) if !a.is_empty() => match &a[0] {
+            Value::Str(t) => t,
+            _ => return Value::Null,
+        },
+        _ => return Value::Null,
+    };
+    if EXTENT_COUNTS.iter().any(|k| e.get_opt(k).map_or(false, |v| !is_count(v))) {
+        return Value::Null;
+    }
+    let complete = match e.get_opt("complete") {
+        None => None,
+        Some(Value::Bool(b)) => Some(*b),
+        Some(_) => return Value::Null,
+    };
+    let k = match e.get_opt("n_words_committed").and_then(|v| v.as_f64()) {
+        Some(x) => x as u64,
+        None => return Value::Null,
+    };
+    let m = e.get_opt("n_words_top1").and_then(|v| v.as_f64()).map(|x| x as u64);
+    let ends = word_ends(text);
+    let n = ends.len() as u64;
+    if k == 0 || k > n || m.map_or(false, |m| n > m) {
+        return Value::Null;
+    }
+    if complete == Some(true) && k < n {
+        return Value::Null;
+    }
+    if let (Some(c), Some(m)) = (complete, m) {
+        if c != (k == m) {
+            return Value::Null;
+        }
+    }
+    Value::Str(text[..ends[(k - 1) as usize]].to_string())
+}
+
+/// The texts a bridge may act on: one entry per final text COMMIT (NTS 1.0 RC5, 6.4 and TD-16):
+/// [`committed_text`], the first `n_words_committed` words of `shown[0]`, or null (withhold).
 pub fn acted_texts(decisions: &[Map]) -> Vec<Value> {
     decisions
         .iter()
@@ -474,10 +561,7 @@ pub fn acted_texts(decisions: &[Map]) -> Vec<Value> {
                 && e.get("action").as_str() == Some("COMMIT")
                 && is_text_decision(e)
         })
-        .map(|e| match e.get("shown") {
-            Value::Arr(a) if !a.is_empty() => a[0].clone(),
-            _ => Value::Null,
-        })
+        .map(committed_text)
         .collect()
 }
 

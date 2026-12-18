@@ -73,6 +73,12 @@ export interface Fep0001TrustDecision {
   latency_s?: number;
   declaration?: Record<string, unknown>;
   reason?: string;
+  /** NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): true if the COMMIT covers the whole top candidate, false for a prefix. */
+  complete?: boolean;
+  /** NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): number of words committed from the start of the top candidate. */
+  n_words_committed?: number;
+  /** NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): number of words of the top candidate before the trust layer selects a prefix. */
+  n_words_top1?: number;
   /** Unknown keys are allowed (a consumer ignores them). */
   [key: string]: unknown;
 }

@@ -548,7 +548,8 @@ test("Decision profile types and unknown strings follow the decision version", (
   const wire = (event) => enc.encode(JSON.stringify(event));
   const name = "decisions.jsonl";
   for (const version of [undefined, "0.1", "1.0", "1.1"]) {
-    const event = td(version === undefined ? {} : { spec_version: version });
+    // NTS 1.0 RC5 TD-16: the consumer types the text only with a word count.
+    const event = td({ n_words_committed: 1, ...(version === undefined ? {} : { spec_version: version }) });
     for (const text of [event, { ...event, profile: "text" }]) {
       assert.deepEqual(sdk.fep0001.consume(name, wire(text)).acted, ["ab"]);
     }

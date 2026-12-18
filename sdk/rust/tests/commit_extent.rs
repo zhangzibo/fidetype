@@ -27,7 +27,13 @@ fn shared_python_typescript_extent_vectors() {
                     valid.insert(key, v.clone());
                 }
             }
+            // NTS 1.0 RC5 (FEP-0013, TD-F2): a wrong-typed extent field makes the decision invalid.
+            let rc5_invalid = !fidetype::profiles::fep0001::td_format_errors(valid).is_empty();
             let d = DecisionTracker::new().push(valid);
+            if rc5_invalid {
+                assert_eq!(d.kind, DecisionKind::Invalid, "{id}");
+                continue;
+            }
             assert_eq!(d.kind, DecisionKind::Commit, "{id}: {:?}", d.errors);
             assert_eq!(d.extent, expected, "{id}");
             assert!(!d.forward && d.committed.is_none(), "{id}: redacted text");
@@ -37,7 +43,7 @@ fn shared_python_typescript_extent_vectors() {
 
 #[test]
 fn validated_consumer_filters_extent_and_keeps_committed_text() {
-    use CommitExtent::{Full, Prefix};
+    use CommitExtent::Full;
     let base = r#""type":"trust_decision","seq":0,"utterance":0,"p_top1":0.9,"score_semantics":"calibrated_prob","shown":["one"]"#;
     let line = |fields: &str| format!("{{{base},{fields}}}");
     let full = line(r#""action":"COMMIT","is_final":true"#);
@@ -46,9 +52,17 @@ fn validated_consumer_filters_extent_and_keeps_committed_text() {
     assert_eq!((d.extent, d.committed.as_deref(), d.forward), (Some(Full), Some("one"), true));
     assert_eq!(tracker.push_text(&full).extent, None); // duplicate final
 
+    // NTS 1.0 RC5 (FEP-0013, TD-F2): a count above 2^53 - 1 or in exponent notation is a format error.
+    for fields in [
+        r#""action":"COMMIT","is_final":true,"n_words_committed":9007199254740993,"n_words_top1":9007199254740992"#,
+        r#""action":"COMMIT","is_final":true,"n_words_committed":1e20,"n_words_top1":1e20"#,
+        r#""action":"COMMIT","is_final":true,"n_words_top1":"2""#,
+    ] {
+        let d = DecisionTracker::new().push_text(&line(fields));
+        assert_eq!((d.kind, d.extent, d.forward), (DecisionKind::Invalid, None, false), "{fields}");
+        assert!(!d.errors.is_empty(), "{fields}");
+    }
     for (fields, expected) in [
-        (r#""action":"COMMIT","is_final":true,"n_words_committed":9007199254740993,"n_words_top1":9007199254740992"#, Some(Prefix)),
-        (r#""action":"COMMIT","is_final":true,"n_words_committed":1e20,"n_words_top1":1e20"#, Some(Full)),
         (r#""action":"COMMIT","is_final":false,"complete":true"#, None),
         (r#""action":"OFFER","is_final":true,"complete":true"#, None),
     ] {
@@ -57,7 +71,6 @@ fn validated_consumer_filters_extent_and_keeps_committed_text() {
         assert_eq!(d.extent, expected, "{fields}");
     }
     let d = DecisionTracker::new().push_text(&line(r#""action":"COMMIT","is_final":true,"n_words_top1":"2""#));
-    assert_eq!(d.extent, Some(Prefix));
     assert!(has_invalid_word_count(&d.event));
     assert_eq!(DecisionTracker::new().push_text("[").extent, None);
     for non_text in [

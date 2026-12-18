@@ -243,7 +243,8 @@ def test_subscriber_core():
     c = W.SubscriberCore()
     td = lambda s, seq, utt, fin=True: {"type": "trust_decision", "session": "a", "seq": seq, "utterance": utt,  # noqa: E731
                                         "is_final": fin, "action": "COMMIT", "shown": ["x"], "p_top1": 0.9,
-                                        "score_semantics": "calibrated_prob", "ws_seq": s}
+                                        "score_semantics": "calibrated_prob", "ws_seq": s,
+                                        "n_words_committed": 1}  # NTS 1.0 RC5 TD-16: a count to type the text
     c.receive({"type": "ws_welcome"})
     assert c.receive(td(1, 0, 0)) is None
     assert c.receive(td(3, 2, 2)) == ("resubscribe", 2)

@@ -2,6 +2,22 @@
 
 All notable changes to the specifications in `spec/`. Newest first. Earlier v0.1 entries are also in [section 11 of the v0.1 spec](neuraltextstream-v0.1.md#11-changelog).
 
+## [1.0 RC5, DRAFT] commit extent of text trust decisions (2026-12-18)
+**RC5 DRAFT for public comment.** New document [nts-1.0-rc5.md](nts-1.0-rc5.md). RC4 stays unchanged as the record (tag `spec-v1.0-rc4`). New FEP: [FEP-0013](feps/0013-commit-extent.md) (accepted 2026-12-18; the review period was waived). This is a normative change. No tag yet.
+
+### Added
+- **Commit-extent fields** of a text `trust_decision` (6.1, Development): `complete` (boolean), `n_words_committed` and `n_words_top1` (integers ≥ 0). They have their type only when `profile` is absent or `"text"`. On other profiles they stay custom keys (PRF-5). Proto `TrustDecision` fields 19, 20, 21 (`json_profile = "text"`). The generated JSON Schema has a text-profile rule; the [reference pages](reference/data-model.md) list the fields.
+- **TD-F2 types.** The Python, TypeScript and Rust validators refuse a wrong-typed value: `null`, a string, a boolean, `1.0`, `1e0`, a negative count or a count above 2^53 − 1. Vectors F70 … F76 (reject).
+- **TD-16 (committed text).** A consumer acts on the first `n_words_committed` words of `shown[0]`. It withholds the text when the count is missing, not valid, 0, or does not agree with the shown text, `n_words_top1` or `complete`. A bridge never types more than these words. Vectors F67, F68, F69 (accept).
+
+### Changed
+- **The `acted` list (6.4)** of the reference consumers (Python `acted_texts`, TypeScript `actedTexts`, Rust `acted_texts`, and the text part of the `fep-0003` and `fep-0005` summaries) follows TD-16. A final text COMMIT without `n_words_committed` now gives null. Every RC4 vector keeps its verdict. The `acted` lists of F22, F25, F26, F41, F42, F45, F58, F61 and D04 now hold null. The LSL and WebSocket decision vectors (L26 … L31, W31 … W37) and kit entries K28 and K31 now carry the counts.
+- A text decision with a wrong-typed `complete`, `n_words_committed` or `n_words_top1` was valid in RC4 (custom keys) and is refused in RC5 (GEN-11).
+- `rules.py`, the rule map, `levels.json`, the kit index and the semantic-convention manifest name RC5. The registry of `meta`, `input` and `declaration` keys does not change (58 keys).
+
+### Counts
+- Vectors 368 (v0.1 104, fep-0001 76, fep-0002 37, fep-0003 51, fep-0004 44, fep-0005 56). Kit 36. Python = TypeScript on all 368 vectors (`cross-check.mjs`). The Rust golden-vector tests pass on all six profiles. Schema parity: 252 of 252 one-line verdicts.
+
 ## [1.0 RC4, DRAFT] release-candidate tag `spec-v1.0-rc4` (2026-12-03)
 **Still RC4 DRAFT for public comment.** No rule changes. No vector changed its verdict. This entry marks the commit that gets the annotated git tag `spec-v1.0-rc4` ([release-1.0-rc-checklist.md](release-1.0-rc-checklist.md)). The tag freezes [nts-1.0-rc4.md](nts-1.0-rc4.md) with amendments 1-7, the editorial corrections of 2026-11-30 and 2026-12-01 and the registry addition of 2026-12-01, plus the proto files, the generated JSON Schema, the registry, the reference pages and the conformance vectors of that commit. The tag publishes no package.
 

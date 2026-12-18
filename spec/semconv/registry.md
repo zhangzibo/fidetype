@@ -2,7 +2,7 @@
 
 # NTS semantic-convention registry
 
-This page lists the convention keys of NeuralTextStream 1.0 RC4 (draft) ([spec](../nts-1.0-rc4.md)). The source of truth is the YAML in this folder: [manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, resolution SC-7). The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto files, the JSON Schema and the three SDK validators agree. How to use it: [docs/semconv.md](../../docs/semconv.md).
+This page lists the convention keys of NeuralTextStream 1.0 RC5 (draft) ([spec](../nts-1.0-rc5.md)). The source of truth is the YAML in this folder: [manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, resolution SC-7). The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto files, the JSON Schema and the three SDK validators agree. How to use it: [docs/semconv.md](../../docs/semconv.md).
 
 Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namespaces, 1 open question(s), 8 resolved question(s).
 
@@ -46,13 +46,13 @@ Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namesp
 
 | Container | Proto field | JSON Schema | Spec | Rules | Custom keys |
 |---|---|---|---|---|---|
-| `header.meta` | `neuraltextstream.v1.Header.meta` | `#/$defs/Header/properties/meta` | [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta) | HDR-8, MET-1, MET-2, MET-3, SEC-3, SEC-5 | Allowed. A custom key uses a namespace that is not reserved (MET-3, EXT-2). |
-| `trust_decision.input` | `neuraltextstream.v1.TrustDecision.input` | `#/$defs/TrustDecision/properties/input` | [6.1.1](../nts-1.0-rc4.md#611-input-keys-recommended) | TD-F2, TD-13 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
-| `trust_decision.declaration` | `neuraltextstream.v1.TrustDecision.declaration` | `#/$defs/TrustDecision/properties/declaration` | [6.1.2](../nts-1.0-rc4.md#612-declaration-keys-recommended) | TD-F2, TD-13, DCL-5 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
+| `header.meta` | `neuraltextstream.v1.Header.meta` | `#/$defs/Header/properties/meta` | [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta) | HDR-8, MET-1, MET-2, MET-3, SEC-3, SEC-5 | Allowed. A custom key uses a namespace that is not reserved (MET-3, EXT-2). |
+| `trust_decision.input` | `neuraltextstream.v1.TrustDecision.input` | `#/$defs/TrustDecision/properties/input` | [6.1.1](../nts-1.0-rc5.md#611-input-keys-recommended) | TD-F2, TD-13 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
+| `trust_decision.declaration` | `neuraltextstream.v1.TrustDecision.declaration` | `#/$defs/TrustDecision/properties/declaration` | [6.1.2](../nts-1.0-rc5.md#612-declaration-keys-recommended) | TD-F2, TD-13, DCL-5 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
 
 ## Namespaces of `meta`
 
-Spec [12.5](../nts-1.0-rc4.md#125-semantic-convention-namespaces-policy-spec-for-the-listed-keys-first-come-outside). Policy: only a spec version (through a FEP) adds a key to a reserved namespace. Keys outside these namespaces are custom keys (MET-3).
+Spec [12.5](../nts-1.0-rc5.md#125-semantic-convention-namespaces-policy-spec-for-the-listed-keys-first-come-outside). Policy: only a spec version (through a FEP) adds a key to a reserved namespace. Keys outside these namespaces are custom keys (MET-3).
 
 | Namespace | Status | Keys |
 |---|---|---|
@@ -76,7 +76,7 @@ Spec [12.5](../nts-1.0-rc4.md#125-semantic-convention-namespaces-policy-spec-for
 
 ## `device`
 
-The recording device. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/device.yaml](attributes/device.yaml).
+The recording device. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/device.yaml](attributes/device.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -89,7 +89,7 @@ The recording device. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-
 
 ## `decoder`
 
-The decoder (model) that made the frames or events. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/decoder.yaml](attributes/decoder.yaml).
+The decoder (model) that made the frames or events. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/decoder.yaml](attributes/decoder.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ The decoder (model) that made the frames or events. Container: header `meta`. Sp
 
 ## `adapter`
 
-The adapter that converted device or dataset output into NTS. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/adapter.yaml](attributes/adapter.yaml).
+The adapter that converted device or dataset output into NTS. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/adapter.yaml](attributes/adapter.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -112,7 +112,7 @@ The adapter that converted device or dataset output into NTS. Container: header 
 
 ## `stream`
 
-The stream itself. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/stream.yaml](attributes/stream.yaml).
+The stream itself. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/stream.yaml](attributes/stream.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ The stream itself. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-sem
 
 ## `lm`
 
-The language model inside the decoder. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/lm.yaml](attributes/lm.yaml).
+The language model inside the decoder. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/lm.yaml](attributes/lm.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -128,7 +128,7 @@ The language model inside the decoder. Container: header `meta`. Spec [3.4](../n
 
 ## `user`
 
-Adaptation of the decoder to the user. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/user.yaml](attributes/user.yaml).
+Adaptation of the decoder to the user. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/user.yaml](attributes/user.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -136,7 +136,7 @@ Adaptation of the decoder to the user. Container: header `meta`. Spec [3.4](../n
 
 ## `session`
 
-The recording session. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/session.yaml](attributes/session.yaml).
+The recording session. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/session.yaml](attributes/session.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -144,7 +144,7 @@ The recording session. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34
 
 ## `subject`
 
-The person who was recorded (pseudonymous). Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/subject.yaml](attributes/subject.yaml).
+The person who was recorded (pseudonymous). Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/subject.yaml](attributes/subject.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -152,7 +152,7 @@ The person who was recorded (pseudonymous). Container: header `meta`. Spec [3.4]
 
 ## `calibration`
 
-Calibration steps after the decoder. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/calibration.yaml](attributes/calibration.yaml).
+Calibration steps after the decoder. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/calibration.yaml](attributes/calibration.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Calibration steps after the decoder. Container: header `meta`. Spec [3.4](../nts
 
 ## `data`
 
-The kind of data in the stream. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/data.yaml](attributes/data.yaml).
+The kind of data in the stream. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/data.yaml](attributes/data.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -170,7 +170,7 @@ The kind of data in the stream. Container: header `meta`. Spec [3.4](../nts-1.0-
 
 ## `consent`
 
-Consent records kept outside the stream. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/consent.yaml](attributes/consent.yaml).
+Consent records kept outside the stream. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/consent.yaml](attributes/consent.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -178,7 +178,7 @@ Consent records kept outside the stream. Container: header `meta`. Spec [3.4](..
 
 ## `language`
 
-The language of the decoded text. Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/language.yaml](attributes/language.yaml).
+The language of the decoded text. Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/language.yaml](attributes/language.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -186,7 +186,7 @@ The language of the decoded text. Container: header `meta`. Spec [3.4](../nts-1.
 
 ## `emg`
 
-The surface EMG recording (device.modality emg). Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/emg.yaml](attributes/emg.yaml).
+The surface EMG recording (device.modality emg). Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/emg.yaml](attributes/emg.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -195,7 +195,7 @@ The surface EMG recording (device.modality emg). Container: header `meta`. Spec 
 
 ## `meg`
 
-The MEG recording (device.modality meg or opm-meg). Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/meg.yaml](attributes/meg.yaml).
+The MEG recording (device.modality meg or opm-meg). Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/meg.yaml](attributes/meg.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -203,7 +203,7 @@ The MEG recording (device.modality meg or opm-meg). Container: header `meta`. Sp
 
 ## `implant`
 
-The implanted electrode recording (device.modality intracortical or ecog). Container: header `meta`. Spec [3.4](../nts-1.0-rc4.md#34-semantic-conventions-for-meta). Source: [attributes/implant.yaml](attributes/implant.yaml).
+The implanted electrode recording (device.modality intracortical or ecog). Container: header `meta`. Spec [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta). Source: [attributes/implant.yaml](attributes/implant.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -215,7 +215,7 @@ The implanted electrode recording (device.modality intracortical or ecog). Conta
 
 ## `trust_decision.input`
 
-Reference to the input of a trust decision. Container: `trust_decision.input`. Spec [6.1.1](../nts-1.0-rc4.md#611-input-keys-recommended). Source: [attributes/trust-decision-input.yaml](attributes/trust-decision-input.yaml).
+Reference to the input of a trust decision. Container: `trust_decision.input`. Spec [6.1.1](../nts-1.0-rc5.md#611-input-keys-recommended). Source: [attributes/trust-decision-input.yaml](attributes/trust-decision-input.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -241,7 +241,7 @@ Reference to the input of a trust decision. Container: `trust_decision.input`. S
 
 ## `trust_decision.declaration`
 
-Result of the declaration check (DCL-5). Container: `trust_decision.declaration`. Spec [6.1.2](../nts-1.0-rc4.md#612-declaration-keys-recommended). Source: [attributes/trust-decision-declaration.yaml](attributes/trust-decision-declaration.yaml).
+Result of the declaration check (DCL-5). Container: `trust_decision.declaration`. Spec [6.1.2](../nts-1.0-rc5.md#612-declaration-keys-recommended). Source: [attributes/trust-decision-declaration.yaml](attributes/trust-decision-declaration.yaml).
 
 | Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
 |---|---|---|---|---|---|---|---|
@@ -259,7 +259,7 @@ The registry adds no semantics. These gaps need a spec change (a FEP or the next
 
 ## Resolved questions
 
-Answered by the spec version of this registry (1.0 RC4 (draft)).
+Answered by the spec version of this registry (1.0 RC5 (draft)).
 
 | Id | Question | Resolution |
 |---|---|---|

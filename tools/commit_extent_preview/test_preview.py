@@ -1,4 +1,4 @@
-"""Offline design examples only. No FEP registration or conformance output."""
+"""Offline design examples. Since NTS 1.0 RC5 (FEP-0013, TD-16) the reference consumer follows the "counted" column."""
 
 import itertools
 import json
@@ -66,11 +66,11 @@ class PreviewTests(unittest.TestCase):
             event = {**FINAL, **row["fields"]}
             events.append(event)
             with self.subTest(case=row["id"]):
-                self.assertEqual(fep0001.acted_texts([event]), row["rc4"])
+                self.assertEqual(fep0001.acted_texts([event]), row["counted"])  # RC5 TD-16
                 self.assertEqual(preview([event], require_count=False), row["fallback"])
                 self.assertEqual(preview([event], require_count=True), row["counted"])
         # The mixed stream also checks slot order, including nulls and exclusions.
-        for key, actual in (("rc4", fep0001.acted_texts(events)),
+        for key, actual in (("counted", fep0001.acted_texts(events)),
                             ("fallback", preview(events, require_count=False)),
                             ("counted", preview(events, require_count=True))):
             self.assertEqual(actual, [item for row in rows for item in row[key]])
@@ -93,7 +93,7 @@ class PreviewTests(unittest.TestCase):
             for text in (expected, separator.join(words)):
                 event = {**FINAL, "shown": [text, "unused"], K: k, M: 4, "complete": k == 4}
                 with self.subTest(separator=separator, k=k, text=text):
-                    self.assertEqual(fep0001.acted_texts([event]), [text])
+                    self.assertEqual(fep0001.acted_texts([event]), [expected])  # RC5 TD-16
                     for strict in (False, True):
                         self.assertEqual(preview([event], require_count=strict), [expected])
 

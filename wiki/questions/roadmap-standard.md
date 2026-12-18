@@ -308,7 +308,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P1-26 Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1)
 - **2026-12-17 (R-102).** b0f22d57 checked six links and three JSON Lines examples for the proposal-only submission selected in D-43. Submission, review, acceptance and RC5 implementation remain pending.
 - **Gap:** 434 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P1-25.
-- **Status:** `in_progress` (2026-12-15). The independently reviewed FEP-0013 draft in `a6a4d05a` follows D-18 option A. It proposes optional typed fields and makes no normative change. D-43 requests approval for a proposal-only PR and a separate RC5 implementation PR after acceptance.
+- **Status:** `done` 2026-12-18: done as RC5 (FEP-0013 accepted, owner decision D-54). The three keys are registered; the reference consumers in Python, Rust and TypeScript cut the committed text to the count and withhold without a valid count; new vectors F67-F76 pass in all three.
 - **Priority:** medium.
 - **Serves:** SDK builders, app makers; safety (`complete` tells an app that only a prefix was committed).
 - **Depends on:** P1-25 (done); decision D-18; RC4 tag (D-05) if option A; CPU; FEP process.
@@ -318,7 +318,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P1-27 FEP-0001 conformance acted_texts ignores the commit-extent keys
 - **2026-12-17 (R-102).** 970e2d1e compares two future consumer options on 40 generated vectors. Python RC4 checks passed. Rust evidence is source inspection only. A separate specification decision and any resulting implementation and conformance work remain pending. See the [consumer examples](../proposals/commit-extent-consumer.md).
 - **Gap:** 509 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-77). Follow-up of P1-26 and P2-83.
-- **Status:** `in_progress`.
+- **Status:** `done` 2026-12-18: done as RC5 (FEP-0013 accepted, owner decision D-54). The three keys are registered; the reference consumers in Python, Rust and TypeScript cut the committed text to the count and withhold without a valid count; new vectors F67-F76 pass in all three.
 - **Priority:** low / medium (owner / spec decision; normative if carried out).
 - **Serves:** SDK builders, conformance users; one prefix rule in the conformance profile and in every front end.
 - **Depends on:** P1-26 (D-18 option (A), RC5); a spec decision; CPU.

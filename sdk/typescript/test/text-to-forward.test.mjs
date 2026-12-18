@@ -47,8 +47,12 @@ test("limits a commit by certified words and preserves untouched full text", () 
   for (const complete of [false, true]) {
     assert.equal(textToForward(handle({ complete, n_words_committed: 2n })), "one two");
   }
-  for (const limit of [undefined, null, 3, 10n ** 30n]) {
-    assert.equal(textToForward(handle({ n_words_committed: limit })), event.shown[0]);
+  for (const fields of [{}, { n_words_committed: 3 }]) {
+    assert.equal(textToForward(handle(fields)), event.shown[0]);
+  }
+  // NTS 1.0 RC5 (FEP-0013, TD-F2): a null count or a count above 2^53 - 1 is a format error.
+  for (const limit of [null, 10n ** 30n]) {
+    assert.equal(textToForward(handle({ n_words_committed: limit })), null);
   }
 });
 

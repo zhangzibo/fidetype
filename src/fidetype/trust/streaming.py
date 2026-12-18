@@ -233,6 +233,11 @@ class StreamDecision:
         }
         if include_text:
             ev["shown"] = list(self.decision.shown_candidates)
+        if self.final and self.decision.action == Action.COMMIT and self.decision.shown_candidates:
+            # NTS 1.0 RC5 (FEP-0013, TD-16): the layer commits the whole top candidate, so a consumer
+            # types all its words. The counts follow the white-space words of spec 1.4 (str.split).
+            n = len(self.decision.shown_candidates[0].split())
+            ev.update(complete=True, n_words_committed=n, n_words_top1=n)
         for k in ("input", "t_signal_end", "latency_s", "ledger_decision_id", "declaration"):
             if k in self.provenance:
                 ev[k] = self.provenance[k]

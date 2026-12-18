@@ -196,6 +196,22 @@ export const SCHEMAS = {
    },
    "reason": {
     "type": "string"
+   },
+   "complete": {
+    "description": "NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): true if the COMMIT covers the whole top candidate, false for a prefix.",
+    "type": "boolean"
+   },
+   "n_words_committed": {
+    "description": "NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): number of words committed from the start of the top candidate.",
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 9007199254740991
+   },
+   "n_words_top1": {
+    "description": "NTS 1.0 RC5 (FEP-0013, TD-F2, TD-16): number of words of the top candidate before the trust layer selects a prefix.",
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 9007199254740991
    }
   },
   "if": {

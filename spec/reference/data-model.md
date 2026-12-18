@@ -23,7 +23,7 @@ An NTS stream is a sequence of events. In the JSON forms (JSON Lines, LSL marker
 The envelope of all event types. Exactly one case is set. The case gives the JSON `"type"`. A consumer keeps an unknown type and ignores it (rule GEN-4).
 
 <!-- BEGIN GENERATED message:Event (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Event` in `event.proto` · Spec: [12.1](../nts-1.0-rc4.md#121-event-types-policy-spec)
+Proto: `neuraltextstream.v1.Event` in `event.proto` · Spec: [12.1](../nts-1.0-rc5.md#121-event-types-policy-spec)
 
 | JSON `type` | Message | Oneof number |
 |---|---|---|
@@ -49,7 +49,7 @@ Proto: `neuraltextstream.v1.Event` in `event.proto` · Spec: [12.1](../nts-1.0-r
 An event whose type this version does not define: a namespaced custom type, or a type of a later minor version. It exists only in the binary form. In JSON it is the object itself.
 
 <!-- BEGIN GENERATED message:UnknownEvent (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.UnknownEvent` in `event.proto` · Spec: [11.4](../nts-1.0-rc4.md#114-extension-rules)
+Proto: `neuraltextstream.v1.UnknownEvent` in `event.proto` · Spec: [11.4](../nts-1.0-rc5.md#114-extension-rules)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ Proto: `neuraltextstream.v1.UnknownEvent` in `event.proto` · Spec: [11.4](../nt
 The first event of a stream. It gives the version, the vocabulary, the clock and the declarations of the profiles. A later header starts a new stream.
 
 <!-- BEGIN GENERATED message:Header (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Header` in `core.proto` · JSON `"type"`: `"header"` · Spec: [3.1](../nts-1.0-rc4.md#31-header-fields)
+Proto: `neuraltextstream.v1.Header` in `core.proto` · JSON `"type"`: `"header"` · Spec: [3.1](../nts-1.0-rc5.md#31-header-fields)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ Proto: `neuraltextstream.v1.Header` in `core.proto` · JSON `"type"`: `"header"`
 One probability distribution over the vocabulary at one time. A frame is dense (`log_probs`) or sparse (`top_ids` and `top_log_probs`).
 
 <!-- BEGIN GENERATED message:Frame (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Frame` in `core.proto` · JSON `"type"`: `"frame"` · Spec: [4.2](../nts-1.0-rc4.md#42-frame)
+Proto: `neuraltextstream.v1.Frame` in `core.proto` · JSON `"type"`: `"frame"` · Spec: [4.2](../nts-1.0-rc5.md#42-frame)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Proto: `neuraltextstream.v1.Frame` in `core.proto` · JSON `"type"`: `"frame"` �
 The end of a segment, for example an utterance. A consumer that decides per segment uses all events between two boundaries.
 
 <!-- BEGIN GENERATED message:SegmentEnd (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.SegmentEnd` in `core.proto` · JSON `"type"`: `"segment_end"` · Spec: [4.3](../nts-1.0-rc4.md#43-segment_end)
+Proto: `neuraltextstream.v1.SegmentEnd` in `core.proto` · JSON `"type"`: `"segment_end"` · Spec: [4.3](../nts-1.0-rc5.md#43-segment_end)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ Proto: `neuraltextstream.v1.SegmentEnd` in `core.proto` · JSON `"type"`: `"segm
 The end of the stream. A stream can also end without it, for example when a connection drops.
 
 <!-- BEGIN GENERATED message:End (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.End` in `core.proto` · JSON `"type"`: `"end"` · Spec: [4.4](../nts-1.0-rc4.md#44-end-and-stream-boundaries)
+Proto: `neuraltextstream.v1.End` in `core.proto` · JSON `"type"`: `"end"` · Spec: [4.4](../nts-1.0-rc5.md#44-end-and-stream-boundaries)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -140,7 +140,7 @@ Proto: `neuraltextstream.v1.End` in `core.proto` · JSON `"type"`: `"end"` · Sp
 The quality of the input signal. It is separate from the confidence of the decoder. A consumer must not fold it into the probabilities.
 
 <!-- BEGIN GENERATED message:SignalQuality (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.SignalQuality` in `core.proto` · JSON `"type"`: `"signal_quality"` · Spec: [4.5](../nts-1.0-rc4.md#45-signal_quality)
+Proto: `neuraltextstream.v1.SignalQuality` in `core.proto` · JSON `"type"`: `"signal_quality"` · Spec: [4.5](../nts-1.0-rc5.md#45-signal_quality)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -158,7 +158,7 @@ Proto: `neuraltextstream.v1.SignalQuality` in `core.proto` · JSON `"type"`: `"s
 One discrete output of the decoder ("the user selected X"), with a score and the meaning of that score.
 
 <!-- BEGIN GENERATED message:Decision (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Decision` in `core.proto` · JSON `"type"`: `"decision"` · Spec: [4.6](../nts-1.0-rc4.md#46-decision-and-score_semantics)
+Proto: `neuraltextstream.v1.Decision` in `core.proto` · JSON `"type"`: `"decision"` · Spec: [4.6](../nts-1.0-rc5.md#46-decision-and-score_semantics)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -181,7 +181,7 @@ These messages are not events. Their fields are keys of the events that carry th
 Four optional times of the decoding pipeline. Any event can carry them. They give the end-to-end latency.
 
 <!-- BEGIN GENERATED message:Timing (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Timing` in `common.proto` · Spec: [5.2](../nts-1.0-rc4.md#52-latency-fields)
+Proto: `neuraltextstream.v1.Timing` in `common.proto` · Spec: [5.2](../nts-1.0-rc5.md#52-latency-fields)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -196,7 +196,7 @@ Proto: `neuraltextstream.v1.Timing` in `common.proto` · Spec: [5.2](../nts-1.0-
 The keys that a transport binding (LSL or WebSocket) adds to an event: transport records, sequence numbers and transport time stamps. They are not part of the NTS event itself.
 
 <!-- BEGIN GENERATED message:Binding (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Binding` in `common.proto` · Spec: [8.2](../nts-1.0-rc4.md#82-lsl-binding-nts-lsl01-proposed-stable)
+Proto: `neuraltextstream.v1.Binding` in `common.proto` · Spec: [8.2](../nts-1.0-rc5.md#82-lsl-binding-nts-lsl01-proposed-stable)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -218,7 +218,7 @@ Proto: `neuraltextstream.v1.Binding` in `common.proto` · Spec: [8.2](../nts-1.0
 A list of the best text candidates (n-best list) for a part of the signal. A later hypothesis can replace an earlier one.
 
 <!-- BEGIN GENERATED message:Hypothesis (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Hypothesis` in `text.proto` · JSON `"type"`: `"hypothesis"` · Spec: [4.7](../nts-1.0-rc4.md#47-hypothesis-text-profile)
+Proto: `neuraltextstream.v1.Hypothesis` in `text.proto` · JSON `"type"`: `"hypothesis"` · Spec: [4.7](../nts-1.0-rc5.md#47-hypothesis-text-profile)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -240,7 +240,7 @@ Proto: `neuraltextstream.v1.Hypothesis` in `text.proto` · JSON `"type"`: `"hypo
 One candidate text of a hypothesis, with its score and the optional evidence fields. The evidence fields separate the neural evidence from the language model.
 
 <!-- BEGIN GENERATED message:NBestItem (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.NBestItem` in `text.proto` · Spec: [4.7.2](../nts-1.0-rc4.md#472-evidence-fields-on-n-best-items)
+Proto: `neuraltextstream.v1.NBestItem` in `text.proto` · Spec: [4.7.2](../nts-1.0-rc5.md#472-evidence-fields-on-n-best-items)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -258,7 +258,7 @@ Proto: `neuraltextstream.v1.NBestItem` in `text.proto` · Spec: [4.7.2](../nts-1
 One part of a candidate text and the signal time that it covers. The validators do not check spans.
 
 <!-- BEGIN GENERATED message:Span (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Span` in `text.proto` · Spec: [4.7](../nts-1.0-rc4.md#47-hypothesis-text-profile)
+Proto: `neuraltextstream.v1.Span` in `text.proto` · Spec: [4.7](../nts-1.0-rc5.md#47-hypothesis-text-profile)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -275,7 +275,7 @@ Proto: `neuraltextstream.v1.Span` in `text.proto` · Spec: [4.7](../nts-1.0-rc4.
 The decode parameters of a text producer. A trust layer compares them with its own configuration.
 
 <!-- BEGIN GENERATED message:DecodeDeclaration (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.DecodeDeclaration` in `text.proto` · Spec: [4.7.3](../nts-1.0-rc4.md#473-decode_declaration)
+Proto: `neuraltextstream.v1.DecodeDeclaration` in `text.proto` · Spec: [4.7.3](../nts-1.0-rc5.md#473-decode_declaration)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -294,7 +294,7 @@ Proto: `neuraltextstream.v1.DecodeDeclaration` in `text.proto` · Spec: [4.7.3](
 The intent vocabulary of a stream, in the header. It lists each intent with its risk class.
 
 <!-- BEGIN GENERATED message:IntentDeclaration (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.IntentDeclaration` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header)
+Proto: `neuraltextstream.v1.IntentDeclaration` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -309,7 +309,7 @@ Proto: `neuraltextstream.v1.IntentDeclaration` in `intent.proto` · Spec: [7.3.2
 One declared intent. The table of the specification names these fields `intents[].id`, `intents[].risk` and so on.
 
 <!-- BEGIN GENERATED message:IntentSpec (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.IntentSpec` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header)
+Proto: `neuraltextstream.v1.IntentSpec` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -325,7 +325,7 @@ Proto: `neuraltextstream.v1.IntentSpec` in `intent.proto` · Spec: [7.3.2](../nt
 One discrete intent output of the decoder, with one or more scored candidates.
 
 <!-- BEGIN GENERATED message:Intent (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Intent` in `intent.proto` · JSON `"type"`: `"intent"` · Spec: [7.3.3](../nts-1.0-rc4.md#733-intent-event)
+Proto: `neuraltextstream.v1.Intent` in `intent.proto` · JSON `"type"`: `"intent"` · Spec: [7.3.3](../nts-1.0-rc5.md#733-intent-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -347,7 +347,7 @@ Proto: `neuraltextstream.v1.Intent` in `intent.proto` · JSON `"type"`: `"intent
 One candidate of an intent event: a declared intent id and its score.
 
 <!-- BEGIN GENERATED message:IntentCandidate (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.IntentCandidate` in `intent.proto` · Spec: [7.3.3](../nts-1.0-rc4.md#733-intent-event)
+Proto: `neuraltextstream.v1.IntentCandidate` in `intent.proto` · Spec: [7.3.3](../nts-1.0-rc5.md#733-intent-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -361,7 +361,7 @@ Proto: `neuraltextstream.v1.IntentCandidate` in `intent.proto` · Spec: [7.3.3](
 Feedback about a decision unit from a channel other than the decoder, for example a switch or a caregiver. It never carries free text of the user.
 
 <!-- BEGIN GENERATED message:IntentFeedback (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.IntentFeedback` in `intent.proto` · JSON `"type"`: `"intent_feedback"` · Spec: [7.3.4](../nts-1.0-rc4.md#734-intent_feedback-event)
+Proto: `neuraltextstream.v1.IntentFeedback` in `intent.proto` · JSON `"type"`: `"intent_feedback"` · Spec: [7.3.4](../nts-1.0-rc5.md#734-intent_feedback-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -382,7 +382,7 @@ Proto: `neuraltextstream.v1.IntentFeedback` in `intent.proto` · JSON `"type"`: 
 The continuous-control declaration of a stream, in the header: the number of axes, the quantity, the units, the frame and the update rate.
 
 <!-- BEGIN GENERATED message:ControlDeclaration (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlDeclaration` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header)
+Proto: `neuraltextstream.v1.ControlDeclaration` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -405,7 +405,7 @@ Proto: `neuraltextstream.v1.ControlDeclaration` in `control.proto` · Spec: [7.4
 One control update (a tick): one value per axis, with optional uncertainty.
 
 <!-- BEGIN GENERATED message:Control (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Control` in `control.proto` · JSON `"type"`: `"control"` · Spec: [7.4.3](../nts-1.0-rc4.md#743-control-event)
+Proto: `neuraltextstream.v1.Control` in `control.proto` · JSON `"type"`: `"control"` · Spec: [7.4.3](../nts-1.0-rc5.md#743-control-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -426,7 +426,7 @@ Proto: `neuraltextstream.v1.Control` in `control.proto` · JSON `"type"`: `"cont
 Engage (`true`) or latched stop (`false`), from a channel other than the decoder.
 
 <!-- BEGIN GENERATED message:ControlEnable (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlEnable` in `control.proto` · JSON `"type"`: `"control_enable"` · Spec: [7.4.4](../nts-1.0-rc4.md#744-control_enable-event)
+Proto: `neuraltextstream.v1.ControlEnable` in `control.proto` · JSON `"type"`: `"control_enable"` · Spec: [7.4.4](../nts-1.0-rc5.md#744-control_enable-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -444,7 +444,7 @@ Proto: `neuraltextstream.v1.ControlEnable` in `control.proto` · JSON `"type"`: 
 Continuous movement in one to three dimensions, in the form of NTS 0.1. The newer form is the `control` event.
 
 <!-- BEGIN GENERATED message:Pointer (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Pointer` in `control.proto` · JSON `"type"`: `"pointer"` · Spec: [4.8](../nts-1.0-rc4.md#48-pointer-control-profile-v01-form)
+Proto: `neuraltextstream.v1.Pointer` in `control.proto` · JSON `"type"`: `"pointer"` · Spec: [4.8](../nts-1.0-rc5.md#48-pointer-control-profile-v01-form)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -467,7 +467,7 @@ Proto: `neuraltextstream.v1.Pointer` in `control.proto` · JSON `"type"`: `"poin
 The output of a trust layer: commit, offer, ask or abstain. One message serves the text, intent and control profiles. Some fields have their type only on decisions of one profile.
 
 <!-- BEGIN GENERATED message:TrustDecision (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.TrustDecision` in `trust.proto` · JSON `"type"`: `"trust_decision"` · Spec: [6.1](../nts-1.0-rc4.md#61-the-trust_decision-event)
+Proto: `neuraltextstream.v1.TrustDecision` in `trust.proto` · JSON `"type"`: `"trust_decision"` · Spec: [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|
@@ -489,6 +489,9 @@ Proto: `neuraltextstream.v1.TrustDecision` in `trust.proto` · JSON `"type"`: `"
 | `declaration` | object | No | `16` `Struct` | Result of the declaration check (DCL-5, DCL-6). A JSON object (TD-F2); recommended keys and types: table 6.1.2 (informative; consumers MUST NOT rely on them for safety). |
 | `reason` | string | No | `17` `optional string` | Short reason code or text, no personal content. SEC-5. |
 | `t` | number | No (profile `control` only) | `18` `optional double` | Time of a control decision, seconds (7.4.5). On other profiles a custom key (PRF-5; NTS 1.0 RC4). |
+| `complete` | boolean | No (profile `text` only) | `19` `optional bool` | true: the COMMIT covers the whole top candidate; false: only a prefix. TD-F2, TD-16. |
+| `n_words_committed` | integer ≥ 0 | No (profile `text` only) | `20` `optional uint64` | Number of words committed from the start of the top candidate; integer \>= 0. TD-F2, TD-16. |
+| `n_words_top1` | integer ≥ 0 | No (profile `text` only) | `21` `optional uint64` | Number of words of the top candidate before the trust layer selects a prefix; integer \>= 0. TD-F2, TD-16. |
 | `unit` | integer ≥ 0 | No (profile `intent` only) | `40` `optional uint64` | Decision unit; integer \>= 0. INT-T1, INT-T4. |
 | `intent` | string | No (profile `intent` only) | `41` `optional string` | The committed intent (COMMIT). INT-T3. |
 | `offered` | list of: string | No (profile `intent` only) | `42` `repeated string` | The offered intents (OFFER). INT-T3. |
@@ -525,7 +528,7 @@ Proto: `neuraltextstream.v1.TrustDecision` in `trust.proto` · JSON `"type"`: `"
 A gap in an LSL frames stream. Only the LSL binding sends it. It is not an event of the core.
 
 <!-- BEGIN GENERATED message:Gap (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Gap` in `core.proto` · JSON `"type"`: `"gap"` · Spec: [8.2.6](../nts-1.0-rc4.md#826-gaps-loss-and-the-decisions-stream)
+Proto: `neuraltextstream.v1.Gap` in `core.proto` · JSON `"type"`: `"gap"` · Spec: [8.2.6](../nts-1.0-rc5.md#826-gaps-loss-and-the-decisions-stream)
 
 | Field | Type | Required | Proto | Description |
 |---|---|---|---|---|

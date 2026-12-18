@@ -5,6 +5,7 @@ This file lists the changes of the TypeScript SDK (npm package `@fidetype/sdk`).
 ## [Unreleased]
 
 ### Added
+- **NTS 1.0 RC5 commit extent.** `fep0001.committedText(decision)` returns the text a bridge may type for a final text COMMIT: the first `n_words_committed` words of `shown[0]`, or `null` (withhold). `fep0001.EXTENT_COUNTS` names the two count fields. The `fep0001` validator now refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision (for example `null`, `"2"`, `1.0` or a count above 2^53 - 1), so `DecisionTracker` marks such a decision `invalid`. The `acted` lists of `fep0001.consume` and the text part of `fep0003` and `fep0005` follow the new rule: a final text COMMIT without a valid count gives `null`.
 - **Local text corrections (opt-in).** `LocalCorrections`, `CorrectionError`, `CorrectionScope`, `CorrectionGrant`, `encodeCorrection` and `decodeCorrection` (also from `@fidetype/sdk/node`) give private feedback for complete segments that the host actually inserted. See the [local text correction convention](https://github.com/zhangzibo/fidetype/blob/main/spec/feps/0011-local-text-corrections.md).
 - **`textToForward(decision)`.** Returns the text that the tracker certified when it handled the decision, or `null` if the decision has no text to send.
 - **`parseJson(text, { rejectDuplicateKeys: true })`.** Opt-in: an object with a repeated key gives a parse error (`Duplicate key`). The default does not change.

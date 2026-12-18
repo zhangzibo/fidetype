@@ -472,6 +472,10 @@ def _td(**kw: Any) -> dict[str, Any]:
             ev.pop(k, None)
         else:
             ev[k] = v
+    if ev.get("action") == "COMMIT" and isinstance(ev.get("shown"), list) and ev["shown"]:
+        # NTS 1.0 RC5 (FEP-0013, TD-16): a full commit names its word count, so the consumer types the text.
+        n = len(str(ev["shown"][0]).split())
+        ev = {**ev, "complete": True, "n_words_committed": n, "n_words_top1": n}
     return ev
 
 

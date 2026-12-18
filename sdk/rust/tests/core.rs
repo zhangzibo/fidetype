@@ -485,7 +485,8 @@ fn decision_profile_versions() {
     use fidetype::profiles::{fep0001, fep0003, fep0005};
 
     for version in [None, Some("0.1"), Some("1.0"), Some("1.1")] {
-        let mut event = td(r#""seq":0,"utterance":0,"is_final":true,"action":"COMMIT","shown":["ab"]"#);
+        // NTS 1.0 RC5 TD-16: the consumer types the text only with a word count.
+        let mut event = td(r#""seq":0,"utterance":0,"is_final":true,"action":"COMMIT","shown":["ab"],"n_words_committed":1"#);
         if let Some(v) = version {
             event.insert("spec_version", Value::str(v));
         }

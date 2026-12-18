@@ -140,6 +140,11 @@ REJECT_CLASS: dict[str, tuple[str, str]] = {
     "C25": ("schema", "TIM-4 t_emitted type on control_enable"), "E26": ("schema", "CTL-T8 level type"),
     "E27": ("schema", "TD-F2 reason type"),
     "C29": ("schema", "CTL-4 / GEN-11 control id type"),
+    # NTS 1.0 RC5 (FEP-0013): commit-extent fields of a text decision (TD-F2)
+    "F70": ("schema", "TD-F2 complete type"), "F71": ("lexical", "GEN-5 n_words_committed 1.0"),
+    "F72": ("lexical", "GEN-5 n_words_committed 1e0"), "F73": ("schema", "TD-F2 n_words_top1 null"),
+    "F74": ("schema", "TD-F2 n_words_committed < 0"), "F75": ("schema", "GEN-10 n_words_top1 above 2^53 - 1"),
+    "F76": ("schema", "TD-F2 n_words_committed boolean"),
     # NTS 1.0 RC4 amendment (gap G-13 a, option A2): sparse keys on a dense frame keep their types (FRM-2, GEN-11)
     "V89": ("schema", "FRM-2 / GEN-11 top_ids type on a dense frame"),
     "V90": ("schema", "FRM-2 / GEN-11 top_log_probs type on a dense frame"),

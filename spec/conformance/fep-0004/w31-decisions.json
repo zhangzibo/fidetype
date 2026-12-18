@@ -53,7 +53,10 @@
    "ws": {
     "stream_id": "acme-1",
     "binding": "nts-ws/0.1"
-   }
+   },
+   "complete": true,
+   "n_words_committed": 1,
+   "n_words_top1": 1
   },
   {
    "type": "trust_decision",
@@ -74,7 +77,10 @@
    "ws": {
     "stream_id": "acme-1",
     "binding": "nts-ws/0.1"
-   }
+   },
+   "complete": true,
+   "n_words_committed": 1,
+   "n_words_top1": 1
   }
  ]
 }

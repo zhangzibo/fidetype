@@ -4,7 +4,7 @@
  "profile": "fep-0001",
  "fep": "FEP-0001",
  "generator": "python -m fidetype.conformance vectors --profile fep-0001",
- "how_to_use": "FEP-0001 profile. For each vector, load the file with your consumer. Input streams (line 1 = header) must follow v0.1 and FEP-0001 sections 1, 2 and 4. Decision logs (only trust_decision lines) must follow section 3. A conforming consumer accepts exactly the vectors with expect = accept. For a decision log, 'acted' lists the texts a bridge may act on: only final COMMIT decisions (section 3 rule 1).",
+ "how_to_use": "FEP-0001 profile. For each vector, load the file with your consumer. Input streams (line 1 = header) must follow v0.1 and FEP-0001 sections 1, 2 and 4. Decision logs (only trust_decision lines) must follow section 3. A conforming consumer accepts exactly the vectors with expect = accept. For a decision log, 'acted' lists the texts a bridge may act on: only final COMMIT decisions (section 3 rule 1), each cut to its first n_words_committed words, or null when the consumer withholds the text (NTS 1.0 RC5, TD-16).",
  "vectors": [
   {
    "id": "F01",
@@ -258,7 +258,7 @@
     "decisions": 2,
     "final": 1,
     "acted": [
-     "ab"
+     null
     ]
    }
   },
@@ -306,8 +306,8 @@
     "decisions": 4,
     "final": 2,
     "acted": [
-     "cd",
-     "ab"
+     null,
+     null
     ]
    }
   },
@@ -323,7 +323,7 @@
     "kind": "decisions",
     "final": 2,
     "acted": [
-     "ab"
+     null
     ]
    }
   },
@@ -480,7 +480,7 @@
     "decisions": 4,
     "final": 3,
     "acted": [
-     "ab",
+     null,
      null
     ]
    }
@@ -498,8 +498,8 @@
     "decisions": 2,
     "final": 2,
     "acted": [
-     "",
-     " "
+     null,
+     null
     ]
    }
   },
@@ -536,7 +536,7 @@
     "decisions": 1,
     "final": 1,
     "acted": [
-     "ab"
+     null
     ]
    }
   },
@@ -711,7 +711,7 @@
     "decisions": 3,
     "final": 3,
     "acted": [
-     "cd"
+     null
     ],
     "offered": [],
     "advisories": 0
@@ -750,7 +750,7 @@
     "decisions": 1,
     "final": 1,
     "acted": [
-     "ab"
+     null
     ]
    }
   },
@@ -807,6 +807,135 @@
    "spec_case": null,
    "clause": "FEP-0001 1.0 RC4 6.2 (TD-F2)",
    "description": "trust_decision reason is the number 0, not a string",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F67",
+   "file": "f67-td-extent-commits.jsonl",
+   "format": "jsonl",
+   "expect": "accept",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.4 (TD-16)",
+   "description": "Final COMMITs with commit-extent fields: a full commit, a prefix commit whose shown text has the withheld word, a prefix commit with only the committed words, and a prefix that keeps its separators. The consumer types the first n_words_committed words of shown[0]",
+   "expected": {
+    "kind": "decisions",
+    "decisions": 4,
+    "final": 4,
+    "acted": [
+     "red blue",
+     "red blue",
+     "red blue",
+     "  a,\tb"
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "file": "f68-td-extent-withhold.jsonl",
+   "format": "jsonl",
+   "expect": "accept",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.4 (TD-16)",
+   "description": "Valid decisions whose committed text the consumer withholds (null): no n_words_committed (an RC4 log), n_words_committed 0, a count above the shown words, complete true on a cut text, more shown words than n_words_top1, and complete that disagrees with the counts",
+   "expected": {
+    "kind": "decisions",
+    "decisions": 6,
+    "final": 6,
+    "acted": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "file": "f69-td-extent-preview-other-profile.jsonl",
+   "format": "jsonl",
+   "expect": "accept",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.1 (TD-F2, PRF-5)",
+   "description": "A provisional COMMIT with commit-extent fields is never acted on; on a decision of another profile the same names are custom keys and have no type; then a prefix COMMIT",
+   "expected": {
+    "kind": "decisions",
+    "decisions": 3,
+    "final": 2,
+    "acted": [
+     "cd"
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "file": "f70-td-complete-string.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2)",
+   "description": "complete is the string \"false\", not a boolean",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F71",
+   "file": "f71-td-count-fraction.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2, GEN-5)",
+   "description": "n_words_committed is 1.0 (an integer written with a fraction part)",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F72",
+   "file": "f72-td-count-exponent.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2, GEN-5)",
+   "description": "n_words_committed is 1e0 (exponent notation)",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F73",
+   "file": "f73-td-count-null.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2)",
+   "description": "n_words_top1 is null (a present count must be an integer)",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F74",
+   "file": "f74-td-count-negative.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2)",
+   "description": "n_words_committed is -1",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F75",
+   "file": "f75-td-count-2-53.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2, GEN-10)",
+   "description": "n_words_top1 is 9007199254740992 (2^53), above the largest portable JSON integer",
+   "failing_check": "FEP1-TD-FORMAT"
+  },
+  {
+   "id": "F76",
+   "file": "f76-td-count-boolean.jsonl",
+   "format": "jsonl",
+   "expect": "reject",
+   "spec_case": null,
+   "clause": "FEP-0001 1.0 RC5 6.2 (TD-F2)",
+   "description": "n_words_committed is true (a boolean is not a count)",
    "failing_check": "FEP1-TD-FORMAT"
   }
  ]

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Informative for [NTS 1.0 RC4](../nts-1.0-rc4.md) and the planned 1.0 Stable release. The written specification for the applicable version determines conformance. |
+| **Status** | Informative for [NTS 1.0 RC5](../nts-1.0-rc5.md) and the planned 1.0 Stable release. The written specification for the applicable version determines conformance. |
 | **Input to the schema generator** | [`neuraltextstream/v1/*.proto`](neuraltextstream/v1/) (proto3, package `neuraltextstream.v1`) |
 | **Generated** | [`../schemas/nts-v1.schema.json`](../schemas/nts-v1.schema.json) (JSON Schema draft 2020-12) by [`tools/proto/gen_jsonschema.py`](../../tools/proto/gen_jsonschema.py). Do not edit it. |
-| **Checks (CI job `proto`)** | schema up to date; protoc accepts the files and agrees with the generator; parity with the SDK verdicts on the 358 conformance vectors and the 36 conformance-kit entries |
+| **Checks (CI job `proto`)** | schema up to date; protoc accepts the files and agrees with the generator; parity with the SDK verdicts on the 368 conformance vectors and the 36 conformance-kit entries |
 | **Licence** | Apache-2.0 |
 | **Model** | The structure of OpenTelemetry's `opentelemetry-proto` (one package per signal and major version, an envelope message, a JSON mapping next to the binary form). No text is copied. |
 

@@ -14,7 +14,9 @@ Lines files of two kinds:
 The reference consumer (:func:`consume`) returns a summary. For a decision
 log the summary holds ``acted``: the texts that a bridge may act on. Only a
 final ``COMMIT`` is in it (FEP-0001 section 3, rule 1: a consumer MUST NOT
-act on ``is_final = false``). The golden vectors test this.
+act on ``is_final = false``). Since NTS 1.0 RC5 (FEP-0013, TD-16) each entry
+is the first ``n_words_committed`` words of ``shown[0]``, or null (withheld).
+The golden vectors test this.
 
 All vector content is synthetic (fixed seeds). No data from people.
 """
@@ -45,6 +47,10 @@ SEGMENT_UNITS = ("utterance", "word", "trial")
 LOGP_TOL = 1e-9
 #: ``trust_decision.spec_version`` (NTS 1.0 RC1, section 11.2): "0.1" or "1.<minor>". Absent means "0.1".
 TD_SPEC_VERSION = SUPPORTED_SPEC_VERSION
+#: Commit-extent counts of a text ``trust_decision`` (NTS 1.0 RC5, FEP-0013, 6.1).
+EXTENT_COUNTS = ("n_words_committed", "n_words_top1")
+#: The largest portable JSON integer (GEN-10).
+MAX_COUNT = 2**53 - 1
 
 #: (id, keyword, FEP clause, title)
 CHECKS = [
@@ -68,7 +74,8 @@ HOW_TO_USE = ("FEP-0001 profile. For each vector, load the file with your consum
               "must follow v0.1 and FEP-0001 sections 1, 2 and 4. Decision logs (only trust_decision lines) must "
               "follow section 3. A conforming consumer accepts exactly the vectors with expect = accept. For a "
               "decision log, 'acted' lists the texts a bridge may act on: only final COMMIT decisions "
-              "(section 3 rule 1).")
+              "(section 3 rule 1), each cut to its first n_words_committed words, or null when the consumer "
+              "withholds the text (NTS 1.0 RC5, TD-16).")
 
 
 def _num(x: Any) -> bool:
@@ -77,6 +84,11 @@ def _num(x: Any) -> bool:
 
 def _int(x: Any) -> bool:
     return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _count(x: Any) -> bool:
+    """A word count (NTS 1.0 RC5, FEP-0013): a JSON integer from 0 through 2^53 - 1 (GEN-5, GEN-10)."""
+    return _int(x) and 0 <= x <= MAX_COUNT
 
 
 def _reject_constant(name: str) -> Any:
@@ -237,6 +249,12 @@ def td_format_errors(e: dict[str, Any]) -> list[str]:
         errs.append("latency_s must be a number >= 0")
     if "reason" in e and not isinstance(e["reason"], str):
         errs.append("reason must be a string (TD-F2)")
+    if is_text_decision(e):  # NTS 1.0 RC5 (FEP-0013): commit-extent fields of a text decision
+        if "complete" in e and not isinstance(e["complete"], bool):
+            errs.append("complete must be a boolean (TD-F2)")
+        for k in EXTENT_COUNTS:
+            if k in e and not _count(e[k]):
+                errs.append(f"{k} must be an integer >= 0 (TD-F2)")
     errs += _td_version_errors(e)
     return [f"line {n}: {x}" for x in errs]
 
@@ -338,17 +356,56 @@ def td_final_errors(events: list[dict[str, Any]]) -> list[str]:
     return errs
 
 
-def acted_texts(decisions: list[dict[str, Any]]) -> list[str | None]:
-    """The texts a bridge may act on: ``shown[0]`` of each final text COMMIT (None if text is omitted).
+def _word_ends(text: str) -> list[int]:
+    """The end index of each word of ``text``: a maximal run of characters that are not white space (spec 1.4)."""
+    ends = []
+    for i, c in enumerate(text):
+        if not c.isspace() and (i + 1 == len(text) or text[i + 1].isspace()):
+            ends.append(i + 1)
+    return ends
 
-    A decision of another profile (or of an unknown profile, VER-8 / PRF-4) is never a text to act on.
+
+def committed_text(e: dict[str, Any]) -> str | None:
+    """The text a bridge may type for one final text COMMIT (NTS 1.0 RC5, TD-16, FEP-0013), or None (withhold).
+
+    ``k = n_words_committed`` is required. The result is the first ``k`` words of ``shown[0]``: the original
+    string up to the end of word ``k`` (leading and inner separators kept). Withhold (None) when ``shown`` is
+    absent or empty, ``shown[0]`` is not a string or has no word, ``k`` is missing, a count or ``complete`` has a
+    wrong type, ``k`` is 0 or above the shown word count, the shown word count is above ``n_words_top1``,
+    ``complete`` is true while ``k`` is below the shown word count, or ``complete`` disagrees with
+    ``k == n_words_top1``. Never another candidate or a rebuilt suffix.
+    """
+    sh = e.get("shown")
+    if not (isinstance(sh, list) and sh and isinstance(sh[0], str)):
+        return None
+    if any(key in e and not _count(e[key]) for key in EXTENT_COUNTS):
+        return None
+    if "complete" in e and not isinstance(e["complete"], bool):
+        return None
+    if "n_words_committed" not in e:
+        return None
+    text, k, m, complete = sh[0], e["n_words_committed"], e.get("n_words_top1"), e.get("complete")
+    ends = _word_ends(text)
+    if not 0 < k <= len(ends) or (m is not None and len(ends) > m):
+        return None
+    if complete is True and k < len(ends):
+        return None
+    if complete is not None and m is not None and complete != (k == m):
+        return None
+    return text if k == len(ends) else text[:ends[k - 1]]
+
+
+def acted_texts(decisions: list[dict[str, Any]]) -> list[str | None]:
+    """The texts a bridge may act on: one entry per final text COMMIT (NTS 1.0 RC5, 6.4 and TD-16).
+
+    Each entry is :func:`committed_text`: the first ``n_words_committed`` words of ``shown[0]``, or None
+    (withhold). A decision of another profile (or of an unknown profile, VER-8 / PRF-4) is never a text to act on.
     """
     out: list[str | None] = []
     for e in decisions:
         if (e.get("type") == "trust_decision" and e.get("is_final") is True and e.get("action") == "COMMIT"
                 and is_text_decision(e)):
-            sh = e.get("shown")
-            out.append(sh[0] if isinstance(sh, list) and sh else None)
+            out.append(committed_text(e))
     return out
 
 
@@ -557,7 +614,7 @@ def build_vectors() -> list[Vector]:
         failing="FEP1-TD-INPUT", writer=_input(*f2a, _td()))
     add("F22", "f22-log-preview-then-commit.jsonl", "accept", "3 r1",
         "Provisional OFFER, then final COMMIT: act on the final COMMIT only",
-        {"kind": "decisions", "decisions": 2, "final": 1, "acted": ["ab"]},
+        {"kind": "decisions", "decisions": 2, "final": 1, "acted": [None]},
         writer=_w_lines([_td(seq=0, is_final=False, action="OFFER", p_top1=0.71, guard_risk=0.5),
                          _td(seq=1, input={"kind": "hypothesis", "hypothesis_id": "h2", "revision_of": "h1"})]))
     add("F23", "f23-log-provisional-commit.jsonl", "accept", "3 r1",
@@ -572,7 +629,7 @@ def build_vectors() -> list[Vector]:
                          _td(seq=1, utterance=1, shown=_DROP)]))
     add("F25", "f25-log-two-sessions.jsonl", "accept", "3 r5",
         "Two interleaved sessions, each with its own seq and utterance counts, plus extension keys",
-        {"kind": "decisions", "decisions": 4, "final": 2, "acted": ["cd", "ab"]},
+        {"kind": "decisions", "decisions": 4, "final": 2, "acted": [None, None]},
         writer=_w_lines([_td(session="u1", seq=0, is_final=False, action="OFFER"),
                          _td(session="u2", seq=0, is_final=False, action="OFFER", shown=["cd"]),
                          _td(session="u2", seq=1, shown=["cd"], reason="p_top1 0.93 >= 0.90", attempt=0,
@@ -580,7 +637,7 @@ def build_vectors() -> list[Vector]:
                          _td(session="u1", seq=1)]))
     add("F26", "f26-log-ask-then-retry.jsonl", "accept", "3 r6",
         "Final ASK on utterance 0, then a final COMMIT on utterance 1 of the same session",
-        {"kind": "decisions", "final": 2, "acted": ["ab"]},
+        {"kind": "decisions", "final": 2, "acted": [None]},
         writer=_w_lines([_td(seq=0, action="ASK", shown=["ab", "abc"], set_size=2),
                          _td(seq=1, utterance=1)]))
     add("F27", "f27-td-no-is-final.jsonl", "reject", "3 table", "trust_decision without is_final",
@@ -616,13 +673,13 @@ def build_vectors() -> list[Vector]:
     v10 = {"spec_version": "1.0"}
     add("F41", "f41-td-v10-log.jsonl", "accept", "3 r9 (1.0)",
         "spec_version 1.0 log: provisional OFFER, final COMMIT with text, final ABSTAIN with no text, privacy COMMIT",
-        {"kind": "decisions", "decisions": 4, "final": 3, "acted": ["ab", None]},
+        {"kind": "decisions", "decisions": 4, "final": 3, "acted": [None, None]},
         writer=_w_lines([_td(seq=0, is_final=False, action="OFFER", **v10), _td(seq=1, **v10),
                          _td(seq=2, utterance=1, action="ABSTAIN", shown=[], p_top1=0.2, **v10),
                          _td(seq=3, utterance=2, shown=_DROP, **v10)]))
     add("F42", "f42-td-v01-empty-commit.jsonl", "accept", "3 r9 (0.1)",
         "Empty final COMMIT text in decisions without spec_version and with spec_version 0.1: a SHOULD NOT (0.1 rules)",
-        {"kind": "decisions", "decisions": 2, "final": 2, "acted": ["", " "]},
+        {"kind": "decisions", "decisions": 2, "final": 2, "acted": [None, None]},
         writer=_w_lines([_td(seq=0, shown=[""], reason="legacy configuration"),
                          _td(seq=1, utterance=1, shown=[" "], spec_version="0.1")]))
     add("F43", "f43-td-v10-empty-commit.jsonl", "reject", "3 r9 (1.0)",
@@ -633,7 +690,7 @@ def build_vectors() -> list[Vector]:
         failing="FEP1-TD-FORMAT", writer=_w_lines([_td(shown=["\t\u00a0 ", "ab"], **v10)]))
     add("F45", "f45-td-future-minor.jsonl", "accept", "11.2 (1.0)",
         "spec_version 1.7 (a future minor version of major 1): read with the 1.0 rules",
-        {"kind": "decisions", "decisions": 1, "final": 1, "acted": ["ab"]},
+        {"kind": "decisions", "decisions": 1, "final": 1, "acted": [None]},
         writer=_w_lines([_td(spec_version="1.7")]))
     add("F46", "f46-td-unknown-major.jsonl", "reject", "11.2 (1.0)", 'spec_version "2.0" (unknown major version)',
         failing="FEP1-TD-FORMAT", writer=_w_lines([_td(spec_version="2.0")]))
@@ -684,7 +741,7 @@ def build_vectors() -> list[Vector]:
     add("F58", "f58-td-v11-unknown-enums.jsonl", "accept", "1.0 RC3 11.2.1 (VER-8, VER-10)",
         'spec_version "1.1": a final decision with the unknown action "CONFIRM" and score_semantics "conformal_p", '
         'and a final COMMIT of the unknown profile "gesture": accepted, never acted on; then a text COMMIT',
-        {"kind": "decisions", "decisions": 3, "final": 3, "acted": ["cd"], "offered": [], "advisories": 0},
+        {"kind": "decisions", "decisions": 3, "final": 3, "acted": [None], "offered": [], "advisories": 0},
         writer=_w_lines([_td(seq=0, action="CONFIRM", score_semantics="conformal_p", **v11),
                          _td(seq=1, utterance=1, profile="gesture", shown=["ef"], **v11),
                          _td(seq=2, utterance=2, shown=["cd"], **v11)]))
@@ -696,7 +753,7 @@ def build_vectors() -> list[Vector]:
         failing="FEP1-TD-FORMAT", writer=_w_lines([_td(seq=2**53, **v10)]))
     add("F61", "f61-td-seq-max.jsonl", "accept", "1.0 RC3 4.1 (GEN-10)",
         "seq and utterance are 9007199254740991 (2^53 - 1, the largest portable JSON integer)",
-        {"kind": "decisions", "decisions": 1, "final": 1, "acted": ["ab"]},
+        {"kind": "decisions", "decisions": 1, "final": 1, "acted": [None]},
         writer=_w_lines([_td(seq=2**53 - 1, utterance=2**53 - 1, **v10)]))
     add("F62", "f62-td-declaration-list.jsonl", "reject", "1.0 RC3 6.2 (TD-F2)",
         "declaration is a list, not an object", failing="FEP1-TD-FORMAT",
@@ -717,11 +774,67 @@ def build_vectors() -> list[Vector]:
     add("F66", "f66-td-reason-number.jsonl", "reject", "1.0 RC4 6.2 (TD-F2)",
         "trust_decision reason is the number 0, not a string", failing="FEP1-TD-FORMAT",
         writer=_w_lines([_td(reason=0, **v10)]))
+    # --- NTS 1.0 RC5 (FEP-0013): commit-extent fields (TD-F2) and the committed text of a COMMIT (TD-16)
+    def ext(k: Any, m: Any, complete: Any, **kw: Any) -> dict[str, Any]:
+        fields = {"n_words_committed": k, "n_words_top1": m, "complete": complete}
+        return _td(**{key: v for key, v in fields.items() if v is not _DROP}, **kw, **v10)
+
+    add("F67", "f67-td-extent-commits.jsonl", "accept", "1.0 RC5 6.4 (TD-16)",
+        "Final COMMITs with commit-extent fields: a full commit, a prefix commit whose shown text has the withheld "
+        "word, a prefix commit with only the committed words, and a prefix that keeps its separators. The consumer "
+        "types the first n_words_committed words of shown[0]",
+        {"kind": "decisions", "decisions": 4, "final": 4,
+         "acted": ["red blue", "red blue", "red blue", "  a,\tb"]},
+        writer=_w_lines([ext(2, 2, True, seq=0, shown=["red blue"]),
+                         ext(2, 3, False, seq=1, utterance=1, shown=["red blue green"]),
+                         ext(2, 3, False, seq=2, utterance=2, shown=["red blue"]),
+                         ext(2, 3, False, seq=3, utterance=3, shown=["  a,\tb  c"])]))
+    add("F68", "f68-td-extent-withhold.jsonl", "accept", "1.0 RC5 6.4 (TD-16)",
+        "Valid decisions whose committed text the consumer withholds (null): no n_words_committed (an RC4 log), "
+        "n_words_committed 0, a count above the shown words, complete true on a cut text, more shown words than "
+        "n_words_top1, and complete that disagrees with the counts",
+        {"kind": "decisions", "decisions": 6, "final": 6, "acted": [None] * 6},
+        writer=_w_lines([_td(seq=0, shown=["red blue"], **v10),
+                         ext(0, 2, False, seq=1, utterance=1, shown=["red blue"]),
+                         ext(3, 3, True, seq=2, utterance=2, shown=["red blue"]),
+                         ext(1, _DROP, True, seq=3, utterance=3, shown=["red blue"]),
+                         ext(2, 2, True, seq=4, utterance=4, shown=["red blue green"]),
+                         ext(2, 3, True, seq=5, utterance=5, shown=["red blue"])]))
+    add("F69", "f69-td-extent-preview-other-profile.jsonl", "accept", "1.0 RC5 6.1 (TD-F2, PRF-5)",
+        "A provisional COMMIT with commit-extent fields is never acted on; on a decision of another profile the "
+        "same names are custom keys and have no type; then a prefix COMMIT",
+        {"kind": "decisions", "decisions": 3, "final": 2, "acted": ["cd"]},
+        writer=_w_lines([ext(1, 2, False, seq=0, is_final=False, shown=["ab cd"]),
+                         _td(seq=1, utterance=1, profile="gesture", shown=["ef"], complete="yes",
+                             n_words_committed="1", n_words_top1=None, spec_version="1.1"),
+                         ext(1, 2, False, seq=2, utterance=2, shown=["cd ef"])]))
+    add("F70", "f70-td-complete-string.jsonl", "reject", "1.0 RC5 6.2 (TD-F2)",
+        'complete is the string "false", not a boolean', failing="FEP1-TD-FORMAT",
+        writer=_w_lines([ext(1, 2, "false", shown=["ab cd"])]))
+    add("F71", "f71-td-count-fraction.jsonl", "reject", "1.0 RC5 6.2 (TD-F2, GEN-5)",
+        "n_words_committed is 1.0 (an integer written with a fraction part)", failing="FEP1-TD-FORMAT",
+        writer=_w_lines([ext(1.0, 2, False, shown=["ab cd"])]))
+    add("F72", "f72-td-count-exponent.jsonl", "reject", "1.0 RC5 6.2 (TD-F2, GEN-5)",
+        "n_words_committed is 1e0 (exponent notation)", failing="FEP1-TD-FORMAT",
+        writer=_w_lines([], [json.dumps(ext(7, 2, False, shown=["ab cd"]), ensure_ascii=False)
+                             .replace('"n_words_committed": 7', '"n_words_committed": 1e0')]))
+    add("F73", "f73-td-count-null.jsonl", "reject", "1.0 RC5 6.2 (TD-F2)",
+        "n_words_top1 is null (a present count must be an integer)", failing="FEP1-TD-FORMAT",
+        writer=_w_lines([ext(1, None, False, shown=["ab cd"])]))
+    add("F74", "f74-td-count-negative.jsonl", "reject", "1.0 RC5 6.2 (TD-F2)",
+        "n_words_committed is -1", failing="FEP1-TD-FORMAT",
+        writer=_w_lines([ext(-1, 2, False, shown=["ab cd"])]))
+    add("F75", "f75-td-count-2-53.jsonl", "reject", "1.0 RC5 6.2 (TD-F2, GEN-10)",
+        "n_words_top1 is 9007199254740992 (2^53), above the largest portable JSON integer",
+        failing="FEP1-TD-FORMAT", writer=_w_lines([ext(1, 2**53, False, shown=["ab cd"])]))
+    add("F76", "f76-td-count-boolean.jsonl", "reject", "1.0 RC5 6.2 (TD-F2)",
+        "n_words_committed is true (a boolean is not a count)", failing="FEP1-TD-FORMAT",
+        writer=_w_lines([ext(True, 2, False, shown=["ab cd"])]))
     vs.sort(key=lambda v: v.vid)
     return vs
 
 
-__all__ = ["ACTIONS", "ADVISORY_CHECKS", "CHECKS", "OFFER_ACTIONS", "acted_texts", "blank_candidates", "build_vectors",
-           "is_text_decision",
+__all__ = ["ACTIONS", "ADVISORY_CHECKS", "CHECKS", "EXTENT_COUNTS", "OFFER_ACTIONS", "acted_texts", "blank_candidates",
+           "build_vectors", "committed_text", "is_text_decision",
            "check_events", "check_file", "consume", "offered_texts", "read_events", "stream_kind", "summarize",
            "td_final_errors", "td_format_errors", "td_shown_advisories", "td_spec_version"]

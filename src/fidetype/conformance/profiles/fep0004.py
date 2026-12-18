@@ -348,7 +348,10 @@ def _td(ws_seq: int, seq: int, utt: int, final: bool = True, action: str = "COMM
     return {"type": "trust_decision", "session": "acme-1", "seq": seq, "utterance": utt, "is_final": final,
             "action": action, "shown": [text], "p_top1": 0.9 if final else 0.6, "score_semantics": "calibrated_prob",
             "set_size": 1, "guard_risk": 0.1, "config_id": "tcfg-0123456789abcdef", "ws_seq": ws_seq,
-            "ws": {"stream_id": "acme-1", "binding": "nts-ws/0.1"}}
+            "ws": {"stream_id": "acme-1", "binding": "nts-ws/0.1"},
+            # NTS 1.0 RC5 (FEP-0013, TD-16): a full commit names its word count, so the consumer types the text.
+            **({"complete": True, "n_words_committed": len(text.split()), "n_words_top1": len(text.split())}
+               if action == "COMMIT" else {})}
 
 
 WELCOME = {"type": "ws_welcome", "binding": "nts-ws/0.1", "role": "decisions", "spec": "FEP-0001",

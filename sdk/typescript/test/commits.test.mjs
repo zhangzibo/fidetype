@@ -71,7 +71,10 @@ test("distinct counts above 2^53 that round to the same number are never a full 
     assert.equal(sdk.commitExtent(ev), "prefix");
     assert.equal(sdk.isFullCommit(ev), false);
   }
-  assert.equal(new sdk.DecisionTracker().push(BIG_PREFIX).extent, "prefix");
+  // NTS 1.0 RC5 (FEP-0013, TD-F2): a count above 2^53 - 1 is a format error, so the tracker refuses the decision.
+  const d = new sdk.DecisionTracker().push(BIG_PREFIX);
+  assert.equal(d.kind, "invalid");
+  assert.equal(d.extent, null);
 });
 
 test("a count that is not a safe integer gives prefix (fail-safe), whatever the other count", () => {

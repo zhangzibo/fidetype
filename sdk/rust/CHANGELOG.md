@@ -5,6 +5,7 @@ This file lists the changes of the Rust SDK (crate `fidetype`). The format follo
 ## [Unreleased]
 
 ### Added
+- NTS 1.0 RC5 commit extent: `profiles::fep0001::committed_text` returns the text a bridge may type for a final text COMMIT (the first `n_words_committed` words of `shown[0]`, or null), and `profiles::fep0001::EXTENT_COUNTS` names the two count fields. The `fep0001` validator refuses a wrong-typed `complete`, `n_words_committed` or `n_words_top1` on a text decision, so `trust::DecisionTracker` marks such a decision invalid. The `acted` lists of `fep0001::consume` and the text part of `fep0003` and `fep0005` follow the new rule: a final text COMMIT without a valid count gives null.
 - `trust::HandledDecision::extent` reports `Full` or `Prefix` for final text commits. The `trust` module exposes `CommitExtent`, `commit_extent` and `has_invalid_word_count`. Downstream struct literals and exhaustive destructuring must account for the added field.
 - `trust_core`: on-device trust decisions (`no_std` + `alloc`). `TrustCore::from_json` loads a `fidetype.trust-core/0.1` bundle (exported from a calibrated Python guard by `python -m fidetype.trust.core_export`); `decide` returns commit (whole text or longest certified word prefix), offer or withhold for one n-best list, equal to `TrustGuard.decide` on the 368 golden vectors in `tests/trust_core/` (numbers within 1e-12). Quantised input: `QuantHypothesis`, `decide_quantized`, `quantize_score`, `quantize_conf`.
 - Example `trust_core_bench` (latency per decision).

@@ -18,7 +18,7 @@ Every closed list of values in NTS, with its JSON string, its proto name and num
 The kind of token in `vocab`. It describes the meaning of the tokens, not their spelling.
 
 <!-- BEGIN GENERATED enum:VocabType (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.VocabType` in `core.proto` · Spec: [3.2](../nts-1.0-rc4.md#32-vocab_type-values) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.VocabType` in `core.proto` · Spec: [3.2](../nts-1.0-rc5.md#32-vocab_type-values) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -38,7 +38,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Read as `o
 The clock of all times in a stream. A consumer compares times only within one clock domain.
 
 <!-- BEGIN GENERATED enum:ClockDomain (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ClockDomain` in `core.proto` · Spec: [5.3](../nts-1.0-rc4.md#53-clock-domains) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ClockDomain` in `core.proto` · Spec: [5.3](../nts-1.0-rc5.md#53-clock-domains) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -57,7 +57,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Read as `o
 The unit of a segment that a `segment_end` closes.
 
 <!-- BEGIN GENERATED enum:SegmentUnit (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.SegmentUnit` in `core.proto` · Spec: [4.3](../nts-1.0-rc4.md#43-segment_end) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.SegmentUnit` in `core.proto` · Spec: [4.3](../nts-1.0-rc5.md#43-segment_end) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -74,7 +74,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): A boundary
 The unit of a `signal_quality` value.
 
 <!-- BEGIN GENERATED enum:SignalQualityUnit (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.SignalQualityUnit` in `core.proto` · Spec: [4.5](../nts-1.0-rc4.md#45-signal_quality) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.SignalQualityUnit` in `core.proto` · Spec: [4.5](../nts-1.0-rc5.md#45-signal_quality) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -92,7 +92,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Read as `o
 What a score means. A consumer treats a score as a probability only for the two probability values (rule DEC-1).
 
 <!-- BEGIN GENERATED enum:ScoreSemantics (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ScoreSemantics` in `common.proto` · Spec: [4.6](../nts-1.0-rc4.md#46-decision-and-score_semantics) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ScoreSemantics` in `common.proto` · Spec: [4.6](../nts-1.0-rc5.md#46-decision-and-score_semantics) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): The score 
 The action of a trust decision. The intent and control profiles use a subset.
 
 <!-- BEGIN GENERATED enum:Action (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Action` in `trust.proto` · Spec: [6.1](../nts-1.0-rc4.md#61-the-trust_decision-event) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.Action` in `trust.proto` · Spec: [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -132,7 +132,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Non-acting
 The output profile of a decision. An absent `profile` means `text`.
 
 <!-- BEGIN GENERATED enum:Profile (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Profile` in `trust.proto` · Spec: [7.1](../nts-1.0-rc4.md#71-profile-model) · Registry: [12.2](../nts-1.0-rc4.md#122-profile-names-policy-fep)
+Proto: `neuraltextstream.v1.Profile` in `trust.proto` · Spec: [7.1](../nts-1.0-rc5.md#71-profile-model) · Registry: [12.2](../nts-1.0-rc5.md#122-profile-names-policy-fep)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|
@@ -151,7 +151,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.2): Never acte
 The risk class of an intent, from the producer. A consumer can raise it but never lower it.
 
 <!-- BEGIN GENERATED enum:RiskClass (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.RiskClass` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.RiskClass` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|
@@ -168,7 +168,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Declared `
 The role of an intent. The role `null` means "no intent": a trust layer never commits it.
 
 <!-- BEGIN GENERATED enum:IntentRole (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.IntentRole` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.IntentRole` in `intent.proto` · Spec: [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|
@@ -187,7 +187,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): As `null` 
 The outcome that an `intent_feedback` event reports.
 
 <!-- BEGIN GENERATED enum:FeedbackOutcome (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.FeedbackOutcome` in `intent.proto` · Spec: [7.3.4](../nts-1.0-rc4.md#734-intent_feedback-event) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.FeedbackOutcome` in `intent.proto` · Spec: [7.3.4](../nts-1.0-rc5.md#734-intent_feedback-event) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -207,7 +207,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Never conf
 How the user confirmed an irreversible intent before the trust layer committed it.
 
 <!-- BEGIN GENERATED enum:ConfirmedVia (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ConfirmedVia` in `trust.proto` · Spec: [7.3.5](../nts-1.0-rc4.md#735-intent-trust_decision) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ConfirmedVia` in `trust.proto` · Spec: [7.3.5](../nts-1.0-rc5.md#735-intent-trust_decision) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -225,7 +225,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): The COMMIT
 What the values of a `control` event are: a velocity or a position.
 
 <!-- BEGIN GENERATED enum:ControlQuantity (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlQuantity` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ControlQuantity` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -241,7 +241,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): No motion 
 The units of the control values. The units must fit the quantity: the first five are velocities, the last five are positions.
 
 <!-- BEGIN GENERATED enum:ControlUnits (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlUnits` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ControlUnits` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -265,7 +265,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): No motion 
 The coordinate frame of the control values.
 
 <!-- BEGIN GENERATED enum:ControlFrame (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlFrame` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ControlFrame` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|
@@ -281,7 +281,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): No motion 
 The kind of uncertainty that the control events carry.
 
 <!-- BEGIN GENERATED enum:Uncertainty (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.Uncertainty` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.Uncertainty` in `control.proto` · Spec: [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -297,7 +297,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): No motion 
 Who made a `control` event: the decoder or a human.
 
 <!-- BEGIN GENERATED enum:ControlSource (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlSource` in `control.proto` · Spec: [7.4.3](../nts-1.0-rc4.md#743-control-event) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ControlSource` in `control.proto` · Spec: [7.4.3](../nts-1.0-rc5.md#743-control-event) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -313,7 +313,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): The event 
 The channel that sent a `control_enable` event. It names a channel, never a person.
 
 <!-- BEGIN GENERATED enum:EnableSource (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.EnableSource` in `control.proto` · Spec: [7.4.4](../nts-1.0-rc4.md#744-control_enable-event) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.EnableSource` in `control.proto` · Spec: [7.4.4](../nts-1.0-rc5.md#744-control_enable-event) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -334,7 +334,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): `enabled =
 The state of a control decision. It must fit the action.
 
 <!-- BEGIN GENERATED enum:ControlState (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.ControlState` in `trust.proto` · Spec: [7.4.5](../nts-1.0-rc4.md#745-control-trust_decision) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.ControlState` in `trust.proto` · Spec: [7.4.5](../nts-1.0-rc5.md#745-control-trust_decision) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number |
 |---|---|---|
@@ -352,7 +352,7 @@ Unknown value in data of a newer minor version (safe fallback, 12.3): Zero veloc
 The mode of a `pointer` event: a change since the last event, or a position.
 
 <!-- BEGIN GENERATED enum:PointerMode (tools/spec/specdocs.py; do not edit) -->
-Proto: `neuraltextstream.v1.PointerMode` in `control.proto` · Spec: [4.8](../nts-1.0-rc4.md#48-pointer-control-profile-v01-form) · Registry: [12.3](../nts-1.0-rc4.md#123-enumerations-policy-spec)
+Proto: `neuraltextstream.v1.PointerMode` in `control.proto` · Spec: [4.8](../nts-1.0-rc5.md#48-pointer-control-profile-v01-form) · Registry: [12.3](../nts-1.0-rc5.md#123-enumerations-policy-spec)
 
 | JSON value | Proto name | Number | Description |
 |---|---|---|---|

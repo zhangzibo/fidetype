@@ -156,6 +156,13 @@ export function tdFormatErrors(e: Record<string, unknown>): string[] {
   if (has(e, "declaration") && !isObj(e.declaration)) errs.push("declaration must be an object (TD-F2)");
   if (has(e, "latency_s") && !(isFinNum(e.latency_s) && e.latency_s >= 0)) errs.push("latency_s must be a number >= 0");
   if (has(e, "reason") && typeof e.reason !== "string") errs.push("reason must be a string (TD-F2)");
+  if (isTextDecision(e)) {
+    // NTS 1.0 RC5 (FEP-0013): commit-extent fields of a text decision.
+    if (has(e, "complete") && typeof e.complete !== "boolean") errs.push("complete must be a boolean (TD-F2)");
+    for (const k of EXTENT_COUNTS) {
+      if (has(e, k) && !isCount(e, k)) errs.push(`${k} must be an integer >= 0 (TD-F2)`);
+    }
+  }
   errs.push(...tdVersionErrors(e));
   return errs.map((x) => `line ${n}: ${x}`);
 }
@@ -259,13 +266,61 @@ export function tdFinalErrors(events: Record<string, unknown>[]): string[] {
   return errs;
 }
 
-/** The texts a bridge may act on: `shown[0]` of each final COMMIT (null if the text is omitted). */
+/** Commit-extent counts of a text `trust_decision` (NTS 1.0 RC5, FEP-0013, 6.1). */
+export const EXTENT_COUNTS = ["n_words_committed", "n_words_top1"];
+/** A word count (NTS 1.0 RC5, FEP-0013): a JSON integer from 0 through 2^53 - 1 (GEN-5, GEN-10). */
+const isCount = (e: Record<string, unknown>, k: string): boolean => {
+  const v = e[k];
+  // An in-memory bigint (no JSON form) is a count if it is in range.
+  if (typeof v === "bigint") return v >= 0n && v <= BigInt(Number.MAX_SAFE_INTEGER);
+  return isInt(e, k) && (v as number) >= 0;
+};
+/** White space of spec 1.4 (the set of Python `str.isspace`). */
+const pySpace = (c: string): boolean => /^[\t\n\v\f\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]$/.test(c);
+
+/** The end index (UTF-16) of each word of `text`: a maximal run of characters that are not white space. */
+function wordEnds(text: string): number[] {
+  const ends: number[] = [];
+  let inWord = false;
+  for (let i = 0; i < text.length; i++) {
+    if (pySpace(text[i])) {
+      if (inWord) ends.push(i);
+      inWord = false;
+    } else inWord = true;
+  }
+  if (inWord) ends.push(text.length);
+  return ends;
+}
+
+/**
+ * The text a bridge may type for one final text COMMIT (NTS 1.0 RC5, TD-16, FEP-0013), or null (withhold).
+ * `k = n_words_committed` is required; the result is the first `k` words of `shown[0]` (the original string up to
+ * the end of word `k`). Withhold on a missing text or count, a wrong type, `k` 0 or above the shown word count,
+ * more shown words than `n_words_top1`, `complete` true on a cut text, or `complete` that disagrees with the counts.
+ */
+export function committedText(e: Record<string, unknown>): string | null {
+  const sh = get(e, "shown");
+  if (!Array.isArray(sh) || !sh.length || typeof sh[0] !== "string") return null;
+  if (EXTENT_COUNTS.some((k) => has(e, k) && !isCount(e, k))) return null;
+  if (has(e, "complete") && typeof e.complete !== "boolean") return null;
+  if (!has(e, "n_words_committed")) return null;
+  const text = sh[0];
+  const k = Number(e.n_words_committed);
+  const m = has(e, "n_words_top1") ? Number(e.n_words_top1) : null;
+  const complete = has(e, "complete") ? (e.complete as boolean) : null;
+  const ends = wordEnds(text);
+  if (!(k > 0 && k <= ends.length) || (m !== null && ends.length > m)) return null;
+  if (complete === true && k < ends.length) return null;
+  if (complete !== null && m !== null && complete !== (k === m)) return null;
+  return text.slice(0, ends[k - 1]);
+}
+
+/** The texts a bridge may act on: one entry per final text COMMIT, cut by {@link committedText} (NTS 1.0 RC5, TD-16). */
 export function actedTexts(decisions: Record<string, unknown>[]): (string | null)[] {
   const out: (string | null)[] = [];
   for (const e of decisions) {
     if (get(e, "type") === "trust_decision" && get(e, "is_final") === true && get(e, "action") === "COMMIT" && isTextDecision(e)) {
-      const sh = get(e, "shown");
-      out.push(Array.isArray(sh) && sh.length ? (sh[0] as string) : null);
+      out.push(committedText(e));
     }
   }
   return out;

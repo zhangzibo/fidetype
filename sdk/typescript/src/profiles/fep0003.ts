@@ -10,7 +10,7 @@ import {
 } from "../constants.js";
 import { get, has, isFinNum, isObj } from "../json.js";
 import { CheckMeta, Ev, TargetReport, isInt, makeRes, readEvents, rejectOnFailure, repr, streamKind } from "./common.js";
-import { isTextDecision, tdFormatErrors, v01CoreFailures } from "./fep0001.js";
+import { committedText, isTextDecision, tdFormatErrors, v01CoreFailures } from "./fep0001.js";
 
 export const FEP = "FEP-0003";
 export const SUFFIXES = [".jsonl", ".ndjson"];
@@ -369,8 +369,7 @@ export function acted(decisions: Record<string, unknown>[]): [(string | null)[],
     if (isIntent(e)) {
       if (!unknownIntentValues(e)) ai.push(get(e, "intent") as string | null);
     } else if (isTextDecision(e)) {
-      const sh = get(e, "shown");
-      at.push(Array.isArray(sh) && sh.length ? (sh[0] as string) : null);
+      at.push(committedText(e)); // NTS 1.0 RC5, TD-16
     }
   }
   return [ai, at];

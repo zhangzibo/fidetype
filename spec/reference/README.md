@@ -36,31 +36,31 @@ The NTS documents follow three models. The C standard gives the normative struct
 <!-- BEGIN GENERATED summary:messages (tools/spec/specdocs.py; do not edit) -->
 | Message | JSON `type` | Proto file | Spec |
 |---|---|---|---|
-| [Event](data-model.md#event) | — | `event.proto` | [12.1](../nts-1.0-rc4.md#121-event-types-policy-spec) |
-| [UnknownEvent](data-model.md#unknownevent) | — | `event.proto` | [11.4](../nts-1.0-rc4.md#114-extension-rules) |
-| [Header](data-model.md#header) | `header` | `core.proto` | [3.1](../nts-1.0-rc4.md#31-header-fields) |
-| [Frame](data-model.md#frame) | `frame` | `core.proto` | [4.2](../nts-1.0-rc4.md#42-frame) |
-| [SegmentEnd](data-model.md#segmentend) | `segment_end` | `core.proto` | [4.3](../nts-1.0-rc4.md#43-segment_end) |
-| [End](data-model.md#end) | `end` | `core.proto` | [4.4](../nts-1.0-rc4.md#44-end-and-stream-boundaries) |
-| [SignalQuality](data-model.md#signalquality) | `signal_quality` | `core.proto` | [4.5](../nts-1.0-rc4.md#45-signal_quality) |
-| [Decision](data-model.md#decision) | `decision` | `core.proto` | [4.6](../nts-1.0-rc4.md#46-decision-and-score_semantics) |
-| [Gap](data-model.md#gap) | `gap` | `core.proto` | [8.2.6](../nts-1.0-rc4.md#826-gaps-loss-and-the-decisions-stream) |
-| [Timing](data-model.md#timing) | — | `common.proto` | [5.2](../nts-1.0-rc4.md#52-latency-fields) |
-| [Binding](data-model.md#binding) | — | `common.proto` | [8.2](../nts-1.0-rc4.md#82-lsl-binding-nts-lsl01-proposed-stable) |
-| [Hypothesis](data-model.md#hypothesis) | `hypothesis` | `text.proto` | [4.7](../nts-1.0-rc4.md#47-hypothesis-text-profile) |
-| [NBestItem](data-model.md#nbestitem) | — | `text.proto` | [4.7.2](../nts-1.0-rc4.md#472-evidence-fields-on-n-best-items) |
-| [Span](data-model.md#span) | — | `text.proto` | [4.7](../nts-1.0-rc4.md#47-hypothesis-text-profile) |
-| [DecodeDeclaration](data-model.md#decodedeclaration) | — | `text.proto` | [4.7.3](../nts-1.0-rc4.md#473-decode_declaration) |
-| [IntentDeclaration](data-model.md#intentdeclaration) | — | `intent.proto` | [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) |
-| [IntentSpec](data-model.md#intentspec) | — | `intent.proto` | [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) |
-| [Intent](data-model.md#intent) | `intent` | `intent.proto` | [7.3.3](../nts-1.0-rc4.md#733-intent-event) |
-| [IntentCandidate](data-model.md#intentcandidate) | — | `intent.proto` | [7.3.3](../nts-1.0-rc4.md#733-intent-event) |
-| [IntentFeedback](data-model.md#intentfeedback) | `intent_feedback` | `intent.proto` | [7.3.4](../nts-1.0-rc4.md#734-intent_feedback-event) |
-| [ControlDeclaration](data-model.md#controldeclaration) | — | `control.proto` | [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) |
-| [Control](data-model.md#control) | `control` | `control.proto` | [7.4.3](../nts-1.0-rc4.md#743-control-event) |
-| [ControlEnable](data-model.md#controlenable) | `control_enable` | `control.proto` | [7.4.4](../nts-1.0-rc4.md#744-control_enable-event) |
-| [Pointer](data-model.md#pointer) | `pointer` | `control.proto` | [4.8](../nts-1.0-rc4.md#48-pointer-control-profile-v01-form) |
-| [TrustDecision](data-model.md#trustdecision) | `trust_decision` | `trust.proto` | [6.1](../nts-1.0-rc4.md#61-the-trust_decision-event) |
+| [Event](data-model.md#event) | — | `event.proto` | [12.1](../nts-1.0-rc5.md#121-event-types-policy-spec) |
+| [UnknownEvent](data-model.md#unknownevent) | — | `event.proto` | [11.4](../nts-1.0-rc5.md#114-extension-rules) |
+| [Header](data-model.md#header) | `header` | `core.proto` | [3.1](../nts-1.0-rc5.md#31-header-fields) |
+| [Frame](data-model.md#frame) | `frame` | `core.proto` | [4.2](../nts-1.0-rc5.md#42-frame) |
+| [SegmentEnd](data-model.md#segmentend) | `segment_end` | `core.proto` | [4.3](../nts-1.0-rc5.md#43-segment_end) |
+| [End](data-model.md#end) | `end` | `core.proto` | [4.4](../nts-1.0-rc5.md#44-end-and-stream-boundaries) |
+| [SignalQuality](data-model.md#signalquality) | `signal_quality` | `core.proto` | [4.5](../nts-1.0-rc5.md#45-signal_quality) |
+| [Decision](data-model.md#decision) | `decision` | `core.proto` | [4.6](../nts-1.0-rc5.md#46-decision-and-score_semantics) |
+| [Gap](data-model.md#gap) | `gap` | `core.proto` | [8.2.6](../nts-1.0-rc5.md#826-gaps-loss-and-the-decisions-stream) |
+| [Timing](data-model.md#timing) | — | `common.proto` | [5.2](../nts-1.0-rc5.md#52-latency-fields) |
+| [Binding](data-model.md#binding) | — | `common.proto` | [8.2](../nts-1.0-rc5.md#82-lsl-binding-nts-lsl01-proposed-stable) |
+| [Hypothesis](data-model.md#hypothesis) | `hypothesis` | `text.proto` | [4.7](../nts-1.0-rc5.md#47-hypothesis-text-profile) |
+| [NBestItem](data-model.md#nbestitem) | — | `text.proto` | [4.7.2](../nts-1.0-rc5.md#472-evidence-fields-on-n-best-items) |
+| [Span](data-model.md#span) | — | `text.proto` | [4.7](../nts-1.0-rc5.md#47-hypothesis-text-profile) |
+| [DecodeDeclaration](data-model.md#decodedeclaration) | — | `text.proto` | [4.7.3](../nts-1.0-rc5.md#473-decode_declaration) |
+| [IntentDeclaration](data-model.md#intentdeclaration) | — | `intent.proto` | [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) |
+| [IntentSpec](data-model.md#intentspec) | — | `intent.proto` | [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) |
+| [Intent](data-model.md#intent) | `intent` | `intent.proto` | [7.3.3](../nts-1.0-rc5.md#733-intent-event) |
+| [IntentCandidate](data-model.md#intentcandidate) | — | `intent.proto` | [7.3.3](../nts-1.0-rc5.md#733-intent-event) |
+| [IntentFeedback](data-model.md#intentfeedback) | `intent_feedback` | `intent.proto` | [7.3.4](../nts-1.0-rc5.md#734-intent_feedback-event) |
+| [ControlDeclaration](data-model.md#controldeclaration) | — | `control.proto` | [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) |
+| [Control](data-model.md#control) | `control` | `control.proto` | [7.4.3](../nts-1.0-rc5.md#743-control-event) |
+| [ControlEnable](data-model.md#controlenable) | `control_enable` | `control.proto` | [7.4.4](../nts-1.0-rc5.md#744-control_enable-event) |
+| [Pointer](data-model.md#pointer) | `pointer` | `control.proto` | [4.8](../nts-1.0-rc5.md#48-pointer-control-profile-v01-form) |
+| [TrustDecision](data-model.md#trustdecision) | `trust_decision` | `trust.proto` | [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event) |
 <!-- END GENERATED summary:messages -->
 
 ### Enumerations
@@ -68,25 +68,25 @@ The NTS documents follow three models. The C standard gives the normative struct
 <!-- BEGIN GENERATED summary:enums (tools/spec/specdocs.py; do not edit) -->
 | Enumeration | Values | Spec |
 |---|---|---|
-| [VocabType](enumerations.md#vocabtype) | `char`, `key`, `word`, `phoneme`, `command`, `other` | [3.2](../nts-1.0-rc4.md#32-vocab_type-values) |
-| [ClockDomain](enumerations.md#clockdomain) | `lsl`, `unix`, `monotonic`, `trial`, `other` | [5.3](../nts-1.0-rc4.md#53-clock-domains) |
-| [SegmentUnit](enumerations.md#segmentunit) | `utterance`, `word`, `trial` | [4.3](../nts-1.0-rc4.md#43-segment_end) |
-| [SignalQualityUnit](enumerations.md#signalqualityunit) | `index`, `snr_db`, `impedance_ohm`, `other` | [4.5](../nts-1.0-rc4.md#45-signal_quality) |
-| [ScoreSemantics](enumerations.md#scoresemantics) | `calibrated_prob`, `uncalibrated_prob`, `power`, `strength`, `none` | [4.6](../nts-1.0-rc4.md#46-decision-and-score_semantics) |
-| [PointerMode](enumerations.md#pointermode) | `relative`, `absolute` | [4.8](../nts-1.0-rc4.md#48-pointer-control-profile-v01-form) |
-| [Action](enumerations.md#action) | `COMMIT`, `OFFER`, `ASK`, `ABSTAIN`, `OFFER_WORDS` | [6.1](../nts-1.0-rc4.md#61-the-trust_decision-event) |
-| [Profile](enumerations.md#profile) | `text`, `intent`, `control` | [7.1](../nts-1.0-rc4.md#71-profile-model) |
-| [RiskClass](enumerations.md#riskclass) | `safe`, `undoable`, `irreversible` | [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) |
-| [IntentRole](enumerations.md#intentrole) | `action`, `null`, `confirm`, `cancel`, `undo` | [7.3.2](../nts-1.0-rc4.md#732-intent_declaration-header) |
-| [FeedbackOutcome](enumerations.md#feedbackoutcome) | `confirmed`, `cancelled`, `selected`, `undone`, `correct`, `wrong` | [7.3.4](../nts-1.0-rc4.md#734-intent_feedback-event) |
-| [ConfirmedVia](enumerations.md#confirmedvia) | `intent`, `feedback` | [7.3.5](../nts-1.0-rc4.md#735-intent-trust_decision) |
-| [ControlQuantity](enumerations.md#controlquantity) | `velocity`, `position` | [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) |
-| [ControlFrame](enumerations.md#controlframe) | `screen`, `workspace` | [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) |
-| [Uncertainty](enumerations.md#uncertainty) | `none`, `std` | [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) |
-| [ControlUnits](enumerations.md#controlunits) | `norm/s`, `px/s`, `mm/s`, `m/s`, `deg/s`, `norm`, `px`, `mm`, `m`, `deg` | [7.4.2](../nts-1.0-rc4.md#742-control_declaration-header) |
-| [ControlSource](enumerations.md#controlsource) | `decoder`, `human` | [7.4.3](../nts-1.0-rc4.md#743-control-event) |
-| [EnableSource](enumerations.md#enablesource) | `switch`, `caregiver`, `ui`, `voice`, `eye-tracker`, `watchdog`, `other` | [7.4.4](../nts-1.0-rc4.md#744-control_enable-event) |
-| [ControlState](enumerations.md#controlstate) | `act`, `attenuate`, `hold`, `stop` | [7.4.5](../nts-1.0-rc4.md#745-control-trust_decision) |
+| [VocabType](enumerations.md#vocabtype) | `char`, `key`, `word`, `phoneme`, `command`, `other` | [3.2](../nts-1.0-rc5.md#32-vocab_type-values) |
+| [ClockDomain](enumerations.md#clockdomain) | `lsl`, `unix`, `monotonic`, `trial`, `other` | [5.3](../nts-1.0-rc5.md#53-clock-domains) |
+| [SegmentUnit](enumerations.md#segmentunit) | `utterance`, `word`, `trial` | [4.3](../nts-1.0-rc5.md#43-segment_end) |
+| [SignalQualityUnit](enumerations.md#signalqualityunit) | `index`, `snr_db`, `impedance_ohm`, `other` | [4.5](../nts-1.0-rc5.md#45-signal_quality) |
+| [ScoreSemantics](enumerations.md#scoresemantics) | `calibrated_prob`, `uncalibrated_prob`, `power`, `strength`, `none` | [4.6](../nts-1.0-rc5.md#46-decision-and-score_semantics) |
+| [PointerMode](enumerations.md#pointermode) | `relative`, `absolute` | [4.8](../nts-1.0-rc5.md#48-pointer-control-profile-v01-form) |
+| [Action](enumerations.md#action) | `COMMIT`, `OFFER`, `ASK`, `ABSTAIN`, `OFFER_WORDS` | [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event) |
+| [Profile](enumerations.md#profile) | `text`, `intent`, `control` | [7.1](../nts-1.0-rc5.md#71-profile-model) |
+| [RiskClass](enumerations.md#riskclass) | `safe`, `undoable`, `irreversible` | [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) |
+| [IntentRole](enumerations.md#intentrole) | `action`, `null`, `confirm`, `cancel`, `undo` | [7.3.2](../nts-1.0-rc5.md#732-intent_declaration-header) |
+| [FeedbackOutcome](enumerations.md#feedbackoutcome) | `confirmed`, `cancelled`, `selected`, `undone`, `correct`, `wrong` | [7.3.4](../nts-1.0-rc5.md#734-intent_feedback-event) |
+| [ConfirmedVia](enumerations.md#confirmedvia) | `intent`, `feedback` | [7.3.5](../nts-1.0-rc5.md#735-intent-trust_decision) |
+| [ControlQuantity](enumerations.md#controlquantity) | `velocity`, `position` | [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) |
+| [ControlFrame](enumerations.md#controlframe) | `screen`, `workspace` | [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) |
+| [Uncertainty](enumerations.md#uncertainty) | `none`, `std` | [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) |
+| [ControlUnits](enumerations.md#controlunits) | `norm/s`, `px/s`, `mm/s`, `m/s`, `deg/s`, `norm`, `px`, `mm`, `m`, `deg` | [7.4.2](../nts-1.0-rc5.md#742-control_declaration-header) |
+| [ControlSource](enumerations.md#controlsource) | `decoder`, `human` | [7.4.3](../nts-1.0-rc5.md#743-control-event) |
+| [EnableSource](enumerations.md#enablesource) | `switch`, `caregiver`, `ui`, `voice`, `eye-tracker`, `watchdog`, `other` | [7.4.4](../nts-1.0-rc5.md#744-control_enable-event) |
+| [ControlState](enumerations.md#controlstate) | `act`, `attenuate`, `hold`, `stop` | [7.4.5](../nts-1.0-rc5.md#745-control-trust_decision) |
 <!-- END GENERATED summary:enums -->
 
 ### Semantic-convention groups
