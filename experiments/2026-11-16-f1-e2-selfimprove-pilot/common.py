@@ -3,7 +3,7 @@
 CPU only: the environment variables below hide the GPU before torch is imported,
 and no tensor is moved to a device. Data (read only): the M3-28 v2 per-session
 feature files (B2T '24 / T12, CC0). Outputs with per-trial content go to
-``C:/Users/zhang/bci-data/derived/f1-e2-pilot/`` only.
+``<bci-data>/derived/f1-e2-pilot/`` only.
 """
 
 from __future__ import annotations
@@ -36,8 +36,21 @@ sys.path.insert(0, str(REPO / "src"))
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 V2 = REPO / "experiments/2026-11-13-confirmatory-t12-v2"
 V2CFG = json.loads((V2 / "config.json").read_text(encoding="utf-8"))
-FEAT = Path(V2CFG["derived_dir"])  # read only
-OWN = Path(CONFIG["derived_dir"])
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+
+
+def data_path(value: str) -> Path:
+    """Relocate the archived bci-data prefix while preserving custom paths."""
+    parts = value.replace("\\", "/").split("/")
+    if len(parts) > 4 and parts[0].endswith(":") and parts[1] == "Users" and parts[3] == "bci-data":
+        return DATA_ROOT.joinpath(*parts[4:])
+    return Path(value).expanduser()
+
+
+FEAT = data_path(V2CFG["derived_dir"])  # read only
+OWN = data_path(CONFIG["derived_dir"])
+WORD_CACHE = data_path(V2CFG["word_lm"]["cache"])
+CMUDICT = data_path(V2CFG["cmudict"])
 assert OWN.name == "f1-e2-pilot"
 OWN.mkdir(parents=True, exist_ok=True)
 RESULTS = HERE / "results"
@@ -274,12 +287,14 @@ class WordRoute:
 
         self.B, self.NTS = B, NeuralTextStream
         bt = load_module("b2t25run", REPO / "experiments/2026-11-10-b2t25-trust/run.py")
+        for key in ("tatoeba_eng", "char_lm", "cmudict", "word_counts_cache"):
+            bt.CONFIG[key] = str(data_path(bt.CONFIG[key]))
         self.dec = bt.Decoders([], V2CFG["word_decoder_tuned"])
         sys.path.insert(0, str(V2))
         import wordlm  # noqa: E402
 
         beta = V2CFG["word_lm"]["beta"]
-        cache = Path(V2CFG["word_lm"]["cache"])
+        cache = WORD_CACHE
         assert cache.exists(), "word LM cache missing (would be rebuilt)"
         wm = wordlm.load_or_build(bt.CONFIG["tatoeba_eng"], cache, B.normalize_words)
         char = self.dec.lm.score_sentence
@@ -288,7 +303,7 @@ class WordRoute:
         self.dec._wcache.clear()
         t12 = load_module("t12v2", V2 / "t12.py")
         self.t12 = t12
-        self.cmu = t12.load_cmudict(V2CFG["cmudict"])
+        self.cmu = t12.load_cmudict(str(CMUDICT))
         self._ph_cache: dict = {}
 
     def nbest(self, lp: np.ndarray) -> list[tuple[str, float]]:

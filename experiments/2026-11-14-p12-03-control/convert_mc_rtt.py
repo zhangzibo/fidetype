@@ -4,7 +4,7 @@ Run in a throw-away environment with h5py (not a project dependency)::
 
     uv run --no-project --with h5py --with numpy python -I convert_mc_rtt.py IN.nwb OUT.npz [--bin-ms 20]
 
-Output (outside the repository, for example C:/Users/zhang/bci-data/derived/nlb-mc-rtt/):
+Output (outside the repository, for example <bci-data>/derived/nlb-mc-rtt/):
 ``counts`` (T x U uint16 spike counts per bin), ``t`` (bin end times, s),
 ``vel`` (T x 2 finger velocity, mm/s, bin mean), ``pos`` (T x 2 cursor position, mm, at bin end),
 ``target`` (T x 2 target position, mm, at bin end), ``valid`` (T bool: behaviour not NaN),

@@ -1,6 +1,6 @@
 """M2-19 decode: run the M4-12 checkpoints (unchanged) on val_select and val_eval at L 0.
 
-Writes ONLY to C:/Users/zhang/bci-data/derived/m2-19-trust-retune/ (file names carry m2-19):
+Writes ONLY to <bci-data>/derived/m2-19-trust-retune/ (file names carry m2-19):
   logprobs-m2-19-<run>.npz   keys "<session>|<part>|<i>|L0"
   decode-m2-19-<run>.json    checkpoint hash, parts, device
 Reads (never writes) the M4-01/02 derived features through the M4-12 t15 module.
@@ -21,7 +21,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "2026-11-14-m4-12-decoder-retrain"))
 import t15 as T  # noqa: E402  (read-only use: paths, load_part)
 
-OWN = Path("C:/Users/zhang/bci-data/derived/m2-19-trust-retune")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+OWN = DATA_ROOT / "derived/m2-19-trust-retune"
 assert OWN.name == "m2-19-trust-retune"
 T.set_threads(4)
 T.below_normal_priority()

@@ -2,7 +2,7 @@
 
 Plan: plan.md. Every split is refitted (sweep + all arms); no test-time controls
 here (the fixed splits carry them). Per-split aggregate records go to
-C:/Users/zhang/bci-data/cache/trust-v5/splits/ (outside the repo); the summary
+<bci-data>/cache/trust-v5/splits/ (outside the repo); the summary
 goes to results/splits.json (stage ``summary``).
 
 Run (repo root):

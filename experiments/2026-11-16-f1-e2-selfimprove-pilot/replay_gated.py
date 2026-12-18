@@ -14,7 +14,7 @@ Changes against replay.py (P15-01), and nothing else:
     replay_gated.py ARM [ARM ...]       (frozen, feedback-p0.9, ...; one arm per worker is the plan for P15-02)
     replay_gated.py --probe             (guard risks on a few items of S8 + uniform; no state written)
 
-Outputs: derived  C:/Users/zhang/bci-data/derived/f1-e2-pilot-gated/replay/<arm>/  (state, per-trial records);
+Outputs: derived  <bci-data>/derived/f1-e2-pilot-gated/replay/<arm>/  (state, per-trial records);
 repo  results/rerun-gated/arms/<arm>.json. The P15-01 outputs are not touched. Resumable per day.
 """
 
@@ -29,7 +29,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-GATED_OWN = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot-gated")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+GATED_OWN = DATA_ROOT / "derived/f1-e2-pilot-gated"
 os.environ.setdefault("F1E2_ROOT", str(GATED_OWN / "replay"))
 os.environ.setdefault("F1E2_ARMS", str(HERE / "results" / "rerun-gated" / "arms"))
 (HERE / "results" / "rerun-gated").mkdir(exist_ok=True)

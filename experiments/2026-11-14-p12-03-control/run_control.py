@@ -2,7 +2,7 @@
 
     python -m fidetype.utils.isolation run --class background --threads 4 -- \
         .venv/Scripts/python.exe experiments/2026-11-14-p12-03-control/run_control.py \
-        C:/Users/zhang/bci-data/derived/nlb-mc-rtt/mc_rtt_20ms.npz experiments/2026-11-14-p12-03-control/results
+        <bci-data>/derived/nlb-mc-rtt/mc_rtt_20ms.npz experiments/2026-11-14-p12-03-control/results
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """M3-02 ablations on Brain-to-Text '25 (T15): fixed splits A / B, controls, declaration check, repeated splits.
 
 Plan: plan.md (committed before this run). Decodes come from the Paper 1
-caches (R1 + R4); new decodes go to C:/Users/zhang/bci-data/cache/m3-02-ablations.
+caches (R1 + R4); new decodes go to <bci-data>/cache/m3-02-ablations.
 
 Run (repo root), one process per decoder:
   python -m fidetype.utils.isolation run --class background --threads 1 -- \
