@@ -161,14 +161,14 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 5. **Wire formats** (decision below).
 6. **Transports** (decision below).
-7. **Source of truth:** `spec/proto/neuraltextstream/v1/*.proto` for the data model, `spec/semconv/*.yaml` for the conventions. A generated JSON Schema (`spec/schema/nts-v1.schema.json`) validates the JSON Lines form.
+7. **Schema authority.** The [written specification governs through 1.0 Stable](../../spec/proto/README.md#schema-authority-for-10). The Protobuf definitions and generated JSON Schema are informative. Use `spec/proto/neuraltextstream/v1/*.proto` for code generation and `spec/semconv/*.yaml` for the conventions.
 8. **Generated docs:** field tables, convention tables and language constants are generated from the proto and YAML files. CI fails if the prose spec and the schema disagree.
 
 ### Decision: wire formats
 | Form | Use | Choice |
 |---|---|---|
-| **Protocol Buffers (proto3)** | Canonical schema and binary wire form; gRPC; embedded devices | **Primary.** |
-| JSON Lines (proto3 JSON mapping) | Debugging, browsers, logs; the v0.1 form | **Kept**, defined by the proto JSON mapping + JSON Schema |
+| **Protocol Buffers (proto3)** | Binary messages for gRPC and embedded devices. The proto files support code generation. | **Primary binary wire format.** The written specification governs conformance. |
+| JSON Lines (proto3 JSON mapping) | Debugging, browsers, logs and the v0.1 form | **Kept.** The generated JSON Schema checks individual objects. Stream order and trust rules require separate checks. |
 | Apache Arrow IPC / Parquet | Offline files and benchmark submissions with large [T, V] arrays | **Secondary**, for bulk and analytics |
 | NPZ | v0.1 files | **Kept read-only** as a legacy form |
 | FlatBuffers | Zero-copy binary | **Not chosen** |
@@ -257,9 +257,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** each such section has a field table (name, type, required) and the check covers it; the list of changed sections is recorded.
 
 #### P1-21 Decide whether the proto files become normative before 1.0 Stable
-- **2026-12-17 (R-102).** b0f22d57 records D-50. The recommendation keeps the written specification authoritative and both Protobuf and JSON Schema informative. Owner decision, specification record and alignment checks remain pending.
+- **2026-12-17 (R-104).** D-50 approved at ef37ba77. The written specification governs through 1.0 Stable. Both schemas remain informative. Local generation matched and all 244 comparable cases agreed.
 - **Gap:** 321 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06, P1-02.
-- **Status:** `in_progress`.
+- **Status:** `done`.
 - **Priority:** low.
 - **Serves:** implementers.
 - **Depends on:** A decision before P1-07 (1.0 Stable); not needed for an RC tag ([RC checklist](../../spec/release-1.0-rc-checklist.md)).
@@ -5754,9 +5754,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 
 #### P18-11 Cross-body model design note on the UBM code
-- **2026-12-17 (R-102).** b0f22d57 adds the cross-body design, data and licence constraints and compute estimate. D-51 awaits owner review. P18-04 stays parked.
+- **2026-12-17 (R-104).** D-51 approved at ef37ba77. The owner accepted the cross-body design in b0f22d57. P18-04 stays parked. No training or release approved.
 - **Gap:** 532 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Follow-up of P18-04.
-- **Status:** `in_progress`.
+- **Status:** `done`.
 - **Priority:** low.
 - **Serves:** maintainers (scope of P18-04).
 - **Depends on:** P18-04; CPU, text only.

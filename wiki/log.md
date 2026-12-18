@@ -3329,3 +3329,8 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P11-04. The spec and benchmark manuscript draft is complete at 61f863a1. Technical checks passed after two corrections to the methods. External peer review (P11-05) and submission are separate and remain pending. [Manuscript](../papers/spec-benchmark/manuscript.md). Approximate start 17:18 PST. Git finish 17:25:10 PST.
 - P14-14 (gap 29) stays open. Reviewed arithmetic at afbe2db0 puts the current whole-sentence ceiling at 3.590386 WPM even with perfect selection at no cost. Beating 4.003056 WPM requires at least 6.561% of reference words in exactly correct top choices. The current share is 5.762%. The stronger decoder entry with certification status and both controls is still missing. [T12 speed bound](../experiments/2026-12-17-input-controls/t12-speed-bound.md).
 - The breadth audit found no additional closure candidates. Final tracker count 734/845, with 111 remaining. Hosted CI pending. R-102 freezes and the P13-24 recovery hold remain in effect. No new runs or tests in this records pass.
+
+## [2026-12-17] query | Two owner decisions (R-104)
+
+- P1-21 (gap 321). D-50 approved at ef37ba77. The written specification governs through 1.0 Stable. Both schemas remain informative. Local generation matched and all 244 comparable cases agreed.
+- P18-11 (gap 532). D-51 approved at ef37ba77. The owner accepted the cross-body design in b0f22d57. P18-04 stays parked. No training or release approved.

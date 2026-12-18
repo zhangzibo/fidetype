@@ -6,6 +6,13 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 18:42 PST (records R-104)
+
+- Base 0796a4b8. The owner approved both decisions. Dashboard 736/845 done, 109 remaining. Retain the preprint freeze and P13-24 recovery hold below.
+- P1-21 (gap 321). D-50 approved at ef37ba77. The written specification governs through 1.0 Stable. Both schemas remain informative. Local generation matched and all 244 comparable cases agreed.
+- P18-11 (gap 532). D-51 approved at ef37ba77. The owner accepted the cross-body design in b0f22d57. P18-04 stays parked. No training or release approved.
+- Local lite parity excluded 109 cases and 41 NPZ cases. No RC4 rule changed. Hosted tests queued.
+
 ## Update 2026-12-17 17:26 PST (records R-103)
 
 - Base 5633c2c3 through 61f863a1. One historical correction and one completed draft bring the tracker to **734/845** countable tasks done, 111 remaining. Hosted CI pending. Rebuilt the dashboard and engineering queue.
