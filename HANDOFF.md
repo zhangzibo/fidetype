@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 19:14 PST (records R-106)
+
+- Head 9c2e74de. P8-12 (gap 457) remains open. Portable paths cover 23 replay scripts (two docstring-only changes) and the shared trust loader. All 100 generated checks and three independent reviews passed.
+- P2-27 (gap 284) remains open at 92fac6b9. All four independent reviews passed. Generated CPU checks had 16 passes and four strict expected failures for skipped-loss counts. Frozen M4-13 still diverges on stochastic resume. Unchanged at 736/845 done, 109 remaining.
+- Keep the 15:40 preprint audit freeze and instructions below. No concurrent studies or timing work. Preserve the R-100 inputs and R-102 P13-24 recovery hold. No restart during the audit.
+
 ## Update 2026-12-17 18:58 PST (records R-105)
 
 - Head cd75f961. All three items remain open. Tracker unchanged at 736/845 done, 109 remaining. No new decisions or approvals.
