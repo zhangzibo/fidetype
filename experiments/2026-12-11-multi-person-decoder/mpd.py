@@ -952,6 +952,35 @@ def git_committed(rel: str) -> tuple[bool, str]:
 # --- the job ---------------------------------------------------------------------------------------------------------
 
 
+def unit_progress(d: Path) -> dict | None:
+    """Section 11. Never infer a fresh retry budget from ambiguous unit state."""
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate progress field")
+        return obj
+
+    path = d / "started.json"
+    try:
+        if (d / "started.json.tmp").exists():
+            raise ValueError("interrupted progress write")
+        if not path.exists():
+            if d.exists() and any(d.iterdir()):
+                raise ValueError("unit files without progress")
+            return None
+        state = json.loads(path.read_bytes(), object_pairs_hook=unique)
+        count = state["broken_count"]
+        if (state["id"] != d.name or not isinstance(state["start"], str) or not state["start"]
+                or type(state["used_h"]) not in (int, float) or not math.isfinite(state["used_h"])
+                or state["used_h"] < 0 or type(count) is not int or count not in (0, 1, 2)
+                or (count > 0) != ("broken_reason" in state)
+                or (count and not isinstance(state["broken_reason"], str))):
+            raise ValueError("invalid retry state")
+        return state
+    except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError) as ex:
+        raise Fault(f"{d.name}: cannot verify broken-unit counter") from ex
+
+
 def run_all(ctx: Ctx) -> int:
     out, log = ctx.out, ctx.log
     for f in ("FAULT", "BUDGET_STOP", "DONE"):
@@ -1050,24 +1079,34 @@ def run_all(ctx: Ctx) -> int:
                 save_json({"status": "N", "reason": f"needs {u['after']}"}, d / "skipped.json")
                 log(u["id"], "N: dependency", u["after"], "did not finish")
                 continue
-            started = (d / "started.json").exists()
-            if not started and not L.may_start(clock.hours(), hours_of(u), CFG["cap_core_h"]):
+            progress = unit_progress(d)
+            if progress is None and not L.may_start(clock.hours(), hours_of(u), CFG["cap_core_h"]):
                 save_json({"status": "N", "reason": "GPU cap", "used_h": clock.hours(), "estimate_h": hours_of(u)},
                           d / "skipped.json")
                 log(u["id"], "N: GPU cap")
                 continue
-            if not started:
-                save_json({"start": time.strftime("%Y-%m-%dT%H:%M:%S"), "used_h": clock.hours()}, d / "started.json")
-            log("unit", u["id"], "start", f"(used {clock.hours():.2f} h, estimate {hours_of(u):.2f} h)")
-            for attempt in (0, 1):
+            if progress is None:
+                progress = {"id": u["id"], "start": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                            "used_h": clock.hours(), "broken_count": 0}
+                save_json(progress, d / "started.json")
+            for attempt in range(progress["broken_count"], 2):
+                log("unit", u["id"], "start", f"(used {clock.hours():.2f} h, estimate {hours_of(u):.2f} h)")
                 try:
                     rec = job.unit(u, job.draws, m)
                     log("unit", u["id"], "done", {k: rec.get(k) for k in ("steps", "mean_loss", "seconds")})
                     break
                 except Broken as ex:
+                    # Persist before logging or retrying. The checkpoint itself
+                    # predates the failure and must not reset the counter.
+                    progress.update(broken_count=attempt + 1, broken_reason=str(ex))
+                    try:
+                        save_json(progress, d / "started.json")
+                    except OSError as err:
+                        raise Fault(f"{d.name}: cannot persist broken-unit counter") from err
                     log("unit", u["id"], "broken:", ex, "attempt", attempt)
-                    if attempt == 1:
-                        save_json({"status": "failed", "reason": str(ex)}, d / "failed.json")
+            else:
+                # Includes restart after failure two but before marker publication.
+                save_json({"status": "failed", "reason": progress["broken_reason"]}, d / "failed.json")
             clock.save()
         ex_rec = {}
         for u in units:
