@@ -5965,7 +5965,7 @@ Current depth and showcase queue, in order:
 | **P19-14** | P19-05 broken-unit retry counter across restarts (under P19-05; gap 535) | P19-05 | done |
 | **P19-15** | P19-09 step-3 pre-registration and GPU runner review (under P19-09; gap 536) | P19-09, D-37 | done |
 | **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | done |
-| **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | todo |
+| **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | done |
 | **P19-18** | Context-aware guard risk (under P19-09; gap 539) | P19-09 step 3, pre-registration | done |
 | **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | todo |
 | **P19-20** | Second person or second dataset for the EMG path (under P19-09; gap 541) | P19-09 step 3, pre-registration, data choice | todo |
@@ -6135,7 +6135,7 @@ Current depth and showcase queue, in order:
 
 #### P19-17 Word-level or phrase-level commit on the Gaddy path
 - **Gap:** 538 of the [open-gap list](open-gaps.md) (added 2026-12-12 by records). Under P19-09.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-18 ([results](../../experiments/2026-12-18-p19-17-word-commit/results.md)): word-level commit (character confidence, tau 0.99) gives test precision 0.735 (lower bound 0.698) at coverage 0.262, against 0.526 and 0.092 for the sentence guard; 0 commits without signal. Not yet at the trusted level 0.90.
 - **Priority:** high.
 - **Depends on:** P19-09 step 3 (F1g, B0, guard); the streaming commit in `fidetype.trust`; a new pre-registration; a held-out set that is not the used test split (see [P19-20](#p19-20-second-person-or-second-dataset-for-the-emg-path)), or a disclosed second use of the test split.
 - **Source:** P19-09 step-3 [results](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md), section 5, next step 2. The sentence guard committed 16 of 99 test sentences, 0 exact (1 of 40 on dev); committed-word precision 0.5263. At WER 0.67, a sentence is the wrong commit unit.
