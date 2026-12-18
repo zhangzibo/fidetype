@@ -1,0 +1,13 @@
+{
+ "sha256": {
+  "prereg.md": "af62defe0848a33eed118cb6f3a62b54ee054b8d6d76d58daf4b8bd7d47e9a86",
+  "run.py": "546ec8f68b9f41910318bd0a671412309368d16e00acfaf18e920674fdf389b4",
+  "experiments/2026-12-11-gaddy-emg-path/gpu_frontend.py": "74a00a448158022066a56a23a08abc5b07052a8c39a283308bcbec661cc07ae7",
+  "experiments/2026-12-11-gaddy-emg-path/frontend.py": "f43df75b0f47bb92663095467f55aaf71af89175193727568d45dc2514640421",
+  "experiments/2026-12-11-gaddy-emg-path/train_frontend.py": "b3429c57be3181917871b8a1ad0d8062e7df2f5096fea9a965717dc470651ab6",
+  "experiments/2026-12-11-gaddy-emg-path/run_step3.py": "a9a583c41841ae3114647d9d7467e9fd18629cea8d24340bd3cf700d239af969",
+  "experiments/2026-12-11-gaddy-emg-path/run_pipeline.py": "4f959e63ab6c8c111577084f17d63948d0adfbac73ccedfa74ce8fec6d31ac8b",
+  "experiments/2026-12-11-gaddy-emg-path/config-gpu.json": "8a4283fe37c42f6b6cd2f1da18f4c0c4a70029def73fb06fc72efe6cdb66816e"
+ },
+ "frozen": "2026-12-18"
+}

@@ -1,0 +1,8 @@
+{
+ "h_texts": 150,
+ "h_silent_ids": 150,
+ "h_voiced_removed": 150,
+ "train_left": 7755,
+ "h_ids_sha256": "67c7e6bf5a34433bf41a32810be8fc6c2b8a4fb30bbd49e92f4d00fc9fb9af42",
+ "targets_in_sha256": "2c36019bc70c259ea58abc79ab487a15296b7ca2bf8b78ebaa6af011caaa813e"
+}
