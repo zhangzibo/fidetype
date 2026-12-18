@@ -37,9 +37,9 @@ All rules below were frozen before any audit item was read. Section 14 of the pr
 | Handwriting implant T5 (Willett et al. 2021) | intracortical, attempted handwriting | character RNN | 80 held-out sentences | session |
 | Silent speech (Gaddy and Klein 2020) | facial EMG | CTC decoder | 98 test recordings | recording session |
 | Wrist EMG typing (emg2qwerty, Sivakumar et al. 2024) | surface EMG | CTC decoder | up to 1,000 prompts, 16 sessions | session |
-| MEG typing, Spanish (Brain2Qwerty data, Lévy et al. 2025) | MEG | per-key classifier | 637 sentence instances, 19 people | participant |
+| MEG typing, Spanish (Brain2Qwerty data, Lévy et al. 2026) | MEG | per-key classifier | 637 sentence instances, 19 people | participant |
 
-[CHECK: per-decoder origin (own training vs repackaged published weights, e.g. the handwriting decoder) and licence, from the adapters.] Every data set has scored its decoder before, so the results are labelled per data set (section 3.6).
+Every decoder is our own code and our own training from a random start on the public data; no published decoder weights are used. The MEG decoder copies no Brain2Qwerty code. Every data set has scored its decoder before, so the results are labelled per data set (section 3.6).
 
 ### 3.2 LM tiers
 
@@ -141,4 +141,23 @@ The audit tool, the adapters and the frozen harness are open (Apache-2.0) in the
 
 ## References
 
-[To complete with full citations from the wiki source pages: Banville et al. 2026; Card et al. 2024, 2026; Careil et al. 2026; Gaddy and Klein 2020; Gorenshtein et al. 2026 (medRxiv 10.64898/2026.08.20.26360941); Jayalath and Parker Jones 2026; Jo et al. 2024, 2026; Lévy et al. 2025 and Zhang, Lévy et al. 2026 (Brain2Qwerty v1, v2); Sivakumar et al. 2024; Tang et al. 2023; Willett et al. 2021, 2023; Zhang, Liu et al. 2026 (arXiv:2605.24524); DerSimonian and Laird 1986; Hartung and Knapp 2001; Holm 1979.]
+- Banville H., d'Ascoli S., Dahan S., et al. (2026). Universal Brain Model: a unified architecture to scale with human brain activity. Meta FAIR preprint, December 2026.
+- Card N. S., et al. (2024). An accurate and rapidly calibrating speech neuroprosthesis. *N. Engl. J. Med.* 391, 609–618. Data: Brain-to-Text '25, Dryad doi:10.5061/dryad.dncjsxm85 (CC0). [CHECK: page numbers against the paper]
+- Card N. S., Singer-Clark T., et al. (2026). Long-term independent use of an intracortical brain–computer interface for speech and cursor control. *Nat. Med.* 32(7), 2504–2510. doi:10.1038/s41591-026-04414-6.
+- Careil M., Raugel J., et al. (2026). Brain Perception Decoder: reconstructing long-form videos, sounds and language from fMRI. Meta FAIR manuscript.
+- DerSimonian R., Laird N. (1986). Meta-analysis in clinical trials. *Control. Clin. Trials* 7, 177–188.
+- Gaddy D., Klein D. (2020). Digital voicing of silent speech. *Proc. EMNLP 2020*, 5521–5530. doi:10.18653/v1/2020.emnlp-main.445.
+- Gorenshtein A., Omar M., et al. (2026). Quantifying large language model influence in brain computer interface communication for amyotrophic lateral sclerosis. medRxiv. doi:10.64898/2026.08.20.26360941.
+- Hartung J., Knapp G. (2001). A refined method for the meta-analysis of controlled clinical trials with binary outcome. *Stat. Med.* 20, 3875–3889.
+- Holm S. (1979). A simple sequentially rejective multiple test procedure. *Scand. J. Stat.* 6, 65–70.
+- Jayalath D., Parker Jones O. (2026). Removing timing shortcuts improves non-invasive brain-to-text. arXiv:2609.40359.
+- Jo H., Yang Y., et al. (2024). Are EEG-to-text models working? arXiv:2405.06459.
+- Jo H., Yang Y., et al. (2026). Evaluating EEG-to-text models through noise-based performance analysis. *Sci. Rep.* 16, 350. doi:10.1038/s41598-025-29587-x.
+- Lévy J., Zhang M., Pinet S., et al. (2026). Noninvasive decoding of typed sentences from human brain activity. *Nat. Neurosci.* 29, 2438–2444. doi:10.1038/s41593-026-02303-2.
+- Qwen Team (2024). Qwen2.5 technical report. arXiv:2412.15115.
+- Sivakumar V., Seely J., et al. (2024). emg2qwerty: a large dataset with baselines for touch typing using surface electromyography. *NeurIPS 2024 Datasets and Benchmarks*.
+- Tang J., LeBel A., Jain S., Huth A. G. (2023). Semantic reconstruction of continuous language from non-invasive brain recordings. *Nat. Neurosci.* 26, 858–866. doi:10.1038/s41593-023-01304-9.
+- Willett F. R., Avansino D. T., Hochberg L. R., Henderson J. M., Shenoy K. V. (2021). High-performance brain-to-text communication via handwriting. *Nature* 593, 249–254. Data: Dryad doi:10.5061/dryad.wh70rxwmv (CC0).
+- Willett F. R., et al. (2023). A high-performance speech neuroprosthesis. *Nature* 620, 1031–1036. doi:10.1038/s41586-023-06377-x. Data: Dryad doi:10.5061/dryad.x69p8czpq (CC0).
+- Zhang M., Lévy J., et al. (2026). Accurate decoding of natural sentences from non-invasive brain recordings. arXiv:2608.18114.
+- Zhang, Liu, Lu, Woolgar, Wang (2026). What are we actually decoding? Source attribution for non-invasive brain-to-language retrieval. arXiv:2605.24524.
