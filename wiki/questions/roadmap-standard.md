@@ -5970,7 +5970,7 @@ Current depth and showcase queue, in order:
 | **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | todo |
 | **P19-20** | Second person or second dataset for the EMG path (under P19-09; gap 541) | P19-09 step 3, pre-registration, data choice | todo |
 | **P19-21** | Preprint 1: signal vs language-model share audit across datasets (gap 542) | P19-07, P19-16, pre-registration | in_progress |
-| **P19-22** | Error/surprise signal pilot on Podcast ECoG (gap 543) | Podcast ECoG download, pre-registration | todo |
+| **P19-22** | Error/surprise signal pilot on Podcast ECoG (gap 543) | Podcast ECoG download, pre-registration | done |
 | **P19-23** | Optional: MEG-MASC subset download (gap 544) | owner decision | todo |
 | **P19-24** | Wiki: research briefings 2026-12-13 ingested (gap 545) | none | done |
 | **P19-25** | Did the user mean it? Intended vs unintended output (gap 546) | P19-21, dataset check, pre-registration | todo |
@@ -6178,7 +6178,7 @@ Current depth and showcase queue, in order:
 
 #### P19-22 Error/surprise signal pilot on Podcast ECoG
 - **Gap:** 543 of the [open-gap list](open-gaps.md) (added 2026-12-13 by records, D-39).
-- **Status:** `todo`. Work order position (c).
+- **Status:** `done` 2026-12-18 ([results](../../experiments/2026-12-18-p19-22-podcast-surprise/results.md)). H1 passes (mean held-out r 0.212, 9 of 9 participants), but the pre-onset control (r 0.140) shows that the signal is not yet a post-hearing surprise response. Follow-up: a new pre-registration with neighbour-word nuisance terms.
 - **Priority:** high.
 - **Depends on:** the [Podcast ECoG](../entities/podcast-ecog-dataset.md) download (OpenNeuro ds005574, CC0, 9 participants, 15.5 GB; owner OK; started 2026-12-13); a pre-registration; CPU.
 - **Source:** [error-related potentials](../concepts/error-related-potentials.md), [Goldstein 2022](../sources/goldstein-2022-shared-computational-principles.md), [Zada 2025](../sources/zada-2025-podcast-ecog.md), [Hou](../sources/hou-error-encoding.md); `references/briefings/2026-12-13-landscape-and-error-signals.md`.
