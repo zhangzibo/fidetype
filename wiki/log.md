@@ -3303,3 +3303,18 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 
 - P13-24 at 34f200d6. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed.
 - Restored the zero-filled tracker from Git. No task changed status.
+
+## [2026-12-17] setup | R-102 recovery hold and partial roadmap work
+
+- P13-24. Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval. The independent check used validate_existing in `$env:TEMP/p1324-supervisor99-68ef3ab2/verify.py`. The preprint audit freeze remains in force.
+- Estimated batch start 16:30 PST. Times below are Git commit times in PST. All ten tasks remain open.
+- 16:34:31 P8-12 at af7478e4 uses the current interpreter for live-view snapshots and a sibling pythonw.exe when available. The repository-wide path cleanup remains open.
+- 16:34:31 P12-09 at af7478e4 adds an offline false-accept versus utility report, SVG and generated checks. EEGMMI evidence and the action provenance decision remain pending. No safety claim.
+- 16:36:01 P2-27 at bcbf86ff covers fresh-process schedule recovery for P15-41, P15-43 and P15-45. Four generated CPU cases cover block reuse, the saved first failure and completed runs. Other restart paths remain open, including frozen M4-13.
+- 16:37:36 P1-21 at b0f22d57 records D-50. The recommendation keeps the written specification authoritative and both Protobuf and JSON Schema informative. Owner decision, specification record and alignment checks remain pending.
+- 16:37:36 P18-11 at b0f22d57 adds the cross-body design, data and licence constraints and compute estimate. D-51 awaits owner review. P18-04 stays parked.
+- 16:37:36 P6-07 at b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
+- 16:37:36 P1-26 at b0f22d57 checked six links and three JSON Lines examples for the proposal-only submission selected in D-43. Submission, review, acceptance and RC5 implementation remain pending.
+- 16:38:29 P1-27 at 970e2d1e compares two future consumer options on 40 generated vectors. Python RC4 checks passed. Rust evidence is source inspection only. A separate specification decision and any resulting implementation and conformance work remain pending.
+- 16:41:50 P6-17 at 914386a0 adds optional aggregate tables for raw EMG decision time and recorded null exposure. Generated reports are excluded. Real paired evidence, end-to-end latency and matched intervals remain outstanding.
+- P17-03. Ethics review is still outstanding. No submission.

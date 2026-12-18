@@ -257,8 +257,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** each such section has a field table (name, type, required) and the check covers it; the list of changed sections is recorded.
 
 #### P1-21 Decide whether the proto files become normative before 1.0 Stable
+- **2026-12-17 (R-102).** b0f22d57 records D-50. The recommendation keeps the written specification authoritative and both Protobuf and JSON Schema informative. Owner decision, specification record and alignment checks remain pending.
 - **Gap:** 321 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P1-06, P1-02.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** implementers.
 - **Depends on:** A decision before P1-07 (1.0 Stable); not needed for an RC tag ([RC checklist](../../spec/release-1.0-rc-checklist.md)).
@@ -305,6 +306,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** an FEP or registry entry proposes the keys (type, unit, meaning), the generated docs and the agreement check pass; or a dated note says why they stay app-local.
 
 #### P1-26 Register the commit-extent keys of trust_decision (complete, n_words_committed, n_words_top1)
+- **2026-12-17 (R-102).** b0f22d57 checked six links and three JSON Lines examples for the proposal-only submission selected in D-43. Submission, review, acceptance and RC5 implementation remain pending.
 - **Gap:** 434 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-64). Follow-up of P1-25.
 - **Status:** `in_progress` (2026-12-15). The independently reviewed FEP-0013 draft in `a6a4d05a` follows D-18 option A. It proposes optional typed fields and makes no normative change. D-43 requests approval for a proposal-only PR and a separate RC5 implementation PR after acceptance.
 - **Priority:** medium.
@@ -314,8 +316,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** D-18 is decided and carried out: for (A) the 6.1 table, proto, generated docs and a conformance vector carry the keys in RC5; for (B) or (C) a dated note in the spec and the checklist.
 
 #### P1-27 FEP-0001 conformance acted_texts ignores the commit-extent keys
+- **2026-12-17 (R-102).** 970e2d1e compares two future consumer options on 40 generated vectors. Python RC4 checks passed. Rust evidence is source inspection only. A separate specification decision and any resulting implementation and conformance work remain pending. See the [consumer examples](../proposals/commit-extent-consumer.md).
 - **Gap:** 509 of the [open-gap list](open-gaps.md) (added 2026-12-04 by records R-77). Follow-up of P1-26 and P2-83.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low / medium (owner / spec decision; normative if carried out).
 - **Serves:** SDK builders, conformance users; one prefix rule in the conformance profile and in every front end.
 - **Depends on:** P1-26 (D-18 option (A), RC5); a spec decision; CPU.
@@ -550,6 +553,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **Done when:** the [compute-setup](compute-setup.md) page states the rule; every README, plan and launcher that wants CPU only uses `-1` (or checks that `torch.cuda.is_available()` is False); a hygiene check or test finds no empty value in a CPU-only command.
 
 #### P2-27 Dry-run resume tests in a new process
+- **2026-12-17 (R-102).** bcbf86ff covers fresh-process schedule recovery for P15-41, P15-43 and P15-45. Four generated CPU cases cover block reuse, the saved first failure and completed runs. Other restart paths remain open, including frozen M4-13.
 - **Partial 2026-12-16.** [64c215b8](../../tests/test_e1_logits_restart.py) Generated E1 logits tests cover fresh-process resume after one and two completed models. Resumed files matched uninterrupted outputs byte for byte. Other restart paths including frozen M4-13 remain open.
 - **2026-12-15, 6eff744a.** Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 strong augmentation and A1. New A1 checkpoints preserve the Torch RNG state. On a generated fixture, the resumed epoch-2 loss matched the uninterrupted loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints emit a warning and retain prior behavior. All 23 tests passed. An independent recheck confirmed restoration of test RNG and backend settings. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
@@ -2177,6 +2181,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** The b2t24-t12 entry has controls made by running the T12 v2 network on time-shuffled and on all-zero neural features of each test trial (CPU decode, no GPU), and the card shows both control results. The willett-hw entry gets input-level controls when it uses a decoder that we can rerun (P14-12 / P15-08); until then the manifest keeps the stand-in note.
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
+- **2026-12-17 (R-102).** b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
 - **Status:** `in_progress` (2026-12-16). [84954519](../../wiki/proposals/future-benchmark-comparisons.md) D-45 selected separate full coverage and matched-unit partial rankings. The opt-in offline preview requires identical scored units. Adoption awaits an issue or PR and seven-day consensus. Existing rankings stay unchanged.
 - **Earlier status:** (2026-12-15). The offline aggregate coverage comparator in
@@ -2262,6 +2267,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the benchmark scorer can report an OVMI-style information-committed value next to WER on committed text, the wrong-commit rate and the abstain rate, as a new optional field; the docs define it; no existing card number changes.
 
 #### P6-17 Public benchmark page: latency, guard overhead and wrong-commit rate with and without the trust guard
+- **2026-12-17 (R-102).** 914386a0 adds optional aggregate tables for raw EMG decision time and recorded null exposure. Generated reports are excluded. Real paired evidence, end-to-end latency and matched intervals remain outstanding.
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
 - **Status:** `in_progress` (2026-12-15, dfc482dc). The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected. Earlier record. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
 - **Priority:** medium.
@@ -2420,6 +2426,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **Done when:** `docs/sdks.md` (and the API reference) list both modules in public wording with no internal codes.
 
 #### P8-12 Remove local absolute paths from tracked files
+- **2026-12-17 (R-102).** af7478e4 uses the current interpreter for live-view snapshots and a sibling pythonw.exe when available. The repository-wide path cleanup remains open.
 - **2026-12-16.** P8-12 remains open. Commit 332cfaef reduced home-path matches from 23 lines to zero across ten EMG trust and benchmark scripts. All 80 generated CPU cases passed across 20 scripts, including 40 new cases. Independent review passed.
 - **2026-12-16.** P8-12 remains open. Commit 437b7e09 removed 21 lines containing local home paths from ten EMG analysis scripts. All 40 generated CPU path checks and independent static review passed.
 - **2026-12-16.** P8-12 remains open. Commit c3f6d94a removed 27 lines matching the local path check across ten scripts. These cover four latency and streaming scripts, three guard scripts and three benchmark and scoring scripts. All 16 generated CPU path checks and independent static review passed. Verification ran no experiment scripts and accessed no experiment data.
@@ -2870,6 +2877,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
 #### P12-09 Guard for actions
+- **2026-12-17 (R-102).** af7478e4 adds an offline false-accept versus utility report, SVG and generated checks. EEGMMI evidence and the action provenance decision remain pending. No safety claim.
 - **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
 - **Status:** `in_progress` (2026-12-15). Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
 - **Priority:** medium.
@@ -3049,6 +3057,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Done when:** a written decision (pool small users, a minimum size, or a different test) with its reason; the control code follows it; results.md states it.
 
 #### P13-24 Full rank test for E-S and E-SL
+- **2026-12-17 (R-102).** Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval.
 - **Gap:** 350 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-17.
 - **Status:** `in_progress`. 2026-12-16 ([b9530874](../../experiments/2026-12-16-es-rank/plan.md), 23:18:28 PST). All 122 verification comparisons matched. On 2026-12-17 at 15:04:10 PST the reviewed supervisor started attempt 001 at b4bbb455 and verified the S worker. All six wrapper hashes, 147 input pins and 122 verification receipts matched. After the PC interruption, attempt 002 resumed at 15:32:34 PST on Dec 17. Three groups passed validation. Group 4 was all zero bytes and was preserved separately. The worker recomputed its 20 draws from the registered seed. The serial S, SL and summary stages have exclusive CPU use. Allow an estimated 12.58 hours plus overhead, with an 18-hour cap per invocation. No rank result yet.
 - **Priority:** low.
@@ -5561,7 +5570,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P17-00** | Roadmap scope: add P17 and P18 | — | done |
 | **P17-01** | Daily-use AAC app on the trust guard (installable, end-to-end UX) | P14-35, P14-37, P14-09, P14-03, P14-04, P5-05 | done |
 | **P17-02** | Multi-week home use of the app with real users | P17-01, P17-04 | **externally blocked** |
-| **P17-03** | Own data-collection protocol, consent form and data plan | P5-04, P14-36, P18-01 | todo |
+| **P17-03** | Own data-collection protocol, consent form and data plan | P5-04, P14-36, P18-01 | in_progress |
 | **P17-04** | Ethics approval for our own data collection | P17-03, an ethics board | **externally blocked** |
 | **P17-05** | Volunteer recordings under our protocol; consented public dataset | P17-04, P18-03 or P4-06 | **externally blocked** |
 | **P17-06** | On-device learning: the F1 loop runs on the user's device | P15-02, P15-03, P15-13, P15-23, P15-24, P5-05 | todo |
@@ -5590,6 +5599,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** at least 5 users use the app for at least 2 weeks each, with consent. A results page reports safe WPM, the measured wrong-commit rate against the bound, and use time per user (aggregates only). **`externally_blocked`** (ethics approval, volunteers).
 
 #### P17-03 Own data-collection protocol, consent form and data plan
+- **2026-12-17 (R-102).** Ethics review is still outstanding. No submission.
 - **Goal:** be ready to record our own data the day ethics approval and a device exist.
 - **Deliverable:** a protocol (tasks, device, session length, NTS format), a consent form (with withdrawal and data deletion), and a data management plan (de-identification, storage, access, licence of any release).
 - **Depends on:** P5-04 (consent records, erasure), P14-36 (usability study plan), P18-01 (device).
@@ -5663,7 +5673,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
 | **P18-10** | Make main CI green before release (D-32) | all other roadmap work | todo |
-| **P18-11** | Cross-body model design note on the UBM code (D-34) | P18-04 | todo |
+| **P18-11** | Cross-body model design note on the UBM code (D-34) | P18-04 | in_progress |
 
 #### P18-01 Open low-cost EMG wristband reference design
 - **Status:** `parked`. Parked 2026-12-08 (D-33): breadth.
@@ -5739,8 +5749,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 
 #### P18-11 Cross-body model design note on the UBM code
+- **2026-12-17 (R-102).** b0f22d57 adds the cross-body design, data and licence constraints and compute estimate. D-51 awaits owner review. P18-04 stays parked.
 - **Gap:** 532 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Follow-up of P18-04.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** maintainers (scope of P18-04).
 - **Depends on:** P18-04; CPU, text only.

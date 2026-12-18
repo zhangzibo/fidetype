@@ -6,6 +6,14 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 16:41 PST (records R-102)
+
+- **P13-24 recovery hold.** Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval. The independent check used validate_existing in `$env:TEMP/p1324-supervisor99-68ef3ab2/verify.py`. The earlier attempt deadlines and worker IDs are historical. Preserve the R-100 inputs, wrapper, evidence and scratch. Follow R-100 and R-101 recovery safeguards only after approval.
+- **Preprint audit active.** Keep the 15:40 freeze and the audit check, stop and resume instructions below. No concurrent study or timing work.
+- Head 914386a0. All ten tasks remain open. af7478e4 covers live-view paths (P8-12) and offline action confirmation reporting (P12-09). bcbf86ff covers three E1 restart schedules (P2-27). b0f22d57 prepares schema authority (P1-21, D-50), cross-body design (P18-11, D-51), partial ranking (P6-07) and field registration (P1-26). 970e2d1e compares future consumer behavior (P1-27) separately from FEP-0013. D-50 and D-51 await owner decisions. No closures or new gaps. Last dashboard count 732/845.
+- P6-17. 914386a0 adds optional aggregate tables for raw EMG decision time and recorded null exposure. Generated reports are excluded. Real paired evidence, end-to-end latency and matched intervals remain outstanding.
+- P17-03. Ethics review is still outstanding. No submission.
+
 ## Update 2026-12-17 15:40 (depth lane: preprint 1 audit running)
 
 - P19-21: the owner approved the pre-registration. Frozen at `11777ba7` (code `34f200d6`, 82 hashes in `freeze.json`). Amendment A1 (`f6d98572`, [amendments.md](experiments/2026-12-13-preprint1-lm-share-audit/amendments.md)) fixed a parse error in `run_audit.ps1` before any step ran.
