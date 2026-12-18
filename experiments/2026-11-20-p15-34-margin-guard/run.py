@@ -386,7 +386,17 @@ def claimed(sheet: dict) -> dict:
 def save_json(path: Path, obj: dict) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(obj), encoding="utf-8")
-    tmp.replace(path)
+
+    from fidetype.utils.atomic import replace_retry
+
+    def log_retry(message: str) -> None:
+        if message.startswith(f"[atomic] replace {path}: retry "):
+            try:
+                log("Retrying save after file contention")
+            except (OSError, ValueError):
+                pass  # A closed log must not interrupt publication.
+
+    replace_retry(tmp, path, log=log_retry)
 
 
 def run_draw_arm(u: SimpleNamespace, jb: dict, arm_key: str, arm: dict) -> dict:

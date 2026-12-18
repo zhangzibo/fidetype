@@ -60,7 +60,17 @@ def save_json(obj: object, p: Path) -> None:
 
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(to_jsonable(obj), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    os.replace(tmp, p)
+
+    from fidetype.utils.atomic import replace_retry
+
+    def log_retry(message: str) -> None:
+        if message.startswith(f"[atomic] replace {p}: retry "):
+            try:
+                log("Retrying save after file contention")
+            except (OSError, ValueError):
+                pass  # A closed log must not interrupt publication.
+
+    replace_retry(tmp, p, log=log_retry)
 
 
 def log(*a: object) -> None:

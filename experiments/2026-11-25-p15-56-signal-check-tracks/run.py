@@ -149,7 +149,17 @@ def make_live_pipeline(s: str, lex, p5res: dict, scorer: LiveScorer, dec, own: P
             if self.new:
                 tmp = self.mine_path.with_suffix(".tmp")
                 tmp.write_bytes(pickle.dumps(self.mine))
-                tmp.replace(self.mine_path)
+
+                from fidetype.utils.atomic import replace_retry
+
+                def log_retry(message: str) -> None:
+                    if message.startswith(f"[atomic] replace {self.mine_path}: retry "):
+                        try:
+                            log("Retrying save after file contention")
+                        except (OSError, ValueError):
+                            pass  # A closed log must not interrupt publication.
+
+                replace_retry(tmp, self.mine_path, log=log_retry)
                 self.new = 0
 
         def base_nbest(self, x: np.ndarray) -> list[dict]:

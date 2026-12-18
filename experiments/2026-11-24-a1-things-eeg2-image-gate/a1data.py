@@ -189,7 +189,19 @@ def convert_eeg(src: str | Path, dst_dir: str | Path, name: str, expect_shape: t
         out[i:i + 256] = blk
     out.flush()
     del out, x
-    tmp.replace(dst_dir / f"{name}.npy")
+
+    from fidetype.utils.atomic import replace_retry
+
+    target = dst_dir / f"{name}.npy"
+
+    def log_retry(message: str) -> None:
+        if message.startswith(f"[atomic] replace {target}: retry "):
+            try:
+                print("Retrying array save after file contention", flush=True)
+            except (OSError, ValueError):
+                pass  # A closed log must not interrupt publication.
+
+    replace_retry(tmp, target, log=log_retry)
     times = np.asarray(times, dtype=np.float64).ravel()
     n_t = la.shape[-1]
     # The ATM files keep all 300 epoch times (-0.2 .. 0.996 s) but the data start at sample 50 (0 s).
