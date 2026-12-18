@@ -3399,3 +3399,9 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P15-57. Reviewed four candidate preprints in wiki/progress/literature-2026-12-17.md. Discuss before ingest. Repeating item stays open.
 - P9-01. Added the PR DCO workflow, adapter CODEOWNERS and maintainer guide. GitHub recognizes the workflow and reports zero ownership syntax errors. First hosted sign-off check pending. No licence or patent decision.
 - The first DCO review found mutable workflow and commit list issues. The revised read-only base workflow and immutable comparison passed independent recheck. 45 generated cases passed.
+
+## [2026-12-17] query | Separate outside waits from local acceptance (R-112)
+
+- At 8ca5fb09, registered gaps 548 to 559 in order. Parent to outside task mappings are P17-03 to P17-12, P12-09 to P12-10, P14-89 to P14-140, P14-37 to P14-141, P13-03 to P13-36, P6-07 to P6-19, P1-01 to P1-28, P4-47 to P4-56, P4-46 to P4-57, P15-57 to P15-104, P9-01 to P9-05 and P9-06.
+- Only P9-01 local delivery closed (6c7fbbbf, 45 generated cases, independent recheck and GitHub registration checks). P9-05 awaits the owner licence and patent decision. P9-06 independently awaits hosted DCO verification. 739/846 countable tasks done, 71 externally blocked and 28 parked.
+- The other ten parents retain their acceptance checks. P17-04 owns ethics approval. P15-57 recurs. No installer or scoring verification, policy adoption or study. Holds unchanged.

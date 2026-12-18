@@ -126,7 +126,7 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 | Task | State after RC1 | What is left |
 |---|---|---|
-| P1-01 data model | in progress | Added an informative RC4 sparse frame example to spec/README.md. No normative or implementation changes. Stable adoption remains open. Provenance block, frame-level multi-head, lattices, embeddings: deferred to 1.1 (Appendix A); RC2 resolved header-version gap G-2 under P1-08. The RC4 guide passed seven generated Python file and in-process compatibility cases [Review](../progress/rc4-scope.md). |
+| P1-01 data model | in progress | Finish the data model and its compatibility checks within the RC scope. Track the Appendix A deferrals separately and reconcile outside feedback. Outside adoption: [P1-28](#p1-28-outside-adoption-of-the-data-model). Added an informative RC4 sparse frame example to spec/README.md. No normative or implementation changes. Stable adoption remains open. Provenance block, frame-level multi-head, lattices, embeddings: deferred to 1.1 (Appendix A); RC2 resolved header-version gap G-2 under P1-08. The RC4 guide passed seven generated Python file and in-process compatibility cases [Review](../progress/rc4-scope.md). |
 | P1-02 protobuf + generated JSON Schema | done (2026-11-15) | [`spec/proto/`](../../spec/proto/README.md) + generated `spec/schemas/nts-v1.schema.json`, CI drift and parity checks ([NTS protobuf schema](../concepts/nts-proto-schema.md)); open spec questions Q-1 … Q-8 for the next RC |
 | P1-03 versioning, SDK matrix, FEP lifecycle and index | done (RC1 section 11, spec/README) | Outside review |
 | P1-04 semconv YAML | done (registry v0 2026-11-15; modality keys 2026-11-16) | [`spec/semconv/`](../../spec/semconv/registry.md): 32 `meta` keys (24 of RC4 3.4 + 8 modality keys of [FEP-0009](../../spec/feps/0009-modality-semantic-conventions.md): `emg.*`, `meg.*`, `implant.*`, rule MET-11) + 19 recommended `trust_decision` keys, generated page, CI check `semconv` (spec tables, proto, schema, 3 SDK validators, vectors). Open: `eeg.*` and `fnirs.*` keys wait for a real producer (SC-9) |
@@ -324,6 +324,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P1-26 (D-18 option (A), RC5); a spec decision; CPU.
 - **Source:** R-77 (P2-83 follow-up `0f1ba27`): FEP-0001 does not define `n_words_committed`, `n_words_top1` or `complete` (`0f1ba27` adds only an informative, non-normative note). The conformance `acted_texts` (Python `src/fidetype/conformance/profiles/fep0001.py` and the Rust copy `sdk/rust/src/profiles/fep0001.rs`) reports the whole `shown[0]` on a prefix COMMIT. This is correct by the current spec. If option (A) of the [RC checklist](../../spec/release-1.0-rc-checklist.md) section 4 is carried out (D-18 chose (A) on 2026-12-03, for RC5), `acted_texts` must cut to the count and withhold on an invalid count.
 - **Done when:** with P1-26 carried out as (A), `acted_texts` in Python and Rust cut to `n_words_committed` on a prefix COMMIT and withhold on an invalid count, and new conformance vectors pass in both (normative change); or a dated spec decision says why not.
+
+#### P1-28 Outside adoption of the data model
+- **Gap:** 554 of the [open-gap list](open-gaps.md). Parent: P1-01.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** Outside decoder groups supply evidence of adoption of the 1.0 data model. Reuse evidence for P1-07, which retains the Stable review gate.
 
 ## P2. Reference SDKs
 
@@ -1567,6 +1572,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a sensitivity check over the start window and the gains on 2 or more datasets is recorded; the values are kept or tuned; the docs cite it.
 
 #### P4-46 hd-emg preset: validate on public high-density EMG data
+- **R-112 parent scope.** Quantify false flags and the effect of common averaging against independent labels, record results and cite them in the docs. Outside evidence: [P4-57](#p4-57-independent-quality-labels-for-dense-emg).
 - **R-111 (6c7fbbbf).** Added a blinded quality assessment protocol. All 19 generated scoring checks passed. No independent labels or false-flag estimate yet.
 - **Gap:** 431 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
 - **Status:** `in_progress`. `1d72e5c` `261e431`. The two high-density EMG reports measure common referencing, including a separate post-warm-up excerpt. Independent clean-channel labels needed for a false-positive estimate remain unavailable.
@@ -1578,6 +1584,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** `hd-emg` is checked on at least one public high-density EMG recording (false-flag rate, effect of the common average); results recorded; the docs cite them.
 
 #### P4-47 KT-sEMG unit: confirm mV
+- **R-112 parent scope.** Reconcile the confirmed unit with the loader and documentation and test the scale. Do not assume mV. Outside evidence: [P4-56](#p4-56-kt-csv-export-unit-evidence).
 - **R-111 (6c7fbbbf).** Verified acquisition gain and scale against full methods and the hardware report. Neither establishes the CSV export unit. No rescaling.
 - **Gap:** 432 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
 - **Status:** `in_progress` (2026-12-15). Commit `3191b61f` corrected `docs/signal-processing.md`. Neither the KT-sEMG dataset description nor the paper abstract establishes the voltage unit. The loader preserves the stored scale. Confirmation of the unit or a documented conversion is still required.
@@ -1659,6 +1666,16 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** P4-49 (done with caveats); CPU.
 - **Source:** P4-49 (`f8d488f`, docs): the guard is calibrated on pooled participants. The wrong-commit bound holds for the pool, not for each user. The docs warn about it.
 - **Done when:** per-user results (calibrated or not, commits, wrong commits) for each participant, and the number of items per user that a per-user guarantee needs; or the docs keep the warning with these numbers.
+
+#### P4-56 KT CSV export unit evidence
+- **Gap:** 555 of the [open-gap list](open-gaps.md). Parent: P4-47.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** An author response, paper or export code establishes the CSV unit. Acquisition gain alone is insufficient.
+
+#### P4-57 Independent quality labels for dense EMG
+- **Gap:** 556 of the [open-gap list](open-gaps.md). Parent: P4-46.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** Independent assessors supply blinded quality labels under the filed protocol for the public recording.
 
 ## P5. Trust layer to product grade
 **Goal:** the trust layer works for one person, gives stated guarantees, records where each output came from, respects consent, and runs on the device.
@@ -2203,6 +2220,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** The b2t24-t12 entry has controls made by running the T12 v2 network on time-shuffled and on all-zero neural features of each test trial (CPU decode, no GPU), and the card shows both control results. The willett-hw entry gets input-level controls when it uses a decoder that we can rerun (P14-12 / P15-08); until then the manifest keeps the stand-in note.
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
+- **R-112 parent scope.** Check objections after the deadline, resolve them and record the decision. Apply the same rule in the submission guide, board and tested ranking code. Outside evidence: [P6-19](#p6-19-proposal-5-consensus-period).
 - **R-111 (6c7fbbbf).** Opened proposal #5 at 2026-12-18 07:31:47 UTC. Check for objections after 2026-12-25 07:31:47 UTC before any adoption. No ranking change.
 - **2026-12-17 (R-102).** b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
@@ -2308,6 +2326,11 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Depends on:** P6-17 (page done); the scorer; CPU.
 - **Source:** P6-17 page review (`36053b7`, `6acd706`): the page explains commit, offer and withhold, but the v0.2 score cards give no separate offer and withhold counts, so the board cannot show them.
 - **Done when:** the score card has optional offer and withhold counts (new optional fields), the scorer fills them, the benchmark page shows them; no existing card number changes.
+
+#### P6-19 Proposal 5 consensus period
+- **Gap:** 553 of the [open-gap list](open-gaps.md). Parent: P6-07.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** The objection period for proposal #5 ends at 2026-12-25 07:31:47 UTC. Expiry alone does not adopt the proposal.
 
 ## P7. Conformance + certification
 **Goal:** anyone can prove that an implementation speaks NTS correctly.
@@ -2598,6 +2621,7 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 
 ### Exit criteria
 - Licence decision recorded. DCO check active. CODEOWNERS file exists.
+- **P9-01 (R-112).** Local scope done at 6c7fbbbf. The DCO workflow, adapter CODEOWNERS and maintainer guide passed review. GitHub registered the workflow and reported zero ownership syntax errors. Independent outside tasks are [P9-05](#p9-05-licence-and-patent-decision) and [P9-06](#p9-06-hosted-dco-evidence).
 - **P9-01 (R-111).** Added the PR DCO workflow, adapter CODEOWNERS and maintainer guide. GitHub recognizes the workflow and reports zero ownership syntax errors. First hosted sign-off check pending. No licence or patent decision.
 - Second maintainer, foundation application, steering group: **externally blocked**.
 
@@ -2613,6 +2637,16 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 - **Depends on:** user decision D-12 (GOVERNANCE section 7: a change needs one maintainer approval and a 7-day objection window; the user is the only maintainer).
 - **Source:** `65fb6ab` / `d105312` (maturity levels): GOVERNANCE.md section 5 says "all parts are at Development" and uses its own 4-level ladder (Development, Stable, Deprecated, Removed). This conflicts with the README and `docs/maturity-levels.md` (Development, Alpha, Beta, Release Candidate, Stable, Deprecated).
 - **Done when:** after the user approves, GOVERNANCE.md uses the 6-level ladder and points to the maturity-levels page; the 7-day objection window is respected; the maturity test checks GOVERNANCE.md too.
+
+#### P9-05 Licence and patent decision
+- **Gap:** 558 of the [open-gap list](open-gaps.md). Parent: P9-01.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** Record the owner decision on spec text licensing and patents.
+
+#### P9-06 Hosted DCO evidence
+- **Gap:** 559 of the [open-gap list](open-gaps.md). Parent: P9-01.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** Verify and record the DCO sign-off check on a hosted pull request. Workflow registration alone is insufficient.
 
 ## P10. Adoption plan
 **Goal:** decoders and devices outside the project emit NeuralTextStream. This is the success metric ([playbook](open-source-playbook.md#success-metrics)).
@@ -2912,6 +2946,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
 #### P12-09 Guard for actions
+- **R-112 parent scope.** Register the multi-person inventory and complete the single CPU frontier check, provenance proposal and threat model, or document the quantitative negative outcome. Outside evidence: [P12-10](#p12-10-owner-clearance-for-eegmmi-access).
 - **R-111 (6c7fbbbf).** Generated checks and independent review passed for the offline cue producer. Only one local unilateral imagery recording was found. A registered multi-person inventory and EEGMMI measurements remain outstanding.
 - **2026-12-17 (R-102).** af7478e4 adds an offline false-accept versus utility report, SVG and generated checks. EEGMMI evidence and the action provenance decision remain pending. No safety claim.
 - **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
@@ -2924,8 +2959,14 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 
 **Effort:** 20–35 agent-days; about 8 h user review. **Depends on:** P1 1.0 RC, P2, P3, P5.
 
+#### P12-10 Owner clearance for EEGMMI access
+- **Gap:** 549 of the [open-gap list](open-gaps.md). Parent: P12-09.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** The owner clears access to EEGMMI for the proposed confirmation test.
+
 ## P13. Public benchmark hub (added 2026-11-11)
 
+**P13-03 (R-112).** Verify automatic PR scoring, all four stages, leak checks, board rebuild and public delivery. Resolve failures before closure. Outside evidence: [P13-36](#p13-36-hosted-scoring-evidence-for-pr-3).
 **P13-03 (R-111).** PR #3 passed both validations. The leaderboard check was fresh and 39 local checks passed. Live scoring, leak review and public delivery still need evidence.
 
 **P13-03 (2026-12-08).** 0ffedd44 binds three scorecard output references to the scored files. Hosted submission with real truth and public delivery remain open.
@@ -3208,6 +3249,11 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 - **Depends on:** P13-22 (the first real run); the deploy key (P13-33); CI.
 - **Source:** D-03 carried out 2026-12-03: no test runs the live scoring path (gate, fetch-truth with the real deploy key, score, report). [P13-22](roadmap-standard.md#p13-22-benchmark-score-path-with-real-secrets) is one manual run only. A key rotation or a workflow change can break scoring without a signal.
 - **Done when:** a repeatable test (manual dispatch or schedule) sends a fixed test submission through all four steps with the real key; the leak check passes; no truth reaches the log, the card or the comment; a failure is visible in CI.
+
+#### P13-36 Hosted scoring evidence for PR 3
+- **Gap:** 552 of the [open-gap list](open-gaps.md). Parent: P13-03.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** The hosted scoring workflow supplies its result for PR #3. Both validation checks passed, but scoring is pending.
 
 ## P14. Value first: a useful toolkit (added 2026-11-15)
 **Goal:** people install `fidetype` because it is useful today, not only because it is a format. The format spreads as a side effect, as with LangChain ([LangChain case study](../sources/case-study-langchain.md)). P14 adds user value and credibility. It does not change the scope, order or priority of P1–P13.
@@ -3576,6 +3622,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A pre-registered study (tasks; measures such as SUS and task time; accessibility checks with switch and eye-gaze users) runs with consent. A results page reports the findings and the UI fixes. **`externally_blocked`** (ethics approval, volunteers).
 
 #### P14-37 Packaged installer for end users
+- **R-112 parent scope.** Verify the clean install of the collector, typing UI, model and Start menu entry without Python setup. Check refusal, fix defects and document any certificate step. Outside evidence: [P14-141](#p14-141-clean-windows-guest-evidence).
 - **R-111 (6c7fbbbf).** Generated installer checks passed 20 cases and skipped the disposable guest compiler case. Prerequisite logic passed. Clean VM installation with the private model and missing-runtime refusal remain unverified. No signing.
 - **2026-12-15.** Hosted run 49663792603 verified bundled LSL with the runtime present. A clean Windows VM without the required runtime must still verify installer refusal.
 - **December 12 batch.** The optional KT model checker passed eight generated checks, the component passed eleven, the simulated dialog two and the installed-model helper six. Static recheck passed for pinned export, group changes, /NOICONS and owned-file withdrawal. The VM-only shortcut transition was deselected. Verify the installed shortcut target, arguments, working directory and checker after reselection, then demonstrate collector, typing UI, model access and removal on a clean guest.
@@ -4024,6 +4071,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a CI test compares the public API (Python `__all__` plus signatures; TS and Rust exports) with a committed snapshot; a change needs a snapshot update plus a changelog entry.
 
 #### P14-89 Installer PR-build upload skip seen in a real pull request
+- **R-112 parent scope.** Verify the exact PR head and run. Require passing build and tests, skipped upload and skipped digest. Repair and reverify any failure. Outside evidence: [P14-140](#p14-140-hosted-installer-run-for-pr-4).
 - **R-111 (6c7fbbbf).** Opened draft PR #4 for the installer workflow. Run 50248526759 needs successful build and test steps with skipped upload and digest.
 - **Gap:** 376 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
 - **Status:** `in_progress`.
@@ -4485,6 +4533,16 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Depends on:** D-02 (the owner's "upload" of the weights); P14-02.
 - **Source:** LSL docs page (`7ec64a7`): a live LSL demo of a speech BCI with the trust guard needs a speech decoder that outside users can download. No speech decoder weights are published yet.
 - **Done when:** the weights are published (D-02), and a documented command runs replay -> LSL -> speech decoder -> trust guard -> text with the published weights only.
+
+#### P14-140 Hosted installer run for PR 4
+- **Gap:** 550 of the [open-gap list](open-gaps.md). Parent: P14-89.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** GitHub returns a conclusion for run 50248526759 on PR #4 at 7fa9945b82946ed95f02b407b0f732ed85f524a1. A failed run is not acceptance.
+
+#### P14-141 Clean Windows guest evidence
+- **Gap:** 551 of the [open-gap list](open-gaps.md). Parent: P14-37.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** A clean VM provides evidence for missing-runtime refusal and installation with the private model, without disclosing model contents.
 
 ## P15. Frontier (added 2026-11-15, leads)
 **Goal:** move toward the [north star](north-star.md): a BCI that reads language from any body signal, teaches itself from daily use, and provably never puts words in the user's mouth. P15 runs the first experiments of the three frontier pillars and their follow-ups.
@@ -5014,6 +5072,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the three tracks exist with fixed seeds and docs, and the shipped guards are scored on them.
 
 #### P15-57 Periodic literature check
+- **R-112 parent scope.** After discussion, ingest agreed sources, update north-star and novelty pages and log the cycle. The recurring parent stays open. Outside evidence: [P15-104](#p15-104-owner-discussion-of-the-december-literature-shortlist).
 - **R-111 (6c7fbbbf).** Reviewed four candidate preprints in wiki/progress/literature-2026-12-17.md. Discuss before ingest. Repeating item stays open.
 - **Gap:** 233 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the user request of 2026-11-24). Follow-up of P15-10.
 - **Status:** `in_progress` (2026-11-24; first cycle done, repeating item). Cycle 2026-11-28: check done (12 items, window about 2026-09 to 2026-11; the north star holds); the user approved the ingest of 3 sources (Brosler et al. 2026, Jayalath & Parker Jones 2026, Wang et al. EMNLP 2026 + a Typing Matters summary; done, 85af4ee, tracker R-46) and seven new items (gaps 264-270).
@@ -5422,6 +5481,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Review update (2026-12-12).** The paired counterbalanced producer and compare.py passed independent synthetic review after fixes to identifier privacy and identical-artifact score-band checks. All 31 producer and comparison tests passed. Real reversed-exposure fits, verified paired decisions and source-checked exposure are still needed to distinguish selection effects from transfer failure. [Producer review](../../experiments/2026-12-07-precision-transfer/notes-2026-12-12-paired-decision-export-review.md) [Comparison review](../../experiments/2026-12-07-precision-transfer/notes-2026-12-12-counterbalanced-review.md)
 - **Done when:** An independently reviewed comparison can distinguish the proposed causes of the T12 precision failure.
 
+#### P15-104 Owner discussion of the December literature shortlist
+- **Gap:** 557 of the [open-gap list](open-gaps.md). Parent: P15-57.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** The owner discusses the four candidates in the 2026-12-17 shortlist before ingest. This wait covers this cycle only.
+
 ## P16. Write side: emotion and memory (exploration) (added 2026-11-15, later)
 **Goal:** find out, with evidence, whether a BCI can stimulate or replicate emotion or memory, and what part of that Fidetype could do safely. All Fidetype work so far is **read side** (signal → text). P16 looks at the **write side** (stimulation → brain state).
 
@@ -5657,6 +5721,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** at least 5 users use the app for at least 2 weeks each, with consent. A results page reports safe WPM, the measured wrong-commit rate against the bound, and use time per user (aggregates only). **`externally_blocked`** (ethics approval, volunteers).
 
 #### P17-03 Own data-collection protocol, consent form and data plan
+- **R-112 parent scope.** Complete the protocol, consent and data plan with those inputs. Resolve the failed review and pass a fresh checklist review before submission. Outside evidence: [P17-12](#p17-12-site-requirements-for-the-study-package).
 - **R-111 (6c7fbbbf).** Independent review of the four local drafts failed. Device and visit limits, participant information, and site privacy arrangements remain open. No submission. See wiki/progress/study-readiness.md.
 - **2026-12-17 (R-102).** Ethics review is still outstanding. No submission.
 - **Goal:** be ready to record our own data the day ethics approval and a device exist.
@@ -5713,6 +5778,11 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - P17-02, P17-04, P17-05, P17-09 and P17-11 stay externally blocked until outside people act.
 
 **Effort:** 40–70 agent-days (our estimate); user: ethics, volunteers, partners, legal review, publishing. **Window:** 2028-01-01 → 2028-12-31 for the agent items. The externally blocked items have no date.
+
+#### P17-12 Site requirements for the study package
+- **Gap:** 548 of the [open-gap list](open-gaps.md). Parent: P17-03.
+- **Status:** `externally_blocked` (R-112, 2026-12-17).
+- **Done when:** The site supplies ethics submission requirements, device and visit limits, participant information and privacy arrangements. Ethics approval stays with P17-04.
 
 ## P18. Reach: hardware, models, languages, outputs, standards (added 2026-11-20, after the roadmap)
 **Goal:** widen the north star: more body signals (our own open EMG band), one model across bodies, more languages, outputs beyond text, and a formal standard. Every new output keeps the same no-false-words guarantee.

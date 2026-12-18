@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 23:50 PST (records R-112)
+
+- Head 8ca5fb09. Split twelve outside waits from eleven R-111 parents (gaps 548 to 559, [mapping](wiki/log.md)). Only P9-01 local delivery closed at 6c7fbbbf after review and GitHub registration checks. P9-05 tracks the licence and patent decision. P9-06 tracks hosted DCO evidence independently. 739/846 done, 107 remaining, 71 externally blocked and 28 parked.
+- P14-89 and P13-03 remain open. Check installer PR #4 run 50248526759 against head 7fa9945b82946ed95f02b407b0f732ed85f524a1 separately. PR #3 validation does not establish scoring or public delivery. No hosted checks here. Check proposal #5 for objections after 2026-12-25 07:31:47 UTC.
+- Preserve the preprint freeze, R-100 inputs, R-102 recovery safeguards and P13-24 hold. No restart, concurrent studies or timing. Keep the separate Pages verification and all earlier holds.
+
 ## Update 2026-12-17 23:43 PST (records R-111)
 
 - 6c7fbbbf covers the 11 requested items. Two moved from todo to in progress. No full closure. 738/846 done.
