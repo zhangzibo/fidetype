@@ -5,4 +5,5 @@
 | Folder | What it holds |
 |---|---|
 | [paper1/](paper1/README.md) | Drafts, reviews and build files of our first paper |
+| [spec-benchmark/](spec-benchmark/manuscript.md) | Manuscript draft on NeuralTextStream and the measurement of wrong commits under four policies |
 | [outreach/](outreach/README.md) | Draft messages and a one-page summary for possible partners |
