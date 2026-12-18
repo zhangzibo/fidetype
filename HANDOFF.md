@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 18:58 PST (records R-105)
+
+- Head cd75f961. All three items remain open. Tracker unchanged at 736/845 done, 109 remaining. No new decisions or approvals.
+- **Preprint audit active.** Keep the 15:40 freeze and its check, stop and resume instructions below. No concurrent studies or timing work.
+- **P13-24 recovery hold.** Preserve the R-100 inputs, wrapper, evidence and scratch. R-102 safeguards remain in force. No restart during the audit. Attempt 3 still requires investigation, exclusive CPU coordination and separate approval.
+- P2-24 (gap 281). Reviews passed for 17 runners at 939c03f9 and 10 at 5f10be51 after the retry logging fix. The frozen M4-13 evaluation cache and legacy coverage remain open.
+- P2-27 (gap 284). Four GRU restart checks passed at 5f10be51 after correcting the lookahead fixture. Other restart paths and stochastic recovery remain open.
+- M2-12. cd75f961 registers the [simulator comparison](experiments/2026-12-17-guard-retune/plan.md) after the frame evidence fix. No measurements. Keep the CPU hold.
+
 ## Update 2026-12-17 18:42 PST (records R-104)
 
 - Base 0796a4b8. The owner approved both decisions. Dashboard 736/845 done, 109 remaining. Retain the preprint freeze and P13-24 recovery hold below.

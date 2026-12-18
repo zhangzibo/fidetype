@@ -29,7 +29,7 @@
 <tr><td><a href="../questions/roadmap-standard.md#p2-27-dry-run-resume-tests-in-a-new-process">P2-27</a><br>medium</td><td><details><summary>Dry-run resume tests must resume in a new process</summary>
 <p>each GPU runner with stop / resume has a CPU test that stops a run, starts a new process and resumes it; the experiments README and the runner template state the rule.</p>
 
-<p>Tracker note &middot; 2026-12-17 (R-102). bcbf86ff covers fresh-process schedule recovery for P15-41, P15-43 and P15-45. Four generated CPU cases cover block reuse, the saved first failure and completed runs. Other restart paths remain open, including frozen M4-13. Earlier record. Partial 2026-12-16 (64c215b8). Generated E1 logits tests cover fresh-process resume after one and two completed models. Resumed files matched uninterrupted outputs byte for byte. Other restart paths including frozen M4-13 remain open. Earlier record. 2026-12-15. Commit 6eff744a. Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 stro</p></details></td><td>CPU tests.</td><td>in_progress<br>engineering</td></tr>
+<p>Tracker note &middot; 2026-12-17 (R-105). 5f10be51 adds four generated fresh-process checks for clean stops in T12, T12 v2 and M4-01 lookahead, including a separate mid-epoch lookahead restart. Review found that equal draws hid a skipped random draw. Seed 5 gives [0, 5] and the revised test rejects the mutated [0, 0] restart. Re-review passed. Simulated updates check scheduling and restoration only. Toronto EMG, full CG2 replay, E1 adaptation and frozen M4-13 stochastic recovery remain open. Earlier record. 2026-12-17 (R-102). bcbf86ff covers fresh-process schedule recovery for P15-41, P15-43 and P15-45. Four generated CPU cases cover block reuse, the saved first </p></details></td><td>CPU tests.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md#p12-09-guard-for-actions">P12-09</a><br>medium</td><td><details><summary>Guard for actions (BCI-to-agent prompt injection) (open gap 530)</summary>
 <p>on EEGMMI (CPU) our guard reproduces a false-accept against utility frontier for a confirmation channel; a provenance field for decoded actions is proposed (FEP draft or spec note); the guard docs state the threat model (benign noise or adversarial input); or numbers say why not. Keep it to one experiment.</p>
 
@@ -237,7 +237,7 @@
 <tr><td><a href="../questions/roadmap-standard.md">M2-12</a><br>unspecified</td><td><details><summary>Re-tune guard for retuned beam (inconsistency + p_top1)</summary>
 <p>Re-tune guard for retuned beam (inconsistency + p_top1)</p>
 
-</details></td><td>Retuned beam and independent calibration inputs.</td><td>todo<br>engineering</td></tr>
+</details></td><td>Retuned beam and independent calibration inputs.</td><td>in_progress<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md">M4-04</a><br>unspecified</td><td><details><summary>Write and release the preprint</summary>
 <p>Prepare reproducibility material for the second paper.</p><p>Completion criterion &middot; Write and release the preprint</p>
 <p>Completion gate &middot; Paper results and author release.</p>
