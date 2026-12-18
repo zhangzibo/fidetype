@@ -1,0 +1,40 @@
+{"id":"legacy","fields":{"shown":["red blue"]},"rc4":["red blue"],"fallback":["red blue"],"counted":[null]}
+{"id":"prefix","fields":{"profile":"text","shown":["red blue green","other"],"n_words_committed":2,"n_words_top1":3,"complete":false},"rc4":["red blue green"],"fallback":["red blue"],"counted":["red blue"]}
+{"id":"already-cut","fields":{"shown":["red blue"],"n_words_committed":2,"n_words_top1":3,"complete":false},"rc4":["red blue"],"fallback":["red blue"],"counted":["red blue"]}
+{"id":"whole","fields":{"shown":["red blue"],"n_words_committed":2,"n_words_top1":2,"complete":true},"rc4":["red blue"],"fallback":["red blue"],"counted":["red blue"]}
+{"id":"counts-alone","fields":{"shown":["red blue"],"n_words_committed":1,"n_words_top1":2},"rc4":["red blue"],"fallback":["red"],"counted":["red"]}
+{"id":"committed-alone","fields":{"shown":["red blue"],"n_words_committed":1},"rc4":["red blue"],"fallback":["red"],"counted":["red"]}
+{"id":"top-alone","fields":{"shown":["red blue"],"n_words_top1":3},"rc4":["red blue"],"fallback":[null],"counted":[null]}
+{"id":"prefix-alone","fields":{"shown":["red blue"],"complete":false},"rc4":["red blue"],"fallback":[null],"counted":[null]}
+{"id":"whole-alone","fields":{"shown":["red blue"],"complete":true},"rc4":["red blue"],"fallback":["red blue"],"counted":[null]}
+{"id":"whole-with-top","fields":{"shown":["red blue"],"complete":true,"n_words_top1":2},"rc4":["red blue"],"fallback":["red blue"],"counted":[null]}
+{"id":"whole-short","fields":{"shown":["red"],"complete":true,"n_words_top1":2},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"flag-overrun","fields":{"shown":["red blue"],"complete":true,"n_words_committed":1},"rc4":["red blue"],"fallback":[null],"counted":[null]}
+{"id":"shown-over-top","fields":{"shown":["red blue green"],"n_words_committed":1,"n_words_top1":2},"rc4":["red blue green"],"fallback":[null],"counted":[null]}
+{"id":"prefix-with-count","fields":{"shown":["red blue"],"complete":false,"n_words_committed":1},"rc4":["red blue"],"fallback":["red"],"counted":["red"]}
+{"id":"missing-text","fields":{"n_words_committed":1,"n_words_top1":2,"input":{"text":"other"}},"rc4":[null],"fallback":[null],"counted":[null]}
+{"id":"empty-list","fields":{"shown":[]},"rc4":[null],"fallback":[null],"counted":[null]}
+{"id":"blank","fields":{"shown":["  ","other"],"n_words_committed":1},"rc4":["  "],"fallback":[null],"counted":[null]}
+{"id":"zero","fields":{"shown":["red"],"n_words_committed":0,"n_words_top1":1},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"negative","fields":{"shown":["red"],"n_words_committed":-1},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"null-count","fields":{"shown":["red"],"n_words_committed":null},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"boolean","fields":{"shown":["red"],"n_words_committed":true},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"string","fields":{"shown":["red"],"n_words_committed":"1"},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"fraction","fields":{"shown":["red"],"n_words_committed":0.5},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"decimal","fields":{"shown":["red"],"n_words_committed":1.0},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"exponent","fields":{"shown":["red"],"n_words_committed":1e0},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"max-top","fields":{"shown":["red"],"n_words_committed":1,"n_words_top1":9007199254740991},"rc4":["red"],"fallback":["red"],"counted":["red"]}
+{"id":"unsafe-top","fields":{"shown":["red"],"n_words_committed":1,"n_words_top1":9007199254740992},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"bad-flag","fields":{"shown":["red"],"complete":"false","n_words_committed":1},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"over-top","fields":{"shown":["red blue"],"n_words_committed":2,"n_words_top1":1},"rc4":["red blue"],"fallback":[null],"counted":[null]}
+{"id":"under-shown","fields":{"shown":["red"],"n_words_committed":2,"n_words_top1":3},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"whole-conflict","fields":{"shown":["red"],"complete":true,"n_words_committed":1,"n_words_top1":2},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"prefix-conflict","fields":{"shown":["red"],"complete":false,"n_words_committed":1,"n_words_top1":1},"rc4":["red"],"fallback":[null],"counted":[null]}
+{"id":"extra-after-whole","fields":{"shown":["red blue"],"n_words_committed":1,"n_words_top1":1},"rc4":["red blue"],"fallback":[null],"counted":[null]}
+{"id":"spacing","fields":{"shown":["  red,\u00a0\tblue\u001cgreen  "],"n_words_committed":2},"rc4":["  red,\u00a0\tblue\u001cgreen  "],"fallback":["  red,\u00a0\tblue"],"counted":["  red,\u00a0\tblue"]}
+{"id":"whole-spacing","fields":{"shown":["  red  "],"n_words_committed":1},"rc4":["  red  "],"fallback":["  red  "],"counted":["  red  "]}
+{"id":"preview","fields":{"shown":["red"],"is_final":false,"n_words_committed":1},"rc4":[],"fallback":[],"counted":[]}
+{"id":"offer","fields":{"shown":["red"],"action":"OFFER","n_words_committed":1},"rc4":[],"fallback":[],"counted":[]}
+{"id":"intent","fields":{"shown":["red"],"profile":"intent","n_words_committed":1},"rc4":[],"fallback":[],"counted":[]}
+{"id":"unknown","fields":{"shown":["red"],"profile":"future","n_words_committed":1},"rc4":[],"fallback":[],"counted":[]}
+{"id":"other-event","fields":{"shown":["red"],"type":"hypothesis","n_words_committed":1},"rc4":[],"fallback":[],"counted":[]}
