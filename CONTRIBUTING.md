@@ -200,7 +200,7 @@ The [adapter catalogue](docs/adapters.md) lists every adapter and the planned on
 
 Examples made from the template: [`edf.py`](src/fidetype/adapters/edf.py) (EDF / EDF+ / BDF files) and [`openbci_gui.py`](src/fidetype/adapters/openbci_gui.py) (OpenBCI GUI recordings), with their tests.
 
-Use the "Adapter request" issue template to propose an adapter. In the future, adapter owners can be listed in a `CODEOWNERS` file. Then they review the changes to their adapter.
+Use the "Adapter request" issue template to propose an adapter. [CODEOWNERS](.github/CODEOWNERS) routes adapter reviews to the repository owner. See the [maintainer guide](MAINTAINERS.md) for review and handoff steps.
 
 ## 8. Spec changes: FEPs
 A change to a spec in [`spec/`](spec/) needs a **FEP** (Fidetype Enhancement Proposal).
@@ -221,6 +221,15 @@ git commit -s -m "Fix the NPZ reader for old files"
 ```
 
 This adds a line `Signed-off-by: Your Name <you@example.com>` to the commit message. Use a name and an address that you are willing to make public. A GitHub `noreply` address is acceptable.
+
+The DCO check looks for a single-line `Signed-off-by` trailer in the final
+trailer block of each commit, including merge commits. Leave a blank line
+before the block. The name and address must match the commit author exactly.
+Check your Git identity before committing. If you commit another person's
+work, your own sign-off alone cannot supply their certification.
+
+Keep each pull request to 250 commits or fewer. Split larger changes into
+smaller reviews. The check stops when it cannot verify the full commit list.
 
 ## 10. Security issues
 Do not report a vulnerability in a public issue. Follow [SECURITY.md](SECURITY.md).

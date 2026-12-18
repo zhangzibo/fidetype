@@ -1,0 +1,6 @@
+# The repository owner handles adapter review until a maintainer takes a path.
+/src/fidetype/adapters/ @zhangzibo
+/tests/test_adapter*.py @zhangzibo
+/docs/adapters.md @zhangzibo
+/docs/adapters.json @zhangzibo
+/.github/CODEOWNERS @zhangzibo

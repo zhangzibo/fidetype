@@ -124,3 +124,18 @@ spec/
     0009-modality-semantic-conventions.md
     0010-data-licence-keys.md
 ```
+
+## Reading a sparse frame in [RC4 section 4.2](nts-1.0-rc4.md#42-frame)
+
+**Sparse frame example (informative).** Suppose the [header](nts-1.0-rc4.md#31-header-fields) sets
+`vocab` to `["a", "b", "c", "d"]` and `blank_id` to `null`. This frame uses rounded natural logs.
+
+```json
+{"type":"frame","t":0.1,"top_ids":[2,0],"top_log_probs":[-0.693147,-1.386294],"rest_log_prob":-1.386294}
+```
+
+The first score belongs to `c` (index 2) and the second to `a` (index 0).
+FRM-3 counts the rest mass once, so the probabilities sum to about
+`0.50 + 0.25 + 0.25 = 1`. With uniform spreading (FRM-5), `b` and `d` each
+get `0.25 / 2 = 0.125`. In vocabulary order the probabilities are about
+`[0.25, 0.125, 0.50, 0.125]`. A dense `log_probs` row holds their natural logs.
