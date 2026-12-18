@@ -129,6 +129,15 @@ def build(out, cross_check=None):
             print("warning: Cargo or rustdoc unavailable; skipping Rust API reference", file=sys.stderr)
         if preview.is_dir():
             if node:
+                benchmark = preview / "benchmark/index.html"
+                html = benchmark.read_text(encoding="utf-8")
+                marker = "<!-- SDK references -->"
+                if html.count(marker) != 1:
+                    raise ValueError("missing benchmark SDK navigation slot")
+                links = [f'<a href="../sdk/{lang}/api/index.html">{label} API reference</a>'
+                         for lang, label in (("python", "Python"), ("typescript", "TypeScript"), ("rust", "Rust"))
+                         if (preview / "sdk" / lang / "api/index.html").is_file()]
+                benchmark.write_text(html.replace(marker, "\n".join(links)), encoding="utf-8")
                 subprocess.run([node, SITE / "build.js", "--out", preview, "--check-only"], check=True)
             check_output(out)
             out.mkdir(parents=True, exist_ok=True)

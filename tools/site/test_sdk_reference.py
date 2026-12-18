@@ -43,6 +43,11 @@ def test_sdk_routes(tmp_path, monkeypatch, capsys, ts, rust):
     monkeypatch.setattr(subprocess, "run", generate)
     BUILD(out)
     warnings = capsys.readouterr().err
+    board = (out / "benchmark/index.html").read_text(encoding="utf-8")
+    assert 'href="../docs/sdks.html"' in board
+    for lang in ("python", "typescript", "rust"):
+        route = f"sdk/{lang}/api/index.html"
+        assert (f'href="../{route}"' in board) == (out / route).is_file()
     if (out / "sdk/python/api/index.html").is_file():
         assert (out / "sdk/cli/index.html").is_file()
         guide = (out / "docs/sdks.html").read_text(encoding="utf-8")

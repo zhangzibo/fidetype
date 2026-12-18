@@ -11,6 +11,13 @@ test('public SDK guides resolve from the SDK index and from each other', t => {
   build(out);
   const read = url => fs.readFileSync(path.join(out, url), 'utf8');
   const index = read('docs/sdks.html');
+  const benchmark = read('benchmark/index.html');
+  assert.ok(benchmark.includes('href="../docs/sdks.html"'));
+  assert.ok(benchmark.includes('href="../docs/trust-quickstart.html"'));
+  assert.doesNotMatch(benchmark, /href="\.\.\/sdk\/[^/]+\/api\//);
+  assert.equal(benchmark.match(/id="guard-comparison"/g).length, 1);
+  assert.equal(benchmark.match(/id="matched-speech"/g).length, 1);
+  assert.match(benchmark, /tabindex="0" role="region" aria-labelledby="matched-speech"/);
   for (const slug of ['c', 'csharp', 'kotlin', 'kotlin/ime', 'react', 'wasm', 'grpc',
     'linux-ibus', 'macos-input', 'rust', 'typescript']) {
     const url = `sdk/${slug}/index.html`;

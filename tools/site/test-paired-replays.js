@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const md = require('./md');
-const { pairedReplays, mdPages } = require('./build');
+const { pairedReplays, speechComparison, mdPages } = require('./build');
 
 // In-memory format examples only. No recordings, replay calls or site writes.
 const digest = 'a'.repeat(64);
@@ -43,11 +43,55 @@ function nullReport() {
   };
 }
 
-test('absent reports leave only a link to the guide', () => {
+test('absent reports identify gaps alongside the guide', () => {
   const html = render();
   assert.doesNotMatch(html, /<table/);
+  assert.match(html, /Raw EMG decision latency and paired overhead are not reported/);
+  assert.match(html, /Commits per hour of recorded no-text input are not reported/);
   assert.match(html, /href="\.\.\/docs\/paired-null-replay\.html"/);
   assert.ok(mdPages().some(p => p.out === 'docs/paired-null-replay.html'));
+});
+
+const speech = () => JSON.parse(fs.readFileSync(
+  path.join(__dirname, '../../benchmark/site/paired-speech-replay.json'), 'utf8'));
+
+test('matched speech table keeps the published arms, paired differences and intervals separate', () => {
+  const report = speech();
+  const html = speechComparison(report);
+  const rows = [...html.matchAll(/<tr[^>]*><th scope="row">([^<]+)<\/th>(.*?)<\/tr>/g)];
+  const expected = [
+    ['Replay latency · p50', 'replay_p50_ms'], ['Replay latency · p95', 'replay_p95_ms'],
+    ['Wrong commits / all trials', 'wrong_per_trial'], ['Commits / uniform trials', 'commits_per_uniform_trial'],
+    ['Guard overhead · p50', 'paired_overhead_p50_ms'], ['Guard overhead · p95', 'paired_overhead_p95_ms'],
+  ];
+  for (const [label, key] of expected) {
+    const [, , body] = rows.find(([, name]) => name.startsWith(label));
+    const keys = key.startsWith('paired_') ? [key] : ['unguarded_' + key, 'guarded_' + key];
+    const scale = key.endsWith('_ms') ? 1 : 100;
+    assert.deepEqual([...body.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(m => m[1]), keys.map(k => {
+      const metric = report.metrics[k];
+      const [v, a, b] = [metric.value, ...metric.ci].map(x => (scale * x).toFixed(2));
+      return v + ' [' + a + ', ' + b + ']';
+    }));
+  }
+  assert.match(html, /Sensor to application.*Not measured for either policy/);
+  assert.match(html, /href="[^"]+paired-speech-replay\.json"/);
+  assert.ok(html.includes(report.input_sha256));
+});
+
+test('reject unsupported sources, switched boundaries and invalid speech measurements', () => {
+  for (const change of [
+    r => { r.source = 'generated'; },
+    r => { r.boundary = 'end-to-end'; },
+    r => { r.ci.level = .9; },
+    r => { delete r.metrics.paired_overhead_p95_ms; },
+    r => { r.metrics.guarded_wrong_per_trial.value = 2; },
+    r => { r.metrics.guarded_replay_p50_ms.value = r.metrics.guarded_replay_p95_ms.value + 1; },
+  ]) {
+    const report = speech();
+    change(report);
+    assert.throws(() => speechComparison(report), /Invalid or unsupported paired replay aggregate/);
+  }
 });
 
 test('guide links to the comparison and both replay instructions', () => {
