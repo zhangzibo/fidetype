@@ -1,0 +1,23 @@
+{
+ "schema": "fidetype.benchmark.submission/0.2",
+ "track": "kt-semg",
+ "benchmark_version": "0.2",
+ "decoder": {
+  "name": "pipeline-check",
+  "weights_licence": "none"
+ },
+ "policy": {
+  "name": "abstain"
+ },
+ "guarantee": {
+  "method": "none"
+ },
+ "regime": "cross-session",
+ "controls": {
+  "shuffled": "constant abstention, no signal input",
+  "zeros": "constant abstention, no signal input"
+ },
+ "submitter": {},
+ "notes": "Pipeline check only. No model, no inputs, no candidates. Control gaps should fail.",
+ "training_data": "none"
+}
