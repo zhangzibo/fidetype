@@ -20,3 +20,9 @@ It ignores data and output paths. From the repository root, with GPU visibility 
 4. `validate_attempts(mode, rows, source_sha256=...)` takes chronological F3 target result dictionaries including retries. For EMG, provide the independently verified new checkpoint digest and record `source_sha256` (null for R) and `copy_head` (true only for E) on each row. F3 records `blank_bias` before copying. For bias, omit the digest. The validator returns retained rows by directory, including untrained rows. It rejects missing or extra attempts, unmatched priors, schedule drift and incomplete CER. It trusts the recorded loss window and provenance fields.
 
 These checks do not verify actual weights, gradients, interval boundaries, text recurrence, vocabulary order or the remaining admission gates. Independent review and authorization remain prerequisites for data access or training. No fits, scientific verdicts or queue actions are implemented here.
+
+## Full-schedule bias summary
+
+Run `controls.py bias-summary` with one JSON array on stdin. Project the 60 ordered validation records onto the exact fields in [bias_summary](controls.py). Use JSON null for unavailable final training loss. See [records("bias")](test_controls.py) for a generated example. The command checks the whole schedule before printing aggregate JSON. It accepts no paths or test fields.
+
+Each budget and learning rate has five matched seeds. The trained rate and mean final validation CER use all five, including untrained attempts. Differences are on minus off in fraction units. The two discordant counts show how often only one arm trained. This is a descriptive summary with no selection or verdict.

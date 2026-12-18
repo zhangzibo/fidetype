@@ -1,4 +1,4 @@
-"""Prospective input checks and target schedules only. Never import a runner."""
+"""Prospective schedules, input checks and validation metadata summaries only."""
 import argparse
 from collections import Counter
 from hashlib import sha256
@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 import re
+from statistics import mean
+import sys
 
 import numpy as np
 
@@ -200,10 +202,57 @@ def validate_attempts(mode, rows, *, source_sha256=None):
     return retained
 
 
+def bias_summary(rows):
+    """Summarize matched validation attempts, retaining every seed regardless of training."""
+    fields = {"stage", "arm", "sessions", "budget", "lr", "seed", "j", "steps", "run", "attempt",
+              "init_seed", "label_deranged", "n_train", "blank_bias", "prior_loss", "final_train_loss",
+              "trained", "val_cer_final"}
+    require(isinstance(rows, list) and all(isinstance(r, dict) and set(r) == fields for r in rows),
+            "expected validation metadata only")
+    retained = validate_attempts("bias", rows)
+    groups = {}
+    for r in retained.values():
+        pair = groups.setdefault((r["budget"], r["lr"]), {}).setdefault(r["seed"], {})
+        pair["off" if r["blank_bias"] is None else "on"] = r
+
+    def arm_summary(arm):
+        trained = sum(r["trained"] for r in arm)
+        return dict(trained=trained, trained_rate=trained / len(arm),
+                    mean_val_cer=mean(r["val_cer_final"] for r in arm))
+
+    result = []
+    for (budget, lr), pairs in groups.items():
+        on = [p["on"] for p in pairs.values()]
+        off = [p["off"] for p in pairs.values()]
+        on_stats, off_stats = arm_summary(on), arm_summary(off)
+        result.append(dict(
+            budget=budget, steps=STEPS[budget], lr=lr, n_pairs=len(pairs),
+            on=on_stats, off=off_stats,
+            trained_rate_on_minus_off=(on_stats["trained"] - off_stats["trained"]) / len(pairs),
+            trained_on_only=sum(a["trained"] and not b["trained"] for a, b in zip(on, off)),
+            trained_off_only=sum(b["trained"] and not a["trained"] for a, b in zip(on, off)),
+            mean_val_cer_on_minus_off=mean(a["val_cer_final"] - b["val_cer_final"] for a, b in zip(on, off))))
+    return {"split": "val", "groups": result}
+
+
+def unique(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "duplicate field")
+    return obj
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["emg", "bias"])
+    parser.add_argument("mode", choices=["emg", "bias", "bias-summary"])
     args = parser.parse_args()
+    if args.mode == "bias-summary":
+        try:
+            report = bias_summary(json.load(sys.stdin, object_pairs_hook=unique,
+                                            parse_constant=lambda token: require(False, "invalid JSON number")))
+            print(json.dumps(report, allow_nan=False))
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            parser.error("expected the complete ordered bias validation grid on stdin")
+        return
     for slot in schedule(args.mode):
         print(json.dumps(slot, allow_nan=False))
 

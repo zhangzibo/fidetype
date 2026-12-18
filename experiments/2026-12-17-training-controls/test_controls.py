@@ -1,7 +1,10 @@
 """Generated metadata only. No runner, signal, transcript or checkpoint access."""
 import importlib.util
+import io
+import json
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 import pytest
@@ -112,6 +115,41 @@ def test_bias_pairs():
                    dict(prior_loss=3.5)):
         with pytest.raises(ValueError):
             c.validate_attempts("bias", [dict(rows[0], **change), *rows[1:]])
+
+
+def test_bias_summary(monkeypatch, capsys):
+    rows = records("bias")
+    # Different failures on different seeds. Both CERs still count.
+    rows[0].update(trained=False, final_train_loss=None, val_cer_final=1.5)
+    rows[5].update(trained=False, final_train_loss=4.5, val_cer_final=1.)
+    monkeypatch.setattr(sys, "argv", ["controls.py", "bias-summary"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(rows)))
+    c.main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["split"] == "val"
+    groups = report["groups"]
+    assert [(g["budget"], g["steps"], g["lr"], g["n_pairs"]) for g in groups] == [
+        (b, steps, lr, 5) for b, steps in [(3, 500), (12, 800), (24, 1100)] for lr in (.0003, .001)]
+    first = groups[0]
+    assert first["trained_on_only"] == first["trained_off_only"] == 1
+    assert first["trained_rate_on_minus_off"] == 0
+    assert first["on"] == dict(trained=4, trained_rate=.8, mean_val_cer=.7)
+    assert first["off"] == dict(trained=4, trained_rate=.8, mean_val_cer=.6)
+    assert first["mean_val_cer_on_minus_off"] == .1
+    assert all(g["on"]["trained_rate"] == 1 and g["mean_val_cer_on_minus_off"] == 0 for g in groups[1:])
+    rows[0].update(trained=True, final_train_loss=4.)
+    assert c.bias_summary(rows)["groups"][0]["trained_rate_on_minus_off"] == .2
+
+
+def test_bias_summary_refuses_incomplete_or_mixed_splits():
+    rows = records("bias")
+    for invalid in (rows[:-1], rows + rows[:1], [rows[1], rows[0], *rows[2:]]):
+        with pytest.raises(ValueError):
+            c.bias_summary(invalid)
+    for change in (dict(split="test"), dict(test_cer_final=.1), dict(sessions=c.DATES["test"]),
+                   dict(steps=400), dict(seed=21), dict(trained=False)):
+        with pytest.raises(ValueError):
+            c.bias_summary([dict(rows[0], **change), *rows[1:]])
 
 
 def test_emg_matched_controls():
