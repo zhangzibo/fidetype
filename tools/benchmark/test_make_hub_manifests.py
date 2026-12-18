@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import tarfile
 from pathlib import Path
 
@@ -198,3 +199,108 @@ def test_failed_replace_leaves_original(local, monkeypatch):
 
     monkeypatch.setattr(Path, "replace", fail)
     rejected(*local)
+
+
+# The archive was not kept: hash the extracted folder after a recorded archive SHA-256 matches the pin.
+
+@pytest.fixture
+def extracted(local, tmp_path):
+    archive, target = local
+    folder = tmp_path / "extracted" / ROOT
+    folder.mkdir(parents=True)
+    for name, data in FILES.items():
+        (folder / name).write_bytes(data)
+    record = tmp_path / "verify.log"
+    record.write_text(f"pass1 start\n{hashlib.sha256(archive.read_bytes()).hexdigest()} *-\n1136 list\n",
+                      encoding="utf-8")
+    archive.unlink()  # the extracted path must not need the archive
+    return folder, record, target
+
+
+def run_extracted(folder, record, *extra):
+    return hub.main(["emg2qwerty-extracted", "--root", str(folder), "--archive-record", str(record), *extra])
+
+
+def rejected_extracted(folder, record, target, *extra):
+    before = target.read_bytes()
+    with pytest.raises(SystemExit) as error:
+        run_extracted(folder, record, *extra)
+    assert error.value.code == 2
+    assert target.read_bytes() == before
+    assert list(target.parent.iterdir()) == [target]
+
+
+def test_extracted_writes_hashes_and_is_idempotent(extracted, tmp_path):
+    folder, record, target = extracted
+    cache = tmp_path / "cache.jsonl"
+    assert run_extracted(folder, record, "--cache", str(cache)) == 0
+    saved = target.read_bytes()
+    result = json.loads(saved)
+    assert result["files"] == [{"name": k, "bytes": len(v), "sha256": hashlib.sha256(v).hexdigest()}
+                               for k, v in FILES.items()]
+    assert "note" not in result and "archive was not kept" in result["checksums"]
+    assert len(cache.read_text(encoding="utf-8").splitlines()) == len(FILES)
+    assert run_extracted(folder, record, "--cache", str(cache)) == 0  # resumed from the cache: same result
+    assert target.read_bytes() == saved
+    assert {p.name: p.read_bytes() for p in folder.iterdir()} == FILES  # read only
+
+
+def test_extracted_cache_row_of_a_changed_file_is_ignored(extracted, tmp_path):
+    folder, record, target = extracted
+    cache = tmp_path / "cache.jsonl"
+    st = (folder / "metadata.csv").stat()
+    cache.write_text(json.dumps({"name": "metadata.csv", "bytes": st.st_size, "mtime_ns": st.st_mtime_ns + 1,
+                                 "sha256": "0" * 64}) + "\n", encoding="utf-8")
+    assert run_extracted(folder, record, "--cache", str(cache)) == 0
+    row, = (r for r in json.loads(target.read_bytes())["files"] if r["name"] == "metadata.csv")
+    assert row["sha256"] == hashlib.sha256(FILES["metadata.csv"]).hexdigest()
+
+
+@pytest.mark.parametrize("case", ["wrong", "absent", "conflict", "other_name"])
+def test_extracted_checks_the_archive_record_first(extracted, monkeypatch, case):
+    folder, record, target = extracted
+    good = record.read_text(encoding="utf-8")
+    digest = good.split()[2]
+    record.write_text({"wrong": f"{'1' * 64} *-\n", "absent": "no digest here\n",
+                       "conflict": good + f"{'2' * 64}  {ROOT}.tar.gz\n",
+                       "other_name": f"{digest}  other.tar.gz\n"}[case], encoding="utf-8")
+    monkeypatch.setattr(hub, "_file_digest", lambda *a: pytest.fail("hashed before the archive check"))
+    rejected_extracted(folder, record, target)
+
+
+@pytest.mark.parametrize("case", ["missing", "extra", "size", "subdir", "no_root"])
+def test_extracted_folder_must_match_the_manifest(extracted, monkeypatch, case):
+    folder, record, target = extracted
+    if case == "missing":
+        (folder / "metadata.csv").unlink()
+    elif case == "extra":
+        (folder / "other.hdf5").write_bytes(b"")
+    elif case == "size":
+        (folder / "metadata.csv").write_bytes(b"a,b,c\n")
+    elif case == "subdir":
+        (folder / "nested").mkdir()
+    else:
+        folder = folder.with_name("absent")
+    monkeypatch.setattr(hub, "_file_digest", lambda *a: pytest.fail("hashed an unchecked folder"))
+    rejected_extracted(folder, record, target)
+
+
+def test_extracted_conflicting_existing_hash(extracted):
+    folder, record, target = extracted
+    obj = json.loads(target.read_bytes())
+    obj["files"][0]["sha256"] = "0" * 64
+    target.write_text(json.dumps(obj), encoding="utf-8")
+    rejected_extracted(folder, record, target)
+
+
+def test_extracted_file_changed_during_hashing(extracted, monkeypatch):
+    folder, record, target = extracted
+    digest = hub._file_digest
+
+    def touch(path, rate):
+        out = digest(path, rate)
+        os.utime(path, ns=(path.stat().st_atime_ns, path.stat().st_mtime_ns + 10**9))
+        return out
+
+    monkeypatch.setattr(hub, "_file_digest", touch)
+    rejected_extracted(folder, record, target)

@@ -507,7 +507,7 @@
         },
         {
           "form": "extracted",
-          "description": "The extracted folder emg2qwerty-data-2021-08 (1,136 files: 1,135 .hdf5 and metadata.csv). The manifest lists names and sizes from the archive listing.",
+          "description": "The extracted folder emg2qwerty-data-2021-08 (1,136 files: 1,135 .hdf5 and metadata.csv). The manifest lists the name, size and SHA-256 of each file. The names and sizes come from the archive listing. The SHA-256 values are our hashes of a copy extracted from the verified archive.",
           "manifest": "manifests/emg2qwerty-2021-08.json",
           "files": []
         }
@@ -527,7 +527,7 @@
         "login_required": false
       },
       "verify": {
-        "files": "sha256sum emg2qwerty-data-2021-08.tar.gz",
+        "files": "sha256sum emg2qwerty-data-2021-08.tar.gz (archive); python -m fidetype.benchmark.hub verify emg2qwerty --data <path>/emg2qwerty-data-2021-08 --form extracted (extracted folder)",
         "units": "python -m fidetype.benchmark.tracks verify emg2qwerty --data <path>/emg2qwerty-data-2021-08"
       },
       "prepare": null,

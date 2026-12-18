@@ -3186,7 +3186,7 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-29 Per-file checksums for the emg2qwerty extracted files
 - **Gap:** 355 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-60). Follow-up of P13-07.
-- **Status:** `in_progress` (2026-12-15). The opt-in generator in dfc482dc for per-file checksums from a verified archive passed 24 synthetic checks and independent verification. The manifest from the actual emg2qwerty archive remains pending.
+- **Status:** `done` 2026-12-18: the emg2qwerty manifest has a SHA-256 for all 1,136 extracted files, and `hub verify` checks them (tests on generated files). The archive is no longer on disk, so the archive hash comes from the download-time check.
 - **Priority:** low.
 - **Serves:** benchmark users.
 - **Depends on:** P13-07 (done); local emg2qwerty copy; CPU.

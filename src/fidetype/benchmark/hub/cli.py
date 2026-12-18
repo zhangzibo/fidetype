@@ -264,8 +264,8 @@ def cmd_verify(a: argparse.Namespace) -> int:
     rows = rows + extra
     show = rows if len(rows) <= _MAX_LINES else [r for r in rows if r["status"] not in ("ok", "size-ok")]
     for r in show:
-        extra = r.get("note") or r.get("path") or ""
-        print(f"{r['status']:16s} [{r['form']}] {r['name']}" + (f"  ({extra})" if extra else ""))
+        detail = r.get("note") or r.get("path") or ""
+        print(f"{r['status']:16s} [{r['form']}] {r['name']}" + (f"  ({detail})" if detail else ""))
     if len(rows) > _MAX_LINES:
         counts: dict[str, int] = {}
         for r in rows:

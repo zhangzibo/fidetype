@@ -45,7 +45,7 @@ The EMG choice is Toronto sEMG (decision Q1, 2026-11-18). KT-sEMG (CC BY 4.0) be
 | `brain-to-text-24` | CC0 1.0 | `b2t24-t12` | `competitionData.tar.gz` (SHA-256; MD5 of the Zenodo copy) |
 | `willett-handwriting` | CC0 1.0 | `willett-hw` | `handwritingBCIData.tar.gz` (SHA-256 and MD5) |
 | `kt-semg` | CC BY 4.0 | `kt-semg` | 88 files, per-file manifest (SHA-256 and the Dataverse MD5) |
-| `emg2qwerty` | CC BY-NC-SA 4.0, **research only** | `emg2qwerty` | the archive (SHA-256), and a manifest of the 1,136 extracted files (sizes only: no per-file checksum is published) |
+| `emg2qwerty` | CC BY-NC-SA 4.0, **research only** | `emg2qwerty` | the archive (SHA-256), and a manifest of the 1,136 extracted files (size and SHA-256 of each file; no per-file checksum is published, so the SHA-256 values are our hashes of a copy extracted from the verified archive) |
 
 For Brain-to-Text '25, the [Dryad file record](https://datadryad.org/api/v2/files/4150350) in
 [version 374060](https://datadryad.org/api/v2/versions/374060/files) lists
@@ -102,7 +102,7 @@ One entry per **dataset version**. Key = `id` + `version`.
 
 A file without a SHA-256 must carry a `note` that says how to check it.
 
-A form with many files and no single archive names a **per-file manifest** in the key `manifest` (`manifests/<name>.json` next to the registry, schema `fidetype.hub.manifest/0.1`). The manifest lists every file of the form: the path relative to the dataset root, the size in bytes and the SHA-256 (or null, with a manifest-level `note`). It holds metadata only. Manifests today: SpanishBCBL (315 MEG files; the SHA-256 is the Git LFS id of the pinned snapshot), KT-sEMG (88 files) and the extracted emg2qwerty folder (1,136 files, sizes only). `tools/benchmark/make_hub_manifests.py` builds them from streaming hashes of a local copy and stops if a hash differs from the upstream value. Since 2026-11-30 every registered archive has a SHA-256, including the B2T '25 HDF5 zip.
+A form with many files and no single archive names a **per-file manifest** in the key `manifest` (`manifests/<name>.json` next to the registry, schema `fidetype.hub.manifest/0.1`). The manifest lists every file of the form: the path relative to the dataset root, the size in bytes and the SHA-256 (or null, with a manifest-level `note`). It holds metadata only. Manifests today: SpanishBCBL (315 MEG files; the SHA-256 is the Git LFS id of the pinned snapshot), KT-sEMG (88 files) and the extracted emg2qwerty folder (1,136 files, with a SHA-256 per file). For emg2qwerty, the tool first checks the archive SHA-256 against the registry. Then it hashes the files: from the archive stream (`emg2qwerty --archive`), or, if the archive was not kept, from the extracted folder after its names and sizes match the archive listing (`emg2qwerty-extracted`). `verify` then checks each extracted file against its SHA-256. A changed file is a `sha256-mismatch`, and a missing file is a failure. `tools/benchmark/make_hub_manifests.py` builds them from streaming hashes of a local copy and stops if a hash differs from the upstream value. Since 2026-11-30 every registered archive has a SHA-256, including the B2T '25 HDF5 zip.
 
 ## 4. Replay adapter contract
 

@@ -149,3 +149,36 @@ def test_manifest_must_match_the_entry_that_references_it():
     e = copy.deepcopy(hub.get_dataset("kt-semg"))
     e["version"] = "dataverse-v9"  # the entry now disagrees with its manifest
     assert any("version" in x and "does not match" in x for x in hub.check_dataset(e))
+
+
+def test_emg2qwerty_manifest_has_a_sha256_per_file():
+    m = hub.load_manifest("manifests/emg2qwerty-2021-08.json")
+    assert len(m["files"]) == m["n_files"] == 1136
+    assert all(len(x["sha256"] or "") == 64 for x in m["files"])
+    assert "note" not in m and hub.get_dataset("emg2qwerty")["forms"][0]["files"][0]["sha256"] in m["checksums"]
+
+
+def test_verify_checks_emg2qwerty_per_file_hashes(monkeypatch, tmp_path, capsys):
+    """Generated small files in the real manifest format: ok, then a changed byte, then a missing file."""
+    data = tmp_path / "emg2qwerty-data-2021-08"
+    data.mkdir()
+    files = {"metadata.csv": b"session,user\n", "2020-01-01-1-keystrokes.hdf5": b"\x89HDF" * 64}
+    for name, blob in files.items():
+        (data / name).write_bytes(blob)
+    real = hub.load_manifest("manifests/emg2qwerty-2021-08.json")
+    rows = [{"name": n, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in sorted(files.items())]
+    man = {k: real[k] for k in ("schema", "dataset", "version", "form", "checksums")} | {
+        "n_files": len(rows), "total_bytes": sum(r["bytes"] for r in rows), "files": rows}
+    assert hub.check_manifest(man) == []
+    monkeypatch.setattr(hub, "load_manifest", lambda name: man)
+    args = ["verify", "emg2qwerty", "--data", str(data), "--form", "extracted"]
+    assert H.main(args) == 0
+    assert "OK: every found file matches" in capsys.readouterr().err
+    (data / "metadata.csv").write_bytes(b"session,uses\n")  # same size, other bytes
+    assert H.main(args) == 1
+    out = capsys.readouterr()
+    assert "sha256-mismatch" in out.out and "metadata.csv" in out.out and "FAIL" in out.err
+    (data / "metadata.csv").unlink()
+    assert H.main(args) == 1
+    out = capsys.readouterr()
+    assert "missing" in out.out and "1 of 2 registered files are missing" in out.err
