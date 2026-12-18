@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 23:43 PST (records R-111)
+
+- 6c7fbbbf covers the 11 requested items. Two moved from todo to in progress. No full closure. 738/846 done.
+- [Installer PR](https://github.com/zhangzibo/fidetype/pull/4) and [coverage proposal](https://github.com/zhangzibo/fidetype/issues/5) opened. Check the exact run and consensus period before adoption. No signing, release or data collection.
+- Keep the audit freeze, R-100 and R-102 instructions and P13-24 hold below. No new local study or GPU work. The approved Pages dispatch 50243461368 was cancelled. Verify the replacement main deployment separately.
+
 ## Update 2026-12-17 22:46 PST (records R-110)
 
 - Head 87aad081. P2-27 (gap 284) closed for coverage at 5a210094. All 34 [inventory rows](experiments/runner-recovery.md) reviewed. Seven strict restart failures remain unresolved in P2-84 (gap 547). 738/846 done, 108 remaining.

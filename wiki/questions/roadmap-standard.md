@@ -126,7 +126,7 @@ Effort is rough. **1 agent-day** = about 8 h of subagent work. "User" = hours of
 
 | Task | State after RC1 | What is left |
 |---|---|---|
-| P1-01 data model | in progress | Provenance block, frame-level multi-head, lattices, embeddings: deferred to 1.1 (Appendix A); RC2 resolved header-version gap G-2 under P1-08. The RC4 guide passed seven generated Python file and in-process compatibility cases [Review](../progress/rc4-scope.md). |
+| P1-01 data model | in progress | Added an informative RC4 sparse frame example to spec/README.md. No normative or implementation changes. Stable adoption remains open. Provenance block, frame-level multi-head, lattices, embeddings: deferred to 1.1 (Appendix A); RC2 resolved header-version gap G-2 under P1-08. The RC4 guide passed seven generated Python file and in-process compatibility cases [Review](../progress/rc4-scope.md). |
 | P1-02 protobuf + generated JSON Schema | done (2026-11-15) | [`spec/proto/`](../../spec/proto/README.md) + generated `spec/schemas/nts-v1.schema.json`, CI drift and parity checks ([NTS protobuf schema](../concepts/nts-proto-schema.md)); open spec questions Q-1 … Q-8 for the next RC |
 | P1-03 versioning, SDK matrix, FEP lifecycle and index | done (RC1 section 11, spec/README) | Outside review |
 | P1-04 semconv YAML | done (registry v0 2026-11-15; modality keys 2026-11-16) | [`spec/semconv/`](../../spec/semconv/registry.md): 32 `meta` keys (24 of RC4 3.4 + 8 modality keys of [FEP-0009](../../spec/feps/0009-modality-semantic-conventions.md): `emg.*`, `meg.*`, `implant.*`, rule MET-11) + 19 recommended `trust_decision` keys, generated page, CI check `semconv` (spec tables, proto, schema, 3 SDK validators, vectors). Open: `eeg.*` and `fnirs.*` keys wait for a real producer (SC-9) |
@@ -1567,6 +1567,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a sensitivity check over the start window and the gains on 2 or more datasets is recorded; the values are kept or tuned; the docs cite it.
 
 #### P4-46 hd-emg preset: validate on public high-density EMG data
+- **R-111 (6c7fbbbf).** Added a blinded quality assessment protocol. All 19 generated scoring checks passed. No independent labels or false-flag estimate yet.
 - **Gap:** 431 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
 - **Status:** `in_progress`. `1d72e5c` `261e431`. The two high-density EMG reports measure common referencing, including a separate post-warm-up excerpt. Independent clean-channel labels needed for a false-positive estimate remain unavailable.
 - **R-107 (2026-12-17)** `9a51c632`. Scorer counts flags on independently labelled clean channel-seconds. Verified labels, rates and documentation remain.
@@ -1577,6 +1578,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** `hd-emg` is checked on at least one public high-density EMG recording (false-flag rate, effect of the common average); results recorded; the docs cite them.
 
 #### P4-47 KT-sEMG unit: confirm mV
+- **R-111 (6c7fbbbf).** Verified acquisition gain and scale against full methods and the hardware report. Neither establishes the CSV export unit. No rescaling.
 - **Gap:** 432 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-63). Follow-up of P4-31.
 - **Status:** `in_progress` (2026-12-15). Commit `3191b61f` corrected `docs/signal-processing.md`. Neither the KT-sEMG dataset description nor the paper abstract establishes the voltage unit. The loader preserves the stored scale. Confirmation of the unit or a documented conversion is still required.
 - **Priority:** low.
@@ -2201,6 +2203,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** The b2t24-t12 entry has controls made by running the T12 v2 network on time-shuffled and on all-zero neural features of each test trial (CPU decode, no GPU), and the card shows both control results. The willett-hw entry gets input-level controls when it uses a decoder that we can rerun (P14-12 / P15-08); until then the manifest keeps the stand-in note.
 
 #### P6-07 Rule: can partial-coverage entries rank against full ones?
+- **R-111 (6c7fbbbf).** Opened proposal #5 at 2026-12-18 07:31:47 UTC. Check for objections after 2026-12-25 07:31:47 UTC before any adoption. No ranking change.
 - **2026-12-17 (R-102).** b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
 - **Status:** `in_progress` (2026-12-16). [84954519](../../wiki/proposals/future-benchmark-comparisons.md) D-45 selected separate full coverage and matched-unit partial rankings. The opt-in offline preview requires identical scored units. Adoption awaits an issue or PR and seven-day consensus. Existing rankings stay unchanged.
@@ -2595,6 +2598,7 @@ These four items record cleanup work that the orchestrator did on 2026-12-14. Th
 
 ### Exit criteria
 - Licence decision recorded. DCO check active. CODEOWNERS file exists.
+- **P9-01 (R-111).** Added the PR DCO workflow, adapter CODEOWNERS and maintainer guide. GitHub recognizes the workflow and reports zero ownership syntax errors. First hosted sign-off check pending. No licence or patent decision.
 - Second maintainer, foundation application, steering group: **externally blocked**.
 
 **Effort:** 5–10 agent-days; about 20 h user decisions over time. **Depends on:** nothing technical.
@@ -2908,6 +2912,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - **Done when:** the pre-registered run reports H1 (the false-click rate stays at or below the stated alpha on held-out blocks) and H2 (bits per second at the same false-click rate against a fixed-threshold and a smoothing baseline), or numbers say why not.
 
 #### P12-09 Guard for actions
+- **R-111 (6c7fbbbf).** Generated checks and independent review passed for the offline cue producer. Only one local unilateral imagery recording was found. A registered multi-person inventory and EEGMMI measurements remain outstanding.
 - **2026-12-17 (R-102).** af7478e4 adds an offline false-accept versus utility report, SVG and generated checks. EEGMMI evidence and the action provenance decision remain pending. No safety claim.
 - **Gap:** 530 of the [open-gap list](open-gaps.md) (added 2026-12-10 by records, D-34). Safety phase (intent and control).
 - **Status:** `in_progress` (2026-12-15). Commit `a0ce18d0` adds a draft, an offline scorer, a nonnormative action provenance note and a guide. Independent synthetic checks passed. Only listing metadata was verified on PhysioNet. No registration, real-data run or empirical result.
@@ -2920,6 +2925,8 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 **Effort:** 20–35 agent-days; about 8 h user review. **Depends on:** P1 1.0 RC, P2, P3, P5.
 
 ## P13. Public benchmark hub (added 2026-11-11)
+
+**P13-03 (R-111).** PR #3 passed both validations. The leaderboard check was fresh and 39 local checks passed. Live scoring, leak review and public delivery still need evidence.
 
 **P13-03 (2026-12-08).** 0ffedd44 binds three scorecard output references to the scored files. Hosted submission with real truth and public delivery remain open.
 
@@ -3569,6 +3576,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** A pre-registered study (tasks; measures such as SUS and task time; accessibility checks with switch and eye-gaze users) runs with consent. A results page reports the findings and the UI fixes. **`externally_blocked`** (ethics approval, volunteers).
 
 #### P14-37 Packaged installer for end users
+- **R-111 (6c7fbbbf).** Generated installer checks passed 20 cases and skipped the disposable guest compiler case. Prerequisite logic passed. Clean VM installation with the private model and missing-runtime refusal remain unverified. No signing.
 - **2026-12-15.** Hosted run 49663792603 verified bundled LSL with the runtime present. A clean Windows VM without the required runtime must still verify installer refusal.
 - **December 12 batch.** The optional KT model checker passed eight generated checks, the component passed eleven, the simulated dialog two and the installed-model helper six. Static recheck passed for pinned export, group changes, /NOICONS and owned-file withdrawal. The VM-only shortcut transition was deselected. Verify the installed shortcut target, arguments, working directory and checker after reselection, then demonstrate collector, typing UI, model access and removal on a clean guest.
 - **Gap:** 115 of the [open-gap list](open-gaps.md) (added 2026-11-19 from a user question). Follow-up of P2-08, P14-35.
@@ -4016,8 +4024,9 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** a CI test compares the public API (Python `__all__` plus signatures; TS and Rust exports) with a committed snapshot; a change needs a snapshot update plus a changelog entry.
 
 #### P14-89 Installer PR-build upload skip seen in a real pull request
+- **R-111 (6c7fbbbf).** Opened draft PR #4 for the installer workflow. Run 50248526759 needs successful build and test steps with skipped upload and digest.
 - **Gap:** 376 of the [open-gap list](open-gaps.md) (added 2026-12-01 by records R-61). Follow-up of P14-37.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
 - **Priority:** low.
 - **Serves:** the project (CI).
 - **Depends on:** a pull request that touches the installer; CI.
@@ -5005,6 +5014,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** the three tracks exist with fixed seeds and docs, and the shipped guards are scored on them.
 
 #### P15-57 Periodic literature check
+- **R-111 (6c7fbbbf).** Reviewed four candidate preprints in wiki/progress/literature-2026-12-17.md. Discuss before ingest. Repeating item stays open.
 - **Gap:** 233 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the user request of 2026-11-24). Follow-up of P15-10.
 - **Status:** `in_progress` (2026-11-24; first cycle done, repeating item). Cycle 2026-11-28: check done (12 items, window about 2026-09 to 2026-11; the north star holds); the user approved the ingest of 3 sources (Brosler et al. 2026, Jayalath & Parker Jones 2026, Wang et al. EMNLP 2026 + a Typing Matters summary; done, 85af4ee, tracker R-46) and seven new items (gaps 264-270).
 - **Serves:** research labs.
@@ -5647,6 +5657,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 - **Done when:** at least 5 users use the app for at least 2 weeks each, with consent. A results page reports safe WPM, the measured wrong-commit rate against the bound, and use time per user (aggregates only). **`externally_blocked`** (ethics approval, volunteers).
 
 #### P17-03 Own data-collection protocol, consent form and data plan
+- **R-111 (6c7fbbbf).** Independent review of the four local drafts failed. Device and visit limits, participant information, and site privacy arrangements remain open. No submission. See wiki/progress/study-readiness.md.
 - **2026-12-17 (R-102).** Ethics review is still outstanding. No submission.
 - **Goal:** be ready to record our own data the day ethics approval and a device exist.
 - **Deliverable:** a protocol (tasks, device, session length, NTS format), a consent form (with withdrawal and data deletion), and a data management plan (de-identification, storage, access, licence of any release).

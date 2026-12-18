@@ -10,6 +10,8 @@ Claude maintains this wiki. The conventions are in [`../CLAUDE.md`](../CLAUDE.md
 
 [Historical engineering batch and verification receipts](progress/engineering-batch.md)
 
+- [Study readiness review](progress/study-readiness.md)
+- [December literature candidates](progress/literature-2026-12-17.md)
 - [RC4 data model and binding scope](progress/rc4-scope.md)
 - [Private Git index review](progress/private-index-review.md)
 - [Prospective harmful-decoder precheck](progress/harm-precheck.md)

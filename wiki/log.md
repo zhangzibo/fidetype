@@ -3381,3 +3381,21 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - P13-35. a1610be8 added the PR #3 fixture checker. All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established.
 - P13-22 and P13-35. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
 - P8-01 and P8-05. Owner authorized combined SDK docs delivery under D-44. Preview 50234753385 queued. Require hosted success and review of five references, existing routes, search and redirects before activation, then verify hosted routes. Both holds continue.
+
+## [2026-12-17] query | Independent breadth and hosted checks (R-111)
+
+- 6c7fbbbf covers the 11 requested items. Two moved from todo to in progress. No full closure. 738/846 done.
+- [Installer PR](https://github.com/zhangzibo/fidetype/pull/4) and [coverage proposal](https://github.com/zhangzibo/fidetype/issues/5) opened. Check the exact run and consensus period before adoption. No signing, release or data collection.
+- Keep the audit freeze, R-100 and R-102 instructions and P13-24 hold below. No new local study or GPU work. The approved Pages dispatch 50243461368 was cancelled. Verify the replacement main deployment separately.
+- P17-03. Independent review of the four local drafts failed. Device and visit limits, participant information, and site privacy arrangements remain open. No submission. See wiki/progress/study-readiness.md.
+- P12-09. Generated checks and independent review passed for the offline cue producer. Only one local unilateral imagery recording was found. A registered multi-person inventory and EEGMMI measurements remain outstanding.
+- P14-89. Opened draft PR #4 for the installer workflow. Run 50248526759 needs successful build and test steps with skipped upload and digest.
+- P14-37. Generated installer checks passed 20 cases and skipped the disposable guest compiler case. Prerequisite logic passed. Clean VM installation with the private model and missing-runtime refusal remain unverified. No signing.
+- P13-03. PR #3 passed both validations. The leaderboard check was fresh and 39 local checks passed. Live scoring, leak review and public delivery still need evidence.
+- P6-07. Opened proposal #5 at 2026-12-18 07:31:47 UTC. Check for objections after 2026-12-25 07:31:47 UTC before any adoption. No ranking change.
+- P1-01. Added an informative RC4 sparse frame example to spec/README.md. No normative or implementation changes. Stable adoption remains open.
+- P4-47. Verified acquisition gain and scale against full methods and the hardware report. Neither establishes the CSV export unit. No rescaling.
+- P4-46. Added a blinded quality assessment protocol. All 19 generated scoring checks passed. No independent labels or false-flag estimate yet.
+- P15-57. Reviewed four candidate preprints in wiki/progress/literature-2026-12-17.md. Discuss before ingest. Repeating item stays open.
+- P9-01. Added the PR DCO workflow, adapter CODEOWNERS and maintainer guide. GitHub recognizes the workflow and reports zero ownership syntax errors. First hosted sign-off check pending. No licence or patent decision.
+- The first DCO review found mutable workflow and commit list issues. The revised read-only base workflow and immutable comparison passed independent recheck. 45 generated cases passed.
