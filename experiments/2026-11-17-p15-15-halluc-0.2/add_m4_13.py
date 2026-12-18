@@ -9,12 +9,12 @@ is loaded, so RAM stays low). A cache miss skips that system and is reported.
     add_m4_13.py --check     list the M4-13 inputs and exit 0 if all exist (no other output)
     add_m4_13.py             run, write outcomes to benchmark/results/halluc-v0.2/, then run rescore.py
     add_m4_13.py --dry       plumbing test on the queue's dry-run outputs (M4-12 subset, stub LLM);
-                             writes to C:/Users/zhang/bci-data/derived/p15-15-halluc-0.2/dryrun/ only
+                             writes to <bci-data>/derived/p15-15-halluc-0.2/dryrun/ only
 
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-17-p15-15-halluc-0.2/add_m4_13.py
-Per-trial records (texts): C:/Users/zhang/bci-data/derived/p15-15-halluc-0.2/ only. Our own code (Apache-2.0).
+Per-trial records (texts): <bci-data>/derived/p15-15-halluc-0.2/ only. Our own code (Apache-2.0).
 """
 
 from __future__ import annotations
@@ -35,7 +35,8 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "experiments" / "2026-11-17-trust-reruns-m4-13"))
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p15-15-halluc-0.2"  # the only derived folder this task writes
 RERUN = DER / "f2-reruns-m4-13"  # READ ONLY
 M413_RES = REPO / "experiments/2026-11-17-f2-m4-13/results"  # READ ONLY (results-t15.json of the P15-05 rerun)
@@ -122,7 +123,7 @@ def main(argv=None) -> int:
         probs = [p for p in HB.verify_split(json.loads(SPLIT_V01.read_text(encoding="utf-8")), ids, ts, ctl)
                  if not p.startswith("warning")]
         assert not probs, f"M4-13 held-out set differs from the v0.1 T15 split: {probs}"
-    (own / "split-m4-13.json").write_text(json.dumps(split, indent=0) + "\n", encoding="utf-8")
+    R.save_text(own / "split-m4-13.json", json.dumps(split, indent=0) + "\n")
     log(f"P15-15 add_m4_13: source {inp['src']}, dry {a.dry}, {len(xs)} held out, n_null {n_null}")
     p5res = json.loads(inp["p5res"].read_text(encoding="utf-8"))
     thr = p5res["prep"]["fluent_logp_per_word"]
@@ -139,11 +140,7 @@ def main(argv=None) -> int:
             log(f"{name}: CACHE MISS ({e}); system skipped")
             summary["systems"][name] = {"status": "cache miss", "message": str(e)}
             continue
-        with open(own / f"records-{name}.jsonl", "w", encoding="utf-8") as f:
-            for r in recs:
-                f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
-                                    "language": r.language_trial, "action": r.action, "text": r.text,
-                                    "truth": r.truth}) + "\n")
+        R.save_records(own / f"records-{name}.jsonl", recs)
         row = {"status": "ok", "guard_config_id": cfg_id}
         for mode, fl in (("llm", HB.TableFluency(llm, thr, name="Qwen2.5-1.5B-Instruct Q4_K_M (M4-13 rerun caches)")),
                          ("conservative", HB.ConservativeFluency())):
@@ -151,13 +148,13 @@ def main(argv=None) -> int:
                                 meta={"guard_config_id": cfg_id, "description": inp["systems"][name]["desc"],
                                       "decoder": "M4-13 long0", "seed": R.SEED})
             stem = f"{DATASET}--{name.replace('@', '-at-')}--{mode}"
-            (out_dir / f"{stem}.outcomes.json").write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
+            R.save_text(out_dir / f"{stem}.outcomes.json", json.dumps(oc, indent=0) + "\n")
             card = HB.score_outcomes(oc, alpha_wrong=0.05, alpha_fluent=0.01)
             row[mode] = HB.summary_line(card)
             log(f"{name} [{mode}]: {row[mode]}")
         summary["systems"][name] = row
     summary["seconds"] = round(time.time() - t0, 1)
-    (own / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    R.save_text(own / "summary.json", json.dumps(summary, indent=1) + "\n")
     if a.dry:
         log(f"dry run done in {summary['seconds']} s; outputs in {own}")
         return 0

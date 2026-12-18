@@ -9,6 +9,7 @@ real pylsl loopback; they skip when ``brainflow`` / ``pylsl`` are missing.
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import uuid
@@ -126,6 +127,96 @@ def test_synthetic_end_to_end_valid_nts(tmp_path, model, guard):
     assert s["frame_ms"]["n"] == st.frames and s["decision_ms"]["n"] == 12
 
 
+@pytest.mark.parametrize("alias", ["missing", "same", "relative", "hardlink"])
+def test_live_output_collision_precedes_open(tmp_path, model, guard, alias, monkeypatch, capsys):
+    import fidetype.live.__main__ as cli
+
+    out = tmp_path / "live.jsonl"
+    log = out
+    if alias != "missing":
+        out.write_bytes(b"keep this recording")
+    if alias == "relative":
+        monkeypatch.chdir(tmp_path)
+        log = out.name
+    elif alias == "hardlink":
+        log = tmp_path / "alias.jsonl"
+        log.hardlink_to(out)
+
+    def no_source(*args):
+        pytest.fail("opened the source before checking the output destinations")
+
+    monkeypatch.setattr(cli, "_open_source", no_source)
+    assert live_main(["--source", "synthetic", "--out", str(out), "--decisions-out", str(log)]) == 2
+    assert "separate files" in capsys.readouterr().err
+    src = S.SyntheticSource(1, seed=7, speed=0)
+    with pytest.raises(ValueError, match="separate files"):
+        make_writer(str(out), model, src.info, guard, "synthetic", decisions=str(log))
+    if alias == "missing":
+        assert not out.exists()
+    else:
+        assert out.read_bytes() == b"keep this recording"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Win32 strips trailing dots and spaces")
+@pytest.mark.parametrize("suffix", [".", " "])
+def test_missing_windows_summary_alias_creates_nothing(tmp_path, suffix):
+    out = str(tmp_path / "out.jsonl")
+    rc = live_main(["--source", "synthetic", "--utterances", "1", "--speed", "0", "--no-text",
+                    "--out", out, "--summary", out + suffix])
+    assert rc == 2
+    assert not list(tmp_path.iterdir())
+
+
+def test_live_summary_cannot_replace_default_decisions(tmp_path):
+    out = tmp_path / "live.jsonl"
+    log = tmp_path / "live.decisions.jsonl"
+    log.write_bytes(b"keep this log")
+    assert live_main(["--source", "synthetic", "--out", str(out), "--summary", str(log)]) == 2
+    assert not out.exists() and log.read_bytes() == b"keep this log"
+
+
+def test_live_tee_rejects_shared_sink(tmp_path):
+    from io import StringIO
+
+    from fidetype.live.publish import EventTee
+
+    sink = StringIO()
+    with pytest.raises(ValueError, match="separate files"):
+        EventTee([], sink, decisions_file=sink)
+    assert sink.getvalue() == ""
+    path = tmp_path / "log"
+    path.write_bytes(b"keep")
+    with path.open("a") as first, path.open("a") as second:
+        with pytest.raises(ValueError, match="separate files"):
+            EventTee([], first, decisions_file=second)
+        assert not first.closed and not second.closed
+    assert path.read_bytes() == b"keep"
+
+
+def test_live_decision_uses_only_the_split_channel(model, guard):
+    from io import StringIO
+    from types import SimpleNamespace
+
+    from fidetype.live.publish import EventTee
+
+    events, callbacks = [], []
+    stream, log = StringIO(), StringIO()
+    tee = EventTee([SimpleNamespace(event=events.append)], stream, decisions_file=log)
+    src = S.SyntheticSource(2, seed=7, speed=0)
+    with make_writer(tee, model, src.info, guard, "synthetic") as writer:
+        LiveDecoder(model, guard, src, writer=writer, on_decision=callbacks.append).run()
+    kinds = [e["type"] for e in events]
+    assert tee.decisions == kinds.count("trust_decision") == 2
+    for i, kind in enumerate(kinds):
+        if kind == "trust_decision":
+            assert kinds[i-1:i+2] == ["hypothesis", "trust_decision", "segment_end"]
+    logged = [json.loads(s) for s in log.getvalue().splitlines()]
+    assert logged == [e for e in events if e["type"] == "trust_decision"]
+    assert logged == [d.event for d in callbacks]
+    assert [json.loads(s) for s in stream.getvalue().splitlines()] == [
+        e for e in events if e["type"] != "trust_decision"]
+
+
 def test_segment_end_never_before_the_rounded_last_frame(model, guard):
     """FEP-0001 SEG rule 5 after rounding (P14-17, CI live-kt): StreamWriter writes frame t with 9 decimals."""
     import io
@@ -142,6 +233,7 @@ def test_segment_end_never_before_the_rounded_last_frame(model, guard):
     dec.seg_frames, dec.seg_times = [lp], [t]
     dec._decide(t)  # segment with a decision
     evs = [json.loads(x) for x in buf.getvalue().splitlines()]
+    assert dec.stats.decisions == 1 and all(e["type"] != "trust_decision" for e in evs)
     ends = [e["t"] for e in evs if e["type"] == "segment_end"]
     assert len(ends) == 2 and all(x >= round(t, 9) for x in ends)
 

@@ -513,7 +513,10 @@ class LiveDecoder:
     def _publish(self, d: LiveDecision, hrec: dict, end: float) -> None:
         if self.writer is not None:
             self.writer.write_hypothesis(hrec)
-            self.writer.event(dict(d.event))
+            # TD-4: a plain NTS writer has no decision channel.
+            write_decision = getattr(self.writer, "write_trust_decision", None)
+            if write_decision is not None:
+                write_decision(d.event)
             self.writer.segment_end(end)
         self.stats.decisions += 1
         self.stats.decision_ms.append(d.decision_ms)
@@ -642,12 +645,12 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
 
     ``target`` a path: the file gets the NTS input stream only. The ``trust_decision`` events go to
     the decision log ``decisions`` (a path; FEP-0001, no header), or are not written when it is None
-    (TD-4: no ``trust_decision`` in an input stream; P14-17). ``target`` a text stream (for example
-    an :class:`~fidetype.live.publish.EventTee`): it gets every line, decisions included, and does
-    the split itself.
+    (TD-4: no ``trust_decision`` in an input stream; P14-17). A caller-owned
+    :class:`~fidetype.live.publish.EventTee` handles its own split and publishers.
+    A plain text stream receives only the NTS input.
     """
     from fidetype import __version__
-    from fidetype.live.publish import EventTee
+    from fidetype.live.publish import EventTee, check_output_paths
     from fidetype.writer import StreamWriter, new_recording_id, stream_meta
 
     extra: dict[str, Any] = {
@@ -670,23 +673,32 @@ def make_writer(target: str | IO[str], model: KeyWindowModel, source_info: dict[
     kw = dict(vocab=list(KEY_VOCAB), source=f"fidetype.live/{source_kind}", vocab_type="key", blank_id=None,
               latency=model.post_s, meta=meta)
     if hasattr(target, "write"):
-        w = StreamWriter(target, **kw)
-        w.stream_id = meta.get("stream.id")  # the decisions name the stream (input.stream_id; P14-109)
-        w.stream_id_kind = "recording"
-        return w
-    tee = EventTee([], open(target, "w", encoding="utf-8", newline="\n"),
-                   decisions_file=open(decisions, "w", encoding="utf-8", newline="\n") if decisions else None)
+        tee = target if isinstance(target, EventTee) else None
+        own = False
+    else:
+        check_output_paths(target, decisions)
+        tee = EventTee([], open(target, "w", encoding="utf-8", newline="\n"),
+                       decisions_file=open(decisions, "w", encoding="utf-8", newline="\n") if decisions else None)
+        own = True
 
     class _SplitWriter(StreamWriter):
-        """Closes the stream file and the decision log on close()."""
+        """Route decisions directly to the splitter, outside the NTS writer."""
+
+        def write_trust_decision(self, event: dict[str, Any]) -> None:
+            if event.get("type") != "trust_decision":
+                raise ValueError("expected a trust_decision")
+            if tee is not None:
+                tee.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
+                tee.flush()
 
         def close(self) -> None:
             try:
                 super().close()
             finally:
-                tee.finish()
+                if own and tee is not None:
+                    tee.finish()
 
-    sw = _SplitWriter(tee, **kw)
+    sw = _SplitWriter(tee if tee is not None else target, **kw)
     sw.stream_id = meta.get("stream.id")
     sw.stream_id_kind = "recording"
     return sw

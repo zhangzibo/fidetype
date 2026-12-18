@@ -35,7 +35,9 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import time
+from pathlib import Path
 from typing import IO, Any, Callable
 from urllib.parse import urlsplit
 
@@ -266,6 +268,41 @@ def make_publisher(spec: str, *, same_clock: bool = False, log: Callable[[str], 
     return WSDecisionsPublisher(value, log=log)
 
 
+def check_output_paths(*paths: str | Path | None) -> None:
+    """Reject aliases before opening any live output, even if it does not exist yet."""
+    names: set[Path] = set()
+    files: list[os.stat_result] = []
+    for path in paths:
+        if not path:
+            continue
+        raw = Path(path)
+        # Win32 strips trailing dots and spaces on open, even when there is
+        # no file yet for resolve() or stat() to identify as an alias.
+        if os.name == "nt" and any(part != ".." and part.endswith((".", " ")) for part in raw.parts):
+            raise ValueError("Windows output names cannot end in a dot or space")
+        name = raw.resolve()
+        if name in names:
+            raise ValueError("live outputs must use separate files")
+        names.add(name)
+        try:
+            info = name.stat()
+        except FileNotFoundError:
+            continue
+        if any(os.path.samestat(info, other) for other in files):
+            raise ValueError("live outputs must use separate files")
+        files.append(info)
+
+
+def _same_sink(a: IO[str], b: IO[str]) -> bool:
+    if a is b:
+        return True
+    try:
+        return os.path.sameopenfile(a.fileno(), b.fileno())
+    except (AttributeError, io.UnsupportedOperation):
+        # Separate in-memory streams and callback sinks have no file descriptors.
+        return False
+
+
 class EventTee(io.TextIOBase):
     """A text target for :class:`~fidetype.writer.StreamWriter` that splits the events and copies them to the publishers.
 
@@ -280,6 +317,9 @@ class EventTee(io.TextIOBase):
     def __init__(self, publishers: list[Any], file: IO[str] | None = None,
                  log: Callable[[str], None] | None = None, decisions_file: IO[str] | None = None) -> None:
         super().__init__()
+        self.file = self.decisions_file = None  # flush() may run after a rejected construction
+        if file is not None and decisions_file is not None and _same_sink(file, decisions_file):
+            raise ValueError("live outputs must use separate files")
         self.publishers = list(publishers)
         self.file = file
         self.decisions_file = decisions_file

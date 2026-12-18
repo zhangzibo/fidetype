@@ -318,8 +318,9 @@ def test_live_selection_and_feedback(calibrated, tmp_path, monkeypatch):
 
 
 def test_deadline_and_boundary_release(calibrated, monkeypatch):
-    from io import StringIO
+    from types import SimpleNamespace
     from fidetype.live.model import load_model
+    from fidetype.live.publish import EventTee
     from fidetype.live.runner import LiveDecoder, make_writer
     from fidetype.live.sources import SyntheticSource
 
@@ -336,7 +337,9 @@ def test_deadline_and_boundary_release(calibrated, monkeypatch):
     ranking = grant(OfferRanking(Delayed(), report, clock=lambda: now[0]))
     src = SyntheticSource(2, seed=7, speed=0)
     model = load_model("builtin:synthetic-keys")
-    stream = StringIO()
+    # Only a publisher sees both channels in emission order.
+    records = []
+    stream = EventTee([SimpleNamespace(event=records.append)])
     writer = make_writer(stream, model, src.info, guard, "synthetic")
     seen = []
     dec = LiveDecoder(model, guard, src, writer=writer, offer_ranking=ranking, on_decision=seen.append)
@@ -358,7 +361,7 @@ def test_deadline_and_boundary_release(calibrated, monkeypatch):
         dec.run(poll_timeout=0.5)
         assert len(seen) == dec.stats.decisions == 2
         assert polls and all("offer_display_order" not in d.event for d in seen)
-        records = [json.loads(line) for line in stream.getvalue().splitlines()]
+        assert sum(rec["type"] == "trust_decision" for rec in records) == len(seen)
         for i, rec in enumerate(records):
             if rec["type"] == "trust_decision":
                 assert records[i-1]["type"] == "hypothesis" and records[i+1]["type"] == "segment_end"

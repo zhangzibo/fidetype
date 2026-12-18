@@ -1,7 +1,7 @@
 """P15-02 replay smoke test: the TrustGuard update hook and the update ledger on recorded T12 pilot outputs.
 
 Input (read only): the per-trial records of the P15-01 F1/E2 pilot,
-``C:/Users/zhang/bci-data/derived/f1-e2-pilot/replay/{frozen,feedback-p0.9}/records-SXX.pkl``
+``<bci-data>/derived/f1-e2-pilot/replay/{frozen,feedback-p0.9}/records-SXX.pkl``
 (16 T12 days, S08-S23; our own small CPU decoder). No decoder runs here: the records already hold each
 trial's top-1 sentence posterior (``score``) and its 5-best sentence list (``offered``).
 
@@ -30,7 +30,7 @@ Stand-ins (this is a plumbing smoke test, not an evaluation):
     python smoke.py [--days N] [--out DIR] [--init-days K]
 
 Outputs: ``DIR/ledger.jsonl`` and ``DIR/smoke.json`` (aggregates only; default
-``C:/Users/zhang/bci-data/derived/p15-02-hooks``). The repo copy of ``smoke.json`` is written by hand.
+``<bci-data>/derived/p15-02-hooks``). The repo copy of ``smoke.json`` is written by hand.
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import pickle
 import sys
 import time
@@ -50,9 +51,19 @@ from fidetype.trust.adaptive import GuardedUpdateLoop
 from fidetype.trust.provenance import ProvenanceLedger, verify
 from fidetype.trust.update_hooks import TrustGuardUpdater
 
-SRC = Path("C:/Users/zhang/bci-data/derived/f1-e2-pilot/replay")
-OUT = Path("C:/Users/zhang/bci-data/derived/p15-02-hooks")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+SRC = DATA_ROOT / "derived/f1-e2-pilot/replay"
+OUT = DATA_ROOT / "derived/p15-02-hooks"
 DAYS = [f"S{d:02d}" for d in range(8, 24)]
+
+
+def _save_log(message: str) -> None:
+    # Keep private paths and OS details out of retry diagnostics.
+    try:
+        print("Retrying output save" if ": retry " in message else "Output save recovered",
+              file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass  # A closed log must not interrupt publication.
 
 
 def load(arm: str, day: str) -> list[dict]:
@@ -95,6 +106,12 @@ def confident_nulls(recs: list[dict], n: int, rng: np.random.Generator) -> list[
         texts = [x for x, _ in nbest(recs[i])]
         out.append([(texts[0], 0.0)] + [(t, -30.0) for t in texts[1:]])
     return out
+
+
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import write_text_atomic
+
+    write_text_atomic(path, text.replace("\n", os.linesep), log=_save_log)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -206,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         "stand_ins": ["n-best scores from the top-1 posterior only", "null input = near-flat random scores",
                       "truth unknown -> skipped in calibration, wrong in the check block"],
     }
-    (a.out / "smoke.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    save_text(a.out / "smoke.json", json.dumps(summary, indent=2, allow_nan=False) + "\n")
     print(json.dumps({k: v for k, v in summary.items() if k != "per_day"}, indent=1))
     ok = (summary["ledger_verify_ok"] and summary["every_proposal_decided"] and summary["guard_unchanged_on_reject"]
           and summary["guard_changed_on_accept"] and not negative["accepted"] and negative["guard_unchanged"]

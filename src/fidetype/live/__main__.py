@@ -248,6 +248,14 @@ def _open_source(a: Any) -> Any:
 
 def run_main(argv: Sequence[str]) -> int:
     a = _run_parser().parse_args(list(argv))
+    from fidetype.live.publish import EventTee, check_output_paths
+
+    dec_out = decisions_path(a.out, a.decisions_out)
+    try:
+        check_output_paths(a.out, dec_out, a.summary)
+    except (OSError, ValueError, RuntimeError) as e:
+        _err(str(e))
+        return 2
     if a.segment_pause is not None:
         if not math.isfinite(a.segment_pause) or a.segment_pause <= 0:
             _err("--segment-pause must be finite and positive")
@@ -353,7 +361,7 @@ def run_main(argv: Sequence[str]) -> int:
         _err(f"onset detector: {detector.kind} {json.dumps(detector.params)}")
     tee = None
     if a.publish:
-        from fidetype.live.publish import EventTee, make_publisher
+        from fidetype.live.publish import make_publisher
 
         try:
             pubs = [make_publisher(t, same_clock=a.source == "lsl", log=_err) for t in a.publish]
@@ -362,10 +370,7 @@ def run_main(argv: Sequence[str]) -> int:
             _err(str(e))
             return 2
     else:
-        from fidetype.live.publish import EventTee
-
         pubs = []
-    dec_out = decisions_path(a.out, a.decisions_out)
     if pubs or a.out or dec_out:
         tee = EventTee(pubs, open(a.out, "w", encoding="utf-8", newline="\n") if a.out else None, log=_err,
                        decisions_file=open(dec_out, "w", encoding="utf-8", newline="\n") if dec_out else None)

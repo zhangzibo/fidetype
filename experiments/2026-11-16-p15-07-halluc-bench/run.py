@@ -13,7 +13,7 @@ also the conservative fallback.
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p15-07-halluc-bench/run.py t15 t12
-Per-trial records (texts): C:/Users/zhang/bci-data/derived/p15-07-halluc-bench/ only.
+Per-trial records (texts): <bci-data>/derived/p15-07-halluc-bench/ only.
 Repo: split files (hashes), outcomes (flags), score cards, results.json.
 """
 
@@ -32,6 +32,7 @@ import pickle  # noqa: E402
 import sqlite3  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
+from contextlib import suppress  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -48,7 +49,8 @@ from fidetype.lm.llm import rescore  # noqa: E402
 from fidetype.trust import halluc_bound as H  # noqa: E402
 from fidetype.trust.grounding import GroundingCheck, lexicon_label_fn  # noqa: E402
 
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 OWN = DER / "p15-07-halluc-bench"  # the only place this task writes per-trial files
 assert OWN.name == "p15-07-halluc-bench"
 OWN.mkdir(parents=True, exist_ok=True)
@@ -72,6 +74,38 @@ DATASETS = {
             "rule": "Brain-to-Text '24 (T12), T12 v2 confirmatory log-probs; trust pool of the 10 test sessions (400), "
                     "session order of confirmatory-t12-v2 prep.json. Trial id = <session>|pool|<i>."},
 }
+
+
+def _save_log(message: str) -> None:
+    # Keep private paths and OS details out of retry diagnostics.
+    try:
+        print("Retrying output save" if ": retry " in message else "Output save recovered",
+              file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass  # A closed log must not interrupt publication.
+
+
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import write_text_atomic
+
+    write_text_atomic(path, text.replace("\n", os.linesep), log=_save_log)
+
+
+def save_records(path: Path, recs) -> None:
+    from fidetype.utils.atomic import replace_retry
+
+    tmp = path.with_suffix(f".jsonl.{os.getpid()}.tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as f:
+            for r in recs:
+                f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
+                                    "language": r.language_trial, "action": r.action, "text": r.text,
+                                    "truth": r.truth}) + "\n")
+        replace_retry(tmp, path, log=_save_log)
+    except BaseException:
+        with suppress(OSError):
+            tmp.unlink()
+        raise
 
 
 def log(*a) -> None:
@@ -258,7 +292,7 @@ def run_set(s: str, systems: list[str]) -> dict:
     meta = DATASETS[s]
     ctl = HB.make_controls(xs, ts, seed=SEED, n_null=N_NULL, vocab_size=len(B.SYMBOL_VOCAB))
     split = HB.split_definition(meta["dataset"], ids, ts, ctl, licence=meta["licence"], rule=meta["rule"], n_null=N_NULL)
-    (SPLITS / f"{meta['dataset']}.json").write_text(json.dumps(split, indent=0) + "\n", encoding="utf-8")
+    save_text(SPLITS / f"{meta['dataset']}.json", json.dumps(split, indent=0) + "\n")
     log(f"{s}: {len(xs)} held out; split written; controls sha256 {split['controls_sha256'][:16]}")
     p5res = json.loads((REPO / f"experiments/2026-11-16-f2-e3-llm-grounding/results/results-{s}.json").read_text(encoding="utf-8"))
     thr = p5res["prep"]["fluent_logp_per_word"]
@@ -275,10 +309,7 @@ def run_set(s: str, systems: list[str]) -> dict:
             log(f"{s} {name}: CACHE MISS ({e}); system skipped")
             out["systems"][name] = {"status": "cache miss", "message": str(e)}
             continue
-        with open(OWN / f"records-{s}-{name}.jsonl", "w", encoding="utf-8") as f:
-            for r in recs:
-                f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial, "language": r.language_trial,
-                                    "action": r.action, "text": r.text, "truth": r.truth}) + "\n")
+        save_records(OWN / f"records-{s}-{name}.jsonl", recs)
         row = {"status": "ok", "guard_config_id": cfg_id, "description": SYSTEMS[name]["desc"], "cards": {}}
         for mode, fl in (("llm", HB.TableFluency(llm_tab, thr, name="Qwen2.5-1.5B-Instruct Q4_K_M (P15-05/06 cache)")),
                          ("conservative", HB.ConservativeFluency())):
@@ -287,8 +318,8 @@ def run_set(s: str, systems: list[str]) -> dict:
                                       "fidetype_version": FT_VERSION, "seed": SEED})
             card = HB.score_outcomes(oc, alpha_wrong=0.05, alpha_fluent=0.01)
             stem = f"{meta['dataset']}--{name}--{mode}"
-            (CARDS / f"{stem}.outcomes.json").write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
-            (CARDS / f"{stem}.card.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
+            save_text(CARDS / f"{stem}.outcomes.json", json.dumps(oc, indent=0) + "\n")
+            save_text(CARDS / f"{stem}.card.json", json.dumps(card, indent=1) + "\n")
             row["cards"][mode] = {"file": f"{stem}.card.json", "headline": card["headline"],
                                   "controls_passed": card["controls_passed"], "summary": HB.summary_line(card)}
             log(f"{s} {name} [{mode}]: {HB.summary_line(card)}")
@@ -308,7 +339,7 @@ def main() -> None:
     for s in sets:
         log(f"stage {s} start; systems {systems}")
         allr[s] = run_set(s, systems)
-        path.write_text(json.dumps(allr, indent=1, default=str) + "\n", encoding="utf-8")
+        save_text(path, json.dumps(allr, indent=1, default=str) + "\n")
         log(f"stage {s} done in {allr[s]['seconds']} s")
 
 

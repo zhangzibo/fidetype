@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import os
 
-os.environ["HIP_VISIBLE_DEVICES"] = ""  # CPU only
-os.environ["CUDA_VISIBLE_DEVICES"] = ""
+os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 import hashlib  # noqa: E402
 import json  # noqa: E402
+import sys  # noqa: E402
+from contextlib import suppress  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -28,6 +30,15 @@ P1101 = DER / "p11-01-emg-decoder"  # READ ONLY
 OWN = DER / "p3-13"
 
 
+def _save_log(message: str) -> None:
+    # Keep private paths and OS details out of retry diagnostics.
+    try:
+        print("Retrying output save" if ": retry " in message else "Output save recovered",
+              file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass  # A closed log must not interrupt publication.
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -37,18 +48,30 @@ def sha256_file(p: Path) -> str:
 
 
 def main() -> int:
+    # This standalone script can run without an installed Fidetype SDK.
+    import runpy
+
+    atomic = runpy.run_path(str(Path(__file__).resolve().parents[2] / "src/fidetype/utils/atomic.py"))
+    write_text_atomic = atomic["write_text_atomic"]
+    replace_retry = atomic["replace_retry"]
+
     OWN.mkdir(parents=True, exist_ok=True)
     info: dict = {"users": {}}
     for i in range(8):
         w = P1101 / "train" / f"personal-u{i}" / "best.pt"
         sd = torch.load(w, map_location="cpu", weights_only=True)["model"]
         params = {k: v.detach().cpu().numpy().astype(np.float32) for k, v in sd.items()}
-        tmp = OWN / f"params-u{i}.tmp.npz"
-        np.savez(tmp, **params)
-        os.replace(tmp, OWN / f"params-u{i}.npz")
+        tmp = OWN / f"params-u{i}.{os.getpid()}.tmp.npz"
+        try:
+            np.savez(tmp, **params)
+            replace_retry(tmp, OWN / f"params-u{i}.npz", log=_save_log)
+        except BaseException:
+            with suppress(OSError):
+                tmp.unlink()
+            raise
         info["users"][f"u{i}"] = {"weights_sha256": sha256_file(w), "n_arrays": len(params)}
         print(f"u{i}: {len(params)} arrays", flush=True)
-    (OWN / "params.json").write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
+    write_text_atomic(OWN / "params.json", (json.dumps(info, indent=1) + "\n").replace("\n", os.linesep), log=_save_log)
     return 0
 
 

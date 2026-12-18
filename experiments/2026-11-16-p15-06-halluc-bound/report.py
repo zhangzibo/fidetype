@@ -9,17 +9,38 @@ tables. Default set: t15.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-DER = Path("C:/Users/zhang/bci-data/derived")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+DER = DATA_ROOT / "derived"
 SRC, OWN = DER / "f2-e3-llm-grounding", DER / "p15-06-halluc-bound"
+
+
+def _save_log(message: str) -> None:
+    # Keep private paths and OS details out of retry diagnostics.
+    try:
+        print("Retrying output save" if ": retry " in message else "Output save recovered",
+              file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass  # A closed log must not interrupt publication.
 
 
 def f(v, fmt=".4f"):
     return "-" if v is None else format(v, fmt)
+
+
+def save_text(path: Path, text: str) -> None:
+    # This standalone script can run without an installed Fidetype SDK.
+    import runpy
+
+    atomic = runpy.run_path(str(Path(__file__).resolve().parents[2] / "src/fidetype/utils/atomic.py"))
+    write_text_atomic = atomic["write_text_atomic"]
+
+    write_text_atomic(path, text.replace("\n", os.linesep), log=_save_log)
 
 
 def main() -> None:
@@ -98,7 +119,7 @@ def main() -> None:
                                                         "H4_wer_kept"))
         print("\nchecks (B1, primary):", json.dumps(checks))
     out = {"set": st, "alpha_h": alpha_h, "delta_h": cfg["halluc"]["delta_h"], "arms": rows, "checks_B1": checks}
-    (HERE / f"results/summary-{st}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    save_text(HERE / f"results/summary-{st}.json", json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

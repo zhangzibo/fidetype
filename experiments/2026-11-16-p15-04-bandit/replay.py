@@ -3,7 +3,7 @@
 Run (repo root):
   .venv\\Scripts\\python.exe -m fidetype.utils.isolation run --class background --threads 4 --
       .venv\\Scripts\\python.exe -I experiments/2026-11-16-p15-04-bandit/replay.py
-Per-run outputs: C:/Users/zhang/bci-data/derived/p15-04-bandit/ only. Repo: results/summary.json (aggregates).
+Per-run outputs: <bci-data>/derived/p15-04-bandit/ only. Repo: results/summary.json (aggregates).
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import json  # noqa: E402
 import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
+from contextlib import suppress  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -29,8 +30,9 @@ from fidetype.trust.bandit_risk import BanditCommitRiskControl, NaiveShownOnlyCo
 from fidetype.trust.online_risk import OnlineCommitRiskControl  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
 
-SRC = Path("C:/Users/zhang/bci-data/derived/p5-02-precision")  # read only
-OWN = Path("C:/Users/zhang/bci-data/derived/p15-04-bandit")
+DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
+SRC = DATA_ROOT / "derived/p5-02-precision"  # read only
+OWN = DATA_ROOT / "derived/p15-04-bandit"
 assert OWN.name == "p15-04-bandit"
 OWN.mkdir(parents=True, exist_ok=True)
 OUT = HERE / "results"
@@ -41,6 +43,15 @@ ALPHA, DELTA, ETA, LAM0 = 0.05, 0.1, 0.05, 0.3
 ALPHA_P = 0.5
 N_SEEDS, N_PERM = 200, 200
 BIAS_LAMS = (0.15, 0.20, 0.25)
+
+
+def _save_log(message: str) -> None:
+    # Keep private paths and OS details out of retry diagnostics.
+    try:
+        print("Retrying output save" if ": retry " in message else "Output save recovered",
+              file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        pass  # A closed log must not interrupt publication.
 
 
 def log(*a) -> None:
@@ -217,8 +228,28 @@ def random_orders(name, s, c) -> dict:
         f = a[~np.isnan(a)]
         out[k] = {"median": float(np.median(f)) if f.size else math.nan, "p90": float(np.quantile(f, 0.9)) if f.size else math.nan,
                   "frac_above_limit": float((f > lim).mean()) if f.size else math.nan, "n_with_commits": int(f.size)}
-    np.savez_compressed(OWN / f"random-orders-{name}.npz", **{k: np.array(v, dtype=float) for k, v in res.items()})
+    save_orders(name, res)
     return out
+
+
+def save_orders(name: str, res: dict) -> None:
+    from fidetype.utils.atomic import replace_retry
+
+    target = OWN / f"random-orders-{name}.npz"
+    tmp = target.with_suffix(f".{os.getpid()}.tmp.npz")
+    try:
+        np.savez_compressed(tmp, **{k: np.array(v, dtype=float) for k, v in res.items()})
+        replace_retry(tmp, target, log=_save_log)
+    except BaseException:
+        with suppress(OSError):
+            tmp.unlink()
+        raise
+
+
+def save_text(path: Path, text: str) -> None:
+    from fidetype.utils.atomic import write_text_atomic
+
+    write_text_atomic(path, text.replace("\n", os.linesep), log=_save_log)
 
 
 def main() -> None:
@@ -232,8 +263,8 @@ def main() -> None:
         log(name, "done", round(time.time() - t0, 1), "s")
     summary["runtime_s"] = round(time.time() - t0, 1)
     txt = json.dumps(summary, indent=1, default=float)
-    (OUT / "summary.json").write_text(txt, encoding="utf-8")
-    (OWN / "summary.json").write_text(txt, encoding="utf-8")
+    save_text(OUT / "summary.json", txt)
+    save_text(OWN / "summary.json", txt)
     log("all done", summary["runtime_s"])
 
 
