@@ -493,6 +493,13 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
     dec = d.get("decoder", {})
     name = dec.get("name", "?")
     name = _DISPLAY_NAMES["decoder"].get(name, name)
+    # These adapters cut windows at logged keypresses. Rename only the
+    # display suffix, keeping the card, entry ID and rerun recipe intact.
+    oracle = " (adapter reference, oracle key timing)"
+    if (d.get("schema") == "fidetype.benchmark.result/0.2"
+            and d.get("track") in ("kt-semg", "emg2qwerty")
+            and name.endswith(oracle)):
+        name = name.removesuffix(oracle) + " — reference (oracle timing)"
     policy = d.get("policy", {}).get("name", "")
     if dec.get("training_regime"):
         name += f" ({dec['training_regime']})"

@@ -756,7 +756,11 @@ function benchmarkNumbers(lb, splits) {
         const b = get(card) == null ? null : get(card);
         if (a !== b) errors.push(`${f}: ${k} is ${JSON.stringify(b)} in the card but ${JSON.stringify(a)} in benchmark/site/leaderboard.json`);
       }
-      if (!publicName(e.decoder).startsWith(cardName('decoder', card.decoder.name)))
+      // Validate the generator's public label against the unchanged card name.
+      let expectedDecoder = cardName('decoder', card.decoder.name);
+      if (['kt-semg', 'emg2qwerty'].includes(s.track))
+        expectedDecoder = expectedDecoder.replace(/ \(adapter reference, oracle key timing\)$/, ' — reference (oracle timing)');
+      if (!publicName(e.decoder).startsWith(expectedDecoder))
         errors.push(`${f}: decoder "${card.decoder.name}" in the card but "${e.decoder}" in benchmark/site/leaderboard.json`);
       if (publicName(e.policy) !== cardName('policy', card.policy.name))
         errors.push(`${f}: policy "${card.policy.name}" in the card but "${e.policy}" in benchmark/site/leaderboard.json`);

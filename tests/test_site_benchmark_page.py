@@ -28,7 +28,7 @@ def _pct(x):
 
 
 @pytest.fixture(scope="module")
-def page(tmp_path_factory) -> str:
+def board_dir(tmp_path_factory) -> Path:
     if shutil.which("node") is None:
         pytest.skip("node not installed")
     out = tmp_path_factory.mktemp("site")
@@ -36,7 +36,45 @@ def page(tmp_path_factory) -> str:
                        capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "local links: all OK" in r.stdout
-    return (out / "benchmark/index.html").read_text(encoding="utf-8")
+    return out / "benchmark"
+
+
+@pytest.fixture(scope="module")
+def page(board_dir) -> str:
+    return (board_dir / "index.html").read_text(encoding="utf-8")
+
+
+def test_oracle_references_across_board_formats(board_dir, page):
+    source = json.loads((ROOT / "benchmark/site/leaderboard.json").read_bytes())
+    built = json.loads((board_dir / "leaderboard.json").read_bytes())
+    assert built == source
+    full = (board_dir / "leaderboard.html").read_text(encoding="utf-8")
+    markdown = (board_dir / "leaderboard.md").read_text(encoding="utf-8")
+    label = "reference (oracle timing)"
+    expected = {f"{track}__lda-oracle__{policy}.json"
+                for track in ("kt-semg", "emg2qwerty") for policy in ("guard", "always-commit")}
+    seen = set()
+    for track, rows in built["tracks"].items():
+        for row in rows:
+            if row["file"] not in expected:
+                assert label not in row["decoder"]
+                continue
+            seen.add(row["file"])
+            assert row["decoder"].count(label) == 1
+            assert "oracle key timing" not in row["decoder"]
+            card = json.loads((ROOT / "benchmark/results/v0.2" / row["file"]).read_bytes())
+            assert row["entry_id"] == card["entry_id"]
+            assert row["rerun"]["decoder"]["name"] == card["decoder"]["name"]
+            assert f"| {row['decoder']} | {row['policy']} |" in markdown
+            for document in (page, full):
+                link = document.split(f'href="{row["link"]}">', 1)[1].split("</a>", 1)[0]
+                assert link.count(label) == 1
+                assert "oracle key timing" not in link
+            detail = (board_dir / "tracks" / f"{track}.html").read_text(encoding="utf-8")
+            heading = detail.split(f'<section class="entry" id="{row["anchor"]}"><h3>', 1)[1].split("</h3>", 1)[0]
+            assert heading.count(label) == 1
+            assert "oracle key timing" not in heading
+    assert seen == expected
 
 
 def test_every_v02_card_is_a_row_with_the_card_numbers(page):

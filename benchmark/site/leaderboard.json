@@ -7096,7 +7096,7 @@
    {
     "entry_id": "kt-semg/shrinkage-LDA key decoder (adapter reference, oracle key timing)/drop-in guard (built-in CTC beam, no LM)",
     "track": "kt-semg",
-    "decoder": "shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist))",
+    "decoder": "shrinkage-LDA key decoder — reference (oracle timing) (cross-session (one typist))",
     "target": null,
     "policy": "drop-in guard (built-in CTC beam, no LM)",
     "cer": 0.5533381838339743,
@@ -7128,6 +7128,7 @@
     "n_trials": 172,
     "ci_unit": "group",
     "notes": [
+     "2026-12-16 calibration audit (docs/benchmark-tracks.md). No nonvacuous certificate for this fixed guard and allocation. After 22 fit and 33 policy bursts, 34 remain for LTT, below the zero-loss minimum of 45. At confidence threshold zero, all 34 exceed the 0.10 guard-risk ceiling. The SDK CRC check therefore has only the never-commit threshold. The paired baseline has 0 correct first choices in 172 test bursts. Other gates, allocations and decoders remain open.",
      "Oracle key timing from the key log (the decoder is told when a key is pressed). Not a track-conformant key detector; reference only.",
      "Key track: one character per key, so CER = key error rate.",
      "2026-11-25: the scope line now says that the bound covers the pool of all runs, not each run (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
@@ -7222,7 +7223,7 @@
    {
     "entry_id": "kt-semg/shrinkage-LDA key decoder (adapter reference, oracle key timing)/always commit top-1",
     "track": "kt-semg",
-    "decoder": "shrinkage-LDA key decoder (adapter reference, oracle key timing) (cross-session (one typist))",
+    "decoder": "shrinkage-LDA key decoder — reference (oracle timing) (cross-session (one typist))",
     "target": null,
     "policy": "Always commit the first candidate",
     "cer": 0.5533381838339743,
@@ -8767,7 +8768,7 @@
    {
     "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/drop-in guard (built-in CTC beam, no LM)",
     "track": "emg2qwerty",
-    "decoder": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
+    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
     "target": "raw_keys",
     "policy": "drop-in guard (built-in CTC beam, no LM)",
     "cer": 0.48951581283212786,
@@ -8916,7 +8917,7 @@
    {
     "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/always commit top-1",
     "track": "emg2qwerty",
-    "decoder": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
+    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
     "target": "raw_keys",
     "policy": "Always commit the first candidate",
     "cer": 0.48951581283212786,
