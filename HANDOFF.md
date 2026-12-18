@@ -6,6 +6,15 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 22:46 PST (records R-110)
+
+- Head 87aad081. P2-27 (gap 284) closed for coverage at 5a210094. All 34 [inventory rows](experiments/runner-recovery.md) reviewed. Seven strict restart failures remain unresolved in P2-84 (gap 547). 738/846 done, 108 remaining.
+- 22be0b11, bcdb510c and 8a8bb5fc advanced save retries, path cleanup and browser setup. Pins and hosted verification remain. See [log](wiki/log.md).
+- P5-34 registered at 87aad081 after the selection-commit fix (18 generated tests, seven probes). No study ran. P13-35 fixture checker a1610be8 passed 86 generated tests. Both items remain open.
+- Owner authorized the live test and conditional SDK release. PR #3 open, validation 50237077793 queued. SDK preview 50234753385 queued. Keep D-44 review and hosted checks. No closure for either path.
+- Conditional follow-up for the two queued runs requires independent review and activation. No schedule is confirmed. If activated, read `%TEMP%/ft112-hosted.status.json` for status and create `%TEMP%/ft112-hosted.stop` to request a stop.
+- Preserve the 15:40 preprint freeze, R-100 inputs and R-102 safeguards. No concurrent studies, timing or P13-24 restart. Attempt 3 requires investigation, exclusive CPU coordination and separate approval.
+
 ## Update 2026-12-17 21:54 PST (records R-109)
 
 - Head c3077f72. P19-14 (gap 535) closed at 49d3c013 after review. Failure two survives restart and fails the cell. Unfinished legacy states lack retry history and fail closed. 737/845 done, 108 remaining.

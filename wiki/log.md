@@ -3370,3 +3370,14 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - 77daffb2. P2-27 matched one five-step CPU Torch MPD cell after process restart. P13-35 passed nine offline rehearsal checks without credentials or hosted approval. Other runners and hosted scoring remain open.
 - 77daffb2. P6-17, P8-01 and P8-05 passed eight replay and five SDK link checks locally. No deployment. P5-34 passed seven generated calibration-selection checks. Registration and real controls remain pending. No new study. Both holds continue.
 - c3077f72. P15-63 initially failed review because coordinated draw swaps escaped detection. Independent roster and draw pins fixed this. All 18 generated checks and independent probes passed. P15-69 validates 60 paired-schedule records and summarizes trained rates and validation CER. Both remain open. No evaluation.
+
+## [2026-12-17] query | Restart coverage and seven unresolved recovery failures (R-110)
+
+- P2-27 (gap 284) closed. 5a210094. Independent review passed fresh-process CPU test coverage for all 34 inventory rows. New probes yielded 7 passes and 2 strict expected failures. Seven recovery defects remain open under P2-84 (gap 547). See the [inventory](../experiments/runner-recovery.md). M4-13 diverges under stochastic continuation. E1 and P15-35/35b/36 lose skipped-loss counts. Both SDK decoder trainers reset cumulative epoch loss. 738/846 done, 108 remaining.
+- P2-24. 22be0b11 adds atomic publication to 81 scripts. 386 checks passed and independent review passed 23 focused tests. Frozen and pinned writers remain open.
+- P8-12. bcdb510c covered 34 paths after excluding two source-pin failures (140 checks). 8a8bb5fc removed 179 personal prefixes from 103 reports. Pinned sources remain.
+- P18-10. bcdb510c reuses the blank Chromium startup tab. One generated check and two probes passed. Hosted verification remains pending. Run 50194672542 also exposed parity vector e07-motion-after-stop-m3, deferred to P1.
+- P5-34. 87aad081 registered the prospective KT order gate after review. Unexpected selection commits now trigger refusal before a no-choice result. All 18 generated tests and seven probes passed. No data access or study run. Recheck and manifest work remain open.
+- P13-35. a1610be8 added the PR #3 fixture checker. All 86 generated tests passed after fixes for branch and report matching, contradictory controls, timestamp order and the count of 172 units plus a header. No live success established.
+- P13-22 and P13-35. Owner authorized the live test. PR #3 is open with one fixture. Validation 50237077793 queued. Gate, fetch-truth, score, report and leak checks remain unverified.
+- P8-01 and P8-05. Owner authorized combined SDK docs delivery under D-44. Preview 50234753385 queued. Require hosted success and review of five references, existing routes, search and redirects before activation, then verify hosted routes. Both holds continue.
