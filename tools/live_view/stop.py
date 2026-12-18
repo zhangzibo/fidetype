@@ -1,6 +1,6 @@
 """Stop the live viewer (server and snapshot worker). Touches only the viewer's own processes.
 
-    C:\\venvs\\fidetype-rocm\\Scripts\\python.exe tools\\live_view\\stop.py
+    python tools/live_view/stop.py
 
 It reads serve.pid / worker.pid in ~/bci-data/derived/live-view/, checks that each pid is a python process
 whose command line runs tools/live_view, and ends only those. The worker first gets a stop file (it exits at

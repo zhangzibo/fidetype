@@ -26,7 +26,6 @@ import jobs as J  # noqa: E402
 
 IDLE_PRIORITY_CLASS = 0x00000040
 CREATE_NO_WINDOW = 0x08000000
-DEFAULT_PY = r"C:\venvs\fidetype-rocm\Scripts\python.exe"
 
 
 def save_status(d: dict) -> None:
@@ -66,7 +65,7 @@ def child(py: str, args: list[str], timeout_s: float) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--every", type=float, default=15.0, help="minutes between snapshots (default 15)")
-    ap.add_argument("--python", default=DEFAULT_PY, help="interpreter with torch for snapshot.py")
+    ap.add_argument("--python", default=sys.executable, help="interpreter with torch for snapshot.py (default: current Python)")
     ap.add_argument("--first-delay", type=float, default=20.0, help="seconds before the first snapshot")
     a = ap.parse_args()
     J.LIVE.mkdir(parents=True, exist_ok=True)

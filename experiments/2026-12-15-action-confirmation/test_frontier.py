@@ -3,6 +3,7 @@ import importlib.util
 import json
 from dataclasses import replace
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -43,6 +44,35 @@ def test_group_support_strict_ties_eligibility_and_denominators():
                                      unscored=0, subjects_with_accept=1)
     assert p["utility"] == dict(accepted=2, trials=3, pooled=2/3, macro=0.75,
                                 unscored=1, subjects_with_accept=2)
+
+
+def test_svg_plots_macro_rates_and_preserves_all_forced_zeros():
+    report, svg = audit.frontier_report(**fixture())
+    assert report == audit.frontier(**fixture())
+    root = ET.fromstring(svg)
+    markers = root.findall(".//{*}circle[{*}title]")
+    assert len(markers) == 5
+    assert len({m.get("r") for m in markers[:4]}) == 4
+    for marker in markers[:4]:
+        assert (float(marker.get("cx")), float(marker.get("cy"))) == (68, 378)
+        assert marker.get("stroke-dasharray")
+    assert markers[-1].get("stroke-dasharray") is None
+    assert (float(markers[-1].get("cx")), float(markers[-1].get("cy"))) == (228, 138)
+    assert "0.5000" in svg and "0.7500" in svg
+    assert "forced to zero" in svg
+
+
+def test_svg_excludes_keys_and_distinguishes_finite_zero():
+    data = fixture()
+    data["test"] = [replace(r, trial=r.trial + 987654321) for r in data["test"]]
+    data["test_scores"] = [replace(r, trial=r.trial + 987654321, eligible=False)
+                           for r in data["test_scores"]]
+    _, svg = audit.frontier_report(**data)
+    assert "987654321" not in svg
+    assert "0.1*" not in svg
+    markers = ET.fromstring(svg).findall(".//{*}circle[{*}title]")
+    assert (float(markers[-1].get("cx")), float(markers[-1].get("cy"))) == (68, 378)
+    assert markers[-1].get("stroke-dasharray") is None
 
 
 def test_only_calibration_nulls_determine_threshold():

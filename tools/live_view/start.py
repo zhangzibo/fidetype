@@ -1,8 +1,9 @@
 """Start the live viewer: the server and the snapshot worker, hidden and detached (no console window).
 
-    C:\\venvs\\fidetype-rocm\\Scripts\\python.exe tools\\live_view\\start.py [--port 8765] [--every 15] [--no-worker]
+    python tools/live_view/start.py [--port 8765] [--every 15] [--no-worker]
 
-Both run with pythonw.exe of C:\\venvs\\fidetype-rocm. They write their pids to ~/bci-data/derived/live-view/
+Use a Python environment with torch for snapshots. The viewer uses its pythonw.exe when available.
+Both processes write their pids to ~/bci-data/derived/live-view/
 (serve.pid, worker.pid). Stop them with tools/live_view/stop.py. Then open http://127.0.0.1:8765.
 """
 
@@ -19,8 +20,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import jobs as J  # noqa: E402
 
-PYW = r"C:\venvs\fidetype-rocm\Scripts\pythonw.exe"
-PY = r"C:\venvs\fidetype-rocm\Scripts\python.exe"
+PY = sys.executable
+_windowless = Path(PY).with_name("pythonw.exe")
+PYW = str(_windowless) if _windowless.is_file() else PY
 DETACHED_PROCESS = 0x00000008
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 CREATE_NO_WINDOW = 0x08000000

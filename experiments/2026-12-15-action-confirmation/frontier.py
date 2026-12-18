@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from math import inf, isfinite
 from statistics import mean
+from xml.etree import ElementTree as ET
 
 from fidetype.trust.conformal import conformal_quantile
 
@@ -101,3 +102,55 @@ def frontier(*, fit_subjects, calibration, calibration_scores, test, test_scores
                 calibration_null_trials=sum(len(g[False]) for g in cal.values()),
                 calibration_null_unscored=sum(r.confidence is None for g in cal.values()
                                               for r in g[False]), points=points)
+
+
+def frontier_report(**inputs):
+    """Return the aggregate frontier and a standalone SVG from the same scoring pass.
+
+    Use the keyword arguments of frontier(). The caller retains responsibility
+    for the frozen inventory, split assignment and source attribution.
+    """
+    report = frontier(**inputs)
+    svg = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", viewBox="0 0 760 450",
+                     style="font-family:sans-serif;font-size:16px", fill="#172d40")
+    ET.SubElement(svg, "title").text = "Offline confirmation rates by alpha"
+    ET.SubElement(svg, "rect", width="760", height="450", fill="white")
+
+    def label(x, y, text, **attrs):
+        ET.SubElement(svg, "text", x=str(x), y=str(y), **attrs).text = text
+
+    label(36, 28, "Offline confirmation   /   Mean participant rates")
+    for i in range(5):
+        x, y = 68 + 80 * i, 378 - 80 * i
+        ET.SubElement(svg, "path", d=f"M{x} 58V378 M68 {y}H388", stroke="#cad4db")
+        label(x, 406, f"{i / 4:g}", style="text-anchor:middle")
+        label(54, y + 5, f"{i / 4:g}", style="text-anchor:end")
+    label(180, 430, "False accept")
+    label(0, 0, "Utility", transform="translate(16 240) rotate(-90)")
+    label(424, 67, "Alpha")
+    label(502, 67, "False accept")
+    label(632, 67, "Utility")
+    # Concentric rings keep coincident points visible, including forced zeros.
+    for i, point in enumerate(report["points"]):
+        far = point["false_accept"]["macro"]
+        utility = point["utility"]["macro"]
+        limited = point["support_limited"]
+        color = ("#30489b", "#a53914", "#087658", "#832b77", "#17556a")[i]
+        y = 101 + i * 40
+        attrs = dict(stroke=color, fill="none", r=str(3 + 2 * i))
+        if limited:
+            attrs["stroke-dasharray"] = "3 2"
+        marker = ET.SubElement(svg, "circle", cx=str(68 + 320 * far),
+                               cy=str(378 - 320 * utility), **attrs)
+        alpha = f'{point["alpha"]:g}'
+        ET.SubElement(marker, "title").text = f"Alpha {alpha}, false accept {far}, utility {utility}"
+        ET.SubElement(svg, "circle", cx="427", cy=str(y - 5), **attrs)
+        label(445, y, alpha + ("*" if limited else ""))
+        label(502, y, f"{far:.4f}")
+        label(632, y, f"{utility:.4f}")
+    if any(p["support_limited"] for p in report["points"]):
+        label(420, 310, "* Insufficient calibration support.")
+        label(420, 333, "Acceptance is forced to zero.")
+    label(420, 372, f'Calibration participants   {report["calibration_subjects"]}')
+    label(420, 396, f'Test participants   {report["test_subjects"]}')
+    return report, ET.tostring(svg, encoding="unicode")
