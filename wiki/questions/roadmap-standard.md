@@ -222,7 +222,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P1-17 Register the trust decision keys complete, n_words_committed and n_words_top1
 - **Gap:** 308 of the [open-gap list](open-gaps.md) (added 2026-11-30 by records R-58). Follow-up of P14-66, P1-04.
-- **Status:** `in_progress` (2026-12-15). The independently reviewed FEP-0013 draft in `a6a4d05a` follows D-18 option A. It proposes optional typed fields and makes no normative change. D-43 requests approval for a proposal-only PR and a separate RC5 implementation PR after acceptance.
+- **Status:** `done` 2026-12-18: the semantic-conventions registry lists the three fields (new trust_decision container, linked to FEP-0013); spec, proto, schema and vector checks pass.
 - **Priority:** medium.
 - **Serves:** SDK and app builders.
 - **Depends on:** A FEP or a spec amendment; CPU.

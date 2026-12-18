@@ -68,6 +68,7 @@ def test_registry_covers_spec_tables(base):
     assert len(base.in_container("header.meta")) == 34  # 24 keys of RC4 3.4 + 8 modality keys (FEP-0009) + 2 (FEP-0010)
     assert len(base.in_container("trust_decision.input")) == 19  # + research_only (FEP-0010) + 4 optional (2026-12-01)
     assert len(base.in_container("trust_decision.declaration")) == 5
+    assert len(base.in_container("trust_decision")) == 3  # commit-extent fields of 6.1 (FEP-0013)
     planned = {n["name"] for n in base.manifest["namespaces"] if n["status"] == "planned"}
     assert planned == {"eeg", "fnirs"}
     assert not [a for a in base.attributes if a["_namespace"] in planned]  # no invented modality keys
@@ -135,6 +136,146 @@ def test_sdk_string_list_validator_mismatch_found(reg):
     a, b = src["rust"]
     src["rust"] = (a.replace('("implant.areas", t_str_list)', '("implant.areas", t_str)'), b)
     assert has(sc.check_sdks(reg, src), "rust", "implant.areas")
+
+
+# --- typed trust_decision fields (FEP-0013, RC5) --------------------------------------------
+
+TD = "trust_decision"
+COMMIT_EXTENT = {"complete": ("boolean", "boolean"), "n_words_committed": ("int", "integer_min_0"),
+                 "n_words_top1": ("int", "integer_min_0")}
+
+
+def test_commit_extent_fields_registered(base):
+    assert base.kind(TD) == "fields" and base.kind("trust_decision.input") == "object"
+    got = {a["key"]: (a["type"], a["validator"]) for a in base.in_container(TD)}
+    assert got == COMMIT_EXTENT
+    for k in COMMIT_EXTENT:
+        a = attr(base, k, TD)
+        assert a["stability"] == "development" and a.get("unit") is None
+        assert {"TD-F2", "TD-16", "PRF-5"} <= set(a["rules"])
+        assert a["requirement"] == [{"scope": "trust-layer", "level": "recommended", "condition": "final text COMMIT"}]
+    group = next(g for g in base.groups if g["container"] == TD)
+    assert group["fep"] == "0013"
+
+
+def test_commit_extent_rendered_with_fep_link(base):
+    text = sc.render(base)
+    section = text.split("## `trust_decision`\n", 1)[1].split("\n## ", 1)[0]
+    assert "[FEP-0013](../feps/0013-commit-extent.md)" in section
+    for k in COMMIT_EXTENT:
+        assert f"| `{k}` |" in section
+    assert "| `trust_decision` | fields |" in text and "SC-10" in text
+
+
+def test_commit_extent_used_in_accept_vectors(base):
+    _, usage = sc.run_checks(base)
+    for k in COMMIT_EXTENT:
+        assert usage.get(f"{TD}.{k}", 0) >= 1, k
+
+
+@pytest.mark.parametrize("value,ok", [
+    (0, True), (7, True), (2 ** 53 - 1, True),
+    (-1, False), (2 ** 53, False), (2.0, False), (True, False), ("1", False), (None, False),
+])
+def test_value_ok_integer_min_0(base, value, ok):
+    assert sc.value_ok(attr(base, "n_words_committed", TD), value) is ok
+
+
+def test_spec_integer_min_0_type():
+    assert sc.parse_spec_types("integer ≥ 0", 1) == [("int", "integer_min_0", None)]
+
+
+def test_fields_container_lists_a_subset_of_table_6_1(base):
+    # The core fields of 6.1 (action, shown, ...) are not registered and give no error.
+    assert not [e for e in sc.check_spec(base) if "trust_decision:" in e or f"{TD}:" in e]
+
+
+def test_spec_fields_type_mismatch_found(reg):
+    attr(reg, "complete", TD)["type"] = "string"
+    attr(reg, "complete", TD)["validator"] = "none"
+    assert has(sc.check_spec(reg), "complete", "type")
+
+
+def test_spec_fields_validator_implied_by_type(reg):
+    attr(reg, "n_words_top1", TD)["validator"] = "integer_min_1"
+    assert has(sc.check_spec(reg), "n_words_top1", "integer_min_0")
+
+
+def test_spec_fields_missing_row_found(reg):
+    spec = reg.spec_path.read_text(encoding="utf-8")
+    row = next(line for line in spec.splitlines() if line.startswith("| `n_words_top1`"))
+    assert has(sc.check_spec(reg, spec.replace(row + chr(10), "")), "n_words_top1", "not in spec")
+
+
+def test_structure_fields_container_needs_scalar_type(reg):
+    attr(reg, "complete", TD)["type"] = "string[]"
+    assert has(sc.check_structure(reg), "complete", "scalar type")
+
+
+def test_structure_integer_validator_needs_int(reg):
+    attr(reg, "n_words_committed", TD)["type"] = "double"
+    assert has(sc.check_structure(reg), "n_words_committed", "integer_min_0 needs type int")
+
+
+def test_structure_unknown_container_kind_and_subset(reg):
+    reg.containers[TD]["kind"] = "list"
+    reg.containers["trust_decision.input"]["spec_table_coverage"] = "subset"
+    errs = sc.check_structure(reg)
+    assert has(errs, "trust_decision", "unknown kind")
+    assert has(errs, "trust_decision.input", "only a fields container")
+
+
+def test_structure_unknown_fep_found(reg):
+    next(g for g in reg.groups if g["container"] == TD)["fep"] = "9999"
+    assert has(sc.check_structure(reg), "trust-decision.yaml", "fep")
+
+
+def test_proto_fields_missing_and_wrong_type_found(reg):
+    attr(reg, "complete", TD)["key"] = "is_complete"
+    attr(reg, "n_words_top1", TD)["type"] = "boolean"
+    errs = sc.check_proto(reg)
+    assert has(errs, "is_complete", "no field")
+    assert has(errs, "n_words_top1", "uint64")
+
+
+def test_proto_fields_container_must_be_message(reg):
+    reg.containers[TD]["proto"] = "neuraltextstream.v1.NoSuchMessage"
+    assert has(sc.check_proto(reg), "trust_decision", "not a message")
+
+
+def test_schema_fields_found_in_profile_branch(base):
+    schema = json.loads(sc.SCHEMA.read_text(encoding="utf-8"))
+    assert "complete" not in schema["$defs"]["TrustDecision"]["properties"]  # PRF-5: in an allOf branch
+    assert sc.check_schema(base, schema) == []
+
+
+def test_schema_fields_missing_and_wrong_type_found(base):
+    schema = json.loads(sc.SCHEMA.read_text(encoding="utf-8"))
+    for branch in schema["$defs"]["TrustDecision"]["allOf"]:
+        props = (branch.get("then") or {}).get("properties") or {}
+        props.pop("complete", None)
+        if "n_words_top1" in props:
+            props["n_words_top1"]["type"] = "number"
+        if "n_words_committed" in props:
+            props["n_words_committed"].pop("minimum")
+    errs = sc.check_schema(base, schema)
+    assert has(errs, "complete", "not a property")
+    assert has(errs, "n_words_top1", "schema type")
+    assert has(errs, "n_words_committed", "minimum 0")
+
+
+def test_bad_vector_decision_field_found(base, tmp_path):
+    d = tmp_path / "x"
+    d.mkdir()
+    (d / "manifest.json").write_text(json.dumps({"vectors": [
+        {"id": "X1", "file": "x1.jsonl", "format": "jsonl", "expect": "accept"}]}), encoding="utf-8")
+    lines = [{"type": "trust_decision", "n_words_committed": 1.0, "complete": True},
+             {"type": "trust_decision", "profile": "intent", "n_words_committed": "custom"},  # PRF-5: custom key
+             {"type": "trust_decision", "profile": "text", "n_words_top1": 3}]
+    (d / "x1.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    errs, usage = sc.check_vectors(base, tmp_path)
+    assert len(errs) == 1 and "n_words_committed" in errs[0] and "integer_min_0" in errs[0]
+    assert usage == {"trust_decision.n_words_committed": 1, "trust_decision.complete": 1, "trust_decision.n_words_top1": 1}
 
 
 # --- 1. structure --------------------------------------------------------------------------

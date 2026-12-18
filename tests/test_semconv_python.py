@@ -25,7 +25,7 @@ def generator():
 def test_constants_match_registry(generator):
     registry = generator.load()
     prefixes = {"header.meta": "META_", "trust_decision.input": "INPUT_",
-                "trust_decision.declaration": "DECLARATION_"}
+                "trust_decision.declaration": "DECLARATION_", "trust_decision": "TRUST_DECISION_"}
     assert registry.containers.keys() == prefixes.keys()
     expected = {
         prefixes[attr["_container"]] + attr["key"].replace(".", "_").upper(): attr["key"]

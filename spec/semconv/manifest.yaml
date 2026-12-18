@@ -6,6 +6,10 @@
 # `declaration` keys of 6.1.2, the modality keys of FEP-0009 (emg, meg, implant) and the data licence keys of FEP-0010. Since RC4 this registry is NORMATIVE for the key
 # names, types, value lists and validators; the key tables of the spec are
 # informative copies, and the check below keeps them equal (resolution SC-7).
+# The container trust_decision (kind: fields) is the exception: it lists the typed
+# top-level fields that a FEP added to table 6.1 (FEP-0013, RC5). For these fields the
+# spec table 6.1, TD-F2 and the proto are normative and this registry is an
+# informative copy (resolution SC-10).
 # The rules about the keys (MET-1 ... MET-7, TD-13) stay in the spec text.
 #
 # Generated reference page: spec/semconv/registry.md (do not edit it by hand).
@@ -35,6 +39,7 @@ vocabulary:
     non_empty_string: A string that is not ""
     boolean: true or false
     integer_min_1: An integer >= 1
+    integer_min_0: "An integer from 0 to 2^53 - 1, written without a fraction part or an exponent (GEN-5, GEN-10)"
     finite_number_min_0: A finite number >= 0
     non_empty_string_list: A JSON array of strings, none of them "" (FEP-0009)
     sha256_hex: 64 lowercase hex characters
@@ -56,7 +61,9 @@ vocabulary:
     stable: No breaking change within one major version (1.5)
     deprecated: Still works; a replacement exists (1.5)
 
-# Each container is a JSON object field that holds convention keys.
+# Each container is a JSON object field that holds convention keys (kind: object, the default),
+# or a message whose typed fields the registry lists (kind: fields). A fields container lists a
+# subset of the spec table (spec_table_coverage: subset): only the fields that a FEP added.
 containers:
   - id: header.meta
     brief: Semantic conventions and custom keys of the stream header.
@@ -85,6 +92,20 @@ containers:
     rules: [TD-F2, TD-13, DCL-5]
     custom_keys: >-
       Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13).
+  - id: trust_decision
+    kind: fields
+    brief: >-
+      Typed top-level fields of a trust decision that a FEP added to table 6.1. Informative copy: the
+      spec table 6.1 and TD-F2 are normative for these fields.
+    proto: neuraltextstream.v1.TrustDecision
+    json_schema: "#/$defs/TrustDecision"
+    spec_section: "6.1"
+    spec_table: "6.1"
+    spec_table_coverage: subset
+    rules: [TD-F2, TD-16, PRF-5]
+    custom_keys: >-
+      Allowed (GEN-4). A field of one profile has its type only on decisions of that profile; on other
+      profiles it is a custom key (PRF-5).
 
 # Namespaces of header.meta (spec 12.5). Policy "Spec": only a spec version
 # (through a FEP) adds or changes a key. Outside these namespaces: first come.
@@ -113,6 +134,7 @@ namespaces:
 container_files:
   - {container: trust_decision.input, file: attributes/trust-decision-input.yaml}
   - {container: trust_decision.declaration, file: attributes/trust-decision-declaration.yaml}
+  - {container: trust_decision, file: attributes/trust-decision.yaml}
 
 # Gaps that this registry found and that no spec version answers yet.
 open_questions:
@@ -176,3 +198,11 @@ resolved_questions:
       No spec change. The SDK key tables may be hand-written or generated; the semconv check (CI)
       compares the keys, validators, modality list and planned namespaces of all three SDKs with
       this registry. Generating the tables stays a tooling task.
+  - id: SC-10
+    title: Top-level trust_decision fields are not in the registry
+    resolution: >-
+      Resolved for the fields of FEP-0013 (RC5): complete, n_words_committed and n_words_top1 are
+      listed in the container trust_decision (kind fields). The check compares their types with spec
+      table 6.1, the proto fields of TrustDecision and the JSON Schema, and their values in the accept
+      vectors. For these fields the spec table 6.1 and TD-F2 stay normative; the registry is an
+      informative copy. The core fields of 6.1 stay in the spec and the proto only.

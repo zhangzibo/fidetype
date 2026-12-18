@@ -16,19 +16,23 @@ these sources agree:
                requirement levels, scopes, stability); keys are unique; a meta
                key is in its declared namespace.
 2. spec        the key tables of the spec (3.4, 6.1.1, 6.1.2) list the same keys
-               with the same types and enumeration values; every rule id exists;
+               with the same types and enumeration values; a fields container
+               (kind fields, coverage subset: the FEP fields of table 6.1) has each
+               of its keys in its table with the same type; every rule id exists;
                the namespaces equal section 12.5; enumeration values and safe
                fallbacks equal the rows of 12.3.
-3. proto       each container field exists and is a google.protobuf.Struct;
+3. proto       each container field exists and is a google.protobuf.Struct (a
+               fields container: a message whose fields have the registry types);
                each related field exists.
-4. schema      each container resolves in the generated JSON Schema and is an object.
+4. schema      each container resolves in the generated JSON Schema and is an object
+               (a fields container: each key is a property with the registry type).
 5. sdks        the hand-written meta key tables of the Python, TypeScript and Rust
                validators have the same keys and validators as the registry, the
                same modality list and the same planned namespaces (RC4, SC-2, SC-8).
 6. checks      every conformance check id exists in the Python suite, and a
                requirement check belongs to the level of its scope.
-7. vectors     the meta values of the accept vectors (JSON Lines) pass the
-               registry validators.
+7. vectors     the meta values of the accept vectors (JSON Lines) and the registered
+               fields of their text trust decisions pass the registry validators.
 8. docs        spec/semconv/registry.md equals the generated text.
 9. python      src/fidetype/semconv.py exports the registered keys in each container.
 
@@ -70,6 +74,20 @@ ATTR_FIELDS_ALLOWED = set(ATTR_FIELDS_REQUIRED) | {
     "checks", "related_fields", "spec_registry_row",
 }
 REQ_FIELDS_ALLOWED = {"scope", "level", "condition", "checks"}
+CONTAINER_FIELDS_ALLOWED = {"id", "kind", "brief", "proto", "json_schema", "spec_section", "spec_table",
+                            "spec_table_coverage", "rules", "custom_keys"}
+GROUP_FIELDS_ALLOWED = {"container", "namespace", "brief", "fep"}
+CONTAINER_KINDS = ("object", "fields")
+FEPS = ROOT / "spec" / "feps"
+# Registry type -> proto scalar types and JSON Schema type of a typed field (kind fields).
+FIELD_TYPES = {
+    "boolean": ({"bool"}, "boolean"),
+    "int": ({"int32", "int64", "uint32", "uint64", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64"},
+            "integer"),
+    "double": ({"double", "float"}, "number"),
+    "string": ({"string"}, "string"),
+}
+TEXT_PROFILE_FIELDS = "trust_decision"  # fields container whose fields are typed on text decisions only (PRF-5)
 UNITS = {"s"}
 LEVEL_SCOPES = ("core", "trust-ready", "provenance")
 
@@ -90,6 +108,10 @@ class Registry:
 
     def in_container(self, cid: str) -> list[dict[str, Any]]:
         return [a for a in self.attributes if a["_container"] == cid]
+
+    def kind(self, cid: str) -> str:
+        """object (a JSON object field that holds keys) or fields (typed fields of a message)."""
+        return self.containers.get(cid, {}).get("kind", "object")
 
 
 # --- load ----------------------------------------------------------------------------------
@@ -138,6 +160,13 @@ def check_structure(reg: Registry) -> list[str]:
     for g in reg.groups:
         if g.get("container") not in containers:
             errs.append(f"structure: {g['_file']}: unknown container {g.get('container')!r}")
+        for f in g:
+            if not f.startswith("_") and f not in GROUP_FIELDS_ALLOWED:
+                errs.append(f"structure: {g['_file']}: unknown field {f}")
+        if g.get("fep") is not None:
+            fep = str(g["fep"])
+            if not re.fullmatch(r"\d{4}", fep) or not list(FEPS.glob(f"{fep}-*.md")):
+                errs.append(f"structure: {g['_file']}: fep {fep!r} is not a file spec/feps/<NNNN>-*.md")
         if g["_expected_namespace"] is not None and g.get("namespace") != g["_expected_namespace"]:
             errs.append(f"structure: {g['_file']}: namespace {g.get('namespace')!r}, manifest says {g['_expected_namespace']!r}")
     for ns in reg.manifest.get("namespaces", []):
@@ -188,6 +217,11 @@ def check_structure(reg: Registry) -> list[str]:
             errs.append(f"structure: {where}: validator non_empty_string_list needs type string[]")
         if a.get("validator") == "enum" and a.get("type") != "enum":
             errs.append(f"structure: {where}: validator enum needs type enum")
+        if a.get("validator") in ("integer_min_0", "integer_min_1") and a.get("type") != "int":
+            errs.append(f"structure: {where}: validator {a['validator']} needs type int")
+        if reg.kind(a["_container"]) == "fields" and a.get("type") not in FIELD_TYPES:
+            errs.append(f"structure: {where}: a field of a fields container has a scalar type "
+                        f"({', '.join(FIELD_TYPES)})")
         key = str(a.get("key", ""))
         if a["_container"] == "header.meta":
             ns = a["_namespace"]
@@ -212,6 +246,17 @@ def check_structure(reg: Registry) -> list[str]:
         for f in ("id", "proto", "json_schema", "spec_section", "spec_table"):
             if f not in c:
                 errs.append(f"structure: container {c.get('id')!r}: missing field {f}")
+        for f in c:
+            if f not in CONTAINER_FIELDS_ALLOWED:
+                errs.append(f"structure: container {c.get('id')!r}: unknown field {f}")
+        kind = c.get("kind", "object")
+        if kind not in CONTAINER_KINDS:
+            errs.append(f"structure: container {c.get('id')!r}: unknown kind {kind!r}")
+        cov = c.get("spec_table_coverage", "full")
+        if cov not in ("full", "subset"):
+            errs.append(f"structure: container {c.get('id')!r}: spec_table_coverage must be full or subset")
+        elif cov == "subset" and kind != "fields":
+            errs.append(f"structure: container {c.get('id')!r}: only a fields container lists a subset of its table")
     return errs
 
 
@@ -274,6 +319,7 @@ SPEC_TYPES = {
     "enum": ("enum", None),
     "integer": ("int", None),
     "integer ≥ 1": ("int", "integer_min_1"),
+    "integer ≥ 0": ("int", "integer_min_0"),
     "number": ("double", None),
     "number ≥ 0": ("double", "finite_number_min_0"),
     "[integer, integer]": ("int[2]", None),
@@ -321,9 +367,13 @@ def check_spec(reg: Registry, spec: str | None = None) -> list[str]:
             errs.append(f"spec: no table in section {c['spec_table']}")
             continue
         type_col, val_col = 1, 2
+        subset = c.get("spec_table_coverage", "full") == "subset"
+        mine = {a["key"]: a for a in reg.in_container(c["id"])}
         spec_keys: dict[str, tuple[str, str | None, list[str] | None]] = {}
         for row in rows:
             keys = re.findall(r"`([^`]+)`", row[0])
+            if subset and not set(keys) & set(mine):
+                continue  # a core field of the table: defined by the spec and the proto only
             types = parse_spec_types(row[type_col], len(keys))
             if isinstance(types, str):
                 errs.append(f"spec: section {c['spec_table']}, row {row[0]!r}: {types}")
@@ -332,8 +382,9 @@ def check_spec(reg: Registry, spec: str | None = None) -> list[str]:
                 if t == "enum" and vals is None and len(row) > val_col:
                     vals = re.findall(r"`([^`]+)`", row[val_col])
                 spec_keys[k] = (t, v, vals)
-        mine = {a["key"]: a for a in reg.in_container(c["id"])}
         for k in sorted(set(spec_keys) - set(mine)):
+            if subset:
+                continue
             errs.append(f"spec: {c['id']}: key {k} is in spec {c['spec_table']} but not in the registry")
         for k in sorted(set(mine) - set(spec_keys)):
             errs.append(f"spec: {c['id']}: key {k} is in the registry but not in spec {c['spec_table']}")
@@ -409,6 +460,9 @@ def check_proto(reg: Registry, ps: ProtoSet | None = None) -> list[str]:
     errs: list[str] = []
     ps = ps if ps is not None else parse_dir(PROTO_DIR)
     for c in reg.manifest.get("containers", []):
+        if c.get("kind", "object") == "fields":
+            errs += _check_proto_fields(reg, ps, c)
+            continue
         f, err = _proto_field(ps, c["proto"])
         if err:
             errs.append(f"proto: container {c['id']}: {err}")
@@ -420,6 +474,39 @@ def check_proto(reg: Registry, ps: ProtoSet | None = None) -> list[str]:
             if err:
                 errs.append(f"proto: {a['key']}: related field {err}")
     return errs
+
+
+def _check_proto_fields(reg: Registry, ps: ProtoSet, c: dict[str, Any]) -> list[str]:
+    """A fields container: its proto is a message; each key is a singular field of a matching scalar type."""
+    errs: list[str] = []
+    pkg = ps.package + "."
+    name = c["proto"][len(pkg):] if c["proto"].startswith(pkg) else None
+    msg = ps.messages.get(name) if name else None
+    if msg is None:
+        return [f"proto: container {c['id']}: {c['proto']} is not a message of package {ps.package}"]
+    fields = {f.name: f for f in msg.fields}
+    for a in reg.in_container(c["id"]):
+        f = fields.get(a["key"])
+        if f is None:
+            errs.append(f"proto: {c['id']}: {a['key']}: no field {a['key']} in {name}")
+            continue
+        proto_types = FIELD_TYPES.get(a["type"], (set(), None))[0]
+        if f.label == "repeated" or f.type not in proto_types:
+            errs.append(f"proto: {c['id']}: {a['key']}: {name}.{f.name} is {f.label} {f.type}, registry type {a['type']}")
+        elif a.get("validator") == "integer_min_0" and not f.type.startswith(("uint", "fixed")):
+            errs.append(f"proto: {c['id']}: {a['key']}: validator integer_min_0 needs an unsigned proto type, not {f.type}")
+    return errs
+
+
+def _schema_properties(node: dict[str, Any]) -> dict[str, Any]:
+    """The properties of an object schema, with those of the conditional branches (allOf/then: PRF-5)."""
+    props = dict(node.get("properties") or {})
+    for branch in node.get("allOf") or []:
+        for part in ("then", "else"):
+            for k, v in ((branch.get(part) or {}).get("properties") or {}).items():
+                if isinstance(v, dict) and "type" in v:
+                    props.setdefault(k, v)
+    return props
 
 
 def check_schema(reg: Registry, schema: dict[str, Any] | None = None) -> list[str]:
@@ -438,6 +525,19 @@ def check_schema(reg: Registry, schema: dict[str, Any] | None = None) -> list[st
             continue
         if node.get("type") != "object":
             errs.append(f"schema: container {c['id']}: {ptr} has type {node.get('type')!r}, not object")
+            continue
+        if c.get("kind", "object") == "fields":
+            props = _schema_properties(node)
+            for a in reg.in_container(c["id"]):
+                p = props.get(a["key"])
+                want = FIELD_TYPES.get(a["type"], (None, None))[1]
+                if p is None:
+                    errs.append(f"schema: {c['id']}: {a['key']} is not a property of {ptr}")
+                elif p.get("type") != want:
+                    errs.append(f"schema: {c['id']}: {a['key']}: schema type {p.get('type')!r}, registry type {a['type']}")
+                elif a.get("validator") == "integer_min_0" and p.get("minimum") != 0:
+                    errs.append(f"schema: {c['id']}: {a['key']}: validator integer_min_0 needs minimum 0, "
+                                f"schema says {p.get('minimum')!r}")
     return errs
 
 
@@ -576,6 +676,8 @@ def value_ok(attr: dict[str, Any], v: Any, newer_minor: bool = False) -> bool:
         return isinstance(v, bool)
     if kind == "integer_min_1":
         return _is_int(v) and v >= 1
+    if kind == "integer_min_0":  # a typed field: an int in the JSON text (no 2.0, no 2e0: GEN-5, GEN-10)
+        return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 2 ** 53 - 1
     if kind == "finite_number_min_0":
         return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
     if kind == "sha256_hex":
@@ -593,10 +695,15 @@ def _newer_minor(version: Any) -> bool:
 
 
 def check_vectors(reg: Registry, root: Path = CONFORMANCE) -> tuple[list[str], dict[str, int]]:
-    """Meta values of the JSON Lines accept vectors; returns (errors, key -> number of vectors that use it)."""
+    """Meta values and text-decision fields of the JSON Lines accept vectors.
+
+    Returns (errors, key -> number of lines that use it). A trust_decision field counts as
+    "trust_decision.<key>"; it is checked only when profile is absent or "text" (PRF-5).
+    """
     errs: list[str] = []
     usage: dict[str, int] = {}
     mine = {a["key"]: a for a in reg.in_container("header.meta")}
+    fields = {a["key"]: a for a in reg.in_container(TEXT_PROFILE_FIELDS)}
     for man in sorted(root.glob("*/manifest.json")):
         for vec in json.loads(man.read_text(encoding="utf-8"))["vectors"]:
             if vec.get("format") != "jsonl" or vec.get("expect") != "accept":
@@ -606,6 +713,15 @@ def check_vectors(reg: Registry, root: Path = CONFORMANCE) -> tuple[list[str], d
                 if not line.strip():
                     continue
                 obj = json.loads(line)
+                if isinstance(obj, dict) and obj.get("type") == "trust_decision" and obj.get("profile", "text") == "text":
+                    for k, a in fields.items():
+                        if k in obj:
+                            uk = f"{TEXT_PROFILE_FIELDS}.{k}"
+                            usage[uk] = usage.get(uk, 0) + 1
+                            if not value_ok(a, obj[k]):
+                                errs.append(f"vectors: {man.parent.name}/{vec['id']}: trust_decision {k} = {obj[k]!r} "
+                                            f"fails {a['validator']}")
+                    continue
                 if not isinstance(obj, dict) or obj.get("type") != "header" or not isinstance(obj.get("meta"), dict):
                     continue
                 newer = _newer_minor(obj.get("spec_version"))
@@ -683,7 +799,9 @@ def render(reg: Registry, usage: dict[str, int] | None = None) -> str:
       f"([spec]({spec_rel})). The source of truth is the YAML in this folder: "
       "[manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, "
       "types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, "
-      "resolution SC-7). "
+      "resolution SC-7). The exception is the container `trust_decision` (kind `fields`): it lists the "
+      "typed top-level fields that a FEP added to spec table 6.1, and for them the spec table is normative "
+      "(resolution SC-10). "
       "The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto "
       "files, the JSON Schema and the three SDK validators agree. How to use it: "
       "[docs/semconv.md](../../docs/semconv.md).")
@@ -716,11 +834,15 @@ def render(reg: Registry, usage: dict[str, int] | None = None) -> str:
     w("")
     w("## Containers")
     w("")
-    w("| Container | Proto field | JSON Schema | Spec | Rules | Custom keys |")
-    w("|---|---|---|---|---|---|")
+    w("A container of kind `object` is a JSON object field that holds keys (a `google.protobuf.Struct`). "
+      "A container of kind `fields` is a message: its keys are typed fields of that message.")
+    w("")
+    w("| Container | Kind | Proto | JSON Schema | Spec | Rules | Custom keys |")
+    w("|---|---|---|---|---|---|---|")
     for c in man["containers"]:
         anchor = section_anchor(spec, c["spec_section"])
-        w(f"| `{c['id']}` | `{c['proto']}` | `{c['json_schema']}` | [{c['spec_section']}]({spec_rel}#{anchor}) | "
+        w(f"| `{c['id']}` | {c.get('kind', 'object')} | `{c['proto']}` | `{c['json_schema']}` | "
+          f"[{c['spec_section']}]({spec_rel}#{anchor}) | "
           f"{', '.join(c.get('rules', []))} | {_md(c.get('custom_keys', ''))} |")
     w("")
     w("## Namespaces of `meta`")
@@ -740,10 +862,14 @@ def render(reg: Registry, usage: dict[str, int] | None = None) -> str:
         cont = reg.containers[g["container"]]
         title = f"`{g['namespace']}`" if g.get("namespace") else f"`{g['container']}`"
         where = "header `meta`" if g["container"] == "header.meta" else f"`{g['container']}`"
+        fep = ""
+        if g.get("fep"):
+            fep_file = next(iter(sorted(FEPS.glob(f"{g['fep']}-*.md"))), None)
+            fep = f" Added by [FEP-{g['fep']}](../feps/{fep_file.name})." if fep_file else f" Added by FEP-{g['fep']}."
         w(f"## {title}")
         w("")
         w(f"{_md(g.get('brief', ''))} Container: {where}. Spec "
-          f"[{cont['spec_section']}]({spec_rel}#{section_anchor(spec, cont['spec_section'])}). "
+          f"[{cont['spec_section']}]({spec_rel}#{section_anchor(spec, cont['spec_section'])}).{fep} "
           f"Source: [{g['_file']}]({g['_file']}).")
         w("")
         w("| Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |")
@@ -763,6 +889,9 @@ def render(reg: Registry, usage: dict[str, int] | None = None) -> str:
                 desc += f" Default: `{json.dumps(a['default'])}`."
             if usage and a["key"] in usage and g["container"] == "header.meta":
                 desc += f" Used in {usage[a['key']]} accept vector(s)."
+            fkey = f"{g['container']}.{a['key']}"
+            if usage and g["container"] == TEXT_PROFILE_FIELDS and fkey in usage:
+                desc += f" Used in {usage[fkey]} accept vector line(s)."
             checks = sorted(set((a.get("checks") or []) + [c for r in a.get("requirement") or [] for c in r.get("checks") or []]))
             rules = ", ".join(a.get("rules") or [])
             if checks:

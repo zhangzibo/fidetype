@@ -2,9 +2,9 @@
 
 # NTS semantic-convention registry
 
-This page lists the convention keys of NeuralTextStream 1.0 RC5 (draft) ([spec](../nts-1.0-rc5.md)). The source of truth is the YAML in this folder: [manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, resolution SC-7). The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto files, the JSON Schema and the three SDK validators agree. How to use it: [docs/semconv.md](../../docs/semconv.md).
+This page lists the convention keys of NeuralTextStream 1.0 RC5 (draft) ([spec](../nts-1.0-rc5.md)). The source of truth is the YAML in this folder: [manifest.yaml](manifest.yaml) and [attributes/](attributes/). It is normative for the key names, types, value lists and validators; the key tables of the spec are informative copies (spec 3.4, resolution SC-7). The exception is the container `trust_decision` (kind `fields`): it lists the typed top-level fields that a FEP added to spec table 6.1, and for them the spec table is normative (resolution SC-10). The check `python tools/semconv/semconv.py --check` makes the YAML, the spec tables, the proto files, the JSON Schema and the three SDK validators agree. How to use it: [docs/semconv.md](../../docs/semconv.md).
 
-Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namespaces, 1 open question(s), 8 resolved question(s).
+Counts: 61 keys (34 `meta` keys), 4 containers, 15 reserved and 2 planned namespaces, 1 open question(s), 9 resolved question(s).
 
 ## How to read the tables
 
@@ -32,6 +32,7 @@ Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namesp
 | `non_empty_string` | validator | A string that is not "" |
 | `boolean` | validator | true or false |
 | `integer_min_1` | validator | An integer >= 1 |
+| `integer_min_0` | validator | An integer from 0 to 2^53 - 1, written without a fraction part or an exponent (GEN-5, GEN-10) |
 | `finite_number_min_0` | validator | A finite number >= 0 |
 | `non_empty_string_list` | validator | A JSON array of strings, none of them "" (FEP-0009) |
 | `sha256_hex` | validator | 64 lowercase hex characters |
@@ -44,11 +45,14 @@ Counts: 58 keys (34 `meta` keys), 3 containers, 15 reserved and 2 planned namesp
 
 ## Containers
 
-| Container | Proto field | JSON Schema | Spec | Rules | Custom keys |
-|---|---|---|---|---|---|
-| `header.meta` | `neuraltextstream.v1.Header.meta` | `#/$defs/Header/properties/meta` | [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta) | HDR-8, MET-1, MET-2, MET-3, SEC-3, SEC-5 | Allowed. A custom key uses a namespace that is not reserved (MET-3, EXT-2). |
-| `trust_decision.input` | `neuraltextstream.v1.TrustDecision.input` | `#/$defs/TrustDecision/properties/input` | [6.1.1](../nts-1.0-rc5.md#611-input-keys-recommended) | TD-F2, TD-13 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
-| `trust_decision.declaration` | `neuraltextstream.v1.TrustDecision.declaration` | `#/$defs/TrustDecision/properties/declaration` | [6.1.2](../nts-1.0-rc5.md#612-declaration-keys-recommended) | TD-F2, TD-13, DCL-5 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
+A container of kind `object` is a JSON object field that holds keys (a `google.protobuf.Struct`). A container of kind `fields` is a message: its keys are typed fields of that message.
+
+| Container | Kind | Proto | JSON Schema | Spec | Rules | Custom keys |
+|---|---|---|---|---|---|---|
+| `header.meta` | object | `neuraltextstream.v1.Header.meta` | `#/$defs/Header/properties/meta` | [3.4](../nts-1.0-rc5.md#34-semantic-conventions-for-meta) | HDR-8, MET-1, MET-2, MET-3, SEC-3, SEC-5 | Allowed. A custom key uses a namespace that is not reserved (MET-3, EXT-2). |
+| `trust_decision.input` | object | `neuraltextstream.v1.TrustDecision.input` | `#/$defs/TrustDecision/properties/input` | [6.1.1](../nts-1.0-rc5.md#611-input-keys-recommended) | TD-F2, TD-13 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
+| `trust_decision.declaration` | object | `neuraltextstream.v1.TrustDecision.declaration` | `#/$defs/TrustDecision/properties/declaration` | [6.1.2](../nts-1.0-rc5.md#612-declaration-keys-recommended) | TD-F2, TD-13, DCL-5 | Allowed. A consumer ignores keys that it does not know and never acts on these keys (TD-13). |
+| `trust_decision` | fields | `neuraltextstream.v1.TrustDecision` | `#/$defs/TrustDecision` | [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event) | TD-F2, TD-16, PRF-5 | Allowed (GEN-4). A field of one profile has its type only on decisions of that profile; on other profiles it is a custom key (PRF-5). |
 
 ## Namespaces of `meta`
 
@@ -251,6 +255,16 @@ Result of the declaration check (DCL-5). Container: `trust_decision.declaration`
 | `decoder` | `string` | - | trust-layer: recommended | development (proposed development) | `none` | The declared decoder id. | TD-13 |
 | `mismatches` | `string[]` | - | trust-layer: recommended | development (proposed development) | `none` | One short text per mismatch. No user text. | TD-13, DCL-7 |
 
+## `trust_decision`
+
+Commit-extent fields of a text trust decision (FEP-0013). Container: `trust_decision`. Spec [6.1](../nts-1.0-rc5.md#61-the-trust_decision-event). Added by [FEP-0013](../feps/0013-commit-extent.md). Source: [attributes/trust-decision.yaml](attributes/trust-decision.yaml).
+
+| Key | Type | Unit | Requirement | Stability | Validator | Description | Rules |
+|---|---|---|---|---|---|---|---|
+| `complete` | `boolean` | - | trust-layer: recommended (final text COMMIT) | development (proposed development) | `boolean` | true: the COMMIT covers the whole top candidate. false: it covers only a prefix. Typed only when profile is absent or "text"; on other profiles a custom key (PRF-5). Used in 11 accept vector line(s). | TD-F2, TD-16, PRF-5 |
+| `n_words_committed` | `int` | - | trust-layer: recommended (final text COMMIT) | development (proposed development) | `integer_min_0` | The number of words committed from the start of the top candidate. A word is a maximal run of characters that are not white space (1.4). A consumer acts on the first n_words_committed words of shown[0] (TD-16). Used in 11 accept vector line(s). | TD-F2, TD-16, PRF-5, GEN-10 |
+| `n_words_top1` | `int` | - | trust-layer: recommended (final text COMMIT) | development (proposed development) | `integer_min_0` | The number of words of the top candidate before the trust layer selects a prefix. n_words_committed <= n_words_top1, and complete is (n_words_committed = n_words_top1). Used in 10 accept vector line(s). | TD-F2, TD-16, PRF-5, GEN-10 |
+
 ## Open questions
 
 The registry adds no semantics. These gaps need a spec change (a FEP or the next RC).
@@ -271,3 +285,4 @@ Answered by the spec version of this registry (1.0 RC5 (draft)).
 | SC-6 | Units of dimensionless and count keys | A key has a unit only if it is a physical quantity; times are seconds (s, TIM-1). A count, an index, a flag, an identifier or a text has no unit. No unit notation for counts (MET-9). |
 | SC-7 | Machine-readable conventions are not yet in the spec text | This YAML registry is normative for the key names, types, value lists and validators. The key tables of spec 3.4, 6.1.1 and 6.1.2 are informative copies; the semconv check (CI) keeps them equal. If they differ, the registry wins (3.4). Appendix A.1 item 9 is resolved. |
 | SC-8 | Generated SDK constants | No spec change. The SDK key tables may be hand-written or generated; the semconv check (CI) compares the keys, validators, modality list and planned namespaces of all three SDKs with this registry. Generating the tables stays a tooling task. |
+| SC-10 | Top-level trust_decision fields are not in the registry | Resolved for the fields of FEP-0013 (RC5): complete, n_words_committed and n_words_top1 are listed in the container trust_decision (kind fields). The check compares their types with spec table 6.1, the proto fields of TrustDecision and the JSON Schema, and their values in the accept vectors. For these fields the spec table 6.1 and TD-F2 stay normative; the registry is an informative copy. The core fields of 6.1 stay in the spec and the proto only. |

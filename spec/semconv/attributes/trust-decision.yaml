@@ -1,0 +1,45 @@
+# NTS conventions: typed top-level fields of a text trust_decision (spec 6.1). See ../manifest.yaml.
+# Informative copy: spec table 6.1 and rules TD-F2, TD-16 are normative for these fields.
+# This group lists only the fields that a FEP added to the 6.1 table (FEP-0013, NTS 1.0 RC5).
+# The core fields of 6.1 (type, action, shown, p_top1, ...) are defined by the spec and the proto only.
+container: trust_decision
+brief: Commit-extent fields of a text trust decision (FEP-0013).
+fep: "0013"
+attributes:
+  - key: complete
+    type: boolean
+    validator: boolean
+    brief: >-
+      true: the COMMIT covers the whole top candidate. false: it covers only a prefix. Typed only when
+      profile is absent or "text"; on other profiles a custom key (PRF-5).
+    requirement:
+      - {scope: trust-layer, level: recommended, condition: "final text COMMIT"}
+    stability: development
+    target_stability: development
+    rules: [TD-F2, TD-16, PRF-5]
+    related_fields: [neuraltextstream.v1.TrustDecision.complete]
+  - key: n_words_committed
+    type: int
+    validator: integer_min_0
+    brief: >-
+      The number of words committed from the start of the top candidate. A word is a maximal run of
+      characters that are not white space (1.4). A consumer acts on the first n_words_committed words of
+      shown[0] (TD-16).
+    requirement:
+      - {scope: trust-layer, level: recommended, condition: "final text COMMIT"}
+    stability: development
+    target_stability: development
+    rules: [TD-F2, TD-16, PRF-5, GEN-10]
+    related_fields: [neuraltextstream.v1.TrustDecision.n_words_committed]
+  - key: n_words_top1
+    type: int
+    validator: integer_min_0
+    brief: >-
+      The number of words of the top candidate before the trust layer selects a prefix.
+      n_words_committed <= n_words_top1, and complete is (n_words_committed = n_words_top1).
+    requirement:
+      - {scope: trust-layer, level: recommended, condition: "final text COMMIT"}
+    stability: development
+    target_stability: development
+    rules: [TD-F2, TD-16, PRF-5, GEN-10]
+    related_fields: [neuraltextstream.v1.TrustDecision.n_words_top1]

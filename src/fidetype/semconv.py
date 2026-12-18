@@ -38,6 +38,11 @@ META_STREAM_ID: _Final = "stream.id"
 META_SUBJECT_ID: _Final = "subject.id"
 META_USER_PERSONALIZED: _Final = "user.personalized"
 
+# trust_decision
+TRUST_DECISION_COMPLETE: _Final = "complete"
+TRUST_DECISION_N_WORDS_COMMITTED: _Final = "n_words_committed"
+TRUST_DECISION_N_WORDS_TOP1: _Final = "n_words_top1"
+
 # trust_decision.declaration
 DECLARATION_DECODER: _Final = "decoder"
 DECLARATION_MISMATCHES: _Final = "mismatches"

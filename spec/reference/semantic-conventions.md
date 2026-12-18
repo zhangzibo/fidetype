@@ -1,6 +1,6 @@
 # NTS semantic conventions reference
 
-Every key of the NTS semantic-convention registry, grouped by namespace, with its type, unit, requirement level and stability.
+Every key of the NTS semantic-convention registry, grouped by namespace or container, with its type, unit, requirement level and stability.
 
 **Status:** Informative copy of a normative registry. It belongs to [NTS 1.0 RC4](../nts-1.0-rc4.md) (draft for public comment). The tables are generated from the registry in [`semconv/`](../semconv/). The registry is normative for key names, types, value lists and validators (rule MET-10). The full entries, with validators, rule ids and conformance checks, are in [registry.md](../semconv/registry.md). How to use the keys: [docs/semconv.md](../../docs/semconv.md). Overview: [reference/](README.md).
 
@@ -269,3 +269,21 @@ The result of the declaration check: does the decode declaration of the producer
 
 Container: `trust_decision.declaration`. Full entries (validators, rules, checks): [registry.md](../semconv/registry.md).
 <!-- END GENERATED semconv:trust_decision.declaration -->
+
+## 3. Trust decision fields
+
+Typed fields of the `trust_decision` event itself, outside `input` and `declaration`. Only the fields that a FEP added to the field table of spec 6.1 are listed here. For these fields the spec table 6.1 and rule TD-F2 are normative, and this table is an informative copy. The other fields of 6.1 (`action`, `shown`, `p_top1`, ...) are in the [data model](data-model.md#trustdecision).
+
+### `trust_decision`
+
+The commit extent of a text decision ([FEP-0013](../feps/0013-commit-extent.md)): is the commit the whole top candidate or only a prefix, and how many words it holds. The fields have their type only when `profile` is absent or `"text"`. On other profiles they are custom keys (rule PRF-5). A consumer acts on the first `n_words_committed` words of `shown[0]` (rule TD-16).
+
+<!-- BEGIN GENERATED semconv:trust_decision (tools/spec/specdocs.py; do not edit) -->
+| Key | Type | Unit | Requirement | Stability | Description |
+|---|---|---|---|---|---|
+| `complete` | `boolean` | — | trust-layer: recommended (final text COMMIT) | development (proposed development) | true: the COMMIT covers the whole top candidate. false: it covers only a prefix. Typed only when profile is absent or "text"; on other profiles a custom key (PRF-5). |
+| `n_words_committed` | `int` | — | trust-layer: recommended (final text COMMIT) | development (proposed development) | The number of words committed from the start of the top candidate. A word is a maximal run of characters that are not white space (1.4). A consumer acts on the first n_words_committed words of shown[0] (TD-16). |
+| `n_words_top1` | `int` | — | trust-layer: recommended (final text COMMIT) | development (proposed development) | The number of words of the top candidate before the trust layer selects a prefix. n_words_committed \<= n_words_top1, and complete is (n_words_committed = n_words_top1). |
+
+Container: `trust_decision`. Full entries (validators, rules, checks): [registry.md](../semconv/registry.md).
+<!-- END GENERATED semconv:trust_decision -->

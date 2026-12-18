@@ -13,7 +13,7 @@ The registry belongs to NTS 1.0 RC4 (draft). Since RC4 it is normative for the k
 | File | What it is |
 |---|---|
 | [`spec/semconv/manifest.yaml`](../spec/semconv/manifest.yaml) | Containers, namespaces, the words of the registry, open and resolved questions |
-| [`spec/semconv/attributes/*.yaml`](../spec/semconv/attributes/) | One file per namespace (`device`, `decoder`, ...) and one per `trust_decision` object |
+| [`spec/semconv/attributes/*.yaml`](../spec/semconv/attributes/) | One file per namespace (`device`, `decoder`, ...), one per `trust_decision` object and one for the typed `trust_decision` fields |
 | [`spec/semconv/registry.md`](../spec/semconv/registry.md) | The reference page. **Generated**: do not edit it by hand |
 | [`tools/semconv/semconv.py`](../tools/semconv/semconv.py) | The generator and the agreement check |
 
@@ -24,6 +24,7 @@ The registry belongs to NTS 1.0 RC4 (draft). Since RC4 it is normative for the k
 | Header `meta` | 34 keys in 15 reserved namespaces (24 keys of RC4 3.4 + 8 modality keys of FEP-0009 + 2 data licence keys of FEP-0010) | [3.4](../spec/nts-1.0-rc4.md#34-semantic-conventions-for-meta), [12.5](../spec/nts-1.0-rc4.md#125-semantic-convention-namespaces-policy-spec-for-the-listed-keys-first-come-outside) |
 | `trust_decision.input` | 15 recommended and 4 optional keys (audit data; `research_only` from FEP-0010) | [6.1.1](../spec/nts-1.0-rc4.md#611-input-keys-recommended) |
 | `trust_decision.declaration` | 5 recommended keys (audit data) | [6.1.2](../spec/nts-1.0-rc4.md#612-declaration-keys-recommended) |
+| `trust_decision` (typed fields) | 3 commit-extent fields of a text decision: `complete`, `n_words_committed`, `n_words_top1` ([FEP-0013](../spec/feps/0013-commit-extent.md)). An informative copy: spec table 6.1 and TD-F2 are normative for these fields. The other fields of 6.1 are not in the registry | [6.1](../spec/nts-1.0-rc5.md#61-the-trust_decision-event) |
 
 Modality keys ([FEP-0009](../spec/feps/0009-modality-semantic-conventions.md), RC4 amendment of 2026-11-16, rule MET-11):
 
@@ -78,12 +79,12 @@ The CI job `semconv` runs the check and the tests.
 | Check | It makes sure that |
 |---|---|
 | structure | Every entry uses the words of `manifest.yaml`; keys are unique; a `meta` key is in its namespace |
-| spec | The spec tables (3.4, 6.1.1, 6.1.2) have the same keys, types and values; rule ids exist; namespaces equal 12.5; enumerations and fallbacks equal 12.3 |
-| proto | Each container is a `google.protobuf.Struct` field; related fields exist |
-| schema | Each container is an `object` in the generated JSON Schema |
+| spec | The spec tables (3.4, 6.1.1, 6.1.2) have the same keys, types and values; each typed `trust_decision` field is in table 6.1 with the same type; rule ids exist; namespaces equal 12.5; enumerations and fallbacks equal 12.3 |
+| proto | Each container is a `google.protobuf.Struct` field; each typed `trust_decision` field is a field of `TrustDecision` with the same type; related fields exist |
+| schema | Each container is an `object` in the generated JSON Schema; each typed `trust_decision` field is a property with the same type |
 | sdks | The key tables of the Python, TypeScript and Rust validators have the same keys, validators and modality list |
 | checks | Each conformance check id exists, at the level of its requirement |
-| vectors | The `meta` values of the accept vectors pass the registry validators |
+| vectors | The `meta` values and the typed fields of text decisions in the accept vectors pass the registry validators |
 | docs | `registry.md` is up to date |
 
 ## Open questions
