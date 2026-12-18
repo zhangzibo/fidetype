@@ -6,6 +6,16 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 17:26 PST (records R-103)
+
+- Base 5633c2c3 through 61f863a1. One historical correction and one completed draft bring the tracker to **734/845** countable tasks done, 111 remaining. Hosted CI pending. Rebuilt the dashboard and engineering queue.
+- M1-10 was checked off at cbb6e8cf on 2026-11-08 at 17:47:40 PST. Start unknown. The [M1-C comparison](experiments/2026-11-08-m1c-decoder-aux/results/table.md) at f289ef35 shows no improvement. Mean sentence greedy test CER rose from 0.670 to 0.684.
+- P15-55 stays parked under D-33. The [P19-09 results](experiments/2026-12-11-gaddy-emg-path/results-step3.md) count once. P15-53 still needs the registered stage-two amendment. P15-67 has a plan only.
+- P11-04. The spec and benchmark manuscript draft is complete at 61f863a1. Technical checks passed after two corrections to the methods. External peer review (P11-05) and submission are separate and remain pending. [Manuscript](papers/spec-benchmark/manuscript.md).
+- P14-14 (gap 29) stays open. Reviewed arithmetic at afbe2db0 puts the current whole-sentence ceiling at 3.590386 WPM even with perfect selection at no cost. Beating 4.003056 WPM requires at least 6.561% of reference words in exactly correct top choices. The current share is 5.762%. The stronger decoder entry with certification status and both controls is still missing. [T12 speed bound](experiments/2026-12-17-input-controls/t12-speed-bound.md).
+- The breadth audit found no additional closure candidates.
+- Keep the R-102 P13-24 recovery hold and all freezes. Preserve the R-100 inputs and evidence. No restart during the preprint audit. Keep the 15:40 preprint freeze and check, stop and resume instructions below. No concurrent study or timing work.
+
 ## Update 2026-12-17 16:41 PST (records R-102)
 
 - **P13-24 recovery hold.** Attempt 002 ended at 16:32:01 PST with INCOMPLETE (SystemExit). Owned job termination was confirmed. The cause is unknown. No resource stop was logged. Independent validation confirmed all 155 S checkpoints (3,100 draws). No rank verdict. Keep all freezes. No restart during the preprint audit. Attempt 3 requires guard investigation, coordination for exclusive CPU use and separate approval. The independent check used validate_existing in `$env:TEMP/p1324-supervisor99-68ef3ab2/verify.py`. The earlier attempt deadlines and worker IDs are historical. Preserve the R-100 inputs, wrapper, evidence and scratch. Follow R-100 and R-101 recovery safeguards only after approval.

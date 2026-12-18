@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering work queue</title>
 <style>body{font:16px/1.45 system-ui,sans-serif;max-width:76rem;margin:auto;padding:1rem;color:#18232d;background:#fafbfc}a{color:#175590}li,details{margin:.55rem 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:.45rem;vertical-align:top;text-align:left;border-bottom:1px solid #ccd3d9;overflow-wrap:anywhere}code{overflow-wrap:anywhere}td:first-child{min-width:6em}</style>
 <main><a href="index.html">Progress dashboard</a><h1>Engineering work queue</h1>
-<p>142 engineering or unassessed items among 172 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
+<p>141 engineering or unassessed items among 170 unfinished tracker rows. Tracker status and size are preserved. Rows without a recorded size have no effort estimate.</p>
 <h2>Next independent steps</h2><ol><li>No eligible ready steps.</li></ol>
 <p>These are proposed checkout-local steps. Check current assignments, frozen paths and admission before claiming one. A ready step can have a separate completion gate. Active reflects tracker status, not worker presence.</p>
 <p>Within each group, roadmap priority sorts first, then scoped steps and task ID. Next selects disjoint scoped steps first and then read-only scoping. Query the current sources with <code>node tools/progress/engineering-queue.js --next 4</code>, <code>--state waiting</code> or <code>--id ID</code>. Pass current claims with repeatable <code>--exclude-id ID</code> and <code>--exclude-path PATH</code> on a next query. Without arguments the command returns all unfinished rows as JSON.</p>
@@ -106,7 +106,7 @@
 <p>the manifest carries a SHA-256 per extracted file (computed from the verified archive), and hub verify checks it.</p>
 
 <p>Tracker note &middot; 2026-12-15. The opt-in generator in dfc482dc for per-file checksums from a verified archive passed 24 synthetic checks and independent verification. The manifest from the actual emg2qwerty archive remains pending. Open gap 355 (registered 2026-12-01 by records R-60). Follow-up of P13-07. Priority: low. Serves: benchmark users. Depends on: P13-07 (done); local emg2qwerty copy; CPU. Source: a8613ec (P13-07): the emg2qwerty manifest of 1,136 extracted files has sizes only (no published per-file checksum); only the archive has a SHA-256. Done when: the manifest carries a SHA-256 per extracted file (computed from the verified archive), and hub ver</p></details></td><td>P13-07 (done); local emg2qwerty copy; CPU.</td><td>in_progress<br>engineering</td></tr></tbody></table></details>
-<details><summary>Waiting or needs triage (117)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
+<details><summary>Waiting or needs triage (116)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md#p2-19-no-sync-training-feed-fix-the-pinned-buffer-race">P2-19</a><br>high</td><td><details><summary>No-sync training feed: non-finite losses from a pinned-buffer race (fix in progress)</summary>
 <p>a fixed no-sync feed passes the GPU loss-curve check of the bench against A_base (0 non-finite losses, first 10 steps and 25-step windows within the limits) in a fresh process, and the bench reports its speed-up.</p>
 
 <p>Tracker note &middot; The corrected pageable guide distinguishes fresh-control pause (exit 3), failed control validation (5) and completed-run refusal (2). The pageable and asynchronous candidates passed 71 CPU checks, including source lifetime, error drains and cached-candidate resume with a recomputed finite control floor before summary publication. The earlier nonfinite GPU curves remain the measured result. A fresh-process GPU curve against A_base and a speed measurement remain open.</p></details></td><td>the speed bench code (52bbc58, 1428701); CPU tests and a short GPU curve check (after E2 or in a GPU slot the orchestrator approves). Another agent works on the fix (2026-11-29).</td><td>in_progress<br>engineering</td></tr>
@@ -234,10 +234,6 @@
 <p>the owner decides. If yes: the subset is downloaded, verified and listed in references/README.md.</p>
 
 </details></td><td>Review the remaining criterion and classify its technical work. the owner OK. The 11-subject subset on OSF (ag3kj) is about 45.6 GB. The full set is over the 50 GB limit.</td><td>todo<br>other</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md">M1-10</a><br>unspecified</td><td><details><summary>Low-data tuning: smaller model, more dropout/masking</summary>
-<p>Low-data tuning: smaller model, more dropout/masking</p>
-
-</details></td><td>Registered low-data recipe, validation partition and training capacity.</td><td>todo<br>engineering</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md">M1-11</a><br>unspecified</td><td><details><summary>Cross-subject pretrain + per-subject fine-tune</summary>
 <p>Cross-subject pretrain + per-subject fine-tune</p>
 
@@ -574,7 +570,7 @@
 <p>a wiki design note says how P18-04 could reuse the UBM MIT code (architecture, what we would train, which licence-clean data, a compute estimate), what we cannot reuse (the NC weights in anything we ship), and whether P18-04 should change its scope. The owner reviews the note.</p>
 
 <p>Tracker note &middot; 2026-12-17 (R-102). b0f22d57 adds the cross-body design, data and licence constraints and compute estimate. D-51 awaits owner review. P18-04 stays parked. Earlier record. Open gap 532 (registered 2026-12-10 by records, owner decision D-34: landscape scan directions). Follow-up of P18-04. Depends on: D-34 (2026-12-10). CPU, text only. Priority: low. Source and done when: Universal Brain Model (code MIT, weights CC BY-NC 4.0). Done when: a wiki design note says how P18-04 could reuse the UBM MIT code, what it cannot reuse, and whether P18-04 should change scope; the owner reviews it. Roadmap: wiki/questions/roadmap-standard.md#p18-11-cross-body</p></details></td><td>Review the remaining criterion and classify its technical work.</td><td>in_progress<br>other</td></tr></tbody></table></details>
-<details><summary>Reviewed outside this queue (30)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-05</a><br>unspecified</td><td><details><summary>Release the arXiv preprint and the code</summary>
+<details><summary>Reviewed outside this queue (29)</summary><table><thead><tr><th>Item / priority</th><th>Work and criterion</th><th>Admission or resources</th><th>Tracker</th></tr></thead><tbody><tr><td><a href="../questions/roadmap-standard.md">M3-05</a><br>unspecified</td><td><details><summary>Release the arXiv preprint and the code</summary>
 <p>The SDK release shipped. Posting the preprint remains.</p><p>Completion criterion &middot; Release the arXiv preprint and the code</p>
 
 </details></td><td>The SDK release shipped. Posting the preprint remains.</td><td>todo<br>outside</td></tr>
@@ -658,10 +654,6 @@
 <p>Owner outreach, partner agreement or recruitment.</p><p>Completion criterion &middot; Pilot with a device maker or AAC developer; user studies with ethics approval</p>
 
 </details></td><td>Owner outreach, partner agreement or recruitment.</td><td>externally_blocked<br>outside</td></tr>
-<tr><td><a href="../questions/roadmap-standard.md">P11-04</a><br>unspecified</td><td><details><summary>Spec / benchmark paper draft</summary>
-<p>Literature, results or paper writing from existing evidence.</p><p>Completion criterion &middot; Spec / benchmark paper draft</p>
-
-</details></td><td>Literature, results or paper writing from existing evidence.</td><td>todo<br>other</td></tr>
 <tr><td><a href="../questions/roadmap-standard.md">P11-05</a><br>unspecified</td><td><details><summary>Peer review of the papers</summary>
 <p>Author, endorser, venue or peer-review action.</p><p>Completion criterion &middot; Peer review of the papers</p>
 

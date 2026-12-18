@@ -2834,6 +2834,7 @@ Added 2026-11-13 (user decision). Review and publishing run on outside timelines
 - Research results go to `experiments/` and the wiki first. Papers draw on them later.
 - Value-first link (2026-11-15): [P14-08](#p14-08-results-write-ups) writes public result pages that papers may cite. It adds no paper deadline.
 - Tracker: milestone `PUB` (Paper 1 tasks M3-03 … M3-26, Paper 2 M4-04 and M4-05, spec / benchmark paper P11-04 and P11-05; ids unchanged).
+- **P11-04** (done, 2026-12-17). The spec and benchmark manuscript draft is complete at 61f863a1. Technical checks passed after two corrections to the methods. External peer review (P11-05) and submission are separate and remain pending. [Manuscript](../../papers/spec-benchmark/manuscript.md).
 
 ## P12. Beyond text: intent and control (added 2026-11-11)
 **Goal:** the standard and the trust layer cover all neural input, not only text. Text entry stays first. This phase comes after the text work and does not change its priority.
@@ -3371,6 +3372,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P14-14 T12 safe WPM above the no-BCI reference
 - **Gap:** 29 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P14-10.
 - **Status:** `todo`.
+- **2026-12-17 (R-103).** Reviewed arithmetic at afbe2db0 puts the current whole-sentence ceiling at 3.590386 WPM even with perfect selection at no cost. Beating 4.003056 WPM requires at least 6.561% of reference words in exactly correct top choices. The current share is 5.762%. The stronger decoder entry with certification status and both controls is still missing. [T12 speed bound](../../experiments/2026-12-17-input-controls/t12-speed-bound.md).
 - **Depends on:** M4-13 (stronger T15 recipe to port), P15-19 (usefulness on stronger decoders), P6-06.
 - **Source:** Commit `5133e04` (P6-02: only b2t24-t12 certifies commits; safe WPM 0.48 vs no-BCI 4.00; 17 commits, 9 wrong; decoder CER 0.30).
 - **Gap detail:** Only the T12 entry certifies commits, and its safe WPM (0.48) is far below the no-BCI reference (4.00). The guard keeps the wrong-commit rate at 0.010, but the decoder (CER 0.30) gives few right sentences. This is a decoder limit, the same root cause as P15-19.
@@ -4933,9 +4935,10 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-53 T12 stage-2 wrapper for E2
 - **Gap:** 218 of the [open-gap list](open-gaps.md) (added 2026-11-24 by the E2 wrapper agent, P15-52). Follow-up of P15-52, P15-49.
 - **Status:** `todo`.
+- **2026-12-17 (R-103).** 4e875484 includes the frozen T12 v2 trainer adapter, CPU checks and a generated roster dry run. The stage-two amendment remains an unregistered draft. Register it before any T12 run. Input admission, S7 tuning and measured replay remain pending. [Wrapper scope](../../experiments/2026-11-23-e2-self-teaching-t15/t12-stage2-usage.md).
 - **Serves:** research labs.
 - **Depends on:** P15-52 E2 part (done, `83053f3` + `44e64da`); the T15 stage of P15-49; a T12 v2 wrapper; CPU (the run itself is GPU work under P15-49).
-- **Source:** E2 wrapper agent report (2026-11-24): the wrapper covers the T15 stage only. The pre-registration `29c1dc9` names T12 as stage 2, but no T12 v2 wrapper exists.
+- **Source:** E2 wrapper agent report (2026-11-24): the wrapper covers the T15 stage only. The pre-registration `29c1dc9` names T12 as stage 2, but no T12 v2 wrapper existed then.
 - **Done when:** a T12 v2 wrapper exists, calls the frozen T12 v2 trainer unchanged, has CPU tests and passes a dry run (no result files), and a second pre-run amendment is committed before any T12 run.
 
 #### P15-54 F3 at small data with per-session input layers
@@ -4949,6 +4952,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-55 Facial-EMG silent-speech baseline on the Gaddy and Klein data
 - **Gap:** 231 of the [open-gap list](open-gaps.md) (added 2026-11-25 by the 2026-11-24 literature check). Follow-up of P15-08.
 - **Status:** `parked`. Parked 2026-12-08 (D-33): breadth. Earlier status: `todo`.
+- **2026-12-17 (R-103).** P19-09 already reports the one-speaker baseline on 99 test recordings (cd0552bd). WER was 0.6738 and CER was 0.4059. The guard withheld on all zeroed and Gaussian inputs. No committed sentence was exact (0/16) and C3 failed. Keep P15-55 parked under D-33 with no second completion. [P19-09 results](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md) and [review](../../experiments/2026-12-11-gaddy-emg-path/results/notes-2026-12-12-roadmap-closure-review.md).
 - **Serves:** research labs.
 - **Depends on:** the Gaddy and Klein data (CC BY 4.0, about 20 h); a pre-registration; about 10-20 GPU h, later.
 - **Source:** 2026-11-24 literature check and ingest (`7370a03`; [Gaddy digital voicing](../sources/gaddy-digital-voicing.md), [dataset](../entities/gaddy-silent-speech-dataset.md)): an open facial-EMG silent-speech set for the "any body signal" direction.
@@ -5049,6 +5053,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-67 EMG trunk with per-session input layers for the F3 small-data test
 - **Gap:** 260 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
 - **Status:** `todo`. **Update 2026-11-28:** stays open; kept out of Plan B (`d7b699b`).
+- **2026-12-17 (R-103).** 353c1ad7 records the prospective session-specific EMG plan with matched E0 controls. It grants no run approval. Training and the E and E0 comparisons against R at 3, 12 and 24 sentences per session with C2 and at least three seeds remain pending. [Prospective plan](../../experiments/2026-12-16-f3-session-emg/plan.md).
 - **Serves:** research labs.
 - **Depends on:** P15-54 (done, `31b9911`); a new pre-registration; emg2qwerty data (CC BY-NC-SA 4.0: research track, local weights only); the local GPU.
 - **Source:** P15-54 results (`31b9911`), plan section 13 asymmetry: E and T come from checkpoints pretrained with one shared stem, while I, M and P use per-session input layers. In P15-54 the shared-stem arms (X-R, X-E) were worse than R on every seed. So the E arm may be handicapped by its pretraining design.
