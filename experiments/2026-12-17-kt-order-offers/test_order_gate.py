@@ -7,9 +7,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from fidetype.trust.dropin import TrustResult
+from fidetype.trust.dropin import ControlResult, TrustResult
 
 api = runpy.run_path(str(Path(__file__).with_name("order_gate.py")))
+recheck = runpy.run_path(str(Path(__file__).with_name("recheck.py")))["select_and_recheck"]
 LM = SimpleNamespace(score_sentence=lambda t, eos: -len(t) + t.count("ab"))
 
 
@@ -26,8 +27,10 @@ class Guard:
     def __init__(self):
         self.config_id = api["CONFIG"]
         self.sheet = SimpleNamespace(config_id=self.config_id, input_kind="nbest", seed=0,
-                                     n_items=173, n_fit=66, n_policy=42, n_ltt=65,
-                                     null_max_commit_rate=.05)
+                                     n_items=173, n_fit=43, n_policy=65, n_ltt=65,
+                                     null_max_commit_rate=.05, ltt_commits=0,
+                                     controls=(ControlResult("uniform", "", 300, 0, 15),
+                                               ControlResult("shuffled", "", 173, 0, 8)))
         self.offer_gates = ()
         self.calls = []
 
@@ -154,3 +157,106 @@ def test_missing_user_controls_and_invalid_evidence():
         api["features"](nb(cc=(.5, .2)), LM)
     with pytest.raises(ValueError):
         api["features"](nb(), SimpleNamespace(score_sentence=lambda *a, **kw: np.nan))
+
+
+@pytest.mark.parametrize("retained,null_offers,passed", [(56, 0, True), (55, 0, False), (65, 173, False)])
+def test_independent_sdk_recheck(retained, null_offers, passed):
+    guard = Guard()
+    rng = np.random.default_rng(0)
+    order = rng.permutation(173)
+    inputs = [nb() + [dict(text=str(i), score=-4)] for i in range(173)]
+    for i in order[108 + retained:]:
+        inputs[i] = nb("baba") + inputs[i][-1:]
+    lengths = list(range(173))
+    draws = []
+    nulls = [nb()] * null_offers + [nb("baba")] * (173 - null_offers)
+
+    def sampler(sizes, seed):
+        draws.append((sizes, seed, len(guard.calls)))
+        return [nb("baba")] * 108 if seed == 3305 else nulls
+
+    report = recheck(guard, LM, inputs, lengths, sampler)
+    assert draws == [(order[:108].tolist(), 3305, 0), (lengths, 0, 516)]
+    assert report["selection"]["choice"] == [("direction", api["features"](nb(), LM)["direction"])]
+    assert report["passed"] is passed
+    assert report["checks"] == dict(nulls=not null_offers, commits=True, retention=retained >= 56)
+    assert report["retention"] == dict(before=65, after=retained, required=56, met=retained >= 56)
+    assert report["before"]["real"]["n_offer"] == 65 and not report["before"]["passed"]
+    assert {c["name"]: c["n_offer"] for c in report["after"]["controls"]} == {
+        "uniform": 0, "shuffled": null_offers}
+    # Audit the actual SDK call sequence for both arms, including sheet RNG advancement.
+    uniform_ids = rng.integers(0, 173, 300).tolist()
+    assert len(guard.calls) == 516 + 2 * 538
+    for offset in (516, 516 + 538):
+        assert guard.calls[offset:offset+65] == [inputs[i] for i in order[108:]]
+        assert [int(x[-1]["text"]) for x in guard.calls[offset+65:offset+365]] == uniform_ids
+        assert guard.calls[offset+365:offset+538] == nulls
+    assert guard.offer_gates == () and "abab" not in json.dumps(report, allow_nan=False)
+
+
+@pytest.mark.parametrize("commit_at", [None, 1, 109, 409], ids=["clean", "real", "uniform", "shuffled"])
+def test_no_choice_excludes_evaluation(commit_at):
+    guard = Guard()
+    original = guard._decide_quiet
+
+    def decide(x, input_scale=None):
+        assert x is not None  # LTT rows are never available to selection.
+        decision = original(x, input_scale)
+        return result("commit") if len(guard.calls) == commit_at else decision
+
+    guard._decide_quiet = decide
+    rows = [None] * 173
+    for i in np.random.default_rng(0).permutation(173)[:108]:
+        rows[i] = nb()
+
+    def sampler(sizes, seed):
+        assert seed == 3305
+        return [nb()] * len(sizes)
+
+    if commit_at is None:
+        report = recheck(guard, LM, rows, [4] * 173, sampler)
+        assert not report["passed"] and report["selection"]["choice"] is None
+        assert "after" not in report
+    else:
+        with pytest.raises(ValueError, match="unexpected selection commits"):
+            recheck(guard, LM, rows, [4] * 173, sampler)
+    assert len(guard.calls) == 516
+
+
+@pytest.mark.parametrize("offset", [0, 65, 365])
+def test_new_commit_fails_even_when_offer_checks_pass(offset):
+    guard = Guard()
+    original = guard._decide_quiet
+
+    def changed(x, input_scale=None):
+        decision = original(x, input_scale)
+        return result("commit") if len(guard.calls) == 516 + 538 + offset + 1 else decision
+
+    guard._decide_quiet = changed
+    report = recheck(guard, LM, [nb()] * 173, [4] * 173, lambda sizes, seed: [nb("baba")] * len(sizes))
+    assert report["checks"] == dict(nulls=True, commits=False, retention=True)
+    assert not report["passed"]
+
+
+def test_refuse_invalid_sheet_nulls_and_baseline():
+    guard = Guard()
+    args = (guard, LM, [nb()] * 173, [4] * 173)
+    guard.sheet.ltt_commits = 1
+    with pytest.raises(ValueError, match="sheet"):
+        recheck(*args, None)
+    assert not guard.calls
+    guard.sheet.ltt_commits = 0
+    with pytest.raises(ValueError, match="one P5-31"):
+        recheck(*args, lambda sizes, seed: [nb("baba")] * 108)
+    assert len(guard.calls) == 516
+    guard.calls.clear()
+    original = guard._decide_quiet
+
+    def drift(x, input_scale=None):
+        decision = original(x, input_scale)
+        return result("withhold") if len(guard.calls) == 517 else decision
+
+    guard._decide_quiet = drift
+    with pytest.raises(ValueError, match="ungated"):
+        recheck(*args, lambda sizes, seed: [nb("baba")] * len(sizes))
+    assert len(guard.calls) == 516 + 538
