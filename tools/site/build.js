@@ -796,6 +796,80 @@ const pct = x => (x == null || Number.isNaN(x) ? '—' : `${(100 * x).toFixed(1)
 const dec = (card, k) => (card.decisions && card.decisions[k] != null ? card.decisions[k] : null);
 const pctCi = m => (m && Array.isArray(m.ci) && m.ci.length === 2 && m.ci.every(Number.isFinite) ? ` <span class="muted">[${(100 * m.ci[0]).toFixed(1)}, ${(100 * m.ci[1]).toFixed(1)}]</span>` : '');
 
+// Separate from score cards. Only fixed labels and checked numbers enter the page.
+function pairedReplays(load = file => exists(file) ? readJson(file) : undefined) {
+  const raw = load('benchmark/site/paired-raw-replay.json');
+  const idle = load('benchmark/site/paired-null-replay.json');
+  let html = '<p><a href="../docs/paired-null-replay.html">Replay guide for raw EMG and annotated no-text windows</a></p>';
+  function check(ok) {
+    if (!ok) throw new Error('Invalid or unsupported paired replay aggregate');
+  }
+  function count(n, min, max = Number.MAX_SAFE_INTEGER) {
+    check(Number.isSafeInteger(n) && n >= min && n <= max);
+    return n;
+  }
+  function digest(s) {
+    check(typeof s === 'string' && /^[a-f0-9]{64}$/.test(s));
+  }
+  function interval(metric, key, min, max = Infinity, scale = 1) {
+    const bounds = metric?.[key];
+    check(Array.isArray(bounds) && bounds.length === 2 && bounds.every(Number.isFinite) && bounds[0] <= bounds[1]);
+    const [value, lo, hi] = [metric.value, ...bounds].map(x => {
+      check(Number.isFinite(x) && x >= min && x <= max);
+      const n = x * scale;
+      return n && Math.abs(n) < 0.005 ? n.toExponential(2) : n.toFixed(2);
+    });
+    return `${value} [${lo}, ${hi}]`;
+  }
+  const arms = [['unguarded', 'Top choice'], ['guarded', 'Guarded']];
+  if (raw !== undefined) {
+    check(raw?.source === 'user-supplied offline windows, origin unverified' &&
+      raw.research_only === true && raw.model === 'emg2qwerty-p11-01' && raw.version === '1' &&
+      raw.readout === 'ctc-beam4-nbest4-noalign-v1' && raw.window?.channels === 32 && raw.window.hz === 2000 &&
+      raw.ci?.method === 'paired session bootstrap' && raw.ci.level === 0.95);
+    [raw.input_sha256, raw.profile_sha256, raw.weights_sha256].forEach(digest);
+    const trials = count(raw.trials_per_arm, 2);
+    const sessions = count(raw.ci.sessions, 2, trials);
+    const rows = [...arms, ['paired_total_delta', 'Total difference'],
+      ['paired_policy_and_sink_delta', 'Policy and delivery difference']].map(([key, label], i) => {
+      const median = raw.metrics?.[`${key}_p50_ms`];
+      const tail = raw.metrics?.[`${key}_p95_ms`];
+      const cell = metric => interval(metric, 'ci', i < 2 ? 0 : -Infinity);
+      const cells = `<td>${cell(median)}</td><td>${cell(tail)}</td>`;
+      check(median.value <= tail.value);
+      return `<tr><td>${label}</td>${cells}</tr>`;
+    }).join('');
+    html += `<h3>Offline raw EMG decision latency</h3>
+<p>Research-only decoder. The origin of the supplied windows is unverified. Both policies processed ${trials} windows of ${count(raw.window.samples, 84)} samples across ${sessions} sessions. Timing starts with raw EMG in memory and ends at a local application stub. It excludes acquisition, loading, calibration, warm-up and OS typing.</p>
+<div class="table-wrap"><table><thead><tr><th>Policy or paired difference</th><th>p50 (ms)</th><th>p95 (ms)</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p>Differences use guarded minus top choice within each window, including withheld decisions, before taking percentiles. Brackets show 95% paired session bootstrap intervals (${count(raw.ci.draws, 1)} draws). These times do not measure accuracy or safety.</p>`;
+  }
+  if (idle !== undefined) {
+    const conditions = new Map([['rest', 'Rest'], ['other_movement', 'Other movement'], ['other_modality', 'Other modality']]);
+    check(idle?.source === 'recorded' && conditions.has(idle.condition) &&
+      idle.ci?.method === 'paired whole-session percentile bootstrap' && idle.ci.draws === 2000);
+    digest(idle.input_sha256);
+    const windows = count(idle.windows, 2);
+    const sessions = count(idle.sessions, 2, windows);
+    const ms = count(idle.exposure_ms, windows);
+    const rows = [...arms, ['guarded_minus_unguarded', 'Guarded minus top choice']].map(([key, label], i) => {
+      const rate = idle.rates?.[key];
+      const min = i === 2 ? -1 : 0;
+      const n = count(rate?.commits, min * windows, windows);
+      check(rate.per_window?.value === n / windows && rate.per_exposure_hour?.value === 3600000 * n / ms);
+      const perWindow = interval(rate.per_window, 'ci95', min, 1, 100);
+      const hourly = interval(rate.per_exposure_hour, 'ci95', min * 3600000, 3600000);
+      return `<tr><td>${label}</td><td>${n}</td><td>${perWindow}</td><td>${hourly}</td></tr>`;
+    }).join('');
+    check(idle.rates.guarded_minus_unguarded.commits === idle.rates.guarded.commits - idle.rates.unguarded.commits);
+    html += `<h3>False activations on no-text windows</h3>
+<p>${conditions.get(idle.condition)}. The inventory labels ${windows} windows across ${sessions} sessions as recorded, with ${ms / 1000} seconds of annotated exposure. Each policy sees the same final candidate list. A commit counts when the local application accepts text. Empty lists count toward exposure.</p>
+<div class="table-wrap"><table><thead><tr><th>Policy or difference</th><th>Commits</th><th>Per window (% or percentage points)</th><th>Per exposure hour</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p>Brackets show 95% paired whole-session bootstrap intervals (2,000 draws). Hourly rates scale the observed counts. They do not estimate continuous detector performance. Verify the recording licence and annotations independently.</p>`;
+  }
+  return html;
+}
+
 function guardComparison(splits) {
   const pairs = [
     ['b2t24-t12__t12v2', 'guard', 'Speech, earlier release'],
@@ -952,7 +1026,7 @@ ${legacy}
   if (stray.length) throw new Error(`site numbers check failed (${stray.length}):\n  ${stray.join('\n  ')}`);
   const slots = {
     external_note: externalNote,
-    guard_comparison: guardComparison(splits),
+    guard_comparison: guardComparison(splits) + pairedReplays(),
     tracks_scored: clean.map(trackTable).join('\n'),
     tracks_research: ro.map(trackTable).join('\n'),
     licence_table: licenceTable,
@@ -1267,4 +1341,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { build, checkLinks, rewriteWikiLinks, siteMap, mdPages, COPIED, decisionsErrors };
+module.exports = { build, checkLinks, rewriteWikiLinks, siteMap, mdPages, COPIED, decisionsErrors, pairedReplays };
