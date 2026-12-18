@@ -40,6 +40,10 @@ updated: 2026-12-17
 
 ## Cross-body design review (P18-11, 2026-12-17)
 
+The owner reviewed and accepted this design on 2026-12-17
+([D-51](../questions/decision-queue.md#decided)). The training project
+remains parked under D-35. No download, training or release was approved.
+
 **Keep [P18-04](../questions/roadmap-standard.md#p18-04-cross-body-foundation-model) parked.**
 The [UBM study](../sources/banville2026-universal-brain-model.md) does
 not establish text transfer from EMG to a brain recording. A gain from

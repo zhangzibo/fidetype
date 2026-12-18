@@ -2,14 +2,25 @@
 
 | | |
 |---|---|
-| **Status** | Informative DRAFT (updated for RC3 and RC4). It does not change any rule of [NTS 1.0 RC4](../nts-1.0-rc4.md). If this file and the RC4 text differ, the RC4 text wins. |
-| **Source of truth** | [`neuraltextstream/v1/*.proto`](neuraltextstream/v1/) (proto3, package `neuraltextstream.v1`) |
+| **Status** | Informative for [NTS 1.0 RC4](../nts-1.0-rc4.md) and the planned 1.0 Stable release. The written specification for the applicable version determines conformance. |
+| **Input to the schema generator** | [`neuraltextstream/v1/*.proto`](neuraltextstream/v1/) (proto3, package `neuraltextstream.v1`) |
 | **Generated** | [`../schemas/nts-v1.schema.json`](../schemas/nts-v1.schema.json) (JSON Schema draft 2020-12) by [`tools/proto/gen_jsonschema.py`](../../tools/proto/gen_jsonschema.py). Do not edit it. |
 | **Checks (CI job `proto`)** | schema up to date; protoc accepts the files and agrees with the generator; parity with the SDK verdicts on the 358 conformance vectors and the 36 conformance-kit entries |
 | **Licence** | Apache-2.0 |
 | **Model** | The structure of OpenTelemetry's `opentelemetry-proto` (one package per signal and major version, an envelope message, a JSON mapping next to the binary form). No text is copied. |
 
-The roadmap decision "wire formats" ([roadmap P1](../../wiki/questions/roadmap-standard.md#decision-wire-formats)) makes protobuf the canonical schema and keeps JSON Lines, defined by the proto JSON mapping plus a JSON Schema. This folder does that for the full RC4 data model.
+## Schema authority for 1.0
+
+On 2026-12-17 the project decided to keep the Protobuf files and the
+generated JSON Schema informative through 1.0 Stable. If either artifact
+conflicts with the written specification, follow the specification.
+This decision preserves the RC4 rules and does not release a new version.
+
+Use the Protobuf definitions for code generation and the JSON Schema
+to check individual JSON Lines objects. A valid object can still occur
+in an invalid stream. For example, a schema check on one event cannot
+establish its order relative to earlier events. Run the applicable
+stream and trust checks before claiming conformance.
 
 ## 1. Files
 

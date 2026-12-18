@@ -14,7 +14,7 @@ The [autonomous work cycle](autonomous-cycle.md) puts each key decision here. Th
 
 Status values: `open` (waits for the user), `waiting` (waits for a precondition before the user is asked), `decided`.
 
-**Last decision day:** 2026-12-16. D-27 follow-up, D-38, D-43 to D-47 and D-49 (owner: "go with recommendation"): the recommended option for each. D-48 (owner: "yeah, lets continue"): preprint 1 answers Q9-Q14. Before that, 2026-12-14. D-42 (owner): lane split. Claude does depth items only; Codex does all breadth items. Positioning goal: be the field's yardstick, not plumbing; drive the BCI conversation. Before that, 2026-12-13. D-41 (owner: "sure"): amendment 1 to check 3 of the P19-11 T15 control. D-40 (owner: "do recommended yes"): preprint 1 plan answers. D-39 (owner: "yes"): the research niche is faithful decoding (signal vs language-model share, also for a new person); finish the whole roadmap, depth and showcase items first, breadth last; review the remaining breadth at a checkpoint after the P19-05 result and the preprint 1 experiments. Before that, 2026-12-11. D-36 and D-37 (owner: "yes" to both): the P19-05 pre-registration takes the recommended answers (Q1 yes, Q2 core only with a 10 GPU-hour cap, Q3 yes, Q4 yes), and the owner still gives a final GPU OK after the preconditions; the P19-09 Gaddy path first runs a CPU stall check (done, `2b90b503`), then the GPU front end (about 5 GPU h). Earlier the same day, D-35 (owner: "do all recommended"): the five weaker landscape-scan directions are parked; the Gaddy download is approved; the P19-05 GPU run is approved in principle (pre-registration first, then the owner gives the final OK); P19-11 waits for the P19-05 result; D-26 to D-31 take the recommended options. D-01, D-02 and D-15 still wait on the owner. Earlier, 2026-12-10, D-34: six directions from the landscape scan join the roadmap (P19-05 to P19-11, P12-09, P8-20, P18-11; gaps 523-532). 2026-12-08, D-32: red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap ([P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release)). The D-23 core scope and 15-hour admission cap still apply.
+**Last decision day:** 2026-12-17. The owner approved D-50 and D-51. On 2026-12-16, D-27 follow-up, D-38, D-43 to D-47 and D-49 (owner: "go with recommendation"): the recommended option for each. D-48 (owner: "yeah, lets continue"): preprint 1 answers Q9-Q14. Before that, 2026-12-14. D-42 (owner): lane split. Claude does depth items only; Codex does all breadth items. Positioning goal: be the field's yardstick, not plumbing; drive the BCI conversation. Before that, 2026-12-13. D-41 (owner: "sure"): amendment 1 to check 3 of the P19-11 T15 control. D-40 (owner: "do recommended yes"): preprint 1 plan answers. D-39 (owner: "yes"): the research niche is faithful decoding (signal vs language-model share, also for a new person); finish the whole roadmap, depth and showcase items first, breadth last; review the remaining breadth at a checkpoint after the P19-05 result and the preprint 1 experiments. Before that, 2026-12-11. D-36 and D-37 (owner: "yes" to both): the P19-05 pre-registration takes the recommended answers (Q1 yes, Q2 core only with a 10 GPU-hour cap, Q3 yes, Q4 yes), and the owner still gives a final GPU OK after the preconditions; the P19-09 Gaddy path first runs a CPU stall check (done, `2b90b503`), then the GPU front end (about 5 GPU h). Earlier the same day, D-35 (owner: "do all recommended"): the five weaker landscape-scan directions are parked; the Gaddy download is approved; the P19-05 GPU run is approved in principle (pre-registration first, then the owner gives the final OK); P19-11 waits for the P19-05 result; D-26 to D-31 take the recommended options. D-01, D-02 and D-15 still wait on the owner. Earlier, 2026-12-10, D-34: six directions from the landscape scan join the roadmap (P19-05 to P19-11, P12-09, P8-20, P18-11; gaps 523-532). 2026-12-08, D-32: red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap ([P18-10](roadmap-standard.md#p18-10-make-main-ci-green-before-release)). The D-23 core scope and 15-hour admission cap still apply.
 
 ## Open
 
@@ -31,33 +31,6 @@ The items below still wait for the owner.
 - D-21 (R-72): gap 498 = [P5-62](roadmap-standard.md#p5-62-provider-neutral-language-model-plug-in-for-offers); the design review comes first.
 - D-22 (R-72): gap 499 = [P8-16](roadmap-standard.md#p8-16-tool-neutral-agent-handbook-agentsmd); in progress (another agent writes it).
 - D-20 carried out (R-71): C API crate `fidetype-c` in `sdk/c` (`3ac37b2`, `be48149`, `4f5093a`); P2-02 done with caveats. Open: CMake / pkg-config (gap 473), frame-row access (474), prebuilt libraries in the release workflow (475), header-only C++ wrapper (476).
-
-### D-50 Schema authority at 1.0 Stable (open, 2026-12-17)
-
-[P1-21](roadmap-standard.md#p1-21-decide-whether-the-proto-files-become-normative-before-10-stable).
-Recommend keeping the written specification authoritative for 1.0 and
-both the Protobuf files and the generated JSON Schema informative.
-This preserves the current [status and limits](../../spec/proto/README.md).
-An implementation still needs the cross-event and trust checks.
-
-On December 17 the generated schema matched its source. The local
-lite parity check agreed on all 244 compared cases out of 358 vectors
-and 36 kit cases. It excluded 109 other cases and 41 NPZ cases.
-For example, checking a single object cannot establish ordering across
-an event stream. Neither a schema-only pass nor an excluded case
-establishes full conformance.
-
-Alternatively, propose a normative wire encoding through a FEP. Specify
-the exact authority of each artifact, conflict rules, and independent
-wire round trips first. The owner may also defer this choice until
-the Stable review. No change to RC4.
-
-### D-51 Cross-body design review (open, 2026-12-17)
-
-Review the [architecture, candidate datasets and compute estimate](../concepts/brain-foundation-model.md#cross-body-design-review-p18-11-2026-12-17).
-Recommend retaining the existing scope and keeping training parked.
-The alternative is to revise the design before accepting it. A review
-does not approve training, downloads or weight distribution.
 
 ### D-25 follow-up (open, 2026-12-06)
 
@@ -123,6 +96,32 @@ Both latest CG2 research models remain local pending the owner's separate decisi
 | D-49 | 2026-12-16 | [P19-21](roadmap-standard.md#p19-21-preprint-1-signal-vs-language-model-share-audit-across-datasets) preprint 1: count a language-model share below zero as zero ([draft](../../experiments/2026-12-13-preprint1-lm-share-audit/prereg.md), section 5a) | Option A (Owner: "go with recommendation"). Shares below 0 count as 0 in the main contrast, with a minimum standard error of 0.01 in the pooled test. Unclipped shares stay in the tables | 2026-12-16 |
 | — | 2026-11-30 | Automatic non-safety GPU runs | Yes, if pre-registered, passed critique, and under resource guards (gap 306 = P2-34 first) | 2026-11-30 |
 | — | 2026-11-28 | Delete the old C: copy of bci-data (R-43) | Yes; deleted 2026-11-30 after a re-verify | 2026-11-30 |
+
+### D-50 Schema authority at 1.0 Stable (decided, 2026-12-17)
+
+[P1-21](roadmap-standard.md#p1-21-decide-whether-the-proto-files-become-normative-before-10-stable).
+The owner approved keeping the written specification authoritative for 1.0 and
+both the Protobuf files and the generated JSON Schema informative.
+This preserves the current [status and limits](../../spec/proto/README.md).
+An implementation still needs the cross-event and trust checks.
+
+On December 17 the generated schema matched its source. The local
+lite parity check agreed on all 244 compared cases out of 358 vectors
+and 36 kit cases. It excluded 109 other cases and 41 NPZ cases.
+For example, checking a single object cannot establish ordering across
+an event stream. Neither a schema-only pass nor an excluded case
+establishes full conformance.
+
+A future proposal for a normative wire encoding would need a FEP. Specify
+the exact authority of each artifact, conflict rules, and independent
+wire round trips first. The [spec note](../../spec/proto/README.md#schema-authority-for-10) records the decision. RC4 rules remain unchanged.
+
+### D-51 Cross-body design review (decided, 2026-12-17)
+
+The owner reviewed the [architecture, candidate datasets and compute estimate](../concepts/brain-foundation-model.md#cross-body-design-review-p18-11-2026-12-17).
+The owner approved retaining the existing scope and keeping training parked.
+This review
+does not approve training, downloads or weight distribution.
 
 ## Related pages
 - [Autonomous work cycle](autonomous-cycle.md)
