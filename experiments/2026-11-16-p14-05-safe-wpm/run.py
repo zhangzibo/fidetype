@@ -28,6 +28,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -45,6 +46,8 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
     safe_wpm,
     summarize_controls,
 )
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DER = Path("C:/Users/zhang/bci-data/derived")
 OWN = DER / "p14-05-safe-wpm"  # the only place this task writes per-trial files
@@ -112,7 +115,8 @@ def stage_tracks() -> dict:
         p = files[stem]
         d = json.loads(p.read_text(encoding="utf-8"))
         d["safe_wpm"] = to_jsonable(block)
-        p.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        with _staged(p) as _tmp:
+            _tmp.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         summary[stem] = {k: block.get(k) for k in ("value", "ci", "status", "method", "alpha", "delta", "n_cal",
                                                    "measured_wrong_commit", "measured_wrong_commit_cp95", "n_trials",
                                                    "n_commits", "n_wrong_commits", "unguarded_wpm", "wpm_no_penalty",
@@ -347,8 +351,10 @@ def stage_t15_compute(model: str) -> dict:
     decisions = [{"i": i, "key": k, "action": r.action, "raw": r.raw_action, "p_top1": r.p_top1, "text": r.text,
                   "truth": norm(t)} for i, (k, r, t) in enumerate(zip(hkeys, res, ht))]
     OWN.mkdir(parents=True, exist_ok=True)
-    (OWN / f"decisions-t15-{model}.json").write_text(json.dumps(decisions, indent=0), encoding="utf-8")
-    guard.save(OUT / f"guard-t15-{model}.json")
+    with _staged(OWN / f"decisions-t15-{model}.json") as _tmp:
+        _tmp.write_text(json.dumps(decisions, indent=0), encoding="utf-8")
+    with _staged(OUT / f"guard-t15-{model}.json") as _tmp:
+        guard.save(_tmp)
     sheet = guard.sheet.to_dict()
     return replay_block(decisions, t15_durations(hkeys), sheet,
                         f"T15 {model.upper()} (val_eval {len(hx)}) + drop-in guard (P14-03 recipe, recomputed)",
@@ -382,7 +388,8 @@ def main() -> None:
         allr["stages"][st] = {"seconds": round(time.time() - t0, 1), "result": out}
         from fidetype.benchmark.scoring import to_jsonable
 
-        path.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
+        with _staged(path) as _tmp:
+            _tmp.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
         log(f"stage {st} done in {time.time() - t0:.0f} s")
 
 

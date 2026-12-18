@@ -23,6 +23,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -33,6 +34,8 @@ sys.path.insert(0, str(REPO / "src"))
 import fidetype.trust as ft  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -157,8 +160,9 @@ def run_set(name: str, M, ref: dict) -> dict:
                              "error_among_commits_median": float(np.median(
                                  [r["wrong"] / r["commits"] if r["commits"] else math.nan for r in p_rows]))}
     arms["C_window_full"] = run(base.online("window", floor=False, lam_init=LAM0, window=200), hx, ht)
-    np.savez_compressed(OWN / f"per-item-{name}.npz", **{f"{k}{f}": v[f] for k, v in arms.items()
-                                                          for f in ("_com", "_wrong", "_thr")})
+    with _staged(OWN / f"per-item-{name}.npz") as _tmp:
+        np.savez_compressed(_tmp, **{f"{k}{f}": v[f] for k, v in arms.items()
+                                                              for f in ("_com", "_wrong", "_thr")})
     out["arms"] = {k: strip(v) for k, v in arms.items()}
     # comparison with P15-04
     to = ref["sets"][name]["time_order"]
@@ -197,8 +201,10 @@ def main() -> None:
         log("stage", st, "start")
         allr["sets"][st] = run_set(st, M, ref)
         txt = json.dumps(allr, indent=1, default=float)
-        path.write_text(txt, encoding="utf-8")
-        (OWN / "summary.json").write_text(txt, encoding="utf-8")
+        with _staged(path) as _tmp:
+            _tmp.write_text(txt, encoding="utf-8")
+        with _staged(OWN / "summary.json") as _tmp:
+            _tmp.write_text(txt, encoding="utf-8")
         log("stage", st, "done")
 
 

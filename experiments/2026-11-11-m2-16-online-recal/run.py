@@ -31,6 +31,7 @@ import math
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -40,6 +41,8 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype.trust.online_risk import OnlineCommitRiskControl  # noqa: E402
 from fidetype.trust.risk_control import crc_threshold, ltt_threshold  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 ALPHA, DELTA, RW = CONFIG["alpha"], CONFIG["delta"], CONFIG["rolling_window"]
@@ -230,7 +233,8 @@ def main() -> None:
         out["datasets"][f"emg-{cond}"] = {"n_fit": int(fit.s.size), "n_test": int(test.s.size),
                                           "drift": protocol_drift(fit, test), "iid_reference": iid_reference(test.s.size)}
     out["seconds"] = round(time.time() - t0, 1)
-    (OUT / "online.json").write_text(json.dumps(clean(out), indent=1), encoding="utf-8")
+    with _staged(OUT / "online.json") as _tmp:
+        _tmp.write_text(json.dumps(clean(out), indent=1), encoding="utf-8")
     tables(out)
     print(f"done ({out['seconds']}s)")
 
@@ -289,7 +293,8 @@ def tables(out: dict) -> None:
                 lh = m["later_halves"]
                 L.append(row(k, m["all"], f"cert {f4(m['report']['certificate'])}; later halves {f4(lh['wrong_commit'])} / {lh['ewpm']:.3f}"))
             L += ["", f"Reference: i.i.d. Bernoulli(α), n = {ref['n']}: max rolling-50 median {ref['median']:.3f}, p95 {ref['p95']:.3f}.", ""]
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

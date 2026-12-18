@@ -31,8 +31,11 @@ import importlib.util  # noqa: E402
 import json  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -414,7 +417,8 @@ def stage_latency(cx, tag: str = "latency", smoke: int = 0) -> dict:
            "isolation_cpus_env": os.environ.get("FIDETYPE_ISOLATION_CPUS"),
            "decision": summ(dec_t), "end_work": summ(end_t), "last_chunk": summ(last_t), "chunk": summ(chunk_t),
            "chunk_parts": {k: summ(v) for k, v in parts.items()}, "seconds": round(time.time() - t_start, 1)}
-    np.save(own(f"{tag}-S-FL_B8-decision-s.npy"), np.asarray(dec_t))
+    with _staged(own(f"{tag}-S-FL_B8-decision-s.npy")) as _tmp:
+        np.save(_tmp, np.asarray(dec_t))
     log(f"{tag}: decision p50 {q(dec_t, 50):.2f} p95 {q(dec_t, 95):.2f} max {np.max(dec_t) * 1e3:.1f} ms; "
         f"chunk p95 {q(chunk_t, 95):.2f} ms")
     save_json(res, f)

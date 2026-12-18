@@ -35,6 +35,7 @@ import math
 import time
 from collections import defaultdict
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -53,6 +54,8 @@ from fidetype.eval.ewpm import summarize
 from fidetype.eval.metrics import edit_distance
 from fidetype.streams.spec import NeuralTextStream
 from fidetype.streams.vocab import normalize_text
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -87,7 +90,8 @@ def dump(obj, path: Path) -> None:
             return [clean(v) for v in o]
         return o
 
-    path.write_text(json.dumps(clean(obj), indent=1, default=default), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(clean(obj), indent=1, default=default), encoding="utf-8")
 
 
 def norm_spaces(t: str) -> str:
@@ -249,7 +253,8 @@ def stage_decoder() -> dict:
     # Save predictions and trial info (labels stay out of the streams).
     OUT.mkdir(exist_ok=True)
     arrays = {f"{k}__{tid}": v.astype(np.float32) for k, d in preds.items() for tid, v in d.items()}
-    np.savez_compressed(OUT / "predictions.npz", **arrays)
+    with _staged(OUT / "predictions.npz") as _tmp:
+        np.savez_compressed(_tmp, **arrays)
     tinfo = [
         {
             "trial_id": t.trial_id, "subject": t.subject, "session": t.session, "block": t.block,
@@ -284,7 +289,8 @@ def write_streams(tinfo: list[dict], lp: dict[str, np.ndarray], info: dict) -> N
             make_stream(t, lp[t["trial_id"]], {"decoder.version": info["chosen_model"]}).to_npz(STREAM_ROOT / rel)
             lab.append({"stream": rel.as_posix(), "trial_id": t["trial_id"], "target_text": t["target_text"],
                         "typed_text": t["typed_text"], "typed_keys": t["typed_keys"]})
-        (STREAM_ROOT / split / "labels.jsonl").write_text("\n".join(json.dumps(r) for r in lab) + "\n", encoding="utf-8")
+        with _staged(STREAM_ROOT / split / "labels.jsonl") as _tmp:
+            _tmp.write_text("\n".join(json.dumps(r) for r in lab) + "\n", encoding="utf-8")
     manifest = {
         "description": "Synchronous keystroke decoder streams (oracle key timing). Not a real-time setting.",
         "decoder": "fidetype.decoders.keystroke", "chosen_model": info["chosen_model"],
@@ -814,7 +820,8 @@ def write_tables() -> None:
             L.append(f"| {s} | {d['n']} | {f3(b['ewpm'], 2)} | {f3(b['wrong_commit_rate'])} | {f3(c['ewpm'], 2)} | {f3(c['wrong_commit_rate'])} | {f3(c['rate_commit'], 2)} |")
         L += ["", f"Fitted policy (c): `{json.dumps(tr['policies']['c_trust'].get('fit_policy_config'))}` "
               f"feasible on val: {tr['policies']['c_trust'].get('fit_policy_fit_feasible')}"]
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main() -> None:

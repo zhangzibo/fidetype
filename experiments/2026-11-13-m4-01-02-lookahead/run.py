@@ -34,6 +34,7 @@ import pickle  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -56,6 +57,8 @@ from fidetype.streams.spec import NeuralTextStream  # noqa: E402
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 B = T.B
 CFG = T.CONFIG
@@ -606,7 +609,8 @@ def stage_tables() -> None:
                      f"{r['trust_push_per_frame_ms']['p50']:.2f} / {r['trust_push_per_frame_ms']['p95']:.2f} | "
                      f"{r['end_decoder_flush_ms']['p50']:.1f} | {r['end_trust_ms']['p50']:.1f} / {r['end_trust_ms']['p95']:.1f} / {r['end_trust_ms']['max']:.1f} | "
                      f"{r['end_total_ms']['p50']:.1f} / {r['end_total_ms']['p95']:.1f} / {r['end_total_ms']['max']:.1f} | {r['same_action_as_accuracy_stage']}/{r['n']} |")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def stage_figure(path: Path | None = None) -> None:

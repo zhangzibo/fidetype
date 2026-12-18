@@ -16,6 +16,7 @@ import pickle
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 import torch
@@ -26,6 +27,8 @@ from fidetype.interact.simulated_user import SimulatedUser, UserConfig
 from fidetype.trust import FeedbackUser, GuardedUpdateLoop
 from fidetype.trust.policy import Action, Decision
 from fidetype.utils.atomic import replace_retry
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 ROOT = Path(os.environ.get("F1E2_ROOT", str(C.OWN / "replay")))  # override: smoke tests only
 ROOT.mkdir(parents=True, exist_ok=True)
@@ -274,8 +277,9 @@ def run_arm(arm: str, trunk, ck, route) -> None:
         summ = day_summary(recs, extra)
         summ["seconds"] = round(time.time() - t0, 1)
         S["days"].append(summ)
-        with open(st_dir / f"records-S{si:02d}.pkl", "wb") as f:  # per-trial: derived only
-            pickle.dump(recs, f)
+        with _staged(st_dir / f"records-S{si:02d}.pkl") as _tmp:
+            with open(_tmp, "wb") as f:  # per-trial: derived only
+                pickle.dump(recs, f)
         save_state(S, sf)
         C.log(logf, f"{arm} S{si}: n {summ['n']} PER_C {summ['ph_ed_c'] / max(1, summ['ph_n_c']):.4f} "
                     f"commits {summ['commits']} wrong {summ['wrong_commits']:.0f} silent {summ['silent']} "
@@ -307,7 +311,8 @@ def write_arm(arm: str, S: dict) -> None:
         "days": [{k: v for k, v in d.items() if k != "label_sources"} | {"label_sources": d["label_sources"]}
                  for d in days],
     }
-    (ARMS_OUT / f"{arm}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    with _staged(ARMS_OUT / f"{arm}.json") as _tmp:
+        _tmp.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
 def main() -> None:

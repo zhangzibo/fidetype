@@ -49,6 +49,7 @@ import sys
 import time
 from dataclasses import asdict, replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -65,6 +66,8 @@ from fidetype.streams.spec import NeuralTextStream  # noqa: E402
 from fidetype.trust.guard import auroc, lexicon_fluency, shuffle_stream, uniform_stream  # noqa: E402
 from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.types import from_lm_hypotheses  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 SEED = CONFIG["seed"]
@@ -93,7 +96,8 @@ def log(*a) -> None:
 
 
 def dump(obj, path: Path) -> None:
-    path.write_text(json.dumps(M2.clean(obj), indent=1, default=str), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(M2.clean(obj), indent=1, default=str), encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------

@@ -23,6 +23,7 @@ import pickle
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -32,6 +33,8 @@ R3 = REPO / "experiments/2026-11-12-paper1-r3-analyses"
 R4 = REPO / "experiments/2026-11-12-paper1-r4-analyses"
 sys.path.insert(0, str(R3))
 import common3 as K  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 C = K.C
 OUT = HERE / "results"
@@ -77,9 +80,11 @@ def stage_grid() -> None:
             row[p] = (edit_distance(ref, top.split()), len(ref), t.truth_words in [h.text for h in hs], top)
         st["trials"][t.index] = row
         if (len(st["trials"]) - done0) % 100 == 0:
-            GRID_PKL.write_bytes(pickle.dumps(st))
+            with _staged(GRID_PKL) as _tmp:
+                _tmp.write_bytes(pickle.dumps(st))
             C.log(f"grid {len(st['trials'])}/{len(trials)} ({time.time() - t0:.0f}s)")
-    GRID_PKL.write_bytes(pickle.dumps(st))
+    with _staged(GRID_PKL) as _tmp:
+        _tmp.write_bytes(pickle.dumps(st))
     C.log(f"grid done {len(st['trials'])} trials ({time.time() - t0:.0f}s)")
 
 

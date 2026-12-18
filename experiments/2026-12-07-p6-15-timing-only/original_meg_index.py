@@ -4,8 +4,11 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from runpy import run_path as _run_path
 import re
 import subprocess
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -104,12 +107,10 @@ def build(cache, output):
         raise ValueError("use a private cache and a separate fresh output outside the checkout")
     document = select(cache)
     output.mkdir(mode=0o700, exist_ok=False)
-    partial = output / "_index.json.tmp"
     try:
-        partial.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
-        partial.replace(output / "_index.json")
+        with _staged(output / "_index.json") as _tmp:
+            _tmp.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
     except OSError:
-        partial.unlink(missing_ok=True)
         output.rmdir()
         raise
 

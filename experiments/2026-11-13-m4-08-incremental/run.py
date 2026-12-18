@@ -30,6 +30,7 @@ import sys
 import time
 from dataclasses import replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -47,6 +48,8 @@ from fidetype.trust.incremental import (  # noqa: E402
 )
 from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, iter_events  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 OUT = HERE / "results"
@@ -260,7 +263,8 @@ def load_pre_m408_beam():
     src = subprocess.run(["git", "show", f"{CONFIG['pre_m408_commit']}:src/fidetype/lm/beam.py"], cwd=REPO,
                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
     p = DER / "beam_pre_m408.py"
-    p.write_text(src, encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(src, encoding="utf-8")
     spec = importlib.util.spec_from_file_location("beam_pre_m408", p)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["beam_pre_m408"] = mod
@@ -416,7 +420,8 @@ def stage_tables() -> None:
             for tag, rr in r.items():
                 L.append(trow(f"{name} / {tag}", rr))
         L += ["", "### Provisional top-1 stability", ""] + stab_table({n: r["previews"]["stability"] for n, r in s["decoders"].items()})
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def stab_table(d: dict) -> list[str]:

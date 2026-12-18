@@ -38,6 +38,9 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -130,30 +133,31 @@ def run_mode(mode: str, quick: bool) -> dict:
                  "--resolve-timeout", "20", "--summary", str(sum_path)]
     bridge_common = ["brainflow-bridge", "--board", "synthetic", "--name", name, "--source-id", sid, "--trial-s", "4"]
     t0 = time.monotonic()
-    with open(dec_path, "w", encoding="utf-8") as dfh:
-        cons = Proc(fidetype_cmd() + cons_args, dfh, open(OUT / f"{mode}-consumer.log", "w", encoding="utf-8"))
-        events: list[dict] = []
+    with _staged(dec_path) as _tmp:
+        with open(_tmp, "w", encoding="utf-8") as dfh:
+            cons = Proc(fidetype_cmd() + cons_args, dfh, open(OUT / f"{mode}-consumer.log", "w", encoding="utf-8"))
+            events: list[dict] = []
 
-        def at(t: float) -> None:
-            dt = t0 + t - time.monotonic()
-            if dt > 0:
-                time.sleep(dt)
+            def at(t: float) -> None:
+                dt = t0 + t - time.monotonic()
+                if dt > 0:
+                    time.sleep(dt)
 
-        at(T["bridge1"])
-        b1 = start(bridge_common + ["--pause", f"{T['pause_at']}:{T['pause_for']}"], OUT / f"{mode}-bridge1.log")
-        events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge1 start"})
-        at(T["kill"])
-        b1.kill()
-        b1.wait()
-        events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge1 killed"})
-        at(T["bridge2"])
-        b2 = start(bridge_common + ["--duration", str(T["bridge2_dur"]), "--stats", str(OUT / f"{mode}-bridge2.json")],
-                   OUT / f"{mode}-bridge2.log")
-        events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge2 start"})
-        b2.wait()
-        events.append({"t": round(time.monotonic() - t0, 2), "event": f"bridge2 stopped (rc {b2.returncode})"})
-        cons.wait(timeout=T["consumer_dur"] + 60)
-        events.append({"t": round(time.monotonic() - t0, 2), "event": f"consumer stopped (rc {cons.returncode})"})
+            at(T["bridge1"])
+            b1 = start(bridge_common + ["--pause", f"{T['pause_at']}:{T['pause_for']}"], OUT / f"{mode}-bridge1.log")
+            events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge1 start"})
+            at(T["kill"])
+            b1.kill()
+            b1.wait()
+            events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge1 killed"})
+            at(T["bridge2"])
+            b2 = start(bridge_common + ["--duration", str(T["bridge2_dur"]), "--stats", str(OUT / f"{mode}-bridge2.json")],
+                       OUT / f"{mode}-bridge2.log")
+            events.append({"t": round(time.monotonic() - t0, 2), "event": "bridge2 start"})
+            b2.wait()
+            events.append({"t": round(time.monotonic() - t0, 2), "event": f"bridge2 stopped (rc {b2.returncode})"})
+            cons.wait(timeout=T["consumer_dur"] + 60)
+            events.append({"t": round(time.monotonic() - t0, 2), "event": f"consumer stopped (rc {cons.returncode})"})
     wall = time.monotonic() - t0
     cpu = {"consumer_s": cons.cpu_seconds(), "bridge1_s": b1.cpu_seconds(), "bridge2_s": b2.cpu_seconds()}
     return analyse(mode, T, events, cpu, wall, cons.returncode, dec_path, sum_path)
@@ -246,7 +250,8 @@ def main() -> int:
         print(json.dumps({k: r[k] for k in ("mode", "final_decisions", "actions", "e2e_latency_ms",
                                             "e2e_latency_steady_ms", "cpu")}), flush=True)
         res["runs"].append(r)
-    (HERE / "results.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    with _staged(HERE / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     return 0
 
 

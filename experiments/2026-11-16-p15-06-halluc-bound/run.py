@@ -38,6 +38,7 @@ import sqlite3  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -53,6 +54,8 @@ from fidetype.streams.spec import NeuralTextStream  # noqa: E402
 from fidetype.trust import halluc_bound as H  # noqa: E402
 from fidetype.trust._align import align  # noqa: E402
 from fidetype.trust.grounding import GroundingCheck, lexicon_label_fn  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 P5 = json.loads((REPO / CFG["p15_05_config"]).read_text(encoding="utf-8"))  # the P15-05 config (read only)
@@ -494,8 +497,9 @@ def explore(pipe: Pipeline, arm_name: str, cal) -> None:
     arm = P5["arms"][arm_name]
     guard, sec = calibrate_arm(pipe, arm_name, arm, cal, explore=True)
     rows = item_table(guard.halluc_items["order"] + guard.halluc_items["test"])
-    (OWN / f"explore-items-{arm_name}.json").write_text(
-        json.dumps({k: item_table(v) for k, v in guard.halluc_items.items()}), encoding="utf-8")
+    with _staged(OWN / f"explore-items-{arm_name}.json") as _tmp:
+        _tmp.write_text(
+            json.dumps({k: item_table(v) for k, v in guard.halluc_items.items()}), encoding="utf-8")
     com = [r for r in rows if r["can"]]
     rec = {"arm": arm_name, "seconds": round(sec, 1), "n": len(rows), "can_commit_at_p0": len(com),
            "halluc": guard.sheet.halluc, "base_commit_p": guard.sheet.halluc["base_commit_p"]}
@@ -508,7 +512,8 @@ def explore(pipe: Pipeline, arm_name: str, cal) -> None:
             v = v[np.isfinite(v)]
             if v.size:
                 rec[lab][k] = [float(np.quantile(v, q)) for q in (0.05, 0.25, 0.5, 0.75, 0.95)]
-    (OUT / (f"explore-{arm_name}.json" if SET == "t15" else f"explore-{SET}-{arm_name}.json")).write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
+    with _staged(OUT / (f"explore-{arm_name}.json" if SET == "t15" else f"explore-{SET}-{arm_name}.json")) as _tmp:
+        _tmp.write_text(json.dumps(rec, indent=1, default=str), encoding="utf-8")
     log(f"explore {arm_name}: {json.dumps(rec, default=str)}")
 
 
@@ -528,10 +533,12 @@ def run_arm(pipe: Pipeline, name: str, cal, held) -> dict:
         return row
     row.update(status="ok", calibrate_seconds=round(sec, 1), config_id=guard.config_id, sheet=guard.sheet.to_dict())
     fname = name.replace("@", "-")
-    guard.save(OWN / f"guard-{fname}.json")
+    with _staged(OWN / f"guard-{fname}.json") as _tmp:
+        guard.save(_tmp)
     items = guard.halluc_items
-    (OWN / f"cal-items-{fname}.json").write_text(json.dumps({k: item_table(v) for k, v in items.items()}),
-                                                     encoding="utf-8")
+    with _staged(OWN / f"cal-items-{fname}.json") as _tmp:
+        _tmp.write_text(json.dumps({k: item_table(v) for k, v in items.items()}),
+                                                         encoding="utf-8")
     p5_guard = json.loads((SRC / f"guard-{SET}-{arm_name}.json").read_text(encoding="utf-8"))
     row["p15_05_config_id"] = p5_guard["sheet"]["config_id"]
     row["p15_05_commit_p"] = p5_guard["sheet"]["commit_threshold"]
@@ -616,7 +623,8 @@ def run_arm(pipe: Pipeline, name: str, cal, held) -> dict:
     row["cache"] = {"base_misses": pipe.base_miss, "llm_new_scores": pipe.scorer.store.new,
                     "llm_new_rewrites": pipe.rewriter.store.new}
     row["seconds"] = round(time.time() - t0, 1)
-    (OWN / f"trials-{fname}.json").write_text(json.dumps(per_trial), encoding="utf-8")
+    with _staged(OWN / f"trials-{fname}.json") as _tmp:
+        _tmp.write_text(json.dumps(per_trial), encoding="utf-8")
     pipe.save_extra()
     pipe.scorer.store.flush()
     pipe.rewriter.store.flush()
@@ -654,7 +662,8 @@ def main() -> None:
         log(f"{a}: start")
         row = run_arm(pipe, a, cal, held)
         allr["arms"][a] = row
-        path.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
+        with _staged(path) as _tmp:
+            _tmp.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
         keys = ("status", "wer", "n_commit", "n_wrong_commit", "fluent_wrong_commits", "halluc_gate_blocked",
                 "controls_held_out", "cache", "seconds")
         log(f"{a}: done {json.dumps({k: row.get(k) for k in keys}, default=str)}")

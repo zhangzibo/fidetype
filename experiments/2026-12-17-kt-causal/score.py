@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from runpy import run_path as _run_path
 import runpy
 import sys
 
@@ -14,6 +15,8 @@ from fidetype.benchmark import scorecard, tracks
 from fidetype.benchmark.scoring import to_jsonable
 from fidetype.live.model import load_model
 from fidetype.live.onset import load_onset
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 TRACK = "kt-semg"
@@ -117,7 +120,8 @@ def evaluate(data, out, model, onset, decoder, detector_fit, detector_tune, *, B
     report = to_jsonable({"card": card, "outside_bursts": outside,
                           "declared_runs": {"model": model.card["training"]["model_runs"],
                                             "detector_fit": detector_fit, "detector_tune": detector_tune}})
-    (out / "report.json").write_text(json.dumps(report, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    with _staged(out / "report.json") as _tmp:
+        _tmp.write_text(json.dumps(report, allow_nan=False, indent=2) + "\n", encoding="utf-8")
     return report
 
 

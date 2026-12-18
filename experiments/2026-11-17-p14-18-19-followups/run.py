@@ -32,8 +32,11 @@ import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -264,7 +267,8 @@ def stage_rebuild() -> None:
                     f"v5 {ev['arms']['v5']['wrong_commit']:.4f} ({time.time() - t0:.0f}s)")
     if not done_fwd:
         forward_p00()
-    (DER / "rebuild.DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    with _staged(DER / "rebuild.DONE") as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
     log("rebuild done")
 
 
@@ -512,7 +516,8 @@ def stage_p1403() -> None:
                 row["reproduces_committed"] = {"n_commit": len(com) == c["n_commit"], "n_wrong_commit": nw == c["n_wrong_commit"],
                                                "ewpm": abs(s["ewpm"] - c["ewpm"]["ewpm"]) < 1e-6}
                 row["config_id_equal_committed"] = guard.config_id == c["config_id"]  # info only (the id hashes more than the decisions)
-            guard.save(DER / f"guard-p1403-{tag}-a{alpha:.2f}.json")
+            with _staged(DER / f"guard-p1403-{tag}-a{alpha:.2f}.json") as _tmp:
+                guard.save(_tmp)
             out[str(alpha)] = row
             log(f"p1403 {tag} alpha {alpha}: commits {len(com)} wrong {nw} eWPM {s['ewpm']:.3f} ({row['seconds']:.0f}s)")
         res[tag] = out
@@ -1022,7 +1027,8 @@ def stage_queue() -> None:
             rc = subprocess.call([py, "-I", me] + args, stdout=fo, stderr=subprocess.STDOUT, cwd=str(REPO))
         rcs[args[1]] = rc
         log("queue end", args, "rc", rc, f"({time.time() - t0:.0f}s)")
-    (DER / "queue.DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    with _staged(DER / "queue.DONE") as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
 
 
 def main() -> None:

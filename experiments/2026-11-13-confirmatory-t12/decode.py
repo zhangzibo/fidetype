@@ -11,6 +11,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 import torch
@@ -18,6 +19,8 @@ import torch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import train_decoder as TD  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 def main() -> None:
@@ -43,10 +46,12 @@ def main() -> None:
                     lp = model(X, torch.tensor([si], device=dev)).log_softmax(-1)[0].cpu().numpy()
                     out[f"{s}|{p}|{i}"] = lp.astype(np.float32)
             print(s, flush=True)
-    np.savez(TD.DERIVED / "logprobs.npz", **out)
+    with _staged(TD.DERIVED / "logprobs.npz") as _tmp:
+        np.savez(_tmp, **out)
     meta = {"checkpoint": str(ck_path), "checkpoint_sha256": sha, "epoch": ck["epoch"], "val_per_greedy": ck["val_per"],
             "n_streams": len(out), "config": DC}
-    (TD.DERIVED / "logprobs-meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    with _staged(TD.DERIVED / "logprobs-meta.json") as _tmp:
+        _tmp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(json.dumps(meta))
 
 

@@ -11,12 +11,16 @@ from __future__ import annotations
 import json
 import math
 import time
+from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 import torch
 
 import common as C
 from fidetype.utils.torch_save import save_checkpoint  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = C.OWN / "base"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -108,7 +112,8 @@ def main() -> None:
                     "opt": opt.state_dict(), "state": state}, OUT / "latest.pt")
         C.log(LOG, f"epoch {state['epoch']} loss {tot / len(bl):.4f} val PER {per:.4f}"
                    f"{' *' if better else ''} ({time.time() - t0:.0f}s)")
-    (OUT / "DONE").write_text(json.dumps({"best_val_per": state["best_per"], "epochs": state["epoch"]}), encoding="utf-8")
+    with _staged(OUT / "DONE") as _tmp:
+        _tmp.write_text(json.dumps({"best_val_per": state["best_per"], "epochs": state["epoch"]}), encoding="utf-8")
     C.log(LOG, f"DONE best val PER {state['best_per']:.4f}")
 
 

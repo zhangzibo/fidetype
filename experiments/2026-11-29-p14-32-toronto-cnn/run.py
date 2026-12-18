@@ -38,6 +38,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 for _v in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
     os.environ[_v] = "-1"
@@ -55,6 +56,8 @@ import fidetype.conformance as C  # noqa: E402
 import fidetype.pretrained as ftp  # noqa: E402
 from fidetype.adapters import toronto_semg as T  # noqa: E402
 from fidetype.pretrained import _cnn  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", r"C:\Users\zhang\bci-data"))
 CACHE = Path(os.environ["FIDETYPE_PRETRAINED_DIR"])
@@ -83,7 +86,8 @@ def save(name: str, obj: dict) -> None:
     p = OUT / "results.json"
     allr = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
     allr[name] = obj
-    p.write_text(json.dumps(allr, indent=1), encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(json.dumps(allr, indent=1), encoding="utf-8")
 
 
 def stage_export() -> dict:
@@ -150,9 +154,11 @@ def stage_patch(apply: bool) -> dict:
     new.pop("status_note", None)
     ftp.manifest.parse_manifest(new, "toronto-semg-cnn (patched)")
     OUT.mkdir(exist_ok=True)
-    PATCHED.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    with _staged(PATCHED) as _tmp:
+        _tmp.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if apply:
-        MANIFEST.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        with _staged(MANIFEST) as _tmp:
+            _tmp.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"patch: written to {PATCHED.name}{' and the packaged manifest' if apply else ''}")
     return {"applied": apply, "sha256": f["sha256"], "size": f["size"]}
 

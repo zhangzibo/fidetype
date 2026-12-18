@@ -24,10 +24,13 @@ import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
 from fidetype.utils.isolation import cpu_model, cpu_times, isolated, load_pct  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 N_LOAD = 8
@@ -118,7 +121,8 @@ def main() -> None:
         print(json.dumps({k: v for k, v in r.items() if k != "measurement_env"}), flush=True)
         out["results"].append(r)
         time.sleep(2)
-    (HERE / "results.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    with _staged(HERE / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

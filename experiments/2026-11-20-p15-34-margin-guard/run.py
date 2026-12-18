@@ -32,6 +32,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 from types import SimpleNamespace  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -64,6 +65,8 @@ from fidetype.benchmark.safe_wpm import (CorrectionRule, calibration_draw_interv
 from fidetype.trust.calibration import TemperatureScaler  # noqa: E402
 from fidetype.trust.dropin import _norm_text, _split  # noqa: E402
 from fidetype.trust.risk_control import DEFAULT_LTT_GRID, ltt_threshold  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DER = K.DER
 OWN_ROOT = DER / "p15-34"  # the only derived folder this task writes
@@ -328,7 +331,8 @@ def stage_select() -> dict:
     from fidetype.benchmark.scoring import to_jsonable
 
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "selection.json").write_text(json.dumps(to_jsonable(out), indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "selection.json") as _tmp:
+        _tmp.write_text(json.dumps(to_jsonable(out), indent=1) + "\n", encoding="utf-8")
     log(f"select: arms {json.dumps(arms)}")
     return arms
 
@@ -562,7 +566,8 @@ def stage_analyse() -> dict:
     log(f"X4: {x4}")
     if not x4["reproduces"]:
         out["verdict"] = "not decided: the code check X4 fails"
-        (OUT / "results.json").write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+        with _staged(OUT / "results.json") as _tmp:
+            _tmp.write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
         return out
     rows0 = z0["rows"]
     nw, nc = lengths(rows0)
@@ -630,7 +635,8 @@ def stage_analyse() -> dict:
                        else "stays open"}
     from fidetype.benchmark.scoring import to_jsonable
 
-    (OUT / "results.json").write_text(json.dumps(to_jsonable(out), indent=1, default=str) + "\n", encoding="utf-8")
+    with _staged(OUT / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(to_jsonable(out), indent=1, default=str) + "\n", encoding="utf-8")
     log(f"analyse: headline {out['headline']}")
     return out
 

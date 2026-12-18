@@ -36,6 +36,7 @@ import json  # noqa: E402
 import pickle  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -45,6 +46,8 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 
 import lmbeam as LB  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -453,7 +456,8 @@ def stage_test(tune: dict, beam: dict) -> dict:
         with ctx.Pool(WORKERS) as pool:
             list(pool.imap_unordered(_window_job, wj))
         log("test windows: done")
-    own("test", "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+    with _staged(own("test", "DONE")) as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
     return {"n_session_jobs": len(jobs)}
 
 
@@ -556,7 +560,8 @@ def stage_guards(cal: list[dict], ev: list[dict], gd: GuardDecoder, tune: dict, 
             rec.update(status="refused", reason=str(e)[:2000])
             log(f"guards {arm}: REFUSED ({time.time() - t0:.0f} s): {e}")
         else:
-            g.save(own(f"guard-{arm}.json"))
+            with _staged(own(f"guard-{arm}.json")) as _tmp:
+                g.save(_tmp)
             sh = g.sheet.to_dict()
             rec.update(status="guard", config_id=g.config_id, sheet=sh)
             save_json({"config_id": g.config_id, "sheet": sh, **R.RESEARCH}, OUT / f"guard-{arm}.json")
@@ -693,8 +698,10 @@ def stage_modellat() -> dict:
     params = {k: v.detach().cpu().numpy().astype(np.float32) for k, v in m0.state_dict().items()}
     with torch.no_grad():
         ref = m0(torch.from_numpy(feat[:rf + CHUNK]).unsqueeze(0))[0].float().numpy()
-    np.savez(own("modellat-params-u0.npz"), **params)  # local only (research-only weights)
-    np.savez(own("modellat-ref.npz"), feat=feat[:rf + CHUNK], ref=ref)
+    with _staged(own("modellat-params-u0.npz")) as _tmp:
+        np.savez(_tmp, **params)  # local only (research-only weights)
+    with _staged(own("modellat-ref.npz")) as _tmp:
+        np.savez(_tmp, feat=feat[:rf + CHUNK], ref=ref)
     res["param_keys"] = sorted(params)
     res["model_cfg"] = {"ring_k": mc.ring_k, "kernel": mc.kernel, "dilations": list(mc.dilations)}
     for dev in ("cuda", "cpu"):
@@ -945,7 +952,8 @@ def main() -> int:
         if "score" in st:
             stage_score(tune, beam, cal, ev)
         if "all" in a.stages:
-            own("DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+            with _staged(own("DONE")) as _tmp:
+                _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
             log("all: DONE")
     finally:
         keep_awake(False)

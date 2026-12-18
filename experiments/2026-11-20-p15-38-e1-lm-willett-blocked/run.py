@@ -31,6 +31,7 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 import hashlib  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -39,6 +40,8 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(HERE))
 import common as C  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 LMBEAM = REPO / "experiments" / "2026-11-20-p11-07-emg-beam-lm" / "lmbeam.py"
 NEW_DECODERS = ("F", "FL", "Fv")
@@ -186,7 +189,8 @@ def build_lm(extra: set[str], fname: str, report: str, task: str) -> dict:
                              + f" (exact; containment both ways for texts of >= {M.LM_BLOCK_MIN_LEN} chars)",
                    task=task)
     lm.train(train, normalize=False)
-    lm.save(f)
+    with _staged(f) as _tmp:
+        lm.save(_tmp)
     rep = {"n_kept0": len(kept0), "n_block": len(block), "n_long_block": len(longt), "n_removed_extra": n_removed,
            "n_train": len(train), "n_heldout": len(heldout),
            "ppl_heldout_2000": lm.perplexity(heldout[:2000], normalize=False),
@@ -576,7 +580,8 @@ def main(argv: list[str]) -> int:
     finally:
         P().keep_awake(False)
     if stages[-1] == "summary":
-        C.own("DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n", encoding="utf-8")
+        with _staged(C.own("DONE")) as _tmp:
+            _tmp.write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n", encoding="utf-8")
         C.log(f"ALL DONE ({time.time() - t0:.0f} s)")
     return 0
 

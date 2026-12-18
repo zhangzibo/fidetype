@@ -16,6 +16,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "2026-11-14-m4-12-decoder-retrain"))
@@ -28,6 +29,8 @@ T.set_threads(4)
 T.below_normal_priority()
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 def main() -> None:
@@ -75,10 +78,12 @@ def main() -> None:
                     out[f"{items[j][3]}|L{la}"] = lp[r, :int(nf[r])].astype(np.float32)
             print(a.run, part, len(items), "done", flush=True)
     OWN.mkdir(parents=True, exist_ok=True)
-    np.savez(OWN / f"logprobs-m2-19-{a.run}.npz", **out)
+    with _staged(OWN / f"logprobs-m2-19-{a.run}.npz") as _tmp:
+        np.savez(_tmp, **out)
     meta = {"run": a.run, "checkpoint": str(ck_path), "checkpoint_sha256": sha, "epoch": ck.get("epoch"), "lookahead_bins": [la],
             "parts": counts, "model_config": ck["model_config"], "device": dev}
-    (OWN / f"decode-m2-19-{a.run}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    with _staged(OWN / f"decode-m2-19-{a.run}.json") as _tmp:
+        _tmp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in meta.items() if k != "model_config"}))
 
 

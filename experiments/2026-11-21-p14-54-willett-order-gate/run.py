@@ -25,8 +25,11 @@ import time
 import traceback
 from ctypes import wintypes
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results"
@@ -73,7 +76,8 @@ def log(msg: str) -> None:
 
 def save_json(obj, p: Path) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(obj, indent=1), encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(json.dumps(obj, indent=1), encoding="utf-8")
 
 
 def sha256(p: Path) -> str:
@@ -256,10 +260,11 @@ def stage_select(which: str) -> dict:
         out["chosen"] = {"tier": tier_name, "gates": gates, "information_only": False}
     out["seconds"] = round(time.time() - t0, 1)
     save_json(out, RES / f"selection-{which}.json")
-    with open(OWN / f"select-{which}.jsonl", "w", encoding="utf-8") as f:
-        for name, recs in [("real", real)] + list(nulls.items()):
-            for k, r in enumerate(recs):
-                f.write(json.dumps({"set": name, "k": k, **r}) + "\n")
+    with _staged(OWN / f"select-{which}.jsonl") as _tmp:
+        with open(_tmp, "w", encoding="utf-8") as f:
+            for name, recs in [("real", real)] + list(nulls.items()):
+                for k, r in enumerate(recs):
+                    f.write(json.dumps({"set": name, "k": k, **r}) + "\n")
     log(f"select {which}: chosen {out['chosen']} ({out['seconds']} s)")
     return out
 
@@ -332,9 +337,10 @@ def stage_eval(which: str) -> dict:
                       "decided": sum(r["decided"] for r in recs)}
         rows[kind]["emit"] = rows[kind]["commit"] + rows[kind]["offer"]
         log(f"eval {which}: test {kind}: {rows[kind]} ({time.time() - t1:.0f} s)")
-    with open(OWN / f"test-{which}.jsonl", "w", encoding="utf-8") as f:
-        for p in per:
-            f.write(json.dumps(p) + "\n")
+    with _staged(OWN / f"test-{which}.jsonl") as _tmp:
+        with open(_tmp, "w", encoding="utf-8") as f:
+            for p in per:
+                f.write(json.dumps(p) + "\n")
     fs = rows["frameshuf"]
     r6 = offer_control(rows["real"]["n"], rows["real"]["offer"],
                        [ControlResult("shuffled", "test frame-shuffled", fs["n"], fs["commit"],
@@ -378,10 +384,12 @@ def main(argv: list[str]) -> int:
             stage_eval(WHICH)
     except Exception:
         log("FAILED\n" + traceback.format_exc())
-        (OWN / f"FAILED-{WHICH}").write_text(traceback.format_exc(), encoding="utf-8")
+        with _staged(OWN / f"FAILED-{WHICH}") as _tmp:
+            _tmp.write_text(traceback.format_exc(), encoding="utf-8")
         return 1
     log(f"end of {stage} {WHICH}; peak {mem_mb()[1]:.0f} MB")
-    (OWN / f"DONE-{WHICH}").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    with _staged(OWN / f"DONE-{WHICH}") as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
     return 0
 
 

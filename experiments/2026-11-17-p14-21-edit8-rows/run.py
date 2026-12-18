@@ -37,8 +37,11 @@ import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -242,7 +245,8 @@ def stage_r1(model: str, edit: int) -> None:
                   "truth": norm(t)} for i, (k, r, t) in enumerate(zip(hkeys, res, ht))]
     tag = f"r1-{model}-e{edit}"
     dump(decisions, DER / f"{tag}-decisions.json")
-    guard.save(DER / f"{tag}-guard.json")
+    with _staged(DER / f"{tag}-guard.json") as _tmp:
+        guard.save(_tmp)
     sheet = guard.sheet.to_dict()
     durs = p1405.t15_durations(hkeys)
     blk = p1405.replay_block(decisions, durs, sheet, f"T15 {model} val_eval + drop-in guard, edit {edit}",
@@ -823,7 +827,8 @@ def done_marker(stage: str, model: str | None, edit: int) -> Path:
 
 def stage_queue() -> None:
     (DER / "done").mkdir(exist_ok=True)
-    (DER / "queue.pid").write_text(str(os.getpid()))
+    with _staged(DER / "queue.pid") as _tmp:
+        _tmp.write_text(str(os.getpid()))
     for stage, model, edit in QUEUE:
         mk = done_marker(stage, model, edit)
         if mk.exists():
@@ -838,9 +843,11 @@ def stage_queue() -> None:
             rc = subprocess.run(cmd, cwd=REPO, stdout=lf, stderr=subprocess.STDOUT).returncode
         log(f"queue: {stage} {model} e{edit} exit {rc} after {time.time() - t0:.0f} s")
         if rc == 0:
-            mk.write_text("ok")
+            with _staged(mk) as _tmp:
+                _tmp.write_text("ok")
     subprocess.run([PY, "-I", str(HERE / "run.py"), "--stage", "compare"], cwd=REPO)
-    (DER / "queue.DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
+    with _staged(DER / "queue.DONE") as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
     log("queue: done")
 
 

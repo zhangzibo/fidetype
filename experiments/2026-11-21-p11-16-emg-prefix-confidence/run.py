@@ -37,10 +37,13 @@ import pickle  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 from statistics import NormalDist  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -628,7 +631,8 @@ def stage_guards(an, R, cal, ev) -> dict:
                 rec.update(status="refused", reason=str(e)[:2000])
                 log(f"guards {arm}: REFUSED: {e}")
             else:
-                g.save(own(f"guard-{arm}.json"))
+                with _staged(own(f"guard-{arm}.json")) as _tmp:
+                    g.save(_tmp)
                 sh = g.sheet.to_dict()
                 rec.update(status="guard", config_id=g.config_id, sheet=sh)
                 log(f"guards {arm}: {g.config_id}\n{g.sheet}")
@@ -1010,7 +1014,8 @@ def main() -> int:
                 return 2
         an.save()
         if "all" in a.stages:
-            own("DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+            with _staged(own("DONE")) as _tmp:
+                _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
             log("all: DONE")
     finally:
         keep_awake(False)

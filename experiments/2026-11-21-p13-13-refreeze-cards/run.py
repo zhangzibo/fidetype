@@ -39,6 +39,7 @@ import sys  # noqa: E402
 import time  # noqa: E402
 from dataclasses import replace  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -69,6 +70,8 @@ SEED = 0
 ALPHA, DELTA = 0.05, 0.1
 
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 def log(*a) -> None:
@@ -125,7 +128,8 @@ def save_load(cfg: FrozenTrustConfig, cards: list[str]) -> FrozenTrustConfig:
     p = CONFIGS / f"{cfg.name}.json"
     doc = {"schema": "fidetype.p13-13.card-config/0.1", "config_id": cfg.config_id, "cards": cards,
            "config": cfg.to_dict()}
-    p.write_text(json.dumps(doc, indent=1, sort_keys=False, ensure_ascii=False) + "\n", encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(json.dumps(doc, indent=1, sort_keys=False, ensure_ascii=False) + "\n", encoding="utf-8")
     back = FrozenTrustConfig.from_dict(json.loads(p.read_text(encoding="utf-8"))["config"])
     assert back.config_id == cfg.config_id, (cfg.name, back.config_id, cfg.config_id)
     return back
@@ -231,7 +235,8 @@ def card_numbers(stem_v01: str, stem_v02: str) -> dict:
 
 
 def save_stage(name: str, info: dict) -> None:
-    (STAGES / f"{name}.json").write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
+    with _staged(STAGES / f"{name}.json") as _tmp:
+        _tmp.write_text(json.dumps(info, indent=1) + "\n", encoding="utf-8")
 
 
 def thresholds_from(pipe, items, truths):
@@ -570,7 +575,8 @@ def stage_summary() -> dict:
     summ = {"n_cards": len(cards), "n_configs": len({c["config_id"] for c in cards}),
             "n_decisions_equal": sum(c["decisions_equal"] for c in cards),
             "n_threshold_equal": sum(bool(c["threshold_equal"]) for c in cards), "cards": cards, "stages": allr}
-    (OUT / "results.json").write_text(json.dumps(summ, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(summ, indent=1) + "\n", encoding="utf-8")
     log(f"summary: {summ['n_cards']} cards, {summ['n_configs']} configs, decisions equal {summ['n_decisions_equal']}"
         f", thresholds equal {summ['n_threshold_equal']}")
     return summ

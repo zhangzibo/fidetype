@@ -31,6 +31,7 @@ import math
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -51,6 +52,8 @@ from fidetype.trust.session_risk import (  # noqa: E402
     min_ltt_items,
     mondrian_ltt,
 )
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 K = Q.K
 CFG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -512,7 +515,8 @@ def write_tables(res: dict) -> None:
             L.append(f"| {m} | {v['groups_above_alpha']}/{v['groups']} | {f3(v['max_group_pooled'])} | {f3(v['mean_commit_rate'])} | "
                      f"{f3(v['mean_ewpm'], 2)} | {f3(v['false_alarm_share_good_groups'], 3)} |")
         L.append("")
-    (OUT / "tables.md").write_text("\n".join(L), encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L), encoding="utf-8")
 
 
 def main() -> None:

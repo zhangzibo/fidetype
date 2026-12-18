@@ -35,6 +35,7 @@ import sys
 import time
 from ctypes import wintypes
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -58,6 +59,8 @@ from fidetype.lm.cache import LRUCache  # noqa: E402
 from fidetype.lm.phoneme_words import DEFAULT_CAND_CACHE_SIZE, DEFAULT_LM_CACHE_SIZE  # noqa: E402
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.incremental import CTCBeamSpec  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 # ---------------------------------------------------------------------------
@@ -423,7 +426,8 @@ def stage_tables(_arg=None) -> None:
                      f"{f(t['push_frame_ms']['p50'], 3)} | {f(t['push_frame_ms']['p95'], 2)} | {f(t['push_frame_ms']['max'])} | "
                      f"{f(t['total_cpu_per_utterance_ms']['p50'])} | {f(r['idle_gc_ms']['p50'])} / {f(r['idle_gc_ms']['max'])} |")
         L.append("")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str]) -> None:

@@ -33,8 +33,11 @@ import sys  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -173,7 +176,9 @@ def main() -> int:
 
     # guard file: save, reload with the same score, decide again (real prompts)
     OWN.mkdir(parents=True, exist_ok=True)
-    gp = g.save(OWN / f"guard-{ARM}.json")
+    gp = OWN / f"guard-{ARM}.json"
+    with _staged(gp) as _tmp:
+        g.save(_tmp)
     g2 = ft.load(gp, decode_fn=M.GuardFn(an, "BL-FL"), prefix_score=score)
     re_ds = []
     for r in ev:
@@ -219,7 +224,8 @@ def main() -> int:
         "score_calls_during_calibrate": calib_stats, "checks": checks, "pass": all(checks.values()),
         "seconds": {"calibrate": round(t_cal, 1), "total": round(time.time() - t0, 1)},
     }
-    (out / "results.json").write_text(json.dumps(res, indent=1, default=float) + "\n", encoding="utf-8", newline="\n")
+    with _staged(out / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1, default=float) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"pass": res["pass"], "checks": checks, "threshold": res["threshold"],
                       "controls": res["controls"], "config_id": g.config_id}, indent=1))
     print(str(sh))

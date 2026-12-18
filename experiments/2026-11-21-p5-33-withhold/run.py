@@ -20,10 +20,13 @@ import os
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 if sys.platform == "win32":
     ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL
@@ -62,7 +65,8 @@ def load_module(name: str, path: Path):
 
 def jdump(obj, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=1, allow_nan=False, default=_clean), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(obj, indent=1, allow_nan=False, default=_clean), encoding="utf-8")
 
 
 def _clean(o):
@@ -372,4 +376,5 @@ if __name__ == "__main__":
         log(f"stage {st} start")
         STAGES[st]()
         log(f"stage {st} done in {time.time() - t0:.0f} s")
-        (OWN / f"{st}.DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+        with _staged(OWN / f"{st}.DONE") as _tmp:
+            _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")

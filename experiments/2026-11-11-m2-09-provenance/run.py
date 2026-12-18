@@ -40,6 +40,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -55,6 +56,8 @@ from fidetype.trust.provenance import (  # noqa: E402
     read_entries,
     verify,
 )
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -201,8 +204,9 @@ def main() -> None:
     t_ledger = time.time() - t1
     n_hash = sum(e["kind"] == "decision" for e in hash_led.entries)
     hash_bytes = sum(len(canonical_json(e)) + 1 for e in hash_led.entries)
-    (OUT / "ledger-hash-head.json").write_text(json.dumps({**hash_led.anchor(), "n_entries": len(hash_led.entries),
-                                                           "bytes": hash_bytes}, indent=1), encoding="utf-8")
+    with _staged(OUT / "ledger-hash-head.json") as _tmp:
+        _tmp.write_text(json.dumps({**hash_led.anchor(), "n_entries": len(hash_led.entries),
+                                                               "bytes": hash_bytes}, indent=1), encoding="utf-8")
     log(f"time: run_items {t_plain:.2f}s without, {t_ledger:.2f}s with an in-memory hash-mode ledger "
         f"({n_hash} decisions; {1000 * (t_ledger - t_plain) / max(1, n_hash):.2f} ms per decision)")
 
@@ -211,7 +215,8 @@ def main() -> None:
     res = verify(store_path, expected_head=anchor)
     view = LedgerView(entries)
     rep = audit_report(entries, max_items=15, expected_head=anchor)
-    (OUT / "audit-report.md").write_text(rep + "\n", encoding="utf-8")
+    with _staged(OUT / "audit-report.md") as _tmp:
+        _tmp.write_text(rep + "\n", encoding="utf-8")
     raw_bytes = store_path.stat().st_size
     with open(store_path, "rb") as f_in, gzip.open(str(store_path) + ".gz", "wb", compresslevel=9) as f_out:
         shutil.copyfileobj(f_in, f_out)
@@ -233,7 +238,8 @@ def main() -> None:
                  "ms_per_decision": 1000 * (t_ledger - t_plain) / max(1, n_hash)},
         "elapsed_s": time.time() - t0,
     }
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+    with _staged(OUT / "summary.json") as _tmp:
+        _tmp.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
     log(f"verify {res.ok} (gz {res_gz.ok}); entries {res.n_entries}; wrong commits in ledger "
         f"{summary['wrong_commits_in_ledger']}; tamper all detected {tam['all_detected']}; done ({time.time() - t0:.0f}s)")
 

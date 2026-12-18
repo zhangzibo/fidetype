@@ -31,6 +31,7 @@ import sys  # noqa: E402
 import time  # noqa: E402
 from dataclasses import replace  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -51,6 +52,8 @@ from fidetype.trust.frozen import PAPER1_V4_RECIPE, FrozenTrustConfig, paper1_v4
 from fidetype.trust.guard import shuffle_stream, uniform_stream  # noqa: E402
 from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 B = T.B
 DER_IN = T.DERIVED  # M4-01/02 derived inputs: READ ONLY
@@ -246,7 +249,8 @@ def stage_fit() -> dict:
             r = pipe.calibrate_commit(cal, method=method)
             fz = FrozenTrustConfig.from_pipeline(pipe, name=f"t15-m4-12-{which}-m2-19-{method}",
                                                  recipe=recipe(which, method, len(fitA), len(cal)))
-            fz.save(cfg_path(which, method))
+            with _staged(cfg_path(which, method)) as _tmp:
+                fz.save(_tmp)
             assert FrozenTrustConfig.load(cfg_path(which, method)).config_id == fz.config_id
             row = {"config_id": fz.config_id, "method": r.method, "lambda_hat": r.threshold, "feasible": r.feasible,
                    "bound": r.bound, "n_cal": r.n, "grid_commit_p": grid_policy.config.commit_p,
@@ -436,7 +440,8 @@ def stage_tables() -> None:
               "| input | commits | one-sided-ish CP95 upper |", "|---|---|---|"]
         for k, r in ctl["conditions"].items():
             L.append(f"| {k} | {r['n_commit']}/{ctl['n']} | {f(r['commit_cp95_upper'], 4)} |")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

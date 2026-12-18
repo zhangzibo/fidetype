@@ -39,6 +39,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 for _v in ("HIP_VISIBLE_DEVICES", "CUDA_VISIBLE_DEVICES"):
     os.environ[_v] = "-1"
@@ -54,6 +55,8 @@ sys.path.insert(0, str(REPO / "src"))
 
 import fidetype.pretrained as ftp  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA", r"C:\Users\zhang\bci-data"))
 CACHE = Path(os.environ["FIDETYPE_PRETRAINED_DIR"])
@@ -81,7 +84,8 @@ def save(name: str, obj: dict) -> None:
     p = OUT / "results.json"
     allr = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
     allr[name] = obj
-    p.write_text(json.dumps(allr, indent=1), encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(json.dumps(allr, indent=1), encoding="utf-8")
 
 
 def stage_export() -> dict:
@@ -142,9 +146,11 @@ def stage_patch(apply: bool) -> dict:
     new["limits"] = lim
     ftp.manifest.parse_manifest(new, "t12-v2 (patched)")
     OUT.mkdir(exist_ok=True)
-    PATCHED.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    with _staged(PATCHED) as _tmp:
+        _tmp.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if apply:
-        MANIFEST.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        with _staged(MANIFEST) as _tmp:
+            _tmp.write_text(json.dumps(new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"patch: trust block written to {PATCHED.name}{' and the packaged manifest' if apply else ''}")
     return {"applied": apply, "word3_sha256": exp["sha256"]}
 
@@ -172,10 +178,11 @@ def compare(name: str, results: list, items: list[tuple[str, int]]) -> dict:
     wrong = sum(r.action == "commit" and (r.text or "") != d["truth"] for r, d in zip(results, ref))
     maxdp = max(abs(float(r.p_top1) - float(d["p_top1"])) for r, d in zip(results, ref))
     OWN.mkdir(parents=True, exist_ok=True)
-    (OWN / f"decisions-{name}.json").write_text(json.dumps(
-        [{"session": s, "i": i, "action": r.action, "raw": r.raw_action, "text": r.text, "p_top1": r.p_top1,
-          "p14_03_action": d["action"], "p14_03_text": d["text"]} for (s, i), r, d in zip(items, results, ref)],
-        indent=0), encoding="utf-8")
+    with _staged(OWN / f"decisions-{name}.json") as _tmp:
+        _tmp.write_text(json.dumps(
+            [{"session": s, "i": i, "action": r.action, "raw": r.raw_action, "text": r.text, "p_top1": r.p_top1,
+              "p14_03_action": d["action"], "p14_03_text": d["text"]} for (s, i), r, d in zip(items, results, ref)],
+            indent=0), encoding="utf-8")
     out = {"n": len(results), "actions_equal": same_action, "raw_actions_equal": same_raw, "texts_equal": same_text,
            "commits": commits, "wrong_commits": wrong, "p14_03_commits": sum(d["action"] == "commit" for d in ref),
            "max_abs_p_top1_diff": maxdp, "pass": same_action == same_raw == same_text == len(ref)}

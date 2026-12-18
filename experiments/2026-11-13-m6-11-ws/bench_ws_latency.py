@@ -39,6 +39,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -49,6 +50,8 @@ from fidetype.adapters import ws as W  # noqa: E402
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, iter_events, replay  # noqa: E402
 from fidetype.trust.testing import greedy_nbest  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -154,7 +157,8 @@ def main() -> None:
                   f"e2e final p50 {r['e2e_final'].get('p50_ms', float('nan')):.2f} ms", flush=True)
     if LSL_RESULTS.exists():
         results["lsl_reference"] = str(LSL_RESULTS.relative_to(ROOT)).replace("\\", "/")
-    (OUT / "latency.json").write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "latency.json") as _tmp:
+        _tmp.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
     write_md(results)
 
 
@@ -182,7 +186,8 @@ def write_md(r: dict) -> None:
     lines += ["", "Every run: the /decisions subscriber got every decision in ws_seq order: "
               + ", ".join(f"{k} {v['subscriber_received']} ({'in order' if v['subscriber_in_order'] else 'NOT in order'})"
                           for k, v in r["runs"].items()) + "."]
-    (OUT / "latency.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with _staged(OUT / "latency.md") as _tmp:
+        _tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

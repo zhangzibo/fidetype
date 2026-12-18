@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from runpy import run_path as _run_path
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,8 @@ import numpy as np
 from fidetype.adapters import bigp3bci as p300
 from fidetype.demo import p300_speller as demo
 from fidetype.trust import dropin
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 ROOT = Path(__file__).resolve().parents[2]
 PIN = "739530f121c41dd1fa38cfb0adf7999bf79a52e2"
@@ -257,8 +260,9 @@ def main():
         with (scratch / "aggregate.json").open("x", encoding="utf-8") as stream:
             json.dump(result, stream, indent=2, allow_nan=False)
     except Exception as exc:
-        (scratch / "failure.json").write_text(json.dumps({"completed": False, "error": type(exc).__name__}),
-                                              encoding="utf-8")
+        with _staged(scratch / "failure.json") as _tmp:
+            _tmp.write_text(json.dumps({"completed": False, "error": type(exc).__name__}),
+                                                  encoding="utf-8")
         raise
     print(json.dumps(result, indent=2, allow_nan=False))
 

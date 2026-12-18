@@ -41,8 +41,11 @@ import math
 import time
 from multiprocessing import Pool
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -115,7 +118,8 @@ def stage_controls() -> None:
                     out = model(xx, torch.tensor([T]), torch.tensor([item["subject"]]))
                     m = int(out["out_lengths"][0])
                     arrays[f"{kind}__{names[i]}"] = out["logits"][0, :m].float().log_softmax(-1).numpy().astype(np.float32)
-        np.savez(path, **arrays)
+        with _staged(path) as _tmp:
+            np.savez(_tmp, **arrays)
         log(f"controls: {split} n={n} in {time.time() - t0:.0f} s")
 
 
@@ -282,7 +286,8 @@ def stage_grid(pool: Pool) -> dict:
                      "val_cer_target": s["cer_target"]["mean"], "val_wer_target": s["wer_target"]})
     best = min(rows, key=lambda r: (r["val_cer_target"], r["val_wer_target"]))
     res = {"frame_temperature_val": T_cal, "rows": rows, "best": best, "seconds": round(time.time() - t0, 1)}
-    (OUT / "grid_val.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    with _staged(OUT / "grid_val.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1), encoding="utf-8")
     log("grid: best on val", best)
     return res
 
@@ -425,11 +430,14 @@ def main() -> None:
         if "eval" in stages:
             res = stage_eval(pool, grid)
             res["total_seconds"] = round(time.time() - t0, 1)
-            (OUT / "results.json").write_text(json.dumps(strip(res), indent=1), encoding="utf-8")
+            with _staged(OUT / "results.json") as _tmp:
+                _tmp.write_text(json.dumps(strip(res), indent=1), encoding="utf-8")
             per = {sp: {k: {d: v["per_sentence_cer"] for d, v in kv.items()} for k, kv in s["results"].items()}
                    for sp, s in res["splits"].items()}
-            (OUT / "per_sentence_cer.json").write_text(json.dumps(per), encoding="utf-8")
-            (OUT / "tables.md").write_text(write_tables(res, grid) + "\n", encoding="utf-8")
+            with _staged(OUT / "per_sentence_cer.json") as _tmp:
+                _tmp.write_text(json.dumps(per), encoding="utf-8")
+            with _staged(OUT / "tables.md") as _tmp:
+                _tmp.write_text(write_tables(res, grid) + "\n", encoding="utf-8")
             log("eval: wrote results.json, tables.md")
     log(f"total {time.time() - t0:.0f} s")
 

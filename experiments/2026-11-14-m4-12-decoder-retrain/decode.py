@@ -17,6 +17,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -26,6 +27,8 @@ T.set_threads(4)
 T.below_normal_priority()
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 def main() -> None:
@@ -76,12 +79,15 @@ def main() -> None:
                     out[f"{items[j][3]}|L{la}"] = lp[r, :int(nf[r])].astype(np.float32)
             print(a.which, "L", la, "done", flush=True)
     T.DERIVED.mkdir(parents=True, exist_ok=True)
-    np.savez(T.DERIVED / f"logprobs-{spec['run']}.npz", **out)
-    np.savez(T.DERIVED / f"params-{spec['run']}.npz", **export_numpy_params(model))
+    with _staged(T.DERIVED / f"logprobs-{spec['run']}.npz") as _tmp:
+        np.savez(_tmp, **out)
+    with _staged(T.DERIVED / f"params-{spec['run']}.npz") as _tmp:
+        np.savez(_tmp, **export_numpy_params(model))
     meta = {"run": spec["run"], "which": a.which, "checkpoint": str(ck_path), "checkpoint_sha256": sha, "epoch": ck.get("epoch"),
             "val_select_per": ck.get("val_per"), "lookahead_bins": las, "n_items": len(items), "model_config": ck["model_config"],
             "device": dev, "limit": a.limit}
-    (T.DERIVED / f"decode-{spec['run']}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    with _staged(T.DERIVED / f"decode-{spec['run']}.json") as _tmp:
+        _tmp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(json.dumps(meta))
 
 

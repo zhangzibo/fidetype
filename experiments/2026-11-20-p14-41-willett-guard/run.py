@@ -39,6 +39,7 @@ import threading
 import time
 from ctypes import wintypes
 from pathlib import Path
+from runpy import run_path as _run_path
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA / "pretrained"))
@@ -46,6 +47,8 @@ os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only: the GPU belongs to another
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -186,7 +189,8 @@ def stage_lp() -> None:
     meta["split_equal_p15_08"] = (meta["test_blocks"] == {k: int(v) for k, v in ref["test_blocks"].items()}
                                   and meta["val_blocks"] == ref["val_blocks"])
     for (split, kind), arrs in lps.items():
-        np.savez(OWN / f"lp_{split}_{kind}.npz", *arrs)
+        with _staged(OWN / f"lp_{split}_{kind}.npz") as _tmp:
+            np.savez(_tmp, *arrs)
     save_json(meta, OWN / "items.json")
     log(f"lp: {len(meta['val'])} val, {len(meta['test'])} test sentences; split equal to P15-08: "
         f"{meta['split_equal_p15_08']} ({time.time() - t0:.0f} s)")
@@ -238,7 +242,8 @@ def stage_guard() -> None:
         update_results("guard", rec)
         return
     gp = OWN / "willett-hw.guard.json"
-    g.save(gp)
+    with _staged(gp) as _tmp:
+        g.save(_tmp)
     log(f"guard: {g.config_id} ({time.time() - t0:.0f} s)\n{g.sheet}")
     rec.update(status="guard", config_id=g.config_id, guard_sha256=sha256_file(gp), guard_size=gp.stat().st_size,
                sheet=g.sheet.to_dict(), seconds=round(time.time() - t0, 1), peak_rss_mb=round(mem_mb()[1]))
@@ -384,7 +389,8 @@ def main(argv: list[str]) -> int:
     update_results("peak_rss_mb_last_run", round(peak))
     log(f"end; peak RSS of this run {peak:.0f} MB")
     if run_all:
-        (OWN / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
+        with _staged(OWN / "DONE") as _tmp:
+            _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S") + "\n", encoding="utf-8")
     return 0
 
 

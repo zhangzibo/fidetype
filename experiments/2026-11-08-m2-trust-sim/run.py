@@ -28,6 +28,7 @@ import json
 import math
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -38,6 +39,8 @@ from fidetype.trust.guard import lexicon_fluency, null_input_audit
 from fidetype.trust.policy import Action
 from fidetype.trust.testing import RefCharLM, ReferenceDecoder, greedy_nbest
 from fidetype.trust.types import from_lm_hypotheses
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = Path(__file__).parent / "results"
 PRESETS = ("best", "median", "worst")
@@ -200,7 +203,8 @@ def main() -> None:
             results["lm_beam_crosscheck"] = f"skipped: {e}"
 
     OUT.mkdir(exist_ok=True)
-    (OUT / "metrics.json").write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
+    with _staged(OUT / "metrics.json") as _tmp:
+        _tmp.write_text(json.dumps(results, indent=1, default=str), encoding="utf-8")
     write_tables(results, OUT / "tables.md")
     print("wrote", OUT)
 
@@ -259,7 +263,8 @@ def write_tables(results: dict, path: Path) -> None:
                 f"| {pol} | {fmt(m['ewpm'], 2)} | {fmt(m['wrong_commit_rate'])} | {fmt(m['cer'])} "
                 f"| {fmt(m['coverage_in_nbest'])} | {fmt(m['miss_rate'])} | {fmt(m['guard_auroc'])} |"
             )
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

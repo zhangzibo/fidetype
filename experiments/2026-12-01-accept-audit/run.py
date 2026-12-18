@@ -45,6 +45,7 @@ import sys  # noqa: E402
 import tempfile  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "src"))
@@ -52,6 +53,8 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from fidetype.typing_ui.accept_audit import accept_audit  # noqa: E402
 from fidetype.typing_ui.feedback import FeedbackWriter  # noqa: E402
 from fidetype.typing_ui.session import CheckItems, TypingSession  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DAILY = ("i am hungry", "call the nurse please", "open the curtains", "i want to sleep now", "is it raining",
          "bring me the book", "i feel much better", "turn on the light")
@@ -229,7 +232,8 @@ def main(argv=None) -> int:
             "user_on_wrong_commit": "accept with p = m (m_check on check attempts), else correct 0.8 / delete 0.2",
             "wrong_link": {"p_mid": P_MID, "p_near": P_NEAR, "min_lead_s": CheckItems().min_lead_s},
             "seconds": round(time.time() - t0, 1), "results": res}
-    (out / "results.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    with _staged(out / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     (out / "run.log").write_text("\n".join(log) + f"\n{meta['seconds']} s\n", encoding="utf-8")
     return 0
 

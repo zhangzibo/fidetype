@@ -47,8 +47,11 @@ import math
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -91,7 +94,8 @@ def dump(obj, path: Path) -> None:
             return bool(o)
         return o
 
-    path.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")
 
 
 def trial_rows(ids, committed, correct, n_words, n_chars, cpm: float) -> list[dict]:
@@ -210,9 +214,10 @@ def stage_toronto() -> dict:
                        controls=res.get("controls"), gaze_chars_per_min=track.user_model.gaze_chars_per_min, B=2000, seed=0, metric_version="0.1")
         blk["basis"] = ("exact per-trial CRC decisions (P6-01 rerun of the M6-07 pipeline; commit and wrong-commit rates "
                         "equal the committed aggregates)" if same else "per-trial rerun; DIFFERS from committed aggregates")
-        with open(DER / f"toronto-{cond}-crc-trials.jsonl", "w", encoding="utf-8") as f:
-            for r in trial_rows(ids, committed, correct, nw, nc, cpm):
-                f.write(json.dumps(r) + "\n")
+        with _staged(DER / f"toronto-{cond}-crc-trials.jsonl") as _tmp:
+            with open(_tmp, "w", encoding="utf-8") as f:
+                for r in trial_rows(ids, committed, correct, nw, nc, cpm):
+                    f.write(json.dumps(r) + "\n")
         out["conditions"][cond] = {"same_as_committed": same, "lm_weight": w_best, "rate_commit": m["rate_commit"],
                                    "wrong_commit_rate": m["wrong_commit_rate"], "ewpm": m["ewpm"], "safe_wpm": blk,
                                    "seconds": round(time.time() - tc, 1)}

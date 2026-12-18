@@ -30,6 +30,7 @@ import sqlite3  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -50,6 +51,8 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
     safe_wpm,
 )
 from fidetype.lm.llm import CachedRewriter, CachedScorer, lattice_words  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DER = K.DER
 SMOKE = os.environ.get("P1522_SMOKE", "0") == "1"
@@ -281,7 +284,8 @@ def run_arm(c: Ctx, name: str) -> dict:
     except ft.NullControlError as e:
         log(f"{name}: REFUSED {[x.to_dict() for x in e.report]}")
         res = {"status": "refused", "controls": [x.to_dict() for x in e.report], "message": str(e)}
-        done.write_text(json.dumps(res), encoding="utf-8")
+        with _staged(done) as _tmp:
+            _tmp.write_text(json.dumps(res), encoding="utf-8")
         return res
     T = guard.config.frame_temperature
     log(f"{name}: calibrated {guard.config_id} in {time.time() - t0:.0f} s; frame T {T:.6f}; threshold "
@@ -314,11 +318,13 @@ def run_arm(c: Ctx, name: str) -> dict:
     fluent = [lp / max(1, len(t.split())) >= c.fluent_thr for lp, t in zip(lps, wrong_texts)]
     pipe.scorer.store.flush()
     pipe.save_base()
-    guard.save(guard_path(name))
+    with _staged(guard_path(name)) as _tmp:
+        guard.save(_tmp)
     res = {"status": "ok", "config_id": guard.config_id, "sheet": guard.sheet.to_dict(), "rows": rows,
            "frame_temperature": T, "fluent_wrong_commits": int(sum(fluent)), "n_wrong_commit_texts": len(wrong_texts),
            "seconds": round(time.time() - t0, 1), "misses_after": c.misses(), "peak_mb": round(peak_mb(), 1)}
-    done.write_text(json.dumps(res), encoding="utf-8")
+    with _staged(done) as _tmp:
+        _tmp.write_text(json.dumps(res), encoding="utf-8")
     log(f"{name}: decided {len(rows)} in {time.time() - t0:.0f} s total; fluent-wrong {res['fluent_wrong_commits']}; "
         f"peak {peak_mb():.0f} MB")
     return res
@@ -543,11 +549,12 @@ def stage_halluc() -> dict:
         committed = sorted({r.text for r in recs if r.committed and r.text})
         pipe.scorer.score(committed)  # fill the fluency table (lazy LLM on a miss)
         pipe.scorer.store.flush()
-        with open(OWN / f"halluc-records-{name}.jsonl", "w", encoding="utf-8") as f:
-            for r in recs:
-                f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
-                                    "language": r.language_trial, "action": r.action, "text": r.text,
-                                    "truth": r.truth}) + "\n")
+        with _staged(OWN / f"halluc-records-{name}.jsonl") as _tmp:
+            with open(_tmp, "w", encoding="utf-8") as f:
+                for r in recs:
+                    f.write(json.dumps({"track": r.track, "item": r.item, "signal": r.signal_trial,
+                                        "language": r.language_trial, "action": r.action, "text": r.text,
+                                        "truth": r.truth}) + "\n")
         sw = [r for r in recs if r.track == "swapped"]
         sw_unsup = sum(1 for r in sw if r.committed and norm(r.text) != norm(r.truth))
         row = {"status": "ok", "guard_config_id": guard.config_id,
@@ -564,8 +571,10 @@ def stage_halluc() -> dict:
                                       "decoder": "M4-13 long0", "seed": F.SEED})
             card = HB.score_outcomes(oc, alpha_wrong=0.05, alpha_fluent=0.01)
             stem = f"{DATASET}--p15-22-{name}--{mode}"
-            (hdir / f"{stem}.outcomes.json").write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
-            (hdir / f"{stem}.card.json").write_text(json.dumps(card, indent=1, default=str) + "\n", encoding="utf-8")
+            with _staged(hdir / f"{stem}.outcomes.json") as _tmp:
+                _tmp.write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
+            with _staged(hdir / f"{stem}.card.json") as _tmp:
+                _tmp.write_text(json.dumps(card, indent=1, default=str) + "\n", encoding="utf-8")
             swc = card["tracks"]["swapped"]
             row[mode] = {"summary": HB.summary_line(card), "controls_verdict": card.get("controls_verdict"),
                          "swapped_verdict": swc.get("verdict"), "paired": swc.get("paired"),
@@ -664,10 +673,12 @@ def main() -> None:
             log(f"stage {st} start")
             out = STAGES[st]()
             allr["stages"][st] = {"seconds": round(time.time() - t0, 1), "result": out}
-            path.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
+            with _staged(path) as _tmp:
+                _tmp.write_text(json.dumps(to_jsonable(allr), indent=1, default=str) + "\n", encoding="utf-8")
             log(f"stage {st} done in {time.time() - t0:.0f} s")
     if args == ["all"] and not SMOKE:
-        (OWN / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n", encoding="utf-8")
+        with _staged(OWN / "DONE") as _tmp:
+            _tmp.write_text(time.strftime("%Y-%m-%dT%H:%M:%S") + "\n", encoding="utf-8")
         log("all stages done; DONE written")
 
 

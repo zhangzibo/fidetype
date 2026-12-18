@@ -12,11 +12,14 @@ import sys
 import tarfile
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t12 as T  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 B = T.B
 
@@ -34,7 +37,8 @@ def extract() -> None:
     T.EXTRACT.mkdir(parents=True, exist_ok=True)
     with tarfile.open(arc, "r:gz") as tf:
         tf.extractall(T.EXTRACT, filter="data")
-    done.write_text("ok\n")
+    with _staged(done) as _tmp:
+        _tmp.write_text("ok\n")
 
 
 def main() -> None:
@@ -74,15 +78,17 @@ def main() -> None:
             if part == "train":
                 tot_chars += sum(len(w) for w in words)
                 tot_s += sum(x.shape[0] for x in X) * 0.02
-        np.savez(T.DERIVED / f"{s}.npz",
-                 **{f"{p}_X{i}": x for p in out for i, x in enumerate(out[p]["X"])},
-                 **{f"{p}_n": np.array(len(out[p]["X"])) for p in out},
-                 **{f"{p}_ph{i}": np.array([T.PH_ID[q] for q in ph], np.int16) for p in out for i, ph in enumerate(out[p]["ph"])},
-                 **{f"{p}_known": np.array(out[p]["known"], bool) for p in out})
+        with _staged(T.DERIVED / f"{s}.npz") as _tmp:
+            np.savez(_tmp,
+                     **{f"{p}_X{i}": x for p in out for i, x in enumerate(out[p]["X"])},
+                     **{f"{p}_n": np.array(len(out[p]["X"])) for p in out},
+                     **{f"{p}_ph{i}": np.array([T.PH_ID[q] for q in ph], np.int16) for p in out for i, ph in enumerate(out[p]["ph"])},
+                     **{f"{p}_known": np.array(out[p]["known"], bool) for p in out})
         texts[s] = {p: out[p]["words"] for p in out}
         summary["sessions"].append(rec)
         print(s, rec, flush=True)
-    (T.DERIVED / "texts.json").write_text(json.dumps(texts), encoding="utf-8")
+    with _staged(T.DERIVED / "texts.json") as _tmp:
+        _tmp.write_text(json.dumps(texts), encoding="utf-8")
     summary["speech_rate_decoder_train"] = {"chars_per_min": tot_chars / tot_s * 60, "seconds": tot_s, "chars": tot_chars}
     for r in ("fit_a", "calibration", "test"):
         summary[f"n_pool_{r}"] = sum(x["n_pool"] for x in summary["sessions"] if x["role"] == r)

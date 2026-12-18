@@ -6,6 +6,9 @@ from fractions import Fraction
 from itertools import combinations, product
 from math import comb, lcm, prod
 from pathlib import Path
+from runpy import run_path as _run_path
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 ITEMS = frozenset(range(1, 11))
@@ -154,7 +157,8 @@ def main():
         result.update(verdict="inconclusive", reason=f"{type(exc).__name__}: {exc}")
     output = Path(__file__).parent / "results" / "summary.json"
     output.parent.mkdir(exist_ok=True)
-    output.write_text(json.dumps(dict(design=design, checks=checks, **result), indent=2) + "\n", encoding="utf-8")
+    with _staged(output) as _tmp:
+        _tmp.write_text(json.dumps(dict(design=design, checks=checks, **result), indent=2) + "\n", encoding="utf-8")
     return int(result["verdict"] == "inconclusive")
 
 

@@ -40,6 +40,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -66,6 +67,8 @@ from fidetype.trust.frozen import PAPER1_V4_RECIPE, FrozenTrustConfig  # noqa: E
 from fidetype.trust.guard import shuffle_stream, uniform_stream  # noqa: E402
 from fidetype.trust.policy import Action, DecisionPolicy  # noqa: E402
 
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
+
 CFG = R.CFG
 ALPHA, DELTA = R.ALPHA, R.DELTA
 LOGF = OUT / "t12.log"
@@ -83,7 +86,8 @@ def log(*a) -> None:
 
 
 def dump(obj, path: Path) -> None:
-    path.write_text(json.dumps(obj, indent=1, default=str, allow_nan=True) + "\n", encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(obj, indent=1, default=str, allow_nan=True) + "\n", encoding="utf-8")
 
 
 def controls(test: list, seed: int) -> dict[str, list]:

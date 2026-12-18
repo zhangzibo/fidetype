@@ -25,6 +25,7 @@ import sys  # noqa: E402
 import time  # noqa: E402
 import zipfile  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -40,6 +41,8 @@ from fidetype.benchmark.safe_wpm import (  # noqa: E402
     prefix_outcome,
     safe_wpm,
 )
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DER = Path("C:/Users/zhang/bci-data/derived")
 SRC = DER / "p5-24"  # read only
@@ -236,7 +239,8 @@ def run_set(name: str) -> dict:
     kw = [r["n_words_committed"] for r in rows["prefix"] if r["action"] == "commit"]
     hist = {int(k): int(v) for k, v in zip(*np.unique(kw, return_counts=True))}
     OWN.mkdir(parents=True, exist_ok=True)
-    (OWN / f"cells-p14-28-{tag}.json").write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
+    with _staged(OWN / f"cells-p14-28-{tag}.json") as _tmp:
+        _tmp.write_text(json.dumps(table, indent=1) + "\n", encoding="utf-8")
     return {"n_trials": n, "minutes_neural": float(ns.sum()) / 60.0, "no_bci": NO_BCI[name], "table": table,
             "break_even": be, "prefix_words_per_commit": hist, "seconds": round(time.time() - t0, 1)}
 
@@ -255,7 +259,8 @@ def main() -> None:
         res["peak_mb"] = psutil.Process().memory_info().peak_wset / 2**20
     except Exception:  # noqa: BLE001
         res["peak_mb"] = None
-    (OUT / "results.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     for name, s in res["sets"].items():
         print(f"== {name} (no-BCI {s['no_bci']}) break-even {json.dumps(s['break_even'])}")
         for r in s["table"]:

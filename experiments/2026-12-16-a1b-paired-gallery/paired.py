@@ -4,9 +4,12 @@ import argparse
 import json
 import os
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 from scipy.stats import beta
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 CONDITIONS = ("test", "N1", "N2", "N3")
@@ -110,6 +113,7 @@ if __name__ == "__main__":
     summary = study(data / "derived" / "a1-things-eeg2")
     text = json.dumps(summary, indent=2, allow_nan=False) + "\n"
     if args.save:
-        Path(__file__).with_name("summary.json").write_text(text, encoding="utf-8", newline="\n")
+        with _staged(Path(__file__).with_name("summary.json")) as _tmp:
+            _tmp.write_text(text, encoding="utf-8", newline="\n")
     else:
         print(text, end="")

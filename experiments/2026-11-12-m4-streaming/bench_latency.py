@@ -23,6 +23,7 @@ import sys
 import time
 import tracemalloc
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -36,6 +37,8 @@ from fidetype.streams.simulator import NoisyDecoderSimulator, SimConfig  # noqa:
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, iter_events  # noqa: E402
 from fidetype.trust.testing import RefCharLM, ReferenceDecoder, greedy_nbest  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -63,7 +66,8 @@ def main() -> None:
     pipe = TrustPipeline(beam, HarnessConfig(grid=GRID, max_wrong_commit=0.1), {})
     pipe.fit(cal, val)
     cfg = FrozenTrustConfig.from_pipeline(pipe, "m4-bench-synthetic")
-    cfg.save(OUT / "trust-config-synthetic.json")
+    with _staged(OUT / "trust-config-synthetic.json") as _tmp:
+        cfg.save(_tmp)
     files = []
     for i, it in enumerate(test):
         p = TMP / f"s{i:03d}.jsonl"
@@ -155,7 +159,8 @@ def main() -> None:
     tracemalloc.stop()
     res["interleaved_64_sessions_greedy"] = {"events": n_ev, "wall_s": wall, "events_per_s": n_ev / wall,
                                              "tracemalloc_peak_bytes": peak}
-    (OUT / "latency.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    with _staged(OUT / "latency.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     for p in TMP.iterdir():
         p.unlink()
     TMP.rmdir()
@@ -193,7 +198,8 @@ def write_md(r: dict) -> None:
           f"(float64 rows of the current utterance only; freed at the end of the utterance).", "",
           f"64 interleaved sessions (greedy): {m['events']} events in {m['wall_s']:.2f} s "
           f"({m['events_per_s']:.0f} events/s); tracemalloc peak {m['tracemalloc_peak_bytes'] / 1e6:.1f} MB.", ""]
-    (OUT / "latency.md").write_text("\n".join(L), encoding="utf-8")
+    with _staged(OUT / "latency.md") as _tmp:
+        _tmp.write_text("\n".join(L), encoding="utf-8")
 
 
 if __name__ == "__main__":

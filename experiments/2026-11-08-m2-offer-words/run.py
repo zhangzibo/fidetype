@@ -35,6 +35,7 @@ import time
 from collections import defaultdict
 from dataclasses import asdict, replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -45,6 +46,8 @@ from fidetype.lm import RETUNED, CharNgramLM, ctc_prefix_beam_search
 from fidetype.streams.spec import NeuralTextStream
 from fidetype.trust.policy import DEFAULT_GRID, OFFER_WORDS_GRID, Action, PolicyConfig
 from fidetype.trust.types import from_lm_hypotheses
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -87,7 +90,8 @@ def clean(o):
 
 
 def dump(obj, path: Path) -> None:
-    path.write_text(json.dumps(clean(obj), indent=1, default=str), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(clean(obj), indent=1, default=str), encoding="utf-8")
 
 
 MAX_SILENT = 0.05
@@ -478,7 +482,8 @@ def write_tables() -> None:
                 L.append(f"- truth `{e['truth']}`; top-1 `{e['trust_ow']['system']}`; trust+OW: {e['trust_ow']['actions']}, "
                          f"{e['trust_ow']['time_s']} s, {e['trust_ow']['keystrokes']} keystrokes; commit: "
                          f"{e['commit']['time_s']} s, {e['commit']['keystrokes']} keystrokes.")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main() -> None:

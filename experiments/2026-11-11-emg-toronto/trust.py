@@ -41,6 +41,7 @@ import sys
 import time
 from collections import defaultdict
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -50,6 +51,8 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 from fidetype.adapters import toronto_semg as T  # noqa: E402
 from fidetype.eval.ewpm import summarize  # noqa: E402
 from fidetype.eval.metrics import edit_distance  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
@@ -87,7 +90,8 @@ def dump(obj, path: Path) -> None:
             return bool(o)
         return o
 
-    path.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")
 
 
 def load_meta():
@@ -476,7 +480,8 @@ def stage_tables(quick: bool) -> None:
             L += ["", "Examples (truth -> always-commit top-1):", ""]
             L += [f"- `{e['truth']}` -> `{e['top1']}`" for e in c["examples"][:6]]
             L.append("")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
     log("tables written")
 
 

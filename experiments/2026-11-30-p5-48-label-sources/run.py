@@ -23,6 +23,7 @@ import json  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -35,6 +36,8 @@ from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.trust import label_sources as LS  # noqa: E402
 from fidetype.trust.adaptive import FeedbackUser  # noqa: E402
 import fidetype.utils.binomial as BIN  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 LOGF = OUT / "run.log"
@@ -109,9 +112,10 @@ def main() -> int:
         com, txt = dec[name]["committed"], dec[name]["text"]
         wrong = LS.labels_from_truth(com, txt, truths)
         p_true = sum(wrong) / Nall
-        (OUT / f"items-{name}.json").write_text(json.dumps(
-            {"committed": "".join("1" if c else "0" for c in com), "wrong": "".join(map(str, wrong))}) + "\n",
-            encoding="utf-8")
+        with _staged(OUT / f"items-{name}.json") as _tmp:
+            _tmp.write_text(json.dumps(
+                {"committed": "".join("1" if c else "0" for c in com), "wrong": "".join(map(str, wrong))}) + "\n",
+                encoding="utf-8")
         log(f"{name}: commits {sum(com)}, wrong {sum(wrong)}, p_true {p_true:.4f}")
         cells = {}
         for ci, (pn, eps) in enumerate((a, b) for a in P_NOTICE for b in EPS):
@@ -146,7 +150,8 @@ def main() -> int:
         res["systems"][name] = {"commits": int(sum(com)), "wrong_commits": int(sum(wrong)), "p_true": p_true,
                                 "cells": cells}
     res["seconds"] = round(time.time() - t0, 1)
-    (OUT / "results.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     log(f"done in {res['seconds']} s")
     return 0
 

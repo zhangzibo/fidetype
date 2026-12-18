@@ -41,6 +41,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -57,6 +58,8 @@ from fidetype.trust.dropin import TrustGuard  # noqa: E402
 from fidetype.trust.provenance import ProvenanceLedger, verify  # noqa: E402
 from fidetype.trust.update_hooks import TrustGuardUpdater  # noqa: E402
 from fidetype.utils.binomial import binom_cdf, clopper_pearson  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DRY = K.is_dry()
 SRC = K.source_name()
@@ -348,10 +351,12 @@ def main() -> int:
                 log(f"{tag}: done before, skip")
                 continue
             allr["runs"][tag] = run_one(s, u, dec, fn, a.gate, a.max_blocks)
-            path.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
+            with _staged(path) as _tmp:
+                _tmp.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
             r = allr["runs"][tag]
             log(f"{tag}: done {json.dumps({k: r[k] for k in ('final_live', 'n_accepted', 'n_rejected', 'ledger_verify_ok', 'phase_c_commits', 'phase_c_wrong_commits', 'seconds', 'peak_mb')})}")
-    (OWN / ("DONE-dry" if DRY else "DONE")).write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    with _staged(OWN / ("DONE-dry" if DRY else "DONE")) as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
     log(f"all done in {time.time() - t0:.0f} s")
     return 0
 

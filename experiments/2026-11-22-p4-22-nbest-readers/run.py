@@ -13,6 +13,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -21,6 +22,8 @@ sys.path.insert(0, str(HERE))
 
 import convert as C  # noqa: E402
 from fidetype.adapters import text_nbest as TN  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 KEYS = ("text", "score", "logp_acoustic", "logp_lm", "char_confidences")
 
@@ -112,7 +115,8 @@ def main() -> None:
     res["all_pass"] = all(all(v.values()) for v in verdict.values())
     res["note"] = "aggregate counts and hashes only; the derived files and texts stay outside the repo"
     (HERE / "results").mkdir(exist_ok=True)
-    (HERE / "results" / "results.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+    with _staged(HERE / "results" / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(res, indent=1))
 
 

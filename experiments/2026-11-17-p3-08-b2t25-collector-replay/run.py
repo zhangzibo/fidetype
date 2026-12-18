@@ -45,6 +45,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -54,6 +55,8 @@ sys.path.insert(0, str(REPO / "src"))
 
 from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -146,9 +149,11 @@ def nbest_cached(path: Path, keys: list[str], xs: list[np.ndarray], decode, tag:
         if k not in cache:
             cache[k] = decode(x)
             if (len(cache) - n0) % 100 == 0:
-                path.write_text(json.dumps(cache), encoding="utf-8")  # checkpoint
+                with _staged(path) as _tmp:
+                    _tmp.write_text(json.dumps(cache), encoding="utf-8")  # checkpoint
                 log(f"{tag}: {i + 1}/{len(keys)} decoded ({time.time() - t0:.0f} s)")
-    path.write_text(json.dumps(cache), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(cache), encoding="utf-8")
     log(f"{tag}: {len(keys)} n-best lists ({len(cache) - n0} new, {time.time() - t0:.0f} s)")
     return [cache[k] for k in keys]
 
@@ -182,7 +187,8 @@ def prep(decoder: str) -> None:
     prof = UserProfile.new(f"p3-08-{decoder}", guard, salt="fidetype-p3-08", calibration=stats,
                            consent_ref="public-dataset-cc0")
     prof.save(o / "profile.json")
-    (o / "guard-sheet.json").write_text(json.dumps(guard.sheet.to_dict(), indent=1, default=str), encoding="utf-8")
+    with _staged(o / "guard-sheet.json") as _tmp:
+        _tmp.write_text(json.dumps(guard.sheet.to_dict(), indent=1, default=str), encoding="utf-8")
 
 
 def pick_trials(n_all: int, n: int) -> list[int]:
@@ -252,7 +258,8 @@ def replay(decoder: str, trials: int, receiver: str) -> None:
     }
     OUT.mkdir(exist_ok=True)
     name = f"{decoder}-summary.json" if trials == DEFAULT_TRIALS else f"{decoder}-summary-{info['trials']}.json"
-    (OUT / name).write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
+    with _staged(OUT / name) as _tmp:
+        _tmp.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8", newline="\n")
     log(f"replay {decoder}: p95 added {r['latency_ms']['stages'].get('added', {}).get('p95')} ms "
         f"(budget {r['latency_ms']['budget_ms']} ms); producer level {r['conformance']['producer_level']}; "
         f"actions {r['actions']}; wrote results/{name}")

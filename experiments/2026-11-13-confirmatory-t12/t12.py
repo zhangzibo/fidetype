@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -28,6 +29,8 @@ DERIVED = Path(CONFIG["derived_dir"])
 RESULTS = HERE / "results"
 
 from fidetype.adapters import b2t25 as B  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 PH_ID = {p: i for i, p in enumerate(B.VOCAB)}  # 0 blank, 1 SIL, 2..40 phonemes
 
@@ -111,4 +114,5 @@ def dump(obj, path: Path) -> None:
             return str(o)
         return o
 
-    path.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(clean(obj), indent=1), encoding="utf-8")

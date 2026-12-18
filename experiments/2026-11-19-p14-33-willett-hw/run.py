@@ -30,6 +30,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 DATA = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA / "pretrained"))
@@ -37,6 +38,8 @@ os.environ["HIP_VISIBLE_DEVICES"] = "-1"  # CPU only: the GPU belongs to another
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -162,8 +165,10 @@ def stage_numpy() -> None:
     lp_val = [m.log_probs(it.x, it.session) for it in sp["val"]]
     ved, vref, _ = cer_records(m, sp["val"], lp_val)
     OWN.mkdir(parents=True, exist_ok=True)
-    np.savez(OWN / "lp_test.npz", *lp_test)
-    np.savez(OWN / "lp_val.npz", *lp_val)
+    with _staged(OWN / "lp_test.npz") as _tmp:
+        np.savez(_tmp, *lp_test)
+    with _staged(OWN / "lp_val.npz") as _tmp:
+        np.savez(_tmp, *lp_val)
     save_json({"test": [{"key": it.key, "truth": it.truth, "hyp": h, "edits": e} for it, h, e in zip(sp["test"], hyp, ed)]},
               OWN / "test_records.json")
     update_results("numpy", {
@@ -252,7 +257,8 @@ def stage_guard() -> None:
         update_results("guard", rec)
         return
     gp = OWN / "willett-hw.guard.json"
-    g.save(gp)
+    with _staged(gp) as _tmp:
+        g.save(_tmp)
     log(f"guard: {g.config_id} ({time.time() - t0:.0f} s)\n{g.sheet}")
     test_shuf = [shuffled(it) for it in sp["test"]]
     out = {}

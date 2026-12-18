@@ -11,6 +11,7 @@ import time
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
+from runpy import run_path as _run_path
 from unittest.mock import patch
 
 if __name__ == "__main__":
@@ -30,6 +31,8 @@ from fidetype.pretrained.lmreadout import LOGIT_INPUTS, LmReadout, ScoreGate, ga
 from fidetype.trust import dropin
 from fidetype.trust.offer_gate import OfferGate, lm_beam_direction
 from fidetype.utils.binomial import clopper_pearson
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -56,7 +59,8 @@ def digest(path):
 
 
 def save(path, data):
-    path.write_text(json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf8")
+    with _staged(path) as _tmp:
+        _tmp.write_text(json.dumps(data, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf8")
     return digest(path)
 
 
@@ -293,7 +297,8 @@ def candidate(arm, xs, texts, ts, vocab, make_readout, structure, sizes, scratch
     gates = [coh, OfferGate("lm_beam_direction", 0., lm_name=LM, readout=ro)]
     g.set_offer_gate(gates)
     path = scratch / f"{arm}.json"
-    g.save(path)
+    with _staged(path) as _tmp:
+        g.save(_tmp)
     restored = make_readout()
     h = ft.load(path, offer_gate=False, audit_text=False,
                 decode_fn=restored.decode_fn() if arm == "lm" else None)

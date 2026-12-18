@@ -40,6 +40,7 @@ import time
 import tracemalloc
 from dataclasses import replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -54,6 +55,8 @@ from fidetype.trust.policy import Action  # noqa: E402
 from fidetype.trust.provenance import ProvenanceLedger, stream_fingerprint, verify  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, _sha, iter_events  # noqa: E402
 from fidetype.utils.parallel import pmap  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CONFIG = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
 OUT = HERE / "results"
@@ -183,7 +186,8 @@ def hypothesis_event(nb, stream) -> dict:
 
 def write_events(path: Path, events: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(json.dumps(e, ensure_ascii=False, allow_nan=False) for e in events) + "\n", encoding="utf-8")
+    with _staged(path) as _tmp:
+        _tmp.write_text("\n".join(json.dumps(e, ensure_ascii=False, allow_nan=False) for e in events) + "\n", encoding="utf-8")
 
 
 def nb_equal(a, b) -> bool:
@@ -224,7 +228,8 @@ def stage_fit(X: Ctx) -> dict:
                          "clean calibration = the other fit-half trials (401)",
             "decoder": CONFIG["decoders"][which],
             "experiment": "experiments/2026-11-13-m4-06-real-replay"})
-        fz.save(cfg_path(which))
+        with _staged(cfg_path(which)) as _tmp:
+            fz.save(_tmp)
         fz2 = FrozenTrustConfig.load(cfg_path(which))
         assert fz2.config_id == fz.config_id, "config round trip changed the id"
         bd = batch_decisions(pipe, X.T)
@@ -745,7 +750,8 @@ def stage_tables() -> None:
     if stm:
         L += ["", f"Streams: {stm['frames']} frame files; hypothesis n-best JSON round trip equal: "
               + ", ".join(f"{k} {v}/{stm['hypothesis'][k]}" for k, v in stm["nbest_roundtrip_equal"].items()) + "."]
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str]) -> None:

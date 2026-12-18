@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -29,6 +30,8 @@ from fidetype.lm import CharNgramLM, align_pairs, ctc_prefix_beam_search, n_best
 from fidetype.lm.beam import _nbest_marginal
 from fidetype.streams.corpus import sentences as toy_sentences
 from fidetype.streams.simulator import NoisyDecoderSimulator, SimConfig
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 LM_DIR = Path(data_directory("lm"))
 HERE = Path(__file__).parent
@@ -202,7 +205,8 @@ def main() -> None:
                               "ms_mean_noalign": 1000 * mean(t), "ms_max_noalign": 1000 * max(t),
                               "ms_mean_align": 1000 * mean(ta), "ms_max_align": 1000 * max(ta)}
     print("speed", report["speed_40char"], flush=True)
-    (OUT / "benchmark.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
+    with _staged(OUT / "benchmark.json") as _tmp:
+        _tmp.write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -22,11 +22,14 @@ import argparse
 import json
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
 from fidetype.data.preprocess import load_cached_block
 from fidetype.decoders._paths import data_directory
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 CACHE = Path(data_directory("cache", "spanishbcbl", "v1"))
 RAW_ROOT = Path(data_directory("SpanishBCBL"))
@@ -257,7 +260,8 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     if args.raw_check:
         res = raw_check()
-        (OUT / "raw_check.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+        with _staged(OUT / "raw_check.json") as _tmp:
+            _tmp.write_text(json.dumps(res, indent=1), encoding="utf-8")
         print(json.dumps({k: v for k, v in res.items() if k != "xcorr"}, indent=1)[:3000])
         return
     subs = cached_blocks()
@@ -287,7 +291,8 @@ def main() -> None:
         r["char_random"] = decode(R, chars[perm], rf)
         r["time_s"] = round(time.time() - t0, 1)
         allres[subj] = r
-        res_path.write_text(json.dumps(allres), encoding="utf-8")
+        with _staged(res_path) as _tmp:
+            _tmp.write_text(json.dumps(allres), encoding="utf-8")
         print(f"{subj}: n={len(chars)} hand peak {r['hand']['peak']:.3f}@{r['hand']['peak_ms']:.0f}ms "
               f"(chance {r['hand']['chance']:.3f}, win {r['hand']['window']:.3f}) | char peak {r['char']['peak']:.3f} "
               f"(chance {r['char']['chance']:.3f}, win {r['char']['window']:.3f}) | perm {r['hand_perm']['peak']:.3f} "

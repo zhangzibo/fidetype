@@ -31,12 +31,15 @@ import math
 import os
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
 from fidetype.eval.metrics import cer
 from fidetype.lm import RETUNED, CharNgramLM, ctc_forced_align, ctc_prefix_beam_search, word_alternatives
 from fidetype.streams.vocab import VOCAB
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).parent
 OUT = HERE / "results"
@@ -258,7 +261,8 @@ def part_sweep(quick: bool) -> dict:
             grid.append({"lmc": lmc, "w": w, "b": b, **{k: round(v, 3) for k, v in res.items()}})
             print(json.dumps(grid[-1]), flush=True)
         if not quick:
-            cache.write_text("".join(json.dumps(g) + "\n" for g in grid), encoding="utf-8")
+            with _staged(cache) as _tmp:
+                _tmp.write_text("".join(json.dumps(g) + "\n" for g in grid), encoding="utf-8")
     rep["dev_grid"] = grid
     best = max(grid, key=lambda r: (r["recall@10"], -r["cer@1"]))
     rep["dev_best"] = {k: best[k] for k in ("lmc", "w", "b", "recall@10", "cer@1")}
@@ -464,7 +468,8 @@ def write_tables(sweep: dict | None, trust: dict | None) -> None:
             for dn, ps in ds.items():
                 w = ps["c_trust"]["word_level"]
                 L.append(f"| {cond} | {dn} | {w['n_wrong_top1']} | {fmt(w['sentence_top3'])} | {fmt(w['word_top2'])} | {fmt(w['word_top3'])} |")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -475,9 +480,11 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     sfx = "_quick" if a.quick else ""
     if a.part == "sweep":
-        (OUT / f"sweep{sfx}.json").write_text(json.dumps(part_sweep(a.quick), indent=1), encoding="utf-8")
+        with _staged(OUT / f"sweep{sfx}.json") as _tmp:
+            _tmp.write_text(json.dumps(part_sweep(a.quick), indent=1), encoding="utf-8")
     elif a.part == "trust":
-        (OUT / f"trust{sfx}.json").write_text(json.dumps(part_trust(a.quick), indent=1, default=str), encoding="utf-8")
+        with _staged(OUT / f"trust{sfx}.json") as _tmp:
+            _tmp.write_text(json.dumps(part_trust(a.quick), indent=1, default=str), encoding="utf-8")
     sw = OUT / f"sweep{sfx}.json"
     tr = OUT / f"trust{sfx}.json"
     write_tables(json.loads(sw.read_text()) if sw.exists() else None, json.loads(tr.read_text()) if tr.exists() else None)

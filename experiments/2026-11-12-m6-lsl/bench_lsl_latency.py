@@ -37,6 +37,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -50,6 +51,8 @@ from fidetype.streams.simulator import NoisyDecoderSimulator, SimConfig  # noqa:
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, iter_events, replay  # noqa: E402
 from fidetype.trust.testing import greedy_nbest  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
@@ -82,7 +85,8 @@ def make_frames_file(d: Path, n: int, seed: int = 5) -> Path:
         off = events[-2]["t"] + 0.5  # a 0.5 s pause between utterances
     events[-1] = {"type": "end"}
     p = d / "frames.jsonl"
-    p.write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8")
     return p
 
 
@@ -103,7 +107,8 @@ def make_hyp_file(d: Path, n: int, seed: int = 9) -> Path:
                        "nbest": [{"text": s, "score": sc}, {"text": alt, "score": sc - abs(rng.normal(1, 1))}]})
     events.append({"type": "end"})
     p = d / "hyp.jsonl"
-    p.write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8")
     return p
 
 
@@ -252,10 +257,12 @@ def main() -> None:
         print(json.dumps(res["D_hypothesis_rt"]["equality"]), flush=True)
         print("run E ...", flush=True)
         cfg_copy = tmp / "trust.json"
-        cfg.save(cfg_copy)
+        with _staged(cfg_copy) as _tmp:
+            cfg.save(_tmp)
         res["E_cli_two_processes"] = cli_run(fpath, cfg_copy, tmp)
         print(json.dumps(res["E_cli_two_processes"]), flush=True)
-    (OUT / "latency.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    with _staged(OUT / "latency.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     write_md(res)
 
 
@@ -283,7 +290,8 @@ def write_md(r: dict) -> None:
            f"Two processes, the CLIs (E): {json.dumps(r['E_cli_two_processes'])}", "",
            "Max |p_top1 difference| with float32 frames (A): "
            f"{r['A_float32_rt_merge50']['equality']['max_abs_dp_top1']}.", ""]
-    (OUT / "latency.md").write_text("\n".join(L_), encoding="utf-8")
+    with _staged(OUT / "latency.md") as _tmp:
+        _tmp.write_text("\n".join(L_), encoding="utf-8")
 
 
 if __name__ == "__main__":

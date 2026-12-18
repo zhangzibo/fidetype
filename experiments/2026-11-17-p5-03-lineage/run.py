@@ -41,6 +41,7 @@ import subprocess  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -55,6 +56,8 @@ from fidetype.trust.provenance import (  # noqa: E402
     read_entries,
     verify,
 )
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -167,7 +170,8 @@ def main() -> None:
             pick = did
             break
     report = lineage_report(entries, pick, word=0, expected_head=anchor) if pick else "no confirmed commit"
-    (OUT / "lineage-report.md").write_text(report + "\n", encoding="utf-8")
+    with _staged(OUT / "lineage-report.md") as _tmp:
+        _tmp.write_text(report + "\n", encoding="utf-8")
     lin = view.lineage(pick) if pick else None
     flags = {"decisions": len(view.decisions),
              "with_licence_flags": sum("licence" in e["body"] for e in view.decisions.values()),
@@ -209,7 +213,8 @@ def main() -> None:
         "bytes": {"ledger_jsonl": raw, "ledger_jsonl_gz": Path(str(path) + ".gz").stat().st_size},
         "elapsed_s": time.time() - t0,
     }
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+    with _staged(OUT / "summary.json") as _tmp:
+        _tmp.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
     log(f"verify {res.ok}; lineage of {pick}: {summary['lineage'] and summary['lineage']['n_entries']} entries; "
         f"erasure verify {res2.ok}; done ({time.time() - t0:.0f}s)")
 

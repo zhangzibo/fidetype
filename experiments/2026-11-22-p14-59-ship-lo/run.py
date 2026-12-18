@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from runpy import run_path as _run_path
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 os.environ.setdefault("FIDETYPE_PRETRAINED_DIR", str(DATA_ROOT / "pretrained"))
@@ -30,6 +31,8 @@ import time  # noqa: E402
 import traceback  # noqa: E402
 
 import numpy as np  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -190,7 +193,8 @@ def stage_cal() -> None:
         log(f"cal: REFUSED: {e}")
         return
     gp = OWN / GUARD_NAME
-    g.save(gp)
+    with _staged(gp) as _tmp:
+        g.save(_tmp)
     sh = g.sheet.to_dict()
     rec.update(status="guard", config_id=g.config_id, guard_sha256=sha256(gp), guard_size=gp.stat().st_size,
                feasible=sh.get("feasible"), ltt_commits=sh.get("ltt_commits"), n_ltt=sh.get("n_ltt"),
@@ -238,10 +242,11 @@ def stage_select() -> None:
            "coherence_min_median_max": {"real_offers": P54.summary(r["f"][FEAT] for r in offers),
                                         **{n: P54.summary(r["f"][FEAT] for r in v) for n, v in nulls.items()}},
            "S_rule": oc, "seconds": round(time.time() - t0, 1)}
-    with open(OWN / "select.jsonl", "w", encoding="utf-8") as f:
-        for name, recs in [("real", real)] + list(nulls.items()):
-            for k, r in enumerate(recs):
-                f.write(json.dumps({"set": name, "k": k, **r}) + "\n")
+    with _staged(OWN / "select.jsonl") as _tmp:
+        with open(_tmp, "w", encoding="utf-8") as f:
+            for name, recs in [("real", real)] + list(nulls.items()):
+                for k, r in enumerate(recs):
+                    f.write(json.dumps({"set": name, "k": k, **r}) + "\n")
     save_json(out, OWN / "select.json")
     log(f"select: S rule passed {oc['passed']} ({out['seconds']} s)")
 
@@ -300,9 +305,10 @@ def stage_eval() -> None:
                       "decided": sum(r["decided"] for r in recs)}
         rows[kind]["emit"] = rows[kind]["commit"] + rows[kind]["offer"]
         log(f"eval: test {kind}: {rows[kind]} ({time.time() - t1:.0f} s)")
-    with open(OWN / "test.jsonl", "w", encoding="utf-8") as f:
-        for p in per:
-            f.write(json.dumps(p) + "\n")
+    with _staged(OWN / "test.jsonl") as _tmp:
+        with open(_tmp, "w", encoding="utf-8") as f:
+            for p in per:
+                f.write(json.dumps(p) + "\n")
     out = {"config_id": g.config_id, "test": rows, "uniform_fast_path": uni.record(),
            "real_readout_cer_gated": round(ed / max(1, chars), 4), "real_readout_exact": exact,
            "real_chars": chars, "seconds_test": round(time.time() - t1, 1)}
@@ -374,10 +380,12 @@ def main(argv: list[str]) -> int:
             s()
     except Exception:
         log("FAILED\n" + traceback.format_exc())
-        (OWN / "FAILED").write_text(traceback.format_exc(), encoding="utf-8")
+        with _staged(OWN / "FAILED") as _tmp:
+            _tmp.write_text(traceback.format_exc(), encoding="utf-8")
         return 1
     log(f"end of {stage}; peak {P54.mem_mb()[1]:.0f} MB")
-    (OWN / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    with _staged(OWN / "DONE") as _tmp:
+        _tmp.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
     return 0
 
 

@@ -27,6 +27,7 @@ import pickle
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 HERE = Path(__file__).resolve().parent
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
@@ -46,6 +47,8 @@ from fidetype.trust import FeedbackUser  # noqa: E402
 from fidetype.trust.adaptive import GuardedUpdateLoop  # noqa: E402
 from fidetype.trust.guard import HallucinationGuard  # noqa: E402
 from fidetype.trust.policy import Action, Decision  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 L, U, TUNE = R.L, R.U, R.TUNE
 GUARD = HallucinationGuard()
@@ -252,8 +255,9 @@ def run_arm(arm: str, trunk, ck, route) -> None:
         summ = R.day_summary(recs, extra)
         summ["seconds"] = round(time.time() - t0, 1)
         S["days"].append(summ)
-        with open(st_dir / f"records-S{si:02d}.pkl", "wb") as f:  # per-trial: derived only
-            pickle.dump(recs, f)
+        with _staged(st_dir / f"records-S{si:02d}.pkl") as _tmp:
+            with open(_tmp, "wb") as f:  # per-trial: derived only
+                pickle.dump(recs, f)
         R.save_state(S, sf)
         C.log(logf, f"{arm} S{si}: n {summ['n']} PER_C {summ['ph_ed_c'] / max(1, summ['ph_n_c']):.4f} "
                     f"commits {summ['commits']} wrong {summ['wrong_commits']:.0f} lam {extra['lambda_active']} "
@@ -264,7 +268,8 @@ def run_arm(arm: str, trunk, ck, route) -> None:
     out = json.loads(p.read_text(encoding="utf-8"))
     out["gated_rerun"] = {"commit_gate": loop.commit_gate.to_dict(), "unsafe": loop.unsafe,
                           "report": loop.report(), "updates": loop.audit_records()}
-    p.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    with _staged(p) as _tmp:
+        _tmp.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
 def probe(trunk, ck, route) -> None:

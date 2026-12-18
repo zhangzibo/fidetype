@@ -33,6 +33,7 @@ import random
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -55,6 +56,8 @@ M8.DER = DER
 
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.incremental import CTCBeamSpec  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 
 def stage_b2t() -> dict:
@@ -308,7 +311,8 @@ def stage_tables() -> None:
                      f"{f(t['push_frame_ms']['p50'], 3)} | {f(t['push_frame_ms']['p95'], 2)} | {f(t['push_frame_ms']['max'])} | "
                      f"{f(cpu['p50'])} | {f(cpu.get('p95'))} | {gs} | {igs} | {o['n_commit']} / {o['n_wrong_commit']} |")
         L.append("")
-    (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str]) -> None:

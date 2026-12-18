@@ -15,6 +15,7 @@ import pickle
 import sys
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -25,6 +26,8 @@ sys.path.insert(0, str(REPO / "src"))
 from fidetype.trust.adaptive import GuardedUpdateLoop  # noqa: E402
 from fidetype.trust.drift import ConformalDriftTest, RiskDriftTest  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 PILOT = DATA_ROOT / "derived" / "f1-e2-pilot" / "replay" / "frozen"
@@ -237,7 +240,8 @@ def run_arms(items: list[dict]) -> dict:
             a.step(it, i)
     OWN.mkdir(parents=True, exist_ok=True)
     for a in arms:  # per-item decisions: derived folder only
-        np.save(OWN / f"decisions-{a.name}.npy", np.asarray(a.decisions, dtype=np.int32))
+        with _staged(OWN / f"decisions-{a.name}.npy") as _tmp:
+            np.save(_tmp, np.asarray(a.decisions, dtype=np.int32))
     return {a.name: a.result(len(items)) for a in arms}
 
 
@@ -281,9 +285,11 @@ def main() -> None:
     summary = {"n_items": len(items), "days": [f"S{d}" for d in DAYS],
                "n_known": sum(it["known"] for it in items), "n_right": sum(it["right"] for it in items),
                "criteria": crit, "seconds": round(time.time() - t0, 1)}
-    (OUT / "replay.json").write_text(json.dumps({"summary": summary, "arms": res}, indent=1, default=str) + "\n",
-                                     encoding="utf-8")
-    (OUT / "permutation.json").write_text(json.dumps(perm, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "replay.json") as _tmp:
+        _tmp.write_text(json.dumps({"summary": summary, "arms": res}, indent=1, default=str) + "\n",
+                                         encoding="utf-8")
+    with _staged(OUT / "permutation.json") as _tmp:
+        _tmp.write_text(json.dumps(perm, indent=1) + "\n", encoding="utf-8")
     for k, r in res.items():
         print(k, r["commits"], r["wrong_commits"], round(r["wrong_commit_rate"], 5), r["cp95"],
               "days>a", r["days_rate_above_alpha"], "labels", r["labels_spent_check_blocks"],

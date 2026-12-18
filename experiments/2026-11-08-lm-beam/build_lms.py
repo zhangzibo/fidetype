@@ -21,6 +21,7 @@ import bz2
 import json
 import time
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -28,6 +29,8 @@ from fidetype.decoders._paths import data_directory
 from fidetype.lm.ngram import CharNgramLM, exclude_sentences
 from fidetype.streams.corpus import sentences as toy_sentences
 from fidetype.streams.vocab import normalize_text
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA = Path(data_directory())
 CORPORA = DATA / "corpora" / "tatoeba"
@@ -136,8 +139,10 @@ def build(lang: str, blocklist: list[str], report: dict) -> None:
     lm.train(train, normalize=False)
     t_train = time.time() - t0
     path = OUT / f"{lang}_tatoeba_{ORDER}gram_mkn.npz"
-    lm.save(path)
-    (OUT / f"{lang}_tatoeba_heldout.txt").write_text("\n".join(heldout) + "\n", encoding="utf-8")
+    with _staged(path) as _tmp:
+        lm.save(_tmp)
+    with _staged(OUT / f"{lang}_tatoeba_heldout.txt") as _tmp:
+        _tmp.write_text("\n".join(heldout) + "\n", encoding="utf-8")
     lm2 = CharNgramLM.load(path)
     r = {
         "n_sentences_unique": n_all,
@@ -167,13 +172,15 @@ def build(lang: str, blocklist: list[str], report: dict) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     targets, info = spanishbcbl_targets()
-    (OUT / "spanishbcbl_blocklist.txt").write_text("\n".join(targets) + "\n", encoding="utf-8")
+    with _staged(OUT / "spanishbcbl_blocklist.txt") as _tmp:
+        _tmp.write_text("\n".join(targets) + "\n", encoding="utf-8")
     print("SpanishBCBL targets:", json.dumps(info, indent=1))
     toy = [normalize_text(s) for s in toy_sentences(2000)]
     report: dict = {"spanishbcbl": info}
     build("eng", toy, report)
     build("spa", targets, report)
-    (OUT / "build_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    with _staged(OUT / "build_report.json") as _tmp:
+        _tmp.write_text(json.dumps(report, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

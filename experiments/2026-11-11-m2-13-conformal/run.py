@@ -38,6 +38,7 @@ import sys
 import time
 from dataclasses import replace
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -48,6 +49,8 @@ sys.path.insert(0, str(REPO / "src"))
 from fidetype.eval.ewpm import correct_words_strict  # noqa: E402
 from fidetype.trust.policy import DecisionPolicy  # noqa: E402
 from fidetype.trust.risk_control import commit_calibration_data, crc_threshold, ltt_threshold  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -145,7 +148,8 @@ def stage_b2t() -> None:
         ew = 60 * np.where(on, old["words_c"], old["words_f"]).sum() / np.where(on, old["time_c"], old["time_f"]).sum()
         log(f"{name}: lam_old {old['lam_old']} test wrong-commit {wc:.4f} eWPM {ew:.3f} "
             f"eligible {np.isfinite(s).mean():.3f} ({time.time() - ts:.0f}s)")
-        (OUT / f"items-{name}.json").write_text(json.dumps(res), encoding="utf-8")
+        with _staged(OUT / f"items-{name}.json") as _tmp:
+            _tmp.write_text(json.dumps(res), encoding="utf-8")
     log(f"b2t done ({time.time() - t0:.0f}s)")
 
 
@@ -186,7 +190,8 @@ def stage_meg() -> None:
     log(f"meg: eligible {np.isfinite(s).mean():.3f}, top-1 right among eligible "
         f"{1 - np.mean(np.array(t['loss_c'])[np.isfinite(s)]) if np.isfinite(s).any() else float('nan'):.3f}, "
         f"top-1 right overall {1 - np.mean(t['loss_c']):.4f}")
-    (OUT / "items-meg-full-r1.json").write_text(json.dumps(res), encoding="utf-8")
+    with _staged(OUT / "items-meg-full-r1.json") as _tmp:
+        _tmp.write_text(json.dumps(res), encoding="utf-8")
     log(f"meg done ({time.time() - t0:.0f}s)")
 
 
@@ -295,7 +300,8 @@ def stage_splits() -> dict:
                 f"{k} wc {v['wrong_commit']['mean']:.4f}/p95 {v['wrong_commit']['p95']:.4f} eWPM {v['ewpm']['mean']:.2f}"
                 for k, v in r.items()))
         res["datasets"][name] = ds
-    (OUT / "splits.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    with _staged(OUT / "splits.json") as _tmp:
+        _tmp.write_text(json.dumps(res, indent=1), encoding="utf-8")
     return res
 
 
@@ -330,7 +336,8 @@ def stage_tables() -> None:
             L.append(f"| {NAMES[k]} | {thr if isinstance(thr, str) else round(thr, 4)} | {v['wrong_commit']:.4f} | "
                      f"{v['commit_rate']:.3f} | {v['ewpm']:.2f} | {v['silent_error']:.4f} |")
         L.append("")
-    (OUT / "tables.md").write_text("\n".join(L), encoding="utf-8")
+    with _staged(OUT / "tables.md") as _tmp:
+        _tmp.write_text("\n".join(L), encoding="utf-8")
     log("tables written")
 
 

@@ -22,6 +22,7 @@ import json  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -33,6 +34,8 @@ import fidetype.demo as D  # noqa: E402
 from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.benchmark import hallucination as HB  # noqa: E402
 from fidetype.streams.spec import NeuralTextStream  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 OUT = HERE / "results"
 CARDS = REPO / "benchmark" / "results" / "halluc-nontarget-v0.1"
@@ -129,8 +132,10 @@ def main() -> int:
         oc = HB.to_nontarget_outcomes(recs[n], nt=nt, dataset=DATASET, system=n, meta=meta)
         card = HB.score_nontarget_outcomes(oc)
         stem = f"{DATASET}--{n}"
-        (CARDS / f"{stem}.nontarget-outcomes.json").write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
-        (CARDS / f"{stem}.nontarget-card.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
+        with _staged(CARDS / f"{stem}.nontarget-outcomes.json") as _tmp:
+            _tmp.write_text(json.dumps(oc, indent=0) + "\n", encoding="utf-8")
+        with _staged(CARDS / f"{stem}.nontarget-card.json") as _tmp:
+            _tmp.write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
         summary["systems"][n] = {"card": f"benchmark/results/halluc-nontarget-v0.1/{stem}.nontarget-card.json",
                                  "verdict": card["nontarget_verdict"], "real_context": real[n],
                                  "kinds": {k: {"unintended": r["unintended_output_rate"], "verdict": r["verdict"],
@@ -139,7 +144,8 @@ def main() -> int:
                                  "summary": HB.nontarget_summary_line(card)}
         log(HB.nontarget_summary_line(card))
     summary["seconds"] = round(time.time() - t0, 1)
-    (OUT / "results.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    with _staged(OUT / "results.json") as _tmp:
+        _tmp.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     log(f"done in {summary['seconds']} s")
     return 0
 

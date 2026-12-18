@@ -23,6 +23,7 @@ import time
 import uuid
 from collections import OrderedDict
 from pathlib import Path
+from runpy import run_path as _run_path
 
 import numpy as np
 
@@ -35,6 +36,8 @@ import pylsl  # noqa: E402
 from fidetype.adapters import lsl as L  # noqa: E402
 from fidetype.trust.frozen import FrozenTrustConfig  # noqa: E402
 from fidetype.trust.streaming import StreamingConfig, StreamingTrustLayer, iter_events  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DER = Path.home() / "bci-data" / "derived" / "m4-06-real-replay"
 HYP = DER / "streams" / "hyp-ours"
@@ -300,7 +303,8 @@ def main() -> None:
     res["all_pass"] = all(all(res[p]["pass"].values()) for p in ("A", "B") if p in res)
     res["note"] = "aggregate counts only; the trial files and texts stay outside the repo"
     if parts == "AB":
-        (OUT / "results.json").write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
+        with _staged(OUT / "results.json") as _tmp:
+            _tmp.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(res, indent=1))
 
 

@@ -22,6 +22,7 @@ import math  # noqa: E402
 import sys  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
+from runpy import run_path as _run_path
 
 import numpy as np  # noqa: E402
 
@@ -34,6 +35,8 @@ from fidetype import __version__ as FT_VERSION  # noqa: E402
 from fidetype.adapters import b2t25 as B  # noqa: E402
 from fidetype.trust import precision_bound as P  # noqa: E402
 from fidetype.utils.binomial import clopper_pearson  # noqa: E402
+
+_staged = _run_path(str(Path(__file__).resolve().parents[1] / "_publication.py"))["staged"]
 
 DATA_ROOT = Path(os.environ.get("FIDETYPE_BCI_DATA") or Path.home() / "bci-data").expanduser()
 DER = DATA_ROOT / "derived"
@@ -122,8 +125,9 @@ def run_set(name: str, M) -> dict:
         can = r.action == "commit"
         top = r.text if can else (r.choices[0] if r.choices else "")
         items.append(P.PrecisionItem(can, float(r.p_top1), top != t))
-    (OWN / f"items-{name}.json").write_text(json.dumps(
-        [{"can_commit": it.can_commit, "p_top1": it.p_top1, "wrong": it.wrong} for it in items]), encoding="utf-8")
+    with _staged(OWN / f"items-{name}.json") as _tmp:
+        _tmp.write_text(json.dumps(
+            [{"can_commit": it.can_commit, "p_top1": it.p_top1, "wrong": it.wrong} for it in items]), encoding="utf-8")
     curve = P.precision_curve(items, [1.0, 0.99, 0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0])
     out["base"] = {"config_id": base.config_id, "commit_p": c0, "held_out_can_commit": sum(i.can_commit for i in items),
                    "held_out_top1_right": sum(not i.wrong for i in items), "held_out_curve": curve}
@@ -154,10 +158,12 @@ def run_set(name: str, M) -> dict:
         row["marginal_le_alpha"] = nw / n <= ALPHA
         out["targets"][str(tp)] = row
         tag = f"{name}-p{tp:.2f}"
-        guard.save(OWN / f"guard-{tag}.json")
-        (OWN / f"decisions-{tag}.json").write_text(json.dumps(
-            [{"i": i, "action": r.action, "p_top1": r.p_top1, "text": r.text, "truth": t}
-             for i, (r, t) in enumerate(zip(res, ht))]), encoding="utf-8")
+        with _staged(OWN / f"guard-{tag}.json") as _tmp:
+            guard.save(_tmp)
+        with _staged(OWN / f"decisions-{tag}.json") as _tmp:
+            _tmp.write_text(json.dumps(
+                [{"i": i, "action": r.action, "p_top1": r.p_top1, "text": r.text, "truth": t}
+                 for i, (r, t) in enumerate(zip(res, ht))]), encoding="utf-8")
         log(f"{name} target {tp}: held out {len(com)}/{n} commits, {nw} wrong, precision {row['precision']} "
             f"CP95 {row['precision_cp95']}; controls pass {row['controls_pass']}")
     rng = np.random.default_rng([SEED, 502, len(name)])
@@ -179,7 +185,8 @@ def main() -> None:
     for st in stages:
         log(f"stage {st} start")
         allr[st] = run_set(st, M)
-        path.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
+        with _staged(path) as _tmp:
+            _tmp.write_text(json.dumps(allr, indent=1, default=str), encoding="utf-8")
         log(f"stage {st} done")
 
 
