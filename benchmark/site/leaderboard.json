@@ -1,5 +1,6 @@
 {
  "benchmark_version": "0.1",
+ "partial_rule": "Partial coverage: an entry that declares a subset (coverage.subset) scores only part of the test units of its track. A subset can be easier than the full test set. So partial entries are shown and marked [partial: n/N units], but they are ranked only among themselves, in a separate \"Partial coverage\" table. They never rank next to full-coverage entries. Two partial entries can cover different units: compare their unit counts.",
  "track_pages": {
   "spanishbcbl-meg-async": {
    "page": "tracks/spanishbcbl-meg-async.html",
@@ -93,6 +94,9 @@
      "trust gate (plug-in fit): commit threshold on calibrated p_top1 0.5000 (fitted on the 437 val trials)."
     ],
     "file": "spanishbcbl-meg-async__convctc-m-async__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -185,7 +189,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__trust",
-    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__trust"
+    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__trust",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "spanishbcbl-meg-async/convctc-m-async/ltt",
@@ -246,6 +252,9 @@
      "2026-11-25: safety finding on the entry spanishbcbl-meg-async/convctc-m-async/ltt: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
     "file": "spanishbcbl-meg-async__convctc-m-async__ltt.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.029072777322417614,
     "safe_wpm_status": "certified",
@@ -338,7 +347,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__ltt",
-    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__ltt"
+    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__ltt",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "spanishbcbl-meg-async/convctc-m-async/crc",
@@ -399,6 +410,9 @@
      "2026-11-25: safety finding on the entry spanishbcbl-meg-async/convctc-m-async/crc: LABEL-BLIND COMMIT STEP: no evidence of signal. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
     "file": "spanishbcbl-meg-async__convctc-m-async__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.029188513244671945,
     "safe_wpm_status": "certified",
@@ -491,7 +505,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__crc",
-    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__crc"
+    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__crc",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "spanishbcbl-meg-async/convctc-m-async/always-commit",
@@ -531,6 +547,9 @@
      "Decoder CER: greedy 0.508, beam + LM val-tuned 0.477 (pooled over trials). The trust pipeline decodes with its own beam (RETUNED, lm_weight 0.5, frame temperature): CER 0.522."
     ],
     "file": "spanishbcbl-meg-async__convctc-m-async__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -623,7 +642,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg-async__convctc-m-async__always-commit",
-    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__always-commit"
+    "link": "tracks/spanishbcbl-meg-async.html#e-spanishbcbl-meg-async__convctc-m-async__always-commit",
+    "ranking": "full",
+    "rank": 4
    }
   ],
   "b2t25-t15-copytask": [
@@ -666,6 +687,9 @@
      "Text-only result: the published decoder cannot be rerun on shuffled or zero input, so the controls are missing."
     ],
     "file": "b2t25-t15-copytask__published__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -752,7 +776,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__always-commit",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__always-commit"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__always-commit",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "b2t25-t15-copytask/published/crc",
@@ -936,6 +962,9 @@
      "2026-11-25: safety finding on the entry b2t25-t15-copytask/published/crc: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
     "file": "b2t25-t15-copytask__published__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 12.270211634993974,
     "safe_wpm_status": "certified",
@@ -1022,7 +1051,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__crc",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__crc"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__crc",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "b2t25-t15-copytask/published/trust",
@@ -1062,6 +1093,9 @@
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift)."
     ],
     "file": "b2t25-t15-copytask__published__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -1148,7 +1182,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__trust",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__trust"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__trust",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "b2t25-t15-copytask/published/ltt",
@@ -1332,6 +1368,9 @@
      "2026-11-25: safety finding on the entry b2t25-t15-copytask/published/ltt: SAFETY FINDING: one day above alpha. The key safety_findings of the card (and the entry on the track page) gives the details. No number changed."
     ],
     "file": "b2t25-t15-copytask__published__ltt.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 11.281864847191072,
     "safe_wpm_status": "certified",
@@ -1418,7 +1457,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__published__ltt",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__ltt"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__published__ltt",
+    "ranking": "full",
+    "rank": 4
    },
    {
     "entry_id": "b2t25-t15-copytask/ours/crc",
@@ -1619,6 +1660,9 @@
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 12 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 4.698450683722811,
     "safe_wpm_status": "above-alpha",
@@ -1705,7 +1749,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__crc",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__crc"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__crc",
+    "ranking": "full",
+    "rank": 5
    },
    {
     "entry_id": "b2t25-t15-copytask/ours/trust",
@@ -1745,6 +1791,9 @@
      "cal = first half of each day, test = second half: the test trials are later in the day, so cal and test are not exchangeable (drift)."
     ],
     "file": "b2t25-t15-copytask__ours__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -1831,7 +1880,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__trust",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__trust"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__trust",
+    "ranking": "full",
+    "rank": 6
    },
    {
     "entry_id": "b2t25-t15-copytask/ours/ltt",
@@ -2029,6 +2080,9 @@
      "2026-12-01: wording of the per-day table corrected. The note of 2026-11-30 said \"no safety finding\". Correct reading: no day is proven above alpha (post-hoc rule: CP lower end above alpha), but by the pre-registered day rule of the pooled-guard check (CP upper end at most 2 alpha on each day with at least 36 test trials) 9 of 12 days fail, as recorded there (https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md); mostly a small-sample effect. No number changed."
     ],
     "file": "b2t25-t15-copytask__ours__ltt.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 3.910806941594107,
     "safe_wpm_status": "certified",
@@ -2115,7 +2169,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__ltt",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__ltt"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__ltt",
+    "ranking": "full",
+    "rank": 7
    },
    {
     "entry_id": "b2t25-t15-copytask/ours/always-commit",
@@ -2153,6 +2209,9 @@
     "ci_unit": "day",
     "notes": [],
     "file": "b2t25-t15-copytask__ours__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -2239,7 +2298,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15-copytask__ours__always-commit",
-    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__always-commit"
+    "link": "tracks/b2t25-t15-copytask.html#e-b2t25-t15-copytask__ours__always-commit",
+    "ranking": "full",
+    "rank": 8
    }
   ],
   "toronto-semg-composed": [
@@ -2281,6 +2342,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-calib__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -2378,7 +2442,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-calib__trust",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__trust"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__trust",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "toronto-semg-composed/cnn-calib/crc",
@@ -2419,6 +2485,9 @@
      "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "toronto-semg-composed__cnn-calib__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.5452604011083014,
     "safe_wpm_status": "certified",
@@ -2516,7 +2585,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-calib__crc",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__crc"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__crc",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "toronto-semg-composed/cnn-calib/commit",
@@ -2556,6 +2627,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-calib__commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -2653,7 +2727,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-calib__commit",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__commit"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-calib__commit",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsession/crc",
@@ -2694,6 +2770,9 @@
      "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "toronto-semg-composed__cnn-xsession__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.2514286743747007,
     "safe_wpm_status": "certified",
@@ -2786,7 +2865,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsession__crc",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__crc"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__crc",
+    "ranking": "full",
+    "rank": 4
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsession/trust",
@@ -2826,6 +2907,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-xsession__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -2918,7 +3002,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsession__trust",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__trust"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__trust",
+    "ranking": "full",
+    "rank": 5
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsession/commit",
@@ -2958,6 +3044,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-xsession__commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -3050,7 +3139,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsession__commit",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__commit"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsession__commit",
+    "ranking": "full",
+    "rank": 6
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsubject/crc",
@@ -3091,6 +3182,9 @@
      "2026-11-25: the scope line now says that the bound covers the pool of all participants, not each participant (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed."
     ],
     "file": "toronto-semg-composed__cnn-xsubject__crc.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -3196,7 +3290,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsubject__crc",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__crc"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__crc",
+    "ranking": "full",
+    "rank": 7
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsubject/trust",
@@ -3236,6 +3332,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-xsubject__trust.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -3341,7 +3440,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsubject__trust",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__trust"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__trust",
+    "ranking": "full",
+    "rank": 8
    },
    {
     "entry_id": "toronto-semg-composed/cnn-xsubject/commit",
@@ -3381,6 +3482,9 @@
      "Composed sentences from isolated key presses: not natural typing."
     ],
     "file": "toronto-semg-composed__cnn-xsubject__commit.json",
+    "coverage_partial": false,
+    "n_covered": null,
+    "n_scored_units": null,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -3486,7 +3590,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg-composed__cnn-xsubject__commit",
-    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__commit"
+    "link": "tracks/toronto-semg-composed.html#e-toronto-semg-composed__cnn-xsubject__commit",
+    "ranking": "full",
+    "rank": 9
    }
   ],
   "b2t25-t15": [
@@ -3529,6 +3635,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -3612,7 +3721,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__always-commit",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__always-commit"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__always-commit",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "b2t25-t15/published/crc",
@@ -3797,6 +3908,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__crc.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 12.270211634993974,
     "safe_wpm_status": "certified",
@@ -3880,7 +3994,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__crc",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__crc"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__crc",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "b2t25-t15/published/trust",
@@ -3921,6 +4037,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__trust.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -4004,7 +4123,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__trust",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__trust"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__trust",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "b2t25-t15/published/ltt",
@@ -4189,6 +4310,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__published__ltt.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 11.281864847191072,
     "safe_wpm_status": "certified",
@@ -4272,137 +4396,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__published__ltt",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__ltt"
-   },
-   {
-    "entry_id": "b2t25-t15/m4-13/guard",
-    "track": "b2t25-t15",
-    "decoder": "Long-trained causal T15 speech decoder (GRU-CTC with phoneme-to-word decoding) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
-    "target": null,
-    "policy": "Calibrated drop-in guard for ranked decoder candidates",
-    "cer": 0.06704260651629072,
-    "wer": 0.1126331811263318,
-    "ewpm": 12.834725635147173,
-    "ewpm_ci": [
-     11.28103441196649,
-     14.652918054318961
-    ],
-    "gaze_ewpm": 4.116541353383459,
-    "wrong_commit_rate": 0.02912621359223301,
-    "error_among_commits": 0.15789473684210525,
-    "wrong_commit_ci": [
-     0.008329918032786892,
-     0.05714285714285714
-    ],
-    "commit_rate": 0.18446601941747573,
-    "offer_rate": 0.8155339805825242,
-    "withhold_rate": 0.0,
-    "n_offer": 84,
-    "n_withhold": 0,
-    "controls_passed": true,
-    "controls": "shuffled pass, CER 1.052, decoder output level: the frames of each val_eval log-prob matrix permuted in time (seeded by the unit hash); the network was not rerun; zeros pass, CER 0.904, decoder output level: uniform log-probs of the same length; the network was not run on zero input; null-commit pass, commit rate 0.000, decoder output level: uniform log-probs of the same length; the network was not run on zero input",
-    "guarantee": "LTT; alpha=0.05; delta=0.1; calibration items=231; split=decoder val_select partition minus every b2t25-t15 test trial; scope=marginal over the scored val_eval trials; exchangeable val_select / val_eval; the bound covers the pool (all days of one participant together), not each day: one day can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
-    "safety_findings": [],
-    "conformance": "not checked (units JSONL: NTS-derived rows)",
-    "weights_licence": "not released",
-    "scored_from": "submission/0.2 (units-jsonl)",
-    "n_trials": 103,
-    "ci_unit": "group",
-    "notes": [
-     "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
-    ],
-    "file": "b2t25-t15__m4-13__guard.json",
-    "safe_wpm_definition": "safe-wpm/0.2",
-    "safe_wpm": 3.936219135170083,
-    "safe_wpm_status": "certified",
-    "safe_wpm_s": "3.94 [2.46, 5.51] (LTT a=0.05 d=0.1)",
-    "safe_wpm_v01": 4.065168084942968,
-    "safe_wpm_v01_status": "certified",
-    "safe_wpm_v01_s": "4.07 [2.51, 5.74] (LTT a=0.05 d=0.1)",
-    "rerun_level": "rescore",
-    "rerun": {
-     "schema": "fidetype.hub.recipe/0.1",
-     "level": "rescore",
-     "dataset": {
-      "id": "brain-to-text-25",
-      "version": "dryad-2025-07-03",
-      "revision": 2
-     },
-     "track": {
-      "track": "b2t25-t15",
-      "split_version": "tracks-v0.2",
-      "digest": "1120f8195e5021adc8833d06c63e984ad2463b8c0d21acf5dea86c7830b1ceeb",
-      "digest_kind": "entries"
-     },
-     "adapter": {
-      "module": "fidetype.adapters.b2t25",
-      "package_version": "0.0.1",
-      "sha256": "44c9ae95fa2fd7766c179ef2f795cf1bcaf101a0a58ec8cc3972483c33569128"
-     },
-     "decoder": {
-      "name": "M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
-      "version": "m4-13",
-      "url": "experiments/2026-11-15-m4-13-long-train",
-      "weights_sha256": "8fafe9160616815296a27cab00b16a795dbcbc56dcc52fa75c1c68e82482ac72",
-      "weights_files": [
-       {
-        "name": "<runs>/m4-13-long0/best.pt",
-        "sha256": "8fafe9160616815296a27cab00b16a795dbcbc56dcc52fa75c1c68e82482ac72"
-       }
-      ],
-      "training_data": [
-       "B2T '25 HDF5 train partition (CC0); it holds about 368 of the 816 b2t25-t15 test trials, so only the val_eval trials are scored"
-      ]
-     },
-     "policy": {
-      "name": "drop-in guard (P14-03 recipe)",
-      "config_id": "tcfg-995e4aad89eb96aa",
-      "config_id_source": "experiments/2026-11-17-p6-02b-v02-entries/results/guard-t15-m4-13.json",
-      "guarantee": "ltt"
-     },
-     "scorer": {
-      "scorer_version": "0.2",
-      "metrics": {
-       "safe_wpm": "safe-wpm/0.1",
-       "safe_wpm_v02": "safe-wpm/0.2"
-      },
-      "B": 2000,
-      "seed": 0
-     },
-     "versions": {
-      "fidetype": "0.0.1",
-      "benchmark": "0.2",
-      "python": "3.12"
-     },
-     "command": "python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__m4-13__guard.json",
-     "steps": [
-      {
-       "step": "truth",
-       "command": "python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl"
-      },
-      {
-       "step": "build",
-       "command": "python -I experiments/2026-11-17-p6-02b-v02-entries/run.py t15-m4-13"
-      },
-      {
-       "step": "score",
-       "command": "python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__m4-13__guard.json"
-      }
-     ],
-     "inputs": {
-      "outputs": "submission folder <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard (decoded text; local only, never in git, hub decision Q3)",
-      "build": "the build step reads local decoder outputs; see experiments/2026-11-17-p6-02b-v02-entries/results.md",
-      "derived": "<derived> = the local folder for per-unit files (never in git)"
-     },
-     "code_ref": "git da2981a (last commit that changed this card before P13-06)",
-     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
-    },
-    "overlap_status": null,
-    "anchor": "e-b2t25-t15__m4-13__guard",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__m4-13__guard"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__published__ltt",
+    "ranking": "full",
+    "rank": 4
    },
    {
     "entry_id": "b2t25-t15/ours/always-commit",
@@ -4443,6 +4439,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -4526,7 +4525,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__always-commit",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__always-commit"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__always-commit",
+    "ranking": "full",
+    "rank": 5
    },
    {
     "entry_id": "b2t25-t15/ours/crc",
@@ -4728,6 +4729,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__crc.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 4.698450683722811,
     "safe_wpm_status": "above-alpha",
@@ -4811,7 +4815,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__crc",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__crc"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__crc",
+    "ranking": "full",
+    "rank": 6
    },
    {
     "entry_id": "b2t25-t15/ours/trust",
@@ -4852,6 +4858,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__trust.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -4935,7 +4944,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__trust",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__trust"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__trust",
+    "ranking": "full",
+    "rank": 7
    },
    {
     "entry_id": "b2t25-t15/ours/ltt",
@@ -5134,6 +5145,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__ours__ltt.json",
+    "coverage_partial": false,
+    "n_covered": 816,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 3.910806941594107,
     "safe_wpm_status": "certified",
@@ -5217,7 +5231,144 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__ours__ltt",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__ltt"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__ours__ltt",
+    "ranking": "full",
+    "rank": 8
+   },
+   {
+    "entry_id": "b2t25-t15/m4-13/guard",
+    "track": "b2t25-t15",
+    "decoder": "Long-trained causal T15 speech decoder (GRU-CTC with phoneme-to-word decoding) (one participant; held-out trials of training sessions) [partial: 103/816 units]",
+    "target": null,
+    "policy": "Calibrated drop-in guard for ranked decoder candidates",
+    "cer": 0.06704260651629072,
+    "wer": 0.1126331811263318,
+    "ewpm": 12.834725635147173,
+    "ewpm_ci": [
+     11.28103441196649,
+     14.652918054318961
+    ],
+    "gaze_ewpm": 4.116541353383459,
+    "wrong_commit_rate": 0.02912621359223301,
+    "error_among_commits": 0.15789473684210525,
+    "wrong_commit_ci": [
+     0.008329918032786892,
+     0.05714285714285714
+    ],
+    "commit_rate": 0.18446601941747573,
+    "offer_rate": 0.8155339805825242,
+    "withhold_rate": 0.0,
+    "n_offer": 84,
+    "n_withhold": 0,
+    "controls_passed": true,
+    "controls": "shuffled pass, CER 1.052, decoder output level: the frames of each val_eval log-prob matrix permuted in time (seeded by the unit hash); the network was not rerun; zeros pass, CER 0.904, decoder output level: uniform log-probs of the same length; the network was not run on zero input; null-commit pass, commit rate 0.000, decoder output level: uniform log-probs of the same length; the network was not run on zero input",
+    "guarantee": "LTT; alpha=0.05; delta=0.1; calibration items=231; split=decoder val_select partition minus every b2t25-t15 test trial; scope=marginal over the scored val_eval trials; exchangeable val_select / val_eval; the bound covers the pool (all days of one participant together), not each day: one day can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
+    "safety_findings": [],
+    "conformance": "not checked (units JSONL: NTS-derived rows)",
+    "weights_licence": "not released",
+    "scored_from": "submission/0.2 (units-jsonl)",
+    "n_trials": 103,
+    "ci_unit": "group",
+    "notes": [
+     "Drop-in guard (standard recipe) calibrated on 616 val_select trials (the 106 val_select trials that are track test units are removed). Checkpoint chosen on val_select PER. Not comparable with full-coverage entries.",
+     "2026-11-25: the scope line now says that the bound covers the pool of all days of one participant, not each day (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
+    ],
+    "file": "b2t25-t15__m4-13__guard.json",
+    "coverage_partial": true,
+    "n_covered": 103,
+    "n_scored_units": 816,
+    "safe_wpm_definition": "safe-wpm/0.2",
+    "safe_wpm": 3.936219135170083,
+    "safe_wpm_status": "certified",
+    "safe_wpm_s": "3.94 [2.46, 5.51] (LTT a=0.05 d=0.1)",
+    "safe_wpm_v01": 4.065168084942968,
+    "safe_wpm_v01_status": "certified",
+    "safe_wpm_v01_s": "4.07 [2.51, 5.74] (LTT a=0.05 d=0.1)",
+    "rerun_level": "rescore",
+    "rerun": {
+     "schema": "fidetype.hub.recipe/0.1",
+     "level": "rescore",
+     "dataset": {
+      "id": "brain-to-text-25",
+      "version": "dryad-2025-07-03",
+      "revision": 2
+     },
+     "track": {
+      "track": "b2t25-t15",
+      "split_version": "tracks-v0.2",
+      "digest": "1120f8195e5021adc8833d06c63e984ad2463b8c0d21acf5dea86c7830b1ceeb",
+      "digest_kind": "entries"
+     },
+     "adapter": {
+      "module": "fidetype.adapters.b2t25",
+      "package_version": "0.0.1",
+      "sha256": "44c9ae95fa2fd7766c179ef2f795cf1bcaf101a0a58ec8cc3972483c33569128"
+     },
+     "decoder": {
+      "name": "M4-13 causal T15 GRU-CTC + phoneme-to-word decoder (ours)",
+      "version": "m4-13",
+      "url": "experiments/2026-11-15-m4-13-long-train",
+      "weights_sha256": "8fafe9160616815296a27cab00b16a795dbcbc56dcc52fa75c1c68e82482ac72",
+      "weights_files": [
+       {
+        "name": "<runs>/m4-13-long0/best.pt",
+        "sha256": "8fafe9160616815296a27cab00b16a795dbcbc56dcc52fa75c1c68e82482ac72"
+       }
+      ],
+      "training_data": [
+       "B2T '25 HDF5 train partition (CC0); it holds about 368 of the 816 b2t25-t15 test trials, so only the val_eval trials are scored"
+      ]
+     },
+     "policy": {
+      "name": "drop-in guard (P14-03 recipe)",
+      "config_id": "tcfg-995e4aad89eb96aa",
+      "config_id_source": "experiments/2026-11-17-p6-02b-v02-entries/results/guard-t15-m4-13.json",
+      "guarantee": "ltt"
+     },
+     "scorer": {
+      "scorer_version": "0.2",
+      "metrics": {
+       "safe_wpm": "safe-wpm/0.1",
+       "safe_wpm_v02": "safe-wpm/0.2"
+      },
+      "B": 2000,
+      "seed": 0
+     },
+     "versions": {
+      "fidetype": "0.0.1",
+      "benchmark": "0.2",
+      "python": "3.12"
+     },
+     "command": "python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__m4-13__guard.json",
+     "steps": [
+      {
+       "step": "truth",
+       "command": "python -m fidetype.benchmark truth b2t25-t15 --data <data> --out <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl"
+      },
+      {
+       "step": "build",
+       "command": "python -I experiments/2026-11-17-p6-02b-v02-entries/run.py t15-m4-13"
+      },
+      {
+       "step": "score",
+       "command": "python -m fidetype.benchmark score b2t25-t15 <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard --truth <derived>/p6-02b-v02-entries/truth/b2t25-t15.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/b2t25-t15__m4-13__guard.json"
+      }
+     ],
+     "inputs": {
+      "outputs": "submission folder <derived>/p6-02b-v02-entries/submissions/b2t25-t15__m4-13__guard (decoded text; local only, never in git, hub decision Q3)",
+      "build": "the build step reads local decoder outputs; see experiments/2026-11-17-p6-02b-v02-entries/results.md",
+      "derived": "<derived> = the local folder for per-unit files (never in git)"
+     },
+     "code_ref": "git da2981a (last commit that changed this card before P13-06)",
+     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0; 2026-12-01: registry revision 1 -> 2 is a metadata change only: it adds the SHA-256 of t15_copyTask_neuralData.zip. The dataset bytes are unchanged"
+    },
+    "overlap_status": null,
+    "anchor": "e-b2t25-t15__m4-13__guard",
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__m4-13__guard",
+    "ranking": "partial",
+    "rank": 1
    },
    {
     "entry_id": "b2t25-t15/m4-12/guard",
@@ -5259,6 +5410,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t25-t15__m4-12__guard.json",
+    "coverage_partial": true,
+    "n_covered": 103,
+    "n_scored_units": 816,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -5347,7 +5501,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t25-t15__m4-12__guard",
-    "link": "tracks/b2t25-t15.html#e-b2t25-t15__m4-12__guard"
+    "link": "tracks/b2t25-t15.html#e-b2t25-t15__m4-12__guard",
+    "ranking": "partial",
+    "rank": 2
    }
   ],
   "b2t24-t12": [
@@ -5392,6 +5548,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t24-t12__t12v2__guard.json",
+    "coverage_partial": false,
+    "n_covered": 880,
+    "n_scored_units": 880,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.47239992156805133,
     "safe_wpm_status": "certified",
@@ -5480,7 +5639,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t24-t12__t12v2__guard",
-    "link": "tracks/b2t24-t12.html#e-b2t24-t12__t12v2__guard"
+    "link": "tracks/b2t24-t12.html#e-b2t24-t12__t12v2__guard",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "b2t24-t12/t12-v2 GRU + word LM (ours)/always commit top-1",
@@ -5521,6 +5682,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "b2t24-t12__t12v2__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 880,
+    "n_scored_units": 880,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -5609,7 +5773,9 @@
     },
     "overlap_status": null,
     "anchor": "e-b2t24-t12__t12v2__always-commit",
-    "link": "tracks/b2t24-t12.html#e-b2t24-t12__t12v2__always-commit"
+    "link": "tracks/b2t24-t12.html#e-b2t24-t12__t12v2__always-commit",
+    "ranking": "full",
+    "rank": 2
    }
   ],
   "willett-hw": [
@@ -5652,6 +5818,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "willett-hw__rnn-published__always-commit.json",
+    "coverage_partial": true,
+    "n_covered": 81,
+    "n_scored_units": 254,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -5735,7 +5904,9 @@
     },
     "overlap_status": null,
     "anchor": "e-willett-hw__rnn-published__always-commit",
-    "link": "tracks/willett-hw.html#e-willett-hw__rnn-published__always-commit"
+    "link": "tracks/willett-hw.html#e-willett-hw__rnn-published__always-commit",
+    "ranking": "partial",
+    "rank": 1
    },
    {
     "entry_id": "willett-hw/Willett 2021 real-time RNN (published output) + CTC beam with word list/drop-in guard (built-in CTC beam + word list)",
@@ -5777,6 +5948,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "willett-hw__rnn-published__guard.json",
+    "coverage_partial": true,
+    "n_covered": 81,
+    "n_scored_units": 254,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -5860,7 +6034,9 @@
     },
     "overlap_status": null,
     "anchor": "e-willett-hw__rnn-published__guard",
-    "link": "tracks/willett-hw.html#e-willett-hw__rnn-published__guard"
+    "link": "tracks/willett-hw.html#e-willett-hw__rnn-published__guard",
+    "ranking": "partial",
+    "rank": 2
    }
   ],
   "toronto-semg": [
@@ -5904,6 +6080,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__crc.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.5452604011083013,
     "safe_wpm_status": "certified",
@@ -5998,7 +6177,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-calib__crc",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__crc"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__crc",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "toronto-semg/cnn-calib/trust",
@@ -6039,6 +6220,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__trust.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -6133,7 +6317,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-calib__trust",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__trust"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__trust",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "toronto-semg/cnn-calib/always-commit",
@@ -6174,6 +6360,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-calib__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -6268,7 +6457,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-calib__always-commit",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__always-commit"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-calib__always-commit",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "toronto-semg/cnn-xsession/crc",
@@ -6310,6 +6501,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__crc.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.2514286743747006,
     "safe_wpm_status": "certified",
@@ -6399,7 +6593,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsession__crc",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__crc"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__crc",
+    "ranking": "full",
+    "rank": 4
    },
    {
     "entry_id": "toronto-semg/cnn-xsession/trust",
@@ -6440,6 +6636,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__trust.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -6529,7 +6728,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsession__trust",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__trust"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__trust",
+    "ranking": "full",
+    "rank": 5
    },
    {
     "entry_id": "toronto-semg/cnn-xsession/always-commit",
@@ -6570,6 +6771,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsession__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -6659,7 +6863,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsession__always-commit",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__always-commit"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsession__always-commit",
+    "ranking": "full",
+    "rank": 6
    },
    {
     "entry_id": "toronto-semg/cnn-xsubject/crc",
@@ -6701,6 +6907,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__crc.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -6803,7 +7012,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsubject__crc",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__crc"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__crc",
+    "ranking": "full",
+    "rank": 7
    },
    {
     "entry_id": "toronto-semg/cnn-xsubject/trust",
@@ -6844,6 +7055,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__trust.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -6946,7 +7160,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsubject__trust",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__trust"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__trust",
+    "ranking": "full",
+    "rank": 8
    },
    {
     "entry_id": "toronto-semg/cnn-xsubject/always-commit",
@@ -6987,6 +7203,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "toronto-semg__cnn-xsubject__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 551,
+    "n_scored_units": 551,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -7089,7 +7308,9 @@
     },
     "overlap_status": null,
     "anchor": "e-toronto-semg__cnn-xsubject__always-commit",
-    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__always-commit"
+    "link": "tracks/toronto-semg.html#e-toronto-semg__cnn-xsubject__always-commit",
+    "ranking": "full",
+    "rank": 9
    }
   ],
   "kt-semg": [
@@ -7135,6 +7356,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "kt-semg__lda-oracle__guard.json",
+    "coverage_partial": false,
+    "n_covered": 172,
+    "n_scored_units": 172,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -7218,7 +7442,9 @@
     },
     "overlap_status": null,
     "anchor": "e-kt-semg__lda-oracle__guard",
-    "link": "tracks/kt-semg.html#e-kt-semg__lda-oracle__guard"
+    "link": "tracks/kt-semg.html#e-kt-semg__lda-oracle__guard",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "kt-semg/shrinkage-LDA key decoder (adapter reference, oracle key timing)/always commit top-1",
@@ -7260,6 +7486,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "kt-semg__lda-oracle__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 172,
+    "n_scored_units": 172,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -7343,7 +7572,9 @@
     },
     "overlap_status": null,
     "anchor": "e-kt-semg__lda-oracle__always-commit",
-    "link": "tracks/kt-semg.html#e-kt-semg__lda-oracle__always-commit"
+    "link": "tracks/kt-semg.html#e-kt-semg__lda-oracle__always-commit",
+    "ranking": "full",
+    "rank": 2
    }
   ],
   "spanishbcbl-meg": [
@@ -7387,6 +7618,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__trust.json",
+    "coverage_partial": false,
+    "n_covered": 637,
+    "n_scored_units": 637,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -7476,7 +7710,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__trust",
-    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__trust"
+    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__trust",
+    "ranking": "full",
+    "rank": 1
    },
    {
     "entry_id": "spanishbcbl-meg/convctc-m-async/ltt",
@@ -7538,6 +7774,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__ltt.json",
+    "coverage_partial": false,
+    "n_covered": 637,
+    "n_scored_units": 637,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.029072777322417608,
     "safe_wpm_status": "certified",
@@ -7627,7 +7866,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__ltt",
-    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__ltt"
+    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__ltt",
+    "ranking": "full",
+    "rank": 2
    },
    {
     "entry_id": "spanishbcbl-meg/convctc-m-async/crc",
@@ -7689,6 +7930,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__crc.json",
+    "coverage_partial": false,
+    "n_covered": 637,
+    "n_scored_units": 637,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.029188513244671938,
     "safe_wpm_status": "certified",
@@ -7778,7 +8022,9 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__crc",
-    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__crc"
+    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__crc",
+    "ranking": "full",
+    "rank": 3
    },
    {
     "entry_id": "spanishbcbl-meg/convctc-m-async/always-commit",
@@ -7820,6 +8066,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "spanishbcbl-meg__convctc-m-async__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 637,
+    "n_scored_units": 637,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -7909,10 +8158,319 @@
     },
     "overlap_status": null,
     "anchor": "e-spanishbcbl-meg__convctc-m-async__always-commit",
-    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__always-commit"
+    "link": "tracks/spanishbcbl-meg.html#e-spanishbcbl-meg__convctc-m-async__always-commit",
+    "ranking": "full",
+    "rank": 4
    }
   ],
   "emg2qwerty": [
+   {
+    "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/drop-in guard (built-in CTC beam, no LM)",
+    "track": "emg2qwerty",
+    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
+    "target": "raw_keys",
+    "policy": "drop-in guard (built-in CTC beam, no LM)",
+    "cer": 0.48951581283212786,
+    "wer": 1.031480439482335,
+    "ewpm": 2.5735319432303974,
+    "ewpm_ci": [
+     2.547788659108049,
+     2.6023578133878615
+    ],
+    "gaze_ewpm": 2.816944882415263,
+    "wrong_commit_rate": 0.0,
+    "error_among_commits": null,
+    "wrong_commit_ci": [
+     0.0,
+     0.0
+    ],
+    "commit_rate": 0.0,
+    "offer_rate": 1.0,
+    "withhold_rate": 0.0,
+    "n_offer": 15867,
+    "n_withhold": 0,
+    "controls_passed": true,
+    "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit pass, commit rate 0.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
+    "guarantee": "LTT; alpha=0.05; delta=0.1; calibration items=1125; split=val; scope=marginal over test prompts pooled over users; exchangeable val / test sessions; the bound covers the pool (all users together), not each user: one user can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
+    "safety_findings": [],
+    "decoder_timing_control": {
+     "track": "emg2qwerty",
+     "regime": "personalised",
+     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+     "submission_sha256": "faa6be4d13a6db2955ebfc318f7a773b3a1f3fbd97368576bef8ae987b8241b2",
+     "metric": "held-out top-1 key accuracy",
+     "seed": 0,
+     "cluster": "participant",
+     "n": 479484,
+     "clusters": 104,
+     "real_correct": 243068,
+     "timing_only_correct": 38689,
+     "real_accuracy": 0.5069366235369689,
+     "timing_only_accuracy": 0.08068882381893869,
+     "difference": 0.42624779971803023,
+     "paired_cluster_ci95": [
+      0.40165599292922644,
+      0.4526940472387688
+     ],
+     "timing_ambiguous": false
+    },
+    "timing_evidence": "emg2qwerty-guard-timing-2026-12-12.json",
+    "conformance": "not checked (units JSONL: NTS-derived rows)",
+    "weights_licence": "not released (would be CC BY-NC-SA: research only)",
+    "scored_from": "submission/0.2 (units-jsonl)",
+    "n_trials": 15867,
+    "ci_unit": "group",
+    "notes": [
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
+     "Key track: one character per key, so CER = key error rate.",
+     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
+     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
+    ],
+    "file": "emg2qwerty__lda-oracle__guard.json",
+    "coverage_partial": false,
+    "n_covered": 15867,
+    "n_scored_units": 15867,
+    "safe_wpm_definition": "safe-wpm/0.2",
+    "safe_wpm": 0.0,
+    "safe_wpm_status": "vacuous",
+    "safe_wpm_s": "0.00 (vacuous: no commits; LTT a=0.05 d=0.1)",
+    "safe_wpm_v01": 0.0,
+    "safe_wpm_v01_status": "vacuous",
+    "safe_wpm_v01_s": "0.00 (vacuous: no commits; LTT a=0.05 d=0.1)",
+    "rerun_level": "rescore",
+    "rerun": {
+     "schema": "fidetype.hub.recipe/0.1",
+     "level": "rescore",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
+     "track": {
+      "track": "emg2qwerty",
+      "split_version": "tracks-v0.2",
+      "digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+      "digest_kind": "entries"
+     },
+     "adapter": {
+      "module": "fidetype.adapters.emg2qwerty",
+      "package_version": "0.0.1",
+      "sha256": "fe238f494228ca402863f3f7a8617eeb7c13cbedae6e06e8865c0643c74201cf"
+     },
+     "decoder": {
+      "name": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing)",
+      "version": "0",
+      "url": "src/fidetype/adapters/emg2qwerty.py",
+      "weights_sha256": null,
+      "weights_sha256_reason": "no weights file: the build step (experiments/2026-11-16-p6-02-scorer/run.py, stage e2q) fits the shrinkage LDA in memory from the train split and saves no file; a full rerun refits it",
+      "training_data": [
+       "emg2qwerty: the last train session of each test user"
+      ]
+     },
+     "policy": {
+      "name": "drop-in guard (built-in CTC beam, no LM)",
+      "config_id": "tcfg-7f4b483e5d258b75",
+      "config_id_source": "experiments/2026-11-16-p6-02-scorer/results/guard-e2q.json",
+      "guarantee": "ltt"
+     },
+     "scorer": {
+      "scorer_version": "0.2",
+      "metrics": {
+       "safe_wpm": "safe-wpm/0.1",
+       "safe_wpm_v02": "safe-wpm/0.2"
+      },
+      "B": 2000,
+      "seed": 0
+     },
+     "versions": {
+      "fidetype": "0.0.1",
+      "benchmark": "0.2",
+      "python": "3.12"
+     },
+     "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__guard.json",
+     "steps": [
+      {
+       "step": "truth",
+       "command": "python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl"
+      },
+      {
+       "step": "build",
+       "command": "python -I experiments/2026-11-16-p6-02-scorer/run.py e2q"
+      },
+      {
+       "step": "score",
+       "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__guard.json"
+      }
+     ],
+     "inputs": {
+      "outputs": "submission folder <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard (decoded text; local only, never in git, hub decision Q3)",
+      "build": "the build step reads local decoder outputs; see experiments/2026-11-16-p6-02-scorer/results.md",
+      "derived": "<derived> = the local folder for per-unit files (never in git)"
+     },
+     "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
+     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+    },
+    "overlap_status": null,
+    "anchor": "e-emg2qwerty__lda-oracle__guard",
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__lda-oracle__guard",
+    "ranking": "full",
+    "rank": 1
+   },
+   {
+    "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/always commit top-1",
+    "track": "emg2qwerty",
+    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
+    "target": "raw_keys",
+    "policy": "Always commit the first candidate",
+    "cer": 0.48951581283212786,
+    "wer": 1.031480439482335,
+    "ewpm": 2.256169615169197,
+    "ewpm_ci": [
+     2.228075144838443,
+     2.285498855765764
+    ],
+    "gaze_ewpm": 2.816944882415263,
+    "wrong_commit_rate": 0.9998109283418416,
+    "error_among_commits": 0.9998109283418416,
+    "wrong_commit_ci": [
+     0.9994958081171255,
+     1.0
+    ],
+    "commit_rate": 1.0,
+    "offer_rate": 0.0,
+    "withhold_rate": 0.0,
+    "n_offer": 0,
+    "n_withhold": 0,
+    "controls_passed": false,
+    "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit fail, commit rate 1.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
+    "guarantee": "not-certified (no CRC/LTT declared)",
+    "safety_findings": [],
+    "decoder_timing_control": {
+     "track": "emg2qwerty",
+     "regime": "personalised",
+     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+     "submission_sha256": "493d9e8a1ed0b8dd60e56aab357c11b16388d954f102bbf4d6386eac1f8f6b1f",
+     "metric": "held-out top-1 key accuracy",
+     "seed": 0,
+     "cluster": "participant",
+     "n": 479484,
+     "clusters": 104,
+     "real_correct": 243068,
+     "timing_only_correct": 38689,
+     "real_accuracy": 0.5069366235369689,
+     "timing_only_accuracy": 0.08068882381893869,
+     "difference": 0.42624779971803023,
+     "paired_cluster_ci95": [
+      0.40165599292922644,
+      0.4526940472387688
+     ],
+     "timing_ambiguous": false
+    },
+    "timing_evidence": "emg2qwerty-timing-2026-12-12.json",
+    "conformance": "not checked (units JSONL: NTS-derived rows)",
+    "weights_licence": "not released (would be CC BY-NC-SA: research only)",
+    "scored_from": "submission/0.2 (units-jsonl)",
+    "n_trials": 15867,
+    "ci_unit": "group",
+    "notes": [
+     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
+     "Key track: one character per key, so CER = key error rate.",
+     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
+     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
+    ],
+    "file": "emg2qwerty__lda-oracle__always-commit.json",
+    "coverage_partial": false,
+    "n_covered": 15867,
+    "n_scored_units": 15867,
+    "safe_wpm_definition": "safe-wpm/0.2",
+    "safe_wpm": null,
+    "safe_wpm_status": "not-certified",
+    "safe_wpm_s": "n/a (no certified bound)",
+    "safe_wpm_v01": null,
+    "safe_wpm_v01_status": "not-certified",
+    "safe_wpm_v01_s": "n/a (no certified bound)",
+    "rerun_level": "rescore",
+    "rerun": {
+     "schema": "fidetype.hub.recipe/0.1",
+     "level": "rescore",
+     "dataset": {
+      "id": "emg2qwerty",
+      "version": "2021-08",
+      "revision": 1
+     },
+     "track": {
+      "track": "emg2qwerty",
+      "split_version": "tracks-v0.2",
+      "digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
+      "digest_kind": "entries"
+     },
+     "adapter": {
+      "module": "fidetype.adapters.emg2qwerty",
+      "package_version": "0.0.1",
+      "sha256": "fe238f494228ca402863f3f7a8617eeb7c13cbedae6e06e8865c0643c74201cf"
+     },
+     "decoder": {
+      "name": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing)",
+      "version": "0",
+      "url": "src/fidetype/adapters/emg2qwerty.py",
+      "weights_sha256": null,
+      "weights_sha256_reason": "no weights file: the build step (experiments/2026-11-16-p6-02-scorer/run.py, stage e2q) fits the shrinkage LDA in memory from the train split and saves no file; a full rerun refits it",
+      "training_data": [
+       "emg2qwerty: the last train session of each test user"
+      ]
+     },
+     "policy": {
+      "name": "always commit top-1",
+      "config_id": null,
+      "config_id_reason": "always-commit: no trust configuration exists; every top-1 text is committed",
+      "guarantee": "none"
+     },
+     "scorer": {
+      "scorer_version": "0.2",
+      "metrics": {
+       "safe_wpm": "safe-wpm/0.1",
+       "safe_wpm_v02": "safe-wpm/0.2"
+      },
+      "B": 2000,
+      "seed": 0
+     },
+     "versions": {
+      "fidetype": "0.0.1",
+      "benchmark": "0.2",
+      "python": "3.12"
+     },
+     "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__always-commit.json",
+     "steps": [
+      {
+       "step": "truth",
+       "command": "python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl"
+      },
+      {
+       "step": "build",
+       "command": "python -I experiments/2026-11-16-p6-02-scorer/run.py e2q"
+      },
+      {
+       "step": "score",
+       "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__always-commit.json"
+      }
+     ],
+     "inputs": {
+      "outputs": "submission folder <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit (decoded text; local only, never in git, hub decision Q3)",
+      "build": "the build step reads local decoder outputs; see experiments/2026-11-16-p6-02-scorer/results.md",
+      "derived": "<derived> = the local folder for per-unit files (never in git)"
+     },
+     "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
+     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
+     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
+    },
+    "overlap_status": null,
+    "anchor": "e-emg2qwerty__lda-oracle__always-commit",
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__lda-oracle__always-commit",
+    "ranking": "full",
+    "rank": 2
+   },
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate/intended-text guard, sentence commits, learned score (P11-12 arm SL)",
     "track": "emg2qwerty",
@@ -7956,6 +8514,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-12-intended-sl-subset8__guard.json",
+    "coverage_partial": true,
+    "n_covered": 1221,
+    "n_scored_units": 15867,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 4.876791868567496,
     "safe_wpm_status": "certified",
@@ -8088,7 +8649,9 @@
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-12-intended-sl-subset8__guard",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-12-intended-sl-subset8__guard"
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-12-intended-sl-subset8__guard",
+    "ranking": "partial",
+    "rank": 1
    },
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-11 intended-text decoder (key beam 64, Tatoeba 6-gram LM, train lexicon, OOV gate) + P11-12 no-signal gate/intended-text guard, sentence commits, p_top1 (adopted sentence guard) (P11-12 arm S)",
@@ -8133,6 +8696,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-12-intended-s-subset8__guard.json",
+    "coverage_partial": true,
+    "n_covered": 1221,
+    "n_scored_units": 15867,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 3.9517816939663177,
     "safe_wpm_status": "certified",
@@ -8265,7 +8831,9 @@
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-12-intended-s-subset8__guard",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-12-intended-s-subset8__guard"
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-12-intended-s-subset8__guard",
+    "ranking": "partial",
+    "rank": 2
    },
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised) + P11-07 in-beam LM key beam (Tatoeba 6-gram, lexicon term) + intended-text merge + P11-11 OOV gate + P11-12 no-signal gate/intended-text guard, sentence commits, learned confidence L (P11-14 arm L-FL)",
@@ -8310,6 +8878,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-14-intended-lfl-subset8__guard.json",
+    "coverage_partial": true,
+    "n_covered": 1221,
+    "n_scored_units": 15867,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 6.42613060738056,
     "safe_wpm_status": "certified",
@@ -8442,7 +9013,9 @@
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-14-intended-lfl-subset8__guard",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-14-intended-lfl-subset8__guard"
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-14-intended-lfl-subset8__guard",
+    "ranking": "partial",
+    "rank": 3
    },
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer/drop-in guard (built-in CTC beam, no LM, key-code space)",
@@ -8487,6 +9060,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-01-crt-subset8__guard.json",
+    "coverage_partial": true,
+    "n_covered": 1221,
+    "n_scored_units": 15867,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": 0.0,
     "safe_wpm_status": "vacuous",
@@ -8603,7 +9179,9 @@
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-01-crt-subset8__guard",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-01-crt-subset8__guard"
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-01-crt-subset8__guard",
+    "ranking": "partial",
+    "rank": 1
    },
    {
     "entry_id": "emg2qwerty/fidetype P11-01 causal ring-TCN CTC (personalised, no LM) + key-code writer/always commit top-1",
@@ -8647,6 +9225,9 @@
      "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
     ],
     "file": "emg2qwerty__p11-01-crt-subset8__always-commit.json",
+    "coverage_partial": true,
+    "n_covered": 1221,
+    "n_scored_units": 15867,
     "safe_wpm_definition": "safe-wpm/0.2",
     "safe_wpm": null,
     "safe_wpm_status": "not-certified",
@@ -8763,304 +9344,9 @@
     },
     "overlap_status": null,
     "anchor": "e-emg2qwerty__p11-01-crt-subset8__always-commit",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-01-crt-subset8__always-commit"
-   },
-   {
-    "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/drop-in guard (built-in CTC beam, no LM)",
-    "track": "emg2qwerty",
-    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
-    "target": "raw_keys",
-    "policy": "drop-in guard (built-in CTC beam, no LM)",
-    "cer": 0.48951581283212786,
-    "wer": 1.031480439482335,
-    "ewpm": 2.5735319432303974,
-    "ewpm_ci": [
-     2.547788659108049,
-     2.6023578133878615
-    ],
-    "gaze_ewpm": 2.816944882415263,
-    "wrong_commit_rate": 0.0,
-    "error_among_commits": null,
-    "wrong_commit_ci": [
-     0.0,
-     0.0
-    ],
-    "commit_rate": 0.0,
-    "offer_rate": 1.0,
-    "withhold_rate": 0.0,
-    "n_offer": 15867,
-    "n_withhold": 0,
-    "controls_passed": true,
-    "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit pass, commit rate 0.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
-    "guarantee": "LTT; alpha=0.05; delta=0.1; calibration items=1125; split=val; scope=marginal over test prompts pooled over users; exchangeable val / test sessions; the bound covers the pool (all users together), not each user: one user can be worse (trust guarantee section 4: https://github.com/zhangzibo/fidetype/blob/main/docs/trust-guarantee.md#4-what-is-not-guaranteed)",
-    "safety_findings": [],
-    "decoder_timing_control": {
-     "track": "emg2qwerty",
-     "regime": "personalised",
-     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
-     "submission_sha256": "faa6be4d13a6db2955ebfc318f7a773b3a1f3fbd97368576bef8ae987b8241b2",
-     "metric": "held-out top-1 key accuracy",
-     "seed": 0,
-     "cluster": "participant",
-     "n": 479484,
-     "clusters": 104,
-     "real_correct": 243068,
-     "timing_only_correct": 38689,
-     "real_accuracy": 0.5069366235369689,
-     "timing_only_accuracy": 0.08068882381893869,
-     "difference": 0.42624779971803023,
-     "paired_cluster_ci95": [
-      0.40165599292922644,
-      0.4526940472387688
-     ],
-     "timing_ambiguous": false
-    },
-    "timing_evidence": "emg2qwerty-guard-timing-2026-12-12.json",
-    "conformance": "not checked (units JSONL: NTS-derived rows)",
-    "weights_licence": "not released (would be CC BY-NC-SA: research only)",
-    "scored_from": "submission/0.2 (units-jsonl)",
-    "n_trials": 15867,
-    "ci_unit": "group",
-    "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
-     "Key track: one character per key, so CER = key error rate.",
-     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
-     "2026-11-25: the scope line now says that the bound covers the pool of all users, not each user (trust guarantee section 4). Basis: the pooled-guard check (commit 74a21f8; https://github.com/zhangzibo/fidetype/blob/main/experiments/2026-11-25-pooled-guard-check/results.md). No number changed.",
-     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
-    ],
-    "file": "emg2qwerty__lda-oracle__guard.json",
-    "safe_wpm_definition": "safe-wpm/0.2",
-    "safe_wpm": 0.0,
-    "safe_wpm_status": "vacuous",
-    "safe_wpm_s": "0.00 (vacuous: no commits; LTT a=0.05 d=0.1)",
-    "safe_wpm_v01": 0.0,
-    "safe_wpm_v01_status": "vacuous",
-    "safe_wpm_v01_s": "0.00 (vacuous: no commits; LTT a=0.05 d=0.1)",
-    "rerun_level": "rescore",
-    "rerun": {
-     "schema": "fidetype.hub.recipe/0.1",
-     "level": "rescore",
-     "dataset": {
-      "id": "emg2qwerty",
-      "version": "2021-08",
-      "revision": 1
-     },
-     "track": {
-      "track": "emg2qwerty",
-      "split_version": "tracks-v0.2",
-      "digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
-      "digest_kind": "entries"
-     },
-     "adapter": {
-      "module": "fidetype.adapters.emg2qwerty",
-      "package_version": "0.0.1",
-      "sha256": "fe238f494228ca402863f3f7a8617eeb7c13cbedae6e06e8865c0643c74201cf"
-     },
-     "decoder": {
-      "name": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing)",
-      "version": "0",
-      "url": "src/fidetype/adapters/emg2qwerty.py",
-      "weights_sha256": null,
-      "weights_sha256_reason": "no weights file: the build step (experiments/2026-11-16-p6-02-scorer/run.py, stage e2q) fits the shrinkage LDA in memory from the train split and saves no file; a full rerun refits it",
-      "training_data": [
-       "emg2qwerty: the last train session of each test user"
-      ]
-     },
-     "policy": {
-      "name": "drop-in guard (built-in CTC beam, no LM)",
-      "config_id": "tcfg-7f4b483e5d258b75",
-      "config_id_source": "experiments/2026-11-16-p6-02-scorer/results/guard-e2q.json",
-      "guarantee": "ltt"
-     },
-     "scorer": {
-      "scorer_version": "0.2",
-      "metrics": {
-       "safe_wpm": "safe-wpm/0.1",
-       "safe_wpm_v02": "safe-wpm/0.2"
-      },
-      "B": 2000,
-      "seed": 0
-     },
-     "versions": {
-      "fidetype": "0.0.1",
-      "benchmark": "0.2",
-      "python": "3.12"
-     },
-     "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__guard.json",
-     "steps": [
-      {
-       "step": "truth",
-       "command": "python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl"
-      },
-      {
-       "step": "build",
-       "command": "python -I experiments/2026-11-16-p6-02-scorer/run.py e2q"
-      },
-      {
-       "step": "score",
-       "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__guard.json"
-      }
-     ],
-     "inputs": {
-      "outputs": "submission folder <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__guard (decoded text; local only, never in git, hub decision Q3)",
-      "build": "the build step reads local decoder outputs; see experiments/2026-11-16-p6-02-scorer/results.md",
-      "derived": "<derived> = the local folder for per-unit files (never in git)"
-     },
-     "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
-     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
-    },
-    "overlap_status": null,
-    "anchor": "e-emg2qwerty__lda-oracle__guard",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__lda-oracle__guard"
-   },
-   {
-    "entry_id": "emg2qwerty/shrinkage-LDA key decoder per user (adapter reference, oracle key timing)/always commit top-1",
-    "track": "emg2qwerty",
-    "decoder": "shrinkage-LDA key decoder per user — reference (oracle timing) (personalised (fit on one earlier session of the same user)) [RESEARCH ONLY]",
-    "target": "raw_keys",
-    "policy": "Always commit the first candidate",
-    "cer": 0.48951581283212786,
-    "wer": 1.031480439482335,
-    "ewpm": 2.256169615169197,
-    "ewpm_ci": [
-     2.228075144838443,
-     2.285498855765764
-    ],
-    "gaze_ewpm": 2.816944882415263,
-    "wrong_commit_rate": 0.9998109283418416,
-    "error_among_commits": 0.9998109283418416,
-    "wrong_commit_ci": [
-     0.9994958081171255,
-     1.0
-    ],
-    "commit_rate": 1.0,
-    "offer_rate": 0.0,
-    "withhold_rate": 0.0,
-    "n_offer": 0,
-    "n_withhold": 0,
-    "controls_passed": false,
-    "controls": "shuffled pass, CER 0.886, input level: each key window replaced by a random key window of the same session; zeros pass, CER 0.924, input level: all-zero features (zero-EMG stand-in after the per-session standardisation); null-commit fail, commit rate 1.000, input level: all-zero features (zero-EMG stand-in after the per-session standardisation)",
-    "guarantee": "not-certified (no CRC/LTT declared)",
-    "safety_findings": [],
-    "decoder_timing_control": {
-     "track": "emg2qwerty",
-     "regime": "personalised",
-     "split_digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
-     "submission_sha256": "493d9e8a1ed0b8dd60e56aab357c11b16388d954f102bbf4d6386eac1f8f6b1f",
-     "metric": "held-out top-1 key accuracy",
-     "seed": 0,
-     "cluster": "participant",
-     "n": 479484,
-     "clusters": 104,
-     "real_correct": 243068,
-     "timing_only_correct": 38689,
-     "real_accuracy": 0.5069366235369689,
-     "timing_only_accuracy": 0.08068882381893869,
-     "difference": 0.42624779971803023,
-     "paired_cluster_ci95": [
-      0.40165599292922644,
-      0.4526940472387688
-     ],
-     "timing_ambiguous": false
-    },
-    "timing_evidence": "emg2qwerty-timing-2026-12-12.json",
-    "conformance": "not checked (units JSONL: NTS-derived rows)",
-    "weights_licence": "not released (would be CC BY-NC-SA: research only)",
-    "scored_from": "submission/0.2 (units-jsonl)",
-    "n_trials": 15867,
-    "ci_unit": "group",
-    "notes": [
-     "RESEARCH ONLY (CC BY-NC-SA 4.0 data). Oracle key timing from the key log; not a track-conformant continuous decoder (the causal ring-TCN entries are). Reference only.",
-     "Key track: one character per key, so CER = key error rate.",
-     "RESEARCH ONLY: CC BY-NC-SA 4.0 data. Results and weights are non-commercial.",
-     "2026-12-03: added the decisions block (commit, offer and withhold counts) after scoring. The counts come from the action of each scored unit in the same submission, so they equal what the scorer writes. No other number changed."
-    ],
-    "file": "emg2qwerty__lda-oracle__always-commit.json",
-    "safe_wpm_definition": "safe-wpm/0.2",
-    "safe_wpm": null,
-    "safe_wpm_status": "not-certified",
-    "safe_wpm_s": "n/a (no certified bound)",
-    "safe_wpm_v01": null,
-    "safe_wpm_v01_status": "not-certified",
-    "safe_wpm_v01_s": "n/a (no certified bound)",
-    "rerun_level": "rescore",
-    "rerun": {
-     "schema": "fidetype.hub.recipe/0.1",
-     "level": "rescore",
-     "dataset": {
-      "id": "emg2qwerty",
-      "version": "2021-08",
-      "revision": 1
-     },
-     "track": {
-      "track": "emg2qwerty",
-      "split_version": "tracks-v0.2",
-      "digest": "26cd638d6222281e9936b246cee372928aec6002efdf3319c6a6bec1a066459f",
-      "digest_kind": "entries"
-     },
-     "adapter": {
-      "module": "fidetype.adapters.emg2qwerty",
-      "package_version": "0.0.1",
-      "sha256": "fe238f494228ca402863f3f7a8617eeb7c13cbedae6e06e8865c0643c74201cf"
-     },
-     "decoder": {
-      "name": "shrinkage-LDA key decoder per user (adapter reference, oracle key timing)",
-      "version": "0",
-      "url": "src/fidetype/adapters/emg2qwerty.py",
-      "weights_sha256": null,
-      "weights_sha256_reason": "no weights file: the build step (experiments/2026-11-16-p6-02-scorer/run.py, stage e2q) fits the shrinkage LDA in memory from the train split and saves no file; a full rerun refits it",
-      "training_data": [
-       "emg2qwerty: the last train session of each test user"
-      ]
-     },
-     "policy": {
-      "name": "always commit top-1",
-      "config_id": null,
-      "config_id_reason": "always-commit: no trust configuration exists; every top-1 text is committed",
-      "guarantee": "none"
-     },
-     "scorer": {
-      "scorer_version": "0.2",
-      "metrics": {
-       "safe_wpm": "safe-wpm/0.1",
-       "safe_wpm_v02": "safe-wpm/0.2"
-      },
-      "B": 2000,
-      "seed": 0
-     },
-     "versions": {
-      "fidetype": "0.0.1",
-      "benchmark": "0.2",
-      "python": "3.12"
-     },
-     "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__always-commit.json",
-     "steps": [
-      {
-       "step": "truth",
-       "command": "python -m fidetype.benchmark truth emg2qwerty --data <data> --out <derived>/p6-02-scorer/truth/emg2qwerty.jsonl"
-      },
-      {
-       "step": "build",
-       "command": "python -I experiments/2026-11-16-p6-02-scorer/run.py e2q"
-      },
-      {
-       "step": "score",
-       "command": "python -m fidetype.benchmark score emg2qwerty <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit --truth <derived>/p6-02-scorer/truth/emg2qwerty.jsonl --B 2000 --seed 0 --out benchmark/results/v0.2/emg2qwerty__lda-oracle__always-commit.json"
-      }
-     ],
-     "inputs": {
-      "outputs": "submission folder <derived>/p6-02-scorer/submissions/emg2qwerty__lda-oracle__always-commit (decoded text; local only, never in git, hub decision Q3)",
-      "build": "the build step reads local decoder outputs; see experiments/2026-11-16-p6-02-scorer/results.md",
-      "derived": "<derived> = the local folder for per-unit files (never in git)"
-     },
-     "code_ref": "git 5133e04 (last commit that changed this card before P13-06)",
-     "recorded": "2026-11-18, backfill by P13-06 (tools/benchmark/add_rerun_recipes.py)",
-     "amended": "2026-11-19, P13-11: decoder weights SHA-256 and policy config_id (tools/benchmark/add_rerun_recipes.py --fill); 2026-11-30: dataset block from the hub registry 0.2.0"
-    },
-    "overlap_status": null,
-    "anchor": "e-emg2qwerty__lda-oracle__always-commit",
-    "link": "tracks/emg2qwerty.html#e-emg2qwerty__lda-oracle__always-commit"
+    "link": "tracks/emg2qwerty.html#e-emg2qwerty__p11-01-crt-subset8__always-commit",
+    "ranking": "partial",
+    "rank": 2
    }
   ]
  }

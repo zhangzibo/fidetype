@@ -150,10 +150,23 @@ Schema `fidetype.benchmark.submission/0.2`. All v0.1 fields stay. New fields: `r
 |---|---|
 | `regime` | `cross-session`, `session-calibrated`, `cross-subject`, `personalised` or `other` |
 | `controls` | One sentence per control: how you made the input. Say if the control is at the input level (signal) or at the decoder output level (a stand-in) |
-| `coverage` | Leave it out if you cover every scored unit. With `{"subset": "<reason>"}` the scorer accepts missing units, scores only the covered ones, and the board marks the entry `[partial: n/N units]` |
+| `coverage` | Leave it out if you cover every scored unit. With `{"subset": "<reason>"}` the scorer accepts missing units, scores only the covered ones, and the board marks the entry `[partial: n/N units]`. Partial entries rank only among themselves: see [Partial coverage](#partial-coverage) |
 | `guarantee` | As v0.1. [Safe WPM](glossary.md#safe-wpm) is certified only for `crc` or `ltt` ([LTT](glossary.md#ltt-learn-then-test)) with `alpha` ([alpha](glossary.md#alpha-delta)). If the scored units come from several users, sessions or days, say in `scope` that the bound covers the pool and not each user, session or day ([trust guarantee, section 4](trust-guarantee.md#4-what-is-not-guaranteed)) |
 | `target` | `emg2qwerty` only: `raw_keys` (default) or `intended_text` (see the text space above). Leave it out on every other track |
 | `training_data` | `"none"`, or the data that the decoder, its tuning and its calibration used. See [Train / test overlap check](#train--test-overlap-check). Without it the card says `overlap: not checked` and the board marks the entry `[overlap not checked]` |
+
+## Partial coverage
+
+An entry with `coverage.subset` scores only some of the test units of its track. A subset can be easier than the full test set. So the board uses one rule for these entries:
+
+| Rule | What the board does |
+|---|---|
+| Show | Every partial entry is on the board, with the mark `[partial: n/N units]` (n covered units of N test units) |
+| Separate list | Partial entries are in a separate "Partial coverage" table below the main table of their track (and of their scoring target). The main table holds only full-coverage entries |
+| Rank | Each table is ranked by the same metric and with the same tie rule. A partial entry gets a rank only among the other partial entries. It never ranks next to a full-coverage entry, also when its score is better |
+| Machine-readable | In `leaderboard.json`, each row has `ranking` (`full` or `partial`) and `rank` (the position in that list) |
+
+Two partial entries can cover different units. Compare their unit counts before you compare their numbers. To get a rank in the main table, submit an output for every scored unit.
 
 ## What the scorer checks
 

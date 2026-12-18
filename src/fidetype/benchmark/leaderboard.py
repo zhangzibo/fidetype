@@ -541,6 +541,9 @@ def row(d: dict[str, Any]) -> dict[str, Any]:
         "n_trials": d.get("n_trials"), "ci_unit": (d.get("ci") or {}).get("unit"),
         "notes": [public_text(n) for n in d.get("notes", [])],
         "file": d.get("_file"), "ewpm_s": ew_s,
+        # Coverage rule: an entry with a declared subset ranks only among the other partial entries.
+        "coverage_partial": bool(cov.get("partial")),
+        "n_covered": cov.get("n_covered"), "n_scored_units": cov.get("n_scored_units"),
         # Headline: safe-wpm/0.2 (adopted 2026-11-22). Second column: safe-wpm/0.1 (values and labels kept).
         "safe_wpm_definition": (sw2 or {}).get("definition"),
         "safe_wpm": (sw2 or {}).get("value"), "safe_wpm_status": (sw2 or {}).get("status"),
@@ -564,13 +567,41 @@ def cells(r: dict[str, Any]) -> list[str]:
             r["weights_licence"], r["scored_from"], r["rerun_level"]]
 
 
+#: The coverage rule, shown on every page and in leaderboard.json.
+PARTIAL_RULE = ("Partial coverage: an entry that declares a subset (coverage.subset) scores only part of the test "
+                "units of its track. A subset can be easier than the full test set. So partial entries are shown "
+                "and marked [partial: n/N units], but they are ranked only among themselves, in a separate "
+                "\"Partial coverage\" table. They never rank next to full-coverage entries. Two partial entries can "
+                "cover different units: compare their unit counts.")
+#: The value of the row field ``ranking`` for each list.
+RANKINGS = ("full", "partial")
+
+
+def coverage_groups(rows: list[dict[str, Any]]) -> list[tuple[str, list[dict[str, Any]]]]:
+    """(``"full"``, rows) and (``"partial"``, rows) of one table, in rank order. A list with no rows is left out."""
+    out = [("full", [r for r in rows if not r.get("coverage_partial")]),
+           ("partial", [r for r in rows if r.get("coverage_partial")])]
+    return [(k, v) for k, v in out if v]
+
+
 def build_rows(results: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Rows of every track, in rank order: full-coverage entries first, then partial entries.
+
+    Each list (per scoring target, then per coverage) is ranked by eWPM, highest first; a tie keeps the load
+    order. ``rank`` counts within one list only, and ``ranking`` names the list (``"full"`` or ``"partial"``),
+    so a partial entry never gets a rank among the full ones (see :data:`PARTIAL_RULE`)."""
     by: dict[str, list[dict[str, Any]]] = {t: [] for t in TRACKS}
     by.update({t: [] for t in TR2.TRACKS})
     for d in results:
         by.setdefault(d.get("track", "?"), []).append(row(d))
     for t in by:
-        by[t].sort(key=lambda r: -(r["ewpm"] if r["ewpm"] is not None else -1))
+        by[t].sort(key=lambda r: (r["coverage_partial"], -(r["ewpm"] if r["ewpm"] is not None else -1)))
+        seen: dict[tuple[Any, bool], int] = {}
+        for r in by[t]:
+            k = (r["target"], r["coverage_partial"])
+            seen[k] = seen.get(k, 0) + 1
+            r["ranking"] = RANKINGS[r["coverage_partial"]]
+            r["rank"] = seen[k]
     return by
 
 
@@ -632,7 +663,9 @@ def markdown(by: dict[str, list[dict[str, Any]]]) -> str:
          "Track pages: each track has its own page, `tracks/<track>.html`, with a stable link per entry "
          "and the entry history from git.", "",
          POOL_SCOPE_NOTE + " Details: [docs/trust-guarantee.md](../../docs/trust-guarantee.md#4-what-is-not-guaranteed) "
-         "section 4.", ""]
+         "section 4.", "",
+         PARTIAL_RULE + " Rule: [docs/benchmark-submission.md](../../docs/benchmark-submission.md#partial-coverage).",
+         ""]
     for sid, stitle, intro, slugs in sections(by):
         L += [f'<a id="{sid}"></a>', "", f"## {stitle}", ""]
         if intro:
@@ -654,13 +687,20 @@ def _md_track(slug: str, rows: list[dict[str, Any]]) -> list[str]:
     for tgt, grp in target_groups(slug, rows):
         if tgt is not None:
             L += [f"**{target_label(tgt)}**", ""]
-        g = _gaze(grp)
-        if g is not None:
-            L += [f"No-BCI reference (gaze typing only, {t['gaze_cpm'] if t else 20:.0f} chars/min"
-                  + (f", target {tgt}" if tgt else "") + f"): **{g:.2f} eWPM**.", ""]
-        L += ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
-        L += ["| " + " | ".join(c.replace("|", "/") for c in cells(r)) + " |" for r in grp]
-        L.append("")
+        groups = coverage_groups(grp)
+        if groups[0][0] == "partial":
+            L += ["No full-coverage entries.", ""]
+        for kind, sub in groups:
+            if kind == "partial":
+                L += [f"**Partial coverage** (ranked only among themselves; {len(sub)} "
+                      f"entr{'ies' if len(sub) != 1 else 'y'}):", ""]
+            g = _gaze(sub)
+            if g is not None:
+                L += [f"No-BCI reference (gaze typing only, {t['gaze_cpm'] if t else 20:.0f} chars/min"
+                      + (f", target {tgt}" if tgt else "") + f"): **{g:.2f} eWPM**.", ""]
+            L += ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
+            L += ["| " + " | ".join(c.replace("|", "/") for c in cells(r)) + " |" for r in sub]
+            L.append("")
     for r in rows:
         if r.get("decoder_timing_control"):
             link = f" [Timing evidence (JSON)]({r['timing_evidence']})" if r.get("timing_evidence") else ""
@@ -771,6 +811,7 @@ def page(by: dict[str, list[dict[str, Any]]]) -> str:
              "with a stable link per entry (<code>#e-&lt;card file name&gt;</code>) and the entry history from git: "
              "when each entry was added or changed, with its split, scorer and metric versions and rerun level.</p>",
              f"<p><b>{html.escape(POOL_SCOPE_NOTE)}</b> Details: <code>docs/trust-guarantee.md</code> section 4.</p>",
+             f"<p><b>{html.escape(PARTIAL_RULE)}</b> Rule: <code>docs/benchmark-submission.md</code>.</p>",
              '<p class="note">How to submit: <code>benchmark/README.md</code>. Generated by '
              "<code>python -m fidetype.benchmark leaderboard</code>; do not edit by hand.</p>"]
     toc = []
@@ -808,7 +849,15 @@ def _board_tables(slug: str, rows: list[dict[str, Any]], link: str) -> str:
     for tgt, grp in target_groups(slug, rows):
         if tgt is not None:
             out.append(f'<p class="tgt"><b>{html.escape(target_label(tgt))}</b></p>')
-        out.append(_board_table(slug, grp, link))
+        groups = coverage_groups(grp)
+        if groups[0][0] == "partial":
+            out.append("<p>No full-coverage entries.</p>")
+        for kind, sub in groups:
+            if kind == "partial":
+                out.append(f'<p class="partial"><b>Partial coverage</b> (ranked only among themselves; {len(sub)} '
+                           f"entr{'ies' if len(sub) != 1 else 'y'}). These entries cover only part of the test "
+                           "units, so their order says nothing about the full-coverage entries.</p>")
+            out.append(_board_table(slug, sub, link))
     return chr(10).join(out)
 
 
@@ -981,6 +1030,8 @@ def track_page_html(slug: str, rows: list[dict[str, Any]], history: dict[str, An
     parts.append(f"<p><b>{html.escape(SAFE_WPM_NOTE)}</b> Definition: <code>docs/safe-wpm.md</code> section 6a. "
                  "In the entry history, each Safe WPM value names its version.</p>")
     parts.append(f"<p><b>{html.escape(POOL_SCOPE_NOTE)}</b> Details: <code>docs/trust-guarantee.md</code> section 4.</p>")
+    if any(r.get("coverage_partial") for r in rows):
+        parts.append(f"<p><b>{html.escape(PARTIAL_RULE)}</b></p>")
     parts.append('<p class="note">Stable links: this page is <code>' + html.escape(track_page(slug))
                  + "</code>; each entry has the anchor <code>#e-&lt;card file name&gt;</code>; the history is "
                  "<code>#history</code>. Generated by <code>python -m fidetype.benchmark leaderboard</code>; do not "
@@ -1061,7 +1112,7 @@ def render(results_dir: str | PathLike[str] | list, history: dict[str, Any]) -> 
     history = public_history(history)  # history.json and the tooltips show public commit subjects only
     assets: dict[str, str] = {}
     by = build_rows([card for folder in folders for card in _public_cards(Path(folder), assets)])
-    payload = {"benchmark_version": BENCHMARK_VERSION,
+    payload = {"benchmark_version": BENCHMARK_VERSION, "partial_rule": PARTIAL_RULE,
                "track_pages": {k: {"page": track_page(k), "anchor": track_anchor(k),
                                    "research_only": bool((track_info(k) or {}).get("research_only"))} for k in by},
                "tracks": {k: [{kk: vv for kk, vv in r.items() if kk != "ewpm_s"} for r in v] for k, v in by.items()}}

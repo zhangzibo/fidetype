@@ -1027,16 +1027,18 @@ function benchmarkPage(map) {
   };
   const rank = r => [
     r.card.controls && r.card.controls.passed ? 0 : 1,
-    partialOf(r.card) ? 1 : 0,
     -(r.card.safe_wpm_v02 && r.card.safe_wpm_v02.status === 'certified' && r.card.safe_wpm_v02.value != null ? r.card.safe_wpm_v02.value : -1),
     r.card.metrics.wrong_commit_rate ? r.card.metrics.wrong_commit_rate.value : 1,
   ];
   const cmp = (a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
   const trackTable = s => {
-    const rows = [...(cards.get(s.track) || [])].sort(cmp);
+    // Coverage rule: partial entries (declared subset) are ranked only among themselves, in their own table.
+    const all = [...(cards.get(s.track) || [])];
+    const rows = all.filter(r => !partialOf(r.card)).sort(cmp);
+    const partRows = all.filter(r => partialOf(r.card)).sort(cmp);
     const d = regFor(s.track);
     const title = d ? esc(d.title) : esc(s.dataset);
-    const body = rows.map(({ e, card, slug }) => {
+    const rowHtml = ({ e, card, slug }) => {
       const m = card.metrics;
       const guard = /always/i.test(card.policy.name) ? '<span class="badge muted">none</span>' : '<span class="badge ok">yes</span>';
       const part = partialOf(card);
@@ -1045,12 +1047,20 @@ function benchmarkPage(map) {
       const href = lp && trackLink(s.track) ? `tracks/${P.basename(lp)}#${la || ''}` : null;
       const name = esc(displayName(e.decoder));
       return `<tr id="${esc(slug)}"><td>${href ? `<a href="${esc(href)}">${name}</a>` : name}${partBadge}<br><span class="muted">${esc(displayName(e.policy))}</span></td><td>${guard}<br>${esc(e.guarantee || 'guarantee not reported')}</td><td class="num">${pct(m.wrong_commit_rate && m.wrong_commit_rate.value)}${pctCi(m.wrong_commit_rate)}</td><td class="num">${pct(m.commit_rate && m.commit_rate.value)}</td><td class="num">${pct(dec(card, 'offer_rate'))}</td><td class="num">${pct(dec(card, 'withhold_rate'))}</td><td class="num">${pct(m.cer && m.cer.value)}</td><td>${controlsCell(card)}<br>${esc(e.controls || 'control evidence not reported')}</td><td>${swpm(card)}</td></tr>`;
-    }).join('\n');
+    };
+    const head = '<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard and declared guarantee</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>Offered</th><th>Withheld</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>';
+    const body = rows.map(rowHtml).join('\n');
+    const empty = partRows.length ? 'no full-coverage entries' : 'no entries yet';
+    const partTable = partRows.length ? `
+<p class="muted"><b>Partial coverage</b> (${partRows.length} ${partRows.length === 1 ? 'entry' : 'entries'}). These entries cover only some test units, and a subset can be easier than the full test set. They are ranked only among themselves, never next to the full-coverage entries above.</p>
+${head}
+${partRows.map(rowHtml).join('\n')}
+</tbody></table></div>` : '';
     return `<h4 id="lb-${esc(s.track)}">${trackCell(s.track)} <span class="muted">${title}</span></h4>
-<p class="muted">Licence ${esc(s.licence)}. Test set: ${esc(testN(s))}. Entries: ${rows.length}.</p>
-<div class="table-wrap"><table class="lbt"><thead><tr><th>System and trust policy</th><th>Guard and declared guarantee</th><th>Wrong-commit rate</th><th>Typed by itself</th><th>Offered</th><th>Withheld</th><th>CER</th><th>Controls</th><th>Safe WPM v0.2</th></tr></thead><tbody>
-${body || '<tr><td colspan="9" class="muted">no entries yet</td></tr>'}
-</tbody></table></div>`;
+<p class="muted">Licence ${esc(s.licence)}. Test set: ${esc(testN(s))}. Entries: ${rows.length + partRows.length}.</p>
+${head}
+${body || `<tr><td colspan="9" class="muted">${empty}</td></tr>`}
+</tbody></table></div>${partTable}`;
   };
   const clean = splits.filter(s => !s.research_only);
   const ro = splits.filter(s => s.research_only);

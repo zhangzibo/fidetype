@@ -2224,7 +2224,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **R-111 (6c7fbbbf).** Opened proposal #5 at 2026-12-18 07:31:47 UTC. Check for objections after 2026-12-25 07:31:47 UTC before any adoption. No ranking change.
 - **2026-12-17 (R-102).** b0f22d57 adds examples of equal coverage with different scored units. D-45 keeps full scores separate. Public discussion, seven-day consensus and adoption remain pending.
 - **Gap:** 30 of the [open-gap list](open-gaps.md) (added 2026-11-17 from the P6-02 report). Follow-up of P6-02, P6-03.
-- **Status:** `in_progress` (2026-12-16). [84954519](../../wiki/proposals/future-benchmark-comparisons.md) D-45 selected separate full coverage and matched-unit partial rankings. The opt-in offline preview requires identical scored units. Adoption awaits an issue or PR and seven-day consensus. Existing rankings stay unchanged.
+- **Status:** `done` 2026-12-18: done ([D-58](decision-queue.md#decided)). Partial entries are listed in their own table and ranked only among themselves, on every board output and the website; the rule is in the submission guide.
 - **Earlier status:** (2026-12-15). The offline aggregate coverage comparator in
 - **Depends on:** P6-02 (done); P9 governance (who decides benchmark rules).
 - **Source:** Commit `5133e04` (P6-02: the scorer accepts a declared subset and the board marks it `[partial: n/N units]`, but no rule says how such entries rank).
