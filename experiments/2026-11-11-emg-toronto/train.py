@@ -180,6 +180,24 @@ def predict(model: nn.Module, X: torch.Tensor, idx: np.ndarray, dev, bs: int = 1
     return np.concatenate(out) if out else np.zeros((0, N_CLASSES), np.float32)
 
 
+def _rng_state(dev):
+    # Dropout uses the default generator on the model's device, not the
+    # explicit CPU generator used for permutation, cropping and augmentation.
+    state = {"cpu": torch.get_rng_state()}
+    if dev.type == "cuda":
+        state["cuda"] = torch.cuda.get_rng_state(dev)
+    return state
+
+
+def _restore_rng(state, dev):
+    if state is None:  # Older checkpoints saved only the explicit generator.
+        return False
+    torch.set_rng_state(state["cpu"])
+    if dev.type == "cuda" and "cuda" in state:
+        torch.cuda.set_rng_state(state["cuda"], dev)
+    return (dev.type == "cuda") == ("cuda" in state)
+
+
 def run_one(name: str, sp, X: torch.Tensor, y: np.ndarray, files, file_idx, dev) -> dict:
     rdir = RUNS / name
     rdir.mkdir(parents=True, exist_ok=True)
@@ -205,11 +223,20 @@ def run_one(name: str, sp, X: torch.Tensor, y: np.ndarray, files, file_idx, dev)
     yva = torch.as_tensor(y[va], device=dev)
     ep0, best, bad, hist = 0, (float("inf"), -1), 0, []
     if (rdir / "latest.pt").exists():
-        ck = torch.load(rdir / "latest.pt", map_location=dev, weights_only=False)
+        # Generator state tensors must stay on CPU. The model and optimizer
+        # load their tensors onto the parameter device.
+        ck = torch.load(rdir / "latest.pt", map_location="cpu", weights_only=False)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"]); sched.load_state_dict(ck["sched"])
         ep0, best, bad, hist = ck["epoch"] + 1, tuple(ck["best"]), ck["bad"], ck["hist"]
         gen.set_state(ck["gen"])
+        if not _restore_rng(ck.get("rng"), dev) and not name.endswith("_linear") and TC["dropout"]:
+            log(f"{name}: legacy checkpoint or device change, exact dropout replay unavailable")
         log(f"{name}: resume at epoch {ep0}")
+        # latest.pt is published before the patience check. The interrupted
+        # epoch may already have ended training, leaving only finalization.
+        if bad >= TC["patience"]:
+            log(f"{name}: early stop already reached at epoch {ep0 - 1}")
+            E = ep0
     st.write_text(json.dumps({"status": "running", "epoch": ep0}))
     log(f"{name}: train {len(tr)} val {len(va)} predict {len(pr)} model {type(model).__name__}")
     t0 = time.time()
@@ -238,7 +265,8 @@ def run_one(name: str, sp, X: torch.Tensor, y: np.ndarray, files, file_idx, dev)
         else:
             bad += 1
         save_checkpoint({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(), "epoch": ep,
-                    "best": list(best), "bad": bad, "hist": hist, "gen": gen.get_state()}, rdir / "latest.pt")
+                    "best": list(best), "bad": bad, "hist": hist, "gen": gen.get_state(),
+                    "rng": _rng_state(dev)}, rdir / "latest.pt")
         st.write_text(json.dumps({"status": "running", "epoch": ep}))
         log(f"{name}: ep {ep} train {tl / n:.3f} val {vl:.3f} acc {vacc:.3f}{' *' if improved else ''}")
         if bad >= TC["patience"]:
