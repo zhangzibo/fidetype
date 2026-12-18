@@ -6,6 +6,12 @@ Start each CLI session with the [shared handbook](AGENTS.md), this handoff, the 
 
 Updates from 2026-11-13 to 2026-12-07 are in [docs/archive/handoff-2026-11-13-to-2026-12-07.md](docs/archive/handoff-2026-11-13-to-2026-12-07.md). Older updates are in [docs/archive/handoff-2026-11-08-to-2026-11-12.md](docs/archive/handoff-2026-11-08-to-2026-11-12.md).
 
+## Update 2026-12-17 21:54 PST (records R-109)
+
+- Head c3077f72. P19-14 (gap 535) closed at 49d3c013 after review. Failure two survives restart and fails the cell. Unfinished legacy states lack retry history and fail closed. 737/845 done, 108 remaining.
+- 8698eed2 covers legacy saves, paths and TD-4. 77daffb2 adds one MPD restart check, offline PR rehearsal, site comparisons, SDK links and a KT offer candidate. c3077f72 adds validation metadata checks and a paired bias summary. [Eleven open items advanced and one closed](wiki/log.md). Generated checks only. No evaluation. Hosted CI verification and deployment remain open.
+- Preserve the 15:40 preprint freeze and instructions below, R-100 inputs and R-102 recovery safeguards. No concurrent studies, timing work or P13-24 restart. Attempt 3 requires investigation, exclusive CPU coordination and separate approval.
+
 ## Update 2026-12-17 20:51 PST (records R-108)
 
 - Head 3c3d1238. P14-13 (gap 27) started around 20:41 PST and remains in progress. The KT decoder and scorer passed generated checks and independent review. All four oracle entries are labeled. Post-commit leaderboard `--check` passed. Unchanged at 736/845 done, 109 remaining.

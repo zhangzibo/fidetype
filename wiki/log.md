@@ -3362,3 +3362,11 @@ The owner integrated the SDK and Collector (7e78b939), experiments and papers (4
 - 3c3d1238. P14-13 (gap 27) started around 20:41 PST. All three independent reviews passed after fixes to sample-tick rounding, split order and preset validation. Generated CPU tests passed for decoding (17) and scoring (16).
 - Eleven board checks passed. Four v0.2 labels changed. All 57 rows retained scores, order, IDs and evidence links. The refresh included two earlier KT note revisions. Post-commit leaderboard `--check` confirmed fresh outputs.
 - Still open pending real asset provenance, alignment policy review, KT evaluation and a scored entry. No new result. Count unchanged at 736/845. Preprint and P13-24 holds continue.
+
+## [2026-12-17] query | One closure and eleven open items advanced (R-109)
+
+- P19-14, gap 535, closed at 49d3c013 after four generated checks and review. A second failure across restarts fails the unit and leaves dependents N. Legacy unfinished units lack retry history and fail closed. 737/845 done, 108 remaining.
+- 8698eed2. P8-12 and P2-24 covered six CPU writers (32 checks). P18-10 separated live decisions from NTS after run 50177965132. Review failed twice on output aliases and Windows trailing dots or spaces. Both fixes passed re-review (18 checks). Wider coverage, Chromium startup and hosted verification remain open.
+- 77daffb2. P2-27 matched one five-step CPU Torch MPD cell after process restart. P13-35 passed nine offline rehearsal checks without credentials or hosted approval. Other runners and hosted scoring remain open.
+- 77daffb2. P6-17, P8-01 and P8-05 passed eight replay and five SDK link checks locally. No deployment. P5-34 passed seven generated calibration-selection checks. Registration and real controls remain pending. No new study. Both holds continue.
+- c3077f72. P15-63 initially failed review because coordinated draw swaps escaped detection. Independent roster and draw pins fixed this. All 18 generated checks and independent probes passed. P15-69 validates 60 paired-schedule records and summarizes trained rates and validation CER. Both remain open. No evaluation.

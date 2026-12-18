@@ -529,6 +529,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **2026-12-15.** The P14-65 retry race fix in 6eff744a passed 16 tests and 12 independent probes. Automatic review rejected the local commit citing a prior Git hold. The owner later lifted the hold and the fix landed on main. The onset fit cache remains frozen under P4-12.
 - **Gap:** 281 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of R-47.
 - **Status:** `in_progress`. 0ffedd44 protects shared replay checkpoint publication. 9b14b727 extends bounded Windows retries to historical trainers and speed benchmarks. The onset fit cache still requires a separately reviewed change.
+- **2026-12-17 (R-109).** 8698eed2. Six legacy CPU writers use logged atomic replacement retries. The shared suite passed 32 generated checks. Remaining runners and frozen M4-13 coverage stay open.
 - **Priority:** high (a crash risk for long runs).
 - **Serves:** every long GPU job on Windows.
 - **Depends on:** CPU tests. New runs only: a running job is not changed.
@@ -561,6 +562,7 @@ Conan 2.35.0 completed a local recipe export. All 43 exported source files match
 - **2026-12-15, 6eff744a.** Fresh-process CPU restart tests passed independent review for the P11-01 generic trainer, E1 text, P15-33 strong augmentation and A1. New A1 checkpoints preserve the Torch RNG state. On a generated fixture, the resumed epoch-2 loss matched the uninterrupted loss of 1.317937. Legacy resume gave 3.053721. Old checkpoints emit a warning and retain prior behavior. All 23 tests passed. An independent recheck confirmed restoration of test RNG and backend settings. Historical results are unchanged. Hardware remains unverified and M4-13 remains frozen.
 - **Gap:** 284 of the [open-gap list](open-gaps.md) (added 2026-11-29 by records R-49). Follow-up of P15-49.
 - **Status:** `in_progress` (2026-12-15). Three F3 trainers passed fresh-process resume tests on synthetic inputs. Independent recheck of random number generator state passed. The changes landed in 6eff744a. M4-13 remains frozen. CG and E2 passed independent cold reviews of fresh-process restart tests with CPU PyTorch. CG used generated FB fixtures and E2 used generated frozen-arm fixtures. 2693837c adds fresh-process pause and resume tests for the F3 stage-1 selection fit and stage-2 deranged fit. Both restored the real trainer and AdamW state after update two and matched the uninterrupted four-update control on generated trials. This extends F3 arm I (bfdf4fc9) and the holdout test (cf9a1d0b). Standalone M4-13 and remaining uncovered stop/resume paths keep gap 284 open. M4-12 passed both fresh-process CPU rechecks on generated inputs (deterministic and stochastic). Stale periodic resume exited before changing any run file. A valid restart reproduced the uninterrupted mean training loss. GPU continuity remains untested. M4-13 remains frozen and still diverges on stochastic resume. [Resume review](../../experiments/2026-11-14-m4-12-decoder-retrain/results/notes-2026-12-12-resume-review.md)
+- **2026-12-17 (R-109).** 77daffb2. One tiny MPD L cell resumed in a fresh CPU Torch process at step 2 of 5. Final tensors, loss and decoded output matched. Other runners and pinned restart defects remain.
 - **Priority:** medium.
 - **Serves:** every GPU runner with stop / resume.
 - **Depends on:** CPU tests.
@@ -1880,7 +1882,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 
 #### P5-34 Offer gate for kt-semg-lda
 - **Gap:** 155 of the [open-gap list](open-gaps.md) (added 2026-11-21 by P5-33; split from gap 152). Follow-up of P5-33.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **2026-12-17 (R-109).** 77daffb2. KT key-order candidate uses calibration-only selection. Seven generated checks passed. Registration, both null controls, real LTT retention, unchanged commits and manifest refresh remain.
 - **Depends on:** P5-33 (done); a stronger key decoder (key accuracy 0.248) or a feature that reads the key order across keys; local KT-sEMG calibration inputs. CPU.
 - **Source:** P5-33 (2026-11-21, pre-registration `a7abc11`, code and results `9ce8006`, [results](../../experiments/2026-11-21-p5-33-withhold/results.md)): no candidate gate passed the calibration-only selection for `kt-semg-lda` (`char_lm_best`: 100 / 108 user nulls against 103 / 108 real; `char_lm_best` AND margin: 0 / 300 uniform but 100 / 108 user nulls). Info-only evaluation FAIL: uniform 289 / 300, user nulls 165 / 173, real 63 / 65. The user nulls are real key windows at random times, and the key accuracy is 0.248.
 - **Done when:** a pre-registered gate, chosen on calibration data only, passes the P5-31 offer null control against both the uniform and the user-null controls, keeps at least 0.85 x the real LTT offers, and leaves the commits unchanged. Then refresh the manifest `offer_control` block from the new re-check.
@@ -2275,6 +2278,7 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **2026-12-17 (R-102).** 914386a0 adds optional aggregate tables for raw EMG decision time and recorded null exposure. Generated reports are excluded. Real paired evidence, end-to-end latency and matched intervals remain outstanding.
 - **Gap:** 451 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-66). Follow-up of P6-03, P3-08, P15-81.
 - **Status:** `in_progress` (2026-12-15, dfc482dc). The paired raw-window replay CLI passed review for both generated and pinned offline routes. Eight focused tests and independent percentile and resampling checks passed. Decision time excludes acquisition and OS typing. No real measurements were collected. Earlier record. 58af516 adds paired false-activation replay. Across four generated sessions (24 windows, 48 seconds), top-1 committed 14 times and the guard zero. The earlier 120-trial speech replay measured policy and delivery overhead. Real annotated null exposure and end-to-end latency with matched intervals on public data remain open.
+- **2026-12-17 (R-109).** 77daffb2. Eight checks passed for the paired replay comparison of 120 trials across 40 sessions. Sensor latency, raw EMG, no-text evidence and deployment remain open.
 - **Priority:** medium.
 - **Serves:** outside readers, research labs, BCI companies (credibility of the trust layer).
 - **Depends on:** P15-81 (the commit-guard run, decision D-04): E2 made 0 commits, so a wrong-commit rate with the guard needs a guard that commits; P6-03 (leaderboard site); CPU for the latency part.
@@ -2331,6 +2335,8 @@ Follow-ups of P6-02 and P6-01. Full list: [open gaps](open-gaps.md). No existing
 - **Done when:** the collector consumer gives the expected verdict on all 36 kit entries (intent and control checks in `validate`; a capture replay into the LSL and WebSocket receivers), and `certified.json` lists it with the profiles `text`, `intent`, `control` and both bindings.
 
 ## P8. Docs, website, demo
+
+**P8-01 and P8-05 (2026-12-17, R-109).** Both remain `in_progress`. 77daffb2 adds paired comparisons and SDK links. One default guide and four combined route cases passed locally. Deployment and hosted checks remain open.
 
 **P8-01 and P8-05 combined build (2026-12-15).** Commit `8c090e7a` added a combined Pages build that defaults to off. Only the owner setting `FIDETYPE_PAGES_SDK_REFERENCE` to `true` enables it. The variable remains unset. Local checks passed (23 tests and 15 subtests). Review confirmed that all 447 ordinary paths were preserved and all five omission cases were rejected. Hosted CI is pending. D-44 remains open.
 
@@ -2452,6 +2458,7 @@ Pages run 49044095277 served 1e944799. The spec reference, all 12 proposal rows,
 - **December 12 batch.** Four generated reader checks passed for the three historical scripts. Only the archived default rebases. Explicit paths survive, main and worker use the replay cache, and an unreadable explicit cache stops without replacing it. Remaining historical paths still need disposition.
 - **Gap:** 457 of the [open-gap list](open-gaps.md) (added 2026-12-02 by records R-67). Follow-up of the repo hygiene rule.
 - **Status:** `in_progress`. `c9ca0d5`. Five MEG commands resolve their data roots from the environment or home directory and honor explicit overrides. The tracked-path check catches new home paths and checks distributed files. Historical matches outside those packages still require per-file classification and cleanup. A match count alone cannot establish full coverage. Preserve archived result values.
+- **2026-12-17 (R-109).** 8698eed2. Six legacy CPU writers passed 32 shared path and save checks. Wider path cleanup and CI enforcement remain.
 - **R-107 (2026-12-17)** `25e293b6`. Pilot decoder roots and gated replay overrides passed 20 generated checks. Repository-wide cleanup, end-to-end checks and CI enforcement remain.
 - **Update (2026-12-12).** Portable paths now cover paper build instructions and tool overrides, public setup guides and wiki examples. The paper instructions specify absolute compiler overrides and the LaTeX working directory. Remaining historical paths need individual review.
 - **Review (2026-12-12).** Independent review passed for six tools/benchmark scripts. Three now use portable defaults for six paths, and three update example paths only. Six parser tests verified home fallback, configured roots with spaces and explicit overrides. Remaining tracked paths still need individual review.
@@ -3170,7 +3177,8 @@ Follow-ups of P13-01. Full list: [open gaps](open-gaps.md). No existing item mov
 
 #### P13-35 Repeatable live test of the benchmark scoring path
 - **Gap:** 472 of the [open-gap list](open-gaps.md) (added 2026-12-03 by records R-70). Follow-up of P13-22.
-- **Status:** `todo`.
+- **Status:** `in_progress`.
+- **2026-12-17 (R-109).** 77daffb2. Nine generated offline PR rehearsal checks passed, including leak rejection. No credentials or hosted approval. An authorized hosted four-step run and leak check remain.
 - **Priority:** medium.
 - **Serves:** benchmark users (scoring that is known to work).
 - **Depends on:** P13-22 (the first real run); the deploy key (P13-33); CI.
@@ -5030,6 +5038,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-63 Weaker noise-mix levels in the signal-check tracks
 - **Gap:** 244 of the [open-gap list](open-gaps.md) (added 2026-11-27 by records R-39). Follow-up of P15-56.
 - **Status:** `in_progress`. The scorer in f5cb34a computes paired counts, bounds and commit transitions at noise levels 0.05 and 0.10 for already aligned flags from one system. Generated fixtures passed. Verify split order, historical signal digests and real-track flags before scoring eligible systems and issuing the cards registered in 1bd42fa.
+- **R-109 (2026-12-17)** `c3077f72`. Validation metadata only. Review caught coordinated draw swaps. Independent roster and draw pins fixed this. 18 generated checks and independent probes passed. Real replay, scoring and cards remain pending.
 - **Draft CLI review (Dec 12).** The draft CLI passed seven generated CPU cases through the real pipeline and draft writer with a stand-in word decoder. When guard and historical evidence both failed, the manifest kept the historical evidence failure and the admitted sibling retained its expected artifacts. Measured replay, scoring and card issuance remain pending. [CLI recheck](../../experiments/weaker-noise-controls/notes-2026-12-12-cli-review.md).
 - **Additional reviews (Dec 12).** The word decoder passed four generated CPU tests and matched 18 historical-method scores and nine ordered lists using generated assets. The draft output writer passed 18 generated tests and four independent probes. Measured replay and card issuance remain pending. [Word decoder](../../experiments/weaker-noise-controls/notes-2026-12-12-word-decoder-review.md) [Output writer](../../experiments/weaker-noise-controls/notes-2026-12-12-output-review.md).
 - **Update (2026-12-12).** The prospective protocol at 1bd42fa passed independent scientific review. Generated CPU reviews passed for input preflight (17 tests), n-best preparation (37), decoder replay (9) and the study driver (7). Private inputs were not used. Measured scoring and card issuance remain pending. [protocol review](../../experiments/weaker-noise-controls/notes-2026-12-12-protocol-review.md) [inputs review](../../experiments/weaker-noise-controls/notes-2026-12-12-inputs-review.md) [nbest review](../../experiments/weaker-noise-controls/notes-2026-12-12-nbest-review.md) [decoder review](../../experiments/weaker-noise-controls/notes-2026-12-12-decoder-review.md) [study review](../../experiments/weaker-noise-controls/notes-2026-12-12-study-review.md).
@@ -5084,6 +5093,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P15-69 S1 blank-bias ablation at full schedules
 - **Gap:** 262 of the [open-gap list](open-gaps.md) (added 2026-11-28 by records R-45). Follow-up of P15-54.
 - **Status:** `in_progress`.
+- **R-109 (2026-12-17)** `c3077f72`. bias-summary validates 60 records and reports paired trained rates and validation CER. Generated checks only. Five-seed full-schedule runs and evaluation remain pending.
 - **R-107 (2026-12-17)** `9a51c632`. Full-schedule S1 on/off pairs prepared. Five-seed validation runs, trained rates and CER remain.
 - **Serves:** research labs.
 - **Depends on:** P15-54 code (`0f1562c`); val sessions only; the local GPU.
@@ -5693,7 +5703,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 | **P18-07** | Speech synthesis output under the guard | P12-04, P17-01, P14-03 | parked |
 | **P18-08** | Standards submission package for NTS | P1 (1.0 Stable), P7-02, P9-01, P9-03 | todo |
 | **P18-09** | Standards body work item | P18-08, outside sponsors | **externally blocked** |
-| **P18-10** | Make main CI green before release (D-32) | all other roadmap work | todo |
+| **P18-10** | Make main CI green before release (D-32) | all other roadmap work | in_progress |
 | **P18-11** | Cross-body model design note on the UBM code (D-34) | P18-04 | in_progress |
 
 #### P18-01 Open low-cost EMG wristband reference design
@@ -5748,6 +5758,7 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
 #### P18-10 Make main CI green before release
 - **Gap:** 518 of the [open-gap list](open-gaps.md) (added 2026-12-08 by records). Follow-up of P2-31.
 - **Status:** `in_progress` (2026-12-15). Fixes in 6bcc8bbc address the ACK closure race and guard against invalid welcome and ACK messages. All 58 focused checks and both independent sets (33 and 12) passed locally. The WebSocket typing fix passed 672 independent comparisons. Isolated mypy reported zero new and zero stale diagnostics against the 855-entry baseline. Hosted verification remains open. End-of-roadmap item. **Progress 2026-12-13:** `00cdc335` (2026-12-12) fixes the four remaining failures of the tests workflow. The macOS fix is not verified. The item is done only when CI shows every job green on `main`.
+- **2026-12-17 (R-109).** 8698eed2. Separate decision output fixes the TD-4 live-kt and macOS failures seen in run 50177965132. Two failed reviews found output aliases, then Windows trailing dots and spaces. Both fixes passed review and 18 local checks. Chromium startup and hosted verification remain open.
 - **Priority:** high (for the end phase).
 - **Serves:** maintainers, release managers, outside contributors.
 - **Depends on:** owner decision D-32 (2026-12-08): red `main` CI is acceptable during roadmap work; the CI bugs are fixed at the end of the roadmap, before the next release. CPU.
@@ -5766,6 +5777,8 @@ The user asked that known gaps are fixed later, not forgotten. These items come 
   - J. Main run 49676233515 on `2da98403` timed out on Ubuntu desktop keyboard and Windows local voice correction tests. The browser navigation fix preserved the original assertions. Three local browser tests and two independent checks passed. Hosted verification remains pending. Windows keyboard and preview timeouts also appeared in runs 49683988302 and 49678071694. The shared helper change in 6bcc8bbc covers these cases. Hosted verification is outstanding.
   - K. Main run 49706552283 failed Rust parity (153116699788), TypeScript parity (153116699609) and two Windows jobs (153116700068 and 153116700240). The exact failing parity mutant was reproduced and the fix in `db70d749` passed local rechecks. Commit `d6524074` waits for browser readiness before sending live previews. One local headless test passed. Both parity checks passed at `f1455f00` in run 49709061909 (jobs 153126576560 and 153126576729). Hosted verification of the browser fix remains pending. Main run 49710412811 at a0ce18d0 failed in job 153134188545. The WebSocket pipeline test reported a producer error at tests/test_collector_pipeline.py:408 (expected producer_errors == []). The WebSocket fix for delayed cumulative acknowledgements was pushed in aefd27d5. Hosted run 49717439494 was queued at the last check.
   - L. After run 49718191652 failed type checking, fc486dc2 separated NumPy and Python maxima in frame normalization. The independent pinned checker found 853 diagnostics against 853 recorded. GitHub typecheck passed on fc486dc2 in run 49944117904 (job 153949252687, 35 seconds). P18-10 remains open for the broader CI criteria.
+  - M. [Run 50177965132](https://github.com/zhangzibo/fidetype/actions/runs/50177965132) exposed TD-4 live-kt and macOS failures. 8698eed2 separates decisions from NTS and rejects aliased destinations. Local re-review passed. Hosted verification pending. The earlier macOS issue in F remains separate.
+  - N. Chromium startup failed in run 50177965132. Root cause and introducing commit unconfirmed. Recheck on hosted CI.
 - **Note:** about 100 CI runs queue, because each push to `main` gets its own concurrency group. D-16 keeps this behaviour.
 - **Items closed against red CI:** P2-35 and P1-19 were closed on local evidence while CI was red. They stay closed. Recheck them when this item runs.
 
@@ -5830,7 +5843,7 @@ Current depth and showcase queue, in order:
 | d | Frozen UBM front end (GPU, needs the owner OK) | [P19-10](#p19-10-frozen-ubm-front-end-on-spanishbcbl) |
 | e | Word- or phrase-level commit and context-aware guard on the EMG path | [P19-17](#p19-17-word-level-or-phrase-level-commit-on-the-gaddy-path), [P19-18](#p19-18-context-aware-guard-risk) |
 
-[P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) goes to the Codex lane. [P19-23](#p19-23-optional-meg-masc-subset-download) waits for an owner decision.
+[P19-14](#p19-14-p19-05-broken-unit-retry-counter-across-restarts) closed in the Codex lane (49d3c013). [P19-23](#p19-23-optional-meg-masc-subset-download) waits for an owner decision.
 
 **Lane split (D-42, owner, 2026-12-14).** Claude agents work on depth items only. Codex does all breadth items. This replaces the D-33 rule "one of the agent slots always works on a depth item": now every Claude slot is a depth slot. The owner's positioning goal: Fidetype is the field's yardstick (the measure of how faithful a decoder is), not plumbing; it drives the BCI conversation. See [D-42](decision-queue.md#decided).
 
@@ -5850,7 +5863,7 @@ Current depth and showcase queue, in order:
 | **P19-11** | T12 confirmatory run with the frozen fixes (under P19-01) | P19-05 results (D-35), pre-registration, owner GPU approval | done (O-full T-V; T15 control C-V) |
 | **P19-12** | P19-11 T15 FB control pre-registration for the P19-05 start (under P19-05; gap 533) | P19-05, P19-11 | done |
 | **P19-13** | P19-05 CPU scoring stage (under P19-05; gap 534) | P19-05 | done |
-| **P19-14** | P19-05 broken-unit retry counter across restarts (under P19-05; gap 535) | P19-05 | todo |
+| **P19-14** | P19-05 broken-unit retry counter across restarts (under P19-05; gap 535) | P19-05 | done |
 | **P19-15** | P19-09 step-3 pre-registration and GPU runner review (under P19-09; gap 536) | P19-09, D-37 | done |
 | **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | done |
 | **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | todo |
@@ -5995,11 +6008,12 @@ Current depth and showcase queue, in order:
 
 #### P19-14 P19-05 broken-unit retry counter across restarts
 - **Gap:** 535 of the [open-gap list](open-gaps.md) (added 2026-12-11 by records). Under P19-05.
-- **Status:** `todo`.
+- **Status:** `done`.
+- **2026-12-17 (R-109).** 49d3c013. Independent review and four generated tests passed. Atomic unit state preserves the retry across restarts. Failure two fails the cell and leaves dependents N. Unfinished legacy states lack retry history and fail closed.
 - **Priority:** medium.
 - **Depends on:** [P19-05](#p19-05-multi-person-decoder-and-guard-for-new-person-onboarding) runner (`mpd.py`); CPU tests.
 - **Source:** P19-05 code review (`96d2474b`).
-- **Gap text:** the pre-registration (section 11, "Broken cell") allows one resume from the last checkpoint after a non-finite loss or weight; a second failure fails the cell. The runner does not keep the retry counter across restarts, so a restart can retry a broken unit again.
+- **Gap text:** the pre-registration (section 11, "Broken cell") allows one resume from the last checkpoint after a non-finite loss or weight; a second failure fails the cell. The original runner did not keep the retry counter across restarts, so a restart can retry a broken unit again.
 - **Done when:** the counter is stored with the unit state and survives a restart; a CPU test shows that a second failure after a restart fails the cell.
 
 #### P19-15 P19-09 step-3 pre-registration and GPU runner review
