@@ -5966,7 +5966,7 @@ Current depth and showcase queue, in order:
 | **P19-15** | P19-09 step-3 pre-registration and GPU runner review (under P19-09; gap 536) | P19-09, D-37 | done |
 | **P19-16** | Length-matched null in the no-brain audit (under P19-07; gap 537) | P19-07, P19-09 step 3 | done |
 | **P19-17** | Word- or phrase-level commit on the Gaddy path (under P19-09; gap 538) | P19-09 step 3, pre-registration | todo |
-| **P19-18** | Context-aware guard risk (under P19-09; gap 539) | P19-09 step 3, pre-registration | todo |
+| **P19-18** | Context-aware guard risk (under P19-09; gap 539) | P19-09 step 3, pre-registration | done |
 | **P19-19** | Stronger Gaddy front end under a new pre-registration (under P19-09; gap 540) | P19-09 step 3, P19-16, pre-registration, owner GPU approval | todo |
 | **P19-20** | Second person or second dataset for the EMG path (under P19-09; gap 541) | P19-09 step 3, pre-registration, data choice | todo |
 | **P19-21** | Preprint 1: signal vs language-model share audit across datasets (gap 542) | P19-07, P19-16, pre-registration | in_progress |
@@ -6143,7 +6143,7 @@ Current depth and showcase queue, in order:
 
 #### P19-18 Context-aware guard risk
 - **Gap:** 539 of the [open-gap list](open-gaps.md) (added 2026-12-12 by records). Under P19-09.
-- **Status:** `todo`.
+- **Status:** `done` 2026-12-18 ([results](../../experiments/2026-12-18-p19-18-context-guard/results.md)): numbers say why not. The risk already rises under a wrong context; every commit is wrong in both conditions, so the commit unit (P19-17) is the defect.
 - **Priority:** medium.
 - **Depends on:** P19-09 step 3; the guard risk in `fidetype.trust`; P19-07 (the `contextswap` condition); a pre-registration.
 - **Source:** P19-09 step-3 [results](../../experiments/2026-12-11-gaddy-emg-path/results-step3.md), section 5, next step 3. With the wrong session affine and normalisation (`contextswap`) the output is almost the real one (CER 0.452 against 0.406), and the guard commits 9 test sentences, all wrong. The wrong-commit rate 0.091 is above the audit limit 0.05.
